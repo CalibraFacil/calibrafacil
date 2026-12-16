@@ -10,7 +10,6 @@ export interface Env {
   SMTP_HOST?: string;
   RESEND_API_KEY?: string;
   EMAIL_DOMAIN_MASTER_KEY?: string;
-  PORTAL_SERVICE_USER_ID: string;
   PORTAL_APP_URL?: string;
   PORTAL_INVITATION_EXPIRES_IN?: string;
   DATABASE_URL: string;

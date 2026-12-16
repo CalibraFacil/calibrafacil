@@ -33,7 +33,7 @@ async function json(path: string) {
 }
 
 function login(ctx: Ctx) {
-  loginAsPortal({ userId: ctx.portalUserId, organizationId: ctx.clientOrgId });
+  loginAsPortal({ userId: ctx.portalUserId, accessId: ctx.accessId });
 }
 
 async function openServiceOrder(ctx: Ctx, assetId: number, number: string) {
@@ -116,14 +116,16 @@ describe("portal GET /units and /units/summary", () => {
   });
 
   it("REQ-PAS-1: a group lists its branches sorted by name", async () => {
-    const ctx = await seedPortalContext({ clientOrgId: "portal-client-solo" });
+    const ctx = await seedPortalContext({
+      portalUserId: "portal-user-portal-client-solo",
+    });
     const group = await seedPortalGroup({
       labOrgId: ctx.labOrgId,
       branches: [{ name: "Unidade Sul" }, { name: "Unidade Norte" }],
     });
     loginAsPortal({
       userId: group.groupUserId,
-      organizationId: group.groupOrgId,
+      accessId: group.accessId,
     });
 
     const body = await json("/units");
@@ -136,7 +138,9 @@ describe("portal GET /units and /units/summary", () => {
   });
 
   it("REQ-PAS-2: summarizes per unit worst first, with zeros for a unit without instruments", async () => {
-    const ctx = await seedPortalContext({ clientOrgId: "portal-client-solo" });
+    const ctx = await seedPortalContext({
+      portalUserId: "portal-user-portal-client-solo",
+    });
     const group = await seedPortalGroup({
       labOrgId: ctx.labOrgId,
       branches: [{ name: "Norte" }, { name: "Sul" }, { name: "Vazia" }],
@@ -157,7 +161,7 @@ describe("portal GET /units and /units/summary", () => {
     await seed(south?.customerId, "S2", -9);
     loginAsPortal({
       userId: group.groupUserId,
-      organizationId: group.groupOrgId,
+      accessId: group.accessId,
     });
 
     const body = await json("/units/summary");
@@ -198,7 +202,6 @@ describe("portal GET /assets", () => {
         name: "Outro laboratório",
         slug: "lab-other",
         createdAt: new Date("2026-01-01T00:00:00.000Z"),
-        type: "LAB",
         status: "ACTIVE",
       }),
     );
@@ -309,7 +312,9 @@ describe("portal GET /assets", () => {
   });
 
   it("REQ-PAS-3: a group's list aggregates its branches, and unitId narrows it to one", async () => {
-    const ctx = await seedPortalContext({ clientOrgId: "portal-client-solo" });
+    const ctx = await seedPortalContext({
+      portalUserId: "portal-user-portal-client-solo",
+    });
     const group = await seedPortalGroup({
       labOrgId: ctx.labOrgId,
       branches: [{ name: "Unidade Norte" }, { name: "Unidade Sul" }],
@@ -327,7 +332,7 @@ describe("portal GET /assets", () => {
     });
     loginAsPortal({
       userId: group.groupUserId,
-      organizationId: group.groupOrgId,
+      accessId: group.accessId,
     });
 
     const all = await json("/assets?sortBy=tag");

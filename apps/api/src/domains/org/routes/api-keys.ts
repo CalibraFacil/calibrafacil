@@ -16,7 +16,6 @@ import type { PublicApiScope } from "@calibra-facil/shared";
 import {
   type AuthVariables,
   requireLabProtected,
-  requireOrgType,
   requireRole,
 } from "../../../middleware/permission";
 import { and, desc, eq, isNull } from "drizzle-orm";
@@ -64,11 +63,7 @@ mount(
   apiKeysRouter,
   PREFIX,
   apiKeyEndpoints.list,
-  [
-    ...requireLabProtected,
-    requireOrgType("LAB"),
-    requireRole(["admin", "owner"]),
-  ],
+  [...requireLabProtected, requireRole(["admin", "owner"])],
   async (c) => {
     const member = c.get("member");
 

@@ -492,10 +492,6 @@ export const integrationEventLogRelations = relations(
 );
 
 export const customerRelations = relations(customer, ({ one, many }) => ({
-  organization: one(organization, {
-    fields: [customer.authOrganizationId],
-    references: [organization.id],
-  }),
   group: one(customerGroup, {
     fields: [customer.groupId],
     references: [customerGroup.id],
@@ -504,16 +500,9 @@ export const customerRelations = relations(customer, ({ one, many }) => ({
   assets: many(asset),
 }));
 
-export const customerGroupRelations = relations(
-  customerGroup,
-  ({ one, many }) => ({
-    organization: one(organization, {
-      fields: [customerGroup.authOrganizationId],
-      references: [organization.id],
-    }),
-    branches: many(customer),
-  }),
-);
+export const customerGroupRelations = relations(customerGroup, ({ many }) => ({
+  branches: many(customer),
+}));
 
 export const customerAuditLogRelations = relations(
   customerAuditLog,
@@ -979,11 +968,6 @@ export const calibrationRequestRelations = relations(
     customer: one(customer, {
       fields: [calibrationRequest.customerId],
       references: [customer.id],
-    }),
-    authOrganization: one(organization, {
-      fields: [calibrationRequest.authOrganizationId],
-      references: [organization.id],
-      relationName: "calibrationRequestAuthOrganization",
     }),
     submittedByUser: one(user, {
       fields: [calibrationRequest.submittedBy],

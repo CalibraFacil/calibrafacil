@@ -8,7 +8,7 @@ export const TENANT_FK_SUFFIX = "_tenant_fk";
 
 export const GLOBAL_TABLES: Readonly<Record<string, string>> = {
   organization:
-    "The tenant root itself: its id is the organization (a CLIENT organization belongs to a portal customer).",
+    "The tenant root itself: every organization is a laboratory, and its id is the tenant.",
   user: "Identity (Better Auth). A person can belong to several organizations; the membership is `member`.",
   session:
     "Identity (Better Auth). Only a pointer (`active_organization_id`) to the organization chosen at sign-in.",

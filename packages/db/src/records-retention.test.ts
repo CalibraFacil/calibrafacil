@@ -161,8 +161,21 @@ describe("REQ-RET-2: no foreign key cascades a delete into evidence", () => {
     expect(tuples.length).toBeGreaterThan(30);
     expect(new Set(tuples).size).toBe(tuples.length);
 
+    const droppedLater: Record<string, string> = {
+      "calibration_request.auth_organization_id>organization":
+        "0183_drop_client_organizations.sql",
+    };
+    for (const [tuple, file] of Object.entries(droppedLater)) {
+      const [from] = tuple.split(">");
+      const [table, column] = (from ?? "").split(".");
+      expect(read(`../drizzle/${file}`), tuple).toContain(
+        `ALTER TABLE "${table}" DROP COLUMN IF EXISTS "${column}";`,
+      );
+    }
+
     const edges = listForeignKeys();
     for (const tuple of tuples) {
+      if (tuple in droppedLater) continue;
       const [from, parent] = tuple.split(">");
       const edge = edges.find(
         (candidate) =>
@@ -203,17 +216,33 @@ describe("REQ-RET-3 / REQ-RET-4: organization columns and SQL objects", () => {
     const purgeFunction = migration.indexOf(
       "CREATE OR REPLACE FUNCTION calibra_org_purge_allowed",
     );
-    const guardFunction = migration.indexOf(
-      "CREATE OR REPLACE FUNCTION calibra_organization_delete_guard",
+    const guardTrigger = migration.indexOf(
+      "DROP TRIGGER IF EXISTS organization_lab_delete_guard",
     );
     const constraints = migration.slice(start, purgeFunction);
-    const shared = migration.slice(guardFunction);
+    const shared = migration.slice(guardTrigger);
     expect(migration).toContain("calibra_org_purge_allowed");
     expect(shared).toContain("organization_lab_delete_guard");
     expect(shared).toContain("calibra_retain_until");
     expect(extras).toContain(constraints.trim());
     expect(extras).toContain(shared);
     expect(extras).toContain("calibra_org_purge_allowed");
+  });
+
+  it("REQ-RET-3: schema-extras.sql repeats the organization delete guard of migration 0183, which no organization escapes", () => {
+    const migration = normalized(
+      read("../drizzle/0183_drop_client_organizations.sql"),
+    );
+    const extras = normalized(read("../sql/schema-extras.sql"));
+    const begin = migration.indexOf(
+      "CREATE OR REPLACE FUNCTION calibra_organization_delete_guard",
+    );
+    const end = migration.indexOf("$$;", begin) + "$$;".length;
+    const guard = migration.slice(begin, end);
+    expect(guard).toContain("IF calibra_org_purge_allowed() THEN");
+    expect(guard).not.toContain("OLD.type");
+    expect(extras).toContain(guard);
+    expect(extras).not.toContain("OLD.type");
   });
 
   it("REQ-RET-3: the migration is journaled after 0116 with a larger timestamp", () => {

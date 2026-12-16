@@ -4,7 +4,6 @@ import { db } from "../src/db";
 import { member, organization, organizationUnit, user } from "../src/schema";
 
 const LAB_ID = "demo-lab";
-const PORTAL_SERVICE_USER_ID = "portal-service";
 
 const DEMO_USERS = [
   {
@@ -60,11 +59,6 @@ async function seed() {
   assertLocalDatabase();
   const now = new Date();
 
-  await ensureUser({
-    id: PORTAL_SERVICE_USER_ID,
-    name: "Conta de serviço do portal",
-    email: "portal-service@calibra.test",
-  });
   for (const demoUser of DEMO_USERS) {
     await ensureUser(demoUser);
   }
@@ -76,7 +70,6 @@ async function seed() {
       name: "Laboratório Modelo",
       slug: "laboratorio-demonstracao",
       createdAt: now,
-      type: "LAB",
       status: "ACTIVE",
       cnpj: "11.222.333/0001-81",
     })

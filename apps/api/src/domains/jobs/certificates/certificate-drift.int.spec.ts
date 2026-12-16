@@ -30,7 +30,6 @@ async function seedSnapshot(orgId: string, userId: string, unitId: number) {
     .values({
       name: "Cliente Drift",
       taxId: "11111111000111",
-      authOrganizationId: orgId,
       labOrganizationId: orgId,
       createdAt: EPOCH,
     })

@@ -5,7 +5,6 @@ import {
   asset,
   assetType,
   customer,
-  organization,
   serviceOrder,
 } from "@calibra-facil/db/schema";
 import { eq, sql } from "drizzle-orm";
@@ -16,29 +15,13 @@ import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
-async function seedClientOrg(clientOrgId: string): Promise<void> {
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: clientOrgId,
-      name: `Client Org ${clientOrgId}`,
-      slug: clientOrgId,
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
-      type: "CLIENT",
-      status: "ACTIVE",
-    }),
-  );
-}
-
 async function seedCustomer(params: {
   labOrganizationId: string;
-  clientOrgId: string;
 }): Promise<number> {
-  await seedClientOrg(params.clientOrgId);
   const [row] = await db
     .insert(customer)
     .values({
       name: `Customer of ${params.labOrganizationId}`,
-      authOrganizationId: params.clientOrgId,
       labOrganizationId: params.labOrganizationId,
     })
     .returning({ id: customer.id });
@@ -128,7 +111,6 @@ describe("serviceOrdersRouter PATCH /:id — SEC-08 tenant-scoped UPDATE (real D
     const typeId = await seedAssetType("type-sec08-002");
     const custA = await seedCustomer({
       labOrganizationId: orgA.orgId,
-      clientOrgId: "client-a-sec08-002",
     });
     const assetA = await seedAsset({
       unitId: orgA.unitId,
@@ -170,7 +152,6 @@ describe("serviceOrdersRouter PATCH /:id — SEC-08 tenant-scoped UPDATE (real D
     const typeId = await seedAssetType("type-sec08-001");
     const custB = await seedCustomer({
       labOrganizationId: orgB.orgId,
-      clientOrgId: "client-b-sec08-001",
     });
     const assetB = await seedAsset({
       unitId: orgB.unitId,

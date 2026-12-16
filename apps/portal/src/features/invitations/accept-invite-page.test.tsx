@@ -9,7 +9,7 @@ import {
 } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { buildPortalInvitationSummary } from "@calibra-facil/contracts/fixtures";
-import { PORTAL_ORG_KEY } from "@calibra-facil/shared/client-storage-keys";
+import { PORTAL_ACCESS_KEY } from "@calibra-facil/shared/client-storage-keys";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const navigate = vi.hoisted(() => vi.fn());
@@ -67,7 +67,7 @@ describe("AcceptInvitePage", () => {
   beforeEach(() => {
     sessionState.data = null;
     navigate.mockReset();
-    localStorage.removeItem(PORTAL_ORG_KEY);
+    localStorage.removeItem(PORTAL_ACCESS_KEY);
     vi.stubGlobal("fetch", vi.fn());
   });
 
@@ -197,7 +197,7 @@ describe("AcceptInvitePage", () => {
     );
 
     await waitFor(() => expect(navigate).toHaveBeenCalledWith({ to: "/" }));
-    expect(localStorage.getItem(PORTAL_ORG_KEY)).toBe("42");
+    expect(localStorage.getItem(PORTAL_ACCESS_KEY)).toBe("42");
     expect(queryClient.getQueryData(["portal-accesses"])).toBeUndefined();
   });
 
@@ -223,7 +223,7 @@ describe("AcceptInvitePage", () => {
       screen.getByRole("button", { name: "Sair e trocar de e-mail" }),
     ).toBeTruthy();
     expect(navigate).not.toHaveBeenCalled();
-    expect(localStorage.getItem(PORTAL_ORG_KEY)).toBeNull();
+    expect(localStorage.getItem(PORTAL_ACCESS_KEY)).toBeNull();
   });
 
   it("an invitation that closed before the click says it is no longer available", async () => {

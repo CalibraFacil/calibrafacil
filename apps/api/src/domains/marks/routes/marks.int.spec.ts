@@ -506,7 +506,6 @@ describe("marks", { timeout: 30_000 }, () => {
       id: `member-${technicianId}`,
       role: "technician" as const,
       organizationId: lab.orgId,
-      organizationType: "LAB" as const,
       userId: technicianId,
       activeUnitId: lab.unitId,
       activeUnitName: "Matriz",

@@ -19,7 +19,6 @@ const fakeDb = vi.hoisted(() => ({
 const COLUMN_VALUES: Record<string, unknown> = {
   id: 7,
   organizationId: "org-lab",
-  authOrganizationId: "org-client",
   technicianId: "tech-1",
   scheduledAt: day(20),
   sourceRequestId: 42,
@@ -1493,7 +1492,6 @@ describe("notify", () => {
             {
               id: 5,
               organizationId: "org-lab",
-              authOrganizationId: "org-client",
               submittedBy: "operator-1",
               channel: "phone",
               requestedDueDate: null,

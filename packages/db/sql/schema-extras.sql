@@ -436,6 +436,15 @@ ALTER TABLE customer_tax_exemption
 ALTER TABLE customer_tax_exemption DROP CONSTRAINT IF EXISTS customer_tax_exemption_validity_order;
 ALTER TABLE customer_tax_exemption
   ADD CONSTRAINT customer_tax_exemption_validity_order CHECK (valid_from IS NULL OR valid_until IS NULL OR valid_from <= valid_until);
+ALTER TABLE member DROP CONSTRAINT IF EXISTS member_role_known;
+ALTER TABLE member
+  ADD CONSTRAINT member_role_known CHECK (role ~ '^(owner|admin|technician|operator|member)(,(owner|admin|technician|operator|member))*$');
+ALTER TABLE invitation DROP CONSTRAINT IF EXISTS invitation_role_known;
+ALTER TABLE invitation
+  ADD CONSTRAINT invitation_role_known CHECK (role IS NULL OR role ~ '^(owner|admin|technician|operator|member)(,(owner|admin|technician|operator|member))*$');
+ALTER TABLE portal_export_job DROP CONSTRAINT IF EXISTS portal_export_job_one_target;
+ALTER TABLE portal_export_job
+  ADD CONSTRAINT portal_export_job_one_target CHECK (num_nonnulls(customer_id, customer_group_id) = 1);
 CREATE OR REPLACE FUNCTION calibra_org_purge_allowed()
 RETURNS boolean
 LANGUAGE sql STABLE
@@ -450,11 +459,11 @@ RETURNS trigger
 LANGUAGE plpgsql
 AS $$
 BEGIN
-  IF coalesce(OLD.type, 'LAB') <> 'LAB' OR calibra_org_purge_allowed() THEN
+  IF calibra_org_purge_allowed() THEN
     RETURN OLD;
   END IF;
 
-  RAISE EXCEPTION 'organization % (%): a LAB organization cannot be hard-deleted',
+  RAISE EXCEPTION 'organization % (%): a laboratory cannot be hard-deleted',
     OLD.id, OLD.slug
     USING ERRCODE = 'P0001',
           TABLE = TG_TABLE_NAME,
@@ -655,15 +664,14 @@ BEGIN
     INSERT INTO public.sync_change_log (organization_id, entity_type, entity_id, op, unit_id)
     SELECT o.id, v_entity, v_new_id, CASE WHEN TG_OP = 'DELETE' THEN 'delete' ELSE 'upsert' END, NULL
     FROM public.organization o
-    WHERE coalesce(o.type, 'LAB') = 'LAB'
-      AND NOT EXISTS (
-        SELECT 1 FROM public.sync_change_log existing
-        WHERE existing.organization_id = o.id
-          AND existing.xid = pg_current_xact_id()
-          AND existing.entity_type = v_entity
-          AND existing.entity_id = v_new_id
-          AND existing.op = CASE WHEN TG_OP = 'DELETE' THEN 'delete' ELSE 'upsert' END
-      );
+    WHERE NOT EXISTS (
+      SELECT 1 FROM public.sync_change_log existing
+      WHERE existing.organization_id = o.id
+        AND existing.xid = pg_current_xact_id()
+        AND existing.entity_type = v_entity
+        AND existing.entity_id = v_new_id
+        AND existing.op = CASE WHEN TG_OP = 'DELETE' THEN 'delete' ELSE 'upsert' END
+    );
     RETURN NULL;
   END IF;
 

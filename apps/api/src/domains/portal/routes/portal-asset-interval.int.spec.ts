@@ -78,7 +78,6 @@ describe("PUT /api/portal/assets/:id/interval — real DB + real portal middlewa
     const assetTypeId = await ensureAssetType();
     const ctx = await seedPortalContext({
       labOrgId: "lab-1",
-      clientOrgId: "client-a",
       portalUserId: "user-a",
       customerName: "Customer A",
     });
@@ -92,7 +91,7 @@ describe("PUT /api/portal/assets/:id/interval — real DB + real portal middlewa
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const res = await put(assetId, {
       intervalMonths: 12,
@@ -124,7 +123,6 @@ describe("PUT /api/portal/assets/:id/interval — real DB + real portal middlewa
     const assetTypeId = await ensureAssetType();
     const ctx = await seedPortalContext({
       labOrgId: "lab-1",
-      clientOrgId: "client-a",
       portalUserId: "user-a",
       customerName: "Customer A",
     });
@@ -139,7 +137,7 @@ describe("PUT /api/portal/assets/:id/interval — real DB + real portal middlewa
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const res = await put(assetId, {
       intervalMonths: 12,
@@ -162,7 +160,6 @@ describe("PUT /api/portal/assets/:id/interval — real DB + real portal middlewa
     const assetTypeId = await ensureAssetType();
     const ctx = await seedPortalContext({
       labOrgId: "lab-1",
-      clientOrgId: "client-a",
       portalUserId: "user-a",
       customerName: "Customer A",
     });
@@ -175,7 +172,7 @@ describe("PUT /api/portal/assets/:id/interval — real DB + real portal middlewa
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const res = await put(assetId, {
       intervalMonths: 18,
@@ -197,7 +194,6 @@ describe("PUT /api/portal/assets/:id/interval — real DB + real portal middlewa
     const assetTypeId = await ensureAssetType();
     const ctx = await seedPortalContext({
       labOrgId: "lab-1",
-      clientOrgId: "client-a",
       portalUserId: "user-a",
       customerName: "Customer A",
     });
@@ -210,7 +206,7 @@ describe("PUT /api/portal/assets/:id/interval — real DB + real portal middlewa
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     await put(assetId, {
       intervalMonths: 6,
@@ -237,13 +233,11 @@ describe("PUT /api/portal/assets/:id/interval — real DB + real portal middlewa
     const assetTypeId = await ensureAssetType();
     const ctxA = await seedPortalContext({
       labOrgId: "lab-1",
-      clientOrgId: "client-a",
       portalUserId: "user-a",
       customerName: "Customer A",
     });
     const customerBId = await seedPortalCustomer({
       labOrgId: ctxA.labOrgId,
-      clientOrgId: "client-b",
       portalUserId: "user-b",
       customerName: "Customer B",
     });
@@ -256,7 +250,7 @@ describe("PUT /api/portal/assets/:id/interval — real DB + real portal middlewa
 
     loginAsPortal({
       userId: ctxA.portalUserId,
-      organizationId: ctxA.clientOrgId,
+      accessId: ctxA.accessId,
     });
     const res = await put(bAssetId, {
       intervalMonths: 24,
@@ -276,7 +270,6 @@ describe("PUT /api/portal/assets/:id/interval — real DB + real portal middlewa
     const assetTypeId = await ensureAssetType();
     const ctx = await seedPortalContext({
       labOrgId: "lab-1",
-      clientOrgId: "client-a",
       portalUserId: "user-a",
       customerName: "Customer A",
     });
@@ -290,7 +283,7 @@ describe("PUT /api/portal/assets/:id/interval — real DB + real portal middlewa
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const res = await put(assetId, {
       intervalMonths: 24,
@@ -310,7 +303,6 @@ describe("PUT /api/portal/assets/:id/interval — real DB + real portal middlewa
     const assetTypeId = await ensureAssetType();
     const ctx = await seedPortalContext({
       labOrgId: "lab-1",
-      clientOrgId: "client-a",
       portalUserId: "user-a",
       customerName: "Customer A",
     });
@@ -352,7 +344,7 @@ describe("PUT /api/portal/assets/:id/interval — real DB + real portal middlewa
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const res = await put(assetId, {
       intervalMonths: 36,
@@ -381,7 +373,6 @@ describe("PUT /api/portal/assets/:id/interval — real DB + real portal middlewa
     const assetTypeId = await ensureAssetType();
     const ctx = await seedPortalContext({
       labOrgId: "lab-1",
-      clientOrgId: "client-a",
       portalUserId: "user-a",
       customerName: "Customer A",
     });
@@ -394,7 +385,7 @@ describe("PUT /api/portal/assets/:id/interval — real DB + real portal middlewa
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const res = await put(assetId, { intervalMonths: 12, rationale: "   " });
     expect(res.status).toBe(400);

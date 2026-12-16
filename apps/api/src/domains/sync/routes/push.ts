@@ -15,10 +15,7 @@ import {
   buildSyncPushCursor,
 } from "@calibra-facil/contracts";
 import { domainErrorResponse, invalid } from "../../../lib/domain-errors";
-import {
-  requireLabProtected,
-  requireOrgType,
-} from "../../../middleware/permission";
+import { requireLabProtected } from "../../../middleware/permission";
 import { applyDesktopEventAtomically } from "../event-transaction";
 import { type SyncRouterEnv, getMemberData } from "./env";
 import {
@@ -58,7 +55,6 @@ function aggregateKeyOf(rawEvent: unknown): string | null {
 export const pushRoutes = createRouter<SyncRouterEnv>().post(
   "/push",
   ...requireLabProtected,
-  requireOrgType("LAB"),
   async (c) => {
     const memberData = getMemberData(c);
     const session = c.get("session");

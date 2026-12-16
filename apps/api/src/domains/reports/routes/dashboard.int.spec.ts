@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { dashboardRouter } from "./dashboard";
 import { db } from "@calibra-facil/db";
 import {
-  organization,
   organizationUnit,
   assetType,
   asset,
@@ -22,30 +21,12 @@ import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 const JSON_HEADERS = { "content-type": "application/json" };
 const NOW = new Date("2026-01-01T00:00:00.000Z");
 
-async function seedClientOrg(clientOrgId: string): Promise<void> {
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: clientOrgId,
-      name: `Client ${clientOrgId}`,
-      slug: clientOrgId,
-      createdAt: NOW,
-      type: "CLIENT",
-      status: "ACTIVE",
-    }),
-  );
-}
-
-async function seedCustomer(params: {
-  labOrgId: string;
-  clientOrgId: string;
-}): Promise<number> {
-  await seedClientOrg(params.clientOrgId);
+async function seedCustomer(params: { labOrgId: string }): Promise<number> {
   const [row] = await db
     .insert(customer)
     .values({
       name: `Customer of ${params.labOrgId}`,
       labOrganizationId: params.labOrgId,
-      authOrganizationId: params.clientOrgId,
     })
     .returning({ id: customer.id });
   if (!row) throw new Error("seedCustomer: insert failed");
@@ -212,7 +193,6 @@ async function seedDashboardFixture(params: {
 
   const customerId = await seedCustomer({
     labOrgId: params.orgId,
-    clientOrgId: `client-${params.orgId}`,
   });
 
   const tagSuffix = params.tagSuffix ?? params.orgId;

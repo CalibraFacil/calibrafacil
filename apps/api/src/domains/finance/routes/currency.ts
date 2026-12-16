@@ -10,7 +10,6 @@ import { mount } from "../../../lib/endpoint-mount";
 import { withOrg } from "../../../lib/org-context";
 import {
   requireLabProtected,
-  requireOrgType,
   requireRole,
   type AuthVariables,
 } from "../../../middleware/permission";
@@ -31,7 +30,7 @@ mount(
   financeCurrencyRouter,
   PREFIX,
   financeEndpoints.getLabCurrency,
-  [...requireLabProtected, requireOrgType("LAB")],
+  [...requireLabProtected],
   async (c) => {
     const member = c.get("member");
     const currency = await withOrg(

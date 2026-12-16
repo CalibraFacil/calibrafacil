@@ -116,7 +116,7 @@ function platformFromEmail(): string {
 export async function deliverPortalInvitationEmail(input: {
   to: string;
   subject: string;
-  invitation: { organizationName: string; role: string | null };
+  invitation: { organizationName: string };
   labBrand: EmailBrand | undefined;
   magicLinkUrl: string;
 }): Promise<void> {
@@ -141,7 +141,6 @@ export async function deliverPortalInvitationEmail(input: {
           recipientName: to,
           organizationName: invitation.organizationName,
           labName,
-          role: invitation.role ?? undefined,
           inviteUrl: magicLinkUrl,
           logoSrc: getEmailLogoSrc(),
           brand: brandVariant,

@@ -388,7 +388,7 @@ describe("calendar-day comparisons (REQ-CAL-003)", () => {
       }
       loginAsPortal({
         userId: ctx.portalUserId,
-        organizationId: ctx.clientOrgId,
+        accessId: ctx.accessId,
       });
 
       const overview = await (

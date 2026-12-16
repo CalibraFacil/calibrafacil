@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro'
 import { useNavigate } from '@tanstack/react-router'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   labAuthClient,
@@ -70,16 +70,9 @@ export function OrganizationOnboardingPage({
   const { data: activeOrganization, isPending: isLoadingActiveOrganization } =
     useActiveOrganization()
 
-  const labOrganizations = useMemo(
-    () => (organizations ?? []).filter((org) => org.type !== 'CLIENT'),
-    [organizations],
-  )
-  const activeLabOrganization =
-    activeOrganization && activeOrganization.type !== 'CLIENT'
-      ? activeOrganization
-      : null
+  const labOrganizations = organizations ?? []
   const labOrganization =
-    activeLabOrganization ??
+    activeOrganization ??
     (labOrganizations.length === 1 ? labOrganizations[0] : null)
   const isPending = isLoadingOrganizations || isLoadingActiveOrganization
 

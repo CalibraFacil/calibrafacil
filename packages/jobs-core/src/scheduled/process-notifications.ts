@@ -47,7 +47,7 @@ export type Laboratory = { id: string; timeZone: string | null };
 export function listLaboratories(env: ScheduledEnv): Promise<Laboratory[]> {
   return withSystemDbClient(env, async (client) => {
     const result = await client.query<{ id: string; time_zone: string | null }>(
-      "select id, time_zone from organization where coalesce(type, 'LAB') = 'LAB' order by id",
+      "select id, time_zone from organization order by id",
     );
     return result.rows.map((row) => ({ id: row.id, timeZone: row.time_zone }));
   });

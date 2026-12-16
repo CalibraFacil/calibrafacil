@@ -627,7 +627,6 @@ async function sendPortalMagicLink(
       subject,
       invitation: {
         organizationName: pendingInvitation.targetName,
-        role: "client_user",
       },
       labBrand,
       magicLinkUrl,
@@ -846,7 +845,6 @@ function formatVigenciaOutput(value: unknown): string | null {
 }
 
 export type OrganizationProvisioning = {
-  type: "LAB" | "CLIENT";
   cnpj?: string;
   phone?: string;
   email?: string;
@@ -875,11 +873,6 @@ function createOrganizationPlugin() {
     schema: {
       organization: {
         additionalFields: {
-          type: {
-            type: "string",
-            defaultValue: "LAB",
-            input: false,
-          },
           cnpj: { type: "string", input: false },
           accreditationNumber: { type: "string", input: false },
           accreditationBodyCode: { type: "string", input: false },
@@ -946,7 +939,7 @@ function createOrganizationPlugin() {
     },
     organizationHooks: {
       ...membershipHooks,
-      beforeCreateOrganization: async ({ user }) => {
+      beforeCreateOrganization: async () => {
         const provisioning = organizationProvisioning.getStore();
         if (!provisioning) {
           throw new APIError("FORBIDDEN", {
@@ -954,26 +947,8 @@ function createOrganizationPlugin() {
           });
         }
 
-        if (provisioning.type === "CLIENT") {
-          const serviceUserId = process.env.PORTAL_SERVICE_USER_ID?.trim();
-
-          if (!serviceUserId) {
-            throw new APIError("BAD_REQUEST", {
-              message: "PORTAL_SERVICE_USER_ID não configurado",
-            });
-          }
-
-          if (!user || user.id !== serviceUserId) {
-            throw new APIError("FORBIDDEN", {
-              message:
-                "CLIENT organizations must be provisioned by the portal service account",
-            });
-          }
-        }
-
         return {
           data: {
-            type: provisioning.type,
             ...(provisioning.cnpj !== undefined
               ? { cnpj: provisioning.cnpj }
               : {}),
@@ -995,14 +970,7 @@ function createOrganizationPlugin() {
     },
     async sendInvitationEmail(data) {
       try {
-        const [org] = await getDb()
-          .select({ type: schema.organization.type })
-          .from(schema.organization)
-          .where(eq(schema.organization.id, data.organization.id))
-          .limit(1);
-        if (org?.type === "LAB") {
-          await ensureLabInvitationUser(data.email);
-        }
+        await ensureLabInvitationUser(data.email);
       } catch (error) {
         log.error(
           "[Lab Auth] Failed to pre-create invited user; sending invitation email anyway",
@@ -1242,7 +1210,6 @@ async function logAuthSessionCreated(
 
 export async function findDefaultActiveOrganizationId(
   userId: string,
-  organizationType: "CLIENT" | "LAB",
 ): Promise<string | null> {
   const [membership] = await getSystemDb()
     .select({
@@ -1256,7 +1223,6 @@ export async function findDefaultActiveOrganizationId(
     .where(
       and(
         eq(schema.member.userId, userId),
-        eq(schema.organization.type, organizationType),
         isNull(schema.organization.deletedAt),
       ),
     )
@@ -1476,7 +1442,6 @@ function buildLabAuth(options: LabAuthOptions = {}) {
 
             const activeOrganizationId = await findDefaultActiveOrganizationId(
               session.userId,
-              "LAB",
             );
 
             if (!activeOrganizationId) {

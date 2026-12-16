@@ -15,12 +15,11 @@ import {
   createRoleDatabase,
   type RoleDatabase,
 } from "@calibra-facil/db/role-connection";
-import { assetType, customer, organization } from "@calibra-facil/db/schema";
+import { assetType, customer } from "@calibra-facil/db/schema";
 import { setTransactionOrganization } from "@calibra-facil/db/for-org";
 import { truncateAll } from "../../test/integration/db";
 import { seedTenant } from "../../test/integration/tenancy-fixture";
 import { sqlStateOf } from "../../test/integration/rls";
-import { withStatusRepair } from "../../test/integration/state-fixtures";
 
 const suffix = process.env.VITEST_POOL_ID ?? "0";
 const OWNER = `t_owner_${suffix}`;
@@ -166,19 +165,6 @@ describe("row-level security: who the policies bind", () => {
   });
 
   describe("with the sync change log (migration 0122) next to the policies", () => {
-    async function newClient(id: string): Promise<void> {
-      await withStatusRepair((tx) =>
-        tx.insert(organization).values({
-          id,
-          name: id,
-          slug: id,
-          createdAt: new Date("2026-01-01T00:00:00.000Z"),
-          type: "CLIENT",
-          status: "ACTIVE",
-        }),
-      );
-    }
-
     async function logged(lab: string): Promise<number> {
       const rows = rowsOf(
         await db.execute(
@@ -201,26 +187,22 @@ describe("row-level security: who the policies bind", () => {
     });
 
     it("REQ-RLS-2 [HIGH RISK]: as the non-superuser owner the change-log trigger still appends an entry for the written row", async () => {
-      await newClient("client-trg-owner");
       const before = await logged("lab-a");
       const owner = connectAs(OWNER);
       await owner.db.insert(customer).values({
         labOrganizationId: "lab-a",
-        authOrganizationId: "client-trg-owner",
         name: "logged by the owner",
       });
       expect(await logged("lab-a")).toBe(before + 1);
     });
 
     it("REQ-RLS-3: as calibra_app with the organization set, the trigger appends the entry for the own laboratory", async () => {
-      await newClient("client-trg-app");
       const before = await logged("lab-a");
       const member = connectAs(MEMBER);
       await member.db.transaction(async (tx) => {
         await setTransactionOrganization(tx, "lab-a");
         await tx.insert(customer).values({
           labOrganizationId: "lab-a",
-          authOrganizationId: "client-trg-app",
           name: "logged by the app role",
         });
       });

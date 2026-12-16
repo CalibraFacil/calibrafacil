@@ -109,7 +109,6 @@ const mocks = vi.hoisted(() => {
           id: "member-1",
           role: "admin",
           organizationId: "org-1",
-          organizationType: "laboratory",
           userId: "user-1",
           activeUnitId: 10,
           activeUnitName: "Main Lab",
@@ -159,9 +158,6 @@ vi.mock("../../../middleware/permission", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../middleware/permission")>()),
   withLabPermission: mocks.withLabPermission,
   requireLabProtected: mocks.withLabPermission(),
-  requireOrgType: () => async (_c: unknown, next: () => Promise<void>) => {
-    await next();
-  },
 }));
 
 vi.mock("../../../lib/storage", () => ({

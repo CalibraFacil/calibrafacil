@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router'
-import { Building2Icon, DatabaseBackupIcon, LockIcon } from 'lucide-react'
+import { Building2Icon, DatabaseBackupIcon } from 'lucide-react'
 import { t } from '@lingui/core/macro'
 
 import { Button } from '@calibra-facil/ui/button'
@@ -18,33 +18,6 @@ export function DashboardOnboardingState() {
       >
         <Button onClick={() => navigate({ to: '/onboarding/organization' })}>
           {t`Criar laboratório`}
-        </Button>
-        <Button variant="ghost" onClick={() => navigate({ to: '/' })}>
-          {t`Voltar para o início`}
-        </Button>
-      </AuthStatusCard>
-    </AuthShell>
-  )
-}
-
-export function DashboardRestrictedState() {
-  const navigate = useNavigate()
-
-  return (
-    <AuthShell>
-      <AuthStatusCard
-        icon={LockIcon}
-        tone="warning"
-        title={t`Acesso restrito`}
-        description={t`Esta área é exclusiva para a equipe do laboratório. Se você é cliente, acompanhe suas calibrações pelo Portal do Cliente.`}
-      >
-        <Button
-          onClick={() => {
-            const host = window.location.hostname
-            window.location.href = `${window.location.protocol}//${host}:5174`
-          }}
-        >
-          {t`Acessar Portal do Cliente`}
         </Button>
         <Button variant="ghost" onClick={() => navigate({ to: '/' })}>
           {t`Voltar para o início`}

@@ -11,7 +11,6 @@ const LAB_SETUP_STATUSES = [
   "superseded",
   "user_invalid",
   "email_mismatch",
-  "organization_invalid",
   "membership_missing",
   "invitation_invalid",
 ] as const;

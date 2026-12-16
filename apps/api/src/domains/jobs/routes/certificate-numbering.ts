@@ -11,7 +11,6 @@ import {
 import { and, desc, eq } from "drizzle-orm";
 import {
   requireLabProtected,
-  requireOrgType,
   requirePermission,
   memberTimeZone,
   type AuthVariables,
@@ -39,7 +38,7 @@ mount(
   certificateNumberingRouter,
   PREFIX,
   certificateNumberingEndpoints.getProfile,
-  [...requireLabProtected, requireOrgType("LAB")],
+  [...requireLabProtected],
   async (c) => {
     const memberData = c.get("member");
 
@@ -113,11 +112,7 @@ mount(
   certificateNumberingRouter,
   PREFIX,
   certificateNumberingEndpoints.updateProfile,
-  [
-    ...requireLabProtected,
-    requireOrgType("LAB"),
-    requirePermission({ settings: ["update"] }),
-  ],
+  [...requireLabProtected, requirePermission({ settings: ["update"] })],
   async (c, { body: input }) => {
     const memberData = c.get("member");
     const session = c.get("session");
@@ -205,7 +200,6 @@ mount(
 certificateNumberingRouter.get(
   "/audit-log",
   ...requireLabProtected,
-  requireOrgType("LAB"),
   async (c) => {
     const memberData = c.get("member");
     requireUnitOperationalSettingsManager(memberData);

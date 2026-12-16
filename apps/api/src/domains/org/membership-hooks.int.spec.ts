@@ -22,10 +22,7 @@ import { createLabAccountSetupToken } from "@calibra-facil/auth/lab-access";
 import { truncateAll } from "../../../test/integration/db";
 import { asApplicationRole } from "../../../test/integration/application-role";
 import { seedOrg, type SeededOrg } from "../../../test/integration/seed";
-import {
-  seedLab,
-  signInWithMagicLink,
-} from "../../../test/integration/identity-fixtures";
+import { signInWithMagicLink } from "../../../test/integration/identity-fixtures";
 import { createApiApp } from "../../app";
 
 const WEB = "http://localhost:5173";
@@ -120,6 +117,24 @@ async function roleOf(memberId: string) {
     .from(member)
     .where(eq(member.id, memberId));
   return row?.role ?? null;
+}
+
+async function checkViolation(
+  run: () => PromiseLike<unknown>,
+): Promise<string> {
+  try {
+    await run();
+  } catch (error) {
+    let current: unknown = error;
+    for (let depth = 0; depth < 5; depth += 1) {
+      if (typeof current !== "object" || current === null) break;
+      const constraint: unknown = Reflect.get(current, "constraint_name");
+      if (typeof constraint === "string") return constraint;
+      current = Reflect.get(current, "cause");
+    }
+    throw error;
+  }
+  return "accepted";
 }
 
 describe("membership changes go through Better Auth hooks: guarded and audited", () => {
@@ -381,35 +396,51 @@ describe("membership changes go through Better Auth hooks: guarded and audited",
     expect(await events(other.orgId)).toEqual([]);
   });
 
-  it("a staff role cannot enter a customer organization, even through a pending invitation accepted on the lab surface", async () => {
+  it("the database refuses any member or invitation role outside the laboratory roles, the old portal role included", async () => {
     await seedOrg({ orgId: "lab-h", userId: "owner-h", role: "owner" });
-    await seedLab("client-h", "CLIENT");
-    await db.insert(user).values({
-      id: "customer",
-      name: "Customer",
-      email: "customer@client.test",
-    });
-    await db.insert(invitation).values({
-      id: "inv-staff-role",
-      organizationId: "client-h",
-      email: "customer@client.test",
-      role: "admin",
-      status: "pending",
-      expiresAt: FUTURE,
-      inviterId: "owner-h",
-    });
-    const cookie = await signedIn("customer@client.test");
+    await db.insert(user).values([
+      { id: "person-h", name: "Person", email: "person@lab-h.test" },
+      { id: "multi-h", name: "Multi", email: "multi@lab-h.test" },
+    ]);
 
-    const response = await call(
-      "/api/auth/lab/organization/accept-invitation",
-      cookie,
-      { body: { invitationId: "inv-staff-role" } },
-    );
+    for (const role of ["client_user", "owner,client_user", "superuser", ""]) {
+      expect(
+        await checkViolation(() =>
+          db.insert(member).values({
+            id: `m-${role}`,
+            organizationId: "lab-h",
+            userId: "person-h",
+            role,
+            createdAt: FUTURE,
+          }),
+        ),
+        role,
+      ).toBe("member_role_known");
+      expect(
+        await checkViolation(() =>
+          db.insert(invitation).values({
+            id: `inv-${role}`,
+            organizationId: "lab-h",
+            email: "person@lab-h.test",
+            role,
+            status: "pending",
+            expiresAt: FUTURE,
+            inviterId: "owner-h",
+          }),
+        ),
+        role,
+      ).toBe("invitation_role_known");
+    }
 
-    expect(response.status).toBe(403);
-    expect((await response.json()).message).toBe("client_organization_role");
+    await db.insert(member).values({
+      id: "m-multi",
+      organizationId: "lab-h",
+      userId: "multi-h",
+      role: "technician,operator",
+      createdAt: FUTURE,
+    });
     expect(
-      await db.select().from(member).where(eq(member.userId, "customer")),
+      await db.select().from(member).where(eq(member.userId, "person-h")),
     ).toEqual([]);
   });
 });

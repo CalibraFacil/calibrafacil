@@ -89,7 +89,7 @@ describe('organization-model', () => {
     expect(isEditableUnitAssignmentRole('unit_admin')).toBe(true)
     expect(isEditableUnitAssignmentRole('owner')).toBe(false)
     expect(getOrganizationRoleLabel('owner')).toBe('Proprietário')
-    expect(getOrganizationRoleLabel('client_user')).toBe('Cliente')
+    expect(getOrganizationRoleLabel('technician')).toBe('Técnico')
     expect(getUnitAssignmentRoleLabel('unit_admin')).toBe('Admin. da unidade')
   })
 

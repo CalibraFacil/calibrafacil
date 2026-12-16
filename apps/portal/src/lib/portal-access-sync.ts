@@ -1,6 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { PortalAccessesResponse } from "@calibra-facil/contracts/portal-client";
-import { PORTAL_ORG_KEY } from "@calibra-facil/shared/client-storage-keys";
+import { PORTAL_ACCESS_KEY } from "@calibra-facil/shared/client-storage-keys";
 
 import { parseAccessId } from "./portal-access-storage";
 import { portalPublicKeys } from "./portal-keys";
@@ -26,7 +26,7 @@ export function watchOtherTabAccess(
 ): () => void {
   const onStorage = (event: Event) => {
     if (!(event instanceof StorageEvent)) return;
-    if (event.key !== PORTAL_ORG_KEY) return;
+    if (event.key !== PORTAL_ACCESS_KEY) return;
     const accessId = parseAccessId(event.newValue);
     if (accessId === null) return;
     void (async () => {

@@ -23,30 +23,12 @@ import { seedApiKey, seedOrg } from "../../test/integration/seed";
 import { hardDeleteOrganizationAsPurge } from "../../test/integration/records-retention";
 import { withStatusRepair } from "../../test/integration/state-fixtures";
 
-async function seedClientOrg(clientOrgId: string): Promise<void> {
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: clientOrgId,
-      name: `Client ${clientOrgId}`,
-      slug: clientOrgId,
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
-      type: "CLIENT",
-      status: "ACTIVE",
-    }),
-  );
-}
-
-async function seedCustomer(params: {
-  labOrgId: string;
-  clientOrgId: string;
-}): Promise<number> {
-  await seedClientOrg(params.clientOrgId);
+async function seedCustomer(params: { labOrgId: string }): Promise<number> {
   const [row] = await db
     .insert(customer)
     .values({
       name: `Customer of ${params.labOrgId}`,
       labOrganizationId: params.labOrgId,
-      authOrganizationId: params.clientOrgId,
     })
     .returning({ id: customer.id });
   if (!row) throw new Error("seedCustomer: insert failed");
@@ -147,7 +129,6 @@ async function seedCertificateReleaseWithAudit(org: {
 }): Promise<{ releaseId: number; auditId: number }> {
   const customerId = await seedCustomer({
     labOrgId: org.orgId,
-    clientOrgId: `client-${org.orgId}`,
   });
   const assetTypeId = await seedAssetType(`at-${org.orgId}`);
   const assetId = await seedAsset({

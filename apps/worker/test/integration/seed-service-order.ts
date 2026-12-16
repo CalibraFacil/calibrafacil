@@ -43,7 +43,6 @@ export async function seedServiceOrder(params: {
       taxId: "98765432000155",
       phone: "+55 11 4002-8922",
       email: `${params.serviceOrderNumber.toLowerCase()}@cliente.test`,
-      authOrganizationId: params.organizationId,
       labOrganizationId: params.organizationId,
       createdAt: EPOCH,
     })

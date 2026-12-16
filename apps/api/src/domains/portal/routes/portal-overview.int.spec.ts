@@ -115,7 +115,7 @@ describe("GET /overview", () => {
     const ctx = await seedPortalContext();
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
 
     expect((await portalRouter.request("/overview")).status).toBe(403);
@@ -138,7 +138,7 @@ describe("GET /overview", () => {
     const ctx = await seedPortalContext();
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const today = labToday();
     const overdue = await seedPortalAsset({
@@ -199,7 +199,6 @@ describe("GET /overview", () => {
           organizationId: ctx.labOrgId,
           unitId: ctx.labUnitId,
           customerId: ctx.customerId,
-          authOrganizationId: ctx.clientOrgId,
           submittedBy: ctx.portalUserId,
           status,
         }),
@@ -208,7 +207,6 @@ describe("GET /overview", () => {
 
     const other = await seedPortalCustomer({
       labOrgId: ctx.labOrgId,
-      clientOrgId: "portal-client-b",
       portalUserId: "portal-user-b",
       customerName: "Customer B",
     });
@@ -265,7 +263,9 @@ describe("GET /overview", () => {
   });
 
   it("REQ-POV-3: a group's overview adds up its branches", async () => {
-    const ctx = await seedPortalContext({ clientOrgId: "portal-client-solo" });
+    const ctx = await seedPortalContext({
+      portalUserId: "portal-user-portal-client-solo",
+    });
     const group = await seedPortalGroup({
       labOrgId: ctx.labOrgId,
       branches: [{ name: "Norte" }, { name: "Sul" }],
@@ -292,7 +292,7 @@ describe("GET /overview", () => {
     });
     loginAsPortal({
       userId: group.groupUserId,
-      organizationId: group.groupOrgId,
+      accessId: group.accessId,
     });
 
     const body = await getOverview();

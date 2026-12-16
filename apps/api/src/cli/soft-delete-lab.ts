@@ -52,8 +52,6 @@ async function main() {
     case "already_deleted":
       console.log(`Laboratory "${lab.name}" (${slug}) was already deleted.`);
       return;
-    case "not_lab":
-      fail(`"${slug}" is not a laboratory organization.`);
     case "not_found":
       fail(`No organization has the slug "${slug}".`);
   }

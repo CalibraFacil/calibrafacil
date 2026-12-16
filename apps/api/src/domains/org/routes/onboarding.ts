@@ -3,7 +3,6 @@ import { onboardingEndpoints } from "@calibra-facil/contracts";
 
 import {
   requireLabProtected,
-  requireOrgType,
   type AuthVariables,
 } from "../../../middleware/permission";
 import { getActivationChecklist } from "../activation-checklist";
@@ -19,7 +18,7 @@ mount(
   onboardingRouter,
   PREFIX,
   onboardingEndpoints.getChecklist,
-  [...requireLabProtected, requireOrgType("LAB")],
+  [...requireLabProtected],
   async (c) => {
     const member = c.get("member");
 

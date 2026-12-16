@@ -32,7 +32,6 @@ export type LocalCustomersListData = {
       overdueBalanceCents: number;
       overdueBalanceFlag: boolean;
     };
-    authOrganizationId: string | null;
     createdAt: string;
     updatedAt: string;
     syncState: string;
@@ -263,7 +262,6 @@ function toLocalCustomer(row: LocalCustomerListRow): LocalCustomer {
       overdueBalanceCents: 0,
       overdueBalanceFlag: false,
     },
-    authOrganizationId: null,
     createdAt: row.updated_at,
     updatedAt: row.updated_at,
     syncState: row.sync_state,

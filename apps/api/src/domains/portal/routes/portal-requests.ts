@@ -21,7 +21,7 @@ import { notify } from "@calibra-facil/notifications";
 import { invalid, notFound } from "../../../lib/domain-errors";
 import { and, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
-  requirePermission,
+  requirePortalPermission,
   requirePortalProtected,
   type AuthVariables,
 } from "../../../middleware/permission";
@@ -86,7 +86,7 @@ mount(
   portalRequestsRouter,
   PREFIX,
   portalRequestEndpoints.list,
-  [...requirePortalProtected, requirePermission({ request: ["read"] })],
+  [...requirePortalProtected, requirePortalPermission({ request: ["read"] })],
   async (c, { query: filters }) => {
     const portalLabScope = await requirePortalLabScope(c);
     const { page, limit, status, query } = filters;
@@ -183,7 +183,7 @@ mount(
   portalRequestsRouter,
   PREFIX,
   portalRequestEndpoints.get,
-  [...requirePortalProtected, requirePermission({ request: ["read"] })],
+  [...requirePortalProtected, requirePortalPermission({ request: ["read"] })],
   async (c, { params }) => {
     const portalLabScope = await requirePortalLabScope(c);
     const requestCondition = isRecordPublicId(params.id)
@@ -265,7 +265,7 @@ mount(
 portalRequestsRouter.post(
   "/",
   ...requirePortalProtected,
-  requirePermission({ request: ["create"] }),
+  requirePortalPermission({ request: ["create"] }),
   zValidator("json", CreateCalibrationRequestSchema),
   async (c) => {
     const portalLabScope = await requirePortalLabScope(c);
@@ -370,7 +370,6 @@ portalRequestsRouter.post(
         const createdRequest = await submitCalibrationRequest(ctx, {
           unitId: unitIds[0]!,
           customerId: linkedCustomer.id,
-          authOrganizationId: null,
           assetIds: input.assetIds,
           observations: input.observations,
           requestedDueDate,
@@ -414,7 +413,7 @@ mount(
   portalRequestsRouter,
   PREFIX,
   portalRequestEndpoints.createBatch,
-  [...requirePortalProtected, requirePermission({ request: ["create"] })],
+  [...requirePortalProtected, requirePortalPermission({ request: ["create"] })],
   async (c, { body }) => {
     const portalLabScope = await requirePortalLabScope(c);
     const input = body;
@@ -540,7 +539,6 @@ mount(
           const createdRequest = await submitCalibrationRequest(ctx, {
             unitId: group.unitId,
             customerId: group.customerId,
-            authOrganizationId: null,
             assetIds: group.assetIds,
             observations: input.observations,
             requestedDueDate,

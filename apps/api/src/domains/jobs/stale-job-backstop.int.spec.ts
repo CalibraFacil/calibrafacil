@@ -51,7 +51,6 @@ async function seedJob(
     .values({
       name: `Cliente ${params.jobNumber}`,
       taxId: "11111111000111",
-      authOrganizationId: org.orgId,
       labOrganizationId: org.orgId,
       createdAt: EPOCH,
     })

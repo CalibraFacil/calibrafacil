@@ -37,10 +37,6 @@ export const calibrationRequest = pgTable(
     customerId: integer("customer_id")
       .notNull()
       .references(() => customer.id, { onDelete: "restrict" }),
-    authOrganizationId: text("auth_organization_id").references(
-      () => organization.id,
-      { onDelete: "restrict" },
-    ),
     status: text("status")
       .$type<CalibrationRequestStatus>()
       .default("PENDING")
@@ -97,7 +93,6 @@ export const calibrationRequest = pgTable(
     index("calibration_request_unit_id_idx").on(table.unitId),
     index("calibration_request_org_id_idx").on(table.organizationId),
     index("calibration_request_customer_id_idx").on(table.customerId),
-    index("calibration_request_auth_org_id_idx").on(table.authOrganizationId),
     index("calibration_request_status_idx").on(table.status),
     index("calibration_request_submitted_at_idx").on(table.submittedAt),
     unique("calibration_request_id_org_uidx").on(

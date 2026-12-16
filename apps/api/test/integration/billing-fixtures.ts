@@ -3,7 +3,6 @@ import {
   asset,
   assetType,
   customer,
-  organization,
   service,
   serviceOrder,
   serviceOrderCertificateLink,
@@ -12,8 +11,6 @@ import { insertJobs } from "./job-fixtures";
 import { organizationOf } from "./organization-of";
 import { seedOrg } from "./seed";
 import { withStatusRepair } from "./state-fixtures";
-
-const NOW = new Date("2026-01-01T00:00:00.000Z");
 
 export const SERVICE_PRICE_CENTS = 15_000;
 
@@ -24,22 +21,10 @@ export async function seedBillingLab(
   role: "owner" | "admin" | "technician" | "operator" | "member" = "admin",
 ) {
   const org = await seedOrg({ orgId, role });
-  const clientOrgId = `client-${orgId}`;
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: clientOrgId,
-      name: `Client ${clientOrgId}`,
-      slug: clientOrgId,
-      type: "CLIENT",
-      status: "ACTIVE",
-      createdAt: NOW,
-    }),
-  );
   const [customerRow] = await db
     .insert(customer)
     .values({
       name: `Customer ${orgId}`,
-      authOrganizationId: clientOrgId,
       labOrganizationId: orgId,
       taxId: "12345678000190",
       email: `financeiro@${orgId}.test`,
@@ -79,7 +64,6 @@ export async function seedBillingLab(
     throw new Error("seedBillingLab: insert failed");
   return {
     ...org,
-    clientOrgId,
     customerId: customerRow.id,
     assetTypeId: typeRow.id,
     assetId: assetRow.id,

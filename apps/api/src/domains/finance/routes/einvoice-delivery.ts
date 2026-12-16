@@ -27,7 +27,6 @@ import {
   memberTimeZone,
   readLabSession,
   requireLabProtected,
-  requireOrgType,
   requireRole,
   type AuthVariables,
   type MemberData,
@@ -111,11 +110,7 @@ export const einvoiceDeliveryRouter = createRouter<Bindings>();
 export const financeDocumentDeliveryRouter = createRouter<Bindings>();
 export const financeCreditNoteDeliveryRouter = createRouter<Bindings>();
 
-const adminOnly = [
-  ...requireLabProtected,
-  requireOrgType("LAB"),
-  requireRole(["admin", "owner"]),
-];
+const adminOnly = [...requireLabProtected, requireRole(["admin", "owner"])];
 
 function onlyDto<T>(dtos: T[]): T {
   const [dto] = dtos;

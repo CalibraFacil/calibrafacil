@@ -133,7 +133,6 @@ describe("GET /api/portal/assets/:id/interval-insight — real DB + portal middl
     const assetTypeId = await ensureAssetType();
     const ctx = await seedPortalContext({
       labOrgId: "lab-1",
-      clientOrgId: "client-a",
       portalUserId: "user-a",
       customerName: "Customer A",
     });
@@ -164,7 +163,7 @@ describe("GET /api/portal/assets/:id/interval-insight — real DB + portal middl
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const res = await get(assetId);
     expect(res.status).toBe(200);
@@ -179,7 +178,6 @@ describe("GET /api/portal/assets/:id/interval-insight — real DB + portal middl
     const assetTypeId = await ensureAssetType();
     const ctx = await seedPortalContext({
       labOrgId: "lab-1",
-      clientOrgId: "client-a",
       portalUserId: "user-a",
       customerName: "Customer A",
     });
@@ -231,7 +229,7 @@ describe("GET /api/portal/assets/:id/interval-insight — real DB + portal middl
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const body = await (await get(targetId)).json();
     expect(body.classification).toBe("STABLE");
@@ -242,13 +240,11 @@ describe("GET /api/portal/assets/:id/interval-insight — real DB + portal middl
     const assetTypeId = await ensureAssetType();
     const ctxA = await seedPortalContext({
       labOrgId: "lab-1",
-      clientOrgId: "client-a",
       portalUserId: "user-a",
       customerName: "Customer A",
     });
     const customerBId = await seedPortalCustomer({
       labOrgId: ctxA.labOrgId,
-      clientOrgId: "client-b",
       portalUserId: "user-b",
       customerName: "Customer B",
     });
@@ -300,7 +296,7 @@ describe("GET /api/portal/assets/:id/interval-insight — real DB + portal middl
 
     loginAsPortal({
       userId: ctxA.portalUserId,
-      organizationId: ctxA.clientOrgId,
+      accessId: ctxA.accessId,
     });
     const body = await (await get(targetId)).json();
     expect(body.classification).toBe("INSUFFICIENT_DATA");
@@ -310,7 +306,6 @@ describe("GET /api/portal/assets/:id/interval-insight — real DB + portal middl
     const assetTypeId = await ensureAssetType();
     const ctx = await seedPortalContext({
       labOrgId: "lab-1",
-      clientOrgId: "client-a",
       portalUserId: "user-a",
       customerName: "Customer A",
     });
@@ -363,7 +358,7 @@ describe("GET /api/portal/assets/:id/interval-insight — real DB + portal middl
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const body = await (await get(targetId)).json();
     expect(body.classification).toBe("INSUFFICIENT_DATA");
@@ -373,7 +368,6 @@ describe("GET /api/portal/assets/:id/interval-insight — real DB + portal middl
     const assetTypeId = await ensureAssetType();
     const ctx = await seedPortalContext({
       labOrgId: "lab-1",
-      clientOrgId: "client-a",
       portalUserId: "user-a",
       customerName: "Customer A",
     });
@@ -385,7 +379,7 @@ describe("GET /api/portal/assets/:id/interval-insight — real DB + portal middl
     });
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const res = await get(assetId);
     expect(res.status).toBe(200);
@@ -396,7 +390,6 @@ describe("GET /api/portal/assets/:id/interval-insight — real DB + portal middl
     const assetTypeId = await ensureAssetType();
     const ctx = await seedPortalContext({
       labOrgId: "lab-1",
-      clientOrgId: "client-a",
       portalUserId: "user-a",
       customerName: "Customer A",
     });
@@ -409,7 +402,7 @@ describe("GET /api/portal/assets/:id/interval-insight — real DB + portal middl
     });
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const body = await (await get(assetId)).json();
     expect(body.classification).toBe("INSUFFICIENT_DATA");
@@ -420,13 +413,11 @@ describe("GET /api/portal/assets/:id/interval-insight — real DB + portal middl
     const assetTypeId = await ensureAssetType();
     const ctxA = await seedPortalContext({
       labOrgId: "lab-1",
-      clientOrgId: "client-a",
       portalUserId: "user-a",
       customerName: "Customer A",
     });
     const customerBId = await seedPortalCustomer({
       labOrgId: ctxA.labOrgId,
-      clientOrgId: "client-b",
       portalUserId: "user-b",
       customerName: "Customer B",
     });
@@ -438,7 +429,7 @@ describe("GET /api/portal/assets/:id/interval-insight — real DB + portal middl
     });
     loginAsPortal({
       userId: ctxA.portalUserId,
-      organizationId: ctxA.clientOrgId,
+      accessId: ctxA.accessId,
     });
     expect((await get(bAssetId)).status).toBe(404);
   });
@@ -452,7 +443,6 @@ describe("GET /api/portal/assets/:id/interval-insight — real DB + portal middl
     const assetTypeId = await ensureAssetType();
     const ctx = await seedPortalContext({
       labOrgId: "lab-1",
-      clientOrgId: "client-a",
       portalUserId: "user-a",
       customerName: "Customer A",
     });
@@ -483,7 +473,7 @@ describe("GET /api/portal/assets/:id/interval-insight — real DB + portal middl
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const res = await getReport(assetId);
     expect(res.status).toBe(200);
@@ -500,13 +490,11 @@ describe("GET /api/portal/assets/:id/interval-insight — real DB + portal middl
     const assetTypeId = await ensureAssetType();
     const ctxA = await seedPortalContext({
       labOrgId: "lab-1",
-      clientOrgId: "client-a",
       portalUserId: "user-a",
       customerName: "Customer A",
     });
     const customerBId = await seedPortalCustomer({
       labOrgId: ctxA.labOrgId,
-      clientOrgId: "client-b",
       portalUserId: "user-b",
       customerName: "Customer B",
     });
@@ -518,7 +506,7 @@ describe("GET /api/portal/assets/:id/interval-insight — real DB + portal middl
     });
     loginAsPortal({
       userId: ctxA.portalUserId,
-      organizationId: ctxA.clientOrgId,
+      accessId: ctxA.accessId,
     });
     expect((await getReport(bAssetId)).status).toBe(404);
   });

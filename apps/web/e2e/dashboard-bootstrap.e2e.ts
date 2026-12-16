@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 
 import {
-  clientOrganization,
   expectRequestPayload,
   labOrganization,
   mockDashboardOrganizations,
@@ -10,7 +9,7 @@ import {
 } from './helpers'
 
 test.describe('dashboard bootstrap', () => {
-  test('restores the stored LAB organization before rendering child routes', async ({
+  test('restores the stored laboratory before rendering child routes', async ({
     page,
   }) => {
     const labOne = labOrganization({
@@ -27,7 +26,7 @@ test.describe('dashboard bootstrap', () => {
 
     await mockLabSession(page)
     await mockDashboardOrganizations(page, {
-      organizations: [clientOrganization(), labOne, labTwo],
+      organizations: [labOne, labTwo],
       activeOrganization: labOne,
     })
     await routeJson(page, '**/api/auth/lab/organization/set-active*', {

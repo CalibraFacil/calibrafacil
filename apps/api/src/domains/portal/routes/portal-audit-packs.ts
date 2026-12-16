@@ -9,7 +9,7 @@ import {
 } from "@calibra-facil/contracts/portal-client";
 import { eq, and, inArray, desc, isNull, isNotNull, sql } from "drizzle-orm";
 import {
-  requirePermission,
+  requirePortalPermission,
   requirePortalProtected,
   type AuthVariables,
 } from "../../../middleware/permission";
@@ -45,7 +45,10 @@ mount(
   portalAuditPacksRouter,
   PREFIX,
   portalAuditPackEndpoints.request,
-  [...requirePortalProtected, requirePermission({ certificate: ["read"] })],
+  [
+    ...requirePortalProtected,
+    requirePortalPermission({ certificate: ["read"] }),
+  ],
   async (c, { body }) => {
     const session = c.get("session");
     const portalLabScope = await requirePortalLabScope(c);

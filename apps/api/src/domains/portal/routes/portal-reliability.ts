@@ -19,7 +19,7 @@ import {
 import { eq, and, inArray, desc, isNull, gte, sql } from "drizzle-orm";
 import { ASSET_OOT_EVENT_MACHINE } from "@calibra-facil/schemas/machines";
 import {
-  requirePermission,
+  requirePortalPermission,
   requirePortalProtected,
   type AuthVariables,
 } from "../../../middleware/permission";
@@ -45,7 +45,7 @@ mount(
   portalReliabilityRouter,
   PREFIX,
   portalReliabilityEndpoints.fleetAnalytics,
-  [...requirePortalProtected, requirePermission({ equipment: ["read"] })],
+  [...requirePortalProtected, requirePortalPermission({ equipment: ["read"] })],
   async (c, { query }) => {
     const portalLabScope = await requirePortalLabScope(c);
     const { periodMonths, bucket, assetTypeId, unitId } = query;
@@ -115,7 +115,7 @@ mount(
   portalReliabilityRouter,
   PREFIX,
   portalReliabilityEndpoints.ootEvents,
-  [...requirePortalProtected, requirePermission({ equipment: ["read"] })],
+  [...requirePortalProtected, requirePortalPermission({ equipment: ["read"] })],
   async (c, { query }) => {
     const portalLabScope = await requirePortalLabScope(c);
     const { status, unitId } = query;
@@ -189,7 +189,10 @@ mount(
   portalReliabilityRouter,
   PREFIX,
   portalReliabilityEndpoints.assessOotEvent,
-  [...requirePortalProtected, requirePermission({ equipment: ["update"] })],
+  [
+    ...requirePortalProtected,
+    requirePortalPermission({ equipment: ["update"] }),
+  ],
   async (c, { params, body }) => {
     const session = c.get("session");
     const portalLabScope = await requirePortalLabScope(c);

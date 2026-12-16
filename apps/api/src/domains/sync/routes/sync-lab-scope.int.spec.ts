@@ -655,7 +655,6 @@ describe("REQ-18I-LOG: the change-log triggers under calibra_app", () => {
         .insert(customer)
         .values({
           name: "Cliente novo",
-          authOrganizationId: await clientOrganizationFor(),
           labOrganizationId: A,
         })
         .returning({ id: customer.id });
@@ -705,7 +704,6 @@ describe("REQ-18I-LOG: the change-log triggers under calibra_app", () => {
       await setTransactionOrganization(tx, A);
       await tx.insert(customer).values({
         name: "Intruso",
-        authOrganizationId: await clientOrganizationFor(),
         labOrganizationId: B,
       });
     });
@@ -734,18 +732,6 @@ describe("REQ-18I-LOG: the change-log triggers under calibra_app", () => {
     ).toEqual([]);
   });
 });
-
-let clientCounter = 0;
-
-async function clientOrganizationFor(): Promise<string> {
-  clientCounter += 1;
-  const id = `client-ls-${clientCounter}-${Math.random().toString(36).slice(2, 7)}`;
-  await db.execute(
-    sql`insert into organization (id, name, slug, type, status, created_at)
-        values (${id}, ${`Client ${id}`}, ${id}, 'CLIENT', 'ACTIVE', now())`,
-  );
-  return id;
-}
 
 describe("REQ-18I-ATT: attachments stay in the laboratory's partition", () => {
   const R2_ENV = {

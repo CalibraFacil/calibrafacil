@@ -182,7 +182,6 @@ export const ListCustomersQuerySchema = z.object({
 
 export const CreatePortalInvitationSchema = z.object({
   email: z.string().email(uiText("Email invalido")),
-  role: z.enum(["client_user"]).default("client_user"),
 });
 
 export const QualificationStatusSchema = z.enum([

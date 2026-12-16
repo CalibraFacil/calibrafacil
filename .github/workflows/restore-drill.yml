@@ -94,7 +94,6 @@ jobs:
           cd apps/api
           APP_URL=http://app.localhost \
             BETTER_AUTH_SECRET=drill-secret-drill-secret-drill-secret-0123 \
-            PORTAL_SERVICE_USER_ID=portal-service \
             bun src/cli/create-lab.ts --name "Laboratório Drill" --email drill@example.com --no-email
 
       - name: Back up, restore and verify

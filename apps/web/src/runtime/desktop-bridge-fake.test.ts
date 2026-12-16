@@ -16,7 +16,6 @@ const organization: OrganizationFixture = {
   id: 'lab-1',
   name: 'Laboratório Central',
   slug: 'lab-1',
-  type: 'LAB',
   members: [{ role: 'admin' }],
 }
 

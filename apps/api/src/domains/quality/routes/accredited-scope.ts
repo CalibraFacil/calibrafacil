@@ -15,7 +15,6 @@ import { accreditationNumberText, unitKind } from "@calibra-facil/shared";
 import { accreditationBodyName } from "@calibra-facil/shared/accreditation";
 import {
   requireLabProtected,
-  requireOrgType,
   requirePermission,
   memberTimeZone,
   type AuthVariables,
@@ -215,7 +214,7 @@ export const accreditedScopeRouter = createRouter<{
   Variables: AuthVariables;
 }>();
 
-const labMiddleware = [...requireLabProtected, requireOrgType("LAB")];
+const labMiddleware = [...requireLabProtected];
 
 mount(
   accreditedScopeRouter,

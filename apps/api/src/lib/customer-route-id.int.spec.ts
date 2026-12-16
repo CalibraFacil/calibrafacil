@@ -90,14 +90,11 @@ describe("resolveCustomerRouteId", () => {
       labOrganizationId: "lab-a",
       name: "Cliente 0001",
     });
-    const [any] = await db
-      .select({ authOrganizationId: customer.authOrganizationId })
-      .from(customer);
+    const [any] = await db.select({ id: customer.id }).from(customer);
     if (!any) throw new Error("seed failed");
     await db.insert(customer).values(
       Array.from({ length: 500 }, (_, index) => ({
         name: `Cliente ${String(index + 2).padStart(4, "0")}`,
-        authOrganizationId: any.authOrganizationId,
         labOrganizationId: "lab-a",
       })),
     );

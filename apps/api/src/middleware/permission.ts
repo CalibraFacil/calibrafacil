@@ -1,4 +1,8 @@
-import { roleNameFromUnknown, roles } from "@calibra-facil/auth/access";
+import {
+  portalPermissions,
+  roleNameFromUnknown,
+  roles,
+} from "@calibra-facil/auth/access";
 import { createMiddleware } from "hono/factory";
 import { HTTPException } from "hono/http-exception";
 import {
@@ -60,7 +64,6 @@ export interface MemberData {
   id: string;
   role: RoleName;
   organizationId: string;
-  organizationType: OrgType;
   timeZone?: string;
   userId: string;
   activeUnitId: number | null;
@@ -169,14 +172,6 @@ function requireSessionData(value: unknown): SessionData {
   return value;
 }
 
-function isOrgType(value: unknown): value is OrgType {
-  return value === "LAB" || value === "CLIENT";
-}
-
-function orgTypeFromUnknown(value: unknown): OrgType {
-  return isOrgType(value) ? value : "LAB";
-}
-
 function getRequestLabAuth(c: {
   get: (key: string) => unknown;
   set: (key: string, value: unknown) => void;
@@ -263,8 +258,6 @@ export function hasPermissionLocally(
         return roles.technician.authorize(permissions).success;
       case "operator":
         return roles.operator.authorize(permissions).success;
-      case "client_user":
-        return roles.client_user.authorize(permissions).success;
       case "member":
         return roles.member.authorize(permissions).success;
     }
@@ -447,8 +440,6 @@ export const requireAuth = createMiddleware<{ Variables: AuthVariables }>(
   },
 );
 
-export type OrgType = "LAB" | "CLIENT";
-
 const requireOrganization = createMiddleware<{
   Variables: AuthVariables;
 }>(async (c, next) => {
@@ -477,7 +468,6 @@ const requireOrganization = createMiddleware<{
       .select({
         memberId: memberTable.id,
         memberRole: memberTable.role,
-        orgType: organizationTable.type,
         orgStatus: organizationTable.status,
         orgTimeZone: organizationTable.timeZone,
       })
@@ -509,33 +499,20 @@ const requireOrganization = createMiddleware<{
     });
   }
 
-  const orgType = orgTypeFromUnknown(memberInfo.orgType);
   const memberRole = roleNameFromUnknown(memberInfo.memberRole);
 
-  const unitScope =
-    orgType === "LAB"
-      ? await resolveMemberUnitScope({
-          organizationId: activeOrgId,
-          memberId: memberInfo.memberId,
-          memberRole,
-          userId,
-          requestedScope: c.req.header("x-active-unit-id") ?? null,
-        })
-      : {
-          activeUnitId: null,
-          activeUnitName: null,
-          accessibleUnitIds: [],
-          accessibleUnits: [],
-          selectedUnitScope: "unit" as const,
-          canAccessAllUnits: false,
-          unitRole: null,
-        };
+  const unitScope = await resolveMemberUnitScope({
+    organizationId: activeOrgId,
+    memberId: memberInfo.memberId,
+    memberRole,
+    userId,
+    requestedScope: c.req.header("x-active-unit-id") ?? null,
+  });
 
   c.set("member", {
     id: memberInfo.memberId,
     role: memberRole,
     organizationId: activeOrgId,
-    organizationType: orgType,
     timeZone: resolveLabTimeZone(memberInfo.orgTimeZone),
     userId: userId,
     activeUnitId: unitScope.activeUnitId,
@@ -556,19 +533,20 @@ export function requirePermission(permissions: PermissionCheck) {
   return createMiddleware<{ Variables: AuthVariables }>(async (c, next) => {
     const permStartedAt = performance.now();
     const member = c.get("member");
-    const role: RoleName | null = member
-      ? getEffectivePermissionRole(member, permissions)
-      : c.get("portalAccess")
-        ? "client_user"
-        : null;
 
-    if (!role || !hasPermissionLocally(role, permissions)) {
+    if (
+      !member ||
+      !hasPermissionLocally(
+        getEffectivePermissionRole(member, permissions),
+        permissions,
+      )
+    ) {
       throw new HTTPException(403, {
         message: "Insufficient permissions",
       });
     }
 
-    addServerTiming(c, "perm", permStartedAt, `${c.get("authSource")}-local`);
+    addServerTiming(c, "perm", permStartedAt, "lab-local");
 
     try {
       await next();
@@ -592,17 +570,35 @@ export function requireRole(allowedRoles: RoleName[]) {
   });
 }
 
-export function requireOrgType(allowedType: OrgType) {
-  return createMiddleware<{ Variables: AuthVariables }>(async (c, next) => {
-    const member = c.get("member");
+function hasPortalPermission(permissions: PermissionCheck) {
+  try {
+    return portalPermissions.authorize(permissions).success;
+  } catch {
+    return false;
+  }
+}
 
-    if (member.organizationType !== allowedType) {
+export function requirePortalPermission(permissions: PermissionCheck) {
+  return createMiddleware<{ Variables: AuthVariables }>(async (c, next) => {
+    const permStartedAt = performance.now();
+
+    if (
+      c.get("authSource") !== "portal" ||
+      !c.get("portalAccess") ||
+      !hasPortalPermission(permissions)
+    ) {
       throw new HTTPException(403, {
-        message: `This action requires a ${allowedType} organization`,
+        message: "Insufficient permissions",
       });
     }
 
-    await next();
+    addServerTiming(c, "perm", permStartedAt, "portal-local");
+
+    try {
+      await next();
+    } finally {
+      applyServerTimingHeader(c);
+    }
   });
 }
 
@@ -644,9 +640,5 @@ export function withPermission(permissions: PermissionCheck) {
 }
 
 export function withLabPermission(permissions: PermissionCheck) {
-  return [
-    ...requireLabProtected,
-    requireOrgType("LAB"),
-    requirePermission(permissions),
-  ] as const;
+  return [...requireLabProtected, requirePermission(permissions)] as const;
 }

@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 
 import {
-  clientOrganization,
   labOrganization,
   mockDashboardOrganizations,
   mockLabSession,
@@ -19,7 +18,7 @@ test('touch-drag starting on a drawer link scrolls without closing the drawer', 
   const lab = labOrganization()
   await mockLabSession(page)
   await mockDashboardOrganizations(page, {
-    organizations: [clientOrganization(), lab],
+    organizations: [lab],
     activeOrganization: lab,
   })
 

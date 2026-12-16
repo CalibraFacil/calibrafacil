@@ -90,10 +90,8 @@ describe('assetPrimaryCommand (the legal next command per role)', () => {
     })
   })
 
-  it('offers no command the client portal role cannot run', () => {
-    const primary = primaryFor('client_user')
-    expect(primary?.id).not.toBe('new-service-order')
-    expect(primary?.id).not.toBe('new-calibration')
+  it('never offers a member a calibration it cannot open', () => {
+    expect(primaryFor('member')?.id).not.toBe('new-calibration')
   })
 })
 

@@ -60,15 +60,13 @@ describe("identity as calibra_app (P2-18j)", () => {
     await truncateAll();
   });
 
-  it("REQ-18J-AUTH-1 [HIGH RISK]: a magic-link sign-in lands on the oldest LAB membership, never on a client organization, and is audited", async () => {
+  it("REQ-18J-AUTH-1 [HIGH RISK]: a magic-link sign-in lands on the oldest live laboratory membership and is audited", async () => {
     const person = await seedUser("person");
     const inviter = await seedUser("someone");
-    await seedLab("client-oldest", "CLIENT");
     await seedLab("lab-newer");
     await seedLab("lab-older");
-    await seedLab("lab-deleted", "LAB", new Date("2025-12-01T00:00:00.000Z"));
+    await seedLab("lab-deleted", new Date("2025-12-01T00:00:00.000Z"));
     void inviter;
-    await seedMember("client-oldest", person.id, new Date("2020-01-01"));
     await seedMember("lab-deleted", person.id, new Date("2020-06-01"));
     await seedMember("lab-older", person.id, new Date("2021-01-01"));
     await seedMember("lab-newer", person.id, new Date("2022-01-01"));
@@ -84,15 +82,8 @@ describe("identity as calibra_app (P2-18j)", () => {
       .where(eq(platformEventLog.action, "auth.session_created"));
     expect(audit?.targetUserId).toBe(person.id);
     expect(
-      await asApplicationRole(() =>
-        findDefaultActiveOrganizationId(person.id, "LAB"),
-      ),
+      await asApplicationRole(() => findDefaultActiveOrganizationId(person.id)),
     ).toBe("lab-older");
-    expect(
-      await asApplicationRole(() =>
-        findDefaultActiveOrganizationId(person.id, "CLIENT"),
-      ),
-    ).toBe("client-oldest");
   });
 
   it("REQ-18J-AUTH-2 [HIGH RISK]: lab switching works through the real organization plugin; a laboratory the person is not in is refused", async () => {
@@ -139,7 +130,7 @@ describe("identity as calibra_app (P2-18j)", () => {
     const guest = await seedUser("guest");
     const inviter = await seedUser("inviter");
     await seedLab("lab-live");
-    await seedLab("lab-gone", "LAB", new Date("2025-12-01T00:00:00.000Z"));
+    await seedLab("lab-gone", new Date("2025-12-01T00:00:00.000Z"));
     await seedMember("lab-live", member1.id, NOW);
     await db.insert(invitation).values({
       id: "inv-live",
@@ -318,7 +309,6 @@ describe("identity as calibra_app (P2-18j)", () => {
       .select()
       .from(organization)
       .where(eq(organization.id, provisioned.organization.id));
-    expect(org?.type).toBe("LAB");
     expect(org?.slug).toBe("laboratorio-provisionado");
     const members = await db
       .select()
@@ -344,7 +334,6 @@ describe("identity as calibra_app (P2-18j)", () => {
     await db.insert(customer).values({
       name: "Cliente A",
       taxId: "11111111000111",
-      authOrganizationId: labA.orgId,
       labOrganizationId: labA.orgId,
     });
 

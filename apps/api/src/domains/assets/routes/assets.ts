@@ -17,7 +17,6 @@ import {
   type AssetTypeFieldDefinition,
 } from "@calibra-facil/db/schema";
 import type { MeasurementUnit } from "@calibra-facil/shared";
-import type { OrgDb } from "@calibra-facil/db/for-org";
 import {
   eq,
   ilike,
@@ -45,7 +44,7 @@ import {
   denormalizeAssetSpecificationsForResponse,
   normalizeAssetSpecificationsFromInput,
 } from "../asset-measurement";
-import { forbidden, invalid, notFound } from "../../../lib/domain-errors";
+import { invalid, notFound } from "../../../lib/domain-errors";
 import {
   assertAssetTagFree,
   createLabAsset,
@@ -63,9 +62,7 @@ const CommandPaletteAssetSearchQuerySchema = z.object({
 });
 
 function getAssetScopeCondition(member: MemberData) {
-  return member.organizationType === "LAB"
-    ? buildUnitScopeCondition(asset.unitId, member)
-    : undefined;
+  return buildUnitScopeCondition(asset.unitId, member);
 }
 
 function serializeAssetForResponse<
@@ -109,9 +106,7 @@ async function resolveAssetRouteId(
       .where(
         and(
           or(...directConditions)!,
-          member.organizationType === "LAB"
-            ? eq(customer.labOrganizationId, member.organizationId)
-            : undefined,
+          eq(customer.labOrganizationId, member.organizationId),
           getAssetScopeCondition(member),
           isNull(asset.deletedAt),
         ),
@@ -133,9 +128,7 @@ async function resolveAssetRouteId(
       .innerJoin(customer, eq(asset.customerId, customer.id))
       .where(
         and(
-          member.organizationType === "LAB"
-            ? eq(customer.labOrganizationId, member.organizationId)
-            : undefined,
+          eq(customer.labOrganizationId, member.organizationId),
           getAssetScopeCondition(member),
           isNull(asset.deletedAt),
         ),
@@ -159,23 +152,6 @@ async function requireAssetId(
   const id = await resolveAssetRouteId(identifier, member);
   if (id === null) throw invalid("invalid_request", message);
   return id;
-}
-
-async function requireClientCustomerLink(
-  o: Pick<OrgDb, "select">,
-  member: MemberData,
-  assetCustomerId: number,
-): Promise<number | null> {
-  if (member.organizationType !== "CLIENT") return null;
-  const [linkedCustomer] = await o
-    .select({ id: customer.id })
-    .from(customer)
-    .where(eq(customer.authOrganizationId, member.organizationId))
-    .limit(1);
-  if (!linkedCustomer || linkedCustomer.id !== assetCustomerId) {
-    throw forbidden("forbidden", "Acesso negado");
-  }
-  return linkedCustomer.id;
 }
 
 const PREFIX = "/api/assets";
@@ -287,22 +263,7 @@ mount(
         conditions.push(assetScopeCondition);
       }
 
-      if (member.organizationType === "CLIENT") {
-        const [linkedCustomer] = await o
-          .select()
-          .from(customer)
-          .where(eq(customer.authOrganizationId, member.organizationId))
-          .limit(1);
-
-        if (!linkedCustomer) {
-          return {
-            data: [],
-            pagination: { page, limit, total: 0, totalPages: 0 },
-          };
-        }
-
-        conditions.push(eq(asset.customerId, linkedCustomer.id));
-      } else if (customerId) {
+      if (customerId) {
         conditions.push(eq(asset.customerId, customerId));
       }
 
@@ -407,9 +368,7 @@ assetsRouter.get(
         .where(
           and(
             eq(asset.id, id),
-            member.organizationType === "LAB"
-              ? eq(customer.labOrganizationId, member.organizationId)
-              : undefined,
+            eq(customer.labOrganizationId, member.organizationId),
             getAssetScopeCondition(member),
             isNull(asset.deletedAt),
           ),
@@ -419,8 +378,6 @@ assetsRouter.get(
       if (!foundAsset) {
         throw notFound("asset_not_found", "Ativo não encontrado");
       }
-
-      await requireClientCustomerLink(o, member, foundAsset.customerId);
 
       return c.json({
         id: foundAsset.id,
@@ -589,8 +546,6 @@ mount(assetsRouter, PREFIX, assetEndpoints.get, async (c, { params }) => {
       throw notFound("asset_not_found", "Ativo não encontrado");
     }
 
-    await requireClientCustomerLink(o, member, foundAsset.customerId);
-
     return serializeAssetForResponse(foundAsset);
   });
 });
@@ -647,12 +602,6 @@ mount(
           if (!existingAsset) {
             throw notFound("asset_not_found", "Ativo nao encontrado");
           }
-
-          const linkedCustomerId = await requireClientCustomerLink(
-            ctx.o,
-            member,
-            existingAsset.customerId,
-          );
 
           if (input.tag && input.tag !== existingAsset.tag) {
             await assertAssetTagFree(
@@ -754,9 +703,6 @@ mount(
                 eq(asset.id, id),
                 getAssetScopeCondition(member),
                 isNull(asset.deletedAt),
-                linkedCustomerId !== null
-                  ? eq(asset.customerId, linkedCustomerId)
-                  : undefined,
               ),
             )
             .returning();
@@ -814,22 +760,7 @@ assetsRouter.delete(
         throw notFound("asset_not_found", "Ativo nao encontrado");
       }
 
-      const linkedCustomerId = await requireClientCustomerLink(
-        ctx.o,
-        member,
-        existingAsset.customerId,
-      );
-
-      await deleteLabAsset(
-        ctx,
-        existingAsset,
-        and(
-          getAssetScopeCondition(member),
-          linkedCustomerId !== null
-            ? eq(asset.customerId, linkedCustomerId)
-            : undefined,
-        ),
-      );
+      await deleteLabAsset(ctx, existingAsset, getAssetScopeCondition(member));
     });
 
     return c.json({ success: true });
@@ -850,8 +781,6 @@ mount(assetsRouter, PREFIX, assetEndpoints.auditLog, async (c, { params }) => {
     if (!existingAsset) {
       throw notFound("asset_not_found", "Ativo não encontrado");
     }
-
-    await requireClientCustomerLink(o, member, existingAsset.customerId);
 
     const logs = await o
       .select({

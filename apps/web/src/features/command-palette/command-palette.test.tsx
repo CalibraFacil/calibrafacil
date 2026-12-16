@@ -53,14 +53,8 @@ vi.mock('@calibra-facil/auth/client', async () => {
     useSession: () => ({ data: { user: { id: 'user-1' } } }),
     useListOrganizations: () => ({
       data: [
-        { id: 'one', name: 'Laboratório atual', slug: 'one', type: 'LAB' },
-        { id: 'two', name: 'Outro laboratório', slug: 'two', type: 'LAB' },
-        {
-          id: 'client',
-          name: 'Cliente privado',
-          slug: 'client',
-          type: 'CLIENT',
-        },
+        { id: 'one', name: 'Laboratório atual', slug: 'one' },
+        { id: 'two', name: 'Outro laboratório', slug: 'two' },
       ],
       isPending: false,
     }),

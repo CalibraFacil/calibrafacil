@@ -59,13 +59,11 @@ describe("portalVisitsRouter GET / — real DB + real portal middleware", () => 
   it("REQ-PV-001: portal session for customer-A sees only customer-A's visits (customer isolation)", async () => {
     const ctxA = await seedPortalContext({
       labOrgId: "portal-lab-1",
-      clientOrgId: "portal-client-a",
       portalUserId: "portal-user-a",
       customerName: "Customer A",
     });
     const customerBId = await seedPortalCustomer({
       labOrgId: ctxA.labOrgId,
-      clientOrgId: "portal-client-b",
       portalUserId: "portal-user-b",
       customerName: "Customer B",
     });
@@ -88,7 +86,7 @@ describe("portalVisitsRouter GET / — real DB + real portal middleware", () => 
 
     loginAsPortal({
       userId: ctxA.portalUserId,
-      organizationId: ctxA.clientOrgId,
+      accessId: ctxA.accessId,
     });
     const res = await portalVisitsRouter.request("/", {
       headers: LOCAL_ORIGIN,
@@ -117,7 +115,6 @@ describe("portalVisitsRouter GET / — real DB + real portal middleware", () => 
   it("returns the portal user's own visits with the expected shape", async () => {
     const ctx = await seedPortalContext({
       labOrgId: "portal-lab-1",
-      clientOrgId: "portal-client-a",
       portalUserId: "portal-user-a",
       customerName: "Customer A",
     });
@@ -141,7 +138,7 @@ describe("portalVisitsRouter GET / — real DB + real portal middleware", () => 
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const res = await portalVisitsRouter.request("/", {
       headers: LOCAL_ORIGIN,
@@ -177,7 +174,6 @@ describe("portalVisitsRouter writes (#739) — real DB + real portal middleware"
   it("REQ-PV-010: POST /:id/confirm records the customer acknowledgement + audit row", async () => {
     const ctx = await seedPortalContext({
       labOrgId: "portal-lab-1",
-      clientOrgId: "portal-client-a",
       portalUserId: "portal-user-a",
       customerName: "Customer A",
     });
@@ -192,7 +188,7 @@ describe("portalVisitsRouter writes (#739) — real DB + real portal middleware"
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const res = await portalVisitsRouter.request(`/${visitId}/confirm`, {
       method: "POST",
@@ -234,7 +230,7 @@ describe("portalVisitsRouter writes (#739) — real DB + real portal middleware"
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const first = await portalVisitsRouter.request(`/${visitId}/confirm`, {
       method: "POST",
@@ -257,13 +253,11 @@ describe("portalVisitsRouter writes (#739) — real DB + real portal middleware"
   it("REQ-PV-012 [HIGH RISK]: POST /:id/confirm on another customer's visit → 404, nothing written", async () => {
     const ctxA = await seedPortalContext({
       labOrgId: "portal-lab-1",
-      clientOrgId: "portal-client-a",
       portalUserId: "portal-user-a",
       customerName: "Customer A",
     });
     const customerBId = await seedPortalCustomer({
       labOrgId: ctxA.labOrgId,
-      clientOrgId: "portal-client-b",
       portalUserId: "portal-user-b",
       customerName: "Customer B",
     });
@@ -278,7 +272,7 @@ describe("portalVisitsRouter writes (#739) — real DB + real portal middleware"
 
     loginAsPortal({
       userId: ctxA.portalUserId,
-      organizationId: ctxA.clientOrgId,
+      accessId: ctxA.accessId,
     });
     const res = await portalVisitsRouter.request(`/${visitBId}/confirm`, {
       method: "POST",
@@ -297,7 +291,7 @@ describe("portalVisitsRouter writes (#739) — real DB + real portal middleware"
     const ctx = await seedPortalContext({});
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
 
     const inProgressId = await seedVisit({
@@ -346,7 +340,7 @@ describe("portalVisitsRouter writes (#739) — real DB + real portal middleware"
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const res = await portalVisitsRouter.request(
       `/${visitId}/reschedule-request`,
@@ -398,7 +392,7 @@ describe("portalVisitsRouter writes (#739) — real DB + real portal middleware"
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const payload = {
       method: "POST",
@@ -435,7 +429,6 @@ describe("portalVisitsRouter writes (#739) — real DB + real portal middleware"
     });
     const customerBId = await seedPortalCustomer({
       labOrgId: ctx.labOrgId,
-      clientOrgId: "portal-client-b",
       portalUserId: "portal-user-b",
       customerName: "Customer B",
     });
@@ -450,7 +443,7 @@ describe("portalVisitsRouter writes (#739) — real DB + real portal middleware"
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const payload = {
       method: "POST",
@@ -484,7 +477,7 @@ describe("portalVisitsRouter writes (#739) — real DB + real portal middleware"
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     await portalVisitsRouter.request(`/${visitId}/reschedule-request`, {
       method: "POST",

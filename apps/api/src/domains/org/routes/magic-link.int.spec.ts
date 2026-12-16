@@ -59,7 +59,6 @@ async function seedUserWithOrg(params: {
   name: string;
   orgId: string;
   orgName: string;
-  orgType: "LAB";
   orgLogo?: string | null;
   memberCreatedAt?: Date;
 }): Promise<void> {
@@ -75,7 +74,6 @@ async function seedUserWithOrg(params: {
       name: params.orgName,
       slug: params.orgId,
       createdAt: NOW,
-      type: params.orgType,
       status: "ACTIVE",
       logo: params.orgLogo ?? null,
     }),
@@ -101,7 +99,6 @@ describe("magicLinkRouter (GET /preview) — real DB security boundary", () => {
       name: "Ana Metrologista",
       orgId: "lab-exemplo",
       orgName: "Laboratório Exemplo",
-      orgType: "LAB",
       orgLogo: "https://cdn.test/exemplo-logo.png",
     });
     const rawToken = await seedMagicToken({
@@ -155,7 +152,6 @@ describe("magicLinkRouter (GET /preview) — real DB security boundary", () => {
       name: "Secret User",
       orgId: "lab-secret",
       orgName: "Secret Lab",
-      orgType: "LAB",
     });
     await seedMagicToken({ email: "secret@lab.test", name: "Secret User" });
 
@@ -247,7 +243,6 @@ describe("magicLinkRouter (GET /preview) — real DB security boundary", () => {
       name: "Expired User",
       orgId: "lab-exp",
       orgName: "Expired Lab",
-      orgType: "LAB",
     });
     const expiredToken = await seedMagicToken({
       email: "expired@lab.test",

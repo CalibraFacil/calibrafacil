@@ -1,4 +1,4 @@
-import { PORTAL_ORG_KEY } from "@calibra-facil/shared/client-storage-keys";
+import { PORTAL_ACCESS_KEY } from "@calibra-facil/shared/client-storage-keys";
 
 export type AccessStorage = Pick<Storage, "getItem" | "setItem">;
 
@@ -21,7 +21,7 @@ export function browserAccessStorage(): AccessStorage | null {
 function readSelection(storage: AccessStorage | null): string | null {
   if (!storage) return null;
   try {
-    return storage.getItem(PORTAL_ORG_KEY);
+    return storage.getItem(PORTAL_ACCESS_KEY);
   } catch {
     return null;
   }
@@ -39,6 +39,6 @@ export function storeActiveAccessId(
 ) {
   if (!storage) return;
   try {
-    storage.setItem(PORTAL_ORG_KEY, String(accessId));
+    storage.setItem(PORTAL_ACCESS_KEY, String(accessId));
   } catch {}
 }

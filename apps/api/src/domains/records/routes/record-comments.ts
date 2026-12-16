@@ -6,7 +6,6 @@ import { withOrg } from "../../../lib/org-context";
 import {
   type AuthVariables,
   requireLabProtected,
-  requireOrgType,
 } from "../../../middleware/permission";
 import { requestActor } from "../../../middleware/request-actor";
 import { createRouter } from "../../../server/router";
@@ -23,7 +22,7 @@ export const recordCommentsRouter = createRouter<{
   Variables: AuthVariables;
 }>();
 
-const guards = [...requireLabProtected, requireOrgType("LAB")];
+const guards = [...requireLabProtected];
 
 mount(
   recordCommentsRouter,

@@ -112,11 +112,11 @@ describe('DashboardLayout bootstrap workflow', () => {
     syncMocks.cloudOnlyUnavailable = false
     authMocks.setActive.mockResolvedValue({ data: {} })
     authMocks.useListOrganizations.mockReturnValue({
-      data: [{ id: 'lab-1', type: 'LAB' }],
+      data: [{ id: 'lab-1' }],
       isPending: false,
     })
     authMocks.useActiveOrganization.mockReturnValue({
-      data: { id: 'lab-1', type: 'LAB' },
+      data: { id: 'lab-1' },
       isPending: false,
     })
   })
@@ -131,10 +131,7 @@ describe('DashboardLayout bootstrap workflow', () => {
     routerMocks.routeId = '/dashboard/jobs/'
     localStorage.setItem(DASHBOARD_ORG_KEY, 'lab-2')
     authMocks.useListOrganizations.mockReturnValue({
-      data: [
-        { id: 'lab-1', type: 'LAB' },
-        { id: 'lab-2', type: 'LAB' },
-      ],
+      data: [{ id: 'lab-1' }, { id: 'lab-2' }],
       isPending: false,
     })
 

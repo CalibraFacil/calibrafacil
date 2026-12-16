@@ -26,7 +26,6 @@ import {
 import {
   type AuthVariables,
   requireLabProtected,
-  requireOrgType,
   requireRole,
 } from "../../../middleware/permission";
 import { requestActor } from "../../../middleware/request-actor";
@@ -160,7 +159,7 @@ mount(
   accreditationsRouter,
   PREFIX,
   accreditationEndpoints.list,
-  [...requireLabProtected, requireOrgType("LAB")],
+  [...requireLabProtected],
   async (c) => {
     const organizationId = c.get("member").organizationId;
     const origin = originOf(c.req.url);
@@ -174,7 +173,7 @@ mount(
   accreditationsRouter,
   PREFIX,
   accreditationEndpoints.create,
-  [requireRole(["admin", "owner"]), requireOrgType("LAB")],
+  [requireRole(["admin", "owner"])],
   async (c, { body }) => {
     const member = c.get("member");
     const origin = originOf(c.req.url);
@@ -206,7 +205,7 @@ mount(
   accreditationsRouter,
   PREFIX,
   accreditationEndpoints.update,
-  [requireRole(["admin", "owner"]), requireOrgType("LAB")],
+  [requireRole(["admin", "owner"])],
   async (c, { params, body }) => {
     const member = c.get("member");
     const origin = originOf(c.req.url);
@@ -234,7 +233,7 @@ mount(
   accreditationsRouter,
   PREFIX,
   accreditationEndpoints.remove,
-  [requireRole(["admin", "owner"]), requireOrgType("LAB")],
+  [requireRole(["admin", "owner"])],
   async (c, { params }) => {
     const member = c.get("member");
     const removedKeys = await withOrg(
@@ -264,7 +263,7 @@ mount(
   accreditationsRouter,
   PREFIX,
   accreditationEndpoints.reorder,
-  [requireRole(["admin", "owner"]), requireOrgType("LAB")],
+  [requireRole(["admin", "owner"])],
   async (c, { body }) => {
     const member = c.get("member");
     const origin = originOf(c.req.url);
@@ -317,7 +316,7 @@ mount(
   accreditationsRouter,
   PREFIX,
   accreditationEndpoints.uploadMark,
-  [requireRole(["admin", "owner"]), requireOrgType("LAB")],
+  [requireRole(["admin", "owner"])],
   async (c, { params }) => {
     const member = c.get("member");
     const origin = originOf(c.req.url);
@@ -424,7 +423,7 @@ mount(
   accreditationsRouter,
   PREFIX,
   accreditationEndpoints.deleteMark,
-  [requireRole(["admin", "owner"]), requireOrgType("LAB")],
+  [requireRole(["admin", "owner"])],
   async (c, { params }) => {
     const member = c.get("member");
     const origin = originOf(c.req.url);

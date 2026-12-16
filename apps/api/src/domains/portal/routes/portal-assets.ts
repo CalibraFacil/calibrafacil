@@ -29,7 +29,7 @@ import {
   sql,
 } from "drizzle-orm";
 import {
-  requirePermission,
+  requirePortalPermission,
   requirePortalProtected,
   type AuthVariables,
 } from "../../../middleware/permission";
@@ -83,7 +83,7 @@ mount(
   portalAssetsRouter,
   PREFIX,
   portalAssetEndpoints.list,
-  [...requirePortalProtected, requirePermission({ equipment: ["read"] })],
+  [...requirePortalProtected, requirePortalPermission({ equipment: ["read"] })],
   async (c, { query: filters }) => {
     const portalLabScope = await requirePortalLabScope(c);
 
@@ -236,7 +236,7 @@ mount(
   portalAssetsRouter,
   PREFIX,
   portalAssetEndpoints.get,
-  [...requirePortalProtected, requirePermission({ equipment: ["read"] })],
+  [...requirePortalProtected, requirePortalPermission({ equipment: ["read"] })],
   async (c, { params }) => {
     const portalLabScope = await requirePortalLabScope(c);
     const scope = await resolvePortalCustomerScope({
@@ -360,7 +360,7 @@ mount(
   portalAssetsRouter,
   PREFIX,
   portalAssetEndpoints.intervalInsight,
-  [...requirePortalProtected, requirePermission({ equipment: ["read"] })],
+  [...requirePortalProtected, requirePortalPermission({ equipment: ["read"] })],
   async (c, { params }) => {
     const portalLabScope = await requirePortalLabScope(c);
 
@@ -460,7 +460,7 @@ mount(
 portalAssetsRouter.get(
   "/assets/:id/interval-insight/report",
   ...requirePortalProtected,
-  requirePermission({ equipment: ["read"] }),
+  requirePortalPermission({ equipment: ["read"] }),
   async (c) => {
     const portalLabScope = await requirePortalLabScope(c);
     const scope = await resolvePortalCustomerScope({
@@ -579,7 +579,10 @@ mount(
   portalAssetsRouter,
   PREFIX,
   portalAssetEndpoints.setInterval,
-  [...requirePortalProtected, requirePermission({ equipment: ["update"] })],
+  [
+    ...requirePortalProtected,
+    requirePortalPermission({ equipment: ["update"] }),
+  ],
   async (c, { params, body }) => {
     const session = c.get("session");
     const portalLabScope = await requirePortalLabScope(c);
@@ -682,7 +685,7 @@ mount(
   portalAssetsRouter,
   PREFIX,
   portalAssetEndpoints.driftSeries,
-  [...requirePortalProtected, requirePermission({ equipment: ["read"] })],
+  [...requirePortalProtected, requirePortalPermission({ equipment: ["read"] })],
   async (c, { params }) => {
     const portalLabScope = await requirePortalLabScope(c);
     const scope = await resolvePortalCustomerScope({

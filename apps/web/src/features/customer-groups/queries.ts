@@ -6,7 +6,6 @@ import {
   type QueryClient,
 } from '@tanstack/react-query'
 
-import type { PortalManageableMemberRole } from '@calibra-facil/auth/access'
 import { calibraApi } from '@/utils/api'
 import { operation } from '@calibra-facil/client-runtime'
 import { useAvailability } from '@/runtime/use-operation-availability'
@@ -141,16 +140,13 @@ export function useRemoveBranchMutation(groupId: string) {
   })
 }
 
-export function useInviteGroupManagerMutation(
-  groupId: string,
-  role: PortalManageableMemberRole,
-) {
+export function useInviteGroupManagerMutation(groupId: string) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (email: string) =>
       calibraApi.customerGroups.createInvitation({
         params: { id: groupId },
-        body: { email, role },
+        body: { email },
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({

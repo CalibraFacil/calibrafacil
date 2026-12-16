@@ -39,6 +39,7 @@ export function UnitSwitcher() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { data: allOrganizations, isPending } = useListOrganizations()
+  const organizations = allOrganizations ?? []
   const { data: activeOrg } = useActiveOrganization()
   const {
     currentUnitLabel,
@@ -46,10 +47,6 @@ export function UnitSwitcher() {
     data: unitsData,
     hasMultiUnit,
   } = useDashboardUnits()
-
-  const organizations = (allOrganizations ?? []).filter(
-    (org) => org.type !== 'CLIENT',
-  )
 
   if (isPending) {
     return <Skeleton className="h-8 w-full rounded-md" />

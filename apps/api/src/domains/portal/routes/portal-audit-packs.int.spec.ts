@@ -147,7 +147,6 @@ async function readExportRows() {
     .select({
       id: portalExportJob.id,
       labOrganizationId: portalExportJob.labOrganizationId,
-      authOrganizationId: portalExportJob.authOrganizationId,
       customerId: portalExportJob.customerId,
       customerGroupId: portalExportJob.customerGroupId,
       status: portalExportJob.status,
@@ -175,7 +174,7 @@ describe("portalRouter /audit-packs — real DB + real portal middleware", () =>
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const res = await portalRouter.request("/audit-packs", {
       method: "POST",
@@ -195,7 +194,6 @@ describe("portalRouter /audit-packs — real DB + real portal middleware", () =>
       labOrganizationId: ctx.labOrgId,
       customerId: ctx.customerId,
       customerGroupId: null,
-      authOrganizationId: null,
     });
     expect(row.params.customerIds).toEqual([ctx.customerId]);
 
@@ -219,7 +217,7 @@ describe("portalRouter /audit-packs — real DB + real portal middleware", () =>
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const res = await portalRouter.request("/audit-packs", {
       method: "POST",
@@ -238,7 +236,7 @@ describe("portalRouter /audit-packs — real DB + real portal middleware", () =>
     const ctx = await seedPortalContext();
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
 
     const inverted = await portalRouter.request("/audit-packs", {
@@ -272,14 +270,13 @@ describe("portalRouter /audit-packs — real DB + real portal middleware", () =>
     const ctx = await seedPortalContext();
     const customerBId = await seedPortalCustomer({
       labOrgId: ctx.labOrgId,
-      clientOrgId: "portal-client-b",
       portalUserId: "portal-user-b",
       customerName: "Customer B",
     });
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const res = await portalRouter.request("/audit-packs", {
       method: "POST",
@@ -297,7 +294,6 @@ describe("portalRouter /audit-packs — real DB + real portal middleware", () =>
     const ctx = await seedPortalContext();
     const customerBId = await seedPortalCustomer({
       labOrgId: ctx.labOrgId,
-      clientOrgId: "portal-client-b",
       portalUserId: "portal-user-b",
       customerName: "Customer B",
     });
@@ -339,7 +335,7 @@ describe("portalRouter /audit-packs — real DB + real portal middleware", () =>
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const res = await portalRouter.request("/audit-packs", {
       headers: LOCAL_ORIGIN,
@@ -409,7 +405,7 @@ describe("portalRouter /audit-packs — real DB + real portal middleware", () =>
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
 
     const pending = await portalRouter.request(
@@ -462,7 +458,6 @@ describe("portalRouter /audit-packs — real DB + real portal middleware", () =>
     const ctx = await seedPortalContext();
     const customerBId = await seedPortalCustomer({
       labOrgId: ctx.labOrgId,
-      clientOrgId: "portal-client-b",
       portalUserId: "portal-user-b",
       customerName: "Customer B",
     });
@@ -495,7 +490,7 @@ describe("portalRouter /audit-packs — real DB + real portal middleware", () =>
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const res = await portalRouter.request(
       `/audit-packs/${foreign.id}/download`,

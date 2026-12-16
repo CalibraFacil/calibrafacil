@@ -183,7 +183,6 @@ export async function buildBootstrapPageResponse(input: {
     },
     organization: {
       id: member.organizationId,
-      type: member.organizationType,
       timeZone: memberTimeZone(member),
     },
     activeUnits: member.accessibleUnits.map((unit) => ({

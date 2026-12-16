@@ -71,21 +71,10 @@ async function seedAsset(unitId: number, customerId: number, tag: string) {
 async function labOrder(orgId: string, timeZone: string) {
   const lab = await seedOrg({ orgId, role: "admin" });
   await setTimeZone(orgId, timeZone);
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: `${orgId}-client`,
-      name: "Cliente",
-      slug: `${orgId}-client`,
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
-      type: "CLIENT",
-      status: "ACTIVE",
-    }),
-  );
   const [cust] = await db
     .insert(customer)
     .values({
       name: "Cliente",
-      authOrganizationId: `${orgId}-client`,
       labOrganizationId: orgId,
     })
     .returning({ id: customer.id });
@@ -178,13 +167,12 @@ describe("the remittance NF's issue date is a picked day", () => {
     async (timeZone, instantDay) => {
       const ctx = await seedPortalContext({
         labOrgId: "lab-nf-portal",
-        clientOrgId: "client-nf-portal",
         portalUserId: "portal-user-nf",
       });
       await setTimeZone(ctx.labOrgId, timeZone);
       loginAsPortal({
         userId: ctx.portalUserId,
-        organizationId: ctx.clientOrgId,
+        accessId: ctx.accessId,
       });
 
       const stored: Array<string | null> = [];
@@ -231,7 +219,6 @@ describe("the remittance NF's issue date is a picked day", () => {
     const orderId = await labOrder("lab-nf-mig", "America/Sao_Paulo");
     const ctx = await seedPortalContext({
       labOrgId: "lab-nf-mig-portal",
-      clientOrgId: "client-nf-mig",
       portalUserId: "portal-user-nf-mig",
     });
     await db.execute(
@@ -276,9 +263,9 @@ describe("the remittance NF's issue date is a picked day", () => {
       const [request] = await withStatusRepair((tx) =>
         tx.execute<{ id: number }>(sql`
           insert into calibration_request
-            (organization_id, unit_id, customer_id, auth_organization_id, submitted_by,
+            (organization_id, unit_id, customer_id, submitted_by,
              status, delivery_method, invoice_remittance_issued_at)
-          values (${ctx.labOrgId}, ${ctx.labUnitId}, ${ctx.customerId}, ${ctx.clientOrgId},
+          values (${ctx.labOrgId}, ${ctx.labUnitId}, ${ctx.customerId},
              ${ctx.portalUserId}, 'PENDING', 'carrier', (${instant}::timestamp AT TIME ZONE 'UTC'))
           returning id
         `),

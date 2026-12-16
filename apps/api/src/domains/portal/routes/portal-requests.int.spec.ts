@@ -67,7 +67,6 @@ async function seedRequest(params: {
   labOrgId: string;
   labUnitId: number;
   customerId: number;
-  clientOrgId: string;
   submittedBy: string;
   observations?: string;
 }): Promise<number> {
@@ -78,7 +77,6 @@ async function seedRequest(params: {
         organizationId: params.labOrgId,
         unitId: params.labUnitId,
         customerId: params.customerId,
-        authOrganizationId: params.clientOrgId,
         submittedBy: params.submittedBy,
         status: "PENDING",
         observations: params.observations ?? null,
@@ -97,13 +95,11 @@ describe("portalRequestsRouter — real DB + real portal middleware", () => {
   it("REQ-PR-001: list for customer-A returns only customer-A's requests (customer isolation)", async () => {
     const ctxA = await seedPortalContext({
       labOrgId: "portal-lab-1",
-      clientOrgId: "portal-client-a",
       portalUserId: "portal-user-a",
       customerName: "Customer A",
     });
     const customerBId = await seedPortalCustomer({
       labOrgId: ctxA.labOrgId,
-      clientOrgId: "portal-client-b",
       portalUserId: "portal-user-b",
       customerName: "Customer B",
     });
@@ -112,7 +108,6 @@ describe("portalRequestsRouter — real DB + real portal middleware", () => {
       labOrgId: ctxA.labOrgId,
       labUnitId: ctxA.labUnitId,
       customerId: ctxA.customerId,
-      clientOrgId: ctxA.clientOrgId,
       submittedBy: ctxA.portalUserId,
       observations: "Solicitação do cliente A",
     });
@@ -121,7 +116,6 @@ describe("portalRequestsRouter — real DB + real portal middleware", () => {
       labOrgId: ctxA.labOrgId,
       labUnitId: ctxA.labUnitId,
       customerId: customerBId,
-      clientOrgId: "portal-client-b",
       submittedBy: "portal-user-b",
       observations: "Solicitação do cliente B (1)",
     });
@@ -129,14 +123,13 @@ describe("portalRequestsRouter — real DB + real portal middleware", () => {
       labOrgId: ctxA.labOrgId,
       labUnitId: ctxA.labUnitId,
       customerId: customerBId,
-      clientOrgId: "portal-client-b",
       submittedBy: "portal-user-b",
       observations: "Solicitação do cliente B (2)",
     });
 
     loginAsPortal({
       userId: ctxA.portalUserId,
-      organizationId: ctxA.clientOrgId,
+      accessId: ctxA.accessId,
     });
     const res = await portalRequestsRouter.request("/", {
       headers: LOCAL_ORIGIN,
@@ -162,13 +155,11 @@ describe("portalRequestsRouter — real DB + real portal middleware", () => {
   it("REQ-PR-001: detail GET /:id cannot read another customer's request (cross-customer denied)", async () => {
     const ctxA = await seedPortalContext({
       labOrgId: "portal-lab-1",
-      clientOrgId: "portal-client-a",
       portalUserId: "portal-user-a",
       customerName: "Customer A",
     });
     const customerBId = await seedPortalCustomer({
       labOrgId: ctxA.labOrgId,
-      clientOrgId: "portal-client-b",
       portalUserId: "portal-user-b",
       customerName: "Customer B",
     });
@@ -177,14 +168,13 @@ describe("portalRequestsRouter — real DB + real portal middleware", () => {
       labOrgId: ctxA.labOrgId,
       labUnitId: ctxA.labUnitId,
       customerId: customerBId,
-      clientOrgId: "portal-client-b",
       submittedBy: "portal-user-b",
       observations: "Confidencial do cliente B",
     });
 
     loginAsPortal({
       userId: ctxA.portalUserId,
-      organizationId: ctxA.clientOrgId,
+      accessId: ctxA.accessId,
     });
     const res = await portalRequestsRouter.request(`/${reqBId}`, {
       headers: LOCAL_ORIGIN,
@@ -201,13 +191,11 @@ describe("portalRequestsRouter — real DB + real portal middleware", () => {
 
     const ctxA = await seedPortalContext({
       labOrgId: "portal-lab-1",
-      clientOrgId: "portal-client-a",
       portalUserId: "portal-user-a",
       customerName: "Customer A",
     });
     const customerBId = await seedPortalCustomer({
       labOrgId: ctxA.labOrgId,
-      clientOrgId: "portal-client-b",
       portalUserId: "portal-user-b",
       customerName: "Customer B",
     });
@@ -222,7 +210,7 @@ describe("portalRequestsRouter — real DB + real portal middleware", () => {
 
     loginAsPortal({
       userId: ctxA.portalUserId,
-      organizationId: ctxA.clientOrgId,
+      accessId: ctxA.accessId,
     });
     const res = await portalRequestsRouter.request("/", {
       method: "POST",
@@ -242,13 +230,11 @@ describe("portalRequestsRouter — real DB + real portal middleware", () => {
 
     const ctxA = await seedPortalContext({
       labOrgId: "portal-lab-1",
-      clientOrgId: "portal-client-a",
       portalUserId: "portal-user-a",
       customerName: "Customer A",
     });
     const customerBId = await seedPortalCustomer({
       labOrgId: ctxA.labOrgId,
-      clientOrgId: "portal-client-b",
       portalUserId: "portal-user-b",
       customerName: "Customer B",
     });
@@ -263,7 +249,7 @@ describe("portalRequestsRouter — real DB + real portal middleware", () => {
 
     loginAsPortal({
       userId: ctxA.portalUserId,
-      organizationId: ctxA.clientOrgId,
+      accessId: ctxA.accessId,
     });
     const res = await portalRequestsRouter.request("/", {
       method: "POST",
@@ -282,7 +268,6 @@ describe("portalRequestsRouter — real DB + real portal middleware", () => {
       .select({
         customerId: calibrationRequest.customerId,
         organizationId: calibrationRequest.organizationId,
-        authOrganizationId: calibrationRequest.authOrganizationId,
         submittedBy: calibrationRequest.submittedBy,
       })
       .from(calibrationRequest)
@@ -292,7 +277,6 @@ describe("portalRequestsRouter — real DB + real portal middleware", () => {
     expect(persisted?.customerId).toBe(ctxA.customerId);
     expect(persisted?.customerId).not.toBe(customerBId);
     expect(persisted?.organizationId).toBe(ctxA.labOrgId);
-    expect(persisted?.authOrganizationId).toBeNull();
     expect(persisted?.submittedBy).toBe(ctxA.portalUserId);
 
     const items = await db
@@ -304,7 +288,9 @@ describe("portalRequestsRouter — real DB + real portal middleware", () => {
 
   async function seedGroupFleet() {
     const assetTypeId = await ensureAssetType();
-    const ctx = await seedPortalContext({ clientOrgId: "portal-client-solo" });
+    const ctx = await seedPortalContext({
+      portalUserId: "portal-user-portal-client-solo",
+    });
     const group = await seedPortalGroup({
       labOrgId: ctx.labOrgId,
       branches: [{ name: "Norte" }, { name: "Sul" }],
@@ -346,7 +332,6 @@ describe("portalRequestsRouter — real DB + real portal middleware", () => {
     });
     const outsiderId = await seedPortalCustomer({
       labOrgId: ctx.labOrgId,
-      clientOrgId: "portal-client-outsider",
       portalUserId: "portal-user-outsider",
       customerName: "Outsider",
     });
@@ -359,7 +344,7 @@ describe("portalRequestsRouter — real DB + real portal middleware", () => {
     });
     loginAsPortal({
       userId: group.groupUserId,
-      organizationId: group.groupOrgId,
+      accessId: group.accessId,
     });
     return {
       northCustomer,
@@ -403,7 +388,6 @@ describe("portalRequestsRouter — real DB + real portal middleware", () => {
         id: calibrationRequest.id,
         customerId: calibrationRequest.customerId,
         unitId: calibrationRequest.unitId,
-        authOrganizationId: calibrationRequest.authOrganizationId,
         status: calibrationRequest.status,
       })
       .from(calibrationRequest);
@@ -419,9 +403,6 @@ describe("portalRequestsRouter — real DB + real portal middleware", () => {
     expect(new Set(rows.map((row) => row.status))).toEqual(
       new Set(["PENDING"]),
     );
-    expect(
-      rows.some((row) => row.authOrganizationId === "portal-group-org"),
-    ).toBe(false);
     const items = await db
       .select({ assetId: calibrationRequestItem.assetId })
       .from(calibrationRequestItem);
@@ -473,7 +454,6 @@ describe("portalRequestsRouter — real DB + real portal middleware", () => {
 
     const ctx = await seedPortalContext({
       labOrgId: "portal-lab-1",
-      clientOrgId: "portal-client-a",
       portalUserId: "portal-user-a",
       customerName: "Customer A",
     });
@@ -490,7 +470,6 @@ describe("portalRequestsRouter — real DB + real portal middleware", () => {
       labOrgId: ctx.labOrgId,
       labUnitId: ctx.labUnitId,
       customerId: ctx.customerId,
-      clientOrgId: ctx.clientOrgId,
       submittedBy: ctx.portalUserId,
       observations: "Minha solicitação",
     });
@@ -502,7 +481,7 @@ describe("portalRequestsRouter — real DB + real portal middleware", () => {
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const res = await portalRequestsRouter.request("/", {
       headers: LOCAL_ORIGIN,

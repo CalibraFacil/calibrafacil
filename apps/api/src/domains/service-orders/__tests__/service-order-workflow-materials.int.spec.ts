@@ -7,7 +7,6 @@ import {
   assetType,
   customer,
   material,
-  organization,
   serviceOrder,
   serviceOrderExecution,
   serviceOrderExecutionItem,
@@ -23,29 +22,14 @@ import {
 } from "../service-order-workflow";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
-async function seedClientOrg(clientOrgId: string): Promise<void> {
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: clientOrgId,
-      name: `Client ${clientOrgId}`,
-      slug: clientOrgId,
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
-      type: "CLIENT",
-      status: "ACTIVE",
-    }),
-  );
-}
-
 async function seedCustomerRow(params: {
   labOrganizationId: string;
-  clientOrgId: string;
+  customerTag: string;
 }): Promise<number> {
-  await seedClientOrg(params.clientOrgId);
   const [row] = await db
     .insert(customer)
     .values({
-      name: `Customer ${params.clientOrgId}`,
-      authOrganizationId: params.clientOrgId,
+      name: `Customer ${params.customerTag}`,
       labOrganizationId: params.labOrganizationId,
     })
     .returning({ id: customer.id });
@@ -91,7 +75,7 @@ async function seedQuoteContext(tag: string) {
   const org = await seedOrg({ orgId: `org-${tag}`, role: "admin" });
   const customerId = await seedCustomerRow({
     labOrganizationId: org.orgId,
-    clientOrgId: `client-${tag}`,
+    customerTag: `client-${tag}`,
   });
   const assetId = await seedAssetRow({
     unitId: org.unitId,

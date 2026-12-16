@@ -165,7 +165,6 @@ export const requestWriteRoutes = createRouter<PublicApiV2Env>()
         const created = await submitCalibrationRequest(ctx, {
           unitId: input.unitId ?? unitIds[0]!,
           customerId: foundCustomer.id,
-          authOrganizationId: foundCustomer.authOrganizationId,
           assetIds,
           observations: input.observations,
           requestedDueDate,

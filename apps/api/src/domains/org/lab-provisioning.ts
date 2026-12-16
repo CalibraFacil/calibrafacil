@@ -93,7 +93,6 @@ export async function createLabOrganizationWithUniqueSlug(input: {
       // oxlint-disable-next-line no-await-in-loop
       const orgResult = await provisionOrganization(
         {
-          type: "LAB",
           cnpj: input.lab.cnpj ?? "",
           phone: input.lab.phone ?? "",
           email: input.lab.email ?? input.ownerEmail,

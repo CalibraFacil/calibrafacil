@@ -76,7 +76,6 @@ export const syncBootstrapResponseSchema = z.object({
   }),
   organization: z.object({
     id: z.string(),
-    type: z.string(),
     timeZone: z.string().optional(),
   }),
   activeUnits: z.array(

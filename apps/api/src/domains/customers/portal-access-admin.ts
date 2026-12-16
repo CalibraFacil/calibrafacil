@@ -13,7 +13,6 @@ import { conflict, invalid, notFound } from "../../lib/domain-errors";
 import { sendPortalInvitation } from "./portal-invitation-mail";
 
 const DEFAULT_INVITATION_EXPIRATION_SECONDS = 60 * 60 * 24 * 7;
-const PORTAL_ROLE = "client_user";
 
 export type PortalAccessTarget =
   | { customerId: number }
@@ -103,7 +102,6 @@ export async function listPortalMembers(
   return rows.map((row) => ({
     ...row,
     id: String(row.id),
-    role: PORTAL_ROLE,
   }));
 }
 
@@ -134,7 +132,6 @@ export async function listPortalInvitations(
   );
   return rows.map((row) => ({
     ...row,
-    role: PORTAL_ROLE,
     inviterName: row.inviterName ?? "",
     inviterEmail: row.inviterEmail ?? "",
   }));
@@ -229,7 +226,7 @@ export async function invitePortalUser(params: {
   );
 
   await sendPortalInvitation({ labOrganizationId, invitationId, email });
-  return { id: invitationId, email, role: PORTAL_ROLE, expiresAt };
+  return { id: invitationId, email, expiresAt };
 }
 
 async function findPortalInvitationForTarget(

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Hono } from "hono";
 import { eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -71,7 +71,6 @@ async function organizationCount() {
 const CREATE_BODY = {
   name: "Lab Pirata",
   slug: "lab-pirata",
-  type: "LAB",
   cnpj: "11222333000181",
   accreditationActive: true,
   accreditationNumber: "CAL 0999",
@@ -379,7 +378,7 @@ describe("Better Auth mount and organization plugin (P0-1)", () => {
     expect(await sessionRowFor("lab-owner")).toBeUndefined();
   });
 
-  it("REQ-P01-4: organization/update renames the laboratory but cannot set type, CNPJ or the accreditation claim", async () => {
+  it("REQ-P01-4: organization/update renames the laboratory but cannot set CNPJ or the accreditation claim", async () => {
     const app = mounted();
 
     const res = await call(app, "lab", "POST", "/organization/update", {
@@ -388,7 +387,6 @@ describe("Better Auth mount and organization plugin (P0-1)", () => {
         organizationId: "lab-a",
         data: {
           name: "Lab A renomeado",
-          type: "CLIENT",
           cnpj: "11222333000181",
           accreditationActive: true,
           accreditationNumber: "CAL 0999",
@@ -405,7 +403,6 @@ describe("Better Auth mount and organization plugin (P0-1)", () => {
       .from(organization)
       .where(eq(organization.id, "lab-a"));
     expect(row?.name).toBe("Lab A renomeado");
-    expect(row?.type).toBe("LAB");
     expect(row?.cnpj).toBeNull();
     expect(row?.accreditationActive).toBe(false);
     expect(row?.accreditationNumber).toBeNull();
@@ -423,18 +420,9 @@ const body = (slug: string, userId: string) => ({
 });
 
 describe("organization creation is a platform provisioning flow (P0-1)", () => {
-  const previousServiceUser = process.env.PORTAL_SERVICE_USER_ID;
-
   beforeEach(async () => {
     await truncateAll();
     await seedUser("owner-1");
-    await seedUser("service-user");
-  });
-
-  afterEach(() => {
-    if (previousServiceUser === undefined)
-      delete process.env.PORTAL_SERVICE_USER_ID;
-    else process.env.PORTAL_SERVICE_USER_ID = previousServiceUser;
   });
 
   it("REQ-P01-5: a server call outside provisionOrganization is refused and creates nothing", async () => {
@@ -454,7 +442,6 @@ describe("organization creation is a platform provisioning flow (P0-1)", () => {
     const created = await asApplicationRole(() =>
       provisionOrganization(
         {
-          type: "LAB",
           cnpj: "11222333000181",
           phone: "11999990000",
           email: "contato@lab.test",
@@ -472,7 +459,6 @@ describe("organization creation is a platform provisioning flow (P0-1)", () => {
       .where(eq(organization.id, created.id));
     expect(row).toMatchObject({
       slug: "lab-novo",
-      type: "LAB",
       cnpj: "11222333000181",
       phone: "11999990000",
       email: "contato@lab.test",
@@ -484,36 +470,5 @@ describe("organization creation is a platform provisioning flow (P0-1)", () => {
       .from(member)
       .where(eq(member.organizationId, created.id));
     expect(owner?.role).toBe("owner");
-  });
-
-  it("REQ-P01-5: a CLIENT organization needs the portal service user", async () => {
-    process.env.PORTAL_SERVICE_USER_ID = "service-user";
-
-    const refusal = await asApplicationRole(() =>
-      provisionOrganization({ type: "CLIENT" }, () =>
-        createLabAuth().api.createOrganization({
-          body: body("cliente-intruso", "owner-1"),
-        }),
-      ),
-    ).then(
-      () => null,
-      (error: unknown) => error,
-    );
-    expect(refusal).not.toBeNull();
-    expect(Reflect.get(refusal ?? {}, "statusCode")).toBe(403);
-    expect(await organizationCount()).toBe(0);
-
-    const created = await asApplicationRole(() =>
-      provisionOrganization({ type: "CLIENT" }, () =>
-        createLabAuth().api.createOrganization({
-          body: body("cliente-ok", "service-user"),
-        }),
-      ),
-    );
-    const [row] = await db
-      .select({ type: organization.type })
-      .from(organization)
-      .where(eq(organization.id, created.id));
-    expect(row?.type).toBe("CLIENT");
   });
 });

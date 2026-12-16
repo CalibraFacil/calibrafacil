@@ -160,7 +160,7 @@ function cloudBootstrap(): SyncBootstrapResponse {
   return {
     serverTime: NOW,
     user: { id: "user-1", name: "Técnico", email: "tech@lab.test" },
-    organization: { id: "org-1", type: "LAB" },
+    organization: { id: "org-1" },
     activeUnits: [{ id: 1, name: "Matriz", role: "technician" }],
     permissions: {
       role: "technician",
@@ -220,7 +220,6 @@ function cloudBootstrap(): SyncBootstrapResponse {
         email: "contato@acme.test",
         phone: null,
         address: null,
-        authOrganizationId: "client-org-1",
         labOrganizationId: "org-1",
         groupId: null,
         compliance: null,

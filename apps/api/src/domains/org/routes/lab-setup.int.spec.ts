@@ -30,7 +30,6 @@ async function seedClaimable(params: {
       name: `Lab ${orgId}`,
       slug: orgId,
       createdAt: now,
-      type: "LAB",
       status: "ACTIVE",
     }),
   );

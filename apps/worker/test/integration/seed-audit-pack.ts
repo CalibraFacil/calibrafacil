@@ -40,7 +40,6 @@ export async function seedPortalCustomer(params: {
     .values({
       name: params.name ?? "Cliente de Teste",
       taxId: "12345678000199",
-      authOrganizationId: params.organizationId,
       labOrganizationId: params.organizationId,
       createdAt: EPOCH,
     })
@@ -165,7 +164,7 @@ export async function seedAuditPackExport(params: {
       .values({
         kind: "AUDIT_PACK",
         labOrganizationId: params.organizationId,
-        authOrganizationId: params.organizationId,
+        customerId: params.customerIds[0] ?? null,
         requestedByUserId: params.userId,
         params: {
           dateFrom: params.dateFrom ?? "2026-01-01",

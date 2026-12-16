@@ -28,18 +28,13 @@ export async function seedUser(id: string, email = `${id}@lab.test`) {
   return { id, email };
 }
 
-export async function seedLab(
-  orgId: string,
-  type: "LAB" | "CLIENT" = "LAB",
-  deletedAt: Date | null = null,
-) {
+export async function seedLab(orgId: string, deletedAt: Date | null = null) {
   await withStatusRepair((tx) =>
     tx.insert(organization).values({
       id: orgId,
       name: `Lab ${orgId}`,
       slug: orgId,
       createdAt: NOW,
-      type,
       status: deletedAt ? "SUSPENDED" : "ACTIVE",
       ...(deletedAt
         ? {

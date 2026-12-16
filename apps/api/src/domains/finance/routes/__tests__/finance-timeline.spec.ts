@@ -40,7 +40,6 @@ function createTestApp() {
       id: "member-1",
       role: "admin",
       organizationId: "org-1",
-      organizationType: "LAB",
       userId: "user-1",
       activeUnitId: 7,
       activeUnitName: "Matriz",

@@ -23,7 +23,7 @@ const WINDOW = "from=2026-06-01&to=2026-06-30";
 
 async function seedFleet() {
   const ctx = await seedPortalContext();
-  loginAsPortal({ userId: ctx.portalUserId, organizationId: ctx.clientOrgId });
+  loginAsPortal({ userId: ctx.portalUserId, accessId: ctx.accessId });
   const [type] = await db
     .insert(assetType)
     .values({ name: "Paquímetro", slug: "paquimetro-cal", definition: [] })
@@ -135,7 +135,6 @@ describe("portal GET /calendar", () => {
     );
     const otherCustomer = await seedPortalCustomer({
       labOrgId: fleet.ctx.labOrgId,
-      clientOrgId: "portal-client-b",
       portalUserId: "portal-user-b",
       customerName: "Customer B",
     });
@@ -167,7 +166,6 @@ describe("portal GET /calendar", () => {
         name: "Outro laboratório",
         slug: "lab-other",
         createdAt: new Date("2026-01-01T00:00:00.000Z"),
-        type: "LAB",
         status: "ACTIVE",
       }),
     );

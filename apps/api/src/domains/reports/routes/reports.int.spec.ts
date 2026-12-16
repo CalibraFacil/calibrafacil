@@ -2,13 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { insertJobs } from "../../../../test/integration/job-fixtures";
 import { reportsRouter } from "./reports";
 import { db } from "@calibra-facil/db";
-import {
-  organization,
-  customer,
-  assetType,
-  asset,
-  service,
-} from "@calibra-facil/db/schema";
+import { customer, assetType, asset, service } from "@calibra-facil/db/schema";
 import { sql } from "drizzle-orm";
 import { loginAs, logout } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
@@ -17,32 +11,14 @@ import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
-async function seedClientOrg(clientOrgId: string): Promise<void> {
-  const now = new Date("2026-01-01T00:00:00.000Z");
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: clientOrgId,
-      name: `Client Org ${clientOrgId}`,
-      slug: clientOrgId,
-      createdAt: now,
-      type: "CLIENT",
-      status: "ACTIVE",
-    }),
-  );
-}
-
 async function seedCustomer(params: {
   labOrganizationId: string;
   name?: string;
 }): Promise<number> {
-  const clientOrgId = `client-${params.labOrganizationId}-${Math.random().toString(36).slice(2, 8)}`;
-  await seedClientOrg(clientOrgId);
-
   const [row] = await db
     .insert(customer)
     .values({
       name: params.name ?? `Customer of ${params.labOrganizationId}`,
-      authOrganizationId: clientOrgId,
       labOrganizationId: params.labOrganizationId,
     })
     .returning({ id: customer.id });

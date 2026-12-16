@@ -13,15 +13,11 @@ import {
 import { readAuthConfig } from "@calibra-facil/config";
 import { and, count, eq, inArray, isNull, ne } from "drizzle-orm";
 import { toRecord } from "@calibra-facil/shared/record";
-import {
-  CALIBRATION_APPROVER_ROLES,
-  PORTAL_ACCESS_ROLES,
-  roleIsOneOf,
-} from "./access";
+import { CALIBRATION_APPROVER_ROLES, isRoleName, roleIsOneOf } from "./access";
 
 export const MEMBERSHIP_ERRORS = {
   lastCalibrationApprover: "last_calibration_approver",
-  clientOrganizationRole: "client_organization_role",
+  unknownMemberRole: "unknown_member_role",
   organizationSlugLocked: "organization_slug_locked",
 } as const;
 
@@ -35,14 +31,6 @@ type InvitationRef = { id: string; email: string; role: string } & Record<
   unknown
 >;
 
-function isLab(organization: OrganizationRef): boolean {
-  return organization.type !== "CLIENT";
-}
-
-function isClient(organization: OrganizationRef): boolean {
-  return organization.type === "CLIENT";
-}
-
 function rolesOf(role: string): string[] {
   return role
     .split(",")
@@ -53,13 +41,6 @@ function rolesOf(role: string): string[] {
 function isApprover(role: string): boolean {
   return rolesOf(role).some((entry) =>
     roleIsOneOf(entry, CALIBRATION_APPROVER_ROLES),
-  );
-}
-
-function isPortalRole(role: string): boolean {
-  const portalRoles: readonly string[] = PORTAL_ACCESS_ROLES;
-  return rolesOf(role).every(
-    (entry) => entry === "owner" || portalRoles.includes(entry),
   );
 }
 
@@ -104,16 +85,17 @@ async function guardLastApprover(
   target: MemberRef,
   nextRole: string | null,
 ) {
-  if (!isLab(organization) || !isApprover(target.role)) return;
+  if (!isApprover(target.role)) return;
   if (nextRole !== null && isApprover(nextRole)) return;
   if ((await remainingApprovers(organization.id, target.id)) === 0) {
     refuse(MEMBERSHIP_ERRORS.lastCalibrationApprover);
   }
 }
 
-function guardClientRole(organization: OrganizationRef, role: string) {
-  if (isClient(organization) && !isPortalRole(role)) {
-    refuse(MEMBERSHIP_ERRORS.clientOrganizationRole);
+function guardKnownRole(role: string) {
+  const entries = rolesOf(role);
+  if (entries.length === 0 || !entries.every(isRoleName)) {
+    refuse(MEMBERSHIP_ERRORS.unknownMemberRole);
   }
 }
 
@@ -124,7 +106,6 @@ async function recordMembershipEvent(input: {
   entityId: string;
   details: Record<string, unknown>;
 }) {
-  if (!isLab(input.organization)) return;
   const organizationId = input.organization.id;
   const actorUserId = actingUserId();
   await forOrg(getDb(), organizationId).transaction(async (tx) => {
@@ -156,7 +137,6 @@ async function revokeSignatoryAuthorizations(
   organization: OrganizationRef,
   removed: MemberRef,
 ) {
-  if (!isLab(organization)) return;
   const organizationId = organization.id;
   const actorUserId = actingUserId();
   await forOrg(getDb(), organizationId).transaction(async (tx) => {
@@ -229,7 +209,7 @@ export const membershipHooks = {
     invitation: { role: string };
     organization: OrganizationRef;
   }) {
-    guardClientRole(data.organization, data.invitation.role);
+    guardKnownRole(data.invitation.role);
   },
   async afterCreateInvitation(data: {
     invitation: InvitationRef;
@@ -259,7 +239,7 @@ export const membershipHooks = {
     invitation: InvitationRef;
     organization: OrganizationRef;
   }) {
-    guardClientRole(data.organization, data.invitation.role);
+    guardKnownRole(data.invitation.role);
   },
   async afterAcceptInvitation(data: {
     invitation: InvitationRef;
@@ -282,7 +262,7 @@ export const membershipHooks = {
     member: { role: string };
     organization: OrganizationRef;
   }) {
-    guardClientRole(data.organization, data.member.role);
+    guardKnownRole(data.member.role);
   },
   async afterAddMember(data: {
     member: MemberRef;
@@ -326,7 +306,7 @@ export const membershipHooks = {
     newRole: string;
     organization: OrganizationRef;
   }) {
-    guardClientRole(data.organization, data.newRole);
+    guardKnownRole(data.newRole);
     await guardLastApprover(data.organization, data.member, data.newRole);
   },
   async afterUpdateMemberRole(data: {

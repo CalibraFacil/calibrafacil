@@ -34,7 +34,6 @@ type LabSetupTokenStatus =
   | "superseded"
   | "user_invalid"
   | "email_mismatch"
-  | "organization_invalid"
   | "membership_missing"
   | "invitation_invalid";
 
@@ -166,7 +165,6 @@ export async function validateLabAccountSetupToken(
       userEmail: user.email,
       organizationName: organization.name,
       organizationSlug: organization.slug,
-      organizationType: organization.type,
     })
     .from(labAccountSetupToken)
     .innerJoin(user, eq(labAccountSetupToken.userId, user.id))
@@ -209,10 +207,6 @@ export async function validateLabAccountSetupToken(
 
   if (normalizeLabAccessEmail(record.userEmail) !== record.email) {
     return { ok: false, status: "email_mismatch" };
-  }
-
-  if (record.organizationType !== "LAB") {
-    return { ok: false, status: "organization_invalid" };
   }
 
   const laboratory = forOrg(getDb(), record.organizationId);
@@ -305,7 +299,6 @@ async function userHasOtherLabMembership(
       and(
         eq(member.userId, userId),
         ne(member.organizationId, organizationId),
-        eq(organization.type, "LAB"),
         isNull(organization.deletedAt),
       ),
     )
@@ -355,7 +348,6 @@ export async function hasActiveLabMembership(email: string) {
     .where(
       and(
         eq(sql<string>`lower(${user.email})`, normalizedEmail),
-        eq(organization.type, "LAB"),
         isNull(organization.deletedAt),
       ),
     )
@@ -375,7 +367,6 @@ export async function hasPendingLabInvitation(email: string) {
         eq(sql<string>`lower(${invitation.email})`, normalizedEmail),
         eq(invitation.status, "pending"),
         gt(invitation.expiresAt, new Date()),
-        eq(organization.type, "LAB"),
         isNull(organization.deletedAt),
       ),
     )

@@ -28,7 +28,6 @@ const JSON_HEADERS = { ...ORIGIN, "content-type": "application/json" };
 async function seedWorld() {
   const ctx = await seedPortalContext({
     labOrgId: "lab-sa",
-    clientOrgId: "client-sa",
     portalUserId: "user-sa",
     customerName: "Cliente SA",
   });
@@ -173,7 +172,7 @@ describe("portal service orders: own-order success paths (P2-18a)", () => {
     world = await seedWorld();
     loginAsPortal({
       userId: world.ctx.portalUserId,
-      organizationId: world.ctx.clientOrgId,
+      accessId: world.ctx.accessId,
     });
   });
 
@@ -295,7 +294,6 @@ describe("portal service orders: own-order success paths (P2-18a)", () => {
   it("another customer of the same laboratory cannot decide this quote: 404, the quote stays sent and nothing is queued", async () => {
     await seedPortalCustomer({
       labOrgId: world.ctx.labOrgId,
-      clientOrgId: "client-sb",
       portalUserId: "user-sb",
       customerName: "Cliente SB",
     });

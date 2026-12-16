@@ -21,7 +21,6 @@ import {
 } from "../../../../test/integration/seed";
 import {
   seedLab,
-  seedMember,
   seedUser,
 } from "../../../../test/integration/identity-fixtures";
 import { syncRouter } from "./";
@@ -230,11 +229,10 @@ describe("REQ-SYNC-RBAC-6: only a LAB organization's lab session may push", () =
     });
   }
 
-  it("refuses a session whose active organization is a CLIENT organization, whatever its role", async () => {
-    await seedUser("user-client");
-    await seedLab("org-client", "CLIENT");
-    await seedMember("org-client", "user-client", new Date(), "admin");
-    loginAs({ userId: "user-client", organizationId: "org-client" });
+  it("refuses a lab session whose active organization the person is not a member of", async () => {
+    await seedUser("user-outsider");
+    await seedLab("org-other");
+    loginAs({ userId: "user-outsider", organizationId: "org-other" });
 
     expect((await rawPush()).status).toBe(403);
   });
@@ -243,7 +241,7 @@ describe("REQ-SYNC-RBAC-6: only a LAB organization's lab session may push", () =
     const portal = await seedPortalContext();
     loginAsPortal({
       userId: portal.portalUserId,
-      organizationId: portal.clientOrgId,
+      accessId: portal.accessId,
     });
 
     expect((await rawPush()).status).toBe(401);

@@ -394,7 +394,7 @@ const owner = ac.newRole({
   mark: ["read", "receive", "distribute", "apply", "close", "report", "export"],
 });
 
-const client_user = ac.newRole({
+export const portalPermissions = ac.newRole({
   equipment: ["read", "create", "update"],
 
   calibration: ["read"],
@@ -415,7 +415,6 @@ export const roles = {
   technician,
   operator,
   member,
-  client_user,
 } as const;
 
 export type RoleName = keyof typeof roles;
@@ -429,45 +428,12 @@ export function roleNameFromUnknown(value: unknown): RoleName {
 }
 
 const ROLE_NAMES: readonly RoleName[] = [
-  "client_user",
   "member",
   "operator",
   "technician",
   "admin",
   "owner",
 ];
-
-export const INTERNAL_ROLES: RoleName[] = [
-  "member",
-  "operator",
-  "technician",
-  "admin",
-  "owner",
-];
-
-export const PORTAL_ACCESS_ROLES = ["client_user"] as const;
-
-export const PORTAL_VISIBLE_MEMBER_ROLES = [...PORTAL_ACCESS_ROLES] as const;
-
-export const PORTAL_MANAGEABLE_MEMBER_ROLES = ["client_user"] as const;
-
-export type PortalAccessRole = (typeof PORTAL_ACCESS_ROLES)[number];
-export type PortalVisibleMemberRole =
-  (typeof PORTAL_VISIBLE_MEMBER_ROLES)[number];
-export type PortalManageableMemberRole =
-  (typeof PORTAL_MANAGEABLE_MEMBER_ROLES)[number];
-
-export function isPortalVisibleMemberRole(
-  role: string,
-): role is PortalVisibleMemberRole {
-  return role === "client_user";
-}
-
-export function isPortalManageableMemberRole(
-  role: string,
-): role is PortalManageableMemberRole {
-  return role === "client_user";
-}
 
 export const roleLabels: Record<RoleName, string> = uiTextRecord({
   member: uiText("Membro"),
@@ -475,7 +441,6 @@ export const roleLabels: Record<RoleName, string> = uiTextRecord({
   technician: uiText("Técnico"),
   admin: uiText("Administrador"),
   owner: uiText("Proprietário"),
-  client_user: uiText("Cliente"),
 });
 
 type Resource = keyof typeof statements;

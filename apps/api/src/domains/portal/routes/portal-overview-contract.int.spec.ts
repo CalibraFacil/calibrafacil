@@ -63,7 +63,6 @@ describe("portal overview: the real response honors the contract schema (REQ-TC-
         organizationId: ctx.labOrgId,
         unitId: ctx.labUnitId,
         customerId: ctx.customerId,
-        authOrganizationId: ctx.clientOrgId,
         submittedBy: ctx.portalUserId,
         status: "PENDING",
       }),
@@ -126,7 +125,7 @@ describe("portal overview: the real response honors the contract schema (REQ-TC-
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
     const overview = await getOverview();
 
@@ -148,7 +147,7 @@ describe("portal overview: the real response honors the contract schema (REQ-TC-
     const ctx = await seedPortalContext();
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
 
     const overview = await getOverview();

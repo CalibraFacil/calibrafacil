@@ -14,7 +14,6 @@ import {
   asset,
   assetType,
   customer,
-  organization,
   publicCodeRedeemThrottle,
   serviceOrder,
   serviceOrderEventLog,
@@ -45,30 +44,14 @@ function redeemRequest(code: string, ip = "203.0.113.7") {
   });
 }
 
-async function seedClientOrg(clientOrgId: string): Promise<void> {
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: clientOrgId,
-      name: `Client Org ${clientOrgId}`,
-      slug: clientOrgId,
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
-      type: "CLIENT",
-      status: "ACTIVE",
-    }),
-  );
-}
-
 async function seedCustomer(params: {
   labOrganizationId: string;
-  clientOrgId: string;
 }): Promise<number> {
-  await seedClientOrg(params.clientOrgId);
   const [row] = await db
     .insert(customer)
     .values({
       name: `Customer of ${params.labOrganizationId}`,
       email: "cliente@example.com",
-      authOrganizationId: params.clientOrgId,
       labOrganizationId: params.labOrganizationId,
     })
     .returning({ id: customer.id });
@@ -84,7 +67,6 @@ async function seedWorld(tag: string) {
     .returning({ id: assetType.id });
   const customerId = await seedCustomer({
     labOrganizationId: org.orgId,
-    clientOrgId: `client-${tag}`,
   });
   const [assetRow] = await withStatusRepair((tx) =>
     tx

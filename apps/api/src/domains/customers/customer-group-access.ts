@@ -18,7 +18,6 @@ export async function requireLabGroup(
     o
       .select({
         id: customerGroup.id,
-        authOrganizationId: customerGroup.authOrganizationId,
       })
       .from(customerGroup)
       .where(

@@ -92,7 +92,6 @@ describe("portalRouter certificate routes — portal access gate (SEC-05)", () =
   it("REQ-SEC-PORT-001: a portal user whose only access was revoked is rejected (403) on all 4 certificate routes", async () => {
     const ctx = await seedPortalContext({
       labOrgId: "portal-lab-1",
-      clientOrgId: "portal-client-a",
       portalUserId: "portal-user-a",
       customerName: "Customer A",
     });
@@ -146,7 +145,6 @@ describe("portalRouter certificate routes — portal access gate (SEC-05)", () =
   it("REQ-SEC-PORT-003: a suspended or deleted laboratory's portal refuses its customers (403) and lists no access", async () => {
     const ctx = await seedPortalContext({
       labOrgId: "portal-lab-1",
-      clientOrgId: "portal-client-a",
       portalUserId: "portal-user-a",
       customerName: "Customer A",
     });
@@ -190,13 +188,11 @@ describe("portalRouter certificate routes — portal access gate (SEC-05)", () =
   it("REQ-SEC-PORT-001: a revoked access never leaves its customer's certificates reachable through the person's other access", async () => {
     const ctx = await seedPortalContext({
       labOrgId: "portal-lab-1",
-      clientOrgId: "portal-client-a",
       portalUserId: "portal-user-a",
       customerName: "Customer A",
     });
     const customerCId = await seedPortalCustomer({
       labOrgId: ctx.labOrgId,
-      clientOrgId: "portal-client-c",
       portalUserId: "portal-user-c",
       customerName: "Customer C",
     });
@@ -271,13 +267,11 @@ describe("portalRouter certificate routes — portal access gate (SEC-05)", () =
   it("REQ-SEC-PORT-002: ACTIVE client org still served on all 4 routes, tenant scope intact", async () => {
     const ctx = await seedPortalContext({
       labOrgId: "portal-lab-1",
-      clientOrgId: "portal-client-a",
       portalUserId: "portal-user-a",
       customerName: "Customer A",
     });
     const customerBId = await seedPortalCustomer({
       labOrgId: ctx.labOrgId,
-      clientOrgId: "portal-client-b",
       portalUserId: "portal-user-b",
       customerName: "Customer B",
     });
@@ -322,7 +316,7 @@ describe("portalRouter certificate routes — portal access gate (SEC-05)", () =
 
     loginAsPortal({
       userId: ctx.portalUserId,
-      organizationId: ctx.clientOrgId,
+      accessId: ctx.accessId,
     });
 
     const listRes = await portalRouter.request("/certificates", {

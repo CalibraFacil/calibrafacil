@@ -8,7 +8,7 @@ import { parseNumericRouteIdentifier } from "@calibra-facil/shared/route-identif
 import { and, asc, eq, isNull } from "drizzle-orm";
 
 import { createRouter } from "../../../server/router";
-import { conflict, forbidden, notFound } from "../../../lib/domain-errors";
+import { conflict, notFound } from "../../../lib/domain-errors";
 import { isUniqueViolation } from "../../../lib/db-errors";
 import { mount } from "../../../lib/endpoint-mount";
 import { withOrg } from "../../../lib/org-context";
@@ -40,12 +40,6 @@ function serialize(row: Row): AssetModelApproval {
     notes: row.notes,
     createdAt: row.createdAt.toISOString(),
   };
-}
-
-function requireLab(member: MemberData) {
-  if (member.organizationType !== "LAB") {
-    throw forbidden("forbidden", "Acesso negado");
-  }
 }
 
 async function findAssetId(
@@ -83,7 +77,6 @@ mount(
   assetModelApprovalEndpoints.list,
   async (c, { params }) => {
     const member = c.get("member");
-    requireLab(member);
     return orgDb(member.organizationId).transaction(async (o) => {
       const assetId = await findAssetId(o, member, params.id);
       const rows = await o
@@ -107,7 +100,6 @@ mount(
   assetModelApprovalEndpoints.create,
   async (c, { params, body }) => {
     const member = c.get("member");
-    requireLab(member);
     return withOrg(member.organizationId, requestActor(c), async (ctx) => {
       const assetId = await findAssetId(ctx.o, member, params.id);
       try {
@@ -150,7 +142,6 @@ mount(
   assetModelApprovalEndpoints.delete,
   async (c, { params }) => {
     const member = c.get("member");
-    requireLab(member);
     return withOrg(member.organizationId, requestActor(c), async (ctx) => {
       const assetId = await findAssetId(ctx.o, member, params.id);
       const [deleted] = await ctx.o

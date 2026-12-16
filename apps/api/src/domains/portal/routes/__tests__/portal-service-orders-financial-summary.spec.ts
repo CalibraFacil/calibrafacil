@@ -25,7 +25,7 @@ vi.mock("../../../../middleware/permission", () => {
     );
     c.set("session", {
       user: { id: "portal-user-1" },
-      session: { activeOrganizationId: "client-org-1" },
+      session: { activeAccessId: 11 },
     });
     await next();
   };
@@ -47,7 +47,7 @@ vi.mock("../../../../middleware/permission", () => {
       requirePortalOrganization,
       async (_c: Context, next: Next) => next(),
     ],
-    requirePermission: () => async (_c: Context, next: Next) => next(),
+    requirePortalPermission: () => async (_c: Context, next: Next) => next(),
     withLabPermission: () => [async (_c: Context, next: Next) => next()],
   };
 });

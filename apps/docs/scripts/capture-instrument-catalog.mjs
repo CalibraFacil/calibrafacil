@@ -50,7 +50,6 @@ const LAB = {
   id: "lab-1",
   name: "Laboratório Central",
   slug: "lab-1",
-  type: "LAB",
   members: [{ role: "admin", userId: "user-1" }],
 };
 
@@ -113,7 +112,6 @@ const CUSTOMER = {
   email: null,
   phone: null,
   address: null,
-  authOrganizationId: null,
   compliance: null,
   createdAt: "2026-01-01T00:00:00.000Z",
   updatedAt: "2026-01-01T00:00:00.000Z",

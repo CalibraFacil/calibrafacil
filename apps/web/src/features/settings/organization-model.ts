@@ -130,7 +130,6 @@ export function getOrganizationRoleLabel(role: string) {
     member: t`Membro`,
     operator: t`Operador`,
     technician: t`Técnico`,
-    client_user: t`Cliente`,
   }
   return labels[role] || role
 }

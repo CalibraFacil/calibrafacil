@@ -3,14 +3,12 @@ import {
   appQueueJob,
   customer,
   customerAuditLog,
-  organization,
 } from "@calibra-facil/db/schema";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { truncateAll } from "../../test/integration/db";
 import { seedOrg } from "../../test/integration/seed";
-import { withStatusRepair } from "../../test/integration/state-fixtures";
 import { notFound } from "./domain-errors";
 import { withOrg } from "./org-context";
 
@@ -18,21 +16,10 @@ const LAB = "org-ctx";
 const ACTOR = { userId: `user-${LAB}`, ipAddress: "203.0.113.7" };
 
 async function seedCustomer(): Promise<number> {
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: "client-ctx",
-      name: "Client",
-      slug: "client-ctx",
-      type: "CLIENT",
-      status: "ACTIVE",
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
-    }),
-  );
   const [row] = await db
     .insert(customer)
     .values({
       name: "Antes",
-      authOrganizationId: "client-ctx",
       labOrganizationId: LAB,
     })
     .returning({ id: customer.id });

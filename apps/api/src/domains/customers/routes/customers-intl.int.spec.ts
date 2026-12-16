@@ -1,26 +1,15 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@calibra-facil/db";
 import {
   customer,
   customerAuditLog,
-  organization,
   partyIdentifier,
 } from "@calibra-facil/db/schema";
 import { eq } from "drizzle-orm";
 import { loginAs } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg } from "../../../../test/integration/seed";
-import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 import { customersRouter } from "./customers";
-
-const portalService = vi.hoisted(() => ({
-  createClientOrganizationAsServiceOwner: vi.fn(),
-  createPortalInvitationAsService: vi.fn(async () => ({ id: "inv-1" })),
-  cancelPortalInvitationAsService: vi.fn(async () => ({ success: true })),
-  removePortalMemberAsService: vi.fn(async () => ({ success: true })),
-  enforceClientPortalMembershipBoundary: vi.fn(async () => undefined),
-}));
-vi.mock("../portal-service-account", () => portalService);
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
@@ -87,16 +76,6 @@ describe("customers: country and identifiers", () => {
       async () => {
         next += 1;
         const id = `client-intl-${next}`;
-        await withStatusRepair((tx) =>
-          tx.insert(organization).values({
-            id,
-            name: id,
-            slug: id,
-            type: "CLIENT",
-            status: "ACTIVE",
-            createdAt: new Date("2026-01-01T00:00:00.000Z"),
-          }),
-        );
         return { id };
       },
     );

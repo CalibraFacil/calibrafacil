@@ -9,7 +9,6 @@ import {
 import { eq, and, desc } from "drizzle-orm";
 import {
   requireLabProtected,
-  requireOrgType,
   requirePermission,
   type AuthVariables,
 } from "../../../middleware/permission";
@@ -127,7 +126,7 @@ mount(
   signingRouter,
   PREFIX,
   signingCertificateEndpoints.list,
-  [...requireLabProtected, requireOrgType("LAB")],
+  [...requireLabProtected],
   async (c) => {
     return orgDb(c.get("member").organizationId).transaction(async (o) => {
       const memberData = c.get("member");
@@ -221,7 +220,7 @@ mount(
   signingRouter,
   PREFIX,
   signingCertificateEndpoints.getProfile,
-  [...requireLabProtected, requireOrgType("LAB")],
+  [...requireLabProtected],
   async (c) => {
     const organizationId = c.get("member").organizationId;
     return orgDb(organizationId).transaction(async (o) => ({
@@ -237,7 +236,6 @@ mount(
   [
     ...requireLabProtected,
     requireFreshSession,
-    requireOrgType("LAB"),
     requirePermission({ settings: ["update"] }),
   ],
   async (c, { body }) => {
@@ -354,7 +352,6 @@ mount(
   [
     ...requireLabProtected,
     requireFreshSession,
-    requireOrgType("LAB"),
     requirePermission({ settings: ["update"] }),
   ],
   async (c, { body }) => {
@@ -468,7 +465,7 @@ mount(
   signingRouter,
   PREFIX,
   signingCertificateEndpoints.setPolicy,
-  [...requireLabProtected, requireFreshSession, requireOrgType("LAB")],
+  [...requireLabProtected, requireFreshSession],
   async (c, { body }) => {
     const memberData = c.get("member");
     return withOrg(memberData.organizationId, requestActor(c), async (ctx) => {
@@ -554,7 +551,7 @@ mount(
   signingRouter,
   PREFIX,
   signingCertificateEndpoints.upload,
-  [...requireLabProtected, requireFreshSession, requireOrgType("LAB")],
+  [...requireLabProtected, requireFreshSession],
   async (c, { body }) => {
     const input = body;
     const memberData = c.get("member");
@@ -801,7 +798,7 @@ mount(
   signingRouter,
   PREFIX,
   signingCertificateEndpoints.setDefault,
-  [...requireLabProtected, requireFreshSession, requireOrgType("LAB")],
+  [...requireLabProtected, requireFreshSession],
   async (c, { params }) => {
     const memberData = c.get("member");
     return withOrg(memberData.organizationId, requestActor(c), async (ctx) => {
@@ -925,7 +922,7 @@ mount(
   signingRouter,
   PREFIX,
   signingCertificateEndpoints.revoke,
-  [...requireLabProtected, requireFreshSession, requireOrgType("LAB")],
+  [...requireLabProtected, requireFreshSession],
   async (c, { params, body }) => {
     const memberData = c.get("member");
     return withOrg(memberData.organizationId, requestActor(c), async (ctx) => {
@@ -1014,74 +1011,69 @@ mount(
   },
 );
 
-signingRouter.get(
-  "/certificates/:id",
-  ...requireLabProtected,
-  requireOrgType("LAB"),
-  async (c) => {
-    return orgDb(c.get("member").organizationId).transaction(async (o) => {
-      const id = parseInt(c.req.param("id"));
-      const memberData = c.get("member");
-      requireUnitOperationalSettingsManager(memberData);
-      const unit = resolveAccessibleUnitContext(memberData);
+signingRouter.get("/certificates/:id", ...requireLabProtected, async (c) => {
+  return orgDb(c.get("member").organizationId).transaction(async (o) => {
+    const id = parseInt(c.req.param("id"));
+    const memberData = c.get("member");
+    requireUnitOperationalSettingsManager(memberData);
+    const unit = resolveAccessibleUnitContext(memberData);
 
-      if (isNaN(id)) {
-        throw invalid("invalid_request", "ID inválido");
-      }
+    if (isNaN(id)) {
+      throw invalid("invalid_request", "ID inválido");
+    }
 
-      const [cert] = await o
-        .select({
-          id: organizationSigningCertificate.id,
-          unitId: organizationSigningCertificate.unitId,
-          name: organizationSigningCertificate.name,
-          serialNumber: organizationSigningCertificate.serialNumber,
-          issuerCn: organizationSigningCertificate.issuerCn,
-          subjectCn: organizationSigningCertificate.subjectCn,
-          subjectCpfCnpj: organizationSigningCertificate.subjectCpfCnpj,
-          validFrom: organizationSigningCertificate.validFrom,
-          validUntil: organizationSigningCertificate.validUntil,
-          isActive: organizationSigningCertificate.isActive,
-          isDefault: organizationSigningCertificate.isDefault,
-          createdAt: organizationSigningCertificate.createdAt,
-          createdByName: user.name,
-          revokedAt: organizationSigningCertificate.revokedAt,
-          revokedReason: organizationSigningCertificate.revokedReason,
-        })
-        .from(organizationSigningCertificate)
-        .leftJoin(user, eq(organizationSigningCertificate.createdBy, user.id))
-        .where(
-          and(
-            eq(organizationSigningCertificate.id, id),
-            eq(
-              organizationSigningCertificate.organizationId,
-              memberData.organizationId,
-            ),
-            eq(organizationSigningCertificate.unitId, unit.unitId),
+    const [cert] = await o
+      .select({
+        id: organizationSigningCertificate.id,
+        unitId: organizationSigningCertificate.unitId,
+        name: organizationSigningCertificate.name,
+        serialNumber: organizationSigningCertificate.serialNumber,
+        issuerCn: organizationSigningCertificate.issuerCn,
+        subjectCn: organizationSigningCertificate.subjectCn,
+        subjectCpfCnpj: organizationSigningCertificate.subjectCpfCnpj,
+        validFrom: organizationSigningCertificate.validFrom,
+        validUntil: organizationSigningCertificate.validUntil,
+        isActive: organizationSigningCertificate.isActive,
+        isDefault: organizationSigningCertificate.isDefault,
+        createdAt: organizationSigningCertificate.createdAt,
+        createdByName: user.name,
+        revokedAt: organizationSigningCertificate.revokedAt,
+        revokedReason: organizationSigningCertificate.revokedReason,
+      })
+      .from(organizationSigningCertificate)
+      .leftJoin(user, eq(organizationSigningCertificate.createdBy, user.id))
+      .where(
+        and(
+          eq(organizationSigningCertificate.id, id),
+          eq(
+            organizationSigningCertificate.organizationId,
+            memberData.organizationId,
           ),
-        )
-        .limit(1);
-
-      if (!cert) {
-        throw certificateNotFound();
-      }
-
-      const now = new Date();
-      const status = !cert.isActive
-        ? "revoked"
-        : cert.validUntil < now
-          ? "expired"
-          : cert.validFrom > now
-            ? "not_yet_valid"
-            : "valid";
-
-      return c.json({
-        ...cert,
-        status,
-        unit,
-        daysUntilExpiry: Math.ceil(
-          (cert.validUntil.getTime() - now.getTime()) / (1000 * 60 * 60 * 24),
+          eq(organizationSigningCertificate.unitId, unit.unitId),
         ),
-      });
+      )
+      .limit(1);
+
+    if (!cert) {
+      throw certificateNotFound();
+    }
+
+    const now = new Date();
+    const status = !cert.isActive
+      ? "revoked"
+      : cert.validUntil < now
+        ? "expired"
+        : cert.validFrom > now
+          ? "not_yet_valid"
+          : "valid";
+
+    return c.json({
+      ...cert,
+      status,
+      unit,
+      daysUntilExpiry: Math.ceil(
+        (cert.validUntil.getTime() - now.getTime()) / (1000 * 60 * 60 * 24),
+      ),
     });
-  },
-);
+  });
+});

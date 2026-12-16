@@ -120,7 +120,6 @@ describe("local server", () => {
       },
       organization: {
         id: "org-synced",
-        type: "LAB",
       },
       activeUnits: [{ id: 42, name: "Matriz", role: "technician" }],
       permissions: {
@@ -555,7 +554,6 @@ INSERT INTO reference_standards (
             },
             organization: {
               id: "org-1",
-              type: "LAB",
             },
             activeUnits: [
               {
@@ -875,7 +873,6 @@ LIMIT 1
           },
           organization: {
             id: "org-1",
-            type: "LAB",
           },
           activeUnits: [
             {
@@ -1186,7 +1183,6 @@ WHERE service_order_number = 'OS-2026-0009'
         },
         organization: {
           id: "org-1",
-          type: "laboratory",
         },
         activeUnits: [
           {
@@ -1231,7 +1227,6 @@ WHERE service_order_number = 'OS-2026-0009'
         },
         organization: {
           id: "org-1",
-          type: "laboratory",
         },
         permissions: {
           activeUnitId: 1,
@@ -1354,7 +1349,6 @@ WHERE service_order_number = 'OS-2026-0009'
         },
         organization: {
           id: "org-1",
-          type: "LAB",
         },
         activeUnits: [{ id: 1, name: "Matriz", role: "technician" }],
         permissions: {
@@ -1609,7 +1603,6 @@ INSERT INTO sync_conflicts (
             },
             organization: {
               id: "org-1",
-              type: "LAB",
             },
             activeUnits: [
               {
@@ -1779,7 +1772,6 @@ INSERT INTO sync_conflicts (
           },
           organization: {
             id: "org-1",
-            type: "LAB",
           },
           activeUnits: [
             {

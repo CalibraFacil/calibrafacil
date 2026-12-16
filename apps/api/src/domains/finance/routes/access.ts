@@ -2,7 +2,6 @@ import { createRouter } from "../../../server/router";
 import { accessEndpoints } from "@calibra-facil/contracts";
 import {
   requireLabProtected,
-  requireOrgType,
   type AuthVariables,
 } from "../../../middleware/permission";
 import { mount } from "../../../lib/endpoint-mount";
@@ -17,7 +16,7 @@ mount(
   financeAccessRouter,
   PREFIX,
   accessEndpoints.getFinanceAccess,
-  [...requireLabProtected, requireOrgType("LAB")],
+  [...requireLabProtected],
   async (c) => {
     const member = c.get("member");
     const canManageFinancial =

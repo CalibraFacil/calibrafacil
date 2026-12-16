@@ -5,12 +5,8 @@ import { getDashboardBootstrapState } from './dashboard-bootstrap-model'
 describe('getDashboardBootstrapState', () => {
   it('prefers a stored lab organization and blocks child routes while switching context', () => {
     const state = getDashboardBootstrapState({
-      organizations: [
-        { id: 'client-1', type: 'CLIENT' },
-        { id: 'lab-1', type: 'LAB' },
-        { id: 'lab-2', type: 'LAB' },
-      ],
-      activeOrganization: { id: 'lab-1', type: 'LAB' },
+      organizations: [{ id: 'lab-1' }, { id: 'lab-2' }],
+      activeOrganization: { id: 'lab-1' },
       storedOrganizationId: 'lab-2',
       organizationsLoading: false,
       activeOrganizationLoading: false,
@@ -23,14 +19,11 @@ describe('getDashboardBootstrapState', () => {
     expect(state.shouldBlockChildRoutes).toBe(true)
   })
 
-  it('uses the active lab organization when the stored organization is not a lab organization', () => {
+  it("uses the active laboratory when the stored organization is not one of the account's laboratories", () => {
     const state = getDashboardBootstrapState({
-      organizations: [
-        { id: 'client-1', type: 'CLIENT' },
-        { id: 'lab-1', type: 'LAB' },
-      ],
-      activeOrganization: { id: 'lab-1', type: 'LAB' },
-      storedOrganizationId: 'client-1',
+      organizations: [{ id: 'lab-1' }],
+      activeOrganization: { id: 'lab-1' },
+      storedOrganizationId: 'lab-removed',
       organizationsLoading: false,
       activeOrganizationLoading: false,
       pathname: '/dashboard',
@@ -53,22 +46,7 @@ describe('getDashboardBootstrapState', () => {
     })
 
     expect(state.shouldShowOnboarding).toBe(true)
-    expect(state.shouldShowRestricted).toBe(false)
-  })
-
-  it('shows restricted state for users with only client organizations', () => {
-    const state = getDashboardBootstrapState({
-      organizations: [{ id: 'client-1', type: 'CLIENT' }],
-      activeOrganization: { id: 'client-1', type: 'CLIENT' },
-      storedOrganizationId: null,
-      organizationsLoading: false,
-      activeOrganizationLoading: false,
-      pathname: '/dashboard',
-    })
-
-    expect(state.hasAnyOrganizations).toBe(true)
     expect(state.hasLabAccess).toBe(false)
-    expect(state.shouldShowRestricted).toBe(true)
   })
 
   it('does not show terminal access states while organization data is loading', () => {
@@ -84,6 +62,5 @@ describe('getDashboardBootstrapState', () => {
     expect(state.isBootstrappingContext).toBe(true)
     expect(state.shouldBlockChildRoutes).toBe(true)
     expect(state.shouldShowOnboarding).toBe(false)
-    expect(state.shouldShowRestricted).toBe(false)
   })
 })

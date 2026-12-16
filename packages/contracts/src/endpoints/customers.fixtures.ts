@@ -17,7 +17,6 @@ export function buildCustomerRecord(
     email: "contato@alfa.example.test",
     phone: "11 4000-0000",
     address: { city: "São Paulo", state: "SP" },
-    authOrganizationId: "org-client-1",
     groupId: null,
     groupName: null,
     compliance: { qualificationStatus: "qualified" },

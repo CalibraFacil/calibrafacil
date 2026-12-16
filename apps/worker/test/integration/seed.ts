@@ -41,7 +41,6 @@ export async function seedOrg(params?: {
       name: `Lab ${orgId}`,
       slug: orgId,
       createdAt: EPOCH,
-      type: "LAB",
       status: "ACTIVE",
     }),
   );
@@ -119,7 +118,6 @@ export async function seedCustomer(params: {
       name: params.name,
       taxId: params.taxId ?? null,
       email: params.email ?? null,
-      authOrganizationId: params.labOrganizationId,
       labOrganizationId: params.labOrganizationId,
       createdAt: EPOCH,
     })

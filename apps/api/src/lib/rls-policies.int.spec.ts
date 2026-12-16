@@ -9,7 +9,6 @@ import {
   certificateInput,
   customer,
   jobAuditLog,
-  organization,
   serviceOrder,
 } from "@calibra-facil/db/schema";
 import { truncateAll } from "../../test/integration/db";
@@ -19,7 +18,6 @@ import {
   type Tenant,
 } from "../../test/integration/tenancy-fixture";
 import { openAppRoleDb, sqlStateOf } from "../../test/integration/rls";
-import { withStatusRepair } from "../../test/integration/state-fixtures";
 
 const A = "lab-a";
 const B = "lab-b";
@@ -32,8 +30,6 @@ const REPRESENTATIVE = [
   { name: "service_order", column: "organization_id" },
   { name: "job_audit_log", column: "organization_id" },
 ] as const;
-
-const SPARE_CLIENTS = ["client-spare-1", "client-spare-2", "client-spare-3"];
 
 type Rows = Array<Record<string, unknown>>;
 
@@ -67,18 +63,6 @@ async function seedTwoTenants(): Promise<{ a: Tenant; b: Tenant }> {
       layoutVersion: "1",
     });
   }
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values(
-      SPARE_CLIENTS.map((id) => ({
-        id,
-        name: id,
-        slug: id,
-        createdAt: new Date("2026-01-01T00:00:00.000Z"),
-        type: "CLIENT" as const,
-        status: "ACTIVE" as const,
-      })),
-    ),
-  );
   return { a, b };
 }
 
@@ -184,7 +168,6 @@ describe("row-level security policies", () => {
       await setTransactionOrganization(tx, A);
       await tx.insert(customer).values({
         labOrganizationId: B,
-        authOrganizationId: "client-spare-1",
         name: "intruder",
         taxId: "99",
       });
@@ -244,7 +227,6 @@ describe("row-level security policies", () => {
         .insert(customer)
         .values({
           labOrganizationId: A,
-          authOrganizationId: "client-spare-1",
           name: "own",
           taxId: "55",
         })
@@ -274,7 +256,6 @@ describe("row-level security policies", () => {
     }
     const insert = app.db.insert(customer).values({
       labOrganizationId: A,
-      authOrganizationId: "client-spare-2",
       name: "nowhere",
       taxId: "77",
     });
@@ -299,7 +280,6 @@ describe("row-level security policies", () => {
         .insert(customer)
         .values({
           labOrganizationId: o.organizationId,
-          authOrganizationId: "client-spare-3",
           name: "via handle",
           taxId: "88",
         })

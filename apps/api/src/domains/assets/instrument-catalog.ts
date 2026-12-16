@@ -352,10 +352,7 @@ export async function canDecideInstrumentCatalog(
 ): Promise<boolean> {
   const reviewer = readInstrumentCatalogConfig().reviewOrganizationId;
   if (reviewer) return reviewer === organizationId;
-  const [labs] = await db
-    .select({ total: count() })
-    .from(organization)
-    .where(eq(organization.type, "LAB"));
+  const [labs] = await db.select({ total: count() }).from(organization);
   return labs?.total === 1;
 }
 

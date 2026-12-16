@@ -186,17 +186,13 @@ export const customerRoutes = createRouter<PublicApiV2Env>()
         async () => null,
         async (ctx) => {
           const externalId = input.externalId?.trim();
-          const created = await createLabCustomer(
-            ctx,
-            {
-              name: input.name,
-              taxId: input.taxId,
-              email: input.email,
-              phone: input.phone,
-              address: input.address,
-            },
-            null,
-          );
+          const created = await createLabCustomer(ctx, {
+            name: input.name,
+            taxId: input.taxId,
+            email: input.email,
+            phone: input.phone,
+            address: input.address,
+          });
 
           if (externalId) {
             await upsertResourceExternalId(

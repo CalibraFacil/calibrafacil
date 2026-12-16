@@ -53,7 +53,7 @@ export const magicLinkRouter = createRouter().get("/preview", async (c) => {
     return c.json({ found: false });
   }
 
-  const org = await findUserPrimaryOrganization(account.id, "LAB");
+  const org = await findUserPrimaryOrganization(account.id);
 
   return c.json({
     found: true,

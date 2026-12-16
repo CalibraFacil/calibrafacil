@@ -462,16 +462,6 @@ describe("sync change log triggers", () => {
   it("REQ-CS-5: a change of the global asset type catalog is logged once for each laboratory (and for no client organization)", async () => {
     const a = await seedOrg({ orgId: "org-trg-a" });
     const b = await seedOrg({ orgId: "org-trg-b", userId: "user-trg-b" });
-    await withStatusRepair((tx) =>
-      tx.insert(organization).values({
-        id: "client-trg",
-        name: "Client",
-        slug: "client-trg",
-        type: "CLIENT",
-        status: "ACTIVE",
-        createdAt: new Date("2026-01-01T00:00:00.000Z"),
-      }),
-    );
     await clearLog();
     const [type] = await db
       .insert(assetType)

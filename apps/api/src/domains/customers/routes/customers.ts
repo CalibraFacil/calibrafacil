@@ -102,7 +102,7 @@ mount(
     const newCustomer = await withOrg(
       memberData.organizationId,
       requestActor(c),
-      (ctx) => createLabCustomer(ctx, input, null),
+      (ctx) => createLabCustomer(ctx, input),
     );
 
     let invitationId: string | null = null;
@@ -484,7 +484,6 @@ mount(
         action: "user_invited",
         changes: {
           email: inviteResult.email,
-          role: inviteResult.role,
           invitationId: inviteResult.id,
         },
       }),
@@ -493,7 +492,6 @@ mount(
     return {
       id: inviteResult.id,
       email: inviteResult.email,
-      role: inviteResult.role,
     };
   },
 );

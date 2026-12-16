@@ -41,5 +41,5 @@ export const TRIGGER_ONLY_EVIDENCE_TABLES: Readonly<Record<string, string>> = {
   calibration_job:
     "the application UPDATEs a job all through its life (draft, execution, review, approval); only an APPROVED or SUPERSEDED job is frozen, and that is the trigger's decision (calibra_calibration_job_guard)",
   organization:
-    "a LAB organization cannot be hard-deleted (calibra_organization_delete_guard) except by the owner path; the application still UPDATEs organizations and deletes CLIENT organizations",
+    "a laboratory cannot be hard-deleted (calibra_organization_delete_guard) except by the owner path's records purge; the application still UPDATEs organizations",
 };

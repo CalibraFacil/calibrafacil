@@ -866,7 +866,6 @@ function syncBootstrap(
     },
     organization: {
       id: organizationId,
-      type: "LAB",
     },
     activeUnits: [{ id: activeUnitId, name: "Matriz", role: "technician" }],
     permissions: {

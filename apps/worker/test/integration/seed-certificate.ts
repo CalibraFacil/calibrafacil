@@ -109,7 +109,6 @@ export async function seedIssuableJob(params: {
     .values({
       name: params.customerName ?? "Cliente de Teste",
       taxId: "12345678000199",
-      authOrganizationId: params.organizationId,
       labOrganizationId: params.organizationId,
       createdAt: EPOCH,
     })

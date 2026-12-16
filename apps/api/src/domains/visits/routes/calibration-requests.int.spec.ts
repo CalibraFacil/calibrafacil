@@ -8,7 +8,6 @@ import {
   calibrationRequestItem,
   calibrationJob,
   calibrationVisit,
-  organization,
   customer,
   assetType,
   asset,
@@ -38,30 +37,12 @@ type CalibrationRequestStatus =
   | "REJECTED"
   | "CONVERTED";
 
-async function seedClientOrg(clientOrgId: string): Promise<void> {
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: clientOrgId,
-      name: `Client ${clientOrgId}`,
-      slug: clientOrgId,
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
-      type: "CLIENT",
-      status: "ACTIVE",
-    }),
-  );
-}
-
-async function seedCustomer(params: {
-  labOrgId: string;
-  clientOrgId: string;
-}): Promise<number> {
-  await seedClientOrg(params.clientOrgId);
+async function seedCustomer(params: { labOrgId: string }): Promise<number> {
   const [row] = await db
     .insert(customer)
     .values({
       name: `Customer of ${params.labOrgId}`,
       labOrganizationId: params.labOrgId,
-      authOrganizationId: params.clientOrgId,
     })
     .returning({ id: customer.id });
   if (!row) throw new Error("seedCustomer: insert failed");
@@ -170,7 +151,6 @@ async function seedRequest(params: {
   organizationId: string;
   unitId: number;
   customerId: number;
-  authOrganizationId: string;
   assetId: number;
   submittedBy: string;
   status?: CalibrationRequestStatus;
@@ -184,7 +164,6 @@ async function seedRequest(params: {
         organizationId: params.organizationId,
         unitId: params.unitId,
         customerId: params.customerId,
-        authOrganizationId: params.authOrganizationId,
         status,
         deliveryMethod: "dropoff",
         submittedBy: params.submittedBy,
@@ -220,10 +199,8 @@ async function seedRequestFixture(params: {
     role: params.role ?? "admin",
   });
 
-  const clientOrgId = `client-${params.orgId}`;
   const customerId = await seedCustomer({
     labOrgId: params.orgId,
-    clientOrgId,
   });
 
   const tagSuffix = params.tagSuffix ?? params.orgId;
@@ -249,7 +226,6 @@ async function seedRequestFixture(params: {
 
   return {
     ...org,
-    clientOrgId,
     customerId,
     assetTypeId,
     assetId,
@@ -279,7 +255,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
       organizationId: "org-a",
       unitId: orgA.unitId,
       customerId: orgA.customerId,
-      authOrganizationId: orgA.clientOrgId,
       assetId: orgA.assetId,
       submittedBy: "user-a",
       status: "PENDING",
@@ -289,7 +264,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
       organizationId: "org-b",
       unitId: orgB.unitId,
       customerId: orgB.customerId,
-      authOrganizationId: orgB.clientOrgId,
       assetId: orgB.assetId,
       submittedBy: "user-b",
       status: "PENDING",
@@ -358,7 +332,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
       organizationId: "org-a",
       unitId: fixture.unitId,
       customerId: fixture.customerId,
-      authOrganizationId: fixture.clientOrgId,
       assetId: fixture.assetId,
       submittedBy: "user-a",
       status: "PENDING",
@@ -390,7 +363,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
       organizationId: "org-a",
       unitId: fixture.unitId,
       customerId: fixture.customerId,
-      authOrganizationId: fixture.clientOrgId,
       assetId: fixture.assetId,
       submittedBy: "user-a",
       status: "APPROVED",
@@ -414,7 +386,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
       organizationId: "org-a",
       unitId: fixture.unitId,
       customerId: fixture.customerId,
-      authOrganizationId: fixture.clientOrgId,
       assetId: fixture.assetId,
       submittedBy: "user-a",
       status: "CONVERTED",
@@ -433,7 +404,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
       organizationId: "org-a",
       unitId: fixture.unitId,
       customerId: fixture.customerId,
-      authOrganizationId: fixture.clientOrgId,
       assetId: fixture.assetId,
       submittedBy: "user-a",
       status: "REJECTED",
@@ -452,7 +422,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
       organizationId: "org-a",
       unitId: fixture.unitId,
       customerId: fixture.customerId,
-      authOrganizationId: fixture.clientOrgId,
       assetId: fixture.assetId,
       submittedBy: "user-a",
       status: "CONVERTED",
@@ -473,7 +442,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
       organizationId: "org-a",
       unitId: fixture.unitId,
       customerId: fixture.customerId,
-      authOrganizationId: fixture.clientOrgId,
       assetId: fixture.assetId,
       submittedBy: "user-a",
       status: "REJECTED",
@@ -505,7 +473,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
         organizationId: "org-a",
         unitId: fixture.unitId,
         customerId: fixture.customerId,
-        authOrganizationId: fixture.clientOrgId,
         assetId: fixture.assetId,
         submittedBy: "user-a",
         status: "APPROVED",
@@ -559,7 +526,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
       organizationId: "org-a",
       unitId: fixture.unitId,
       customerId: fixture.customerId,
-      authOrganizationId: fixture.clientOrgId,
       assetId: fixture.assetId,
       submittedBy: "user-a",
       status: "PENDING",
@@ -629,7 +595,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
       organizationId: "org-a",
       unitId: fixture.unitId,
       customerId: fixture.customerId,
-      authOrganizationId: fixture.clientOrgId,
       assetId: fixture.assetId,
       submittedBy: "user-a",
       status: "APPROVED",
@@ -697,7 +662,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
       organizationId: "org-a",
       unitId: fixture.unitId,
       customerId: fixture.customerId,
-      authOrganizationId: fixture.clientOrgId,
       assetId: fixture.assetId,
       submittedBy: "user-admin",
       status: "PENDING",
@@ -708,7 +672,6 @@ describe("calibrationRequestsRouter — request → job workflow", () => {
         organizationId: "org-a",
         unitId: fixture.unitId,
         customerId: fixture.customerId,
-        authOrganizationId: fixture.clientOrgId,
         assetId: fixture.assetId,
         submittedBy: "user-admin",
         status: "APPROVED",
@@ -823,7 +786,6 @@ describe("calibrationRequestsRouter — convert: visit.technicianId is tenant-sc
           organizationId: "org-a",
           unitId: fixture.unitId,
           customerId: fixture.customerId,
-          authOrganizationId: fixture.clientOrgId,
           status: "APPROVED",
           deliveryMethod: "onsite",
           submittedBy: "user-a",
@@ -953,7 +915,6 @@ describe("calibrationRequestsRouter — the lab logs a request received by phone
     expect(row?.organizationId).toBe("org-log");
     expect(row?.channel).toBe("phone");
     expect(row?.submittedBy).toBe("user-log");
-    expect(row?.authOrganizationId).toBe(lab.clientOrgId);
 
     const audit = await db
       .select()

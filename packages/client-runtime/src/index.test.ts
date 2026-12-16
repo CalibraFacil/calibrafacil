@@ -123,7 +123,6 @@ describe("dashboard units runtime adapter", () => {
           },
           organization: {
             id: "org-1",
-            type: "laboratory",
           },
           activeUnits: [
             {
@@ -1066,7 +1065,7 @@ describe("desktop hybrid runtime adapter", () => {
           data: {
             serverTime: "2026-05-09T12:00:00.000Z",
             user: { id: "user-1", name: "Ana", email: "ana@example.test" },
-            organization: { id: "org-1", type: "laboratory" },
+            organization: { id: "org-1" },
             activeUnits: [],
             permissions: {
               role: "admin",
@@ -1380,7 +1379,7 @@ describe("desktop hybrid runtime adapter", () => {
           data: {
             serverTime: "2026-05-09T12:00:00.000Z",
             user: { id: "user-1", name: "Ana", email: "ana@example.test" },
-            organization: { id: "org-1", type: "laboratory" },
+            organization: { id: "org-1" },
             activeUnits: [],
             permissions: {
               role: "admin",
@@ -1467,7 +1466,7 @@ describe("desktop hybrid runtime adapter", () => {
           data: {
             serverTime: "2026-05-09T12:00:00.000Z",
             user: { id: "user-1", name: "Ana", email: "ana@example.test" },
-            organization: { id: "org-1", type: "laboratory" },
+            organization: { id: "org-1" },
             activeUnits: [
               { id: 10, name: "Laboratorio Central", role: "admin" },
             ],
@@ -1609,7 +1608,7 @@ describe("desktop hybrid runtime adapter", () => {
           data: {
             serverTime: "2026-05-09T12:00:00.000Z",
             user: { id: "user-1", name: "Ana", email: "ana@example.test" },
-            organization: { id: "org-1", type: "laboratory" },
+            organization: { id: "org-1" },
             activeUnits: [],
             permissions: {
               role: "admin",
@@ -1714,7 +1713,7 @@ describe("desktop hybrid runtime adapter", () => {
           data: {
             serverTime: "2026-05-09T12:00:00.000Z",
             user: { id: "user-1", name: "Ana", email: "ana@example.test" },
-            organization: { id: "org-1", type: "laboratory" },
+            organization: { id: "org-1" },
             activeUnits: [],
             permissions: {
               role: "admin",
@@ -1779,7 +1778,7 @@ describe("desktop hybrid runtime adapter", () => {
           data: {
             serverTime: "2026-05-09T12:00:00.000Z",
             user: { id: "user-1", name: "Ana", email: "ana@example.test" },
-            organization: { id: "org-1", type: "laboratory" },
+            organization: { id: "org-1" },
             activeUnits: [],
             permissions: {
               role: "admin",
@@ -1920,7 +1919,7 @@ describe("environmental limits runtime adapter", () => {
         data: {
           serverTime: "2026-05-09T12:00:00.000Z",
           user: { id: "user-1", name: "Ana", email: "ana@example.test" },
-          organization: { id: "org-1", type: "laboratory" },
+          organization: { id: "org-1" },
           activeUnits: [{ id: 10, name: "Central", role: "unit_admin" }],
           permissions: {
             role: "member",
@@ -1990,7 +1989,7 @@ describe("environmental limits runtime adapter", () => {
         data: {
           serverTime: "2026-05-09T12:00:00.000Z",
           user: { id: "user-1", name: "Ana", email: "ana@example.test" },
-          organization: { id: "org-1", type: "laboratory" },
+          organization: { id: "org-1" },
           activeUnits: [{ id: 10, name: "Central", role: "unit_admin" }],
           permissions: {
             role: "member",

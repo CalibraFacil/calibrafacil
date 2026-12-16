@@ -80,7 +80,6 @@ describe('module rail (spec §2.5)', () => {
     expect(navAudienceFor('technician', false)).toBe('technician')
     expect(navAudienceFor('operator', false)).toBe('operator')
     expect(navAudienceFor('member', false)).toBe('member')
-    expect(navAudienceFor('client_user', false)).toBe('member')
   })
 })
 

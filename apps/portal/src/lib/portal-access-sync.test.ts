@@ -2,7 +2,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildPortalAccesses } from "@calibra-facil/contracts/fixtures";
-import { PORTAL_ORG_KEY } from "@calibra-facil/shared/client-storage-keys";
+import { PORTAL_ACCESS_KEY } from "@calibra-facil/shared/client-storage-keys";
 
 import { portalPublicKeys } from "./portal-keys";
 import { portalQueryKey } from "./portal-query-keys";
@@ -43,7 +43,7 @@ describe("watchOtherTabAccess", () => {
   afterEach(() => stop());
 
   it("activates the access another tab chose, marks it active and drops the other accesses' entries", async () => {
-    otherTabWrites(PORTAL_ORG_KEY, "2");
+    otherTabWrites(PORTAL_ACCESS_KEY, "2");
 
     await vi.waitFor(() =>
       expect(queryClient.getQueryData(keyA)).toBeUndefined(),
@@ -57,7 +57,7 @@ describe("watchOtherTabAccess", () => {
 
   it("still drops the stale entries when setActiveAccess throws", async () => {
     setActiveAccess.mockRejectedValue(new Error("offline"));
-    otherTabWrites(PORTAL_ORG_KEY, "2");
+    otherTabWrites(PORTAL_ACCESS_KEY, "2");
 
     await vi.waitFor(() =>
       expect(queryClient.getQueryData(keyA)).toBeUndefined(),
@@ -66,8 +66,8 @@ describe("watchOtherTabAccess", () => {
 
   it("ignores unrelated keys, removals and unreadable values", async () => {
     otherTabWrites("theme", "dark");
-    otherTabWrites(PORTAL_ORG_KEY, null);
-    otherTabWrites(PORTAL_ORG_KEY, "org-b");
+    otherTabWrites(PORTAL_ACCESS_KEY, null);
+    otherTabWrites(PORTAL_ACCESS_KEY, "org-b");
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(setActiveAccess).not.toHaveBeenCalled();
@@ -76,7 +76,7 @@ describe("watchOtherTabAccess", () => {
 
   it("stops listening once unsubscribed", async () => {
     stop();
-    otherTabWrites(PORTAL_ORG_KEY, "2");
+    otherTabWrites(PORTAL_ACCESS_KEY, "2");
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(setActiveAccess).not.toHaveBeenCalled();

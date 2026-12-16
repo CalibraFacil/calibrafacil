@@ -14,7 +14,6 @@ import {
   customer,
   jobAuditLog,
   member,
-  organization,
   organizationApiKey,
   automaticSendAuditLog,
   automaticSendRule,
@@ -135,22 +134,11 @@ async function seedFixture() {
   const org = await seedOrg({ orgId: ORG, userId: MAKER, role: "admin" });
   await addMember(CHECKER, "admin");
 
-  await withStatusRepair((tx) =>
-    tx.insert(organization).values({
-      id: "client-a",
-      name: "Client A",
-      slug: "client-a",
-      type: "CLIENT",
-      status: "ACTIVE",
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
-    }),
-  );
   const [cust] = await db
     .insert(customer)
     .values({
       name: "Customer A",
       labOrganizationId: ORG,
-      authOrganizationId: "client-a",
     })
     .returning({ id: customer.id });
   const [type] = await db
@@ -544,7 +532,6 @@ describe("approval policy — one policy across every entry point", () => {
           id: checker.id,
           role: "admin",
           organizationId: ORG,
-          organizationType: "LAB",
           userId: CHECKER,
           activeUnitId: fixture.unitId,
           activeUnitName: "Matriz",
@@ -1397,7 +1384,6 @@ describe("approval completion (real Postgres)", () => {
         id: checker.id,
         role: "admin" as const,
         organizationId: ORG,
-        organizationType: "LAB" as const,
         userId: CHECKER,
         activeUnitId: fixture.unitId,
         activeUnitName: "Matriz",

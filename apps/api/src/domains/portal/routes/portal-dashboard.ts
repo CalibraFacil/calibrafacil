@@ -28,7 +28,7 @@ import {
   sql,
 } from "drizzle-orm";
 import {
-  requirePermission,
+  requirePortalPermission,
   requirePortalProtected,
   type AuthVariables,
 } from "../../../middleware/permission";
@@ -276,7 +276,7 @@ mount(
   portalDashboardRouter,
   PREFIX,
   portalDashboardEndpoints.calendar,
-  [...requirePortalProtected, requirePermission({ equipment: ["read"] })],
+  [...requirePortalProtected, requirePortalPermission({ equipment: ["read"] })],
   async (c, { query }) => {
     const portalLabScope = await requirePortalLabScope(c);
 

@@ -19,7 +19,6 @@ function productionEnv(
     API_URL: "https://calibra.example.com",
     APP_URL: "https://calibra.example.com",
     BETTER_AUTH_SECRET: "b".repeat(48),
-    PORTAL_SERVICE_USER_ID: "portal-service",
     R2_ENDPOINT: "http://s3:7070",
     R2_ACCESS_KEY_ID: "calibra",
     R2_SECRET_ACCESS_KEY: "secret",

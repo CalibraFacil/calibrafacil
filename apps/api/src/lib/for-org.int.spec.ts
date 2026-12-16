@@ -2,14 +2,9 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { eq, inArray } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
 import { forOrg, forOrgs } from "@calibra-facil/db/for-org";
-import {
-  customer,
-  organization,
-  organizationCustomDomain,
-} from "@calibra-facil/db/schema";
+import { customer, organizationCustomDomain } from "@calibra-facil/db/schema";
 import { truncateAll } from "../../test/integration/db";
 import { seedCustomer, seedOrg } from "../../test/integration/seed";
-import { withStatusRepair } from "../../test/integration/state-fixtures";
 
 async function seedTwoLabs() {
   await seedOrg({ orgId: "lab-a" });
@@ -94,23 +89,12 @@ describe("forOrg on a real database", () => {
 
   it("REQ-ORGDB-1: insert stores the bound organization and refuses another one", async () => {
     await seedTwoLabs();
-    await withStatusRepair((tx) =>
-      tx.insert(organization).values({
-        id: "client-x",
-        name: "Client X",
-        slug: "client-x",
-        type: "CLIENT",
-        status: "ACTIVE",
-        createdAt: new Date("2026-01-01T00:00:00.000Z"),
-      }),
-    );
     const o = forOrg(db, "lab-a");
 
     const [row] = await o
       .insert(customer)
       .values({
         name: "A3",
-        authOrganizationId: "client-x",
         labOrganizationId: o.organizationId,
       })
       .returning({ id: customer.id, lab: customer.labOrganizationId });
@@ -119,7 +103,6 @@ describe("forOrg on a real database", () => {
     expect(() =>
       o.insert(customer).values({
         name: "Sneaky",
-        authOrganizationId: "client-x",
         labOrganizationId: "lab-b",
       }),
     ).toThrow(/forOrg/);
