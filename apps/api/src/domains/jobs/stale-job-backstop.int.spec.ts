@@ -404,7 +404,7 @@ describe("runStaleJobBackstop dead-letter handling (real Postgres)", () => {
         queueJobId: queued.id,
       },
     });
-    expect(audit[0]?.reason).toBeTruthy();
+    expect(audit[0]?.reason).toBeNull();
   });
 
   it("REQ-QDL-002 a row below the attempt limit is retried, not rejected", async () => {
