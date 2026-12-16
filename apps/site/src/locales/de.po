@@ -164,8 +164,8 @@ msgid "Código aberto sob a <0>licença MIT</0>."
 msgstr "Open Source unter der <0>MIT-Lizenz</0>."
 
 #: apps/site/src/components/landing/run-section.tsx
-msgid "Código aberto sob a licença MIT. Não há versão hospedada: cinco comandos sobem um laboratório de demonstração com cerca de 130 calibrações em todas as etapas, como as desta página."
-msgstr "Open Source unter der MIT-Lizenz. Es gibt keine gehostete Version: Fünf Befehle starten ein Demolabor mit rund 130 Kalibrierungen in allen Phasen, wie die auf dieser Seite."
+msgid "Código aberto sob a licença MIT. Não há versão hospedada: cinco comandos sobem um laboratório de demonstração com cerca de 80 calibrações em todas as etapas, como as desta página."
+msgstr "Open Source unter der MIT-Lizenz. Es gibt keine gehostete Version: Fünf Befehle starten ein Demolabor mit rund 80 Kalibrierungen in allen Phasen, wie die auf dieser Seite."
 
 #: apps/site/src/components/landing/certificate-section.tsx
 msgid "Código da assinatura"
