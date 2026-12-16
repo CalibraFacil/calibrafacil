@@ -4102,6 +4102,7 @@ msgid "Aceitar"
 msgstr "Accepter"
 
 #: apps/web/src/features/public/accept-invitation-page.tsx
+#: apps/web/src/routes/accept-invitation/$id.tsx
 msgid "Aceitar convite"
 msgstr "Accepter l’invitation"
 
@@ -10850,6 +10851,7 @@ msgid "Configuração da Conta Azul salva"
 msgstr "Configuration Conta Azul enregistrée"
 
 #: apps/web/src/features/dashboard/components/home-setup.tsx
+#: apps/web/src/routes/onboarding/organization.tsx
 msgid "Configuração do laboratório"
 msgstr "Configuration du laboratoire"
 
@@ -10879,12 +10881,9 @@ msgid "Configurações da sua conta CalibraFácil"
 msgstr "Paramètres de votre compte CalibraFácil"
 
 #: apps/web/src/features/auth/claim-account-page.tsx
+#: apps/web/src/routes/claim-account.tsx
 msgid "Configurar acesso"
 msgstr "Configurer l’accès"
-
-#: apps/web/src/routes/claim-account.tsx
-msgid "Configurar acesso | CalibraFácil"
-msgstr "Configurer l’accès | CalibraFácil"
 
 #: apps/web/src/routes/claim-account.tsx
 msgid "Configurar acesso ao dashboard CalibraFácil"
@@ -11687,10 +11686,6 @@ msgstr "Invitation déjà utilisée"
 #: apps/web/src/features/public/accept-invitation-page.tsx
 msgid "Convite para {invitedOrganization}"
 msgstr "Invitation à {invitedOrganization}"
-
-#: apps/web/src/routes/accept-invitation/$id.tsx
-msgid "Convite para Organização | CalibraFácil"
-msgstr "Invitation à une organisation | CalibraFácil"
 
 #: apps/web/src/features/public/accept-invitation-page.tsx
 msgid "Convite para um laboratório"
@@ -12531,7 +12526,6 @@ msgctxt "missing item"
 msgid "data"
 msgstr "date"
 
-#: apps/web/src/components/ui/date-input.tsx
 #: apps/web/src/features/assets/components/asset-calibration-history.tsx
 #: apps/web/src/features/customers/calibrations-page.tsx
 #: apps/web/src/features/marks/lot-page.tsx
@@ -15524,13 +15518,10 @@ msgid "entrar"
 msgstr "se connecter"
 
 #: apps/web/src/features/public/accept-invitation-page.tsx
-msgid "Entrar"
-msgstr "Se connecter"
-
 #: apps/web/src/routes/magic-link.tsx
 #: apps/web/src/routes/sign-in/index.tsx
-msgid "Entrar | CalibraFácil"
-msgstr "Se connecter | CalibraFácil"
+msgid "Entrar"
+msgstr "Se connecter"
 
 #: apps/web/src/components/sign-in-form.tsx
 msgid "Entrar com {instanceSsoProviderName}"
@@ -24021,6 +24012,7 @@ msgstr "Nous n’avons pas trouvé la règle de cet organisme pour les étiquett
 msgid "Não encontramos sessões abertas para esta conta."
 msgstr "Nous n’avons trouvé aucune session ouverte pour ce compte."
 
+#: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Não enviado"
 msgstr "Non envoyé"
@@ -24679,6 +24671,11 @@ msgstr "Non prêt"
 #: apps/web/src/features/service-orders/record-model.ts
 msgid "Não realizada"
 msgstr "Non réalisé"
+
+#: apps/web/src/features/finance/document-detail-page.tsx
+#: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
+msgid "Não recebida"
+msgstr "Non encaissée"
 
 #: apps/web/src/features/quality/capa-record-model.ts
 #: apps/web/src/features/quality/nc-record-model.ts
@@ -36195,6 +36192,10 @@ msgstr "Sans connexion au cloud, la Réception n’affiche que les ordres de tra
 msgid "Sem consentimento registrado"
 msgstr "Aucun consentement enregistré"
 
+#: apps/web/src/features/customers/components/columns.tsx
+msgid "Sem contato"
+msgstr "Aucun contact"
+
 #: apps/web/src/features/jobs/board/board-submit-warnings.ts
 msgid "sem critérios definidos"
 msgstr "aucun critère défini"
@@ -36271,6 +36272,10 @@ msgstr "Sans document/e-mail"
 msgid "sem e-mail"
 msgstr "sans e-mail"
 
+#: apps/web/src/features/customers/components/columns.tsx
+msgid "Sem e-mail"
+msgstr "Aucun e-mail"
+
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Sem e-mail cadastrado"
 msgstr "Aucune adresse e-mail enregistrée"
@@ -36319,6 +36324,7 @@ msgstr "Sans formatage"
 msgid "Sem fórmulas explícitas — resultado via modelo de medição (GUM) abaixo."
 msgstr "Aucune formule explicite — résultat obtenu par le modèle de mesure (GUM) ci-dessous."
 
+#: apps/web/src/features/customers/components/columns.tsx
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
 #: apps/web/src/features/customers/list-page.tsx
 msgid "Sem grupo"
@@ -36516,9 +36522,11 @@ msgstr "Aucun acte lié"
 
 #: apps/web/src/features/dashboard/dashboard-model.ts
 #: apps/web/src/features/dashboard/home-insights.ts
+#: apps/web/src/features/jobs/components/columns.tsx
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
 #: apps/web/src/features/jobs/list-page.tsx
 #: apps/web/src/features/quality/capa-detail-page.tsx
+#: apps/web/src/features/quality/components/capa-columns.tsx
 #: apps/web/src/features/review/components/record-evidence.tsx
 msgid "Sem prazo"
 msgstr "Sans échéance"
@@ -36547,6 +36555,10 @@ msgstr "Aucun aperçu sur cet écran : calculé à l’enregistrement des lectu
 msgid "Sem próxima calibração"
 msgstr "Aucun prochain étalonnage"
 
+#: apps/web/src/features/customers/components/columns.tsx
+msgid "Sem qualificação"
+msgstr "Aucune qualification"
+
 #: apps/web/src/features/standards/components/standard-record-header.tsx
 msgid "Sem reconhecimento MRA"
 msgstr "Sans reconnaissance MRA"
@@ -36572,6 +36584,7 @@ msgid "Sem regras cadastradas para este país"
 msgstr "Aucune règle enregistrée pour ce pays"
 
 #: apps/web/src/features/quality/capa-detail-page.tsx
+#: apps/web/src/features/quality/components/capa-columns.tsx
 msgid "Sem responsável"
 msgstr "Sans responsable"
 
@@ -36607,12 +36620,15 @@ msgstr "Sans série, Holded utilise la série par défaut du compte."
 msgid "Sem status"
 msgstr "Sans statut"
 
+#: apps/web/src/features/assets/components/record-service-orders-table.tsx
 #: apps/web/src/features/certificates/record-page.tsx
 #: apps/web/src/features/dashboard/components/workload-card.tsx
 #: apps/web/src/features/jobs/board/board-model.ts
 #: apps/web/src/features/jobs/board/job-board-card.tsx
+#: apps/web/src/features/jobs/components/columns.tsx
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
 #: apps/web/src/features/jobs/list-page.tsx
+#: apps/web/src/features/service-orders/list-page.tsx
 #: apps/web/src/features/visits/detail-page.tsx
 #: apps/web/src/features/visits/list-page.tsx
 msgid "Sem técnico"
