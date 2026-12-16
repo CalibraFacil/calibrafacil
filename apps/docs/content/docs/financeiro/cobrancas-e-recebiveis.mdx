@@ -17,8 +17,8 @@ uma parcela a receber. Os documentos nascem de duas formas:
 A página tem duas abas, **Documentos** e **Parcelas**, e o botão **Nova cobrança**. O cabeçalho
 conta os documentos e as parcelas e soma o que está em atraso.
 
-**Documentos** lista cada documento com o número (ou **Rascunho #** e o código, enquanto não tem
-número), o cliente, o **Status**, o **Envio ao ERP**, o vencimento e o valor. Dá para filtrar por
+**Documentos** lista cada documento com o número (ou **Rascunho** e uma referência curta, enquanto
+não tem número), o cliente, o **Status**, o **Envio ao ERP**, o vencimento e o valor. Dá para filtrar por
 status e buscar por cliente ou número. Selecione linhas para agir em lote:
 
 - **Emitir (N)** emite os rascunhos selecionados. Depois de emitido, o vencimento, o desconto e os
@@ -81,6 +81,25 @@ O **Envio ao ERP** é outro estado, ao lado: **Não exportado**, **Exportado** o
   pode ser reativado.
 
 Emitem e anulam documentos o administrador e o proprietário.
+
+### Numeração
+
+Cada documento emitido recebe o próximo número da série do laboratório no ano: `FIN-2026-0001`,
+`FIN-2026-0002`… sem buracos e sem repetição, como pedem para faturas a Alemanha, a França, a
+Espanha, a Itália, Portugal, a Polônia e outros países.
+
+- O número é dado uma única vez, quando o documento é emitido. Um rascunho não tem número: aparece
+  como **Rascunho** seguido de uma referência curta, que não é da série. Um rascunho anulado não
+  deixa buraco, e o documento que nasce do encerramento de uma OS também é um rascunho sem número
+  até ser emitido.
+- Um documento emitido nunca muda de número. Se for anulado, continua na série com o número que
+  tinha.
+- Documentos emitidos ao mesmo tempo, por pessoas diferentes ou pelo envio em lote, recebem números
+  seguidos e nunca o mesmo.
+- A série recomeça a cada ano, contado no fuso horário do laboratório.
+- Só um documento emitido recebe baixa e vai para o ERP.
+- As notas de crédito seguem a mesma regra, na série delas: veja
+  [Notas de crédito](./notas-de-credito.mdx).
 
 ### A linha do tempo
 
