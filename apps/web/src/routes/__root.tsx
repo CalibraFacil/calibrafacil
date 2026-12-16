@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import {
+  HeadContent,
   Outlet,
   createRootRouteWithContext,
   useLocation,
@@ -15,6 +16,7 @@ import { ThemeProvider } from '@/components/theme-provider'
 import { usePrefersDark } from '@/hooks/use-prefers-dark'
 import { OfflineBanner, SyncStatusProvider } from '@/runtime/sync-status'
 import { DesktopLifecycleProvider } from '@/runtime/desktop-lifecycle'
+import { pageTitle } from '@/app/router/page-title'
 
 const ThemedToaster = lazy(() =>
   import('@/components/themed-toaster').then((module) => ({
@@ -28,6 +30,7 @@ export const Route = createRootRouteWithContext<{
     isDesktop: boolean
   }
 }>()({
+  head: () => ({ meta: [{ title: pageTitle() }] }),
   component: RootComponent,
 })
 
@@ -39,6 +42,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <HeadContent />
       <ThemeProvider
         attribute="class"
         defaultTheme="system"

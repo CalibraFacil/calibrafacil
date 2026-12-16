@@ -5,6 +5,8 @@ import type { CountryModule } from '@calibra-facil/shared/country'
 
 import type { FileRouteTypes } from '@/routeTree.gen'
 
+import { pageTitle } from './page-title'
+
 export type DashboardRouteId = Extract<
   FileRouteTypes['to'],
   `/dashboard${string}`
@@ -503,8 +505,6 @@ export type SettingsNavRouteId = {
     : never
 }[DashboardRouteId]
 
-const BRAND = 'CalibraFácil'
-
 function isDashboardRouteId(value: string): value is DashboardRouteId {
   return Object.hasOwn(dashboardRoutes, value)
 }
@@ -554,8 +554,7 @@ export function routeHead(
   if (!def) throw new Error(`Dashboard route ${to} has no title`)
   const segments = [i18n._(def.documentTitle ?? def.title)]
   if (def.headContext) segments.push(i18n._(def.headContext))
-  segments.push(BRAND)
-  return { meta: [{ title: segments.join(' | ') }, ...extra] }
+  return { meta: [{ title: pageTitle(...segments) }, ...extra] }
 }
 
 export function getDashboardRedirectTarget<K extends RedirectingRouteId>(
