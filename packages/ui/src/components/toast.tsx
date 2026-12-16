@@ -123,6 +123,16 @@ function upsertReplayClassName(toast: {
     : "animate-toast-success-odd motion-reduce:animate-none";
 }
 
+function announcementRole(toast: ToastObject): {
+  role: "alert" | "status";
+  "aria-modal": undefined;
+} {
+  return {
+    role: toast.priority === "high" ? "alert" : "status",
+    "aria-modal": undefined,
+  };
+}
+
 function ToastIcon({
   toast,
   icons,
@@ -247,6 +257,7 @@ function Toasts({
             )}
             key={toast.id}
             {...toast.data?.rootProps}
+            {...announcementRole(toast)}
             data-position={position}
             swipeDirection={swipeDirection}
             toast={toast}
@@ -303,6 +314,7 @@ function AnchoredToasts({
                   upsertReplayClassName(toast),
                 )}
                 {...toast.data?.rootProps}
+                {...announcementRole(toast)}
                 data-slot="toast-popup"
                 toast={toast}
               >
