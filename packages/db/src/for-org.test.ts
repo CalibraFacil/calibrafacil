@@ -460,6 +460,66 @@ describe("forOrg: executor access", () => {
   });
 });
 
+describe("forOrg: search candidates", () => {
+  it("REQ-ORGDB-SEARCH-1: searchCandidates asks the definer function for the handle's own organization and reads its id list", async () => {
+    const statements: SQL[] = [];
+    const recording = new Proxy(mock, {
+      get(target, property) {
+        if (property === "execute") {
+          return async (statement: SQL) => {
+            statements.push(statement);
+            return [{ ids: "3,5" }];
+          };
+        }
+        return Reflect.get(target, property);
+      },
+    });
+    const ids = await forOrg(recording, ORG).searchCandidates(
+      "calibration_job",
+      "CAL-2024",
+      100,
+    );
+    expect(ids).toEqual([3, 5]);
+    const [statement] = statements;
+    if (!statement) throw new Error("nothing was executed");
+    const query = new PgDialect().sqlToQuery(statement);
+    expect(query.sql).toContain(
+      "array_to_string(calibra_search_candidates($1, $2, $3, $4), ',')",
+    );
+    expect(query.params).toEqual(["calibration_job", ORG, "CAL-2024", 100]);
+  });
+
+  it("REQ-ORGDB-SEARCH-1: no match is an empty list, too many is null, and an answer that is not an id list is refused", async () => {
+    const tooMany = new Proxy(mock, {
+      get(target, property) {
+        if (property === "execute") return async () => [{ ids: null }];
+        return Reflect.get(target, property);
+      },
+    });
+    expect(
+      await forOrg(tooMany, ORG).searchCandidates("asset", "x", 10),
+    ).toBeNull();
+    const empty = new Proxy(mock, {
+      get(target, property) {
+        if (property === "execute") return async () => [{ ids: "" }];
+        return Reflect.get(target, property);
+      },
+    });
+    expect(await forOrg(empty, ORG).searchCandidates("asset", "x", 10)).toEqual(
+      [],
+    );
+    const answering = new Proxy(mock, {
+      get(target, property) {
+        if (property === "execute") return async () => [{ ids: 7 }];
+        return Reflect.get(target, property);
+      },
+    });
+    await expect(
+      forOrg(answering, ORG).searchCandidates("asset", "x", 10),
+    ).rejects.toThrow(/did not return an id list/);
+  });
+});
+
 describe("forOrg: coverage of the data model", () => {
   it("REQ-ORGDB-1: every tenant table of the schema can be scoped (it has exactly one organization column)", () => {
     const o = forOrg(mock, ORG);

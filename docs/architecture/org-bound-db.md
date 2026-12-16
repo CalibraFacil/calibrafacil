@@ -84,6 +84,39 @@ fan-out, cron and queue sweeps. They run on the named **system path**: `systemDb
   laboratory's session. Reads of the catalog stay on the application pool (no policy on a global table). If a
   route ever has to write the catalog, it calls a named lib function on `systemDb`.
 
+## Text search: candidates from the one definer function
+
+Row-level security only lets the planner push **leakproof** predicates below the policy. `ILIKE`/`LIKE`
+(`texticlike`), `@@`, array containment and arithmetic are not leakproof, so as `calibra_app` a trigram GIN
+index is never used and every search box seq-scans its table (as the owner the same SQL is an index scan;
+measure plans as `calibra_app`). Equality and range comparisons on scalars (`int4eq`, `texteq`, `text_ge`,
+`starts_with`, date comparisons) are leakproof.
+
+Searches therefore run in two steps, through one helper (`apps/api/src/lib/search.ts`):
+
+1. **Candidates.** `o.searchCandidates(entity, query, limit)` on the org-bound handle calls
+   `calibra_search_candidates(entity, handle organization, query, limit)` (migration 0193), the one
+   `SECURITY DEFINER` function of the schema. It runs as the owner, so the trigram indexes work, and returns the
+   ids of the rows whose searched columns match `%query%`. Its rules: it answers only for the organization its
+   argument names, and refuses (`42501`) any organization other than the transaction's
+   `calibra.organization_id`, so it is no oracle into another laboratory; every query it runs names that
+   organization's column; it returns ids only, never row content; `search_path` is pinned; `EXECUTE` is revoked
+   from `PUBLIC` and granted to `calibra_app`. When more rows match than a quarter of the table (at most the
+   limit, 50,000) it returns `NULL`.
+2. **The list query stays RLS-bound.** `textSearchCondition(search, table.id, broad)` turns the candidates into
+   `id = any($ids)` (leakproof, index-backed) inside the list's own `orgDb(...).transaction`, with every other
+   filter, the sort, the page and the count. When the function returned `NULL` (the pattern matches most of the
+   table) it falls back to the plain `ILIKE` predicate (`broad`), which is then no slower than a scan has to be.
+   Row-level security remains the isolation guarantee either way: the candidates only narrow.
+
+The ids travel as one array literal parameter (`'{1,2,3}'`, typed `int4[]` by Postgres from `id = any($1)`):
+an explicit `::int[]` cast of a text parameter is not folded and is re-parsed for every row scanned.
+
+A new search entity is a branch in the function (with its trigram indexes) and a value in
+`SEARCH_ENTITIES` (`packages/db/src/for-org.ts`); `packages/db/src/search-candidates-sql.test.ts` checks that
+every entity has a branch that names its organization column, and `apps/api/src/lib/search.int.spec.ts` that
+another laboratory's rows never come back.
+
 ## The write door today
 
 Everything below the "Row-level security" heading is the migration log (P2-18c to P2-18k); it names helpers

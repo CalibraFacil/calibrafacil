@@ -31,6 +31,11 @@ export type OrgDb = ScopedSurface &
   Pick<OrgExecutor, "insert"> & {
     readonly organizationId: string;
     advisoryXactLock(key1: number, key2: number): Promise<void>;
+    searchCandidates(
+      entity: SearchEntity,
+      query: string,
+      limit: number,
+    ): Promise<number[] | null>;
     transaction<R>(
       run: (tx: OrgDb) => Promise<R>,
       config?: TransactionConfig,
@@ -49,6 +54,17 @@ export type OrgSetDb = Pick<
 };
 
 type Scope = { readonly ids: readonly string[] };
+
+export const SEARCH_ENTITIES = [
+  "calibration_job",
+  "asset",
+  "asset_code",
+  "asset_intake",
+  "customer",
+  "service_order",
+] as const;
+
+export type SearchEntity = (typeof SEARCH_ENTITIES)[number];
 
 const MESSAGE_PREFIX = "forOrg:";
 
@@ -468,6 +484,44 @@ async function advisoryXactLock(
   await executor.execute(sql`select pg_advisory_xact_lock(${key1}, ${key2})`);
 }
 
+function rowsOf(result: unknown): unknown[] {
+  const rows: unknown = Array.isArray(result)
+    ? result
+    : typeof result === "object" && result !== null
+      ? Reflect.get(result, "rows")
+      : undefined;
+  return Array.isArray(rows) ? rows : [];
+}
+
+async function searchCandidates(
+  executor: OrgExecutor,
+  organizationId: string,
+  entity: SearchEntity,
+  query: string,
+  limit: number,
+): Promise<number[] | null> {
+  const result: unknown = await executor.execute(
+    sql`select array_to_string(calibra_search_candidates(${entity}, ${organizationId}, ${query}, ${limit}), ',') as ids`,
+  );
+  const first: unknown = rowsOf(result)[0];
+  const ids: unknown =
+    typeof first === "object" && first !== null
+      ? Reflect.get(first, "ids")
+      : undefined;
+  if (ids === null) return null;
+  if (typeof ids !== "string") {
+    return refuse("calibra_search_candidates did not return an id list");
+  }
+  return ids === ""
+    ? []
+    : ids.split(",").map((id) => {
+        const value = Number(id);
+        return Number.isInteger(value)
+          ? value
+          : refuse("calibra_search_candidates returned a non-integer id");
+      });
+}
+
 export async function setTransactionOrganization(
   executor: Pick<OrgExecutor, "execute">,
   organizationId: string,
@@ -513,6 +567,8 @@ function bindOne(executor: OrgExecutor, organizationId: string): OrgDb {
       return scopedInsert(executor, organizationId);
     },
     advisoryXactLock: (key1, key2) => advisoryXactLock(executor, key1, key2),
+    searchCandidates: (entity, query, limit) =>
+      searchCandidates(executor, organizationId, entity, query, limit),
     transaction: (run, config) => {
       const orgBound = async (tx: Parameters<TransactionCallback>[0]) => {
         const previous = await setTransactionOrganization(tx, organizationId);

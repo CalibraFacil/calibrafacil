@@ -27,6 +27,11 @@ import type { OrgDb } from "@calibra-facil/db/for-org";
 import type { ServiceOrderScope } from "./service-order-scope";
 import { buildUnitScopeCondition } from "../../lib/units";
 import { orgDb } from "../../lib/org-db";
+import {
+  resolveTextSearch,
+  textSearchCondition,
+  type TextSearch,
+} from "../../lib/search";
 
 type ServiceOrderRow = typeof serviceOrder.$inferSelect;
 
@@ -86,8 +91,8 @@ export async function resolvePortalServiceOrderIdByPublicId(
 
 export type ServiceOrderListFilter = Omit<
   ServiceOrdersListQuery,
-  "page" | "limit"
->;
+  "page" | "limit" | "query"
+> & { search?: TextSearch };
 
 function serviceOrderListCondition(
   member: ServiceOrderScope,
@@ -112,15 +117,18 @@ function serviceOrderListCondition(
   if (query.readyForPickup)
     conditions.push(eq(serviceOrder.status, "ready_for_pickup"));
   if (query.warranty) conditions.push(eq(serviceOrder.priority, "warranty"));
-  if (query.query) {
-    const searchCondition = or(
-      ilike(serviceOrder.serviceOrderNumber, `%${query.query}%`),
-      ilike(customer.name, `%${query.query}%`),
-      ilike(asset.name, `%${query.query}%`),
-      ilike(asset.serialNumber, `%${query.query}%`),
-    );
-    if (searchCondition) conditions.push(searchCondition);
-  }
+  const searchCondition = textSearchCondition(
+    query.search,
+    serviceOrder.id,
+    (pattern) =>
+      or(
+        ilike(serviceOrder.serviceOrderNumber, pattern),
+        ilike(customer.name, pattern),
+        ilike(asset.name, pattern),
+        ilike(asset.serialNumber, pattern),
+      ),
+  );
+  if (searchCondition) conditions.push(searchCondition);
 
   return and(...conditions);
 }
@@ -146,10 +154,14 @@ export async function listServiceOrdersForLab(
   const page = query.page;
   const limit = query.limit;
   const offset = (page - 1) * limit;
-  const whereCondition = serviceOrderListCondition(member, query);
   const { total, rows } = await orgDb(member.organizationId).transaction(
     async (o) => {
-      const total = await countServiceOrdersForLab(o, member, query);
+      const filter = {
+        ...query,
+        search: await resolveTextSearch(o, "service_order", query.query),
+      };
+      const whereCondition = serviceOrderListCondition(member, filter);
+      const total = await countServiceOrdersForLab(o, member, filter);
 
       const pageRows = await o
         .select({

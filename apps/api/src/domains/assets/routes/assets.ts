@@ -38,6 +38,7 @@ import {
 import { buildUnitScopeCondition } from "../../../lib/units";
 import { mount } from "../../../lib/endpoint-mount";
 import { orgDb } from "../../../lib/org-db";
+import { resolveTextSearch, textSearchCondition } from "../../../lib/search";
 import { isUniqueViolation } from "../../../lib/db-errors";
 import { deriveNextCalibrationDate } from "../portal-asset-interval";
 import {
@@ -210,7 +211,7 @@ assetsRouter.get(
     const member = c.get("member");
     const { query, limit } = c.req.valid("query");
 
-    const results = await orgDb(member.organizationId).transaction((o) =>
+    const results = await orgDb(member.organizationId).transaction(async (o) =>
       o
         .select({
           id: asset.id,
@@ -230,11 +231,16 @@ assetsRouter.get(
             buildUnitScopeCondition(asset.unitId, member),
             isNull(asset.deletedAt),
             eq(customer.labOrganizationId, member.organizationId),
-            or(
-              ilike(asset.tag, `%${query}%`),
-              ilike(asset.serialNumber, `%${query}%`),
-              ilike(asset.name, `%${query}%`),
-            )!,
+            textSearchCondition(
+              await resolveTextSearch(o, "asset_code", query),
+              asset.id,
+              (pattern) =>
+                or(
+                  ilike(asset.tag, pattern),
+                  ilike(asset.serialNumber, pattern),
+                  ilike(asset.name, pattern),
+                ),
+            ),
           ),
         )
         .orderBy(asset.tag)
@@ -276,17 +282,20 @@ mount(
         conditions.push(eq(asset.status, status));
       }
 
-      if (query) {
-        const searchCondition = or(
-          ilike(asset.name, `%${query}%`),
-          ilike(asset.tag, `%${query}%`),
-          ilike(asset.serialNumber, `%${query}%`),
-          ilike(asset.manufacturer, `%${query}%`),
-          ilike(asset.model, `%${query}%`),
-        );
-        if (searchCondition) {
-          conditions.push(searchCondition);
-        }
+      const searchCondition = textSearchCondition(
+        await resolveTextSearch(o, "asset", query),
+        asset.id,
+        (pattern) =>
+          or(
+            ilike(asset.name, pattern),
+            ilike(asset.tag, pattern),
+            ilike(asset.serialNumber, pattern),
+            ilike(asset.manufacturer, pattern),
+            ilike(asset.model, pattern),
+          ),
+      );
+      if (searchCondition) {
+        conditions.push(searchCondition);
       }
 
       const whereCondition =
@@ -395,7 +404,6 @@ mount(
   async (c, { query: { query, limit } }) => {
     const member = c.get("member");
     if (!query) return { data: [] };
-    const pattern = `%${query}%`;
     const prefix = `${query}%`;
 
     return await orgDb(member.organizationId).transaction(async (o) => {
@@ -427,14 +435,19 @@ mount(
             isNull(asset.deletedAt),
             eq(customer.labOrganizationId, member.organizationId),
             getAssetScopeCondition(member),
-            or(
-              ilike(asset.tag, pattern),
-              ilike(asset.serialNumber, pattern),
-              ilike(asset.name, pattern),
-              ilike(asset.manufacturer, pattern),
-              ilike(asset.model, pattern),
-              ilike(customer.name, pattern),
-            )!,
+            textSearchCondition(
+              await resolveTextSearch(o, "asset_intake", query),
+              asset.id,
+              (broad) =>
+                or(
+                  ilike(asset.tag, broad),
+                  ilike(asset.serialNumber, broad),
+                  ilike(asset.name, broad),
+                  ilike(asset.manufacturer, broad),
+                  ilike(asset.model, broad),
+                  ilike(customer.name, broad),
+                ),
+            ),
           ),
         )
         .orderBy(
