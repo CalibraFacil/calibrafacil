@@ -47,7 +47,7 @@ export function MarksStockPage({ role }: { role: 'repair' | 'sealing' }) {
           description={t`Receba as marcas com a faixa de numeração. Cada número vira um registro com a sua situação.`}
         />
       ) : (
-        <Card className="divide-y p-0">
+        <Card className="divide-y overflow-hidden p-0">
           {rows.map((lot) => {
             const first = lot.firstDisplay ?? ''
             const last = lot.lastDisplay ?? ''
@@ -59,13 +59,13 @@ export function MarksStockPage({ role }: { role: 'repair' | 'sealing' }) {
                 key={lot.id}
                 to="/dashboard/marks/lots/$lotId"
                 params={{ lotId: lot.publicId }}
-                className="flex flex-wrap items-center gap-3 px-4 py-3 hover:bg-accent/50"
+                className="flex flex-wrap items-center gap-3 px-4 py-3 outline-none transition-colors hover:bg-accent/48 focus-visible:bg-accent/48 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
               >
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm">
                     {markTypeLabel(lot.markType)}
                     {lot.tracking === 'serial' ? (
-                      <span className="ml-2 font-mono text-muted-foreground text-xs">
+                      <span className="ms-2 font-mono text-muted-foreground text-xs">
                         {first} – {last}
                       </span>
                     ) : null}

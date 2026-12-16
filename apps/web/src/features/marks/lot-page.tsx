@@ -28,7 +28,11 @@ import {
   DialogPopup,
   DialogTitle,
 } from '@calibra-facil/ui/dialog'
-import { DetailsItem, DetailsList } from '@calibra-facil/ui/details-list'
+import {
+  DetailsItem,
+  DetailsList,
+  DetailsSection,
+} from '@calibra-facil/ui/details-list'
 import { Field } from '@calibra-facil/ui/field'
 import { Input } from '@calibra-facil/ui/input'
 import {
@@ -174,7 +178,7 @@ function OriginFacts({ lot }: { lot: MarkLotDetailDto }) {
     [t`Recebido por`, lot.receivedByName],
   ]
   return (
-    <DetailsList className="p-4">
+    <DetailsList>
       {rows
         .filter((row): row is [string, string] => Boolean(row[1]))
         .map(([label, value]) => (
@@ -531,7 +535,7 @@ export function MarkLotPage({ lotId }: { lotId: string }) {
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="ml-auto"
+                    className="ms-auto"
                     onClick={() => selectNextAvailable(10)}
                   >
                     {t`Próximas 10 disponíveis`}
@@ -548,7 +552,7 @@ export function MarkLotPage({ lotId }: { lotId: string }) {
                       other: '# selecionadas',
                     })}
                   </span>
-                  <span className="ml-auto flex flex-wrap gap-1.5">
+                  <span className="ms-auto flex flex-wrap gap-1.5">
                     {isManager && all('available') ? (
                       <Button
                         size="sm"
@@ -632,10 +636,9 @@ export function MarkLotPage({ lotId }: { lotId: string }) {
               }))}
             />
           </div>
-          <Card className="p-0">
-            <h2 className="px-4 pt-4 font-medium text-sm">{t`De onde veio`}</h2>
+          <DetailsSection title={t`De onde veio`}>
             <OriginFacts lot={data} />
-          </Card>
+          </DetailsSection>
         </div>
       )}
       <DistributeDialog

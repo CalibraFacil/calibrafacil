@@ -75,7 +75,7 @@ function DeliveryMarkWarningDialog({
           <DialogDescription>{t`Esta ordem de serviço ainda não tem:`}</DialogDescription>
         </DialogHeader>
         <DialogPanel className="flex flex-col gap-3">
-          <ul className="list-disc pl-5 text-sm">
+          <ul className="list-disc ps-5 text-sm">
             {pending.warnings.map((warning) => (
               <li key={warning}>{deliveryWarningLabel(warning)}</li>
             ))}

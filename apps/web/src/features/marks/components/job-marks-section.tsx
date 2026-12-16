@@ -13,6 +13,7 @@ import {
 import { MARK_STATUS } from '@calibra-facil/shared/mark-labels'
 import type { JobMarksDto, MarkEntryDto } from '@calibra-facil/contracts'
 import { Alert, AlertDescription } from '@calibra-facil/ui/alert'
+import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
 import { Card } from '@calibra-facil/ui/card'
 import { Checkbox } from '@calibra-facil/ui/checkbox'
@@ -24,6 +25,7 @@ import {
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { toast } from '@calibra-facil/ui/toast-facade'
 
+import { RecordSection } from '@/components/record/record-section'
 import { calibraApi } from '@/utils/api'
 
 import {
@@ -159,9 +161,9 @@ function RecordedEntries({
           key={entry.clientEntryId}
           className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm"
         >
-          <span className="rounded border px-1.5 text-xs">
+          <Badge variant="outline">
             {entry.action === 'applied' ? t`Aposta` : t`Retirada`}
-          </span>
+          </Badge>
           <span>{markTypeLabel(entry.markType)}</span>
           <span className="font-mono">
             {entry.displayNumber ??
@@ -193,7 +195,7 @@ function RecordedEntries({
             <Button
               size="sm"
               variant="ghost"
-              className="ml-auto"
+              className="ms-auto"
               onClick={() => onRevert(entry)}
             >
               {t`Desfazer`}
@@ -365,7 +367,7 @@ function SealingRowEditor({
         {suggestion && row.appliedNumber === '' && !row.pendingSupply ? (
           <button
             type="button"
-            className="w-fit text-left text-muted-foreground text-xs"
+            className="w-fit text-start text-muted-foreground text-xs"
             onClick={() =>
               onChange({ ...row, appliedNumber: suggestionNumber })
             }
@@ -399,7 +401,6 @@ function SectionEditor({
   const queryClient = useQueryClient()
   const [values, setValues] = useState(() => initialValues(data, refKey))
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const kind = data.authorization?.kind ?? null
   const reportOpen =
     data.accountability === null || data.accountability.status === 'pending'
   const invalidate = () =>
@@ -516,7 +517,7 @@ function SectionEditor({
           </span>
           {plan?.pdfUrl ? (
             <a
-              className="ml-auto text-sm underline"
+              className="ms-auto text-link text-sm underline-offset-2 hover:underline"
               href={plan.pdfUrl}
               target="_blank"
               rel="noreferrer"
@@ -609,7 +610,6 @@ function SectionEditor({
           {t`Salvar marcas`}
         </Button>
       </div>
-      <span className="sr-only">{marksPageName(kind)}</span>
     </div>
   )
 }
@@ -621,9 +621,8 @@ export function JobMarksSection({ jobRef }: { jobRef: JobMarksRef }) {
   const kind = data.authorization?.kind ?? null
   const signature = `${data.entries.length}:${data.noSealRemovedDeclared}:${data.sealingPoints.length}:${data.heldMarks.length}`
   return (
-    <section className="flex flex-col gap-3" aria-label={marksPageName(kind)}>
-      <h2 className="font-medium text-sm">{marksPageName(kind)}</h2>
+    <RecordSection title={marksPageName(kind)}>
       <SectionEditor key={signature} data={data} refKey={jobRef} />
-    </section>
+    </RecordSection>
   )
 }
