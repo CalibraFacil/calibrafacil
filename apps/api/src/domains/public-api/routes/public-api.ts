@@ -22,6 +22,7 @@ import {
 } from "../../../middleware/api-key-auth";
 import { orgDb } from "../../../lib/org-db";
 import { invalid, notFound } from "../../../lib/domain-errors";
+import { listIdentifiersByOwner } from "../../../lib/party-identifiers";
 
 const ListQuerySchema = z.object({
   page: z.coerce.number().min(1).default(1),
@@ -49,12 +50,11 @@ export const publicApiRouter = createRouter<{
         filters.push(ilike(customer.name, `%${query}%`));
       }
 
-      const data = await orgDb(apiKey.organizationId).transaction((o) =>
-        o
+      const data = await orgDb(apiKey.organizationId).transaction(async (o) => {
+        const rows = await o
           .select({
             id: customer.id,
             name: customer.name,
-            taxId: customer.taxId,
             email: customer.email,
             phone: customer.phone,
             createdAt: customer.createdAt,
@@ -64,8 +64,17 @@ export const publicApiRouter = createRouter<{
           .where(and(...filters))
           .orderBy(customer.name)
           .limit(limit)
-          .offset(offset),
-      );
+          .offset(offset);
+        const identifiers = await listIdentifiersByOwner(
+          o,
+          "customer",
+          rows.map((row) => row.id),
+        );
+        return rows.map((row) => ({
+          ...row,
+          identifiers: identifiers.get(row.id) ?? [],
+        }));
+      });
 
       return c.json({ data, page, limit });
     },

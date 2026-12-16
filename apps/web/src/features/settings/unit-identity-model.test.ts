@@ -20,14 +20,17 @@ function unit(overrides: Partial<OrganizationUnit> = {}): OrganizationUnit {
     createdAt: '2026-01-01T00:00:00.000Z',
     archivedAt: null,
     legalName: null,
-    cnpj: null,
     street: null,
     number: null,
     complement: null,
-    neighbourhood: null,
     city: null,
-    state: null,
-    cep: null,
+    country: null,
+    postalCode: null,
+    subdivision: null,
+    locality: null,
+    cityCode: null,
+    unitDetail: null,
+    identifiers: [],
     ...overrides,
   }
 }
@@ -40,9 +43,22 @@ describe('unit identity', () => {
     expect(draft.identifiers.map((row) => row.scheme)).toEqual(['FR_SIRET'])
   })
 
-  it('reads a Brazilian branch CNPJ from the old column', () => {
+  it('reads a Brazilian branch CNPJ from its identifiers', () => {
     const draft = createUnitIdentityDraft(
-      unit({ cnpj: '11222333000181' }),
+      unit({
+        identifiers: [
+          {
+            id: 3,
+            scheme: 'BR_CNPJ',
+            value: '11222333000181',
+            display: '11.222.333/0001-81',
+            issuingCountry: 'BR',
+            isPrimary: true,
+            validationState: 'valid',
+            verification: null,
+          },
+        ],
+      }),
       null,
     )
     expect(draft.identifiers[0]).toMatchObject({

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import {
   customer,
+  legalMetrologyAuthorization,
   organization,
   serviceOrderIntakeDocument,
 } from "@calibra-facil/db/schema";
@@ -292,13 +293,13 @@ describe("processDocumentMessage / SERVICE_ORDER_* handlers (worker real-DB inte
     const { env } = makeRecordingEnv();
     const { htmlBodies } = installFetchRecorder();
     const org = await seedOrg({ orgId: "org-1", userId: "user-org-1" });
-    await db
-      .update(organization)
-      .set({
-        permissionariaAuthorizationNumber: "0123",
-        permissionariaAuthorizationState: "RS",
-      })
-      .where(eq(organization.id, org.orgId));
+    await db.insert(legalMetrologyAuthorization).values({
+      organizationId: org.orgId,
+      kind: "BR_PERMISSIONARIA",
+      authority: "Inmetro",
+      number: "0123",
+      region: "BR-RS",
+    });
     const so = await seedServiceOrder({
       organizationId: org.orgId,
       unitId: org.unitId,

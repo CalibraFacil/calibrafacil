@@ -43,6 +43,7 @@ import {
 import type { NewJobSearch } from '@/features/jobs/new-job-search'
 import { formatLocalDay, formatPrice } from '@calibra-facil/shared/format'
 import { jobKeys } from '@/features/jobs/keys'
+import { primaryIdentifierText } from '@/shared/country/identifiers-model'
 
 export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
   const navigate = useNavigate()
@@ -281,9 +282,9 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                           >
                             <div className="flex min-w-0 flex-col">
                               <span className="truncate">{customer.name}</span>
-                              {customer.taxId && (
+                              {primaryIdentifierText(customer.identifiers) && (
                                 <span className="truncate text-xs text-muted-foreground">
-                                  {customer.taxId}
+                                  {primaryIdentifierText(customer.identifiers)}
                                 </span>
                               )}
                             </div>

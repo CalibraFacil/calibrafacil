@@ -78,10 +78,10 @@ function addressOf(address: Record<string, unknown> | null | undefined) {
     street: textOrNull(source.street),
     number: textOrNull(source.number),
     complement: textOrNull(source.complement),
-    locality: textOrNull(source.locality) ?? textOrNull(source.neighbourhood),
+    locality: textOrNull(source.locality),
     city: textOrNull(source.city),
     subdivision: textOrNull(source.subdivision),
-    postalCode: textOrNull(source.postalCode) ?? textOrNull(source.cep),
+    postalCode: textOrNull(source.postalCode),
     country: textOrNull(source.country),
   };
 }
@@ -171,11 +171,9 @@ export async function loadDocumentTaxContext(
       number: organization.number,
       complement: organization.complement,
       locality: organization.locality,
-      neighbourhood: organization.neighbourhood,
       city: organization.city,
       subdivision: organization.subdivision,
       postalCode: organization.postalCode,
-      cep: organization.cep,
       billingMentions: organization.billingMentions,
     })
     .from(organization)
@@ -192,11 +190,9 @@ export async function loadDocumentTaxContext(
       number: organizationUnit.number,
       complement: organizationUnit.complement,
       locality: organizationUnit.locality,
-      neighbourhood: organizationUnit.neighbourhood,
       city: organizationUnit.city,
       subdivision: organizationUnit.subdivision,
       postalCode: organizationUnit.postalCode,
-      cep: organizationUnit.cep,
     })
     .from(organizationUnit)
     .where(eq(organizationUnit.id, params.unitId))
@@ -252,7 +248,7 @@ export async function loadDocumentTaxContext(
   ]);
 
   const unitHasAddress = Boolean(
-    unit?.country || unit?.subdivision || unit?.postalCode || unit?.cep,
+    unit?.country || unit?.subdivision || unit?.postalCode,
   );
   const sellerSource = unitHasAddress && unit ? unit : lab;
   const sellerCountry = effectiveTaxCountry(unit?.country ?? lab.country);
@@ -274,14 +270,7 @@ export async function loadDocumentTaxContext(
     textOrNull(buyerRow.country)?.toUpperCase() ??
     buyerAddress.country?.toUpperCase() ??
     null;
-  const legacyState = textOrNull(
-    "state" in buyerAddressSource ? buyerAddressSource.state : null,
-  );
-  const buyerSubdivision =
-    buyerAddress.subdivision ??
-    (legacyState && buyerCountry
-      ? `${buyerCountry}-${legacyState.toUpperCase()}`
-      : null);
+  const buyerSubdivision = buyerAddress.subdivision;
   const buyerKind: PartyKind =
     buyerRow.partyKind ??
     (buyerIdentifiers.some((row) => row.scheme === "BR_CPF")

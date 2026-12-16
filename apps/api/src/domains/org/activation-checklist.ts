@@ -45,25 +45,24 @@ function present(value: string | null | undefined): boolean {
 export function organizationProfileIsComplete(
   row: {
     name: string | null;
-    cnpj: string | null;
     email: string | null;
     phone: string | null;
     city: string | null;
-    state: string | null;
     country: string | null;
     subdivision: string | null;
   },
-  hasIdentifier: boolean,
+  identifierSchemes: readonly string[],
 ) {
   const brazilian = row.country === null || row.country === "BR";
-  const regionDone = brazilian
-    ? present(row.state)
-    : present(row.subdivision) ||
-      present(row.state) ||
-      getAddressFormat(row.country)?.subdivision?.required !== true;
+  const identified = brazilian
+    ? identifierSchemes.includes("BR_CNPJ")
+    : identifierSchemes.length > 0;
+  const regionDone =
+    present(row.subdivision) ||
+    (!brazilian && getAddressFormat(row.country)?.subdivision?.required !== true);
   return (
     [row.name, row.email, row.phone, row.city].every(present) &&
-    (present(row.cnpj) || (!brazilian && hasIdentifier)) &&
+    identified &&
     regionDone
   );
 }
@@ -83,11 +82,9 @@ async function buildActivationChecklist(
   const [org] = await db
     .select({
       name: organization.name,
-      cnpj: organization.cnpj,
       email: organization.email,
       phone: organization.phone,
       city: organization.city,
-      state: organization.state,
       country: organization.country,
       subdivision: organization.subdivision,
       timeZone: organization.timeZone,
@@ -174,7 +171,9 @@ async function buildActivationChecklist(
         org &&
         organizationProfileIsComplete(
           org,
-          (await listPartyIdentifiers(db, { kind: "organization" })).length > 0,
+          (await listPartyIdentifiers(db, { kind: "organization" })).map(
+            (record) => record.scheme,
+          ),
         ),
       ),
     },

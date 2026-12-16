@@ -40,9 +40,8 @@ const customerSchema = z.object({
   publicId: z.string(),
   name: z.string(),
   tradeName: nullableString.optional(),
-  taxId: nullableString,
   country: nullableString.optional(),
-  identifiers: z.array(PartyIdentifierSchema).optional(),
+  identifiers: z.array(PartyIdentifierSchema),
   email: nullableString,
   phone: nullableString,
   address: AddressSchema.nullable(),
@@ -180,20 +179,20 @@ const customerOotEventSchema = z.object({
 export type CustomerOotEvent = z.infer<typeof customerOotEventSchema>;
 
 const cnpjLookupResultSchema = z.object({
-  taxId: z.string(),
+  cnpj: z.string(),
   name: z.string(),
   tradeName: nullableString,
   email: nullableString,
   phone: nullableString,
   status: nullableString,
   address: z.object({
-    cep: nullableString,
+    postalCode: nullableString,
     street: nullableString,
     number: nullableString,
     complement: nullableString,
-    neighbourhood: nullableString,
+    locality: nullableString,
     city: nullableString,
-    state: nullableString,
+    subdivision: nullableString,
   }),
 });
 export type CnpjLookupResult = z.infer<typeof cnpjLookupResultSchema>;

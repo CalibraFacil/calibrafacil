@@ -54,7 +54,18 @@ vi.mock('@/features/assets/queries', () => ({
         {
           id: 10,
           name: 'Tecnologia Ambiental Modelo',
-          taxId: '00.000.000/0001-00',
+          identifiers: [
+            {
+              id: 1,
+              scheme: 'BR_CNPJ',
+              value: '00000000000100',
+              display: '00.000.000/0001-00',
+              issuingCountry: 'BR',
+              isPrimary: true,
+              validationState: 'valid',
+              verification: null,
+            },
+          ],
         },
       ],
     },

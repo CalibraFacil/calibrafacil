@@ -903,7 +903,6 @@ export const supplier = pgTable(
       .notNull()
       .references(() => organization.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
-    taxId: text("tax_id"),
     country: text("country"),
     email: text("email"),
     phone: text("phone"),

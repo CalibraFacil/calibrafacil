@@ -144,10 +144,10 @@ export type ServiceOrderDetail = {
   organizationEmail?: string | null
   organizationStreet?: string | null
   organizationNumber?: string | null
-  organizationNeighbourhood?: string | null
+  organizationLocality?: string | null
   organizationCity?: string | null
-  organizationState?: string | null
-  organizationCep?: string | null
+  organizationSubdivision?: string | null
+  organizationPostalCode?: string | null
   priority: string
   statusLabel: string
   customerName: string

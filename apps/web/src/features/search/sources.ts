@@ -19,6 +19,7 @@ import { calibraApi } from '@/utils/api'
 
 import { compactText, normalizeText } from './ranking'
 import type { SearchHit, SearchSourceResult, SearchType } from './types'
+import { primaryIdentifierText } from '@/shared/country/identifiers-model'
 
 export type SearchFetcher = {
   id: string
@@ -264,20 +265,23 @@ const customersFetcher: SearchFetcher = {
     return {
       customer: {
         total: result.pagination.total,
-        hits: result.data.map((customer) => ({
+        hits: result.data.map((customer) => {
+          const identifier = primaryIdentifierText(customer.identifiers)
+          return {
           key: `customer:${customer.id}`,
           type: 'customer',
           title: customer.name,
           code: null,
-          subtitle: joinParts(customer.taxId, customer.email),
+          subtitle: joinParts(identifier, customer.email),
           href: `/dashboard/clients/${recordRouteId(customer)}`,
           peekId: recordRouteId(customer),
           listPath: '/dashboard/clients',
           status: null,
           codes: [],
-          keys: customer.taxId ? [customer.taxId] : [],
+          keys: identifier ? [identifier] : [],
           names: [customer.name, customer.tradeName ?? ''],
-        })),
+          }
+        }),
       },
     }
   },

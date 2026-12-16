@@ -147,7 +147,18 @@ function customerRow(id: number, name: string) {
     id,
     name,
     tradeName: null,
-    taxId: `0000000${id}`,
+    identifiers: [
+      {
+        id: 1,
+        scheme: 'BR_CNPJ',
+        value: `0000000${id}`,
+        display: `0000000${id}`,
+        issuingCountry: 'BR',
+        isPrimary: true,
+        validationState: 'valid',
+        verification: null,
+      },
+    ],
     email: null,
   }
 }

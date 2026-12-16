@@ -19,6 +19,7 @@ import { withOrg } from "../../../lib/org-context";
 import { requestActor } from "../../../middleware/request-actor";
 import { reportServerError } from "../../../lib/observability";
 import { fleetDueCountsByCustomer } from "../../assets";
+import { customerPrimaryIdentifier } from "../../../lib/party-identifiers";
 
 const PREFIX = "/api/customer-groups";
 
@@ -132,7 +133,7 @@ mount(
           id: customer.id,
           publicId: customer.publicId,
           name: customer.name,
-          taxId: customer.taxId,
+          taxId: customerPrimaryIdentifier,
         })
         .from(customer)
         .where(eq(customer.groupId, group.id))

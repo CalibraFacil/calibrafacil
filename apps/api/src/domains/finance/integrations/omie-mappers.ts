@@ -7,6 +7,7 @@ import type {
 } from "@calibra-facil/shared";
 import { calendarDateKey } from "@calibra-facil/shared/calendar-date";
 import { toRecord } from "@calibra-facil/shared/record";
+import { subdivisionShort } from "@calibra-facil/shared/country";
 
 const INTEGRATION_CODE_PREFIX = "cf";
 
@@ -136,11 +137,13 @@ export function mapCustomerToOmieCliente(
   if (address) {
     const street = text(address.street, 60);
     const number = text(address.number, 60);
-    const district = text(address.neighbourhood, 60);
+    const district = text(address.locality, 60);
     const complement = text(address.complement, 60);
     const city = text(address.city, 40);
-    const state = text(address.state, 2)?.toUpperCase();
-    const cep = digits(address.cep);
+    const state = address.subdivision
+      ? text(subdivisionShort(address.subdivision), 2)?.toUpperCase()
+      : undefined;
+    const cep = digits(address.postalCode);
     if (street) cliente.endereco = street;
     if (number) cliente.endereco_numero = number;
     if (district) cliente.bairro = district;

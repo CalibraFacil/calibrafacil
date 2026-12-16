@@ -108,7 +108,15 @@ export async function processOotNotification(
           j.as_found_margins,
           o.name as lab_name,
           o.time_zone as lab_time_zone,
-          o.cnpj as lab_cnpj,
+          (
+            SELECT pi.display
+            FROM party_identifier pi
+            WHERE pi.organization_id = o.id
+              AND pi.owner_kind = 'organization'
+              AND pi.scheme = 'BR_CNPJ'
+            ORDER BY pi.is_primary DESC, pi.id
+            LIMIT 1
+          ) as lab_cnpj,
           o.country as lab_country,
           o.paper_size as lab_paper_size,
           o.phone as lab_phone,

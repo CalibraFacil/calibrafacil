@@ -1,5 +1,10 @@
 import type { Subdivision } from "./types";
 
+export {
+  subdivisionFromBrazilianState,
+  subdivisionShort,
+} from "./subdivision-code";
+
 type Entry = readonly [suffix: string, name: string];
 
 function build(country: string, entries: readonly Entry[]): Subdivision[] {
@@ -422,21 +427,6 @@ export function findSubdivision(
         subdivision.code === wanted || subdivision.short === wanted,
     ) ?? null
   );
-}
-
-export function subdivisionFromBrazilianState(
-  state: string | null | undefined,
-): string | null {
-  return findSubdivision("BR", state)?.code ?? null;
-}
-
-export function subdivisionShort(code: string): string {
-  const trimmed = code.trim().toUpperCase();
-  const country = trimmed.split("-")[0] ?? "";
-  const known = findSubdivision(country, trimmed);
-  if (known) return known.short;
-  const dash = trimmed.indexOf("-");
-  return dash >= 0 ? trimmed.slice(dash + 1) : trimmed;
 }
 
 export function spanishProvinceFromPostalCode(

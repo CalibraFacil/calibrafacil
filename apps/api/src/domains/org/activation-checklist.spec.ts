@@ -3,57 +3,53 @@ import { organizationProfileIsComplete } from "./activation-checklist";
 
 const brazilian = {
   name: "Laboratório Exemplo",
-  cnpj: "11222333000181",
   email: "contato@lab.test",
   phone: "11999990000",
   city: "São Paulo",
-  state: "SP",
   country: "BR",
   subdivision: "BR-SP",
 };
 
 describe("organizationProfileIsComplete", () => {
-  it("keeps today's rule for a Brazilian lab and for a lab without a country", () => {
-    expect(organizationProfileIsComplete(brazilian, false)).toBe(true);
+  it("asks a Brazilian lab, or a lab without a country, for a CNPJ and its state", () => {
+    expect(organizationProfileIsComplete(brazilian, ["BR_CNPJ"])).toBe(true);
     expect(
-      organizationProfileIsComplete({ ...brazilian, country: null }, false),
+      organizationProfileIsComplete({ ...brazilian, country: null }, [
+        "BR_CNPJ",
+      ]),
     ).toBe(true);
+    expect(organizationProfileIsComplete(brazilian, [])).toBe(false);
+    expect(organizationProfileIsComplete(brazilian, ["EU_VAT"])).toBe(false);
     expect(
-      organizationProfileIsComplete({ ...brazilian, cnpj: null }, true),
-    ).toBe(false);
-    expect(
-      organizationProfileIsComplete({ ...brazilian, state: null }, false),
+      organizationProfileIsComplete({ ...brazilian, subdivision: null }, [
+        "BR_CNPJ",
+      ]),
     ).toBe(false);
   });
 
   it("accepts a French lab with an identifier and no region", () => {
     const french = {
       ...brazilian,
-      cnpj: null,
       city: "LYON",
-      state: null,
       country: "FR",
       subdivision: null,
     };
-    expect(organizationProfileIsComplete(french, true)).toBe(true);
-    expect(organizationProfileIsComplete(french, false)).toBe(false);
+    expect(organizationProfileIsComplete(french, ["FR_SIREN"])).toBe(true);
+    expect(organizationProfileIsComplete(french, [])).toBe(false);
   });
 
   it("asks a Canadian lab for its province", () => {
     const canadian = {
       ...brazilian,
-      cnpj: null,
       city: "Montréal",
-      state: null,
       country: "CA",
       subdivision: null,
     };
-    expect(organizationProfileIsComplete(canadian, true)).toBe(false);
+    expect(organizationProfileIsComplete(canadian, ["CA_BN"])).toBe(false);
     expect(
-      organizationProfileIsComplete(
-        { ...canadian, subdivision: "CA-QC" },
-        true,
-      ),
+      organizationProfileIsComplete({ ...canadian, subdivision: "CA-QC" }, [
+        "CA_BN",
+      ]),
     ).toBe(true);
   });
 });

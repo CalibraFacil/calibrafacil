@@ -13,7 +13,7 @@ import { member, organization } from "@calibra-facil/db/schema";
 
 import { authErrorSignals } from "./auth-user-errors";
 import { orgDb } from "../../lib/org-db";
-import { syncLegacyIdentifier } from "../../lib/party-identifiers";
+import { replacePartyIdentifiers } from "../../lib/party-identifiers";
 import { removeLabOrganization } from "./records-retention";
 import { toRecord } from "@calibra-facil/shared/record";
 import { reportServerError } from "../../lib/observability";
@@ -93,7 +93,6 @@ export async function createLabOrganizationWithUniqueSlug(input: {
       // oxlint-disable-next-line no-await-in-loop
       const orgResult = await provisionOrganization(
         {
-          cnpj: input.lab.cnpj ?? "",
           phone: input.lab.phone ?? "",
           email: input.lab.email ?? input.ownerEmail,
           ...(countryDefaults.country
@@ -250,10 +249,10 @@ export async function provisionLabAccount(input: {
     const cnpj = input.lab.cnpj?.trim();
     if (cnpj) {
       await orgDb(org.id).transaction((lab) =>
-        syncLegacyIdentifier(
+        replacePartyIdentifiers(
           lab,
           { kind: "organization" },
-          cnpj,
+          [{ scheme: "BR_CNPJ", value: cnpj, isPrimary: true }],
           owner.user.id,
         ),
       );

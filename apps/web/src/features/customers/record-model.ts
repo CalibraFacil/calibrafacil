@@ -14,6 +14,8 @@ import {
   type AuditEventVocabulary,
   type AuditLogRow,
 } from '@/components/record/audit-events'
+import { primaryIdentifierText } from '@/shared/country/identifiers-model'
+import type { PartyIdentifier } from '@calibra-facil/schemas'
 
 export const CUSTOMER_TABS = [
   {
@@ -97,7 +99,7 @@ function gated(
 
 function allCommands(
   can: PeekCan,
-  customer: { taxId: string | null },
+  customer: { identifiers: ReadonlyArray<PartyIdentifier> },
 ): CustomerCommand[] {
   const commands: CustomerCommand[] = [
     gated(
@@ -131,7 +133,7 @@ function allCommands(
       t`Seu papel não gerencia o portal do cliente.`,
     ),
   ]
-  if (customer.taxId)
+  if (primaryIdentifierText(customer.identifiers))
     commands.push({ id: 'copy-tax-id', label: t`Copiar CNPJ` })
   return commands
 }
@@ -144,7 +146,7 @@ const PRIMARY_ORDER: ReadonlyArray<CustomerCommandId> = [
 
 export function customerPrimaryCommand(
   can: PeekCan,
-  customer: { taxId: string | null },
+  customer: { identifiers: ReadonlyArray<PartyIdentifier> },
 ): CustomerCommand | null {
   const commands = allCommands(can, customer)
   for (const id of PRIMARY_ORDER) {
@@ -156,7 +158,7 @@ export function customerPrimaryCommand(
 
 export function customerSecondaryCommands(
   can: PeekCan,
-  customer: { taxId: string | null },
+  customer: { identifiers: ReadonlyArray<PartyIdentifier> },
   primary: CustomerCommand | null,
 ): CustomerCommand[] {
   return allCommands(can, customer).filter(

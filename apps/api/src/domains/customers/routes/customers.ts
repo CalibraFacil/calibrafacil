@@ -13,7 +13,12 @@ import {
   calibrationJob,
   partyIdentifier,
 } from "@calibra-facil/db/schema";
-import { listIdentifiersByOwner } from "../../../lib/party-identifiers";
+import {
+  customerIdentifierLike,
+  customerPrimaryIdentifier,
+  listIdentifiersByOwner,
+  listPartyIdentifiers,
+} from "../../../lib/party-identifiers";
 import { eq, ilike, or, count, and, desc, inArray, sql } from "drizzle-orm";
 import {
   withLabPermission,
@@ -70,7 +75,7 @@ function customerSearchCondition(query: string, organizationId: string) {
   return or(
     sql`lower(immutable_unaccent(${customer.name})) like lower(immutable_unaccent(${pattern}))`,
     sql`lower(immutable_unaccent(${customer.tradeName})) like lower(immutable_unaccent(${pattern}))`,
-    ilike(customer.taxId, pattern),
+    customerIdentifierLike(pattern),
     ilike(customer.email, pattern),
     identifierQuery.length >= IDENTIFIER_SEARCH_MIN_LENGTH
       ? sql`${customer.id} in (select ${partyIdentifier.customerId} from ${partyIdentifier} where ${partyIdentifier.organizationId} = ${organizationId} and ${partyIdentifier.ownerKind} = 'customer' and ${partyIdentifier.value} like ${`%${identifierQuery}%`})`
@@ -141,7 +146,7 @@ customersRouter.get(
           id: customer.id,
           name: customer.name,
           email: customer.email,
-          taxId: customer.taxId,
+          taxId: customerPrimaryIdentifier,
         })
         .from(customer)
         .where(
@@ -651,7 +656,15 @@ mount(
           },
           reason,
         });
-        return updated;
+        return updated
+          ? {
+              ...updated,
+              identifiers: await listPartyIdentifiers(ctx.o, {
+                kind: "customer",
+                customerId: id,
+              }),
+            }
+          : undefined;
       },
     );
     if (!updatedCustomer) {

@@ -167,7 +167,6 @@ const customerSource = define({
     id: customer.id,
     publicId: customer.publicId,
     name: customer.name,
-    taxId: customer.taxId,
     country: customer.country,
     email: customer.email,
     phone: customer.phone,

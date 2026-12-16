@@ -139,7 +139,6 @@ async function seedApprovedJob(
     .update(organization)
     .set({
       name: "Laboratório Aprovado",
-      cnpj: "12345678000199",
       accreditationNumber: "0123",
       accreditationBodyCode: "cgcre",
       accreditationBody: "Cgcre",
@@ -147,10 +146,11 @@ async function seedApprovedJob(
       accreditationValidFrom: new Date("2025-01-01T00:00:00.000Z"),
       accreditationValidUntil: new Date("2026-02-01T00:00:00.000Z"),
       city: "Curitiba",
-      state: "PR",
+      subdivision: "BR-PR",
       technicalManagerTitle: "Gerente Técnica Original",
     })
     .where(eq(organization.id, org.orgId));
+  await seedLabCnpj(org.orgId);
   await db.execute(
     sql`UPDATE calibration_job
         SET method_snapshot = jsonb_set(method_snapshot, '{accreditedScope}', 'true'),
@@ -175,6 +175,19 @@ async function seedApprovedJob(
   if (freeze) await freezeJob(job.jobId, org.orgId);
   if (options.status) await setJobStatus(job.jobId, options.status);
   return { org, job };
+}
+
+async function seedLabCnpj(organizationId: string) {
+  await db.insert(partyIdentifier).values({
+    organizationId,
+    ownerKind: "organization",
+    scheme: "BR_CNPJ",
+    value: "12345678000199",
+    display: "12.345.678/0001-99",
+    issuingCountry: "BR",
+    isPrimary: true,
+    validationState: "checksum_warning",
+  });
 }
 
 async function freezeJob(jobId: number, organizationId: string) {
@@ -888,7 +901,6 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
       .update(organization)
       .set({
         name: "Laboratório Aprovado",
-        cnpj: "12345678000199",
         accreditationNumber: "0123",
         accreditationBodyCode: "cgcre",
         accreditationBody: "Cgcre",
@@ -897,10 +909,10 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
         accreditationValidUntil: new Date("2099-12-31T00:00:00.000Z"),
         street: "Rua A",
         number: "10",
-        neighbourhood: "Centro",
+        locality: "Centro",
         city: "Curitiba",
-        state: "PR",
-        cep: "80000-000",
+        subdivision: "BR-PR",
+        postalCode: "80000-000",
         phone: "4130000000",
         email: "lab@um.test",
         website: "https://lab.um.test",
@@ -909,6 +921,7 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
         logo: buildOrganizationLogoUrl(LOGO_KEY, "https://api.example.com"),
       })
       .where(eq(organization.id, org.orgId));
+    await seedLabCnpj(org.orgId);
     await db.execute(
       sql`UPDATE calibration_job
           SET method_snapshot = jsonb_set(method_snapshot, '{accreditedScope}', 'true'),
@@ -1047,14 +1060,12 @@ describe("the country and identifiers frozen at approval", () => {
       .update(organization)
       .set({
         name: "Laboratoire Paris",
-        cnpj: null,
         country: "FR",
         countryConfirmed: true,
         street: "rue de la Paix",
         number: "12",
         city: "Paris",
-        state: null,
-        cep: null,
+        subdivision: null,
         postalCode: "75002",
         technicalManagerTitle: "Responsable technique",
       })
@@ -1063,7 +1074,6 @@ describe("the country and identifiers frozen at approval", () => {
       .update(organizationUnit)
       .set({
         legalName: "Laboratoire Paris SAS — Lyon",
-        cnpj: null,
         street: "quai Perrache",
         number: "8",
         city: "Lyon",
@@ -1074,7 +1084,6 @@ describe("the country and identifiers frozen at approval", () => {
       .update(customer)
       .set({
         country: "DE",
-        taxId: "DE136695976",
         address: {
           country: "DE",
           street: "Musterstraße",
@@ -1089,7 +1098,6 @@ describe("the country and identifiers frozen at approval", () => {
       .values({
         labOrganizationId: org.orgId,
         name: "Autre Client",
-        taxId: "FR40303265045",
       })
       .returning({ id: customer.id });
     if (!otherCustomer) throw new Error("other customer not seeded");

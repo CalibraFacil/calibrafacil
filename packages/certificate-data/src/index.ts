@@ -51,6 +51,9 @@ export {
   type TraceabilityStandard,
 } from "./frozen-content.js";
 export {
+  brazilianCnpjDisplay,
+  brazilianPrintAddress,
+  primaryIdentifierDisplay,
   certificateCustomerIdentifier,
   certificateLabIdentifiers,
   foreignSchemeLabel,
@@ -63,6 +66,8 @@ export {
   postalAddressText,
   primaryIdentifierLabel,
   printsAsBrazil,
+  withBrazilianPrintKeys,
+  type BrazilianPrintAddress,
   type FrozenIdentifier,
   type PartyIdentifierSource,
   type PrintedCustomerIdentifier,

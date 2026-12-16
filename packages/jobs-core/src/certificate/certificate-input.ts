@@ -8,6 +8,10 @@ import {
   imageDataUrl,
   pickSignatoryRecord,
   postalAddressOf,
+  brazilianCnpjDisplay,
+  brazilianPrintAddress,
+  primaryIdentifierDisplay,
+  withBrazilianPrintKeys,
   resolveCalibratingBody,
   type CertificateInput,
   type CertificateJobSource,
@@ -494,6 +498,9 @@ async function loadCertificateJobSource(
     customerId: customerRow.id,
   });
   const labAddress = postalAddressOf(lab.country, lab);
+  const labPrint = brazilianPrintAddress(lab);
+  const labCnpj = brazilianCnpjDisplay(identifiers.organization);
+  const unitPrint = unitRow ? brazilianPrintAddress(unitRow) : null;
 
   const logoKey = getLogoKeyFromUrl(lab.logo);
   const logoBytes = prefetchedBytes("logo", images.logo, logoKey);
@@ -540,7 +547,7 @@ async function loadCertificateJobSource(
     amendmentReason: job.amendmentReason,
     lab: {
       name: lab.name,
-      cnpj: lab.cnpj,
+      cnpj: labCnpj,
       ...(certificateAccreditation
         ? {
             accreditationNumber: certificateAccreditation.number || null,
@@ -562,10 +569,10 @@ async function loadCertificateJobSource(
       street: lab.street,
       number: lab.number,
       complement: lab.complement,
-      neighbourhood: lab.neighbourhood,
+      neighbourhood: labPrint.neighbourhood,
       city: lab.city,
-      state: lab.state,
-      cep: lab.cep,
+      state: labPrint.state,
+      cep: labPrint.cep,
       phone: lab.phone,
       email: lab.email,
       website: lab.website,
@@ -579,10 +586,12 @@ async function loadCertificateJobSource(
     },
     customer: {
       name: customerRow.name,
-      taxId: customerRow.taxId,
+      taxId: primaryIdentifierDisplay(identifiers.customer),
       phone: customerRow.phone,
       email: customerRow.email,
-      address: customerRow.address,
+      address: customerRow.address
+        ? withBrazilianPrintKeys(customerRow.address)
+        : null,
       country: customerRow.country,
       identifiers: identifiers.customer,
     },
@@ -604,14 +613,12 @@ async function loadCertificateJobSource(
       organization: {
         name: lab.name,
         legalName: null,
-        cnpj: lab.cnpj,
+        cnpj: labCnpj,
         street: lab.street,
         number: lab.number,
         complement: lab.complement,
-        neighbourhood: lab.neighbourhood,
         city: lab.city,
-        state: lab.state,
-        cep: lab.cep,
+        ...labPrint,
         country: lab.country,
         address: labAddress,
         identifiers: identifiers.organization,
@@ -621,14 +628,14 @@ async function loadCertificateJobSource(
             id: unitRow.id,
             name: unitRow.name,
             legalName: unitRow.legalName,
-            cnpj: unitRow.cnpj,
+            cnpj: brazilianCnpjDisplay(identifiers.unit),
             street: unitRow.street,
             number: unitRow.number,
             complement: unitRow.complement,
-            neighbourhood: unitRow.neighbourhood,
             city: unitRow.city,
-            state: unitRow.state,
-            cep: unitRow.cep,
+            neighbourhood: unitPrint?.neighbourhood ?? null,
+            state: unitPrint?.state ?? null,
+            cep: unitPrint?.cep ?? null,
             country: unitRow.country,
             address: postalAddressOf(unitRow.country ?? lab.country, unitRow),
             identifiers: identifiers.unit,

@@ -130,21 +130,14 @@ export function initialIdentifierDrafts({
   identifiers,
   country,
   partyKind,
-  legacyValue,
 }: {
   identifiers: ReadonlyArray<PartyIdentifier> | null | undefined
   country: string | null
   partyKind: PartyKind
-  legacyValue?: string | null
 }): IdentifierDraft[] {
   const fromRows = draftsFromIdentifiers(identifiers)
   if (fromRows.length > 0) return fromRows
   const primary = identifierSchemesForParty(country, partyKind)[0] ?? null
-  const legacy = (legacyValue ?? '').trim()
-  if (legacy && primary) {
-    const draft = newIdentifierDraft(primary, legacy, true)
-    return [{ ...draft, savedValue: legacy }]
-  }
   return primary ? [newIdentifierDraft(primary, '', true)] : []
 }
 
@@ -207,13 +200,8 @@ export function evaluateIdentifier(
   }
 }
 
-export function isBrazilianLegacyScheme(scheme: IdentifierSchemeKey): boolean {
-  return scheme === 'BR_CNPJ' || scheme === 'BR_CPF'
-}
-
 export type IdentifierSubmission =
   | { kind: 'identifiers'; identifiers: PartyIdentifierInput[] }
-  | { kind: 'legacy'; value: string }
   | { kind: 'blocked'; keys: string[] }
 
 export function buildIdentifierSubmission(
@@ -227,12 +215,6 @@ export function buildIdentifierSubmission(
   }))
   const blocked = evaluated.filter(({ evaluation }) => evaluation.blocking)
   if (blocked.length > 0) {
-    const onlyBrazilian =
-      filled.length === 1 &&
-      blocked.every(({ draft }) => isBrazilianLegacyScheme(draft.scheme))
-    if (onlyBrazilian) {
-      return { kind: 'legacy', value: filled[0]?.value.trim() ?? '' }
-    }
     return { kind: 'blocked', keys: blocked.map(({ draft }) => draft.key) }
   }
   const primaryIndex = Math.max(
@@ -386,4 +368,12 @@ export function identifiersEqual(
       draft.isPrimary === other.isPrimary
     )
   })
+}
+
+export function primaryIdentifierText(
+  identifiers: ReadonlyArray<PartyIdentifier> | null | undefined,
+): string | null {
+  const rows = identifiers ?? []
+  const primary = rows.find((row) => row.isPrimary) ?? rows[0]
+  return primary ? primary.display || primary.value : null
 }

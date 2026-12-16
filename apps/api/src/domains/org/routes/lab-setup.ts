@@ -16,6 +16,7 @@ import {
 } from "../../../lib/domain-errors";
 import { recordPlatformEvent } from "../identity";
 import { orgDb } from "../../../lib/org-db";
+import { readLabCnpj } from "../../../lib/party-identifiers";
 import { mount } from "../../../lib/endpoint-mount";
 import { resolveTrustedAppUrl } from "../trusted-app-url";
 
@@ -339,7 +340,6 @@ mount(
 
     const [org] = await laboratory
       .select({
-        cnpj: organization.cnpj,
         country: organization.country,
         email: organization.email,
         phone: organization.phone,
@@ -353,7 +353,7 @@ mount(
       organizationId: token.organizationId,
       needsOnboarding:
         !org?.country ||
-        (org.country === "BR" && !org.cnpj) ||
+        (org.country === "BR" && !(await readLabCnpj(laboratory))) ||
         !org.email ||
         !org.phone,
     };

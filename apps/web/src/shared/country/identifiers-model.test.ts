@@ -113,12 +113,12 @@ describe('buildIdentifierSubmission', () => {
     expect(result).toEqual({ kind: 'identifiers', identifiers: [] })
   })
 
-  it('keeps today’s Brazilian behaviour: a lone invalid CNPJ is saved as typed', () => {
-    const result = buildIdentifierSubmission(
-      [newIdentifierDraft('BR_CNPJ', INVALID_CNPJ, true)],
-      'BR',
-    )
-    expect(result).toEqual({ kind: 'legacy', value: INVALID_CNPJ })
+  it('blocks a lone CNPJ whose check digits do not match', () => {
+    const draft = newIdentifierDraft('BR_CNPJ', INVALID_CNPJ, true)
+    expect(buildIdentifierSubmission([draft], 'BR')).toEqual({
+      kind: 'blocked',
+      keys: [draft.key],
+    })
   })
 
   it('blocks a German VAT number with a wrong check digit', () => {
@@ -180,21 +180,6 @@ describe('initialIdentifierDrafts', () => {
       '732 829 320',
       'FR 44 732829320',
     ])
-  })
-
-  it('turns the old CNPJ column into the primary identifier', () => {
-    const drafts = initialIdentifierDrafts({
-      identifiers: [],
-      country: 'BR',
-      partyKind: 'lab',
-      legacyValue: VALID_CNPJ,
-    })
-    expect(drafts).toHaveLength(1)
-    expect(drafts[0]).toMatchObject({
-      scheme: 'BR_CNPJ',
-      value: VALID_CNPJ,
-      isPrimary: true,
-    })
   })
 
   it('offers the country’s primary scheme when nothing is saved', () => {

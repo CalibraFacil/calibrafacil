@@ -8,22 +8,22 @@ import { CalibraApiError } from "../transport/errors";
 import { organizationProfileEndpoints } from "@calibra-facil/contracts";
 
 const storedProfile = {
-  cnpj: "11.222.333/0001-81",
   accreditationNumber: "0123",
   accreditationBodyCode: null,
   accreditationBody: null,
   accreditationActive: true,
   accreditationValidFrom: null,
   accreditationValidUntil: null,
-  permissionariaAuthorizationNumber: null,
-  permissionariaAuthorizationState: null,
   street: null,
   number: null,
   complement: null,
-  neighbourhood: null,
   city: null,
-  state: null,
-  cep: null,
+  postalCode: null,
+  subdivision: null,
+  locality: null,
+  cityCode: null,
+  unitDetail: null,
+  identifiers: [],
   phone: null,
   email: null,
   website: null,
@@ -54,7 +54,7 @@ describe("organizationProfile.update", () => {
 
     const result = await api.update({
       body: {
-        cnpj: "11.222.333/0001-81",
+        postalCode: "80010-000",
         accreditationActive: true,
         accreditationNumber: "0123",
       },
@@ -65,7 +65,7 @@ describe("organizationProfile.update", () => {
     );
     expect(requests[0]?.init?.method).toBe("PATCH");
     expect(JSON.parse(String(requests[0]?.init?.body))).toEqual({
-      cnpj: "11.222.333/0001-81",
+      postalCode: "80010-000",
       accreditationActive: true,
       accreditationNumber: "0123",
     });

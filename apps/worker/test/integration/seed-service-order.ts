@@ -15,6 +15,7 @@ import {
 } from "@calibra-facil/db/schema";
 import { eq } from "drizzle-orm";
 import { withStatusRepair } from "./state-fixtures";
+import { seedCustomerTaxId } from "./seed";
 
 const EPOCH = new Date("2026-01-01T00:00:00.000Z");
 
@@ -40,7 +41,6 @@ export async function seedServiceOrder(params: {
     .insert(customer)
     .values({
       name: params.customerName,
-      taxId: "98765432000155",
       phone: "+55 11 4002-8922",
       email: `${params.serviceOrderNumber.toLowerCase()}@cliente.test`,
       labOrganizationId: params.organizationId,
@@ -48,6 +48,11 @@ export async function seedServiceOrder(params: {
     })
     .returning();
   if (!customerRow) throw new Error("seedServiceOrder: customer insert failed");
+  await seedCustomerTaxId({
+    organizationId: params.organizationId,
+    customerId: customerRow.id,
+    value: "98765432000155",
+  });
 
   const [assetTypeRow] = await db
     .insert(assetType)

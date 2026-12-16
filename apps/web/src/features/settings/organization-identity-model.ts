@@ -24,7 +24,6 @@ import {
 import { formValuesEqual } from '@/shared/forms/form-equality'
 
 export type LabIdentitySource = AddressRecord & {
-  cnpj?: string | null
   country?: string | null
 }
 
@@ -41,18 +40,15 @@ export function createLabIdentityDraft(
   const country = normalizeCountryCode(
     profile?.country ?? organization.country ?? null,
   )
-  const legacyCnpj = profile?.cnpj ?? organization.cnpj ?? null
   return {
     country,
     identifiers: initialIdentifierDrafts({
       identifiers: profile?.identifiers,
       country: country ?? 'BR',
       partyKind: 'lab',
-      legacyValue: labUsesAllModules(country) ? legacyCnpj : null,
     }),
     address: addressDraftFromRecord(
       profile ? { ...organization, ...profile } : organization,
-      country,
     ),
   }
 }
@@ -72,7 +68,6 @@ export type LabIdentityPayload = OrganizationAddressPayload & {
   country?: string
   confirmCountry?: boolean
   identifiers?: PartyIdentifierInput[]
-  cnpj?: string
 }
 
 export type LabIdentityPayloadResult =
@@ -105,8 +100,7 @@ export function buildLabIdentityPayload(
     if (submission.kind === 'blocked') {
       return { ok: false, blockedKeys: submission.keys }
     }
-    if (submission.kind === 'legacy') payload.cnpj = submission.value
-    else payload.identifiers = submission.identifiers
+    payload.identifiers = submission.identifiers
   }
   return { ok: true, payload }
 }
@@ -115,7 +109,7 @@ export function mergeProfilePayload<TBase extends object>(
   base: TBase,
   identity: LabIdentityPayload,
 ) {
-  return { ...base, cnpj: undefined, ...identity }
+  return { ...base, ...identity }
 }
 
 export type RegionDefaults = {

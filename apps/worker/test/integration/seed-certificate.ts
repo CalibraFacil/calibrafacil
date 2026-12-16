@@ -11,6 +11,7 @@ import { insertJobs } from "./job-fixtures";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
 import { withStatusRepair } from "./state-fixtures";
+import { seedCustomerTaxId } from "./seed";
 
 const EPOCH = new Date("2026-01-01T00:00:00.000Z");
 
@@ -108,12 +109,16 @@ export async function seedIssuableJob(params: {
     .insert(customer)
     .values({
       name: params.customerName ?? "Cliente de Teste",
-      taxId: "12345678000199",
       labOrganizationId: params.organizationId,
       createdAt: EPOCH,
     })
     .returning();
   if (!customerRow) throw new Error("seedIssuableJob: customer insert failed");
+  await seedCustomerTaxId({
+    organizationId: params.organizationId,
+    customerId: customerRow.id,
+    value: "12345678000199",
+  });
 
   const [assetTypeRow] = await db
     .insert(assetType)

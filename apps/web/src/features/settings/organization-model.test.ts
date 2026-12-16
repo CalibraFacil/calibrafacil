@@ -175,12 +175,12 @@ describe('organization-model', () => {
     ).toEqual({ name: 'Lab', slug: undefined })
 
     const isoDraft = createOrganizationIsoDraft({
-      cnpj: '123',
+      street: 'Rua Um',
       city: 'Curitiba',
       technicalManagerName: 'Ana',
     })
     expect(isoDraft).toMatchObject({
-      cnpj: '123',
+      street: 'Rua Um',
       city: 'Curitiba',
       technicalManagerName: 'Ana',
       paperSize: '',
@@ -188,11 +188,11 @@ describe('organization-model', () => {
     expect(
       buildOrganizationIsoPayload({
         ...isoDraft,
-        cnpj: ' 123 ',
+        street: ' Rua Um ',
         city: ' ',
       }),
     ).toMatchObject({
-      cnpj: '123',
+      street: 'Rua Um',
       city: undefined,
       technicalManagerName: 'Ana',
       paperSize: null,

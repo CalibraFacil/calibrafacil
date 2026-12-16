@@ -1,5 +1,4 @@
 import type { CnpjLookupResult } from '@calibra-facil/client-runtime'
-import { subdivisionFromBrazilianState } from '@calibra-facil/shared/country'
 
 import { keepOrFill } from '@/lib/cnpj-lookup'
 
@@ -14,16 +13,13 @@ export function mergeCnpjIntoParty(
     ...party,
     address: {
       ...address,
-      postalCode: keepOrFill(address.postalCode, result.address.cep),
+      postalCode: keepOrFill(address.postalCode, result.address.postalCode),
       street: keepOrFill(address.street, result.address.street),
       number: keepOrFill(address.number, result.address.number),
       complement: keepOrFill(address.complement, result.address.complement),
-      locality: keepOrFill(address.locality, result.address.neighbourhood),
+      locality: keepOrFill(address.locality, result.address.locality),
       city: keepOrFill(address.city, result.address.city),
-      subdivision: keepOrFill(
-        address.subdivision,
-        subdivisionFromBrazilianState(result.address.state),
-      ),
+      subdivision: keepOrFill(address.subdivision, result.address.subdivision),
     },
   }
 }

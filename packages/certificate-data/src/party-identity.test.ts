@@ -159,14 +159,14 @@ describe("print rules", () => {
 });
 
 describe("postal addresses", () => {
-  it("builds a postal address from the columns, the legacy ones as fallback", () => {
+  it("builds a postal address from the columns, dropping blank ones", () => {
     expect(
       postalAddressOf("fr", {
         street: "rue de la Paix",
         number: "12",
-        neighbourhood: " ",
+        locality: " ",
         city: "Paris",
-        cep: "75002",
+        postalCode: "75002",
         subdivision: null,
       }),
     ).toEqual({

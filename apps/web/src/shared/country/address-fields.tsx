@@ -4,7 +4,6 @@ import { t } from '@lingui/core/macro'
 import {
   getAddressFormat,
   normalizeCountryCode,
-  subdivisionFromBrazilianState,
   type AddressFieldKey,
   type AddressFormat,
 } from '@calibra-facil/shared/country'
@@ -37,14 +36,11 @@ export function mergeViaCepIntoDraft(
 ): AddressDraft {
   return {
     ...draft,
-    postalCode: keepOrFill(draft.postalCode, address.cep),
+    postalCode: keepOrFill(draft.postalCode, address.postalCode),
     street: keepOrFill(draft.street, address.street),
-    locality: keepOrFill(draft.locality, address.neighbourhood),
+    locality: keepOrFill(draft.locality, address.locality),
     city: keepOrFill(draft.city, address.city),
-    subdivision: keepOrFill(
-      draft.subdivision,
-      subdivisionFromBrazilianState(address.state),
-    ),
+    subdivision: keepOrFill(draft.subdivision, address.subdivision),
   }
 }
 

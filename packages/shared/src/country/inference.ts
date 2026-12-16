@@ -84,9 +84,9 @@ export function inferLabCountry(input: {
 
 export function inferPartyCountry(input: {
   taxId?: string | null;
-  cep?: string | null;
+  postalCode?: string | null;
 }): "BR" | null {
   if (isValidCnpj(input.taxId) || isValidCpf(input.taxId)) return "BR";
-  if (BRAZILIAN_CEP.test(clean(input.cep))) return "BR";
+  if (BRAZILIAN_CEP.test(clean(input.postalCode))) return "BR";
   return null;
 }

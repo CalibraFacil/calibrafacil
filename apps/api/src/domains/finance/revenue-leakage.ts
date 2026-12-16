@@ -31,6 +31,7 @@ import {
 } from "./job-billing-ownership";
 import { buildUnitScopeCondition } from "../../lib/units";
 import { classifyServiceOrder } from "./operations-to-cash";
+import { customerPrimaryIdentifier } from "../../lib/party-identifiers";
 
 const REVENUE_LEAKAGE_THRESHOLDS = {
   stuckReadyToBillDays: 7,
@@ -196,7 +197,7 @@ async function readRevenueLeakage(
       closingReason: serviceOrder.closingReason,
       customerId: customer.id,
       customerName: customer.name,
-      taxId: customer.taxId,
+      taxId: customerPrimaryIdentifier,
       email: customer.email,
       address: customer.address,
       unitId: organizationUnit.id,

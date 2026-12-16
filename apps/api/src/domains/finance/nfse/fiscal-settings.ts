@@ -18,11 +18,7 @@ import { and, asc, desc, eq } from "drizzle-orm";
 import { loadErpIssuingNotes, type ErpIssuingNotes } from "./erp-issuing";
 import { invalid } from "../../../lib/domain-errors";
 import type { MemberData } from "../../../middleware/permission";
-import {
-  brazilianCnpjFor,
-  listPartyIdentifiers,
-  readUnitCnpj,
-} from "../../../lib/party-identifiers";
+import { readLabCnpj, readUnitCnpj } from "../../../lib/party-identifiers";
 
 type UnitScopedMember = Pick<
   MemberData,
@@ -46,10 +42,10 @@ export type NfseEmitter = {
   street: string | null;
   number: string | null;
   complement: string | null;
-  neighbourhood: string | null;
+  locality: string | null;
   city: string | null;
-  state: string | null;
-  cep: string | null;
+  subdivision: string | null;
+  postalCode: string | null;
   phone: string | null;
   email: string | null;
 };
@@ -61,24 +57,22 @@ export async function loadNfseEmitter(
 ): Promise<NfseEmitter | null> {
   const [row] = await o
     .select({
-      unitCnpj: organizationUnit.cnpj,
       unitLegalName: organizationUnit.legalName,
       unitStreet: organizationUnit.street,
       unitNumber: organizationUnit.number,
       unitComplement: organizationUnit.complement,
-      unitNeighbourhood: organizationUnit.neighbourhood,
+      unitLocality: organizationUnit.locality,
       unitCity: organizationUnit.city,
-      unitState: organizationUnit.state,
-      unitCep: organizationUnit.cep,
-      orgCnpj: organization.cnpj,
+      unitSubdivision: organizationUnit.subdivision,
+      unitPostalCode: organizationUnit.postalCode,
       orgName: organization.name,
       orgStreet: organization.street,
       orgNumber: organization.number,
       orgComplement: organization.complement,
-      orgNeighbourhood: organization.neighbourhood,
+      orgLocality: organization.locality,
       orgCity: organization.city,
-      orgState: organization.state,
-      orgCep: organization.cep,
+      orgSubdivision: organization.subdivision,
+      orgPostalCode: organization.postalCode,
       orgPhone: organization.phone,
       orgEmail: organization.email,
     })
@@ -96,7 +90,7 @@ export async function loadNfseEmitter(
     .limit(1);
   if (!row) return null;
 
-  const unitCnpj = await readUnitCnpj(o, unitId, row.unitCnpj);
+  const unitCnpj = await readUnitCnpj(o, unitId);
   if (unitCnpj?.trim()) {
     return {
       source: "unit",
@@ -105,28 +99,25 @@ export async function loadNfseEmitter(
       street: row.unitStreet,
       number: row.unitNumber,
       complement: row.unitComplement,
-      neighbourhood: row.unitNeighbourhood,
+      locality: row.unitLocality,
       city: row.unitCity,
-      state: row.unitState,
-      cep: row.unitCep,
+      subdivision: row.unitSubdivision,
+      postalCode: row.unitPostalCode,
       phone: row.orgPhone,
       email: row.orgEmail,
     };
   }
   return {
     source: "organization",
-    cnpj: brazilianCnpjFor(
-      await listPartyIdentifiers(o, { kind: "organization" }),
-      row.orgCnpj,
-    ),
+    cnpj: await readLabCnpj(o),
     legalName: row.orgName,
     street: row.orgStreet,
     number: row.orgNumber,
     complement: row.orgComplement,
-    neighbourhood: row.orgNeighbourhood,
+    locality: row.orgLocality,
     city: row.orgCity,
-    state: row.orgState,
-    cep: row.orgCep,
+    subdivision: row.orgSubdivision,
+    postalCode: row.orgPostalCode,
     phone: row.orgPhone,
     email: row.orgEmail,
   };
@@ -254,7 +245,7 @@ export function toNfseSettingsResponse(
       cnpj: emitter?.cnpj ?? null,
       legalName: emitter?.legalName ?? null,
       city: emitter?.city ?? null,
-      state: emitter?.state ?? null,
+      subdivision: emitter?.subdivision ?? null,
     },
     profile: profile
       ? {

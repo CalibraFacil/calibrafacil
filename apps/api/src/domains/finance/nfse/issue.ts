@@ -46,6 +46,7 @@ import {
 import { NFSE_DOCUMENT_MACHINE } from "@calibra-facil/schemas/machines";
 import { calendarDateFromKey } from "@calibra-facil/shared/calendar-date";
 import { normalizeCnpj } from "@calibra-facil/shared/cnpj";
+import { subdivisionShort } from "@calibra-facil/shared/country";
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { isUniqueViolation } from "../../../lib/db-errors";
 import { conflict, notFound, unprocessable } from "../../../lib/domain-errors";
@@ -269,7 +270,6 @@ async function loadIssueContext(
   const [billed] = await o
     .select({
       name: customer.name,
-      taxId: customer.taxId,
       email: customer.email,
       address: customer.address,
     })
@@ -288,19 +288,19 @@ async function loadIssueContext(
     lines,
     customer: {
       name: billed?.name ?? "",
-      taxId: billed
-        ? await readCustomerTaxId(o, document.customerId, billed.taxId)
-        : null,
+      taxId: billed ? await readCustomerTaxId(o, document.customerId) : null,
       email: textOrNull(billed?.email),
       address: {
-        cep: textOrNull(billed?.address?.cep),
+        cep: textOrNull(billed?.address?.postalCode),
         street: textOrNull(billed?.address?.street),
         number: textOrNull(billed?.address?.number),
         complement: textOrNull(billed?.address?.complement),
-        neighbourhood: textOrNull(billed?.address?.neighbourhood),
+        neighbourhood: textOrNull(billed?.address?.locality),
         municipality: findMunicipalityByName(
           billed?.address?.city,
-          billed?.address?.state,
+          billed?.address?.subdivision
+            ? subdivisionShort(billed.address.subdivision)
+            : null,
         ),
       },
     },

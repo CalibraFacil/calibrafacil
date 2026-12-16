@@ -18,22 +18,22 @@ function profile(
   overrides: Partial<OrganizationProfileResponse> = {},
 ): OrganizationProfileResponse {
   return {
-    cnpj: null,
     accreditationNumber: null,
     accreditationBodyCode: null,
     accreditationBody: null,
     accreditationActive: false,
     accreditationValidFrom: null,
     accreditationValidUntil: null,
-    permissionariaAuthorizationNumber: null,
-    permissionariaAuthorizationState: null,
     street: null,
     number: null,
     complement: null,
-    neighbourhood: null,
     city: null,
-    state: null,
-    cep: null,
+    postalCode: null,
+    subdivision: null,
+    locality: null,
+    cityCode: null,
+    unitDetail: null,
+    identifiers: [],
     phone: null,
     email: null,
     website: null,
@@ -44,10 +44,23 @@ function profile(
 }
 
 describe('lab identity draft', () => {
-  it('keeps a Brazilian lab exactly as today: CNPJ and address from the old columns', () => {
+  it('reads a Brazilian lab’s CNPJ and address from the identifiers and postal columns', () => {
     const draft = createLabIdentityDraft(
-      { cnpj: '11222333000181', city: 'Curitiba', state: 'PR' },
-      null,
+      { city: 'Curitiba', subdivision: 'BR-PR' },
+      profile({
+        identifiers: [
+          {
+            id: 1,
+            scheme: 'BR_CNPJ',
+            value: '11222333000181',
+            display: '11.222.333/0001-81',
+            issuingCountry: 'BR',
+            isPrimary: true,
+            validationState: 'valid',
+            verification: null,
+          },
+        ],
+      }),
     )
     expect(draft.country).toBeNull()
     expect(draft.identifiers).toHaveLength(1)
@@ -58,8 +71,8 @@ describe('lab identity draft', () => {
 
   it('saves nothing new for an untouched Brazilian lab', () => {
     const draft = createLabIdentityDraft(
-      { cnpj: '11222333000181', street: 'Rua Exemplo' },
-      profile({ country: 'BR', cnpj: '11222333000181', street: 'Rua Exemplo' }),
+      { street: 'Rua Exemplo' },
+      profile({ country: 'BR', street: 'Rua Exemplo' }),
     )
     const result = buildLabIdentityPayload(draft, draft)
     expect(result.ok).toBe(true)
@@ -98,13 +111,13 @@ describe('lab identity draft', () => {
     expect(buildLabIdentityPayload(draft, baseline).ok).toBe(false)
   })
 
-  it('lets the identity payload replace the old CNPJ and address keys', () => {
+  it('lets the identity payload replace the address keys', () => {
     expect(
       mergeProfilePayload(
-        { cnpj: '1', street: 'old', phone: '9' },
+        { street: 'old', phone: '9' },
         { street: 'new', identifiers: [] },
       ),
-    ).toEqual({ cnpj: undefined, street: 'new', phone: '9', identifiers: [] })
+    ).toEqual({ street: 'new', phone: '9', identifiers: [] })
   })
 })
 

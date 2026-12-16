@@ -28,6 +28,7 @@ import { customerKeys } from '@/features/customers/keys'
 import { assetKeys } from '@/features/assets/keys'
 import { materialKeys } from '@/features/materials/keys'
 import { serviceKeys } from '@/features/services/keys'
+import { primaryIdentifierText } from '@/shared/country/identifiers-model'
 
 export const SERVICE_ORDERS_LIST_LIMIT = 25
 
@@ -180,7 +181,7 @@ export function newServiceOrderCustomersQueryOptions(search = '') {
         data: result.data.map((customer) => ({
           id: customer.id,
           name: customer.name,
-          taxId: customer.taxId,
+          taxId: primaryIdentifierText(customer.identifiers),
           email: customer.email,
           phone: customer.phone ?? null,
           compliance: customer.compliance,

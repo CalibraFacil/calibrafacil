@@ -490,7 +490,7 @@ describe('service order detail model', () => {
         organizationStreet: 'Rua Um',
         organizationNumber: '123',
         organizationCity: 'Curitiba',
-        organizationState: 'PR',
+        organizationSubdivision: 'BR-PR',
         assetSnapshot: {
           assetName: 'Balança snapshot',
           assetType: 'Balança',

@@ -3,6 +3,7 @@ import {
   IDENTIFIER_SCHEMES,
   formatPostalAddressLines,
   getCountryProfile,
+  subdivisionShort,
   type IdentifierSchemeKey,
   type PostalAddress,
 } from "@calibra-facil/shared/country";
@@ -200,12 +201,10 @@ export type PostalAddressColumns = {
   unitDetail?: string | null;
   complement?: string | null;
   locality?: string | null;
-  neighbourhood?: string | null;
   city?: string | null;
   cityCode?: string | null;
   subdivision?: string | null;
   postalCode?: string | null;
-  cep?: string | null;
 };
 
 export function postalAddressOf(
@@ -218,14 +217,11 @@ export function postalAddressOf(
     ["number", blankToNull(columns.number)],
     ["unit", blankToNull(columns.unitDetail)],
     ["complement", blankToNull(columns.complement)],
-    [
-      "locality",
-      blankToNull(columns.locality) ?? blankToNull(columns.neighbourhood),
-    ],
+    ["locality", blankToNull(columns.locality)],
     ["city", blankToNull(columns.city)],
     ["cityCode", blankToNull(columns.cityCode)],
     ["subdivision", blankToNull(columns.subdivision)],
-    ["postalCode", blankToNull(columns.postalCode) ?? blankToNull(columns.cep)],
+    ["postalCode", blankToNull(columns.postalCode)],
   ];
   const address: PostalAddress = {};
   for (const [key, value] of entries) {
@@ -264,4 +260,54 @@ export function postalAddressText(
   if (!address) return null;
   const text = formatPostalAddressLines(address).join(" — ");
   return text || null;
+}
+
+export type BrazilianPrintAddress = {
+  neighbourhood: string | null;
+  state: string | null;
+  cep: string | null;
+};
+
+export function brazilianPrintAddress(columns: {
+  locality?: string | null;
+  subdivision?: string | null;
+  postalCode?: string | null;
+}): BrazilianPrintAddress {
+  const subdivision = blankToNull(columns.subdivision);
+  return {
+    neighbourhood: blankToNull(columns.locality),
+    state: subdivision ? subdivisionShort(subdivision) : null,
+    cep: blankToNull(columns.postalCode),
+  };
+}
+
+export function brazilianCnpjDisplay(
+  identifiers: readonly FrozenIdentifier[],
+): string | null {
+  return (
+    identifiers.find((identifier) => identifier.scheme === "BR_CNPJ")
+      ?.display ?? null
+  );
+}
+
+export function primaryIdentifierDisplay(
+  identifiers: readonly FrozenIdentifier[],
+): string | null {
+  return identifiers[0]?.display ?? null;
+}
+
+export function withBrazilianPrintKeys<
+  T extends {
+    locality?: string;
+    subdivision?: string;
+    postalCode?: string;
+  },
+>(address: T): T & { neighbourhood?: string; state?: string; cep?: string } {
+  const print = brazilianPrintAddress(address);
+  return {
+    ...address,
+    ...(print.cep ? { cep: print.cep } : {}),
+    ...(print.neighbourhood ? { neighbourhood: print.neighbourhood } : {}),
+    ...(print.state ? { state: print.state } : {}),
+  };
 }

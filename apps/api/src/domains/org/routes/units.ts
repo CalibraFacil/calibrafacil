@@ -6,7 +6,6 @@ import {
   member,
   memberUnitAssignment,
   type MemberUnitRole,
-  organization,
   organizationEventLog,
   organizationUnit,
   user,
@@ -20,16 +19,14 @@ import {
   requireLabProtected,
 } from "../../../middleware/permission";
 import { mount } from "../../../lib/endpoint-mount";
-import { addressColumnsDualWrite } from "../../../lib/party-address";
+import { addressColumns } from "../../../lib/party-address";
 import {
   listIdentifiersByOwner,
   listPartyIdentifiers,
   replacePartyIdentifiers,
-  syncLegacyIdentifier,
   type PartyIdentifierRecord,
 } from "../../../lib/party-identifiers";
 import type { UpdateUnitSchema } from "@calibra-facil/schemas";
-import { normalizeIdentifier } from "@calibra-facil/shared/country";
 import type { z } from "zod";
 import { orgDb } from "../../../lib/org-db";
 import { isUniqueViolation } from "../../../lib/db-errors";
@@ -73,14 +70,10 @@ function authErrorMessage(error: unknown): string | null {
 
 const CALIBRATING_BODY_FIELDS = [
   "legalName",
-  "cnpj",
   "street",
   "number",
   "complement",
-  "neighbourhood",
   "city",
-  "state",
-  "cep",
   "country",
   "postalCode",
   "subdivision",
@@ -91,21 +84,9 @@ const CALIBRATING_BODY_FIELDS = [
 
 type CalibratingBodyInput = NonNullable<UpdateUnitInput["calibratingBody"]>;
 
-function cnpjFromIdentifierInputs(
-  identifiers: NonNullable<CalibratingBodyInput["identifiers"]>,
-): string | null {
-  const cnpj =
-    identifiers.find(
-      (identifier) => identifier.scheme === "BR_CNPJ" && identifier.isPrimary,
-    ) ?? identifiers.find((identifier) => identifier.scheme === "BR_CNPJ");
-  return cnpj ? normalizeIdentifier("BR_CNPJ", cnpj.value) || null : null;
-}
-
 function calibratingBodyChanges(
   body: CalibratingBodyInput,
-  labCountry: string | null,
 ): Partial<Record<(typeof CALIBRATING_BODY_FIELDS)[number], string | null>> {
-  const country = body.country === undefined ? labCountry : body.country;
   const next: Partial<
     Record<(typeof CALIBRATING_BODY_FIELDS)[number], string | null>
   > = {
@@ -117,21 +98,11 @@ function calibratingBodyChanges(
     country: body.country,
     cityCode: body.cityCode,
     unitDetail: body.unitDetail,
-    cnpj:
-      body.identifiers !== undefined
-        ? cnpjFromIdentifierInputs(body.identifiers)
-        : body.cnpj,
-    ...addressColumnsDualWrite(
-      {
-        cep: body.cep,
-        neighbourhood: body.neighbourhood,
-        state: body.state,
-        postalCode: body.postalCode,
-        locality: body.locality,
-        subdivision: body.subdivision,
-      },
-      country,
-    ),
+    ...addressColumns({
+      postalCode: body.postalCode,
+      locality: body.locality,
+      subdivision: body.subdivision,
+    }),
   };
   return next;
 }
@@ -329,14 +300,10 @@ mount(
           createdAt: organizationUnit.createdAt,
           archivedAt: organizationUnit.archivedAt,
           legalName: organizationUnit.legalName,
-          cnpj: organizationUnit.cnpj,
           street: organizationUnit.street,
           number: organizationUnit.number,
           complement: organizationUnit.complement,
-          neighbourhood: organizationUnit.neighbourhood,
           city: organizationUnit.city,
-          state: organizationUnit.state,
-          cep: organizationUnit.cep,
           country: organizationUnit.country,
           postalCode: organizationUnit.postalCode,
           subdivision: organizationUnit.subdivision,
@@ -463,17 +430,9 @@ mount(
       throw invalid("invalid_request", "ID inválido");
     }
 
-    const { existing, labCountry } = await orgDb(
-      memberData.organizationId,
-    ).transaction(async (o) => {
-      const unit = await requireLabUnit(id, memberData.organizationId, o);
-      const [lab] = await o
-        .select({ country: organization.country })
-        .from(organization)
-        .where(eq(organization.id, memberData.organizationId))
-        .limit(1);
-      return { existing: unit, labCountry: lab?.country ?? null };
-    });
+    const existing = await orgDb(memberData.organizationId).transaction(
+      (o) => requireLabUnit(id, memberData.organizationId, o),
+    );
 
     if (input.status === "ARCHIVED" && existing.isDefault) {
       throw invalid(
@@ -500,7 +459,7 @@ mount(
     const bodyBefore: Record<string, string | null> = {};
     const bodyAfter: Record<string, string | null> = {};
     const bodyChanges = input.calibratingBody
-      ? calibratingBodyChanges(input.calibratingBody, labCountry)
+      ? calibratingBodyChanges(input.calibratingBody)
       : {};
     for (const field of CALIBRATING_BODY_FIELDS) {
       const next = bodyChanges[field];
@@ -511,12 +470,7 @@ mount(
     }
 
     const identifierInputs = input.calibratingBody?.identifiers;
-    const legacyCnpj =
-      identifierInputs === undefined && "cnpj" in bodyAfter
-        ? bodyAfter.cnpj
-        : undefined;
-    const writesIdentifiers =
-      identifierInputs !== undefined || legacyCnpj !== undefined;
+    const writesIdentifiers = identifierInputs !== undefined;
 
     if (Object.keys(updateData).length === 0 && !writesIdentifiers) {
       const [withIdentifiers] = await withUnitIdentifiers(
@@ -569,13 +523,6 @@ mount(
                   o,
                   { kind: "unit", unitId: id },
                   identifierInputs,
-                  ctx.actor.userId,
-                );
-              } else if (legacyCnpj !== undefined) {
-                identifiersAfter = await syncLegacyIdentifier(
-                  o,
-                  { kind: "unit", unitId: id },
-                  legacyCnpj,
                   ctx.actor.userId,
                 );
               }

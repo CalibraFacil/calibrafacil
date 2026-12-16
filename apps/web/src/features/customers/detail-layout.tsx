@@ -59,6 +59,7 @@ import {
   customerNeedsCountry,
   primaryIdentifierOf,
 } from '@/features/customers/components/customer-country'
+import { subdivisionShort } from '@calibra-facil/shared/country'
 
 const COMMAND_ICON: Record<CustomerCommandId, LucideIcon> = {
   'new-service-order': ServiceOrderIcon,
@@ -268,7 +269,12 @@ function CustomerRecord({
   const group = customer.group?.name ?? customer.groupName
   if (group) identity.push({ key: 'group', node: group })
   const address = customer.address
-  const city = [address?.city, address?.state].filter(Boolean).join(' · ')
+  const city = [
+    address?.city,
+    address?.subdivision ? subdivisionShort(address.subdivision) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
   if (city) identity.push({ key: 'city', node: city })
   const countryName = customerCountryName(customer)
   if (countryName) identity.push({ key: 'country', node: countryName })
@@ -287,7 +293,7 @@ function CustomerRecord({
             render: <Link to="/dashboard/clients" />,
           }}
           title={customer.name}
-          code={identifier?.value ?? customer.taxId}
+          code={identifier?.value ?? null}
           status={
             qualification ? (
               <StatusBadge

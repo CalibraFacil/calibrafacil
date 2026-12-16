@@ -63,10 +63,18 @@ export function parseCustomerForm(
   const email = optionalText(data.email)
   const party = buildCustomerPartyPayload(data.party, options)
   if (!party.ok) {
-    appendFieldError(fieldErrors, {
-      field: 'identifiers',
-      message: t`Corrija os identificadores marcados antes de salvar.`,
-    })
+    appendFieldError(
+      fieldErrors,
+      party.blockedKeys.includes('taxId')
+        ? {
+            field: 'taxId',
+            message: t`Confira o CNPJ ou CPF: o número não confere.`,
+          }
+        : {
+            field: 'identifiers',
+            message: t`Corrija os identificadores marcados antes de salvar.`,
+          },
+    )
   }
   const partyPayload = party.ok
     ? party.payload
@@ -85,7 +93,6 @@ export function parseCustomerForm(
       ? { tradeName: optionalText(data.tradeName) }
       : {}),
     country: partyPayload.country,
-    ...(partyPayload.taxId ? { taxId: partyPayload.taxId } : {}),
     ...(partyPayload.identifiers
       ? { identifiers: partyPayload.identifiers }
       : {}),

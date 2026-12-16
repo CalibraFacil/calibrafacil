@@ -1,8 +1,9 @@
 import { parseNumericRouteIdentifier } from "@calibra-facil/shared/route-identifiers";
 import { slugifyRouteIdentifier } from "@calibra-facil/shared/route-identifiers";
 import type { OrgDb } from "@calibra-facil/db/for-org";
-import { customer } from "@calibra-facil/db/schema";
-import { and, asc, eq, or } from "drizzle-orm";
+import { customer, partyIdentifier } from "@calibra-facil/db/schema";
+import { and, asc, eq, or, sql } from "drizzle-orm";
+import { customerPrimaryIdentifier } from "./party-identifiers";
 
 const CUSTOMER_ROUTE_SLUG_SCAN_LIMIT = 500;
 const MAX_CUSTOMER_ID = 2_147_483_647;
@@ -13,7 +14,9 @@ export async function resolveCustomerRouteId(
   executor: OrgDb,
 ): Promise<number | null> {
   const legacyId = parseNumericRouteIdentifier(identifier);
-  const directConditions = [eq(customer.taxId, identifier)];
+  const directConditions = [
+    sql`exists (select 1 from ${partyIdentifier} where ${partyIdentifier.ownerKind} = 'customer' and ${partyIdentifier.customerId} = ${customer.id} and (${partyIdentifier.display} = ${identifier} or ${partyIdentifier.value} = ${identifier}))`,
+  ];
   if (legacyId !== null && legacyId <= MAX_CUSTOMER_ID) {
     directConditions.unshift(eq(customer.id, legacyId));
   }
@@ -34,7 +37,7 @@ export async function resolveCustomerRouteId(
     .select({
       id: customer.id,
       name: customer.name,
-      taxId: customer.taxId,
+      taxId: customerPrimaryIdentifier,
     })
     .from(customer)
     .where(eq(customer.labOrganizationId, labOrganizationId))

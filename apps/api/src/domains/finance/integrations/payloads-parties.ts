@@ -25,7 +25,6 @@ export async function loadCustomerPayloads(
     .select({
       id: customer.id,
       name: customer.name,
-      taxId: customer.taxId,
       email: customer.email,
       phone: customer.phone,
       address: customer.address,
@@ -85,7 +84,6 @@ export async function loadCustomerPayloadByExternalId(
     .select({
       id: customer.id,
       name: customer.name,
-      taxId: customer.taxId,
       email: customer.email,
       phone: customer.phone,
       address: customer.address,
@@ -102,7 +100,7 @@ export async function loadCustomerPayloadByExternalId(
     .limit(1);
   if (!row) return null;
   const [withTaxId] = await readCustomerTaxIds(executor, [row]);
-  return mapCustomerRowToPayload(withTaxId ?? row, organizationId);
+  return withTaxId ? mapCustomerRowToPayload(withTaxId, organizationId) : null;
 }
 
 function normalizeDocumentDigits(value: string | null | undefined) {

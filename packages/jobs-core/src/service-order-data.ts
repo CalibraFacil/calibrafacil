@@ -32,6 +32,7 @@ import {
 } from "./pdf-render.js";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 import {
+  brazilianCnpjDisplay,
   foreignSchemeLabel,
   invoiceLabIdentifiers,
   normalizedDocumentCountry,
@@ -42,6 +43,7 @@ import {
 import {
   formatPostalAddressLines,
   resolvePaperSize,
+  subdivisionShort,
 } from "@calibra-facil/shared/country";
 import { isRecord } from "@calibra-facil/shared/record";
 import {
@@ -51,14 +53,18 @@ import {
 
 function formatAddress(parts: Record<string, unknown> | null | undefined) {
   if (!parts || typeof parts !== "object") return null;
+  const subdivision =
+    typeof parts.subdivision === "string" && parts.subdivision.trim()
+      ? subdivisionShort(parts.subdivision)
+      : null;
   return [
     parts.street,
     parts.number,
     parts.complement,
-    parts.neighbourhood,
+    parts.locality,
     parts.city,
-    parts.state,
-    parts.cep,
+    subdivision,
+    parts.postalCode,
   ]
     .filter((value) => typeof value === "string" && value.trim())
     .join(", ");
@@ -94,12 +100,10 @@ function formatCustomerAddress(row: QueryResultRow): string | null {
     unit: stringField(address, "unit"),
     complement: stringField(address, "complement"),
     locality: stringField(address, "locality"),
-    neighbourhood: stringField(address, "neighbourhood"),
     city: stringField(address, "city"),
     cityCode: stringField(address, "cityCode"),
     subdivision: stringField(address, "subdivision"),
     postalCode: stringField(address, "postalCode"),
-    cep: stringField(address, "cep"),
     addressLanguage: stringField(address, "addressLanguage"),
   });
   return formatPostalAddressLines(postal).join(", ");
@@ -113,11 +117,11 @@ type ServiceOrderDocumentRow = {
 
 function composePermissionariaAuthorization(
   authorizationNumber: string | null | undefined,
-  state: string | null | undefined,
+  region: string | null | undefined,
 ): string | null {
   const number = authorizationNumber?.trim();
   if (!number) return null;
-  const uf = state?.trim();
+  const uf = region?.trim() ? subdivisionShort(region) : null;
   return uf ? `${number}/${uf}` : number;
 }
 
@@ -164,18 +168,16 @@ async function readServiceOrderDocumentRow(
       tech.name as previous_technician_name,
       o.name as lab_name,
       o.time_zone as lab_time_zone,
-      o.cnpj as lab_cnpj,
       o.country as lab_country,
       o.certificate_language as lab_certificate_language,
       o.paper_size as lab_paper_size,
       o.phone as lab_phone,
       o.email as lab_email,
       o.logo as lab_logo,
-      o.permissionaria_authorization_number as lab_permissionaria_number,
-      o.permissionaria_authorization_state as lab_permissionaria_state,
+      permissionaria.number as lab_permissionaria_number,
+      permissionaria.region as lab_permissionaria_region,
       ou.name as unit_name,
       c.name as customer_name,
-      c.tax_id as customer_tax_id,
       c.phone as customer_phone,
       c.email as customer_email,
       c.address as customer_address,
@@ -203,6 +205,15 @@ async function readServiceOrderDocumentRow(
     LEFT JOIN service_order_settings settings ON settings.organization_id = so.organization_id
     LEFT JOIN service_order src ON src.id = so.source_service_order_id
     LEFT JOIN "user" tech ON tech.id = src.responsible_technician_id
+    LEFT JOIN LATERAL (
+      SELECT lma.number, lma.region
+      FROM legal_metrology_authorization lma
+      WHERE lma.organization_id = so.organization_id
+        AND lma.kind = 'BR_PERMISSIONARIA'
+        AND lma.unit_id IS NULL
+      ORDER BY lma.id
+      LIMIT 1
+    ) permissionaria ON true
     WHERE so.id = $1
     `,
     [serviceOrderId],
@@ -314,7 +325,7 @@ async function buildServiceOrderDocumentData(
     previousTechnicianName: row.previous_technician_name,
     lab: {
       name: row.lab_name ?? fallback.laboratory,
-      cnpj: row.lab_cnpj,
+      cnpj: brazilianCnpjDisplay(labIdentifiers),
       ...(brazilianLab
         ? {}
         : {
@@ -326,15 +337,13 @@ async function buildServiceOrderDocumentData(
       logoUrl: labLogoUrl,
       authorizationNumber: composePermissionariaAuthorization(
         row.lab_permissionaria_number,
-        row.lab_permissionaria_state,
+        row.lab_permissionaria_region,
       ),
     },
     unit: { name: row.unit_name },
     customer: {
       name: row.customer_name ?? fallback.customer,
-      taxId: brazilianLab
-        ? row.customer_tax_id
-        : (customerIdentifiers[0]?.display ?? row.customer_tax_id),
+      taxId: customerIdentifiers[0]?.display ?? null,
       ...(customerTaxIdLabel ? { taxIdLabel: customerTaxIdLabel } : {}),
       phone: row.customer_phone,
       email: row.customer_email,

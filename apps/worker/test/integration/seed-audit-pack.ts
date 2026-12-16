@@ -13,6 +13,7 @@ import {
 import type { CertificateReleaseStatus } from "@calibra-facil/shared";
 import { storedObjectUrl } from "@calibra-facil/shared/public-urls";
 import { withStatusRepair } from "./state-fixtures";
+import { seedCustomerTaxId } from "./seed";
 
 const EPOCH = new Date("2026-01-01T00:00:00.000Z");
 
@@ -39,12 +40,16 @@ export async function seedPortalCustomer(params: {
     .insert(customer)
     .values({
       name: params.name ?? "Cliente de Teste",
-      taxId: "12345678000199",
       labOrganizationId: params.organizationId,
       createdAt: EPOCH,
     })
     .returning();
   if (!customerRow) throw new Error("seedPortalCustomer: insert failed");
+  await seedCustomerTaxId({
+    organizationId: params.organizationId,
+    customerId: customerRow.id,
+    value: "12345678000199",
+  });
   return { customerId: customerRow.id };
 }
 

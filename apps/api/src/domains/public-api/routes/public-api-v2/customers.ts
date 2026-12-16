@@ -34,6 +34,11 @@ import {
 } from "./idempotency";
 import { apiKeyActor } from "./actor";
 import { answeringRefusals } from "./refusals";
+import {
+  customerIdentifierLike,
+  listIdentifiersByOwner,
+  listPartyIdentifiers,
+} from "../../../../lib/party-identifiers";
 
 export const customerRoutes = createRouter<PublicApiV2Env>()
   .get(
@@ -51,7 +56,7 @@ export const customerRoutes = createRouter<PublicApiV2Env>()
         conditions.push(
           or(
             ilike(customer.name, `%${query}%`),
-            ilike(customer.taxId, `%${query}%`),
+            customerIdentifierLike(`%${query}%`),
             ilike(customer.email, `%${query}%`),
           )!,
         );
@@ -69,7 +74,6 @@ export const customerRoutes = createRouter<PublicApiV2Env>()
             .select({
               id: customer.id,
               name: customer.name,
-              taxId: customer.taxId,
               email: customer.email,
               phone: customer.phone,
               address: customer.address,
@@ -91,7 +95,19 @@ export const customerRoutes = createRouter<PublicApiV2Env>()
           },
           o,
         );
-        return { countResult, rows, externalIds };
+        const identifiers = await listIdentifiersByOwner(
+          o,
+          "customer",
+          rows.map((row) => row.id),
+        );
+        return {
+          countResult,
+          rows: rows.map((row) => ({
+            ...row,
+            identifiers: identifiers.get(row.id) ?? [],
+          })),
+          externalIds,
+        };
       });
 
       return c.json({
@@ -146,6 +162,10 @@ export const customerRoutes = createRouter<PublicApiV2Env>()
 
       return {
         ...row,
+        identifiers: await listPartyIdentifiers(o, {
+          kind: "customer",
+          customerId: row.id,
+        }),
         externalId: await getResourceExternalId(
           {
             organizationId: apiKey.organizationId,
@@ -188,7 +208,8 @@ export const customerRoutes = createRouter<PublicApiV2Env>()
           const externalId = input.externalId?.trim();
           const created = await createLabCustomer(ctx, {
             name: input.name,
-            taxId: input.taxId,
+            country: input.country,
+            identifiers: input.identifiers,
             email: input.email,
             phone: input.phone,
             address: input.address,
@@ -283,7 +304,8 @@ export const customerRoutes = createRouter<PublicApiV2Env>()
 
             const updated = await updateLabCustomer(ctx, existing, {
               name: input.name,
-              taxId: input.taxId,
+              country: input.country,
+              identifiers: input.identifiers,
               email: input.email,
               phone: input.phone,
               address: input.address,

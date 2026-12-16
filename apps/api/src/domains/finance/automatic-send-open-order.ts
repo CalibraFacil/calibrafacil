@@ -19,6 +19,7 @@ import {
   loadServiceOrderCalibrations,
 } from "./job-billing-ownership";
 import { loadApprovedQuotes } from "./order-billing-preview";
+import { customerPrimaryIdentifier } from "../../lib/party-identifiers";
 
 export function isNonFinalAutomaticSendOutcome(outcome: AutomaticSendOutcome) {
   const nonFinal: readonly AutomaticSendOutcome[] =
@@ -42,7 +43,7 @@ export async function automaticSendInputFingerprint(
       evaluationFeeCents: serviceOrder.evaluationFeeCents,
       billingDocumentId: serviceOrder.billingDocumentId,
       billingDocumentStatus: billingDocument.status,
-      taxId: customer.taxId,
+      taxId: customerPrimaryIdentifier,
       email: customer.email,
       address: customer.address,
     })

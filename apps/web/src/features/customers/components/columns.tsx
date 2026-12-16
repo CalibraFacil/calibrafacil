@@ -15,6 +15,7 @@ import {
   CountryNeededBadge,
   customerNeedsCountry,
 } from '@/features/customers/components/customer-country'
+import { primaryIdentifierText } from '@/shared/country/identifiers-model'
 
 export type Client = CustomerListItem
 
@@ -61,14 +62,17 @@ export const clientsColumns: ColumnDef<Client>[] = [
     ),
   },
   {
-    accessorKey: 'taxId',
+    id: 'taxId',
+    accessorFn: (customer) => primaryIdentifierText(customer.identifiers),
     header: () => t`CNPJ/CPF`,
-    cell: ({ row }) =>
-      row.original.taxId ? (
-        <span className="font-mono">{row.original.taxId}</span>
+    cell: ({ row }) => {
+      const identifier = primaryIdentifierText(row.original.identifiers)
+      return identifier ? (
+        <span className="font-mono">{identifier}</span>
       ) : (
         <EmptyValue />
-      ),
+      )
+    },
   },
   {
     accessorKey: 'email',

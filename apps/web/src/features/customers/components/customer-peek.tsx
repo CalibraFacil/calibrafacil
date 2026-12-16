@@ -18,6 +18,7 @@ import {
   primaryIdentifierOf,
 } from '@/features/customers/components/customer-country'
 import { customerDetailQueryOptions } from '@/features/customers/queries'
+import { subdivisionShort } from '@calibra-facil/shared/country'
 
 export function CustomerPeek({
   peek,
@@ -36,7 +37,14 @@ export function CustomerPeek({
   const routeId = id ?? ''
   const next = customerPeekNextStep(usePeekCan())
   const address = customer?.address
-    ? [customer.address.city, customer.address.state].filter(Boolean).join('/')
+    ? [
+        customer.address.city,
+        customer.address.subdivision
+          ? subdivisionShort(customer.address.subdivision)
+          : null,
+      ]
+        .filter(Boolean)
+        .join('/')
     : null
   const identifier = customer ? primaryIdentifierOf(customer) : null
 
@@ -105,7 +113,7 @@ export function CustomerPeek({
               {
                 id: 'tax-id',
                 label: identifier?.label ?? 'CNPJ',
-                value: identifier?.value ?? customer.taxId,
+                value: identifier?.value ?? null,
                 mono: true,
                 short: true,
               },

@@ -85,6 +85,7 @@ import {
 import { settleOpenAutomaticSends } from "./automatic-send-open-order";
 import { applyDocumentTaxes, freezeDocumentTaxes } from "./billing-taxes";
 import { getLabCalendarDay } from "@calibra-facil/shared/calendar-date";
+import { customerPrimaryIdentifier } from "../../lib/party-identifiers";
 
 type FinanceDbExecutor = Pick<OrgExecutor, "insert" | "select" | "update">;
 
@@ -161,7 +162,7 @@ export function evaluateOrderBlockers(input: {
     });
   }
   const addressIncomplete =
-    !c.address || !c.address.city?.trim() || !c.address.state?.trim();
+    !c.address || !c.address.city?.trim() || !c.address.subdivision?.trim();
   if (addressIncomplete) {
     blockers.push({
       code: "BLOCKED_BY_CUSTOMER_DATA",
@@ -1374,7 +1375,7 @@ async function sendServiceOrderToFinance(params: {
             evaluationFeeApplied: serviceOrder.evaluationFeeApplied,
             evaluationFeeCents: serviceOrder.evaluationFeeCents,
             billingDocumentId: serviceOrder.billingDocumentId,
-            taxId: customer.taxId,
+            taxId: customerPrimaryIdentifier,
             email: customer.email,
             address: customer.address,
           })

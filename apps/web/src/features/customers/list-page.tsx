@@ -56,6 +56,7 @@ import {
   PortalBadge,
   clientsColumns,
 } from '@/features/customers/components/columns'
+import { primaryIdentifierText } from '@/shared/country/identifiers-model'
 
 const CUSTOMER_PROPERTIES = [
   'taxId',
@@ -328,7 +329,10 @@ export function ClientsPage({
                             linked={client.hasPortalAccess === true}
                           />
                         }
-                        facts={[client.taxId, client.groupName]}
+                        facts={[
+                          primaryIdentifierText(client.identifiers),
+                          client.groupName,
+                        ]}
                       />
                     ))}
                   </StackedRows>

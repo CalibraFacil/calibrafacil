@@ -16,12 +16,10 @@ import { and, eq } from "drizzle-orm";
 import type { z } from "zod";
 import { invalid } from "../../lib/domain-errors";
 import type { OrgContext } from "../../lib/org-context";
-import { customerAddressDualWrite } from "../../lib/party-address";
+import { customerAddressColumns } from "../../lib/party-address";
 import {
-  legacyTaxIdFromIdentifiers,
   listPartyIdentifiers,
   replacePartyIdentifiers,
-  syncLegacyIdentifier,
   type PartyIdentifierRecord,
 } from "../../lib/party-identifiers";
 
@@ -69,9 +67,10 @@ function sameIdentifiers(
   return identifierKey(a) === identifierKey(b);
 }
 
-function taxIdFromInputs(
-  identifiers: readonly PartyIdentifierInput[],
+function primaryInputValue(
+  identifiers: readonly PartyIdentifierInput[] | undefined,
 ): string | null {
+  if (!identifiers) return null;
   const primary =
     identifiers.find((identifier) => identifier.isPrimary) ?? identifiers[0];
   return primary?.value.trim() || null;
@@ -82,46 +81,33 @@ function addressFor(
   country: string | null,
 ): CustomerAddress | null {
   if (!address) return null;
-  return customerAddressDualWrite(address, country);
+  return customerAddressColumns(address, country);
 }
 
 async function writeIdentifiers(
   ctx: OrgContext,
   customerId: number,
-  input: {
-    identifiers?: readonly PartyIdentifierInput[];
-    taxId?: string | null;
-  },
+  identifiers: readonly PartyIdentifierInput[] | undefined,
 ): Promise<PartyIdentifierRecord[] | null> {
-  const owner = { kind: "customer" as const, customerId };
-  if (input.identifiers !== undefined) {
-    return replacePartyIdentifiers(
-      ctx.o,
-      owner,
-      input.identifiers,
-      ctx.actor.userId,
-    );
-  }
-  if (input.taxId !== undefined) {
-    return syncLegacyIdentifier(ctx.o, owner, input.taxId, ctx.actor.userId);
-  }
-  return null;
+  if (identifiers === undefined) return null;
+  return replacePartyIdentifiers(
+    ctx.o,
+    { kind: "customer", customerId },
+    identifiers,
+    ctx.actor.userId,
+  );
 }
 
 export async function createLabCustomer(
   ctx: OrgContext,
   input: CreateCustomerInput,
 ) {
-  const taxId =
-    input.identifiers !== undefined
-      ? taxIdFromInputs(input.identifiers)
-      : input.taxId || null;
   const country =
     input.country !== undefined && input.country !== null
       ? input.country
       : inferPartyCountry({
-          taxId,
-          cep: input.address?.postalCode ?? input.address?.cep ?? null,
+          taxId: primaryInputValue(input.identifiers),
+          postalCode: input.address?.postalCode ?? null,
         });
 
   const [inserted] = await ctx.o
@@ -129,7 +115,6 @@ export async function createLabCustomer(
     .values({
       name: input.name,
       tradeName: input.tradeName || null,
-      taxId,
       country,
       email: input.email || null,
       phone: input.phone || null,
@@ -147,28 +132,8 @@ export async function createLabCustomer(
   if (!inserted) throw new Error("Erro ao criar cliente");
 
   const identifiers =
-    (await writeIdentifiers(ctx, inserted.id, {
-      identifiers: input.identifiers,
-      taxId: input.identifiers === undefined ? taxId : undefined,
-    })) ?? [];
-
-  let created = inserted;
-  if (input.identifiers !== undefined) {
-    const derivedTaxId = legacyTaxIdFromIdentifiers(identifiers);
-    if (derivedTaxId !== inserted.taxId) {
-      const [withTaxId] = await ctx.o
-        .update(customer)
-        .set({ taxId: derivedTaxId })
-        .where(
-          and(
-            eq(customer.id, inserted.id),
-            eq(customer.labOrganizationId, ctx.org),
-          ),
-        )
-        .returning();
-      if (withTaxId) created = withTaxId;
-    }
-  }
+    (await writeIdentifiers(ctx, inserted.id, input.identifiers)) ?? [];
+  const created = inserted;
 
   await ctx.audit("customer", created.id, {
     action: "create",
@@ -204,20 +169,19 @@ export async function updateLabCustomer(
   if (columns.einvoiceEndpoint !== undefined) {
     set.einvoiceEndpoint = columns.einvoiceEndpoint?.trim() || null;
   }
-  if (identifierInputs !== undefined) {
-    set.taxId = taxIdFromInputs(identifierInputs);
-  }
-  const taxIdForInference =
-    set.taxId === undefined ? existing.taxId : set.taxId;
+  const identifiersBefore = await listPartyIdentifiers(ctx.o, {
+    kind: "customer",
+    customerId: existing.id,
+  });
   if (columns.country === undefined && existing.country === null) {
     const inferred = inferPartyCountry({
-      taxId: taxIdForInference,
-      cep:
-        columns.address?.postalCode ??
-        columns.address?.cep ??
-        existing.address?.postalCode ??
-        existing.address?.cep ??
-        null,
+      taxId:
+        identifierInputs !== undefined
+          ? primaryInputValue(identifierInputs)
+          : (identifiersBefore.find((record) => record.isPrimary)?.value ??
+            null),
+      postalCode:
+        columns.address?.postalCode ?? existing.address?.postalCode ?? null,
     });
     if (inferred) set.country = inferred;
   }
@@ -236,26 +200,8 @@ export async function updateLabCustomer(
     }
   }
 
-  const identifiersBefore = await listPartyIdentifiers(ctx.o, {
-    kind: "customer",
-    customerId: existing.id,
-  });
-  const written = await writeIdentifiers(ctx, existing.id, {
-    identifiers: identifierInputs,
-    taxId:
-      identifierInputs === undefined && "taxId" in changes
-        ? (set.taxId ?? null)
-        : undefined,
-  });
+  const written = await writeIdentifiers(ctx, existing.id, identifierInputs);
   const identifiers = written ?? identifiersBefore;
-  if (identifierInputs !== undefined) {
-    set.taxId = legacyTaxIdFromIdentifiers(identifiers);
-    if (JSON.stringify(existing.taxId) !== JSON.stringify(set.taxId)) {
-      changes.taxId = { old: existing.taxId, new: set.taxId };
-    } else {
-      delete changes.taxId;
-    }
-  }
   if (!sameIdentifiers(identifiersBefore, identifiers)) {
     changes.identifiers = {
       old: identifierAuditList(identifiersBefore),

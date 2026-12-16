@@ -69,16 +69,10 @@ export type OrganizationIdentityInput = {
 }
 
 export type OrganizationIsoInput = {
-  cnpj?: string | null
-  permissionariaAuthorizationNumber?: string | null
-  permissionariaAuthorizationState?: string | null
   street?: string | null
   number?: string | null
   complement?: string | null
-  neighbourhood?: string | null
   city?: string | null
-  state?: string | null
-  cep?: string | null
   phone?: string | null
   email?: string | null
   website?: string | null
@@ -94,16 +88,10 @@ export type OrganizationIdentityDraft = {
 }
 
 export type OrganizationIsoDraft = {
-  cnpj: string
-  permissionariaAuthorizationNumber: string
-  permissionariaAuthorizationState: string
   street: string
   number: string
   complement: string
-  neighbourhood: string
   city: string
-  state: string
-  cep: string
   phone: string
   email: string
   website: string
@@ -195,18 +183,10 @@ export function createOrganizationIsoDraft(
   organization: OrganizationIsoInput,
 ): OrganizationIsoDraft {
   return {
-    cnpj: organization.cnpj ?? '',
-    permissionariaAuthorizationNumber:
-      organization.permissionariaAuthorizationNumber ?? '',
-    permissionariaAuthorizationState:
-      organization.permissionariaAuthorizationState ?? '',
     street: organization.street ?? '',
     number: organization.number ?? '',
     complement: organization.complement ?? '',
-    neighbourhood: organization.neighbourhood ?? '',
     city: organization.city ?? '',
-    state: organization.state ?? '',
-    cep: organization.cep ?? '',
     phone: organization.phone ?? '',
     email: organization.email ?? '',
     website: organization.website ?? '',
@@ -219,20 +199,10 @@ export function createOrganizationIsoDraft(
 
 export function buildOrganizationIsoPayload(draft: OrganizationIsoDraft) {
   return {
-    cnpj: optionalTrimmed(draft.cnpj),
-    permissionariaAuthorizationNumber: optionalTrimmed(
-      draft.permissionariaAuthorizationNumber,
-    ),
-    permissionariaAuthorizationState: optionalTrimmed(
-      draft.permissionariaAuthorizationState.toUpperCase(),
-    ),
     street: optionalTrimmed(draft.street),
     number: optionalTrimmed(draft.number),
     complement: optionalTrimmed(draft.complement),
-    neighbourhood: optionalTrimmed(draft.neighbourhood),
     city: optionalTrimmed(draft.city),
-    state: optionalTrimmed(draft.state),
-    cep: optionalTrimmed(draft.cep),
     phone: optionalTrimmed(draft.phone),
     email: optionalTrimmed(draft.email),
     website: optionalTrimmed(draft.website),
