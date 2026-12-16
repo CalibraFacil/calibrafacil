@@ -885,12 +885,14 @@ export function ExecuteJobForm({
           </h1>
         }
         status={
-          <BenchSaveState
-            isDirty={isDirty}
-            isSaving={saveMutation.isPending}
-            lastSave={lastSave}
-            draftKept={scope !== null && isEditable}
-          />
+          isEditable ? (
+            <BenchSaveState
+              isDirty={isDirty}
+              isSaving={saveMutation.isPending}
+              lastSave={lastSave}
+              draftKept={scope !== null}
+            />
+          ) : undefined
         }
         actions={
           isEditable ? undefined : (
