@@ -342,6 +342,11 @@ msgstr "{0, plural, =0 {au moins 0 échu} one {au moins # échu} other {au moins
 msgid "{0, plural, =0 {expirou há 0 dias} one {expirou há # dia} other {expirou há # dias}}"
 msgstr "{0, plural, =0 {a expiré il y a 0 jour} one {a expiré il y a # jour} other {a expiré il y a # jours}}"
 
+#. placeholder {0}: content.accessKeyCount
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "{0, plural, =0 {MDF-e vinculado a 0 notas fiscais.} one {MDF-e vinculado a # nota fiscal.} other {MDF-e vinculado a # notas fiscais.}}"
+msgstr "{0, plural, =0 {MDF-e lié à 0 facture.} one {MDF-e lié à # facture.} other {MDF-e lié à # factures.}}"
+
 #. placeholder {0}: selected.length
 #: apps/web/src/features/jobs/components/jobs-bulk-actions.tsx
 msgid "{0, plural, =0 {Nenhum número copiado} one {# número copiado} other {# números copiados}}"
@@ -2084,6 +2089,30 @@ msgstr "{pointsRecorded, plural, =0 {0 point enregistré jusqu’à présent. R�
 msgid "{pointTotal, plural, =0 {{methodName} · 0 pontos} one {{methodName} · # ponto} other {{methodName} · # pontos}}"
 msgstr "{pointTotal, plural, =0 {{methodName} · 0 point} one {{methodName} · # point} other {{methodName} · # points}}"
 
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "{poll}: a consulta falhou."
+msgstr "{poll} : la requête a échoué."
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "{poll}: concluída com avisos. Lidos: {read} · atualizados: {updated}."
+msgstr "{poll} : terminée avec des avertissements. Lus : {read} · mis à jour : {updated}."
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "{poll}: concluída. Lidos: {read} · atualizados: {updated}."
+msgstr "{poll} : terminée. Lus : {read} · mis à jour : {updated}."
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "{poll}: execução agendada iniciada."
+msgstr "{poll} : exécution planifiée lancée."
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "{poll}: não executada, a anterior ainda está em andamento."
+msgstr "{poll} : non exécutée, la précédente est toujours en cours."
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "{poll}: não executada, está desativada."
+msgstr "{poll} : non exécutée, elle est désactivée."
+
 #: apps/web/src/components/record/record-top-bar.tsx
 msgid "{position} / {total} em {label}"
 msgstr "{position} / {total} dans {label}"
@@ -2107,6 +2136,10 @@ msgstr "{profileTotal, plural, =0 {# profil} one {# profil} other {# profils}}"
 #: apps/web/src/features/visits/list-page.tsx
 msgid "{proposed, plural, =0 {0 aguardam confirmação} one {# aguarda confirmação} other {# aguardam confirmação}}"
 msgstr "{proposed, plural, =0 {0 en attente de confirmation} one {# en attente de confirmation} other {# en attente de confirmation}}"
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "{provider} precisa de atenção."
+msgstr "{provider} demande votre attention."
 
 #: apps/web/src/features/settings/integrations/drift-queue-page.tsx
 msgid "{providerLabel} · última verificação {checkedLabel} · última sincronização {syncedLabel}"
@@ -2373,6 +2406,50 @@ msgstr "{statusLabel} : {technicianName}, {assetTypeName}"
 #: apps/web/src/features/certificates/register-page.tsx
 msgid "{supersededCount, plural, =0 {0 retificados} one {# retificado} other {# retificados}}"
 msgstr "{supersededCount, plural, =0 {0 modifié} one {# modifié} other {# modifiés}}"
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "{target}: a sincronização falhou."
+msgstr "{target} : la synchronisation a échoué."
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "{target}: o registro {record} não foi enviado."
+msgstr "{target} : l’enregistrement {record} n’a pas été envoyé."
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "{target}: reprocessamento solicitado."
+msgstr "{target} : retraitement demandé."
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "{target}: sincronização agendada desligada."
+msgstr "{target} : synchronisation planifiée désactivée."
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "{target}: sincronização agendada iniciada."
+msgstr "{target} : synchronisation planifiée lancée."
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "{target}: sincronização agendada toda semana."
+msgstr "{target} : synchronisation planifiée chaque semaine."
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "{target}: sincronização agendada todo dia."
+msgstr "{target} : synchronisation planifiée chaque jour."
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "{target}: sincronização bloqueada."
+msgstr "{target} : synchronisation bloquée."
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "{target}: sincronização concluída com falhas, {succeeded} de {processed} com sucesso."
+msgstr "{target} : synchronisation terminée avec des échecs, {succeeded} sur {processed} réussis."
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "{target}: sincronização concluída, {succeeded} de {processed} com sucesso."
+msgstr "{target} : synchronisation terminée, {succeeded} sur {processed} réussis."
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "{target}: sincronização solicitada."
+msgstr "{target} : synchronisation demandée."
 
 #: apps/web/src/features/settings/integrations/mutations.ts
 msgid "{targetLabel} enfileirados"
@@ -2820,6 +2897,10 @@ msgstr "L’accréditation du laboratoire n’est pas active dans les paramètre
 msgid "A análise está preenchida, mas ainda não registrada. Revise e registre a investigação; ela entra no registro com autor e data."
 msgstr "L’analyse est remplie, mais pas encore consignée. Revoyez et consignez l’investigation; elle est versée au registre avec l’auteur et la date."
 
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "A API não está contratada ou ativa para este aplicativo."
+msgstr "L’API n’est pas souscrite ou active pour cette application."
+
 #: apps/web/src/features/marks/components/job-marks-section.tsx
 msgid "a apor"
 msgstr "à apposer"
@@ -3098,6 +3179,10 @@ msgstr "La compétence passe à « Suspendue » : le technicien n’est plus 
 msgid "A competência sai da visualização principal e não pode ser recuperada por aqui; o registro é mantido como exclusão lógica para fins internos. Use apenas para cadastros feitos por engano."
 msgstr "La compétence disparaît de l’affichage principal et ne peut pas être récupérée ici; l’enregistrement est conservé comme suppression logique à des fins internes. À utiliser uniquement pour les enregistrements créés par erreur."
 
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "A conexão ainda não foi validada."
+msgstr "La connexion n’a pas encore été validée."
+
 #: apps/web/src/features/settings/integrations/conta-azul-card.tsx
 msgid "A conexão OAuth perdeu a configuração nativa. Reconecte a conta para restaurar pessoas, financeiro e fiscal."
 msgstr "La connexion OAuth a perdu sa configuration native. Reconnectez le compte pour rétablir les personnes, les finances et la fiscalité."
@@ -3130,6 +3215,7 @@ msgstr "Conta Azul n’accepte que des montants en reais. Les documents en {sele
 msgid "A conta conectada deixa de sincronizar até o laboratório cadastrar um aplicativo e conectar de novo."
 msgstr "Le compte connecté cesse de se synchroniser jusqu’à ce que le laboratoire enregistre une application et se connecte de nouveau."
 
+#: apps/web/src/features/settings/integrations/event-text.ts
 #: apps/web/src/features/settings/integrations/unit-scope-model.ts
 msgid "A conta conectada é do CNPJ {account}, diferente do CNPJ de {units}. As cobranças dessas unidades seriam lançadas na empresa errada: conecte a conta da empresa certa ou limite esta integração à unidade desse CNPJ."
 msgstr "Le compte connecté appartient au CNPJ {account}, différent du CNPJ de {units}. La facturation de ces succursales serait inscrite dans la mauvaise entreprise : connectez le compte de la bonne entreprise ou limitez cette intégration à la succursale de ce CNPJ."
@@ -3381,6 +3467,10 @@ msgstr "L’incertitude est en {declaredUnit} et les valeurs certifiées en {val
 msgid "A instalação não usa armazenamento, e-mail, PDF ou ERP de terceiros."
 msgstr "L’installation n’utilise aucun service tiers de stockage, de courriel, de PDF ou de PGI."
 
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "A integração ainda não está pronta para este tipo de registro."
+msgstr "L’intégration n’est pas encore prête pour ce type d’enregistrement."
+
 #: apps/web/src/features/finance/einvoice-delivery/display.ts
 msgid "A integração com {channel} está desativada ou pede uma nova chave. Veja em Configurações → Integrações."
 msgstr "L’intégration {channel} est désactivée ou demande une nouvelle clé. Voyez Paramètres → Intégrations."
@@ -3392,6 +3482,18 @@ msgstr "L’intégration avec {erp} s’applique à toutes les succursales : le
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "A integração é consultada em segundo plano porque não há webhooks ativos."
 msgstr "L’intégration est interrogée en arrière-plan, car aucun webhook n’est actif."
+
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "A integração está desativada."
+msgstr "L’intégration est désactivée."
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "A integração passou a valer para todas as unidades."
+msgstr "L’intégration s’applique désormais à toutes les unités."
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "A integração passou a valer só para a unidade {unitName}."
+msgstr "L’intégration s’applique désormais seulement à l’unité {unitName}."
 
 #: apps/web/src/features/finance/new-contract-page.tsx
 msgid "A janela em que os preços valem e o prazo padrão das cobranças."
@@ -3742,6 +3844,10 @@ msgstr "La série compte au plus 25 caractères."
 msgid "A sessão conectada em {pendingWhen} sai da sua conta agora e precisará entrar de novo. As demais sessões continuam abertas."
 msgstr "La session connectée le {pendingWhen} sera fermée sur votre compte immédiatement, et vous devrez vous reconnecter. Les autres sessions restent ouvertes."
 
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "A sincronização não pôde ser colocada na fila. Tente de novo."
+msgstr "La synchronisation n’a pas pu être mise en file d’attente. Réessayez."
+
 #: apps/web/src/runtime/sync-status.tsx
 msgid "A sincronização precisa de atenção."
 msgstr "La synchronisation demande votre attention."
@@ -3829,6 +3935,10 @@ msgstr "La succursale apparaîtra comme archivée. Les enregistrements qui lui a
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "a URL de callback"
 msgstr "l’URL de rappel"
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "A validação da conexão falhou."
+msgstr "La validation de la connexion a échoué."
 
 #: apps/web/src/features/customers/due-model.ts
 msgid "A validade da qualificação passou. A qualidade renova a qualificação do cliente."
@@ -4416,6 +4526,10 @@ msgstr "Accès global"
 #: apps/web/src/features/auth/claim-account-page.tsx
 msgid "Acesso indisponível"
 msgstr "Accès indisponible"
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "Acesso renovado automaticamente."
+msgstr "Accès renouvelé automatiquement."
 
 #: apps/web/src/features/settings/registry.ts
 msgid "Acesso, portabilidade e eliminação de dados pessoais"
@@ -5157,6 +5271,10 @@ msgstr "Pas encore d’évaluation"
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "Ainda sem certificado emitido. A aprovação é recusada enquanto o padrão estiver fora de tolerância; substitua o padrão na calibração e submeta-a novamente. Uma calibração já em geração de certificado foi aprovada antes do recall: avalie-a antes de liberar."
 msgstr "Aucun certificat émis pour l’instant. L’approbation est refusée tant que l’étalon est hors tolérance; remplacez l’étalon dans l’étalonnage et soumettez-le de nouveau. Un étalonnage dont le certificat est déjà en cours de génération a été approuvé avant le rappel : évaluez-le avant la mise à disposition."
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "Ajuste de estoque enviado: quantidade {quantity}."
+msgstr "Ajustement de stock envoyé : quantité {quantity}."
 
 #: apps/web/src/runtime/sync-conflict-return.tsx
 msgid "Ajuste os campos necessários, salve e volte para tentar sincronizar a alteração local novamente."
@@ -10015,6 +10133,10 @@ msgstr "Le client est obligatoire"
 msgid "Cliente empresa fora da UE ou do Reino Unido"
 msgstr "Client entreprise hors de l’UE ou du Royaume-Uni"
 
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "Cliente enviado ao ERP antes do faturamento."
+msgstr "Client envoyé à l’ERP avant la facturation."
+
 #: apps/web/src/features/requests/create-dialog/composer-model.ts
 msgid "Cliente leva ao laboratório"
 msgstr "Le client l’apporte au laboratoire"
@@ -10241,6 +10363,7 @@ msgstr "Code (SKU)"
 
 #: apps/web/src/features/nfse/nfse-note-card.tsx
 #: apps/web/src/features/service-orders/components/quote-version-details.tsx
+#: apps/web/src/features/settings/integrations/failure-text.ts
 msgid "Código {code}"
 msgstr "Code {code}"
 
@@ -11135,6 +11258,7 @@ msgid "Conector criado"
 msgstr "Connecteur créé"
 
 #: apps/web/src/features/settings/integrations-page.tsx
+#: apps/web/src/features/settings/integrations/event-text.ts
 msgid "Conector HTTP genérico"
 msgstr "Connecteur HTTP générique"
 
@@ -11154,6 +11278,10 @@ msgstr "Connexion testée"
 #: apps/web/src/features/settings/integrations/mutations.ts
 msgid "Conexão validada"
 msgstr "Connexion validée"
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "Conexão validada."
+msgstr "Connexion validée."
 
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "Confere"
@@ -11215,6 +11343,10 @@ msgstr "Param."
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 msgid "Configuração"
 msgstr "Configuration"
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "Configuração atualizada: {provider}."
+msgstr "Configuration mise à jour : {provider}."
 
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Configuração da carta atualizada"
@@ -11539,21 +11671,41 @@ msgstr "consultation"
 msgid "Consulta"
 msgstr "Consultation"
 
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "Consulta de contas a pagar"
+msgstr "Requête des comptes fournisseurs"
+
 #: apps/web/src/features/settings/integrations/conta-azul-mutations.ts
 msgid "Consulta de contas a pagar concluída"
 msgstr "Consultation des comptes fournisseurs terminée"
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "Consulta de estoque de produtos"
+msgstr "Requête du stock de produits"
 
 #: apps/web/src/features/settings/instrument-catalog-page.tsx
 msgid "Consulta de legislação, classe PAM"
 msgstr "Recherche de législation, classe PAM"
 
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "Consulta de notas fiscais"
+msgstr "Requête des factures"
+
 #: apps/web/src/features/settings/integrations/conta-azul-mutations.ts
 msgid "Consulta de pagamentos concluída"
 msgstr "Consultation des paiements terminée"
 
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "Consulta de protocolos"
+msgstr "Requête des protocoles"
+
 #: apps/web/src/features/settings/integrations/conta-azul-mutations.ts
 msgid "Consulta de protocolos concluída"
 msgstr "Consultation des protocoles terminée"
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "Consulta de recebimentos"
+msgstr "Requête des encaissements"
 
 #: apps/web/src/features/settings/integrations/omie-model.ts
 msgid "Consulta de recebimentos ligada"
@@ -11651,6 +11803,14 @@ msgstr "Conta Azul non connecté"
 msgid "Conta Azul, Omie e outros sistemas"
 msgstr "Conta Azul, Omie et autres systèmes"
 
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "Conta conectada: {provider}, empresa {company}."
+msgstr "Compte connecté : {provider}, entreprise {company}."
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "Conta conectada: {provider}."
+msgstr "Compte connecté : {provider}."
+
 #: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "Conta corrente"
 msgstr "Compte bancaire"
@@ -11671,6 +11831,10 @@ msgstr "Compte ERP pour une autre succursale"
 #: apps/web/src/features/settings/integrations/accounting-section.tsx
 msgid "Conta de receita"
 msgstr "Compte de revenus"
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "Conta desconectada: {provider}."
+msgstr "Compte déconnecté : {provider}."
 
 #: apps/web/src/shared/privacy/labels.ts
 msgid "Conta do portal"
@@ -14514,6 +14678,10 @@ msgstr "Document envoyé à l’ERP"
 msgid "Documento financeiro"
 msgstr "Document financier"
 
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "Documento financeiro {document} exportado."
+msgstr "Document financier {document} exporté."
+
 #. placeholder {0}: channelName(option.channel)
 #: apps/web/src/features/finance/einvoice-delivery/delivery-section.tsx
 msgid "Documento lançado em {0}"
@@ -16705,6 +16873,10 @@ msgstr "Erreur et marge de conformité par point, dans les deux phases."
 msgid "Erro em documento, certificado ou registro."
 msgstr "Erreur dans un document, un certificat ou un registre."
 
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "Erro inesperado. O detalhe técnico ficou no registro do servidor."
+msgstr "Erreur inattendue. Le détail technique figure dans le journal du serveur."
+
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 #: apps/web/src/features/standards/detail-page.tsx
 msgid "Erro máx."
@@ -17418,6 +17590,10 @@ msgstr "ce domaine"
 msgid "este endereço"
 msgstr "cette adresse"
 
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "Este ERP não aceita este tipo de registro."
+msgstr "Cet ERP n’accepte pas ce type d’enregistrement."
+
 #: apps/web/src/features/settings/automatic-send-page.tsx
 #: apps/web/src/features/settings/certificate-release-page.tsx
 msgid "este escopo"
@@ -17530,6 +17706,10 @@ msgstr "ce type"
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "Este tipo de arquivo não é aceito como anexo. Use foto (JPEG, PNG, WebP, HEIC), PDF ou texto."
 msgstr "Ce type de fichier n’est pas accepté comme pièce jointe. Utilisez une photo (JPEG, PNG, WebP, HEIC), un PDF ou du texte."
+
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "Este tipo de registro está desativado na configuração da integração."
+msgstr "Ce type d’enregistrement est désactivé dans la configuration de l’intégration."
 
 #: apps/web/src/features/customers/components/customer-party-fields.tsx
 msgid "Estes campos não se aplicam a {current} e saem ao salvar: {fields}."
@@ -19124,6 +19304,10 @@ msgstr "Il manque la rue, la ville ou le code postal dans l’adresse du client.
 msgid "Falta rua, cidade ou código postal no endereço do laboratório."
 msgstr "Il manque la rue, la ville ou le code postal dans l’adresse du laboratoire."
 
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "Falta uma configuração no ERP para este tipo de registro."
+msgstr "Il manque une configuration dans l’ERP pour ce type d’enregistrement."
+
 #. placeholder {0}: missing.join(', ')
 #: apps/web/src/features/requests/create-dialog/request-create-dialog.tsx
 #: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
@@ -20331,6 +20515,10 @@ msgstr "Il y a 3 jours"
 msgid "Há alterações locais que precisam de revisão antes de sincronizar com segurança."
 msgstr "Des modifications locales doivent être revues avant de pouvoir synchroniser en toute sécurité."
 
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "Há clientes que ainda não foram enviados ao ERP."
+msgstr "Certains clients n’ont pas encore été envoyés à l’ERP."
+
 #: apps/web/src/runtime/sync-status.tsx
 msgid "Há conflitos de sincronização pendentes."
 msgstr "Des conflits de synchronisation sont en attente."
@@ -20339,9 +20527,17 @@ msgstr "Des conflits de synchronisation sont en attente."
 msgid "Há critérios reprovados ou pontos fora da tolerância."
 msgstr "Des critères ont échoué ou des points sont hors tolérance."
 
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "Há fornecedores que ainda não foram enviados ao ERP."
+msgstr "Certains fournisseurs n’ont pas encore été envoyés à l’ERP."
+
 #: apps/web/src/features/requests/detail-page.tsx
 msgid "Há instrumentos sem serviço compatível publicado. Ajuste os serviços cadastrados antes de converter."
 msgstr "Certains instruments n’ont aucun service compatible publié. Ajustez les services enregistrés avant de convertir."
+
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "Há itens de catálogo sem vínculo no ERP."
+msgstr "Certains articles du catalogue n’ont pas de lien dans l’ERP."
 
 #: apps/web/src/features/jobs/bench/bench-gate-bar.tsx
 msgid "há itens pendentes"
@@ -20370,6 +20566,10 @@ msgstr "Des lignes n’ont pas de codes fiscaux : leur service n’a pas de cod
 #: apps/web/src/features/marks/pending-page.tsx
 msgid "Há marcas com quem já saiu do laboratório"
 msgstr "Des marques sont détenues par des personnes qui ont quitté le laboratoire"
+
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "Há ordens de serviço que ainda não foram enviadas ao ERP."
+msgstr "Certains ordres de service n’ont pas encore été envoyés à l’ERP."
 
 #: apps/web/src/features/notifications/notification-text.ts
 msgid "há um registro que nunca foi encadeado"
@@ -20482,6 +20682,14 @@ msgstr "Heures"
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "Hostname"
 msgstr "Nom d’hôte"
+
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "HTTP {status}"
+msgstr "HTTP {status}"
+
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "HTTP {status} · código {code}"
+msgstr "HTTP {status} · code {code}"
 
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 msgid "https://…"
@@ -21784,6 +21992,14 @@ msgstr "intégration"
 msgid "Integração ativada"
 msgstr "Intégration activée"
 
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "Integração ativada."
+msgstr "Intégration activée."
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "Integração atualizada."
+msgstr "Intégration mise à jour."
+
 #: apps/web/src/features/settings/privacy-page.tsx
 msgid "Integração com o ERP"
 msgstr "Intégration au PGI"
@@ -21792,9 +22008,17 @@ msgstr "Intégration au PGI"
 msgid "Integração conectada"
 msgstr "Intégration connectée"
 
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "Integração criada ({provider})."
+msgstr "Intégration créée ({provider})."
+
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 msgid "Integração desativada"
 msgstr "Intégration désactivée"
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "Integração desativada."
+msgstr "Intégration désactivée."
 
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 msgid "Integração desconectada"
@@ -25070,6 +25294,14 @@ msgstr "Impossible de retirer la clé d’accès."
 msgid "Não foi possível renomear a passkey."
 msgstr "Impossible de renommer la clé d’accès."
 
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "Não foi possível renovar o acesso."
+msgstr "L’accès n’a pas pu être renouvelé."
+
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "Não foi possível renovar o acesso. Reconecte a integração."
+msgstr "L’accès n’a pas pu être renouvelé. Reconnectez l’intégration."
+
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Não foi possível salvar a autorização"
 msgstr "Impossible d’enregistrer l’autorisation"
@@ -25379,6 +25611,10 @@ msgstr "Aucune alerte de fuite de revenus pour le moment."
 #: apps/web/src/features/settings/integrations/conta-azul-app-form.ts
 msgid "Nenhum aplicativo Conta Azul configurado. Cadastre o Client ID e o Client Secret abaixo."
 msgstr "Aucune application Conta Azul configurée. Enregistrez le Client ID et le Client Secret ci-dessous."
+
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "Nenhum aplicativo está cadastrado para esta integração. Cadastre o Client ID e o Client Secret e reconecte."
+msgstr "Aucune application n’est enregistrée pour cette intégration. Saisissez le Client ID et le Client Secret, puis reconnectez-vous."
 
 #: apps/web/src/app/shell/shortcuts-sheet.tsx
 msgid "Nenhum atalho para “{query}”."
@@ -27653,6 +27889,14 @@ msgstr "{confirmChannel} émet la facture légale, avec son propre numéro, à p
 msgid "O acesso ao serviço de envio foi recusado. Confira a RESEND_API_KEY na configuração do servidor."
 msgstr "L’accès au service d’envoi a été refusé. Vérifiez la RESEND_API_KEY dans la configuration du serveur."
 
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "O acesso expirou ou foi revogado. Reconecte a integração."
+msgstr "L’accès a expiré ou a été révoqué. Reconnectez l’intégration."
+
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "O aplicativo da integração mudou. Reconecte a conta para continuar sincronizando."
+msgstr "L’application de l’intégration a changé. Reconnectez le compte pour continuer la synchronisation."
+
 #: apps/web/src/features/nfse/link-nfse-dialog.tsx
 msgid "O arquivo da nota autorizada. É o documento fiscal: fica guardado e o cliente pode baixá-lo no portal. Com ele, a assinatura da nota é conferida na hora."
 msgstr "Le fichier de la note autorisée. C’est le document fiscal : il est conservé et le client peut le télécharger dans le portail. Avec lui, la signature de la note est vérifiée sur-le-champ."
@@ -27890,6 +28134,10 @@ msgstr "le client"
 msgid "O cliente acessa o certificado no portal assim que a fatura é emitida."
 msgstr "Le client accède au certificat dans le portail dès que la facture est émise."
 
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "O cliente ainda não foi enviado ao ERP."
+msgstr "Le client n’a pas encore été envoyé à l’ERP."
+
 #: apps/web/src/lib/status-help.ts
 msgid "O cliente aprovou o orçamento. A oficina inicia o reparo ou segue para calibração."
 msgstr "Le client a approuvé la soumission. L’atelier commence la réparation ou passe à l’étalonnage."
@@ -28094,6 +28342,10 @@ msgstr "Le document de facturation facture {billed}. Dans cette note, l’IBS es
 msgid "O documento é enviado à integração financeira e passa a constar como enviado. Se falhar, continua na fila para nova tentativa."
 msgstr "Le document est envoyé à l’intégration financière et est marqué comme envoyé. En cas d’échec, il reste dans la file pour une nouvelle tentative."
 
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "O documento financeiro {document} não foi exportado."
+msgstr "Le document financier {document} n’a pas été exporté."
+
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/finance/erp-page.tsx
 msgid "O documento já consta como enviado. Reenviar o envia de novo à integração financeira."
@@ -28236,6 +28488,38 @@ msgstr "L’envoi requiert l’approbation d’un administrateur ou d’un respo
 msgid "O envio será recusado"
 msgstr "La soumission sera refusée"
 
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "O ERP bloqueou as chamadas temporariamente (até 30 minutos)."
+msgstr "L’ERP a bloqué les appels temporairement (jusqu’à 30 minutes)."
+
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "O ERP interrompeu a chamada. Confira o registro no ERP antes de reenviar."
+msgstr "L’ERP a interrompu l’appel. Vérifiez l’enregistrement dans l’ERP avant de le renvoyer."
+
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "O ERP não aceita a moeda deste registro."
+msgstr "L’ERP n’accepte pas la devise de cet enregistrement."
+
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "O ERP não respondeu ou está indisponível."
+msgstr "L’ERP n’a pas répondu ou est indisponible."
+
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "O ERP recusou as credenciais. Atualize-as e valide a conexão."
+msgstr "L’ERP a refusé les identifiants. Mettez-les à jour et validez la connexion."
+
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "O ERP recusou os dados enviados."
+msgstr "L’ERP a refusé les données envoyées."
+
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "O ERP recusou uma chamada repetida em menos de 60 segundos. A próxima execução refaz a chamada."
+msgstr "L’ERP a refusé un appel répété en moins de 60 secondes. La prochaine exécution refait l’appel."
+
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "O ERP respondeu de forma inesperada."
+msgstr "L’ERP a répondu de façon inattendue."
+
 #: apps/web/src/app/router/route-boundaries.tsx
 msgid "O erro foi registrado. Tente novamente; se o problema continuar, volte ao início."
 msgstr "L’erreur a été consignée. Réessayez; si le problème persiste, revenez à l’accueil."
@@ -28291,6 +28575,10 @@ msgstr "Le format de cet État membre n’est pas vérifié; confirmez-le dans V
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "O formato do número precisa conter {sequenceToken}."
 msgstr "Le format du numéro doit contenir {sequenceToken}."
+
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "O fornecedor ainda não foi enviado ao ERP."
+msgstr "Le fournisseur n’a pas encore été envoyé à l’ERP."
 
 #: apps/web/src/features/customer-groups/gestor-page.tsx
 msgid "O gestor do grupo acompanha todas as unidades em um único portal. Gerencie quem tem acesso e os convites pendentes."
@@ -28464,6 +28752,10 @@ msgstr "Le legalEntityId de l’entreprise expéditrice dans Storecove."
 msgid "O Lexware Office só recebe documentos em euro."
 msgstr "Lexware Office n’accepte que les documents en euros."
 
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "O limite de chamadas foi atingido. A próxima execução tenta de novo."
+msgstr "La limite d’appels a été atteinte. La prochaine exécution réessaie."
+
 #: apps/web/src/features/review/review-page.tsx
 msgid "O link aponta para um item que já foi decidido, saiu da fila ou não pertence a ela. Nenhum outro item foi aberto no lugar."
 msgstr "Le lien mène à un élément déjà décidé, sorti de la file ou qui n’en fait pas partie. Aucun autre élément n’a été ouvert à sa place."
@@ -28475,6 +28767,10 @@ msgstr "La connexion par SSO a expiré"
 #: apps/web/src/features/settings/integrations/clearance-fields.tsx
 msgid "O LugarExpedicion do CFDI."
 msgstr "Le LugarExpedicion du CFDI."
+
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "O mapeamento de campos está incompleto ou inválido."
+msgstr "Le mappage des champs est incomplet ou invalide."
 
 #: apps/web/src/features/materials/list-page.tsx
 msgid "O material deixa de aparecer ao adicionar itens em novas ordens de serviço. As ordens que já o usam e o histórico continuam intactos, e você pode reativá-lo quando quiser."
@@ -29069,6 +29365,10 @@ msgstr "L’enregistrement des étalons utilisés dans cet étalonnage est incom
 msgid "O registro e os arquivos guardados saem deste documento. A nota em si não muda: ela continua válida onde foi emitida."
 msgstr "L’enregistrement et les fichiers conservés quittent ce document. La note elle-même ne change pas : elle reste valide là où elle a été émise."
 
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "O registro já existe no ERP."
+msgstr "L’enregistrement existe déjà dans l’ERP."
+
 #: apps/web/src/features/sync/components/blocked-events-section.tsx
 msgid "O registro local permanece neste computador, mas esta alteração sai da fila e não será enviada à nuvem. O descarte fica registrado com seu nome e a data."
 msgstr "L’enregistrement local reste sur cet ordinateur, mais cette modification sort de la file et ne sera pas envoyée au nuage. L’abandon est consigné avec votre nom et la date."
@@ -29076,6 +29376,14 @@ msgstr "L’enregistrement local reste sur cet ordinateur, mais cette modificati
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O registro local permanece neste computador, mas esta alteração sai da fila e não será enviada à nuvem. O descarte fica registrado neste computador."
 msgstr "L’enregistrement local reste sur cet ordinateur, mais cette modification sort de la file et ne sera pas envoyée au nuage. L’abandon est consigné sur cet ordinateur."
+
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "O registro não foi encontrado no ERP."
+msgstr "L’enregistrement est introuvable dans l’ERP."
+
+#: apps/web/src/features/settings/integrations/failure-text.ts
+msgid "O registro não tem o cliente ou o fornecedor vinculado."
+msgstr "L’enregistrement n’a pas de client ni de fournisseur lié."
 
 #: apps/web/src/features/settings/signing-profile-section.tsx
 msgid "O Reino Unido reconhece os prestadores qualificados da UE: o emissor também é conferido na lista europeia de listas de confiança nº {listNumber}, copiada em {listDate}."
@@ -29304,6 +29612,10 @@ msgstr "Le montant entier est déjà sur une note de crédit, dont une encore en
 #: apps/web/src/features/finance/credit-notes/credit-note-display.ts
 msgid "O valor passa do que ainda resta na linha."
 msgstr "Le montant dépasse ce qui reste sur la ligne."
+
+#: apps/web/src/features/settings/integrations/event-text.ts
+msgid "O vínculo do MDF-e falhou."
+msgstr "La liaison du MDF-e a échoué."
 
 #: apps/web/src/features/nfse/forms.ts
 msgid "O XML da NFS-e tem no máximo 512 KB"
@@ -35505,6 +35817,10 @@ msgstr "Réponse du nuage : {cloudDetail}"
 #: apps/web/src/features/finance/einvoice-delivery/delivery-section.tsx
 msgid "Resposta do cliente:"
 msgstr "Réponse du client :"
+
+#: apps/web/src/features/settings/integrations/failure-note.tsx
+msgid "Resposta do ERP, no texto original:"
+msgstr "Réponse de l’ERP, dans le texte original :"
 
 #: apps/web/src/features/nfse/forms.ts
 msgid "Resposta do sistema nacional"
@@ -41920,6 +42236,7 @@ msgid "Verificação atualizada"
 msgstr "Vérification mise à jour"
 
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
+#: apps/web/src/features/settings/integrations/event-text.ts
 msgid "Verificação de divergências"
 msgstr "Vérification des écarts"
 

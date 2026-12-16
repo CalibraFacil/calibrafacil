@@ -84,6 +84,7 @@ import {
   scopeConflictMessage,
   type UnitOption,
 } from './unit-scope-model'
+import { IntegrationFailureNote } from './failure-note'
 
 export function OmieCard({
   addingAnother = false,
@@ -433,10 +434,13 @@ function OmiePanel({
 
         <CollapsibleContent>
           <div className="space-y-5 border-t px-5 py-5">
-            {integration.lastValidationError ? (
+            {integration.lastValidationFailure ? (
               <Alert variant="error">
                 <AlertDescription>
-                  {integration.lastValidationError}
+                  <IntegrationFailureNote
+                    failure={integration.lastValidationFailure}
+                    tone="inherit"
+                  />
                 </AlertDescription>
               </Alert>
             ) : null}

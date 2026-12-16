@@ -77,6 +77,7 @@ import {
   scopeConflictMessage,
   type UnitOption,
 } from './unit-scope-model'
+import { IntegrationFailureNote } from './failure-note'
 
 function getContaAzulConfig(
   integration: IntegrationSummary,
@@ -513,10 +514,13 @@ function ContaAzulPanel({
 
         <CollapsibleContent>
           <div className="space-y-5 border-t px-5 py-5">
-            {integration.lastValidationError ? (
+            {integration.lastValidationFailure ? (
               <Alert variant="error">
                 <AlertDescription>
-                  {integration.lastValidationError}
+                  <IntegrationFailureNote
+                    failure={integration.lastValidationFailure}
+                    tone="inherit"
+                  />
                 </AlertDescription>
               </Alert>
             ) : null}

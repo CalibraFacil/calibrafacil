@@ -19,6 +19,10 @@ import {
   integrationTargetMeta,
 } from '@/features/settings/integrations-model'
 import type { IntegrationSummary } from '@/features/settings/types'
+import { integrationEventFailure } from '@calibra-facil/contracts/integration-events'
+import type { IntegrationEvent } from '@calibra-facil/contracts'
+import { integrationEventText } from './event-text'
+import { IntegrationFailureNote } from './failure-note'
 import type { ConnectorMutations } from './mutations'
 
 export function IntegrationActivity({
@@ -110,10 +114,8 @@ export function IntegrationActivity({
                         itens com sucesso · {createdAt}
                       </Trans>
                     </p>
-                    {run.errorSummary ? (
-                      <p className="mt-1 text-xs text-destructive-foreground">
-                        {run.errorSummary}
-                      </p>
+                    {run.failure ? (
+                      <IntegrationFailureNote failure={run.failure} />
                     ) : null}
                     {isOpen ? (
                       <div className="mt-2.5 space-y-2 rounded-md bg-muted/40 p-2.5 ring-1 ring-inset ring-border/60">
@@ -158,13 +160,10 @@ export function IntegrationActivity({
                                     <RunItemStatusBadge status={item.status} />
                                   </div>
                                   <RunItemLine item={item} />
-                                  {item.lastErrorMessage ? (
-                                    <p className="mt-1 text-xs text-destructive-foreground">
-                                      {item.lastErrorCode
-                                        ? `${item.lastErrorCode}: `
-                                        : ''}
-                                      {item.lastErrorMessage}
-                                    </p>
+                                  {item.lastFailure ? (
+                                    <IntegrationFailureNote
+                                      failure={item.lastFailure}
+                                    />
                                   ) : null}
                                 </div>
                               ))}
@@ -191,41 +190,45 @@ export function IntegrationActivity({
               <EmptyState>{t`Nenhum evento registrado.`}</EmptyState>
             ) : (
               integration.recentEvents.map((event) => (
-                <div
-                  key={event.id}
-                  className="rounded-lg bg-card p-3 text-sm ring-1 ring-inset ring-border/70"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium">{event.event}</span>
-                    <StatusBadge
-                      tone={
-                        event.level === 'error'
-                          ? 'critical'
-                          : event.level === 'warning'
-                            ? 'warning'
-                            : 'neutral'
-                      }
-                      className="font-normal"
-                    >
-                      {event.level === 'error'
-                        ? t`Erro`
-                        : event.level === 'warning'
-                          ? t`Aviso`
-                          : t`Info`}
-                    </StatusBadge>
-                  </div>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {event.message}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground/80">
-                    {formatIntegrationDateTime(event.createdAt)}
-                  </p>
-                </div>
+                <IntegrationEventRow key={event.id} event={event} />
               ))
             )}
           </div>
         </ScrollArea>
       </section>
+    </div>
+  )
+}
+
+function IntegrationEventRow({ event }: { event: IntegrationEvent }) {
+  const failure = integrationEventFailure(event.content)
+  return (
+    <div className="rounded-lg bg-card p-3 text-sm ring-1 ring-inset ring-border/70">
+      <div className="flex items-start justify-between gap-2">
+        <span className="font-medium">
+          {integrationEventText(event.content)}
+        </span>
+        <StatusBadge
+          tone={
+            event.level === 'error'
+              ? 'critical'
+              : event.level === 'warning'
+                ? 'warning'
+                : 'neutral'
+          }
+          className="font-normal"
+        >
+          {event.level === 'error'
+            ? t`Erro`
+            : event.level === 'warning'
+              ? t`Aviso`
+              : t`Info`}
+        </StatusBadge>
+      </div>
+      {failure ? <IntegrationFailureNote failure={failure} /> : null}
+      <p className="mt-1 text-xs text-muted-foreground/80">
+        {formatIntegrationDateTime(event.createdAt)}
+      </p>
     </div>
   )
 }

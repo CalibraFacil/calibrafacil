@@ -15,7 +15,7 @@ function scheduleRow(
     enabled: true,
     intervalMinutes: 30,
     lastErrorAt: null,
-    lastErrorMessage: null,
+    lastFailure: null,
     lastSuccessAt: null,
     nextDueAt: null,
     ...input,
@@ -80,7 +80,12 @@ describe('AutomaticSyncPanel', () => {
       'failed',
       scheduleRow({
         lastErrorAt: '2026-05-26T12:20:00.000Z',
-        lastErrorMessage: 'Tempo limite excedido',
+        lastFailure: {
+          code: 'unavailable',
+          httpStatus: null,
+          providerCode: null,
+          providerMessage: 'Tempo limite excedido',
+        },
         lastSuccessAt: '2026-05-26T12:00:00.000Z',
         nextDueAt: null,
       }),
@@ -132,7 +137,12 @@ describe('AutomaticSyncPanel', () => {
       schedule(
         scheduleRow({
           lastErrorAt: '2026-05-26T12:20:00.000Z',
-          lastErrorMessage: 'Conta Azul recusou: token expirado',
+          lastFailure: {
+            code: 'credentials_refused',
+            httpStatus: null,
+            providerCode: null,
+            providerMessage: 'token expirado',
+          },
           lastSuccessAt: '2026-05-26T12:00:00.000Z',
           nextDueAt: null,
         }),
@@ -143,7 +153,9 @@ describe('AutomaticSyncPanel', () => {
     expect(paymentRow).not.toBeNull()
     expect(paymentRow!.textContent).toContain('Próxima execução: —')
     expect(paymentRow!.textContent).not.toContain('Próxima execução: em ~')
-    expect(paymentRow!.textContent).toContain('Conta Azul recusou')
+    expect(paymentRow!.textContent).toContain(
+      'O ERP recusou as credenciais. Atualize-as e valide a conexão.',
+    )
   })
 
   it('renders loading and error branches without row layout shifts', () => {
@@ -179,12 +191,22 @@ describe('AutomaticSyncPanel', () => {
       schedule(
         scheduleRow({
           lastErrorAt: '2026-05-26T12:20:00.000Z',
-          lastErrorMessage: 'Token expirado',
+          lastFailure: {
+            code: 'reconnect_required',
+            httpStatus: null,
+            providerCode: null,
+            providerMessage: 'Token expirado',
+          },
         }),
       ),
     )
 
-    expect(screen.getByText('Token expirado')).toBeTruthy()
+    expect(
+      screen.getByText(
+        'O acesso expirou ou foi revogado. Reconecte a integração.',
+      ),
+    ).toBeTruthy()
+    expect(screen.queryByText('Token expirado')).toBeNull()
     expect(screen.queryByText('Conta Azul')).toBeNull()
   })
 })
