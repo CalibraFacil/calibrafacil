@@ -7,6 +7,7 @@ import {
   RECEIVABLE_INSTALLMENT_STATUS,
 } from '@calibra-facil/shared'
 import {
+  billingDocumentLabel,
   billingDocumentToneOf,
   billingReadinessTone,
   exportStatusToneOf,
@@ -56,5 +57,25 @@ describe('finance status → SignalTone', () => {
     expect(installmentToneOf('MISSING')).toBe('neutral')
     expect(exportStatusToneOf('FAILED')).toBe('critical')
     expect(exportStatusToneOf('MISSING')).toBe('neutral')
+  })
+})
+
+describe('billing document label', () => {
+  it('shows the number of an issued document', () => {
+    expect(
+      billingDocumentLabel({
+        documentNumber: 'FIN-2026-0007',
+        publicId: '3f2a9c1e-0000-4000-8000-000000000000',
+      }),
+    ).toBe('FIN-2026-0007')
+  })
+
+  it('names a draft by its public reference, never by a number of the series', () => {
+    const label = billingDocumentLabel({
+      documentNumber: null,
+      publicId: '3f2a9c1e-0000-4000-8000-000000000000',
+    })
+    expect(label).toBe('Rascunho 3f2a9c1e')
+    expect(label).not.toMatch(/#|FIN-/)
   })
 })

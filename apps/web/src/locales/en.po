@@ -4702,7 +4702,7 @@ msgstr "Awaiting approval"
 msgid "Aguardando as leituras deste ponto."
 msgstr "Waiting for this point's readings."
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/review/review-model.ts
 #: apps/web/src/features/service-orders/list-page.tsx
 msgid "Aguardando avaliação"
@@ -4713,7 +4713,7 @@ msgstr "Awaiting evaluation"
 msgid "Aguardando avaliação técnica"
 msgstr "Awaiting technical evaluation"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 #: apps/web/src/features/dashboard/home-model.ts
 #: apps/web/src/features/service-orders/list-page.tsx
@@ -6551,7 +6551,7 @@ msgstr "Overdue"
 msgid "Atrasada · prazo {dueOn}"
 msgstr "Overdue · due {dueOn}"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 #: apps/web/src/features/dashboard/components/workload-card.tsx
 #: apps/web/src/features/dashboard/home-model.ts
@@ -6921,7 +6921,7 @@ msgstr "Evaluation recorded: the technician goes back to training"
 msgid "Avaliação técnica"
 msgstr "Technical evaluation"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 msgid "Avaliações de OS"
 msgstr "SO evaluations"
@@ -7590,7 +7590,7 @@ msgstr "Cache unavailable"
 msgid "Cache local"
 msgstr "Local cache"
 
-#: apps/web/src/runtime/sync-status.tsx
+#: apps/web/src/runtime/sync-status-controls.tsx
 msgid "Cache local sincronizado."
 msgstr "Local cache synced."
 
@@ -7823,7 +7823,7 @@ msgstr "Minimal record: it is selected on the service order when you save."
 msgid "Cadastro Nacional da Pessoa Jurídica"
 msgstr "Brazilian national company registry"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 msgid "Cadastros"
 msgstr "Records"
 
@@ -8086,7 +8086,7 @@ msgstr "calibrations"
 #: apps/web/src/features/onboarding/interface-tour.ts
 #: apps/web/src/features/review/review-model.ts
 #: apps/web/src/features/search/types.ts
-#: apps/web/src/runtime/sync-status.tsx
+#: apps/web/src/runtime/sync-status-controls.tsx
 msgid "Calibrações"
 msgstr "Calibrations"
 
@@ -8162,7 +8162,7 @@ msgstr "Calibrations in progress with this standard"
 msgid "Calibrações em execução"
 msgstr "Calibrations in progress"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Calibrações em revisão"
@@ -8541,7 +8541,7 @@ msgstr "CAPA #{capaId}"
 msgid "CAPA aberta"
 msgstr "CAPA opened"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "CAPA atrasadas"
@@ -8551,7 +8551,7 @@ msgstr "Overdue CAPAs"
 msgid "CAPA criada a partir da NC"
 msgstr "CAPA created from the NC"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 #: apps/web/src/features/dashboard/home-model.ts
 #: apps/web/src/features/review/review-model.ts
@@ -9238,6 +9238,7 @@ msgstr "Certificate: {certificateNumber}"
 msgid "certificados"
 msgstr "certificates"
 
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/certificates/record-page.tsx
 #: apps/web/src/features/certificates/register-page.tsx
@@ -9741,6 +9742,7 @@ msgstr "Customer, type and base unit are fixed at registration to preserve trace
 msgid "clientes"
 msgstr "customers"
 
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/customer-groups/page.tsx
 #: apps/web/src/features/customers/detail-layout.tsx
@@ -9751,7 +9753,7 @@ msgstr "customers"
 #: apps/web/src/features/settings/integrations-model.ts
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 #: apps/web/src/features/settings/integrations/omie-card.tsx
-#: apps/web/src/runtime/sync-status.tsx
+#: apps/web/src/runtime/sync-status-controls.tsx
 msgid "Clientes"
 msgstr "Customers"
 
@@ -10384,7 +10386,7 @@ msgstr "competences"
 msgid "Competências"
 msgstr "Competences"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Competências a avaliar"
 msgstr "Competences to evaluate"
@@ -10833,7 +10835,7 @@ msgstr "Check the customer's address"
 msgid "Conferir no sistema nacional"
 msgstr "Check in the national system"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 msgid "Config."
 msgstr "Settings"
 
@@ -10862,6 +10864,7 @@ msgstr "Omie settings saved"
 msgid "Configuração removida. Os e-mails voltam ao remetente padrão."
 msgstr "Configuration removed. Emails go back to the default sender."
 
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/command-palette/use-palette-commands.tsx
 #: apps/web/src/features/settings/landing-page.tsx
@@ -12755,6 +12758,7 @@ msgstr "Decision"
 msgid "Decisão deliberada, com justificativa"
 msgstr "Deliberate decision, with justification"
 
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/review/review-page.tsx
 msgid "Decisões"
@@ -13682,7 +13686,7 @@ msgstr "Returned for correction"
 msgid "Devolvida para correção: {rejectionReason}"
 msgstr "Returned for correction: {rejectionReason}"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 #: apps/web/src/features/dashboard/components/home-management.tsx
 #: apps/web/src/features/jobs/board/board-model.ts
@@ -13849,7 +13853,7 @@ msgid "Disponível"
 msgstr "Available"
 
 #: apps/web/src/features/dashboard/dashboard-shell.tsx
-#: apps/web/src/runtime/sync-status.tsx
+#: apps/web/src/runtime/sync-status-controls.tsx
 msgid "Disponível apenas online"
 msgstr "Available online only"
 
@@ -13889,7 +13893,7 @@ msgstr "Available once the implementation is recorded."
 msgid "Disponível no aplicativo desktop"
 msgstr "Available in the desktop app"
 
-#: apps/web/src/runtime/sync-status.tsx
+#: apps/web/src/runtime/sync-status-controls.tsx
 msgid "Disponível offline"
 msgstr "Available offline"
 
@@ -14727,7 +14731,7 @@ msgstr "Being issued"
 msgid "Em espera: {lowered}. {description}"
 msgstr "On hold: {lowered}. {description}"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 #: apps/web/src/features/dashboard/home-model.ts
 #: apps/web/src/features/jobs/board/board-model.ts
@@ -14791,7 +14795,7 @@ msgstr "The language the laboratory issues calibration certificates in. A custom
 msgid "Em que o laboratório vai participar e como a rodada é identificada."
 msgstr "What the laboratory will take part in and how the round is identified."
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 #: apps/web/src/features/jobs/board/board-model.ts
 #: apps/web/src/features/jobs/list-page.tsx
@@ -15480,7 +15484,7 @@ msgstr "Intake"
 msgid "Entrada · {lane}"
 msgstr "Intake · {lane}"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 msgid "Entrada · triagem"
 msgstr "Intake · triage"
 
@@ -16611,7 +16615,7 @@ msgstr "Scope affected: {unitName}."
 msgid "Escopo ativo"
 msgstr "Active scope"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 msgid "Escopo da acreditação"
 msgstr "Scope of accreditation"
 
@@ -16721,7 +16725,7 @@ msgstr "This action creates a draft amendment with the full technical record of 
 msgid "Esta alteração não está no formato que a nuvem aceita. Atualize o aplicativo e, se persistir, descarte-a."
 msgstr "This change is not in the format the cloud accepts. Update the app and, if it persists, discard it."
 
-#: apps/web/src/runtime/sync-status.tsx
+#: apps/web/src/runtime/sync-status-controls.tsx
 msgid "Esta área precisa da conexão com a nuvem. Conecte-se à internet para usá-la. Sem conexão, o desktop permite executar calibrações atribuídas, abrir ordens de serviço e cadastrar instrumentos, além de consultar clientes, instrumentos, padrões e métodos."
 msgstr "This area needs a connection to the cloud. Connect to the internet to use it. Without a connection, the desktop lets you run assigned calibrations, open service orders and register instruments, and look up customers, instruments, standards and methods."
 
@@ -18518,8 +18522,8 @@ msgstr "Could not save the modules"
 msgid "Falha ao salvar remetente"
 msgstr "Could not save sender"
 
+#: apps/web/src/runtime/sync-status-controls.tsx
 #: apps/web/src/runtime/sync-status-model.ts
-#: apps/web/src/runtime/sync-status.tsx
 msgid "Falha ao sincronizar cache local."
 msgstr "Could not sync local cache."
 
@@ -18554,7 +18558,7 @@ msgstr "Could not check Conta Azul drift"
 msgid "Falha de um instrumento ou item fora de tolerância."
 msgstr "Failure of an instrument or item out of tolerance."
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/jobs/detail-model/record.ts
 #: apps/web/src/features/jobs/list-page.tsx
 #: apps/web/src/features/review/review-model.ts
@@ -18585,7 +18589,7 @@ msgstr "Temporary failure"
 msgid "Falhando"
 msgstr "Failing"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Falhas de emissão"
@@ -19111,6 +19115,7 @@ msgstr "Finish execution"
 msgid "financeiro"
 msgstr "finance"
 
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/dashboard/home-model.ts
 #: apps/web/src/features/finance/console/operator-console-page.tsx
@@ -21020,7 +21025,7 @@ msgstr "Start execution"
 msgid "Iniciar treinamento"
 msgstr "Start training"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 msgid "Início"
 msgstr "Home"
 
@@ -21258,7 +21263,7 @@ msgstr "instruments"
 #: apps/web/src/features/search/types.ts
 #: apps/web/src/features/visits/detail-page.tsx
 #: apps/web/src/features/visits/list-page.tsx
-#: apps/web/src/runtime/sync-status.tsx
+#: apps/web/src/runtime/sync-status-controls.tsx
 msgid "Instrumentos"
 msgstr "Instruments"
 
@@ -21649,6 +21654,7 @@ msgstr "KSeF (Poland)"
 msgid "laboratório"
 msgstr "laboratory"
 
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/auth/magic-link-confirm-page.tsx
 #: apps/web/src/features/intake/components/request-detail.tsx
@@ -22998,7 +23004,7 @@ msgstr "Calibration methods"
 msgid "Métodos de calibração, padrões de referência e competências do pessoal: a base técnica que a ISO/IEC 17025 pede."
 msgstr "Calibration methods, reference standards and personnel competences: the technical basis ISO/IEC 17025 asks for."
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Métodos em aprovação"
@@ -23023,6 +23029,7 @@ msgstr "Legal metrology (Inmetro)"
 msgid "Meu perfil"
 msgstr "My profile"
 
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/dashboard/page.tsx
 msgid "Meu trabalho"
@@ -23925,6 +23932,7 @@ msgstr "Linked nonconformity: <0>{ncNumber}</0>"
 msgid "não conformidades"
 msgstr "nonconformities"
 
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/quality/nc-detail-page.tsx
 #: apps/web/src/features/quality/nc-list-page.tsx
@@ -24784,7 +24792,7 @@ msgstr "NC registered"
 msgid "NC resolvida"
 msgstr "NC resolved"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "NC sem disposição"
@@ -27090,7 +27098,7 @@ msgstr "the service item"
 msgid "O artigo do Moloni usado em cada linha. O CalibraFácil procura pela referência ao salvar."
 msgstr "The Moloni item used on every line. CalibraFácil looks it up by reference when you save."
 
-#: apps/web/src/runtime/sync-status.tsx
+#: apps/web/src/runtime/sync-status-controls.tsx
 msgid "O cache local ainda não foi baixado. Sincronize ao menos uma vez com conexão para usar o modo offline."
 msgstr "The local cache has not been downloaded yet. Sync at least once with a connection to use offline mode."
 
@@ -28900,7 +28908,7 @@ msgstr "Engine options"
 msgid "openid, email, profile"
 msgstr "openid, email, profile"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/home-model.ts
 #: apps/web/src/runtime/sync-conflict-actions.ts
 msgid "Operação"
@@ -29078,7 +29086,7 @@ msgstr "service orders"
 #: apps/web/src/features/service-orders/list-page.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
 #: apps/web/src/features/settings/integrations-model.ts
-#: apps/web/src/runtime/sync-status.tsx
+#: apps/web/src/runtime/sync-status-controls.tsx
 #: apps/web/src/shared/privacy/labels.ts
 msgid "Ordens de serviço"
 msgstr "Service orders"
@@ -29246,7 +29254,7 @@ msgstr "SO {serviceOrderNumber} opened"
 msgid "OS / Cliente"
 msgstr "SO / Customer"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 msgid "OS abertas"
 msgstr "Open SOs"
@@ -29893,7 +29901,7 @@ msgctxt "default item"
 msgid "Padrões"
 msgstr "Defaults"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Padrões a vencer"
 msgstr "Standards due soon"
@@ -29920,7 +29928,7 @@ msgstr "Reference standards"
 msgid "Padrões e equipamentos de referência do laboratório, com validade do certificado e rastreabilidade."
 msgstr "The laboratory's reference standards and equipment, with certificate validity and traceability."
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Padrões fora de tolerância"
 msgstr "Standards out of tolerance"
@@ -30894,7 +30902,7 @@ msgstr "People with active access to the customer portal."
 msgid "Pessoas usadas pelos fluxos do laboratório."
 msgstr "People used by the laboratory's workflows."
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/jobs/board/jobs-board-page.tsx
 msgid "Pipeline de calibrações"
 msgstr "Calibration pipeline"
@@ -30939,7 +30947,7 @@ msgstr "Action plan is required"
 msgid "Plano de contas"
 msgstr "Chart of accounts"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 msgid "Plano de EP"
 msgstr "PT plan"
 
@@ -31912,7 +31920,7 @@ msgstr "Ready for pickup or shipping. Dispatch records the delivery to the custo
 msgid "Prontas"
 msgstr "Ready"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/home-model.ts
 #: apps/web/src/features/service-orders/list-page.tsx
 msgid "Prontas para retirada"
@@ -32354,6 +32362,7 @@ msgstr "Which part of the laboratory's scope this round covers."
 msgid "qualidade"
 msgstr "quality"
 
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/dashboard/home-model.ts
 #: apps/web/src/features/jobs/components/issued-record-overlays.tsx
@@ -32739,11 +32748,9 @@ msgstr "Draft"
 msgid "Rascunho — exige a verificação do seu laboratório antes do uso."
 msgstr "Draft — your laboratory must verify it before use."
 
-#: apps/web/src/features/finance/console/operator-console-page.tsx
-#: apps/web/src/features/finance/document-detail-page.tsx
-#: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
-msgid "Rascunho #{id}"
-msgstr "Draft #{id}"
+#: apps/web/src/features/finance/finance-display.tsx
+msgid "Rascunho {reference}"
+msgstr "Draft {reference}"
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Rascunho atualizado"
@@ -32795,7 +32802,7 @@ msgstr "Draft saved"
 msgid "Rascunho: revise e emita"
 msgstr "Draft: review and issue"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 #: apps/web/src/features/jobs/list-page.tsx
 msgid "Rascunhos"
@@ -34034,6 +34041,7 @@ msgstr "Report on {reportedOn}"
 msgid "Relatório gerado"
 msgstr "Report generated"
 
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/reports/page.tsx
 msgid "Relatórios"
@@ -37267,7 +37275,7 @@ msgstr "Syncing…"
 msgid "Sincronizar agora"
 msgstr "Sync now"
 
-#: apps/web/src/runtime/sync-status.tsx
+#: apps/web/src/runtime/sync-status-controls.tsx
 msgid "Sincronizar cache local"
 msgstr "Sync local cache"
 
@@ -37803,7 +37811,7 @@ msgstr "Requests in progress"
 msgid "Solicitações indisponíveis offline"
 msgstr "Requests unavailable offline"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Solicitações para triar"
 msgstr "Requests to triage"
@@ -38472,7 +38480,7 @@ msgstr "Try again"
 msgid "Tentar novamente com local"
 msgstr "Try again with local"
 
-#: apps/web/src/runtime/sync-status.tsx
+#: apps/web/src/runtime/sync-status-controls.tsx
 msgid "Tentar sincronizar"
 msgstr "Try to sync"
 
@@ -38795,7 +38803,7 @@ msgstr "All"
 msgid "Todas as atividades"
 msgstr "All activities"
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/features/customers/certificates-page.tsx
 msgid "Todas as calibrações"
 msgstr "All calibrations"
@@ -38813,7 +38821,7 @@ msgstr "All nonconformities are resolved."
 msgid "Todas as notificações foram marcadas como lidas."
 msgstr "All notifications were marked as read."
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 msgid "Todas as OS"
 msgstr "All SOs"
 
@@ -38821,7 +38829,7 @@ msgstr "All SOs"
 msgid "Todas as OS seguem a regra padrão."
 msgstr "All service orders follow the default rule."
 
-#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/app/router/nav-registry.ts
 msgid "Todas as solicitações"
 msgstr "All requests"
 
@@ -39333,11 +39341,11 @@ msgstr "Last satisfactory participation (optional)"
 msgid "Última satisfatória"
 msgstr "Last satisfactory"
 
-#: apps/web/src/runtime/sync-status.tsx
+#: apps/web/src/runtime/sync-status-controls.tsx
 msgid "Última sincronização local: {lastSynced}"
 msgstr "Last local sync: {lastSynced}"
 
-#: apps/web/src/runtime/sync-status.tsx
+#: apps/web/src/runtime/sync-status-controls.tsx
 msgid "Última sincronização: {lastSynced}"
 msgstr "Last sync: {lastSynced}"
 
@@ -41246,6 +41254,7 @@ msgstr "Laboratory view: everyone on the team sees it."
 msgid "Visão executiva multiunidade."
 msgstr "Multi-unit executive overview."
 
+#: apps/web/src/app/router/nav-registry.ts
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/customer-groups/detail-layout.tsx
 #: apps/web/src/features/customers/record-model.ts
