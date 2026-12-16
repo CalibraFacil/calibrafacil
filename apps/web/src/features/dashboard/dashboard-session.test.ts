@@ -103,6 +103,29 @@ describe('dashboard session guard', () => {
     expect(getSession).toHaveBeenCalledTimes(2)
   })
 
+  it('keeps the dashboard open when the server stops answering after a confirmed session', async () => {
+    const { dashboardBeforeLoad, getSession } = await loadDashboardSession({
+      session: labSession(),
+    })
+    await expect(
+      dashboardBeforeLoad({ location: { pathname: '/dashboard/jobs' } }),
+    ).resolves.toBeUndefined()
+
+    getSession.mockRejectedValue(new TypeError('Failed to fetch'))
+    await expect(
+      dashboardBeforeLoad({ location: { pathname: '/dashboard/clients' } }),
+    ).resolves.toBeUndefined()
+  })
+
+  it('surfaces an unreachable server when no session was ever confirmed', async () => {
+    const { dashboardBeforeLoad, getSession } = await loadDashboardSession({})
+    getSession.mockRejectedValue(new TypeError('Failed to fetch'))
+
+    await expect(
+      dashboardBeforeLoad({ location: { pathname: '/dashboard/clients' } }),
+    ).rejects.toThrow('Failed to fetch')
+  })
+
   it('keeps platform-role users in the dashboard', async () => {
     const { dashboardBeforeLoad, locationReplace } = await loadDashboardSession(
       {

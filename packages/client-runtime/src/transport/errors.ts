@@ -1,5 +1,6 @@
 import { translateUiText, uiText } from "@calibra-facil/shared/ui-text";
 import { isApiErrorCode, type ApiErrorCode } from "@calibra-facil/contracts";
+import { isNetworkFailure } from "@calibra-facil/shared/network-failure";
 
 export class CalibraApiError extends Error {
   readonly code: ApiErrorCode | undefined;
@@ -31,20 +32,6 @@ export class CalibraNetworkError extends CalibraApiError {
     this.name = "CalibraNetworkError";
     if (cause !== undefined) this.cause = cause;
   }
-}
-
-export function isNetworkFailure(error: unknown): boolean {
-  if (error instanceof CalibraNetworkError) return true;
-  if (error instanceof TypeError) {
-    return /failed to fetch|load failed|networkerror|network request failed|fetch failed/i.test(
-      error.message,
-    );
-  }
-  return (
-    typeof DOMException !== "undefined" &&
-    error instanceof DOMException &&
-    error.name === "NetworkError"
-  );
 }
 
 export async function fetchOrNetworkError(

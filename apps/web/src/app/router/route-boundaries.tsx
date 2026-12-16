@@ -1,27 +1,37 @@
 import { t } from '@lingui/core/macro'
 import { Link, useLocation, useRouter } from '@tanstack/react-router'
-import { CompassIcon, TriangleAlertIcon } from 'lucide-react'
+import { CompassIcon, TriangleAlertIcon, WifiOffIcon } from 'lucide-react'
 import type { ErrorComponentProps } from '@tanstack/react-router'
 
 import { EmptyState } from '@calibra-facil/ui/empty'
 import { Spinner } from '@calibra-facil/ui/spinner'
 import { reportClientError } from '@calibra-facil/shared/client-error'
+import { isNetworkFailure } from '@calibra-facil/shared/network-failure'
 
 import { useOptionalCommandPalette } from '@/features/command-palette/command-context'
 
 const BOUNDARY_WRAPPER_CLASS =
   'flex min-h-[60vh] w-full items-center justify-center p-6'
 
-function RouteErrorFallback({ reset }: ErrorComponentProps) {
+function RouteErrorFallback({ error, reset }: ErrorComponentProps) {
   const router = useRouter()
+  const offline = isNetworkFailure(error)
 
   return (
     <div className={BOUNDARY_WRAPPER_CLASS}>
       <EmptyState
         titleAs="h1"
-        icon={TriangleAlertIcon}
-        title={t`Algo deu errado ao carregar esta página`}
-        description={t`O erro foi registrado. Tente novamente; se o problema continuar, volte ao início.`}
+        icon={offline ? WifiOffIcon : TriangleAlertIcon}
+        title={
+          offline
+            ? t`Sem conexão com o servidor`
+            : t`Algo deu errado ao carregar esta página`
+        }
+        description={
+          offline
+            ? t`A página não pôde ser carregada. Confira a conexão e tente de novo.`
+            : t`O erro foi registrado. Tente novamente; se o problema continuar, volte ao início.`
+        }
         primaryAction={{
           label: t`Tentar novamente`,
           onClick: () => {
@@ -91,6 +101,7 @@ export const routeBoundaryOptions = {
   defaultPendingComponent: RoutePendingFallback,
   defaultNotFoundComponent: RouteNotFoundFallback,
   defaultOnCatch: (error: Error, info: { componentStack?: string | null }) => {
+    if (isNetworkFailure(error)) return
     reportClientError(error, {
       app: 'web',
       route: typeof window === 'undefined' ? '' : window.location.pathname,

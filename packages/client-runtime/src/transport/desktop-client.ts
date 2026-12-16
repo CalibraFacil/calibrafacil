@@ -50,7 +50,7 @@ import { createServiceOrdersApi } from "../modules/service-orders";
 import { emptyGovernanceResponse } from "../modules/units";
 import { createEnvironmentalLimitsApi } from "../modules/environmental-limits";
 import { createJobsApi } from "../modules/jobs";
-import { isNetworkFailure } from "./errors";
+import { isNetworkFailure } from "@calibra-facil/shared/network-failure";
 import { createValidatedReader } from "./response";
 import {
   createDesktopHeaders,

@@ -10,9 +10,9 @@ import {
   CalibraApiError,
   CalibraNetworkError,
   NETWORK_ERROR_MESSAGE,
-  isNetworkFailure,
   networkSafeFetch,
 } from "./errors";
+import { isNetworkFailure } from "@calibra-facil/shared/network-failure";
 
 const group = {
   list: endpoint({
