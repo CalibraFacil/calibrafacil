@@ -75,11 +75,7 @@ export function LabSection() {
       <SectionHeading
         id="laboratorio-title"
         title={<Trans>Para laboratórios no Brasil e fora dele</Trans>}
-        continuation={
-          <Trans>
-            O sistema e o portal falam a língua da equipe e do cliente
-          </Trans>
-        }
+        continuation={<Trans>Na língua da equipe e do cliente</Trans>}
       />
       <FeatureList features={labFeatures()} className="mt-12 sm:mt-16" />
     </Band>

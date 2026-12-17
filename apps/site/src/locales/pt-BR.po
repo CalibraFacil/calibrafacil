@@ -131,14 +131,6 @@ msgstr "Cada instrumento mostra o certificado em vigor, com o PDF e o link de ve
 msgid "Cada laboratório vê só os seus dados"
 msgstr "Cada laboratório vê só os seus dados"
 
-#: apps/site/src/components/landing/daily-section.tsx
-msgid "Cada pessoa encontra o que é dela e chega a qualquer registro pelo teclado"
-msgstr "Cada pessoa encontra o que é dela e chega a qualquer registro pelo teclado"
-
-#: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "Cada ponto segue o GUM e mostra de onde vem cada parte"
-msgstr "Cada ponto segue o GUM e mostra de onde vem cada parte"
-
 #: apps/site/src/components/landing/field-section.tsx
 msgid "Calibrações"
 msgstr "Calibrações"
@@ -176,17 +168,13 @@ msgstr "Clientes"
 msgid "Clientes, serviços e cobranças sincronizam com o ERP. Os dois lançam só em reais; para outro ERP, há um conector HTTP genérico."
 msgstr "Clientes, serviços e cobranças sincronizam com o ERP. Os dois lançam só em reais; para outro ERP, há um conector HTTP genérico."
 
-#: apps/site/src/components/landing/closing-section.tsx
-msgid "Código aberto"
-msgstr "Código aberto"
-
 #: apps/site/src/components/landing/landing-footer.tsx
 msgid "Código aberto sob a <0>licença MIT</0>."
 msgstr "Código aberto sob a <0>licença MIT</0>."
 
 #: apps/site/src/components/landing/run-section.tsx
-msgid "Código aberto sob a licença MIT, sem versão hospedada"
-msgstr "Código aberto sob a licença MIT, sem versão hospedada"
+msgid "Código aberto, sem versão hospedada"
+msgstr "Código aberto, sem versão hospedada"
 
 #: apps/site/src/components/landing/certificate-section.tsx
 msgid "Código da assinatura"
@@ -195,6 +183,10 @@ msgstr "Código da assinatura"
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Com as entradas guardadas na calibração, o motor {version}, fixado por hash, chega aos mesmos valores, até a última casa."
 msgstr "Com as entradas guardadas na calibração, o motor {version}, fixado por hash, chega aos mesmos valores, até a última casa."
+
+#: apps/site/src/components/landing/closing-section.tsx
+msgid "Comece pelo laboratório de demonstração"
+msgstr "Comece pelo laboratório de demonstração"
 
 #: apps/site/src/components/landing/landing-footer.tsx
 msgid "Como contribuir"
@@ -380,7 +372,6 @@ msgid "Leituras se digitam e se leem com a vírgula ou o ponto decimal do idioma
 msgstr "Leituras se digitam e se leem com a vírgula ou o ponto decimal do idioma. Em espanhol, o formato segue a região do navegador."
 
 #: apps/site/src/components/landing/closing-section.tsx
-#: apps/site/src/components/landing/run-section.tsx
 msgid "Ler a documentação"
 msgstr "Ler a documentação"
 
@@ -407,6 +398,10 @@ msgstr "Modo offline. Alterações locais serão sincronizadas quando a conexão
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Motor"
 msgstr "Motor"
+
+#: apps/site/src/components/landing/lab-section.tsx
+msgid "Na língua da equipe e do cliente"
+msgstr "Na língua da equipe e do cliente"
 
 #: apps/site/src/components/landing/field-section.tsx
 msgid "No aplicativo desktop, executa as calibrações atribuídas, abre ordens de serviço e cadastra instrumentos. A fila sincroniza ao reconectar."
@@ -436,6 +431,10 @@ msgstr "Normal"
 #: apps/site/src/components/landing/landing-footer.tsx
 msgid "Notas da versão"
 msgstr "Notas da versão"
+
+#: apps/site/src/components/landing/field-section.tsx
+msgid "Num portal com o domínio do laboratório"
+msgstr "Num portal com o domínio do laboratório"
 
 #: apps/site/src/components/landing/lab-section.tsx
 msgid "Números como se escrevem no seu país"
@@ -489,10 +488,6 @@ msgstr "O motor refaz cada número"
 msgid "O próprio banco recusa toda consulta que não informe o laboratório."
 msgstr "O próprio banco recusa toda consulta que não informe o laboratório."
 
-#: apps/site/src/components/landing/certificate-section.tsx
-msgid "O QR code abre uma página pública que confere o registro e compara o arquivo"
-msgstr "O QR code abre uma página pública que confere o registro e compara o arquivo"
-
 #: apps/site/src/components/landing/shots.ts
 msgid "O registro da calibração CAL-2026-0054 no sistema do laboratório, na etapa do certificado: Balança Analítica Ohaus PX224, LCB-BAL-018, série GKKN33BSA, da Laticínios Coxilha Branca Ltda, vigente, com a execução concluída, a revisão aprovada e o certificado CAL-2026-0054 emitido; maior incerteza expandida ±{largest} g, no ponto de {largestNominal} g, com k de {kMin} a {kMax}. Resultados por ponto: {results}."
 msgstr "O registro da calibração CAL-2026-0054 no sistema do laboratório, na etapa do certificado: Balança Analítica Ohaus PX224, LCB-BAL-018, série GKKN33BSA, da Laticínios Coxilha Branca Ltda, vigente, com a execução concluída, a revisão aprovada e o certificado CAL-2026-0054 emitido; maior incerteza expandida ±{largest} g, no ponto de {largestNominal} g, com k de {kMin} a {kMax}. Resultados por ponto: {results}."
@@ -504,10 +499,6 @@ msgstr "O sistema do laboratório e o portal do cliente nos quatro idiomas. Cada
 #: apps/site/src/components/landing/shots.ts
 msgid "O sistema do laboratório, com o menu lateral de Operações aberto."
 msgstr "O sistema do laboratório, com o menu lateral de Operações aberto."
-
-#: apps/site/src/components/landing/lab-section.tsx
-msgid "O sistema e o portal falam a língua da equipe e do cliente"
-msgstr "O sistema e o portal falam a língua da equipe e do cliente"
 
 #: apps/site/src/components/landing/not-found.tsx
 msgid "O site do CalibraFácil é uma página só; o guia de uso está na documentação e o código, no repositório."
@@ -571,6 +562,14 @@ msgid "Para laboratórios sob a <0>ISO/IEC 17025</0>: a incerteza sai calculada,
 msgstr "Para laboratórios sob a <0>ISO/IEC 17025</0>: a incerteza sai calculada, e cada número pode ser refeito numa auditoria."
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Pelo GUM, ponto a ponto"
+msgstr "Pelo GUM, ponto a ponto"
+
+#: apps/site/src/components/landing/certificate-section.tsx
+msgid "Pelo QR code, numa página pública"
+msgstr "Pelo QR code, numa página pública"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Pesagem"
 msgstr "Pesagem"
 
@@ -619,10 +618,6 @@ msgstr "Projeto"
 msgid "Projeto independente, sem vínculo com o ITI, o Inmetro ou qualquer organismo de acreditação. Esta página não carrega analytics nem scripts de terceiros."
 msgstr "Projeto independente, sem vínculo com o ITI, o Inmetro ou qualquer organismo de acreditação. Esta página não carrega analytics nem scripts de terceiros."
 
-#: apps/site/src/components/landing/closing-section.tsx
-msgid "Pronto para o seu laboratório"
-msgstr "Pronto para o seu laboratório"
-
 #: apps/site/src/components/landing/lab-section.tsx
 msgid "Qualquer organismo de acreditação"
 msgstr "Qualquer organismo de acreditação"
@@ -630,6 +625,10 @@ msgstr "Qualquer organismo de acreditação"
 #: apps/site/src/components/landing/daily-section.tsx
 msgid "Qualquer registro a um Ctrl+K"
 msgstr "Qualquer registro a um Ctrl+K"
+
+#: apps/site/src/components/landing/daily-section.tsx
+msgid "Qualquer registro, pelo teclado"
+msgstr "Qualquer registro, pelo teclado"
 
 #: apps/site/src/components/landing/calibration-example.ts
 msgid "Repetibilidade"
@@ -714,10 +713,6 @@ msgstr "Uma caixa de entrada para os avisos"
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Umidade"
 msgstr "Umidade"
-
-#: apps/site/src/components/landing/field-section.tsx
-msgid "Vencimentos, pedidos e certificados num portal com o domínio do laboratório"
-msgstr "Vencimentos, pedidos e certificados num portal com o domínio do laboratório"
 
 #: apps/site/src/components/landing/hero.tsx
 #: apps/site/src/components/landing/landing-nav.tsx

@@ -16,14 +16,9 @@ export function ClosingSection() {
         <h2
           id="comece-title"
           {...reveal()}
-          className="mx-auto text-[clamp(2.25rem,1.3rem+3.9vw,4.5rem)] leading-[1.04] font-semibold tracking-[-0.04em] text-tx"
+          className="mx-auto max-w-[22ch] text-[clamp(2.25rem,1.4rem+3.4vw,4rem)] leading-[1.04] font-semibold tracking-[-0.04em] text-tx"
         >
-          <span className="block">
-            <Trans>Código aberto</Trans>
-          </span>
-          <span className="block">
-            <Trans>Pronto para o seu laboratório</Trans>
-          </span>
+          <Trans>Comece pelo laboratório de demonstração</Trans>
         </h2>
         <div
           {...reveal(1)}
