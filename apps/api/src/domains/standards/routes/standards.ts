@@ -87,6 +87,7 @@ import {
   addCalendarDays,
   calendarDateKey,
   isCalendarDatePast,
+  labDayCounter,
   labDaysUntil,
   labToday,
 } from "@calibra-facil/shared";
@@ -400,7 +401,7 @@ mount(
         .limit(limit)
         .offset(offset);
 
-      const now = new Date();
+      const expiryDays = labDayCounter(new Date(), memberTimeZone(member));
       const certificateDocuments =
         await currentCertificateDocumentsByStandardId(
           standards.map((standard) => standard.id),
@@ -409,16 +410,8 @@ mount(
       const standardsWithExpiry = standards.map((s) => ({
         ...s,
         certificateDocument: certificateDocuments.get(s.id) ?? null,
-        isExpired: isCalendarDatePast(
-          s.nextCalibrationDate,
-          now,
-          memberTimeZone(member),
-        ),
-        daysUntilExpiry: labDaysUntil(
-          s.nextCalibrationDate,
-          now,
-          memberTimeZone(member),
-        ),
+        isExpired: expiryDays.isPast(s.nextCalibrationDate),
+        daysUntilExpiry: expiryDays.daysUntil(s.nextCalibrationDate),
       }));
 
       return {

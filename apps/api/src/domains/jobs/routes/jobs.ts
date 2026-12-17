@@ -71,7 +71,11 @@ import {
   withLabPermission,
   type AuthVariables,
 } from "../../../middleware/permission";
-import { isCalendarDatePast, labDaysUntil } from "@calibra-facil/shared";
+import {
+  isCalendarDatePast,
+  labDayCounter,
+  labDaysUntil,
+} from "@calibra-facil/shared";
 import { eq, and, desc, count, inArray, ne, sql } from "drizzle-orm";
 import { assignableMemberCondition } from "../../../lib/tenant-refs";
 import {
@@ -93,7 +97,7 @@ import {
 import { alias } from "drizzle-orm/pg-core";
 import { classifyJobScopeCompliance } from "../../quality";
 import { buildUnitScopeCondition } from "../../../lib/units";
-import { r2EnvFromUnknown, methodSnapshotDisplay } from "../commands/helpers";
+import { r2EnvFromUnknown } from "../commands/helpers";
 import { approveJob } from "../commands/approve-job";
 import { approvalRefusalError } from "../commands/approval-refusals";
 import { amendJob } from "../commands/amend-job";
@@ -225,7 +229,8 @@ mount(jobsRouter, PREFIX, jobEndpoints.list, async (c, { query: filters }) => {
               serviceName: service.name,
               technicianId: calibrationJob.technicianId,
               technicianName: user.name,
-              methodSnapshot: sql<unknown>`jsonb_build_object('methodName', ${calibrationJob.methodSnapshot} -> 'methodName', 'methodVersion', ${calibrationJob.methodSnapshot} -> 'methodVersion')`,
+              methodName: calibrationJob.methodName,
+              methodVersion: calibrationJob.methodVersion,
             })
             .from(calibrationJob)
             .innerJoin(customer, eq(calibrationJob.customerId, customer.id))
@@ -243,19 +248,20 @@ mount(jobsRouter, PREFIX, jobEndpoints.list, async (c, { query: filters }) => {
       memberData.organizationId,
       jobs.map((job) => job.id),
       o,
+      timeZone,
     );
     return { countResult, jobs, financialContexts };
   });
 
-  const now = new Date();
-  const jobsWithComputedFields = jobs.map(({ methodSnapshot, ...job }) => ({
+  const dueDays = labDayCounter(new Date(), timeZone);
+  const jobsWithComputedFields = jobs.map((job) => ({
     ...job,
+    methodName: job.methodName ?? undefined,
+    methodVersion: job.methodVersion ?? undefined,
     isOverdue: job.dueDate
-      ? isCalendarDatePast(job.dueDate, now, timeZone) &&
-        isOneOf(OPEN_JOB_STATUSES, job.status)
+      ? dueDays.isPast(job.dueDate) && isOneOf(OPEN_JOB_STATUSES, job.status)
       : null,
-    daysUntilDue: job.dueDate ? labDaysUntil(job.dueDate, now, timeZone) : null,
-    ...methodSnapshotDisplay(methodSnapshot),
+    daysUntilDue: job.dueDate ? dueDays.daysUntil(job.dueDate) : null,
     ...financialContexts.get(job.id),
   }));
 
@@ -408,6 +414,7 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
         memberData.organizationId,
         [job.id],
         o,
+        memberTimeZone(memberData),
       );
       const certificateLifecycle =
         (await loadCertificateLifecycles(o, [job])).get(job.id) ?? null;

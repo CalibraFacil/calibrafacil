@@ -11,7 +11,6 @@ import {
   stringFromUnknown,
   r2EnvFromUnknown,
   methodInputFieldsFromSnapshot,
-  methodSnapshotDisplay,
   checkEnvironmentWithinLimits,
   hasSpecificationValue,
   findMissingRequiredAssetSpecs,
@@ -91,24 +90,6 @@ describe("methodInputFieldsFromSnapshot", () => {
   it("returns [] when dataFields is missing or not an array", () => {
     expect(methodInputFieldsFromSnapshot(null)).toEqual([]);
     expect(methodInputFieldsFromSnapshot(undefined)).toEqual([]);
-  });
-});
-
-describe("methodSnapshotDisplay", () => {
-  it("extracts methodName and methodVersion when correctly typed", () => {
-    expect(
-      methodSnapshotDisplay({ methodName: "Exemplo M1", methodVersion: 3 }),
-    ).toEqual({ methodName: "Exemplo M1", methodVersion: 3 });
-  });
-
-  it("drops wrongly-typed fields to undefined", () => {
-    expect(
-      methodSnapshotDisplay({ methodName: 5, methodVersion: "3" }),
-    ).toEqual({ methodName: undefined, methodVersion: undefined });
-    expect(methodSnapshotDisplay(null)).toEqual({
-      methodName: undefined,
-      methodVersion: undefined,
-    });
   });
 });
 

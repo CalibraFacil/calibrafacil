@@ -4,9 +4,8 @@ import { mount } from "../../../lib/endpoint-mount";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 
 import {
-  isCalendarDatePast,
   ISSUED_BILLING_DOCUMENT_STATUSES,
-  labDaysUntil,
+  labDayCounter,
   LIVE_BILLING_DOCUMENT_STATUSES,
 } from "@calibra-facil/shared";
 import {
@@ -160,8 +159,7 @@ mount(
         };
       });
 
-    const now = new Date();
-    const timeZone = memberTimeZone(member);
+    const dueDays = labDayCounter(new Date(), memberTimeZone(member));
     const aging = {
       "0_30": 0,
       "31_60": 0,
@@ -170,7 +168,7 @@ mount(
     };
 
     for (const installment of openInstallments) {
-      const daysOverdue = -labDaysUntil(installment.dueDate, now, timeZone);
+      const daysOverdue = -dueDays.daysUntil(installment.dueDate);
 
       if (daysOverdue > 0) {
         aging[getAgingBucketLabel(daysOverdue)] += installment.amountCents;
@@ -185,9 +183,7 @@ mount(
           0,
         ),
         overdueCents: openInstallments
-          .filter((installment) =>
-            isCalendarDatePast(installment.dueDate, now, timeZone),
-          )
+          .filter((installment) => dueDays.isPast(installment.dueDate))
           .reduce((sum, installment) => sum + installment.amountCents, 0),
         receivedCents: receipts.reduce(
           (sum, receipt) => sum + receipt.amountCents,

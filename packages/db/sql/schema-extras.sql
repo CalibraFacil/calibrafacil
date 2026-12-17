@@ -153,7 +153,7 @@ BEGIN
      WHERE o.value IS DISTINCT FROM n.value
      ORDER BY o.key
   LOOP
-    CONTINUE WHEN col IN ('updated_at', 'label_url');
+    CONTINUE WHEN col IN ('updated_at', 'label_url', 'method_name', 'method_version');
     CONTINUE WHEN amending
               AND col IN ('status', 'superseded_by_id', 'superseded_at', 'amendment_reason');
     CONTINUE WHEN CASE col

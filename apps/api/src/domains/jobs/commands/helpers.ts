@@ -54,18 +54,6 @@ export function methodInputFieldsFromSnapshot(
   });
 }
 
-export function methodSnapshotDisplay(value: unknown) {
-  const snapshot = toRecord(value);
-  return {
-    methodName:
-      typeof snapshot.methodName === "string" ? snapshot.methodName : undefined,
-    methodVersion:
-      typeof snapshot.methodVersion === "number"
-        ? snapshot.methodVersion
-        : undefined,
-  };
-}
-
 export function checkEnvironmentWithinLimits(
   env: {
     temperature: number | null;

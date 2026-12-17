@@ -1373,6 +1373,13 @@
       "when": 1799500001000,
       "tag": "0196_integration_event_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 197,
+      "version": "7",
+      "when": 1799500002000,
+      "tag": "0197_job_method_columns",
+      "breakpoints": true
     }
   ]
 }
