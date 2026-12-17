@@ -5,7 +5,7 @@ import {
   type MemberUnitRole,
 } from "@calibra-facil/db/schema";
 import type { RoleName } from "@calibra-facil/auth/access";
-import { orgDb } from "./org-db";
+import type { OrgDb } from "@calibra-facil/db/for-org";
 import { and, asc, eq, inArray, sql, type AnyColumn } from "drizzle-orm";
 
 type UnitScopeMode = "all" | "unit";
@@ -87,125 +87,112 @@ export function getUnitGovernanceAccess(
   };
 }
 
-async function ensureDefaultUnitForOrganization(
-  organizationId: string,
-  userId?: string | null,
+function insertDefaultUnit(o: OrgDb, userId: string) {
+  return o
+    .insert(organizationUnit)
+    .values({
+      organizationId: o.organizationId,
+      name: DEFAULT_UNIT_NAME,
+      slug: DEFAULT_UNIT_SLUG,
+      status: "ACTIVE",
+      isDefault: true,
+      createdBy: userId,
+    })
+    .onConflictDoNothing();
+}
+
+function selectOrganizationUnits(o: OrgDb) {
+  return o
+    .select({
+      id: organizationUnit.id,
+      name: organizationUnit.name,
+      slug: organizationUnit.slug,
+      status: organizationUnit.status,
+    })
+    .from(organizationUnit)
+    .where(eq(organizationUnit.organizationId, o.organizationId))
+    .orderBy(asc(organizationUnit.name));
+}
+
+async function organizationUnitsWithDefault(o: OrgDb, userId: string) {
+  const units = await selectOrganizationUnits(o);
+  if (units.some((unit) => unit.slug === DEFAULT_UNIT_SLUG)) return units;
+
+  await insertDefaultUnit(o, userId);
+  return selectOrganizationUnits(o);
+}
+
+function selectMemberAssignments(o: OrgDb, memberId: string) {
+  return o
+    .select({
+      id: organizationUnit.id,
+      name: organizationUnit.name,
+      slug: organizationUnit.slug,
+      role: memberUnitAssignment.role,
+    })
+    .from(memberUnitAssignment)
+    .innerJoin(
+      organizationUnit,
+      eq(memberUnitAssignment.unitId, organizationUnit.id),
+    )
+    .where(
+      and(
+        eq(memberUnitAssignment.organizationId, o.organizationId),
+        eq(memberUnitAssignment.memberId, memberId),
+        eq(organizationUnit.organizationId, o.organizationId),
+        eq(organizationUnit.status, "ACTIVE"),
+      ),
+    )
+    .orderBy(asc(organizationUnit.name));
+}
+
+async function assignMemberToDefaultUnit(
+  o: OrgDb,
+  params: { memberId: string; memberRole: RoleName; userId: string },
 ) {
-  const [created] = await orgDb(organizationId).transaction((o) =>
-    o
-      .insert(organizationUnit)
-      .values({
-        organizationId,
-        name: DEFAULT_UNIT_NAME,
-        slug: DEFAULT_UNIT_SLUG,
-        status: "ACTIVE",
-        isDefault: true,
-        createdBy: userId ?? null,
-      })
-      .onConflictDoNothing()
-      .returning(),
-  );
+  const units = await organizationUnitsWithDefault(o, params.userId);
+  const defaultUnit = units.find((unit) => unit.slug === DEFAULT_UNIT_SLUG);
 
-  if (created) {
-    return {
-      id: created.id,
-      name: created.name,
-      slug: created.slug,
-      status: created.status,
-      isDefault: created.isDefault,
-    };
-  }
-
-  const [existing] = await orgDb(organizationId).transaction((o) =>
-    o
-      .select({
-        id: organizationUnit.id,
-        name: organizationUnit.name,
-        slug: organizationUnit.slug,
-        status: organizationUnit.status,
-        isDefault: organizationUnit.isDefault,
-      })
-      .from(organizationUnit)
-      .where(
-        and(
-          eq(organizationUnit.organizationId, organizationId),
-          eq(organizationUnit.slug, DEFAULT_UNIT_SLUG),
-        ),
-      )
-      .orderBy(asc(organizationUnit.id))
-      .limit(1),
-  );
-
-  if (!existing) {
+  if (!defaultUnit) {
     throw new Error("Failed to create default organization unit");
   }
 
-  return existing;
+  await o
+    .insert(memberUnitAssignment)
+    .values({
+      organizationId: o.organizationId,
+      memberId: params.memberId,
+      unitId: defaultUnit.id,
+      role: getDefaultUnitRole(params.memberRole),
+      createdBy: params.userId,
+    })
+    .onConflictDoNothing();
 }
 
-async function ensureDefaultUnitAssignment(params: {
-  organizationId: string;
-  memberId: string;
-  memberRole: RoleName;
-  userId: string;
-}) {
-  const defaultUnit = await ensureDefaultUnitForOrganization(
-    params.organizationId,
-    params.userId,
-  );
-
-  await orgDb(params.organizationId).transaction((o) =>
-    o
-      .insert(memberUnitAssignment)
-      .values({
-        organizationId: params.organizationId,
-        memberId: params.memberId,
-        unitId: defaultUnit.id,
-        role: getDefaultUnitRole(params.memberRole),
-        createdBy: params.userId,
-      })
-      .onConflictDoNothing(),
-  );
-}
-
-export async function resolveMemberUnitScope(params: {
-  organizationId: string;
-  memberId: string;
-  memberRole: RoleName;
-  userId: string;
-  requestedScope?: string | null;
-}): Promise<ResolvedUnitScope> {
+export async function resolveMemberUnitScope(
+  o: OrgDb,
+  params: {
+    memberId: string;
+    memberRole: RoleName;
+    userId: string;
+    requestedScope?: string | null;
+  },
+): Promise<ResolvedUnitScope> {
   const requestedScope = params.requestedScope?.trim() ?? "";
   const hasExplicitScope = requestedScope.length > 0;
   const wantsAll = requestedScope === "all";
 
   if (GLOBAL_MULTI_UNIT_ROLES.has(params.memberRole)) {
-    await ensureDefaultUnitForOrganization(
-      params.organizationId,
-      params.userId,
-    );
+    const units = await organizationUnitsWithDefault(o, params.userId);
 
-    const units = await orgDb(params.organizationId).transaction((o) =>
-      o
-        .select({
-          id: organizationUnit.id,
-          name: organizationUnit.name,
-          slug: organizationUnit.slug,
-        })
-        .from(organizationUnit)
-        .where(
-          and(
-            eq(organizationUnit.organizationId, params.organizationId),
-            eq(organizationUnit.status, "ACTIVE"),
-          ),
-        )
-        .orderBy(asc(organizationUnit.name)),
-    );
-
-    const accessibleUnits = units.map((unit) => ({
-      ...unit,
-      role: "unit_admin" as const,
-    }));
+    const accessibleUnits = units
+      .filter((unit) => unit.status === "ACTIVE")
+      .map((unit) => ({
+        id: unit.id,
+        name: unit.name,
+        slug: unit.slug,
+        role: "unit_admin" as const,
+      }));
     const accessibleUnitIds = accessibleUnits.map((unit) => unit.id);
     const requestedUnitId =
       requestedScope && requestedScope !== "all"
@@ -232,55 +219,11 @@ export async function resolveMemberUnitScope(params: {
     };
   }
 
-  let assignments = await orgDb(params.organizationId).transaction((o) =>
-    o
-      .select({
-        id: organizationUnit.id,
-        name: organizationUnit.name,
-        slug: organizationUnit.slug,
-        role: memberUnitAssignment.role,
-      })
-      .from(memberUnitAssignment)
-      .innerJoin(
-        organizationUnit,
-        eq(memberUnitAssignment.unitId, organizationUnit.id),
-      )
-      .where(
-        and(
-          eq(memberUnitAssignment.organizationId, params.organizationId),
-          eq(memberUnitAssignment.memberId, params.memberId),
-          eq(organizationUnit.organizationId, params.organizationId),
-          eq(organizationUnit.status, "ACTIVE"),
-        ),
-      )
-      .orderBy(asc(organizationUnit.name)),
-  );
+  let assignments = await selectMemberAssignments(o, params.memberId);
 
   if (assignments.length === 0) {
-    await ensureDefaultUnitAssignment(params);
-    assignments = await orgDb(params.organizationId).transaction((o) =>
-      o
-        .select({
-          id: organizationUnit.id,
-          name: organizationUnit.name,
-          slug: organizationUnit.slug,
-          role: memberUnitAssignment.role,
-        })
-        .from(memberUnitAssignment)
-        .innerJoin(
-          organizationUnit,
-          eq(memberUnitAssignment.unitId, organizationUnit.id),
-        )
-        .where(
-          and(
-            eq(memberUnitAssignment.organizationId, params.organizationId),
-            eq(memberUnitAssignment.memberId, params.memberId),
-            eq(organizationUnit.organizationId, params.organizationId),
-            eq(organizationUnit.status, "ACTIVE"),
-          ),
-        )
-        .orderBy(asc(organizationUnit.name)),
-    );
+    await assignMemberToDefaultUnit(o, params);
+    assignments = await selectMemberAssignments(o, params.memberId);
   }
 
   const accessibleUnits = assignments.map((assignment) => ({

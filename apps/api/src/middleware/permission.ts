@@ -455,6 +455,7 @@ const requireOrganization = createMiddleware<{
   const activeOrgId = session.session.activeOrganizationId;
   const userId = session.user.id;
   const ssoOrganizationId = session.session.ssoOrganizationId;
+  const requestedScope = c.req.header("x-active-unit-id") ?? null;
 
   if (ssoOrganizationId && ssoOrganizationId !== activeOrgId) {
     throw forbidden(
@@ -463,8 +464,8 @@ const requireOrganization = createMiddleware<{
     );
   }
 
-  const result = await orgDb(activeOrgId).transaction((tx) =>
-    tx
+  const membership = await orgDb(activeOrgId).transaction(async (o) => {
+    const [memberInfo] = await o
       .select({
         memberId: memberTable.id,
         memberRole: memberTable.role,
@@ -482,10 +483,24 @@ const requireOrganization = createMiddleware<{
           eq(memberTable.organizationId, activeOrgId),
         ),
       )
-      .limit(1),
-  );
+      .limit(1);
 
-  const memberInfo = result[0];
+    if (!memberInfo || memberInfo.orgStatus === "SUSPENDED") {
+      return { memberInfo, memberRole: null, unitScope: null };
+    }
+
+    const memberRole = roleNameFromUnknown(memberInfo.memberRole);
+    const unitScope = await resolveMemberUnitScope(o, {
+      memberId: memberInfo.memberId,
+      memberRole,
+      userId,
+      requestedScope,
+    });
+
+    return { memberInfo, memberRole, unitScope };
+  });
+
+  const { memberInfo, memberRole, unitScope } = membership;
 
   if (!memberInfo) {
     throw new HTTPException(403, {
@@ -493,21 +508,11 @@ const requireOrganization = createMiddleware<{
     });
   }
 
-  if (memberInfo.orgStatus === "SUSPENDED") {
+  if (!unitScope || !memberRole) {
     throw new HTTPException(403, {
       message: "Conta suspensa. Fale com o administrador do laboratório.",
     });
   }
-
-  const memberRole = roleNameFromUnknown(memberInfo.memberRole);
-
-  const unitScope = await resolveMemberUnitScope({
-    organizationId: activeOrgId,
-    memberId: memberInfo.memberId,
-    memberRole,
-    userId,
-    requestedScope: c.req.header("x-active-unit-id") ?? null,
-  });
 
   c.set("member", {
     id: memberInfo.memberId,
