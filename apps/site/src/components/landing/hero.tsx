@@ -101,9 +101,9 @@ export function Hero() {
           </div>
         </div>
 
-        <figure className="c-enter relative m-0 mt-14 sm:mt-20 lg:mb-24">
-          <div className="overflow-hidden rounded-[20px] border border-line bg-s1 p-1.5 max-sm:h-[540px] max-sm:rounded-b-none max-sm:border-b-0 max-sm:pb-0 sm:p-2">
-            <div className="h-full overflow-hidden rounded-[13px] bg-bg ring-1 ring-line max-sm:rounded-b-none">
+        <figure className="c-enter relative m-0 mt-14 mb-16 sm:mt-20 lg:mb-24">
+          <div className="overflow-hidden rounded-[20px] border border-line bg-s1 p-1.5 max-sm:h-[560px] max-sm:[mask-image:linear-gradient(to_bottom,#000_78%,transparent)] sm:p-2">
+            <div className="h-full overflow-hidden rounded-[13px] bg-bg ring-1 ring-line">
               <Shot
                 spec={appShot()}
                 className="sm:max-lg:w-[1100px]"
@@ -111,7 +111,7 @@ export function Hero() {
               />
             </div>
           </div>
-          <div className="absolute -right-6 -bottom-16 hidden h-[288px] w-[440px] overflow-hidden rounded-2xl bg-bg shadow-[0_24px_64px_-16px_rgb(0_0_0/0.55)] ring-1 ring-line-2 lg:block">
+          <div className="absolute right-8 bottom-8 hidden h-[288px] w-[440px] overflow-hidden rounded-2xl bg-bg shadow-[0_24px_64px_-16px_rgb(0_0_0/0.55)] ring-1 ring-line-2 lg:block">
             <Shot spec={verificationShot()} />
           </div>
         </figure>

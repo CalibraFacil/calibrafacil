@@ -44,11 +44,7 @@ function Preview({
   children: ReactNode;
 }) {
   return (
-    <div
-      role="img"
-      aria-label={description}
-      className="flex h-full flex-col justify-center"
-    >
+    <div role="img" aria-label={description}>
       <div aria-hidden>{children}</div>
     </div>
   );
@@ -131,7 +127,7 @@ export function FieldSection() {
       <CellGroup className="mt-12 sm:mt-16">
         <Cell>
           <figure className="m-0 flex flex-1 flex-col">
-            <CellMedia className="px-5 pt-6 sm:px-10 sm:pt-10 lg:h-[370px]">
+            <CellMedia className="px-5 pt-6 sm:px-8 sm:pt-8 lg:h-[362px]">
               <div className="overflow-hidden rounded-xl bg-bg ring-1 ring-line sm:max-lg:mx-auto sm:max-lg:w-[680px] lg:rounded-b-none">
                 <Shot spec={portalShot()} />
               </div>
@@ -151,7 +147,7 @@ export function FieldSection() {
 
       <CellGroup columns={3} className="mt-4">
         <Cell>
-          <CellMedia className="flex h-[248px] flex-col justify-center px-5 sm:px-8">
+          <CellMedia className="px-5 pt-6 sm:px-8 sm:pt-8">
             <CertificateVisual />
           </CellMedia>
           <CellCaption lead={<Trans>O cliente baixa os certificados</Trans>}>
@@ -162,7 +158,7 @@ export function FieldSection() {
           </CellCaption>
         </Cell>
         <Cell index={1}>
-          <CellMedia className="flex h-[248px] flex-col justify-center px-5 sm:px-8">
+          <CellMedia className="px-5 pt-6 sm:px-8 sm:pt-8">
             <OfflineVisual />
           </CellMedia>
           <CellCaption lead={<Trans>O técnico trabalha sem internet</Trans>}>
@@ -174,7 +170,7 @@ export function FieldSection() {
           </CellCaption>
         </Cell>
         <Cell index={2}>
-          <CellMedia className="flex h-[248px] flex-col justify-center px-5 sm:px-8">
+          <CellMedia className="px-5 pt-6 sm:px-8 sm:pt-8">
             <PolicyVisual />
           </CellMedia>
           <CellCaption

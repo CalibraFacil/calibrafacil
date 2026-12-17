@@ -71,7 +71,11 @@ function labFeatures(): Feature[] {
 
 export function LabSection() {
   return (
-    <Band id="laboratorio" labelledBy="laboratorio-title">
+    <Band
+      id="laboratorio"
+      labelledBy="laboratorio-title"
+      className="border-t border-line"
+    >
       <SectionHeading
         id="laboratorio-title"
         title={<Trans>Para laboratórios no Brasil e fora dele</Trans>}
