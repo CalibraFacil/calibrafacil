@@ -143,6 +143,9 @@ covers the big-picture architecture; `CONTRIBUTING.md` covers the contribution f
 
 - Commit messages follow Conventional Commits: `type(scope): subject` (e.g.,
   `feat(auth): add session revoke`).
+- A change that breaks the public API (`/api/v1`), the self-host configuration or the upgrade of an
+  existing install is marked with `!` (`feat(api)!: …`) or a `BREAKING CHANGE:` footer: releases
+  follow semver and release-please bumps the major version from it.
 - Keep subjects imperative and concise; include scope when useful.
 - PRs should include a clear summary, testing notes, and linked issues.
 - Include screenshots or recordings for UI changes in `apps/web` or `apps/portal`.

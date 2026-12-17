@@ -126,6 +126,11 @@ Calibra Fácil produces regulated records. Changes here get a stricter review:
 `release-please` keeps a release pull request open on `main`. Merging it tags `vX.Y.Z`, publishes
 the Docker images to GHCR (amd64 and arm64) and attaches the Windows desktop installer.
 
+Versions follow [Semantic Versioning](https://semver.org/). A change that breaks the public API
+(`/api/v1`), the self-host configuration or the upgrade of an existing install is marked in its
+commit with `!` (`feat(api)!: …`) or a `BREAKING CHANGE:` footer, so the release bumps the major
+version.
+
 [Dependabot](./.github/dependabot.yml) keeps Actions, base images, Compose services and the dev
 container current, and opens a pull request when a security advisory hits an npm package. npm
 version updates are made by hand in focused pull requests (`pnpm outdated -r`). Some versions are
