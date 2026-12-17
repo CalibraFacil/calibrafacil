@@ -1,3 +1,4 @@
+import { assetTypeLabel } from "@calibra-facil/shared/asset-type-catalog";
 import { plural, t } from "@lingui/core/macro";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
@@ -433,7 +434,10 @@ export function NewRequestPage({
                             <p className="truncate text-xs text-muted-foreground">
                               <span className="font-mono">{asset.tag}</span>
                               {" · "}
-                              {asset.assetTypeName}
+                              {assetTypeLabel(
+                                asset.assetTypeSlug,
+                                asset.assetTypeName,
+                              )}
                               {asset.manufacturer
                                 ? ` · ${asset.manufacturer}`
                                 : ""}

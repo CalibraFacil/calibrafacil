@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { Link } from '@tanstack/react-router'
 import { i18n, type MessageDescriptor } from '@lingui/core'
 import { msg, t } from '@lingui/core/macro'
@@ -116,7 +117,10 @@ export function CompetenceDetailPage({ id }: { id: string }) {
 
         <RecordSection
           title={t`Escopo`}
-          description={comp.assetTypeName ?? t`Escopo geral`}
+          description={
+            assetTypeLabel(comp.assetTypeSlug, comp.assetTypeName) ??
+            t`Escopo geral`
+          }
         >
           <p className="whitespace-pre-wrap text-pretty text-sm">
             {comp.scopeDescription}
@@ -146,7 +150,8 @@ export function CompetenceDetailPage({ id }: { id: string }) {
               </span>
             </DetailsItem>
             <DetailsItem label={t`Tipo de instrumento`}>
-              {comp.assetTypeName ?? t`Escopo geral`}
+              {assetTypeLabel(comp.assetTypeSlug, comp.assetTypeName) ??
+                t`Escopo geral`}
             </DetailsItem>
             <DetailsItem label={t`Status`}>
               <CompetenceStatusBadge status={comp.status} />

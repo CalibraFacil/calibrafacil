@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState, type ReactNode } from 'react'
@@ -358,7 +359,7 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                               <span className="truncate text-xs text-muted-foreground">
                                 S/N: {asset.serialNumber}
                                 {asset.assetTypeName &&
-                                  ` | ${asset.assetTypeName}`}
+                                  ` | ${assetTypeLabel(asset.assetTypeSlug, asset.assetTypeName)}`}
                               </span>
                             </div>
                           </ComboboxItem>

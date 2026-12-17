@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { plural, t } from '@lingui/core/macro'
 
 import type {
@@ -245,7 +246,9 @@ export function methodReviewItem(
     sourceId,
     code: t`Rev. ${version}`,
     title: method.name,
-    subtitle: joinDefined([method.assetTypeName]),
+    subtitle: joinDefined([
+      assetTypeLabel(method.assetTypeSlug, method.assetTypeName),
+    ]),
     since: method.methodCompiledAt ?? method.createdAt,
     sinceLabel: t`enviado`,
     status: {
@@ -303,7 +306,9 @@ export function competenceReviewItem(
   return {
     id: `C-${competence.id}`,
     sourceId,
-    code: competence.assetTypeName ?? t`Competência`,
+    code:
+      assetTypeLabel(competence.assetTypeSlug, competence.assetTypeName) ??
+      t`Competência`,
     title: competence.userName,
     subtitle: competence.scopeDescription,
     since: competence.createdAt,

@@ -48,6 +48,8 @@ export type SpecFieldDefinition = {
   options?: string[]
   unit?: string
   required?: boolean
+  sourceLabel?: string
+  optionLabels?: Readonly<Record<string, string>>
 }
 
 export type WeighingRangeSpec = {
@@ -97,6 +99,10 @@ function weighingRangesFromUnknown(value: unknown) {
 }
 
 const EMPTY_ERRORS: Record<string, string> = {}
+
+export function optionLabel(field: SpecFieldDefinition, option: string) {
+  return field.optionLabels?.[option] ?? option
+}
 
 export function DynamicSpecsForm({
   definition,
@@ -327,12 +333,15 @@ export function DynamicSpecsForm({
               disabled={disabled}
             >
               <SelectTrigger id={`spec-${field.key}`}>
-                <span>{stringValue(value[field.key]) || t`Selecione…`}</span>
+                <span>
+                  {optionLabel(field, stringValue(value[field.key])) ||
+                    t`Selecione…`}
+                </span>
               </SelectTrigger>
               <SelectContent>
                 {field.options.map((option) => (
                   <SelectItem key={option} value={option}>
-                    {option}
+                    {optionLabel(field, option)}
                   </SelectItem>
                 ))}
               </SelectContent>

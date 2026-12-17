@@ -12,3 +12,11 @@ export function slugify(
     .slice(0, maxLength)
     .replace(/-$/, "");
 }
+
+export function capitalizesNouns(locale: string): boolean {
+  return locale === "de" || locale.startsWith("de-");
+}
+
+export function lowercaseInSentence(value: string, locale: string): string {
+  return capitalizesNouns(locale) ? value : value.toLocaleLowerCase(locale);
+}

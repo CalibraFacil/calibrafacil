@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { Link } from '@tanstack/react-router'
@@ -604,7 +605,9 @@ function RequestWorkbench({
                         {item.assetManufacturer
                           ? ` · ${item.assetManufacturer}`
                           : ''}
-                        {item.assetTypeName ? ` · ${item.assetTypeName}` : ''}
+                        {item.assetTypeName
+                          ? ` · ${assetTypeLabel(item.assetTypeSlug, item.assetTypeName)}`
+                          : ''}
                       </p>
                     </div>
                     {item.convertedJobId ? (

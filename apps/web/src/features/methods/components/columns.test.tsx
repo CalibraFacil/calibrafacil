@@ -23,6 +23,7 @@ function method(status: MethodStatus): Method {
     description: null,
     assetTypeId: 1,
     assetTypeName: 'Balança Digital',
+    assetTypeSlug: 'balanca-digital',
     version: 1,
     status,
     dataFields: [],

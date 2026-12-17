@@ -32,6 +32,7 @@ export const portalFleetAnalyticsResponseSchema = z.object({
     z.object({
       assetTypeId: nullableNumber,
       assetTypeName: z.string(),
+      assetTypeSlug: z.string(),
       ...rateFieldsShape,
     }),
   ),
@@ -42,6 +43,7 @@ export const portalFleetAnalyticsResponseSchema = z.object({
       tag: z.string(),
       name: z.string(),
       assetTypeName: z.string(),
+      assetTypeSlug: z.string(),
       jobs: z.number(),
       known: z.number(),
       nonConforming: z.number(),

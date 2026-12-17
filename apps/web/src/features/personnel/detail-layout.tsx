@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { Link, Outlet, useLocation } from '@tanstack/react-router'
 import { CalendarDaysIcon, UsersIcon } from 'lucide-react'
 import { t } from '@lingui/core/macro'
@@ -103,7 +104,11 @@ export function CompetenceDetailLayout({ id }: { id: string }) {
   const expiryLabel = expiry?.label ?? ''
 
   const meta: PageMetaItem[] = [
-    { label: competence.assetTypeName ?? t`Escopo geral` },
+    {
+      label:
+        assetTypeLabel(competence.assetTypeSlug, competence.assetTypeName) ??
+        t`Escopo geral`,
+    },
     ...(competence.qualifiedAt
       ? [
           {

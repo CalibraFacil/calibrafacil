@@ -1,3 +1,4 @@
+import { assetTypeLabel } from "@calibra-facil/shared/asset-type-catalog";
 import { t } from "@lingui/core/macro";
 import { type ColumnDef } from "@tanstack/react-table";
 import { Link } from "@tanstack/react-router";
@@ -42,7 +43,10 @@ const nameColumn: ColumnDef<FleetAsset> = {
   ),
   cell: ({ row }) => {
     const asset = row.original;
-    const detail = [asset.assetTypeName, asset.manufacturer]
+    const detail = [
+      assetTypeLabel(asset.assetTypeSlug, asset.assetTypeName),
+      asset.manufacturer,
+    ]
       .filter(Boolean)
       .join(" · ");
     const FamilyIcon = assetFamilyIcon(asset.assetTypeSlug);

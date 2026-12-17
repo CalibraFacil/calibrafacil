@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { type ColumnDef } from '@tanstack/react-table'
 import { Link } from '@tanstack/react-router'
 import { t } from '@lingui/core/macro'
@@ -70,7 +71,11 @@ export const competenceColumns: ColumnDef<CompetenceRow>[] = [
     header: () => t`Escopo`,
     meta: columnFit({ flex: 'full' }),
     cell: ({ row }) => {
-      const type = row.original.assetTypeName || t`Escopo geral`
+      const type =
+        assetTypeLabel(
+          row.original.assetTypeSlug,
+          row.original.assetTypeName,
+        ) || t`Escopo geral`
       const scope = row.original.scopeDescription
       return (
         <TruncatedText

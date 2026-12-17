@@ -1,13 +1,18 @@
 import { t } from '@lingui/core/macro'
 
-import type { SpecFieldDefinition } from './dynamic-specs-form'
+import { optionLabel, type SpecFieldDefinition } from './dynamic-specs-form'
 import {
   formatWeighingRangeSpec,
   isWeighingRangeSpecArray,
   type WeighingRangeSpec,
 } from '@/lib/weighing-range-utils'
 import { resolveMassDisplayUnit, type MassUnit } from '@calibra-facil/shared'
-import { decimalSeparator, formatNumber } from '@calibra-facil/shared/format'
+import {
+  decimalSeparator,
+  formatLocale,
+  formatNumber,
+} from '@calibra-facil/shared/format'
+import { capitalizesNouns } from '@calibra-facil/shared/text'
 
 interface SpecificationsDisplayProps {
   definition: SpecFieldDefinition[]
@@ -20,7 +25,14 @@ function ptBrNumber(value: number): string {
   return formatNumber(value, { maxDecimals: 20 })
 }
 
+function fieldLabel(field: SpecFieldDefinition): string {
+  const translated =
+    field.sourceLabel !== undefined && field.label !== field.sourceLabel
+  return translated ? field.label : sentenceCase(field.label)
+}
+
 function sentenceCase(label: string): string {
+  if (capitalizesNouns(formatLocale())) return label
   return label
     .split(' ')
     .map((word, index) =>
@@ -84,6 +96,8 @@ export function SpecificationsDisplay({
           displayValue = displayUnit
             ? `${ptBrNumber(value)} ${displayUnit}`
             : ptBrNumber(value)
+        } else if (field.type === 'select' && typeof value === 'string') {
+          displayValue = optionLabel(field, value)
         } else {
           displayValue = String(value)
         }
@@ -99,9 +113,7 @@ export function SpecificationsDisplay({
                   : ''
             }
           >
-            <p className="text-muted-foreground text-sm">
-              {sentenceCase(field.label)}
-            </p>
+            <p className="text-muted-foreground text-sm">{fieldLabel(field)}</p>
             <p
               className={
                 rows

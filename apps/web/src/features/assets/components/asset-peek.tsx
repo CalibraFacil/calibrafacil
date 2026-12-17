@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { t } from '@lingui/core/macro'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -105,7 +106,11 @@ export function AssetPeek({
       fields={
         asset
           ? [
-              { id: 'type', label: t`Tipo`, value: asset.assetTypeName },
+              {
+                id: 'type',
+                label: t`Tipo`,
+                value: assetTypeLabel(asset.assetTypeSlug, asset.assetTypeName),
+              },
               {
                 id: 'model',
                 label: t`Fabricante / modelo`,

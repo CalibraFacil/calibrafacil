@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { i18n } from '@lingui/core'
 import { useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
@@ -72,6 +73,12 @@ import {
 const PAGE_TITLE = msg`Escopo da acreditação (CMC)`
 const PAGE_DESCRIPTION = msg`As linhas do escopo publicado pela Cgcre: grandeza, faixa, tipo de instrumento, métodos e a menor incerteza que o laboratório pode declarar. Elas decidem, ponto a ponto, se cada calibração sai com o símbolo de acreditação.`
 const PAGE_DESCRIPTION_OTHER_BODY = msg`As linhas do escopo publicado pelo organismo de acreditação: grandeza, faixa, tipo de instrumento, métodos e a menor incerteza que o laboratório pode declarar. Elas decidem, ponto a ponto, se cada calibração sai com a acreditação.`
+
+function labelOfAssetType(
+  type: { slug: string; name: string } | undefined,
+): string | null {
+  return type ? assetTypeLabel(type.slug, type.name) : null
+}
 
 export function AccreditedScopeSettingsPage() {
   const usesSeal = useLabAccreditationUsesSeal()
@@ -235,7 +242,8 @@ export function AccreditedScopeSettingsPage() {
   const assetTypeName = (id: number | null) =>
     id === null
       ? null
-      : (assetTypes.find((type) => type.id === id)?.name ?? `#${id}`)
+      : (labelOfAssetType(assetTypes.find((type) => type.id === id)) ??
+        `#${id}`)
   const methodNames = (ids: ReadonlyArray<number>) =>
     ids.map(
       (id) => methods.find((method) => method.rootId === id)?.name ?? `#${id}`,
@@ -554,7 +562,7 @@ export function AccreditedScopeSettingsPage() {
                       </SelectItem>
                       {assetTypes.map((type) => (
                         <SelectItem key={type.id} value={String(type.id)}>
-                          {type.name}
+                          {assetTypeLabel(type.slug, type.name)}
                         </SelectItem>
                       ))}
                     </SelectContent>

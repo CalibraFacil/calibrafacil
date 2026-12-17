@@ -90,6 +90,7 @@ describe("stored calendar dates show on the day they name (portal)", () => {
       name: "Balança",
       tag: "EQ-1",
       assetTypeName: "Balança",
+      assetTypeSlug: "balanca",
       nextCalibrationDate: STORED,
       inLab: false,
     };

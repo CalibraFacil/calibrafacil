@@ -17,6 +17,7 @@ function instrument(overrides: Record<string, unknown> = {}) {
     manufacturer: null,
     model: null,
     assetTypeName: 'Balança',
+    assetTypeSlug: null,
     status: 'ACTIVE' as const,
     metrologyRegime: 'INDUSTRIAL' as const,
     lastCalibrationDate: null,

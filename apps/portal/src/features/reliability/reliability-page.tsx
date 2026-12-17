@@ -1,3 +1,4 @@
+import { assetTypeLabel } from "@calibra-facil/shared/asset-type-catalog";
 import { i18n } from "@lingui/core";
 import type { MessageDescriptor } from "@lingui/core";
 import { msg, t } from "@lingui/core/macro";
@@ -318,7 +319,7 @@ function ReliabilityContent({ data }: { data: FleetAnalytics }) {
                   <TableRow key={row.assetTypeId ?? row.assetTypeName}>
                     <TableCell className="font-medium">
                       <TruncatedText size="md">
-                        {row.assetTypeName}
+                        {assetTypeLabel(row.assetTypeSlug, row.assetTypeName)}
                       </TruncatedText>
                     </TableCell>
                     <TableCell numeric>{row.jobs}</TableCell>
@@ -388,7 +389,10 @@ function ReliabilityContent({ data }: { data: FleetAnalytics }) {
                     </TableCell>
                     <TableCell className="text-muted-foreground">
                       <TruncatedText size="sm">
-                        {offender.assetTypeName}
+                        {assetTypeLabel(
+                          offender.assetTypeSlug,
+                          offender.assetTypeName,
+                        )}
                       </TruncatedText>
                     </TableCell>
                     <TableCell numeric>

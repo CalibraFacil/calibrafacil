@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { t } from '@lingui/core/macro'
 import { useId, useState, type KeyboardEvent, type Ref } from 'react'
 import {
@@ -296,7 +297,7 @@ export function ChosenInstrument({
   const details = [
     serial ? t`série ${serial}` : null,
     [instrument.manufacturer, instrument.model].filter(Boolean).join(' '),
-    instrument.assetTypeName,
+    assetTypeLabel(instrument.assetTypeSlug, instrument.assetTypeName),
   ].filter(Boolean)
 
   return (

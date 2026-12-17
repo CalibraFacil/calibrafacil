@@ -37,7 +37,7 @@ export function buildAccreditedScopeResponse(
     lines: [buildAccreditedScopeLine()],
     accreditations: [],
     unit: { unitId: 1, unitName: "Matriz" },
-    assetTypes: [{ id: 1, name: "Balança" }],
+    assetTypes: [{ id: 1, name: "Balança", slug: "balanca" }],
     methods: [{ rootId: 10, name: "Calibração de balanças", version: 2 }],
     ...overrides,
   };

@@ -9,6 +9,7 @@ export type CalendarDueAsset = {
   name: string;
   tag: string;
   assetTypeName: string;
+  assetTypeSlug: string;
   nextCalibrationDate: string;
   inLab: boolean;
 };

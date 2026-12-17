@@ -113,6 +113,7 @@ const serviceOrderQuoteSchema = z.object({
 const serviceOrderAssetSnapshotSchema = z.object({
   assetName: z.string(),
   assetType: nullableString.optional(),
+  assetTypeSlug: nullableString.optional(),
   manufacturer: nullableString.optional(),
   model: nullableString.optional(),
   serialNumber: nullableString.optional(),
@@ -121,7 +122,13 @@ const serviceOrderAssetSnapshotSchema = z.object({
   resolution: nullableString.optional(),
   observedIdentification: nullableString.optional(),
   displaySpecs: z
-    .array(z.object({ label: z.string(), value: z.string() }))
+    .array(
+      z.object({
+        key: z.string().optional(),
+        label: z.string(),
+        value: z.string(),
+      }),
+    )
     .nullable()
     .optional(),
 });

@@ -44,6 +44,7 @@ export type PublishedMethodOption = {
   status: string
   assetTypeId: number | null
   assetTypeName: string | null
+  assetTypeSlug?: string | null
 }
 
 export type PublishedMethodsData = {
