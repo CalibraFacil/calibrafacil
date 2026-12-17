@@ -11,18 +11,26 @@ publish.workspace = true
 path = "src/lib.rs"
 
 [features]
-default = ["wave-numeric", "wave-stats", "wave-syntax"]
-# The three areas the next wave writes in parallel. Each is compiled, and its
-# ops dispatched, only under its feature, so one area's half-written module
-# never breaks another's build: `cargo test --no-default-features --features
-# wave-stats` builds the foundation and the statistics alone.
-wave-numeric = []
-wave-stats = []
-wave-syntax = []
+default = ["wave-formula", "wave-uncertainty", "wave-model"]
+# The areas written in parallel. Each is compiled, and its ops dispatched, only
+# under its feature, so one area's half-written module never breaks another's
+# build: `cargo test --no-default-features --features wave-uncertainty` builds
+# everything already settled plus the Type A and Type B helpers alone.
+#   wave-formula      formula/*, evaluator, engine/create
+#   wave-uncertainty  uncertainty/type_a, uncertainty/type_b
+#   wave-model        gum/measurement (needs the other two)
+wave-formula = []
+wave-uncertainty = []
+wave-model = ["wave-formula", "wave-uncertainty"]
 
 [dependencies]
 sha2.workspace = true
 libm.workspace = true
+dashu-int.workspace = true
+
+[dev-dependencies]
+num-bigint.workspace = true
+num-integer.workspace = true
 
 [lints]
 workspace = true
