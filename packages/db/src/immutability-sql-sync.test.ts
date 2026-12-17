@@ -16,6 +16,14 @@ function appendOnlyFunction(sql: string): string {
   return sql.slice(start, sql.indexOf("$$;", body + 5) + 3);
 }
 
+function jobGuardFunction(sql: string): string {
+  const start = sql.indexOf(
+    "CREATE OR REPLACE FUNCTION calibra_calibration_job_guard",
+  );
+  const body = sql.indexOf("AS $$", start);
+  return sql.slice(start, sql.indexOf("$$;", body + 5) + 3);
+}
+
 function platformTrigger(sql: string): string {
   const start = sql.indexOf(
     "DROP TRIGGER IF EXISTS platform_event_log_append_only",
@@ -34,8 +42,10 @@ describe("immutability SQL: migration 0115 and schema-extras.sql", () => {
     const later = normalized(
       "../drizzle/0142_platform_event_log_append_only.sql",
     );
+    const methodColumns = normalized("../drizzle/0197_job_method_columns.sql");
     const shared = [
       [appendOnlyFunction(migration), appendOnlyFunction(later)],
+      [jobGuardFunction(migration), jobGuardFunction(methodColumns)],
       [platformTrigger(migration), platformTrigger(later)],
     ].reduce(
       (text, [old, current]) => text.replace(old, () => current),

@@ -360,6 +360,12 @@ export const calibrationJob = pgTable(
       onDelete: "set null",
     }),
     methodSnapshot: jsonb("method_snapshot").$type<MethodSnapshot>().notNull(),
+    methodName: text("method_name").generatedAlwaysAs(
+      sql`CASE WHEN jsonb_typeof("method_snapshot" -> 'methodName') = 'string' THEN "method_snapshot" ->> 'methodName' END`,
+    ),
+    methodVersion: integer("method_version").generatedAlwaysAs(
+      sql`CASE WHEN jsonb_typeof("method_snapshot" -> 'methodVersion') = 'number' THEN ("method_snapshot" ->> 'methodVersion')::numeric::integer END`,
+    ),
     assetSnapshot: jsonb("asset_snapshot").$type<AssetSnapshot>(),
     status: text("status").$type<JobStatus>().default("DRAFT").notNull(),
     visitId: integer("visit_id").references(() => calibrationVisit.id, {

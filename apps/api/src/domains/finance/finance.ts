@@ -29,7 +29,7 @@ import {
   calculateFinancialDueDate,
   resolveIssuedDueDate,
   getBillingBlockerCodeLabel,
-  isCalendarDatePast,
+  labDayCounter,
   isServiceOrderBillable,
   type FinancialStatus,
   type IntegrationBillingDocumentPayload,
@@ -636,6 +636,7 @@ export async function loadJobFinancialContexts(
   organizationId: string,
   jobIds: number[],
   executor: Pick<OrgExecutor, "select">,
+  timeZone: string,
 ) {
   if (jobIds.length === 0) {
     return new Map<number, JobFinancialContext>();
@@ -667,8 +668,7 @@ export async function loadJobFinancialContexts(
     )
     .orderBy(desc(billingDocument.createdAt));
 
-  const now = new Date();
-  const timeZone = await readLabTimeZone(executor, organizationId);
+  const dueDays = labDayCounter(new Date(), timeZone);
   const result = new Map<number, JobFinancialContext>();
 
   for (const row of rows) {
@@ -680,7 +680,7 @@ export async function loadJobFinancialContexts(
       row.documentStatus === "VOID"
         ? "UNBILLED"
         : row.documentStatus === "ISSUED" &&
-            isCalendarDatePast(row.dueDate, now, timeZone) &&
+            dueDays.isPast(row.dueDate) &&
             row.installmentStatus !== "PAID"
           ? "OVERDUE"
           : row.documentStatus;
@@ -730,8 +730,8 @@ export async function loadCustomerFinancialSummary(
       ),
     );
 
-  const now = new Date();
   const timeZone = await readLabTimeZone(executor, organizationId);
+  const dueDays = labDayCounter(new Date(), timeZone);
   let openDocumentsCount = 0;
   let overdueDocumentsCount = 0;
   let openBalanceCents = 0;
@@ -745,10 +745,7 @@ export async function loadCustomerFinancialSummary(
     openDocumentsCount += 1;
     openBalanceCents += row.totalCents;
 
-    if (
-      row.documentStatus === "OVERDUE" ||
-      isCalendarDatePast(row.dueDate, now, timeZone)
-    ) {
+    if (row.documentStatus === "OVERDUE" || dueDays.isPast(row.dueDate)) {
       overdueDocumentsCount += 1;
       overdueBalanceCents += row.totalCents;
     }

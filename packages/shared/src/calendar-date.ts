@@ -77,19 +77,20 @@ function dayKey(year: number, month: number, day: number): string {
 }
 
 export function getLabClock(date: Date, timeZone: string = activeLabTimeZone) {
-  const parts = Object.fromEntries(
-    labDayPartsIn(timeZone)
-      .formatToParts(date)
-      .map((part) => [part.type, part.value]),
-  );
-  return {
-    year: Number(parts.year),
-    month: Number(parts.month),
-    day: Number(parts.day),
-    hour: Number(parts.hour),
-    minute: Number(parts.minute),
-    second: Number(parts.second),
-  };
+  const clock = { year: 0, month: 0, day: 0, hour: 0, minute: 0, second: 0 };
+  for (const part of labDayPartsIn(timeZone).formatToParts(date)) {
+    if (
+      part.type === "year" ||
+      part.type === "month" ||
+      part.type === "day" ||
+      part.type === "hour" ||
+      part.type === "minute" ||
+      part.type === "second"
+    ) {
+      clock[part.type] = Number(part.value);
+    }
+  }
+  return clock;
 }
 
 export function getLabCalendarDay(
@@ -341,6 +342,16 @@ export function labDaysUntil(
   timeZone: string = activeLabTimeZone,
 ): number {
   return calendarDaysBetween(labToday(now, timeZone), value, timeZone);
+}
+
+export function labDayCounter(
+  now: Date = new Date(),
+  timeZone: string = activeLabTimeZone,
+) {
+  const today = labToday(now, timeZone);
+  const daysUntil = (value: Date) =>
+    calendarDaysBetween(today, value, timeZone);
+  return { daysUntil, isPast: (value: Date) => daysUntil(value) < 0 };
 }
 
 export function addLabBusinessDays(
