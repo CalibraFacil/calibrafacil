@@ -36,12 +36,15 @@ pub mod ops;
 #[cfg(test)]
 pub(crate) use foundation::limits_from as foundation_limits;
 
-#[cfg(feature = "wave-numeric")]
+#[cfg(feature = "wave-formula")]
+mod formula;
+#[cfg(feature = "wave-model")]
+mod model;
 mod numeric;
-#[cfg(feature = "wave-stats")]
 mod stats;
-#[cfg(feature = "wave-syntax")]
 mod syntax;
+#[cfg(feature = "wave-uncertainty")]
+mod uncertainty;
 
 use crate::errors::{EngineError, Failure};
 use crate::value::json::{self, Json};
@@ -107,12 +110,15 @@ pub type AreaDispatch = fn(&Call<'_>) -> Option<OpResult>;
 /// Every area's hook, in order. The first `Some` answers.
 pub const AREAS: &[AreaDispatch] = &[
     foundation::dispatch,
-    #[cfg(feature = "wave-numeric")]
     numeric::dispatch,
-    #[cfg(feature = "wave-stats")]
     stats::dispatch,
-    #[cfg(feature = "wave-syntax")]
     syntax::dispatch,
+    #[cfg(feature = "wave-formula")]
+    formula::dispatch,
+    #[cfg(feature = "wave-uncertainty")]
+    uncertainty::dispatch,
+    #[cfg(feature = "wave-model")]
+    model::dispatch,
 ];
 
 /// The outcome of a request.

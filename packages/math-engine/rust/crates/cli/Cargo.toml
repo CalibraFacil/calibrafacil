@@ -12,10 +12,10 @@ name = "calibra-math-engine-cli"
 path = "src/main.rs"
 
 [features]
-default = ["wave-numeric", "wave-stats", "wave-syntax"]
-wave-numeric = ["calibra-math-engine/wave-numeric"]
-wave-stats = ["calibra-math-engine/wave-stats"]
-wave-syntax = ["calibra-math-engine/wave-syntax"]
+default = ["wave-formula", "wave-uncertainty", "wave-model"]
+wave-formula = ["calibra-math-engine/wave-formula"]
+wave-uncertainty = ["calibra-math-engine/wave-uncertainty"]
+wave-model = ["calibra-math-engine/wave-model"]
 
 [dependencies]
 calibra-math-engine.workspace = true

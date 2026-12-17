@@ -3,9 +3,9 @@
 //! mirror the reference file for file; read the two side by side. The rules the
 //! port follows are in `rust/README.md`.
 //!
-//! Three areas are compiled only under their cargo feature (`wave-numeric`,
-//! `wave-stats`, `wave-syntax`, all on by default), so that each can be written
-//! without breaking the build of the others.
+//! The areas still being written are compiled only under their cargo feature
+//! (`wave-formula`, `wave-uncertainty`, `wave-model`, all on by default), so
+//! that each can be written without breaking the build of the others.
 
 #![forbid(unsafe_code)]
 
@@ -18,12 +18,15 @@ pub mod numeric;
 pub mod validation;
 pub mod value;
 
-#[cfg(feature = "wave-syntax")]
 pub mod engine;
-#[cfg(feature = "wave-stats")]
+#[cfg(feature = "wave-formula")]
+pub mod evaluator;
+#[cfg(feature = "wave-formula")]
+pub mod formula;
 pub mod gum;
-#[cfg(feature = "wave-syntax")]
 pub mod parser;
+#[cfg(feature = "wave-uncertainty")]
+pub mod uncertainty;
 
 /// `crate::elementary` is where every function beyond `+ − × ÷ sqrt` comes
 /// from (README rule 1). The file is `numeric/elementary.rs`, beside the

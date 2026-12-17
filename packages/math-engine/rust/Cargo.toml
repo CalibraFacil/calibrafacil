@@ -15,6 +15,22 @@ calibra-math-engine = { path = "crates/engine", default-features = false }
 # @noble/hashes). RustCrypto, MIT OR Apache-2.0, no proc macros; its
 # `cpufeatures` dependency exists on native x86/aarch64 only, not in wasm32.
 sha2 = { version = "=0.11.3", default-features = false }
+# The big integers under `DeterministicDecimal` (`src/numeric/decimal.ts` uses
+# the runtime's BigInt). Every exact value is reduced by a gcd as it is built,
+# so the gcd is the hot path: dashu's Lehmer gcd is 5-18x faster than
+# num-bigint's binary gcd natively and 10-31x faster in WebAssembly at 64 to
+# 32768 bits (`numeric/bigint.rs` has the table). MIT OR Apache-2.0 (its
+# `num-modular` dependency is Apache-2.0); no proc macros; its build script
+# only declares a `cfg` name. Named in `numeric/bigint.rs` and nowhere else,
+# and checked against num-bigint (a dev-dependency) by a differential test.
+# 0.6.3, not 0.6.4: 0.6.4 was a day old when this was pinned, and replaces the
+# transform multiplication; 0.6.3 holds the gcd and rounding fixes.
+dashu-int = { version = "=0.6.3", default-features = false }
+# The oracle of that differential test, and nothing else: num-bigint's
+# arithmetic is independent of dashu's (Stein gcd, its own division and radix
+# conversion). MIT OR Apache-2.0.
+num-bigint = { version = "=0.4.8", default-features = false }
+num-integer = { version = "=0.1.47", default-features = false }
 # sin, cos, tan, asin, acos, atan and pow, which the reference takes from the
 # runtime's `Math`: a pure-Rust musl port, so the same code runs natively and
 # in WebAssembly. `arch` is off so no platform instruction path is taken.

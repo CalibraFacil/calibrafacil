@@ -4,11 +4,9 @@ pub mod elementary;
 pub mod number_text;
 pub mod validation;
 
-#[cfg(feature = "wave-numeric")]
 pub mod backend;
-#[cfg(feature = "wave-numeric")]
+pub mod bigint;
 pub mod decimal;
-#[cfg(feature = "wave-numeric")]
 pub mod types;
 
 /// `NumericMode` of `src/numeric/types.ts`. It lives here, outside the
