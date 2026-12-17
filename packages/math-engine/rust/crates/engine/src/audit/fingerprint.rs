@@ -166,6 +166,18 @@ mod tests {
             canonical(r#"[{"a":1}]"#),
             "sha256:015abd7f5cc57a2dd94b7590f04ad8084273905ee33ec5cebeae62276a97f862"
         );
+        // fingerprintCanonical(new (class A { x = 1 })()) and of `{ a: 1 }`
+        // with a non-enumerable getter `h`, under tsx.
+        assert_eq!(
+            canonical(r#"[{"$js":"object","tag":"Object","entries":[["x",1]]}]"#),
+            "sha256:5041bf1f713df204784353e82f6a4a535931cb64f1f4b4a5aeaffcb720918b22"
+        );
+        assert_eq!(
+            canonical(r#"[{"a":1,"h":{"$js":"accessor","enumerable":false}}]"#),
+            "sha256:015abd7f5cc57a2dd94b7590f04ad8084273905ee33ec5cebeae62276a97f862"
+        );
+        assert!(canonical(r#"[{"a":{"$js":"accessor"}}]"#).starts_with("unmodelled"));
+        assert!(text(r#"["abc",{"$js":"symbol","description":"p"}]"#).starts_with("unmodelled"));
         assert_eq!(
             canonical(r#"[{"$js":"NaN"},{"$js":"symbol"}]"#),
             r#"error {"code":"ERR_NON_FINITE_NUMBER","message":"Canonical JSON cannot serialize non-finite numbers.","details":{"value":"NaN"}}"#

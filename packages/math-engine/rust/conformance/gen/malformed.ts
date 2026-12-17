@@ -13,6 +13,7 @@ import type { Rng } from "../rng.js";
 import { AreaContext, request, type Area } from "./context.js";
 import { ACCESSOR, FUNCTION, HOLE, INF, NAN, NEG_ZERO, NINF, SYMBOL, UNDEF, bigint, tagged } from "./common.js";
 import type { WireRequest } from "../dispatch.js";
+import { ACCESSOR_READING_OPS, containsAccessorTag } from "../corpus.js";
 
 type Json = unknown;
 type Path = (string | number)[];
@@ -64,14 +65,14 @@ const ENGINE_OPTIONS: Json = {
 
 const NUMERIC_OPTIONS: Json = { decimalPrecision: 8, maxExponentMagnitude: 20, maxNumericInputLength: 100, maxSignificantDigits: 40 };
 
-interface Template {
+export interface Template {
   readonly group: string;
   readonly op: string;
   readonly engine?: Json;
   readonly args: Json[];
 }
 
-const TEMPLATES: readonly Template[] = [
+export const TEMPLATES: readonly Template[] = [
   { group: "options", op: "normalizeEngineOptions", args: [ENGINE_OPTIONS] },
   { group: "compile", op: "engine.compileFormula", engine: ENGINE_OPTIONS, args: ["a + b * sqrt(c) - 2.5e-3", { allowedVariables: ["a", "b", "c"] }] },
   { group: "evaluate", op: "engine.evaluateFormula", engine: ENGINE_OPTIONS, args: ["a * b + student_t_inverse_2t(0.05, 10)", { a: "1.5", b: 2 }, { rejectUnusedInputs: true, allowedVariables: ["a", "b"] }] },
@@ -107,7 +108,10 @@ const ODD_STRINGS = ["", " ", "\t", "\n", "\u00a0", " 1", "1 ", "abc", "1e", "Na
 
 const ODD_NUMBERS = [0, 1, -1, 2, 0.5, 1.5, -0.5, 1e308, 1e-320, 9007199254740993, 1e21, 255, 256, 513, 2001, 100001];
 
-function malformedValue(rng: Rng, allowAccessor: boolean, allowHole: boolean): Json {
+const ARRAY_VALUES: readonly Json[] = [[], [1], [null], [[]], ["1", "2"], [UNDEF], [NAN], [[1, 2], [3, 4]], [HOLE], [1, HOLE, 3], [ACCESSOR], [{}], ["a", 1, true]];
+const ARRAY_VALUES_WITHOUT_ACCESSOR: readonly Json[] = ARRAY_VALUES.filter((value) => !containsAccessorTag(value));
+
+function malformedValue(rng: Rng, allowAccessor: boolean, allowHole: boolean, noAccessor: boolean): Json {
   const kind = rng.weighted([
     ["undefined", 6],
     ["null", 6],
@@ -121,7 +125,7 @@ function malformedValue(rng: Rng, allowAccessor: boolean, allowHole: boolean): J
     ["special", 8],
     ["number", 10],
     ["string", 17],
-    ["accessor", allowAccessor ? 6 : 0],
+    ["accessor", allowAccessor && !noAccessor ? 6 : 0],
     ["hole", allowHole ? 4 : 0],
   ] as const);
   switch (kind) {
@@ -140,7 +144,7 @@ function malformedValue(rng: Rng, allowAccessor: boolean, allowHole: boolean): J
     case "tagged":
       return tagged(rng.pick(["Date", "Map", "Set", "Number", "String", "Boolean", "RegExp", "Object", "Error", "Promise", "Uint8Array", "WeakMap", "Array"]));
     case "array":
-      return rng.pick([[], [1], [null], [[]], ["1", "2"], [UNDEF], [NAN], [[1, 2], [3, 4]], [HOLE], [1, HOLE, 3], [ACCESSOR], [{}], ["a", 1, true]]);
+      return rng.pick(noAccessor ? ARRAY_VALUES_WITHOUT_ACCESSOR : ARRAY_VALUES);
     case "object":
       return rng.pick([{}, { a: 1 }, { value: 1 }, { symbols: ["a", "b"] }, { a: { b: 1 } }, { length: 2 }, { n: "1", d: "1" }, { "": 1 }]);
     case "special":
@@ -221,7 +225,7 @@ function mutated(rng: Rng, template: Template, pathIndex: number | null): WireRe
   const underArray = nested && Array.isArray(getAt(root, path.slice(0, -1)));
   const underObject = nested && isContainer(getAt(root, path.slice(0, -1))) && !underArray;
   const how = rng.weighted([["replace", 70], ["delete", 16], ["extra", 14]] as const);
-  let replacement: Json = malformedValue(rng, underArray || underObject, underArray);
+  let replacement: Json = malformedValue(rng, underArray || underObject, underArray, ACCESSOR_READING_OPS.has(template.op));
   if (how === "replace" && typeof target === "string" && rng.chance(0.4)) replacement = rng.pick(ODD_STRINGS);
   if (how === "replace" && typeof target === "number" && rng.chance(0.4)) replacement = rng.pick(ODD_NUMBERS);
   if (how === "delete" && path.length === 1 && path[0] === "engine") return fromTemplate(template, { args: root.args });

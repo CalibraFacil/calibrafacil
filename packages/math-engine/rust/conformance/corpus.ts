@@ -26,6 +26,23 @@ export function requestKey(request: WireRequest): string {
   return JSON.stringify([request.op, hasEngine(request), hasEngine(request) ? request.engine : null, request.args]);
 }
 
+/** The ops whose reference runs the getter of an accessor property it meets: the expectation would record the stand-in getter's 1, an artefact. */
+export const ACCESSOR_READING_OPS: ReadonlySet<string> = new Set(["canonicalJson", "fingerprintCanonical"]);
+
+/** Whether a wire value holds an accessor tag (property or element, enumerable or not) at any depth. */
+export function containsAccessorTag(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some((item) => containsAccessorTag(item));
+  if (typeof value !== "object" || value === null) return false;
+  const record = value as Record<string, unknown>;
+  if (record.$js === "accessor") return true;
+  return Object.keys(record).some((key) => containsAccessorTag(record[key]));
+}
+
+/** A request the corpus may not hold: an accessor in an argument that its op reads through. */
+export function readsAccessor(request: { readonly op: string; readonly args: readonly unknown[] }): boolean {
+  return ACCESSOR_READING_OPS.has(request.op) && containsAccessorTag(request.args);
+}
+
 export function toRequest(entry: CorpusCase): WireRequest {
   return {
     op: entry.op,

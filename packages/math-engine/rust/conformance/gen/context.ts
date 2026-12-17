@@ -4,7 +4,7 @@
  * is never written by hand) and keeps it under a file name.
  */
 
-import { formatCase, padIndex, requestKey } from "../corpus.js";
+import { formatCase, padIndex, readsAccessor, requestKey } from "../corpus.js";
 import { dispatch, type WireRequest, type WireResponse } from "../dispatch.js";
 import { isWellFormedString } from "../tjson.js";
 import { Rng } from "../rng.js";
@@ -91,6 +91,7 @@ export class AreaContext {
     assertPlainWire(request.args, "args");
     if (Object.prototype.hasOwnProperty.call(request, "engine")) assertPlainWire(request.engine, "engine");
     if (!isWellFormedJson(request.args) || !isWellFormedJson(request.engine)) throw new Error("generator bug: a lone surrogate in a request");
+    if (readsAccessor(request)) throw new Error(`generator bug: an accessor in an argument of ${request.op}, whose reference runs the getter`);
     const key = requestKey(request);
     if (this.seen.has(key)) return undefined;
     const response = this.probe(request);

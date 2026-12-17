@@ -32,6 +32,7 @@ import { optionsArea } from "./gen/options.js";
 import { statisticsArea } from "./gen/statistics.js";
 import { syntaxArea } from "./gen/syntax.js";
 import { typeABArea } from "./gen/type-a-b.js";
+import { wireValuesArea } from "./gen/wire-values.js";
 
 export const AREAS: readonly Area[] = [
   numericStringsArea,
@@ -48,6 +49,7 @@ export const AREAS: readonly Area[] = [
   modelsArea,
   malformedArea,
   budgetArea,
+  wireValuesArea,
 ];
 
 function option(name: string): string | undefined {

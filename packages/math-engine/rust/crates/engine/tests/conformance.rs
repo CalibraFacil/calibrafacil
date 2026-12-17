@@ -1,7 +1,9 @@
 //! The conformance corpus: every `*.jsonl` under `rust/conformance/vectors/`
 //! (when the directory exists) through the engine, compared under the README's
-//! rules. A failing case fails the test; a pending one does not. The summary
-//! is printed (`cargo test -- --nocapture` to see it).
+//! rules. A failing case (a protocol error included) fails the test; a
+//! pending one does not, nor does one the engine answers `unmodelled`, which
+//! is counted in its own column and listed. The summary is printed
+//! (`cargo test -- --nocapture` to see it).
 
 #![allow(
     clippy::print_stdout,
