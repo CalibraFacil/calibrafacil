@@ -1,5 +1,6 @@
 import {
   listTemplates,
+  type MethodTemplateLanguage,
   type TemplateModule,
 } from "@calibra-facil/method-templates";
 import { systemDb as ownerDb } from "@calibra-facil/db";
@@ -32,8 +33,13 @@ function toMethodStatus(value: string): MethodStatus {
   return match;
 }
 
-function findTemplate(key: string): TemplateModule {
-  const template = listTemplates().find((candidate) => candidate.key === key);
+function findTemplate(
+  key: string,
+  language: MethodTemplateLanguage,
+): TemplateModule {
+  const template = listTemplates(language).find(
+    (candidate) => candidate.key === key,
+  );
   if (!template) throw new Error(`Method template not found: ${key}`);
   return template;
 }
@@ -77,11 +83,12 @@ export type MethodIds = Map<DemoTemplateKey, number>;
 export async function seedMethods(
   ctx: SeedContext,
   refs: SeedRefs,
+  language: MethodTemplateLanguage = "pt-BR",
 ): Promise<MethodIds> {
   const ids: MethodIds = new Map();
 
   for (const entry of DEMO_METHODS) {
-    const template = findTemplate(entry.templateKey);
+    const template = findTemplate(entry.templateKey, language);
     const name = template.defaultName;
     const assetTypeId = refs.assetTypeIds.get(entry.assetTypeSlug);
     if (!assetTypeId)
@@ -113,6 +120,7 @@ export async function seedMethods(
         "/api/methods/from-template",
         {
           templateKey: template.key,
+          language,
           assetTypeId,
           name,
           acknowledgements: {
