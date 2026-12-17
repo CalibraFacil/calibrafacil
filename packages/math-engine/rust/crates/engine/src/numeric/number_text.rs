@@ -23,8 +23,8 @@ use crate::numeric::validation::assert_finite_result;
 // `pub use to_precision::to_precision;` once written. ECMAScript rounds a tie
 // in `toPrecision` up (to the larger n), where `format!("{:.*e}")` rounds it
 // to even: (0.125).toPrecision(2) is "0.13".
-#[cfg(feature = "wave-numeric")]
 mod to_precision;
+pub use to_precision::to_precision;
 
 /// `Number.prototype.toString()` with no radix.
 #[must_use]
