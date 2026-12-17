@@ -382,6 +382,142 @@ const CERTIFICATE_TEXT = {
     standard: "Jeu de masses étalons F1 / Weight set, class F1",
     signatoryTitle: "Signataire autorisée / Authorized signatory",
   },
+  it: {
+    customer: {
+      name: "Officine Meccaniche Brianza S.r.l.",
+      taxId: "P.IVA IT00000000000",
+      address: {
+        street: "Via dell’Industria",
+        number: "18",
+        city: "Monza",
+        state: "MB",
+        cep: "20900",
+      },
+    },
+    item: "Bilancia di precisione",
+    method: "Massa — strumento per pesare a funzionamento non automatico",
+    standard: "Serie di masse campione di classe F1",
+    signatoryTitle: "Firmataria autorizzata",
+  },
+  "it+en": {
+    customer: {
+      name: "Officine Meccaniche Brianza S.r.l.",
+      taxId: "P.IVA IT00000000000",
+      address: {
+        street: "Via dell’Industria",
+        number: "18",
+        city: "Monza",
+        state: "MB",
+        cep: "20900",
+      },
+    },
+    item: "Bilancia di precisione / Precision balance",
+    method: "Massa — NAWI / Mass — NAWI",
+    standard: "Serie di masse campione F1 / Weight set, class F1",
+    signatoryTitle: "Firmataria autorizzata / Authorized signatory",
+  },
+  nl: {
+    customer: {
+      name: "Precisietechniek Twente B.V.",
+      taxId: "btw NL000000000B01",
+      address: {
+        street: "Industrieweg",
+        number: "22",
+        city: "Enschede",
+        state: null,
+        cep: "7521 AB",
+      },
+    },
+    item: "Precisieweegschaal",
+    method: "Massa — niet-automatisch weegwerktuig",
+    standard: "Gewichtenset, klasse F1",
+    signatoryTitle: "Gemachtigd ondertekenaar",
+  },
+  "nl+en": {
+    customer: {
+      name: "Precisietechniek Twente B.V.",
+      taxId: "btw NL000000000B01",
+      address: {
+        street: "Industrieweg",
+        number: "22",
+        city: "Enschede",
+        state: null,
+        cep: "7521 AB",
+      },
+    },
+    item: "Precisieweegschaal / Precision balance",
+    method: "Massa — NAW / Mass — NAWI",
+    standard: "Gewichtenset F1 / Weight set, class F1",
+    signatoryTitle: "Gemachtigd ondertekenaar / Authorized signatory",
+  },
+  pl: {
+    customer: {
+      name: "Zakłady Pomiarowe Wielkopolska Sp. z o.o.",
+      taxId: "NIP PL0000000000",
+      address: {
+        street: "ul. Przemysłowa",
+        number: "14",
+        city: "Poznań",
+        state: null,
+        cep: "61-001",
+      },
+    },
+    item: "Waga precyzyjna",
+    method: "Masa — waga nieautomatyczna",
+    standard: "Komplet odważników wzorcowych klasy F1",
+    signatoryTitle: "Osoba upoważniona do podpisu",
+  },
+  "pl+en": {
+    customer: {
+      name: "Zakłady Pomiarowe Wielkopolska Sp. z o.o.",
+      taxId: "NIP PL0000000000",
+      address: {
+        street: "ul. Przemysłowa",
+        number: "14",
+        city: "Poznań",
+        state: null,
+        cep: "61-001",
+      },
+    },
+    item: "Waga precyzyjna / Precision balance",
+    method: "Masa — WWN / Mass — NAWI",
+    standard: "Komplet odważników F1 / Weight set, class F1",
+    signatoryTitle: "Osoba upoważniona do podpisu / Authorized signatory",
+  },
+  "pt-PT": {
+    customer: {
+      name: "Metalomecânica do Ave, Lda.",
+      taxId: "NIF PT000000000",
+      address: {
+        street: "Rua da Indústria",
+        number: "120",
+        city: "Guimarães",
+        state: null,
+        cep: "4800-001",
+      },
+    },
+    item: "Balança de precisão",
+    method: "Massa — instrumento de pesagem de funcionamento não automático",
+    standard: "Conjunto de massas-padrão da classe F1",
+    signatoryTitle: "Signatária autorizada",
+  },
+  "pt-PT+en": {
+    customer: {
+      name: "Metalomecânica do Ave, Lda.",
+      taxId: "NIF PT000000000",
+      address: {
+        street: "Rua da Indústria",
+        number: "120",
+        city: "Guimarães",
+        state: null,
+        cep: "4800-001",
+      },
+    },
+    item: "Balança de precisão / Precision balance",
+    method: "Massa — IPFNA / Mass — NAWI",
+    standard: "Massas-padrão F1 / Weight set, class F1",
+    signatoryTitle: "Signatária autorizada / Authorized signatory",
+  },
 };
 
 async function captureCertificates() {

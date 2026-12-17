@@ -1224,5 +1224,36 @@ two prescribed sentences (NIE-Cgcre-009 §11.5.2 and §11.5.8.1) print in pt-BR 
 certificate, followed by the "Translation:" line. es-MX uses the es column (only the numbers
 differ); the bilingual certificate (fr-CA+en) prints the fr-CA and the en column, French first.
 French spells "Numéro de série": "N°" would print the degree sign as a superscript o.
+
+The certificate terms of layout 1.6.0 (it from ACCREDIA and the Italian VIM and GUM, nl from the RvA and
+the Dutch VIM, pl from the PCA and the Polish VIM and GUM of the Główny Urząd Miar, pt-PT from IPAC and
+the Portuguese VIM of the IPQ). The bilingual certificates it+en, nl+en, pl+en and pt-PT+en print
+these with the en column.
+
+| pt-BR                               | it                            | nl                                 | pl                                    | pt-PT                                |
+| :---------------------------------- | :---------------------------- | :--------------------------------- | :------------------------------------ | :----------------------------------- |
+| Certificado de calibração           | Certificato di taratura       | Kalibratiecertificaat              | Świadectwo wzorcowania                | Certificado de calibração            |
+| Item calibrado                      | Oggetto della taratura        | Kalibratieobject                   | Przedmiot wzorcowania                 | Item calibrado                       |
+| Cliente                             | Cliente                       | Opdrachtgever                      | Zleceniodawca                         | Cliente                              |
+| Padrão (de medição)                 | Campione                      | Normaal                            | Wzorzec                               | Padrão                               |
+| Rastreabilidade metrológica         | Riferibilità metrologica      | Metrologische herleidbaarheid      | Spójność pomiarowa                    | Rastreabilidade metrológica          |
+| Indicação                           | Indicazione                   | Aanwijzing                         | Wskazanie                             | Indicação                            |
+| Erro (de medição)                   | Errore                        | Meetfout                           | Błąd pomiaru                          | Erro                                 |
+| Valor verdadeiro convencional (VVC) | Valore convenzionale          | Conventionele waarde               | Wartość umowna                        | Valor convencional                   |
+| Ajuste (antes / após o)             | (Prima / dopo la) regolazione | (Vóór / na) justering              | (Przed / po) adiustacji               | (Antes / após o) ajuste              |
+| Incerteza expandida (U)             | Incertezza estesa             | Uitgebreide meetonzekerheid        | Niepewność rozszerzona                | Incerteza expandida                  |
+| Incerteza padrão combinada          | Incertezza tipo composta      | Gecombineerde standaardonzekerheid | Złożona niepewność standardowa        | Incerteza-padrão combinada           |
+| Fator de abrangência (k)            | Fattore di copertura          | Dekkingsfactor                     | Współczynnik rozszerzenia             | Fator de expansão                    |
+| Probabilidade de abrangência        | Probabilità di copertura      | Dekkingswaarschijnlijkheid         | Prawdopodobieństwo rozszerzenia       | Probabilidade de expansão            |
+| Graus de liberdade efetivos ν(eff)  | Gradi di libertà effettivi    | Effectieve vrijheidsgraden         | Efektywna liczba stopni swobody       | Graus de liberdade efetivos          |
+| Repetibilidade                      | Ripetibilità                  | Herhaalbaarheid                    | Powtarzalność                         | Repetibilidade                       |
+| Excentricidade (OIML R 76)          | Eccentricità                  | Excentriciteit                     | Obciążenie mimośrodowe                | Excentricidade                       |
+| Capacidade / Divisão (OIML R 76)    | Portata / Divisione           | Capaciteit / Schaalwaarde          | Obciążenie maksymalne / Działka elem. | Alcance máximo / Divisão             |
+| Escopo da acreditação               | Scopo di accreditamento       | Accreditatiescope                  | Zakres akredytacji                    | Âmbito da acreditação                |
+| Retificação / substitui             | Sostituisce                   | Vervangt                           | Zastępuje                             | Anula e substitui                    |
+| Página X de Y                       | Pagina X di Y                 | Pagina X van Y                     | Strona X z Y                          | Página X de Y                        |
+| Tradução: (sentença prescrita)      | Traduzione:                   | Vertaling:                         | Tłumaczenie:                          | Tradução para português europeu:     |
+| Never, for a calibration            | verificazione, calibrazione   | ijking, keuring                    | legalizacja, sprawdzenie, kalibracja  | (pt-BR words: abrangência, registro) |
+
 Typography: fr-CA puts a non-breaking space before `:` and `%` (OQLF); numbers and dates are
 formatted by the code (decimal comma in pt-BR, fr-CA and es; point in en).

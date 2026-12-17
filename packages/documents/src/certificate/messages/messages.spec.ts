@@ -20,6 +20,18 @@ function sorted(values: string[]): string[] {
   return [...values].sort();
 }
 
+function keysMatching(
+  language: CertificateLanguage,
+  pattern: RegExp,
+): string[] {
+  return Object.entries(certificateMessages(language))
+    .filter(
+      ([key, text]) =>
+        key !== "declarationLegalMetrology" && pattern.test(text),
+    )
+    .map(([key]) => key);
+}
+
 describe.each(CERTIFICATE_LANGUAGES)("certificate catalog %s", (language) => {
   const catalog: Record<string, unknown> = {
     ...certificateMessages(language),
@@ -112,7 +124,16 @@ describe("certificate catalogs", () => {
       "positionFallback",
       "columnIndication",
     ]);
-    const others: CertificateLanguage[] = ["en", "fr-CA", "es", "de", "fr-FR"];
+    const others: CertificateLanguage[] = [
+      "en",
+      "fr-CA",
+      "es",
+      "de",
+      "fr-FR",
+      "it",
+      "nl",
+      "pl",
+    ];
     for (const language of others) {
       const m = certificateMessages(language);
       const copied = Object.entries(ptBR)
@@ -162,6 +183,89 @@ describe("certificate catalogs", () => {
     expect(certificateMessages("fr-FR").prescribedTranslation).toBe(
       "Traduction\u00a0: {text}",
     );
+  });
+
+  it("the Italian, Dutch, Polish and European Portuguese pairs read their language first, English second", () => {
+    for (const [pair, primary] of [
+      ["it+en", "it"],
+      ["nl+en", "nl"],
+      ["pl+en", "pl"],
+      ["pt-PT+en", "pt-PT"],
+    ] as const) {
+      expect(certificateMessages(pair)).toBe(CERTIFICATE_MESSAGES[primary]);
+      expect(secondaryCertificateMessages(pair)).toBe(CERTIFICATE_MESSAGES.en);
+      expect(secondaryCertificateMessages(primary)).toBeNull();
+    }
+  });
+
+  it("Italian writes ACCREDIA's words and never calls the calibration a verificazione", () => {
+    const m = certificateMessages("it");
+    expect(m.documentTitle).toBe("Certificato di taratura");
+    expect(m.coverageNormal).toContain("incertezza estesa");
+    expect(m.coverageNormal).toContain("fattore di copertura k = {k}");
+    expect(m.coverageProbabilityApproximate).toContain(
+      "probabilità di copertura",
+    );
+    expect(m.columnTraceability).toBe("Riferibilità");
+    expect(
+      keysMatching("it", /verificazion|calibrazion|tracciabilit/i),
+    ).toEqual([]);
+  });
+
+  it("Dutch writes RvA's words and never calls the calibration an ijking", () => {
+    const m = certificateMessages("nl");
+    expect(m.documentTitle).toBe("Kalibratiecertificaat");
+    expect(m.coverageNormal).toContain("uitgebreide meetonzekerheid");
+    expect(m.coverageNormal).toContain("dekkingsfactor k = {k}");
+    expect(m.coverageProbabilityApproximate).toContain(
+      "dekkingswaarschijnlijkheid",
+    );
+    expect(m.columnTraceability).toBe("Herleidbaarheid");
+    expect(keysMatching("nl", /\b(?:ge)?ijk|keuring/i)).toEqual([]);
+  });
+
+  it("Polish writes the words of PCA and GUM and never calls the calibration legalizacja or sprawdzenie", () => {
+    const m = certificateMessages("pl");
+    expect(m.documentTitle).toBe("Świadectwo wzorcowania");
+    expect(m.coverageNormal).toContain("niepewnością rozszerzoną");
+    expect(m.coverageNormal).toContain("współczynnik rozszerzenia k = {k}");
+    expect(m.coverageProbabilityApproximate).toContain(
+      "prawdopodobieństwu rozszerzenia",
+    );
+    expect(m.columnTraceability).toBe("Spójność pomiarowa");
+    expect(
+      keysMatching("pl", /legalizac|sprawdzeni|sprawdzan|kalibrac/i),
+    ).toEqual([]);
+  });
+
+  it("European Portuguese writes IPAC's and IPQ's words, not Brazil's", () => {
+    const m = certificateMessages("pt-PT");
+    expect(m.documentTitle).toBe("Certificado de Calibração");
+    expect(m.coverageNormal).toContain("incerteza expandida");
+    expect(m.coverageNormal).toContain("fator de expansão k = {k}");
+    expect(m.coverageProbabilityApproximate).toContain(
+      "probabilidade de expansão",
+    );
+    expect(m.columnTraceability).toBe("Rastreabilidade");
+    expect(m.fieldHumidity).toBe("Humidade relativa");
+    expect(m.fieldReceivedAt).toBe("Receção");
+    expect(
+      keysMatching(
+        "pt-PT",
+        /abrangência|\b(?:registro|arquivo|recepção|umidade|endereço|justificativa|controle|contato|escopo)\b/iu,
+      ),
+    ).toEqual([]);
+    const brazilian = Object.entries(ptBR)
+      .filter(
+        ([key]) => key.startsWith("coverage") || key.startsWith("declaration"),
+      )
+      .filter(
+        ([key, text]) =>
+          key !== "declarationResultsScope" &&
+          Object.getOwnPropertyDescriptor(m, key)?.value === text,
+      )
+      .map(([key]) => key);
+    expect(brazilian).toEqual([]);
   });
 
   it("pt-BR is the default", () => {

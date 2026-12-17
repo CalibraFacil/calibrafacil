@@ -10,7 +10,11 @@ import { en } from "./en.js";
 import { es } from "./es.js";
 import { frCA } from "./fr-CA.js";
 import { frFR } from "./fr-FR.js";
+import { it } from "./it.js";
+import { nl } from "./nl.js";
+import { pl } from "./pl.js";
 import { ptBR, type CertificateMessages } from "./pt-BR.js";
+import { ptPT } from "./pt-PT.js";
 
 export type { CertificateMessageKey, CertificateMessages } from "./pt-BR.js";
 
@@ -25,6 +29,10 @@ export const CERTIFICATE_MESSAGES: Record<
   "es-MX": es,
   de,
   "fr-FR": frFR,
+  it,
+  nl,
+  pl,
+  "pt-PT": ptPT,
 };
 
 export function certificateMessages(

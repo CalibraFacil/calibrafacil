@@ -155,6 +155,11 @@ describe("COUNTRY_PROFILES", () => {
     expect(COUNTRY_PROFILES.FR.defaults.certificateLanguage).toBe("fr-FR");
     expect(COUNTRY_PROFILES.DE.defaults.certificateLanguage).toBe("de+en");
     expect(COUNTRY_PROFILES.AT.defaults.certificateLanguage).toBe("de+en");
+    expect(COUNTRY_PROFILES.IT.defaults.certificateLanguage).toBe("it+en");
+    expect(COUNTRY_PROFILES.NL.defaults.certificateLanguage).toBe("nl+en");
+    expect(COUNTRY_PROFILES.PL.defaults.certificateLanguage).toBe("pl+en");
+    expect(COUNTRY_PROFILES.PT.defaults.certificateLanguage).toBe("pt-PT+en");
+    expect(COUNTRY_PROFILES.BE.defaults.certificateLanguage).toBe("en");
   });
 
   it("uses valid IANA time zones with the expected default first", () => {
