@@ -1,3 +1,114 @@
 import type { TemplateTranslation } from "../../types";
 
-export const frFR: TemplateTranslation = {};
+export const frFR: TemplateTranslation = {
+  name: "Étalonnage d’instrument de pesage à fonctionnement non automatique (IPFNA) par erreur d’indication",
+  description:
+    "Étalonnage des instruments de pesage à fonctionnement non automatique (balances électroniques) par erreur d’indication E = indication − m_ref (masse conventionnelle des étalons), selon l’EURAMET cg-18. Incertitude composée par somme quadratique de la répétabilité (type A), de l’arrondi au zéro et en charge, de l’excentration, de l’incertitude des étalons, de la poussée de l’air et de la dérive ; facteur d’élargissement k par Welch–Satterthwaite + loi de Student à 95,45 % (annexe B3). Convection reportée ([VERIFICAR]). Brouillon en attente de revue métrologique.",
+  "field.pontos_pesagem.label": "Points d’étalonnage en pesage",
+  "field.pontos_pesagem.column.m_ref.label":
+    "Masse conventionnelle des étalons (m_ref)",
+  "field.pontos_pesagem.column.indicacao.label":
+    "Indication lors de l’essai d’erreur d’indication (I)",
+  "field.pontos_pesagem.column.incerteza_padrao.label":
+    "Incertitude élargie des étalons (U)",
+  "field.pontos_pesagem.column.k_referencia.label":
+    "Facteur k du certificat de l’étalon",
+  "field.pontos_pesagem.column.resolucao.label":
+    "Résolution / échelon réel (d)",
+  "field.pontos_pesagem.column.rep_1.label": "Répétabilité — lecture 1",
+  "field.pontos_pesagem.column.rep_2.label": "Répétabilité — lecture 2",
+  "field.pontos_pesagem.column.rep_3.label": "Répétabilité — lecture 3",
+  "field.pontos_pesagem.column.rep_4.label": "Répétabilité — lecture 4",
+  "field.pontos_pesagem.column.rep_5.label": "Répétabilité — lecture 5",
+  "field.pontos_pesagem.column.excentricidade_max.label":
+    "Plus grand écart d’excentration (|ΔI_ecc|max)",
+  "field.pontos_pesagem.column.carga_excentricidade.label":
+    "Charge de l’essai d’excentration (L_ecc)",
+  "field.pontos_pesagem.column.u_empuxo.label":
+    "Incertitude due à la poussée de l’air (u(δm_B))",
+  "field.pontos_pesagem.column.u_deriva.label":
+    "Incertitude due à la dérive des étalons (u(δm_D))",
+  "formula.media_repetibilidade.label": "Moyenne de l’essai de répétabilité",
+  "formula.erro.label": "Erreur d’indication (E)",
+  "formula.desvio_padrao.label": "Écart-type expérimental (répétabilité)",
+  "formula.u_repetibilidade.label": "Incertitude de répétabilité (type A)",
+  "formula.u_res_zero.label": "Incertitude d’arrondi au zéro",
+  "formula.u_res_carga.label": "Incertitude d’arrondi en charge",
+  "formula.u_excentricidade.label": "Incertitude d’excentration",
+  "formula.u_referencia.label": "Incertitude des étalons de référence",
+  "formula.u_combinada.label": "Incertitude-type composée",
+  "formula.veff.label":
+    "Nombre effectif de degrés de liberté (Welch–Satterthwaite)",
+  "formula.fator_k.label": "Facteur d’élargissement (k)",
+  "formula.u_expandida.label": "Incertitude élargie (U)",
+  "certificate.section.0.title": "MÉTHODE",
+  "certificate.section.0.paragraph.0":
+    "L’étalonnage est réalisé par comparaison entre la masse conventionnelle des étalons et l’indication de l’instrument. L’erreur d’indication est E = indication − m_ref (EURAMET cg-18 §7.1-1).",
+  "certificate.section.1.title": "NOTATIONS",
+  "certificate.section.1.item.0.term": "m_ref",
+  "certificate.section.1.item.0.definition":
+    "Masse conventionnelle des étalons de référence.",
+  "certificate.section.1.item.1.term": "E",
+  "certificate.section.1.item.1.definition":
+    "Erreur d’indication (indication − m_ref).",
+  "certificate.section.1.item.2.term": "d",
+  "certificate.section.1.item.2.definition": "Résolution / échelon réel.",
+  "certificate.section.1.item.3.term": "U",
+  "certificate.section.1.item.3.definition": "Incertitude élargie (U = k·u_c).",
+  "certificate.section.2.title": "INCERTITUDE DE MESURE",
+  "certificate.section.2.paragraph.0":
+    "L’incertitude-type composée a été déterminée selon l’EA-4/02 / cg-18 §7.1.3, en combinant par somme quadratique la répétabilité (type A), l’arrondi au zéro et en charge, l’excentration, l’incertitude des étalons, la poussée de l’air et la dérive.",
+  "certificate.section.2.paragraph.1":
+    "L’incertitude élargie est U = k·u_c, le facteur d’élargissement k étant déterminé à partir du nombre effectif de degrés de liberté (Welch–Satterthwaite) et de la loi de Student pour une probabilité de couverture d’environ 95,45 % (cg-18 annexe B3). k tend vers 2 lorsque les contributions de type B prédominent et augmente (p. ex. ~2,87 à charge nulle) lorsque la répétabilité prédomine.",
+  "certificate.section.2.paragraph.2":
+    "[VERIFICAR] La contribution de la convection (§7.1.2.4) n’est pas incluse (à prendre en compte pour la classe F1 ou supérieure).",
+  "certificate.section.3.item.0":
+    "Les résultats se rapportent exclusivement à l’instrument étalonné, au moment de l’étalonnage.",
+  "certificate.section.3.item.1":
+    "Ce certificat n’a pas de valeur en métrologie légale.",
+  "scenario.ponto_100g_h1.label":
+    "Point à 100 g (cg-18 annexe H1, classe E2, option 1)",
+  "governance.summary":
+    "Modèle générique de masse, fondé sur un guide (EURAMET cg-18) : étalonnage de balance/IPFNA par erreur d’indication, avec un bilan d’incertitude validé par rapport à l’exemple H1 du guide. Brouillon en attente de revue métrologique.",
+  "governance.measurand": "E = indication − m_ref (cg-18)",
+  "governance.source.0.title": "EURAMET cg-18",
+  "governance.source.0.edition": "v4.0",
+  "governance.source.1.title": "EA-4/02",
+  "governance.source.1.edition": "M:2022",
+  "governance.source.2.section": "Tableau 2",
+  "governance.source.2.title": "UKAS LAB 14",
+  "governance.source.2.edition": "éd. 8 (déc. 2025)",
+  "governance.conformance.0.ref": "cg-18 (erreur d’indication)",
+  "governance.conformance.0.note":
+    "E = I − m_ref, où I est l’indication de l’ESSAI D’ERREUR D’INDICATION (lecture nette en charge − à vide) et m_ref la masse conventionnelle des étalons. L’écart-type de répétabilité s provient d’un essai DISTINCT de ≥5 chargements — les deux restent séparés ici.",
+  "governance.conformance.1.ref": "cg-18 (incertitude de l’indication)",
+  "governance.conformance.1.note":
+    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc) : arrondi des lectures au zéro ET en charge (chacune rectangulaire, d/(2√3)), répétabilité (type A, s) et excentration.",
+  "governance.conformance.2.ref":
+    "cg-18 (incertitude de la masse de référence)",
+  "governance.conformance.2.note":
+    "u²(m_ref) = u²(δm_c) + u²(δm_B) + u²(δm_D) [+ u²(δm_conv)] : valeur certifiée U/k, poussée de l’air et dérive.",
+  "governance.conformance.3.ref": "cg-18 (incertitude composée)",
+  "governance.conformance.3.note":
+    "Composition par somme quadratique (RSS), grandeurs d’entrée non corrélées.",
+  "governance.verificar.0.item":
+    "La poussée de l’air u(δm_B) entre comme incertitude-type (u_empuxo) ; calculez-la par les équations de poussée de l’air de la cg-18, à partir de la masse volumique de l’air ou de l’EMT de la classe du poids. Pour des poids E2/E1, la poussée de l’air DOMINE généralement le bilan — n’utilisez pas 0. La dérive u(δm_D) (u_deriva : D = k_D·U, k_D∈[1,3], selon la cg-18) est renseignée automatiquement à partir de l’étalon de référence sélectionné lorsque le certificat indique une dérive (modifiable) ; vérifiez-la par rapport au certificat.",
+  "governance.verificar.1.item":
+    "La convection dépend des conditions — à prendre en compte pour la classe F1 ou meilleure et selon l’acclimatation ; ajoutez u(δm_conv)=Δm_conv/√3 le cas échéant.",
+  "governance.verificar.2.item":
+    "Le diviseur de répétabilité est s (indication unique de l’essai d’erreur d’indication) ; n’utilisez s/√N que si l’indication rapportée est la moyenne de N lectures. Ici, indicacao est une lecture unique : on utilise donc s.",
+  "governance.verificar.3.item":
+    "La masse conventionnelle m_ref, l’incertitude élargie U et le facteur k du poids-étalon sont renseignés automatiquement à partir de l’étalon de référence sélectionné (modifiables) ; vérifiez-les par rapport au certificat de l’étalon avant l’émission (cg-18 : u(δm_c) = U/k ; dans la plupart des certificats, k=2). Pour une charge composée de plusieurs poids, additionnez les δm_c de chaque poids ARITHMÉTIQUEMENT (corrélés), et non en quadrature (cg-18 ; UKAS LAB 14) — la somme arithmétique ≥ la somme quadratique : c’est donc le traitement PRUDENT.",
+  "governance.verificar.4.item":
+    "CONFIRMÉ (audit par rapport à la cg-18 annexe B3 + EA-4/02 tableau E.1) : le facteur d’élargissement k est CALCULÉ (ν_eff par Welch–Satterthwaite + loi de Student bilatérale à 95,45 %) et reproduit le tableau H1 du guide (ν_eff≈15538, k=2,00 au point 100 g). Les formules d’élargissement sont restées inchangées. ν_rep = n−1 = 4 vaut pour exactement 5 lectures de répétabilité ; termes de type B avec ν=∞.",
+  "governance.omitted.0.appliesWhen":
+    "classe F1 ou meilleure ; selon l’acclimatation",
+  "governance.omitted.0.ref": "cg-18 (convection)",
+  "governance.omitted.0.component": "Convection u(δm_conv) = Δm_conv/√3",
+  "governance.omitted.1.appliesWhen":
+    "instrument à échelons multiples / à étendues multiples (d varie avec la charge)",
+  "governance.omitted.1.ref": "cg-18 (échelon)",
+  "governance.omitted.1.component":
+    "Échelon unique : le modèle utilise un seul d (colonne resolucao) aussi bien au zéro (d₀) qu’en charge (d_L), c’est-à-dire qu’il suppose d₀ = d_L. Pour un instrument à échelons multiples, d_I varie avec la charge (note de la cg-18 sur les instruments à échelons multiples) — indiquez le d de l’étendue de chaque point.",
+  "governance.workedExample.source": "EURAMET cg-18 annexe H1 (100 g)",
+};
