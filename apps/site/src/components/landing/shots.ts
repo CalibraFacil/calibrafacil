@@ -53,6 +53,7 @@ export function appShot(): ShotSpec {
   const shell = t`O sistema do laboratório, com o menu lateral de Operações aberto.`;
   return {
     alt: `${shell} ${recordShot().alt}`,
+    phone: RECORD_VARIANTS.phone,
     desktop: {
       name: "app",
       width: 2432,

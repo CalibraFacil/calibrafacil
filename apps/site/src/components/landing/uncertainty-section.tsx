@@ -651,9 +651,7 @@ export function UncertaintySection() {
       <SectionHeading
         id="incerteza-title"
         title={<Trans>O cálculo de incerteza sai pronto</Trans>}
-        continuation={
-          <Trans>Cada ponto segue o GUM e mostra de onde vem cada parte</Trans>
-        }
+        continuation={<Trans>Pelo GUM, ponto a ponto</Trans>}
       />
 
       <CellGroup className="mt-12 sm:mt-16">

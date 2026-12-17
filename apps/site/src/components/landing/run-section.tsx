@@ -4,13 +4,7 @@ import { msg, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { ArrowUpRightIcon } from "lucide-react";
 
-import {
-  CODESPACES_URL,
-  DEPLOYMENT_URL,
-  DOCS_URL,
-  docsUrl,
-  REPOSITORY_URL,
-} from "@/lib/site";
+import { CODESPACES_URL, DEPLOYMENT_URL, REPOSITORY_URL } from "@/lib/site";
 
 import { CopyButton } from "./copy-button";
 import { Methods } from "./uncertainty-section";
@@ -19,6 +13,7 @@ import {
   Cell,
   CellGroup,
   EXTERNAL,
+  PILL_GHOST,
   PILL_PRIMARY,
   SectionHeading,
 } from "./section";
@@ -90,7 +85,7 @@ function Terminal() {
       </div>
       <pre
         tabIndex={0}
-        className="flex-1 px-5 pt-5 pb-4 font-mono text-xs leading-[1.9] whitespace-pre-wrap text-tx [font-variant-ligatures:none] sm:px-8 sm:pt-6 sm:text-sm"
+        className="px-5 pt-5 pb-5 font-mono text-xs leading-[1.9] whitespace-pre-wrap text-tx [font-variant-ligatures:none] sm:px-8 sm:pt-6 sm:text-sm"
       >
         <code ref={codeRef}>
           {QUICK_START.split("\n").map((line, index) => (
@@ -109,7 +104,7 @@ function Terminal() {
           ))}
         </code>
       </pre>
-      <p className="overflow-x-auto border-t border-line px-5 py-4 font-mono text-xs leading-[1.8] text-tx-2 sm:px-8">
+      <p className="overflow-x-auto border-t border-line px-5 py-4 font-mono text-[0.8125rem] leading-[1.8] text-tx-2 sm:px-8">
         {afterLines().map((line) => (
           <span key={line} className="block whitespace-nowrap">
             {line}
@@ -130,7 +125,6 @@ const LINKS: {
     href: CODESPACES_URL,
     external: true,
   },
-  { label: msg`Ler a documentação`, href: DOCS_URL },
 ];
 
 export function RunSection() {
@@ -139,9 +133,7 @@ export function RunSection() {
       <SectionHeading
         id="rodar-title"
         title={<Trans>Seu laboratório, no seu servidor</Trans>}
-        continuation={
-          <Trans>Código aberto sob a licença MIT, sem versão hospedada</Trans>
-        }
+        continuation={<Trans>Código aberto, sem versão hospedada</Trans>}
       />
       <CellGroup
         columns={2}
@@ -159,7 +151,7 @@ export function RunSection() {
               </Trans>{" "}
               {requirements()}
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <a href={DEPLOYMENT_URL} {...EXTERNAL} className={PILL_PRIMARY}>
                 <Trans>Guia de hospedagem</Trans>
                 <ArrowUpRightIcon
@@ -170,9 +162,9 @@ export function RunSection() {
               {LINKS.map((link) => (
                 <a
                   key={link.href}
-                  href={link.href === DOCS_URL ? docsUrl() : link.href}
+                  href={link.href}
                   {...(link.external ? EXTERNAL : {})}
-                  className="inline-flex min-h-11 items-center text-[0.9375rem] font-medium text-tx underline decoration-line-2 underline-offset-4 transition-colors duration-150 ease-out hover:decoration-tx sm:min-h-0"
+                  className={PILL_GHOST}
                 >
                   {i18n._(link.label)}
                 </a>

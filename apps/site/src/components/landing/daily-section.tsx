@@ -40,46 +40,38 @@ function dailyFeatures(): Feature[] {
   ];
 }
 
-function Crop({
-  spec,
-  width,
-  className,
-}: {
-  spec: ShotSpec;
-  width: string;
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        "absolute top-6 left-5 overflow-hidden rounded-xl bg-bg ring-1 ring-line sm:top-8 sm:left-8",
-        width,
-        className,
-      )}
-    >
-      <Shot spec={spec} imgClassName="max-w-none" />
-    </div>
-  );
-}
+const BLEED =
+  "[mask-composite:intersect] [mask-image:linear-gradient(to_right,#000_72%,transparent),linear-gradient(to_bottom,#000_70%,transparent)]";
 
 function DailyCell({
   feature,
   spec,
-  width,
+  frame,
+  inset,
+  bleed,
   height,
   index,
 }: {
   feature: Feature;
   spec: ShotSpec;
-  width: string;
+  frame: string;
+  inset?: string;
+  bleed?: boolean;
   height: string;
   index: number;
 }) {
   return (
     <Cell index={index}>
       <figure className="m-0 flex flex-1 flex-col" data-item={feature.key}>
-        <CellMedia className={height}>
-          <Crop spec={spec} width={width} />
+        <CellMedia className={cn(height, bleed && BLEED)}>
+          <div
+            className={cn(
+              "absolute top-6 overflow-hidden rounded-xl bg-bg ring-1 ring-line sm:top-8",
+              frame,
+            )}
+          >
+            <Shot spec={spec} className={inset} imgClassName="max-w-none" />
+          </div>
         </CellMedia>
         <figcaption className="contents">
           <CellCaption lead={feature.title}>{feature.text}</CellCaption>
@@ -101,19 +93,14 @@ export function DailySection() {
       <SectionHeading
         id="dia-a-dia-title"
         title={<Trans>Feito para o trabalho de todo dia</Trans>}
-        continuation={
-          <Trans>
-            Cada pessoa encontra o que é dela e chega a qualquer registro pelo
-            teclado
-          </Trans>
-        }
+        continuation={<Trans>Qualquer registro, pelo teclado</Trans>}
       />
       <CellGroup className="mt-12 sm:mt-16">
         <DailyCell
           feature={lists}
           spec={viewsShot()}
-          width="w-[1080px]"
-          height="h-[300px] sm:h-[400px]"
+          frame="left-5 w-[1080px] sm:left-8 lg:left-1/2 lg:-translate-x-1/2 lg:rounded-b-none"
+          height="h-[300px] sm:h-[414px]"
           index={0}
         />
       </CellGroup>
@@ -121,21 +108,25 @@ export function DailySection() {
         <DailyCell
           feature={home}
           spec={homeShot()}
-          width="w-[696px]"
+          frame="left-5 w-[696px] sm:left-8"
+          bleed
           height="h-[300px] sm:h-[340px]"
           index={0}
         />
         <DailyCell
           feature={palette}
           spec={paletteShot()}
-          width="w-[624px]"
+          frame="left-5 w-[576px] rounded-2xl sm:left-8"
+          bleed
+          inset="-m-6"
           height="h-[300px] sm:h-[340px]"
           index={1}
         />
         <DailyCell
           feature={inbox}
           spec={inboxShot()}
-          width="w-[600px]"
+          frame="left-5 w-[600px] sm:left-8"
+          bleed
           height="h-[300px] sm:h-[340px]"
           index={2}
         />

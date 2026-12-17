@@ -21,7 +21,7 @@ import {
   PILL_PRIMARY,
 } from "./section";
 import { Shot } from "./shot";
-import { appShot } from "./shots";
+import { appShot, verificationShot } from "./shots";
 
 function ReleaseLink({ className }: { className?: string }) {
   return (
@@ -54,6 +54,7 @@ export function Hero() {
     >
       <Container className="pt-16 sm:pt-24 lg:pt-32">
         <div className={INSET}>
+          <ReleaseLink className="c-rise mb-8 sm:mb-10" />
           <h1
             id="hero-title"
             className="c-rise max-w-[15ch] text-[clamp(2.375rem,1.55rem+3.3vw,4rem)] leading-[1.02] font-semibold tracking-[-0.038em] text-tx"
@@ -79,30 +80,39 @@ export function Hero() {
             className="c-rise mt-8 flex flex-wrap items-center gap-3 sm:mt-10"
             style={{ animationDelay: "180ms" }}
           >
-            <a href={runLocallyUrl()} className={PILL_PRIMARY}>
+            <a
+              href={runLocallyUrl()}
+              className={cn(PILL_PRIMARY, "max-sm:w-full")}
+            >
               {runLocallyLabel()}
               <ArrowRightIcon
                 aria-hidden
                 className="size-4 transition-transform duration-150 ease-out group-hover:translate-x-0.5"
               />
             </a>
-            <a href={REPOSITORY_URL} {...EXTERNAL} className={PILL_GHOST}>
+            <a
+              href={REPOSITORY_URL}
+              {...EXTERNAL}
+              className={cn(PILL_GHOST, "max-sm:w-full")}
+            >
               <GithubIcon aria-hidden className="size-4" />
               <Trans>Ver no GitHub</Trans>
             </a>
-            <ReleaseLink className="max-lg:hidden lg:ml-auto" />
           </div>
         </div>
 
-        <figure className="c-enter m-0 mt-14 sm:mt-20">
-          <div className="h-[420px] overflow-hidden rounded-t-[20px] border border-b-0 border-line bg-s1 p-1.5 pb-0 sm:h-[560px] sm:p-2 sm:pb-0 lg:h-[640px]">
-            <div className="h-full overflow-hidden rounded-t-[13px] bg-bg ring-1 ring-line">
+        <figure className="c-enter relative m-0 mt-14 sm:mt-20 lg:mb-24">
+          <div className="overflow-hidden rounded-[20px] border border-line bg-s1 p-1.5 max-sm:h-[540px] max-sm:rounded-b-none max-sm:border-b-0 max-sm:pb-0 sm:p-2">
+            <div className="h-full overflow-hidden rounded-[13px] bg-bg ring-1 ring-line max-sm:rounded-b-none">
               <Shot
                 spec={appShot()}
-                className="max-sm:w-[880px] sm:max-lg:w-[1100px]"
+                className="sm:max-lg:w-[1100px]"
                 imgClassName="max-w-none"
               />
             </div>
+          </div>
+          <div className="absolute -right-6 -bottom-16 hidden h-[288px] w-[440px] overflow-hidden rounded-2xl bg-bg shadow-[0_24px_64px_-16px_rgb(0_0_0/0.55)] ring-1 ring-line-2 lg:block">
+            <Shot spec={verificationShot()} />
           </div>
         </figure>
       </Container>
