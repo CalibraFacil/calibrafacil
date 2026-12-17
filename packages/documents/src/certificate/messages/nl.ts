@@ -1,0 +1,148 @@
+import type { CertificateMessages } from "./pt-BR.js";
+
+export const nl: CertificateMessages = {
+  documentTitle: "Kalibratiecertificaat",
+  htmlTitle: "Kalibratiecertificaat {number}",
+  endOfCertificate: "Einde van het certificaat",
+  runningHeaderAccredited:
+    "Kalibratielaboratorium, door de Cgcre geaccrediteerd volgens ABNT NBR ISO/IEC 17025 onder nummer {number}",
+  runningHeaderAccreditedBody:
+    "Kalibratielaboratorium, geaccrediteerd volgens {standard} door de accreditatie-instelling {body} onder nummer {number}",
+  runningHeaderAccreditedUnnamedBody:
+    "Kalibratielaboratorium, geaccrediteerd volgens {standard} onder nummer {number}",
+  runningFooterPage: "Pagina {page} van {pages}",
+
+  sectionCustomer: "Opdrachtgever",
+  fieldCustomerName: "Statutaire naam",
+  fieldTaxId: "Fiscaal nummer",
+  fieldAddress: "Adres",
+
+  sectionItem: "Kalibratieobject",
+  fieldDescription: "Omschrijving",
+  fieldManufacturer: "Fabrikant",
+  fieldModel: "Type",
+  fieldSerialNumber: "Serienummer",
+  fieldTag: "Identificatie",
+  fieldCapacity: "Capaciteit",
+  fieldDivision: "Schaalwaarde",
+  fieldInmetroRegistration: "Inmetro-registratie",
+  fieldConditionOnReceipt: "Staat bij ontvangst",
+  fieldAccessories: "Toebehoren",
+
+  sectionDatesAndPlace: "Data en plaats",
+  fieldReceivedAt: "Ontvangst",
+  fieldPerformedAt: "Kalibratie",
+  fieldIssuedAt: "Uitgifte",
+  fieldCalibratingBody: "Kalibratielaboratorium",
+  fieldCalibratingBodyTaxId: "CNPJ van het laboratorium",
+  fieldCalibratingBodyIdentifier: "{label} van het laboratorium",
+  fieldCalibratingBodyAddress: "Adres van het laboratorium",
+  fieldLocation: "Plaats",
+  placeAndDate: "{place}, {date}",
+
+  sectionMethod: "Methode",
+  fieldMethod: "Methode",
+  fieldProcedure: "Procedure",
+  fieldVersion: "Versie",
+  fieldReferences: "Referenties",
+
+  sectionEnvironment: "Omgevingscondities",
+  fieldTemperature: "Temperatuur",
+  fieldHumidity: "Relatieve vochtigheid",
+  fieldPressure: "Luchtdruk",
+  environmentOutOfLimits: "Condities buiten de grenzen — motivering",
+
+  sectionStandards: "Normalen en herleidbaarheid",
+  columnStandard: "Normaal",
+  columnStandardCertificate: "Certificaat",
+  columnTraceability: "Herleidbaarheid",
+  columnValidUntil: "Geldig tot",
+  traceabilityVerified:
+    "De uitgevoerde metingen zijn metrologisch herleidbaar naar het Internationale Stelsel van Eenheden (SI) via de in dit certificaat vermelde normalen, gekalibreerd door geaccrediteerde laboratoria: {laboratories}.",
+  traceabilityProvider: "{name} (accreditatie {number})",
+
+  verificationLabel: "Echtheidscontrole",
+  verificationHint:
+    "Controleer de geldigheid en de inhoud van dit certificaat, en vergelijk het ontvangen bestand met het bestand dat het laboratorium heeft uitgegeven, op:",
+
+  resultsTableBefore: "Resultaten vóór justering",
+  resultsTableAfter: "Resultaten na justering",
+  resultsTableSingle: "Kalibratieresultaten",
+  columnPoint: "Meetpunt",
+  columnReferenceValue: "Conventionele waarde",
+  columnIndication: "Aanwijzing",
+  columnError: "Meetfout",
+  pointFallback: "Meetpunt {n}",
+
+  sectionRepeatability: "Herhaalbaarheid",
+  columnCondition: "Conditie",
+  columnReadingPrefix: "Aflezing ",
+  columnRepeatability: "Herhaalbaarheid",
+  conditionFallback: "Conditie {n}",
+  sectionEccentricity: "Excentriciteit",
+  columnPosition: "Positie",
+  columnBeforeAdjustment: "Vóór justering",
+  columnAfterAdjustment: "Na justering",
+  maxEccentricityPrefix: "Grootste excentriciteitsafwijking: ",
+  eccentricityDiagramLabel: "Positie van de aanwijsinrichting",
+  positionFallback: "Positie {n}",
+
+  sectionUncertainty: "Meetonzekerheid",
+  coverageProbabilityApproximate:
+    "een dekkingswaarschijnlijkheid van ongeveer {percent} %",
+  coverageProbabilityPerPoint:
+    "een voor elk meetpunt in de berekening vastgelegde dekkingswaarschijnlijkheid",
+  coverageNoFactor:
+    "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k die voor elk meetpunt in de resultatentabel is vermeld, overeenkomend met {probability}.",
+  coveragePerPointStudent:
+    "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k die voor elk meetpunt in de resultatentabel is vermeld en die voor een t-verdeling met het in de resultatentabel vermelde effectieve aantal vrijheidsgraden ν(eff) overeenkomt met {probability}.",
+  coveragePerPointNormal:
+    "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k die voor elk meetpunt in de resultatentabel is vermeld en die overeenkomt met {probability}.",
+  coverageNormal:
+    "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k = {k}, die voor een normale verdeling overeenkomt met {probability}.",
+  coverageStudent:
+    "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k = {k}, die voor een t-verdeling overeenkomt met {probability}.",
+  coverageInfiniteDof:
+    "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k = {k}, bij ν(eff) = ∞ effectieve vrijheidsgraden, die voor een normale verdeling overeenkomt met {probability}.",
+  coverageStudentDof:
+    "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k = {k}, die voor een t-verdeling met ν(eff) = {dof} effectieve vrijheidsgraden overeenkomt met {probability}.",
+  coverageStudentPerPointDof:
+    "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k = {k}, die voor een t-verdeling met het voor elk meetpunt in de resultatentabel vermelde effectieve aantal vrijheidsgraden ν(eff) overeenkomt met {probability}.",
+
+  sectionMethodDeviations: "Afwijkingen van de methode",
+  sectionConformity: "Conformiteitsverklaring",
+  fieldConformityVerdict: "Uitkomst",
+  fieldConformityAppliesTo: "Van toepassing op",
+  fieldConformitySpecification: "Specificatie",
+  fieldConformityDecisionRule: "Beslisregel",
+  sectionObservations: "Opmerkingen",
+
+  supersedes: "Dit certificaat vervangt certificaat {original}.",
+  supersedesWithReason:
+    "Dit certificaat vervangt certificaat {original} ({reason}).",
+
+  declarationResultsScope:
+    "De resultaten hebben uitsluitend betrekking op het gekalibreerde object, in de staat en onder de condities waarin het is ontvangen.",
+  declarationReproduction:
+    "Dit certificaat mag uitsluitend in zijn geheel worden gereproduceerd. Gedeeltelijke reproductie vereist de schriftelijke toestemming van het laboratorium.",
+  declarationLegalMetrology:
+    "Dit certificaat vervangt geen keuring, heeft geen geldigheid voor de wettelijke metrologie en geeft geen toestemming voor het gebruik van het meetinstrument in transacties met consumenten.",
+  prescribedTranslation: "Vertaling: {text}",
+  declarationCgcreIlacMra:
+    "De Cgcre heeft de overeenkomst voor wederzijdse erkenning van ILAC (ILAC MRA) ondertekend.",
+  declarationNotAccredited:
+    "De resultaten in dit certificaat vallen niet onder de accreditatie door Cgcre/Inmetro.",
+  declarationNotCoveredBody:
+    "De resultaten in dit certificaat vallen niet onder de accreditatie van het laboratorium ({body}).",
+  declarationNotCovered:
+    "De resultaten in dit certificaat vallen niet onder de accreditatie van het laboratorium.",
+  declarationOutsideScope:
+    "Dit certificaat wordt uitgegeven buiten de accreditatiescope van het laboratorium.",
+  outsideScopePointsNote:
+    "De met * gemarkeerde meetpunten vallen buiten de accreditatiescope van het laboratorium.",
+  accreditationMarkNumberLabel: "Accreditatienr.",
+
+  provenanceEngine: "rekenkern {version}",
+  provenanceMethod: "methode {fingerprint}",
+  provenanceResult: "resultaat {fingerprint}",
+};

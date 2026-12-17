@@ -1,0 +1,148 @@
+import type { CertificateMessages } from "./pt-BR.js";
+
+export const ptPT: CertificateMessages = {
+  documentTitle: "Certificado de Calibração",
+  htmlTitle: "Certificado de Calibração {number}",
+  endOfCertificate: "Fim do certificado",
+  runningHeaderAccredited:
+    "Laboratório de calibração acreditado pela Cgcre segundo a ABNT NBR ISO/IEC 17025, com o número {number}",
+  runningHeaderAccreditedBody:
+    "Laboratório de calibração acreditado segundo a {standard} pelo organismo de acreditação {body}, com o número {number}",
+  runningHeaderAccreditedUnnamedBody:
+    "Laboratório de calibração acreditado segundo a {standard}, com o número {number}",
+  runningFooterPage: "Página {page} de {pages}",
+
+  sectionCustomer: "Cliente",
+  fieldCustomerName: "Denominação social",
+  fieldTaxId: "N.º de identificação fiscal",
+  fieldAddress: "Morada",
+
+  sectionItem: "Item calibrado",
+  fieldDescription: "Descrição",
+  fieldManufacturer: "Fabricante",
+  fieldModel: "Modelo",
+  fieldSerialNumber: "N.º de série",
+  fieldTag: "Identificação",
+  fieldCapacity: "Alcance máximo",
+  fieldDivision: "Divisão",
+  fieldInmetroRegistration: "Registo Inmetro",
+  fieldConditionOnReceipt: "Estado na receção",
+  fieldAccessories: "Acessórios",
+
+  sectionDatesAndPlace: "Datas e local",
+  fieldReceivedAt: "Receção",
+  fieldPerformedAt: "Calibração",
+  fieldIssuedAt: "Emissão",
+  fieldCalibratingBody: "Laboratório de calibração",
+  fieldCalibratingBodyTaxId: "CNPJ do laboratório",
+  fieldCalibratingBodyIdentifier: "{label} do laboratório",
+  fieldCalibratingBodyAddress: "Morada do laboratório",
+  fieldLocation: "Local",
+  placeAndDate: "{place}, {date}",
+
+  sectionMethod: "Método",
+  fieldMethod: "Método",
+  fieldProcedure: "Procedimento",
+  fieldVersion: "Versão",
+  fieldReferences: "Referências",
+
+  sectionEnvironment: "Condições ambientais",
+  fieldTemperature: "Temperatura",
+  fieldHumidity: "Humidade relativa",
+  fieldPressure: "Pressão",
+  environmentOutOfLimits: "Condições fora dos limites — justificação",
+
+  sectionStandards: "Padrões e rastreabilidade",
+  columnStandard: "Padrão",
+  columnStandardCertificate: "Certificado",
+  columnTraceability: "Rastreabilidade",
+  columnValidUntil: "Válido até",
+  traceabilityVerified:
+    "As medições efetuadas são metrologicamente rastreáveis ao Sistema Internacional de Unidades (SI) através dos padrões indicados neste certificado, calibrados por laboratórios acreditados: {laboratories}.",
+  traceabilityProvider: "{name} (acreditação {number})",
+
+  verificationLabel: "Verificação de autenticidade",
+  verificationHint:
+    "Confirme a validade e o conteúdo deste certificado, e compare o ficheiro recebido com o emitido pelo laboratório, em:",
+
+  resultsTableBefore: "Resultados antes do ajuste",
+  resultsTableAfter: "Resultados após o ajuste",
+  resultsTableSingle: "Resultados da calibração",
+  columnPoint: "Ponto",
+  columnReferenceValue: "Valor convencional",
+  columnIndication: "Indicação",
+  columnError: "Erro",
+  pointFallback: "Ponto {n}",
+
+  sectionRepeatability: "Repetibilidade",
+  columnCondition: "Condição",
+  columnReadingPrefix: "Leitura ",
+  columnRepeatability: "Repetibilidade",
+  conditionFallback: "Condição {n}",
+  sectionEccentricity: "Excentricidade",
+  columnPosition: "Posição",
+  columnBeforeAdjustment: "Antes do ajuste",
+  columnAfterAdjustment: "Após o ajuste",
+  maxEccentricityPrefix: "Maior desvio de excentricidade: ",
+  eccentricityDiagramLabel: "Posição do indicador",
+  positionFallback: "Posição {n}",
+
+  sectionUncertainty: "Incerteza de medição",
+  coverageProbabilityApproximate:
+    "uma probabilidade de expansão de aproximadamente {percent} %",
+  coverageProbabilityPerPoint:
+    "uma probabilidade de expansão registada para cada ponto no cálculo",
+  coverageNoFactor:
+    "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k, indicado para cada ponto na tabela de resultados, correspondendo a {probability}.",
+  coveragePerPointStudent:
+    "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k, indicado para cada ponto na tabela de resultados, o qual, para uma distribuição t com os graus de liberdade efetivos ν(eff) indicados na tabela de resultados, corresponde a {probability}.",
+  coveragePerPointNormal:
+    "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k, indicado para cada ponto na tabela de resultados, o qual corresponde a {probability}.",
+  coverageNormal:
+    "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k = {k}, o qual, para uma distribuição normal, corresponde a {probability}.",
+  coverageStudent:
+    "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k = {k}, o qual, para uma distribuição t, corresponde a {probability}.",
+  coverageInfiniteDof:
+    "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k = {k}, com ν(eff) = ∞ graus de liberdade efetivos, o qual, para uma distribuição normal, corresponde a {probability}.",
+  coverageStudentDof:
+    "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k = {k}, o qual, para uma distribuição t com ν(eff) = {dof} graus de liberdade efetivos, corresponde a {probability}.",
+  coverageStudentPerPointDof:
+    "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k = {k}, o qual, para uma distribuição t com os graus de liberdade efetivos ν(eff) indicados para cada ponto na tabela de resultados, corresponde a {probability}.",
+
+  sectionMethodDeviations: "Desvios em relação ao método",
+  sectionConformity: "Declaração de conformidade",
+  fieldConformityVerdict: "Resultado",
+  fieldConformityAppliesTo: "Aplica-se a",
+  fieldConformitySpecification: "Especificação",
+  fieldConformityDecisionRule: "Regra de decisão",
+  sectionObservations: "Observações",
+
+  supersedes: "Este certificado anula e substitui o certificado {original}.",
+  supersedesWithReason:
+    "Este certificado anula e substitui o certificado {original} ({reason}).",
+
+  declarationResultsScope:
+    "Os resultados referem-se exclusivamente ao item calibrado, no estado e nas condições em que foi recebido.",
+  declarationReproduction:
+    "Este certificado só pode ser reproduzido na íntegra. A reprodução parcial depende de autorização escrita do laboratório.",
+  declarationLegalMetrology:
+    "Este certificado não substitui a verificação metrológica, não tem validade para efeitos de controlo metrológico legal e não autoriza a utilização do instrumento em transações com consumidores.",
+  prescribedTranslation: "Tradução para português europeu: {text}",
+  declarationCgcreIlacMra:
+    "A Cgcre é signatária do Acordo de Reconhecimento Mútuo da ILAC (ILAC MRA).",
+  declarationNotAccredited:
+    "Os resultados deste certificado não estão abrangidos pela acreditação Cgcre/Inmetro.",
+  declarationNotCoveredBody:
+    "Os resultados deste certificado não estão abrangidos pela acreditação do laboratório ({body}).",
+  declarationNotCovered:
+    "Os resultados deste certificado não estão abrangidos pela acreditação do laboratório.",
+  declarationOutsideScope:
+    "Este certificado é emitido fora do âmbito da acreditação do laboratório.",
+  outsideScopePointsNote:
+    "Os pontos assinalados com * estão fora do âmbito da acreditação do laboratório.",
+  accreditationMarkNumberLabel: "Acreditação n.º",
+
+  provenanceEngine: "motor de cálculo {version}",
+  provenanceMethod: "método {fingerprint}",
+  provenanceResult: "resultado {fingerprint}",
+};
