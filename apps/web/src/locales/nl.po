@@ -36479,8 +36479,8 @@ msgid "Rótulo da faixa"
 msgstr "Label van het meetbereik"
 
 #: apps/web/src/features/methods/from-template-page.tsx
-msgid "Rótulos dos campos, fórmulas, orçamento de incerteza e seções do método no certificado ficam neste idioma. Depois de criado, o método é do seu laboratório e pode ser editado."
-msgstr "Veldnamen, formules, het onzekerheidsbudget en de secties van de methode op het certificaat staan in deze taal. Na het aanmaken is de methode van uw laboratorium en kunt u haar bewerken."
+msgid "Rótulos dos campos, fórmulas, orçamento de incerteza e conteúdo do certificado do método ficam neste idioma. Depois de criado, o método é do seu laboratório e pode ser editado."
+msgstr "Veldnamen, formules, het onzekerheidsbudget en de certificaatinhoud van de methode staan in deze taal. Na het aanmaken is de methode van uw laboratorium en kunt u haar bewerken."
 
 #: apps/web/src/features/marks/display.ts
 msgid "Roubo registrado"

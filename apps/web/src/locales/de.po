@@ -36479,8 +36479,8 @@ msgid "Rótulo da faixa"
 msgstr "Bezeichnung des Bereichs"
 
 #: apps/web/src/features/methods/from-template-page.tsx
-msgid "Rótulos dos campos, fórmulas, orçamento de incerteza e seções do método no certificado ficam neste idioma. Depois de criado, o método é do seu laboratório e pode ser editado."
-msgstr "Feldbezeichnungen, Formeln, das Messunsicherheitsbudget und die Abschnitte der Methode im Kalibrierschein erscheinen in dieser Sprache. Nach dem Anlegen gehört die Methode Ihrem Labor und kann bearbeitet werden."
+msgid "Rótulos dos campos, fórmulas, orçamento de incerteza e conteúdo do certificado do método ficam neste idioma. Depois de criado, o método é do seu laboratório e pode ser editado."
+msgstr "Feldbezeichnungen, Formeln, das Messunsicherheitsbudget und der Kalibrierschein-Inhalt der Methode erscheinen in dieser Sprache. Nach dem Anlegen gehört die Methode Ihrem Labor und kann bearbeitet werden."
 
 #: apps/web/src/features/marks/display.ts
 msgid "Roubo registrado"

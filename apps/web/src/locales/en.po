@@ -36479,8 +36479,8 @@ msgid "Rótulo da faixa"
 msgstr "Range label"
 
 #: apps/web/src/features/methods/from-template-page.tsx
-msgid "Rótulos dos campos, fórmulas, orçamento de incerteza e seções do método no certificado ficam neste idioma. Depois de criado, o método é do seu laboratório e pode ser editado."
-msgstr "Field labels, formulas, the uncertainty budget and the method’s certificate sections are written in this language. Once created, the method belongs to your laboratory and can be edited."
+msgid "Rótulos dos campos, fórmulas, orçamento de incerteza e conteúdo do certificado do método ficam neste idioma. Depois de criado, o método é do seu laboratório e pode ser editado."
+msgstr "Field labels, formulas, the uncertainty budget and the method’s certificate content are written in this language. Once created, the method belongs to your laboratory and can be edited."
 
 #: apps/web/src/features/marks/display.ts
 msgid "Roubo registrado"
