@@ -136,7 +136,7 @@ export function FieldSection() {
       <CellGroup className="mt-12 sm:mt-16">
         <Cell>
           <figure className="m-0 flex flex-1 flex-col">
-            <CellMedia className="px-5 pt-6 sm:px-10 sm:pt-10">
+            <CellMedia className="px-5 pt-6 sm:px-10 sm:pt-10 lg:h-[392px]">
               <div className="overflow-hidden rounded-xl bg-bg ring-1 ring-line sm:max-lg:mx-auto sm:max-lg:w-[680px] lg:rounded-b-none">
                 <Shot spec={portalShot()} />
               </div>

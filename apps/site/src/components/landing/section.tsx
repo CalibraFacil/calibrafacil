@@ -67,9 +67,11 @@ export function SectionHeading({
         className,
       )}
     >
-      <span className="block">{title}</span>
+      <span className="block [text-wrap:pretty]">{title}</span>
       {continuation ? (
-        <span className="block text-tx-2">{continuation}</span>
+        <span className="block text-tx-2 [text-wrap:pretty]">
+          {continuation}
+        </span>
       ) : null}
     </h2>
   );
