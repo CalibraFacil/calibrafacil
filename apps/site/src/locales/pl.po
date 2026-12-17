@@ -48,6 +48,14 @@ msgid "<0>ν</0>, escala logarítmica"
 msgstr "<0>ν</0>, skala logarytmiczna"
 
 #: apps/site/src/components/landing/shots.ts
+msgid "A caixa de entrada com os avisos não lidos: uma calibração vencida, padrões de referência e instrumentos com a calibração a vencer."
+msgstr "Skrzynka odbiorcza z nieprzeczytanymi powiadomieniami: przeterminowane wzorcowanie oraz wzorce odniesienia i przyrządy, którym zbliża się termin wzorcowania."
+
+#: apps/site/src/components/landing/shots.ts
+msgid "A lista de calibrações filtrada pelo prazo nos próximos 7 dias e agrupada por situação, com as abas por situação, um chip de filtro e as calibrações em revisão, cada uma com o instrumento, o cliente e o prazo."
+msgstr "Lista wzorcowań przefiltrowana do terminów w ciągu najbliższych 7 dni i pogrupowana według statusu, z zakładkami statusów, filtrem i wzorcowaniami w przeglądzie, każde z przyrządem, klientem i terminem."
+
+#: apps/site/src/components/landing/shots.ts
 msgid "A lista de instrumentos no portal do cliente da Laticínios Coxilha Branca Ltda, pela próxima calibração, a começar pelos vencidos: o termômetro LCB-TDG-001, o tacômetro LCB-TAC-001, a balança LCB-BAL-030, os termo-higrômetros LCB-THG-001 e LCB-THG-002 e a balança LCB-BAL-029."
 msgstr "Lista przyrządów w portalu klienta Laticínios Coxilha Branca Ltda, według następnego wzorcowania, zaczynając od tych po terminie: termometr LCB-TDG-001, tachometr LCB-TAC-001, waga LCB-BAL-030, termohigrometry LCB-THG-001 i LCB-THG-002 oraz waga LCB-BAL-029."
 
@@ -66,6 +74,10 @@ msgstr "Strona mówi, czym jest PDF"
 #: apps/site/src/components/landing/shots.ts
 msgid "A página pública de verificação que o QR code do certificado abre: registro encontrado, CAL-2026-0054, emitido pelo Laboratório Modelo, calibração de {date}, com o aviso de que este certificado não tem assinatura digital e o botão para baixar o PDF original; na identificação, a Balança Analítica Ohaus PX224, LCB-BAL-018, a cliente Laticínios Coxilha Branca Ltda, o serviço, a data, o laboratório e o idioma do certificado, português do Brasil (num celular, só o veredito)."
 msgstr "Publiczna strona weryfikacji, którą otwiera kod QR ze świadectwa: znaleziono wpis w rejestrze, CAL-2026-0054, wystawione przez Laboratório Modelo, wzorcowanie z dnia {date}, z informacją, że to świadectwo nie ma podpisu elektronicznego, i przyciskiem pobrania oryginalnego PDF; w identyfikacji: Balança Analítica Ohaus PX224, LCB-BAL-018, klient Laticínios Coxilha Branca Ltda, usługa, data, laboratorium i język świadectwa, portugalski brazylijski (na telefonie tylko werdykt)."
+
+#: apps/site/src/components/landing/shots.ts
+msgid "A paleta de comandos aberta com a busca “E2”: um jogo de pesos padrão, um peso padrão de 1 kg e uma não conformidade, agrupados por módulo."
+msgstr "Paleta poleceń z wyszukiwaniem „E2”: komplet odważników wzorcowych, odważnik wzorcowy 1 kg i niezgodność, pogrupowane według modułu."
 
 #: apps/site/src/components/landing/daily-section.tsx
 msgid "A paleta de comandos busca em todos os módulos e nas configurações, leva a qualquer página e começa um registro novo. Os atalhos de teclado ficam todos numa folha de referência."
@@ -465,6 +477,10 @@ msgstr "Klient sam weryfikuje świadectwo"
 msgid "O fator <0>k</0> vem dos {dof} graus de liberdade efetivos, e <1>{k} × {uc}</1> dá os <2>{expanded} mg</2>. Abaixo, as sete fontes que a compõem."
 msgstr "Współczynnik <0>k</0> wynika z {dof} efektywnych stopni swobody, a <1>{k} × {uc}</1> daje <2>{expanded} mg</2>. Poniżej siedem źródeł, z których się składa."
 
+#: apps/site/src/components/landing/shots.ts
+msgid "O início de uma técnica: as calibrações devolvidas para correção, as vencidas e as com prazo nos próximos 7 dias, cada uma com o prazo e o próximo passo."
+msgstr "Strona startowa technika: wzorcowania zwrócone do poprawy, przeterminowane i z terminem w ciągu najbliższych 7 dni, każde z terminem i kolejnym krokiem."
+
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "O motor refaz cada número"
 msgstr "Silnik odtwarza każdą liczbę"
@@ -484,6 +500,10 @@ msgstr "Zapis wzorcowania CAL-2026-0054 w systemie laboratorium, na etapie świa
 #: apps/site/src/components/landing/lab-section.tsx
 msgid "O sistema do laboratório e o portal do cliente nos quatro idiomas. Cada pessoa escolhe o seu, e o francês é o do Canadá."
 msgstr "System laboratorium i portal klienta w czterech językach. Każdy wybiera swój, a francuski jest kanadyjski."
+
+#: apps/site/src/components/landing/shots.ts
+msgid "O sistema do laboratório, com o menu lateral de Operações aberto."
+msgstr "System laboratorium z otwartym panelem bocznym Operacje."
 
 #: apps/site/src/components/landing/lab-section.tsx
 msgid "O sistema e o portal falam a língua da equipe e do cliente"

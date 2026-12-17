@@ -50,7 +50,55 @@ export function recordShot(): ShotSpec {
 }
 
 export function appShot(): ShotSpec {
-  return { alt: recordShot().alt, desktop: RECORD_VARIANTS.desktop };
+  const shell = t`O sistema do laboratório, com o menu lateral de Operações aberto.`;
+  return {
+    alt: `${shell} ${recordShot().alt}`,
+    desktop: {
+      name: "app",
+      width: 2432,
+      height: 1520,
+      widths: [1216, 2432],
+      sizes: "(min-width: 1280px) 1200px, 1100px",
+    },
+  };
+}
+
+function crop(name: string, width: number, height: number) {
+  return {
+    name,
+    width: width * 2,
+    height: height * 2,
+    widths: [width, width * 2] as const,
+    sizes: `${width}px`,
+  };
+}
+
+export function viewsShot(): ShotSpec {
+  return {
+    alt: t`A lista de calibrações filtrada pelo prazo nos próximos 7 dias e agrupada por situação, com as abas por situação, um chip de filtro e as calibrações em revisão, cada uma com o instrumento, o cliente e o prazo.`,
+    desktop: crop("views", 1080, 446),
+  };
+}
+
+export function homeShot(): ShotSpec {
+  return {
+    alt: t`O início de uma técnica: as calibrações devolvidas para correção, as vencidas e as com prazo nos próximos 7 dias, cada uma com o prazo e o próximo passo.`,
+    desktop: crop("home", 696, 459),
+  };
+}
+
+export function paletteShot(): ShotSpec {
+  return {
+    alt: t`A paleta de comandos aberta com a busca “E2”: um jogo de pesos padrão, um peso padrão de 1 kg e uma não conformidade, agrupados por módulo.`,
+    desktop: crop("palette", 624, 468),
+  };
+}
+
+export function inboxShot(): ShotSpec {
+  return {
+    alt: t`A caixa de entrada com os avisos não lidos: uma calibração vencida, padrões de referência e instrumentos com a calibração a vencer.`,
+    desktop: crop("inbox", 600, 420),
+  };
 }
 
 const RECORD_VARIANTS = {
