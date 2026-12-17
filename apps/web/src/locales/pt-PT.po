@@ -9039,11 +9039,11 @@ msgstr "Carga da equipa"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Carga máxima (Max)"
-msgstr "Carga máxima (Max)"
+msgstr "Capacidade máxima (Max)"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Carga mínima (Min)"
-msgstr "Carga mínima (Min)"
+msgstr "Capacidade mínima (Min)"
 
 #: apps/web/src/features/dashboard/components/workload-card.tsx
 msgid "Carga por técnico"
@@ -27680,7 +27680,7 @@ msgstr "Número de cidadão"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Número de divisões (n)"
-msgstr "Número de divisões (n)"
+msgstr "Número de divisões de verificação (n)"
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número de empresa (Canadá)"

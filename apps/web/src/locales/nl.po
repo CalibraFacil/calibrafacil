@@ -9039,11 +9039,11 @@ msgstr "Werkbelasting van het team"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Carga máxima (Max)"
-msgstr "Maximale belasting (Max)"
+msgstr "Maximaal weegvermogen (Max)"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Carga mínima (Min)"
-msgstr "Minimale belasting (Min)"
+msgstr "Minimaal weegvermogen (Min)"
 
 #: apps/web/src/features/dashboard/components/workload-card.tsx
 msgid "Carga por técnico"
@@ -14539,11 +14539,11 @@ msgstr "Openstaande verschillen"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Divisão de verificação (e)"
-msgstr "Verificatieschaaldeel (e)"
+msgstr "IJkeenheid (e)"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Divisão real (d)"
-msgstr "Werkelijk schaaldeel (d)"
+msgstr "Werkelijke afleeseenheid (d)"
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Divisor"
@@ -27680,7 +27680,7 @@ msgstr "Burgerservicenummer"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Número de divisões (n)"
-msgstr "Aantal schaaldelen (n)"
+msgstr "Aantal ijkeenheden (n)"
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número de empresa (Canadá)"

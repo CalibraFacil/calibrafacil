@@ -9039,11 +9039,11 @@ msgstr "Carga del equipo"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Carga máxima (Max)"
-msgstr "Carga máxima (Max)"
+msgstr "Alcance máximo (Máx)"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Carga mínima (Min)"
-msgstr "Carga mínima (Min)"
+msgstr "Alcance mínimo (Mín)"
 
 #: apps/web/src/features/dashboard/components/workload-card.tsx
 msgid "Carga por técnico"
@@ -14539,11 +14539,11 @@ msgstr "Discrepancias pendientes"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Divisão de verificação (e)"
-msgstr "Escalón de verificación (e)"
+msgstr "División de verificación (e)"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Divisão real (d)"
-msgstr "Escalón real (d)"
+msgstr "División de escala (d)"
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Divisor"
@@ -27680,7 +27680,7 @@ msgstr "Número de ciudadano"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Número de divisões (n)"
-msgstr "Número de escalones (n)"
+msgstr "Número de divisiones de verificación (n)"
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número de empresa (Canadá)"

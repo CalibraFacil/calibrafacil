@@ -14543,7 +14543,7 @@ msgstr "Działka legalizacyjna (e)"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Divisão real (d)"
-msgstr "Działka odczytowa (d)"
+msgstr "Działka elementarna (d)"
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Divisor"
@@ -27680,7 +27680,7 @@ msgstr "Numer obywatela"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Número de divisões (n)"
-msgstr "Liczba działek (n)"
+msgstr "Liczba działek legalizacyjnych (n)"
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número de empresa (Canadá)"
