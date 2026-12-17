@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { Trans } from '@lingui/react/macro'
 import { t } from '@lingui/core/macro'
 import { useState, type ReactNode } from 'react'
@@ -317,7 +318,7 @@ function ConfirmStep({
               <SelectContent>
                 {assetTypes.map((type) => (
                   <SelectItem key={type.id} value={String(type.id)}>
-                    {type.name}
+                    {assetTypeLabel(type.slug, type.name)}
                   </SelectItem>
                 ))}
               </SelectContent>

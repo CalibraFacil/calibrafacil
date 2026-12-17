@@ -1,3 +1,4 @@
+import { assetTypeLabel } from "@calibra-facil/shared/asset-type-catalog";
 import { i18n } from "@lingui/core";
 import type { MessageDescriptor } from "@lingui/core";
 import { msg, t } from "@lingui/core/macro";
@@ -526,7 +527,10 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
           <DetailsSection title={t`Instrumento recebido`}>
             <DetailsList>
               <DetailsItem label={t`Tipo`}>
-                {order.assetSnapshot?.assetType || null}
+                {assetTypeLabel(
+                  order.assetSnapshot?.assetTypeSlug,
+                  order.assetSnapshot?.assetType,
+                ) || null}
               </DetailsItem>
               <DetailsItem label={t`Fabricante`}>
                 {order.assetSnapshot?.manufacturer || null}

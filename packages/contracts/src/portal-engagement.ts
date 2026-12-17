@@ -212,6 +212,7 @@ export const portalRequestDetailSchema = z.object({
       assetManufacturer: nullableString,
       assetModel: nullableString,
       assetTypeName: nullableString,
+      assetTypeSlug: nullableString,
       convertedJobId: nullableNumber,
       convertedJobCode: nullableString,
       convertedJobStatus: nullableString,
@@ -308,6 +309,7 @@ export const portalServiceOrderDetailSchema = z.object({
     .object({
       assetName: nullableString.optional(),
       assetType: nullableString.optional(),
+      assetTypeSlug: nullableString.optional(),
       manufacturer: nullableString.optional(),
       model: nullableString.optional(),
       serialNumber: nullableString.optional(),

@@ -1,3 +1,4 @@
+import { localizeAssetTypeDefinition } from '@calibra-facil/shared/asset-type-catalog'
 import { t } from '@lingui/core/macro'
 import {
   keepPreviousData,
@@ -96,7 +97,9 @@ function toAssetDetail(detail: ContractAssetDetail): AssetDetail {
   )
   return {
     ...detail,
-    assetTypeDefinition: definition.success ? definition.data : null,
+    assetTypeDefinition: definition.success
+      ? localizeAssetTypeDefinition(detail.assetTypeSlug, definition.data)
+      : null,
     baseMeasurementUnit: isMassUnit(detail.baseMeasurementUnit)
       ? detail.baseMeasurementUnit
       : null,

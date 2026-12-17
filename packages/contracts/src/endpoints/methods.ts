@@ -22,6 +22,7 @@ const methodSchema = z.object({
   status: z.string(),
   assetTypeId: nullableNumber,
   assetTypeName: nullableString,
+  assetTypeSlug: nullableString,
   dataFields: z.array(z.unknown()),
   variableBindings: z.array(z.unknown()),
   formulas: z.array(z.unknown()),

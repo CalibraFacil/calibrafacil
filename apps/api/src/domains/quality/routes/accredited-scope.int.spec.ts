@@ -328,6 +328,7 @@ describe("accreditedScopeRouter — real DB + real middleware", () => {
     expect(body.assetTypes).toContainEqual({
       id: typeId,
       name: "Tipo balanca-escopo",
+      slug: "balanca-escopo",
     });
     expect(body.methods).toEqual([
       { rootId: v1, name: "Balanças", version: 2 },

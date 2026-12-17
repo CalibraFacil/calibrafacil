@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
@@ -210,8 +211,13 @@ export function ServiceFormFields({
   formData: ServiceFormData
   errors: Partial<Record<ServiceFormField, string>>
   disabled: boolean
-  methods: Array<{ id: number; name: string; assetTypeName: string | null }>
-  assetTypes: Array<{ id: number; name: string }>
+  methods: Array<{
+    id: number
+    name: string
+    assetTypeName: string | null
+    assetTypeSlug?: string | null
+  }>
+  assetTypes: Array<{ id: number; name: string; slug: string }>
   methodsLoading: boolean
   assetTypesLoading: boolean
   isAssetTypeLocked: boolean
@@ -289,7 +295,10 @@ export function ServiceFormFields({
                         <span className="truncate">{method.name}</span>
                         {method.assetTypeName && (
                           <span className="truncate text-xs text-muted-foreground">
-                            {method.assetTypeName}
+                            {assetTypeLabel(
+                              method.assetTypeSlug,
+                              method.assetTypeName,
+                            )}
                           </span>
                         )}
                       </div>
@@ -340,7 +349,7 @@ export function ServiceFormFields({
                       key={assetType.id}
                       value={String(assetType.id)}
                     >
-                      {assetType.name}
+                      {assetTypeLabel(assetType.slug, assetType.name)}
                     </ComboboxItem>
                   ))}
                 </ComboboxList>

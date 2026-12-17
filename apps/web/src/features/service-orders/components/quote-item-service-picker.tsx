@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { t } from '@lingui/core/macro'
 import { useState } from 'react'
 
@@ -58,7 +59,7 @@ export function QuoteItemServicePicker({
         <ComboboxList>
           {services.map((service) => {
             const subtitle = [
-              service.assetTypeName,
+              assetTypeLabel(service.assetTypeSlug, service.assetTypeName),
               service.price === null
                 ? null
                 : formatMoney(service.price, service.currency),

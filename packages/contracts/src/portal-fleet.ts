@@ -53,6 +53,7 @@ export const portalCalendarResponseSchema = z.object({
       name: z.string(),
       tag: z.string(),
       assetTypeName: z.string(),
+      assetTypeSlug: z.string(),
       nextCalibrationDate: z.string(),
       inLab: z.boolean(),
       customerId: z.number(),

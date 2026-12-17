@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { recordRouteId } from '@/lib/route-identifiers'
 import { plural, t } from '@lingui/core/macro'
 import { type ColumnDef } from '@tanstack/react-table'
@@ -148,7 +149,11 @@ export const methodsColumns: ColumnDef<Method>[] = [
     accessorKey: 'assetTypeName',
     header: () => t`Tipo de instrumento`,
     meta: { truncate: 'sm', empty: () => t`Sem tipo de instrumento` },
-    cell: ({ row }) => row.original.assetTypeName || <EmptyValue />,
+    cell: ({ row }) =>
+      assetTypeLabel(
+        row.original.assetTypeSlug,
+        row.original.assetTypeName,
+      ) || <EmptyValue />,
   },
   {
     accessorKey: 'version',

@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { parseAsInteger, parseAsStringLiteral, useQueryState } from 'nuqs'
 import { UsersIcon } from 'lucide-react'
@@ -382,7 +383,12 @@ export function PersonnelPage() {
                       )}
                       icon={UsersIcon}
                       title={competence.userName}
-                      subtitle={competence.assetTypeName || t`Escopo geral`}
+                      subtitle={
+                        assetTypeLabel(
+                          competence.assetTypeSlug,
+                          competence.assetTypeName,
+                        ) || t`Escopo geral`
+                      }
                       badge={
                         <CompetenceStatusBadge status={competence.status} />
                       }
@@ -496,7 +502,7 @@ function MatrixView({
           <TableHead>{t`Técnico`}</TableHead>
           {data.assetTypes.map((assetType) => (
             <TableHead key={assetType.id} className="min-w-36 text-center">
-              {assetType.name}
+              {assetTypeLabel(assetType.slug, assetType.name)}
             </TableHead>
           ))}
         </TableRow>
@@ -510,7 +516,10 @@ function MatrixView({
             {data.assetTypes.map((assetType) => {
               const competence = getCell(technician.userId, assetType.id)
               const technicianName = technician.userName
-              const assetTypeName = assetType.name
+              const assetTypeName = assetTypeLabel(
+                assetType.slug,
+                assetType.name,
+              )
               const statusLabel = competence
                 ? statusName(competence.status)
                 : ''

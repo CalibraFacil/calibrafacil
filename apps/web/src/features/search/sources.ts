@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { plural, t } from '@lingui/core/macro'
 
 import type { CalibraApiNamespace } from '@calibra-facil/client-runtime'
@@ -234,7 +235,10 @@ const assetsFetcher: SearchFetcher = {
         hits: result.data.map((asset) => ({
           key: `asset:${asset.id}`,
           type: 'asset',
-          title: asset.name || asset.assetTypeName || asset.tag,
+          title:
+            asset.name ||
+            assetTypeLabel(asset.assetTypeSlug, asset.assetTypeName) ||
+            asset.tag,
           code: asset.tag,
           subtitle: joinParts(
             asset.customerName,
@@ -246,7 +250,11 @@ const assetsFetcher: SearchFetcher = {
           status: asset.status,
           codes: [asset.tag],
           keys: [asset.serialNumber],
-          names: [asset.name, asset.assetTypeName],
+          names: [
+            asset.name,
+            asset.assetTypeName,
+            assetTypeLabel(asset.assetTypeSlug, asset.assetTypeName),
+          ],
         })),
       },
     }
@@ -339,7 +347,7 @@ const methodsFetcher: SearchFetcher = {
           title: method.name,
           code: `v${method.version}`,
           subtitle: joinParts(
-            method.assetTypeName,
+            assetTypeLabel(method.assetTypeSlug, method.assetTypeName),
             statusText(METHOD_STATUS, method.status),
           ),
           href: `/dashboard/methods/${recordRouteId(method)}`,
@@ -348,7 +356,11 @@ const methodsFetcher: SearchFetcher = {
           status: method.status,
           codes: [],
           keys: [],
-          names: [method.name, method.assetTypeName ?? ''],
+          names: [
+            method.name,
+            method.assetTypeName ?? '',
+            assetTypeLabel(method.assetTypeSlug, method.assetTypeName) ?? '',
+          ],
         })),
       },
     }

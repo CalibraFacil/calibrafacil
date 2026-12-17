@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { t } from '@lingui/core/macro'
 import { formatNumber } from '@calibra-facil/shared/format'
 import { Link, useNavigate } from '@tanstack/react-router'
@@ -395,7 +396,10 @@ export function NewServiceOrderPage({
   const modKey = isMac ? '⌘' : t`Ctrl`
   const assetDetail = selectedAsset
     ? [
-        selectedAsset.assetTypeName,
+        assetTypeLabel(
+          selectedAsset.assetTypeSlug,
+          selectedAsset.assetTypeName,
+        ),
         selectedAsset.manufacturer,
         selectedAsset.model,
         selectedAsset.serialNumber
@@ -574,7 +578,10 @@ export function NewServiceOrderPage({
                         </span>
                         <span className="text-muted-foreground text-xs">
                           {[
-                            asset.assetTypeName,
+                            assetTypeLabel(
+                              asset.assetTypeSlug,
+                              asset.assetTypeName,
+                            ),
                             asset.manufacturer,
                             asset.model,
                             asset.serialNumber

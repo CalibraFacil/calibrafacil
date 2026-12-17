@@ -45,6 +45,7 @@ const competenceListItemSchema = z.object({
   userName: z.string(),
   assetTypeId: z.number().nullable(),
   assetTypeName: nullableString,
+  assetTypeSlug: nullableString,
   scopeDescription: z.string(),
   status: competenceStatusSchema,
   qualifiedAt: nullableString,
@@ -66,7 +67,9 @@ export const competencesMatrixResponseSchema = z.object({
   technicians: z.array(
     z.object({ userId: z.string(), userName: z.string(), role: z.string() }),
   ),
-  assetTypes: z.array(z.object({ id: z.number(), name: z.string() })),
+  assetTypes: z.array(
+    z.object({ id: z.number(), name: z.string(), slug: z.string() }),
+  ),
   competences: z.array(
     z.object({
       id: z.number(),
@@ -88,6 +91,7 @@ export const competenceDetailSchema = competenceRowSchema
     userName: nullableString,
     userEmail: nullableString,
     assetTypeName: nullableString,
+    assetTypeSlug: nullableString,
     requestedByName: nullableString,
     evaluatedByName: nullableString,
     approvedByName: nullableString,

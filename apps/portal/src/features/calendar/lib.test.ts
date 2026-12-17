@@ -10,6 +10,7 @@ function due(overrides: Partial<CalendarDueAsset>): CalendarDueAsset {
     name: "Balança",
     tag: "EQ-1",
     assetTypeName: "Balança",
+    assetTypeSlug: "balanca",
     nextCalibrationDate: "2026-06-15T12:00:00.000Z",
     inLab: false,
     ...overrides,

@@ -101,6 +101,7 @@ export const assetIntakeMatchSchema = z.object({
   manufacturer: nullableString,
   model: nullableString,
   assetTypeName: z.string(),
+  assetTypeSlug: nullableString,
   status: AssetStatusSchema,
   metrologyRegime: MetrologyRegimeSchema,
   lastCalibrationDate: nullableString,

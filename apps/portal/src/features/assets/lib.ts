@@ -1,3 +1,8 @@
+import {
+  assetTypeFieldLabel,
+  assetTypeOptionLabel,
+  systemAssetTypeFieldLabel,
+} from "@calibra-facil/shared/asset-type-catalog";
 import { i18n } from "@lingui/core";
 import type { MessageDescriptor } from "@lingui/core";
 import { msg, t } from "@lingui/core/macro";
@@ -7,6 +12,7 @@ import {
   formatNumber,
 } from "@calibra-facil/shared/format";
 import { unitKind } from "@calibra-facil/shared/units";
+import { capitalizesNouns } from "@calibra-facil/shared/text";
 import { SPEC_CATALOG, type SpecField } from "./spec-catalog";
 
 const DECIMAL_TEXT = /^-?\d+(\.\d+)?$/;
@@ -71,6 +77,7 @@ export function formatSpecificationValue(
 const KEEP_CAPITAL = new Set(["Inmetro"]);
 
 export function toSentenceCase(label: string): string {
+  if (capitalizesNouns(formatLocale())) return label.trim();
   const parts = label.trim().split(/([\s/:]+)/);
   let first = true;
   return parts
@@ -119,18 +126,37 @@ export function specificationRows(
       specifications,
       source.baseMeasurementUnit,
     );
+    const stored = specifications[key];
     return {
       key,
-      label: field.label
-        ? toSentenceCase(field.label)
-        : formatSpecificationLabel(key),
+      label: specificationLabel(assetTypeSlug, key, field.label),
       value: formatSpecificationValue(
-        specifications[key],
+        typeof stored === "string"
+          ? assetTypeOptionLabel(assetTypeSlug, key, stored.trim())
+          : stored,
         field.unit,
         field.type,
       ),
     };
   });
+}
+
+function specificationLabel(
+  assetTypeSlug: string | null | undefined,
+  key: string,
+  definedLabel: string | undefined,
+): string {
+  const source = systemAssetTypeFieldLabel(assetTypeSlug, key);
+  if (source !== null) {
+    const translated = assetTypeFieldLabel(assetTypeSlug, {
+      key,
+      label: source,
+    });
+    return translated === source ? toSentenceCase(source) : translated;
+  }
+  return definedLabel
+    ? toSentenceCase(definedLabel)
+    : formatSpecificationLabel(key);
 }
 
 function resolveField(
@@ -142,10 +168,7 @@ function resolveField(
 ): RowField {
   const type = defined?.type ?? fallback?.type;
   const known = specificationLabels[key];
-  const label =
-    defined?.label ??
-    (fallback ? i18n._(fallback.label) : undefined) ??
-    (known ? i18n._(known) : undefined);
+  const label = defined?.label ?? (known ? i18n._(known) : undefined);
   if (fallback?.unitFrom) {
     return { label, type, unit: storedUnit(fallback, specifications) };
   }

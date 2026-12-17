@@ -1,3 +1,4 @@
+import { assetTypeLabel } from "@calibra-facil/shared/asset-type-catalog";
 import { i18n } from "@lingui/core";
 import { msg, plural, t } from "@lingui/core/macro";
 import { Link } from "@tanstack/react-router";
@@ -347,7 +348,7 @@ export function CalendarView({
                     <p className="truncate text-sm font-medium">{due.name}</p>
                     <p className="truncate text-xs text-muted-foreground">
                       <span className="font-mono">{due.tag}</span> ·{" "}
-                      {due.assetTypeName}
+                      {assetTypeLabel(due.assetTypeSlug, due.assetTypeName)}
                     </p>
                   </div>
                   <StatusPill tone={status.tone}>{status.label}</StatusPill>

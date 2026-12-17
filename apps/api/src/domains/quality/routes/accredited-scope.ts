@@ -242,7 +242,11 @@ mount(
             asc(accreditedScopeLine.rangeMin),
           ),
         tx
-          .select({ id: assetType.id, name: assetType.name })
+          .select({
+            id: assetType.id,
+            name: assetType.name,
+            slug: assetType.slug,
+          })
           .from(assetType)
           .orderBy(asc(assetType.name)),
         listMethodLineages(tx, memberData.organizationId),

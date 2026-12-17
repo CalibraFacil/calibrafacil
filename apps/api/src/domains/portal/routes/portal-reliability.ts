@@ -86,12 +86,13 @@ mount(
           assetTag: asset.tag,
           assetName: asset.name,
           assetTypeId: asset.assetTypeId,
-          assetTypeName: sql<string>`coalesce(${assetType.name}, 'Sem tipo')`,
+          assetTypeName: assetType.name,
+          assetTypeSlug: assetType.slug,
           metrologyRegime: asset.metrologyRegime,
         })
         .from(calibrationJob)
         .innerJoin(asset, eq(calibrationJob.assetId, asset.id))
-        .leftJoin(assetType, eq(asset.assetTypeId, assetType.id))
+        .innerJoin(assetType, eq(asset.assetTypeId, assetType.id))
         .where(and(...conditions)),
     );
 

@@ -76,6 +76,7 @@ async function getRequestItems(
       assetModel: asset.model,
       assetTypeId: asset.assetTypeId,
       assetTypeName: assetType.name,
+      assetTypeSlug: assetType.slug,
       convertedJobId: calibrationRequestItem.convertedJobId,
       convertedJobPublicId: calibrationJob.publicId,
       convertedJobCode: calibrationJob.jobId,

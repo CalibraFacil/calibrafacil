@@ -330,7 +330,9 @@ export const serviceOrderAssetSnapshot = pgTable(
     photos: jsonb("photos").$type<string[]>().default([]).notNull(),
     specifications: jsonb("specifications").$type<Record<string, unknown>>(),
     displaySpecs:
-      jsonb("display_specs").$type<{ label: string; value: string }[]>(),
+      jsonb("display_specs").$type<
+        { key?: string; label: string; value: string }[]
+      >(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [

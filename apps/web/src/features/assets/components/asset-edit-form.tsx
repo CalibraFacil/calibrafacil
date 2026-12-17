@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { t } from '@lingui/core/macro'
 import { isWeighingScaleAssetType } from '@calibra-facil/shared/mass-units'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -270,7 +271,9 @@ export function AssetEditForm({
           />
           <LockedField
             label={t`Tipo de instrumento`}
-            value={asset.assetTypeName ?? ''}
+            value={
+              assetTypeLabel(asset.assetTypeSlug, asset.assetTypeName) ?? ''
+            }
             hint={t`Não pode ser alterado após o cadastro.`}
           />
           {requiresMassBaseUnit ? (

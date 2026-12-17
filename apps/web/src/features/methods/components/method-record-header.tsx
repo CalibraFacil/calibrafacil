@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { t } from '@lingui/core/macro'
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
@@ -21,7 +22,10 @@ export function MethodRecordHeader({
 }) {
   const identity: Array<{ key: string; node: ReactNode }> = []
   if (method.assetTypeName) {
-    identity.push({ key: 'type', node: method.assetTypeName })
+    identity.push({
+      key: 'type',
+      node: assetTypeLabel(method.assetTypeSlug, method.assetTypeName),
+    })
   }
 
   return (

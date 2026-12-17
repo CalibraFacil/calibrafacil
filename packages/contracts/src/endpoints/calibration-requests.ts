@@ -61,6 +61,7 @@ const calibrationRequestItemSchema = z.object({
   assetModel: nullableString,
   assetTypeId: nullableNumber,
   assetTypeName: nullableString,
+  assetTypeSlug: nullableString,
   convertedJobId: nullableNumber,
   convertedJobPublicId: nullableString,
   convertedJobCode: nullableString,

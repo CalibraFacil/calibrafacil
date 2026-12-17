@@ -23,6 +23,7 @@ export type EnvironmentalLimitRow = z.infer<typeof environmentalLimitRowSchema>;
 
 const environmentalLimitSchema = environmentalLimitRowSchema.extend({
   assetTypeName: nullableString,
+  assetTypeSlug: nullableString,
 });
 export type EnvironmentalLimit = z.infer<typeof environmentalLimitSchema>;
 

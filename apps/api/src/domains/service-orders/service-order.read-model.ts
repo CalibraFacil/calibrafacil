@@ -89,6 +89,7 @@ export async function getServiceOrderDetail(
         string | null
       >`nullif(btrim(${asset.specifications} ->> ${MODEL_APPROVAL_SPEC_KEY}), '')`,
       assetTypeDefinition: assetType.definition,
+      assetTypeSlug: assetType.slug,
       status: serviceOrder.status,
       priority: serviceOrder.priority,
       intakeType: serviceOrder.intakeType,
@@ -358,13 +359,13 @@ export async function getServiceOrderDetail(
     )
     .orderBy(asc(markEntry.performedAt), asc(markEntry.id));
 
-  const { assetTypeDefinition, ...orderFields } = order;
+  const { assetTypeDefinition, assetTypeSlug, ...orderFields } = order;
   return {
     ...orderFields,
     assetTakesModelApproval: takesModelApproval(assetTypeDefinition),
     calibrations,
     statusLabel: SERVICE_ORDER_STATUS.label(order.status),
-    assetSnapshot: snapshot[0] ?? null,
+    assetSnapshot: snapshot[0] ? { ...snapshot[0], assetTypeSlug } : null,
     intakeDocuments,
     tags,
     deliveryDocuments,

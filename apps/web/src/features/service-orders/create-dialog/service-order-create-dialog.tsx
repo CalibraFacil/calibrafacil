@@ -207,6 +207,7 @@ export function ServiceOrderCreateDialog({
         manufacturer: asset.manufacturer,
         model: asset.model,
         assetTypeName: asset.assetTypeName,
+        assetTypeSlug: asset.assetTypeSlug,
         status: asset.status,
         metrologyRegime: asset.metrologyRegime,
         lastCalibrationDate: asset.lastCalibrationDate,

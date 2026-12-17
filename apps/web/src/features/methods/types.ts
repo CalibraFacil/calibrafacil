@@ -27,6 +27,7 @@ export type MethodsListQueryInput = {
 
 export type MethodDetail = MethodData & {
   assetTypeName?: string | null
+  assetTypeSlug?: string | null
   createdByName?: string
   createdAt: string
   technicalReviewedByName?: string | null

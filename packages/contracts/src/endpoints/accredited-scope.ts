@@ -34,6 +34,7 @@ export type AccreditedScopeLine = z.infer<typeof accreditedScopeLineSchema>;
 const scopeAssetTypeOptionSchema = z.object({
   id: z.number(),
   name: z.string(),
+  slug: z.string(),
 });
 
 const scopeMethodOptionSchema = z.object({

@@ -30,6 +30,7 @@ const serviceSchema = serviceRowSchema.extend({
   methodVersion: nullableNumber,
   methodStatus: nullableString,
   assetTypeName: nullableString,
+  assetTypeSlug: nullableString,
 });
 export type ServiceRecord = z.infer<typeof serviceSchema>;
 

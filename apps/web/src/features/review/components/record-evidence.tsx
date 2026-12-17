@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { ChevronRightIcon } from 'lucide-react'
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
@@ -53,7 +54,11 @@ function summaryOf(ref: RecordRef): RecordSummary {
             value: methodRevision(method.version),
             mono: true,
           },
-          { label: t`Tipo de instrumento`, value: method.assetTypeName ?? '—' },
+          {
+            label: t`Tipo de instrumento`,
+            value:
+              assetTypeLabel(method.assetTypeSlug, method.assetTypeName) ?? '—',
+          },
           {
             label: t`Compilado em`,
             value: formatInstant(method.methodCompiledAt ?? null, 'date-time', {
@@ -135,7 +140,11 @@ function summaryOf(ref: RecordRef): RecordSummary {
           { label: t`Pessoa`, value: competence.userName },
           {
             label: t`Tipo de instrumento`,
-            value: competence.assetTypeName ?? '—',
+            value:
+              assetTypeLabel(
+                competence.assetTypeSlug,
+                competence.assetTypeName,
+              ) ?? '—',
           },
           {
             label: t`Solicitada em`,

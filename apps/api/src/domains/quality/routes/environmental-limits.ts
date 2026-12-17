@@ -43,6 +43,7 @@ mount(
           unitId: environmentalLimits.unitId,
           assetTypeId: environmentalLimits.assetTypeId,
           assetTypeName: assetType.name,
+          assetTypeSlug: assetType.slug,
           temperatureMin: environmentalLimits.temperatureMin,
           temperatureMax: environmentalLimits.temperatureMax,
           humidityMin: environmentalLimits.humidityMin,

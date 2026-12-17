@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -496,7 +497,9 @@ function RequestDetailBody({
                 <p className="truncate font-medium text-sm">{item.assetName}</p>
                 <p className="truncate text-muted-foreground text-xs">
                   <span className="font-mono">{item.assetTag}</span>
-                  {item.assetTypeName ? ` · ${item.assetTypeName}` : ''}
+                  {item.assetTypeName
+                    ? ` · ${assetTypeLabel(item.assetTypeSlug, item.assetTypeName)}`
+                    : ''}
                 </p>
               </div>
               {item.convertedJobCode ? (

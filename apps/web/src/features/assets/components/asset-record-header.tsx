@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { useId, type ReactNode } from 'react'
@@ -438,7 +439,7 @@ export function AssetPropertyRows({
         label={t`Tipo`}
         sub={baseUnit ? t`Unidade base ${baseUnit}` : null}
       >
-        {asset.assetTypeName}
+        {assetTypeLabel(asset.assetTypeSlug, asset.assetTypeName)}
       </PropertyRow>
       <PropertyRow
         icon={<FactoryIcon />}

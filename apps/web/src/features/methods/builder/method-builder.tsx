@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { i18n } from '@lingui/core'
 import { msg, plural, t } from '@lingui/core/macro'
 import { useMemo, useRef, useState } from 'react'
@@ -506,7 +507,7 @@ export function MethodBuilder({
                       <SelectItem value="none">{t`Sem vínculo`}</SelectItem>
                       {assetTypesData?.data.map((type) => (
                         <SelectItem key={type.id} value={String(type.id)}>
-                          {type.name}
+                          {assetTypeLabel(type.slug, type.name)}
                         </SelectItem>
                       ))}
                     </SelectContent>

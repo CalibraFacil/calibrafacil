@@ -92,3 +92,8 @@ export {
   type PrivacyDocumentMessages,
   type SubprocessorPurpose,
 } from "./privacy/messages/index.js";
+export {
+  ASSET_TYPE_DOCUMENT_TEXT,
+  documentAssetSpecs,
+  documentAssetTypeName,
+} from "./asset-types/index.js";

@@ -1516,6 +1516,7 @@ describe("desktop hybrid runtime adapter", () => {
         return Response.json({
           ...storedMethod({ id: 1 }),
           assetTypeName: null,
+          assetTypeSlug: null,
           methodEngine: null,
           compiledMethod: null,
           publicationEvidence: null,
@@ -1845,6 +1846,7 @@ describe("environmental limits runtime adapter", () => {
       unitId: 10,
       assetTypeId: null,
       assetTypeName: null,
+      assetTypeSlug: null,
       temperatureMin: 18,
       temperatureMax: 24,
       humidityMin: 40,

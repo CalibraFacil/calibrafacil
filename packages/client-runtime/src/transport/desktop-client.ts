@@ -1077,6 +1077,10 @@ function environmentalLimitFromUnknown(
       typeof Reflect.get(value, "assetTypeName") === "string"
         ? Reflect.get(value, "assetTypeName")
         : null,
+    assetTypeSlug:
+      typeof Reflect.get(value, "assetTypeSlug") === "string"
+        ? Reflect.get(value, "assetTypeSlug")
+        : null,
     temperatureMin: parseNumericValue(Reflect.get(value, "temperatureMin")),
     temperatureMax: parseNumericValue(Reflect.get(value, "temperatureMax")),
     humidityMin: parseNumericValue(Reflect.get(value, "humidityMin")),
