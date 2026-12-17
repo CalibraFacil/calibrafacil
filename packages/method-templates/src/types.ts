@@ -5,6 +5,7 @@ import type {
 } from "@calibra-facil/method-definition";
 import type {
   MethodCertificateContent,
+  MethodTemplateLanguage,
   MethodFormula,
   MethodInputField,
   MethodMeasurementModel,
@@ -67,6 +68,32 @@ export type MetrologyGovernance = {
   reviewStatus: "draft_pending_revalidation";
 };
 
+type JsonRecord = Record<string, unknown>;
+
+export type TemplateTranslation = Readonly<Record<string, string>>;
+
+export type TranslatedLanguage = Exclude<MethodTemplateLanguage, "pt-BR">;
+
+export type TemplateTranslations = Readonly<
+  Record<TranslatedLanguage, TemplateTranslation>
+>;
+
+export type TemplateSource = {
+  name: string;
+  description: string;
+  dataFields: readonly JsonRecord[];
+  formulas: readonly JsonRecord[];
+  measurementModels?: readonly JsonRecord[];
+  certificateContent?: JsonRecord;
+  previewScenarios?: readonly MethodPreviewScenario[];
+  governance?: MetrologyGovernance;
+};
+
+export type TemplateLocalization = {
+  source: TemplateSource;
+  translations: TemplateTranslations;
+};
+
 export type BuildDraftArgs = {
   methodId?: string | number;
   version?: number;
@@ -75,6 +102,9 @@ export type BuildDraftArgs = {
 
 export type TemplateModule = {
   key: TemplateKey;
+  language: MethodTemplateLanguage;
+  inLanguage(language: MethodTemplateLanguage): TemplateModule;
+  localization: TemplateLocalization;
   templateVersion: number;
   discipline: string;
   defaultName: string;

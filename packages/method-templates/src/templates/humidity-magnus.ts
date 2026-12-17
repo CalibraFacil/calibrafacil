@@ -1,21 +1,8 @@
-import type {
-  MethodDraft,
-  MethodPreviewScenario,
-} from "@calibra-facil/method-definition";
-import {
-  MethodCertificateContentSchema,
-  MethodFormulaSchema,
-  MethodInputFieldSchema,
-  MethodMeasurementModelSchema,
-} from "@calibra-facil/schemas";
+import type { MethodPreviewScenario } from "@calibra-facil/method-definition";
 
-import { buildDraftFromProduct } from "../product-to-draft";
-import type {
-  BuildDraftArgs,
-  MetrologyGovernance,
-  TemplateModule,
-  TemplateProductDefinition,
-} from "../types";
+import { defineTemplate } from "../define-template";
+import { humidityMagnusTranslations } from "../translations/humidity-magnus";
+import type { MetrologyGovernance } from "../types";
 
 const METHOD_NAME = "Calibração de Termohigrômetro (UR) por Erro de Indicação";
 const HYGROMETER_ASSET_TYPE_SLUG = "termohigrometro";
@@ -215,39 +202,6 @@ const certificateContent = {
   ],
 };
 
-const humidityProductDefinition: TemplateProductDefinition = {
-  assetTypeSlug: HYGROMETER_ASSET_TYPE_SLUG,
-  name: METHOD_NAME,
-  description: methodDescription,
-  dataFields: MethodInputFieldSchema.array().parse(dataFields),
-  variableBindings: [],
-  formulas: MethodFormulaSchema.array().parse(formulas),
-  measurementModels:
-    MethodMeasurementModelSchema.array().parse(measurementModels),
-  validations: [],
-  uncertaintyParams: [],
-  certificateContent: MethodCertificateContentSchema.parse(certificateContent),
-};
-
-function buildDraft(args: BuildDraftArgs = {}): MethodDraft {
-  return buildDraftFromProduct(
-    {
-      name: METHOD_NAME,
-      description: methodDescription,
-      assetTypeId: HYGROMETER_ASSET_TYPE_SLUG,
-      dataFields,
-      formulas,
-      measurementModels,
-      validations: [],
-      metadata: {
-        validationStatus: "pending_revalidation",
-        source: "method-templates:humidity-magnus",
-      },
-    },
-    args,
-  );
-}
-
 const previewScenarios: readonly MethodPreviewScenario[] = [
   {
     key: "ponto_23C_orvalho12C",
@@ -416,15 +370,22 @@ const governance: MetrologyGovernance = {
   reviewStatus: "draft_pending_revalidation",
 };
 
-export const humidityMagnusTemplate: TemplateModule = {
+export const humidityMagnusTemplate = defineTemplate({
   key: "humidity-magnus",
   templateVersion: 2,
   discipline: "humidity",
-  defaultName: METHOD_NAME,
   defaultAccreditedScope: false,
   citations: ["WMO No. 8 (CIMO Guide) Annex 4.B", "EA-4/02"],
-  buildDraft,
-  productDefinition: humidityProductDefinition,
-  previewScenarios,
-  governance,
-};
+  assetTypeSlug: HYGROMETER_ASSET_TYPE_SLUG,
+  source: {
+    name: METHOD_NAME,
+    description: methodDescription,
+    dataFields,
+    formulas,
+    measurementModels,
+    certificateContent,
+    previewScenarios,
+    governance,
+  },
+  translations: humidityMagnusTranslations,
+});

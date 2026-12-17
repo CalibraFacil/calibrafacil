@@ -1,20 +1,8 @@
-import type {
-  MethodDraft,
-  MethodPreviewScenario,
-} from "@calibra-facil/method-definition";
-import {
-  MethodCertificateContentSchema,
-  MethodInputFieldSchema,
-  MethodMeasurementModelSchema,
-} from "@calibra-facil/schemas";
+import type { MethodPreviewScenario } from "@calibra-facil/method-definition";
 
-import { buildDraftFromProduct } from "../product-to-draft";
-import type {
-  BuildDraftArgs,
-  MetrologyGovernance,
-  TemplateModule,
-  TemplateProductDefinition,
-} from "../types";
+import { defineTemplate } from "../define-template";
+import { volumeGlasswareTranslations } from "../translations/volume-glassware";
+import type { MetrologyGovernance } from "../types";
 
 const METHOD_NAME = "Calibração Gravimétrica de Volume (vidraria)";
 const VOLUME_ASSET_TYPE_SLUG = "pipeta";
@@ -253,39 +241,6 @@ const certificateContent = {
   ],
 };
 
-const volumeProductDefinition: TemplateProductDefinition = {
-  assetTypeSlug: VOLUME_ASSET_TYPE_SLUG,
-  name: METHOD_NAME,
-  description: methodDescription,
-  dataFields: MethodInputFieldSchema.array().parse(dataFields),
-  variableBindings: [],
-  formulas: [],
-  measurementModels:
-    MethodMeasurementModelSchema.array().parse(measurementModels),
-  validations: [],
-  uncertaintyParams: [],
-  certificateContent: MethodCertificateContentSchema.parse(certificateContent),
-};
-
-function buildDraft(args: BuildDraftArgs = {}): MethodDraft {
-  return buildDraftFromProduct(
-    {
-      name: METHOD_NAME,
-      description: methodDescription,
-      assetTypeId: VOLUME_ASSET_TYPE_SLUG,
-      dataFields,
-      formulas: [],
-      measurementModels,
-      validations: [],
-      metadata: {
-        validationStatus: "pending_revalidation",
-        source: "method-templates:volume-glassware",
-      },
-    },
-    args,
-  );
-}
-
 const previewScenarios: readonly MethodPreviewScenario[] = [
   {
     key: "balao_100mL_20C",
@@ -459,15 +414,22 @@ const governance: MetrologyGovernance = {
   reviewStatus: "draft_pending_revalidation",
 };
 
-export const volumeGlasswareTemplate: TemplateModule = {
+export const volumeGlasswareTemplate = defineTemplate({
   key: "volume-glassware",
   templateVersion: 2,
   discipline: "volume",
-  defaultName: METHOD_NAME,
   defaultAccreditedScope: false,
   citations: ["EURAMET cg-19 v4.1", "ISO 4787:2010", "EA-4/02 M:2022"],
-  buildDraft,
-  productDefinition: volumeProductDefinition,
-  previewScenarios,
-  governance,
-};
+  assetTypeSlug: VOLUME_ASSET_TYPE_SLUG,
+  source: {
+    name: METHOD_NAME,
+    description: methodDescription,
+    dataFields,
+    formulas: [],
+    measurementModels,
+    certificateContent,
+    previewScenarios,
+    governance,
+  },
+  translations: volumeGlasswareTranslations,
+});
