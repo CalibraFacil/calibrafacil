@@ -1,70 +1,132 @@
+import { useId } from "react";
 import { i18n, type MessageDescriptor } from "@lingui/core";
-import { msg, t } from "@lingui/core/macro";
+import { msg } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 
+import { homePath } from "@/i18n";
 import {
   CONTRIBUTING_URL,
   DEPLOYMENT_URL,
-  DOCS_URL,
   docsUrl,
   LICENSE_URL,
+  RELEASE_URL,
   REPOSITORY_URL,
   SECURITY_URL,
   VALIDATION_URL,
 } from "@/lib/site";
 
 import { BrandLockup } from "./brand";
-import { LanguageLinks } from "./language-link";
+import { LanguageListItems } from "./language-link";
 import { Container, EXTERNAL } from "./section";
 import { ThemeSwitch } from "./theme-switch";
 
 type FooterLink = {
   label: MessageDescriptor;
-  href: string;
+  href: () => string;
   external?: boolean;
 };
 
-const LINKS: FooterLink[] = [
-  { label: msg`Repositório`, href: REPOSITORY_URL, external: true },
+const LINK =
+  "inline-flex min-h-8 items-center text-sm text-tx-2 transition-colors duration-150 ease-out hover:text-tx pointer-coarse:min-h-11";
+
+const COLUMNS: { title: MessageDescriptor; links: FooterLink[] }[] = [
   {
-    label: msg({ message: "Documentação", context: "footer" }),
-    href: DOCS_URL,
+    title: msg`Produto`,
+    links: [
+      { label: msg`Incerteza`, href: () => `${homePath()}#incerteza` },
+      { label: msg`Certificado`, href: () => `${homePath()}#certificado` },
+      { label: msg`Portal`, href: () => `${homePath()}#portal` },
+      { label: msg`Dia a dia`, href: () => `${homePath()}#dia-a-dia` },
+    ],
   },
-  { label: msg`Hospedagem`, href: DEPLOYMENT_URL, external: true },
-  { label: msg`Dossiês de validação`, href: VALIDATION_URL, external: true },
-  { label: msg`Como contribuir`, href: CONTRIBUTING_URL, external: true },
-  { label: msg`Segurança`, href: SECURITY_URL, external: true },
+  {
+    title: msg`Projeto`,
+    links: [
+      { label: msg`Repositório`, href: () => REPOSITORY_URL, external: true },
+      { label: msg`Notas da versão`, href: () => RELEASE_URL, external: true },
+      {
+        label: msg`Como contribuir`,
+        href: () => CONTRIBUTING_URL,
+        external: true,
+      },
+      { label: msg`Segurança`, href: () => SECURITY_URL, external: true },
+    ],
+  },
+  {
+    title: msg({ message: "Documentação", context: "footer" }),
+    links: [
+      { label: msg`Guia do usuário`, href: docsUrl },
+      { label: msg`Hospedagem`, href: () => DEPLOYMENT_URL, external: true },
+      {
+        label: msg`Dossiês de validação`,
+        href: () => VALIDATION_URL,
+        external: true,
+      },
+    ],
+  },
 ];
 
+function FooterColumn({
+  title,
+  links,
+}: {
+  title: string;
+  links: FooterLink[];
+}) {
+  const id = useId();
+  return (
+    <nav aria-labelledby={id}>
+      <p id={id} className="text-sm font-medium text-tx">
+        {title}
+      </p>
+      <ul className="mt-3 flex flex-col gap-1">
+        {links.map((link) => (
+          <li key={i18n._(link.label)}>
+            <a
+              href={link.href()}
+              {...(link.external ? EXTERNAL : {})}
+              className={LINK}
+            >
+              {i18n._(link.label)}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 export function LandingFooter() {
+  const languagesId = useId();
   return (
     <footer className="border-t border-line">
-      <Container className="py-10 sm:py-12">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
-          <BrandLockup />
-          <nav aria-label={t`Rodapé`} className="lg:flex-1">
-            <ul className="grid grid-cols-2 gap-x-6 sm:flex sm:flex-wrap sm:gap-x-6 lg:justify-center">
-              {LINKS.map((link) => (
-                <li key={link.href}>
-                  <a
-                    href={link.href === DOCS_URL ? docsUrl() : link.href}
-                    {...(link.external ? EXTERNAL : {})}
-                    className="inline-flex min-h-9 items-center text-sm text-tx-2 transition-colors duration-150 ease-out hover:text-tx pointer-coarse:min-h-11"
-                  >
-                    {i18n._(link.label)}
-                  </a>
-                </li>
-              ))}
+      <Container className="pt-14 pb-10 sm:pt-16">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))] lg:px-8">
+          <div className="col-span-2 sm:col-span-4 lg:col-span-1">
+            <BrandLockup />
+          </div>
+          {COLUMNS.map((column) => (
+            <FooterColumn
+              key={i18n._(column.title)}
+              title={i18n._(column.title)}
+              links={column.links}
+            />
+          ))}
+          <div>
+            <p id={languagesId} className="text-sm font-medium text-tx">
+              <Trans>Outros idiomas</Trans>
+            </p>
+            <ul
+              aria-labelledby={languagesId}
+              className="mt-3 flex flex-col gap-1"
+            >
+              <LanguageListItems className={LINK} />
             </ul>
-          </nav>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <LanguageLinks className="min-h-9 text-[0.8125rem] text-tx-2 transition-colors duration-150 ease-out hover:text-tx pointer-coarse:min-h-11" />
-            <ThemeSwitch />
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col gap-1.5 border-t border-line pt-6 text-[0.8125rem] leading-[1.55] text-tx-2 lg:flex-row lg:items-start lg:justify-between lg:gap-10">
-          <div className="space-y-1.5">
+        <div className="mt-14 flex flex-col gap-6 border-t border-line pt-6 text-[0.8125rem] leading-[1.6] text-tx-3 lg:flex-row lg:items-start lg:justify-between lg:gap-10 lg:px-8">
+          <div className="space-y-1">
             <p>
               <Trans>
                 Capturas do laboratório de demonstração, com nomes e dados
@@ -78,20 +140,23 @@ export function LandingFooter() {
                 analytics nem scripts de terceiros.
               </Trans>
             </p>
+            <p>
+              <Trans>
+                Código aberto sob a{" "}
+                <a
+                  href={LICENSE_URL}
+                  {...EXTERNAL}
+                  className="underline decoration-line-2 underline-offset-4 transition-colors duration-150 ease-out hover:text-tx pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+                >
+                  licença MIT
+                </a>
+                .
+              </Trans>
+            </p>
           </div>
-          <p className="shrink-0">
-            <Trans>
-              Código aberto sob a{" "}
-              <a
-                href={LICENSE_URL}
-                {...EXTERNAL}
-                className="underline decoration-line-2 underline-offset-4 transition-colors duration-150 ease-out hover:text-tx pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
-              >
-                licença MIT
-              </a>
-              .
-            </Trans>
-          </p>
+          <div className="shrink-0">
+            <ThemeSwitch />
+          </div>
         </div>
       </Container>
     </footer>

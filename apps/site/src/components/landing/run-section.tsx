@@ -4,9 +4,6 @@ import { msg, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { ArrowUpRightIcon } from "lucide-react";
 
-import { Button } from "@calibra-facil/ui/button";
-import { cn } from "@calibra-facil/ui/utils";
-
 import {
   CODESPACES_URL,
   DEPLOYMENT_URL,
@@ -17,7 +14,14 @@ import {
 
 import { CopyButton } from "./copy-button";
 import { Methods } from "./uncertainty-section";
-import { Container, EXTERNAL, LEDE, PROOF_LINK, reveal } from "./section";
+import {
+  Band,
+  Cell,
+  CellGroup,
+  EXTERNAL,
+  PILL_PRIMARY,
+  SectionHeading,
+} from "./section";
 
 const LOCAL_APP_URL = "http://localhost:5173";
 const LOCAL_INBOX_URL = "http://localhost:8025";
@@ -72,8 +76,8 @@ function afterLines(): string[] {
 function Terminal() {
   const codeRef = useRef<HTMLElement>(null);
   return (
-    <div className="c-term c-frame flex flex-col">
-      <div className="flex items-center justify-between gap-3 border-b border-line py-1.5 pr-1.5 pl-3.5 sm:pl-5">
+    <div className="c-term flex h-full flex-col">
+      <div className="flex items-center justify-between gap-3 border-b border-line py-2 pr-2 pl-5 sm:pl-8">
         <span className="text-[0.8125rem] text-tx-2">
           <Trans>Terminal</Trans>
         </span>
@@ -86,7 +90,7 @@ function Terminal() {
       </div>
       <pre
         tabIndex={0}
-        className="px-3.5 pt-4 pb-3 font-mono text-xs leading-[1.9] whitespace-pre-wrap text-tx [font-variant-ligatures:none] sm:px-5 sm:pt-5 sm:text-sm"
+        className="flex-1 px-5 pt-5 pb-4 font-mono text-xs leading-[1.9] whitespace-pre-wrap text-tx [font-variant-ligatures:none] sm:px-8 sm:pt-6 sm:text-sm"
       >
         <code ref={codeRef}>
           {QUICK_START.split("\n").map((line, index) => (
@@ -105,7 +109,7 @@ function Terminal() {
           ))}
         </code>
       </pre>
-      <p className="overflow-x-auto border-t border-line px-3.5 py-3 font-mono text-xs leading-[1.8] text-tx-2 sm:px-5">
+      <p className="overflow-x-auto border-t border-line px-5 py-4 font-mono text-xs leading-[1.8] text-tx-2 sm:px-8">
         {afterLines().map((line) => (
           <span key={line} className="block whitespace-nowrap">
             {line}
@@ -131,55 +135,55 @@ const LINKS: {
 
 export function RunSection() {
   return (
-    <section id="rodar" aria-labelledby="rodar-title" className="bg-stage">
-      <Container className="py-16 sm:py-24">
-        <div {...reveal()} className="max-w-[46rem]">
-          <h2
-            id="rodar-title"
-            className="text-[clamp(2rem,1.3rem+2.8vw,3.25rem)] leading-[1.06] font-semibold tracking-[-0.032em] text-tx"
-          >
-            <Trans>Seu laboratório, no seu servidor</Trans>
-          </h2>
-          <p className={cn(LEDE, "mt-4")}>
-            <Trans>
-              Código aberto sob a licença MIT. Não há versão hospedada: cinco
-              comandos sobem um laboratório de demonstração com cerca de 80
-              calibrações em todas as etapas, como as desta página.
-            </Trans>
-          </p>
-        </div>
-        <div className="mt-10 grid items-start gap-8 sm:mt-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12">
-          <div {...reveal(1)} className="min-w-0">
-            <Terminal />
-          </div>
-          <div {...reveal(2)} className="min-w-0">
-            <p className="text-sm leading-[1.6] text-tx-2">{requirements()}</p>
-            <div className="mt-6 flex flex-col items-start gap-3">
-              <Button
-                size="xl"
-                className="group rounded-full px-5 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] max-sm:w-full"
-                render={<a href={DEPLOYMENT_URL} {...EXTERNAL} />}
-              >
+    <Band id="rodar" labelledBy="rodar-title">
+      <SectionHeading
+        id="rodar-title"
+        title={<Trans>Seu laboratório, no seu servidor</Trans>}
+        continuation={
+          <Trans>Código aberto sob a licença MIT, sem versão hospedada</Trans>
+        }
+      />
+      <CellGroup
+        columns={2}
+        className="mt-12 sm:mt-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
+      >
+        <Cell className="bg-s1">
+          <Terminal />
+        </Cell>
+        <Cell index={1}>
+          <div className="flex flex-1 flex-col px-5 py-6 sm:px-8 sm:py-8">
+            <p className="text-[0.9375rem] leading-[1.6] text-tx-2">
+              <Trans>
+                Cinco comandos sobem um laboratório de demonstração com cerca de
+                80 calibrações em todas as etapas, como as desta página.
+              </Trans>{" "}
+              {requirements()}
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <a href={DEPLOYMENT_URL} {...EXTERNAL} className={PILL_PRIMARY}>
                 <Trans>Guia de hospedagem</Trans>
-                <ArrowUpRightIcon className="transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </Button>
+                <ArrowUpRightIcon
+                  aria-hidden
+                  className="size-4 transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                />
+              </a>
               {LINKS.map((link) => (
                 <a
                   key={link.href}
                   href={link.href === DOCS_URL ? docsUrl() : link.href}
                   {...(link.external ? EXTERNAL : {})}
-                  className={PROOF_LINK}
+                  className="inline-flex min-h-11 items-center text-[0.9375rem] font-medium text-tx underline decoration-line-2 underline-offset-4 transition-colors duration-150 ease-out hover:decoration-tx sm:min-h-0"
                 >
                   {i18n._(link.label)}
                 </a>
               ))}
             </div>
-            <div className="mt-8 border-t border-line pt-6">
+            <div className="mt-auto border-t border-line pt-6 max-lg:mt-8">
               <Methods />
             </div>
           </div>
-        </div>
-      </Container>
-    </section>
+        </Cell>
+      </CellGroup>
+    </Band>
   );
 }

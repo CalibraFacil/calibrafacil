@@ -2,7 +2,13 @@ import { t } from "@lingui/core/macro";
 
 import { homePath, pageLocale } from "@/i18n";
 
+import { version } from "../../../../package.json";
+
 export const REPOSITORY_URL = "https://github.com/CalibraFacil/calibrafacil";
+
+export const RELEASE = version;
+
+export const RELEASE_URL = `${REPOSITORY_URL}/releases/tag/v${version}`;
 
 const BLOB_URL = `${REPOSITORY_URL}/blob/main`;
 

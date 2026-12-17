@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { i18n, type MessageDescriptor } from "@lingui/core";
 import { msg, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { ArrowUpRightIcon, CheckIcon, type LucideIcon } from "lucide-react";
+import { CheckIcon, type LucideIcon } from "lucide-react";
 
 import {
   LoadCellIcon,
@@ -34,13 +34,12 @@ import {
   truncatedDof,
 } from "./report-format";
 import {
-  Container,
-  EXTERNAL,
-  LEDE,
-  PROOF_LINK,
-  SectionTitle,
-  SubTitle,
-  reveal,
+  Band,
+  Cell,
+  CellCaption,
+  CellGroup,
+  CellMedia,
+  SectionHeading,
 } from "./section";
 
 function resultItems(): {
@@ -174,9 +173,9 @@ const DISTRIBUTIONS: Record<
 function BudgetTable() {
   const { uc, nominal } = BUDGET_POINT;
   return (
-    <div className="c-frame bg-s1">
+    <div>
       <table className="w-full border-collapse text-[0.8125rem] normal-nums sm:text-sm">
-        <caption className="border-b border-line px-4 py-3 text-left text-xs text-tx-2 sm:px-6 sm:text-[0.8125rem]">
+        <caption className="border-b border-line px-5 py-4 text-left text-xs text-tx-2 sm:px-8 sm:text-[0.8125rem]">
           <span className="font-medium text-tx">
             <Trans>Orçamento do ponto de {nominal} g</Trans>
           </span>
@@ -189,7 +188,7 @@ function BudgetTable() {
         </caption>
         <thead>
           <tr className="text-left text-xs text-tx-2">
-            <th scope="col" className="py-2.5 pr-2 pl-4 font-medium sm:pl-6">
+            <th scope="col" className="py-3 pr-2 pl-5 font-medium sm:pl-8">
               <Trans>Componente</Trans>
             </th>
             <th scope="col" className="px-1.5 py-2.5 text-center font-medium">
@@ -212,7 +211,7 @@ function BudgetTable() {
             </th>
             <th
               scope="col"
-              className="py-2.5 pr-4 pl-2 font-medium sm:w-[38%] sm:pr-6"
+              className="py-3 pr-5 pl-2 font-medium sm:w-[38%] sm:pr-8"
             >
               <Trans>Contribuição</Trans>
             </th>
@@ -223,7 +222,7 @@ function BudgetTable() {
             const contribution = share(component, uc);
             return (
               <tr key={component.key} className="border-t border-line">
-                <td className="py-2 pr-2 pl-4 leading-snug text-tx sm:py-3 sm:pl-6">
+                <td className="py-2.5 pr-2 pl-5 leading-snug text-tx sm:py-3 sm:pl-8">
                   {i18n._(component.source)}{" "}
                   <span className="ml-1 text-tx-2 max-sm:hidden">
                     <GumSymbol symbol={component.symbol} />
@@ -260,7 +259,7 @@ function BudgetTable() {
                 <td className={cn(NUMERIC, "px-2 py-2.5 text-right text-tx")}>
                   {fixed(component.u, 3)}
                 </td>
-                <td className="py-2.5 pr-4 pl-2 sm:pr-6">
+                <td className="py-2.5 pr-5 pl-2 sm:pr-8">
                   {component.u === 0 ? (
                     <span className="text-xs text-tx-2">
                       <Trans>zero neste ponto</Trans>
@@ -471,63 +470,12 @@ function Validation() {
   const nominal = BUDGET_POINT.nominal;
   const probability = coverageProbability();
   return (
-    <>
-      <div className="grid gap-10 border-t border-line pt-10 sm:pt-14 lg:grid-cols-2 lg:gap-16">
-        <div {...reveal()} className="min-w-0">
-          <SubTitle>
-            <Trans>O motor refaz cada número</Trans>
-          </SubTitle>
-          <p className="mt-3 max-w-[34rem] text-[0.9375rem] leading-[1.6] text-tx-2">
-            <Trans>
-              Com as entradas guardadas na calibração, o motor {version}, fixado
-              por hash, chega aos mesmos valores, até a última casa.
-            </Trans>
-          </p>
-          <a
-            href={ENGINE_PIN_URL}
-            {...EXTERNAL}
-            className={cn(PROOF_LINK, "mt-3")}
-          >
-            <Trans>O teste que fixa o motor</Trans>
-            <ArrowUpRightIcon
-              aria-hidden
-              className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            />
-          </a>
-        </div>
-        <div {...reveal(1)} className="min-w-0">
-          <SubTitle>
-            <Trans>E confere com a tabela do GUM</Trans>
-          </SubTitle>
-          <p className="mt-3 max-w-[34rem] text-[0.9375rem] leading-[1.6] text-tx-2">
-            <Trans>
-              Os mesmos <i>k</i>, até a terceira casa, de{" "}
-              <span className="whitespace-nowrap">
-                <i>ν</i> = 3
-              </span>{" "}
-              a{" "}
-              <span className="whitespace-nowrap">
-                <i>ν</i> = ∞
-              </span>
-              . A cada versão, o motor também roda os exemplos resolvidos do{" "}
-              <span className="whitespace-nowrap">EA-4/02</span>.
-            </Trans>
-          </p>
-          <a
-            href={DOSSIER_URL}
-            {...EXTERNAL}
-            className={cn(PROOF_LINK, "mt-3")}
-          >
-            <Trans>Dossiê de validação do motor {version}</Trans>
-            <ArrowUpRightIcon
-              aria-hidden
-              className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            />
-          </a>
-        </div>
-      </div>
-      <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-14">
-        <div {...reveal()} className="min-w-0 max-sm:hidden">
+    <CellGroup
+      columns={2}
+      className="mt-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
+    >
+      <Cell className="max-sm:hidden">
+        <CellMedia className="px-5 pt-8 sm:px-8 sm:pt-10">
           <CoverageChart />
           <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-tx-2">
             <span className="inline-flex items-center gap-1.5">
@@ -539,8 +487,19 @@ function Validation() {
               <Trans>Esta calibração, {nominal} g</Trans>
             </span>
           </p>
-        </div>
-        <div {...reveal(1)} className="min-w-0">
+        </CellMedia>
+        <CellCaption
+          lead={<Trans>O motor refaz cada número</Trans>}
+          link={{ href: ENGINE_PIN_URL, label: t`O teste que fixa o motor` }}
+        >
+          <Trans>
+            Com as entradas guardadas na calibração, o motor {version}, fixado
+            por hash, chega aos mesmos valores, até a última casa.
+          </Trans>
+        </CellCaption>
+      </Cell>
+      <Cell index={1}>
+        <CellMedia className="px-5 pt-6 sm:px-8 sm:pt-9">
           <table className="w-full border-collapse text-[0.8125rem] normal-nums">
             <caption className="sr-only">
               <Trans>
@@ -581,7 +540,7 @@ function Validation() {
                   <td className="py-1.5 pl-2 text-right">
                     <CheckIcon
                       aria-hidden
-                      className="ml-auto size-3.5 text-tx-2"
+                      className="ml-auto size-3.5 text-ok"
                     />
                     <span className="sr-only">
                       <Trans>confere</Trans>
@@ -591,9 +550,29 @@ function Validation() {
               ))}
             </tbody>
           </table>
-        </div>
-      </div>
-    </>
+        </CellMedia>
+        <CellCaption
+          lead={<Trans>E confere com a tabela do GUM</Trans>}
+          link={{
+            href: DOSSIER_URL,
+            label: t`Dossiê de validação do motor ${version}`,
+          }}
+        >
+          <Trans>
+            Os mesmos <i>k</i>, até a terceira casa, de{" "}
+            <span className="whitespace-nowrap">
+              <i>ν</i> = 3
+            </span>{" "}
+            a{" "}
+            <span className="whitespace-nowrap">
+              <i>ν</i> = ∞
+            </span>
+            . A cada versão, o motor também roda os exemplos resolvidos do{" "}
+            <span className="whitespace-nowrap">EA-4/02</span>.
+          </Trans>
+        </CellCaption>
+      </Cell>
+    </CellGroup>
   );
 }
 
@@ -668,58 +647,45 @@ export function UncertaintySection() {
   const uc = formatCombinedMg(BUDGET_POINT.uc);
   const expanded = formatUncertaintyMg(BUDGET_POINT.expanded);
   return (
-    <section
-      id="incerteza"
-      aria-labelledby="incerteza-title"
-      className="border-y border-line bg-band"
-    >
-      <Container className="py-16 sm:py-24">
-        <div {...reveal()} className="max-w-[44rem]">
-          <SectionTitle id="incerteza-title">
-            <Trans>O cálculo de incerteza sai pronto</Trans>
-          </SectionTitle>
-          <p className={cn(LEDE, "mt-4")}>
-            <Trans>
-              Nenhuma planilha para montar ou conferir. O sistema calcula a
-              incerteza de cada ponto a partir do método, conforme o GUM, e
-              mostra de onde vem cada parte.
-            </Trans>
-          </p>
-        </div>
+    <Band id="incerteza" labelledBy="incerteza-title">
+      <SectionHeading
+        id="incerteza-title"
+        title={<Trans>O cálculo de incerteza sai pronto</Trans>}
+        continuation={
+          <Trans>Cada ponto segue o GUM e mostra de onde vem cada parte</Trans>
+        }
+      />
 
-        <div
-          {...reveal(1)}
-          className="mt-10 grid gap-6 sm:mt-16 sm:gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-16"
-        >
-          <Result />
-          <div className="max-w-[30rem] text-[0.9375rem] leading-[1.6] text-tx-2 lg:border-l lg:border-line lg:pl-10">
-            <p>
-              <Trans>
-                É a incerteza expandida do ponto de {nominal} g da balança desta
-                página, como o registro e o certificado a escrevem.
-              </Trans>
-            </p>
-            <p className="mt-3 max-sm:hidden">
-              <Trans>
-                O fator <i>k</i> vem dos {dof} graus de liberdade efetivos, e{" "}
-                <span className="whitespace-nowrap">
-                  {k} × {uc}
-                </span>{" "}
-                dá os <span className="whitespace-nowrap">{expanded} mg</span>.
-                Abaixo, as sete fontes que a compõem.
-              </Trans>
-            </p>
+      <CellGroup className="mt-12 sm:mt-16">
+        <Cell>
+          <div className="grid gap-6 px-5 pt-8 pb-8 sm:gap-8 sm:px-8 sm:pt-10 sm:pb-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-16">
+            <Result />
+            <div className="max-w-[30rem] text-[0.9375rem] leading-[1.6] text-tx-2 lg:border-l lg:border-line lg:pl-10">
+              <p>
+                <Trans>
+                  É a incerteza expandida do ponto de {nominal} g da balança
+                  desta página, como o registro e o certificado a escrevem.
+                </Trans>
+              </p>
+              <p className="mt-3 max-sm:hidden">
+                <Trans>
+                  O fator <i>k</i> vem dos {dof} graus de liberdade efetivos, e{" "}
+                  <span className="whitespace-nowrap">
+                    {k} × {uc}
+                  </span>{" "}
+                  dá os <span className="whitespace-nowrap">{expanded} mg</span>
+                  . Abaixo, as sete fontes que a compõem.
+                </Trans>
+              </p>
+            </div>
           </div>
-        </div>
-
-        <div {...reveal(2)} className="mt-10 sm:mt-14">
+        </Cell>
+        <Cell index={1}>
           <BudgetTable />
-        </div>
+        </Cell>
+      </CellGroup>
 
-        <div className="mt-12 sm:mt-16">
-          <Validation />
-        </div>
-      </Container>
-    </section>
+      <Validation />
+    </Band>
   );
 }

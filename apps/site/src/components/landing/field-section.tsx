@@ -2,27 +2,20 @@ import type { ReactNode } from "react";
 import { i18n } from "@lingui/core";
 import { msg, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import {
-  ArrowUpRightIcon,
-  DatabaseIcon,
-  MonitorIcon,
-  WifiOffIcon,
-} from "lucide-react";
-
-import { cn } from "@calibra-facil/ui/utils";
+import { DatabaseIcon, MonitorIcon, WifiOffIcon } from "lucide-react";
 
 import { REPOSITORY_URL } from "@/lib/site";
 
 import { Nowrap } from "./citation";
 import {
-  Container,
-  EXTERNAL,
-  LEDE,
-  PROOF_LINK,
-  SectionTitle,
-  reveal,
+  Band,
+  Cell,
+  CellCaption,
+  CellGroup,
+  CellMedia,
+  SectionHeading,
 } from "./section";
-import { Frame, Shot } from "./shot";
+import { Shot } from "./shot";
 import { portalCertificateShot, portalShot } from "./shots";
 
 const ISOLATION_URL = `${REPOSITORY_URL}/blob/main/docs/architecture/org-bound-db.md`;
@@ -44,42 +37,31 @@ const POLICY = `CREATE POLICY tenant_isolation
     '')::text)`;
 
 function Preview({
-  icon,
-  label,
   description,
   children,
 }: {
-  icon: ReactNode;
-  label: string;
   description: string;
   children: ReactNode;
 }) {
   return (
-    <div role="img" aria-label={description} className="flex h-full flex-col">
-      <p className="flex items-center gap-2 border-b border-line px-4 py-2.5 text-xs font-medium text-tx-2">
-        {icon}
-        {label}
-      </p>
-      <div
-        aria-hidden
-        className="flex flex-1 flex-col justify-center px-4 py-3"
-      >
-        {children}
-      </div>
+    <div
+      role="img"
+      aria-label={description}
+      className="flex h-full flex-col justify-center"
+    >
+      <div aria-hidden>{children}</div>
     </div>
   );
 }
 
 function CertificateVisual() {
   return (
-    <div className="flex h-full flex-col">
+    <div className="overflow-hidden rounded-xl bg-bg ring-1 ring-line">
       <p className="flex items-center gap-2 border-b border-line px-4 py-2.5 text-xs font-medium text-tx-2">
         <MonitorIcon aria-hidden className="size-3.5" />
         <Trans>Portal · Balança Analítica Ohaus PX224</Trans>
       </p>
-      <div className="flex flex-1 items-center overflow-hidden">
-        <Shot spec={portalCertificateShot()} />
-      </div>
+      <Shot spec={portalCertificateShot()} />
     </div>
   );
 }
@@ -90,21 +72,30 @@ function OfflineVisual() {
   const status = i18n._(OFFLINE_STATUS);
   return (
     <Preview
-      icon={<WifiOffIcon className="size-3.5" />}
-      label={t`Desktop · sem conexão`}
       description={t`O aplicativo desktop sem conexão: disponível offline para ${areas}, com o aviso “${status}”`}
     >
-      <ul className="flex flex-wrap gap-1.5">
-        {areaNames.map((area) => (
-          <li
-            key={area}
-            className="rounded-md border border-line-2 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-tx"
-          >
-            {area}
-          </li>
-        ))}
-      </ul>
-      <p className="mt-3 text-xs leading-[1.5] text-tx-2">{status}</p>
+      <div className="overflow-hidden rounded-xl bg-bg ring-1 ring-line">
+        <p className="flex items-center gap-2 border-b border-line px-4 py-2.5 text-xs font-medium text-tx-2">
+          <WifiOffIcon className="size-3.5" />
+          {t`Desktop · sem conexão`}
+        </p>
+        <div className="px-4 py-4">
+          <ul className="flex flex-wrap gap-1.5">
+            {areaNames.map((area) => (
+              <li
+                key={area}
+                className="rounded-md bg-ghost px-2 py-0.5 text-xs font-medium whitespace-nowrap text-tx ring-1 ring-line ring-inset"
+              >
+                {area}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 flex gap-2 text-xs leading-[1.5] text-tx-2">
+            <span className="mt-1 size-1.5 shrink-0 rounded-full bg-warn" />
+            {status}
+          </p>
+        </div>
+      </div>
     </Preview>
   );
 }
@@ -113,123 +104,98 @@ function PolicyVisual() {
   const policy = POLICY.replace(/\s+/g, " ");
   return (
     <Preview
-      icon={<DatabaseIcon className="size-3.5" />}
-      label={t`Banco · política em cada tabela`}
       description={t`A política tenant_isolation, gerada para cada tabela do laboratório; a da tabela calibration_job: ${policy}`}
     >
-      <pre className="overflow-hidden font-mono text-[0.6875rem] leading-[1.6] whitespace-pre text-tx">
-        <code>{POLICY}</code>
-      </pre>
-    </Preview>
-  );
-}
-
-function Card({
-  visual,
-  title,
-  children,
-  index,
-}: {
-  visual: ReactNode;
-  title: string;
-  children: ReactNode;
-  index: number;
-}) {
-  return (
-    <li
-      {...reveal(index)}
-      className="grid content-start gap-4 md:max-lg:grid-cols-[362px_minmax(0,1fr)] md:max-lg:items-center md:max-lg:gap-8 lg:grid-rows-[224px_auto]"
-    >
-      <Frame className="sm:h-[224px]">{visual}</Frame>
-      <div>
-        <h3 className="text-xl leading-[1.25] font-semibold tracking-[-0.018em] text-tx">
-          {title}
-        </h3>
-        <div className="mt-2 text-[0.9375rem] leading-[1.6] text-tx-2">
-          {children}
-        </div>
+      <div className="overflow-hidden rounded-xl bg-bg ring-1 ring-line">
+        <p className="flex items-center gap-2 border-b border-line px-4 py-2.5 text-xs font-medium text-tx-2">
+          <DatabaseIcon className="size-3.5" />
+          {t`Banco · política em cada tabela`}
+        </p>
+        <pre className="overflow-hidden px-4 py-4 font-mono text-[0.6875rem] leading-[1.65] whitespace-pre text-tx">
+          <code>{POLICY}</code>
+        </pre>
       </div>
-    </li>
+    </Preview>
   );
 }
 
 export function FieldSection() {
   return (
-    <section
-      id="portal"
-      aria-labelledby="portal-title"
-      className="border-y border-line bg-band py-16 sm:py-24"
-    >
-      <Container>
-        <div {...reveal()} className="max-w-[44rem]">
-          <SectionTitle id="portal-title">
-            <Trans>O cliente acompanha os próprios instrumentos</Trans>
-          </SectionTitle>
-          <p className={cn(LEDE, "mt-4")}>
-            <Trans>
-              Vencimentos, pedidos e certificados num portal com o domínio do
-              laboratório: menos <Nowrap>e-mail</Nowrap> e telefone para a sua
-              equipe.
-            </Trans>
-          </p>
-        </div>
+    <Band id="portal" labelledBy="portal-title">
+      <SectionHeading
+        id="portal-title"
+        title={<Trans>O cliente acompanha os próprios instrumentos</Trans>}
+        continuation={
+          <Trans>
+            Vencimentos, pedidos e certificados num portal com o domínio do
+            laboratório
+          </Trans>
+        }
+      />
 
-        <figure {...reveal(1)} className="m-0 mt-12 sm:mt-14">
-          <Frame>
-            <Shot
-              spec={portalShot()}
-              className="sm:max-lg:mx-auto sm:max-lg:w-[680px]"
-            />
-          </Frame>
-        </figure>
+      <CellGroup className="mt-12 sm:mt-16">
+        <Cell>
+          <figure className="m-0 flex flex-1 flex-col">
+            <CellMedia className="px-5 pt-6 sm:px-10 sm:pt-10">
+              <div className="overflow-hidden rounded-xl bg-bg ring-1 ring-line sm:max-lg:mx-auto sm:max-lg:w-[680px] lg:rounded-b-none">
+                <Shot spec={portalShot()} />
+              </div>
+            </CellMedia>
+            <figcaption className="contents">
+              <CellCaption lead={<Trans>Os vencimentos primeiro</Trans>}>
+                <Trans>
+                  Menos <Nowrap>e-mail</Nowrap> e telefone para a sua equipe: o
+                  cliente vê o que venceu, pede a calibração e baixa o
+                  certificado.
+                </Trans>
+              </CellCaption>
+            </figcaption>
+          </figure>
+        </Cell>
+      </CellGroup>
 
-        <ul className="mt-12 grid gap-12 sm:mt-14 lg:grid-cols-3 lg:gap-6">
-          <Card
-            index={0}
-            title={t`O cliente baixa os certificados`}
-            visual={<CertificateVisual />}
-          >
+      <CellGroup columns={3} className="mt-4">
+        <Cell>
+          <CellMedia className="flex h-[248px] flex-col justify-center px-5 sm:px-8">
+            <CertificateVisual />
+          </CellMedia>
+          <CellCaption lead={<Trans>O cliente baixa os certificados</Trans>}>
             <Trans>
               Cada instrumento mostra o certificado em vigor, com o PDF e o link
               de verificação para repassar.
             </Trans>
-          </Card>
-          <Card
-            index={1}
-            title={t`O técnico trabalha sem internet`}
-            visual={<OfflineVisual />}
-          >
+          </CellCaption>
+        </Cell>
+        <Cell index={1}>
+          <CellMedia className="flex h-[248px] flex-col justify-center px-5 sm:px-8">
+            <OfflineVisual />
+          </CellMedia>
+          <CellCaption lead={<Trans>O técnico trabalha sem internet</Trans>}>
             <Trans>
               No aplicativo desktop, executa as calibrações atribuídas, abre
               ordens de serviço e cadastra instrumentos. A fila sincroniza ao
               reconectar.
             </Trans>
-          </Card>
-          <Card
-            index={2}
-            title={t`Cada laboratório vê só os seus dados`}
-            visual={<PolicyVisual />}
+          </CellCaption>
+        </Cell>
+        <Cell index={2}>
+          <CellMedia className="flex h-[248px] flex-col justify-center px-5 sm:px-8">
+            <PolicyVisual />
+          </CellMedia>
+          <CellCaption
+            lead={<Trans>Cada laboratório vê só os seus dados</Trans>}
+            link={{
+              href: ISOLATION_URL,
+              label: t`Como o banco isola os laboratórios`,
+            }}
           >
-            <p>
-              <Trans>
-                O próprio banco recusa toda consulta que não informe o
-                laboratório.
-              </Trans>
-            </p>
-            <a
-              href={ISOLATION_URL}
-              {...EXTERNAL}
-              className={cn(PROOF_LINK, "mt-2")}
-            >
-              <Trans>Como o banco isola os laboratórios</Trans>
-              <ArrowUpRightIcon
-                aria-hidden
-                className="size-3.5 text-tx-2 transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              />
-            </a>
-          </Card>
-        </ul>
-      </Container>
-    </section>
+            <Trans>
+              O próprio banco recusa toda consulta que não informe o
+              laboratório.
+            </Trans>
+          </CellCaption>
+        </Cell>
+      </CellGroup>
+    </Band>
   );
 }
