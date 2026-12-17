@@ -631,7 +631,7 @@ function MethodLanguageField({
   return (
     <Field
       label={t`Idioma do método`}
-      description={t`Rótulos dos campos, fórmulas, orçamento de incerteza e seções do método no certificado ficam neste idioma. Depois de criado, o método é do seu laboratório e pode ser editado.`}
+      description={t`Rótulos dos campos, fórmulas, orçamento de incerteza e conteúdo do certificado do método ficam neste idioma. Depois de criado, o método é do seu laboratório e pode ser editado.`}
     >
       <MethodLanguageSelect
         language={language}
