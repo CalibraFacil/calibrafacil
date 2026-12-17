@@ -5,16 +5,21 @@ with Vite and React and prerendered to HTML at build time, with the user documen
 (`apps/docs`) published under `/docs`.
 
 The home page is published in pt-BR at `/`, in English at `/en/`, in Canadian French at `/fr/`
-and in Spanish at `/es/` (see "Languages" below). It follows the "Turno" design (dark graphite with a
-light theme, Schibsted Grotesk and IBM Plex Mono, both self-hosted; depth only from surface steps
-and 1px rules, no background ornaments). In order: the hero with the record of one calibration
-(CAL-2026-0054, the Ohaus PX224 balance LCB-BAL-018 of the story demo seed) as the lab app shows it; the uncertainty budget of one of its points, with the
-engine pin and GUM Table G.2; the certificate beside the public page its QR code opens; the client
-portal with the offline desktop and the database isolation; what a lab in Brazil or abroad sets
-(the four languages, numbers per locale, any accrediting body, currency and time zone, SSO, and the
-Brazil-only ERP integrations, each marked as Brazil's); what everyday work in the lab app
-looks like (`daily-section.tsx`); and how to install and run it, with the
-catalog of method templates.
+and in Spanish at `/es/` (see "Languages" below). Its design: a near-black page (with a light
+theme), Schibsted Grotesk and IBM Plex Mono, both
+self-hosted, hairlines as alpha borders, pill buttons, and no background ornaments. Every section
+opens with one two-tone heading (a white claim, then a short grey phrase) and shows its product in
+joined cells (`CellGroup` in `section.tsx`), each a screenshot cut by the cell edge, ending on a row
+or fading out, with a one-line caption. In order: the hero, with the release notes link and the
+whole lab app (sidebar included) on the record of one calibration (CAL-2026-0054, the Ohaus PX224
+balance LCB-BAL-018 of the story demo seed), with the public verification card over its corner; the
+uncertainty budget of one of its points, with the engine pin and GUM Table G.2; the certificate
+beside the public page its QR code opens; the client portal with the offline desktop and the
+database isolation; what a lab in Brazil or abroad sets, as ruled rows (the four languages, numbers
+per locale, any accrediting body, currency and time zone, SSO, and the Brazil-only ERP integrations,
+each marked as Brazil's); everyday work in the lab app (the calibrations list, a technician's home,
+the command palette and the inbox); how to install and run it, with the catalog of method
+templates; and a closing band.
 
 The product appears as real screenshots of the demo laboratory (see "Screenshots"). The budget, the
 chart and the G.2 table are drawn from the numbers themselves:
