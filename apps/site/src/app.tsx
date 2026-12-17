@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Trans } from "@lingui/react/macro";
 
+import { ClosingSection } from "@/components/landing/closing-section";
 import { CertificateSection } from "@/components/landing/certificate-section";
 import { DailySection } from "@/components/landing/daily-section";
 import { FieldSection } from "@/components/landing/field-section";
@@ -44,6 +45,7 @@ export function HomePage() {
       <LabSection />
       <DailySection />
       <RunSection />
+      <ClosingSection />
     </Layout>
   );
 }

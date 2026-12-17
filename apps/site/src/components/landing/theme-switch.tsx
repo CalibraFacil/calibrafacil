@@ -71,13 +71,13 @@ export function ThemeSwitch() {
 
   return (
     <div className="flex w-fit items-center gap-2.5 self-start lg:self-auto">
-      <span id="tema-da-pagina" className="text-[0.8125rem] text-tx-2">
+      <span id="tema-da-pagina" className="text-[0.8125rem] text-tx-3">
         <Trans>Tema</Trans>
       </span>
       <div
         role="group"
         aria-labelledby="tema-da-pagina"
-        className="inline-flex w-fit rounded-lg border border-line-2 p-0.5"
+        className="inline-flex w-fit rounded-full p-0.5 ring-1 ring-line ring-inset"
       >
         {CHOICES.map((option) => (
           <button
@@ -87,8 +87,8 @@ export function ThemeSwitch() {
             aria-pressed={choice === option.value}
             onClick={() => choose(option.value)}
             className={cn(
-              "inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-tx-2 transition-colors duration-150 ease-out outline-none hover:text-tx focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11",
-              choice === option.value && "bg-s3 text-tx",
+              "inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-tx-2 transition-colors duration-150 ease-out outline-none hover:text-tx focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11",
+              choice === option.value && "bg-ghost-hover text-tx",
             )}
           >
             <option.icon aria-hidden className="size-4" />
