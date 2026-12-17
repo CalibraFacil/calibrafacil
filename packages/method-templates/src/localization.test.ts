@@ -37,6 +37,12 @@ const BRAZILIAN_WORDS =
   /(?:^|[^\p{L}])(umidade|empuxo|tacômetro|termohigrômetro|higrômetro|dinamômetro|registros?|arquivos?|usuári[oa]s?|telas?|você|planilhas?|equipes?|contatos?|econômic\p{L}*|eletrônic\p{L}*|abrangência)(?![\p{L}])/iu;
 const MARKER = "[VERIFICAR]";
 
+const IDENTIFIER = /[\p{L}\p{N}]*_[\p{L}\p{N}_]*/gu;
+
+function prose(text: string): string {
+  return text.split(MARKER).join("").replace(IDENTIFIER, " ");
+}
+
 function digitsOf(text: string): string {
   return [...text.replace(/[^0-9]/g, "")].sort().join("");
 }
@@ -100,7 +106,7 @@ describe.each(LOCALIZATIONS)("%s text", (_key, localization) => {
       it("uses Portugal's words, not Brazil's", () => {
         const brazilian = Object.entries(translation).flatMap(
           ([path, text]) => {
-            const match = BRAZILIAN_WORDS.exec(text);
+            const match = BRAZILIAN_WORDS.exec(prose(text));
             return match ? [`${path}: “${match[1]}” in ${text}`] : [];
           },
         );
@@ -110,10 +116,9 @@ describe.each(LOCALIZATIONS)("%s text", (_key, localization) => {
       it("has no Portuguese left", () => {
         const portuguese = Object.entries(translation).flatMap(
           ([path, text]) => {
-            const withoutMarker = text.split(MARKER).join("");
+            const words = prose(text);
             const match =
-              PORTUGUESE_WORDS.exec(withoutMarker) ??
-              PORTUGUESE_LETTERS.exec(withoutMarker);
+              PORTUGUESE_WORDS.exec(words) ?? PORTUGUESE_LETTERS.exec(words);
             return match ? [`${path}: “${match[0].trim()}” in ${text}`] : [];
           },
         );
