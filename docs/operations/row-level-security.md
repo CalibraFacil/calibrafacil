@@ -142,7 +142,13 @@ check above (the application refuses to run as a role RLS does not bind), not `F
   Supavisor) is fine: `set_config(..., true)` is transaction-local, so the organization lives and dies with
   the transaction and never reaches the next client on the same server connection. A statement outside
   a transaction sets nothing and sees nothing as `calibra_app`; that is deliberate (fail closed).
-  Session pooling is fine too. Do not set `calibra.organization_id` with a plain `SET` or in a role or
+  Session pooling is fine too. The application prepares its statements (one round trip each instead of two)
+  and asks for `plan_cache_mode=force_custom_plan` when it connects, so no query plan is reused. A transaction
+  pooler must be able to keep prepared statements: PgBouncer 1.21 or newer with `max_prepared_statements` set,
+  Neon's pooled endpoint and Supavisor do; behind one that cannot, set `DATABASE_PREPARED_STATEMENTS=false`.
+  A pooler that drops start-up parameters drops that one as well: give it to the role instead
+  (`ALTER ROLE calibra_app SET plan_cache_mode = force_custom_plan`).
+  Do not set `calibra.organization_id` with a plain `SET` or in a role or
   connection default.
 - **Rollback.** `DATABASE_RLS_MODE=shadow` plus `DATABASE_URL` pointing at the owner, then restart. Nothing else
   changes: the policies stay in place and the owner bypasses them. To remove the login for good:

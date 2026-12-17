@@ -1,4 +1,4 @@
-import { choice, defineGroup, example, integer, text } from "../define";
+import { choice, defineGroup, example, flag, integer, text } from "../define";
 import { nodeEnvVar } from "./runtime";
 
 const DEFAULT_POOL_MAX = 5;
@@ -26,6 +26,13 @@ export const databaseGroup = defineGroup({
       min: 1,
       tolerant: true,
       example: example.commented("5"),
+    }),
+    preparedStatements: flag({
+      env: "DATABASE_PREPARED_STATEMENTS",
+      description:
+        "Statements with parameters are prepared once per connection and then sent in one round trip (default true). Only the parsed statement text is kept: the connection sets `plan_cache_mode=force_custom_plan`, so every execution is planned for its own parameters, as an unprepared statement is, and no result is ever kept. Set `false` only behind a transaction pooler that cannot keep prepared statements (PgBouncer before 1.21, or without `max_prepared_statements`): every statement then costs two round trips again.",
+      default: true,
+      example: example.commented("false"),
     }),
     statementTimeoutMs: integer({
       env: "DATABASE_STATEMENT_TIMEOUT_MS",
