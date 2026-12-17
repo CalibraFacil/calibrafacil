@@ -14,7 +14,7 @@ const SQRT6 = Math.sqrt(6);
 
 describe("@calibra-facil/math-engine — GUM known-answer tests (real engine)", () => {
   it("pins the engine version this KAT was validated against", () => {
-    expect(ENGINE_VERSION).toBe("0.6.0");
+    expect(ENGINE_VERSION).toBe("0.7.0");
   });
 
   it("Type A: mean, sample s, standard uncertainty s/√n, dof = n − 1", () => {

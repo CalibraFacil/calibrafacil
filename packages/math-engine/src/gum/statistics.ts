@@ -1,5 +1,6 @@
 import { ERROR_CODES } from "../errors/codes.js";
 import { makeError } from "../errors/errors.js";
+import { exp, log, log1p } from "../numeric/elementary.js";
 import { assertDenseArray, valueKind } from "../validation/shape.js";
 import { correlationMatrixDefect } from "./psd.js";
 
@@ -84,7 +85,7 @@ export function sampleStandardDeviation(values: readonly number[]): number {
   const avg = mean(checked);
   const sumOfSquares = checked.reduce((sum, value, index) => {
     const difference = assertFiniteStatisticResult(value - avg, `values[${index}]-mean`);
-    const square = assertFiniteStatisticResult(difference ** 2, `values[${index}].squaredDifference`);
+    const square = assertFiniteStatisticResult(difference * difference, `values[${index}].squaredDifference`);
     return assertFiniteStatisticResult(sum + square, "sampleStandardDeviation.sumOfSquares");
   }, 0);
   const variance = assertFiniteStatisticResult(sumOfSquares / (checked.length - 1), "sampleStandardDeviation.variance");
@@ -119,7 +120,7 @@ function erfSeries(x: number): number {
     if (next === sum) break;
     sum = next;
   }
-  return (2 / SQRT_PI) * Math.exp(-x * x) * sum;
+  return (2 / SQRT_PI) * exp(-x * x) * sum;
 }
 
 /**
@@ -139,7 +140,7 @@ function erfcContinuedFraction(x: number): number {
     fraction *= delta;
     if (Math.abs(delta - 1) <= Number.EPSILON) break;
   }
-  return Math.exp(-x * x) / (SQRT_PI * fraction);
+  return exp(-x * x) / (SQRT_PI * fraction);
 }
 
 function erfcUnchecked(x: number): number {
@@ -187,7 +188,7 @@ function acklamLowerQuantile(probability: number): number {
   ] as const;
 
   if (probability < 0.02425) {
-    const q = Math.sqrt(-2 * Math.log(probability));
+    const q = Math.sqrt(-2 * log(probability));
     return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
       ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
   }
@@ -206,7 +207,7 @@ function normalLowerQuantile(probability: number): number {
   const x = acklamLowerQuantile(probability);
   if (probability < NORMAL_QUANTILE_REFINEMENT_FROM) return x;
   const error = standardNormalCdf(x) - probability;
-  const step = error * SQRT_TWO_PI * Math.exp((x * x) / 2);
+  const step = error * SQRT_TWO_PI * exp((x * x) / 2);
   return x - step / (1 + (x * step) / 2);
 }
 
@@ -224,7 +225,10 @@ export function logGamma(z: number): number {
     throw makeError(ERROR_CODES.INVALID_STATISTIC_INPUT, "logGamma currently supports positive finite arguments only.", { path: "z", value });
   }
   if (value < 0.5) {
-    return assertFiniteStatisticResult(Math.log(Math.PI) - Math.log(Math.sin(Math.PI * value)) - logGamma(1 - value), "logGamma");
+    // Γ(z) = Γ(z + 1)/z. Up to 0.6.0 this was the reflection formula, which
+    // needs a sine: the recurrence keeps ln Γ on operations every runtime
+    // rounds the same way.
+    return assertFiniteStatisticResult(logGamma(value + 1) - log(value), "logGamma");
   }
   let x = 0.99999999999980993;
   const adjusted = value - 1;
@@ -232,7 +236,7 @@ export function logGamma(z: number): number {
     x += (LANCZOS_COEFFICIENTS[i] as number) / (adjusted + i + 1);
   }
   const t = adjusted + LANCZOS_COEFFICIENTS.length - 0.5;
-  return assertFiniteStatisticResult(0.5 * Math.log(2 * Math.PI) + (adjusted + 0.5) * Math.log(t) - t + Math.log(x), "logGamma");
+  return assertFiniteStatisticResult(0.5 * log(2 * Math.PI) + (adjusted + 0.5) * log(t) - t + log(x), "logGamma");
 }
 
 // The continued fraction of the incomplete beta function converges in about
@@ -307,8 +311,8 @@ function logBeta(a: number, b: number): number {
   if (large < STIRLING_SERIES_FROM) return logGamma(a) + logGamma(b) - logGamma(a + b);
   const sum = large + small;
   return logGamma(small)
-    - (large - 0.5) * Math.log1p(small / large)
-    - small * Math.log(sum)
+    - (large - 0.5) * log1p(small / large)
+    - small * log(sum)
     + small
     + stirlingCorrection(large)
     - stirlingCorrection(sum);
@@ -320,7 +324,7 @@ function logBeta(a: number, b: number): number {
  * in y, and an x too small for a double still has a usable logarithm.
  */
 function regularizedIncompleteBetaCore(x: number, y: number, logX: number, logY: number, a: number, b: number): number {
-  const bt = Math.exp(a * logX + b * logY - logBeta(a, b));
+  const bt = exp(a * logX + b * logY - logBeta(a, b));
   const value = x < (a + 1) / (a + b + 2)
     ? bt * betaContinuedFraction(x, a, b) / a
     : 1 - bt * betaContinuedFraction(y, b, a) / b;
@@ -336,8 +340,8 @@ function regularizedIncompleteBetaCore(x: number, y: number, logX: number, logY:
 function regularizedIncompleteBetaWithComplement(x: number, y: number, a: number, b: number): number {
   if (x === 0) return 0;
   if (y === 0) return 1;
-  const logX = x > 0.5 ? Math.log1p(-y) : Math.log(x);
-  const logY = y > 0.5 ? Math.log1p(-x) : Math.log(y);
+  const logX = x > 0.5 ? log1p(-y) : log(x);
+  const logY = y > 0.5 ? log1p(-x) : log(y);
   return regularizedIncompleteBetaCore(x, y, logX, logY, a, b);
 }
 
@@ -404,8 +408,8 @@ function studentTUpperTail(absT: number, degreesOfFreedom: number): number {
     const x = degreesOfFreedom / denominator;
     if (x > 0) return 0.5 * regularizedIncompleteBetaWithComplement(x, tSquared / denominator, a, 0.5);
   }
-  const logX = Math.log(degreesOfFreedom) - 2 * Math.log(absT);
-  return 0.5 * regularizedIncompleteBetaCore(Math.exp(logX), 1, logX, 0, a, 0.5);
+  const logX = log(degreesOfFreedom) - 2 * log(absT);
+  return 0.5 * regularizedIncompleteBetaCore(exp(logX), 1, logX, 0, a, 0.5);
 }
 
 export function studentTCdf(t: number, degreesOfFreedom: number): number {

@@ -115,6 +115,63 @@ function assertWithinMagnitude(numerator: bigint, denominator: bigint): void {
   }
 }
 
+// The size cap bounds one value, not a calculation: exact arithmetic reduces
+// every result by a gcd whose cost grows with the square of the operand size,
+// and a formula inside every other limit could ask for a great many of them. A
+// product of 150 quantities of 24 digits, as a measurement model, took 80 s of
+// one core, and a continued fraction 60 levels deep 27 s (review): on a server
+// that is every other request waiting. Each public calculation therefore runs
+// on a budget of work, charged as every exact value is built: one unit, plus
+// the square of its size in bits over 2^16 once either part passes 256 bits.
+// The count depends on the operands alone, never on the clock, so a
+// calculation is accepted or refused identically on every machine and runtime.
+// Measured, a unit is 0.5 to 3.5 µs: the budget is one to two seconds of work.
+// The five golden models spend 35 to 76 units each, a sum of 250 quantities
+// 2 757, a Type A evaluation five for each observation.
+const MAX_ARITHMETIC_WORK = 1 << 19;
+const UNIT_COST_BELOW = 1n << 256n;
+const WORK_UNIT_BITS_SQUARED = 1 << 16;
+
+interface ArithmeticBudget {
+  remaining: number;
+}
+
+let activeBudget: ArithmeticBudget | null = null;
+
+/**
+ * Run one public calculation on a fresh work budget. A calculation started
+ * inside another shares the outer one, so the bound holds for the whole call.
+ */
+export function withArithmeticBudget<T>(run: () => T): T {
+  if (activeBudget !== null) return run();
+  activeBudget = { remaining: MAX_ARITHMETIC_WORK };
+  try {
+    return run();
+  } finally {
+    activeBudget = null;
+  }
+}
+
+function chargeArithmeticWork(budget: ArithmeticBudget, numerator: bigint, denominator: bigint): void {
+  let cost = 1;
+  if (absBigInt(numerator) >= UNIT_COST_BELOW || absBigInt(denominator) >= UNIT_COST_BELOW) {
+    const bits = bitLength(numerator) + bitLength(denominator);
+    cost += Math.floor((bits * bits) / WORK_UNIT_BITS_SQUARED);
+  }
+  budget.remaining -= cost;
+  if (budget.remaining < 0) {
+    throw makeError(
+      ERROR_CODES.ARITHMETIC_WORK_EXCEEDED,
+      "The calculation needs more exact arithmetic than one evaluation is allowed.",
+      {
+        maxArithmeticWork: MAX_ARITHMETIC_WORK,
+        suggestedRemediation:
+          "Reduce the number of terms, the number of digits of the inputs, or the depth of divisions and powers; split the model into intermediate results.",
+      },
+    );
+  }
+}
+
 const DOUBLE_BITS = new DataView(new ArrayBuffer(8));
 
 /**
@@ -339,6 +396,7 @@ export class DeterministicDecimal {
         "Decimal denominator cannot be zero.",
       );
     }
+    if (activeBudget !== null) chargeArithmeticWork(activeBudget, numerator, denominator);
     const sign = denominator < 0n ? -1n : 1n;
     const n = numerator * sign;
     const d = denominator * sign;

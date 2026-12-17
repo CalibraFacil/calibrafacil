@@ -91,6 +91,21 @@ hipótese de diferenciabilidade da propagação de primeira ordem. O motor recus
 menos que todas as grandezas tenham coeficiente explícito e o modelo declare que aceita essa
 configuração.
 
+A propagação de primeira ordem só vale onde o modelo é aproximadamente linear no alcance das
+incertezas. Em $y = x^2$ com $x = 0$ e $u(x) = 0{,}1$, o coeficiente é zero e $u_c = 0$, embora
+$y$ se disperse com desvio padrão $\sqrt{2}\,u^2 = 0{,}014$. O motor avalia o modelo em cada
+estimativa $\pm u(x)$, e em cada par de grandezas, para estimar o termo de segunda ordem da nota
+do item 5.1.2 da JCGM 100. O resultado não muda; ele ganha um aviso:
+
+- `LINEARIZATION_SECOND_ORDER_SIGNIFICANT`, com a incerteza de primeira ordem e a estimativa do
+  termo de segunda ordem, quando desprezá-lo subestima $u_c$ em mais de 5 %;
+- `LINEARIZATION_INTERVAL_OUTSIDE_DOMAIN`, quando o modelo não pode ser avaliado numa
+  estimativa $\pm u(x)$ (por exemplo, $\sqrt{x}$ com $x = 0{,}01$ e $u(x) = 0{,}02$).
+
+Com um desses avisos, avalie o modelo por outro método (veja as limitações abaixo). A ausência
+do aviso não prova que o modelo é linear: a verificação é uma estimativa em dupla precisão, que
+supõe grandezas independentes.
+
 ### Incerteza combinada
 
 $$
@@ -213,10 +228,18 @@ resultado. O certificado imprime os três no rodapé ("motor ...", "método ..."
 ..."). Isso permite refazer o cálculo de uma calibração e ligá-lo ao dossiê da versão do motor
 (veja [Rastreabilidade metrológica](../conceitos/rastreabilidade.mdx)).
 
-A aritmética decimal exata é reproduzível bit a bit em qualquer ambiente. As funções
-transcendentais e o quantil t dependem da implementação de `Math` do JavaScript, então o último
-algarismo de uma fórmula que as usa pode variar entre motores JavaScript diferentes: o
-resultado é determinístico em cada ambiente.
+A aritmética decimal exata, a raiz quadrada, `exp`, `log`, `log10` e os quantis da normal e da
+t de Student dão o mesmo resultado, bit a bit, em qualquer ambiente: o servidor, o aplicativo de
+desktop e o navegador chegam ao mesmo $k$, ao mesmo $U$ e ao mesmo fingerprint. As funções
+`sin`, `cos`, `tan`, `asin`, `acos`, `atan` e a potência de expoente não inteiro dependem da
+implementação de `Math` do JavaScript, então o último algarismo de uma fórmula que as usa pode
+variar entre motores JavaScript diferentes: para elas, o resultado é determinístico em cada
+ambiente.
+
+Um cálculo tem um limite de trabalho de aritmética exata. Modelos comuns usam uma fração mínima
+dele; um produto de dezenas de grandezas com mais de vinte algarismos cada, por exemplo, é
+recusado com `ERR_ARITHMETIC_WORK_EXCEEDED` em vez de ocupar o servidor por minutos. Um modelo
+declara no máximo 256 grandezas.
 
 ## Unidades
 
@@ -228,6 +251,7 @@ das unidades é feita antes, pelo compilador do método, a cada salvamento e na 
 
 1. **Propagação de primeira ordem.** Modelos fortemente não lineares em torno do ponto de
    operação podem exigir o método de Monte Carlo (GUM Suplemento 1), que o motor não implementa.
+   O motor avisa quando o termo de segunda ordem é significativo, mas não o soma a $u_c$.
 2. **Saídas não gaussianas.** O motor deriva $k$ da distribuição t, ou usa um $k$ fixado. Ele
    não faz a convolução de distribuições dominantes dos exemplos S9 a S11 da EA-4/02 (resultado
    retangular ou trapezoidal); nesses casos, o laboratório fixa $k$, como faz o modelo de

@@ -88,6 +88,22 @@ Non-smooth functions (`abs`, `floor`, `ceil`, `round`, `min`, `max`, `if_zero`) 
 differentiability that first-order propagation assumes. The engine refuses the model unless
 every quantity has an explicit coefficient and the model declares that it accepts this setup.
 
+First-order propagation only holds where the model is close to linear over the reach of the
+uncertainties. For $y = x^2$ at $x = 0$ with $u(x) = 0.1$, the coefficient is zero and
+$u_c = 0$, though $y$ spreads with a standard deviation of $\sqrt{2}\,u^2 = 0.014$. The engine
+evaluates the model at each estimate $\pm u(x)$, and for each pair of quantities, to estimate
+the second-order term of the note to JCGM 100, 5.1.2. The result does not change; it gets a
+warning:
+
+- `LINEARIZATION_SECOND_ORDER_SIGNIFICANT`, with the first-order uncertainty and the estimate of
+  the second-order term, when leaving it out understates $u_c$ by more than 5 %;
+- `LINEARIZATION_INTERVAL_OUTSIDE_DOMAIN`, when the model cannot be evaluated at an estimate
+  $\pm u(x)$ (for example $\sqrt{x}$ at $x = 0.01$ with $u(x) = 0.02$).
+
+With either warning, evaluate the model by another method (see the limitations below). No
+warning does not prove the model linear: the check is an estimate in double precision that
+assumes independent quantities.
+
 ### Combined uncertainty
 
 $$
@@ -210,9 +226,17 @@ and the result fingerprint. The certificate prints all three in its footer ("mot
 tie it to the dossier of the engine version (see
 [Metrological traceability](../conceitos/rastreabilidade.mdx)).
 
-Exact decimal arithmetic is reproducible bit for bit anywhere. Transcendental functions and the
-t quantile depend on JavaScript's `Math` implementation, so the last digit of a formula that uses
-them can differ between JavaScript engines: the result is deterministic within each runtime.
+Exact decimal arithmetic, the square root, `exp`, `log`, `log10` and the quantiles of the normal
+and Student's t distributions give the same result, bit for bit, anywhere: the server, the
+desktop app and the browser reach the same $k$, the same $U$ and the same fingerprint. `sin`,
+`cos`, `tan`, `asin`, `acos`, `atan` and a power with a non-integer exponent depend on
+JavaScript's `Math` implementation, so the last digit of a formula that uses them can differ
+between JavaScript engines: for those, the result is deterministic within each runtime.
+
+A calculation has a limit on its exact-arithmetic work. Ordinary models use a tiny fraction of
+it; a product of dozens of quantities with more than twenty digits each, for example, is refused
+with `ERR_ARITHMETIC_WORK_EXCEEDED` instead of holding the server for minutes. A model declares
+at most 256 quantities.
 
 ## Units
 
@@ -223,7 +247,8 @@ earlier, by the method compiler, on every save and at approval (see
 ## Declared limitations
 
 1. **First-order propagation.** Strongly non-linear models around the operating point may need
-   the Monte Carlo method (GUM Supplement 1), which the engine does not implement.
+   the Monte Carlo method (GUM Supplement 1), which the engine does not implement. The engine
+   warns when the second-order term is significant, but does not add it to $u_c$.
 2. **Non-Gaussian outputs.** The engine derives $k$ from the t distribution, or uses a fixed
    $k$. It does not convolve dominant distributions as in EA-4/02 examples S9 to S11
    (rectangular or trapezoidal result); in those cases the lab fixes $k$, as the catalogue's

@@ -1,7 +1,7 @@
 import { ERROR_CODES } from "../errors/codes.js";
 import { makeError } from "../errors/errors.js";
 import { NumberBackend } from "../numeric/backend.js";
-import { DeterministicDecimal } from "../numeric/decimal.js";
+import { DeterministicDecimal, withArithmeticBudget } from "../numeric/decimal.js";
 import type { NumericInput } from "../numeric/types.js";
 import { assertAllowedKeys, assertDenseArray, assertNoDangerousKeys, assertPlainRecord, hasOwn, valueKind } from "../validation/shape.js";
 
@@ -86,6 +86,10 @@ export function normalizeNumericValidationOptions(options: unknown = {}): Normal
 }
 
 export function typeAFromRepeatedObservations(observations: readonly NumericInput[], options: NumericValidationOptionSubset = {}): TypeAUncertaintyResult {
+  return withArithmeticBudget(() => typeAWithinBudget(observations, options));
+}
+
+function typeAWithinBudget(observations: readonly NumericInput[], options: NumericValidationOptionSubset): TypeAUncertaintyResult {
   if (!Array.isArray(observations)) {
     throw makeError(ERROR_CODES.INVALID_INPUT_SHAPE, "Type A observations must be an array.", { path: "observations", valueType: valueKind(observations) });
   }
