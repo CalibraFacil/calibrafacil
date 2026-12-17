@@ -97,7 +97,7 @@ export function paletteShot(): ShotSpec {
 
 export function inboxShot(): ShotSpec {
   return {
-    alt: t`A caixa de entrada com os avisos não lidos: uma calibração vencida, padrões de referência e instrumentos com a calibração a vencer.`,
+    alt: t`A caixa de entrada com os avisos não lidos: calibrações enviadas para revisão, novas solicitações de calibração e não conformidades registradas.`,
     desktop: crop("inbox", 600, 420),
   };
 }
@@ -159,8 +159,8 @@ const PORTAL_VARIANTS = {
   },
 } satisfies Omit<ShotSpec, "alt">;
 
-const CALIBRATED_ON = "2026-12-09";
-const ISSUED_ON = "2026-12-09";
+const CALIBRATED_ON = "2026-12-10";
+const ISSUED_ON = "2026-12-10";
 
 export function verificationShot(): ShotSpec {
   const date = day(CALIBRATED_ON);
@@ -233,7 +233,7 @@ const PHONE_SHEET_SIZES = "calc(100vw - 64px)";
 
 export function certificatePage(): ShotSpec {
   const date = day(CALIBRATED_ON);
-  const validUntil = day("2027-08-20");
+  const validUntil = day("2027-08-21");
   const temperature = 22;
   const humidity = percent("53");
   const results = certificateResults()
@@ -242,7 +242,7 @@ export function certificatePage(): ShotSpec {
     })
     .join("; ");
   return {
-    alt: t`A primeira página do certificado CAL-2026-0054, do título aos resultados: cliente Laticínios Coxilha Branca Ltda; item Balança Analítica Ohaus PX224, série GKKN33BSA, identificação LCB-BAL-018; calibração em ${date} no Laboratório Modelo; método de calibração de instrumento de pesagem não automático por erro de indicação (EURAMET cg-18); ambiente a ${temperature} °C e ${humidity}; o jogo de pesos padrão E2, certificado LRM-0412/26, válido até ${validUntil}; o QR code da verificação de autenticidade, com o endereço portal.laboratorio-modelo.example/v/eb040f59-703c-4d7e-a0d6-83b800162d9d; e a seção 7, resultados da calibração em gramas: ${results}.`,
+    alt: t`A primeira página do certificado CAL-2026-0054, do título aos resultados: cliente Laticínios Coxilha Branca Ltda; item Balança Analítica Ohaus PX224, série GKKN33BSA, identificação LCB-BAL-018; calibração em ${date} no Laboratório Modelo; método de calibração de instrumento de pesagem não automático por erro de indicação (EURAMET cg-18); ambiente a ${temperature} °C e ${humidity}; o jogo de pesos padrão E2, certificado LRM-0412/26, válido até ${validUntil}; o QR code da verificação de autenticidade, com o endereço portal.laboratorio-modelo.example/v/7854d0db-a545-4ac0-b924-5ecf9446aa24; e a seção 7, resultados da calibração em gramas: ${results}.`,
     ...CERTIFICATE_PAGE_VARIANTS,
   };
 }

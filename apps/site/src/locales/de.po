@@ -48,8 +48,8 @@ msgid "<0>ν</0>, escala logarítmica"
 msgstr "<0>ν</0>, logarithmische Skala"
 
 #: apps/site/src/components/landing/shots.ts
-msgid "A caixa de entrada com os avisos não lidos: uma calibração vencida, padrões de referência e instrumentos com a calibração a vencer."
-msgstr "Der Posteingang mit ungelesenen Hinweisen: eine überfällige Kalibrierung sowie Bezugsnormale und Messmittel, deren Kalibrierung bald fällig ist."
+msgid "A caixa de entrada com os avisos não lidos: calibrações enviadas para revisão, novas solicitações de calibração e não conformidades registradas."
+msgstr "Der Posteingang mit ungelesenen Hinweisen: zur Prüfung eingereichte Kalibrierungen, neue Kalibrieranfragen und erfasste Nichtkonformitäten."
 
 #: apps/site/src/components/landing/shots.ts
 msgid "A lista de calibrações filtrada pelo prazo nos próximos 7 dias e agrupada por situação, com as abas por situação, um chip de filtro e as calibrações em revisão, cada uma com o instrumento, o cliente e o prazo."
@@ -88,8 +88,8 @@ msgid "A política tenant_isolation, gerada para cada tabela do laboratório; a 
 msgstr "Die Richtlinie tenant_isolation, für jede Labortabelle erzeugt; die der Tabelle calibration_job: {policy}"
 
 #: apps/site/src/components/landing/shots.ts
-msgid "A primeira página do certificado CAL-2026-0054, do título aos resultados: cliente Laticínios Coxilha Branca Ltda; item Balança Analítica Ohaus PX224, série GKKN33BSA, identificação LCB-BAL-018; calibração em {date} no Laboratório Modelo; método de calibração de instrumento de pesagem não automático por erro de indicação (EURAMET cg-18); ambiente a {temperature} °C e {humidity}; o jogo de pesos padrão E2, certificado LRM-0412/26, válido até {validUntil}; o QR code da verificação de autenticidade, com o endereço portal.laboratorio-modelo.example/v/eb040f59-703c-4d7e-a0d6-83b800162d9d; e a seção 7, resultados da calibração em gramas: {results}."
-msgstr "Die erste Seite des Kalibrierscheins CAL-2026-0054, vom Titel bis zu den Ergebnissen: Kunde Laticínios Coxilha Branca Ltda; Gegenstand Balança Analítica Ohaus PX224, Seriennummer GKKN33BSA, Kennung LCB-BAL-018; kalibriert am {date} im Laboratório Modelo; Methode: Kalibrierung nichtselbsttätiger Waagen über die Messabweichung der Anzeige (EURAMET cg-18); Umgebung bei {temperature} °C und {humidity}; der Gewichtssatz E2, Kalibrierschein LRM-0412/26, gültig bis {validUntil}; der QR-Code zur Echtheitsprüfung mit der Adresse portal.laboratorio-modelo.example/v/eb040f59-703c-4d7e-a0d6-83b800162d9d; und Abschnitt 7, die Kalibrierergebnisse in Gramm: {results}."
+msgid "A primeira página do certificado CAL-2026-0054, do título aos resultados: cliente Laticínios Coxilha Branca Ltda; item Balança Analítica Ohaus PX224, série GKKN33BSA, identificação LCB-BAL-018; calibração em {date} no Laboratório Modelo; método de calibração de instrumento de pesagem não automático por erro de indicação (EURAMET cg-18); ambiente a {temperature} °C e {humidity}; o jogo de pesos padrão E2, certificado LRM-0412/26, válido até {validUntil}; o QR code da verificação de autenticidade, com o endereço portal.laboratorio-modelo.example/v/7854d0db-a545-4ac0-b924-5ecf9446aa24; e a seção 7, resultados da calibração em gramas: {results}."
+msgstr "Die erste Seite des Kalibrierscheins CAL-2026-0054, vom Titel bis zu den Ergebnissen: Kunde Laticínios Coxilha Branca Ltda; Gegenstand Balança Analítica Ohaus PX224, Seriennummer GKKN33BSA, Kennung LCB-BAL-018; kalibriert am {date} im Laboratório Modelo; Methode: Kalibrierung nichtselbsttätiger Waagen über die Messabweichung der Anzeige (EURAMET cg-18); Umgebung bei {temperature} °C und {humidity}; der Gewichtssatz E2, Kalibrierschein LRM-0412/26, gültig bis {validUntil}; der QR-Code zur Echtheitsprüfung mit der Adresse portal.laboratorio-modelo.example/v/7854d0db-a545-4ac0-b924-5ecf9446aa24; und Abschnitt 7, die Kalibrierergebnisse in Gramm: {results}."
 
 #: apps/site/src/components/landing/shots.ts
 msgid "A seção 7 do certificado, os resultados em gramas, com o ponto, o erro e a incerteza expandida U: {results}."

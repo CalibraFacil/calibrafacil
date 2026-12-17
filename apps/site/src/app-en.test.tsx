@@ -125,7 +125,7 @@ describe("English home page", () => {
     const verification = alts(section(HOME, "certificado")).find((alt) =>
       alt.startsWith("The public verification page"),
     );
-    expect(verification).toContain("calibration of 12/09/2026");
+    expect(verification).toContain("calibration of 12/10/2026");
     expect(verification).toContain("the certificate language, English");
   });
 

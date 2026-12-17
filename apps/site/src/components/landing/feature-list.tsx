@@ -18,7 +18,7 @@ export function FeatureList({
   return (
     <ul
       className={cn(
-        "grid gap-x-16 border-b border-line lg:grid-cols-2 lg:px-8",
+        "grid gap-x-16 lg:grid-cols-2 lg:px-8",
         className,
       )}
     >
