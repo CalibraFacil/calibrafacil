@@ -1,6 +1,8 @@
 import { Trans } from "@lingui/react/macro";
 import { ArrowRightIcon } from "lucide-react";
 
+import { cn } from "@calibra-facil/ui/utils";
+
 import { docsUrl, runLocallyLabel, runLocallyUrl } from "@/lib/site";
 
 import { Container, PILL_GHOST, PILL_PRIMARY, reveal } from "./section";
@@ -24,14 +26,17 @@ export function ClosingSection() {
           {...reveal(1)}
           className="mt-10 flex flex-wrap items-center justify-center gap-3"
         >
-          <a href={runLocallyUrl()} className={PILL_PRIMARY}>
+          <a
+            href={runLocallyUrl()}
+            className={cn(PILL_PRIMARY, "max-sm:w-full")}
+          >
             {runLocallyLabel()}
             <ArrowRightIcon
               aria-hidden
               className="size-4 transition-transform duration-150 ease-out group-hover:translate-x-0.5"
             />
           </a>
-          <a href={docsUrl()} className={PILL_GHOST}>
+          <a href={docsUrl()} className={cn(PILL_GHOST, "max-sm:w-full")}>
             <Trans>Ler a documentação</Trans>
           </a>
         </div>

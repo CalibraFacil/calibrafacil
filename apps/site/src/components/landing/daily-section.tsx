@@ -43,12 +43,16 @@ function dailyFeatures(): Feature[] {
 const BLEED =
   "[mask-composite:intersect] [mask-image:linear-gradient(to_right,#000_72%,transparent),linear-gradient(to_bottom,#000_70%,transparent)]";
 
+const NARROW_BLEED =
+  "max-xl:[mask-image:linear-gradient(to_right,#000_80%,transparent)]";
+
 function DailyCell({
   feature,
   spec,
   frame,
   inset,
   bleed,
+  narrowBleed,
   height,
   index,
 }: {
@@ -57,13 +61,16 @@ function DailyCell({
   frame: string;
   inset?: string;
   bleed?: boolean;
+  narrowBleed?: boolean;
   height: string;
   index: number;
 }) {
   return (
     <Cell index={index}>
       <figure className="m-0 flex flex-1 flex-col" data-item={feature.key}>
-        <CellMedia className={cn(height, bleed && BLEED)}>
+        <CellMedia
+          className={cn(height, bleed && BLEED, narrowBleed && NARROW_BLEED)}
+        >
           <div
             className={cn(
               "absolute top-6 overflow-hidden rounded-xl bg-bg ring-1 ring-line sm:top-8",
@@ -99,7 +106,8 @@ export function DailySection() {
         <DailyCell
           feature={lists}
           spec={viewsShot()}
-          frame="left-5 w-[1080px] sm:left-8 lg:left-1/2 lg:-translate-x-1/2 lg:rounded-b-none"
+          frame="left-5 w-[1080px] sm:left-8"
+          narrowBleed
           height="h-[300px] sm:h-[414px]"
           index={0}
         />

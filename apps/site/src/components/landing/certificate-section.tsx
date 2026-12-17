@@ -41,8 +41,8 @@ export function CertificateSection() {
       <CellGroup columns={2} className="mt-12 sm:mt-16">
         <Cell>
           <figure className="m-0 flex flex-1 flex-col">
-            <CellMedia className="px-5 pt-6 sm:h-[560px] sm:px-10 sm:pt-10">
-              <div className="c-sheet mx-auto max-w-[600px] p-4 sm:rounded-b-none sm:p-6 sm:pb-0">
+            <CellMedia className="px-5 pt-6 sm:px-8 sm:pt-8">
+              <div className="c-sheet mx-auto max-w-[600px] p-4 sm:p-6">
                 <Shot spec={certificatePage()} className="max-sm:hidden" />
                 <div className="sm:hidden">
                   <Shot spec={certificatePhoneTitle()} />
@@ -72,8 +72,8 @@ export function CertificateSection() {
         </Cell>
         <Cell index={1}>
           <figure className="m-0 flex flex-1 flex-col">
-            <CellMedia className="px-5 pt-6 sm:h-[560px] sm:px-10 sm:pt-10">
-              <div className="mx-auto overflow-hidden rounded-xl bg-bg ring-1 ring-line sm:w-[440px] sm:rounded-b-none">
+            <CellMedia className="px-5 pt-6 sm:px-8 sm:pt-8">
+              <div className="mx-auto overflow-hidden rounded-xl bg-bg ring-1 ring-line sm:w-[440px]">
                 <Shot spec={verificationShot()} />
               </div>
             </CellMedia>
