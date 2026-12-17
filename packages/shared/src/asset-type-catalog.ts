@@ -825,3 +825,16 @@ export function localizeAssetTypeDefinition<
     };
   });
 }
+
+export function byAssetTypeLabel(
+  locale: string,
+): (
+  a: { readonly slug: string | null; readonly name: string },
+  b: { readonly slug: string | null; readonly name: string },
+) => number {
+  return (a, b) =>
+    assetTypeLabel(a.slug, a.name).localeCompare(
+      assetTypeLabel(b.slug, b.name),
+      locale,
+    );
+}

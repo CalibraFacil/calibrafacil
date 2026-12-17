@@ -1,3 +1,5 @@
+import { formatLocale } from '@calibra-facil/shared/format'
+import { byAssetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import {
   queryOptions,
   useQueries,
@@ -113,11 +115,13 @@ export function serviceAssetTypesQueryOptions() {
     queryFn: async (): Promise<ServiceAssetTypesData> => {
       const result = await calibraApi.assetTypes.list()
       return {
-        data: result.data.map((assetType) => ({
-          id: assetType.id,
-          name: assetType.name,
-          slug: assetType.slug ?? String(assetType.id),
-        })),
+        data: result.data
+          .map((assetType) => ({
+            id: assetType.id,
+            name: assetType.name,
+            slug: assetType.slug ?? String(assetType.id),
+          }))
+          .sort(byAssetTypeLabel(formatLocale())),
       }
     },
   })
