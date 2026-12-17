@@ -105,6 +105,14 @@ describe("REQ-CFG-1 defaults", () => {
     expect(readDatabaseConfig({ DATABASE_POOL_MAX: "4" }).poolMax).toBe(4);
   });
 
+  it("REQ-CFG-1: statements are prepared unless DATABASE_PREPARED_STATEMENTS is false", () => {
+    expect(readDatabaseConfig({}).preparedStatements).toBe(true);
+    expect(
+      readDatabaseConfig({ DATABASE_PREPARED_STATEMENTS: "false" })
+        .preparedStatements,
+    ).toBe(false);
+  });
+
   it("REQ-RLS-2: DATABASE_RLS_MODE is `enforced` unless set to `shadow` for diagnosis", () => {
     expect(readDatabaseConfig({}).rlsMode).toBe("enforced");
     expect(readDatabaseConfig({ DATABASE_RLS_MODE: "shadow" }).rlsMode).toBe(

@@ -11,6 +11,7 @@ if (
 
 import { drizzle as drizzlePostgres } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
+import { withPreparedStatements } from "./prepared-client.js";
 import * as schema from "./schema.js";
 import {
   createTransactionScopeRunner,
@@ -89,6 +90,7 @@ type SessionTimeouts = {
 function createPostgresJsDatabase(
   connectionString: string,
   poolMax: number,
+  preparedStatements: boolean,
   timeouts: SessionTimeouts = {},
 ) {
   const sql = postgres(connectionString, {
@@ -96,6 +98,7 @@ function createPostgresJsDatabase(
     fetch_types: false,
     connection: {
       TimeZone: "UTC",
+      ...(preparedStatements ? { plan_cache_mode: "force_custom_plan" } : {}),
       ...(timeouts.statementTimeoutMs
         ? { statement_timeout: timeouts.statementTimeoutMs }
         : {}),
@@ -107,7 +110,10 @@ function createPostgresJsDatabase(
         : {}),
     },
   });
-  return drizzlePostgres(sql, { schema, logger: observingLogger });
+  return drizzlePostgres(
+    preparedStatements ? withPreparedStatements(sql) : sql,
+    { schema, logger: observingLogger },
+  );
 }
 
 export function getDb(): Database {
@@ -122,12 +128,17 @@ export function getDb(): Database {
   const databaseUrl = config.url;
   if (databaseUrl) {
     return cacheDatabase(
-      `database:${databaseUrl}:${config.poolMax}:${config.statementTimeoutMs}:${config.idleInTransactionTimeoutMs}`,
+      `database:${databaseUrl}:${config.poolMax}:${config.preparedStatements}:${config.statementTimeoutMs}:${config.idleInTransactionTimeoutMs}`,
       () =>
-        createPostgresJsDatabase(databaseUrl, config.poolMax, {
-          statementTimeoutMs: config.statementTimeoutMs,
-          idleInTransactionTimeoutMs: config.idleInTransactionTimeoutMs,
-        }),
+        createPostgresJsDatabase(
+          databaseUrl,
+          config.poolMax,
+          config.preparedStatements,
+          {
+            statementTimeoutMs: config.statementTimeoutMs,
+            idleInTransactionTimeoutMs: config.idleInTransactionTimeoutMs,
+          },
+        ),
     );
   }
 
@@ -139,8 +150,14 @@ export function getSystemDb(): Database {
   const ownerUrl = config.ownerUrl;
   if (!ownerUrl) return getDb();
   queryObserver?.onAccess?.();
-  return cacheSystemDatabase(`owner:${ownerUrl}:${config.poolMax}`, () =>
-    createPostgresJsDatabase(ownerUrl, config.poolMax),
+  return cacheSystemDatabase(
+    `owner:${ownerUrl}:${config.poolMax}:${config.preparedStatements}`,
+    () =>
+      createPostgresJsDatabase(
+        ownerUrl,
+        config.poolMax,
+        config.preparedStatements,
+      ),
   );
 }
 
