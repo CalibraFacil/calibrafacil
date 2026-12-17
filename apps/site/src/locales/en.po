@@ -48,6 +48,14 @@ msgid "<0>ν</0>, escala logarítmica"
 msgstr "<0>ν</0>, log scale"
 
 #: apps/site/src/components/landing/shots.ts
+msgid "A caixa de entrada com os avisos não lidos: uma calibração vencida, padrões de referência e instrumentos com a calibração a vencer."
+msgstr "The inbox with unread notifications: an overdue calibration, and reference standards and instruments coming due for calibration."
+
+#: apps/site/src/components/landing/shots.ts
+msgid "A lista de calibrações filtrada pelo prazo nos próximos 7 dias e agrupada por situação, com as abas por situação, um chip de filtro e as calibrações em revisão, cada uma com o instrumento, o cliente e o prazo."
+msgstr "The calibrations list filtered to those due in the next 7 days and grouped by status, with the status tabs, a filter chip and the calibrations in review, each with its instrument, customer and due date."
+
+#: apps/site/src/components/landing/shots.ts
 msgid "A lista de instrumentos no portal do cliente da Laticínios Coxilha Branca Ltda, pela próxima calibração, a começar pelos vencidos: o termômetro LCB-TDG-001, o tacômetro LCB-TAC-001, a balança LCB-BAL-030, os termo-higrômetros LCB-THG-001 e LCB-THG-002 e a balança LCB-BAL-029."
 msgstr "The instrument list in the customer portal of Laticínios Coxilha Branca Ltda, by next calibration, overdue ones first: the thermometer LCB-TDG-001, the tachometer LCB-TAC-001, the balance LCB-BAL-030, the thermo-hygrometers LCB-THG-001 and LCB-THG-002 and the balance LCB-BAL-029."
 
@@ -66,6 +74,10 @@ msgstr "The page says what the PDF is"
 #: apps/site/src/components/landing/shots.ts
 msgid "A página pública de verificação que o QR code do certificado abre: registro encontrado, CAL-2026-0054, emitido pelo Laboratório Modelo, calibração de {date}, com o aviso de que este certificado não tem assinatura digital e o botão para baixar o PDF original; na identificação, a Balança Analítica Ohaus PX224, LCB-BAL-018, a cliente Laticínios Coxilha Branca Ltda, o serviço, a data, o laboratório e o idioma do certificado, português do Brasil (num celular, só o veredito)."
 msgstr "The public verification page the certificate's QR code opens: record found, CAL-2026-0054, issued by Laboratório Modelo, calibration of {date}, with the notice that this certificate has no digital signature and the button to download the original PDF; under identification, the Balança Analítica Ohaus PX224, LCB-BAL-018, the customer Laticínios Coxilha Branca Ltda, the service, the date, the lab and the certificate language, English (on a phone, only the verdict)."
+
+#: apps/site/src/components/landing/shots.ts
+msgid "A paleta de comandos aberta com a busca “E2”: um jogo de pesos padrão, um peso padrão de 1 kg e uma não conformidade, agrupados por módulo."
+msgstr "The command palette open with the search “E2”: a set of standard weights, a 1 kg standard weight and a nonconformity, grouped by module."
 
 #: apps/site/src/components/landing/daily-section.tsx
 msgid "A paleta de comandos busca em todos os módulos e nas configurações, leva a qualquer página e começa um registro novo. Os atalhos de teclado ficam todos numa folha de referência."
@@ -465,6 +477,10 @@ msgstr "Customers verify the certificate themselves"
 msgid "O fator <0>k</0> vem dos {dof} graus de liberdade efetivos, e <1>{k} × {uc}</1> dá os <2>{expanded} mg</2>. Abaixo, as sete fontes que a compõem."
 msgstr "The factor <0>k</0> comes from the {dof} effective degrees of freedom, and <1>{k} × {uc}</1> gives the <2>{expanded} mg</2>. Below are the seven sources that make it up."
 
+#: apps/site/src/components/landing/shots.ts
+msgid "O início de uma técnica: as calibrações devolvidas para correção, as vencidas e as com prazo nos próximos 7 dias, cada uma com o prazo e o próximo passo."
+msgstr "A technician's home: the calibrations returned for correction, the overdue ones and those due in the next 7 days, each with its due date and next step."
+
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "O motor refaz cada número"
 msgstr "The engine reproduces every number"
@@ -484,6 +500,10 @@ msgstr "The record of calibration CAL-2026-0054 in the lab app, at the certifica
 #: apps/site/src/components/landing/lab-section.tsx
 msgid "O sistema do laboratório e o portal do cliente nos quatro idiomas. Cada pessoa escolhe o seu, e o francês é o do Canadá."
 msgstr "The lab app and the customer portal in all four languages. Each person picks their own, and the French is Canadian French."
+
+#: apps/site/src/components/landing/shots.ts
+msgid "O sistema do laboratório, com o menu lateral de Operações aberto."
+msgstr "The lab app, with the Operations sidebar open."
 
 #: apps/site/src/components/landing/lab-section.tsx
 msgid "O sistema e o portal falam a língua da equipe e do cliente"
