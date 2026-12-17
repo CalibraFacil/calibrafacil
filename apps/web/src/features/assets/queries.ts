@@ -1,4 +1,8 @@
-import { localizeAssetTypeDefinition } from '@calibra-facil/shared/asset-type-catalog'
+import { formatLocale } from '@calibra-facil/shared/format'
+import {
+  byAssetTypeLabel,
+  localizeAssetTypeDefinition,
+} from '@calibra-facil/shared/asset-type-catalog'
 import { t } from '@lingui/core/macro'
 import {
   keepPreviousData,
@@ -138,11 +142,15 @@ export function assetTypesQueryOptions() {
     queryFn: async (): Promise<AssetTypesData> => {
       const result = await calibraApi.assetTypes.list()
       return {
-        data: result.data.map((assetType) => ({
-          ...assetType,
-          slug: assetType.slug ?? String(assetType.id),
-          definition: AssetTypeFieldSchema.array().parse(assetType.definition),
-        })),
+        data: result.data
+          .map((assetType) => ({
+            ...assetType,
+            slug: assetType.slug ?? String(assetType.id),
+            definition: AssetTypeFieldSchema.array().parse(
+              assetType.definition,
+            ),
+          }))
+          .sort(byAssetTypeLabel(formatLocale())),
       }
     },
     staleTime: 60_000,
