@@ -9916,7 +9916,7 @@ msgstr "Classe {profileClass}"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Classe de exatidão"
-msgstr "Classe de précision"
+msgstr "Classe d’exactitude"
 
 #: apps/web/src/features/quality/capa-new-page.tsx
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
@@ -27668,7 +27668,7 @@ msgstr "Numéro de citoyen"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Número de divisões (n)"
-msgstr "Nombre d’échelons (n)"
+msgstr "Nombre d’échelons de vérification (n)"
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número de empresa (Canadá)"
