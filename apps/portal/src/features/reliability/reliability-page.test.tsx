@@ -59,7 +59,12 @@ function analyticsPayload(overrides: Record<string, unknown> = {}) {
       },
     ],
     byAssetType: [
-      { assetTypeId: 1, assetTypeName: "Manômetro", ...rateFields() },
+      {
+        assetTypeId: 1,
+        assetTypeName: "Manômetro",
+        assetTypeSlug: "manometro",
+        ...rateFields(),
+      },
     ],
     worstOffenders: [
       {
@@ -68,6 +73,7 @@ function analyticsPayload(overrides: Record<string, unknown> = {}) {
         tag: "MAN-001",
         name: "Manômetro linha 2",
         assetTypeName: "Manômetro",
+        assetTypeSlug: "manometro",
         jobs: 4,
         known: 4,
         nonConforming: 2,
@@ -203,6 +209,7 @@ describe("ReliabilityView", () => {
           {
             assetTypeId: 1,
             assetTypeName: "Manômetro",
+            assetTypeSlug: "manometro",
             ...rateFields({
               jobs: 4,
               known: 0,
@@ -250,6 +257,7 @@ describe("ReliabilityView", () => {
           {
             assetTypeId: 1,
             assetTypeName: "Manômetro",
+            assetTypeSlug: "manometro",
             ...rateFields({
               known: 0,
               conforming: 0,
@@ -267,6 +275,7 @@ describe("ReliabilityView", () => {
             tag: "MAN-001",
             name: "Manômetro linha 2",
             assetTypeName: "Manômetro",
+            assetTypeSlug: "manometro",
             jobs: 4,
             known: 4,
             nonConforming: 2,

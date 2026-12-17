@@ -243,6 +243,7 @@ function requestDetail(assetId: number) {
         assetManufacturer: null,
         assetModel: null,
         assetTypeName: null,
+        assetTypeSlug: null,
         convertedJobId: null,
         convertedJobCode: null,
         convertedJobStatus: null,

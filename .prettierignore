@@ -1,4 +1,5 @@
 packages/signing/src/trust-store.generated.ts
+packages/i18n/src/ui-text.generated.ts
 
 .repos/
 
