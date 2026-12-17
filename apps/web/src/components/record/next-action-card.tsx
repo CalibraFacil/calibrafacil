@@ -237,7 +237,7 @@ export function NextActionCard({
             >
               <div
                 className={cn(
-                  'flex min-w-0 flex-col gap-2 *:w-full',
+                  'flex min-w-0 flex-col gap-2 *:w-full md:max-xl:flex-row md:max-xl:flex-wrap md:max-xl:*:w-auto',
                   phoneBar && 'max-md:flex-row-reverse max-md:*:flex-1',
                 )}
               >
