@@ -1,0 +1,28 @@
+[package]
+name = "calibra-math-engine"
+description = "The GUM measurement-uncertainty engine of Calibra Fácil, ported from the TypeScript reference."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+default = ["wave-numeric", "wave-stats", "wave-syntax"]
+# The three areas the next wave writes in parallel. Each is compiled, and its
+# ops dispatched, only under its feature, so one area's half-written module
+# never breaks another's build: `cargo test --no-default-features --features
+# wave-stats` builds the foundation and the statistics alone.
+wave-numeric = []
+wave-stats = []
+wave-syntax = []
+
+[dependencies]
+sha2.workspace = true
+libm.workspace = true
+
+[lints]
+workspace = true
