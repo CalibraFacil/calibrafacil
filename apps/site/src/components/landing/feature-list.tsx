@@ -1,12 +1,9 @@
-import type { LucideIcon } from "lucide-react";
-
 import { cn } from "@calibra-facil/ui/utils";
 
 import { reveal } from "./section";
 
 export type Feature = {
   key: string;
-  icon: LucideIcon;
   title: string;
   text: string;
 };
@@ -21,7 +18,7 @@ export function FeatureList({
   return (
     <ul
       className={cn(
-        "grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-12",
+        "grid gap-x-8 gap-y-10 sm:grid-cols-2 sm:gap-y-12 lg:grid-cols-4 lg:gap-x-0",
         className,
       )}
     >
@@ -29,11 +26,10 @@ export function FeatureList({
         <li
           key={feature.key}
           data-item={feature.key}
-          {...reveal(index % 3)}
-          className="border-t border-line pt-5 pb-8 sm:pb-10"
+          {...reveal(index % 4)}
+          className="border-l border-line pl-5 lg:px-8"
         >
-          <feature.icon aria-hidden className="size-5 text-tx-2" />
-          <h3 className="mt-4 text-lg leading-[1.3] font-semibold tracking-[-0.014em] text-tx">
+          <h3 className="text-[0.9375rem] leading-[1.5] font-medium text-tx">
             {feature.title}
           </h3>
           <p className="mt-2 text-[0.9375rem] leading-[1.6] text-tx-2">

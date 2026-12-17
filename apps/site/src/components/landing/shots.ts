@@ -49,6 +49,10 @@ export function recordShot(): ShotSpec {
   };
 }
 
+export function appShot(): ShotSpec {
+  return { alt: recordShot().alt, desktop: RECORD_VARIANTS.desktop };
+}
+
 const RECORD_VARIANTS = {
   desktop: {
     name: "record",

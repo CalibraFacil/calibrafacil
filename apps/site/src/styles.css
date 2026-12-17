@@ -103,17 +103,17 @@
 
 :root {
   --c-bg: #ffffff;
-  --c-band: #f3f4f6;
+  --c-band: #f7f8f8;
   --c-stage: #ffffff;
   --c-s1: #ffffff;
-  --c-s2: #f4f5f7;
-  --c-s3: #e9ebef;
-  --c-well: #f9fafb;
-  --c-line: #dcdfe4;
-  --c-line-2: #d3d6dc;
-  --c-tx: #0b0c0e;
-  --c-tx-2: #4f555f;
-  --c-tx-3: #676d77;
+  --c-s2: #f4f5f6;
+  --c-s3: #ebedef;
+  --c-well: #f7f8f8;
+  --c-line: rgb(8 9 10 / 8.5%);
+  --c-line-2: rgb(8 9 10 / 14%);
+  --c-tx: #08090a;
+  --c-tx-2: #5c616a;
+  --c-tx-3: #6b707a;
   --c-signal: oklch(0.6 0.19 259);
   --c-signal-ink: oklch(0.5 0.2 262);
   --c-signal-soft: oklch(0.6 0.19 259 / 0.1);
@@ -121,25 +121,26 @@
   --c-ok: oklch(0.596 0.145 163.225);
   --c-warn: #d99a06;
   --c-crit: #d1332b;
-  --c-frame-shadow:
-    0 1px 2px rgb(16 18 22 / 6%), 0 8px 24px -12px rgb(16 18 22 / 16%);
+  --c-frame-shadow: 0 1px 2px rgb(8 9 10 / 4%);
   --c-frame-highlight: transparent;
-  --c-frame-ring: #ccd0d7;
+  --c-frame-ring: rgb(8 9 10 / 10%);
+  --c-ghost: rgb(8 9 10 / 4%);
+  --c-ghost-hover: rgb(8 9 10 / 7%);
 }
 
 .dark {
-  --c-bg: #0a0b0d;
-  --c-band: #121418;
-  --c-stage: #0a0b0d;
-  --c-s1: #121418;
-  --c-s2: #181b20;
-  --c-s3: #21242b;
-  --c-well: #0e1013;
-  --c-line: #23262d;
-  --c-line-2: #30343c;
-  --c-tx: #eef0f2;
-  --c-tx-2: #a6acb5;
-  --c-tx-3: #8a909a;
+  --c-bg: #08090a;
+  --c-band: #0b0c0d;
+  --c-stage: #08090a;
+  --c-s1: #0f1011;
+  --c-s2: #151618;
+  --c-s3: #1d1e21;
+  --c-well: #0b0c0d;
+  --c-line: rgb(255 255 255 / 8%);
+  --c-line-2: rgb(255 255 255 / 13%);
+  --c-tx: #f7f8f8;
+  --c-tx-2: #8a8f98;
+  --c-tx-3: #7c818a;
   --c-signal: oklch(0.66 0.17 257);
   --c-signal-ink: oklch(0.74 0.14 254);
   --c-signal-soft: oklch(0.66 0.17 257 / 0.16);
@@ -147,9 +148,11 @@
   --c-ok: oklch(0.765 0.177 163.223);
   --c-warn: #f0b347;
   --c-crit: #f26d6d;
-  --c-frame-shadow: 0 1px 2px rgb(0 0 0 / 30%);
-  --c-frame-highlight: rgb(255 255 255 / 7%);
-  --c-frame-ring: #363b44;
+  --c-frame-shadow: 0 0 0 transparent;
+  --c-frame-highlight: rgb(255 255 255 / 4%);
+  --c-frame-ring: rgb(255 255 255 / 9%);
+  --c-ghost: rgb(255 255 255 / 5%);
+  --c-ghost-hover: rgb(255 255 255 / 9%);
 }
 
 :root,
@@ -216,6 +219,8 @@
   --color-ok: var(--c-ok);
   --color-warn: var(--c-warn);
   --color-crit: var(--c-crit);
+  --color-ghost: var(--c-ghost);
+  --color-ghost-hover: var(--c-ghost-hover);
 
   --color-ring: var(--ring);
   --color-input: var(--input);
@@ -308,9 +313,20 @@
   }
 }
 
+@keyframes c-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(4px);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .c-rise {
+    animation: c-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
   .c-enter {
-    animation: c-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.12s both;
+    animation: c-in 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
   }
 
   .reveal [data-reveal] {
