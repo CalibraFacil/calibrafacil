@@ -1,20 +1,8 @@
-import type {
-  MethodDraft,
-  MethodPreviewScenario,
-} from "@calibra-facil/method-definition";
-import {
-  MethodCertificateContentSchema,
-  MethodFormulaSchema,
-  MethodInputFieldSchema,
-} from "@calibra-facil/schemas";
+import type { MethodPreviewScenario } from "@calibra-facil/method-definition";
 
-import { buildDraftFromProduct } from "../product-to-draft";
-import type {
-  BuildDraftArgs,
-  MetrologyGovernance,
-  TemplateModule,
-  TemplateProductDefinition,
-} from "../types";
+import { defineTemplate } from "../define-template";
+import { forceIndicationTranslations } from "../translations/force-indication";
+import type { MetrologyGovernance } from "../types";
 
 const METHOD_NAME = "Calibração de Força por Erro de Indicação";
 const FORCE_ASSET_TYPE_SLUG = "dinamometro";
@@ -257,37 +245,6 @@ const certificateContent = {
   ],
 };
 
-const forceProductDefinition: TemplateProductDefinition = {
-  assetTypeSlug: FORCE_ASSET_TYPE_SLUG,
-  name: METHOD_NAME,
-  description: methodDescription,
-  dataFields: MethodInputFieldSchema.array().parse(dataFields),
-  variableBindings: [],
-  formulas: MethodFormulaSchema.array().parse(formulas),
-  measurementModels: [],
-  validations: [],
-  uncertaintyParams: [],
-  certificateContent: MethodCertificateContentSchema.parse(certificateContent),
-};
-
-function buildDraft(args: BuildDraftArgs = {}): MethodDraft {
-  return buildDraftFromProduct(
-    {
-      name: METHOD_NAME,
-      description: methodDescription,
-      assetTypeId: FORCE_ASSET_TYPE_SLUG,
-      dataFields,
-      formulas,
-      validations: [],
-      metadata: {
-        validationStatus: "pending_revalidation",
-        source: "method-templates:force-indication",
-      },
-    },
-    args,
-  );
-}
-
 const previewScenarios: readonly MethodPreviewScenario[] = [
   {
     key: "ponto_1kN",
@@ -497,15 +454,21 @@ const governance: MetrologyGovernance = {
   reviewStatus: "draft_pending_revalidation",
 };
 
-export const forceIndicationTemplate: TemplateModule = {
+export const forceIndicationTemplate = defineTemplate({
   key: "force-indication",
   templateVersion: 3,
   discipline: "force",
-  defaultName: METHOD_NAME,
   defaultAccreditedScope: false,
   citations: ["EURAMET cg-04 v3.0", "EA-4/02 M:2022"],
-  buildDraft,
-  productDefinition: forceProductDefinition,
-  previewScenarios,
-  governance,
-};
+  assetTypeSlug: FORCE_ASSET_TYPE_SLUG,
+  source: {
+    name: METHOD_NAME,
+    description: methodDescription,
+    dataFields,
+    formulas,
+    certificateContent,
+    previewScenarios,
+    governance,
+  },
+  translations: forceIndicationTranslations,
+});

@@ -1075,8 +1075,36 @@ export const CreateMethodSchema = z.object({
 
 export const UpdateMethodSchema = CreateMethodSchema.partial();
 
+export const METHOD_TEMPLATE_LANGUAGES = [
+  "pt-BR",
+  "en",
+  "fr-CA",
+  "es",
+  "de",
+  "fr-FR",
+  "it",
+  "nl",
+  "pl",
+  "pt-PT",
+] as const;
+
+export type MethodTemplateLanguage = (typeof METHOD_TEMPLATE_LANGUAGES)[number];
+
+export const MethodTemplateLanguageSchema = z.enum(METHOD_TEMPLATE_LANGUAGES);
+
+export function isMethodTemplateLanguage(
+  value: unknown,
+): value is MethodTemplateLanguage {
+  return METHOD_TEMPLATE_LANGUAGES.some((language) => language === value);
+}
+
+export const MethodTemplatesQuerySchema = z.object({
+  language: MethodTemplateLanguageSchema.optional(),
+});
+
 export const FromTemplateSchema = z.object({
   templateKey: z.string().min(1, uiText("templateKey é obrigatório")),
+  language: MethodTemplateLanguageSchema.optional(),
   assetTypeId: z.coerce.number().nullable().optional(),
   name: z
     .string()

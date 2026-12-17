@@ -1,20 +1,8 @@
-import type {
-  MethodDraft,
-  MethodPreviewScenario,
-} from "@calibra-facil/method-definition";
-import {
-  MethodCertificateContentSchema,
-  MethodFormulaSchema,
-  MethodInputFieldSchema,
-} from "@calibra-facil/schemas";
+import type { MethodPreviewScenario } from "@calibra-facil/method-definition";
 
-import { buildDraftFromProduct } from "../product-to-draft";
-import type {
-  BuildDraftArgs,
-  MetrologyGovernance,
-  TemplateModule,
-  TemplateProductDefinition,
-} from "../types";
+import { defineTemplate } from "../define-template";
+import { electricalIndicationTranslations } from "../translations/electrical-indication";
+import type { MetrologyGovernance } from "../types";
 
 const METHOD_NAME =
   "Calibração de Multímetro (Tensão DC) por Erro de Indicação";
@@ -219,37 +207,6 @@ const certificateContent = {
   ],
 };
 
-const electricalProductDefinition: TemplateProductDefinition = {
-  assetTypeSlug: DMM_ASSET_TYPE_SLUG,
-  name: METHOD_NAME,
-  description: methodDescription,
-  dataFields: MethodInputFieldSchema.array().parse(dataFields),
-  variableBindings: [],
-  formulas: MethodFormulaSchema.array().parse(formulas),
-  measurementModels: [],
-  validations: [],
-  uncertaintyParams: [],
-  certificateContent: MethodCertificateContentSchema.parse(certificateContent),
-};
-
-function buildDraft(args: BuildDraftArgs = {}): MethodDraft {
-  return buildDraftFromProduct(
-    {
-      name: METHOD_NAME,
-      description: methodDescription,
-      assetTypeId: DMM_ASSET_TYPE_SLUG,
-      dataFields,
-      formulas,
-      validations: [],
-      metadata: {
-        validationStatus: "pending_revalidation",
-        source: "method-templates:electrical-indication",
-      },
-    },
-    args,
-  );
-}
-
 const previewScenarios: readonly MethodPreviewScenario[] = [
   {
     key: "ponto_10V",
@@ -433,15 +390,21 @@ const governance: MetrologyGovernance = {
   reviewStatus: "draft_pending_revalidation",
 };
 
-export const electricalIndicationTemplate: TemplateModule = {
+export const electricalIndicationTemplate = defineTemplate({
   key: "electrical-indication",
   templateVersion: 3,
   discipline: "voltage",
-  defaultName: METHOD_NAME,
   defaultAccreditedScope: false,
   citations: ["EURAMET cg-15 v2.0", "EA-4/02 M:2022"],
-  buildDraft,
-  productDefinition: electricalProductDefinition,
-  previewScenarios,
-  governance,
-};
+  assetTypeSlug: DMM_ASSET_TYPE_SLUG,
+  source: {
+    name: METHOD_NAME,
+    description: methodDescription,
+    dataFields,
+    formulas,
+    certificateContent,
+    previewScenarios,
+    governance,
+  },
+  translations: electricalIndicationTranslations,
+});

@@ -1,3 +1,5 @@
+import type { MethodTemplateLanguage } from "@calibra-facil/schemas";
+
 import { electricalIndicationTemplate } from "./templates/electrical-indication";
 import { forceIndicationTemplate } from "./templates/force-indication";
 import { frequencyIndicationTemplate } from "./templates/frequency-indication";
@@ -15,6 +17,10 @@ export const TEMPLATE_REGISTRY = {
   "weighing-instrument": weighingInstrumentTemplate,
 } as const satisfies Record<TemplateKey, TemplateModule>;
 
-export function listTemplates(): readonly TemplateModule[] {
-  return Object.values(TEMPLATE_REGISTRY);
+export function listTemplates(
+  language: MethodTemplateLanguage = "pt-BR",
+): readonly TemplateModule[] {
+  return Object.values(TEMPLATE_REGISTRY).map((template) =>
+    template.inLanguage(language),
+  );
 }
