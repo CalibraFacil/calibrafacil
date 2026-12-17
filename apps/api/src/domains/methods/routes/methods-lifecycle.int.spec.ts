@@ -276,6 +276,109 @@ describe("methods router: lifecycle handlers (P2-18d)", () => {
     ).toContain("electrical-indication");
   });
 
+  it("GET /templates?language=de answers every template in German, at the same versions", async () => {
+    await twoLabs();
+
+    const [portuguese, german] = await Promise.all([
+      methodsRouter.request("/templates").then((res) => res.json()),
+      methodsRouter.request("/templates?language=de").then((res) => res.json()),
+    ]);
+
+    const versions = (
+      entries: { templateKey: string; templateVersion: number }[],
+    ) => entries.map((entry) => [entry.templateKey, entry.templateVersion]);
+    expect(versions(german)).toEqual(versions(portuguese));
+    for (const [index, entry] of german.entries()) {
+      expect(entry.language).toBe("de");
+      expect(portuguese[index].language).toBe("pt-BR");
+      expect(entry.defaultName).not.toBe(portuguese[index].defaultName);
+      expect(entry.governance.summary).not.toBe(
+        portuguese[index].governance.summary,
+      );
+    }
+    expect((await methodsRouter.request("/templates?language=xx")).status).toBe(
+      400,
+    );
+  });
+
+  it("from-template in German creates the method in German, recognised as the same template version", async () => {
+    await twoLabs();
+    const portuguese = listTemplates().find(
+      (t) => t.key === "electrical-indication",
+    );
+    const german = listTemplates("de").find(
+      (t) => t.key === "electrical-indication",
+    );
+    if (!portuguese || !german) throw new Error("template missing");
+    const actionRefs = (template: typeof german) =>
+      (template.governance?.verificarItems ?? [])
+        .filter((item) => item.severity === "action")
+        .map((item) => item.ref)
+        .filter((ref): ref is string => typeof ref === "string");
+    const adopt = (acceptedVerificarRefs: string[]) =>
+      methodsRouter.request("/from-template", {
+        method: "POST",
+        headers: JSON_HEADERS,
+        body: JSON.stringify({
+          templateKey: german.key,
+          language: "de",
+          acknowledgements: {
+            readVerificarAndOmitted: true,
+            acceptsVerificationDuty: true,
+            understandsDraftGate: true,
+            acknowledgedAt: "2026-12-17T00:00:00.000Z",
+            templateVersion: german.templateVersion,
+            acceptedVerificarRefs,
+          },
+        }),
+      });
+
+    expect((await adopt(actionRefs(portuguese))).status).toBe(400);
+
+    const res = await adopt(actionRefs(german));
+    expect(res.status).toBe(201);
+    const created = await res.json();
+
+    const [row] = await db
+      .select({
+        name: calibrationMethod.name,
+        dataFields: calibrationMethod.dataFields,
+        formulas: calibrationMethod.formulas,
+        templateKey: calibrationMethod.templateKey,
+        templateVersion: calibrationMethod.templateVersion,
+      })
+      .from(calibrationMethod)
+      .where(eq(calibrationMethod.id, created.id));
+    expect(row?.name).toBe(german.defaultName);
+    expect(row?.templateKey).toBe(portuguese.key);
+    expect(row?.templateVersion).toBe(portuguese.templateVersion);
+    expect(row?.dataFields).toEqual(german.productDefinition.dataFields);
+    expect(
+      (row?.formulas ?? []).map((formula) => [
+        formula.outputKey,
+        formula.expression,
+        formula.unit,
+      ]),
+    ).toEqual(
+      portuguese.productDefinition.formulas.map((formula) => [
+        formula.outputKey,
+        formula.expression,
+        formula.unit,
+      ]),
+    );
+
+    const [audit] = await db
+      .select({ changes: methodAuditLog.changes })
+      .from(methodAuditLog)
+      .where(eq(methodAuditLog.methodId, created.id));
+    expect(audit?.changes).toMatchObject({
+      fromTemplate: german.key,
+      templateVersion: german.templateVersion,
+      templateLanguage: "de",
+      governanceSnapshot: { verificarItems: german.governance?.verificarItems },
+    });
+  });
+
   it("REQ-18D-METH-3: return-to-draft and archive move the status and audit", async () => {
     const { a } = await twoLabs();
     const pending = await seedMethod({

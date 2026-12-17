@@ -247,7 +247,7 @@ export function useMethodAuditLogData(id: string) {
 
 function methodTemplatesQueryOptions(language: Locale) {
   return queryOptions({
-    queryKey: [...methodKeys.templates, language],
+    queryKey: methodKeys.templates(language),
     queryFn: (): Promise<MethodTemplateCatalogEntry[]> =>
       calibraApi.methods.listMethodTemplates({ query: { language } }),
   })
