@@ -13,14 +13,65 @@ use crate::value::JsValue;
 use crate::value::json::quote;
 
 /// `canonicalJson(value)`.
+///
+/// An enumerable accessor anywhere in the value (an array element, a
+/// property, an entry of an exotic object) is unmodelled: the reference
+/// reads it, running the caller's getter, and its result is whatever that
+/// returns or throws (DIVERGENCES.md). The value is searched first, so the
+/// answer does not depend on how far the writing got. A non-enumerable
+/// accessor is not: `Object.keys` never lists it and the reference never
+/// reads it.
 pub fn canonical_json(value: &JsValue) -> Result<String, Failure> {
+    if contains_enumerable_accessor(value) {
+        return Err(Unmodelled::new(
+            "canonicalJson reads an accessor, running the caller's getter",
+        )
+        .into());
+    }
     let mut out = String::new();
     write_canonical_json(value, &mut out)?;
     Ok(out)
 }
 
+fn contains_enumerable_accessor(value: &JsValue) -> bool {
+    match value {
+        JsValue::Accessor => true,
+        JsValue::Array(elements) => elements.iter().any(contains_enumerable_accessor),
+        JsValue::Object(record) => record
+            .entries()
+            .any(|(_, member)| contains_enumerable_accessor(member)),
+        JsValue::Exotic { entries, .. } => entries
+            .iter()
+            .any(|(_, member)| contains_enumerable_accessor(member)),
+        _ => false,
+    }
+}
+
 fn invalid(message: &str, details: crate::errors::Details) -> EngineError {
     make_error(ErrorCode::InvalidInput, message, Some(details))
+}
+
+/// `Object.keys(record).filter((key) => record[key] !== undefined).sort()`,
+/// then each key and its value. No member is an accessor (searched first).
+fn write_record<'a>(
+    members: impl Iterator<Item = (&'a str, &'a JsValue)>,
+    out: &mut String,
+) -> Result<(), Failure> {
+    let mut members: Vec<(&str, &JsValue)> = members
+        .filter(|(_, member)| !member.is_undefined())
+        .collect();
+    members.sort_by(|a, b| js::utf16_cmp(a.0, b.0));
+    out.push('{');
+    for (index, (key, member)) in members.into_iter().enumerate() {
+        if index > 0 {
+            out.push(',');
+        }
+        quote(key, out);
+        out.push(':');
+        write_canonical_json(member, out)?;
+    }
+    out.push('}');
+    Ok(())
 }
 
 fn write_canonical_json(value: &JsValue, out: &mut String) -> Result<(), Failure> {
@@ -43,21 +94,12 @@ fn write_canonical_json(value: &JsValue, out: &mut String) -> Result<(), Failure
             // A sparse array has no value to write for its holes.
             out.push('[');
             for (index, element) in elements.iter().enumerate() {
-                match element {
-                    JsValue::Hole => {
-                        return Err(invalid(
-                            "Canonical JSON cannot serialize a sparse array.",
-                            details! { "index" => JsValue::from_usize(index) },
-                        )
-                        .into());
-                    }
-                    JsValue::Accessor => {
-                        return Err(Unmodelled::new(
-                            "canonicalJson reads an accessor element, running its getter",
-                        )
-                        .into());
-                    }
-                    _ => {}
+                if matches!(element, JsValue::Hole) {
+                    return Err(invalid(
+                        "Canonical JSON cannot serialize a sparse array.",
+                        details! { "index" => JsValue::from_usize(index) },
+                    )
+                    .into());
                 }
                 if index > 0 {
                     out.push(',');
@@ -66,37 +108,16 @@ fn write_canonical_json(value: &JsValue, out: &mut String) -> Result<(), Failure
             }
             out.push(']');
         }
-        JsValue::Object(entries) => {
-            // `Object.keys(record).filter((key) => record[key] !== undefined).sort()`:
-            // the filter reads every value, so an accessor runs its getter.
-            if entries
-                .iter()
-                .any(|(_, member)| matches!(member, JsValue::Accessor))
-            {
-                return Err(Unmodelled::new(
-                    "canonicalJson reads an accessor property, running its getter",
-                )
-                .into());
-            }
-            let mut members: Vec<&(String, JsValue)> = entries
-                .iter()
-                .filter(|(_, member)| !member.is_undefined())
-                .collect();
-            members.sort_by(|a, b| js::utf16_cmp(&a.0, &b.0));
-            out.push('{');
-            for (index, (key, member)) in members.into_iter().enumerate() {
-                if index > 0 {
-                    out.push(',');
-                }
-                quote(key, out);
-                out.push(':');
-                write_canonical_json(member, out)?;
-            }
-            out.push('}');
-        }
+        JsValue::Object(record) => write_record(record.entries(), out)?,
+        // A class instance: `Object.prototype.toString` is "[object Object]",
+        // and it is written as a record of its own enumerable properties.
+        JsValue::Exotic { tag, entries } if tag == "Object" => write_record(
+            entries.iter().map(|(key, member)| (key.as_str(), member)),
+            out,
+        )?,
         // Map, Set, Date, a boxed primitive: `Object.prototype.toString` is
         // not "[object Object]".
-        JsValue::Exotic { tag } => {
+        JsValue::Exotic { tag, .. } => {
             return Err(invalid(
                 "Value cannot be represented as canonical JSON.",
                 details! { "valueType" => tag },
@@ -105,7 +126,7 @@ fn write_canonical_json(value: &JsValue, out: &mut String) -> Result<(), Failure
         }
         JsValue::Undefined
         | JsValue::BigInt(_)
-        | JsValue::Symbol
+        | JsValue::Symbol(_)
         | JsValue::Function
         | JsValue::Hole => {
             return Err(invalid(
@@ -209,9 +230,61 @@ mod tests {
         }
     }
 
+    /// Under tsx: `canonicalJson(new (class A { x = 1 })())`, an instance of
+    /// `class B { z = [1, { b: 2, a: undefined }]; y = "s"; u = undefined }`,
+    /// `{ k: [new A()] }`, a `Map` with an own property `x`, and `{ a: 1 }`
+    /// with a non-enumerable getter `h` (`/tmp/cf-rust-scratch/truth.mts`).
+    #[test]
+    fn class_instances_and_hidden_accessors_match_the_reference() {
+        let rows: &[(&str, &str)] = &[
+            (
+                r#"{"$js":"object","tag":"Object","entries":[["x",1]]}"#,
+                r#"{"x":1}"#,
+            ),
+            (
+                r#"{"$js":"object","tag":"Object","entries":[["z",[1,{"b":2,"a":{"$js":"undefined"}}]],["y","s"],["u",{"$js":"undefined"}]]}"#,
+                r#"{"y":"s","z":[1,{"b":2}]}"#,
+            ),
+            (
+                r#"{"k":[{"$js":"object","tag":"Object","entries":[["x",1]]}]}"#,
+                r#"{"k":[{"x":1}]}"#,
+            ),
+            (r#"{"$js":"object","tag":"Object"}"#, "{}"),
+            (
+                r#"{"$js":"object","tag":"Map","entries":[["x",1]]}"#,
+                r#"error {"code":"ERR_INVALID_INPUT","message":"Value cannot be represented as canonical JSON.","details":{"valueType":"Map"}}"#,
+            ),
+            (
+                r#"{"a":1,"h":{"$js":"accessor","enumerable":false}}"#,
+                r#"{"a":1}"#,
+            ),
+            (
+                r#"{"z":[{"a":1,"h":{"$js":"accessor","enumerable":false}}],"y":2}"#,
+                r#"{"y":2,"z":[{"a":1}]}"#,
+            ),
+            (
+                r#"{"$js":"symbol","description":"s"}"#,
+                r#"error {"code":"ERR_INVALID_INPUT","message":"Value cannot be represented as canonical JSON.","details":{"valueType":"symbol"}}"#,
+            ),
+        ];
+        for (input, expected) in rows {
+            assert_eq!(run(input), *expected, "canonicalJson({input})");
+        }
+    }
+
+    /// An enumerable accessor at any depth is unmodelled, even where an
+    /// error would come first in the writing order.
     #[test]
     fn accessors_are_unmodelled() {
-        assert!(run(r#"{"a":{"$js":"accessor"}}"#).starts_with("unmodelled"));
-        assert!(run(r#"[{"$js":"accessor"}]"#).starts_with("unmodelled"));
+        for input in [
+            r#"{"a":{"$js":"accessor"}}"#,
+            r#"[{"$js":"accessor"}]"#,
+            r#"[{"$js":"NaN"},{"x":[{"$js":"accessor"}]}]"#,
+            r#"[1,{"$js":"hole"},{"$js":"accessor"}]"#,
+            r#"{"$js":"object","tag":"Object","entries":[["g",{"$js":"accessor"}]]}"#,
+            r#"{"$js":"record","entries":[["$js",1],["g",{"$js":"accessor"}]]}"#,
+        ] {
+            assert!(run(input).starts_with("unmodelled"), "{input}");
+        }
     }
 }

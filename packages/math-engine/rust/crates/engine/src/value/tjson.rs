@@ -6,11 +6,17 @@
 //! `Object.keys` returns for the object the reference was called with, so a
 //! hand-written or fuzzed object is iterated as the reference would iterate
 //! it; for a recorded one (written in `Object.keys` order) it changes nothing.
+//!
+//! A non-enumerable accessor property, `{"$js":"accessor","enumerable":false}`,
+//! takes its place among the others as written (after the same reordering):
+//! the wire order of all of a plain object's properties is read as its
+//! `Reflect.ownKeys` order, of which `Object.keys` is the enumerable part.
 
 use std::collections::BTreeSet;
 
-use super::JsValue;
 use super::json::{self, Json};
+use super::{JsValue, Record};
+use crate::js;
 
 /// Where a value sits: holes exist only in arrays, accessors only in arrays
 /// and as property values.
@@ -47,14 +53,69 @@ fn decode_slot(value: &Json, slot: Slot) -> Result<JsValue, String> {
             if members.iter().any(|(key, _)| key == "$js") {
                 decode_tagged(value, members, slot)
             } else {
-                let entries = members
-                    .iter()
-                    .map(|(key, member)| Ok((key.clone(), decode_slot(member, Slot::Property)?)))
-                    .collect::<Result<Vec<_>, String>>()?;
-                Ok(JsValue::object_in_js_order(entries))
+                decode_record(members.iter().map(|(key, member)| (key, member)))
+                    .map(JsValue::Object)
             }
         }
     }
+}
+
+/// Whether a property value is `{"$js":"accessor","enumerable":false}`, a
+/// non-enumerable accessor; `enumerable` is written only as `false`.
+fn is_hidden_accessor(member: &Json) -> Result<bool, String> {
+    let Json::Object(members) = member else {
+        return Ok(false);
+    };
+    if member.get("$js").and_then(Json::as_str) != Some("accessor")
+        || member.get("enumerable").is_none()
+    {
+        return Ok(false);
+    }
+    only_keys(members, &["$js", "enumerable"])?;
+    match member.get("enumerable") {
+        Some(Json::Bool(false)) => Ok(true),
+        _ => Err("an accessor's \"enumerable\" is written only as false".to_owned()),
+    }
+}
+
+/// The properties of a plain object, in the order JavaScript gives an object
+/// built from them in this order (array-index keys first): `Reflect.ownKeys`
+/// order, of which `Object.keys` is the enumerable part.
+fn decode_record<'a>(
+    members: impl Iterator<Item = (&'a String, &'a Json)>,
+) -> Result<Record, String> {
+    let mut record = Record::new();
+    for (key, member) in members {
+        if is_hidden_accessor(member)? {
+            record.push_hidden_accessor(key.clone());
+        } else {
+            record.push(key.clone(), decode_slot(member, Slot::Property)?);
+        }
+    }
+    Ok(record.into_js_order())
+}
+
+/// `"entries": [["key", value], …]`: pairs with distinct string keys.
+fn entry_pairs(value: &Json) -> Result<Vec<(&String, &Json)>, String> {
+    let Some(Json::Array(pairs)) = value.get("entries") else {
+        return Err("\"entries\" must be an array".to_owned());
+    };
+    let mut seen = BTreeSet::new();
+    let mut out = Vec::with_capacity(pairs.len());
+    for pair in pairs {
+        let (key, member) = match pair {
+            Json::Array(items) => match items.as_slice() {
+                [Json::String(key), member] => (key, member),
+                _ => return Err("an entry is [key, value]".to_owned()),
+            },
+            _ => return Err("an entry is [key, value]".to_owned()),
+        };
+        if !seen.insert(key.as_str()) {
+            return Err(format!("duplicate entry key {key:?}"));
+        }
+        out.push((key, member));
+    }
+    Ok(out)
 }
 
 fn only_keys(members: &[(String, Json)], allowed: &[&str]) -> Result<(), String> {
@@ -88,7 +149,6 @@ fn decode_tagged(value: &Json, members: &[(String, Json)], slot: Slot) -> Result
         "Infinity" => Some(JsValue::Number(f64::INFINITY)),
         "-Infinity" => Some(JsValue::Number(f64::NEG_INFINITY)),
         "undefined" => Some(JsValue::Undefined),
-        "symbol" => Some(JsValue::Symbol),
         "function" => Some(JsValue::Function),
         "hole" if slot == Slot::Element => Some(JsValue::Hole),
         "accessor" if slot != Slot::Value => Some(JsValue::Accessor),
@@ -101,6 +161,14 @@ fn decode_tagged(value: &Json, members: &[(String, Json)], slot: Slot) -> Result
         return Ok(simple);
     }
     match tag {
+        "symbol" => {
+            only_keys(members, &["$js", "description"])?;
+            match value.get("description") {
+                None => Ok(JsValue::Symbol(None)),
+                Some(Json::String(description)) => Ok(JsValue::Symbol(Some(description.clone()))),
+                Some(_) => Err("a symbol's \"description\" is a string".to_owned()),
+            }
+        }
         "bigint" => {
             only_keys(members, &["$js", "text"])?;
             let text = value
@@ -113,36 +181,39 @@ fn decode_tagged(value: &Json, members: &[(String, Json)], slot: Slot) -> Result
             Ok(JsValue::BigInt(text.to_owned()))
         }
         "object" => {
-            only_keys(members, &["$js", "tag"])?;
+            only_keys(members, &["$js", "tag", "entries"])?;
             let exotic = value
                 .get("tag")
                 .and_then(Json::as_str)
                 .ok_or("an object needs its \"tag\"")?;
+            let mut entries = Vec::new();
+            if value.get("entries").is_some() {
+                let pairs = entry_pairs(value)?;
+                if pairs.is_empty() {
+                    return Err(
+                        "an object's \"entries\" are written only when there are some".to_owned(),
+                    );
+                }
+                for (key, member) in pairs {
+                    // Own enumerable properties only: a hidden accessor of
+                    // an exotic object is not on the wire.
+                    if is_hidden_accessor(member)? {
+                        return Err("an object's entries are its enumerable properties".to_owned());
+                    }
+                    entries.push((key.clone(), decode_slot(member, Slot::Property)?));
+                }
+            }
             Ok(JsValue::Exotic {
                 tag: exotic.to_owned(),
+                entries: js::ordinary_key_order(entries),
             })
         }
         "record" => {
             only_keys(members, &["$js", "entries"])?;
-            let Some(Json::Array(pairs)) = value.get("entries") else {
+            if value.get("entries").is_none() {
                 return Err("a record needs its \"entries\"".to_owned());
-            };
-            let mut seen = BTreeSet::new();
-            let mut entries = Vec::with_capacity(pairs.len());
-            for pair in pairs {
-                let (key, member) = match pair {
-                    Json::Array(items) => match items.as_slice() {
-                        [Json::String(key), member] => (key, member),
-                        _ => return Err("a record entry is [key, value]".to_owned()),
-                    },
-                    _ => return Err("a record entry is [key, value]".to_owned()),
-                };
-                if !seen.insert(key.as_str()) {
-                    return Err(format!("duplicate record key {key:?}"));
-                }
-                entries.push((key.clone(), decode_slot(member, Slot::Property)?));
             }
-            Ok(JsValue::object_in_js_order(entries))
+            decode_record(entry_pairs(value)?.into_iter()).map(JsValue::Object)
         }
         other => Err(format!("unknown tag {other:?}")),
     }
@@ -178,41 +249,76 @@ pub fn encode(value: &JsValue) -> Json {
             ("$js".to_owned(), Json::String("bigint".to_owned())),
             ("text".to_owned(), Json::String(text.clone())),
         ]),
-        JsValue::Symbol => tag("symbol"),
+        JsValue::Symbol(None) => tag("symbol"),
+        JsValue::Symbol(Some(description)) => Json::Object(vec![
+            ("$js".to_owned(), Json::String("symbol".to_owned())),
+            ("description".to_owned(), Json::String(description.clone())),
+        ]),
         JsValue::Function => tag("function"),
         JsValue::Array(elements) => Json::Array(elements.iter().map(encode).collect()),
-        JsValue::Object(entries) => {
-            if entries.iter().any(|(key, _)| key == "$js") {
+        JsValue::Object(record) => {
+            // Every own property in `Reflect.ownKeys` order, a hidden
+            // accessor as `{"$js":"accessor","enumerable":false}`.
+            let members: Vec<(String, Json)> = record
+                .own_properties()
+                .map(|own| {
+                    let member = if own.enumerable {
+                        encode(own.value)
+                    } else {
+                        hidden_accessor_tag()
+                    };
+                    (own.key.to_owned(), member)
+                })
+                .collect();
+            if record.own_properties().any(|own| own.key == "$js") {
                 Json::Object(vec![
                     ("$js".to_owned(), Json::String("record".to_owned())),
-                    (
-                        "entries".to_owned(),
-                        Json::Array(
-                            entries
-                                .iter()
-                                .map(|(key, member)| {
-                                    Json::Array(vec![Json::String(key.clone()), encode(member)])
-                                })
-                                .collect(),
-                        ),
-                    ),
+                    ("entries".to_owned(), entries_json(members)),
                 ])
             } else {
-                Json::Object(
-                    entries
-                        .iter()
-                        .map(|(key, member)| (key.clone(), encode(member)))
-                        .collect(),
-                )
+                Json::Object(members)
             }
         }
-        JsValue::Exotic { tag: exotic } => Json::Object(vec![
-            ("$js".to_owned(), Json::String("object".to_owned())),
-            ("tag".to_owned(), Json::String(exotic.clone())),
-        ]),
+        JsValue::Exotic {
+            tag: exotic,
+            entries,
+        } => {
+            let mut members = vec![
+                ("$js".to_owned(), Json::String("object".to_owned())),
+                ("tag".to_owned(), Json::String(exotic.clone())),
+            ];
+            if !entries.is_empty() {
+                members.push((
+                    "entries".to_owned(),
+                    entries_json(
+                        entries
+                            .iter()
+                            .map(|(key, member)| (key.clone(), encode(member)))
+                            .collect(),
+                    ),
+                ));
+            }
+            Json::Object(members)
+        }
         JsValue::Accessor => tag("accessor"),
         JsValue::Hole => tag("hole"),
     }
+}
+
+fn hidden_accessor_tag() -> Json {
+    Json::Object(vec![
+        ("$js".to_owned(), Json::String("accessor".to_owned())),
+        ("enumerable".to_owned(), Json::Bool(false)),
+    ])
+}
+
+fn entries_json(members: Vec<(String, Json)>) -> Json {
+    Json::Array(
+        members
+            .into_iter()
+            .map(|(key, member)| Json::Array(vec![Json::String(key), member]))
+            .collect(),
+    )
 }
 
 /// A value as TJSON text.
@@ -246,6 +352,11 @@ mod tests {
             r#"{"$js":"record","entries":[["$js",1],["b",{"$js":"accessor"}]]}"#,
             r#"{"$js":"object","tag":"Date"}"#,
             r#"[1e+21,"x",null,true,{"k":[]}]"#,
+            r#"{"$js":"symbol","description":"s"}"#,
+            r#"{"$js":"symbol","description":""}"#,
+            r#"{"$js":"object","tag":"Object","entries":[["x",1],["g",{"$js":"accessor"}]]}"#,
+            r#"{"a":1,"h":{"$js":"accessor","enumerable":false},"b":{"$js":"accessor"}}"#,
+            r#"{"$js":"record","entries":[["$js",1],["h",{"$js":"accessor","enumerable":false}]]}"#,
         ] {
             assert_eq!(round_trip(text), text);
         }
@@ -257,6 +368,29 @@ mod tests {
         assert_eq!(
             round_trip(r#"{"b":1,"10":2,"a":3,"1":4}"#),
             r#"{"1":4,"10":2,"b":1,"a":3}"#
+        );
+    }
+
+    /// Hidden accessors keep their place among the other properties: the
+    /// wire order is `Reflect.ownKeys` order (array-index keys first).
+    #[test]
+    fn hidden_accessors_take_their_place_in_own_key_order() {
+        let value = decode_text(r#"{"b":1,"h":{"$js":"accessor","enumerable":false},"3":{"$js":"accessor","enumerable":false},"a":2}"#).unwrap();
+        let JsValue::Object(record) = &value else {
+            panic!("a plain object")
+        };
+        assert_eq!(record.keys().collect::<Vec<_>>(), ["b", "a"]);
+        let own: Vec<&str> = record.own_properties().map(|own| own.key).collect();
+        assert_eq!(own, ["3", "b", "h", "a"]);
+        assert_eq!(
+            encode_to_string(&value),
+            r#"{"3":{"$js":"accessor","enumerable":false},"b":1,"h":{"$js":"accessor","enumerable":false},"a":2}"#
+        );
+        let exotic =
+            decode_text(r#"{"$js":"object","tag":"Object","entries":[["b",1],["2",2]]}"#).unwrap();
+        assert_eq!(
+            encode_to_string(&exotic),
+            r#"{"$js":"object","tag":"Object","entries":[["2",2],["b",1]]}"#
         );
     }
 
@@ -276,6 +410,16 @@ mod tests {
             r#"{"$js":"object"}"#,
             r#"{"$js":"nope"}"#,
             r#"{"$js":1}"#,
+            r#"{"$js":"symbol","description":1}"#,
+            r#"{"$js":"symbol","x":"s"}"#,
+            r#"{"$js":"object","tag":"Object","entries":[]}"#,
+            r#"{"$js":"object","tag":"Object","entries":[["x",1],["x",2]]}"#,
+            r#"{"$js":"object","tag":"Object","entries":[["h",{"$js":"accessor","enumerable":false}]]}"#,
+            r#"{"$js":"object","tag":"Object","entries":{"x":1}}"#,
+            r#"{"a":{"$js":"accessor","enumerable":true}}"#,
+            r#"{"a":{"$js":"accessor","enumerable":false,"x":1}}"#,
+            r#"[{"$js":"accessor","enumerable":false}]"#,
+            r#"{"$js":"accessor","enumerable":false}"#,
         ] {
             assert!(decode_text(bad).is_err(), "{bad} must be refused");
         }

@@ -11,6 +11,7 @@ import { basename, join } from "node:path";
 import { isCalculationEngineError } from "../../../src/errors/errors.js";
 import { isCompiledFormula } from "../../../src/formula/compiled.js";
 import { wireEqual } from "../compare.js";
+import { readsAccessor } from "../corpus.js";
 import { dispatch, InvalidRequestError, type WireRequest, type WireResponse } from "../dispatch.js";
 import { encode, isWellFormedString, UnencodableValueError } from "../tjson.js";
 
@@ -168,6 +169,7 @@ function prepare(op: string, context: EngineContext | undefined, args: readonly 
     const request: { op: string; engine?: unknown; args: unknown[] } = { op, args: encodedArgs };
     if (context !== undefined && context.present) request.engine = context.wire;
     if (hasLoneSurrogate(request)) return { skip: "a string with a lone surrogate" };
+    if (readsAccessor(request)) return { skip: "an accessor property in a canonical JSON argument (the reference runs its getter)" };
     const text = JSON.stringify(request);
     return { request: JSON.parse(text) as WireRequest, text };
   } catch (error) {
