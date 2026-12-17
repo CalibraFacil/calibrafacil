@@ -35,19 +35,14 @@ export function CertificateSection() {
       <SectionHeading
         id="certificado-title"
         title={<Trans>O cliente confere o certificado sozinho</Trans>}
-        continuation={
-          <Trans>
-            O QR code abre uma página pública que confere o registro e compara o
-            arquivo
-          </Trans>
-        }
+        continuation={<Trans>Pelo QR code, numa página pública</Trans>}
       />
 
       <CellGroup columns={2} className="mt-12 sm:mt-16">
         <Cell>
           <figure className="m-0 flex flex-1 flex-col">
             <CellMedia className="px-5 pt-6 sm:h-[560px] sm:px-10 sm:pt-10">
-              <div className="c-sheet p-4 sm:w-[648px] sm:rounded-b-none sm:p-6 sm:pb-0">
+              <div className="c-sheet mx-auto max-w-[600px] p-4 sm:rounded-b-none sm:p-6 sm:pb-0">
                 <Shot spec={certificatePage()} className="max-sm:hidden" />
                 <div className="sm:hidden">
                   <Shot spec={certificatePhoneTitle()} />

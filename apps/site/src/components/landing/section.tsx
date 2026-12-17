@@ -39,7 +39,7 @@ export function Band({
     <section
       id={id}
       aria-labelledby={labelledBy}
-      className={cn("py-20 sm:py-28 lg:py-32", className)}
+      className={cn("py-20 sm:py-24 lg:py-28", className)}
     >
       <Container>{children}</Container>
     </section>
@@ -174,7 +174,7 @@ export function CellCaption({
   return (
     <div
       className={cn(
-        "mt-auto flex items-end justify-between gap-6 px-5 pt-5 pb-6 sm:px-8 sm:pb-8",
+        "flex items-end justify-between gap-6 px-5 pt-5 pb-6 sm:px-8 sm:pb-8",
         className,
       )}
     >
