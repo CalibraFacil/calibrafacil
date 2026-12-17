@@ -16,6 +16,12 @@ export interface NumericBackend<T> {
   toNumber(value: T): number;
   toOutput(value: T): NumericOutput;
   toCanonicalString(value: T): string;
+  /**
+   * The text of an input as it enters a fingerprint: every digit of it. The
+   * canonical string rounds a decimal with more than 120 fractional places,
+   * which is right for a result and not for the record of what was given.
+   */
+  toInputText(value: T): string;
   isZero(value: T): boolean;
   abs(value: T): T;
   neg(value: T): T;

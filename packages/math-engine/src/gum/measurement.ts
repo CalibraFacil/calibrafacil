@@ -3,7 +3,7 @@ import { canonicalJson } from "../audit/canonical-json.js";
 import { fingerprintText } from "../audit/fingerprint.js";
 import { evaluateAst } from "../evaluator/evaluate.js";
 import { ERROR_CODES } from "../errors/codes.js";
-import { makeError } from "../errors/errors.js";
+import { isCalculationEngineError, makeError } from "../errors/errors.js";
 import type { CalculationDiagnostic } from "../formula/diagnostics.js";
 import {
   numericalDerivative,
@@ -19,7 +19,7 @@ import {
   DecimalBackend,
   NumberBackend,
 } from "../numeric/backend.js";
-import type { DeterministicDecimal } from "../numeric/decimal.js";
+import { withArithmeticBudget, type DeterministicDecimal } from "../numeric/decimal.js";
 import type { NumericInput, NumericOutput } from "../numeric/types.js";
 import {
   safeNumberFromInput,
@@ -409,7 +409,7 @@ function canonicalizeEstimate(
     return {
       input: parsed,
       output: backend.toOutput(parsed),
-      canonical: canonicalRoundTripNumber(parsed),
+      canonical: backend.toInputText(parsed),
     };
   }
   const backend = new DecimalBackend(
@@ -419,8 +419,7 @@ function canonicalizeEstimate(
     options.maxSignificantDigits,
   );
   const parsed = backend.fromInput(value, label);
-  const canonical = backend.toCanonicalString(parsed);
-  return { input: value, output: backend.toOutput(parsed), canonical };
+  return { input: value, output: backend.toOutput(parsed), canonical: backend.toInputText(parsed) };
 }
 
 const ALLOWED_QUANTITY_FIELDS = new Set([
@@ -522,6 +521,15 @@ function assertQuantityShape(value: unknown, symbol: string): InputQuantity {
       `${symbol}.typeB`,
       ERROR_CODES.INVALID_INPUT_SHAPE,
       "Quantity typeB must be a plain object.",
+    );
+  }
+  // `value` is another name for `estimate`. Given both, the estimate was used
+  // and the value dropped without a word, whatever it said (review).
+  if (quantity.estimate !== undefined && quantity.value !== undefined) {
+    throw makeError(
+      ERROR_CODES.INVALID_QUANTITY,
+      "Quantity estimate and value are the same field; give one of them.",
+      { path: `quantities.${symbol}.value`, symbol },
     );
   }
   if (
@@ -1228,7 +1236,8 @@ function covarianceFromRelationships(
 ): CovarianceFromRelationships {
   const covariance = createZeroMatrix(quantities.length);
   for (let i = 0; i < quantities.length; i += 1) {
-    covariance[i]![i] = quantities[i]!.standardUncertainty ** 2;
+    const standardUncertainty = quantities[i]!.standardUncertainty;
+    covariance[i]![i] = standardUncertainty * standardUncertainty;
   }
 
   const correlations = collectRelationships(
@@ -1699,8 +1708,11 @@ function resolveSensitivityCoefficients(
           });
           return value;
         }
-      } catch {
-        // Fall through to deterministic numerical differentiation and expose a diagnostic below.
+      } catch (error) {
+        // The work budget is the calculation's, not this derivative's: spent,
+        // it ends the calculation. Anything else falls through to numerical
+        // differentiation, with a diagnostic.
+        if (isCalculationEngineError(error) && error.code === ERROR_CODES.ARITHMETIC_WORK_EXCEEDED) throw error;
       }
     }
 
@@ -1769,6 +1781,172 @@ function resolveSensitivityCoefficients(
   });
 }
 
+// The most quantities for which every pair is probed (four evaluations a pair,
+// 1 104 of them at this size); beyond it only each quantity on its own.
+const SECOND_ORDER_MAX_PAIRED_QUANTITIES = 24;
+
+// The second-order variance, as a fraction of the first-order one, from which
+// leaving it out understates u_c by more than 5 %: 1/0.95² − 1. Five per cent
+// is the most EA-4/02 M:2022 (6.3) lets the rounding of an uncertainty take
+// away.
+const SECOND_ORDER_SIGNIFICANT_FROM = 1 / (0.95 * 0.95) - 1;
+
+/**
+ * Whether first-order propagation is enough for this model at these estimates.
+ *
+ * GUM propagation keeps the linear term of the model. Where a sensitivity
+ * vanishes, or changes over the reach of an input's uncertainty, that term
+ * says little: y = x² at x = 0 with u(x) = 0.1 has c = 0 and came out with
+ * u_c = 0 and U = 0 and nothing to say so, though y spreads by √2·u² = 0.014;
+ * so did a·b with both estimates at 0, and cos θ at θ = 0, the cosine error of
+ * an alignment (review). JCGM 100:2008, 5.1.2, note, gives the next terms; for
+ * independent inputs with symmetric distributions the leading one is
+ * Σ_i Σ_j ½ (∂²f/∂x_i∂x_j)² u_i² u_j².
+ *
+ * It is estimated here from the model itself: f at each estimate ± u gives
+ * f_ii·u_i², and the four corners of each pair give f_ij·u_i·u_j. This runs in
+ * double precision on the model as written, whatever the sensitivities came
+ * from, and changes no result: when the term would raise u_c by more than 5 %
+ * the model gets a warning with both figures. An estimate within one standard
+ * uncertainty of where the model stops being defined (√x at x = 0.01 with
+ * u = 0.02) gets one too.
+ *
+ * Left out: quantities with a sensitivity given by the caller, and models
+ * with non-smooth functions, which only run on such sensitivities.
+ */
+function assessSecondOrderTerms(
+  formula: CompiledFormula,
+  quantities: readonly ResolvedQuantity[],
+  combinedVariance: number,
+  options: NormalizedCalculationEngineOptions,
+  diagnostics: CalculationDiagnostic[],
+): void {
+  if (nonSmoothFunctionsInAst(formula.ast).size > 0) return;
+  const backend = new NumberBackend(
+    options.decimalPrecision,
+    options.maxExponentMagnitude,
+    options.maxNumericInputLength,
+    options.maxSignificantDigits,
+  );
+  const formulaVariables = new Set(formula.variables);
+  const scope: Record<string, number> = Object.create(null);
+  const evaluateShifted = (shifts: readonly (readonly [string, number])[]): number | null => {
+    const saved = shifts.map(([symbol]) => scope[symbol] ?? 0);
+    try {
+      for (const [symbol, shift] of shifts) scope[symbol] = (scope[symbol] ?? 0) + shift;
+      return backend.toNumber(evaluateAst(formula.ast, scope, backend));
+    } catch {
+      return null;
+    } finally {
+      shifts.forEach(([symbol], index) => {
+        scope[symbol] = saved[index] ?? 0;
+      });
+    }
+  };
+
+  let nominal: number | null;
+  try {
+    for (const quantity of quantities) {
+      if (formulaVariables.has(quantity.symbol)) {
+        scope[quantity.symbol] = numericInputToNumber(quantity.estimateInput, `${quantity.symbol}.estimate`, options);
+      }
+    }
+    nominal = evaluateShifted([]);
+  } catch {
+    return;
+  }
+  if (nominal === null) return;
+
+  const candidates = quantities.filter(
+    (quantity) =>
+      formulaVariables.has(quantity.symbol) &&
+      quantity.sensitivityCoefficient === undefined &&
+      quantity.standardUncertainty > 0,
+  );
+  const outsideDomain: string[] = [];
+  const probed: ResolvedQuantity[] = [];
+  const curvatures: number[] = [];
+  let largest = Math.abs(nominal);
+  for (const quantity of candidates) {
+    const up = evaluateShifted([[quantity.symbol, quantity.standardUncertainty]]);
+    const down = evaluateShifted([[quantity.symbol, -quantity.standardUncertainty]]);
+    if (up === null || down === null) {
+      outsideDomain.push(quantity.symbol);
+      continue;
+    }
+    probed.push(quantity);
+    curvatures.push(up + down - 2 * nominal);
+    largest = Math.max(largest, Math.abs(up), Math.abs(down));
+  }
+
+  const pairsProbed = probed.length <= SECOND_ORDER_MAX_PAIRED_QUANTITIES;
+  const mixedTerms: { readonly i: number; readonly j: number; readonly value: number }[] = [];
+  if (pairsProbed) {
+    for (let i = 0; i < probed.length; i += 1) {
+      for (let j = i + 1; j < probed.length; j += 1) {
+        const a = probed[i]!;
+        const b = probed[j]!;
+        const upUp = evaluateShifted([[a.symbol, a.standardUncertainty], [b.symbol, b.standardUncertainty]]);
+        const upDown = evaluateShifted([[a.symbol, a.standardUncertainty], [b.symbol, -b.standardUncertainty]]);
+        const downUp = evaluateShifted([[a.symbol, -a.standardUncertainty], [b.symbol, b.standardUncertainty]]);
+        const downDown = evaluateShifted([[a.symbol, -a.standardUncertainty], [b.symbol, -b.standardUncertainty]]);
+        if (upUp === null || upDown === null || downUp === null || downDown === null) continue;
+        mixedTerms.push({ i, j, value: (upUp - upDown - downUp + downDown) / 4 });
+        largest = Math.max(largest, Math.abs(upUp), Math.abs(upDown), Math.abs(downUp), Math.abs(downDown));
+      }
+    }
+  }
+
+  // A second difference of values of size `largest` carries a few units of
+  // rounding in their last place: below that it is noise, not curvature.
+  const resolution = 8 * Number.EPSILON * largest;
+  const share = probed.map(() => 0);
+  let secondOrderVariance = 0;
+  curvatures.forEach((curvature, index) => {
+    if (Math.abs(curvature) <= resolution) return;
+    const term = 0.5 * curvature * curvature;
+    secondOrderVariance += term;
+    share[index] = (share[index] ?? 0) + term;
+  });
+  for (const { i, j, value } of mixedTerms) {
+    if (Math.abs(value) <= resolution) continue;
+    const term = value * value;
+    secondOrderVariance += term;
+    share[i] = (share[i] ?? 0) + term;
+    share[j] = (share[j] ?? 0) + term;
+  }
+
+  for (const symbol of outsideDomain) {
+    diagnostics.push({
+      code: "LINEARIZATION_INTERVAL_OUTSIDE_DOMAIN",
+      severity: "warning",
+      message: `The model cannot be evaluated at the estimate of ${symbol} plus or minus its standard uncertainty; the linearization does not hold over that interval.`,
+      details: { symbol, precision: "IEEE-754 double" },
+    });
+  }
+  if (
+    Number.isFinite(secondOrderVariance) &&
+    secondOrderVariance > 0 &&
+    secondOrderVariance > SECOND_ORDER_SIGNIFICANT_FROM * combinedVariance
+  ) {
+    diagnostics.push({
+      code: "LINEARIZATION_SECOND_ORDER_SIGNIFICANT",
+      severity: "warning",
+      message:
+        "Second-order terms of the model are significant over the estimates plus or minus their standard uncertainties: the first-order combined standard uncertainty understates the dispersion of the result by more than 5 % (JCGM 100:2008, 5.1.2, note).",
+      details: {
+        firstOrderStandardUncertainty: Math.sqrt(combinedVariance),
+        secondOrderStandardUncertainty: Math.sqrt(secondOrderVariance),
+        symbols: probed
+          .filter((_, index) => (share[index] ?? 0) > 0.01 * secondOrderVariance)
+          .map((quantity) => quantity.symbol),
+        pairsProbed,
+        precision: "IEEE-754 double",
+      },
+    });
+  }
+}
+
 function estimateInputs(
   quantities: readonly ResolvedQuantity[],
 ): Record<string, NumericInput> {
@@ -1793,7 +1971,8 @@ function coverageProbabilityFromInput(input: MeasurementModelInput): number {
       "Coverage probability must be finite, greater than 0, and less than 1.",
       {
         path: "coverageProbability",
-        coverageProbability: String(coverageProbability),
+        coverageProbability:
+          typeof coverageProbability === "number" ? String(coverageProbability) : valueKind(coverageProbability),
       },
     );
   }
@@ -1801,6 +1980,13 @@ function coverageProbabilityFromInput(input: MeasurementModelInput): number {
 }
 
 export function evaluateMeasurementModelInternal(
+  input: MeasurementModelInput,
+  options: NormalizedCalculationEngineOptions,
+): MeasurementModelResult {
+  return withArithmeticBudget(() => evaluateMeasurementModelWithinBudget(input, options));
+}
+
+function evaluateMeasurementModelWithinBudget(
   input: MeasurementModelInput,
   options: NormalizedCalculationEngineOptions,
 ): MeasurementModelResult {
@@ -1842,6 +2028,18 @@ export function evaluateMeasurementModelInternal(
       ERROR_CODES.INVALID_INPUT_SHAPE,
       "Measurement model requires at least one quantity.",
       { path: "quantities" },
+    );
+  // A formula of maxAstNodes nodes has at most half that many leaves, so no
+  // formula can reference more quantities than this. Quantities outside the
+  // formula are accepted, and the covariance matrix, its factorization and the
+  // generalized Welch–Satterthwaite sums grow with the square and the cube of
+  // their number: unbounded, a few thousand of them were minutes of work.
+  const maxQuantities = Math.ceil(options.maxAstNodes / 2);
+  if (symbols.length > maxQuantities)
+    throw makeError(
+      ERROR_CODES.INVALID_INPUT_SHAPE,
+      "Measurement model declares more quantities than a formula within maxAstNodes can reference.",
+      { path: "quantities", count: symbols.length, maxQuantities },
     );
 
   const typedInput = inputRecord as unknown as MeasurementModelInput;
@@ -1900,10 +2098,12 @@ export function evaluateMeasurementModelInternal(
         sensitivities[i]! * sensitivities[j]! * (covariance[i]?.[j] ?? 0);
     }
   }
-  const diagonalVarianceContributions = quantities.map(
-    (quantity, index) =>
-      (sensitivities[index] ?? 0) ** 2 * quantity.standardUncertainty ** 2,
-  );
+  // Squares are written as products: `**` is not required to round a square
+  // the way a multiplication does.
+  const diagonalVarianceContributions = quantities.map((quantity, index) => {
+    const sensitivity = sensitivities[index] ?? 0;
+    return sensitivity * sensitivity * (quantity.standardUncertainty * quantity.standardUncertainty);
+  });
   // Only absorb a NEGATIVE combined variance that is negligible RELATIVE to the
   // variance scale (rounding noise). An absolute clamp would silently turn a
   // genuinely non-PSD model into U = 0 on a certificate (audit H3); a large
@@ -1928,6 +2128,7 @@ export function evaluateMeasurementModelInternal(
     );
   }
   const combinedStandardUncertainty = Math.sqrt(combinedVariance);
+  assessSecondOrderTerms(compiledFormula, quantities, combinedVariance, options, diagnostics);
 
   const rowContributionVariances = quantities.map((_, i) => {
     let row = 0;

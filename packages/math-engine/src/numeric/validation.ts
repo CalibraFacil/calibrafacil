@@ -1,5 +1,6 @@
 import { ERROR_CODES } from "../errors/codes.js";
 import { makeError } from "../errors/errors.js";
+import { valueKind } from "../validation/shape.js";
 import type { NumericInput } from "./types.js";
 
 export interface NumericValidationLimits {
@@ -51,10 +52,20 @@ export function roundTripsThroughDouble(text: string): boolean {
   return Number.isFinite(numeric) && decimalIdentity(text) === decimalIdentity(numeric.toString());
 }
 
+// What a rejected input was, for the error. An object or a function is named
+// by its kind and never converted: String() calls the value's own toString,
+// which is the caller's code, and has none to call on an object without a
+// prototype (a raw TypeError came out of the engine; review).
+function describeRejectedInput(raw: unknown): string {
+  if (typeof raw === "string") return raw.length > 200 ? `${raw.slice(0, 200)}…` : raw;
+  if (typeof raw === "object" || typeof raw === "function") return valueKind(raw);
+  return String(raw);
+}
+
 function codeForNumericInput(raw: unknown, label: string, reason: string, extra: Record<string, unknown> = {}): never {
   throw makeError(ERROR_CODES.INVALID_NUMERIC_INPUT, `${label} must be a finite decimal numeric value.`, {
     path: label,
-    value: typeof raw === "string" && raw.length > 200 ? `${raw.slice(0, 200)}…` : String(raw),
+    value: describeRejectedInput(raw),
     reason,
     suggestedRemediation: "Use a finite decimal literal within the configured size, significant-digit, and exponent limits.",
     ...extra

@@ -3,8 +3,13 @@ import { canonicalJson } from "../audit/canonical-json.js";
 import { DeterministicDecimal, type DecimalParseOptions } from "../numeric/decimal.js";
 import type { FormulaAstNode } from "../parser/ast.js";
 
+// Every digit of the literal: it is evaluated exactly, so it is recorded
+// exactly. Up to 0.6.0 a literal with more than 120 fractional places was
+// rounded to 18 significant digits here, and two formulas that differed past
+// the 18th digit, and evaluated differently, shared a normalized formula, a
+// normalized AST and an AST fingerprint (review).
 export function normalizeNumberLiteral(raw: string, options?: DecimalParseOptions): string {
-  return DeterministicDecimal.parse(raw, "number literal", options).toCanonicalString(18);
+  return DeterministicDecimal.parse(raw, "number literal", options).toExactString();
 }
 
 export function astToCanonicalValue(ast: FormulaAstNode, options?: DecimalParseOptions): CanonicalJsonValue {

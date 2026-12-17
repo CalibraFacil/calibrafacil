@@ -9,6 +9,7 @@ import {
   DecimalBackend,
   NumberBackend,
 } from "../numeric/backend.js";
+import { withArithmeticBudget } from "../numeric/decimal.js";
 import type {
   NumericBackend,
   NumericInput,
@@ -397,14 +398,16 @@ export class CompiledFormula {
         ),
       );
     }
-    return this.evaluateWithBackend(
-      inputs,
-      safeEvaluationOptions,
-      new DecimalBackend(
-        this.options.decimalPrecision,
-        this.options.maxExponentMagnitude,
-        this.options.maxNumericInputLength,
-        this.options.maxSignificantDigits,
+    return withArithmeticBudget(() =>
+      this.evaluateWithBackend(
+        inputs,
+        safeEvaluationOptions,
+        new DecimalBackend(
+          this.options.decimalPrecision,
+          this.options.maxExponentMagnitude,
+          this.options.maxNumericInputLength,
+          this.options.maxSignificantDigits,
+        ),
       ),
     );
   }
@@ -479,7 +482,7 @@ export class CompiledFormula {
       null,
     ) as Record<string, CanonicalJsonValue>;
     for (const variable of [...this.variables].sort()) {
-      canonicalInputs[variable] = auditText(scope[variable] as T);
+      canonicalInputs[variable] = backend.toInputText(scope[variable] as T);
     }
     const calculationFingerprint = fingerprintText(
       canonicalJson({

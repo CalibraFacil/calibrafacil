@@ -22,7 +22,7 @@ const FINGERPRINT_FIXTURES: ReadonlyArray<{
     methodId: 6,
     version: 1,
     fingerprint:
-      "method:fce372b2d3e3391d514af1eba8e3dd4c16942597a9e9dd62f9a26e48f14bbe96",
+      "method:20ece65dfc4c701b8002d039bf1e0cdfb99d361d8a2a63feb34bcf209ad235a3",
   },
 ];
 

@@ -1,3 +1,5 @@
+import { ERROR_CODES } from "../errors/codes.js";
+import { isCalculationEngineError } from "../errors/errors.js";
 import { NumberBackend } from "../numeric/backend.js";
 import { DeterministicDecimal } from "../numeric/decimal.js";
 import type { FormulaAstNode, SafeFunctionName } from "../parser/ast.js";
@@ -70,7 +72,8 @@ function isOne(node: FormulaAstNode): boolean {
 function exponentMinusOne(raw: string): string {
   try {
     return DeterministicDecimal.parse(raw).sub(DeterministicDecimal.of(1n)).toExactString();
-  } catch {
+  } catch (error) {
+    if (isCalculationEngineError(error) && error.code === ERROR_CODES.ARITHMETIC_WORK_EXCEEDED) throw error;
     return (Number(raw) - 1).toString();
   }
 }
