@@ -51,6 +51,8 @@ const ONLY = args.only ? new Set(args.only.split(",")) : null;
 const wanted = (view) => !ONLY || ONLY.has(view);
 
 const LAB_EMAIL = "admin@laboratorio.test";
+const TECHNICIAN_EMAIL = "tecnico@laboratorio.test";
+const PALETTE_QUERY = "E2";
 const PORTAL_EMAIL = "qualidade@coxilhabranca.example";
 const CALIBRATION = "CAL-2026-0054";
 const INSTRUMENT_TAG = "LCB-BAL-018";
@@ -67,13 +69,16 @@ const THEMES = ["light", "dark"];
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const READ_ONLY_POSTS = new Set(["/api/dashboard/nav-counts"]);
+
 async function guard(context) {
   await context.route("**/*", (route) => {
     const request = route.request();
     if (request.method() === "GET" || request.method() === "HEAD") {
       return route.continue();
     }
-    if (new URL(request.url()).pathname.includes("/api/auth/")) {
+    const { pathname } = new URL(request.url());
+    if (pathname.includes("/api/auth/") || READ_ONLY_POSTS.has(pathname)) {
       return route.continue();
     }
     console.warn(`  aborted ${request.method()} ${request.url()}`);
@@ -128,7 +133,7 @@ async function newContext(
   return context;
 }
 
-async function labSession(browser) {
+async function labSession(browser, email = LAB_EMAIL) {
   const context = await newContext(browser, {
     width: 1440,
     height: 900,
@@ -138,9 +143,9 @@ async function labSession(browser) {
   const page = await context.newPage();
   await page.goto(`${args.web}/sign-in`, { waitUntil: "networkidle" });
   const since = new Date(Date.now() - 1000);
-  await page.locator("#email").fill(LAB_EMAIL);
+  await page.locator("#email").fill(email);
   await page.locator("#email").press("Enter");
-  const mail = await waitForMail(LAB_EMAIL, since);
+  const mail = await waitForMail(email, since);
   const code = mail.Text.match(/\b(\d{6})\b/)?.[1];
   if (!code) throw new Error("no 6-digit code in the sign-in e-mail");
   const otp = page.locator("input[autocomplete='one-time-code']").first();
@@ -432,11 +437,203 @@ const PORTAL_CERT = {
   },
 };
 
+const STILL_CSS = `
+  html { scrollbar-gutter: auto !important; }
+  [data-slot='toast-portal'], [data-slot='toast-viewport'], vite-error-overlay,
+  .tsqd-parent-container, [data-tanstack-devtools] { display: none !important; }
+`;
+
+async function still(page) {
+  await page.addStyleTag({ content: STILL_CSS });
+  const setup = page.locator("[data-tour='activation-checklist'] button");
+  if (await setup.count()) await setup.first().click();
+  const passkey = page
+    .locator("section")
+    .filter({ has: page.locator("svg.lucide-fingerprint-pattern") })
+    .locator("button");
+  if (await passkey.count()) await passkey.first().click();
+  await page.evaluate(() => {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  });
+  await page.mouse.move(0, 0);
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(300);
+}
+
+const recordUrl = () => `${args.web}/dashboard/jobs/${required("job")}`;
+
+async function recordReady(page) {
+  await page.locator("main table tbody tr").nth(4).waitFor();
+  await still(page);
+}
+
+const APP = {
+  url: recordUrl,
+  session: "lab",
+  ready: recordReady,
+  variants: {
+    desktop: {
+      name: "app",
+      viewport: 1216,
+      height: 760,
+      scales: [1, 2],
+      crop: async () => ({ x: 0, y: 0, width: 1216, height: 760 }),
+    },
+  },
+};
+
+const PALETTE = {
+  url: recordUrl,
+  session: "lab",
+  ready: async (page) => {
+    await recordReady(page);
+    await page.keyboard.press("ControlOrMeta+k");
+    const input = page.locator("[data-slot='command-dialog-popup'] input");
+    await input.waitFor();
+    await input.pressSequentially(PALETTE_QUERY, { delay: 40 });
+    await page.waitForTimeout(800);
+    await page.waitForLoadState("networkidle");
+    await page.waitForFunction(
+      () =>
+        document.querySelectorAll(
+          "[data-slot='command-dialog-popup'] [role='group']",
+        ).length >= 2,
+    );
+    await page.waitForTimeout(800);
+  },
+  variants: {
+    desktop: {
+      name: "palette",
+      viewport: 1216,
+      height: 760,
+      scales: [1, 2],
+      crop: async (page) => {
+        const dialog = await box(page, "[data-slot='command-dialog-popup']");
+        return {
+          x: dialog.x - 24,
+          y: dialog.y - 24,
+          width: dialog.width + 48,
+          height: dialog.height + 48,
+        };
+      },
+    },
+  },
+};
+
+const INBOX = {
+  url: () => `${args.web}/dashboard/inbox`,
+  session: "lab",
+  ready: async (page) => {
+    await page.locator("[data-slot='split-view-list'] li").nth(6).waitFor();
+    await still(page);
+  },
+  variants: {
+    desktop: {
+      name: "inbox",
+      viewport: 600,
+      height: 1000,
+      scales: [1, 2],
+      crop: async (page) => {
+        const list = await box(page, "[data-slot='split-view-list']");
+        const seventh = await page
+          .locator("[data-slot='split-view-list'] li")
+          .nth(6)
+          .boundingBox();
+        if (!seventh) throw new Error("fewer than seven notifications");
+        return {
+          x: 0,
+          y: list.y,
+          width: 600,
+          height: bottom(seventh) + 8 - list.y,
+        };
+      },
+    },
+  },
+};
+
+const HOME = {
+  url: () => `${args.web}/dashboard`,
+  session: "technician",
+  ready: async (page) => {
+    await page
+      .locator("main section [data-slot='card'] ul ul li")
+      .nth(5)
+      .waitFor();
+    await still(page);
+  },
+  variants: {
+    desktop: {
+      name: "home",
+      viewport: 768,
+      height: 1400,
+      collapsedPanel: true,
+      scales: [1, 2],
+      crop: async (page) => {
+        const card = await box(page, "main section [data-slot='card']");
+        const firstDay = page
+          .locator("main section [data-slot='card'] > ul > li")
+          .filter({ has: page.locator("ul > li > p") })
+          .first()
+          .locator("ul ul > li")
+          .first();
+        const row = await firstDay.boundingBox();
+        if (!row) throw new Error("no calibration due this week");
+        return {
+          x: card.x - 16,
+          y: card.y - 16,
+          width: card.width + 32,
+          height: bottom(row) - (card.y - 16),
+        };
+      },
+    },
+  },
+};
+
+const SAVED_VIEWS = {
+  url: () => `${args.web}/dashboard/jobs?grouping=status&due=soon`,
+  session: "lab",
+  ready: async (page) => {
+    await page.locator("[data-slot='filter-chip']").waitFor();
+    await page
+      .locator("tbody[data-slot='table-group-body'] tr")
+      .nth(2)
+      .waitFor();
+    await still(page);
+  },
+  variants: {
+    desktop: {
+      name: "views",
+      viewport: 1376,
+      height: 900,
+      scales: [1, 2],
+      crop: async (page) => {
+        const main = await box(page, "main");
+        const header = await box(page, "main [data-slot='page-header']");
+        const group = await box(page, "tbody[data-slot='table-group-body']");
+        const top = header.y - 24;
+        return {
+          x: main.x,
+          y: top,
+          width: main.width,
+          height: bottom(group) + 8 - top,
+        };
+      },
+    },
+  },
+};
+
 const VIEWS = {
   record: RECORD,
   portal: PORTAL,
   verify: VERIFY,
   "portal-cert": PORTAL_CERT,
+  app: APP,
+  palette: PALETTE,
+  inbox: INBOX,
+  home: HOME,
+  views: SAVED_VIEWS,
 };
 
 function whole(rect) {
@@ -451,7 +648,7 @@ function whole(rect) {
 async function capture(browser, sessions, view, variant, theme, scale) {
   const context = await newContext(browser, {
     width: variant.viewport,
-    height: 2400,
+    height: variant.height ?? 2400,
     scale,
     theme,
     storageState: view.session ? sessions[view.session] : undefined,
@@ -543,6 +740,9 @@ try {
   const openGraph = LOCALE === "pt-BR" && wanted("og");
   if (openGraph || views.some(([, view]) => view.session === "lab")) {
     sessions.lab = await labSession(browser);
+  }
+  if (views.some(([, view]) => view.session === "technician")) {
+    sessions.technician = await labSession(browser, TECHNICIAN_EMAIL);
   }
   if (views.some(([, view]) => view.session === "portal")) {
     sessions.portal = await portalSession(browser);

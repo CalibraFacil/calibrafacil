@@ -48,8 +48,8 @@ msgid "<0>ν</0>, escala logarítmica"
 msgstr "<0>ν</0>, échelle logarithmique"
 
 #: apps/site/src/components/landing/shots.ts
-msgid "A caixa de entrada com os avisos não lidos: uma calibração vencida, padrões de referência e instrumentos com a calibração a vencer."
-msgstr "La boîte de réception avec les avis non lus : un étalonnage échu, et des étalons de référence et des instruments dont l’étalonnage arrive à échéance."
+msgid "A caixa de entrada com os avisos não lidos: calibrações enviadas para revisão, novas solicitações de calibração e não conformidades registradas."
+msgstr "La boîte de réception avec les avis non lus : des étalonnages envoyés en révision, de nouvelles demandes d’étalonnage et des non-conformités enregistrées."
 
 #: apps/site/src/components/landing/shots.ts
 msgid "A lista de calibrações filtrada pelo prazo nos próximos 7 dias e agrupada por situação, com as abas por situação, um chip de filtro e as calibrações em revisão, cada uma com o instrumento, o cliente e o prazo."
@@ -88,8 +88,8 @@ msgid "A política tenant_isolation, gerada para cada tabela do laboratório; a 
 msgstr "La politique tenant_isolation, générée pour chaque table du laboratoire; celle de la table calibration_job : {policy}"
 
 #: apps/site/src/components/landing/shots.ts
-msgid "A primeira página do certificado CAL-2026-0054, do título aos resultados: cliente Laticínios Coxilha Branca Ltda; item Balança Analítica Ohaus PX224, série GKKN33BSA, identificação LCB-BAL-018; calibração em {date} no Laboratório Modelo; método de calibração de instrumento de pesagem não automático por erro de indicação (EURAMET cg-18); ambiente a {temperature} °C e {humidity}; o jogo de pesos padrão E2, certificado LRM-0412/26, válido até {validUntil}; o QR code da verificação de autenticidade, com o endereço portal.laboratorio-modelo.example/v/eb040f59-703c-4d7e-a0d6-83b800162d9d; e a seção 7, resultados da calibração em gramas: {results}."
-msgstr "La première page du certificat CAL-2026-0054, du titre aux résultats : client Laticínios Coxilha Branca Ltda; article Balança Analítica Ohaus PX224, numéro de série GKKN33BSA, identification LCB-BAL-018; étalonnage le {date} au Laboratório Modelo; méthode d’étalonnage d’un instrument de pesage à fonctionnement non automatique par erreur d’indication (EURAMET cg-18); ambiance à {temperature} °C et {humidity}; le jeu de poids étalons E2, certificat LRM-0412/26, valide jusqu’au {validUntil}; le code QR de vérification d’authenticité, avec l’adresse portal.laboratorio-modelo.example/v/eb040f59-703c-4d7e-a0d6-83b800162d9d; et la section 7, résultats de l’étalonnage en grammes : {results}."
+msgid "A primeira página do certificado CAL-2026-0054, do título aos resultados: cliente Laticínios Coxilha Branca Ltda; item Balança Analítica Ohaus PX224, série GKKN33BSA, identificação LCB-BAL-018; calibração em {date} no Laboratório Modelo; método de calibração de instrumento de pesagem não automático por erro de indicação (EURAMET cg-18); ambiente a {temperature} °C e {humidity}; o jogo de pesos padrão E2, certificado LRM-0412/26, válido até {validUntil}; o QR code da verificação de autenticidade, com o endereço portal.laboratorio-modelo.example/v/7854d0db-a545-4ac0-b924-5ecf9446aa24; e a seção 7, resultados da calibração em gramas: {results}."
+msgstr "La première page du certificat CAL-2026-0054, du titre aux résultats : client Laticínios Coxilha Branca Ltda; article Balança Analítica Ohaus PX224, numéro de série GKKN33BSA, identification LCB-BAL-018; étalonnage le {date} au Laboratório Modelo; méthode d’étalonnage d’un instrument de pesage à fonctionnement non automatique par erreur d’indication (EURAMET cg-18); ambiance à {temperature} °C et {humidity}; le jeu de poids étalons E2, certificat LRM-0412/26, valide jusqu’au {validUntil}; le code QR de vérification d’authenticité, avec l’adresse portal.laboratorio-modelo.example/v/7854d0db-a545-4ac0-b924-5ecf9446aa24; et la section 7, résultats de l’étalonnage en grammes : {results}."
 
 #: apps/site/src/components/landing/shots.ts
 msgid "A seção 7 do certificado, os resultados em gramas, com o ponto, o erro e a incerteza expandida U: {results}."
