@@ -1,3 +1,116 @@
 import type { TemplateTranslation } from "../../types";
 
-export const nl: TemplateTranslation = {};
+export const nl: TemplateTranslation = {
+  name: "Kalibratie van niet-automatische weegwerktuigen (NAWI) op basis van de aanwijsfout",
+  description:
+    "Kalibratie van niet-automatische weegwerktuigen (elektronische balansen) op basis van de aanwijsfout E = aanwijzing − m_ref (conventionele massa van de referentiegewichten), volgens EURAMET cg-18. Onzekerheid uit herhaalbaarheid (type A), afronding bij nul en bij belasting, excentriciteit, onzekerheid van de referentiegewichten, luchtopwaartse kracht en drift, kwadratisch gesommeerd; dekkingsfactor k via Welch–Satterthwaite + Student-t bij 95,45 % (Bijlage B3). Convectie uitgesteld ([VERIFICAR]). Concept in afwachting van metrologische beoordeling.",
+  "field.pontos_pesagem.label": "Kalibratiepunten voor de weging",
+  "field.pontos_pesagem.column.m_ref.label":
+    "Conventionele massa van de referentiegewichten (m_ref)",
+  "field.pontos_pesagem.column.indicacao.label":
+    "Aanwijzing in de foutproef (I)",
+  "field.pontos_pesagem.column.incerteza_padrao.label":
+    "Uitgebreide meetonzekerheid van de referentiegewichten (U)",
+  "field.pontos_pesagem.column.k_referencia.label":
+    "Factor k uit het certificaat van het normaal",
+  "field.pontos_pesagem.column.resolucao.label":
+    "Resolutie / afleeseenheid (d)",
+  "field.pontos_pesagem.column.rep_1.label": "Herhaalbaarheid — aflezing 1",
+  "field.pontos_pesagem.column.rep_2.label": "Herhaalbaarheid — aflezing 2",
+  "field.pontos_pesagem.column.rep_3.label": "Herhaalbaarheid — aflezing 3",
+  "field.pontos_pesagem.column.rep_4.label": "Herhaalbaarheid — aflezing 4",
+  "field.pontos_pesagem.column.rep_5.label": "Herhaalbaarheid — aflezing 5",
+  "field.pontos_pesagem.column.excentricidade_max.label":
+    "Grootste excentriciteitsverschil (|ΔI_ecc|max)",
+  "field.pontos_pesagem.column.carga_excentricidade.label":
+    "Belasting bij de excentriciteitsproef (L_ecc)",
+  "field.pontos_pesagem.column.u_empuxo.label":
+    "Onzekerheid door luchtopwaartse kracht (u(δm_B))",
+  "field.pontos_pesagem.column.u_deriva.label":
+    "Onzekerheid door drift van de referentiegewichten (u(δm_D))",
+  "formula.media_repetibilidade.label":
+    "Gemiddelde van de herhaalbaarheidsproef",
+  "formula.erro.label": "Aanwijsfout (E)",
+  "formula.desvio_padrao.label":
+    "Experimentele standaarddeviatie (herhaalbaarheid)",
+  "formula.u_repetibilidade.label": "Onzekerheid door herhaalbaarheid (type A)",
+  "formula.u_res_zero.label": "Afrondingsonzekerheid bij nul",
+  "formula.u_res_carga.label": "Afrondingsonzekerheid bij belasting",
+  "formula.u_excentricidade.label": "Onzekerheid door excentriciteit",
+  "formula.u_referencia.label": "Onzekerheid van de referentiegewichten",
+  "formula.u_combinada.label": "Gecombineerde standaardonzekerheid",
+  "formula.veff.label":
+    "Effectief aantal vrijheidsgraden (Welch–Satterthwaite)",
+  "formula.fator_k.label": "Dekkingsfactor (k)",
+  "formula.u_expandida.label": "Uitgebreide meetonzekerheid (U)",
+  "certificate.section.0.title": "METHODE",
+  "certificate.section.0.paragraph.0":
+    "De kalibratie wordt uitgevoerd door vergelijking van de conventionele massa van de referentiegewichten met de aanwijzing van het instrument. De aanwijsfout is E = aanwijzing − m_ref (EURAMET cg-18 §7.1-1).",
+  "certificate.section.1.title": "SYMBOLEN",
+  "certificate.section.1.item.0.term": "m_ref",
+  "certificate.section.1.item.0.definition":
+    "Conventionele massa van de referentiegewichten.",
+  "certificate.section.1.item.1.term": "E",
+  "certificate.section.1.item.1.definition":
+    "Aanwijsfout (aanwijzing − m_ref).",
+  "certificate.section.1.item.2.term": "d",
+  "certificate.section.1.item.2.definition": "Resolutie / afleeseenheid.",
+  "certificate.section.1.item.3.term": "U",
+  "certificate.section.1.item.3.definition":
+    "Uitgebreide meetonzekerheid (U = k·u_c).",
+  "certificate.section.2.title": "MEETONZEKERHEID",
+  "certificate.section.2.paragraph.0":
+    "De gecombineerde standaardonzekerheid is bepaald volgens EA-4/02 / cg-18 §7.1.3, door kwadratische sommatie van de herhaalbaarheid (type A), de afronding bij nul en bij belasting, de excentriciteit, de onzekerheid van de referentiegewichten, de luchtopwaartse kracht en de drift.",
+  "certificate.section.2.paragraph.1":
+    "De uitgebreide meetonzekerheid is U = k·u_c, waarbij de dekkingsfactor k is bepaald uit het effectieve aantal vrijheidsgraden (Welch–Satterthwaite) en de Student-t-verdeling voor een dekkingswaarschijnlijkheid van ongeveer 95,45 % (cg-18 Bijlage B3). k nadert 2 wanneer de type B-bijdragen overheersen en neemt toe (bijv. ~2,87 bij nulbelasting) wanneer de herhaalbaarheid overheerst.",
+  "certificate.section.2.paragraph.2":
+    "[VERIFICAR] De bijdrage van convectie (§7.1.2.4) is niet meegenomen (relevant voor klasse F1 of beter).",
+  "certificate.section.3.item.0":
+    "De resultaten hebben uitsluitend betrekking op het gekalibreerde instrument, op het moment van de kalibratie.",
+  "certificate.section.3.item.1":
+    "Dit certificaat is niet geldig voor doeleinden van de wettelijke metrologie.",
+  "scenario.ponto_100g_h1.label":
+    "Punt 100 g (cg-18 Bijlage H1, klasse E2, optie 1)",
+  "governance.summary":
+    "Generiek massasjabloon, gebaseerd op een richtlijn (EURAMET cg-18): kalibratie van een balans/NAWI op basis van de aanwijsfout, met het onzekerheidsbudget gevalideerd tegen voorbeeld H1 van de richtlijn. Concept in afwachting van metrologische beoordeling.",
+  "governance.measurand": "E = aanwijzing − m_ref (cg-18)",
+  "governance.source.0.title": "EURAMET cg-18",
+  "governance.source.0.edition": "v4.0",
+  "governance.source.1.title": "EA-4/02",
+  "governance.source.1.edition": "M:2022",
+  "governance.source.2.section": "Tabel 2",
+  "governance.source.2.title": "UKAS LAB 14",
+  "governance.source.2.edition": "ed.8 (dec. 2025)",
+  "governance.conformance.0.ref": "cg-18 (aanwijsfout)",
+  "governance.conformance.0.note":
+    "E = I − m_ref, waarbij I de aanwijzing van de FOUTPROEF is (netto-aflezing belast − onbelast) en m_ref de conventionele massa van de referentiegewichten. De standaarddeviatie van de herhaalbaarheid s komt uit een AFZONDERLIJKE proef met ≥5 belastingen — hier gescheiden gehouden.",
+  "governance.conformance.1.ref": "cg-18 (onzekerheid van de aanwijzing)",
+  "governance.conformance.1.note":
+    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): afronding van de aflezingen bij nul EN bij belasting (elk rechthoekig d/(2√3)), herhaalbaarheid (type A, s) en excentriciteit.",
+  "governance.conformance.2.ref": "cg-18 (onzekerheid van de referentiemassa)",
+  "governance.conformance.2.note":
+    "u²(m_ref) = u²(δm_c) + u²(δm_B) + u²(δm_D) [+ u²(δm_conv)]: gecertificeerde waarde U/k, luchtopwaartse kracht en drift.",
+  "governance.conformance.3.ref": "cg-18 (gecombineerde onzekerheid)",
+  "governance.conformance.3.note":
+    "Kwadratische sommatie (RSS), ongecorreleerde ingangsgrootheden.",
+  "governance.verificar.0.item":
+    "De luchtopwaartse kracht u(δm_B) wordt ingevoerd als standaardonzekerheid (u_empuxo); bereken deze met de vergelijkingen voor de luchtopwaartse kracht uit de cg-18, uit de luchtdichtheid of uit de maximaal toelaatbare fout van de gewichtsklasse. Bij E2/E1-gewichten OVERHEERST de luchtopwaartse kracht meestal het budget — gebruik geen 0. De drift u(δm_D) (u_deriva: D = k_D·U, k_D∈[1,3], volgens de cg-18) wordt automatisch ingevuld vanuit het geselecteerde referentienormaal wanneer het certificaat een drift vermeldt (bewerkbaar); controleer deze aan de hand van het certificaat.",
+  "governance.verificar.1.item":
+    "Convectie is situatieafhankelijk — relevant voor klasse F1 of beter en afhankelijk van de acclimatisatie; tel u(δm_conv)=Δm_conv/√3 op wanneer dit van toepassing is.",
+  "governance.verificar.2.item":
+    "De deler voor de herhaalbaarheid is s (enkele aanwijzing van de foutproef); gebruik s/√N alleen als de gerapporteerde aanwijzing het gemiddelde van N aflezingen is. Hier is indicacao een enkele aflezing, dus wordt s gebruikt.",
+  "governance.verificar.3.item":
+    "De conventionele massa m_ref, de uitgebreide meetonzekerheid U en de factor k van het referentiegewicht worden automatisch ingevuld vanuit het geselecteerde referentienormaal (bewerkbaar); controleer ze vóór uitgifte aan de hand van het certificaat van het normaal (cg-18: u(δm_c) = U/k; op de meeste certificaten k=2). Tel bij een belasting uit meerdere gewichten de δm_c per gewicht REKENKUNDIG op (gecorreleerd), niet kwadratisch (cg-18; UKAS LAB 14) — de rekenkundige som ≥ de kwadratische som, dus is dit de CONSERVATIEVE benadering.",
+  "governance.verificar.4.item":
+    "BEVESTIGD (audit tegen cg-18 Bijlage B3 + EA-4/02 Tabel E.1): de dekkingsfactor k wordt BEREKEND (ν_eff via Welch–Satterthwaite + tweezijdige Student-t bij 95,45 %) en reproduceert tabel H1 van de richtlijn (ν_eff≈15538, k=2,00 in het punt 100 g). De dekkingsformules zijn ongewijzigd gebleven. ν_rep = n−1 = 4 geldt voor precies 5 herhaalbaarheidsaflezingen; type B-termen met ν=∞.",
+  "governance.omitted.0.appliesWhen":
+    "klasse F1 of beter; afhankelijk van de acclimatisatie",
+  "governance.omitted.0.ref": "cg-18 (convectie)",
+  "governance.omitted.0.component": "Convectie u(δm_conv) = Δm_conv/√3",
+  "governance.omitted.1.appliesWhen":
+    "instrument met meerdere intervallen / meerdere weegbereiken (d varieert met de belasting)",
+  "governance.omitted.1.ref": "cg-18 (afleeseenheid)",
+  "governance.omitted.1.component":
+    "Eén afleeseenheid: het sjabloon gebruikt één d (kolom resolucao) zowel bij nul (d₀) als bij belasting (d_L) en veronderstelt dus d₀ = d_L. Bij een instrument met meerdere intervallen varieert d_I met de belasting (opmerking in de cg-18 over instrumenten met meerdere intervallen) — vul voor elk punt de d van het betreffende interval in.",
+  "governance.workedExample.source": "EURAMET cg-18 Bijlage H1 (100 g)",
+};
