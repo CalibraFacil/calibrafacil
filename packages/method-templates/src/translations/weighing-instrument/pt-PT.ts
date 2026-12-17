@@ -1,3 +1,111 @@
 import type { TemplateTranslation } from "../../types";
 
-export const ptPT: TemplateTranslation = {};
+export const ptPT: TemplateTranslation = {
+  name: "Calibração de Instrumento de Pesagem de Funcionamento Não Automático (IPFnA) por Erro de Indicação",
+  description:
+    "Calibração de instrumentos de pesagem de funcionamento não automático (balanças eletrónicas) por erro de indicação E = indicação − m_ref (massa convencional dos padrões), segundo a EURAMET cg-18. Incerteza que combina, por soma quadrática, a repetibilidade (Tipo A), o arredondamento no zero e na carga, a excentricidade, a incerteza dos padrões, a impulsão do ar e a deriva; fator de expansão k por Welch–Satterthwaite + t de Student a 95,45 % (Apêndice B3). Convecção adiada ([VERIFICAR]). Rascunho pendente de revisão metrológica.",
+  "field.pontos_pesagem.label": "Pontos de calibração de pesagem",
+  "field.pontos_pesagem.column.m_ref.label":
+    "Massa convencional dos padrões (m_ref)",
+  "field.pontos_pesagem.column.indicacao.label":
+    "Indicação no ensaio de erro (I)",
+  "field.pontos_pesagem.column.incerteza_padrao.label":
+    "Incerteza expandida dos padrões (U)",
+  "field.pontos_pesagem.column.k_referencia.label":
+    "Fator k do certificado do padrão",
+  "field.pontos_pesagem.column.resolucao.label": "Resolução / divisão real (d)",
+  "field.pontos_pesagem.column.rep_1.label": "Repetibilidade — leitura 1",
+  "field.pontos_pesagem.column.rep_2.label": "Repetibilidade — leitura 2",
+  "field.pontos_pesagem.column.rep_3.label": "Repetibilidade — leitura 3",
+  "field.pontos_pesagem.column.rep_4.label": "Repetibilidade — leitura 4",
+  "field.pontos_pesagem.column.rep_5.label": "Repetibilidade — leitura 5",
+  "field.pontos_pesagem.column.excentricidade_max.label":
+    "Maior diferença de excentricidade (|ΔI_ecc|max)",
+  "field.pontos_pesagem.column.carga_excentricidade.label":
+    "Carga do ensaio de excentricidade (L_ecc)",
+  "field.pontos_pesagem.column.u_empuxo.label":
+    "Incerteza da impulsão do ar (u(δm_B))",
+  "field.pontos_pesagem.column.u_deriva.label":
+    "Incerteza da deriva dos padrões (u(δm_D))",
+  "formula.media_repetibilidade.label": "Média do ensaio de repetibilidade",
+  "formula.erro.label": "Erro de indicação (E)",
+  "formula.desvio_padrao.label": "Desvio-padrão experimental (repetibilidade)",
+  "formula.u_repetibilidade.label": "Incerteza de repetibilidade (Tipo A)",
+  "formula.u_res_zero.label": "Incerteza de arredondamento no zero",
+  "formula.u_res_carga.label": "Incerteza de arredondamento na carga",
+  "formula.u_excentricidade.label": "Incerteza de excentricidade",
+  "formula.u_referencia.label": "Incerteza dos padrões de referência",
+  "formula.u_combinada.label": "Incerteza-padrão combinada",
+  "formula.veff.label": "Graus de liberdade efetivos (Welch–Satterthwaite)",
+  "formula.fator_k.label": "Fator de expansão (k)",
+  "formula.u_expandida.label": "Incerteza expandida (U)",
+  "certificate.section.0.title": "MÉTODO",
+  "certificate.section.0.paragraph.0":
+    "A calibração é realizada por comparação entre a massa convencional dos padrões e a indicação do instrumento. O erro de indicação é E = indicação − m_ref (EURAMET cg-18 §7.1-1).",
+  "certificate.section.1.title": "CONVENÇÕES",
+  "certificate.section.1.item.0.term": "m_ref",
+  "certificate.section.1.item.0.definition":
+    "Massa convencional dos padrões de referência.",
+  "certificate.section.1.item.1.term": "E",
+  "certificate.section.1.item.1.definition":
+    "Erro de indicação (indicação − m_ref).",
+  "certificate.section.1.item.2.term": "d",
+  "certificate.section.1.item.2.definition": "Resolução / divisão real.",
+  "certificate.section.1.item.3.term": "U",
+  "certificate.section.1.item.3.definition": "Incerteza expandida (U = k·u_c).",
+  "certificate.section.2.title": "INCERTEZA DE MEDIÇÃO",
+  "certificate.section.2.paragraph.0":
+    "A incerteza-padrão combinada foi determinada segundo a EA-4/02 / cg-18 §7.1.3, combinando por soma quadrática a repetibilidade (Tipo A), o arredondamento no zero e na carga, a excentricidade, a incerteza dos padrões, a impulsão do ar e a deriva.",
+  "certificate.section.2.paragraph.1":
+    "A incerteza expandida é U = k·u_c, sendo o fator de expansão k determinado a partir dos graus de liberdade efetivos (Welch–Satterthwaite) e da distribuição t de Student para uma probabilidade de expansão de aproximadamente 95,45 % (cg-18 Apêndice B3). k tende para 2 quando as contribuições de Tipo B predominam e aumenta (p. ex. ~2,87 com carga nula) quando a repetibilidade predomina.",
+  "certificate.section.2.paragraph.2":
+    "[VERIFICAR] A contribuição da convecção (§7.1.2.4) não está incluída (relevante para a classe F1 ou superior).",
+  "certificate.section.3.item.0":
+    "Os resultados referem-se exclusivamente ao instrumento calibrado, no momento da calibração.",
+  "certificate.section.3.item.1":
+    "Este certificado não tem validade para efeitos de metrologia legal.",
+  "scenario.ponto_100g_h1.label":
+    "Ponto 100 g (cg-18 Apêndice H1, classe E2, opção 1)",
+  "governance.summary":
+    "Modelo de massa genérico, fundamentado num guia (EURAMET cg-18): calibração de balança/IPFnA por erro de indicação, com o balanço de incertezas validado face ao exemplo H1 do guia. Rascunho pendente de revisão metrológica.",
+  "governance.measurand": "E = indicação − m_ref (cg-18)",
+  "governance.source.0.title": "EURAMET cg-18",
+  "governance.source.0.edition": "v4.0",
+  "governance.source.1.title": "EA-4/02",
+  "governance.source.1.edition": "M:2022",
+  "governance.source.2.section": "Tabela 2",
+  "governance.source.2.title": "UKAS LAB 14",
+  "governance.source.2.edition": "ed. 8 (dez. 2025)",
+  "governance.conformance.0.ref": "cg-18 (erro de indicação)",
+  "governance.conformance.0.note":
+    "E = I − m_ref, em que I é a indicação do ENSAIO DE ERRO (leitura líquida carga−sem carga) e m_ref é a massa convencional dos padrões. O desvio-padrão de repetibilidade s provém de um ensaio SEPARADO com ≥5 carregamentos — aqui mantidos distintos.",
+  "governance.conformance.1.ref": "cg-18 (incerteza da indicação)",
+  "governance.conformance.1.note":
+    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): arredondamento nas leituras no zero E na carga (cada uma retangular d/(2√3)), repetibilidade (Tipo A, s) e excentricidade.",
+  "governance.conformance.2.ref": "cg-18 (incerteza da massa de referência)",
+  "governance.conformance.2.note":
+    "u²(m_ref) = u²(δm_c) + u²(δm_B) + u²(δm_D) [+ u²(δm_conv)]: valor certificado U/k, impulsão do ar e deriva.",
+  "governance.conformance.3.ref": "cg-18 (incerteza combinada)",
+  "governance.conformance.3.note":
+    "Combinação por soma quadrática (RSS), entradas não correlacionadas.",
+  "governance.verificar.0.item":
+    "A impulsão u(δm_B) entra como incerteza-padrão (u_empuxo); calcule-a pelas equações de impulsão da cg-18, pela massa volúmica do ar ou pelo erro máximo admissível da classe do peso. Para pesos E2/E1 a impulsão normalmente DOMINA o balanço — não use 0. A deriva u(δm_D) (u_deriva: D = k_D·U, k_D∈[1,3], segundo a cg-18) é preenchida automaticamente a partir do padrão de referência selecionado quando o certificado declara a deriva (editável); verifique-a face ao certificado.",
+  "governance.verificar.1.item":
+    "A convecção é situacional — relevante para a classe F1 ou melhor e dependente da aclimatização; adicione u(δm_conv)=Δm_conv/√3 quando aplicável.",
+  "governance.verificar.2.item":
+    "O divisor de repetibilidade é s (indicação única do ensaio de erro); use s/√N apenas se a indicação reportada for a média de N leituras. Aqui indicacao é uma leitura única, pelo que se usa s.",
+  "governance.verificar.3.item":
+    "A massa convencional m_ref, a incerteza expandida U e o fator k do peso-padrão são preenchidos automaticamente a partir do padrão de referência selecionado (editáveis); verifique-os face ao certificado do padrão antes de emitir (cg-18: u(δm_c) = U/k; na maioria dos certificados k=2). Para uma carga composta por vários pesos, some os δm_c de cada peso ARITMETICAMENTE (correlacionados), não em quadratura (cg-18; UKAS LAB 14) — a soma aritmética ≥ soma quadrática, logo é o tratamento CONSERVADOR.",
+  "governance.verificar.4.item":
+    "CONFIRMADO (auditoria face à cg-18 Apêndice B3 + EA-4/02 Tabela E.1): o fator de expansão k é CALCULADO (ν_eff por Welch–Satterthwaite + t de Student bilateral a 95,45 %) e reproduz a tabela H1 do guia (ν_eff≈15538, k=2,00 no ponto 100 g). As fórmulas de expansão foram mantidas inalteradas. ν_rep = n−1 = 4 é válido para exatamente 5 leituras de repetibilidade; termos de Tipo B com ν=∞.",
+  "governance.omitted.0.appliesWhen":
+    "classe F1 ou melhor; dependente da aclimatização",
+  "governance.omitted.0.ref": "cg-18 (convecção)",
+  "governance.omitted.0.component": "Convecção u(δm_conv) = Δm_conv/√3",
+  "governance.omitted.1.appliesWhen":
+    "instrumento de intervalos múltiplos / de gamas múltiplas (d varia com a carga)",
+  "governance.omitted.1.ref": "cg-18 (divisão real)",
+  "governance.omitted.1.component":
+    "Divisão real única: o modelo usa um só d (coluna resolucao) tanto no zero (d₀) como na carga (d_L), ou seja, pressupõe d₀ = d_L. Num instrumento de intervalos múltiplos, d_I varia com a carga (nota da cg-18 sobre instrumentos de intervalos múltiplos) — indique o d do intervalo de cada ponto.",
+  "governance.workedExample.source": "EURAMET cg-18 Apêndice H1 (100 g)",
+};
