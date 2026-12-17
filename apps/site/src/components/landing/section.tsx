@@ -62,7 +62,7 @@ export function SectionHeading({
       id={id}
       {...reveal()}
       className={cn(
-        "max-w-[52rem] text-[clamp(1.5rem,1.05rem+1.55vw,2.125rem)] leading-[1.2] font-semibold tracking-[-0.024em] text-tx",
+        "max-w-[56rem] text-[clamp(1.625rem,1.05rem+2vw,2.625rem)] leading-[1.14] font-semibold tracking-[-0.028em] text-tx",
         INSET,
         className,
       )}
@@ -181,26 +181,21 @@ export function CellCaption({
       <div className="max-w-[34rem] text-[0.9375rem] leading-[1.6] text-tx-2 sm:text-base">
         <h3 className="inline font-medium text-tx">{lead}</h3>
         <span className="text-tx">.</span> {children}
+        {link ? (
+          <a
+            href={link.href}
+            {...EXTERNAL}
+            className="group mt-3 flex w-fit items-center gap-1 text-[0.875rem] font-medium text-tx transition-colors duration-150 ease-out hover:text-tx-2 pointer-coarse:min-h-11"
+          >
+            {link.label}
+            <ArrowUpRightIcon
+              aria-hidden
+              className="size-3.5 text-tx-2 transition-transform duration-150 ease-out group-hover:translate-x-px group-hover:-translate-y-px"
+            />
+          </a>
+        ) : null}
       </div>
-      {link ? <CircleLink href={link.href} label={link.label} /> : null}
     </div>
-  );
-}
-
-export function CircleLink({ href, label }: { href: string; label: string }) {
-  return (
-    <a
-      href={href}
-      {...EXTERNAL}
-      aria-label={label}
-      title={label}
-      className="group inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-line-2 text-tx-2 transition-[color,border-color,background-color] duration-150 ease-out hover:border-tx-3 hover:bg-ghost hover:text-tx pointer-coarse:size-11"
-    >
-      <ArrowUpRightIcon
-        aria-hidden
-        className="size-4 transition-transform duration-150 ease-out group-hover:translate-x-px group-hover:-translate-y-px"
-      />
-    </a>
   );
 }
 
