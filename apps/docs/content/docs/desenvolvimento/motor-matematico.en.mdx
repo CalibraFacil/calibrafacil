@@ -100,8 +100,11 @@ Everything computed after a square root or a quantile is **IEEE-754 binary64**: 
 standard deviation and the uncertainty of the mean, the Type B divisors (√3, √6, √2), the
 combined variance `u_c²`, `u_c`, the Welch–Satterthwaite `ν_eff`, the Student's t coverage
 factor `k` and `U = k·u_c`. The last digit of those results reflects double precision, and the
-dossier declares it as a limitation. Transcendental functions and numerical differentiation
-also use JavaScript's `Math`, whose last digit may differ between JavaScript engines.
+dossier declares it as a limitation. It is the same digit on every runtime: `exp`, `log`, `log1p`
+and `log10` are the engine's own (`src/numeric/elementary.ts`), written with the four IEEE-754
+operations, and Student's t does not call `Math`. `sin`, `cos`, `tan`, `asin`, `acos`, `atan` and
+a power with a non-integer exponent use JavaScript's `Math`, whose last digit may differ between
+JavaScript engines.
 
 The full numeric model is in the
 [package README](https://github.com/CalibraFacil/calibrafacil/blob/main/packages/math-engine/README.md).

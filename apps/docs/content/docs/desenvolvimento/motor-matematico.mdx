@@ -100,8 +100,11 @@ Tudo o que vem depois de uma raiz quadrada ou de um quantil é **IEEE-754 binary
 padrão do Tipo A e a incerteza da média, os divisores do Tipo B (√3, √6, √2), a variância
 combinada `u_c²`, `u_c`, o `ν_eff` de Welch–Satterthwaite, o fator de abrangência `k` da
 t de Student e `U = k·u_c`. O último dígito desses resultados reflete a precisão dupla, e o
-dossiê declara isso como limitação. Funções transcendentais e a diferenciação numérica também
-usam `Math` do JavaScript, cujo último dígito pode variar entre motores JavaScript.
+dossiê declara isso como limitação. É o mesmo dígito em qualquer ambiente: `exp`, `log`, `log1p`
+e `log10` são do próprio motor (`src/numeric/elementary.ts`), escritos com as quatro operações
+IEEE-754, e a t de Student não chama `Math`. `sin`, `cos`, `tan`, `asin`, `acos`, `atan` e a
+potência de expoente não inteiro usam `Math` do JavaScript, cujo último dígito pode variar entre
+motores JavaScript.
 
 O modelo numérico completo está no
 [README do pacote](https://github.com/CalibraFacil/calibrafacil/blob/main/packages/math-engine/README.md).

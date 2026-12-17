@@ -195,7 +195,7 @@ export function share(component: BudgetComponent, uc: number): number {
   return ((component.u * component.u) / (uc * uc)) * 100;
 }
 
-export const ENGINE_VERSION = "0.6.0";
+export const ENGINE_VERSION = "0.7.0";
 
 export function fixed(value: number, digits: number): string {
   return value.toFixed(digits).replace(".", decimalSeparator());

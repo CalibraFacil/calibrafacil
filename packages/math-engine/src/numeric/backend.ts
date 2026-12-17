@@ -1,6 +1,7 @@
 import { ERROR_CODES } from "../errors/codes.js";
 import { makeError } from "../errors/errors.js";
 import { DeterministicDecimal } from "./decimal.js";
+import { exp, log, log10 } from "./elementary.js";
 import type { NumericBackend, NumericInput, NumericMode } from "./types.js";
 import {
   assertFiniteResult,
@@ -13,20 +14,35 @@ import {
 // never rejected by the user-facing maxExponentMagnitude limit (audit H2).
 const INTERNAL_MAX_EXPONENT_MAGNITUDE = 400;
 
+// Trailing zeros of a fractional part, and the point they leave behind.
+function stripTrailingZeros(text: string): string {
+  return text.includes(".") ? text.replace(/0+$/u, "").replace(/\.$/u, "") : text;
+}
+
+// The canonical form of a number text in exponent notation ("1.50e+21" is
+// "1.5e21"), or null when the text has no exponent. The digits are edited as
+// text. Up to 0.6.0 the coefficient was read back as a number and printed
+// again: a coefficient between 1 and 10 does not sit where the value does
+// among the doubles, so the digits printed were those of another number
+// (3.1264249298176414e-8 became 3.126424929817641e-8, one double below: one
+// value in five among those written with an exponent; review).
+function canonicalExponentText(text: string): string | null {
+  const exponentIndex = text.indexOf("e");
+  if (exponentIndex < 0) return null;
+  const coefficient = stripTrailingZeros(text.slice(0, exponentIndex));
+  const exponent = Number(text.slice(exponentIndex + 1)).toString();
+  return `${coefficient}e${exponent}`;
+}
+
 function canonicalNumber(value: number, precision = 16): string {
   const finite = assertFiniteResult(value, "number");
   if (Object.is(finite, -0)) return "0";
   const clampedPrecision = Math.max(1, Math.min(21, Math.trunc(precision)));
-  let text = finite.toPrecision(clampedPrecision).toLowerCase();
-  if (text.includes("e")) {
-    let [coefficient = "0", exponent = "0"] = text.split("e");
-    coefficient = canonicalNumber(Number(coefficient), clampedPrecision);
-    exponent = Number(exponent).toString();
-    return `${coefficient}e${exponent}`;
-  }
-  if (text.includes(".")) text = text.replace(/0+$/u, "").replace(/\.$/u, "");
-  if (text === "-0") return "0";
-  return text;
+  const text = finite.toPrecision(clampedPrecision).toLowerCase();
+  const withExponent = canonicalExponentText(text);
+  if (withExponent !== null) return withExponent;
+  const plain = stripTrailingZeros(text);
+  return plain === "-0" ? "0" : plain;
 }
 
 // Shortest round-tripping canonical form of a double, used for audit fingerprints.
@@ -38,16 +54,11 @@ function canonicalNumber(value: number, precision = 16): string {
 function canonicalRoundTripNumber(value: number): string {
   const finite = assertFiniteResult(value, "number");
   if (Object.is(finite, -0)) return "0";
-  let text = finite.toString().toLowerCase();
-  if (text.includes("e")) {
-    const [coefficientRaw = "0", exponentRaw = "0"] = text.split("e");
-    const coefficient = canonicalRoundTripNumber(Number(coefficientRaw));
-    const exponent = Number(exponentRaw).toString();
-    return `${coefficient}e${exponent}`;
-  }
-  if (text.includes(".")) text = text.replace(/0+$/u, "").replace(/\.$/u, "");
-  if (text === "-0") return "0";
-  return text;
+  const text = finite.toString().toLowerCase();
+  const withExponent = canonicalExponentText(text);
+  if (withExponent !== null) return withExponent;
+  const plain = stripTrailingZeros(text);
+  return plain === "-0" ? "0" : plain;
 }
 
 function assertUnaryDomain(result: number, fn: string, input: number): number {
@@ -109,6 +120,9 @@ export class NumberBackend implements NumericBackend<number> {
   }
   toCanonicalString(value: number): string {
     return canonicalNumber(value, this.decimalPrecision);
+  }
+  toInputText(value: number): string {
+    return canonicalRoundTripNumber(value);
   }
   isZero(value: number): boolean {
     return value === 0;
@@ -173,13 +187,13 @@ export class NumberBackend implements NumericBackend<number> {
     return assertUnaryDomain(Math.atan(a), "atan", a);
   }
   log(a: number): number {
-    return assertUnaryDomain(Math.log(a), "log", a);
+    return assertUnaryDomain(log(a), "log", a);
   }
   log10(a: number): number {
-    return assertUnaryDomain(Math.log10(a), "log10", a);
+    return assertUnaryDomain(log10(a), "log10", a);
   }
   exp(a: number): number {
-    return assertUnaryDomain(Math.exp(a), "exp", a);
+    return assertUnaryDomain(exp(a), "exp", a);
   }
   min(values: readonly number[]): number {
     if (values.length === 0)
@@ -286,6 +300,9 @@ export class DecimalBackend implements NumericBackend<DeterministicDecimal> {
   toCanonicalString(value: DeterministicDecimal): string {
     return value.toCanonicalString(this.decimalPrecision);
   }
+  toInputText(value: DeterministicDecimal): string {
+    return value.toExactString();
+  }
   isZero(value: DeterministicDecimal): boolean {
     return value.isZero();
   }
@@ -359,13 +376,13 @@ export class DecimalBackend implements NumericBackend<DeterministicDecimal> {
     return unaryDecimal("atan", a, Math.atan, this.internalParseOptions());
   }
   log(a: DeterministicDecimal): DeterministicDecimal {
-    return unaryDecimal("log", a, Math.log, this.internalParseOptions());
+    return unaryDecimal("log", a, log, this.internalParseOptions());
   }
   log10(a: DeterministicDecimal): DeterministicDecimal {
-    return unaryDecimal("log10", a, Math.log10, this.internalParseOptions());
+    return unaryDecimal("log10", a, log10, this.internalParseOptions());
   }
   exp(a: DeterministicDecimal): DeterministicDecimal {
-    return unaryDecimal("exp", a, Math.exp, this.internalParseOptions());
+    return unaryDecimal("exp", a, exp, this.internalParseOptions());
   }
   min(values: readonly DeterministicDecimal[]): DeterministicDecimal {
     if (values.length === 0)
