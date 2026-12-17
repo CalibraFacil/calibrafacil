@@ -88,18 +88,41 @@ docker exec <your-postgres> psql -U calibra -d calibra -Atc \
 ```
 
 `scripts/capture-shots.mjs` captures the app from it, one language per run
-(`--locale pt-BR|en|fr-CA|es`, `--only record,portal,verify,portal-cert,og`): it signs in through
-Mailpit, aborts every other request that is not a GET and freezes the clock at `--clock` (by
-default, now). `--job` takes the record's public id, `--token` the verification token. On the
-public verification page it sets the response's certificate language to the one the page's
-certificate crops show. The pt-BR run also writes `public/og-image.jpg`, the lab app's home at
-1200×630, shared by every language.
+(`--locale pt-BR|en|fr-CA|es`; `--only` picks some of the views below, all of them by default).
+It signs in through Mailpit, aborts every request that is not a GET except the sign-in's
+(`/api/auth/*`) and `POST /api/dashboard/nav-counts`, a read that fills the sidebar's queue
+counts, and freezes the clock at `--clock` (by default, now). `--job` takes the record's public
+id, `--token` the verification token. The views:
+
+- `record` (`record`, `record-tablet`, `record-phone`): the calibration's record at the
+  certificate stage.
+- `app`: the same record inside the whole lab app at 1216×760, sidebar and queue counts included.
+- `palette`: the command palette over the record, searching "E2".
+- `inbox`: the first seven notifications of the admin's inbox.
+- `home`: the technician's home (`tecnico@laboratorio.test`, signed in like the admin): the
+  returned, the overdue and the first of the calibrations due in the next 7 days.
+- `views`: the calibrations list filtered to "due in 7 days" and grouped by status, clipped to the
+  main column (1080 wide).
+- `portal` (`portal`, `portal-tablet`, `portal-phone`): the client portal's instruments by next
+  calibration.
+- `verify` (`verify`, `verify-tablet`, `verify-phone`): the public verification page; the script
+  sets the response's certificate language to the one the page's certificate crops show.
+- `portal-cert`: the instrument's timeline in the portal, with the issued certificate.
+- `og` (pt-BR only): `public/og-image.jpg`, the lab app's home at 1200×630, shared by every
+  language.
+
+Every picture must come from one seed run and one clock, so the record, the certificate and the
+portal tell the same dates: run the four languages and the certificate crops against the same
+database, with `--clock` on the seed's own day (16:00 local), and recapture them all after a new
+seed. The script turns off the reserved scrollbar gutter, hides toasts and dev overlays, and
+dismisses the setup and passkey prompts. The API's hourly jobs may add notifications while it
+runs (a capture across the hour can change the inbox and the counts between languages).
 
 ```bash
 pnpm dev:isolated
 node apps/site/scripts/capture-shots.mjs --locale fr-CA --web http://localhost:5193 \
   --portal http://localhost:5194 --mailpit http://localhost:8025 \
-  --job <public id> --token <verification token> --clock 2026-12-16T16:00:00-03:00
+  --job <public id> --token <verification token> --clock 2026-12-17T16:00:00-03:00
 ```
 
 The certificate crops (`cert-*`) come from the calibration's frozen certificate input, rendered
