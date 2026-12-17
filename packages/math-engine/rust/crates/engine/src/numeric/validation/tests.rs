@@ -79,7 +79,7 @@ fn every_reference_case() {
                     && *message == error.message
                     && match (details, &error.details) {
                         (Some(a), Some(b)) => {
-                            values_equal(a, &JsValue::Object(b.clone()), Class::Exact)
+                            values_equal(a, &JsValue::object(b.clone()), Class::Exact)
                         }
                         (None, None) => true,
                         _ => false,
@@ -111,7 +111,21 @@ fn describe_rejected_input_cuts_at_200_utf16_units() {
     assert_eq!(describe_rejected_input(&JsValue::Number(-0.0)), "0");
     assert_eq!(describe_rejected_input(&JsValue::Function), "function");
     assert_eq!(
-        describe_rejected_input(&JsValue::Exotic { tag: "Date".into() }),
+        describe_rejected_input(&JsValue::Exotic {
+            tag: "Date".into(),
+            entries: Vec::new()
+        }),
         "object"
+    );
+    // describeRejectedInput through validateNumericString(Symbol("s")),
+    // Symbol() and Symbol("") under tsx: "Symbol(s)", "Symbol()", "Symbol()".
+    assert_eq!(
+        describe_rejected_input(&JsValue::Symbol(Some("s".into()))),
+        "Symbol(s)"
+    );
+    assert_eq!(describe_rejected_input(&JsValue::Symbol(None)), "Symbol()");
+    assert_eq!(
+        describe_rejected_input(&JsValue::Symbol(Some(String::new()))),
+        "Symbol()"
     );
 }

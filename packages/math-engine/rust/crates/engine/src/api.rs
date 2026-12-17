@@ -211,7 +211,7 @@ pub fn error_to_json(error: &EngineError) -> Json {
     if let Some(details) = &error.details {
         members.push((
             "details".to_owned(),
-            tjson::encode(&JsValue::Object(details.clone())),
+            tjson::encode(&JsValue::object(details.clone())),
         ));
     }
     Json::Object(members)
@@ -299,7 +299,7 @@ mod tests {
         assert!(call(r#"{"op":"stableHash","extra":1}"#).starts_with(r#"{"protocolError":"#));
         assert!(call(r#"{"op":"stableHash","engine":{}}"#).starts_with(r#"{"protocolError":"#));
         assert!(
-            call(r#"{"op":"fingerprintText","args":["a",{"$js":"symbol"}]}"#)
+            call(r#"{"op":"fingerprintText","args":["a",{"$js":"symbol","description":"p"}]}"#)
                 .starts_with(r#"{"unmodelled":"#)
         );
     }

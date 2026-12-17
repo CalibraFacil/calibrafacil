@@ -5,7 +5,7 @@
 
 import type { Rng } from "../rng.js";
 import { AreaContext, request, type Area } from "./context.js";
-import { ACCESSOR, FUNCTION, HOLE, INF, NAN, NEG_ZERO, NINF, SYMBOL, UNDEF, bigint, digits, tagged, wireNumber, wireObject } from "./common.js";
+import { FUNCTION, HOLE, INF, NAN, NEG_ZERO, NINF, SYMBOL, UNDEF, bigint, digits, tagged, wireNumber, wireObject } from "./common.js";
 import { sampleDouble } from "./number-text.js";
 
 const STRING_POOL = [
@@ -52,7 +52,7 @@ function randomJson(rng: Rng, depth: number): unknown {
 
 const BAD_VALUES: readonly unknown[] = [
   NAN, INF, NINF, UNDEF, SYMBOL, FUNCTION, bigint("1"), tagged("Date"), tagged("Map"), tagged("Set"), tagged("Number"), tagged("String"), tagged("Boolean"), tagged("RegExp"), tagged("Object"), tagged("Uint8Array"),
-  [HOLE], [1, HOLE, 3], [ACCESSOR], { a: ACCESSOR }, { a: tagged("Date") }, [[HOLE]], { a: [NAN] }, { a: { b: INF } }, { a: UNDEF, b: NAN },
+  [HOLE], [1, HOLE, 3], { a: tagged("Date") }, [[HOLE]], { a: [NAN] }, { a: { b: INF } }, { a: UNDEF, b: NAN },
 ];
 
 function canonicalRequest(rng: Rng) {

@@ -185,9 +185,9 @@ impl EngineError {
             }
         }
         if let Some(details) = &self.details {
-            entries.push(("details".to_owned(), JsValue::Object(details.clone())));
+            entries.push(("details".to_owned(), JsValue::object(details.clone())));
         }
-        JsValue::Object(entries)
+        JsValue::object(entries)
     }
 }
 

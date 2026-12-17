@@ -1,13 +1,15 @@
 //! Port of `src/validation/shape.ts` over [`JsValue`].
 //!
-//! The checks run in the reference's order and iterate keys in its order
-//! (`Object.keys`, which a [`JsValue::Object`] keeps), so the first offending
-//! key is the same one.
+//! The checks run in the reference's order and iterate keys in its order, so
+//! the first offending key is the same one: `Object.keys` ([`Record::keys`],
+//! [`Record::entries`]) for the allowed and dangerous keys, every own
+//! property ([`Record::own_properties`]) for accessors, as
+//! `Object.getOwnPropertyDescriptors` sees them.
 
 use crate::details;
 use crate::errors::{EngineError, ErrorCode, make_error};
 use crate::js;
-use crate::value::JsValue;
+use crate::value::{JsValue, Record};
 
 /// `DANGEROUS_KEYS`, in the reference's order.
 pub const DANGEROUS_KEYS: [&str; 13] = [
@@ -55,36 +57,39 @@ fn join_path(path: &str, key: &str) -> String {
     }
 }
 
-/// `assertPlainRecord(value, path, code, message)`: the entries of a plain
-/// record with no accessor property.
+/// `assertPlainRecord(value, path, code, message)`: a plain record with no
+/// accessor property, enumerable or not.
 pub fn assert_plain_record<'a>(
     value: &'a JsValue,
     path: &str,
     code: ErrorCode,
     message: &str,
-) -> Result<&'a [(String, JsValue)], EngineError> {
-    let JsValue::Object(entries) = value else {
+) -> Result<&'a Record, EngineError> {
+    let JsValue::Object(record) = value else {
         return Err(make_error(
             code,
             message,
             Some(details! { "path" => path, "valueType" => value_kind(value) }),
         ));
     };
-    assert_no_accessor_properties(entries, path, code)?;
-    Ok(entries)
+    assert_no_accessor_properties(record, path, code)?;
+    Ok(record)
 }
 
-/// `assertNoAccessorProperties`.
+/// `assertNoAccessorProperties`: `Object.entries(Object.getOwnPropertyDescriptors(record))`
+/// visits every own string key in `Reflect.ownKeys` order, enumerable or not,
+/// so the first accessor of either kind is the one refused.
 pub fn assert_no_accessor_properties(
-    record: &[(String, JsValue)],
+    record: &Record,
     path: &str,
     code: ErrorCode,
 ) -> Result<(), EngineError> {
     match record
-        .iter()
-        .find(|(_, value)| matches!(value, JsValue::Accessor))
+        .own_properties()
+        .find(|own| matches!(own.value, JsValue::Accessor))
+        .map(|own| own.key)
     {
-        Some((key, _)) => Err(make_error(
+        Some(key) => Err(make_error(
             code,
             "Accessor properties are not accepted in input objects.",
             Some(details! {
@@ -127,14 +132,15 @@ pub fn assert_dense_array<'a>(
     Ok(value)
 }
 
-/// `assertNoDangerousKeys`.
+/// `assertNoDangerousKeys`: over `Object.keys`, so a non-enumerable
+/// property of a dangerous name passes.
 pub fn assert_no_dangerous_keys(
-    record: &[(String, JsValue)],
+    record: &Record,
     path: &str,
     code: ErrorCode,
 ) -> Result<(), EngineError> {
-    match record.iter().find(|(key, _)| is_dangerous_key(key)) {
-        Some((key, _)) => Err(make_error(
+    match record.keys().find(|key| is_dangerous_key(key)) {
+        Some(key) => Err(make_error(
             code,
             "Object contains a reserved or unsafe key.",
             Some(details! {
@@ -147,19 +153,16 @@ pub fn assert_no_dangerous_keys(
     }
 }
 
-/// `assertAllowedKeys`; `allowedFields` in the error is the allowed set
-/// sorted by UTF-16 code units, as `[...allowedKeys].sort()`.
+/// `assertAllowedKeys`, over `Object.keys`; `allowedFields` in the error is
+/// the allowed set sorted by UTF-16 code units, as `[...allowedKeys].sort()`.
 pub fn assert_allowed_keys(
-    record: &[(String, JsValue)],
+    record: &Record,
     allowed_keys: &[&str],
     path: &str,
     code: ErrorCode,
 ) -> Result<(), EngineError> {
-    match record
-        .iter()
-        .find(|(key, _)| !allowed_keys.contains(&key.as_str()))
-    {
-        Some((key, _)) => {
+    match record.keys().find(|key| !allowed_keys.contains(key)) {
+        Some(key) => {
             let mut allowed: Vec<&str> = allowed_keys.to_vec();
             js::sort_strings(&mut allowed);
             allowed.dedup();
@@ -205,10 +208,10 @@ pub fn assert_boolean(value: &JsValue, path: &str, code: ErrorCode) -> Result<bo
     }
 }
 
-/// `hasOwn(record, key)`.
+/// `hasOwn(record, key)`: true for a non-enumerable property too.
 #[must_use]
-pub fn has_own(record: &[(String, JsValue)], key: &str) -> bool {
-    record.iter().any(|(name, _)| name == key)
+pub fn has_own(record: &Record, key: &str) -> bool {
+    record.has_own(key)
 }
 
 /// `isDangerousKey(key)`.

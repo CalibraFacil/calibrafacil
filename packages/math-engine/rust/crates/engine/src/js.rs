@@ -401,7 +401,7 @@ pub fn type_of(value: &JsValue) -> &'static str {
         JsValue::Number(_) => "number",
         JsValue::String(_) => "string",
         JsValue::BigInt(_) => "bigint",
-        JsValue::Symbol => "symbol",
+        JsValue::Symbol(_) => "symbol",
         JsValue::Function => "function",
         JsValue::Accessor => "accessor",
     }
@@ -417,9 +417,9 @@ pub fn to_string(value: &JsValue) -> Result<String, Unmodelled> {
     to_string_for(value, false)
 }
 
-/// `String(value)` exactly, where a symbol is allowed: `String(Symbol())` is
-/// `"Symbol()"`. The wire carries no symbol description, so a described symbol
-/// prints as an undescribed one.
+/// `String(value)` exactly, where a symbol is allowed: `String(Symbol("s"))`
+/// is `"Symbol(s)"`, `String(Symbol())` and `String(Symbol(""))` are
+/// `"Symbol()"` (`SymbolDescriptiveString`).
 pub fn string_call(value: &JsValue) -> Result<String, Unmodelled> {
     to_string_for(value, true)
 }
@@ -432,8 +432,11 @@ fn to_string_for(value: &JsValue, symbols_allowed: bool) -> Result<String, Unmod
         JsValue::Number(number) => Ok(number_to_string(*number)),
         JsValue::String(text) => Ok(text.clone()),
         JsValue::BigInt(text) => Ok(text.clone()),
-        JsValue::Symbol if symbols_allowed => Ok("Symbol()".to_owned()),
-        JsValue::Symbol => Err(Unmodelled::new(
+        JsValue::Symbol(description) if symbols_allowed => Ok(format!(
+            "Symbol({})",
+            description.as_deref().unwrap_or_default()
+        )),
+        JsValue::Symbol(_) => Err(Unmodelled::new(
             "a symbol converted to a string throws a TypeError",
         )),
         JsValue::Function => Err(Unmodelled::new(
@@ -450,7 +453,7 @@ fn to_string_for(value: &JsValue, symbols_allowed: bool) -> Result<String, Unmod
                     JsValue::Accessor => {
                         return Err(Unmodelled::new("an accessor element runs its getter"));
                     }
-                    JsValue::Symbol => {
+                    JsValue::Symbol(_) => {
                         return Err(Unmodelled::new(
                             "a symbol element converted to a string throws a TypeError",
                         ));
@@ -460,15 +463,17 @@ fn to_string_for(value: &JsValue, symbols_allowed: bool) -> Result<String, Unmod
             }
             Ok(out)
         }
-        JsValue::Object(entries) => {
-            if entries.iter().any(|(key, _)| key == "toString") {
+        // `toString` is looked up, not iterated: an own non-enumerable
+        // accessor of that name is found (and would run).
+        JsValue::Object(record) => {
+            if record.has_own("toString") {
                 Err(Unmodelled::new("an object with its own toString runs it"))
             } else {
                 Ok("[object Object]".to_owned())
             }
         }
-        JsValue::Exotic { tag } => Err(Unmodelled::new(format!(
-            "a {tag} converted to a string runs its own toString"
+        JsValue::Exotic { tag, .. } => Err(Unmodelled::new(format!(
+            "an object of tag {tag} converted to a string runs its toString, which may be the caller's"
         ))),
         JsValue::Accessor => Err(Unmodelled::new("an accessor runs its getter")),
     }
@@ -704,13 +709,25 @@ mod tests {
             JsValue::Null,
             JsValue::Undefined,
             JsValue::Array(vec![JsValue::from("a"), JsValue::Bool(true)]),
-            JsValue::Object(vec![]),
+            JsValue::object(vec![]),
             JsValue::Hole,
         ]);
         assert_eq!(to_string(&array).unwrap(), "1,,,a,true,[object Object],");
-        assert!(to_string(&JsValue::Symbol).is_err());
-        assert_eq!(string_call(&JsValue::Symbol).unwrap(), "Symbol()");
-        assert!(to_string(&JsValue::Object(vec![("toString".into(), JsValue::Null)])).is_err());
+        // String(Symbol()), String(Symbol("")), String(Symbol("s")), `${Symbol("s")}` in Node.
+        assert!(to_string(&JsValue::Symbol(Some("s".into()))).is_err());
+        assert_eq!(string_call(&JsValue::Symbol(None)).unwrap(), "Symbol()");
+        assert_eq!(
+            string_call(&JsValue::Symbol(Some(String::new()))).unwrap(),
+            "Symbol()"
+        );
+        assert_eq!(
+            string_call(&JsValue::Symbol(Some("s".into()))).unwrap(),
+            "Symbol(s)"
+        );
+        assert!(to_string(&JsValue::object(vec![("toString".into(), JsValue::Null)])).is_err());
+        let mut hidden = crate::value::Record::new();
+        hidden.push_hidden_accessor("toString");
+        assert!(to_string(&JsValue::Object(hidden)).is_err());
         assert_eq!(to_number(&JsValue::from(" 0x10 ")).unwrap(), 16.0);
         assert_eq!(to_number(&JsValue::Null).unwrap(), 0.0);
         assert!(to_number(&JsValue::Undefined).unwrap().is_nan());

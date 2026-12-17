@@ -226,8 +226,10 @@ pub fn parse_number(text: &str) -> f64 {
     text.parse::<f64>().unwrap_or(f64::NAN)
 }
 
-/// `StrDecimalLiteral` without `Infinity`: `[+-]? (D+ (. D*)? | . D+) ([eE] [+-]? D+)?`.
-fn is_decimal_literal(text: &str) -> bool {
+/// `StrDecimalLiteral` without `Infinity`: `[+-]? (D+ (. D*)? | . D+) ([eE] [+-]? D+)?`,
+/// the whole text (no surrounding whitespace).
+#[must_use]
+pub fn is_decimal_literal(text: &str) -> bool {
     let bytes = text.as_bytes();
     let mut position = 0usize;
     let peek = |at: usize| bytes.get(at).copied();

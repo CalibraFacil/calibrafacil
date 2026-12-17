@@ -36,6 +36,41 @@ describe("dispatch", () => {
     expect(response.error.code).toBeUndefined();
   });
 
+  it("quotes a symbol with its description in the details of an error", () => {
+    const quoted = (description?: string) => {
+      const symbol = description === undefined ? { $js: "symbol" } : { $js: "symbol", description };
+      return run({ op: "engine.evaluateFormula", args: ["a + 1", { a: symbol }] }) as { error: { code: string; details: { value: string } } };
+    };
+    expect(quoted("desc").error.code).toBe("INVALID_NUMERIC_INPUT");
+    expect(quoted("desc").error.details.value).toBe("Symbol(desc)");
+    expect(quoted("").error.details.value).toBe("Symbol()");
+    expect(quoted().error.details.value).toBe("Symbol()");
+    expect(quoted("caf\u00e9 \u{1f600}").error.details.value).toBe("Symbol(caf\u00e9 \u{1f600})");
+  });
+
+  it("writes a class instance with fields as a record in canonical JSON", () => {
+    const fields = { $js: "object", tag: "Object", entries: [["b", 1], ["a", { $js: "object", tag: "Object", entries: [["z", "x"]] }], ["u", { $js: "undefined" }]] };
+    expect(run({ op: "canonicalJson", args: [fields] })).toEqual({ ok: true, value: '{"a":{"z":"x"},"b":1}' });
+    expect(run({ op: "canonicalJson", args: [{ $js: "object", tag: "Object" }] })).toEqual({ ok: true, value: "{}" });
+    expect(run({ op: "canonicalJson", args: [{ $js: "object", tag: "Date", entries: [["x", 1]] }] })).toMatchObject({ error: { code: "ERR_INVALID_INPUT", details: { valueType: "Date" } } });
+    const fingerprint = run({ op: "fingerprintCanonical", args: [fields] }) as { ok: boolean; value: unknown };
+    const plain = run({ op: "fingerprintCanonical", args: [{ a: { z: "x" }, b: 1 }] }) as { ok: boolean; value: unknown };
+    expect(fingerprint.ok).toBe(true);
+    expect(fingerprint).toEqual(plain);
+  });
+
+  it("refuses a non-enumerable accessor property, which no enumeration of keys would reveal", () => {
+    const hidden = { $js: "accessor", enumerable: false };
+    expect(run({ op: "engine.evaluateFormula", args: ["a + 1", { a: "1", g: hidden }] })).toMatchObject({
+      error: { code: "INVALID_FORMULA_INPUTS", message: "Accessor properties are not accepted in input objects.", details: { path: "inputs.g", key: "g" } },
+    });
+    expect(run({ op: "normalizeEngineOptions", args: [{ g: hidden }] })).toMatchObject({ error: { code: "ERR_INVALID_OPTIONS", details: { path: "options.g", key: "g" } } });
+    expect(run({ op: "normalizeEngineOptions", args: [{ $js: "record", entries: [["decimalPrecision", 8], ["$js", hidden]] }] })).toMatchObject({
+      error: { code: "ERR_INVALID_OPTIONS", details: { path: "options.$js", key: "$js" } },
+    });
+    expect(run({ op: "normalizeEngineOptions", args: [{ decimalPrecision: 8 }] })).toMatchObject({ ok: true });
+  });
+
   it("passes a trailing argument only when the request has it", () => {
     expect(run({ op: "assertSupportedTypeBDistribution", args: [5] })).toMatchObject({ error: { details: { path: "distribution" } } });
     expect(run({ op: "assertSupportedTypeBDistribution", args: [5, "p"] })).toMatchObject({ error: { details: { path: "p" } } });

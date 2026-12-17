@@ -60,7 +60,7 @@ impl ValidatedNumericString {
     /// The object the reference returns, in its key order.
     #[must_use]
     pub fn to_js(&self) -> JsValue {
-        JsValue::Object(vec![
+        JsValue::object(vec![
             ("raw".to_owned(), JsValue::from(&self.raw)),
             (
                 "canonicalCoefficient".to_owned(),
@@ -181,7 +181,7 @@ pub fn describe_rejected_input(raw: &JsValue) -> String {
         | JsValue::Function
         | JsValue::Accessor => value_kind(raw).to_owned(),
         // String() of a primitive runs no caller code; a symbol prints as
-        // "Symbol()" (the wire carries no description).
+        // "Symbol(description)", the only place a rejected value is quoted.
         other => js::string_call(other).unwrap_or_default(),
     }
 }

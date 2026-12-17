@@ -72,7 +72,7 @@ The reference takes JavaScript values, and what it does with a malformed one is 
 | symbol                                        | `{"$js":"symbol","description":"s"}`; `description` is absent when the symbol has none |
 | function                                      | `{"$js":"function"}`                                |
 | array                                         | a JSON array; a hole is `{"$js":"hole"}`, an accessor element `{"$js":"accessor"}` |
-| plain object (prototype `Object.prototype` or none) | a JSON object, own enumerable string keys in `Object.keys` order; an accessor property has the value `{"$js":"accessor"}`. An own accessor property that is not enumerable is written too, as `{"$js":"accessor","enumerable":false}`: the reference refuses it, though it never iterates over it |
+| plain object (prototype `Object.prototype` or none) | a JSON object, own string keys in `Reflect.ownKeys` order; an accessor property has the value `{"$js":"accessor"}`. An own accessor property that is not enumerable is written too, in its place, as `{"$js":"accessor","enumerable":false}`: the reference refuses it, though it never iterates over it |
 | plain object with an own key `"$js"`          | `{"$js":"record","entries":[["$js", …], …]}`        |
 | any other object (`Date`, `Map`, a class instance, a boxed primitive) | `{"$js":"object","tag":"Date"}`, the tag being `Object.prototype.toString.call(value).slice(8, -1)`. Its own enumerable string-keyed properties, when it has any, follow as `"entries":[["key", …], …]` in `Object.keys` order: an instance of a class has the tag `Object`, and canonical JSON writes it as a record |
 
@@ -126,7 +126,7 @@ Internal, for testing one layer at a time. An exact value is `{"n":"<integer>","
 { "id": "decimal/arith/000123", "op": "internal.decimal.op", "args": ["mul", { "n": "1", "d": "3" }, { "n": "3", "d": "7" }], "expect": { "ok": true, "value": { "n": "1", "d": "7" } } }
 ```
 
-A case passes when the response equals `expect`: same `ok`, and the same `value`, or the same `code`, `message` and `details`. Equality is structural. Object key order does not count; array order does; a number equals a number with the same bits; a property that is `undefined` equals an absent one.
+A case the engine answers `pending` or `unmodelled` is counted apart and is not a failure. Otherwise it passes when the response equals `expect`: same `ok`, and the same `value`, or the same `code`, `message` and `details`. Equality is structural. Object key order does not count; array order does; a number equals a number with the same bits; a property that is `undefined` equals an absent one.
 
 One class of case is compared differently. `sin`, `cos`, `tan`, `asin`, `acos`, `atan` and a power with a non-integer exponent go through the runtime's `Math` in the reference, so its own result differs between Node and Bun in the last bit. A case whose formula uses one of them carries `"class": "libm"`: it passes when `ok` agrees, the error code agrees, and every number in the result is within 4 units in the last place of the expected one. A text that is a decimal number (a value in decimal mode) is compared as the double it reads as, under the same tolerance; other texts, the fingerprints among them, are not compared.
 
