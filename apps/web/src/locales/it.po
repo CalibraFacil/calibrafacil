@@ -4991,6 +4991,10 @@ msgstr "amministratori"
 msgid "Administradores"
 msgstr "Amministratori"
 
+#: apps/web/src/features/methods/from-template-page.tsx
+msgid "Adotar: {templateName}"
+msgstr "Adotta: {templateName}"
+
 #: apps/web/src/features/onboarding/steps.ts
 msgid "Adote um método do catálogo e resolva os itens marcados [VERIFICAR] antes de publicar."
 msgstr "Adotta un metodo dal catalogo e risolvi le voci contrassegnate [VERIFICAR] prima di pubblicare."
@@ -20876,6 +20880,10 @@ msgstr "lingua del certificato"
 msgid "Idioma do certificado: <0>{name}</0> ({source})."
 msgstr "Lingua del certificato: <0>{name}</0> ({source})."
 
+#: apps/web/src/features/methods/from-template-page.tsx
+msgid "Idioma do método"
+msgstr "Lingua del metodo"
+
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/customers/components/customer-create-form.tsx
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
@@ -20896,6 +20904,10 @@ msgstr "lingua idioma language langue"
 #: apps/web/src/features/settings/registry.ts
 msgid "Idioma padrão"
 msgstr "Lingua predefinita"
+
+#: apps/web/src/components/record/audit-log-timeline.ts
+msgid "idioma: {languageName}"
+msgstr "lingua: {languageName}"
 
 #: apps/web/src/features/auth/components/sign-in-language-switch.tsx
 msgid "Idioma: {name}"
@@ -36465,6 +36477,10 @@ msgstr "Etichetta della composizione"
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Rótulo da faixa"
 msgstr "Etichetta del campo"
+
+#: apps/web/src/features/methods/from-template-page.tsx
+msgid "Rótulos dos campos, fórmulas, orçamento de incerteza e seções do método no certificado ficam neste idioma. Depois de criado, o método é do seu laboratório e pode ser editado."
+msgstr "Etichette dei campi, formule, bilancio di incertezza e sezioni del metodo nel certificato saranno in questa lingua. Una volta creato, il metodo appartiene al tuo laboratorio e si può modificare."
 
 #: apps/web/src/features/marks/display.ts
 msgid "Roubo registrado"

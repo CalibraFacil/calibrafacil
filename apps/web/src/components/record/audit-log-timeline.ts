@@ -1,6 +1,7 @@
 import { i18n, type MessageDescriptor } from '@lingui/core'
 import { msg, t } from '@lingui/core/macro'
 
+import { LOCALE_NAMES, isLocale } from '@calibra-facil/i18n/locales'
 import { isRecord } from '@calibra-facil/shared/record'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import type {
@@ -95,6 +96,11 @@ function describeAuditChanges(log: AuditLogRecord): string | undefined {
   const parts: string[] = [t`Criado a partir do modelo “${fromTemplate}”`]
   if (typeof changes.templateVersion === 'number') {
     parts.push(`v${changes.templateVersion}`)
+  }
+  const templateLanguage = changes.templateLanguage
+  if (isLocale(templateLanguage)) {
+    const languageName = LOCALE_NAMES[templateLanguage]
+    parts.push(t`idioma: ${languageName}`)
   }
   const acks = changes.acknowledgements
   if (acks && typeof acks === 'object') {

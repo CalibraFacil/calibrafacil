@@ -4991,6 +4991,10 @@ msgstr "administrators"
 msgid "Administradores"
 msgstr "Administrators"
 
+#: apps/web/src/features/methods/from-template-page.tsx
+msgid "Adotar: {templateName}"
+msgstr "Adopt: {templateName}"
+
 #: apps/web/src/features/onboarding/steps.ts
 msgid "Adote um método do catálogo e resolva os itens marcados [VERIFICAR] antes de publicar."
 msgstr "Adopt a method from the catalog and resolve the items marked [VERIFICAR] before publishing."
@@ -20876,6 +20880,10 @@ msgstr "certificate language"
 msgid "Idioma do certificado: <0>{name}</0> ({source})."
 msgstr "Certificate language: <0>{name}</0> ({source})."
 
+#: apps/web/src/features/methods/from-template-page.tsx
+msgid "Idioma do método"
+msgstr "Method language"
+
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/customers/components/customer-create-form.tsx
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
@@ -20896,6 +20904,10 @@ msgstr "language idioma língua langue"
 #: apps/web/src/features/settings/registry.ts
 msgid "Idioma padrão"
 msgstr "Default language"
+
+#: apps/web/src/components/record/audit-log-timeline.ts
+msgid "idioma: {languageName}"
+msgstr "language: {languageName}"
 
 #: apps/web/src/features/auth/components/sign-in-language-switch.tsx
 msgid "Idioma: {name}"
@@ -36465,6 +36477,10 @@ msgstr "Composition label"
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Rótulo da faixa"
 msgstr "Range label"
+
+#: apps/web/src/features/methods/from-template-page.tsx
+msgid "Rótulos dos campos, fórmulas, orçamento de incerteza e seções do método no certificado ficam neste idioma. Depois de criado, o método é do seu laboratório e pode ser editado."
+msgstr "Field labels, formulas, the uncertainty budget and the method’s certificate sections are written in this language. Once created, the method belongs to your laboratory and can be edited."
 
 #: apps/web/src/features/marks/display.ts
 msgid "Roubo registrado"

@@ -4,6 +4,8 @@ import {
   CreateMethodSchema,
   FromTemplateSchema,
   ListMethodsQuerySchema,
+  MethodTemplateLanguageSchema,
+  MethodTemplatesQuerySchema,
   ReturnMethodToDraftSchema,
   UpdateMethodSchema,
 } from "@calibra-facil/schemas";
@@ -144,6 +146,7 @@ export type MethodGovernance = z.infer<typeof methodGovernanceSchema>;
 const methodTemplateEntrySchema = z.object({
   templateKey: z.string(),
   templateVersion: z.number(),
+  language: MethodTemplateLanguageSchema,
   discipline: z.string(),
   defaultName: z.string(),
   defaultAccreditedScope: z.boolean(),
@@ -323,6 +326,7 @@ export const methodEndpoints = {
   listMethodTemplates: endpoint({
     method: "get",
     path: "/api/methods/templates",
+    query: MethodTemplatesQuerySchema,
     response: z.array(methodTemplateEntrySchema),
     failure: uiText("Falha ao carregar o catálogo de modelos"),
     policy: "cloud-only",

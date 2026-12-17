@@ -26,7 +26,7 @@ const fromTemplateMock = vi.fn()
 vi.mock('@/utils/api', () => ({
   calibraApi: {
     methods: {
-      listMethodTemplates: () => listMock(),
+      listMethodTemplates: (input: unknown) => listMock(input),
       fromTemplate: (input: unknown) => fromTemplateMock(input),
     },
     assetTypes: {
@@ -40,6 +40,7 @@ const listMock = vi.fn()
 const ENTRY = {
   templateKey: 'weighing-instrument',
   templateVersion: 1,
+  language: 'pt-BR' as const,
   discipline: 'mass',
   defaultName: 'Calibração de balança (cg-18)',
   defaultAccreditedScope: false,
@@ -391,5 +392,74 @@ describe('FromTemplatePage — URL-driven wizard', () => {
     await screen.findByText(/Empuxo entra como entrada/i)
     expect(screen.getByText(/Componentes situacionais/i)).toBeTruthy()
     expect(screen.queryByText(/NÃO é declarado completo/i)).toBeNull()
+  })
+
+  it('asks for the catalog in the UI language and creates the method in it', async () => {
+    listMock.mockResolvedValue([ENTRY])
+    fromTemplateMock.mockResolvedValue({ publicId: 'm-1' })
+
+    const { router } = buildTestRouter(
+      'step=confirm&template=weighing-instrument',
+    )
+    render(<RouterProvider router={router} />)
+
+    await screen.findByRole('button', { name: /criar rascunho/i })
+    expect(listMock).toHaveBeenCalledWith({ query: { language: 'pt-BR' } })
+    expect(
+      screen.getAllByRole('combobox', { name: /idioma do método/i }),
+    ).toHaveLength(1)
+
+    for (const cb of screen.getAllByRole('checkbox')) {
+      fireEvent.click(cb)
+    }
+    fireEvent.click(screen.getByRole('button', { name: /criar rascunho/i }))
+
+    await waitFor(() => {
+      expect(fromTemplateMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          body: expect.objectContaining({ language: 'pt-BR' }),
+        }),
+      )
+    })
+  })
+
+  it('creates the method in the language chosen in the URL, named in it', async () => {
+    const german = {
+      ...ENTRY,
+      language: 'de' as const,
+      defaultName: 'Kalibrierung von Waagen (cg-18)',
+    }
+    listMock.mockImplementation((input: unknown) =>
+      Promise.resolve(
+        JSON.stringify(input).includes('"de"') ? [german] : [ENTRY],
+      ),
+    )
+    fromTemplateMock.mockResolvedValue({ publicId: 'm-2' })
+
+    const { router } = buildTestRouter(
+      'step=confirm&template=weighing-instrument&language=de',
+    )
+    render(<RouterProvider router={router} />)
+
+    const nameInput = await screen.findByDisplayValue(german.defaultName)
+    expect(nameInput).toBeTruthy()
+    expect(listMock).toHaveBeenCalledWith({ query: { language: 'de' } })
+
+    for (const cb of screen.getAllByRole('checkbox')) {
+      fireEvent.click(cb)
+    }
+    fireEvent.click(screen.getByRole('button', { name: /criar rascunho/i }))
+
+    await waitFor(() => {
+      expect(fromTemplateMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          body: expect.objectContaining({
+            templateKey: 'weighing-instrument',
+            language: 'de',
+            name: german.defaultName,
+          }),
+        }),
+      )
+    })
   })
 })
