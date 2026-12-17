@@ -1,0 +1,400 @@
+{"id":"statistics/student-t-cdf/000000","op":"studentTCdf","args":[0.5199498284033576,100002],"expect":{"ok":true,"value":0.6984501523333931}}
+{"id":"statistics/student-t-cdf/000001","op":"studentTCdf","args":[0.8495800895298111,8],"expect":{"ok":true,"value":0.789872702650965}}
+{"id":"statistics/student-t-cdf/000002","op":"studentTCdf","args":[1.9179445958618646,11],"expect":{"ok":true,"value":0.9592818685128186}}
+{"id":"statistics/student-t-cdf/000003","op":"studentTCdf","args":[-7.375],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"undefined","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000004","op":"studentTCdf","args":[19.282393608193665,6],"expect":{"ok":true,"value":0.9999993704148331}}
+{"id":"statistics/student-t-cdf/000005","op":"studentTCdf","args":[5.25,0.08577590042464081],"expect":{"ok":true,"value":0.6311604216132829}}
+{"id":"statistics/student-t-cdf/000006","op":"studentTCdf","args":[-5.75,1],"expect":{"ok":true,"value":0.054810038572690956}}
+{"id":"statistics/student-t-cdf/000007","op":"studentTCdf","args":[-23.912002391802897,2],"expect":{"ok":true,"value":0.000872168949740517}}
+{"id":"statistics/student-t-cdf/000008","op":"studentTCdf","args":[0.9440106751582018],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"undefined","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000009","op":"studentTCdf","args":[-0.7296709006924395,99.67752974827499],"expect":{"ok":true,"value":0.23365131811696105}}
+{"id":"statistics/student-t-cdf/000010","op":"studentTCdf","args":[0.2836377817776282,2.3745850815039296],"expect":{"ok":true,"value":0.6002234959226498}}
+{"id":"statistics/student-t-cdf/000011","op":"studentTCdf","args":[-37.5,{"$js":"Infinity"}],"expect":{"ok":true,"value":4.605353009582479e-308}}
+{"id":"statistics/student-t-cdf/000012","op":"studentTCdf","args":[6.875],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"undefined","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000013","op":"studentTCdf","args":[7,0.01],"expect":{"ok":true,"value":0.524088464733445}}
+{"id":"statistics/student-t-cdf/000014","op":"studentTCdf","args":[1.375,{"$js":"Infinity"}],"expect":{"ok":true,"value":0.9154342776486644}}
+{"id":"statistics/student-t-cdf/000015","op":"studentTCdf","args":[-1e+100,{"$js":"Infinity"}],"expect":{"ok":true,"value":0}}
+{"id":"statistics/student-t-cdf/000016","op":"studentTCdf","args":[-25.730344375696937,55.43297703167492],"expect":{"ok":true,"value":8.355036683373483e-33}}
+{"id":"statistics/student-t-cdf/000017","op":"studentTCdf","args":[-40.100000000000016,15.243718006300586],"expect":{"ok":true,"value":3.5669504823317515e-17}}
+{"id":"statistics/student-t-cdf/000018","op":"studentTCdf","args":[24.17285508730173,12],"expect":{"ok":true,"value":0.9999999999924448}}
+{"id":"statistics/student-t-cdf/000019","op":"studentTCdf","args":[24.202140415145042,6],"expect":{"ok":true,"value":0.9999998364948854}}
+{"id":"statistics/student-t-cdf/000020","op":"studentTCdf","args":[0.13923810730828068,1],"expect":{"ok":true,"value":0.5440377324618566}}
+{"id":"statistics/student-t-cdf/000021","op":"studentTCdf","args":[3.75,{"$js":"Infinity"}],"expect":{"ok":true,"value":0.9999115827147992}}
+{"id":"statistics/student-t-cdf/000022","op":"studentTCdf","args":[0.11183453986073666,1000],"expect":{"ok":true,"value":0.5445114782110809}}
+{"id":"statistics/student-t-cdf/000023","op":"studentTCdf","args":[-12.625,11828.05447769162],"expect":{"ok":true,"value":1.3176167009545413e-36}}
+{"id":"statistics/student-t-cdf/000024","op":"studentTCdf","args":[6.375,11],"expect":{"ok":true,"value":0.9999737030879362}}
+{"id":"statistics/student-t-cdf/000025","op":"studentTCdf","args":[2.3165748955469487,6.077845907732089],"expect":{"ok":true,"value":0.9704093599932394}}
+{"id":"statistics/student-t-cdf/000026","op":"studentTCdf","args":[10000000000,604.2791281456657],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000027","op":"studentTCdf","args":[0.8145275527253981,{"$js":"Infinity"}],"expect":{"ok":true,"value":0.7923286027091796}}
+{"id":"statistics/student-t-cdf/000028","op":"studentTCdf","args":[-3,1],"expect":{"ok":true,"value":0.10241638234956667}}
+{"id":"statistics/student-t-cdf/000029","op":"studentTCdf","args":[-29.80865082145406,0.04362571795339593],"expect":{"ok":true,"value":0.39099949864297784}}
+{"id":"statistics/student-t-cdf/000030","op":"studentTCdf","args":[7.375,1e+100],"expect":{"ok":true,"value":0.9999999999999178}}
+{"id":"statistics/student-t-cdf/000031","op":"studentTCdf","args":[0.9437325295927899,0.24434330267122645],"expect":{"ok":true,"value":0.6381375681723533}}
+{"id":"statistics/student-t-cdf/000032","op":"studentTCdf","args":[-27.734347578336635,1e+300],"expect":{"ok":true,"value":1.3457572845398054e-169}}
+{"id":"statistics/student-t-cdf/000033","op":"studentTCdf","args":[-1e+100,1000000000],"expect":{"ok":true,"value":0}}
+{"id":"statistics/student-t-cdf/000034","op":"studentTCdf","args":[{"$js":"Infinity"},1000],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"t","value":"Infinity"}}}}
+{"id":"statistics/student-t-cdf/000035","op":"studentTCdf","args":[-0.6127581323917375,100002],"expect":{"ok":true,"value":0.27001883576826624}}
+{"id":"statistics/student-t-cdf/000036","op":"studentTCdf","args":[1e+300],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"undefined","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000037","op":"studentTCdf","args":[-39.900000000000006,5],"expect":{"ok":true,"value":9.32161163028859e-8}}
+{"id":"statistics/student-t-cdf/000038","op":"studentTCdf","args":[8.730425501005817,596.9389261436525],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000039","op":"studentTCdf","args":[7.625,0.3322476794726615],"expect":{"ok":true,"value":0.8254122193684182}}
+{"id":"statistics/student-t-cdf/000040","op":"studentTCdf","args":[-0.14762576978492037,1000],"expect":{"ok":true,"value":0.441333937771785}}
+{"id":"statistics/student-t-cdf/000041","op":"studentTCdf","args":[-2.0719089531136448e-268,2],"expect":{"ok":true,"value":0.5}}
+{"id":"statistics/student-t-cdf/000042","op":"studentTCdf","args":[7.3244005049161505,1000],"expect":{"ok":true,"value":0.9999999999997533}}
+{"id":"statistics/student-t-cdf/000043","op":"studentTCdf","args":[-1e+100,3],"expect":{"ok":true,"value":1.1026577908436234e-300}}
+{"id":"statistics/student-t-cdf/000044","op":"studentTCdf","args":[-0.8480057761538192,{"$js":"Infinity"}],"expect":{"ok":true,"value":0.19821737695775848}}
+{"id":"statistics/student-t-cdf/000045","op":"studentTCdf","args":[{"$js":"NaN"},10],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"t","value":"NaN"}}}}
+{"id":"statistics/student-t-cdf/000046","op":"studentTCdf","args":[-0.8451600630752034,0.01],"expect":{"ok":true,"value":0.4860633199484859}}
+{"id":"statistics/student-t-cdf/000047","op":"studentTCdf","args":[5.0259398029109725,100],"expect":{"ok":true,"value":0.9999989000125672}}
+{"id":"statistics/student-t-cdf/000048","op":"studentTCdf","args":[8.035955983564158,93.93653595226456],"expect":{"ok":true,"value":0.9999999999986531}}
+{"id":"statistics/student-t-cdf/000049","op":"studentTCdf","args":[12,50],"expect":{"ok":true,"value":0.9999999999999999}}
+{"id":"statistics/student-t-cdf/000050","op":"studentTCdf","args":[0,1],"expect":{"ok":true,"value":0.5}}
+{"id":"statistics/student-t-cdf/000051","op":"studentTCdf","args":[-0.12368608115671265,5],"expect":{"ok":true,"value":0.4531910674727311}}
+{"id":"statistics/student-t-cdf/000052","op":"studentTCdf","args":["1",1e+100],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"t","value":"string"}}}}
+{"id":"statistics/student-t-cdf/000053","op":"studentTCdf","args":[-1e+200,100000],"expect":{"ok":true,"value":0}}
+{"id":"statistics/student-t-cdf/000054","op":"studentTCdf","args":[1000,7],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000055","op":"studentTCdf","args":[-1,11],"expect":{"ok":true,"value":0.16940034809809984}}
+{"id":"statistics/student-t-cdf/000056","op":"studentTCdf","args":[-1.5241149273017007,{"$js":"NaN"}],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"NaN","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000057","op":"studentTCdf","args":[-11.022538386209785,1e-10],"expect":{"ok":true,"value":0.49999999926970107}}
+{"id":"statistics/student-t-cdf/000058","op":"studentTCdf","args":[-1.625,11],"expect":{"ok":true,"value":0.06622217658066329}}
+{"id":"statistics/student-t-cdf/000059","op":"studentTCdf","args":[1e+200,5657726.232708777],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000060","op":"studentTCdf","args":[-0.16012853275300531,121781.05754083215],"expect":{"ok":true,"value":0.4363900454346601}}
+{"id":"statistics/student-t-cdf/000061","op":"studentTCdf","args":[{"$js":"Infinity"},3],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"t","value":"Infinity"}}}}
+{"id":"statistics/student-t-cdf/000062","op":"studentTCdf","args":[-40.00000000000001,6],"expect":{"ok":true,"value":8.159180465271198e-9}}
+{"id":"statistics/student-t-cdf/000063","op":"studentTCdf","args":[-1,{"$js":"Infinity"}],"expect":{"ok":true,"value":0.15865525393145702}}
+{"id":"statistics/student-t-cdf/000064","op":"studentTCdf","args":[-6,7],"expect":{"ok":true,"value":0.000271129171001405}}
+{"id":"statistics/student-t-cdf/000065","op":"studentTCdf","args":[1e+300,true],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"boolean","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000066","op":"studentTCdf","args":[-1e+308,100000.5],"expect":{"ok":true,"value":0}}
+{"id":"statistics/student-t-cdf/000067","op":"studentTCdf","args":[0.045584916980244694,3761.232399064249],"expect":{"ok":true,"value":0.5181782444330972}}
+{"id":"statistics/student-t-cdf/000068","op":"studentTCdf","args":[5.125,{"$js":"Infinity"}],"expect":{"ok":true,"value":0.9999998512311268}}
+{"id":"statistics/student-t-cdf/000069","op":"studentTCdf","args":[2.375,1],"expect":{"ok":true,"value":0.8731463656782359}}
+{"id":"statistics/student-t-cdf/000070","op":"studentTCdf","args":[-0.629042536172293,{"$js":"Infinity"}],"expect":{"ok":true,"value":0.2646606045460329}}
+{"id":"statistics/student-t-cdf/000071","op":"studentTCdf","args":[0.4631923130297888,5],"expect":{"ok":true,"value":0.6686556915388128}}
+{"id":"statistics/student-t-cdf/000072","op":"studentTCdf","args":[-24.262927415566008,245.73007084021768],"expect":{"ok":true,"value":1.770054438682491e-67}}
+{"id":"statistics/student-t-cdf/000073","op":"studentTCdf","args":[-38.99999999999999,1],"expect":{"ok":true,"value":0.008160003968810142}}
+{"id":"statistics/student-t-cdf/000074","op":"studentTCdf","args":[2.5,0.6682028358531625],"expect":{"ok":true,"value":0.8347201227139519}}
+{"id":"statistics/student-t-cdf/000075","op":"studentTCdf","args":[1.5e+154,{"$js":"Infinity"}],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000076","op":"studentTCdf","args":[-0.3726176274754077,1000000000000],"expect":{"ok":true,"value":0.35471652569116374}}
+{"id":"statistics/student-t-cdf/000077","op":"studentTCdf","args":[-5.125,1e-300],"expect":{"ok":true,"value":0.4999999999999825}}
+{"id":"statistics/student-t-cdf/000078","op":"studentTCdf","args":[-10000000000,13.4693577614823],"expect":{"ok":true,"value":8.717545353496737e-129}}
+{"id":"statistics/student-t-cdf/000079","op":"studentTCdf","args":[0.8360109872186837,"5"],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"string","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000080","op":"studentTCdf","args":[-23.371294267069487,{"$js":"Infinity"}],"expect":{"ok":true,"value":4.186348453893538e-121}}
+{"id":"statistics/student-t-cdf/000081","op":"studentTCdf","args":[11.5,99999.5],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000082","op":"studentTCdf","args":[-10.25,8],"expect":{"ok":true,"value":0.0000035285094194173396}}
+{"id":"statistics/student-t-cdf/000083","op":"studentTCdf","args":[-9.875,{"$js":"Infinity"}],"expect":{"ok":true,"value":2.6716480287532424e-23}}
+{"id":"statistics/student-t-cdf/000084","op":"studentTCdf","args":[0.8790069867849701,{"$js":"Infinity"}],"expect":{"ok":true,"value":0.8103012562092173}}
+{"id":"statistics/student-t-cdf/000085","op":"studentTCdf","args":[-5.375,1e+300],"expect":{"ok":true,"value":3.829134106124442e-8}}
+{"id":"statistics/student-t-cdf/000086","op":"studentTCdf","args":[14.25,10000],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000087","op":"studentTCdf","args":[-4.470418381794078e-259,5],"expect":{"ok":true,"value":0.5}}
+{"id":"statistics/student-t-cdf/000088","op":"studentTCdf","args":[-13.056390953940726,2],"expect":{"ok":true,"value":0.0029075195925776843}}
+{"id":"statistics/student-t-cdf/000089","op":"studentTCdf","args":[39.000000000000014,1000],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000090","op":"studentTCdf","args":[0,1000000000],"expect":{"ok":true,"value":0.5}}
+{"id":"statistics/student-t-cdf/000091","op":"studentTCdf","args":[-0.16917431119406445,1000000000000000],"expect":{"ok":true,"value":0.4328297676147449}}
+{"id":"statistics/student-t-cdf/000092","op":"studentTCdf","args":[41.00000000000001,11],"expect":{"ok":true,"value":0.9999999999998896}}
+{"id":"statistics/student-t-cdf/000093","op":"studentTCdf","args":[40.00000000000001,10000000],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000094","op":"studentTCdf","args":[0.8636993388389868,100000],"expect":{"ok":true,"value":0.8061224257610404}}
+{"id":"statistics/student-t-cdf/000095","op":"studentTCdf","args":[10,8.504345565602865],"expect":{"ok":true,"value":0.9999972739361134}}
+{"id":"statistics/student-t-cdf/000096","op":"studentTCdf","args":[10.75,6],"expect":{"ok":true,"value":0.9999808538368503}}
+{"id":"statistics/student-t-cdf/000097","op":"studentTCdf","args":[-8.875,18.256975614234268],"expect":{"ok":true,"value":2.4124830342872553e-8}}
+{"id":"statistics/student-t-cdf/000098","op":"studentTCdf","args":[1e+308,5e-324],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"logGamma currently supports positive finite arguments only.","details":{"path":"z","value":0}}}}
+{"id":"statistics/student-t-cdf/000099","op":"studentTCdf","args":[-1e+200,6],"expect":{"ok":true,"value":0}}
+{"id":"statistics/student-t-cdf/000100","op":"studentTCdf","args":[40.00000000000001,87.3376840080902],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000101","op":"studentTCdf","args":[-9.125,{"$js":"Infinity"}],"expect":{"ok":true,"value":3.5868129366497527e-20}}
+{"id":"statistics/student-t-cdf/000102","op":"studentTCdf","args":[0.1896359914864998,12],"expect":{"ok":true,"value":0.5736178832061549}}
+{"id":"statistics/student-t-cdf/000103","op":"studentTCdf","args":[-0.05315985499800491,6],"expect":{"ok":true,"value":0.479665154235969}}
+{"id":"statistics/student-t-cdf/000104","op":"studentTCdf","args":[8.375,520127.6302266649],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000105","op":"studentTCdf","args":[-1.634721899351881e-41,100],"expect":{"ok":true,"value":0.5}}
+{"id":"statistics/student-t-cdf/000106","op":"studentTCdf","args":[-10.625,1000000000],"expect":{"ok":true,"value":1.1400645426885032e-26}}
+{"id":"statistics/student-t-cdf/000107","op":"studentTCdf","args":[-6.25,2.7412395866197374],"expect":{"ok":true,"value":0.005367091391639125}}
+{"id":"statistics/student-t-cdf/000108","op":"studentTCdf","args":[0,{"$js":"Infinity"}],"expect":{"ok":true,"value":0.5}}
+{"id":"statistics/student-t-cdf/000109","op":"studentTCdf","args":["1",1e-300],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"t","value":"string"}}}}
+{"id":"statistics/student-t-cdf/000110","op":"studentTCdf","args":[-2.75,0.05463021354474822],"expect":{"ok":true,"value":0.42121654602049613}}
+{"id":"statistics/student-t-cdf/000111","op":"studentTCdf","args":[4.25,4],"expect":{"ok":true,"value":0.993420963664848}}
+{"id":"statistics/student-t-cdf/000112","op":"studentTCdf","args":[2.5,69042331.52652693],"expect":{"ok":true,"value":0.993790333523841}}
+{"id":"statistics/student-t-cdf/000113","op":"studentTCdf","args":[1e+154,1000000000],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000114","op":"studentTCdf","args":[8.375,1000000],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000115","op":"studentTCdf","args":[-1e+300,2835617.0331993746],"expect":{"ok":true,"value":0}}
+{"id":"statistics/student-t-cdf/000116","op":"studentTCdf","args":[-4.875,942417.8308388141],"expect":{"ok":true,"value":5.441305466987136e-7}}
+{"id":"statistics/student-t-cdf/000117","op":"studentTCdf","args":[-0.2257896676068668,3231.3378844119993],"expect":{"ok":true,"value":0.41068964649822315}}
+{"id":"statistics/student-t-cdf/000118","op":"studentTCdf","args":[23.55217740115497,15],"expect":{"ok":true,"value":0.9999999999998541}}
+{"id":"statistics/student-t-cdf/000119","op":"studentTCdf","args":[-0.8081874167229227,5e-324],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"logGamma currently supports positive finite arguments only.","details":{"path":"z","value":0}}}}
+{"id":"statistics/student-t-cdf/000120","op":"studentTCdf","args":[-6.5,{"$js":"-0"}],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"0","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000121","op":"studentTCdf","args":[0.6265679944098866,5],"expect":{"ok":true,"value":0.7207830186560658}}
+{"id":"statistics/student-t-cdf/000122","op":"studentTCdf","args":[-12.092315218641312,2],"expect":{"ok":true,"value":0.003384727275174316}}
+{"id":"statistics/student-t-cdf/000123","op":"studentTCdf","args":[-9.875,20.05108164587083],"expect":{"ok":true,"value":1.9053786478038622e-9}}
+{"id":"statistics/student-t-cdf/000124","op":"studentTCdf","args":[1.875,205604.55433159336],"expect":{"ok":true,"value":0.9696029300791785}}
+{"id":"statistics/student-t-cdf/000125","op":"studentTCdf","args":[2.9252668384765155,25.57127682901466],"expect":{"ok":true,"value":0.9964391746083446}}
+{"id":"statistics/student-t-cdf/000126","op":"studentTCdf","args":[0.21757848429840565,34.286136315794735],"expect":{"ok":true,"value":0.5854763756487671}}
+{"id":"statistics/student-t-cdf/000127","op":"studentTCdf","args":[1.7914215832928848,8],"expect":{"ok":true,"value":0.9445008548576006}}
+{"id":"statistics/student-t-cdf/000128","op":"studentTCdf","args":[-8.75,123456],"expect":{"ok":true,"value":1.0798293514420033e-18}}
+{"id":"statistics/student-t-cdf/000129","op":"studentTCdf","args":[1.7976931348623157e+308,8],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000130","op":"studentTCdf","args":[1e+100,2],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000131","op":"studentTCdf","args":[8,2],"expect":{"ok":true,"value":0.9923659639173309}}
+{"id":"statistics/student-t-cdf/000132","op":"studentTCdf","args":[0.37560019910086917,-1],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"-1","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000133","op":"studentTCdf","args":[-23.991298650476157,28213.738738836066],"expect":{"ok":true,"value":3.134609006480764e-126}}
+{"id":"statistics/student-t-cdf/000134","op":"studentTCdf","args":[-39.00000000000001,100000],"expect":{"ok":true,"value":0}}
+{"id":"statistics/student-t-cdf/000135","op":"studentTCdf","args":[-40.99999999999999,100002],"expect":{"ok":true,"value":0}}
+{"id":"statistics/student-t-cdf/000136","op":"studentTCdf","args":[-1.5e+154,0.05097020917792238],"expect":{"ok":true,"value":6.205003277375333e-9}}
+{"id":"statistics/student-t-cdf/000137","op":"studentTCdf","args":[2.125,6],"expect":{"ok":true,"value":0.9611277506935011}}
+{"id":"statistics/student-t-cdf/000138","op":"studentTCdf","args":[-0.22846141977074708,5e-324],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"logGamma currently supports positive finite arguments only.","details":{"path":"z","value":0}}}}
+{"id":"statistics/student-t-cdf/000139","op":"studentTCdf","args":[-7.125,9],"expect":{"ok":true,"value":0.000027572018039267033}}
+{"id":"statistics/student-t-cdf/000140","op":"studentTCdf","args":[0,9822.864542294841],"expect":{"ok":true,"value":0.5}}
+{"id":"statistics/student-t-cdf/000141","op":"studentTCdf","args":[20.079359510040057,1000000000],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000142","op":"studentTCdf","args":[11.999999999999996,7],"expect":{"ok":true,"value":0.9999968208448109}}
+{"id":"statistics/student-t-cdf/000143","op":"studentTCdf","args":[9.459351676147278e-107,50],"expect":{"ok":true,"value":0.5}}
+{"id":"statistics/student-t-cdf/000144","op":"studentTCdf","args":[{"$js":"NaN"},10502893.364671033],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"t","value":"NaN"}}}}
+{"id":"statistics/student-t-cdf/000145","op":"studentTCdf","args":[19.18468798786917,99999],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000146","op":"studentTCdf","args":[-7.212526343516839,8],"expect":{"ok":true,"value":0.00004566333737852818}}
+{"id":"statistics/student-t-cdf/000147","op":"studentTCdf","args":[3.83844585411088e-187,{"$js":"Infinity"}],"expect":{"ok":true,"value":0.5}}
+{"id":"statistics/student-t-cdf/000148","op":"studentTCdf","args":[null,4],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"t","value":"null"}}}}
+{"id":"statistics/student-t-cdf/000149","op":"studentTCdf","args":[-0.1161784215252506,100000.5],"expect":{"ok":true,"value":0.45375568567541846}}
+{"id":"statistics/student-t-cdf/000150","op":"studentTCdf","args":[5.23018919121318,0],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"0","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000151","op":"studentTCdf","args":[14.541978092427492],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"undefined","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000152","op":"studentTCdf","args":[-0.3974549345185715,1000000000000],"expect":{"ok":true,"value":0.3455160062444986}}
+{"id":"statistics/student-t-cdf/000153","op":"studentTCdf","args":[-5.044625230145391,3],"expect":{"ok":true,"value":0.007510891822620107}}
+{"id":"statistics/student-t-cdf/000154","op":"studentTCdf","args":[39.899999999999984,106302.24468048492],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000155","op":"studentTCdf","args":[5.980168188617197,100002],"expect":{"ok":true,"value":0.9999999988816973}}
+{"id":"statistics/student-t-cdf/000156","op":"studentTCdf","args":[-15.34485750507807,5e-324],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"logGamma currently supports positive finite arguments only.","details":{"path":"z","value":0}}}}
+{"id":"statistics/student-t-cdf/000157","op":"studentTCdf","args":[0.8242069878930478,null],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"null","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000158","op":"studentTCdf","args":[-0.8370818467625081,100],"expect":{"ok":true,"value":0.20227130085401746}}
+{"id":"statistics/student-t-cdf/000159","op":"studentTCdf","args":[2.5,1000000000000],"expect":{"ok":true,"value":0.9937903346741443}}
+{"id":"statistics/student-t-cdf/000160","op":"studentTCdf","args":[-0.06883563766647915,1000000000000000],"expect":{"ok":true,"value":0.4725602252989138}}
+{"id":"statistics/student-t-cdf/000161","op":"studentTCdf","args":[2,{"$js":"Infinity"}],"expect":{"ok":true,"value":0.9772498680518207}}
+{"id":"statistics/student-t-cdf/000162","op":"studentTCdf","args":[-1000,5],"expect":{"ok":true,"value":9.490065565989845e-15}}
+{"id":"statistics/student-t-cdf/000163","op":"studentTCdf","args":[3.9637876459526063e-146,6,1],"expect":{"ok":true,"value":0.5}}
+{"id":"statistics/student-t-cdf/000164","op":"studentTCdf","args":[-11.999999999999998,8],"expect":{"ok":true,"value":0.0000010719333738443873}}
+{"id":"statistics/student-t-cdf/000165","op":"studentTCdf","args":[-1.7976931348623157e+308,2],"expect":{"ok":true,"value":0}}
+{"id":"statistics/student-t-cdf/000166","op":"studentTCdf","args":[0,100000],"expect":{"ok":true,"value":0.5}}
+{"id":"statistics/student-t-cdf/000167","op":"studentTCdf","args":[-6.75],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"undefined","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000168","op":"studentTCdf","args":[-0.4250924205768555,100000],"expect":{"ok":true,"value":0.3353851088178951}}
+{"id":"statistics/student-t-cdf/000169","op":"studentTCdf","args":[-1000,1000000],"expect":{"ok":true,"value":0}}
+{"id":"statistics/student-t-cdf/000170","op":"studentTCdf","args":[0.36052150415365136,12],"expect":{"ok":true,"value":0.637638264430339}}
+{"id":"statistics/student-t-cdf/000171","op":"studentTCdf","args":[14.302805398895703,2],"expect":{"ok":true,"value":0.9975736285585439}}
+{"id":"statistics/student-t-cdf/000172","op":"studentTCdf","args":[2.610877773678262,1329359.8621397638],"expect":{"ok":true,"value":0.9954844410895596}}
+{"id":"statistics/student-t-cdf/000173","op":"studentTCdf","args":[1e+154],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"undefined","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000174","op":"studentTCdf","args":[-0.8902983785617369,99999],"expect":{"ok":true,"value":0.18665391670595538}}
+{"id":"statistics/student-t-cdf/000175","op":"studentTCdf","args":[-2.375,99999.5],"expect":{"ok":true,"value":0.008775412412576815}}
+{"id":"statistics/student-t-cdf/000176","op":"studentTCdf","args":[-1e+308,0.03694480553113861],"expect":{"ok":true,"value":1.917012962723912e-12}}
+{"id":"statistics/student-t-cdf/000177","op":"studentTCdf","args":[0.18305221288053208,8],"expect":{"ok":true,"value":0.5703444323368438}}
+{"id":"statistics/student-t-cdf/000178","op":"studentTCdf","args":[6.375,26203.890947244097],"expect":{"ok":true,"value":0.9999999999069957}}
+{"id":"statistics/student-t-cdf/000179","op":"studentTCdf","args":[-12.25,4646.3156069745355],"expect":{"ok":true,"value":2.794457102052654e-34}}
+{"id":"statistics/student-t-cdf/000180","op":"studentTCdf","args":[1.7976931348623157e+308,{"$js":"Infinity"}],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000181","op":"studentTCdf","args":[3.75,1],"expect":{"ok":true,"value":0.9170476823436803}}
+{"id":"statistics/student-t-cdf/000182","op":"studentTCdf","args":[-10.039664933149805,94325823.85728346],"expect":{"ok":true,"value":5.101145412702999e-24}}
+{"id":"statistics/student-t-cdf/000183","op":"studentTCdf","args":[-18.127615543345737,6],"expect":{"ok":true,"value":9.069793971466164e-7}}
+{"id":"statistics/student-t-cdf/000184","op":"studentTCdf","args":[1e+100,197.59679112271837],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000185","op":"studentTCdf","args":[{"$js":"NaN"},20],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"t","value":"NaN"}}}}
+{"id":"statistics/student-t-cdf/000186","op":"studentTCdf","args":[39.999999999999986,0.12673542741005747],"expect":{"ok":true,"value":0.7467440949055899}}
+{"id":"statistics/student-t-cdf/000187","op":"studentTCdf","args":[-1e+308,99999.5],"expect":{"ok":true,"value":0}}
+{"id":"statistics/student-t-cdf/000188","op":"studentTCdf","args":[11.999999999999998,99999.5],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000189","op":"studentTCdf","args":[-100000,-1],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"-1","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000190","op":"studentTCdf","args":[0.27642473129350587,4],"expect":{"ok":true,"value":0.6020415688100905}}
+{"id":"statistics/student-t-cdf/000191","op":"studentTCdf","args":[-1.664568361011131e-295,12],"expect":{"ok":true,"value":0.5}}
+{"id":"statistics/student-t-cdf/000192","op":"studentTCdf","args":[{"$js":"-0"},0.39977581887718155],"expect":{"ok":true,"value":0.5}}
+{"id":"statistics/student-t-cdf/000193","op":"studentTCdf","args":[-26.981475254898122,{"$js":"Infinity"}],"expect":{"ok":true,"value":1.2191494101035365e-160}}
+{"id":"statistics/student-t-cdf/000194","op":"studentTCdf","args":[25.475454110037045,10000000],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000195","op":"studentTCdf","args":[-1,123456],"expect":{"ok":true,"value":0.15865623391717876}}
+{"id":"statistics/student-t-cdf/000196","op":"studentTCdf","args":[6.625,2],"expect":{"ok":true,"value":0.988983157614218}}
+{"id":"statistics/student-t-cdf/000197","op":"studentTCdf","args":[-2.471401431822191,5],"expect":{"ok":true,"value":0.028216544514373536}}
+{"id":"statistics/student-t-cdf/000198","op":"studentTCdf","args":[39.00000000000001,3],"expect":{"ok":true,"value":0.9999814552933468}}
+{"id":"statistics/student-t-cdf/000199","op":"studentTCdf","args":[-4.771944369896946,85515.35997799347],"expect":{"ok":true,"value":9.137829456283432e-7}}
+{"id":"statistics/student-t-cdf/000200","op":"studentTCdf","args":[11.25,0.317983945992223],"expect":{"ok":true,"value":0.8398663922638535}}
+{"id":"statistics/student-t-cdf/000201","op":"studentTCdf","args":[-100000,5e-324],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"logGamma currently supports positive finite arguments only.","details":{"path":"z","value":0}}}}
+{"id":"statistics/student-t-cdf/000202","op":"studentTCdf","args":[4.1887374904944885e-19,{"$js":"Infinity"}],"expect":{"ok":true,"value":0.5}}
+{"id":"statistics/student-t-cdf/000203","op":"studentTCdf","args":[40.10000000000001,99999.5],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000204","op":"studentTCdf","args":[39.999999999999986,0.0432612226755008],"expect":{"ok":true,"value":0.6132218888872578}}
+{"id":"statistics/student-t-cdf/000205","op":"studentTCdf","args":[-1.5e+154,1000000000000000],"expect":{"ok":true,"value":0}}
+{"id":"statistics/student-t-cdf/000206","op":"studentTCdf","args":[8,0],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"0","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000207","op":"studentTCdf","args":[-7.944711694566457e-110,99999.5],"expect":{"ok":true,"value":0.5}}
+{"id":"statistics/student-t-cdf/000208","op":"studentTCdf","args":[-10000000000,{"$js":"Infinity"}],"expect":{"ok":true,"value":0}}
+{"id":"statistics/student-t-cdf/000209","op":"studentTCdf","args":[-3.905035925573623e-247,15941116.907171203],"expect":{"ok":true,"value":0.5}}
+{"id":"statistics/student-t-cdf/000210","op":"studentTCdf","args":[-0.875,100001],"expect":{"ok":true,"value":0.19078800359892195}}
+{"id":"statistics/student-t-cdf/000211","op":"studentTCdf","args":[-0.6858198193243418,4],"expect":{"ok":true,"value":0.2652553996229202}}
+{"id":"statistics/student-t-cdf/000212","op":"studentTCdf","args":[4.118439229053575,5e-324],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"logGamma currently supports positive finite arguments only.","details":{"path":"z","value":0}}}}
+{"id":"statistics/student-t-cdf/000213","op":"studentTCdf","args":[10.875,2],"expect":{"ok":true,"value":0.9958251063157327}}
+{"id":"statistics/student-t-cdf/000214","op":"studentTCdf","args":[1],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"undefined","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000215","op":"studentTCdf","args":[0.11803271254042014,99999],"expect":{"ok":true,"value":0.5469790123742232}}
+{"id":"statistics/student-t-cdf/000216","op":"studentTCdf","args":[-16.915305512086952,12],"expect":{"ok":true,"value":4.881858095641363e-10}}
+{"id":"statistics/student-t-cdf/000217","op":"studentTCdf","args":["1",10],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"t","value":"string"}}}}
+{"id":"statistics/student-t-cdf/000218","op":"studentTCdf","args":[41.000000000000014,1e+300],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000219","op":"studentTCdf","args":[{"$js":"Infinity"},100000.5],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"t","value":"Infinity"}}}}
+{"id":"statistics/student-t-cdf/000220","op":"studentTCdf","args":[4.625,1000000],"expect":{"ok":true,"value":0.9999981267740387}}
+{"id":"statistics/student-t-cdf/000221","op":"studentTCdf","args":[11.125,"5"],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"string","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000222","op":"studentTCdf","args":[39.899999999999984,2],"expect":{"ok":true,"value":0.9996862272284189}}
+{"id":"statistics/student-t-cdf/000223","op":"studentTCdf","args":[-0.375,22.49412744242949],"expect":{"ok":true,"value":0.3555864909463923}}
+{"id":"statistics/student-t-cdf/000224","op":"studentTCdf","args":[5.125,36792140.08542612],"expect":{"ok":true,"value":0.999999851230377}}
+{"id":"statistics/student-t-cdf/000225","op":"studentTCdf","args":[-38.999999999999986,123456],"expect":{"ok":true,"value":0}}
+{"id":"statistics/student-t-cdf/000226","op":"studentTCdf","args":[-0.000001088226055134786,9],"expect":{"ok":true,"value":0.49999957773030185}}
+{"id":"statistics/student-t-cdf/000227","op":"studentTCdf","args":[-16.613185882254175,30],"expect":{"ok":true,"value":5.632675939578083e-17}}
+{"id":"statistics/student-t-cdf/000228","op":"studentTCdf","args":[-6.625,3],"expect":{"ok":true,"value":0.003502360219329618}}
+{"id":"statistics/student-t-cdf/000229","op":"studentTCdf","args":[-17.407701328633138,{"$js":"Infinity"}],"expect":{"ok":true,"value":3.6061079895203864e-68}}
+{"id":"statistics/student-t-cdf/000230","op":"studentTCdf","args":[-2.875,100000],"expect":{"ok":true,"value":0.002020563605967229}}
+{"id":"statistics/student-t-cdf/000231","op":"studentTCdf","args":[-37.50000000000001,10],"expect":{"ok":true,"value":2.1659709290996526e-12}}
+{"id":"statistics/student-t-cdf/000232","op":"studentTCdf","args":[-13.5,2798.8105973458178],"expect":{"ok":true,"value":1.3866519337636242e-40}}
+{"id":"statistics/student-t-cdf/000233","op":"studentTCdf","args":[-0.3868725778546187,9],"expect":{"ok":true,"value":0.35391958731233464}}
+{"id":"statistics/student-t-cdf/000234","op":"studentTCdf","args":[0.7027652711559108,10000],"expect":{"ok":true,"value":0.7588907988797533}}
+{"id":"statistics/student-t-cdf/000235","op":"studentTCdf","args":[-3.25,1e+100],"expect":{"ok":true,"value":0.0005770250423907677}}
+{"id":"statistics/student-t-cdf/000236","op":"studentTCdf","args":[0.2177562280548786,864.2990873421049],"expect":{"ok":true,"value":0.5861647755506617}}
+{"id":"statistics/student-t-cdf/000237","op":"studentTCdf","args":[16.646598995826505,6],"expect":{"ok":true,"value":0.9999985006823623}}
+{"id":"statistics/student-t-cdf/000238","op":"studentTCdf","args":[-7.2927477002812555,{"$js":"Infinity"}],"expect":{"ok":true,"value":1.5184825096684578e-13}}
+{"id":"statistics/student-t-cdf/000239","op":"studentTCdf","args":[0.05107853645120808,0.6532023885386642],"expect":{"ok":true,"value":0.514780172241956}}
+{"id":"statistics/student-t-cdf/000240","op":"studentTCdf","args":[-0.46427378419034526,100001],"expect":{"ok":true,"value":0.32122630731526763}}
+{"id":"statistics/student-t-cdf/000241","op":"studentTCdf","args":[8.084513192496267e-39,{"$js":"-Infinity"},1],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"-Infinity","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000242","op":"studentTCdf","args":[-100000,116.15766854897564],"expect":{"ok":true,"value":0}}
+{"id":"statistics/student-t-cdf/000243","op":"studentTCdf","args":[1,100002],"expect":{"ok":true,"value":0.8413435362421414}}
+{"id":"statistics/student-t-cdf/000244","op":"studentTCdf","args":[1.0570241675411318,18526.435954309265],"expect":{"ok":true,"value":0.8547428297846389}}
+{"id":"statistics/student-t-cdf/000245","op":"studentTCdf","args":[1e+300,10299.487574372597],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000246","op":"studentTCdf","args":[-37.49999999999999,22.261045995464222],"expect":{"ok":true,"value":6.438306282220732e-22}}
+{"id":"statistics/student-t-cdf/000247","op":"studentTCdf","args":[1.5e+154,1],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000248","op":"studentTCdf","args":[-4.375,2],"expect":{"ok":true,"value":0.02423865815134281}}
+{"id":"statistics/student-t-cdf/000249","op":"studentTCdf","args":[41.00000000000001,1.7976931348623157e+308],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000250","op":"studentTCdf","args":[0.7882977971281897,1e+100],"expect":{"ok":true,"value":0.7847387320533343}}
+{"id":"statistics/student-t-cdf/000251","op":"studentTCdf","args":[39.000000000000014,true],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"boolean","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000252","op":"studentTCdf","args":[0,true],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"boolean","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000253","op":"studentTCdf","args":[-0.19396372654718674],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"undefined","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000254","op":"studentTCdf","args":[2.6574447079451676e-154,0.05451728589796009],"expect":{"ok":true,"value":0.5}}
+{"id":"statistics/student-t-cdf/000255","op":"studentTCdf","args":[1000,100000.5],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000256","op":"studentTCdf","args":[7.375,7175.406112481359],"expect":{"ok":true,"value":0.9999999999999086}}
+{"id":"statistics/student-t-cdf/000257","op":"studentTCdf","args":[14.625,30],"expect":{"ok":true,"value":0.9999999999999983}}
+{"id":"statistics/student-t-cdf/000258","op":"studentTCdf","args":[21.00376113779176,{"$js":"Infinity"}],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000259","op":"studentTCdf","args":[-1.7976931348623157e+308,1e+300],"expect":{"ok":true,"value":0}}
+{"id":"statistics/student-t-cdf/000260","op":"studentTCdf","args":[12.625,0.3321159545913195],"expect":{"ok":true,"value":0.8522321900691021}}
+{"id":"statistics/student-t-cdf/000261","op":"studentTCdf","args":[-39.899999999999984,{"$js":"-Infinity"}],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"-Infinity","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000262","op":"studentTCdf","args":[-1e+100,0.39161206678454324],"expect":{"ok":true,"value":2.299003180260099e-40}}
+{"id":"statistics/student-t-cdf/000263","op":"studentTCdf","args":[-2.625,37461732.83653185],"expect":{"ok":true,"value":0.004332450121837805}}
+{"id":"statistics/student-t-cdf/000264","op":"studentTCdf","args":[-39.899999999999984,20.73608213208055],"expect":{"ok":true,"value":2.1655836571605366e-21}}
+{"id":"statistics/student-t-cdf/000265","op":"studentTCdf","args":["1",4],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"t","value":"string"}}}}
+{"id":"statistics/student-t-cdf/000266","op":"studentTCdf","args":[-0.6835051872674598,50],"expect":{"ok":true,"value":0.24872152189313013}}
+{"id":"statistics/student-t-cdf/000267","op":"studentTCdf","args":[-1.5e+154,1],"expect":{"ok":true,"value":2.122065907891901e-155}}
+{"id":"statistics/student-t-cdf/000268","op":"studentTCdf","args":[-23.798714639589566,7],"expect":{"ok":true,"value":2.9394898715637712e-8}}
+{"id":"statistics/student-t-cdf/000269","op":"studentTCdf","args":[9.125,4886.261189821065],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000270","op":"studentTCdf","args":[0.30288046317941597,113.15925484176266],"expect":{"ok":true,"value":0.6187314788308789}}
+{"id":"statistics/student-t-cdf/000271","op":"studentTCdf","args":[-0.6944478036649675,1000000000000],"expect":{"ok":true,"value":0.24370071183863667}}
+{"id":"statistics/student-t-cdf/000272","op":"studentTCdf","args":[-12.5,10000000],"expect":{"ok":true,"value":3.734872236496787e-36}}
+{"id":"statistics/student-t-cdf/000273","op":"studentTCdf","args":[12.000000000000004,10],"expect":{"ok":true,"value":0.9999998539295588}}
+{"id":"statistics/student-t-cdf/000274","op":"studentTCdf","args":[8.13031288354898,1e-10],"expect":{"ok":true,"value":0.5000000007150827}}
+{"id":"statistics/student-t-cdf/000275","op":"studentTCdf","args":[{"$js":"-Infinity"},5],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"t","value":"-Infinity"}}}}
+{"id":"statistics/student-t-cdf/000276","op":"studentTCdf","args":[{"$js":"NaN"},4],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"t","value":"NaN"}}}}
+{"id":"statistics/student-t-cdf/000277","op":"studentTCdf","args":[-39.899999999999984,1000],"expect":{"ok":true,"value":2.4436485685701596e-209}}
+{"id":"statistics/student-t-cdf/000278","op":"studentTCdf","args":[{"$js":"-0"},20],"expect":{"ok":true,"value":0.5}}
+{"id":"statistics/student-t-cdf/000279","op":"studentTCdf","args":[0.9897481400674543,2],"expect":{"ok":true,"value":0.7866920269774338}}
+{"id":"statistics/student-t-cdf/000280","op":"studentTCdf","args":[12,20],"expect":{"ok":true,"value":0.9999999999320223}}
+{"id":"statistics/student-t-cdf/000281","op":"studentTCdf","args":[2.5,9],"expect":{"ok":true,"value":0.9830690861585072}}
+{"id":"statistics/student-t-cdf/000282","op":"studentTCdf","args":[-18.410921616320596,3],"expect":{"ok":true,"value":0.00017483195158321006}}
+{"id":"statistics/student-t-cdf/000283","op":"studentTCdf","args":[0.9168501288865988,2],"expect":{"ok":true,"value":0.7719958206872501}}
+{"id":"statistics/student-t-cdf/000284","op":"studentTCdf","args":[23.31558909185315,-1],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"-1","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000285","op":"studentTCdf","args":[-1.0231819638466144,6],"expect":{"ok":true,"value":0.17284578681941065}}
+{"id":"statistics/student-t-cdf/000286","op":"studentTCdf","args":[-3.1570232277547457e-97,1000000000],"expect":{"ok":true,"value":0.5}}
+{"id":"statistics/student-t-cdf/000287","op":"studentTCdf","args":[7.380759158348828,9],"expect":{"ok":true,"value":0.9999790598628994}}
+{"id":"statistics/student-t-cdf/000288","op":"studentTCdf","args":[1.0834797773103101e-227,{"$js":"Infinity"}],"expect":{"ok":true,"value":0.5}}
+{"id":"statistics/student-t-cdf/000289","op":"studentTCdf","args":[5.75,1531725.353910441],"expect":{"ok":true,"value":0.9999999955369838}}
+{"id":"statistics/student-t-cdf/000290","op":"studentTCdf","args":[100000,100000.5],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000291","op":"studentTCdf","args":[-1.7976931348623157e+308,15],"expect":{"ok":true,"value":0}}
+{"id":"statistics/student-t-cdf/000292","op":"studentTCdf","args":[-3.6996654277551135,9],"expect":{"ok":true,"value":0.0024615561212874633}}
+{"id":"statistics/student-t-cdf/000293","op":"studentTCdf","args":[-1e+200,7],"expect":{"ok":true,"value":0}}
+{"id":"statistics/student-t-cdf/000294","op":"studentTCdf","args":[-14.875,1000000000],"expect":{"ok":true,"value":2.3949551897048864e-50}}
+{"id":"statistics/student-t-cdf/000295","op":"studentTCdf","args":[-6.540926000549315,10000],"expect":{"ok":true,"value":3.206447480341988e-11}}
+{"id":"statistics/student-t-cdf/000296","op":"studentTCdf","args":[0.9158686443350257,268.429004013852],"expect":{"ok":true,"value":0.8197210802743291}}
+{"id":"statistics/student-t-cdf/000297","op":"studentTCdf","args":[-4.284123566342596,6111.852562348651],"expect":{"ok":true,"value":0.000009313750665720277}}
+{"id":"statistics/student-t-cdf/000298","op":"studentTCdf","args":[10.625,28629.187177332424],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000299","op":"studentTCdf","args":[-7.25,99999],"expect":{"ok":true,"value":2.0988431830657536e-13}}
+{"id":"statistics/student-t-cdf/000300","op":"studentTCdf","args":["1",-0.5],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"t","value":"string"}}}}
+{"id":"statistics/student-t-cdf/000301","op":"studentTCdf","args":[-0.3772899533366012,1825.6369469963051],"expect":{"ok":true,"value":0.353000995075501}}
+{"id":"statistics/student-t-cdf/000302","op":"studentTCdf","args":[0.5416983336689972,0.01],"expect":{"ok":true,"value":0.5117939664918629}}
+{"id":"statistics/student-t-cdf/000303","op":"studentTCdf","args":[-7.25,0.07709076367684117],"expect":{"ok":true,"value":0.3694287005589625}}
+{"id":"statistics/student-t-cdf/000304","op":"studentTCdf","args":[-0.9975400655841127,108.61609854693914],"expect":{"ok":true,"value":0.16035979807059508}}
+{"id":"statistics/student-t-cdf/000305","op":"studentTCdf","args":[0.4059898593393845,99999.5],"expect":{"ok":true,"value":0.6576245399554231}}
+{"id":"statistics/student-t-cdf/000306","op":"studentTCdf","args":[-10.933806200451265,1000000000000000],"expect":{"ok":true,"value":3.97223479351171e-28}}
+{"id":"statistics/student-t-cdf/000307","op":"studentTCdf","args":[1e+300,51352.9194314488],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000308","op":"studentTCdf","args":[1e+100,5],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000309","op":"studentTCdf","args":[-40,30],"expect":{"ok":true,"value":6.863022597203145e-28}}
+{"id":"statistics/student-t-cdf/000310","op":"studentTCdf","args":[23.065623663520647,-1],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"-1","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000311","op":"studentTCdf","args":[-1,20],"expect":{"ok":true,"value":0.16462828858585432}}
+{"id":"statistics/student-t-cdf/000312","op":"studentTCdf","args":[-13.875,100000],"expect":{"ok":true,"value":4.929669627076382e-44}}
+{"id":"statistics/student-t-cdf/000313","op":"studentTCdf","args":[-12],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"undefined","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000314","op":"studentTCdf","args":[0.18713472370075313,{"$js":"Infinity"}],"expect":{"ok":true,"value":0.5742224982709973}}
+{"id":"statistics/student-t-cdf/000315","op":"studentTCdf","args":[5,100001],"expect":{"ok":true,"value":0.999999712864921}}
+{"id":"statistics/student-t-cdf/000316","op":"studentTCdf","args":[0.625,100],"expect":{"ok":true,"value":0.7333026818992007}}
+{"id":"statistics/student-t-cdf/000317","op":"studentTCdf","args":[null,10],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"t","value":"null"}}}}
+{"id":"statistics/student-t-cdf/000318","op":"studentTCdf","args":[16.71434545752895,10],"expect":{"ok":true,"value":0.9999999938460022}}
+{"id":"statistics/student-t-cdf/000319","op":"studentTCdf","args":[{"$js":"NaN"},730030.0921682208],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"t","value":"NaN"}}}}
+{"id":"statistics/student-t-cdf/000320","op":"studentTCdf","args":[2.5,267783.90459975094],"expect":{"ok":true,"value":0.9937900380700059}}
+{"id":"statistics/student-t-cdf/000321","op":"studentTCdf","args":[3.5067e-319,195735.92996894693],"expect":{"ok":true,"value":0.5}}
+{"id":"statistics/student-t-cdf/000322","op":"studentTCdf","args":[-7.875,10000000],"expect":{"ok":true,"value":1.7038833539377102e-15}}
+{"id":"statistics/student-t-cdf/000323","op":"studentTCdf","args":[-40.100000000000016,1],"expect":{"ok":true,"value":0.007936257520388934}}
+{"id":"statistics/student-t-cdf/000324","op":"studentTCdf","args":[-13.25,5],"expect":{"ok":true,"value":0.00002188008182410692}}
+{"id":"statistics/student-t-cdf/000325","op":"studentTCdf","args":[-0.13255022750535506,{"$js":"Infinity"}],"expect":{"ok":true,"value":0.4472745488282255}}
+{"id":"statistics/student-t-cdf/000326","op":"studentTCdf","args":[-0.503843619516459,1.7976931348623157e+308],"expect":{"ok":true,"value":0.3071856363609347}}
+{"id":"statistics/student-t-cdf/000327","op":"studentTCdf","args":[0.26263005558675034,56222.882097626454],"expect":{"ok":true,"value":0.6035816528533413}}
+{"id":"statistics/student-t-cdf/000328","op":"studentTCdf","args":[1e+100,10],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000329","op":"studentTCdf","args":[1000,1],"expect":{"ok":true,"value":0.9996816902199195}}
+{"id":"statistics/student-t-cdf/000330","op":"studentTCdf","args":[-1000,8],"expect":{"ok":true,"value":5.599838722956735e-22}}
+{"id":"statistics/student-t-cdf/000331","op":"studentTCdf","args":[-0.2596057014305033,8],"expect":{"ok":true,"value":0.40086190054851356}}
+{"id":"statistics/student-t-cdf/000332","op":"studentTCdf","args":[0.8149244786400099,4,1],"expect":{"ok":true,"value":0.7695733471639921}}
+{"id":"statistics/student-t-cdf/000333","op":"studentTCdf","args":[-2.0668437303658964e-283,298.37745140178663],"expect":{"ok":true,"value":0.5}}
+{"id":"statistics/student-t-cdf/000334","op":"studentTCdf","args":[0.006698702013378743,3702.7676908500885],"expect":{"ok":true,"value":0.5026721950406081}}
+{"id":"statistics/student-t-cdf/000335","op":"studentTCdf","args":[5.9684500943908105,100002],"expect":{"ok":true,"value":0.9999999987983949}}
+{"id":"statistics/student-t-cdf/000336","op":"studentTCdf","args":[{"$js":"-Infinity"},50],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"t","value":"-Infinity"}}}}
+{"id":"statistics/student-t-cdf/000337","op":"studentTCdf","args":[39.00000000000001,4],"expect":{"ok":true,"value":0.9999987088946724}}
+{"id":"statistics/student-t-cdf/000338","op":"studentTCdf","args":[14.631245701725902,99999.5],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000339","op":"studentTCdf","args":[37.499999999999986,1e+300],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000340","op":"studentTCdf","args":[-0.18338102960144387,4],"expect":{"ok":true,"value":0.4317096838801787}}
+{"id":"statistics/student-t-cdf/000341","op":"studentTCdf","args":[-0.5119881907115035,11748.918961651296],"expect":{"ok":true,"value":0.3043344488718455}}
+{"id":"statistics/student-t-cdf/000342","op":"studentTCdf","args":[-37.499999999999986,28.14014784555126],"expect":{"ok":true,"value":7.144813808854828e-26}}
+{"id":"statistics/student-t-cdf/000343","op":"studentTCdf","args":[1e+200,2],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000344","op":"studentTCdf","args":[-37.49999999999999,12],"expect":{"ok":true,"value":4.1536845211700586e-14}}
+{"id":"statistics/student-t-cdf/000345","op":"studentTCdf","args":[-0.014050138907062637,4],"expect":{"ok":true,"value":0.49473141458513825}}
+{"id":"statistics/student-t-cdf/000346","op":"studentTCdf","args":[39.899999999999984,-0.5],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"-0.5","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000347","op":"studentTCdf","args":[19.552661017949944,1000000000],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000348","op":"studentTCdf","args":[-0.3249887843917183,210.15769242616616],"expect":{"ok":true,"value":0.3727564247656449}}
+{"id":"statistics/student-t-cdf/000349","op":"studentTCdf","args":[-1.7976931348623157e+308,5420.758647511474],"expect":{"ok":true,"value":0}}
+{"id":"statistics/student-t-cdf/000350","op":"studentTCdf","args":[39.99999999999999,100],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000351","op":"studentTCdf","args":[39.999999999999986,{"$js":"-Infinity"}],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"-Infinity","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000352","op":"studentTCdf","args":[40.09999999999999,20],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000353","op":"studentTCdf","args":[-7.5,20],"expect":{"ok":true,"value":1.556501626595943e-7}}
+{"id":"statistics/student-t-cdf/000354","op":"studentTCdf","args":[12.000000000000002,71.87063262855291],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000355","op":"studentTCdf","args":[1000,2],"expect":{"ok":true,"value":0.99999950000075}}
+{"id":"statistics/student-t-cdf/000356","op":"studentTCdf","args":[-39.99999999999999,{"$js":"Infinity"}],"expect":{"ok":true,"value":0}}
+{"id":"statistics/student-t-cdf/000357","op":"studentTCdf","args":[13.828555865544397,100],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000358","op":"studentTCdf","args":[4.625,4],"expect":{"ok":true,"value":0.9950779643194246}}
+{"id":"statistics/student-t-cdf/000359","op":"studentTCdf","args":[40.10000000000001,234.01863599223105],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000360","op":"studentTCdf","args":[9.633593212284548,6],"expect":{"ok":true,"value":0.9999641846862839}}
+{"id":"statistics/student-t-cdf/000361","op":"studentTCdf","args":[41.000000000000014,{"$js":"Infinity"}],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000362","op":"studentTCdf","args":[-37.50000000000001,93747.28068766416],"expect":{"ok":true,"value":8.592848780958423e-306}}
+{"id":"statistics/student-t-cdf/000363","op":"studentTCdf","args":[0.16695235492373883,20],"expect":{"ok":true,"value":0.5654580104939124}}
+{"id":"statistics/student-t-cdf/000364","op":"studentTCdf","args":[40.10000000000001,100000],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000365","op":"studentTCdf","args":[23.91824243756195,"5"],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"string","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000366","op":"studentTCdf","args":[25.70715206457141,0],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"0","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000367","op":"studentTCdf","args":[-9.490061103935492,1617.848058881254],"expect":{"ok":true,"value":3.9721965912740634e-21}}
+{"id":"statistics/student-t-cdf/000368","op":"studentTCdf","args":[39.000000000000014,27.728177350352855],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000369","op":"studentTCdf","args":[-39.999999999999986,363071.9390427591],"expect":{"ok":true,"value":0}}
+{"id":"statistics/student-t-cdf/000370","op":"studentTCdf","args":[17.103183010449452,53.19572423015506],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000371","op":"studentTCdf","args":[-0.35982849545378814,123456],"expect":{"ok":true,"value":0.35948800387770186}}
+{"id":"statistics/student-t-cdf/000372","op":"studentTCdf","args":[13.139405639634914,99999.5],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000373","op":"studentTCdf","args":[7.125,1e-10],"expect":{"ok":true,"value":0.5000000007084828}}
+{"id":"statistics/student-t-cdf/000374","op":"studentTCdf","args":[-1,8.836479714094333],"expect":{"ok":true,"value":0.17195265971445178}}
+{"id":"statistics/student-t-cdf/000375","op":"studentTCdf","args":[-4.625,8],"expect":{"ok":true,"value":0.0008495428252246188}}
+{"id":"statistics/student-t-cdf/000376","op":"studentTCdf","args":[14.965147793185206,1],"expect":{"ok":true,"value":0.9787614939333136}}
+{"id":"statistics/student-t-cdf/000377","op":"studentTCdf","args":[8.25,3],"expect":{"ok":true,"value":0.9981354584145975}}
+{"id":"statistics/student-t-cdf/000378","op":"studentTCdf","args":[-1e+300,100000],"expect":{"ok":true,"value":0}}
+{"id":"statistics/student-t-cdf/000379","op":"studentTCdf","args":[1e+200,5],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000380","op":"studentTCdf","args":[24.704833245230756,2],"expect":{"ok":true,"value":0.9991827773620553}}
+{"id":"statistics/student-t-cdf/000381","op":"studentTCdf","args":[-40.1,0.30980820356730365],"expect":{"ok":true,"value":0.1107182224908019}}
+{"id":"statistics/student-t-cdf/000382","op":"studentTCdf","args":[-39,6],"expect":{"ok":true,"value":9.492872080848066e-9}}
+{"id":"statistics/student-t-cdf/000383","op":"studentTCdf","args":[2.5,100000.5],"expect":{"ok":true,"value":0.9937895404076919}}
+{"id":"statistics/student-t-cdf/000384","op":"studentTCdf","args":[-4.80874287323553,2],"expect":{"ok":true,"value":0.020313939383305526}}
+{"id":"statistics/student-t-cdf/000385","op":"studentTCdf","args":[-0.5157012483737593,25.635390149941806],"expect":{"ok":true,"value":0.30524120154255263}}
+{"id":"statistics/student-t-cdf/000386","op":"studentTCdf","args":[1000,3],"expect":{"ok":true,"value":0.9999999988973461}}
+{"id":"statistics/student-t-cdf/000387","op":"studentTCdf","args":[19.281932256658443,"5"],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"string","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000388","op":"studentTCdf","args":[-17.386718727423883,10000],"expect":{"ok":true,"value":4.956632575010642e-67}}
+{"id":"statistics/student-t-cdf/000389","op":"studentTCdf","args":[-39,9],"expect":{"ok":true,"value":1.190630884462834e-11}}
+{"id":"statistics/student-t-cdf/000390","op":"studentTCdf","args":[1e+100,50],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000391","op":"studentTCdf","args":[40.1,{"$js":"Infinity"}],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000392","op":"studentTCdf","args":[-26.470680487622946,1e-300],"expect":{"ok":true,"value":0.4999999999999825}}
+{"id":"statistics/student-t-cdf/000393","op":"studentTCdf","args":[4.625,1e+300],"expect":{"ok":true,"value":0.9999981270079944}}
+{"id":"statistics/student-t-cdf/000394","op":"studentTCdf","args":[9.5,99999],"expect":{"ok":true,"value":1}}
+{"id":"statistics/student-t-cdf/000395","op":"studentTCdf","args":[-0.22322244343096487,1e+100],"expect":{"ok":true,"value":0.4116811926312303}}
+{"id":"statistics/student-t-cdf/000396","op":"studentTCdf","args":[0.6452450052663135,2699596.243041891],"expect":{"ok":true,"value":0.7406157599813346}}
+{"id":"statistics/student-t-cdf/000397","op":"studentTCdf","args":[0],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"undefined","allowInfinity":true}}}}
+{"id":"statistics/student-t-cdf/000398","op":"studentTCdf","args":[-19.476911425797656,{"$js":"Infinity"}],"expect":{"ok":true,"value":8.618459493309103e-85}}
+{"id":"statistics/student-t-cdf/000399","op":"studentTCdf","args":[1e+300,null],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"null","allowInfinity":true}}}}

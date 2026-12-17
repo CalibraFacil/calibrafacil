@@ -1,0 +1,96 @@
+{"fn":"valueKind","args":[null],"expect":{"ok":true,"value":"null"}}
+{"fn":"isPlainRecord","args":[null],"expect":{"ok":true,"value":false}}
+{"fn":"assertPlainRecord","args":[null,"input"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Input field must be a plain object.","details":{"path":"input","valueType":"null"}}}}
+{"fn":"valueKind","args":[{"$js":"undefined"}],"expect":{"ok":true,"value":"undefined"}}
+{"fn":"isPlainRecord","args":[{"$js":"undefined"}],"expect":{"ok":true,"value":false}}
+{"fn":"assertPlainRecord","args":[{"$js":"undefined"},"input"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Input field must be a plain object.","details":{"path":"input","valueType":"undefined"}}}}
+{"fn":"valueKind","args":[1],"expect":{"ok":true,"value":"number"}}
+{"fn":"isPlainRecord","args":[1],"expect":{"ok":true,"value":false}}
+{"fn":"assertPlainRecord","args":[1,"input"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Input field must be a plain object.","details":{"path":"input","valueType":"number"}}}}
+{"fn":"valueKind","args":["s"],"expect":{"ok":true,"value":"string"}}
+{"fn":"isPlainRecord","args":["s"],"expect":{"ok":true,"value":false}}
+{"fn":"assertPlainRecord","args":["s","input"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Input field must be a plain object.","details":{"path":"input","valueType":"string"}}}}
+{"fn":"valueKind","args":[true],"expect":{"ok":true,"value":"boolean"}}
+{"fn":"isPlainRecord","args":[true],"expect":{"ok":true,"value":false}}
+{"fn":"assertPlainRecord","args":[true,"input"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Input field must be a plain object.","details":{"path":"input","valueType":"boolean"}}}}
+{"fn":"valueKind","args":[{"$js":"bigint","text":"1"}],"expect":{"ok":true,"value":"bigint"}}
+{"fn":"isPlainRecord","args":[{"$js":"bigint","text":"1"}],"expect":{"ok":true,"value":false}}
+{"fn":"assertPlainRecord","args":[{"$js":"bigint","text":"1"},"input"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Input field must be a plain object.","details":{"path":"input","valueType":"bigint"}}}}
+{"fn":"valueKind","args":[{"$js":"symbol"}],"expect":{"ok":true,"value":"symbol"}}
+{"fn":"isPlainRecord","args":[{"$js":"symbol"}],"expect":{"ok":true,"value":false}}
+{"fn":"assertPlainRecord","args":[{"$js":"symbol"},"input"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Input field must be a plain object.","details":{"path":"input","valueType":"symbol"}}}}
+{"fn":"valueKind","args":[{"$js":"function"}],"expect":{"ok":true,"value":"function"}}
+{"fn":"isPlainRecord","args":[{"$js":"function"}],"expect":{"ok":true,"value":false}}
+{"fn":"assertPlainRecord","args":[{"$js":"function"},"input"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Input field must be a plain object.","details":{"path":"input","valueType":"function"}}}}
+{"fn":"valueKind","args":[[1]],"expect":{"ok":true,"value":"array"}}
+{"fn":"isPlainRecord","args":[[1]],"expect":{"ok":true,"value":false}}
+{"fn":"assertPlainRecord","args":[[1],"input"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Input field must be a plain object.","details":{"path":"input","valueType":"array"}}}}
+{"fn":"valueKind","args":[{}],"expect":{"ok":true,"value":"object"}}
+{"fn":"isPlainRecord","args":[{}],"expect":{"ok":true,"value":true}}
+{"fn":"assertPlainRecord","args":[{},"input"],"expect":{"ok":true,"value":{}}}
+{"fn":"valueKind","args":[{"x":1}],"expect":{"ok":true,"value":"object"}}
+{"fn":"isPlainRecord","args":[{"x":1}],"expect":{"ok":true,"value":true}}
+{"fn":"assertPlainRecord","args":[{"x":1},"input"],"expect":{"ok":true,"value":{"x":1}}}
+{"fn":"valueKind","args":[{"$js":"object","tag":"Date"}],"expect":{"ok":true,"value":"object"}}
+{"fn":"isPlainRecord","args":[{"$js":"object","tag":"Date"}],"expect":{"ok":true,"value":false}}
+{"fn":"assertPlainRecord","args":[{"$js":"object","tag":"Date"},"input"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Input field must be a plain object.","details":{"path":"input","valueType":"object"}}}}
+{"fn":"valueKind","args":[{"$js":"object","tag":"Map"}],"expect":{"ok":true,"value":"object"}}
+{"fn":"isPlainRecord","args":[{"$js":"object","tag":"Map"}],"expect":{"ok":true,"value":false}}
+{"fn":"assertPlainRecord","args":[{"$js":"object","tag":"Map"},"input"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Input field must be a plain object.","details":{"path":"input","valueType":"object"}}}}
+{"fn":"valueKind","args":[{"$js":"object","tag":"Object"}],"expect":{"ok":true,"value":"object"}}
+{"fn":"isPlainRecord","args":[{"$js":"object","tag":"Object"}],"expect":{"ok":true,"value":false}}
+{"fn":"assertPlainRecord","args":[{"$js":"object","tag":"Object"},"input"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Input field must be a plain object.","details":{"path":"input","valueType":"object"}}}}
+{"fn":"valueKind","args":[{"$js":"object","tag":"Number"}],"expect":{"ok":true,"value":"object"}}
+{"fn":"isPlainRecord","args":[{"$js":"object","tag":"Number"}],"expect":{"ok":true,"value":false}}
+{"fn":"assertPlainRecord","args":[{"$js":"object","tag":"Number"},"input"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Input field must be a plain object.","details":{"path":"input","valueType":"object"}}}}
+{"fn":"assertPlainRecord","args":[[],"","ERR_INVALID_OPTIONS","Engine options must be a plain object."],"expect":{"ok":false,"error":{"code":"ERR_INVALID_OPTIONS","message":"Engine options must be a plain object.","details":{"path":"","valueType":"array"}}}}
+{"fn":"assertPlainRecord","args":[{"a":1,"b":{"$js":"accessor"}},"input"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Accessor properties are not accepted in input objects.","details":{"path":"input.b","key":"b","suggestedRemediation":"Pass plain JSON-like data properties instead of getters or setters."}}}}
+{"fn":"assertPlainRecord","args":[{"a":1,"b":{"$js":"accessor"}},""],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Accessor properties are not accepted in input objects.","details":{"path":"b","key":"b","suggestedRemediation":"Pass plain JSON-like data properties instead of getters or setters."}}}}
+{"fn":"assertPlainRecord","args":[{"a":1,"b":{"$js":"accessor"}},"opts","ERR_INVALID_OPTIONS"],"expect":{"ok":false,"error":{"code":"ERR_INVALID_OPTIONS","message":"Accessor properties are not accepted in input objects.","details":{"path":"opts.b","key":"b","suggestedRemediation":"Pass plain JSON-like data properties instead of getters or setters."}}}}
+{"fn":"assertPlainRecord","args":[{"a":1,"b":[2]},"input"],"expect":{"ok":true,"value":{"a":1,"b":[2]}}}
+{"fn":"assertDenseArray","args":[[1,2,3],"xs"],"expect":{"ok":true,"value":[1,2,3]}}
+{"fn":"assertDenseArray","args":[[1,{"$js":"hole"},3],"xs"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Sparse arrays are not accepted.","details":{"path":"xs[1]","index":1,"suggestedRemediation":"Pass dense JSON-like arrays without holes."}}}}
+{"fn":"assertDenseArray","args":[[{"$js":"hole"},1],"xs","INVALID_STATISTIC_INPUT"],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Sparse arrays are not accepted.","details":{"path":"xs[0]","index":0,"suggestedRemediation":"Pass dense JSON-like arrays without holes."}}}}
+{"fn":"assertDenseArray","args":[[1,{"$js":"accessor"}],"observations"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Accessor array entries are not accepted.","details":{"path":"observations[1]","index":1,"suggestedRemediation":"Pass dense JSON-like arrays with plain data entries."}}}}
+{"fn":"assertDenseArray","args":[[],"xs"],"expect":{"ok":true,"value":[]}}
+{"fn":"assertNoDangerousKeys","args":[{"a":1,"__proto__x":2},"rec"],"expect":{"ok":true,"value":{"$js":"undefined"}}}
+{"fn":"isDangerousKey","args":["__proto__x"],"expect":{"ok":true,"value":false}}
+{"fn":"assertNoDangerousKeys","args":[{"a":1,"prototype":2},"rec"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Object contains a reserved or unsafe key.","details":{"path":"rec.prototype","key":"prototype","suggestedRemediation":"Use simple data keys that cannot affect prototypes or built-in object behavior."}}}}
+{"fn":"isDangerousKey","args":["prototype"],"expect":{"ok":true,"value":true}}
+{"fn":"assertNoDangerousKeys","args":[{"a":1,"constructor":2},"rec"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Object contains a reserved or unsafe key.","details":{"path":"rec.constructor","key":"constructor","suggestedRemediation":"Use simple data keys that cannot affect prototypes or built-in object behavior."}}}}
+{"fn":"isDangerousKey","args":["constructor"],"expect":{"ok":true,"value":true}}
+{"fn":"assertNoDangerousKeys","args":[{"a":1,"toString":2},"rec"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Object contains a reserved or unsafe key.","details":{"path":"rec.toString","key":"toString","suggestedRemediation":"Use simple data keys that cannot affect prototypes or built-in object behavior."}}}}
+{"fn":"isDangerousKey","args":["toString"],"expect":{"ok":true,"value":true}}
+{"fn":"assertNoDangerousKeys","args":[{"a":1,"valueOf":2},"rec"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Object contains a reserved or unsafe key.","details":{"path":"rec.valueOf","key":"valueOf","suggestedRemediation":"Use simple data keys that cannot affect prototypes or built-in object behavior."}}}}
+{"fn":"isDangerousKey","args":["valueOf"],"expect":{"ok":true,"value":true}}
+{"fn":"assertNoDangerousKeys","args":[{"a":1,"hasOwnProperty":2},"rec"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Object contains a reserved or unsafe key.","details":{"path":"rec.hasOwnProperty","key":"hasOwnProperty","suggestedRemediation":"Use simple data keys that cannot affect prototypes or built-in object behavior."}}}}
+{"fn":"isDangerousKey","args":["hasOwnProperty"],"expect":{"ok":true,"value":true}}
+{"fn":"assertNoDangerousKeys","args":[{"a":1,"__lookupSetter__":2},"rec"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Object contains a reserved or unsafe key.","details":{"path":"rec.__lookupSetter__","key":"__lookupSetter__","suggestedRemediation":"Use simple data keys that cannot affect prototypes or built-in object behavior."}}}}
+{"fn":"isDangerousKey","args":["__lookupSetter__"],"expect":{"ok":true,"value":true}}
+{"fn":"assertNoDangerousKeys","args":[{"a":1,"ok":2},"rec"],"expect":{"ok":true,"value":{"$js":"undefined"}}}
+{"fn":"isDangerousKey","args":["ok"],"expect":{"ok":true,"value":false}}
+{"fn":"assertNoDangerousKeys","args":[{"toLocaleString":1},""],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Object contains a reserved or unsafe key.","details":{"path":"toLocaleString","key":"toLocaleString","suggestedRemediation":"Use simple data keys that cannot affect prototypes or built-in object behavior."}}}}
+{"fn":"assertNoDangerousKeys","args":[{"b":1,"constructor":2,"prototype":3},"x","ERR_INVALID_OPTIONS"],"expect":{"ok":false,"error":{"code":"ERR_INVALID_OPTIONS","message":"Object contains a reserved or unsafe key.","details":{"path":"x.constructor","key":"constructor","suggestedRemediation":"Use simple data keys that cannot affect prototypes or built-in object behavior."}}}}
+{"fn":"assertAllowedKeys","args":[{"a":1,"b":2},["a","b"],"opts"],"expect":{"ok":true,"value":{"$js":"undefined"}}}
+{"fn":"assertAllowedKeys","args":[{"a":1,"z":2,"y":3},["b","a","B","é","😀","～","_"],"opts"],"expect":{"ok":false,"error":{"code":"UNSUPPORTED_INPUT_FIELD","message":"Object contains an unsupported field.","details":{"path":"opts.z","field":"z","allowedFields":["B","_","a","b","é","😀","～"]}}}}
+{"fn":"assertAllowedKeys","args":[{"q":1},[],""],"expect":{"ok":false,"error":{"code":"UNSUPPORTED_INPUT_FIELD","message":"Object contains an unsupported field.","details":{"path":"q","field":"q","allowedFields":[]}}}}
+{"fn":"assertAllowedKeys","args":[{"2":1,"a":1},["a"],"limits","ERR_INVALID_OPTIONS"],"expect":{"ok":false,"error":{"code":"ERR_INVALID_OPTIONS","message":"Object contains an unsupported field.","details":{"path":"limits.2","field":"2","allowedFields":["a"]}}}}
+{"fn":"assertString","args":["x","label"],"expect":{"ok":true,"value":"x"}}
+{"fn":"assertBoolean","args":["x","flag"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Input field must be a boolean.","details":{"path":"flag","valueType":"string"}}}}
+{"fn":"assertString","args":[1,"label"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Input field must be a string.","details":{"path":"label","valueType":"number"}}}}
+{"fn":"assertBoolean","args":[1,"flag"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Input field must be a boolean.","details":{"path":"flag","valueType":"number"}}}}
+{"fn":"assertString","args":[null,"label"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Input field must be a string.","details":{"path":"label","valueType":"null"}}}}
+{"fn":"assertBoolean","args":[null,"flag"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Input field must be a boolean.","details":{"path":"flag","valueType":"null"}}}}
+{"fn":"assertString","args":[[],"label"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Input field must be a string.","details":{"path":"label","valueType":"array"}}}}
+{"fn":"assertBoolean","args":[[],"flag"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Input field must be a boolean.","details":{"path":"flag","valueType":"array"}}}}
+{"fn":"assertString","args":[{},"label"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Input field must be a string.","details":{"path":"label","valueType":"object"}}}}
+{"fn":"assertBoolean","args":[{},"flag"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Input field must be a boolean.","details":{"path":"flag","valueType":"object"}}}}
+{"fn":"assertString","args":[{"$js":"undefined"},"label"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Input field must be a string.","details":{"path":"label","valueType":"undefined"}}}}
+{"fn":"assertBoolean","args":[{"$js":"undefined"},"flag"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Input field must be a boolean.","details":{"path":"flag","valueType":"undefined"}}}}
+{"fn":"assertString","args":[true,"label"],"expect":{"ok":false,"error":{"code":"INVALID_INPUT_SHAPE","message":"Input field must be a string.","details":{"path":"label","valueType":"boolean"}}}}
+{"fn":"assertBoolean","args":[true,"flag"],"expect":{"ok":true,"value":true}}
+{"fn":"assertString","args":[1,"label","ERR_INVALID_OPTIONS"],"expect":{"ok":false,"error":{"code":"ERR_INVALID_OPTIONS","message":"Input field must be a string.","details":{"path":"label","valueType":"number"}}}}
+{"fn":"assertBoolean","args":["true","flag","ERR_INVALID_OPTIONS"],"expect":{"ok":false,"error":{"code":"ERR_INVALID_OPTIONS","message":"Input field must be a boolean.","details":{"path":"flag","valueType":"string"}}}}
+{"fn":"hasOwn","args":[{"a":1,"b":{"$js":"undefined"}},"b"],"expect":{"ok":true,"value":true}}
+{"fn":"hasOwn","args":[{"a":1},"b"],"expect":{"ok":true,"value":false}}
+{"fn":"hasOwn","args":[{"a":1},"toString"],"expect":{"ok":true,"value":false}}

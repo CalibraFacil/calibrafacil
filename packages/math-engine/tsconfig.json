@@ -11,6 +11,6 @@
     "noFallthroughCasesInSwitch": true,
     "types": ["node"]
   },
-  "include": ["src/**/*", "scripts/**/*"],
+  "include": ["src/**/*", "scripts/**/*", "rust/conformance/**/*"],
   "exclude": ["node_modules", "dist"]
 }

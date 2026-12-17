@@ -1,0 +1,75 @@
+[workspace]
+resolver = "3"
+members = ["crates/engine", "crates/cli", "crates/wasm"]
+
+[workspace.package]
+version = "0.7.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+calibra-math-engine = { path = "crates/engine", default-features = false }
+# SHA-256 for the audit fingerprints (`src/audit/fingerprint.ts` uses
+# @noble/hashes). RustCrypto, MIT OR Apache-2.0, no proc macros; its
+# `cpufeatures` dependency exists on native x86/aarch64 only, not in wasm32.
+sha2 = { version = "=0.11.3", default-features = false }
+# sin, cos, tan, asin, acos, atan and pow, which the reference takes from the
+# runtime's `Math`: a pure-Rust musl port, so the same code runs natively and
+# in WebAssembly. `arch` is off so no platform instruction path is taken.
+libm = { version = "=0.2.16", default-features = false }
+
+# The rules of README.md, as lints. Rule 1 (no libm, no fused multiply-add from
+# std) is `disallowed_methods` with the list in clippy.toml; rule 6 (no panics)
+# is the unwrap/expect/panic/indexing/arithmetic group; rule 3 (float/integer
+# casts only in `crate::js`) is the `as`/`cast_*` group, allowed in that one
+# module; rule 11 is `unsafe_code`, raised to `forbid` in engine and cli by a
+# crate attribute (`wasm` needs it for its three exports).
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_debug_implementations = "warn"
+unused_qualifications = "warn"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+unreachable = "deny"
+todo = "deny"
+unimplemented = "deny"
+indexing_slicing = "deny"
+arithmetic_side_effects = "deny"
+as_conversions = "deny"
+cast_possible_truncation = "deny"
+cast_possible_wrap = "deny"
+cast_sign_loss = "deny"
+cast_precision_loss = "deny"
+cast_lossless = "deny"
+fn_to_numeric_cast_any = "deny"
+ptr_as_ptr = "deny"
+disallowed_methods = "deny"
+disallowed_types = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+exit = "deny"
+mem_forget = "deny"
+undocumented_unsafe_blocks = "deny"
+allow_attributes_without_reason = "deny"
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+lto = "fat"
+panic = "abort"
+strip = true
+debug = false
+overflow-checks = true
+incremental = false
+
+[profile.dev]
+overflow-checks = true
+
+[profile.test]
+overflow-checks = true

@@ -1,0 +1,24 @@
+[package]
+name = "calibra-math-engine-wasm"
+description = "The math engine as a WebAssembly module: alloc, dealloc and call."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+path = "src/lib.rs"
+
+[features]
+default = ["wave-numeric", "wave-stats", "wave-syntax"]
+wave-numeric = ["calibra-math-engine/wave-numeric"]
+wave-stats = ["calibra-math-engine/wave-stats"]
+wave-syntax = ["calibra-math-engine/wave-syntax"]
+
+[dependencies]
+calibra-math-engine.workspace = true
+
+[lints]
+workspace = true
