@@ -1,8 +1,19 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 
-import { type Feature, FeatureList } from "./feature-list";
-import { Band, SectionHeading } from "./section";
+import { cn } from "@calibra-facil/ui/utils";
+
+import type { Feature } from "./feature-list";
+import {
+  Band,
+  Cell,
+  CellCaption,
+  CellGroup,
+  CellMedia,
+  SectionHeading,
+} from "./section";
+import { Shot, type ShotSpec } from "./shot";
+import { homeShot, inboxShot, paletteShot, viewsShot } from "./shots";
 
 function dailyFeatures(): Feature[] {
   return [
@@ -29,7 +40,58 @@ function dailyFeatures(): Feature[] {
   ];
 }
 
+function Crop({
+  spec,
+  width,
+  className,
+}: {
+  spec: ShotSpec;
+  width: string;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "absolute top-6 left-5 overflow-hidden rounded-xl bg-bg ring-1 ring-line sm:top-8 sm:left-8",
+        width,
+        className,
+      )}
+    >
+      <Shot spec={spec} imgClassName="max-w-none" />
+    </div>
+  );
+}
+
+function DailyCell({
+  feature,
+  spec,
+  width,
+  height,
+  index,
+}: {
+  feature: Feature;
+  spec: ShotSpec;
+  width: string;
+  height: string;
+  index: number;
+}) {
+  return (
+    <Cell index={index}>
+      <figure className="m-0 flex flex-1 flex-col" data-item={feature.key}>
+        <CellMedia className={height}>
+          <Crop spec={spec} width={width} />
+        </CellMedia>
+        <figcaption className="contents">
+          <CellCaption lead={feature.title}>{feature.text}</CellCaption>
+        </figcaption>
+      </figure>
+    </Cell>
+  );
+}
+
 export function DailySection() {
+  const [home, palette, inbox, lists] = dailyFeatures();
+  if (!home || !palette || !inbox || !lists) return null;
   return (
     <Band
       id="dia-a-dia"
@@ -46,7 +108,38 @@ export function DailySection() {
           </Trans>
         }
       />
-      <FeatureList features={dailyFeatures()} className="mt-12 sm:mt-16" />
+      <CellGroup className="mt-12 sm:mt-16">
+        <DailyCell
+          feature={lists}
+          spec={viewsShot()}
+          width="w-[1080px]"
+          height="h-[300px] sm:h-[400px]"
+          index={0}
+        />
+      </CellGroup>
+      <CellGroup columns={3} className="mt-4">
+        <DailyCell
+          feature={home}
+          spec={homeShot()}
+          width="w-[696px]"
+          height="h-[300px] sm:h-[340px]"
+          index={0}
+        />
+        <DailyCell
+          feature={palette}
+          spec={paletteShot()}
+          width="w-[624px]"
+          height="h-[300px] sm:h-[340px]"
+          index={1}
+        />
+        <DailyCell
+          feature={inbox}
+          spec={inboxShot()}
+          width="w-[600px]"
+          height="h-[300px] sm:h-[340px]"
+          index={2}
+        />
+      </CellGroup>
     </Band>
   );
 }

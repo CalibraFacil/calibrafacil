@@ -48,6 +48,14 @@ msgid "<0>ν</0>, escala logarítmica"
 msgstr "<0>ν</0>, scala logaritmica"
 
 #: apps/site/src/components/landing/shots.ts
+msgid "A caixa de entrada com os avisos não lidos: uma calibração vencida, padrões de referência e instrumentos com a calibração a vencer."
+msgstr "La casella dei messaggi con gli avvisi non letti: una taratura scaduta, e campioni di riferimento e strumenti con la taratura in scadenza."
+
+#: apps/site/src/components/landing/shots.ts
+msgid "A lista de calibrações filtrada pelo prazo nos próximos 7 dias e agrupada por situação, com as abas por situação, um chip de filtro e as calibrações em revisão, cada uma com o instrumento, o cliente e o prazo."
+msgstr "L’elenco delle tarature filtrato per scadenza nei prossimi 7 giorni e raggruppato per stato, con le schede per stato, un filtro e le tarature in revisione, ognuna con strumento, cliente e scadenza."
+
+#: apps/site/src/components/landing/shots.ts
 msgid "A lista de instrumentos no portal do cliente da Laticínios Coxilha Branca Ltda, pela próxima calibração, a começar pelos vencidos: o termômetro LCB-TDG-001, o tacômetro LCB-TAC-001, a balança LCB-BAL-030, os termo-higrômetros LCB-THG-001 e LCB-THG-002 e a balança LCB-BAL-029."
 msgstr "L’elenco degli strumenti nel portale clienti di Laticínios Coxilha Branca Ltda, per prossima taratura, a partire da quelli scaduti: il termometro LCB-TDG-001, il tachimetro LCB-TAC-001, la bilancia LCB-BAL-030, i termoigrometri LCB-THG-001 e LCB-THG-002 e la bilancia LCB-BAL-029."
 
@@ -66,6 +74,10 @@ msgstr "La pagina dice cos’è il PDF"
 #: apps/site/src/components/landing/shots.ts
 msgid "A página pública de verificação que o QR code do certificado abre: registro encontrado, CAL-2026-0054, emitido pelo Laboratório Modelo, calibração de {date}, com o aviso de que este certificado não tem assinatura digital e o botão para baixar o PDF original; na identificação, a Balança Analítica Ohaus PX224, LCB-BAL-018, a cliente Laticínios Coxilha Branca Ltda, o serviço, a data, o laboratório e o idioma do certificado, português do Brasil (num celular, só o veredito)."
 msgstr "La pagina pubblica di verifica che si apre con il QR code del certificato: registrazione trovata, CAL-2026-0054, emesso dal Laboratório Modelo, taratura del {date}, con l’avviso che questo certificato non ha una firma digitale e il pulsante per scaricare il PDF originale; nell’identificazione, la Balança Analítica Ohaus PX224, LCB-BAL-018, la cliente Laticínios Coxilha Branca Ltda, il servizio, la data, il laboratorio e la lingua del certificato, portoghese del Brasile (su un telefono, solo l’esito)."
+
+#: apps/site/src/components/landing/shots.ts
+msgid "A paleta de comandos aberta com a busca “E2”: um jogo de pesos padrão, um peso padrão de 1 kg e uma não conformidade, agrupados por módulo."
+msgstr "La palette dei comandi aperta con la ricerca «E2»: una serie di masse campione, una massa campione da 1 kg e una non conformità, raggruppate per modulo."
 
 #: apps/site/src/components/landing/daily-section.tsx
 msgid "A paleta de comandos busca em todos os módulos e nas configurações, leva a qualquer página e começa um registro novo. Os atalhos de teclado ficam todos numa folha de referência."
@@ -465,6 +477,10 @@ msgstr "Il cliente verifica il certificato da solo"
 msgid "O fator <0>k</0> vem dos {dof} graus de liberdade efetivos, e <1>{k} × {uc}</1> dá os <2>{expanded} mg</2>. Abaixo, as sete fontes que a compõem."
 msgstr "Il fattore <0>k</0> deriva dai {dof} gradi di libertà effettivi, e <1>{k} × {uc}</1> dà i <2>{expanded} mg</2>. Qui sotto, le sette fonti che lo compongono."
 
+#: apps/site/src/components/landing/shots.ts
+msgid "O início de uma técnica: as calibrações devolvidas para correção, as vencidas e as com prazo nos próximos 7 dias, cada uma com o prazo e o próximo passo."
+msgstr "La home di una tecnica: le tarature restituite per correzione, quelle scadute e quelle in scadenza nei prossimi 7 giorni, ognuna con la scadenza e il passo successivo."
+
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "O motor refaz cada número"
 msgstr "Il motore rifà ogni numero"
@@ -484,6 +500,10 @@ msgstr "La registrazione della taratura CAL-2026-0054 nel sistema del laboratori
 #: apps/site/src/components/landing/lab-section.tsx
 msgid "O sistema do laboratório e o portal do cliente nos quatro idiomas. Cada pessoa escolhe o seu, e o francês é o do Canadá."
 msgstr "Il sistema del laboratorio e il portale clienti nelle quattro lingue. Ognuno sceglie la propria, e il francese è quello del Canada."
+
+#: apps/site/src/components/landing/shots.ts
+msgid "O sistema do laboratório, com o menu lateral de Operações aberto."
+msgstr "Il sistema del laboratorio, con il menu laterale Operazioni aperto."
 
 #: apps/site/src/components/landing/lab-section.tsx
 msgid "O sistema e o portal falam a língua da equipe e do cliente"
