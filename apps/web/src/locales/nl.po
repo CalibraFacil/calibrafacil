@@ -4991,6 +4991,10 @@ msgstr "beheerders"
 msgid "Administradores"
 msgstr "Beheerders"
 
+#: apps/web/src/features/methods/from-template-page.tsx
+msgid "Adotar: {templateName}"
+msgstr "Overnemen: {templateName}"
+
 #: apps/web/src/features/onboarding/steps.ts
 msgid "Adote um método do catálogo e resolva os itens marcados [VERIFICAR] antes de publicar."
 msgstr "Neem een methode uit de catalogus over en los de met [VERIFICAR] gemarkeerde items op voordat u publiceert."
@@ -20876,6 +20880,10 @@ msgstr "taal van het certificaat"
 msgid "Idioma do certificado: <0>{name}</0> ({source})."
 msgstr "Taal van het certificaat: <0>{name}</0> ({source})."
 
+#: apps/web/src/features/methods/from-template-page.tsx
+msgid "Idioma do método"
+msgstr "Taal van de methode"
+
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/customers/components/customer-create-form.tsx
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
@@ -20896,6 +20904,10 @@ msgstr "taal idioma language langue lingua sprache"
 #: apps/web/src/features/settings/registry.ts
 msgid "Idioma padrão"
 msgstr "Standaardtaal"
+
+#: apps/web/src/components/record/audit-log-timeline.ts
+msgid "idioma: {languageName}"
+msgstr "taal: {languageName}"
 
 #: apps/web/src/features/auth/components/sign-in-language-switch.tsx
 msgid "Idioma: {name}"
@@ -36465,6 +36477,10 @@ msgstr "Label van de samenstelling"
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Rótulo da faixa"
 msgstr "Label van het meetbereik"
+
+#: apps/web/src/features/methods/from-template-page.tsx
+msgid "Rótulos dos campos, fórmulas, orçamento de incerteza e seções do método no certificado ficam neste idioma. Depois de criado, o método é do seu laboratório e pode ser editado."
+msgstr "Veldnamen, formules, het onzekerheidsbudget en de secties van de methode op het certificaat staan in deze taal. Na het aanmaken is de methode van uw laboratorium en kunt u haar bewerken."
 
 #: apps/web/src/features/marks/display.ts
 msgid "Roubo registrado"

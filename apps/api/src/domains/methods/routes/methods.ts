@@ -598,53 +598,59 @@ mount(methodsRouter, PREFIX, methodEndpoints.previewDraft, async (c) => {
   };
 });
 
-mount(methodsRouter, PREFIX, methodEndpoints.listMethodTemplates, async (c) => {
-  const entries = listTemplates().flatMap((template) => {
-    const governance = template.governance;
-    if (
-      governance === undefined ||
-      governance.sources.length === 0 ||
-      governance.measurand.trim().length === 0 ||
-      governance.verificarItems.length === 0 ||
-      governance.reviewStatus !== "draft_pending_revalidation"
-    ) {
-      return [];
-    }
-    const def = template.productDefinition;
-    return [
-      {
-        templateKey: template.key,
-        templateVersion: template.templateVersion,
-        discipline: template.discipline,
-        defaultName: template.defaultName,
-        defaultAccreditedScope: template.defaultAccreditedScope,
-        assetTypeSlug: def.assetTypeSlug,
-        description: def.description ?? "",
-        model: governance.model,
-        counts: {
-          dataFields: def.dataFields.length,
-          formulas: def.formulas.length,
-          validations: def.validations.length,
-          uncertaintyParams: def.uncertaintyParams.length,
-          verificar: governance.verificarItems.length,
-          omitted: governance.omittedComponents.length,
+mount(
+  methodsRouter,
+  PREFIX,
+  methodEndpoints.listMethodTemplates,
+  async (_c, { query }) => {
+    const entries = listTemplates(query.language).flatMap((template) => {
+      const governance = template.governance;
+      if (
+        governance === undefined ||
+        governance.sources.length === 0 ||
+        governance.measurand.trim().length === 0 ||
+        governance.verificarItems.length === 0 ||
+        governance.reviewStatus !== "draft_pending_revalidation"
+      ) {
+        return [];
+      }
+      const def = template.productDefinition;
+      return [
+        {
+          templateKey: template.key,
+          templateVersion: template.templateVersion,
+          language: template.language,
+          discipline: template.discipline,
+          defaultName: template.defaultName,
+          defaultAccreditedScope: template.defaultAccreditedScope,
+          assetTypeSlug: def.assetTypeSlug,
+          description: def.description ?? "",
+          model: governance.model,
+          counts: {
+            dataFields: def.dataFields.length,
+            formulas: def.formulas.length,
+            validations: def.validations.length,
+            uncertaintyParams: def.uncertaintyParams.length,
+            verificar: governance.verificarItems.length,
+            omitted: governance.omittedComponents.length,
+          },
+          governance: wireGovernance(governance),
+          spec: {
+            dataFields: [...def.dataFields],
+            formulas: [...def.formulas],
+            measurementModels: [...def.measurementModels],
+            validations: [...def.validations],
+            uncertaintyParams: [...def.uncertaintyParams],
+            certificateContent: def.certificateContent,
+          },
+          previewScenarios: [...template.previewScenarios],
         },
-        governance: wireGovernance(governance),
-        spec: {
-          dataFields: [...def.dataFields],
-          formulas: [...def.formulas],
-          measurementModels: [...def.measurementModels],
-          validations: [...def.validations],
-          uncertaintyParams: [...def.uncertaintyParams],
-          certificateContent: def.certificateContent,
-        },
-        previewScenarios: [...template.previewScenarios],
-      },
-    ];
-  });
+      ];
+    });
 
-  return entries;
-});
+    return entries;
+  },
+);
 
 methodsRouter.get(
   "/:id/label",
@@ -820,7 +826,7 @@ mount(
   async (c, { body: input }) => {
     const member = c.get("member");
     const session = c.get("session");
-    const template = listTemplates().find(
+    const template = listTemplates(input.language).find(
       (candidate) => candidate.key === input.templateKey,
     );
     if (!template) {
@@ -913,6 +919,7 @@ mount(
           changes: {
             fromTemplate: template.key,
             templateVersion: template.templateVersion,
+            templateLanguage: template.language,
             acknowledgements,
             governanceSnapshot: governance
               ? {

@@ -4991,6 +4991,10 @@ msgstr "Administratoren"
 msgid "Administradores"
 msgstr "Administratoren"
 
+#: apps/web/src/features/methods/from-template-page.tsx
+msgid "Adotar: {templateName}"
+msgstr "Übernehmen: {templateName}"
+
 #: apps/web/src/features/onboarding/steps.ts
 msgid "Adote um método do catálogo e resolva os itens marcados [VERIFICAR] antes de publicar."
 msgstr "Übernehmen Sie eine Methode aus dem Katalog und klären Sie die mit [VERIFICAR] markierten Punkte vor dem Veröffentlichen."
@@ -20876,6 +20880,10 @@ msgstr "Sprache des Kalibrierscheins"
 msgid "Idioma do certificado: <0>{name}</0> ({source})."
 msgstr "Sprache des Kalibrierscheins: <0>{name}</0> ({source})."
 
+#: apps/web/src/features/methods/from-template-page.tsx
+msgid "Idioma do método"
+msgstr "Sprache der Methode"
+
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/customers/components/customer-create-form.tsx
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
@@ -20896,6 +20904,10 @@ msgstr "sprache language idioma langue"
 #: apps/web/src/features/settings/registry.ts
 msgid "Idioma padrão"
 msgstr "Standardsprache"
+
+#: apps/web/src/components/record/audit-log-timeline.ts
+msgid "idioma: {languageName}"
+msgstr "Sprache: {languageName}"
 
 #: apps/web/src/features/auth/components/sign-in-language-switch.tsx
 msgid "Idioma: {name}"
@@ -36465,6 +36477,10 @@ msgstr "Bezeichnung der Kombination"
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Rótulo da faixa"
 msgstr "Bezeichnung des Bereichs"
+
+#: apps/web/src/features/methods/from-template-page.tsx
+msgid "Rótulos dos campos, fórmulas, orçamento de incerteza e seções do método no certificado ficam neste idioma. Depois de criado, o método é do seu laboratório e pode ser editado."
+msgstr "Feldbezeichnungen, Formeln, das Messunsicherheitsbudget und die Abschnitte der Methode im Kalibrierschein erscheinen in dieser Sprache. Nach dem Anlegen gehört die Methode Ihrem Labor und kann bearbeitet werden."
 
 #: apps/web/src/features/marks/display.ts
 msgid "Roubo registrado"

@@ -1,10 +1,12 @@
 import {
+  keepPreviousData,
   queryOptions,
   useQueries,
   useQuery,
   type QueryClient,
 } from '@tanstack/react-query'
 import type { MethodTemplateCatalogEntry } from '@calibra-facil/client-runtime'
+import type { Locale } from '@calibra-facil/i18n/locales'
 
 import { calibraApi } from '@/utils/api'
 import { isRecord } from '@calibra-facil/shared/record'
@@ -243,18 +245,24 @@ export function useMethodAuditLogData(id: string) {
   return useQuery(methodAuditLogQueryOptions(id))
 }
 
-function methodTemplatesQueryOptions() {
+function methodTemplatesQueryOptions(language: Locale) {
   return queryOptions({
-    queryKey: methodKeys.templates,
+    queryKey: [...methodKeys.templates, language],
     queryFn: (): Promise<MethodTemplateCatalogEntry[]> =>
-      calibraApi.methods.listMethodTemplates(),
+      calibraApi.methods.listMethodTemplates({ query: { language } }),
   })
 }
 
-export async function loadMethodTemplatesData(queryClient: QueryClient) {
-  await ensureRouteQueries(queryClient, [methodTemplatesQueryOptions()])
+export async function loadMethodTemplatesData(
+  queryClient: QueryClient,
+  language: Locale,
+) {
+  await ensureRouteQueries(queryClient, [methodTemplatesQueryOptions(language)])
 }
 
-export function useMethodTemplatesData() {
-  return useQuery(methodTemplatesQueryOptions())
+export function useMethodTemplatesData(language: Locale) {
+  return useQuery({
+    ...methodTemplatesQueryOptions(language),
+    placeholderData: keepPreviousData,
+  })
 }
