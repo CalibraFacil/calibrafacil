@@ -14,7 +14,11 @@
     "engine:pin": "tsx scripts/engine-pin.ts",
     "engine:pin:check": "tsx scripts/engine-pin.ts --check",
     "test": "vitest run",
-    "test:run": "vitest run"
+    "test:run": "vitest run",
+    "conformance:record": "tsx rust/conformance/record/run.ts",
+    "conformance:generate": "tsx rust/conformance/generate.ts",
+    "conformance:check": "tsx rust/conformance/check.ts",
+    "conformance:test": "vitest run --config rust/conformance/vitest.conformance.config.ts"
   },
   "keywords": [],
   "license": "MIT",

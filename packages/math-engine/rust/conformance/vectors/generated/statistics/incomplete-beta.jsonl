@@ -1,0 +1,400 @@
+{"id":"statistics/incomplete-beta/000000","op":"regularizedIncompleteBeta","args":[0.7,39.28420044682964,8.672377163702945],"expect":{"ok":true,"value":0.025171623123099944}}
+{"id":"statistics/incomplete-beta/000001","op":"regularizedIncompleteBeta","args":[0.9999999999999997,2,6.14952948567132],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000002","op":"regularizedIncompleteBeta","args":[0.8199116187966009,3.655297589150381,0.15010035709267597],"expect":{"ok":true,"value":0.06824506180941747}}
+{"id":"statistics/incomplete-beta/000003","op":"regularizedIncompleteBeta","args":[0.11364947015050987,15,0.5],"expect":{"ok":true,"value":1.0417060754280859e-15}}
+{"id":"statistics/incomplete-beta/000004","op":"regularizedIncompleteBeta","args":[6.87495356582214e-212,10000000000,0.4],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000005","op":"regularizedIncompleteBeta","args":[6.493176526876576e-279,152592.01598088155,70],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000006","op":"regularizedIncompleteBeta","args":[0.65,1,46],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000007","op":"regularizedIncompleteBeta","args":[0.45086571970607203,1.5,0.5],"expect":{"ok":true,"value":0.15190033756775487}}
+{"id":"statistics/incomplete-beta/000008","op":"regularizedIncompleteBeta","args":[0.02613052318652066,5,0.5],"expect":{"ok":true,"value":3.0312665404105214e-9}}
+{"id":"statistics/incomplete-beta/000009","op":"regularizedIncompleteBeta","args":[0.11330931465450067,10,0.5],"expect":{"ok":true,"value":6.490501613063535e-11}}
+{"id":"statistics/incomplete-beta/000010","op":"regularizedIncompleteBeta","args":[0.5033932602522962,0.4,0.1748530447659262],"expect":{"ok":true,"value":0.29293952508134113}}
+{"id":"statistics/incomplete-beta/000011","op":"regularizedIncompleteBeta","args":[{"$js":"Infinity"},"1",340.4369814258557],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"x","value":"Infinity"}}}}
+{"id":"statistics/incomplete-beta/000012","op":"regularizedIncompleteBeta","args":[0.15947952660995823,1e+300,0.05576490368676728],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Incomplete beta continued fraction did not converge for these parameters.","details":{"x":0.15947952660995823,"a":1e+300,"b":0.05576490368676728,"maxIterations":10000,"suggestedRemediation":"Use parameters within a smaller operational range or validate this calculation with a domain-specific numerical method."}}}}
+{"id":"statistics/incomplete-beta/000013","op":"regularizedIncompleteBeta","args":[3.8006954431158e-310,1.9,1e+300],"expect":{"ok":true,"value":6.91698586455541e-19}}
+{"id":"statistics/incomplete-beta/000014","op":"regularizedIncompleteBeta","args":[0.8951556071676642,500,0.5],"expect":{"ok":true,"value":6.873881371040622e-26}}
+{"id":"statistics/incomplete-beta/000015","op":"regularizedIncompleteBeta","args":[0.4,49999.5,0.0770832281103824],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000016","op":"regularizedIncompleteBeta","args":[0.08550351620907808,5,0.5],"expect":{"ok":true,"value":0.0000011670750386998452}}
+{"id":"statistics/incomplete-beta/000017","op":"regularizedIncompleteBeta","args":[0.4291150134383306,1479107.5638224636,{"$js":"Infinity"}],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"b","value":"Infinity"}}}}
+{"id":"statistics/incomplete-beta/000018","op":"regularizedIncompleteBeta","args":[0.6519423779068474,45389.28494375709,368.7795561344603],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000019","op":"regularizedIncompleteBeta","args":[0.09787920655682933,2.5,0.5],"expect":{"ok":true,"value":0.0010554169975451229}}
+{"id":"statistics/incomplete-beta/000020","op":"regularizedIncompleteBeta","args":[0.37148025566569703,50,0.5],"expect":{"ok":true,"value":3.133284429489903e-23}}
+{"id":"statistics/incomplete-beta/000021","op":"regularizedIncompleteBeta","args":[0.06856535263176315,1,0.5],"expect":{"ok":true,"value":0.034891380533653746}}
+{"id":"statistics/incomplete-beta/000022","op":"regularizedIncompleteBeta","args":[0.9999999999999999,28.24447433184648,408177.45429580385],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000023","op":"regularizedIncompleteBeta","args":[0.9,0.011819909622941107,0.9],"expect":{"ok":true,"value":0.9982673955578147}}
+{"id":"statistics/incomplete-beta/000024","op":"regularizedIncompleteBeta","args":[0.000001,1,2.2],"expect":{"ok":true,"value":0.0000021999986800000855}}
+{"id":"statistics/incomplete-beta/000025","op":"regularizedIncompleteBeta","args":[1.1,94,3.4],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Invalid parameters for regularized incomplete beta.","details":{"x":1.1,"a":94,"b":3.4}}}}
+{"id":"statistics/incomplete-beta/000026","op":"regularizedIncompleteBeta","args":[0.75,3.3,5],"expect":{"ok":true,"value":0.9835040538501507}}
+{"id":"statistics/incomplete-beta/000027","op":"regularizedIncompleteBeta","args":[0.9998546995919579,50000,0.5],"expect":{"ok":true,"value":0.00013787030222196266}}
+{"id":"statistics/incomplete-beta/000028","op":"regularizedIncompleteBeta","args":[0.4455653386675554,50,0.5],"expect":{"ok":true,"value":2.9589722317425557e-19}}
+{"id":"statistics/incomplete-beta/000029","op":"regularizedIncompleteBeta","args":[0.5,0.8,82],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000030","op":"regularizedIncompleteBeta","args":[0.525,2.9449698861840536,1.7],"expect":{"ok":true,"value":0.2957358354898362}}
+{"id":"statistics/incomplete-beta/000031","op":"regularizedIncompleteBeta","args":[0,47438.725012600094,0.5],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000032","op":"regularizedIncompleteBeta","args":[1.6081726186548961e-130,73,0.5,1],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000033","op":"regularizedIncompleteBeta","args":[0.675,3.2,650.3244188050621],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000034","op":"regularizedIncompleteBeta","args":[0.9982151954372327,5000,0.5],"expect":{"ok":true,"value":0.00002373795995567071}}
+{"id":"statistics/incomplete-beta/000035","op":"regularizedIncompleteBeta","args":[0.8339200680914398,12953.505693724428,48],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000036","op":"regularizedIncompleteBeta","args":[0.8997443131032472,0.11958046306679984,21928.314764073384],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000037","op":"regularizedIncompleteBeta","args":[0.9661840163065795,50,0.5],"expect":{"ok":true,"value":0.06429450333263388}}
+{"id":"statistics/incomplete-beta/000038","op":"regularizedIncompleteBeta","args":[0.925,76,281501.9002202725],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000039","op":"regularizedIncompleteBeta","args":[0.9724545444304823,2.5,0.5],"expect":{"ok":true,"value":0.7221080384580003}}
+{"id":"statistics/incomplete-beta/000040","op":"regularizedIncompleteBeta","args":[{"$js":"undefined"},3.4867088799579142,1.2183359491357306],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"x","value":"undefined"}}}}
+{"id":"statistics/incomplete-beta/000041","op":"regularizedIncompleteBeta","args":[null,78,51],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"x","value":"null"}}}}
+{"id":"statistics/incomplete-beta/000042","op":"regularizedIncompleteBeta","args":[0.8695884310219403,24,36],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000043","op":"regularizedIncompleteBeta","args":[0.9963086698057106,50000,0.5],"expect":{"ok":true,"value":2.0542810104060738e-82}}
+{"id":"statistics/incomplete-beta/000044","op":"regularizedIncompleteBeta","args":[0.5,6494.800963907787,15.602558221162408],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000045","op":"regularizedIncompleteBeta","args":[2.6713501060092157e-71,93,1e-300],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000046","op":"regularizedIncompleteBeta","args":[0.6203829853096426,11.444771270028664,{"$js":"-0"}],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Invalid parameters for regularized incomplete beta.","details":{"x":0.6203829853096426,"a":11.444771270028664,"b":0}}}}
+{"id":"statistics/incomplete-beta/000047","op":"regularizedIncompleteBeta","args":[0.9987603722376365,49999.5,0.5],"expect":{"ok":true,"value":8.265340060201015e-29}}
+{"id":"statistics/incomplete-beta/000048","op":"regularizedIncompleteBeta","args":[0.2676501515875209,1.1,1.8],"expect":{"ok":true,"value":0.38952290391763156}}
+{"id":"statistics/incomplete-beta/000049","op":"regularizedIncompleteBeta","args":[0.9999972910269588,83,84],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000050","op":"regularizedIncompleteBeta","args":[0.025,3.4,88],"expect":{"ok":true,"value":0.3018359652142314}}
+{"id":"statistics/incomplete-beta/000051","op":"regularizedIncompleteBeta","args":[0.997936959318896,22755.237498562386],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"b","value":"undefined"}}}}
+{"id":"statistics/incomplete-beta/000052","op":"regularizedIncompleteBeta","args":[0.010785339687565787,1.8,4.922413246500353],"expect":{"ok":true,"value":0.0033672782904206437}}
+{"id":"statistics/incomplete-beta/000053","op":"regularizedIncompleteBeta","args":[0.875,0.4653104082012798,5],"expect":{"ok":true,"value":0.9999929835442017}}
+{"id":"statistics/incomplete-beta/000054","op":"regularizedIncompleteBeta","args":[1e-300,2.6565167446892493,9554.956814075678],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000055","op":"regularizedIncompleteBeta","args":[0.763143904141782,27,1300.3424750424542],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000056","op":"regularizedIncompleteBeta","args":[0.9999991537773577,5000,0.5],"expect":{"ok":true,"value":0.926707510042954}}
+{"id":"statistics/incomplete-beta/000057","op":"regularizedIncompleteBeta","args":[0.30546828715408636,74450.02701740288,3.2,1],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000058","op":"regularizedIncompleteBeta","args":[0.8197505194896652,1,3],"expect":{"ok":true,"value":0.9941437168689842}}
+{"id":"statistics/incomplete-beta/000059","op":"regularizedIncompleteBeta","args":[{"$js":"-0"},80,51],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000060","op":"regularizedIncompleteBeta","args":[{"$js":"-0"},218625.39059108493,2313.5920571918628],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000061","op":"regularizedIncompleteBeta","args":[0.9999999999993783,20.04741445036952,56],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000062","op":"regularizedIncompleteBeta","args":[0.999999,1.3,0.5],"expect":{"ok":true,"value":0.9988289824470147}}
+{"id":"statistics/incomplete-beta/000063","op":"regularizedIncompleteBeta","args":[0.12769773406511065,1.5,0.5],"expect":{"ok":true,"value":0.020164378884601823}}
+{"id":"statistics/incomplete-beta/000064","op":"regularizedIncompleteBeta","args":[0.9675821417501083,5000,0.5],"expect":{"ok":true,"value":1.214706805671064e-73}}
+{"id":"statistics/incomplete-beta/000065","op":"regularizedIncompleteBeta","args":[0.009811670180335958,1.5,0.5],"expect":{"ok":true,"value":0.0004137009196562424}}
+{"id":"statistics/incomplete-beta/000066","op":"regularizedIncompleteBeta","args":[0.999999,1,{"$js":"-0"}],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Invalid parameters for regularized incomplete beta.","details":{"x":0.999999,"a":1,"b":0}}}}
+{"id":"statistics/incomplete-beta/000067","op":"regularizedIncompleteBeta","args":[0.725,41.898010829037084,{"$js":"Infinity"}],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"b","value":"Infinity"}}}}
+{"id":"statistics/incomplete-beta/000068","op":"regularizedIncompleteBeta","args":[0.01092986327673727,1,0.5],"expect":{"ok":true,"value":0.0054799465454390805}}
+{"id":"statistics/incomplete-beta/000069","op":"regularizedIncompleteBeta","args":[0.5131889910597034,2.2,50000],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000070","op":"regularizedIncompleteBeta","args":[0.775,0.0411856348379253,38557.42089299691],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000071","op":"regularizedIncompleteBeta","args":[0.9999999997357256,{"$js":"-0"},54],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Invalid parameters for regularized incomplete beta.","details":{"x":0.9999999997357256,"a":0,"b":54}}}}
+{"id":"statistics/incomplete-beta/000072","op":"regularizedIncompleteBeta","args":[3.7775725879672277e-187,1511.1983473132007,0.2],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000073","op":"regularizedIncompleteBeta","args":[0.011768274016217294,0.5,0.5],"expect":{"ok":true,"value":0.0691977581825128}}
+{"id":"statistics/incomplete-beta/000074","op":"regularizedIncompleteBeta","args":[0.015355306903405962,0.5,0.5],"expect":{"ok":true,"value":0.07909101316864302}}
+{"id":"statistics/incomplete-beta/000075","op":"regularizedIncompleteBeta","args":[3.49560813783744e-83,105.96856032245068,2],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000076","op":"regularizedIncompleteBeta","args":[1e-300,0.021121281201085366,10],"expect":{"ok":true,"value":4.89122687513999e-7}}
+{"id":"statistics/incomplete-beta/000077","op":"regularizedIncompleteBeta","args":[0.01867407644224639,0.7535372006277239],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"b","value":"undefined"}}}}
+{"id":"statistics/incomplete-beta/000078","op":"regularizedIncompleteBeta","args":[5.9748445492960265e-136,11,1],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000079","op":"regularizedIncompleteBeta","args":[0.9999695328940698,2.5,0.06508086424375402],"expect":{"ok":true,"value":0.4488741103941024}}
+{"id":"statistics/incomplete-beta/000080","op":"regularizedIncompleteBeta","args":[0.85,172097.65690907903,5478.461387293702],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000081","op":"regularizedIncompleteBeta","args":[1e-10,1,3.2],"expect":{"ok":true,"value":3.1999999996480024e-10}}
+{"id":"statistics/incomplete-beta/000082","op":"regularizedIncompleteBeta","args":[0.36614527459133717,0,163.61549886279],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Invalid parameters for regularized incomplete beta.","details":{"x":0.36614527459133717,"a":0,"b":163.61549886279}}}}
+{"id":"statistics/incomplete-beta/000083","op":"regularizedIncompleteBeta","args":[0.9472860352005095,500,0.5],"expect":{"ok":true,"value":1.8791800969526802e-13}}
+{"id":"statistics/incomplete-beta/000084","op":"regularizedIncompleteBeta","args":[2.7488309919319184e-29,7,61788.89076497188],"expect":{"ok":true,"value":8.093309022803908e-171}}
+{"id":"statistics/incomplete-beta/000085","op":"regularizedIncompleteBeta","args":[0.9984901981661005,50000,0.5],"expect":{"ok":true,"value":9.99881034553683e-35}}
+{"id":"statistics/incomplete-beta/000086","op":"regularizedIncompleteBeta","args":[0,0.6894393116412492,0.010706766585591698],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000087","op":"regularizedIncompleteBeta","args":[5e-324,25266.146039336716,0.5],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000088","op":"regularizedIncompleteBeta","args":[0.9999999999431448,0.032097606360711024,10.55882622548853],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000089","op":"regularizedIncompleteBeta","args":[0.65,276.31925231600064,1],"expect":{"ok":true,"value":2.01538763284385e-52}}
+{"id":"statistics/incomplete-beta/000090","op":"regularizedIncompleteBeta","args":[0.65,169.0554861668979,578.2774787317088],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000091","op":"regularizedIncompleteBeta","args":[0.7,14.7193455651712,4],"expect":{"ok":true,"value":0.17440309812964733}}
+{"id":"statistics/incomplete-beta/000092","op":"regularizedIncompleteBeta","args":[0.9999999999997937,5381.292252806675,1.4],"expect":{"ok":true,"value":0.999999999999766}}
+{"id":"statistics/incomplete-beta/000093","op":"regularizedIncompleteBeta","args":[0.000001,12.676456490507949,33],"expect":{"ok":true,"value":4.2925435480602047e-66}}
+{"id":"statistics/incomplete-beta/000094","op":"regularizedIncompleteBeta","args":[0.07981052373158763,15,0.5],"expect":{"ok":true,"value":5.099821549613673e-18}}
+{"id":"statistics/incomplete-beta/000095","op":"regularizedIncompleteBeta","args":[1.1,56.810304278879826,10000000000],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Invalid parameters for regularized incomplete beta.","details":{"x":1.1,"a":56.810304278879826,"b":10000000000}}}}
+{"id":"statistics/incomplete-beta/000096","op":"regularizedIncompleteBeta","args":[0.8164336815378599,1000000000000000,90],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000097","op":"regularizedIncompleteBeta","args":[0.9999999999999978,0.7,2.9],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000098","op":"regularizedIncompleteBeta","args":[1e-10,{"$js":"-0"},1.3],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Invalid parameters for regularized incomplete beta.","details":{"x":1e-10,"a":0,"b":1.3}}}}
+{"id":"statistics/incomplete-beta/000099","op":"regularizedIncompleteBeta","args":[0.03262881056980348,1,0.5],"expect":{"ok":true,"value":0.016449701626705594}}
+{"id":"statistics/incomplete-beta/000100","op":"regularizedIncompleteBeta","args":[0.3705277549109333,2.5,0.5],"expect":{"ok":true,"value":0.03322570001214025}}
+{"id":"statistics/incomplete-beta/000101","op":"regularizedIncompleteBeta","args":[1e-10,10,8284.014396605737],"expect":{"ok":true,"value":4.216997473664116e-68}}
+{"id":"statistics/incomplete-beta/000102","op":"regularizedIncompleteBeta","args":[0.575,5e-324,88872.0261176449],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000103","op":"regularizedIncompleteBeta","args":[5e-324,{"$js":"undefined"},64.71249197978887],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"a","value":"undefined"}}}}
+{"id":"statistics/incomplete-beta/000104","op":"regularizedIncompleteBeta","args":[0.13291130394981393,5,0.5],"expect":{"ok":true,"value":0.000010826082170557059}}
+{"id":"statistics/incomplete-beta/000105","op":"regularizedIncompleteBeta","args":[0.2009082964102118,98998.30558067009,0.7],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000106","op":"regularizedIncompleteBeta","args":[0.999999578491002,2.8,2.4],"expect":{"ok":true,"value":0.9999999999999968}}
+{"id":"statistics/incomplete-beta/000107","op":"regularizedIncompleteBeta","args":[0.9987071925763346,50000,0.5],"expect":{"ok":true,"value":5.6462612738935976e-30}}
+{"id":"statistics/incomplete-beta/000108","op":"regularizedIncompleteBeta","args":[0.425,1e+300,1],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Incomplete beta continued fraction did not converge for these parameters.","details":{"x":0.425,"a":1e+300,"b":1,"maxIterations":10000,"suggestedRemediation":"Use parameters within a smaller operational range or validate this calculation with a domain-specific numerical method."}}}}
+{"id":"statistics/incomplete-beta/000109","op":"regularizedIncompleteBeta","args":[0.9999999939681136,1.9,24],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000110","op":"regularizedIncompleteBeta","args":[0.9999999999999963,20294.65417574912,29],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000111","op":"regularizedIncompleteBeta","args":[0.20934399957218974,-0.5,2.5],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Invalid parameters for regularized incomplete beta.","details":{"x":0.20934399957218974,"a":-0.5,"b":2.5}}}}
+{"id":"statistics/incomplete-beta/000112","op":"regularizedIncompleteBeta","args":[0.37728912958502336,35,19668.067948175143],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000113","op":"regularizedIncompleteBeta","args":[0.38786077479753867,0.027411352921419947,2],"expect":{"ok":true,"value":0.9907221158828702}}
+{"id":"statistics/incomplete-beta/000114","op":"regularizedIncompleteBeta","args":[0.9998932773945473,50000,0.5],"expect":{"ok":true,"value":0.0010872378712514011}}
+{"id":"statistics/incomplete-beta/000115","op":"regularizedIncompleteBeta","args":[0.5,1,1497378.51603935],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000116","op":"regularizedIncompleteBeta","args":[0.95,{"$js":"-0"},3.6],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Invalid parameters for regularized incomplete beta.","details":{"x":0.95,"a":0,"b":3.6}}}}
+{"id":"statistics/incomplete-beta/000117","op":"regularizedIncompleteBeta","args":[0.999976474943348,0.03953359698491564],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"b","value":"undefined"}}}}
+{"id":"statistics/incomplete-beta/000118","op":"regularizedIncompleteBeta","args":[0.2,0.015148596587353935,2.5],"expect":{"ok":true,"value":0.9905578696131646}}
+{"id":"statistics/incomplete-beta/000119","op":"regularizedIncompleteBeta","args":[0.9719580549080737,1e-300,24],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000120","op":"regularizedIncompleteBeta","args":[0.45,0.1,0.03412589339156166],"expect":{"ok":true,"value":0.24859986181993887}}
+{"id":"statistics/incomplete-beta/000121","op":"regularizedIncompleteBeta","args":[0.007051531282340002,1,0.5],"expect":{"ok":true,"value":0.0035320031643464836}}
+{"id":"statistics/incomplete-beta/000122","op":"regularizedIncompleteBeta","args":[0.3723675862818858,111.79333860051194,1.5],"expect":{"ok":true,"value":1.0366182960697485e-47}}
+{"id":"statistics/incomplete-beta/000123","op":"regularizedIncompleteBeta","args":[0.3641639329995374,55,null],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"b","value":"null"}}}}
+{"id":"statistics/incomplete-beta/000124","op":"regularizedIncompleteBeta","args":[1.6705595311073418e-85,0.5,-0.5],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Invalid parameters for regularized incomplete beta.","details":{"x":1.6705595311073418e-85,"a":0.5,"b":-0.5}}}}
+{"id":"statistics/incomplete-beta/000125","op":"regularizedIncompleteBeta","args":[0.9999427837386875,50000,0.5],"expect":{"ok":true,"value":0.016755914648905586}}
+{"id":"statistics/incomplete-beta/000126","op":"regularizedIncompleteBeta","args":[0.9707372718646538,5000,0.5],"expect":{"ok":true,"value":1.499227219269659e-66}}
+{"id":"statistics/incomplete-beta/000127","op":"regularizedIncompleteBeta","args":[0.9653722884034658,5000,0.5],"expect":{"ok":true,"value":1.2739576587033827e-78}}
+{"id":"statistics/incomplete-beta/000128","op":"regularizedIncompleteBeta","args":[0.3829665473841287,50,0.5],"expect":{"ok":true,"value":1.4492306754693416e-22}}
+{"id":"statistics/incomplete-beta/000129","op":"regularizedIncompleteBeta","args":[0,0,2.5],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Invalid parameters for regularized incomplete beta.","details":{"x":0,"a":0,"b":2.5}}}}
+{"id":"statistics/incomplete-beta/000130","op":"regularizedIncompleteBeta","args":[0.9999999999999993,0.1031567841646709,874.9232548841999],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000131","op":"regularizedIncompleteBeta","args":[0.9998130619202431,50000,0.5],"expect":{"ok":true,"value":0.000015334700488333194}}
+{"id":"statistics/incomplete-beta/000132","op":"regularizedIncompleteBeta","args":[0.038819644900583594,0.5,0.5],"expect":{"ok":true,"value":0.1262573399354977}}
+{"id":"statistics/incomplete-beta/000133","op":"regularizedIncompleteBeta","args":[0.9677917804868509,500,0.5],"expect":{"ok":true,"value":1.0632709652964469e-8}}
+{"id":"statistics/incomplete-beta/000134","op":"regularizedIncompleteBeta","args":[0.4182587855620349,0.3,245773.3843133728],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000135","op":"regularizedIncompleteBeta","args":[0.05848343401346545,5,0.5],"expect":{"ok":true,"value":1.7263408105838043e-7}}
+{"id":"statistics/incomplete-beta/000136","op":"regularizedIncompleteBeta","args":[0.000001,0.01851102664198245,112.26096543240963],"expect":{"ok":true,"value":0.8538246257937656}}
+{"id":"statistics/incomplete-beta/000137","op":"regularizedIncompleteBeta","args":[0.975,0.02309190382881337,4666.664386315024],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000138","op":"regularizedIncompleteBeta","args":[0.7736201367963763,500,0.5],"expect":{"ok":true,"value":9.701225769341997e-58}}
+{"id":"statistics/incomplete-beta/000139","op":"regularizedIncompleteBeta","args":[0.26703412382903025,45,0.013557566104203113],"expect":{"ok":true,"value":6.759086623337805e-30}}
+{"id":"statistics/incomplete-beta/000140","op":"regularizedIncompleteBeta","args":[0.012242909160816261,1.5,0.5],"expect":{"ok":true,"value":0.0005770567131436626}}
+{"id":"statistics/incomplete-beta/000141","op":"regularizedIncompleteBeta","args":[0.9505318848773012,290.2948005929703,49999.5],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000142","op":"regularizedIncompleteBeta","args":[0.999999999999008,37.28140132841738,73.2331361105551],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000143","op":"regularizedIncompleteBeta","args":[1.7839541647205247e-94,2940.7283144207395,0.6],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000144","op":"regularizedIncompleteBeta","args":[0.9999999999999988,3.4,68],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000145","op":"regularizedIncompleteBeta","args":[0.375,25,0.9],"expect":{"ok":true,"value":1.5878718592084775e-11}}
+{"id":"statistics/incomplete-beta/000146","op":"regularizedIncompleteBeta","args":[0.9999999999999999,10,1],"expect":{"ok":true,"value":0.9999999999999989}}
+{"id":"statistics/incomplete-beta/000147","op":"regularizedIncompleteBeta","args":[0.575,4.800491322492013,0.3284587772846763],"expect":{"ok":true,"value":0.013738975983556688}}
+{"id":"statistics/incomplete-beta/000148","op":"regularizedIncompleteBeta","args":[0.9999999999910043,187243.10781411643,0.1],"expect":{"ok":true,"value":0.7218345401020723}}
+{"id":"statistics/incomplete-beta/000149","op":"regularizedIncompleteBeta","args":[0.08258942653445722,2.9,55251.48095918306],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000150","op":"regularizedIncompleteBeta","args":[0.15,7849.8640247223,10000000000],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000151","op":"regularizedIncompleteBeta","args":[{"$js":"undefined"},1073187.1314782808,1],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"x","value":"undefined"}}}}
+{"id":"statistics/incomplete-beta/000152","op":"regularizedIncompleteBeta","args":[{"$js":"NaN"},18.402876589662583,45.44491029533546],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"x","value":"NaN"}}}}
+{"id":"statistics/incomplete-beta/000153","op":"regularizedIncompleteBeta","args":[0.85,1332.8339440674793,1975.06819953627],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000154","op":"regularizedIncompleteBeta","args":[1e-300,3237.3180181363055,2.3],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000155","op":"regularizedIncompleteBeta","args":[0.03060294267177257,2.5,0.5],"expect":{"ok":true,"value":0.00005624622068359753}}
+{"id":"statistics/incomplete-beta/000156","op":"regularizedIncompleteBeta","args":[{"$js":"-0"},10,40.22291732001213],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000157","op":"regularizedIncompleteBeta","args":[0.9990788404241457,50000,0.5],"expect":{"ok":true,"value":8.00272950068578e-22}}
+{"id":"statistics/incomplete-beta/000158","op":"regularizedIncompleteBeta","args":[0.011049005713165931,1,0.5],"expect":{"ok":true,"value":0.00553984781348124}}
+{"id":"statistics/incomplete-beta/000159","op":"regularizedIncompleteBeta","args":[2,2.9,5669.739406456517],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Invalid parameters for regularized incomplete beta.","details":{"x":2,"a":2.9,"b":5669.739406456517}}}}
+{"id":"statistics/incomplete-beta/000160","op":"regularizedIncompleteBeta","args":[0.028329152368849926,2.5,0.5],"expect":{"ok":true,"value":0.000046334877297166466}}
+{"id":"statistics/incomplete-beta/000161","op":"regularizedIncompleteBeta","args":[0.9986814217511952,29,10],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000162","op":"regularizedIncompleteBeta","args":[{"$js":"Infinity"},0.3,1.5],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"x","value":"Infinity"}}}}
+{"id":"statistics/incomplete-beta/000163","op":"regularizedIncompleteBeta","args":[0.37123097095741875,50,0.5],"expect":{"ok":true,"value":3.029281268725759e-23}}
+{"id":"statistics/incomplete-beta/000164","op":"regularizedIncompleteBeta","args":[0.2644854774789228,2.5,0.5],"expect":{"ok":true,"value":0.013586559060422202}}
+{"id":"statistics/incomplete-beta/000165","op":"regularizedIncompleteBeta","args":[0.475,10000000000,2.4],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000166","op":"regularizedIncompleteBeta","args":[0.000001,333813.35681993986,60],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000167","op":"regularizedIncompleteBeta","args":[0.2,0.03511531079594564,2.1027453792271786],"expect":{"ok":true,"value":0.9731268740411146}}
+{"id":"statistics/incomplete-beta/000168","op":"regularizedIncompleteBeta","args":[5e-324,189217.68368058486,0.029305015387863606],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000169","op":"regularizedIncompleteBeta","args":[0.021115536792022604,1.7,0.1],"expect":{"ok":true,"value":0.00009099416097786215}}
+{"id":"statistics/incomplete-beta/000170","op":"regularizedIncompleteBeta","args":[0.05495518997720317,2367777.508402046,38.76845423983732],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000171","op":"regularizedIncompleteBeta","args":[0.9999999999999999,2.657637028167462,1680717.941258435],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000172","op":"regularizedIncompleteBeta","args":[1.283137210364908e-76,5,9901.464504926857],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000173","op":"regularizedIncompleteBeta","args":[0.7460844611997874,500,0.5],"expect":{"ok":true,"value":1.2365736007216922e-65}}
+{"id":"statistics/incomplete-beta/000174","op":"regularizedIncompleteBeta","args":[0.008058097699894476,0.5,0.5],"expect":{"ok":true,"value":0.057224417803198147}}
+{"id":"statistics/incomplete-beta/000175","op":"regularizedIncompleteBeta","args":[1.1,132.82735880987758,6274.036460329704],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Invalid parameters for regularized incomplete beta.","details":{"x":1.1,"a":132.82735880987758,"b":6274.036460329704}}}}
+{"id":"statistics/incomplete-beta/000176","op":"regularizedIncompleteBeta","args":[0.801225910595842,15,0.5],"expect":{"ok":true,"value":0.010544298668414035}}
+{"id":"statistics/incomplete-beta/000177","op":"regularizedIncompleteBeta","args":[0.9999878889645367,0.2,1.528927956925864],"expect":{"ok":true,"value":0.9999999955409332}}
+{"id":"statistics/incomplete-beta/000178","op":"regularizedIncompleteBeta","args":[0.9992187131327883,50000,0.5],"expect":{"ok":true,"value":9.50795481051903e-19}}
+{"id":"statistics/incomplete-beta/000179","op":"regularizedIncompleteBeta","args":[1.1,73.97294528306746,1142.9278541850304],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Invalid parameters for regularized incomplete beta.","details":{"x":1.1,"a":73.97294528306746,"b":1142.9278541850304}}}}
+{"id":"statistics/incomplete-beta/000180","op":"regularizedIncompleteBeta","args":[0.999999,0.19103899601318444,5.165537027165397],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000181","op":"regularizedIncompleteBeta","args":[0.08292056166493134,20,5.434249637025078],"expect":{"ok":true,"value":3.575506654054667e-18}}
+{"id":"statistics/incomplete-beta/000182","op":"regularizedIncompleteBeta","args":[4.404218776028525e-247,0.11919686915589693,0.3457742154362851],"expect":{"ok":true,"value":3.377865254251098e-30}}
+{"id":"statistics/incomplete-beta/000183","op":"regularizedIncompleteBeta","args":[0.23941300701461074,2.5,0.5],"expect":{"ok":true,"value":0.010472977966799411}}
+{"id":"statistics/incomplete-beta/000184","op":"regularizedIncompleteBeta","args":[1,9826.4005082082],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"b","value":"undefined"}}}}
+{"id":"statistics/incomplete-beta/000185","op":"regularizedIncompleteBeta","args":[0.34871661958278244,0.2,1.1],"expect":{"ok":true,"value":0.8269163631048994}}
+{"id":"statistics/incomplete-beta/000186","op":"regularizedIncompleteBeta","args":[0.9977796960113114,50000,0.5],"expect":{"ok":true,"value":2.8834380144370983e-50}}
+{"id":"statistics/incomplete-beta/000187","op":"regularizedIncompleteBeta","args":[0.9983032785558787,5000,0.5],"expect":{"ok":true,"value":0.000037760213930163905}}
+{"id":"statistics/incomplete-beta/000188","op":"regularizedIncompleteBeta","args":[0.011425560225664835,1.5,0.5],"expect":{"ok":true,"value":0.0005201161507637394}}
+{"id":"statistics/incomplete-beta/000189","op":"regularizedIncompleteBeta","args":[0.14995097537757807,1.6,0.02603411657991243],"expect":{"ok":true,"value":0.0008759323997003166}}
+{"id":"statistics/incomplete-beta/000190","op":"regularizedIncompleteBeta","args":[0.16086772707292163,2.4911249795835304,2.9],"expect":{"ok":true,"value":0.06126374144590291}}
+{"id":"statistics/incomplete-beta/000191","op":"regularizedIncompleteBeta","args":[0.03505782269076019,1606.1679474474147,45],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000192","op":"regularizedIncompleteBeta","args":[0.7773322595164949,500,0.5],"expect":{"ok":true,"value":1.071145294973195e-56}}
+{"id":"statistics/incomplete-beta/000193","op":"regularizedIncompleteBeta","args":[0.9694352387885898,5000,0.5],"expect":{"ok":true,"value":1.7863363536266163e-69}}
+{"id":"statistics/incomplete-beta/000194","op":"regularizedIncompleteBeta","args":[5e-324,103.43434331241276,0.5],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000195","op":"regularizedIncompleteBeta","args":[0.22714939714678944,1.5,0.5],"expect":{"ok":true,"value":0.04952609923960146}}
+{"id":"statistics/incomplete-beta/000196","op":"regularizedIncompleteBeta","args":[0.9992002959969791,49999.5,0.5],"expect":{"ok":true,"value":3.7418361726223335e-19}}
+{"id":"statistics/incomplete-beta/000197","op":"regularizedIncompleteBeta","args":[0.9903664907390832,5000,0.5],"expect":{"ok":true,"value":7.680150803683352e-23}}
+{"id":"statistics/incomplete-beta/000198","op":"regularizedIncompleteBeta","args":[0.21869906742680945,0.4,520.9673765164173],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000199","op":"regularizedIncompleteBeta","args":[0.7632164473449949,49999.5,22.065283322986645],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000200","op":"regularizedIncompleteBeta","args":[0.9999999999999999,1.2,418.9053121418049],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000201","op":"regularizedIncompleteBeta","args":[0,250138.96992956862,119.71395529964508],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000202","op":"regularizedIncompleteBeta","args":[0.6491049633568523,7089.669157706984,1.3],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000203","op":"regularizedIncompleteBeta","args":[0.999999,3586.6378411231535,1147.3813017563273,1],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000204","op":"regularizedIncompleteBeta","args":[0.475,0.02198058604403106,0.8],"expect":{"ok":true,"value":0.9779467258245558}}
+{"id":"statistics/incomplete-beta/000205","op":"regularizedIncompleteBeta","args":[0.9999999999999996,92,20],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000206","op":"regularizedIncompleteBeta","args":[0.35,0.21773307515316523,96],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000207","op":"regularizedIncompleteBeta","args":[0.7594567412913694,1,2510.7367697795416],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000208","op":"regularizedIncompleteBeta","args":[0.7055066228082675,125963.3479965603,2.5],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000209","op":"regularizedIncompleteBeta","args":[0.012047247625173663,1.5,0.5],"expect":{"ok":true,"value":0.0005632453032881662}}
+{"id":"statistics/incomplete-beta/000210","op":"regularizedIncompleteBeta","args":[0.33622118166023085,49999.5,338.67425547733626],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000211","op":"regularizedIncompleteBeta","args":[0,2478.009452892846,3],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000212","op":"regularizedIncompleteBeta","args":[5.821710519760345e-107,833.1545572343584,830.9141913853465],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000213","op":"regularizedIncompleteBeta","args":[0.9999999958533514,98,1.4128769223847715],"expect":{"ok":true,"value":0.9999999992524623}}
+{"id":"statistics/incomplete-beta/000214","op":"regularizedIncompleteBeta","args":[0.375,2632784.7580195838,0.7],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000215","op":"regularizedIncompleteBeta","args":[0.275,1.1,2.5],"expect":{"ok":true,"value":0.5129987083893696}}
+{"id":"statistics/incomplete-beta/000216","op":"regularizedIncompleteBeta","args":[0.996441263218798,49999.5,0.5],"expect":{"ok":true,"value":1.6257025675991407e-79}}
+{"id":"statistics/incomplete-beta/000217","op":"regularizedIncompleteBeta","args":[0.15,0.1,0],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Invalid parameters for regularized incomplete beta.","details":{"x":0.15,"a":0.1,"b":0}}}}
+{"id":"statistics/incomplete-beta/000218","op":"regularizedIncompleteBeta","args":[0.9781145514139914,5000,0.5],"expect":{"ok":true,"value":4.770148307846759e-50}}
+{"id":"statistics/incomplete-beta/000219","op":"regularizedIncompleteBeta","args":[0.999999,3],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"b","value":"undefined"}}}}
+{"id":"statistics/incomplete-beta/000220","op":"regularizedIncompleteBeta","args":[0.6162328941961568,50,0.5],"expect":{"ok":true,"value":3.885729146466563e-12}}
+{"id":"statistics/incomplete-beta/000221","op":"regularizedIncompleteBeta","args":[0.017714773809212703,2.5,0.5],"expect":{"ok":true,"value":0.000014272019692291405}}
+{"id":"statistics/incomplete-beta/000222","op":"regularizedIncompleteBeta","args":[1e-300,5e-324,-0.5],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Invalid parameters for regularized incomplete beta.","details":{"x":1e-300,"a":5e-324,"b":-0.5}}}}
+{"id":"statistics/incomplete-beta/000223","op":"regularizedIncompleteBeta","args":[5e-324,5,0.10812288324656366],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000224","op":"regularizedIncompleteBeta","args":[0.08012576686052997,1,0.0455191962512232],"expect":{"ok":true,"value":0.0037944695993851274}}
+{"id":"statistics/incomplete-beta/000225","op":"regularizedIncompleteBeta","args":[4.819393044794104e-205,85.39217097352801,75.1026704930251],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000226","op":"regularizedIncompleteBeta","args":[0.7296289783943527,0.011406623902472534,0.9391052287234645],"expect":{"ok":true,"value":0.9958856597540945}}
+{"id":"statistics/incomplete-beta/000227","op":"regularizedIncompleteBeta","args":[0.9999999999961142,1.8,2.1],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000228","op":"regularizedIncompleteBeta","args":[0.06284394483432654,613.5552354019622,0.19417751320790927],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000229","op":"regularizedIncompleteBeta","args":[0.968140747929196,0.04082535589837361,4.337181353602342],"expect":{"ok":true,"value":0.9999999966383158}}
+{"id":"statistics/incomplete-beta/000230","op":"regularizedIncompleteBeta","args":[1e-10,0.5,1462.262823456887],"expect":{"ok":true,"value":0.00043145015791030527}}
+{"id":"statistics/incomplete-beta/000231","op":"regularizedIncompleteBeta","args":[0.3376986572414715,0.016677192596260482,4342.079571982977],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000232","op":"regularizedIncompleteBeta","args":[{"$js":"Infinity"},3,28.726288343955876],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"x","value":"Infinity"}}}}
+{"id":"statistics/incomplete-beta/000233","op":"regularizedIncompleteBeta","args":[0.0651824558097358,0.5,0.5],"expect":{"ok":true,"value":0.1643540995937997}}
+{"id":"statistics/incomplete-beta/000234","op":"regularizedIncompleteBeta","args":[0.975,12.53354022417633,3.8],"expect":{"ok":true,"value":0.9991986077072332}}
+{"id":"statistics/incomplete-beta/000235","op":"regularizedIncompleteBeta","args":[0.425,0.1590179117551196,133155.1819686566],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000236","op":"regularizedIncompleteBeta","args":[5e-324,23,150.91119185581326],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000237","op":"regularizedIncompleteBeta","args":[1,49999.5,0.4],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000238","op":"regularizedIncompleteBeta","args":[0.002758543409820039,0.5,0.5],"expect":{"ok":true,"value":0.03345183196540128}}
+{"id":"statistics/incomplete-beta/000239","op":"regularizedIncompleteBeta","args":[0.0627260343397213,2.5,0.5],"expect":{"ok":true,"value":0.0003423606503226501}}
+{"id":"statistics/incomplete-beta/000240","op":"regularizedIncompleteBeta","args":[0.999999,2.8,1.5],"expect":{"ok":true,"value":0.9999999960265518}}
+{"id":"statistics/incomplete-beta/000241","op":"regularizedIncompleteBeta","args":[1.8167062587161964e-36,90.99484328520961,643.4594183916905],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000242","op":"regularizedIncompleteBeta","args":[1,340.59111870220534,2.1488653832458553],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000243","op":"regularizedIncompleteBeta","args":[0.6,108.91647207322303,79.17041526825595],"expect":{"ok":true,"value":0.7175568726097565}}
+{"id":"statistics/incomplete-beta/000244","op":"regularizedIncompleteBeta","args":[0.02222268307982994,1,0.5],"expect":{"ok":true,"value":0.011173768086540888}}
+{"id":"statistics/incomplete-beta/000245","op":"regularizedIncompleteBeta","args":[0.3,27,0.7],"expect":{"ok":true,"value":2.412103469414119e-15}}
+{"id":"statistics/incomplete-beta/000246","op":"regularizedIncompleteBeta","args":[0.85,0.030740438255057553,49999.5],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000247","op":"regularizedIncompleteBeta","args":[0.9999999999993648,0.038958227283365156,null],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"b","value":"null"}}}}
+{"id":"statistics/incomplete-beta/000248","op":"regularizedIncompleteBeta","args":[0.575,4,20],"expect":{"ok":true,"value":0.9999861496122503}}
+{"id":"statistics/incomplete-beta/000249","op":"regularizedIncompleteBeta","args":[2.1139290715539887e-234,44.70462189066861,1.5],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000250","op":"regularizedIncompleteBeta","args":[0.9969964248264258,10,{"$js":"undefined"}],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"b","value":"undefined"}}}}
+{"id":"statistics/incomplete-beta/000251","op":"regularizedIncompleteBeta","args":[1e-300,668.3464458938622,60.895158451794295],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000252","op":"regularizedIncompleteBeta","args":[0.9981851716723941,5000,0.5],"expect":{"ok":true,"value":0.000020268853293590005}}
+{"id":"statistics/incomplete-beta/000253","op":"regularizedIncompleteBeta","args":[5.264835374286588e-24,183.89633028428858,876.8785262121033],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000254","op":"regularizedIncompleteBeta","args":[5e-324,5.653217307434004,1000000000000000],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000255","op":"regularizedIncompleteBeta","args":[0.7758187304679621,{"$js":"-0"},"1"],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"b","value":"string"}}}}
+{"id":"statistics/incomplete-beta/000256","op":"regularizedIncompleteBeta","args":[0.95,3.2,0.5910674685192714],"expect":{"ok":true,"value":0.6492583334362453}}
+{"id":"statistics/incomplete-beta/000257","op":"regularizedIncompleteBeta","args":[0.39493480587431873,3160.523908558566,6263.323759158141],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000258","op":"regularizedIncompleteBeta","args":[1.3850452515536563e-216,0.19421935610055474,16],"expect":{"ok":true,"value":2.208833194106335e-42}}
+{"id":"statistics/incomplete-beta/000259","op":"regularizedIncompleteBeta","args":[0.4425936275211656,95,1e+300],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Incomplete beta continued fraction did not converge for these parameters.","details":{"x":0.5574063724788344,"a":1e+300,"b":95,"maxIterations":10000,"suggestedRemediation":"Use parameters within a smaller operational range or validate this calculation with a domain-specific numerical method."}}}}
+{"id":"statistics/incomplete-beta/000260","op":"regularizedIncompleteBeta","args":[0.9999999999999994,1,10000000000],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000261","op":"regularizedIncompleteBeta","args":[0,3930.1108647243636,0.5],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000262","op":"regularizedIncompleteBeta","args":[0.830856403822027,500,0.5],"expect":{"ok":true,"value":3.536599216999762e-42}}
+{"id":"statistics/incomplete-beta/000263","op":"regularizedIncompleteBeta","args":[0.15,0.013333821360271727,1],"expect":{"ok":true,"value":0.9750214005165097}}
+{"id":"statistics/incomplete-beta/000264","op":"regularizedIncompleteBeta","args":[0.06391989524074759,2.5,0.5],"expect":{"ok":true,"value":0.0003590456042419364}}
+{"id":"statistics/incomplete-beta/000265","op":"regularizedIncompleteBeta","args":[0.9812167669891779,5000,0.5],"expect":{"ok":true,"value":3.869088500227197e-43}}
+{"id":"statistics/incomplete-beta/000266","op":"regularizedIncompleteBeta","args":[1.431342947144886e-50,1759.702037267848,35],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000267","op":"regularizedIncompleteBeta","args":[{"$js":"-Infinity"},82,0.03446384236229109],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"x","value":"-Infinity"}}}}
+{"id":"statistics/incomplete-beta/000268","op":"regularizedIncompleteBeta","args":[0.9999999997598932,2066200.9432609247,0.042124938404102134],"expect":{"ok":true,"value":0.2574402112739157}}
+{"id":"statistics/incomplete-beta/000269","op":"regularizedIncompleteBeta","args":[0.9999999999999123,55,40179.12564421846],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000270","op":"regularizedIncompleteBeta","args":[0.8,5e-324],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"b","value":"undefined"}}}}
+{"id":"statistics/incomplete-beta/000271","op":"regularizedIncompleteBeta","args":[0.02329796660582782,1,0.5],"expect":{"ok":true,"value":0.011717634785395881}}
+{"id":"statistics/incomplete-beta/000272","op":"regularizedIncompleteBeta","args":[0.4776022194579872,0.03963032327987097,1.1],"expect":{"ok":true,"value":0.9748780159724171}}
+{"id":"statistics/incomplete-beta/000273","op":"regularizedIncompleteBeta","args":[0.06774336732811204,6136.1844606271225,39],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000274","op":"regularizedIncompleteBeta","args":[0.225,1e+300,{"$js":"-0"}],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Invalid parameters for regularized incomplete beta.","details":{"x":0.225,"a":1e+300,"b":0}}}}
+{"id":"statistics/incomplete-beta/000275","op":"regularizedIncompleteBeta","args":[0.9999999978345137,2268.67686811667,"1"],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"b","value":"string"}}}}
+{"id":"statistics/incomplete-beta/000276","op":"regularizedIncompleteBeta","args":[1.691109417036865e-163,690.1212608328358,0.8],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000277","op":"regularizedIncompleteBeta","args":[0.7707501321547595,{"$js":"NaN"},8964.790688056823],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"a","value":"NaN"}}}}
+{"id":"statistics/incomplete-beta/000278","op":"regularizedIncompleteBeta","args":[0.9999999991798723,2.7,85.3164029591128],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000279","op":"regularizedIncompleteBeta","args":[4.078631761305117e-141,0.4],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"b","value":"undefined"}}}}
+{"id":"statistics/incomplete-beta/000280","op":"regularizedIncompleteBeta","args":[0.6,28.592836363940126,0.046613352537694795],"expect":{"ok":true,"value":2.028483976508943e-9}}
+{"id":"statistics/incomplete-beta/000281","op":"regularizedIncompleteBeta","args":[0.075,3.6,2],"expect":{"ok":true,"value":0.00038610768389252183}}
+{"id":"statistics/incomplete-beta/000282","op":"regularizedIncompleteBeta","args":[0.7859407266900216,2.6729377318373175,17],"expect":{"ok":true,"value":0.9999999997552225}}
+{"id":"statistics/incomplete-beta/000283","op":"regularizedIncompleteBeta","args":[1.1557473786660978e-172,1.6],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"b","value":"undefined"}}}}
+{"id":"statistics/incomplete-beta/000284","op":"regularizedIncompleteBeta","args":[0.6384455182483415,2.9,4],"expect":{"ok":true,"value":0.8775914259867684}}
+{"id":"statistics/incomplete-beta/000285","op":"regularizedIncompleteBeta","args":[1,3796.854351324,{"$js":"undefined"}],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"b","value":"undefined"}}}}
+{"id":"statistics/incomplete-beta/000286","op":"regularizedIncompleteBeta","args":[{"$js":"-Infinity"},3.1,0.7],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"x","value":"-Infinity"}}}}
+{"id":"statistics/incomplete-beta/000287","op":"regularizedIncompleteBeta","args":[0.9979697135235982,5000,0.5],"expect":{"ok":true,"value":0.0000065427109109272}}
+{"id":"statistics/incomplete-beta/000288","op":"regularizedIncompleteBeta","args":[0.9999999989059629,83.10422513468622],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"b","value":"undefined"}}}}
+{"id":"statistics/incomplete-beta/000289","op":"regularizedIncompleteBeta","args":[0.2831069615878841,2.5,0.5],"expect":{"ok":true,"value":0.016244614892109394}}
+{"id":"statistics/incomplete-beta/000290","op":"regularizedIncompleteBeta","args":[0.010277627703057025,1,0.5],"expect":{"ok":true,"value":0.005152085845809821}}
+{"id":"statistics/incomplete-beta/000291","op":"regularizedIncompleteBeta","args":[0.5,1,2],"expect":{"ok":true,"value":0.7499999999999996}}
+{"id":"statistics/incomplete-beta/000292","op":"regularizedIncompleteBeta","args":[0.4714132243359854,2.2,948928.1003371575],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000293","op":"regularizedIncompleteBeta","args":[0.975,2.1512100550457514,2.8],"expect":{"ok":true,"value":0.999858446310856}}
+{"id":"statistics/incomplete-beta/000294","op":"regularizedIncompleteBeta","args":[0.997060275245848,50000,0.5],"expect":{"ok":true,"value":5.457573561484208e-66}}
+{"id":"statistics/incomplete-beta/000295","op":"regularizedIncompleteBeta","args":[0.7,3.51825287257809,0.44633141827306727],"expect":{"ok":true,"value":0.10999741373392811}}
+{"id":"statistics/incomplete-beta/000296","op":"regularizedIncompleteBeta","args":[0.9999999999999999,0,2],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Invalid parameters for regularized incomplete beta.","details":{"x":0.9999999999999999,"a":0,"b":2}}}}
+{"id":"statistics/incomplete-beta/000297","op":"regularizedIncompleteBeta","args":[0.22505472645360194,5,0.5],"expect":{"ok":true,"value":0.0001577179711377453}}
+{"id":"statistics/incomplete-beta/000298","op":"regularizedIncompleteBeta","args":[0.3474222773578005,26.594289396810495,0.1],"expect":{"ok":true,"value":4.869998752548053e-15}}
+{"id":"statistics/incomplete-beta/000299","op":"regularizedIncompleteBeta","args":[0.9999999999999999,546.0437110987423,0.8428423616882876],"expect":{"ok":true,"value":0.9999999999923251}}
+{"id":"statistics/incomplete-beta/000300","op":"regularizedIncompleteBeta","args":[0.01706865903412567,1,0.5],"expect":{"ok":true,"value":0.00857106106091784}}
+{"id":"statistics/incomplete-beta/000301","op":"regularizedIncompleteBeta","args":[0.10061814084686758,1.5,0.5],"expect":{"ok":true,"value":0.013978231628957095}}
+{"id":"statistics/incomplete-beta/000302","op":"regularizedIncompleteBeta","args":[0,843.9350968947216,13.406535278083362],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000303","op":"regularizedIncompleteBeta","args":[0.011072141016367824,1,0.5],"expect":{"ok":true,"value":0.005551479973129956}}
+{"id":"statistics/incomplete-beta/000304","op":"regularizedIncompleteBeta","args":[0.9059916710148187,85,253835.98008930532],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000305","op":"regularizedIncompleteBeta","args":[0.010849451394511765,0.5,0.5],"expect":{"ok":true,"value":0.06643125614815956}}
+{"id":"statistics/incomplete-beta/000306","op":"regularizedIncompleteBeta","args":[0.000001,66,89.86786825080037],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000307","op":"regularizedIncompleteBeta","args":[0.07415725550662655,49999.5,{"$js":"Infinity"}],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"b","value":"Infinity"}}}}
+{"id":"statistics/incomplete-beta/000308","op":"regularizedIncompleteBeta","args":[0.9998293168762649,49999.5,0.5],"expect":{"ok":true,"value":0.00003603617751282244}}
+{"id":"statistics/incomplete-beta/000309","op":"regularizedIncompleteBeta","args":[0.75,87,9.973753915730292],"expect":{"ok":true,"value":0.00009198030787788395}}
+{"id":"statistics/incomplete-beta/000310","op":"regularizedIncompleteBeta","args":[6.351697730743363e-227,0.10135847634101992,0.015365209172518683],"expect":{"ok":true,"value":1.5610299538244579e-24}}
+{"id":"statistics/incomplete-beta/000311","op":"regularizedIncompleteBeta","args":[0.34787575306270213,1.4677098469666454,1],"expect":{"ok":true,"value":0.21229693457376686}}
+{"id":"statistics/incomplete-beta/000312","op":"regularizedIncompleteBeta","args":[0.9999999395096754,37545.41251080836,3.6],"expect":{"ok":true,"value":0.9999999999773401}}
+{"id":"statistics/incomplete-beta/000313","op":"regularizedIncompleteBeta","args":[0.925,534169.1093494408,8.047015630718915],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000314","op":"regularizedIncompleteBeta","args":[{"$js":"-Infinity"},2.5,293.28836522583515],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"x","value":"-Infinity"}}}}
+{"id":"statistics/incomplete-beta/000315","op":"regularizedIncompleteBeta","args":[0.3263117699132937,24.772472539064793,2.8],"expect":{"ok":true,"value":9.659909200312261e-11}}
+{"id":"statistics/incomplete-beta/000316","op":"regularizedIncompleteBeta","args":[0.5,0.017619328948478764,1e+300],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Incomplete beta continued fraction did not converge for these parameters.","details":{"x":0.5,"a":1e+300,"b":0.017619328948478764,"maxIterations":10000,"suggestedRemediation":"Use parameters within a smaller operational range or validate this calculation with a domain-specific numerical method."}}}}
+{"id":"statistics/incomplete-beta/000317","op":"regularizedIncompleteBeta","args":[0.1308993096717091,15,0.5],"expect":{"ok":true,"value":8.755160104823745e-15}}
+{"id":"statistics/incomplete-beta/000318","op":"regularizedIncompleteBeta","args":[1e-10,{"$js":"undefined"},67742.59614680803],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"a","value":"undefined"}}}}
+{"id":"statistics/incomplete-beta/000319","op":"regularizedIncompleteBeta","args":[0.13500001637402162,15,0.5],"expect":{"ok":true,"value":1.3936882352455692e-14}}
+{"id":"statistics/incomplete-beta/000320","op":"regularizedIncompleteBeta","args":[0.019650553157598952,0.5,0.5],"expect":{"ok":true,"value":0.08953652362685913}}
+{"id":"statistics/incomplete-beta/000321","op":"regularizedIncompleteBeta","args":[0.9989691680513364,50000,0.5],"expect":{"ok":true,"value":3.129373033643705e-24}}
+{"id":"statistics/incomplete-beta/000322","op":"regularizedIncompleteBeta","args":[0.325,1395.946275533714,1.2],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000323","op":"regularizedIncompleteBeta","args":[0.9999999999956888,1481.6325218814052,9693.003682475493],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000324","op":"regularizedIncompleteBeta","args":[0.9425792687027533,2.086822148657987,1.5],"expect":{"ok":true,"value":0.9649124706499017}}
+{"id":"statistics/incomplete-beta/000325","op":"regularizedIncompleteBeta","args":[0.025971472290529814,5,0.5],"expect":{"ok":true,"value":2.939930072810456e-9}}
+{"id":"statistics/incomplete-beta/000326","op":"regularizedIncompleteBeta","args":[1,-1],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"b","value":"undefined"}}}}
+{"id":"statistics/incomplete-beta/000327","op":"regularizedIncompleteBeta","args":[0.6799419150268167,19326.083539416737,191.13872234890667],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000328","op":"regularizedIncompleteBeta","args":[0.582689631670807,280.3331035026365,10],"expect":{"ok":true,"value":2.434586244281763e-53}}
+{"id":"statistics/incomplete-beta/000329","op":"regularizedIncompleteBeta","args":[0.8230755699364725,693.5967782274141,10],"expect":{"ok":true,"value":4.4095982390384465e-46}}
+{"id":"statistics/incomplete-beta/000330","op":"regularizedIncompleteBeta","args":[0.9687957791167698,5000,0.5],"expect":{"ok":true,"value":6.526415228736118e-71}}
+{"id":"statistics/incomplete-beta/000331","op":"regularizedIncompleteBeta","args":[0.9999999999485013,32,0.38993226764673566],"expect":{"ok":true,"value":0.9995780664458257}}
+{"id":"statistics/incomplete-beta/000332","op":"regularizedIncompleteBeta","args":[0.8469425199513447,5],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"b","value":"undefined"}}}}
+{"id":"statistics/incomplete-beta/000333","op":"regularizedIncompleteBeta","args":[0.014743446630065596,1,0.5],"expect":{"ok":true,"value":0.0073990966305065966}}
+{"id":"statistics/incomplete-beta/000334","op":"regularizedIncompleteBeta","args":[0.05164054988046832,5,0.5],"expect":{"ok":true,"value":9.238807408451771e-8}}
+{"id":"statistics/incomplete-beta/000335","op":"regularizedIncompleteBeta","args":[0.775,1e-300,1134760.6798443554],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000336","op":"regularizedIncompleteBeta","args":[0.14597735127522224,5,0.5],"expect":{"ok":true,"value":0.000017409285873900133}}
+{"id":"statistics/incomplete-beta/000337","op":"regularizedIncompleteBeta","args":[0.8490559693379685,1276461.9699227961,3.1],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000338","op":"regularizedIncompleteBeta","args":[0.7,26,0.11863216568457323],"expect":{"ok":true,"value":0.0000017978917933816186}}
+{"id":"statistics/incomplete-beta/000339","op":"regularizedIncompleteBeta","args":[0.004991504990724679,1,0.5],"expect":{"ok":true,"value":0.00249887468270227}}
+{"id":"statistics/incomplete-beta/000340","op":"regularizedIncompleteBeta","args":[0.9061172395262925,731270.2208353238,1000000000000000],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000341","op":"regularizedIncompleteBeta","args":[0.9747171011526432,5000,0.5],"expect":{"ok":true,"value":1.2353390992722432e-57}}
+{"id":"statistics/incomplete-beta/000342","op":"regularizedIncompleteBeta","args":[0.9982484772734888,49999.5,0.5],"expect":{"ok":true,"value":5.140351612465028e-40}}
+{"id":"statistics/incomplete-beta/000343","op":"regularizedIncompleteBeta","args":[0.25,0.011886332771489648,1.1651289184684446],"expect":{"ok":true,"value":0.9859742245600845}}
+{"id":"statistics/incomplete-beta/000344","op":"regularizedIncompleteBeta","args":[0.7692993074301859,500,0.5],"expect":{"ok":true,"value":5.841767341397329e-59}}
+{"id":"statistics/incomplete-beta/000345","op":"regularizedIncompleteBeta","args":[0.03908603507927807,5,0.5],"expect":{"ok":true,"value":2.282467079101217e-8}}
+{"id":"statistics/incomplete-beta/000346","op":"regularizedIncompleteBeta","args":[{"$js":"undefined"},5,46.72310942343938],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"x","value":"undefined"}}}}
+{"id":"statistics/incomplete-beta/000347","op":"regularizedIncompleteBeta","args":[0.9974650047919279,50000,0.5],"expect":{"ok":true,"value":3.816337937461458e-57}}
+{"id":"statistics/incomplete-beta/000348","op":"regularizedIncompleteBeta","args":[null,10,1000000000000000],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"x","value":"null"}}}}
+{"id":"statistics/incomplete-beta/000349","op":"regularizedIncompleteBeta","args":[0.23001649756507003,622651.4198617875,18.41573195962054],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000350","op":"regularizedIncompleteBeta","args":[0.9981998470371944,49999.5,0.5],"expect":{"ok":true,"value":4.4386509308324055e-41}}
+{"id":"statistics/incomplete-beta/000351","op":"regularizedIncompleteBeta","args":[0,0.01355153181498509,56],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000352","op":"regularizedIncompleteBeta","args":[0.028280060164047358,1,0.5],"expect":{"ok":true,"value":0.014241439379828363}}
+{"id":"statistics/incomplete-beta/000353","op":"regularizedIncompleteBeta","args":[1e-10,1.4,0.5],"expect":{"ok":true,"value":4.368311507531606e-15}}
+{"id":"statistics/incomplete-beta/000354","op":"regularizedIncompleteBeta","args":[0.7,0.1,3.833103227112204],"expect":{"ok":true,"value":0.9996067385424425}}
+{"id":"statistics/incomplete-beta/000355","op":"regularizedIncompleteBeta","args":[0.275,2,1.7252237123544367],"expect":{"ok":true,"value":0.15340071612266395}}
+{"id":"statistics/incomplete-beta/000356","op":"regularizedIncompleteBeta","args":[{"$js":"-Infinity"},null,"1"],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"x","value":"-Infinity"}}}}
+{"id":"statistics/incomplete-beta/000357","op":"regularizedIncompleteBeta","args":[0,{"$js":"-0"},10],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Invalid parameters for regularized incomplete beta.","details":{"x":0,"a":0,"b":10}}}}
+{"id":"statistics/incomplete-beta/000358","op":"regularizedIncompleteBeta","args":[1.151890687596286e-210,2897801.8526288583,0.018837274275908568],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000359","op":"regularizedIncompleteBeta","args":[0.000001,582.0749841599377,7620.893826152291],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000360","op":"regularizedIncompleteBeta","args":[0.9999999999999999,0.041105403072144164,30],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000361","op":"regularizedIncompleteBeta","args":[4.271647583870322e-28,81,90],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000362","op":"regularizedIncompleteBeta","args":[0.999999,0.013431837474668997,3.9],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000363","op":"regularizedIncompleteBeta","args":[0.8864131099815609,1.5,10615.704798069182],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000364","op":"regularizedIncompleteBeta","args":[0.29114904857861,50,0.5],"expect":{"ok":true,"value":1.5122155689121772e-28}}
+{"id":"statistics/incomplete-beta/000365","op":"regularizedIncompleteBeta","args":[0.325,622655.9304935473,2301696.570863126],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000366","op":"regularizedIncompleteBeta","args":[5e-324,5.054642910935455,6160.617894275597],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000367","op":"regularizedIncompleteBeta","args":[0,196.60769200677117,{"$js":"Infinity"}],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"b","value":"Infinity"}}}}
+{"id":"statistics/incomplete-beta/000368","op":"regularizedIncompleteBeta","args":[0.9999999958258449,55,117509.2726248956],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000369","op":"regularizedIncompleteBeta","args":[0.999999,337.56558623630485,1e+300],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Incomplete beta continued fraction did not converge for these parameters.","details":{"x":0.0000010000000000287557,"a":1e+300,"b":337.56558623630485,"maxIterations":10000,"suggestedRemediation":"Use parameters within a smaller operational range or validate this calculation with a domain-specific numerical method."}}}}
+{"id":"statistics/incomplete-beta/000370","op":"regularizedIncompleteBeta","args":[0.125,3.6,62],"expect":{"ok":true,"value":0.9797380964998751}}
+{"id":"statistics/incomplete-beta/000371","op":"regularizedIncompleteBeta","args":[4.812896020808248e-34,10000000000,182.58170510052037],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000372","op":"regularizedIncompleteBeta","args":[0.5201819306338804,1.3,34292.19468010795],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000373","op":"regularizedIncompleteBeta","args":[0.13034316324521505,1.5,0.5],"expect":{"ok":true,"value":0.020812565925243193}}
+{"id":"statistics/incomplete-beta/000374","op":"regularizedIncompleteBeta","args":[0.6,0.8,13045.320156077343],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000375","op":"regularizedIncompleteBeta","args":[0.625,2.9,"1"],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"b","value":"string"}}}}
+{"id":"statistics/incomplete-beta/000376","op":"regularizedIncompleteBeta","args":[1,48.96701851910227,{"$js":"undefined"}],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"b","value":"undefined"}}}}
+{"id":"statistics/incomplete-beta/000377","op":"regularizedIncompleteBeta","args":[0.9465697825998332,0.056733571117024185,0.3806064946570985,1],"expect":{"ok":true,"value":0.9556595679992321}}
+{"id":"statistics/incomplete-beta/000378","op":"regularizedIncompleteBeta","args":[0.9999988928938239,2,1.1],"expect":{"ok":true,"value":0.9999994100336469}}
+{"id":"statistics/incomplete-beta/000379","op":"regularizedIncompleteBeta","args":[1,0.023142136019876865,234.20028855509852],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000380","op":"regularizedIncompleteBeta","args":[4.645004649949276e-180,0.5,{"$js":"Infinity"}],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"b","value":"Infinity"}}}}
+{"id":"statistics/incomplete-beta/000381","op":"regularizedIncompleteBeta","args":[{"$js":"NaN"},0,1138796.2147928723],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Statistic helper input must be a finite number.","details":{"path":"x","value":"NaN"}}}}
+{"id":"statistics/incomplete-beta/000382","op":"regularizedIncompleteBeta","args":[0.10192372127495763,5.965020659629186,7711.291825838603],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000383","op":"regularizedIncompleteBeta","args":[1,60.677577212914905,1022439.1828816528],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000384","op":"regularizedIncompleteBeta","args":[0.005015864865458645,1,0.5],"expect":{"ok":true,"value":0.002511085207188206}}
+{"id":"statistics/incomplete-beta/000385","op":"regularizedIncompleteBeta","args":[0.225,0.3657060685231126,383.50213029637564],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000386","op":"regularizedIncompleteBeta","args":[0.9999999963933931,1.9,113.27532899339118],"expect":{"ok":true,"value":1}}
+{"id":"statistics/incomplete-beta/000387","op":"regularizedIncompleteBeta","args":[0.7205120693542125,2,4.8939031968945645],"expect":{"ok":true,"value":0.9911635034695107}}
+{"id":"statistics/incomplete-beta/000388","op":"regularizedIncompleteBeta","args":[0.9999971066393549,49999.5,0.5],"expect":{"ok":true,"value":0.5906488268542355}}
+{"id":"statistics/incomplete-beta/000389","op":"regularizedIncompleteBeta","args":[0.061056064360808675,1,0.5],"expect":{"ok":true,"value":0.031008805179741965}}
+{"id":"statistics/incomplete-beta/000390","op":"regularizedIncompleteBeta","args":[0.007342793666759141,0.5,0.5],"expect":{"ok":true,"value":0.05461899580892133}}
+{"id":"statistics/incomplete-beta/000391","op":"regularizedIncompleteBeta","args":[0.9999999999840143,1.7,1.4841047959548714],"expect":{"ok":true,"value":0.9999999999999998}}
+{"id":"statistics/incomplete-beta/000392","op":"regularizedIncompleteBeta","args":[0.43914640507398284,1.5,16.161953740163913],"expect":{"ok":true,"value":0.999721924137737}}
+{"id":"statistics/incomplete-beta/000393","op":"regularizedIncompleteBeta","args":[9.480711732295769e-291,2.274282920391175,170.9762983821881],"expect":{"ok":true,"value":0}}
+{"id":"statistics/incomplete-beta/000394","op":"regularizedIncompleteBeta","args":[0.9969926214550862,50000,0.5],"expect":{"ok":true,"value":1.813956002774652e-67}}
+{"id":"statistics/incomplete-beta/000395","op":"regularizedIncompleteBeta","args":[0.8425323568268871,0.5,0.5],"expect":{"ok":true,"value":0.7402260929072814}}
+{"id":"statistics/incomplete-beta/000396","op":"regularizedIncompleteBeta","args":[0.8494933527028469,500,0.5],"expect":{"ok":true,"value":2.4582902964705457e-37}}
+{"id":"statistics/incomplete-beta/000397","op":"regularizedIncompleteBeta","args":[0.9985834209944177,50000,0.5],"expect":{"ok":true,"value":1.0986998235969653e-32}}
+{"id":"statistics/incomplete-beta/000398","op":"regularizedIncompleteBeta","args":[0.6861829254521679,50,0.5],"expect":{"ok":true,"value":9.239437765906806e-10}}
+{"id":"statistics/incomplete-beta/000399","op":"regularizedIncompleteBeta","args":[1,36252.54032301035,3.2],"expect":{"ok":true,"value":1}}

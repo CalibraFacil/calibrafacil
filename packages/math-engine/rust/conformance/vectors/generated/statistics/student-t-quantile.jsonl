@@ -1,0 +1,400 @@
+{"id":"statistics/student-t-quantile/000000","op":"studentTQuantile","args":[0.05],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"undefined","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000001","op":"studentTQuantile","args":[0.99,20],"expect":{"ok":true,"value":2.5279770027415718}}
+{"id":"statistics/student-t-quantile/000002","op":"studentTQuantile","args":[0.589,0],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"0","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000003","op":"studentTQuantile","args":[0.289,100000],"expect":{"ok":true,"value":-0.5563102881495944}}
+{"id":"statistics/student-t-quantile/000004","op":"studentTQuantile","args":[0.9944556758408849,50],"expect":{"ok":true,"value":2.637934497032376}}
+{"id":"statistics/student-t-quantile/000005","op":"studentTQuantile","args":[0.158,1e-10],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Student t quantile is outside the finite numeric range supported by this API.","details":{"path":"studentTQuantile","p":"0.158","degreesOfFreedom":"1e-10"}}}}
+{"id":"statistics/student-t-quantile/000006","op":"studentTQuantile","args":[0.12967327727548705,4331.68322565226],"expect":{"ok":true,"value":-1.1280848717784375}}
+{"id":"statistics/student-t-quantile/000007","op":"studentTQuantile","args":[0.9869537394196666,15],"expect":{"ok":true,"value":2.468166783634671}}
+{"id":"statistics/student-t-quantile/000008","op":"studentTQuantile","args":[0.9999997410872645,3],"expect":{"ok":true,"value":162.084919478256}}
+{"id":"statistics/student-t-quantile/000009","op":"studentTQuantile","args":[0.975,{"$js":"Infinity"}],"expect":{"ok":true,"value":1.9599639845400547}}
+{"id":"statistics/student-t-quantile/000010","op":"studentTQuantile","args":[{"$js":"-Infinity"},9691.399390295845],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"-Infinity"}}}}
+{"id":"statistics/student-t-quantile/000011","op":"studentTQuantile","args":[0.49999999999999994,{"$js":"Infinity"}],"expect":{"ok":true,"value":-1.3914582139058713e-16}}
+{"id":"statistics/student-t-quantile/000012","op":"studentTQuantile","args":[0.132],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"undefined","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000013","op":"studentTQuantile","args":[{"$js":"undefined"},50],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"undefined"}}}}
+{"id":"statistics/student-t-quantile/000014","op":"studentTQuantile","args":[0.212,50],"expect":{"ok":true,"value":-0.8061046002940984}}
+{"id":"statistics/student-t-quantile/000015","op":"studentTQuantile","args":[0.49999999999999983,136.97950539944392],"expect":{"ok":true,"value":-3.48500011454296e-16}}
+{"id":"statistics/student-t-quantile/000016","op":"studentTQuantile","args":["0.5",529550.7819734677],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"string"}}}}
+{"id":"statistics/student-t-quantile/000017","op":"studentTQuantile","args":[0.95,10161.063221529375],"expect":{"ok":true,"value":1.6450036022929315}}
+{"id":"statistics/student-t-quantile/000018","op":"studentTQuantile","args":[0.32353986766314635,10],"expect":{"ok":true,"value":-0.4719678696271813}}
+{"id":"statistics/student-t-quantile/000019","op":"studentTQuantile","args":[0.68,4492030.009199512],"expect":{"ok":true,"value":0.46769883083759767}}
+{"id":"statistics/student-t-quantile/000020","op":"studentTQuantile","args":[0.025,{"$js":"Infinity"}],"expect":{"ok":true,"value":-1.9599639845400552}}
+{"id":"statistics/student-t-quantile/000021","op":"studentTQuantile","args":[0.4522361513747001,10000],"expect":{"ok":true,"value":-0.12001673428183261}}
+{"id":"statistics/student-t-quantile/000022","op":"studentTQuantile","args":[0.44537629798921596,848.0959437070211],"expect":{"ok":true,"value":-0.1373932256351866}}
+{"id":"statistics/student-t-quantile/000023","op":"studentTQuantile","args":[0.6,3],"expect":{"ok":true,"value":0.2766706623326896}}
+{"id":"statistics/student-t-quantile/000024","op":"studentTQuantile","args":[0.95,6],"expect":{"ok":true,"value":1.943180280515301}}
+{"id":"statistics/student-t-quantile/000025","op":"studentTQuantile","args":[0.9999999999757675,12],"expect":{"ok":true,"value":21.890714343074645}}
+{"id":"statistics/student-t-quantile/000026","op":"studentTQuantile","args":[{"$js":"-0"},2],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"0"}}}}
+{"id":"statistics/student-t-quantile/000027","op":"studentTQuantile","args":[0.765,0.001],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Student t quantile is outside the finite numeric range supported by this API.","details":{"path":"studentTQuantile","p":"0.765","degreesOfFreedom":"0.001"}}}}
+{"id":"statistics/student-t-quantile/000028","op":"studentTQuantile","args":[1e-320,635.1656381447357],"expect":{"ok":true,"value":-75.80228646310924}}
+{"id":"statistics/student-t-quantile/000029","op":"studentTQuantile","args":[0.204,-1],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"-1","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000030","op":"studentTQuantile","args":[0.172,3],"expect":{"ok":true,"value":-1.1208084798981277}}
+{"id":"statistics/student-t-quantile/000031","op":"studentTQuantile","args":[0.9999999994216142,1],"expect":{"ok":true,"value":550341822.2715223}}
+{"id":"statistics/student-t-quantile/000032","op":"studentTQuantile","args":[0.5000000000000001,11,1],"expect":{"ok":true,"value":2.1351003543096293e-16}}
+{"id":"statistics/student-t-quantile/000033","op":"studentTQuantile","args":[0.9999999998426177,1664.196305000617],"expect":{"ok":true,"value":6.329880494517641}}
+{"id":"statistics/student-t-quantile/000034","op":"studentTQuantile","args":[0.975,5],"expect":{"ok":true,"value":2.5705818356363146}}
+{"id":"statistics/student-t-quantile/000035","op":"studentTQuantile","args":[0.9999999999999998,5],"expect":{"ok":true,"value":2119.1735310876456}}
+{"id":"statistics/student-t-quantile/000036","op":"studentTQuantile","args":[0.05,11],"expect":{"ok":true,"value":-1.7958848187040442}}
+{"id":"statistics/student-t-quantile/000037","op":"studentTQuantile","args":[0.998985837781369,123456],"expect":{"ok":true,"value":3.086119090728863}}
+{"id":"statistics/student-t-quantile/000038","op":"studentTQuantile","args":[0.404,0],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"0","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000039","op":"studentTQuantile","args":[0.5000000000000002,14824776.942434426],"expect":{"ok":true,"value":4.870103825303368e-16}}
+{"id":"statistics/student-t-quantile/000040","op":"studentTQuantile","args":[0.5000000000000001,{"$js":"Infinity"}],"expect":{"ok":true,"value":2.7829164278117427e-16}}
+{"id":"statistics/student-t-quantile/000041","op":"studentTQuantile","args":[0.286,true],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"boolean","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000042","op":"studentTQuantile","args":[0.914],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"undefined","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000043","op":"studentTQuantile","args":[0.5000000000000002,3],"expect":{"ok":true,"value":5.286019767586168e-16}}
+{"id":"statistics/student-t-quantile/000044","op":"studentTQuantile","args":[0.9990217342620337,{"$js":"Infinity"}],"expect":{"ok":true,"value":3.0967525099109605}}
+{"id":"statistics/student-t-quantile/000045","op":"studentTQuantile","args":[0.5000000000000002,6],"expect":{"ok":true,"value":5.076362500572614e-16}}
+{"id":"statistics/student-t-quantile/000046","op":"studentTQuantile","args":[0.44734198882906373,4],"expect":{"ok":true,"value":-0.1410023649951103}}
+{"id":"statistics/student-t-quantile/000047","op":"studentTQuantile","args":[1.0000000000000002e-300,1],"expect":{"ok":true,"value":-3.183098861837965e+299}}
+{"id":"statistics/student-t-quantile/000048","op":"studentTQuantile","args":[1.0320291598004638e-296,100],"expect":{"ok":true,"value":-8827.974050364119}}
+{"id":"statistics/student-t-quantile/000049","op":"studentTQuantile","args":[0.5601025553822624,32816.67151103392],"expect":{"ok":true,"value":0.15123041352070757}}
+{"id":"statistics/student-t-quantile/000050","op":"studentTQuantile","args":[0.9999999999999987],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"undefined","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000051","op":"studentTQuantile","args":[0.9991529794586834,{"$js":"Infinity"}],"expect":{"ok":true,"value":3.1392098103469195}}
+{"id":"statistics/student-t-quantile/000052","op":"studentTQuantile","args":[8.45534388711328e-114],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"undefined","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000053","op":"studentTQuantile","args":[0.5000000000000002,100000],"expect":{"ok":true,"value":4.87011591845017e-16}}
+{"id":"statistics/student-t-quantile/000054","op":"studentTQuantile","args":[0.3818688980333881,50],"expect":{"ok":true,"value":-0.30222024510433887}}
+{"id":"statistics/student-t-quantile/000055","op":"studentTQuantile","args":[0.557,99999],"expect":{"ok":true,"value":0.1433678012475258}}
+{"id":"statistics/student-t-quantile/000056","op":"studentTQuantile","args":[0.9999999999996438,{"$js":"undefined"}],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"undefined","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000057","op":"studentTQuantile","args":[0.203,1000000000],"expect":{"ok":true,"value":-0.8309533209110158}}
+{"id":"statistics/student-t-quantile/000058","op":"studentTQuantile","args":[1.1628510052320554e-9,99999],"expect":{"ok":true,"value":-5.973799808664232}}
+{"id":"statistics/student-t-quantile/000059","op":"studentTQuantile","args":[0.1,38496270.08868849],"expect":{"ok":true,"value":-1.2815515875359464}}
+{"id":"statistics/student-t-quantile/000060","op":"studentTQuantile","args":[0.5000000000000002,1],"expect":{"ok":true,"value":6.103769871515125e-16}}
+{"id":"statistics/student-t-quantile/000061","op":"studentTQuantile","args":[0.3594107888841894,10000],"expect":{"ok":true,"value":-0.36004434166068605}}
+{"id":"statistics/student-t-quantile/000062","op":"studentTQuantile","args":[0.683,5],"expect":{"ok":true,"value":0.5065671413921764}}
+{"id":"statistics/student-t-quantile/000063","op":"studentTQuantile","args":[0.03789797240162396,100000.5],"expect":{"ok":true,"value":-1.7756361698505703}}
+{"id":"statistics/student-t-quantile/000064","op":"studentTQuantile","args":[0.4999999999999999,6],"expect":{"ok":true,"value":-2.1755839288168253e-16}}
+{"id":"statistics/student-t-quantile/000065","op":"studentTQuantile","args":[0.999999999999958,186.9138688566577],"expect":{"ok":true,"value":8.068474315608302}}
+{"id":"statistics/student-t-quantile/000066","op":"studentTQuantile","args":[0.998038126008023,2],"expect":{"ok":true,"value":15.917265748856309}}
+{"id":"statistics/student-t-quantile/000067","op":"studentTQuantile","args":[0.4999999999999999,"5"],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"string","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000068","op":"studentTQuantile","args":[0.669,11],"expect":{"ok":true,"value":0.4492126495004334}}
+{"id":"statistics/student-t-quantile/000069","op":"studentTQuantile","args":[0.338,10],"expect":{"ok":true,"value":-0.43044688549626753}}
+{"id":"statistics/student-t-quantile/000070","op":"studentTQuantile","args":[0.9999999999983221,true],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"boolean","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000071","op":"studentTQuantile","args":[0.835,{"$js":"Infinity"}],"expect":{"ok":true,"value":0.9741138770593095}}
+{"id":"statistics/student-t-quantile/000072","op":"studentTQuantile","args":[0.024249999999999997,13.994132403268727],"expect":{"ok":true,"value":-2.161219696778224}}
+{"id":"statistics/student-t-quantile/000073","op":"studentTQuantile","args":[null,2920.1025059051717],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"null"}}}}
+{"id":"statistics/student-t-quantile/000074","op":"studentTQuantile","args":[9.55795478662931e-159,123456],"expect":{"ok":true,"value":-26.858719090302387}}
+{"id":"statistics/student-t-quantile/000075","op":"studentTQuantile","args":[5.252419181799499e-129,20],"expect":{"ok":true,"value":-10274139.566777637}}
+{"id":"statistics/student-t-quantile/000076","op":"studentTQuantile","args":[0.9545,12],"expect":{"ok":true,"value":1.8375705022315547}}
+{"id":"statistics/student-t-quantile/000077","op":"studentTQuantile","args":[6.998034490340774e-250,0.01],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Student t quantile is outside the finite numeric range supported by this API.","details":{"path":"studentTQuantile","p":"6.998034490340774e-250","degreesOfFreedom":"0.01"}}}}
+{"id":"statistics/student-t-quantile/000078","op":"studentTQuantile","args":[0.9999999763053449,null],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"null","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000079","op":"studentTQuantile","args":[{"$js":"-0"},20172676.793793604],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"0"}}}}
+{"id":"statistics/student-t-quantile/000080","op":"studentTQuantile","args":[0.5000000000000003,36.649937781930454],"expect":{"ok":true,"value":7.70539560556021e-16}}
+{"id":"statistics/student-t-quantile/000081","op":"studentTQuantile","args":[0.95,12],"expect":{"ok":true,"value":1.782287555649315}}
+{"id":"statistics/student-t-quantile/000082","op":"studentTQuantile","args":[8.305303061351053e-268,1000],"expect":{"ok":true,"value":-48.912736770405346}}
+{"id":"statistics/student-t-quantile/000083","op":"studentTQuantile","args":[0.901,66.91049620963685],"expect":{"ok":true,"value":1.3001805823949457}}
+{"id":"statistics/student-t-quantile/000084","op":"studentTQuantile","args":["0.5",0.42197743399010507],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"string"}}}}
+{"id":"statistics/student-t-quantile/000085","op":"studentTQuantile","args":[5.993936769697479e-156,10000000],"expect":{"ok":true,"value":-26.57911070262869}}
+{"id":"statistics/student-t-quantile/000086","op":"studentTQuantile","args":[0.871,10000000],"expect":{"ok":true,"value":1.1311309652977473}}
+{"id":"statistics/student-t-quantile/000087","op":"studentTQuantile","args":[2.1223368821386405e-232,4],"expect":{"ok":true,"value":-1.09037712871213e+58}}
+{"id":"statistics/student-t-quantile/000088","op":"studentTQuantile","args":[3.0527907431537724e-107,8],"expect":{"ok":true,"value":-45492140718726.05}}
+{"id":"statistics/student-t-quantile/000089","op":"studentTQuantile","args":[0.04220348558946052,100000.5],"expect":{"ok":true,"value":-1.7256862001833402}}
+{"id":"statistics/student-t-quantile/000090","op":"studentTQuantile","args":[0.192,1000000],"expect":{"ok":true,"value":-0.8705502127713471}}
+{"id":"statistics/student-t-quantile/000091","op":"studentTQuantile","args":[0.025,1],"expect":{"ok":true,"value":-12.706204736174705}}
+{"id":"statistics/student-t-quantile/000092","op":"studentTQuantile","args":[0.9999999999999969,1000000000],"expect":{"ok":true,"value":7.7994604313356675}}
+{"id":"statistics/student-t-quantile/000093","op":"studentTQuantile","args":[0.9999999999999946,99999],"expect":{"ok":true,"value":7.729696163403838}}
+{"id":"statistics/student-t-quantile/000094","op":"studentTQuantile","args":[0.13,9],"expect":{"ok":true,"value":-1.2020950894516829}}
+{"id":"statistics/student-t-quantile/000095","op":"studentTQuantile","args":[0.5,1],"expect":{"ok":true,"value":0}}
+{"id":"statistics/student-t-quantile/000096","op":"studentTQuantile","args":[0.025,100002],"expect":{"ok":true,"value":-1.9599877070601541}}
+{"id":"statistics/student-t-quantile/000097","op":"studentTQuantile","args":[0.624,562.0648010098981],"expect":{"ok":true,"value":0.3161579429552081}}
+{"id":"statistics/student-t-quantile/000098","op":"studentTQuantile","args":[0.49999999999999994,8],"expect":{"ok":true,"value":-7.177565525411529e-17}}
+{"id":"statistics/student-t-quantile/000099","op":"studentTQuantile","args":[2.2945444516876866e-40,6],"expect":{"ok":true,"value":-7265456.110227707}}
+{"id":"statistics/student-t-quantile/000100","op":"studentTQuantile","args":[1.0822516938432494e-36,1000000000],"expect":{"ok":true,"value":-12.598042821879293}}
+{"id":"statistics/student-t-quantile/000101","op":"studentTQuantile","args":[0.5,-0.5],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"-0.5","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000102","op":"studentTQuantile","args":[0.9998034306847825,10000],"expect":{"ok":true,"value":3.54584979496328}}
+{"id":"statistics/student-t-quantile/000103","op":"studentTQuantile","args":[0.1,3.6752646354573413],"expect":{"ok":true,"value":-1.5597844348414436}}
+{"id":"statistics/student-t-quantile/000104","op":"studentTQuantile","args":[1,{"$js":"Infinity"}],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"1"}}}}
+{"id":"statistics/student-t-quantile/000105","op":"studentTQuantile","args":[0.0005,0.3588019083255513],"expect":{"ok":true,"value":-77358865.56557988}}
+{"id":"statistics/student-t-quantile/000106","op":"studentTQuantile","args":[0.5000000000000003,5],"expect":{"ok":true,"value":8.042833278693891e-16}}
+{"id":"statistics/student-t-quantile/000107","op":"studentTQuantile","args":[0.40266951974955634,1e-10],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Student t quantile is outside the finite numeric range supported by this API.","details":{"path":"studentTQuantile","p":"0.40266951974955634","degreesOfFreedom":"1e-10"}}}}
+{"id":"statistics/student-t-quantile/000108","op":"studentTQuantile","args":[1,0.10902211900272128],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"1"}}}}
+{"id":"statistics/student-t-quantile/000109","op":"studentTQuantile","args":[4.744782362927843e-16,10],"expect":{"ok":true,"value":-87.32217659410252}}
+{"id":"statistics/student-t-quantile/000110","op":"studentTQuantile","args":[0,0.7473360827911639],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"0"}}}}
+{"id":"statistics/student-t-quantile/000111","op":"studentTQuantile","args":[0.25,20],"expect":{"ok":true,"value":-0.6869544964488034}}
+{"id":"statistics/student-t-quantile/000112","op":"studentTQuantile","args":[0.06978892025847339],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"undefined","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000113","op":"studentTQuantile","args":[0.97575,4],"expect":{"ok":true,"value":2.8062850524548}}
+{"id":"statistics/student-t-quantile/000114","op":"studentTQuantile","args":[0.773,8],"expect":{"ok":true,"value":0.7869330085474534}}
+{"id":"statistics/student-t-quantile/000115","op":"studentTQuantile","args":[1.29183208874755e-100,25493413.386546202],"expect":{"ok":true,"value":-21.261534401766255}}
+{"id":"statistics/student-t-quantile/000116","op":"studentTQuantile","args":[0.072,-1],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"-1","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000117","op":"studentTQuantile","args":["0.5",1e+100],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"string"}}}}
+{"id":"statistics/student-t-quantile/000118","op":"studentTQuantile","args":[0.486,1],"expect":{"ok":true,"value":-0.04401067951982062}}
+{"id":"statistics/student-t-quantile/000119","op":"studentTQuantile","args":[0.852,100000.5],"expect":{"ok":true,"value":1.0450551656064695}}
+{"id":"statistics/student-t-quantile/000120","op":"studentTQuantile","args":[0.05,{"$js":"Infinity"}],"expect":{"ok":true,"value":-1.6448536269514737}}
+{"id":"statistics/student-t-quantile/000121","op":"studentTQuantile","args":[0.5000000000000003,7],"expect":{"ok":true,"value":7.930340559820313e-16}}
+{"id":"statistics/student-t-quantile/000122","op":"studentTQuantile","args":[0.9999147185043085,100],"expect":{"ok":true,"value":3.906165828760737}}
+{"id":"statistics/student-t-quantile/000123","op":"studentTQuantile","args":[0.9999497285565594,534365.6106577013],"expect":{"ok":true,"value":3.889307359026555}}
+{"id":"statistics/student-t-quantile/000124","op":"studentTQuantile","args":[0.34,7],"expect":{"ok":true,"value":-0.43017721188800295}}
+{"id":"statistics/student-t-quantile/000125","op":"studentTQuantile","args":[0.909,0.10567318954214584],"expect":{"ok":true,"value":1700302.8058221191}}
+{"id":"statistics/student-t-quantile/000126","op":"studentTQuantile","args":[0.972,12],"expect":{"ok":true,"value":2.1153130803347957}}
+{"id":"statistics/student-t-quantile/000127","op":"studentTQuantile","args":[0.5000000000000002,5],"expect":{"ok":true,"value":5.118166631896113e-16}}
+{"id":"statistics/student-t-quantile/000128","op":"studentTQuantile","args":[{"$js":"-Infinity"},3],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"-Infinity"}}}}
+{"id":"statistics/student-t-quantile/000129","op":"studentTQuantile","args":[3.9547720199844746e-25,2],"expect":{"ok":true,"value":-1124408903185.4768}}
+{"id":"statistics/student-t-quantile/000130","op":"studentTQuantile","args":[0.68177307445968,7],"expect":{"ok":true,"value":0.49396245154535456}}
+{"id":"statistics/student-t-quantile/000131","op":"studentTQuantile","args":[0.346,98.41939338689221],"expect":{"ok":true,"value":-0.3973089334125379}}
+{"id":"statistics/student-t-quantile/000132","op":"studentTQuantile","args":[0.505,{"$js":"Infinity"}],"expect":{"ok":true,"value":0.01253346950806924}}
+{"id":"statistics/student-t-quantile/000133","op":"studentTQuantile","args":[1.034907509821742e-28,0.01],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Student t quantile is outside the finite numeric range supported by this API.","details":{"path":"studentTQuantile","p":"1.034907509821742e-28","degreesOfFreedom":"0.01"}}}}
+{"id":"statistics/student-t-quantile/000134","op":"studentTQuantile","args":[0.7346969086113428,1131862.1085571588],"expect":{"ok":true,"value":0.6270811291537459}}
+{"id":"statistics/student-t-quantile/000135","op":"studentTQuantile","args":[0.6039080926904837,10],"expect":{"ok":true,"value":0.2706239174448026}}
+{"id":"statistics/student-t-quantile/000136","op":"studentTQuantile","args":[0.8736339374164551,4],"expect":{"ok":true,"value":1.335194513310132}}
+{"id":"statistics/student-t-quantile/000137","op":"studentTQuantile","args":[0.9999999999985295,100002],"expect":{"ok":true,"value":6.981383782471196}}
+{"id":"statistics/student-t-quantile/000138","op":"studentTQuantile","args":[0.123,166.7997454219707],"expect":{"ok":true,"value":-1.164213498448605}}
+{"id":"statistics/student-t-quantile/000139","op":"studentTQuantile","args":[0.643,11.377095974167307],"expect":{"ok":true,"value":0.37577050795142347}}
+{"id":"statistics/student-t-quantile/000140","op":"studentTQuantile","args":[0.9999999999804166,8],"expect":{"ok":true,"value":48.01316169846295}}
+{"id":"statistics/student-t-quantile/000141","op":"studentTQuantile","args":[0.752,1e+300,1],"expect":{"ok":true,"value":0.6807969187645749}}
+{"id":"statistics/student-t-quantile/000142","op":"studentTQuantile","args":[3.971970898197211e-23,220.71110827080525],"expect":{"ok":true,"value":-11.032815073791228}}
+{"id":"statistics/student-t-quantile/000143","op":"studentTQuantile","args":[1e-320,11],"expect":{"ok":true,"value":-3.365718498767163e+29}}
+{"id":"statistics/student-t-quantile/000144","op":"studentTQuantile","args":[2.7938870224184685e-98,8],"expect":{"ok":true,"value":-3449430493901.4414}}
+{"id":"statistics/student-t-quantile/000145","op":"studentTQuantile","args":[2.889574865517035e-20,1000000000000],"expect":{"ok":true,"value":-9.148384091002706}}
+{"id":"statistics/student-t-quantile/000146","op":"studentTQuantile","args":[0.935,"5"],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"string","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000147","op":"studentTQuantile","args":[0.1,4741460.874031578],"expect":{"ok":true,"value":-1.2815517440939783}}
+{"id":"statistics/student-t-quantile/000148","op":"studentTQuantile","args":[0.042327298262713975,2],"expect":{"ok":true,"value":-3.214779415770501}}
+{"id":"statistics/student-t-quantile/000149","op":"studentTQuantile","args":[7.412721485445669e-286,5e-324],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"logGamma currently supports positive finite arguments only.","details":{"path":"z","value":0}}}}
+{"id":"statistics/student-t-quantile/000150","op":"studentTQuantile","args":[0.99,7935034.880834242],"expect":{"ok":true,"value":2.3263483439915156}}
+{"id":"statistics/student-t-quantile/000151","op":"studentTQuantile","args":[0.461,{"$js":"Infinity"}],"expect":{"ok":true,"value":-0.09791473421149928}}
+{"id":"statistics/student-t-quantile/000152","op":"studentTQuantile","args":[0.492,12],"expect":{"ok":true,"value":-0.0204762400502957}}
+{"id":"statistics/student-t-quantile/000153","op":"studentTQuantile","args":[0.49999999999999983,9],"expect":{"ok":true,"value":-3.5764276590908925e-16}}
+{"id":"statistics/student-t-quantile/000154","op":"studentTQuantile","args":[0.024249999999999997,5e-324],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"logGamma currently supports positive finite arguments only.","details":{"path":"z","value":0}}}}
+{"id":"statistics/student-t-quantile/000155","op":"studentTQuantile","args":[1,0.12519218725308354],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"1"}}}}
+{"id":"statistics/student-t-quantile/000156","op":"studentTQuantile","args":[2.2250738585072014e-308,99999.5],"expect":{"ok":true,"value":-37.65190318500681}}
+{"id":"statistics/student-t-quantile/000157","op":"studentTQuantile","args":[0.06561234610863353,0.06575428958669328],"expect":{"ok":true,"value":-3407813817551.978}}
+{"id":"statistics/student-t-quantile/000158","op":"studentTQuantile","args":[4.853607495089164e-141,4.740139311037554],"expect":{"ok":true,"value":-6.0096058988954815e+29}}
+{"id":"statistics/student-t-quantile/000159","op":"studentTQuantile","args":[0.9,{"$js":"Infinity"}],"expect":{"ok":true,"value":1.2815515655446004}}
+{"id":"statistics/student-t-quantile/000160","op":"studentTQuantile","args":[0.392,"5"],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"string","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000161","op":"studentTQuantile","args":[6.888970707269033e-291,5],"expect":{"ok":true,"value":-1.689755643543213e+58}}
+{"id":"statistics/student-t-quantile/000162","op":"studentTQuantile","args":[5e-324,10000],"expect":{"ok":true,"value":-39.92988768928959}}
+{"id":"statistics/student-t-quantile/000163","op":"studentTQuantile","args":[0.99,100000],"expect":{"ok":true,"value":2.326385165354887}}
+{"id":"statistics/student-t-quantile/000164","op":"studentTQuantile","args":[0.9719864574939305,4.597459575050166],"expect":{"ok":true,"value":2.5408860655806644}}
+{"id":"statistics/student-t-quantile/000165","op":"studentTQuantile","args":[0.9995952657239622,2],"expect":{"ok":true,"value":35.12660880360114}}
+{"id":"statistics/student-t-quantile/000166","op":"studentTQuantile","args":[0.9272610061429691,99999],"expect":{"ok":true,"value":1.4557026087324167}}
+{"id":"statistics/student-t-quantile/000167","op":"studentTQuantile","args":[0.9973,100000],"expect":{"ok":true,"value":2.7822112475191587}}
+{"id":"statistics/student-t-quantile/000168","op":"studentTQuantile","args":[0.275,62.95218304874847],"expect":{"ok":true,"value":-0.6009968739088501}}
+{"id":"statistics/student-t-quantile/000169","op":"studentTQuantile","args":[0.538,2],"expect":{"ok":true,"value":0.10779198481732843}}
+{"id":"statistics/student-t-quantile/000170","op":"studentTQuantile","args":[0.975,99999],"expect":{"ok":true,"value":1.9599877077709624}}
+{"id":"statistics/student-t-quantile/000171","op":"studentTQuantile","args":[0.9999900803320892,{"$js":"-Infinity"}],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"-Infinity","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000172","op":"studentTQuantile","args":[-1e-300,1.7976931348623157e+308],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"-1e-300"}}}}
+{"id":"statistics/student-t-quantile/000173","op":"studentTQuantile","args":[0.526,11851707.830227233],"expect":{"ok":true,"value":0.06521854109111551}}
+{"id":"statistics/student-t-quantile/000174","op":"studentTQuantile","args":[1.9111237612088775e-307,30],"expect":{"ok":true,"value":-84037933886.58966}}
+{"id":"statistics/student-t-quantile/000175","op":"studentTQuantile","args":[0.392,5],"expect":{"ok":true,"value":-0.2892497491552651}}
+{"id":"statistics/student-t-quantile/000176","op":"studentTQuantile","args":[5.670013705843e-312,3,1],"expect":{"ok":true,"value":-5.793649444618829e+103}}
+{"id":"statistics/student-t-quantile/000177","op":"studentTQuantile","args":[0.671,{"$js":"Infinity"}],"expect":{"ok":true,"value":0.4426761442038215}}
+{"id":"statistics/student-t-quantile/000178","op":"studentTQuantile","args":[0.35457474385276866,233.82952632254344],"expect":{"ok":true,"value":-0.3734532515376218}}
+{"id":"statistics/student-t-quantile/000179","op":"studentTQuantile","args":[0.9973,0],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"0","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000180","op":"studentTQuantile","args":[0.5000000000000003,30],"expect":{"ok":true,"value":7.717049912247276e-16}}
+{"id":"statistics/student-t-quantile/000181","op":"studentTQuantile","args":[0.5000000000000002,12],"expect":{"ok":true,"value":4.9725095728706245e-16}}
+{"id":"statistics/student-t-quantile/000182","op":"studentTQuantile","args":[0.4999999999999999,0.5035108203087718],"expect":{"ok":true,"value":-3.081504675804188e-16}}
+{"id":"statistics/student-t-quantile/000183","op":"studentTQuantile","args":[1.0000000000000002,10000],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"1.0000000000000002"}}}}
+{"id":"statistics/student-t-quantile/000184","op":"studentTQuantile","args":[0.635,0.16652465704988959],"expect":{"ok":true,"value":1.4042589160679833}}
+{"id":"statistics/student-t-quantile/000185","op":"studentTQuantile","args":[0.32,100000.5],"expect":{"ok":true,"value":-0.46770022412128587}}
+{"id":"statistics/student-t-quantile/000186","op":"studentTQuantile","args":[0.9786017982943576,{"$js":"Infinity"}],"expect":{"ok":true,"value":2.0256915475375252}}
+{"id":"statistics/student-t-quantile/000187","op":"studentTQuantile","args":[-1e-300,9],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"-1e-300"}}}}
+{"id":"statistics/student-t-quantile/000188","op":"studentTQuantile","args":[0.256,7],"expect":{"ok":true,"value":-0.6906991323074823}}
+{"id":"statistics/student-t-quantile/000189","op":"studentTQuantile","args":[9.999999999999999e-301,2],"expect":{"ok":true,"value":-7.071067811865579e+149}}
+{"id":"statistics/student-t-quantile/000190","op":"studentTQuantile","args":[0.344,20],"expect":{"ok":true,"value":-0.4074579419151335}}
+{"id":"statistics/student-t-quantile/000191","op":"studentTQuantile","args":[1.1693489124204404e-200,30],"expect":{"ok":true,"value":-23169688.21612839}}
+{"id":"statistics/student-t-quantile/000192","op":"studentTQuantile","args":[0.924,4149220.1573738153],"expect":{"ok":true,"value":1.4325029842542818}}
+{"id":"statistics/student-t-quantile/000193","op":"studentTQuantile","args":[0.4999999999999999,{"$js":"-0"}],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"0","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000194","op":"studentTQuantile","args":[4.7262830538518784e-21,8],"expect":{"ok":true,"value":-765.9596156798631}}
+{"id":"statistics/student-t-quantile/000195","op":"studentTQuantile","args":[0.9,47.27214174354728],"expect":{"ok":true,"value":1.299718241127336}}
+{"id":"statistics/student-t-quantile/000196","op":"studentTQuantile","args":[0.49,1e-10],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Student t quantile is outside the finite numeric range supported by this API.","details":{"path":"studentTQuantile","p":"0.49","degreesOfFreedom":"1e-10"}}}}
+{"id":"statistics/student-t-quantile/000197","op":"studentTQuantile","args":[0.2757872104873964,6],"expect":{"ok":true,"value":-0.6305583166320555}}
+{"id":"statistics/student-t-quantile/000198","op":"studentTQuantile","args":[1e-300,100000],"expect":{"ok":true,"value":-37.17467066546622}}
+{"id":"statistics/student-t-quantile/000199","op":"studentTQuantile","args":[1.0000000000000002e-300,100000],"expect":{"ok":true,"value":-37.17467066546622}}
+{"id":"statistics/student-t-quantile/000200","op":"studentTQuantile","args":[9.999999999999999e-301,3],"expect":{"ok":true,"value":-1.033110836044646e+100}}
+{"id":"statistics/student-t-quantile/000201","op":"studentTQuantile","args":[1.5956369307413513e-265,0.001],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Student t quantile is outside the finite numeric range supported by this API.","details":{"path":"studentTQuantile","p":"1.5956369307413513e-265","degreesOfFreedom":"0.001"}}}}
+{"id":"statistics/student-t-quantile/000202","op":"studentTQuantile","args":[0.9999999996333464,1000000000000],"expect":{"ok":true,"value":6.158729797298208}}
+{"id":"statistics/student-t-quantile/000203","op":"studentTQuantile","args":[0.995,1000000000],"expect":{"ok":true,"value":2.575829308465449}}
+{"id":"statistics/student-t-quantile/000204","op":"studentTQuantile","args":[0.02425,0.001],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Student t quantile is outside the finite numeric range supported by this API.","details":{"path":"studentTQuantile","p":"0.02425","degreesOfFreedom":"0.001"}}}}
+{"id":"statistics/student-t-quantile/000205","op":"studentTQuantile","args":[0.9999999999999991,99999],"expect":{"ok":true,"value":7.957317216880423}}
+{"id":"statistics/student-t-quantile/000206","op":"studentTQuantile","args":[0.9998916372391209,11384.539252608176],"expect":{"ok":true,"value":3.6998704771241093}}
+{"id":"statistics/student-t-quantile/000207","op":"studentTQuantile","args":[0.8617706974161038,5955995.813271185],"expect":{"ok":true,"value":1.0883093570661773}}
+{"id":"statistics/student-t-quantile/000208","op":"studentTQuantile","args":[2,{"$js":"-0"}],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"2"}}}}
+{"id":"statistics/student-t-quantile/000209","op":"studentTQuantile","args":[0.9999999999999998,1e+100],"expect":{"ok":true,"value":8.125890664701908}}
+{"id":"statistics/student-t-quantile/000210","op":"studentTQuantile","args":[0.8374766197352304],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"undefined","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000211","op":"studentTQuantile","args":[1.3877170293065533e-49,1000000000000000],"expect":{"ok":true,"value":-14.756952006928582}}
+{"id":"statistics/student-t-quantile/000212","op":"studentTQuantile","args":[0.9,1000000000],"expect":{"ok":true,"value":1.2815515663911856}}
+{"id":"statistics/student-t-quantile/000213","op":"studentTQuantile","args":[0.99,2],"expect":{"ok":true,"value":6.964556734283279}}
+{"id":"statistics/student-t-quantile/000214","op":"studentTQuantile","args":[0.73,"5"],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"string","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000215","op":"studentTQuantile","args":[0.025,2],"expect":{"ok":true,"value":-4.302652729749467}}
+{"id":"statistics/student-t-quantile/000216","op":"studentTQuantile","args":[-0.5,9],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"-0.5"}}}}
+{"id":"statistics/student-t-quantile/000217","op":"studentTQuantile","args":[1.0000000000000002e-300,{"$js":"Infinity"}],"expect":{"ok":true,"value":-37.0470962993612}}
+{"id":"statistics/student-t-quantile/000218","op":"studentTQuantile","args":[{"$js":"Infinity"},100000],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"Infinity"}}}}
+{"id":"statistics/student-t-quantile/000219","op":"studentTQuantile","args":[0.583,0.7441233006474453],"expect":{"ok":true,"value":0.28630140333997584}}
+{"id":"statistics/student-t-quantile/000220","op":"studentTQuantile","args":[0.5894431932040666,1e+100],"expect":{"ok":true,"value":0.22611289750038213}}
+{"id":"statistics/student-t-quantile/000221","op":"studentTQuantile","args":[0.995,37.129479441861875],"expect":{"ok":true,"value":2.714897816278072}}
+{"id":"statistics/student-t-quantile/000222","op":"studentTQuantile","args":[0.9334488123649987,867.1707796479268],"expect":{"ok":true,"value":1.5033908125441584}}
+{"id":"statistics/student-t-quantile/000223","op":"studentTQuantile","args":[0.4897051188456396,8],"expect":{"ok":true,"value":-0.02662600380623978}}
+{"id":"statistics/student-t-quantile/000224","op":"studentTQuantile","args":[0.788,2],"expect":{"ok":true,"value":0.996498034386016}}
+{"id":"statistics/student-t-quantile/000225","op":"studentTQuantile","args":[6.77458919903549e-54,{"$js":"undefined"}],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"undefined","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000226","op":"studentTQuantile","args":[0.563,1000000000000],"expect":{"ok":true,"value":0.15857972975388396}}
+{"id":"statistics/student-t-quantile/000227","op":"studentTQuantile","args":[3.935438981689465e-56,10],"expect":{"ok":true,"value":-890241.3048496124}}
+{"id":"statistics/student-t-quantile/000228","op":"studentTQuantile","args":[1e-320,50],"expect":{"ok":true,"value":-16767447.514924657}}
+{"id":"statistics/student-t-quantile/000229","op":"studentTQuantile","args":[0.9999926300699493,99999.5],"expect":{"ok":true,"value":4.332754560946848}}
+{"id":"statistics/student-t-quantile/000230","op":"studentTQuantile","args":[0.6571723901043439,2488.567741871828],"expect":{"ok":true,"value":0.4048055779271862}}
+{"id":"statistics/student-t-quantile/000231","op":"studentTQuantile","args":[0.067,3675.584293440492],"expect":{"ok":true,"value":-1.4988439388101666}}
+{"id":"statistics/student-t-quantile/000232","op":"studentTQuantile","args":[9.999999999999999e-301,1383388.3451018438],"expect":{"ok":true,"value":-37.05629369027269}}
+{"id":"statistics/student-t-quantile/000233","op":"studentTQuantile","args":[null,99999],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"null"}}}}
+{"id":"statistics/student-t-quantile/000234","op":"studentTQuantile","args":[0.55835412284263,9],"expect":{"ok":true,"value":0.15101861589928423}}
+{"id":"statistics/student-t-quantile/000235","op":"studentTQuantile","args":[0.856,{"$js":"Infinity"}],"expect":{"ok":true,"value":1.062519302270867}}
+{"id":"statistics/student-t-quantile/000236","op":"studentTQuantile","args":[0.33041811461257176],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"undefined","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000237","op":"studentTQuantile","args":[0.255,123456],"expect":{"ok":true,"value":-0.6588396060086973}}
+{"id":"statistics/student-t-quantile/000238","op":"studentTQuantile","args":[9.999999999999999e-301,99999],"expect":{"ok":true,"value":-37.17467194488097}}
+{"id":"statistics/student-t-quantile/000239","op":"studentTQuantile","args":[0.911743361047314,100],"expect":{"ok":true,"value":1.3611893964504798}}
+{"id":"statistics/student-t-quantile/000240","op":"studentTQuantile","args":[0.149,{"$js":"Infinity"}],"expect":{"ok":true,"value":-1.0407318864675439}}
+{"id":"statistics/student-t-quantile/000241","op":"studentTQuantile","args":[0.701,4],"expect":{"ok":true,"value":0.5718912373818417}}
+{"id":"statistics/student-t-quantile/000242","op":"studentTQuantile","args":[7.519351088053187e-290,{"$js":"Infinity"}],"expect":{"ok":true,"value":-36.36533755600997}}
+{"id":"statistics/student-t-quantile/000243","op":"studentTQuantile","args":[9.999999999999999e-301,{"$js":"Infinity"}],"expect":{"ok":true,"value":-37.04709630294563}}
+{"id":"statistics/student-t-quantile/000244","op":"studentTQuantile","args":[0.9999999999999982,{"$js":"Infinity"}],"expect":{"ok":true,"value":7.86977791057014}}
+{"id":"statistics/student-t-quantile/000245","op":"studentTQuantile","args":[0.267,8],"expect":{"ok":true,"value":-0.6498504383415274}}
+{"id":"statistics/student-t-quantile/000246","op":"studentTQuantile","args":[0.255,8],"expect":{"ok":true,"value":-0.6895164484989259}}
+{"id":"statistics/student-t-quantile/000247","op":"studentTQuantile","args":[0.49999999999999994,5e-324],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"logGamma currently supports positive finite arguments only.","details":{"path":"z","value":0}}}}
+{"id":"statistics/student-t-quantile/000248","op":"studentTQuantile","args":[0.97575,{"$js":"Infinity"}],"expect":{"ok":true,"value":1.9729610513118847}}
+{"id":"statistics/student-t-quantile/000249","op":"studentTQuantile","args":[0.49999999999999983,2],"expect":{"ok":true,"value":-3.925231146709458e-16}}
+{"id":"statistics/student-t-quantile/000250","op":"studentTQuantile","args":["0.5",10],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"string"}}}}
+{"id":"statistics/student-t-quantile/000251","op":"studentTQuantile","args":[0.05,1],"expect":{"ok":true,"value":-6.313751514675044}}
+{"id":"statistics/student-t-quantile/000252","op":"studentTQuantile","args":[0.616,1.2483355871987702],"expect":{"ok":true,"value":0.36377890493159964}}
+{"id":"statistics/student-t-quantile/000253","op":"studentTQuantile","args":[0.9999999654898136,10000],"expect":{"ok":true,"value":5.397763054531975}}
+{"id":"statistics/student-t-quantile/000254","op":"studentTQuantile","args":[0.282,0.1880844598052893],"expect":{"ok":true,"value":-4.865969192090763}}
+{"id":"statistics/student-t-quantile/000255","op":"studentTQuantile","args":[9.475291398899086e-188,7],"expect":{"ok":true,"value":-1.0485598709222188e+27}}
+{"id":"statistics/student-t-quantile/000256","op":"studentTQuantile","args":[1,8.798145769574637],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"1"}}}}
+{"id":"statistics/student-t-quantile/000257","op":"studentTQuantile","args":[0.49999999999999983,3],"expect":{"ok":true,"value":-3.775728405418694e-16}}
+{"id":"statistics/student-t-quantile/000258","op":"studentTQuantile","args":[0.687,{"$js":"undefined"}],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"undefined","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000259","op":"studentTQuantile","args":[0.3919277645418364,{"$js":"undefined"}],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"undefined","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000260","op":"studentTQuantile","args":[0.3160134852505515,30],"expect":{"ok":true,"value":-0.4838195454006507}}
+{"id":"statistics/student-t-quantile/000261","op":"studentTQuantile","args":[0.9999999993565577,4],"expect":{"ok":true,"value":261.30174560699544}}
+{"id":"statistics/student-t-quantile/000262","op":"studentTQuantile","args":[0.5000000000000003,{"$js":"Infinity"}],"expect":{"ok":true,"value":8.348749283435228e-16}}
+{"id":"statistics/student-t-quantile/000263","op":"studentTQuantile","args":[0.555,10000000],"expect":{"ok":true,"value":0.13830421148514704}}
+{"id":"statistics/student-t-quantile/000264","op":"studentTQuantile","args":[0.0005,{"$js":"Infinity"}],"expect":{"ok":true,"value":-3.290526731491895}}
+{"id":"statistics/student-t-quantile/000265","op":"studentTQuantile","args":[0.21688359745692432,100],"expect":{"ok":true,"value":-0.7859293800262838}}
+{"id":"statistics/student-t-quantile/000266","op":"studentTQuantile","args":[0.99,0.04377317048459745],"expect":{"ok":true,"value":6.921405166530837e+37}}
+{"id":"statistics/student-t-quantile/000267","op":"studentTQuantile","args":[0.0005,1000000],"expect":{"ok":true,"value":-3.290536461248691}}
+{"id":"statistics/student-t-quantile/000268","op":"studentTQuantile","args":[0.37810967995246203,6],"expect":{"ok":true,"value":-0.32499314554676234}}
+{"id":"statistics/student-t-quantile/000269","op":"studentTQuantile","args":[0.20905973657085097,1000000],"expect":{"ok":true,"value":-0.8096884107110799}}
+{"id":"statistics/student-t-quantile/000270","op":"studentTQuantile","args":[0.9999892534330179,52429331.33384095],"expect":{"ok":true,"value":4.2487871971311915}}
+{"id":"statistics/student-t-quantile/000271","op":"studentTQuantile","args":[0.6,1e+300],"expect":{"ok":true,"value":0.2533471031357997}}
+{"id":"statistics/student-t-quantile/000272","op":"studentTQuantile","args":[0.5000000000000001,0.24389125587562266],"expect":{"ok":true,"value":3.9110065344901803e-16}}
+{"id":"statistics/student-t-quantile/000273","op":"studentTQuantile","args":[0.6486153543152585,1.7976931348623157e+308],"expect":{"ok":true,"value":0.3815848931419303}}
+{"id":"statistics/student-t-quantile/000274","op":"studentTQuantile","args":[0.9999999999999717,6],"expect":{"ok":true,"value":325.6190533221405}}
+{"id":"statistics/student-t-quantile/000275","op":"studentTQuantile","args":[2.110386987829411e-18,733611.2400642942],"expect":{"ok":true,"value":-8.672902409873597}}
+{"id":"statistics/student-t-quantile/000276","op":"studentTQuantile","args":[0.516,6],"expect":{"ok":true,"value":0.04181883973914863}}
+{"id":"statistics/student-t-quantile/000277","op":"studentTQuantile","args":[0.4999999999999999,{"$js":"NaN"}],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"NaN","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000278","op":"studentTQuantile","args":[2,null],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"2"}}}}
+{"id":"statistics/student-t-quantile/000279","op":"studentTQuantile","args":[0.107,{"$js":"undefined"}],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"undefined","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000280","op":"studentTQuantile","args":[0.5,105.29854971739974],"expect":{"ok":true,"value":0}}
+{"id":"statistics/student-t-quantile/000281","op":"studentTQuantile","args":[0.888,{"$js":"Infinity"}],"expect":{"ok":true,"value":1.2159604197073182}}
+{"id":"statistics/student-t-quantile/000282","op":"studentTQuantile","args":[0.9999999999999998,3],"expect":{"ok":true,"value":170608.3076215257}}
+{"id":"statistics/student-t-quantile/000283","op":"studentTQuantile","args":[1.7431108888216512e-124,4],"expect":{"ok":true,"value":-1.1453785871545743e+31}}
+{"id":"statistics/student-t-quantile/000284","op":"studentTQuantile","args":[0.99,5],"expect":{"ok":true,"value":3.364929998907218}}
+{"id":"statistics/student-t-quantile/000285","op":"studentTQuantile","args":[0.05,100001],"expect":{"ok":true,"value":-1.6448688646325913}}
+{"id":"statistics/student-t-quantile/000286","op":"studentTQuantile","args":[0.09,10],"expect":{"ok":true,"value":-1.4415594541285588}}
+{"id":"statistics/student-t-quantile/000287","op":"studentTQuantile","args":[0.5000000000000002,{"$js":"Infinity"}],"expect":{"ok":true,"value":5.565832855623485e-16}}
+{"id":"statistics/student-t-quantile/000288","op":"studentTQuantile","args":[1.618768929141035e-12,100002],"expect":{"ok":true,"value":-6.967870263983986}}
+{"id":"statistics/student-t-quantile/000289","op":"studentTQuantile","args":[0.6643613122847658,574.0766522179886],"expect":{"ok":true,"value":0.4246137216261428}}
+{"id":"statistics/student-t-quantile/000290","op":"studentTQuantile","args":[0.9999855229580614,5],"expect":{"ok":true,"value":14.417603836377774}}
+{"id":"statistics/student-t-quantile/000291","op":"studentTQuantile","args":[{"$js":"undefined"},0],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"undefined"}}}}
+{"id":"statistics/student-t-quantile/000292","op":"studentTQuantile","args":[0.832,213.1748229901269],"expect":{"ok":true,"value":0.9642763201070521}}
+{"id":"statistics/student-t-quantile/000293","op":"studentTQuantile","args":[0.9999999999996619,15],"expect":{"ok":true,"value":22.235439286320453}}
+{"id":"statistics/student-t-quantile/000294","op":"studentTQuantile","args":[0.9545,50],"expect":{"ok":true,"value":1.7233766907419579}}
+{"id":"statistics/student-t-quantile/000295","op":"studentTQuantile","args":[0.031,4],"expect":{"ok":true,"value":-2.569676301623447}}
+{"id":"statistics/student-t-quantile/000296","op":"studentTQuantile","args":[0.999,0.3150768077418808],"expect":{"ok":true,"value":114847576.71449313}}
+{"id":"statistics/student-t-quantile/000297","op":"studentTQuantile","args":[0.5000000000000001,10],"expect":{"ok":true,"value":2.1399365903705582e-16}}
+{"id":"statistics/student-t-quantile/000298","op":"studentTQuantile","args":[0.197,10000000],"expect":{"ok":true,"value":-0.8523858347499901}}
+{"id":"statistics/student-t-quantile/000299","op":"studentTQuantile","args":[0.9973,1e-10],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Student t quantile is outside the finite numeric range supported by this API.","details":{"path":"studentTQuantile","p":"0.9973","degreesOfFreedom":"1e-10"}}}}
+{"id":"statistics/student-t-quantile/000300","op":"studentTQuantile","args":[0.756,10],"expect":{"ok":true,"value":0.7200203800986192}}
+{"id":"statistics/student-t-quantile/000301","op":"studentTQuantile","args":[0.97575,1e+300],"expect":{"ok":true,"value":1.9729610513118852}}
+{"id":"statistics/student-t-quantile/000302","op":"studentTQuantile","args":[0.02425,{"$js":"Infinity"}],"expect":{"ok":true,"value":-1.9729610513118858}}
+{"id":"statistics/student-t-quantile/000303","op":"studentTQuantile","args":[0.7539098283150896,40.3359219339246],"expect":{"ok":true,"value":0.6931616243332784}}
+{"id":"statistics/student-t-quantile/000304","op":"studentTQuantile","args":[0.4614661542365457,2.0038784891392436],"expect":{"ok":true,"value":-0.10929088117444984}}
+{"id":"statistics/student-t-quantile/000305","op":"studentTQuantile","args":[0.5000000000000002,0.06390519665313246],"expect":{"ok":true,"value":1.6041708987730115e-15}}
+{"id":"statistics/student-t-quantile/000306","op":"studentTQuantile","args":[3.1865317892345306e-44,1775466.2711664669],"expect":{"ok":true,"value":-13.899941550746956}}
+{"id":"statistics/student-t-quantile/000307","op":"studentTQuantile","args":[0.02425,2],"expect":{"ok":true,"value":-4.373897922876663}}
+{"id":"statistics/student-t-quantile/000308","op":"studentTQuantile","args":[0.1,-0.5],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"-0.5","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000309","op":"studentTQuantile","args":[0.999950869840288,11],"expect":{"ok":true,"value":5.9333297763451585}}
+{"id":"statistics/student-t-quantile/000310","op":"studentTQuantile","args":[0.3819250775156342,9],"expect":{"ok":true,"value":-0.30968587667927183}}
+{"id":"statistics/student-t-quantile/000311","op":"studentTQuantile","args":[0.5,{"$js":"NaN"}],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"NaN","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000312","op":"studentTQuantile","args":[0.49999999999999983,155.83353610617144],"expect":{"ok":true,"value":-3.484230678864557e-16}}
+{"id":"statistics/student-t-quantile/000313","op":"studentTQuantile","args":[1.0721728344210499e-20,3],"expect":{"ok":true,"value":-4685169.6034575235}}
+{"id":"statistics/student-t-quantile/000314","op":"studentTQuantile","args":[0.05,4],"expect":{"ok":true,"value":-2.1318467863266513}}
+{"id":"statistics/student-t-quantile/000315","op":"studentTQuantile","args":[0.97575,8],"expect":{"ok":true,"value":2.3255159610896636}}
+{"id":"statistics/student-t-quantile/000316","op":"studentTQuantile","args":[0.9999467874605762,6.58538144766631],"expect":{"ok":true,"value":8.22659236953598}}
+{"id":"statistics/student-t-quantile/000317","op":"studentTQuantile","args":[0.804,{"$js":"Infinity"}],"expect":{"ok":true,"value":0.8559959854926819}}
+{"id":"statistics/student-t-quantile/000318","op":"studentTQuantile","args":[0.582,{"$js":"undefined"}],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"undefined","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000319","op":"studentTQuantile","args":[0.9999999999999999,"5"],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"string","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000320","op":"studentTQuantile","args":[0.357,7],"expect":{"ok":true,"value":-0.38170910593766283}}
+{"id":"statistics/student-t-quantile/000321","op":"studentTQuantile","args":[1,{"$js":"NaN"},1],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"1"}}}}
+{"id":"statistics/student-t-quantile/000322","op":"studentTQuantile","args":["0.5",{"$js":"Infinity"}],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"string"}}}}
+{"id":"statistics/student-t-quantile/000323","op":"studentTQuantile","args":[1.0000000000000002,-1],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"1.0000000000000002"}}}}
+{"id":"statistics/student-t-quantile/000324","op":"studentTQuantile","args":[0.025,30],"expect":{"ok":true,"value":-2.042272456301233}}
+{"id":"statistics/student-t-quantile/000325","op":"studentTQuantile","args":[1.260295969396976e-303,2],"expect":{"ok":true,"value":-1.991813761072072e+151}}
+{"id":"statistics/student-t-quantile/000326","op":"studentTQuantile","args":[0.024249999999999997,407932.07008615596],"expect":{"ok":true,"value":-1.9729669670572145}}
+{"id":"statistics/student-t-quantile/000327","op":"studentTQuantile","args":[1.5085286576585756e-129,4],"expect":{"ok":true,"value":-2.1117471777907015e+32}}
+{"id":"statistics/student-t-quantile/000328","op":"studentTQuantile","args":[3.5336759686099485e-127,-1],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"-1","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000329","op":"studentTQuantile","args":[{"$js":"undefined"},1e+300],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"undefined"}}}}
+{"id":"statistics/student-t-quantile/000330","op":"studentTQuantile","args":[2.3834225766813484e-195,{"$js":"Infinity"}],"expect":{"ok":true,"value":-29.793328420110786}}
+{"id":"statistics/student-t-quantile/000331","op":"studentTQuantile","args":[0.8,1],"expect":{"ok":true,"value":1.376381920471174}}
+{"id":"statistics/student-t-quantile/000332","op":"studentTQuantile","args":[-1e-300,30],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"-1e-300"}}}}
+{"id":"statistics/student-t-quantile/000333","op":"studentTQuantile","args":[0.9999999991997809,11],"expect":{"ok":true,"value":18.051293998327125}}
+{"id":"statistics/student-t-quantile/000334","op":"studentTQuantile","args":[0.866,0.06090369394253983],"expect":{"ok":true,"value":310006468.371899}}
+{"id":"statistics/student-t-quantile/000335","op":"studentTQuantile","args":[0.236,12],"expect":{"ok":true,"value":-0.7426188419309582}}
+{"id":"statistics/student-t-quantile/000336","op":"studentTQuantile","args":[0.9999999331429233,10000000],"expect":{"ok":true,"value":5.2736849301868265}}
+{"id":"statistics/student-t-quantile/000337","op":"studentTQuantile","args":[0.99999,3],"expect":{"ok":true,"value":47.927728376006684}}
+{"id":"statistics/student-t-quantile/000338","op":"studentTQuantile","args":[0.99,10],"expect":{"ok":true,"value":2.7637694581126966}}
+{"id":"statistics/student-t-quantile/000339","op":"studentTQuantile","args":[0.5000000000000001,1000],"expect":{"ok":true,"value":2.0877091804765053e-16}}
+{"id":"statistics/student-t-quantile/000340","op":"studentTQuantile","args":[0.4999999999999999,99999],"expect":{"ok":true,"value":-2.0871925365308196e-16}}
+{"id":"statistics/student-t-quantile/000341","op":"studentTQuantile","args":[0.491,3],"expect":{"ok":true,"value":-0.024489554679727552}}
+{"id":"statistics/student-t-quantile/000342","op":"studentTQuantile","args":[1e-320,436.07627516399594],"expect":{"ok":true,"value":-110.15542136011956}}
+{"id":"statistics/student-t-quantile/000343","op":"studentTQuantile","args":[0.49999999999999994,6.365226398927463],"expect":{"ok":true,"value":-7.234845369215393e-17}}
+{"id":"statistics/student-t-quantile/000344","op":"studentTQuantile","args":[{"$js":"-0"},4],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"0"}}}}
+{"id":"statistics/student-t-quantile/000345","op":"studentTQuantile","args":[0.95,5],"expect":{"ok":true,"value":2.0150483733330207}}
+{"id":"statistics/student-t-quantile/000346","op":"studentTQuantile","args":[4.6572632872014944e-63,1000000],"expect":{"ok":true,"value":-16.72153898498197}}
+{"id":"statistics/student-t-quantile/000347","op":"studentTQuantile","args":[1.4160125303745049e-127,7],"expect":{"ok":true,"value":-2656071304662540000}}
+{"id":"statistics/student-t-quantile/000348","op":"studentTQuantile","args":[5e-324,{"$js":"Infinity"}],"expect":{"ok":true,"value":-38.46740568497968}}
+{"id":"statistics/student-t-quantile/000349","op":"studentTQuantile","args":[0.9999999983204404,10],"expect":{"ok":true,"value":19.10317466925987}}
+{"id":"statistics/student-t-quantile/000350","op":"studentTQuantile","args":[0.909,1e-10],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Student t quantile is outside the finite numeric range supported by this API.","details":{"path":"studentTQuantile","p":"0.909","degreesOfFreedom":"1e-10"}}}}
+{"id":"statistics/student-t-quantile/000351","op":"studentTQuantile","args":[0.8999125178085491],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"undefined","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000352","op":"studentTQuantile","args":[0.49999999999999983,5],"expect":{"ok":true,"value":-3.655833308497226e-16}}
+{"id":"statistics/student-t-quantile/000353","op":"studentTQuantile","args":[0.6404015125674694,6],"expect":{"ok":true,"value":0.37692970176013507}}
+{"id":"statistics/student-t-quantile/000354","op":"studentTQuantile","args":[0.9999999999999901,0.49265539696385763],"expect":{"ok":true,"value":2.6747041108682355e+27}}
+{"id":"statistics/student-t-quantile/000355","op":"studentTQuantile","args":[0.024250000000000004,{"$js":"Infinity"}],"expect":{"ok":true,"value":-1.9729610513118856}}
+{"id":"statistics/student-t-quantile/000356","op":"studentTQuantile","args":[0.769,11],"expect":{"ok":true,"value":0.7621501427748573}}
+{"id":"statistics/student-t-quantile/000357","op":"studentTQuantile","args":[0.99999,6985963.378493038],"expect":{"ok":true,"value":4.264893722664167}}
+{"id":"statistics/student-t-quantile/000358","op":"studentTQuantile","args":[0.999,1e+300],"expect":{"ok":true,"value":3.0902323061678136}}
+{"id":"statistics/student-t-quantile/000359","op":"studentTQuantile","args":[0.978,1000],"expect":{"ok":true,"value":2.016640059524171}}
+{"id":"statistics/student-t-quantile/000360","op":"studentTQuantile","args":[0.9999999999817234,1],"expect":{"ok":true,"value":17416250476.0105}}
+{"id":"statistics/student-t-quantile/000361","op":"studentTQuantile","args":[0.9999999469074378,2227683.123908205],"expect":{"ok":true,"value":5.315825361530738}}
+{"id":"statistics/student-t-quantile/000362","op":"studentTQuantile","args":[0.9999999974357537,1.0400935000353395],"expect":{"ok":true,"value":61002147.60097455}}
+{"id":"statistics/student-t-quantile/000363","op":"studentTQuantile","args":[0.49999999999999983,1.1170364448535168],"expect":{"ok":true,"value":-4.270974870969e-16}}
+{"id":"statistics/student-t-quantile/000364","op":"studentTQuantile","args":[0.5,0.03283953085847591],"expect":{"ok":true,"value":0}}
+{"id":"statistics/student-t-quantile/000365","op":"studentTQuantile","args":[0.9934394100289455,3],"expect":{"ok":true,"value":5.298385237212512}}
+{"id":"statistics/student-t-quantile/000366","op":"studentTQuantile","args":[0.6718843634470655,0.03438145688512096],"expect":{"ok":true,"value":19683.543294094914}}
+{"id":"statistics/student-t-quantile/000367","op":"studentTQuantile","args":[0.5000000000000002,15],"expect":{"ok":true,"value":4.951891502620387e-16}}
+{"id":"statistics/student-t-quantile/000368","op":"studentTQuantile","args":[0.991,99999.5],"expect":{"ok":true,"value":2.36565713759801}}
+{"id":"statistics/student-t-quantile/000369","op":"studentTQuantile","args":[0.49999999999999994,100],"expect":{"ok":true,"value":-6.974705758419567e-17}}
+{"id":"statistics/student-t-quantile/000370","op":"studentTQuantile","args":[5.698796856652109e-196,{"$js":"Infinity"}],"expect":{"ok":true,"value":-29.8412624635254}}
+{"id":"statistics/student-t-quantile/000371","op":"studentTQuantile","args":[0.325,2],"expect":{"ok":true,"value":-0.5283959492674769}}
+{"id":"statistics/student-t-quantile/000372","op":"studentTQuantile","args":[1.2602969360611458e-289,6],"expect":{"ok":true,"value":-2.5388291891203023e+48}}
+{"id":"statistics/student-t-quantile/000373","op":"studentTQuantile","args":[0.30816694410240675,{"$js":"Infinity"}],"expect":{"ok":true,"value":-0.5010529075796865}}
+{"id":"statistics/student-t-quantile/000374","op":"studentTQuantile","args":[0.5000000000000001,102559.62459773904],"expect":{"ok":true,"value":2.0871924062512467e-16}}
+{"id":"statistics/student-t-quantile/000375","op":"studentTQuantile","args":[0.995,1000000000000000],"expect":{"ok":true,"value":2.575829303548895}}
+{"id":"statistics/student-t-quantile/000376","op":"studentTQuantile","args":[0.9999999999999999,{"$js":"Infinity"}],"expect":{"ok":true,"value":8.209536151601387}}
+{"id":"statistics/student-t-quantile/000377","op":"studentTQuantile","args":[0.5000000000000003,1000000000],"expect":{"ok":true,"value":7.653020169760614e-16}}
+{"id":"statistics/student-t-quantile/000378","op":"studentTQuantile","args":[0.6311107511866468,5],"expect":{"ok":true,"value":0.35399896644265993}}
+{"id":"statistics/student-t-quantile/000379","op":"studentTQuantile","args":[0.49999999999999994,100002],"expect":{"ok":true,"value":-6.957308454580956e-17}}
+{"id":"statistics/student-t-quantile/000380","op":"studentTQuantile","args":[0.358,100000],"expect":{"ok":true,"value":-0.3638108889388273}}
+{"id":"statistics/student-t-quantile/000381","op":"studentTQuantile","args":[2.6734613317840234e-210,{"$js":"Infinity"}],"expect":{"ok":true,"value":-30.925973476548563}}
+{"id":"statistics/student-t-quantile/000382","op":"studentTQuantile","args":[0.5000000000000003,5.089148979069594],"expect":{"ok":true,"value":8.035920746349539e-16}}
+{"id":"statistics/student-t-quantile/000383","op":"studentTQuantile","args":[0.49999999999999994,10000000],"expect":{"ok":true,"value":-6.957291235611698e-17}}
+{"id":"statistics/student-t-quantile/000384","op":"studentTQuantile","args":[0.6228975205680767,5],"expect":{"ok":true,"value":0.33080438449902916}}
+{"id":"statistics/student-t-quantile/000385","op":"studentTQuantile","args":[0.336,1.530965329659412],"expect":{"ok":true,"value":-0.5133331169217508}}
+{"id":"statistics/student-t-quantile/000386","op":"studentTQuantile","args":[0.145,{"$js":"-0"}],"expect":{"ok":false,"error":{"code":"INVALID_DEGREES_OF_FREEDOM","message":"Degrees of freedom must be positive and finite unless positive Infinity is explicitly supported by this API.","details":{"path":"degreesOfFreedom","value":"0","allowInfinity":true}}}}
+{"id":"statistics/student-t-quantile/000387","op":"studentTQuantile","args":[0.9999988147571354,0.01],"expect":{"ok":false,"error":{"code":"INVALID_STATISTIC_INPUT","message":"Student t quantile is outside the finite numeric range supported by this API.","details":{"path":"studentTQuantile","p":"0.9999988147571354","degreesOfFreedom":"0.01"}}}}
+{"id":"statistics/student-t-quantile/000388","op":"studentTQuantile","args":[0.49999999999999994,0.13273687378987703],"expect":{"ok":true,"value":-1.6594797416072207e-16}}
+{"id":"statistics/student-t-quantile/000389","op":"studentTQuantile","args":[0.214,2632.1661602567665],"expect":{"ok":true,"value":-0.7927413130721049}}
+{"id":"statistics/student-t-quantile/000390","op":"studentTQuantile","args":[6.600657935926686e-186,2],"expect":{"ok":true,"value":-2.7522722329935544e+92}}
+{"id":"statistics/student-t-quantile/000391","op":"studentTQuantile","args":[1.0000000000000002,6],"expect":{"ok":false,"error":{"code":"INVALID_PROBABILITY","message":"Probability must be finite, greater than 0, and less than 1.","details":{"path":"p","value":"1.0000000000000002"}}}}
+{"id":"statistics/student-t-quantile/000392","op":"studentTQuantile","args":[4.8893910175011166e-18,82.66875394041836],"expect":{"ok":true,"value":-10.936318543601516}}
+{"id":"statistics/student-t-quantile/000393","op":"studentTQuantile","args":[0.0005,15763761.210662164],"expect":{"ok":true,"value":-3.2905273487133937}}
+{"id":"statistics/student-t-quantile/000394","op":"studentTQuantile","args":[0.2801037286664846,4144.430274327562],"expect":{"ok":true,"value":-0.5825804574782282}}
+{"id":"statistics/student-t-quantile/000395","op":"studentTQuantile","args":[0.95,46479656.15166771],"expect":{"ok":true,"value":1.6448536597350452}}
+{"id":"statistics/student-t-quantile/000396","op":"studentTQuantile","args":[1.4240644305480755e-228,3],"expect":{"ok":true,"value":-9.182699457556746e+75}}
+{"id":"statistics/student-t-quantile/000397","op":"studentTQuantile","args":[0.267,123456],"expect":{"ok":true,"value":-0.621913342058999}}
+{"id":"statistics/student-t-quantile/000398","op":"studentTQuantile","args":[0.999,0.05554792019994214],"expect":{"ok":true,"value":4.666342117720031e+47}}
+{"id":"statistics/student-t-quantile/000399","op":"studentTQuantile","args":[0.995,3756120.4883730244],"expect":{"ok":true,"value":2.5758306124925143}}

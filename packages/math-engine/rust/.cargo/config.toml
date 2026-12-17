@@ -1,0 +1,5 @@
+# The deepest request the engine accepts recurses about 1200 levels
+# (value::json::MAX_DEPTH); the default WebAssembly stack of 1 MiB is not
+# enough for every pass at once. api::DEEPEST_REQUEST_STACK is the budget.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "link-arg=-zstack-size=8388608"]
