@@ -406,7 +406,12 @@ function UncertaintyFields({
       const observations = uncertainty.observations
       return (
         <div className="space-y-2">
-          <Field label={t`Observações`}>
+          <Field
+            label={t({
+              message: 'Observações',
+              context: 'repeated observations of a Type A evaluation',
+            })}
+          >
             <Select
               value={observations.kind}
               onValueChange={(value) => {

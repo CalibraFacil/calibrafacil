@@ -45,6 +45,11 @@ function normalizeFormulaScope(value: unknown): MethodNormalForm['scope'] {
   return undefined
 }
 
+const UNTRANSLATED_DIAGNOSTICS: ReadonlySet<string> = new Set([
+  'METHOD_SHAPE_INVALID',
+  'BLOCKING_ACCEPTANCE_CRITERION_FAILED',
+])
+
 function normalizeDiagnostics(value: unknown): Array<MethodDiagnostic> {
   if (!Array.isArray(value)) return []
 
@@ -59,7 +64,7 @@ function normalizeDiagnostics(value: unknown): Array<MethodDiagnostic> {
         : {}
     const read = readMethodDiagnostic(item)
     const explanation =
-      read && (read.engine || read.cause)
+      read && !UNTRANSLATED_DIAGNOSTICS.has(read.code)
         ? methodDiagnosticText(read, 'author')
         : undefined
     return {

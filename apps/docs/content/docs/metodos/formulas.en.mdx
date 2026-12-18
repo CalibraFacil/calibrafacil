@@ -37,8 +37,9 @@ The grammar is small and closed. An expression can contain:
 - **parentheses**, the unary signs `+` and `-` and the operators `+`, `-`, `*`, `/` and `^`;
 - **functions** from the list below.
 
-There is no remainder operator (`%`), no comparison, no assignment, no named constants (`pi`,
-`e`: write the number), no dates, no text and no user-defined functions. Powers follow
+There is no remainder operator (`%`), no comparison, no assignment, no dates, no text and no
+user-defined functions. The only named constant is `pi()`, written as a call; the number $e$ is
+`exp(1)`. Powers follow
 mathematical notation: `-2^2` is `-4`, `(-2)^2` is `4` and `2^-2` is `0.25`.
 
 ### Functions
@@ -51,18 +52,25 @@ mathematical notation: `-2^2` is `-4`, `(-2)^2` is `4` and `2^-2` is `0.25`.
 | `sin`, `cos`, `tan`, `asin`, `acos`, `atan` | Trigonometric functions, always in radians                                                                                                                             |
 | `min(a, b, ...)`, `max(a, b, ...)`          | Smallest and largest of one or more values                                                                                                                             |
 | `floor(x)`, `ceil(x)`                       | Round down and round up                                                                                                                                                |
-| `round(x)`                                  | Round to the nearest integer; halves round up (`round(2.5)` = 3, `round(-2.5)` = -2)                                                                                   |
+| `round(x)`                                  | `floor(x + 1/2)`: the nearest integer, halves up (`round(2.5)` = 3, `round(-2.5)` = -2)                                                                                |
 | `if_zero(t, a, b)`                          | `a` when `t` is exactly zero, otherwise `b`. Only the branch taken is evaluated                                                                                        |
+| `pi()`                                      | $\pi$, correctly rounded to 34 digits                                                                                                                                  |
 | `student_t_inverse_2t(alpha, nu)`           | Two-tailed Student's t quantile: the $t$ with $P(\lvert T \rvert > t) = \alpha$. The fractional part of `nu` is dropped first, as the spreadsheet function `TINV` does |
 
 ### The method's coverage
 
-A method that calculates an expanded uncertainty with formulas declares its coverage once, in
-**Formulas → Coverage**: a **coverage probability** (the catalogue uses 0.9545) or a **fixed
+A method that calculates an expanded uncertainty with formulas declares its coverage once, at the
+top of the **Formulas** section, in the **Coverage** field: a **coverage probability** (the catalogue uses 0.9545) or a **fixed
 coverage factor** (for example $k = 2$ by laboratory policy). Formulas read the declaration by
 name: `coverage_probability` for a probability, `coverage_factor` for a factor. The number
 exists in one place, and the certificate states exactly the same coverage: "95.45 %" for the
 probability, the $k$ alone for a fixed factor.
+
+![The coverage block at the top of the Formulas section: Coverage set to Coverage probability and Probability (p) 0.9545, with the sentence that formulas read coverage_probability or coverage_factor and that the certificate states the same coverage](./metodo-abrangencia.en.webp)
+
+The value is typed as an interface number (0.9545 in English) and kept as an exact decimal:
+`0.9545` is 9545/10000, with no rounding. **Not declared** is only accepted for a method that does
+not calculate an expanded uncertainty (see [The uncertainty statement on the certificate](../certificados/layout-e-numeracao.mdx#uncertainty-and-calculation-provenance)).
 
 The compiler refuses a method that produces an expanded uncertainty, or calls
 `student_t_inverse_2t`, without declaring its coverage; it also refuses a call that writes the
@@ -81,12 +89,31 @@ fator_k  = if_zero(var_rep, 2, student_t_inverse_2t(1 - coverage_probability, ve
 U        = fator_k * sqrt(var_c)
 ```
 
-Write $\nu_{\text{eff}}$ from the variances, not from $u_c^4$ and $u_i^4$: the
-Welch–Satterthwaite formula is rational in the variances, and a square root followed by a
-fourth power turns a $\nu$ that is exactly an integer (8) into a value a hair below (7.999…),
-which `student_t_inverse_2t` truncates to 7. The compiler warns when the $\nu$ of
-`student_t_inverse_2t` (or the argument of `floor`, `ceil` and `round`) passes through `sqrt`,
-`exp`, `log`, a trigonometric function or a non-integer power.
+### Degrees of freedom from the variances
+
+Write $\nu_{\text{eff}}$ from the variances, not from $u_c^4$ and $u_i^4$. The
+Welch–Satterthwaite formula is rational in the variances, so computed from them it gives the exact
+value. Through a square root and then a fourth power, a $\nu$ that is exactly an integer arrives a
+hair below it, and `student_t_inverse_2t`, which truncates $\nu$ as the spreadsheet does, drops a
+whole degree.
+
+The catalog's tachometer template is the example. At a 1500 rpm point with readings of 1502, 1501
+and 1503 rpm, a resolution of 1 rpm and a standard with $U$ = 1.0 rpm ($k$ = 2), the true
+$\nu_{\text{eff}}$ is exactly 8:
+
+| How the formula was written                                                    | $\nu_{\text{eff}}$ the engine computes | $k$ (95.45 %) | $U$ (rpm) |
+| :----------------------------------------------------------------------------- | :------------------------------------- | :------------ | :-------- |
+| `(u_combinada ^ 4) / ((u_repetibilidade ^ 4) / 2)`, from uncertainties (before) | 7.999…997 (truncated to 7)             | 2.43          | 1.98      |
+| `(var_combinada ^ 2) / ((var_repetibilidade ^ 2) / 2)`, from variances (now)    | 8                                      | 2.37          | 1.93      |
+
+The numbers are the 1.0 engine's: $k$ = 2.428809… against 2.366419…, and $U$ = 1.983114… against
+1.932173… rpm. The difference on the certificate is real: 2.0 rpm against 1.9 rpm.
+
+The compiler warns (`FORMULA_TRUNCATED_ARGUMENT_ROUNDED`) when the $\nu$ of
+`student_t_inverse_2t`, or the argument of `floor`, `ceil` and `round`, depends on `sqrt`, `exp`,
+`log`, `log10`, a trigonometric function, `pi()`, another `student_t_inverse_2t` or a power with a
+non-integer exponent, directly or through another formula. Rewrite the formula with squares and
+products of the inputs, as in the second row.
 
 ### Aggregates
 
@@ -137,32 +164,34 @@ a column and a formula output (`ROW_FORMULA_VARIABLE_COLLISION`).
 
 ## How evaluation works
 
-The engine works in decimal mode: numbers with a decimal point and the operations `+`, `-`,
-`*`, `/` and integer powers are exact (`0.1 + 0.2` is exactly `0.3`). Square roots,
-transcendental functions and the t quantile use double-precision floating point (IEEE-754), and
-anything computed from them stays at that precision. Nothing is rounded during the
-calculation: rounding for display happens on the record and the certificate.
+Every number typed enters the calculation as the decimal that was written, and the engine computes
+in exact decimal: `+`, `-`, `*`, `/`, integer powers, `abs`, `floor`, `ceil`, `round`, `min`, `max`
+and `if_zero` are exact (`0.1 + 0.2` is exactly `0.3`). `sqrt`, `exp`, `log`, `log10`, the
+trigonometric functions, a power with a non-integer exponent, `pi()` and `student_t_inverse_2t`
+are correctly rounded to 34 significant digits, and the rounded value stays exact from there on.
+There is no binary floating point in any result, and nothing is rounded to fewer digits during the
+calculation: rounding for display happens on the record and the certificate (see
+[Uncertainty calculations](../incerteza/motor-matematico.mdx#what-is-exact-and-what-is-rounded)).
 
-Limits per expression: 2000 characters, 512 nodes and 256 levels of nesting. An input number
-can have up to 24 significant digits, and exponent notation goes up to $10^{\pm 12}$ (`1e-13` is
-refused; `0.0000000000001` is not).
+A formula outside its domain is refused, never approximated: `sqrt` of a negative number, `log` of
+zero, `asin(2)` or a division by zero stop that formula's calculation with the engine's message
+(in execution, for example, "The values entered lead to a division by zero; check the
+readings.").
+
+Limits per expression: 2000 characters, 512 nodes and 256 levels of nesting; a name of up to 96
+characters; a number written with up to 128 significant digits, and exponent notation up to
+$10^{\pm 12}$ (`1e-13` is refused; `0.0000000000001` is not).
 
 ## Compiler messages
 
-**Compile** lists the diagnostics with the severity **Error**, **Warning** or **Information**.
-An error blocks sending for review.
+**Compile** lists the diagnostics with the severity **Error**, **Warning** or **Information**,
+each with its code and a sentence in the interface language. An error blocks sending for review; a
+warning does not. **Technical detail** keeps the compiler's original text (in English). When the
+draft is in the wrong shape, the interface shows a summary ("The draft has 2 invalid or missing
+fields. Where: ..."). The dimensional check's messages and the server's refusals are in
+Portuguese.
 
-- The formula compiler's messages are in English in both interface languages (for example
-  `Formula erro references unknown variable indicacao_media`). When the draft is in the wrong
-  shape, the interface shows a summary in your language ("The draft has 2 invalid or missing
-  fields. Where: ...") and keeps the original text under **Technical detail**.
-- The dimensional check's messages are in Portuguese, for example "Soma/subtração combina
-  grandezas de dimensões incompatíveis (...)" (a sum or difference of quantities with
-  incompatible dimensions).
-- The server's refusals are in Portuguese too, for example "Ja existe um método com este nome"
-  (a method with this name already exists).
-
-The most common codes:
+The full list, with what to do about each, is in [Compiler diagnostics](./diagnosticos.mdx). The most common codes:
 
 | Code                                      | Cause                                                                                                    |
 | :---------------------------------------- | :------------------------------------------------------------------------------------------------------- |
@@ -172,6 +201,8 @@ The most common codes:
 | `DUPLICATE_METHOD_KEY`                    | The same key is used by two fields, or by a field and a formula                                          |
 | `FORMULA_CYCLE`                           | Formulas that depend on each other in a circle                                                           |
 | `TABLE_COLUMN_BINDING_REQUIRES_AGGREGATE` | A column used outside row scope without an aggregate                                                     |
-| `MEASUREMENT_MODEL_COMPILE_FAILED`        | The GUM model does not compile (see [Acceptance criteria and uncertainty](./criterios-de-aceitacao.mdx)) |
+| `MEASUREMENT_MODEL_COMPILE_FAILED`        | The measurement model does not compile (see [Measurement model](./modelo-de-medicao.mdx))                |
 | `ACCEPTANCE_CRITERION_COMPILE_FAILED`     | An acceptance criterion does not compile                                                                 |
 | `UNCERTAINTY_PARAMS_NOT_GUM_MODELED`      | There are old-format Type B components and no GUM model                                                  |
+| `METHOD_COVERAGE_UNDECLARED`              | The method computes $U$ or calls `student_t_inverse_2t` without declaring its coverage                   |
+| `FORMULA_TRUNCATED_ARGUMENT_ROUNDED`      | Warning: a truncated argument passes through a rounded function (above)                                  |

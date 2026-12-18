@@ -46,6 +46,69 @@ para as próximas aprovações, não para os certificados já emitidos.
   de incerteza expandida sobre uma tabela de pontos), a emissão **é bloqueada** com a lista do que falta,
   em vez de gerar um documento que só parece completo. Veja [Emissão](./emissao.mdx).
 
+## Incerteza e proveniência do cálculo
+
+A seção **Incerteza de medição** do certificado é uma frase só, montada a partir do que o cálculo
+da calibração registrou. Ela nunca supõe uma abrangência: declara a que o método declarou e o
+motor usou.
+
+**Probabilidade declarada.** O método (ou o modelo de medição) declarou uma probabilidade de
+abrangência, e o certificado a escreve com os algarismos declarados (0,9545 vira "95,45 %"),
+junto com o $k$ e os graus de liberdade efetivos:
+
+![A seção 8. Incerteza de medição de um certificado em português: fator de abrangência k = 2,37, distribuição t com ν(eff) = 8 graus de liberdade efetivos, probabilidade de abrangência de aproximadamente 95,45 %](./certificado-abrangencia-probabilidade.webp)
+
+> A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza
+> padrão combinada pelo fator de abrangência k = 2,37, o qual para uma distribuição t com
+> ν(eff) = 8 graus de liberdade efetivos corresponde a uma probabilidade de abrangência de
+> aproximadamente 95,45 %.
+
+A frase muda com o que os pontos têm em comum: com $k$ = 2,00 ela fala de "uma distribuição
+normal"; com $\nu_{\text{eff}} = \infty$, "com ν(eff) = ∞ graus de liberdade efetivos"; com $k$
+ou $\nu_{\text{eff}}$ diferentes por ponto, "indicado para cada ponto na tabela de resultados".
+Com probabilidades diferentes entre os modelos, a abrangência é "uma probabilidade de abrangência
+registrada para cada ponto no cálculo".
+
+**Fator fixo.** O método fixou $k$; o certificado declara só o fator, sem nenhuma probabilidade:
+
+![A seção 8. Incerteza de medição com o fator de abrangência k = 2,00 e nenhuma probabilidade](./certificado-abrangencia-fator.webp)
+
+> A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza
+> padrão combinada pelo fator de abrangência k = 2,00.
+
+**Nenhuma das duas.** Um cálculo que não registrou nem a probabilidade nem um fator fixo não tem
+certificado: a emissão é recusada, e o cartão da calibração diz "O cálculo não registrou a
+abrangência da incerteza: nem a probabilidade de abrangência nem um fator de abrangência fixo.
+Declare a abrangência no método e reexecute a calibração." (veja [Emissão](./emissao.mdx)). Não
+existe um "aproximadamente 95 %" de reserva. Como o compilador já recusa um método que calcula
+uma incerteza expandida sem declarar a abrangência (veja
+[Fórmulas](../metodos/formulas.mdx#a-abrangência-do-método)), isso só acontece com uma calibração
+executada com um método que não registrava a abrangência.
+
+As frases existem em todos os idiomas do certificado (veja [Idioma do certificado](./idioma.mdx));
+em inglês, por exemplo, "…by the coverage factor k = 2.37, which for a t-distribution with
+ν(eff) = 8 effective degrees of freedom corresponds to a coverage probability of approximately
+95.45 %."
+
+**Proveniência.** No fim do certificado, abaixo das declarações, uma linha liga o documento ao
+cálculo que o produziu:
+
+![A linha de proveniência do certificado: motor 1.0.0, módulo SHA-256, método e resultado, cada um com o seu identificador](./certificado-proveniencia.webp)
+
+- **motor**: a versão do motor matemático;
+- **módulo SHA-256**: o digest do módulo que calculou; quando a aplicação não pôde conferir os
+  bytes do módulo contra esse digest antes de rodar, a linha diz "(não verificado)";
+- **método**: o fingerprint do método compilado;
+- **resultado**: o fingerprint do resultado da execução.
+
+O que cada um prova está em
+[Cálculos de incerteza](../incerteza/motor-matematico.mdx#fingerprints-e-o-que-eles-provam).
+
+Os números do certificado são arredondados para exibição a partir do texto decimal exato que o
+motor registrou, pelas regras de
+[Arredondamento dos resultados](../incerteza/motor-matematico.mdx#arredondamento-dos-resultados);
+o registro da calibração usa o mesmo formatador.
+
 ## Identidade e selo de acreditação
 
 Em **Configurações → Geral** (a página **Organização**) o laboratório mantém o nome (seção

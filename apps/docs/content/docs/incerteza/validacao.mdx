@@ -1,11 +1,12 @@
 ---
 title: "Validação e referências"
-description: "O dossiê de validação de cada versão do motor matemático, os casos de referência, como reproduzi-los, a fixação do módulo e as referências normativas."
+description: "Como o motor matemático 1.0 é verificado e onde está a evidência: o dossiê da versão, o oráculo independente, os exemplos publicados, a identidade entre ambientes, as revisões, as limitações declaradas e as referências normativas."
 ---
 
 O motor matemático que calcula a incerteza é verificado a cada versão, e a evidência fica no
-repositório, junto com o código. Ela pode servir de insumo para a validação de método e de
-software que cada laboratório faz sob a **ISO/IEC 17025:2017, cláusulas 7.2.2 e 7.11**.
+repositório, junto com o código. Esta página resume essa evidência para quem decide se pode
+confiar no motor; ela pode servir de insumo para a validação de método e de software que cada
+laboratório faz sob a **ISO/IEC 17025:2017**.
 
 <Aside type="caution">
   O CalibraFácil é software de código aberto, fornecido sem garantia nos termos
@@ -18,92 +19,116 @@ software que cada laboratório faz sob a **ISO/IEC 17025:2017, cláusulas 7.2.2 
 **Versão em uso:** `@calibra-facil/math-engine` <EngineVersion />
 (<EngineDossierLink>dossiê desta versão</EngineDossierLink>).
 
-## O dossiê de cada versão
+## O dossiê da versão 1.0.0
 
-Cada versão do motor tem um diretório próprio em
-[`validation/math-engine/`](https://github.com/CalibraFacil/calibrafacil/tree/main/validation/math-engine)
-(`v0.6.0`, `v0.7.0` e assim por diante, desde a `v0.2.4`). Nele estão:
+O dossiê fica em
+[`validation/math-engine/v1.0.0/`](https://github.com/CalibraFacil/calibrafacil/tree/main/validation/math-engine/v1.0.0):
 
-- `dossier.tex`: o dossiê em LaTeX, a fonte única. O PDF não é versionado; gere-o com `make`
-  (TeX Live com `pdflatex`, de preferência com `latexmk`).
-- `manifest.json`: a parte do dossiê legível por máquina.
-- `README.md`: o histórico de revisões do documento e como compilá-lo.
+- `dossier.tex`: o dossiê, em inglês, a fonte única. O PDF não é versionado; gere-o com `make`
+  no diretório (TeX Live).
+- `manifest.json`: a parte legível por máquina: a versão do motor (1.0.0) e do contrato (1.0), o
+  commit do código, o SHA-256 e o tamanho do módulo, o compilador usado, a contagem de casos do
+  oráculo e o registro de cada prova com o comando e o resultado.
 
-Uma revisão do documento registra mudanças que não alteram nenhum resultado validado. Qualquer
-mudança de resultado exige uma versão nova do motor e um diretório de dossiê novo.
-
-O dossiê traz o escopo, as referências, a metodologia, as tolerâncias, os resultados, a
-auditoria técnica, os métodos numéricos, as limitações declaradas, a trilha de auditoria por
-calibração e os apêndices com a planilha de referência e os resultados por cenário.
+O dossiê diz, de cada número, se ele foi **refeito** para o dossiê (em 18/12/2026, com o comando ao
+lado), **citado** de um arquivo do repositório, ou **relatado e não refeito**. Ele identifica o
+motor pelo digest do módulo, `cf6144e16ff81f87ce0102ec71b65129345ff996b62a06eb610fa5a27dee6c43`,
+o mesmo que a aplicação confere antes de rodar e que cada calibração e cada certificado registram.
 
 ## Como o motor é verificado
 
-A verificação tem três camadas:
+O motor promete que todo número de um resultado é exato ou arredondado corretamente para 34
+algarismos significativos (veja [Cálculos de incerteza](./motor-matematico.mdx#o-que-é-exato-e-o-que-é-arredondado)).
+Contra um arredondamento correto, a tolerância é zero: um algarismo diferente é um erro. A
+verificação tem estas camadas, todas com o resultado registrado no dossiê:
 
-1. **Referências metrológicas publicadas e um oráculo independente.** Uma implementação
-   independente em Python (frações exatas, mpmath em alta precisão, derivadas simbólicas)
-   escreveu as respostas esperadas de 36 651 requisições: cada função de uma fórmula em milhares
-   de argumentos, com os casos difíceis, as distribuições normal e t de Student, fórmulas,
-   planilhas de passos, modelos gerados e os exemplos resolvidos publicados (Anexo H do GUM, os
-   exemplos da **EA-4/02 M:2022**, S2 a S7 e S9 a S13, a Tabela G.2 do GUM e a Tabela E.1 da
-   EA-4/02, a cláusula 9 do JCGM 101), cada diferença publicada com a sua explicação. O motor
-   responde a todas sem nenhuma diferença, no Node, no Bun, no Deno e no programa nativo. Os
-   testes rodam a cada alteração do pacote.
-2. **Comparação operacional com planilha acreditada.** Cenários típicos são reproduzidos na
-   planilha de calibração de balanças de um laboratório acreditado pela Cgcre/Inmetro (RBC) e no
-   motor, ponto a ponto, dentro da tolerância declarada. A planilha não é redistribuída e a
-   identificação do laboratório é omitida na edição pública.
-3. **Auditoria técnica e regressões.** Uma revisão adversarial do código, feita por um auditor
-   automatizado independente da equipe de desenvolvimento, e cada achado corrigido virou um
-   teste que falha na versão anterior à correção.
+1. **Cada função arredondada contra referências de alta precisão.** `sqrt`, `exp`, `log`,
+   `log10`, as trigonométricas, a potência e as demais, comparadas com mpmath em precisão
+   adaptativa e com o módulo `decimal` do Python: 100 000 argumentos por função, 1 200 000 casos,
+   nenhuma divergência no 34º algarismo. Os casos difíceis (perto de casos exatos e de fronteiras de
+   arredondamento, argumentos enormes e minúsculos) entram à parte.
+2. **O motor inteiro contra uma implementação independente.** Um oráculo escrito em outra
+   linguagem (Python, com frações exatas, mpmath e derivadas simbólicas) produziu as respostas
+   esperadas de 36 651 requisições: as funções, a estatística, fórmulas, planilhas de passos,
+   modelos gerados e os exemplos publicados. O motor responde a todas igual ao oráculo, sem nenhuma
+   diferença. Em 34 delas a avaliação de segunda ordem é retida, por precisão (30) ou por faixa
+   numérica (4); elas são contadas à parte, com o que o oráculo diz de cada uma.
+3. **Os exemplos resolvidos publicados.** 54 exemplos (o Anexo H do GUM, inclusive o da Emenda 1;
+   as tabelas da cláusula 9 do JCGM 101; os exemplos S2 a S7 e S9 a S13 da EA-4/02 M:2022) e 195
+   células de tabela (a Tabela G.2 do GUM e a E.1 da EA-4/02), num total de 486 conferências: 456
+   reproduzem os algarismos impressos e 30 diferem, cada diferença explicada. As causas são quatro:
+   a publicação arredonda um valor intermediário e continua com ele; a publicação trunca
+   $\nu_{\text{eff}}$ antes de consultar a tabela, e o motor não; inconsistências do próprio texto
+   publicado; e, num caso, uma regra diferente de graus de liberdade. O dossiê traz a tabela de cada
+   exemplo, conferência por conferência.
+4. **Monte Carlo** contra as tabelas da cláusula 9 do JCGM 101 (a aplicação não pede Monte Carlo
+   nas calibrações, mas o motor é verificado também nisso).
+5. **O mesmo resultado em todo lugar.** As respostas são os mesmos bytes no programa nativo, no
+   Node, no Bun e no Deno (36 660 requisições conferidas), e o módulo recompilado a partir do
+   código-fonte tem o mesmo digest do módulo publicado, também de outro caminho e com outro
+   ambiente de compilação.
+6. **Robustez.** Nenhuma falha, travamento ou consumo de memória sem limite em campanhas de teste
+   aleatório: 1 200 000 requisições ao leitor, 1 000 000 de fórmulas, 1 000 000 de casos de segunda
+   ordem, e 20 000 requisições completas passadas pelo módulo, com respostas idênticas às do programa
+   nativo. A requisição mais cara medida levou 1,457 s pelo módulo.
+7. **Revisões independentes.** Duas revisões foram feitas antes da versão 1.0: uma da parte
+   numérica e uma de segurança do caminho das requisições. Cada achado foi corrigido e virou um teste.
+   Os relatórios não estão no repositório; o dossiê descreve os achados a partir das correções e dos
+   testes.
 
-A comparação de resultados com outros métodos validados é uma técnica de validação reconhecida
-pela ISO/IEC 17025:2017, 7.2.2.1 d). Uma versão nova só é liberada com todos os testes das
-camadas 1 e 3 passando, o desvio da camada 2 abaixo da tolerância e um dossiê novo.
+A comparação de resultados com os de outros métodos validados, como na camada 3, é uma técnica de
+validação que a ISO/IEC 17025 reconhece.
 
-### Escopo
+## Limitações declaradas
 
-| Operação do motor                                          | O que é verificado                                                                                                                                                      |
-| :--------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `uncertainty.typeA`                                        | Média, desvio padrão experimental, $u_A = s/\sqrt{n}$, $\nu_A = n - 1$                                                                                                  |
-| `uncertainty.typeB`                                        | Conversão em incerteza padrão nas distribuições normal, retangular, triangular, em U e personalizada                                                                    |
-| `model.evaluate`                                           | Sensibilidades exatas, combinação pela Eq. 10 do GUM com correlações e covariâncias, graus de liberdade efetivos, $k$ e $U$; os termos de segunda ordem e o Monte Carlo |
-| `statistics.welchSatterthwaite`                            | Welch-Satterthwaite (GUM Eq. G.2b) e a generalização para componentes correlacionados, com $\nu_{\text{eff}}$ real                                                      |
-| `statistics.coverageFactor`, `statistics.studentTQuantile` | O quantil t de Student para qualquer probabilidade e $\nu$ real ou infinito                                                                                             |
-| `formula.check`, `formula.evaluate`                        | A gramática fechada, a validação, a avaliação exata e o fingerprint canônico                                                                                            |
+O dossiê declara, entre outras:
 
-### Tolerâncias declaradas
+- **O arredondamento correto é de cada operação.** Uma cadeia de funções irracionais não é
+  arredondada corretamente como um todo; o erro, da ordem de $10^{-34}$ relativo, pode mudar um
+  `floor`, um `round`, um teste de zero ou o $\nu$ truncado de `student_t_inverse_2t` (por isso o
+  aviso do compilador, veja [Fórmulas](../metodos/formulas.mdx#graus-de-liberdade-a-partir-das-variâncias)).
+- **O fim do arredondamento não está provado em todos os casos.** Está provado para as funções
+  elementares e para a t de Student com graus de liberdade inteiros, mas não para a distribuição
+  normal nem para graus de liberdade fracionários. Ali, um valor que caísse exatamente numa
+  fronteira de arredondamento seria recusado (`ERR_ROUNDING_UNDECIDED`), nunca arredondado errado.
+- **As duas avaliações em dupla precisão** (segunda ordem e Monte Carlo) só detectam o que
+  conferem: o valor e os termos de primeira ordem.
+- **Não exercitado no dossiê:** a recusa de WebAssembly pela política de segurança de um navegador
+  real, a cópia do módulo no aplicativo de desktop e uma compilação em outro sistema operacional ou
+  processador.
+- **Modelos válidos recusados pelo limite de trabalho**, como uma matriz de correlação densa e
+  singular de 128 grandezas ou mais: recusados, nunca respondidos errado.
+- **O oráculo é independente no código, não na especificação**: um erro na leitura de uma norma
+  estaria nos dois; os exemplos publicados são a proteção contra isso.
+- **A comparação com a planilha de um laboratório acreditado**, que os dossiês da série 0.x
+  traziam, não foi refeita para a 1.0.0: as planilhas não estão no repositório.
+- **O que o motor não confere:** unidades (conferidas pelo compilador do método), e se o modelo e
+  as entradas descrevem bem a medição, que é julgamento do laboratório.
 
-| Classe de função                                      | Referência          | Tolerância                                 |
-| :---------------------------------------------------- | :------------------ | :----------------------------------------- |
-| Estatística básica (média, desvio padrão)             | forma fechada       | $\le 10^{-12}$                             |
-| Incerteza Tipo A $u_A = s/\sqrt{n}$                   | forma fechada       | $\le 5 \cdot 10^{-6}$                      |
-| Divisores Tipo B ($\sqrt{3}$, $\sqrt{6}$, $\sqrt{2}$) | GUM Anexo F         | $\le 10^{-12}$                             |
-| Combinação ($u_c$)                                    | GUM Eq. 10          | $\le 5 \cdot 10^{-4}$ absoluta             |
-| Graus de liberdade efetivos                           | GUM Eq. G.2b        | $\le 1$ (parte inteira)                    |
-| Quantil t ($k$), $p$ = 0,95                           | NIST/SEMATECH       | $\le 3 \cdot 10^{-3}$ absoluta             |
-| Quantil t ($k$), $p$ = 0,9545 e 0,99                  | GUM Tab. G.2 / NIST | $\le 4 \cdot 10^{-3}$ absoluta             |
-| Fator de abrangência no modelo completo               | GUM Tab. G.2        | $\le 10^{-2}$                              |
-| Incerteza expandida ($U$)                             | GUM Eq. 14          | $\le 3 \cdot 10^{-3}$ absoluta             |
-| Exemplos resolvidos da EA-4/02 M:2022                 | EA-4/02             | meia unidade do último algarismo publicado |
+## O que muda em relação ao motor anterior
 
-As tolerâncias não substituem as que o laboratório adota nos seus métodos. Todo número do
-resultado GUM do motor é exato ou arredondado corretamente para 34 algarismos significativos:
-contra o oráculo, a tolerância é zero.
+O dossiê lista as diferenças em relação à versão 0.7.0 que mudam resultados:
+
+- a propagação passou a ser exata ou arredondada corretamente em todo o resultado; nos valores
+  esperados dos modelos do catálogo, a mudança ficou dentro do ruído da dupla precisão, salvo o $k$
+  do modelo de balança a cerca de 15 500 graus de liberdade, que mudou na 12ª casa (o valor novo é o
+  certo, conferido de forma independente);
+- o modelo de tacômetro passa de $k$ = 2,4288 para 2,3664 no seu ponto de exemplo, porque os
+  graus de liberdade são agora exatamente 8 (veja
+  [Fórmulas](../metodos/formulas.mdx#graus-de-liberdade-a-partir-das-variâncias));
+- o certificado declara a abrangência registrada, ou recusa a emissão, em vez de cair em 95 %;
+- um fingerprint da 0.7.0 não é comparável com um da 1.0.0, e um método compilado com a 0.7.0 não
+  roda na 1.0.0 sem ser recompilado.
 
 ## Fixação do módulo
 
 O motor é um único módulo WebAssembly, compilado de forma reproduzível a partir do código Rust do
 pacote. O SHA-256 dele é fixado no pacote: a aplicação confere os bytes do módulo contra ele antes
-de rodá-los e recusa qualquer outro módulo, e cada resultado registra o digest com que rodou. Uma
-recompilação a partir do código-fonte precisa dar os mesmos bytes, de outro caminho, com outros
-diretórios de ferramentas e num ambiente hostil (`wasm:check`, `wasm:reproduce`). Qualquer
-mudança no código do motor muda o módulo, e uma mudança de resultado exige versão nova e dossiê
-novo.
+de rodá-los e recusa qualquer outro módulo. Cada resultado registra o digest com que rodou e se ele
+foi conferido. Qualquer mudança no código do motor muda o módulo; uma mudança de resultado exige
+versão nova e dossiê novo.
 
-O primeiro caso do dossiê está detalhado em
-[Cálculos de incerteza](./motor-matematico.mdx#exemplo-modelo-aditivo). Como uma versão nova é
-liberada está em
+Como uma versão nova é liberada está em
 [Motor matemático: o módulo, a fixação e as versões](../desenvolvimento/motor-matematico.mdx).
 
 ## Como reproduzir
@@ -114,55 +139,60 @@ Com o repositório clonado e as dependências instaladas (`pnpm install`):
 pnpm --filter @calibra-facil/math-engine test:runtimes   # os testes do cliente e o oráculo, no Node, no Bun e no Deno
 pnpm --filter @calibra-facil/math-engine wasm:check      # recompila o módulo e compara com a fixação (toolchain Rust)
 pnpm --filter @calibra-facil/math-engine rust:test       # a suíte do próprio motor (toolchain Rust)
-cd validation/math-engine/v<versão> && make              # gera o PDF do dossiê
+cd validation/math-engine/v1.0.0 && make                 # gera o PDF do dossiê
 ```
 
-Troque `<versão>` pela versão que você quer conferir (a em uso é <EngineVersion />). Um
-certificado emitido com uma versão do
-motor corresponde ao dossiê daquela versão.
+O registro de provas do dossiê traz o comando de cada prova, inclusive das longas. Um certificado
+emitido com uma versão do motor corresponde ao dossiê daquela versão.
 
 ## A trilha de cada calibração
 
 Cada calibração guarda, no snapshot congelado:
 
-- a versão do motor e o SHA-256 do módulo que rodou;
-- o fingerprint SHA-256 do método compilado e o do resultado, sobre JSON canônico;
+- a versão do motor, a versão do contrato, o SHA-256 do módulo que rodou e se ele foi conferido;
+- o fingerprint SHA-256 do método compilado e os da execução (entradas e resultado), sobre JSON
+  canônico;
 - o método aplicado, também congelado;
-- as entradas e os resultados intermediários do cálculo.
+- as entradas e os resultados do cálculo, como texto decimal exato.
 
-O certificado imprime a versão do motor e os dois fingerprints no rodapé. Uma calibração feita
-com uma versão do motor corresponde ao dossiê daquela versão. O sistema não refaz o cálculo com
-outra versão: um método compilado com outra versão ou outro módulo do motor não é executado sem ser
-recompilado.
+O certificado imprime a versão do motor, o digest do módulo e os fingerprints do método e do
+resultado (veja [Layout e numeração](../certificados/layout-e-numeracao.mdx#incerteza-e-proveniência-do-cálculo)).
+O sistema não refaz o cálculo de uma calibração com outra versão do motor; um método compilado para
+outro contrato do motor não é executado sem ser recompilado.
 
 ## Fora do escopo
 
-- **Álgebra dimensional no motor**: o motor trata unidades como rótulos. A coerência das
-  unidades é conferida pelo compilador do método (veja
-  [Campos de entrada](../metodos/campos-de-entrada.mdx#unidades)), fora do escopo do dossiê.
-- **Funções não suaves na propagação**, salvo com coeficientes de sensibilidade explícitos para
-  todas as grandezas.
+- **Álgebra dimensional no motor**: o motor trata unidades como rótulos. A coerência das unidades é
+  conferida pelo compilador do método (veja
+  [Campos de entrada](../metodos/campos-de-entrada.mdx#unidades)).
+- **Funções não suaves na propagação**, salvo com coeficientes de sensibilidade informados.
 - **Componentes correlacionados estimados da mesma série de observações.**
-- **Certificação por terceiro**: não foi feita. A auditoria é independente da equipe de
-  desenvolvimento, mas não é uma certificação por organismo acreditado.
+- **Certificação por terceiro**: não foi feita.
+
+## Histórico
+
+Até a versão 0.7.0, o motor era escrito em TypeScript, com propagação em dupla precisão e
+tolerâncias declaradas contra as referências. Os dossiês dessas versões continuam em
+[`validation/math-engine/`](https://github.com/CalibraFacil/calibrafacil/tree/main/validation/math-engine)
+(`v0.2.4` a `v0.7.0`) e valem para as calibrações feitas com elas; as tolerâncias deles não se
+aplicam à 1.0.0, que não tem tolerância contra o arredondamento correto.
 
 ## Referências normativas
 
-| Documento                                                            | Para que o CalibraFácil o usa                                                                                                           |
-| :------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------- |
-| **JCGM 100:2008 (GUM)**                                              | A metodologia de propagação do motor: §5, §5.1.3, §6, 7.2.6, Anexo F, Anexo G (G.2b, G.4.1, G.6.4, Tabela G.2)                          |
-| **JCGM 100:2008, Emenda 1:2026**                                     | Os termos de segunda ordem informados ao lado do resultado de primeira ordem                                                            |
-| **JCGM 101:2008** (GUM Suplemento 1)                                 | A verificação por Monte Carlo: distribuições, o procedimento adaptativo e a validação do intervalo GUM (cláusula 8)                     |
-| **JCGM 200:2012 (VIM)**                                              | A terminologia metrológica da interface e desta documentação                                                                            |
-| **ISO/IEC 17025:2017**                                               | 7.2.2 (validação de métodos, 7.2.2.1 d e 7.2.2.4), 7.11 (dados e informação), 7.8.6 e 7.1.3 (regra de decisão), 6.5.1 (rastreabilidade) |
-| **EA-4/02 M:2022**                                                   | Os exemplos resolvidos usados como oráculo e a escolha de $k$ dos modelos do catálogo (§5.3, Apêndice E)                                |
-| **NIT-DICLA-021 Rev. 10** (Cgcre/Inmetro)                            | A apresentação do resultado e da incerteza no certificado (A.6.2, A.6.3)                                                                |
-| **ILAC-P14:09/2020**                                                 | Incerteza em calibração: dois algarismos significativos e a comparação com a CMC do escopo                                              |
-| **ILAC-G8:09/2019**                                                  | As regras de decisão (4.2.1, 4.2.2, 4.2.3)                                                                                              |
-| **ILAC-P10**                                                         | A frase de rastreabilidade ao SI no certificado                                                                                         |
-| **NIST/SEMATECH e-Handbook**, §1.3.6.7.2                             | A tabela de valores críticos t usada nos testes                                                                                         |
-| **Castrup (2010, rev. 2020)**; **Willink, Metrologia 44 (2007) 340** | Welch-Satterthwaite para componentes correlacionados                                                                                    |
+| Documento                                                            | Para que o CalibraFácil o usa                                                                                    |
+| :------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------- |
+| **JCGM 100:2008 (GUM)**                                              | A metodologia de propagação do motor                                                                             |
+| **JCGM 100:2008, Emenda 1:2026**                                     | Os termos de segunda ordem informados ao lado do resultado de primeira ordem                                    |
+| **JCGM 101:2008** (GUM Suplemento 1)                                 | Monte Carlo no motor e as suas tabelas de exemplo como referência                                               |
+| **EA-4/02 M:2022**                                                   | Os exemplos resolvidos usados como referência                                                                    |
+| **JCGM 200:2012 (VIM)**                                              | A terminologia metrológica da interface e desta documentação                                                    |
+| **ISO/IEC 17025:2017**                                               | A validação de métodos e de software, os dados e a regra de decisão                                             |
+| **NIT-DICLA-021** (Cgcre/Inmetro), **ILAC-P14**                      | A apresentação do resultado e da incerteza no certificado                                                       |
+| **ILAC-G8**                                                          | As regras de decisão                                                                                             |
+| **IEEE 754-2019**                                                    | A precisão decimal de 34 algarismos, o arredondamento e a dupla precisão das duas avaliações                    |
+| **FIPS 180-4**, **RFC 8785**                                         | O SHA-256 e o JSON canônico dos fingerprints                                                                    |
+| **Castrup (2010, rev. 2020)**                                        | Welch-Satterthwaite para componentes correlacionados                                                            |
 
-Onde encontrar: o GUM, o JCGM 101 e o VIM são gratuitos no site do BIPM; a ISO/IEC 17025 é
-vendida pela ISO e pela ABNT; a NIT-DICLA-021 está no site do Inmetro; a EA-4/02 no site da
-European co-operation for Accreditation; os documentos ILAC são gratuitos no site da ILAC.
+Onde encontrar: o GUM, o JCGM 101 e o VIM são gratuitos no site do BIPM; a ISO/IEC 17025 é vendida
+pela ISO e pela ABNT; a NIT-DICLA-021 está no site do Inmetro; a EA-4/02 no site da European
+co-operation for Accreditation; os documentos ILAC são gratuitos no site da ILAC.

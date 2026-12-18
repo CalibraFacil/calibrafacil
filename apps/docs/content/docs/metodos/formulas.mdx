@@ -37,8 +37,8 @@ A gramática é pequena e fechada. Uma expressão pode ter:
 - **parênteses**, os sinais unários `+` e `-` e os operadores `+`, `-`, `*`, `/` e `^`;
 - **funções** da lista abaixo.
 
-Não há operador de resto (`%`), comparações, atribuição, constantes com nome (`pi`, `e`:
-escreva o número), datas, texto nem funções definidas pelo autor. A potência segue a notação
+Não há operador de resto (`%`), comparações, atribuição, datas, texto nem funções definidas pelo
+autor. A única constante com nome é `pi()`, escrita como chamada; o número $e$ é `exp(1)`. A potência segue a notação
 matemática: `-2^2` vale `-4`, `(-2)^2` vale `4` e `2^-2` vale `0.25`.
 
 ### Funções
@@ -51,18 +51,25 @@ matemática: `-2^2` vale `-4`, `(-2)^2` vale `4` e `2^-2` vale `0.25`.
 | `sin`, `cos`, `tan`, `asin`, `acos`, `atan` | Trigonométricas, sempre em radianos                                                                                                                                                           |
 | `min(a, b, ...)`, `max(a, b, ...)`          | Menor e maior de um ou mais valores                                                                                                                                                           |
 | `floor(x)`, `ceil(x)`                       | Arredonda para baixo e para cima                                                                                                                                                              |
-| `round(x)`                                  | Arredonda para o inteiro mais próximo; meio arredonda para cima (`round(2.5)` = 3, `round(-2.5)` = -2)                                                                                        |
+| `round(x)`                                  | `floor(x + 1/2)`: o inteiro mais próximo, com o meio para cima (`round(2.5)` = 3, `round(-2.5)` = -2)                                                                                         |
 | `if_zero(t, a, b)`                          | `a` quando `t` é exatamente zero, senão `b`. Só o ramo escolhido é calculado                                                                                                                  |
+| `pi()`                                      | $\pi$, arredondado corretamente para 34 algarismos                                                                                                                                            |
 | `student_t_inverse_2t(alpha, nu)`           | Quantil bicaudal da distribuição t de Student: o $t$ com $P(\lvert T \rvert > t) = \alpha$. A parte fracionária de `nu` é descartada antes do cálculo, como faz a função `TINV` das planilhas |
 
 ### A abrangência do método
 
 Um método que calcula uma incerteza expandida por fórmulas declara a sua abrangência uma vez,
-em **Fórmulas → Abrangência**: uma **probabilidade de abrangência** (o catálogo usa 0,9545) ou
+no início da seção **Fórmulas**, no campo **Abrangência**: uma **probabilidade de abrangência** (o catálogo usa 0,9545) ou
 um **fator de abrangência fixo** (por exemplo $k = 2$ por política do laboratório). As fórmulas
 leem a declaração pelo nome: `coverage_probability` quando é uma probabilidade,
 `coverage_factor` quando é um fator. O número existe num só lugar, e o certificado declara
 exatamente a mesma abrangência: "95,45 %" para a probabilidade, só o $k$ para o fator fixo.
+
+![O bloco de abrangência no início da seção Fórmulas: Abrangência em Probabilidade de abrangência e Probabilidade (p) 0,9545, com a frase de que as fórmulas leem coverage_probability ou coverage_factor e o certificado declara a mesma abrangência](./metodo-abrangencia.webp)
+
+O valor é digitado como número da interface (0,9545 em português) e guardado como decimal exato:
+`0.9545` é 9545/10000, sem arredondamento. **Não declarada** só é aceita num método que não
+calcula incerteza expandida (veja [Declaração de incerteza no certificado](../certificados/layout-e-numeracao.mdx#incerteza-e-proveniência-do-cálculo)).
 
 O compilador recusa um método que produz uma incerteza expandida, ou que chama
 `student_t_inverse_2t`, sem declarar a abrangência; recusa também uma chamada que escreve a
@@ -81,12 +88,30 @@ fator_k  = if_zero(var_rep, 2, student_t_inverse_2t(1 - coverage_probability, ve
 U        = fator_k * sqrt(var_c)
 ```
 
-Escreva $\nu_{\text{eff}}$ a partir das variâncias, não de $u_c^4$ e $u_i^4$: a fórmula de
-Welch–Satterthwaite é racional nas variâncias, e uma raiz seguida de uma quarta potência
-transforma um $\nu$ exatamente inteiro (8) num valor um nada abaixo (7,999…), que
-`student_t_inverse_2t` trunca para 7. O compilador avisa quando o $\nu$ de
-`student_t_inverse_2t` (ou o argumento de `floor`, `ceil` e `round`) passa por `sqrt`, `exp`,
-`log`, uma trigonométrica ou uma potência não inteira.
+### Graus de liberdade a partir das variâncias
+
+Escreva $\nu_{\text{eff}}$ a partir das variâncias, não de $u_c^4$ e $u_i^4$. A fórmula de
+Welch–Satterthwaite é racional nas variâncias, então calculada delas dá o valor exato. Passando
+por uma raiz e depois por uma quarta potência, um $\nu$ exatamente inteiro chega um nada abaixo
+do inteiro, e `student_t_inverse_2t`, que trunca $\nu$ como a planilha, desce um grau inteiro.
+
+O modelo de tacômetro do catálogo é o exemplo. Num ponto de 1500 rpm com leituras 1502, 1501 e
+1503 rpm, resolução 1 rpm e padrão com $U$ = 1,0 rpm ($k$ = 2), o $\nu_{\text{eff}}$ verdadeiro é
+exatamente 8:
+
+| Como a fórmula foi escrita                                                     | $\nu_{\text{eff}}$ que o motor calcula | $k$ (95,45 %) | $U$ (rpm) |
+| :----------------------------------------------------------------------------- | :------------------------------------- | :------------ | :-------- |
+| `(u_combinada ^ 4) / ((u_repetibilidade ^ 4) / 2)`, das incertezas (antes)     | 7,999…997 (trunca para 7)              | 2,43          | 1,98      |
+| `(var_combinada ^ 2) / ((var_repetibilidade ^ 2) / 2)`, das variâncias (agora) | 8                                      | 2,37          | 1,93      |
+
+Os números são do motor 1.0: $k$ = 2,428809… contra 2,366419…, e $U$ = 1,983114… contra
+1,932173… rpm. A diferença no certificado é real: 2,0 rpm contra 1,9 rpm.
+
+O compilador avisa (`FORMULA_TRUNCATED_ARGUMENT_ROUNDED`) quando o $\nu$ de
+`student_t_inverse_2t`, ou o argumento de `floor`, `ceil` e `round`, depende de `sqrt`, `exp`,
+`log`, `log10`, uma trigonométrica, `pi()`, outro `student_t_inverse_2t` ou uma potência de
+expoente não inteiro, direta ou indiretamente, por outra fórmula. Reescreva a fórmula com
+quadrados e produtos das entradas, como na segunda linha.
 
 ### Agregações
 
@@ -139,31 +164,35 @@ fórmula (`ROW_FORMULA_VARIABLE_COLLISION`).
 
 ## Como o cálculo é feito
 
-O motor trabalha em modo decimal: números com ponto decimal e as operações `+`, `-`, `*`, `/`
-e potências inteiras são exatas (`0.1 + 0.2` dá exatamente `0.3`). Raiz quadrada, funções
-transcendentais e o quantil t usam ponto flutuante de dupla precisão (IEEE-754), e o resultado
-dessas operações segue nessa precisão. Nada é arredondado durante o cálculo: o arredondamento
-para exibir acontece no registro e no certificado.
+Cada número digitado entra no cálculo como o decimal que foi escrito, e o motor calcula em
+decimal exato: `+`, `-`, `*`, `/`, potências inteiras, `abs`, `floor`, `ceil`, `round`, `min`,
+`max` e `if_zero` são exatos (`0.1 + 0.2` é exatamente `0.3`). `sqrt`, `exp`, `log`, `log10`, as
+trigonométricas, uma potência de expoente não inteiro, `pi()` e `student_t_inverse_2t` são
+arredondados corretamente para 34 algarismos significativos, e o valor arredondado segue exato
+dali em diante. Não há ponto flutuante binário em nenhum resultado, e nada é arredondado para
+menos algarismos durante o cálculo: o arredondamento para exibir acontece no registro e no
+certificado (veja [Cálculos de incerteza](../incerteza/motor-matematico.mdx#o-que-é-exato-e-o-que-é-arredondado)).
 
-Limites de cada expressão: 2000 caracteres, 512 nós e 256 níveis de aninhamento. Um número
-informado pode ter até 24 algarismos significativos, e a notação com expoente vai até
-$10^{\pm 12}$ (`1e-13` é recusado; `0.0000000000001` não).
+Uma fórmula fora do domínio é recusada, nunca aproximada: `sqrt` de um número negativo, `log`
+de zero, `asin(2)` ou uma divisão por zero param o cálculo daquela fórmula com a mensagem do
+motor (na execução, por exemplo, "Os valores informados levam a uma divisão por zero; confira as
+leituras.").
+
+Limites de cada expressão: 2000 caracteres, 512 nós e 256 níveis de aninhamento; um nome de até
+96 caracteres; um número escrito com até 128 algarismos significativos, e a notação com expoente
+até $10^{\pm 12}$ (`1e-13` é recusado; `0.0000000000001` não).
 
 ## Mensagens do compilador
 
-**Compilar** lista os diagnósticos com a gravidade **Erro**, **Aviso** ou **Informação**. Um
-erro impede o envio para revisão.
+**Compilar** lista os diagnósticos com a gravidade **Erro**, **Aviso** ou **Informação**, cada
+um com o seu código e uma frase no idioma da interface. Um erro impede o envio para revisão; um
+aviso não. **Detalhe técnico** guarda o texto original do compilador (em inglês). Quando o
+rascunho está fora do formato, a interface mostra um resumo ("O rascunho tem 2 campos inválidos
+ou ausentes. Onde: ..."). As mensagens da verificação dimensional e as recusas do servidor estão
+em português.
 
-- As mensagens do compilador de fórmulas estão em inglês, nas duas línguas da interface (por
-  exemplo `Formula erro references unknown variable indicacao_media`). Quando o rascunho está fora do
-  formato, a interface mostra um resumo na sua língua ("O rascunho tem 2 campos inválidos ou
-  ausentes. Onde: ...") e guarda o texto original em **Detalhe técnico**.
-- As mensagens da verificação dimensional estão em português, por exemplo "Soma/subtração
-  combina grandezas de dimensões incompatíveis (...)".
-- As mensagens de recusa do servidor também estão em português, por exemplo "Ja existe um
-  método com este nome".
-
-Os códigos mais comuns:
+A lista completa, com o que fazer em cada caso, está em
+[Diagnósticos do compilador](./diagnosticos.mdx). Os códigos mais comuns:
 
 | Código                                    | Causa                                                                                              |
 | :---------------------------------------- | :------------------------------------------------------------------------------------------------- |
@@ -173,6 +202,8 @@ Os códigos mais comuns:
 | `DUPLICATE_METHOD_KEY`                    | A mesma chave é usada por dois campos ou por um campo e uma fórmula                                |
 | `FORMULA_CYCLE`                           | Fórmulas que dependem umas das outras em círculo                                                   |
 | `TABLE_COLUMN_BINDING_REQUIRES_AGGREGATE` | Coluna usada fora do escopo de linha sem agregação                                                 |
-| `MEASUREMENT_MODEL_COMPILE_FAILED`        | O modelo GUM não compila (veja [Critérios de aceitação e incerteza](./criterios-de-aceitacao.mdx)) |
+| `MEASUREMENT_MODEL_COMPILE_FAILED`        | O modelo de medição não compila (veja [Modelo de medição](./modelo-de-medicao.mdx))                |
 | `ACCEPTANCE_CRITERION_COMPILE_FAILED`     | Um critério de aceitação não compila                                                               |
 | `UNCERTAINTY_PARAMS_NOT_GUM_MODELED`      | Há componentes Tipo B no formato antigo e nenhum modelo GUM                                        |
+| `METHOD_COVERAGE_UNDECLARED`              | O método calcula $U$ ou chama `student_t_inverse_2t` sem declarar a abrangência                    |
+| `FORMULA_TRUNCATED_ARGUMENT_ROUNDED`      | Aviso: um argumento truncado passa por uma função arredondada (acima)                              |

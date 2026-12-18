@@ -4304,9 +4304,13 @@ msgid "Abra uma OS no recebimento do instrumento para acompanhar avaliação, or
 msgstr "Open an SO when the instrument is received to track evaluation, quote, execution and delivery."
 
 #: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
-#: apps/web/src/features/methods/builder/coverage-choice.tsx
 msgid "Abrangência"
 msgstr "Scope"
+
+#: apps/web/src/features/methods/builder/coverage-choice.tsx
+msgctxt "coverage of an expanded uncertainty"
+msgid "Abrangência"
+msgstr "Coverage"
 
 #: apps/web/src/features/intake/components/service-order-detail.tsx
 msgid "Abre a OS na etapa, com o formulário dela."
@@ -30108,7 +30112,6 @@ msgstr "Note visible to the customer"
 #: apps/web/src/features/finance/new-contract-page.tsx
 #: apps/web/src/features/finance/new-document-page.tsx
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 #: apps/web/src/features/personnel/detail-page.tsx
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 #: apps/web/src/features/proficiency-tests/new-page.tsx
@@ -30119,6 +30122,11 @@ msgstr "Note visible to the customer"
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Observações"
 msgstr "Notes"
+
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+msgctxt "repeated observations of a Type A evaluation"
+msgid "Observações"
+msgstr "Observations"
 
 #: apps/web/src/features/personnel/competence-commands.tsx
 #: apps/web/src/features/proficiency-tests/new-page.tsx

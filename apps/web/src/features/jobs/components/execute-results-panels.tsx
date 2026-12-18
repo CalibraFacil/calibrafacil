@@ -108,7 +108,9 @@ function FormulaResultValue({
     result.displayValues && result.displayValues.length > 1
       ? result.displayValues
       : null
-  const displayValue = result.displayValue ?? '-'
+  const [onlyPoint] =
+    result.displayValues?.length === 1 ? result.displayValues : []
+  const displayValue = onlyPoint ?? result.displayValue ?? '-'
   if (!points) {
     return (
       <span className="block max-w-full overflow-hidden rounded-lg bg-background/80 px-2 py-1 font-mono text-sm leading-relaxed tabular-nums [overflow-wrap:anywhere]">
