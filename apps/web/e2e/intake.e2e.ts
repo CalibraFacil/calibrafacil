@@ -42,7 +42,6 @@ function orderRow(publicId: string, status: string) {
     assetName: 'Manômetro 0–10 bar',
     assetSerialNumber: 'MN-221',
     status,
-    statusLabel: 'Aberta',
     priority: 'normal',
     responsibleTechnicianName: 'Tina Técnica',
     openedAt: '2026-12-01T10:00:00.000Z',

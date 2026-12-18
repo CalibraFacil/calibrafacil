@@ -69,8 +69,6 @@ export type TrainingRecordsListResponse = z.infer<
   typeof trainingRecordsListResponseSchema
 >;
 
-const DESKTOP_LABEL = "Registros de treinamento";
-
 export const trainingRecordEndpoints = {
   list: endpoint({
     method: "get",
@@ -79,7 +77,6 @@ export const trainingRecordEndpoints = {
     response: trainingRecordsListResponseSchema,
     failure: uiText("Falha ao carregar treinamentos"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { competence: ["read"] },
   }),
   create: endpoint({
@@ -90,7 +87,6 @@ export const trainingRecordEndpoints = {
     status: 201,
     failure: uiText("Erro ao criar registro de treinamento"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { competence: ["create"] },
   }),
 } as const satisfies EndpointGroup;

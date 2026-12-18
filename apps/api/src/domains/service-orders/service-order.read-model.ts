@@ -23,7 +23,6 @@ import {
   service,
   user,
 } from "@calibra-facil/db/schema";
-import { SERVICE_ORDER_STATUS } from "@calibra-facil/shared";
 import { summarizeMarkNumbers } from "@calibra-facil/shared/country/marks";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { buildUnitScopeCondition } from "../../lib/units";
@@ -364,7 +363,6 @@ export async function getServiceOrderDetail(
     ...orderFields,
     assetTakesModelApproval: takesModelApproval(assetTypeDefinition),
     calibrations,
-    statusLabel: SERVICE_ORDER_STATUS.label(order.status),
     assetSnapshot: snapshot[0] ? { ...snapshot[0], assetTypeSlug } : null,
     intakeDocuments,
     tags,

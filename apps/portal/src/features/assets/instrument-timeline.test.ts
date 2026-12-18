@@ -38,7 +38,6 @@ function order(
     publicId: "so-1",
     serviceOrderNumber: "OS-2026-0003",
     status: "calibration_in_progress",
-    statusLabel: "Em calibração",
     openedAt: "2026-11-01T12:00:00.000Z",
     readyAt: null,
     assetName: "Balança da expedição",
@@ -184,7 +183,7 @@ describe("buildInstrumentTimeline", () => {
     expect(
       events.map((event) => [event.title, event.owner, event.meta]),
     ).toEqual([
-      ["Orçamento aprovado", "you", "Situação atual: Em calibração"],
+      ["Orçamento aprovado", "you", "Situação atual: Calibração em andamento"],
       ["Instrumento recebido", "lab", undefined],
     ]);
     expect(

@@ -106,8 +106,6 @@ mount(
         bucket,
       },
       ...summary,
-      attribution:
-        "Pareceres de conformidade conforme a regra de decisão aplicada pelo laboratório em cada certificado; o portal reproduz os pareceres sem reavaliação.",
     };
   },
 );

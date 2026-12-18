@@ -27,6 +27,9 @@ describe("calibra/no-unlocalized-strings (real oxlint)", () => {
       "packages/ui/src/components/a.tsx":
         'export const c = <input placeholder="Buscar" />;\n',
     });
+    await expectViolation(RULE, {
+      [WEB]: 'export const c = <DataTable itemName="instrumentos" />;\n',
+    });
   });
 
   it("REQ-I18N-LINT-3: reports literals rendered as children, through ?: && ??", async () => {

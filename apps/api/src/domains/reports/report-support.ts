@@ -38,6 +38,17 @@ function plural(count: number, one: string, many: string) {
   return `${count} ${count === 1 ? one : many}`;
 }
 
+export function reportScopeCounts(params: {
+  selectedUnits: UnitSummary[];
+  availableUnits: UnitSummary[];
+}) {
+  const unitsIncluded = params.selectedUnits.length;
+  return {
+    unitsIncluded,
+    isAllUnits: unitsIncluded === params.availableUnits.length,
+  };
+}
+
 export function buildReportScopeSummary(params: {
   selectedUnits: UnitSummary[];
   availableUnits: UnitSummary[];

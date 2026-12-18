@@ -27,8 +27,6 @@ export const labSetupMetadataSchema = z.object({
 });
 export type LabSetupMetadata = z.infer<typeof labSetupMetadataSchema>;
 
-const DESKTOP_LABEL = "Configuração de acesso";
-
 export const labSetupEndpoints = {
   get: endpoint({
     method: "get",
@@ -36,7 +34,6 @@ export const labSetupEndpoints = {
     response: labSetupMetadataSchema,
     failure: uiText("Falha ao carregar configuração de acesso"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   requestMagicLink: endpoint({
     method: "post",
@@ -44,7 +41,6 @@ export const labSetupEndpoints = {
     response: z.object({ magicLinkRequested: z.literal(true) }),
     failure: uiText("Falha ao enviar link mágico"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   requestOtp: endpoint({
     method: "post",
@@ -52,7 +48,6 @@ export const labSetupEndpoints = {
     response: z.object({ otpRequested: z.literal(true) }),
     failure: uiText("Falha ao enviar código"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   complete: endpoint({
     method: "post",
@@ -64,6 +59,5 @@ export const labSetupEndpoints = {
     }),
     failure: uiText("Falha ao concluir acesso"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
 } as const satisfies EndpointGroup;

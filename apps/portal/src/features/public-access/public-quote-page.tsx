@@ -5,7 +5,7 @@ import {
 import { i18n } from "@lingui/core";
 import { t } from "@lingui/core/macro";
 import { SERVICE_ORDER_QUOTE_STATUS } from "@calibra-facil/shared/service-orders";
-import { isMidJobQuote } from "@/lib/status-labels";
+import { getServiceOrderStatus, isMidJobQuote } from "@/lib/status-labels";
 import type { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
@@ -177,7 +177,7 @@ export function PublicQuotePage({ token }: { token: string }) {
               ? decision === "approved"
                 ? t`Orçamento aprovado`
                 : t`Orçamento recusado`
-              : (order.statusLabel ?? order.status)}
+              : getServiceOrderStatus(order.status).label}
           </StatusPill>
         </div>
         <p className="text-sm text-muted-foreground">

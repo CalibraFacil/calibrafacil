@@ -59,8 +59,6 @@ export type NotificationPreferencesResponse = z.infer<
   typeof notificationPreferencesResponseSchema
 >;
 
-const DESKTOP_LABEL = "Notificações";
-
 export const notificationEndpoints = {
   listRecent: endpoint({
     method: "get",
@@ -69,7 +67,6 @@ export const notificationEndpoints = {
     response: notificationsListResponseSchema,
     failure: uiText("Falha ao carregar as notificações"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   getUnreadCount: endpoint({
     method: "get",
@@ -77,7 +74,6 @@ export const notificationEndpoints = {
     response: unreadNotificationsResponseSchema,
     failure: uiText("Falha ao carregar as notificações não lidas"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   markRead: endpoint({
     method: "post",
@@ -89,7 +85,6 @@ export const notificationEndpoints = {
     }),
     failure: uiText("Falha ao marcar a notificação como lida"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   markAllRead: endpoint({
     method: "post",
@@ -97,7 +92,6 @@ export const notificationEndpoints = {
     response: z.object({ message: z.string(), count: z.number() }),
     failure: uiText("Falha ao marcar as notificações como lidas"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   getPreferences: endpoint({
     method: "get",
@@ -105,7 +99,6 @@ export const notificationEndpoints = {
     response: notificationPreferencesResponseSchema,
     failure: uiText("Falha ao carregar as preferências de notificação"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   updatePreferences: endpoint({
     method: "put",
@@ -114,6 +107,5 @@ export const notificationEndpoints = {
     response: notificationPreferencesResponseSchema,
     failure: uiText("Falha ao salvar as preferências de notificação"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
 } as const satisfies EndpointGroup;

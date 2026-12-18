@@ -19,8 +19,6 @@ export type PublicInvitationResponse = z.infer<
   typeof publicInvitationResponseSchema
 >;
 
-const DESKTOP_LABEL = "Convites";
-
 export const publicInvitationEndpoints = {
   get: endpoint({
     method: "get",
@@ -28,7 +26,6 @@ export const publicInvitationEndpoints = {
     response: publicInvitationResponseSchema,
     failure: uiText("Falha ao carregar o convite"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   requestSetupLink: endpoint({
     method: "post",
@@ -39,6 +36,5 @@ export const publicInvitationEndpoints = {
     }),
     failure: uiText("Falha ao enviar link de acesso"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
 } as const satisfies EndpointGroup;

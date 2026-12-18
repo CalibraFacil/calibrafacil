@@ -6,6 +6,8 @@ import type {
 } from '@calibra-facil/contracts'
 import { JOB_STATUS, type JobStatus } from '@calibra-facil/schemas'
 import { CALIBRATION_REQUEST_STATUS } from '@calibra-facil/schemas/machines'
+import { formatLocale } from '@calibra-facil/shared/format'
+import { SERVICE_ORDER_STATUS } from '@calibra-facil/shared/service-orders'
 import type { TimelineEvent } from '@calibra-facil/ui/record-timeline'
 
 import type { PeekCan } from '@/components/list/peek-access'
@@ -309,7 +311,7 @@ function serviceOrderEvent(order: ServiceOrderRow): TimelineEvent {
     type: 'created',
     title: t`OS ${orderNumber} aberta`,
     at: order.openedAt,
-    meta: `${order.assetName} · ${order.statusLabel.toLowerCase()}`,
+    meta: `${order.assetName} · ${SERVICE_ORDER_STATUS.label(order.status).toLocaleLowerCase(formatLocale())}`,
   }
 }
 

@@ -67,7 +67,6 @@ function order(overrides: Partial<ServiceOrderDetail>): ServiceOrderDetail {
     assetPublicId: 'asset-2',
     status: 'awaiting_tech_evaluation',
     priority: 'normal',
-    statusLabel: 'Aguardando avaliação',
     customerName: 'Acme Lab',
     assetName: 'Balança 01',
     claimedDefect: 'Não liga',

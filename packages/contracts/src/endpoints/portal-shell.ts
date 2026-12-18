@@ -9,8 +9,6 @@ import {
 } from "../portal-shell";
 import { endpoint, type EndpointGroup } from "./define";
 
-export const PORTAL_DESKTOP_LABEL = "Portal do cliente";
-
 export const portalShellEndpoints = {
   branding: endpoint({
     method: "get",
@@ -18,7 +16,6 @@ export const portalShellEndpoints = {
     response: portalBrandingResponseSchema,
     failure: uiText("Falha ao carregar a identidade do laboratório."),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   privacy: endpoint({
     method: "get",
@@ -26,7 +23,6 @@ export const portalShellEndpoints = {
     response: portalPrivacyResponseSchema,
     failure: uiText("Falha ao carregar o aviso de privacidade."),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   accesses: endpoint({
     method: "get",
@@ -34,7 +30,6 @@ export const portalShellEndpoints = {
     response: portalAccessesResponseSchema,
     failure: uiText("Falha ao carregar os acessos"),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   setActiveAccess: endpoint({
     method: "post",
@@ -43,6 +38,5 @@ export const portalShellEndpoints = {
     response: z.object({ activeAccessId: z.number() }),
     failure: uiText("Falha ao trocar de cliente"),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
 } as const satisfies EndpointGroup;

@@ -24,7 +24,6 @@ const healthStatusSchema = z.enum(["healthy", "attention", "critical"]);
 
 const reportScopeShape = {
   period: reportPeriodSchema,
-  label: z.string(),
   availableUnits: z.array(reportUnitSchema),
   selectedUnits: z.array(reportUnitSchema),
 };
@@ -33,8 +32,6 @@ export const executiveOverviewSchema = z.object({
   ...reportScopeShape,
   range: z.object({ startDate: z.string(), endDate: z.string() }),
   scopeSummary: z.object({
-    label: z.string(),
-    description: z.string(),
     unitsIncluded: z.number(),
     isAllUnits: z.boolean(),
   }),
@@ -69,7 +66,6 @@ export const executiveOverviewSchema = z.object({
         unitId: z.number(),
         unitName: z.string(),
         healthStatus: healthStatusSchema,
-        healthReason: z.string(),
         overdueNow: z.number(),
         rejectedInPeriod: z.number(),
         expiringStandardsSoon: z.number(),
@@ -94,7 +90,6 @@ export const comparisonSchema = z.object({
       expiringStandardsSoon: z.number(),
       approvalRate: z.number(),
       healthStatus: healthStatusSchema,
-      healthReason: z.string(),
     }),
   ),
 });
@@ -108,8 +103,6 @@ export const trendSchema = z.object({
 });
 export type TrendResponse = z.infer<typeof trendSchema>;
 
-const DESKTOP_LABEL = "Relatórios consolidados";
-
 export const reportEndpoints = {
   getExecutiveOverview: endpoint({
     method: "get",
@@ -118,7 +111,6 @@ export const reportEndpoints = {
     response: executiveOverviewSchema,
     failure: uiText("Falha ao carregar visão executiva"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   getComparison: endpoint({
     method: "get",
@@ -127,7 +119,6 @@ export const reportEndpoints = {
     response: comparisonSchema,
     failure: uiText("Falha ao carregar comparativo consolidado"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   getTrend: endpoint({
     method: "get",
@@ -136,6 +127,5 @@ export const reportEndpoints = {
     response: trendSchema,
     failure: uiText("Falha ao carregar tendência consolidada"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
 } as const satisfies EndpointGroup;

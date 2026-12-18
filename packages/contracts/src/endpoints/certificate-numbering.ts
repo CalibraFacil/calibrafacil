@@ -57,8 +57,6 @@ export type UpdateCertificateNumberingProfileResponse = z.infer<
   typeof updateCertificateNumberingProfileResponseSchema
 >;
 
-const DESKTOP_LABEL = "Numeração de certificados";
-
 export const certificateNumberingEndpoints = {
   getProfile: endpoint({
     method: "get",
@@ -66,7 +64,6 @@ export const certificateNumberingEndpoints = {
     response: certificateNumberingProfileResponseSchema,
     failure: uiText("Falha ao carregar perfil de numeração"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   updateProfile: endpoint({
     method: "put",
@@ -75,6 +72,5 @@ export const certificateNumberingEndpoints = {
     response: updateCertificateNumberingProfileResponseSchema,
     failure: uiText("Falha ao salvar perfil"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
 } as const satisfies EndpointGroup;

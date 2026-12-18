@@ -38,11 +38,9 @@ import {
 } from "../consolidated-counts";
 import { resolvePeriodRange } from "../report-period";
 import {
-  buildReportScopeSummary,
-  getHealthReason,
   getHealthStatus,
-  getPeriodLabel,
   parseRequestedUnitIds,
+  reportScopeCounts,
 } from "../report-support";
 
 type UnitSummary = {
@@ -169,7 +167,7 @@ mount(
           accessibleUnitIds: memberData.accessibleUnitIds,
           requestedUnitIds,
         });
-      const scopeSummary = buildReportScopeSummary({
+      const scopeSummary = reportScopeCounts({
         selectedUnits,
         availableUnits,
       });
@@ -177,7 +175,6 @@ mount(
       if (selectedUnitIds.length === 0) {
         return {
           period: range.period,
-          label: getPeriodLabel(range.period),
           range: {
             startDate: range.startDate.toISOString(),
             endDate: range.endDate.toISOString(),
@@ -245,11 +242,6 @@ mount(
           expiringStandardsSoon: unitExpiring,
           approvalRate,
           healthStatus,
-          healthReason: getHealthReason({
-            overdueNow: unitOverdue,
-            rejectedInPeriod: unitRejected,
-            expiringStandardsSoon: unitExpiring,
-          }),
         };
       });
 
@@ -293,7 +285,6 @@ mount(
 
       return {
         period: range.period,
-        label: getPeriodLabel(range.period),
         range: {
           startDate: range.startDate.toISOString(),
           endDate: range.endDate.toISOString(),
@@ -353,7 +344,6 @@ reportsRouter.get(
       if (selectedUnitIds.length === 0) {
         return c.json({
           period: range.period,
-          label: getPeriodLabel(range.period),
           range: {
             startDate: range.startDate.toISOString(),
             endDate: range.endDate.toISOString(),
@@ -382,7 +372,6 @@ reportsRouter.get(
 
       return c.json({
         period: range.period,
-        label: getPeriodLabel(range.period),
         range: {
           startDate: range.startDate.toISOString(),
           endDate: range.endDate.toISOString(),
@@ -431,7 +420,6 @@ mount(
       if (selectedUnitIds.length === 0) {
         return {
           period: range.period,
-          label: getPeriodLabel(range.period),
           availableUnits,
           selectedUnits,
           rows: [],
@@ -452,7 +440,6 @@ mount(
 
       return {
         period: range.period,
-        label: getPeriodLabel(range.period),
         availableUnits,
         selectedUnits,
         rows: selectedUnits.map((unit) => {
@@ -482,11 +469,6 @@ mount(
                 ? Math.round((approvedInPeriod / totalDecisions) * 1000) / 10
                 : 0,
             healthStatus,
-            healthReason: getHealthReason({
-              overdueNow,
-              rejectedInPeriod,
-              expiringStandardsSoon,
-            }),
           };
         }),
       };
@@ -520,7 +502,6 @@ mount(
       if (selectedUnitIds.length === 0) {
         return {
           period: range.period,
-          label: getPeriodLabel(range.period),
           availableUnits,
           selectedUnits,
           data: [],
@@ -556,7 +537,6 @@ mount(
 
       return {
         period: range.period,
-        label: getPeriodLabel(range.period),
         availableUnits,
         selectedUnits,
         data: rows.map((row) => ({

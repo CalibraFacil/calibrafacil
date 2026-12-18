@@ -35,7 +35,6 @@ import {
 } from "../portal-reliability";
 import { portalOverviewResponseSchema } from "../portal";
 import { endpoint, type EndpointGroup } from "./define";
-import { PORTAL_DESKTOP_LABEL } from "./portal-shell";
 
 export { portalShellEndpoints } from "./portal-shell";
 
@@ -110,7 +109,6 @@ export const portalInvitationEndpoints = {
     response: portalInvitationSummarySchema,
     failure: uiText("Falha ao carregar o convite"),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   accept: endpoint({
     method: "post",
@@ -118,7 +116,6 @@ export const portalInvitationEndpoints = {
     response: z.object({ accessId: z.number() }),
     failure: uiText("Falha ao aceitar o convite"),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
 } as const satisfies EndpointGroup;
 
@@ -129,7 +126,6 @@ export const portalDashboardEndpoints = {
     response: portalOverviewResponseSchema,
     failure: uiText("Falha ao carregar o painel"),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   units: endpoint({
     method: "get",
@@ -137,7 +133,6 @@ export const portalDashboardEndpoints = {
     response: portalUnitsResponseSchema,
     failure: uiText("Falha ao carregar unidades"),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   unitsSummary: endpoint({
     method: "get",
@@ -145,7 +140,6 @@ export const portalDashboardEndpoints = {
     response: portalUnitsSummaryResponseSchema,
     failure: uiText("Falha ao carregar o resumo por unidade"),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   calendar: endpoint({
     method: "get",
@@ -154,7 +148,6 @@ export const portalDashboardEndpoints = {
     response: portalCalendarResponseSchema,
     failure: uiText("Falha ao carregar o calendário"),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
 } as const satisfies EndpointGroup;
 
@@ -166,7 +159,6 @@ export const portalAssetEndpoints = {
     response: portalFleetAssetsResponseSchema,
     failure: uiText("Falha ao carregar instrumentos"),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   get: endpoint({
     method: "get",
@@ -174,7 +166,6 @@ export const portalAssetEndpoints = {
     response: portalAssetDetailResponseSchema,
     failure: uiText("Falha ao carregar instrumento."),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   intervalInsight: endpoint({
     method: "get",
@@ -182,7 +173,6 @@ export const portalAssetEndpoints = {
     response: portalIntervalInsightSchema,
     failure: uiText("Falha ao carregar a análise."),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   intervalInsightReport: endpoint({
     method: "get",
@@ -190,7 +180,6 @@ export const portalAssetEndpoints = {
     response: z.string(),
     failure: uiText("Falha ao carregar o relatório"),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   setInterval: endpoint({
     method: "put",
@@ -199,7 +188,6 @@ export const portalAssetEndpoints = {
     response: portalIntervalUpdateResponseSchema,
     failure: uiText("Não foi possível salvar a periodicidade."),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   driftSeries: endpoint({
     method: "get",
@@ -207,7 +195,6 @@ export const portalAssetEndpoints = {
     response: portalDriftSeriesResponseSchema,
     failure: uiText("Falha ao carregar a análise de deriva"),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
 } as const satisfies EndpointGroup;
 
@@ -219,7 +206,6 @@ export const portalCertificateEndpoints = {
     response: portalCertificatesResponseSchema,
     failure: uiText("Falha ao carregar certificados"),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   get: endpoint({
     method: "get",
@@ -227,7 +213,6 @@ export const portalCertificateEndpoints = {
     response: portalCertificateDetailSchema,
     failure: uiText("Falha ao carregar certificado"),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   download: endpoint({
     method: "get",
@@ -235,7 +220,6 @@ export const portalCertificateEndpoints = {
     response: portalDownloadLinkResponseSchema,
     failure: uiText("Falha ao baixar o certificado"),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   referenceStandardDownload: endpoint({
     method: "get",
@@ -243,7 +227,6 @@ export const portalCertificateEndpoints = {
     response: portalDownloadLinkResponseSchema,
     failure: uiText("Falha ao baixar"),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
 } as const satisfies EndpointGroup;
 
@@ -254,7 +237,6 @@ export const portalAuditPackEndpoints = {
     response: portalAuditPacksResponseSchema,
     failure: uiText("Falha ao carregar pacotes de auditoria"),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   request: endpoint({
     method: "post",
@@ -264,7 +246,6 @@ export const portalAuditPackEndpoints = {
     status: 201,
     failure: uiText("Falha ao solicitar o pacote."),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   download: endpoint({
     method: "get",
@@ -272,7 +253,6 @@ export const portalAuditPackEndpoints = {
     response: portalDownloadLinkResponseSchema,
     failure: uiText("Falha ao baixar o pacote."),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
 } as const satisfies EndpointGroup;
 
@@ -284,7 +264,6 @@ export const portalReliabilityEndpoints = {
     response: portalFleetAnalyticsResponseSchema,
     failure: uiText("Falha ao carregar os indicadores de confiabilidade"),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   ootEvents: endpoint({
     method: "get",
@@ -293,7 +272,6 @@ export const portalReliabilityEndpoints = {
     response: portalOotEventsResponseSchema,
     failure: uiText("Falha ao carregar eventos fora de tolerância"),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   assessOotEvent: endpoint({
     method: "post",
@@ -303,6 +281,5 @@ export const portalReliabilityEndpoints = {
     status: 201,
     failure: uiText("Não foi possível registrar a avaliação."),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
 } as const satisfies EndpointGroup;

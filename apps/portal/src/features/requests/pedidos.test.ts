@@ -30,7 +30,6 @@ function order(id: number, openedAt: string): PedidoServiceOrder {
     publicId: `so-${id}`,
     serviceOrderNumber: `OS-${id}`,
     status: "opened",
-    statusLabel: "Aberta",
     openedAt,
     readyAt: null,
     assetName: "Paquímetro",

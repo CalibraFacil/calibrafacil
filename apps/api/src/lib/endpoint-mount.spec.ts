@@ -63,7 +63,6 @@ const endpoints = {
     status: 201,
     failure: "Falha ao criar",
     policy: "cloud-only",
-    desktopLabel: "Coisas",
   }),
   get: endpoint({
     method: "get",
@@ -71,7 +70,6 @@ const endpoints = {
     response: itemSchema,
     failure: "Falha ao carregar",
     policy: "cloud-only",
-    desktopLabel: "Coisas",
   }),
   getTyped: endpoint({
     method: "get",
@@ -80,7 +78,6 @@ const endpoints = {
     response: itemSchema,
     failure: "Falha ao carregar",
     policy: "cloud-only",
-    desktopLabel: "Coisas",
   }),
   broken: endpoint({
     method: "get",
@@ -88,7 +85,6 @@ const endpoints = {
     response: itemSchema,
     failure: "Falha",
     policy: "cloud-only",
-    desktopLabel: "Coisas",
   }),
   remove: endpoint({
     method: "delete",
@@ -97,7 +93,6 @@ const endpoints = {
     status: 204,
     failure: "Falha ao remover",
     policy: "cloud-only",
-    desktopLabel: "Coisas",
   }),
   teapot: endpoint({
     method: "get",
@@ -105,7 +100,6 @@ const endpoints = {
     response: itemSchema,
     failure: "Falha",
     policy: "cloud-only",
-    desktopLabel: "Coisas",
   }),
 };
 
@@ -268,7 +262,6 @@ describe("mount", () => {
       response: itemSchema,
       failure: "Falha",
       policy: "cloud-only",
-      desktopLabel: "Coisas",
       permission: { client: ["create"] },
     });
 
@@ -352,7 +345,6 @@ describe("record public ids in the path", () => {
       response: itemSchema,
       failure: "Falha",
       policy: "cloud-only",
-      desktopLabel: "Solicitações",
     }),
     jobAction: endpoint({
       method: "post",
@@ -360,7 +352,6 @@ describe("record public ids in the path", () => {
       response: itemSchema,
       failure: "Falha",
       policy: "cloud-only",
-      desktopLabel: "Calibrações",
     }),
   };
 

@@ -189,7 +189,6 @@ describe("dashboard units runtime adapter", () => {
         activeUnitId: 10,
         activeUnitName: "Laboratorio Central",
         effectiveRole: "unit_admin",
-        effectiveRoleLabel: "Admin. da unidade",
       },
     });
 
@@ -299,7 +298,7 @@ describe("unit governance runtime adapter", () => {
     });
     await expect(
       client.units.createAdminUnit({ body: { name: "Central" } }),
-    ).rejects.toThrow("Governança de unidades requer a API web/nuvem");
+    ).rejects.toThrow("Esta ação requer a conexão com a nuvem");
   });
 });
 
@@ -381,7 +380,7 @@ describe("sessions runtime adapter", () => {
 
     await expect(
       client.sessions.revoke({ body: { sessionId: "session-1" } }),
-    ).rejects.toThrow("Gerenciamento de sessoes requer a API web/nuvem");
+    ).rejects.toThrow("Esta ação requer a conexão com a nuvem");
   });
 });
 
@@ -626,7 +625,7 @@ describe("sso runtime adapter", () => {
 
     await expect(
       client.sso.start({ body: { organizationSlug: "laboratorio-central" } }),
-    ).rejects.toThrow("Login SSO requer a API web/nuvem");
+    ).rejects.toThrow("Esta ação requer a conexão com a nuvem");
     await expect(client.sso.getProviders()).resolves.toMatchObject({
       provider: null,
     });
@@ -640,7 +639,7 @@ describe("sso runtime adapter", () => {
           clientSecret: "client-secret",
         },
       }),
-    ).rejects.toThrow("Configuração SSO requer a API web/nuvem");
+    ).rejects.toThrow("Esta ação requer a conexão com a nuvem");
   });
 });
 
@@ -736,13 +735,13 @@ describe("api keys runtime adapter", () => {
     await expect(client.apiKeys.list()).resolves.toEqual({ data: [] });
     await expect(
       client.apiKeys.create({ body: { name: "Automation" } }),
-    ).rejects.toThrow("API keys requer a API web/nuvem");
+    ).rejects.toThrow("Esta ação requer a conexão com a nuvem");
     await expect(
       client.apiKeys.rotate({ params: { id: "key-1" } }),
-    ).rejects.toThrow("API keys requer a API web/nuvem");
+    ).rejects.toThrow("Esta ação requer a conexão com a nuvem");
     await expect(
       client.apiKeys.revoke({ params: { id: "key-1" } }),
-    ).rejects.toThrow("API keys requer a API web/nuvem");
+    ).rejects.toThrow("Esta ação requer a conexão com a nuvem");
   });
 });
 
@@ -1977,7 +1976,7 @@ describe("environmental limits runtime adapter", () => {
           pressureMax: null,
         },
       }),
-    ).rejects.toThrow("Limites ambientais requer a API web/nuvem");
+    ).rejects.toThrow("Esta ação requer a conexão com a nuvem");
     expect(String(fetchCalls[0]?.[0])).toBe(
       "http://127.0.0.1:4317/api/local/session",
     );
@@ -2371,7 +2370,7 @@ describe("integrations runtime adapter", () => {
       },
     });
     const params = { id: "integration-1" };
-    const message = "Integrações requer a API web/nuvem";
+    const message = "Esta ação requer a conexão com a nuvem";
 
     await expect(client.integrations.list()).resolves.toEqual({
       data: [],
@@ -2520,7 +2519,7 @@ describe("certificate numbering runtime adapter", () => {
           },
         },
       }),
-    ).rejects.toThrow("Numeração de certificados requer a API web/nuvem");
+    ).rejects.toThrow("Esta ação requer a conexão com a nuvem");
   });
 });
 
@@ -2611,15 +2610,15 @@ describe("portal domains runtime adapter", () => {
       client.portalDomains.create({
         body: { hostname: "portal.lab.example.test" },
       }),
-    ).rejects.toThrow("Domínio do portal requer a API web/nuvem");
+    ).rejects.toThrow("Esta ação requer a conexão com a nuvem");
     await expect(client.portalDomains.verify()).rejects.toThrow(
-      "Domínio do portal requer a API web/nuvem",
+      "Esta ação requer a conexão com a nuvem",
     );
     await expect(client.portalDomains.activate()).rejects.toThrow(
-      "Domínio do portal requer a API web/nuvem",
+      "Esta ação requer a conexão com a nuvem",
     );
     await expect(client.portalDomains.delete()).rejects.toThrow(
-      "Domínio do portal requer a API web/nuvem",
+      "Esta ação requer a conexão com a nuvem",
     );
   });
 });
@@ -2714,15 +2713,15 @@ describe("email domains runtime adapter", () => {
           fromLocalPart: "os",
         },
       }),
-    ).rejects.toThrow("Domínio de e-mail requer a API web/nuvem");
+    ).rejects.toThrow("Esta ação requer a conexão com a nuvem");
     await expect(client.emailDomains.verify()).rejects.toThrow(
-      "Domínio de e-mail requer a API web/nuvem",
+      "Esta ação requer a conexão com a nuvem",
     );
     await expect(client.emailDomains.activate()).rejects.toThrow(
-      "Domínio de e-mail requer a API web/nuvem",
+      "Esta ação requer a conexão com a nuvem",
     );
     await expect(client.emailDomains.delete()).rejects.toThrow(
-      "Domínio de e-mail requer a API web/nuvem",
+      "Esta ação requer a conexão com a nuvem",
     );
   });
 });
@@ -2962,9 +2961,9 @@ describe("profile media runtime adapter", () => {
       client.profileMedia.uploadAvatar(
         new Blob(["avatar"], { type: "image/png" }),
       ),
-    ).rejects.toThrow("Avatar requer sincronização com a nuvem");
+    ).rejects.toThrow("Esta ação requer sincronização com a nuvem");
     await expect(client.profileMedia.deleteAvatar()).rejects.toThrow(
-      "Avatar requer sincronização com a nuvem",
+      "Esta ação requer sincronização com a nuvem",
     );
   });
 });
@@ -3027,9 +3026,9 @@ describe("organization media runtime adapter", () => {
       client.organizationMedia.uploadLogo(
         new Blob(["logo"], { type: "image/png" }),
       ),
-    ).rejects.toThrow("Logo da organização requer sincronização com a nuvem");
+    ).rejects.toThrow("Esta ação requer sincronização com a nuvem");
     await expect(client.organizationMedia.deleteLogo()).rejects.toThrow(
-      "Logo da organização requer sincronização com a nuvem",
+      "Esta ação requer sincronização com a nuvem",
     );
   });
 });
@@ -3158,15 +3157,15 @@ describe("signing certificates runtime adapter", () => {
           setAsDefault: true,
         },
       }),
-    ).rejects.toThrow("Certificado de assinatura requer sincronização");
+    ).rejects.toThrow("Esta ação requer sincronização");
     await expect(
       client.signingCertificates.setDefault({ params: { id: 1 } }),
-    ).rejects.toThrow("Certificado de assinatura requer sincronização");
+    ).rejects.toThrow("Esta ação requer sincronização");
     await expect(
       client.signingCertificates.revoke({
         params: { id: 1 },
         body: { reason: "Rotacao" },
       }),
-    ).rejects.toThrow("Certificado de assinatura requer sincronização");
+    ).rejects.toThrow("Esta ação requer sincronização");
   });
 });

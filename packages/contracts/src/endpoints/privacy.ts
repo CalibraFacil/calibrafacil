@@ -220,8 +220,6 @@ export const dataSubjectExportSchema = z.object({
 });
 export type DataSubjectExport = z.infer<typeof dataSubjectExportSchema>;
 
-const PRIVACY_LABEL = "Privacidade e retenção";
-
 export const privacyEndpoints = {
   settings: endpoint({
     method: "get",
@@ -229,7 +227,6 @@ export const privacyEndpoints = {
     response: privacySettingsSchema,
     failure: uiText("Falha ao carregar as configurações de privacidade"),
     policy: "cloud-only",
-    desktopLabel: PRIVACY_LABEL,
     permission: { settings: ["read"] },
   }),
   updateOfficer: endpoint({
@@ -239,7 +236,6 @@ export const privacyEndpoints = {
     response: privacyOfficerSchema,
     failure: uiText("Falha ao salvar o responsável pela privacidade"),
     policy: "cloud-only",
-    desktopLabel: PRIVACY_LABEL,
     permission: { settings: ["update"] },
   }),
   updateNotice: endpoint({
@@ -249,7 +245,6 @@ export const privacyEndpoints = {
     response: z.object({ text: nullableString, updatedAt: nullableString }),
     failure: uiText("Falha ao salvar o aviso de privacidade"),
     policy: "cloud-only",
-    desktopLabel: PRIVACY_LABEL,
     permission: { settings: ["update"] },
   }),
   noticeTemplate: endpoint({
@@ -259,7 +254,6 @@ export const privacyEndpoints = {
     response: z.object({ text: z.string() }),
     failure: uiText("Falha ao carregar o modelo do aviso"),
     policy: "cloud-only",
-    desktopLabel: PRIVACY_LABEL,
     permission: { settings: ["read"] },
   }),
   updateRetention: endpoint({
@@ -270,7 +264,6 @@ export const privacyEndpoints = {
     response: retentionClassSettingSchema,
     failure: uiText("Falha ao salvar a retenção"),
     policy: "cloud-only",
-    desktopLabel: PRIVACY_LABEL,
     permission: { settings: ["update"] },
   }),
   runRetentionReport: endpoint({
@@ -279,7 +272,6 @@ export const privacyEndpoints = {
     response: retentionSweepRunSchema,
     failure: uiText("Falha ao gerar o relatório de retenção"),
     policy: "cloud-only",
-    desktopLabel: PRIVACY_LABEL,
     permission: { settings: ["update"] },
   }),
   subprocessors: endpoint({
@@ -288,7 +280,6 @@ export const privacyEndpoints = {
     response: z.object({ subprocessors: z.array(subprocessorSchema) }),
     failure: uiText("Falha ao carregar os suboperadores"),
     policy: "cloud-only",
-    desktopLabel: PRIVACY_LABEL,
     permission: { settings: ["read"] },
   }),
   document: endpoint({
@@ -299,7 +290,6 @@ export const privacyEndpoints = {
     response: privacyDocumentSchema,
     failure: uiText("Falha ao gerar o documento"),
     policy: "cloud-only",
-    desktopLabel: PRIVACY_LABEL,
     permission: { settings: ["read"] },
   }),
   legalHolds: endpoint({
@@ -313,7 +303,6 @@ export const privacyEndpoints = {
     response: z.object({ holds: z.array(legalHoldSchema) }),
     failure: uiText("Falha ao carregar as retenções legais"),
     policy: "cloud-only",
-    desktopLabel: PRIVACY_LABEL,
     permission: { settings: ["read"] },
   }),
   placeLegalHold: endpoint({
@@ -324,7 +313,6 @@ export const privacyEndpoints = {
     status: 201,
     failure: uiText("Falha ao registrar a retenção legal"),
     policy: "cloud-only",
-    desktopLabel: PRIVACY_LABEL,
     permission: { settings: ["update"] },
   }),
   releaseLegalHold: endpoint({
@@ -335,7 +323,6 @@ export const privacyEndpoints = {
     response: legalHoldSchema,
     failure: uiText("Falha ao liberar a retenção legal"),
     policy: "cloud-only",
-    desktopLabel: PRIVACY_LABEL,
     permission: { settings: ["update"] },
   }),
   subjects: endpoint({
@@ -345,7 +332,6 @@ export const privacyEndpoints = {
     response: z.object({ subjects: z.array(dataSubjectSchema) }),
     failure: uiText("Falha ao buscar titulares"),
     policy: "cloud-only",
-    desktopLabel: PRIVACY_LABEL,
     permission: { settings: ["read"] },
   }),
   requests: endpoint({
@@ -354,7 +340,6 @@ export const privacyEndpoints = {
     response: z.object({ requests: z.array(dataSubjectRequestSchema) }),
     failure: uiText("Falha ao carregar os pedidos de titulares"),
     policy: "cloud-only",
-    desktopLabel: PRIVACY_LABEL,
     permission: { settings: ["read"] },
   }),
   createRequest: endpoint({
@@ -365,7 +350,6 @@ export const privacyEndpoints = {
     status: 201,
     failure: uiText("Falha ao registrar o pedido"),
     policy: "cloud-only",
-    desktopLabel: PRIVACY_LABEL,
     permission: { settings: ["update"] },
   }),
   request: endpoint({
@@ -375,7 +359,6 @@ export const privacyEndpoints = {
     response: dataSubjectRequestDetailSchema,
     failure: uiText("Falha ao carregar o pedido"),
     policy: "cloud-only",
-    desktopLabel: PRIVACY_LABEL,
     permission: { settings: ["read"] },
   }),
   completeRequest: endpoint({
@@ -385,7 +368,6 @@ export const privacyEndpoints = {
     response: dataSubjectRequestDetailSchema,
     failure: uiText("Falha ao concluir o pedido"),
     policy: "cloud-only",
-    desktopLabel: PRIVACY_LABEL,
     permission: { settings: ["update"] },
   }),
   rejectRequest: endpoint({
@@ -396,7 +378,6 @@ export const privacyEndpoints = {
     response: dataSubjectRequestDetailSchema,
     failure: uiText("Falha ao recusar o pedido"),
     policy: "cloud-only",
-    desktopLabel: PRIVACY_LABEL,
     permission: { settings: ["update"] },
   }),
   requestExport: endpoint({
@@ -406,7 +387,6 @@ export const privacyEndpoints = {
     response: dataSubjectExportSchema,
     failure: uiText("Falha ao exportar os dados"),
     policy: "cloud-only",
-    desktopLabel: PRIVACY_LABEL,
     permission: { settings: ["update"] },
   }),
 } as const satisfies EndpointGroup;
@@ -443,7 +423,6 @@ export type CustomerContactConsent = z.infer<
   typeof customerContactConsentSchema
 >;
 
-const CONTACTS_LABEL = "Contatos do cliente";
 const customerParams = z.object({ id: z.string().min(1) });
 const contactParams = z.object({
   id: z.string().min(1),
@@ -458,7 +437,6 @@ export const customerContactEndpoints = {
     response: z.object({ contacts: z.array(customerContactSchema) }),
     failure: uiText("Falha ao carregar os contatos"),
     policy: "cloud-only",
-    desktopLabel: CONTACTS_LABEL,
     permission: { client: ["read"] },
   }),
   create: endpoint({
@@ -470,7 +448,6 @@ export const customerContactEndpoints = {
     status: 201,
     failure: uiText("Falha ao salvar o contato"),
     policy: "cloud-only",
-    desktopLabel: CONTACTS_LABEL,
     permission: { client: ["update"] },
   }),
   update: endpoint({
@@ -481,7 +458,6 @@ export const customerContactEndpoints = {
     response: customerContactSchema,
     failure: uiText("Falha ao salvar o contato"),
     policy: "cloud-only",
-    desktopLabel: CONTACTS_LABEL,
     permission: { client: ["update"] },
   }),
   delete: endpoint({
@@ -491,7 +467,6 @@ export const customerContactEndpoints = {
     response: z.object({ deleted: z.literal(true) }),
     failure: uiText("Falha ao remover o contato"),
     policy: "cloud-only",
-    desktopLabel: CONTACTS_LABEL,
     permission: { client: ["update"] },
   }),
   consentHistory: endpoint({
@@ -501,7 +476,6 @@ export const customerContactEndpoints = {
     response: z.object({ events: z.array(customerContactConsentSchema) }),
     failure: uiText("Falha ao carregar o histórico de consentimento"),
     policy: "cloud-only",
-    desktopLabel: CONTACTS_LABEL,
     permission: { client: ["read"] },
   }),
   recordConsent: endpoint({
@@ -513,7 +487,6 @@ export const customerContactEndpoints = {
     status: 201,
     failure: uiText("Falha ao registrar o consentimento"),
     policy: "cloud-only",
-    desktopLabel: CONTACTS_LABEL,
     permission: { client: ["update"] },
   }),
 } as const satisfies EndpointGroup;

@@ -118,7 +118,7 @@ LIMIT @limit
         serialNumber: row.serial_number,
         manufacturer: row.manufacturer,
         model: row.model,
-        assetTypeName: row.asset_type_name ?? "Tipo local",
+        assetTypeName: row.asset_type_name ?? "",
         assetTypeSlug: row.asset_type_slug,
         status: row.status,
         metrologyRegime: row.metrology_regime,
@@ -126,7 +126,7 @@ LIMIT @limit
         nextCalibrationDate: row.next_calibration_date,
         customerId:
           row.customer_remote_id ?? stableLocalNumericId(row.customer_id),
-        customerName: row.customer_name ?? "Cliente local",
+        customerName: row.customer_name ?? "",
         customerTaxId: row.customer_tax_id,
         customerSuspended: row.customer_qualification_status === "suspended",
         openServiceOrder: openByAsset.get(row.id) ?? null,

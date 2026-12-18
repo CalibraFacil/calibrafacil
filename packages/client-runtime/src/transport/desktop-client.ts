@@ -59,14 +59,15 @@ import {
 
 type DesktopUnsupportedMessageFlavor = "web-api" | "cloud-sync";
 
-function desktopUnsupportedError(
-  action: string,
-  flavor: DesktopUnsupportedMessageFlavor,
-) {
+function desktopUnsupportedError(flavor: DesktopUnsupportedMessageFlavor) {
   return new Error(
     flavor === "cloud-sync"
-      ? `${action} requer sincronização com a nuvem neste momento.`
-      : `${action} requer a API web/nuvem neste momento.`,
+      ? translateUiText(
+          uiText("Esta ação requer sincronização com a nuvem neste momento."),
+        )
+      : translateUiText(
+          uiText("Esta ação requer a conexão com a nuvem neste momento."),
+        ),
   );
 }
 
@@ -87,7 +88,7 @@ function desktopEndpointStubs(): DesktopStubs {
       if (def.policy !== "cloud-only") continue;
       const flavor = def.desktopFlavor ?? "web-api";
       namespaceStubs[method] = async () => {
-        throw desktopUnsupportedError(def.desktopLabel, flavor);
+        throw desktopUnsupportedError(flavor);
       };
     }
     stubs[namespace] = namespaceStubs;
@@ -381,10 +382,7 @@ export function createDesktopApiClient(
     jobs: {
       ...stubs.jobs,
       async getLabelCommands() {
-        throw desktopUnsupportedError(
-          "Geração de comandos da etiqueta",
-          "web-api",
-        );
+        throw desktopUnsupportedError("web-api");
       },
       list: localJobs.list,
       get: localJobs.get,
@@ -921,45 +919,12 @@ function buildDesktopUnitsResponse(
       accessibleUnitsCount: unitSummaries.length,
       managedUnitsCount: 0,
       effectiveRole,
-      effectiveRoleLabel: roleLabel(effectiveRole),
-      label:
-        selectedUnitScope === "all"
-          ? translateUiText(uiText("Todas as unidades"))
-          : (activeUnit?.name ?? translateUiText(uiText("Unidade local"))),
-      description:
-        selectedUnitScope === "all"
-          ? translateUiText(
-              uiText(
-                "Dados locais sincronizados de todas as unidades acessiveis neste dispositivo.",
-              ),
-            )
-          : translateUiText(
-              uiText(
-                "Dados locais sincronizados para a unidade ativa neste dispositivo.",
-              ),
-            ),
     },
   };
 }
 
 function slugifyUnitName(name: string, id: number) {
   return slugify(name) || `unit-${id}`;
-}
-
-function roleLabel(role: string) {
-  switch (role) {
-    case "admin":
-    case "owner":
-      return translateUiText(uiText("Administrador"));
-    case "technical_manager":
-      return translateUiText(uiText("Responsável técnico"));
-    case "unit_admin":
-      return translateUiText(uiText("Admin. da unidade"));
-    case "technician":
-      return translateUiText(uiText("Técnico"));
-    default:
-      return translateUiText(uiText("Membro"));
-  }
 }
 
 function desktopFinanceAccess(): FinanceAccessResponse {

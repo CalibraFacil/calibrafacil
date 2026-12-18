@@ -870,7 +870,6 @@ const acknowledgeDriftResponseSchema = z.object({
 
 const cloudOnly = {
   policy: "cloud-only",
-  desktopLabel: "Integrações",
 } as const;
 
 export const integrationEndpoints = {

@@ -144,8 +144,6 @@ const spcReadingRowSchema = z.object({
 
 const messageSchema = z.object({ message: z.string() });
 
-const DESKTOP_LABEL = "Cartas de controle";
-
 export const spcEndpoints = {
   listCharts: endpoint({
     method: "get",
@@ -154,7 +152,6 @@ export const spcEndpoints = {
     response: spcChartsListResponseSchema,
     failure: uiText("Falha ao carregar cartas de controle"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { spc: ["read"] },
   }),
   getChart: endpoint({
@@ -164,7 +161,6 @@ export const spcEndpoints = {
     response: spcChartDetailSchema,
     failure: uiText("Carta de controle não encontrada"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { spc: ["read"] },
   }),
   createChart: endpoint({
@@ -175,7 +171,6 @@ export const spcEndpoints = {
     status: 201,
     failure: uiText("Erro ao criar carta de controle"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { spc: ["create"] },
   }),
   updateChart: endpoint({
@@ -186,7 +181,6 @@ export const spcEndpoints = {
     response: spcChartRowSchema,
     failure: uiText("Erro ao atualizar carta de controle"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { spc: ["update"] },
   }),
   removeChart: endpoint({
@@ -196,7 +190,6 @@ export const spcEndpoints = {
     response: messageSchema,
     failure: uiText("Erro ao remover carta de controle"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { spc: ["delete"] },
   }),
   recalculateChart: endpoint({
@@ -206,7 +199,6 @@ export const spcEndpoints = {
     response: spcChartRowSchema,
     failure: uiText("Erro ao recalcular carta"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { spc: ["recalculate"] },
   }),
   escalateChart: endpoint({
@@ -224,7 +216,6 @@ export const spcEndpoints = {
     status: 201,
     failure: uiText("Erro ao escalar sinal"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { spc: ["escalate"] },
   }),
   listReadings: endpoint({
@@ -234,7 +225,6 @@ export const spcEndpoints = {
     response: z.object({ data: z.array(spcReadingListItemSchema) }),
     failure: uiText("Falha ao carregar leituras"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { spc: ["read"] },
   }),
   createReading: endpoint({
@@ -245,7 +235,6 @@ export const spcEndpoints = {
     status: 201,
     failure: uiText("Erro ao registrar leitura"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { spc: ["create"] },
   }),
   removeReading: endpoint({
@@ -255,7 +244,6 @@ export const spcEndpoints = {
     response: messageSchema,
     failure: uiText("Erro ao remover leitura"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { spc: ["delete"] },
   }),
 } as const satisfies EndpointGroup;

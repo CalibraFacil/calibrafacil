@@ -149,7 +149,6 @@ export type ServiceOrderDetail = {
   organizationSubdivision?: string | null
   organizationPostalCode?: string | null
   priority: string
-  statusLabel: string
   customerName: string
   customerTaxId?: string | null
   customerEmail?: string | null

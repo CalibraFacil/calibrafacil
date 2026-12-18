@@ -67,7 +67,7 @@ function needsTranslation(raw: string): boolean {
 }
 
 const TEXT_ATTRIBUTE =
-  /^(?:aria-(?:label|description|roledescription|valuetext|placeholder)|title|placeholder|alt)$|^(?!data-)[a-zA-Z]*(?:[lL]abel|[dD]escription|[mM]essage|[hH]int|[cC]aption|[hH]eading|[tT]ooltip|[pP]laceholder|[sS]ummary|[lL]egend|[eE]yebrow|[sS]ubtitle|[tT]itle|[tT]ext)$/;
+  /^(?:aria-(?:label|description|roledescription|valuetext|placeholder)|title|placeholder|alt|itemName)$|^(?!data-)[a-zA-Z]*(?:[lL]abel|[dD]escription|[mM]essage|[hH]int|[cC]aption|[hH]eading|[tT]ooltip|[pP]laceholder|[sS]ummary|[lL]egend|[eE]yebrow|[sS]ubtitle|[tT]itle|[tT]ext)$/;
 
 const NOT_TEXT_ATTRIBUTE = /(?:ClassName|Id|Key|Href|Icon|Variant|Tone)$/;
 

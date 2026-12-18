@@ -1078,8 +1078,6 @@ const dataSchema = <TShape extends z.ZodType>(shape: TShape) =>
   z.object({ data: shape });
 const idResultSchema = dataSchema(z.object({ id: z.number() }));
 
-const DESKTOP_LABEL = "Financeiro";
-
 export const financeEndpoints = {
   getLabCurrency: endpoint({
     method: "get",
@@ -1087,7 +1085,6 @@ export const financeEndpoints = {
     response: labCurrencySchema,
     failure: uiText("Erro ao carregar a moeda do laboratório"),
     policy: "cloud-only",
-    desktopLabel: "Moeda do laboratório",
   }),
   updateLabCurrency: endpoint({
     method: "put",
@@ -1096,7 +1093,6 @@ export const financeEndpoints = {
     response: labCurrencySchema,
     failure: uiText("Falha ao salvar a moeda do laboratório"),
     policy: "cloud-only",
-    desktopLabel: "Moeda do laboratório",
     permission: { organization: ["update"] },
   }),
   getOverview: endpoint({
@@ -1105,7 +1101,6 @@ export const financeEndpoints = {
     response: financeOverviewSchema,
     failure: uiText("Erro ao carregar visão geral financeira"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   listDocuments: endpoint({
@@ -1118,7 +1113,6 @@ export const financeEndpoints = {
     }),
     failure: uiText("Erro ao carregar documentos"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   getDocument: endpoint({
@@ -1127,7 +1121,6 @@ export const financeEndpoints = {
     response: dataSchema(documentDetailSchema),
     failure: uiText("Erro ao carregar documento"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   getDocumentPdf: endpoint({
@@ -1137,7 +1130,6 @@ export const financeEndpoints = {
     response: z.unknown(),
     failure: uiText("Erro ao gerar o PDF do documento"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   getDocumentEInvoiceOptions: endpoint({
@@ -1147,7 +1139,6 @@ export const financeEndpoints = {
     response: dataSchema(einvoiceOptionsSchema),
     failure: uiText("Erro ao verificar a fatura eletrônica"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   getDocumentEInvoice: endpoint({
@@ -1157,7 +1148,6 @@ export const financeEndpoints = {
     response: z.unknown(),
     failure: uiText("Erro ao gerar a fatura eletrônica"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   getTaxSettings: endpoint({
@@ -1166,7 +1156,6 @@ export const financeEndpoints = {
     response: dataSchema(taxSettingsSchema),
     failure: uiText("Erro ao carregar as configurações de impostos"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   updateBillingMentions: endpoint({
@@ -1176,7 +1165,6 @@ export const financeEndpoints = {
     response: dataSchema(taxSettingsSchema),
     failure: uiText("Erro ao salvar as menções legais"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { settings: ["update"] },
   }),
   updateEInvoiceSettings: endpoint({
@@ -1186,7 +1174,6 @@ export const financeEndpoints = {
     response: dataSchema(taxSettingsSchema),
     failure: uiText("Erro ao salvar os dados da fatura eletrônica"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { settings: ["update"] },
   }),
   createTaxRegistration: endpoint({
@@ -1197,7 +1184,6 @@ export const financeEndpoints = {
     status: 201,
     failure: uiText("Erro ao salvar o registro fiscal"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { settings: ["update"] },
   }),
   updateTaxRegistration: endpoint({
@@ -1208,7 +1194,6 @@ export const financeEndpoints = {
     response: dataSchema(taxSettingsSchema),
     failure: uiText("Erro ao salvar o registro fiscal"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { settings: ["update"] },
   }),
   deleteTaxRegistration: endpoint({
@@ -1218,7 +1203,6 @@ export const financeEndpoints = {
     response: dataSchema(taxSettingsSchema),
     failure: uiText("Erro ao remover o registro fiscal"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { settings: ["update"] },
   }),
   updateDocument: endpoint({
@@ -1229,7 +1213,6 @@ export const financeEndpoints = {
     response: dataSchema(documentDetailSchema),
     failure: uiText("Erro ao atualizar documento"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["document_create"] },
   }),
   issueDocument: endpoint({
@@ -1239,7 +1222,6 @@ export const financeEndpoints = {
     response: dataSchema(documentDetailSchema),
     failure: uiText("Erro ao emitir documento"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["document_issue"] },
   }),
   voidDocument: endpoint({
@@ -1250,7 +1232,6 @@ export const financeEndpoints = {
     response: dataSchema(documentDetailSchema),
     failure: uiText("Erro ao anular documento"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["document_void"] },
   }),
   listEligibleJobs: endpoint({
@@ -1260,7 +1241,6 @@ export const financeEndpoints = {
     response: dataSchema(z.array(eligibleJobSchema)),
     failure: uiText("Erro ao carregar as calibrações a cobrar"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["document_create"] },
   }),
   createDocument: endpoint({
@@ -1271,7 +1251,6 @@ export const financeEndpoints = {
     status: 201,
     failure: uiText("Erro ao criar documento"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["document_create"] },
   }),
   listContracts: endpoint({
@@ -1281,7 +1260,6 @@ export const financeEndpoints = {
     response: dataSchema(z.array(contractListItemSchema)),
     failure: uiText("Erro ao carregar contratos"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   getContract: endpoint({
@@ -1291,7 +1269,6 @@ export const financeEndpoints = {
     response: dataSchema(contractDetailSchema),
     failure: uiText("Erro ao carregar contrato"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   createContract: endpoint({
@@ -1302,7 +1279,6 @@ export const financeEndpoints = {
     status: 201,
     failure: uiText("Erro ao criar contrato"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["contract_create"] },
   }),
   activateContract: endpoint({
@@ -1312,7 +1288,6 @@ export const financeEndpoints = {
     response: dataSchema(agreementRowSchema),
     failure: uiText("Erro ao ativar contrato"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["contract_update"] },
   }),
   cancelContract: endpoint({
@@ -1322,7 +1297,6 @@ export const financeEndpoints = {
     response: dataSchema(agreementRowSchema),
     failure: uiText("Erro ao cancelar contrato"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["contract_update"] },
   }),
   listReceipts: endpoint({
@@ -1335,7 +1309,6 @@ export const financeEndpoints = {
     }),
     failure: uiText("Erro ao carregar recebimentos"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   receiveInstallment: endpoint({
@@ -1355,7 +1328,6 @@ export const financeEndpoints = {
     status: 201,
     failure: uiText("Erro ao registrar recebimento"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["receipt_record"] },
   }),
   listErpExports: endpoint({
@@ -1364,7 +1336,6 @@ export const financeEndpoints = {
     response: dataSchema(z.array(erpExportRowSchema)),
     failure: uiText("Erro ao carregar fila ERP"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   exportErpDocument: endpoint({
@@ -1374,7 +1345,6 @@ export const financeEndpoints = {
     response: z.object({ data: z.unknown() }),
     failure: uiText("Erro ao exportar documento"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["export"] },
   }),
   listBillingReadiness: endpoint({
@@ -1384,7 +1354,6 @@ export const financeEndpoints = {
     response: billingReadinessResponseSchema,
     failure: uiText("Erro ao carregar fila de faturamento"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   sendBillingReadiness: endpoint({
@@ -1394,7 +1363,6 @@ export const financeEndpoints = {
     response: z.object({ data: z.array(z.unknown()) }),
     failure: uiText("Erro ao enviar para o financeiro"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["export"] },
   }),
   getServiceOrderStatus: endpoint({
@@ -1404,7 +1372,6 @@ export const financeEndpoints = {
     response: dataSchema(serviceOrderFinancialStatusSchema),
     failure: uiText("Erro ao carregar status financeiro da OS"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   getCustomerTimeline: endpoint({
@@ -1414,7 +1381,6 @@ export const financeEndpoints = {
     response: dataSchema(customerFinancialTimelineSchema),
     failure: uiText("Erro ao carregar linha do tempo financeira"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   getCertificateRelease: endpoint({
@@ -1424,7 +1390,6 @@ export const financeEndpoints = {
     response: dataSchema(certificateReleaseSchema),
     failure: uiText("Erro ao carregar status de liberação"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   releaseCertificateByException: endpoint({
@@ -1435,7 +1400,6 @@ export const financeEndpoints = {
     response: dataSchema(certificateReleaseSchema),
     failure: uiText("Erro ao liberar certificado com exceção"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["export"] },
   }),
   listCertificateReleasePolicies: endpoint({
@@ -1444,7 +1408,6 @@ export const financeEndpoints = {
     response: dataSchema(z.array(policySchema)),
     failure: uiText("Erro ao carregar políticas de liberação"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   createCertificateReleasePolicy: endpoint({
@@ -1454,7 +1417,6 @@ export const financeEndpoints = {
     response: dataSchema(policySchema.omit({ customerName: true })),
     failure: uiText("Erro ao criar política de liberação"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["contract_create"] },
   }),
   updateCertificateReleasePolicy: endpoint({
@@ -1465,7 +1427,6 @@ export const financeEndpoints = {
     response: idResultSchema,
     failure: uiText("Erro ao atualizar política de liberação"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["contract_update"] },
   }),
   listAutomaticSendRules: endpoint({
@@ -1474,7 +1435,6 @@ export const financeEndpoints = {
     response: dataSchema(z.array(sendRuleSchema)),
     failure: uiText("Erro ao carregar regras de envio automático"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   createAutomaticSendRule: endpoint({
@@ -1484,7 +1444,6 @@ export const financeEndpoints = {
     response: dataSchema(sendRuleSchema.omit({ customerName: true })),
     failure: uiText("Erro ao criar regra de envio automático"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["contract_create"] },
   }),
   updateAutomaticSendRule: endpoint({
@@ -1495,7 +1454,6 @@ export const financeEndpoints = {
     response: idResultSchema,
     failure: uiText("Erro ao atualizar regra de envio automático"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["contract_update"] },
   }),
   getOperationsToCash: endpoint({
@@ -1505,7 +1463,6 @@ export const financeEndpoints = {
     response: operationsToCashSchema,
     failure: uiText("Erro ao carregar painel operação-ao-caixa"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   getRevenueLeakage: endpoint({
@@ -1514,7 +1471,6 @@ export const financeEndpoints = {
     response: revenueLeakageSchema,
     failure: uiText("Erro ao carregar alertas de receita"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   getCashForecast: endpoint({
@@ -1523,7 +1479,6 @@ export const financeEndpoints = {
     response: cashForecastSchema,
     failure: uiText("Erro ao carregar previsão de caixa"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   getMarginDashboards: endpoint({
@@ -1532,7 +1487,6 @@ export const financeEndpoints = {
     response: marginDashboardsSchema,
     failure: uiText("Erro ao carregar painel de margens"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
 } as const satisfies EndpointGroup;

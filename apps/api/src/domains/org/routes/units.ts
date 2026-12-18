@@ -237,24 +237,6 @@ function getScopeSummary(
     accessibleUnitsCount: memberData.accessibleUnits.length,
     managedUnitsCount: viewer.managedUnitIds.length,
     effectiveRole,
-    effectiveRoleLabel:
-      effectiveRole === "global_manager"
-        ? "Administrador global"
-        : effectiveRole === "unit_admin"
-          ? "Administrador de unidade"
-          : effectiveRole === "technician"
-            ? "Técnico"
-            : "Membro",
-    label:
-      memberData.selectedUnitScope === "all"
-        ? "Visão consolidada"
-        : (activeUnit?.name ?? memberData.activeUnitName ?? "Unidade ativa"),
-    description:
-      memberData.selectedUnitScope === "all"
-        ? "Operando em visão consolidada para todas as unidades acessíveis."
-        : activeUnit
-          ? `Operando com foco operacional em ${activeUnit.name}.`
-          : "Selecione uma unidade para operar.",
   };
 }
 
@@ -755,13 +737,13 @@ mount(
           unit: event.unitId
             ? {
                 id: event.unitId,
-                name: event.unitName ?? "Unidade removida",
+                name: event.unitName ?? null,
               }
             : null,
           actorUser: event.actorUserId
             ? {
                 id: event.actorUserId,
-                name: event.actorUserName ?? "Usuário removido",
+                name: event.actorUserName ?? null,
                 email: event.actorUserEmail ?? null,
               }
             : null,

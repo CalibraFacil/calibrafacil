@@ -3,8 +3,6 @@ import { z } from "zod";
 
 import { endpoint, type EndpointGroup } from "./define";
 
-const DESKTOP_LABEL = "Avatar";
-
 export const profileMediaEndpoints = {
   uploadAvatar: endpoint({
     method: "post",
@@ -12,7 +10,6 @@ export const profileMediaEndpoints = {
     response: z.object({ imageUrl: z.string() }),
     failure: uiText("Falha ao enviar avatar"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     desktopFlavor: "cloud-sync",
   }),
   deleteAvatar: endpoint({
@@ -21,7 +18,6 @@ export const profileMediaEndpoints = {
     response: z.object({ success: z.literal(true) }),
     failure: uiText("Falha ao remover avatar"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     desktopFlavor: "cloud-sync",
   }),
 } as const satisfies EndpointGroup;

@@ -264,10 +264,6 @@ const standardUsageResponseSchema = z.object({
 });
 export type StandardUsageData = z.infer<typeof standardUsageResponseSchema>;
 
-const DESKTOP_LABEL = "Padrões";
-const RECALL_LABEL = "Recall de padrão";
-const CERTIFICATE_LABEL = "Certificado de padrão";
-
 export const standardEndpoints = {
   list: endpoint({
     method: "get",
@@ -302,7 +298,6 @@ export const standardEndpoints = {
     status: 201,
     failure: uiText("Erro ao criar perfil de composição"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { standard: ["create"] },
   }),
   updateCompositionProfile: endpoint({
@@ -312,7 +307,6 @@ export const standardEndpoints = {
     response: massCompositionProfileSchema,
     failure: uiText("Erro ao atualizar perfil de composição"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { standard: ["update"] },
   }),
   deleteCompositionProfile: endpoint({
@@ -321,7 +315,6 @@ export const standardEndpoints = {
     response: z.object({ success: z.literal(true), id: z.number() }),
     failure: uiText("Erro ao remover perfil de composição"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { standard: ["delete"] },
   }),
   auditLog: endpoint({
@@ -330,7 +323,6 @@ export const standardEndpoints = {
     response: z.object({ data: z.array(standardAuditEntrySchema) }),
     failure: uiText("Falha ao carregar histórico"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { standard: ["read"] },
   }),
   create: endpoint({
@@ -341,7 +333,6 @@ export const standardEndpoints = {
     status: 201,
     failure: uiText("Erro ao criar padrão"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { standard: ["create"] },
   }),
   update: endpoint({
@@ -351,7 +342,6 @@ export const standardEndpoints = {
     response: standardRecordSchema,
     failure: uiText("Erro ao atualizar padrão"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { standard: ["update"] },
   }),
   delete: endpoint({
@@ -360,7 +350,6 @@ export const standardEndpoints = {
     response: z.object({ message: z.string(), data: standardRecordSchema }),
     failure: uiText("Erro ao remover padrão"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { standard: ["delete"] },
   }),
   renew: endpoint({
@@ -370,7 +359,6 @@ export const standardEndpoints = {
     response: z.object({ message: z.string(), data: standardRecordSchema }),
     failure: uiText("Erro ao renovar certificado"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { standard: ["renew"] },
   }),
   getImpactedCertificates: endpoint({
@@ -380,7 +368,6 @@ export const standardEndpoints = {
     response: impactedCertificatesResponseSchema,
     failure: uiText("Falha ao carregar certificados afetados"),
     policy: "cloud-only",
-    desktopLabel: RECALL_LABEL,
     permission: { standard: ["read"] },
   }),
   getUsage: endpoint({
@@ -389,7 +376,6 @@ export const standardEndpoints = {
     response: standardUsageResponseSchema,
     failure: uiText("Falha ao carregar as calibrações que usam o padrão"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { standard: ["read"] },
   }),
   getRecall: endpoint({
@@ -398,7 +384,6 @@ export const standardEndpoints = {
     response: standardRecallResponseSchema,
     failure: uiText("Falha ao carregar recall"),
     policy: "cloud-only",
-    desktopLabel: RECALL_LABEL,
     permission: { standard: ["read"] },
   }),
   sendRecall: endpoint({
@@ -408,7 +393,6 @@ export const standardEndpoints = {
     response: sendStandardRecallResponseSchema,
     failure: uiText("Erro ao enviar recall"),
     policy: "cloud-only",
-    desktopLabel: RECALL_LABEL,
     permission: { standard: ["update"] },
   }),
   uploadCertificateDocument: endpoint({
@@ -417,7 +401,6 @@ export const standardEndpoints = {
     response: standardCertificateDocumentUploadResponseSchema,
     failure: uiText("Erro ao enviar certificado do padrão"),
     policy: "cloud-only",
-    desktopLabel: CERTIFICATE_LABEL,
     permission: { standard: ["update"] },
   }),
   getCertificateDocumentDownloadUrl: endpoint({
@@ -426,7 +409,6 @@ export const standardEndpoints = {
     response: standardCertificateDocumentDownloadResponseSchema,
     failure: uiText("Falha ao gerar link do certificado do padrão"),
     policy: "cloud-only",
-    desktopLabel: CERTIFICATE_LABEL,
     permission: { standard: ["read"] },
   }),
 } as const satisfies EndpointGroup;

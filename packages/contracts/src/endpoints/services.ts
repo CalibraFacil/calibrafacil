@@ -52,8 +52,6 @@ const serviceAuditEntrySchema = z.object({
 });
 export type ServiceAuditLogEntry = z.infer<typeof serviceAuditEntrySchema>;
 
-const DESKTOP_LABEL = "Catálogo de serviços";
-
 export const serviceEndpoints = {
   list: endpoint({
     method: "get",
@@ -62,7 +60,6 @@ export const serviceEndpoints = {
     response: servicesListResponseSchema,
     failure: uiText("Falha ao carregar serviços"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { service: ["read"] },
   }),
   get: endpoint({
@@ -71,7 +68,6 @@ export const serviceEndpoints = {
     response: serviceSchema,
     failure: uiText("Falha ao carregar serviço"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { service: ["read"] },
   }),
   auditLog: endpoint({
@@ -80,7 +76,6 @@ export const serviceEndpoints = {
     response: z.object({ data: z.array(serviceAuditEntrySchema) }),
     failure: uiText("Falha ao carregar histórico"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { service: ["read"] },
   }),
   create: endpoint({
@@ -91,7 +86,6 @@ export const serviceEndpoints = {
     status: 201,
     failure: uiText("Erro ao criar serviço"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { service: ["create"] },
   }),
   update: endpoint({
@@ -101,7 +95,6 @@ export const serviceEndpoints = {
     response: serviceRowSchema,
     failure: uiText("Erro ao atualizar serviço"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { service: ["update"] },
   }),
   deactivate: endpoint({
@@ -110,7 +103,6 @@ export const serviceEndpoints = {
     response: z.object({ message: z.string(), data: serviceRowSchema }),
     failure: uiText("Erro ao desativar serviço"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { service: ["delete"] },
   }),
 } as const satisfies EndpointGroup;

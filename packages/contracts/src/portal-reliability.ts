@@ -51,7 +51,6 @@ export const portalFleetAnalyticsResponseSchema = z.object({
       lastNonConformingAt: nullableString,
     }),
   ),
-  attribution: z.string(),
 });
 export type PortalFleetAnalyticsResponse = z.infer<
   typeof portalFleetAnalyticsResponseSchema
@@ -86,7 +85,6 @@ export const portalDriftSeriesResponseSchema = z.object({
     totalCycles: z.number(),
     cyclesWithMargins: z.number(),
   }),
-  attribution: z.string(),
 });
 export type PortalDriftSeriesResponse = z.infer<
   typeof portalDriftSeriesResponseSchema

@@ -588,11 +588,11 @@ function toLocalAsset(row: LocalAssetListRow): LocalAsset {
       remoteId: row.customer_remote_id,
       localId: row.customer_id,
     }),
-    customerName: row.customer_name ?? "Cliente local",
+    customerName: row.customer_name ?? "",
     customerTaxId: row.customer_tax_id,
     assetTypeId:
       row.asset_type_remote_id ?? stableLocalNumericId(row.asset_type_id),
-    assetTypeName: row.asset_type_name ?? "Tipo local",
+    assetTypeName: row.asset_type_name ?? "",
     assetTypeSlug: row.asset_type_slug,
     assetTypeDefinition: parseJson(row.asset_type_definition_json) ?? null,
     name: row.name,

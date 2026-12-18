@@ -65,7 +65,7 @@ Tudo o mais deriva da definição:
   cada definição. É a fonte única do que funciona offline no desktop
   ([Arquitetura](./arquitetura.mdx#o-escopo-offline)).
 - **Os stubs do desktop.** Todo endpoint `cloud-only` vira, no desktop, um método que recusa
-  com o `desktopLabel` da definição; os métodos locais usam o transporte do servidor local, que
+  com uma frase traduzida (o `desktopFlavor` da definição escolhe qual); os métodos locais usam o transporte do servidor local, que
   responde com o mesmo schema.
 - **A conferência das rotas.** `apps/api/src/server/api-app-routes.spec.ts` confere que cada
   definição de `ENDPOINT_GROUPS` e de `PORTAL_ENDPOINT_GROUPS` é servida no seu método e
@@ -127,7 +127,7 @@ Os testes de outros pacotes montam corpos válidos com os fixtures do contrato
 
 1. **A definição.** Em `packages/contracts/src/endpoints/<domínio>.ts`, escreva o `endpoint({...})`
    com os schemas de requisição de `@calibra-facil/schemas`, o schema de resposta, a mensagem
-   de `failure`, o `policy` (e o `desktopLabel` se for `cloud-only`) e a `permission`. Um grupo
+   de `failure`, o `policy` (e o `desktopFlavor` quando um método `cloud-only` espera a sincronização) e a `permission`. Um grupo
    novo entra em `ENDPOINT_GROUPS`. Um parâmetro de caminho que não é texto ganha um schema
    em `params`: o handler recebe o valor já convertido, nunca faz `parseInt`.
 

@@ -33,16 +33,6 @@ describe("endpoint definitions", () => {
     expect(new Set(labels).size).toBe(labels.length);
   });
 
-  it("give every cloud-only endpoint a desktop label", () => {
-    for (const group of Object.values(ENDPOINT_GROUPS)) {
-      for (const def of Object.values(group)) {
-        if (def.policy === "cloud-only") {
-          expect(def.desktopLabel.length).toBeGreaterThan(0);
-        }
-      }
-    }
-  });
-
   it("derive the policy map of a group from its entries", () => {
     expect(endpointPolicies(customerEndpoints)).toMatchObject({
       list: "local-first-read-through-sync",

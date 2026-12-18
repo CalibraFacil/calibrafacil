@@ -139,15 +139,15 @@ export function FinancialSummaryCard({
                   "date-long",
                   { empty: "" },
                 );
+                const label = financialDocumentLabel(document.kind);
                 const documentKey = [
                   document.kind,
-                  document.label,
                   document.availableAt ?? "sem-data",
                   document.href ?? "sem-link",
                 ].join(":");
                 const content = (
                   <>
-                    <span>{document.label}</span>
+                    <span>{label}</span>
                     {availableAt ? (
                       <span className="text-muted-foreground">
                         {availableAt}
@@ -163,9 +163,7 @@ export function FinancialSummaryCard({
                         href={document.href}
                         download
                         aria-label={
-                          availableAt
-                            ? `${document.label} ${availableAt}`
-                            : document.label
+                          availableAt ? `${label} ${availableAt}` : label
                         }
                         target="_blank"
                         rel="noopener noreferrer"
@@ -175,7 +173,7 @@ export function FinancialSummaryCard({
                       </a>
                     ) : (
                       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 rounded-lg border px-3 py-2 text-sm">
-                        <span>{document.label}</span>
+                        <span>{label}</span>
                         <span className="text-muted-foreground">
                           {[t`disponível no laboratório`, availableAt]
                             .filter(Boolean)
@@ -196,4 +194,17 @@ export function FinancialSummaryCard({
       </div>
     </DetailsSection>
   );
+}
+
+function financialDocumentLabel(
+  kind: PortalFinancialSummary["documents"][number]["kind"],
+): string {
+  switch (kind) {
+    case "invoice":
+      return t`Fatura`;
+    case "fiscal_document":
+      return t`Documento fiscal`;
+    case "receipt":
+      return t`Recibo`;
+  }
 }

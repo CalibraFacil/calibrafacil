@@ -176,7 +176,6 @@ export const dashboardEndpoints = {
     response: dashboardStatsSchema,
     failure: uiText("Falha ao carregar estatísticas"),
     policy: "cloud-only",
-    desktopLabel: "Painel",
     permission: { calibration: ["read"] },
   }),
   getNavCounts: endpoint({
@@ -186,7 +185,6 @@ export const dashboardEndpoints = {
     response: navCountsSchema,
     failure: uiText("Falha ao carregar os contadores do menu"),
     policy: "cloud-only",
-    desktopLabel: "Painel",
   }),
   getWorkload: endpoint({
     method: "get",
@@ -194,7 +192,6 @@ export const dashboardEndpoints = {
     response: dashboardWorkloadSchema,
     failure: uiText("Falha ao carregar a carga da equipe"),
     policy: "cloud-only",
-    desktopLabel: "Painel",
     permission: { calibration: ["read"] },
   }),
   getRequestProgress: endpoint({
@@ -203,7 +200,6 @@ export const dashboardEndpoints = {
     response: dashboardRequestProgressSchema,
     failure: uiText("Falha ao carregar as solicitações em andamento"),
     policy: "cloud-only",
-    desktopLabel: "Painel",
     permission: { request: ["read"] },
   }),
 } as const satisfies EndpointGroup;

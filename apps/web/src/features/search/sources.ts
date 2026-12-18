@@ -15,6 +15,7 @@ import {
   REFERENCE_STANDARD_STATUS,
 } from '@calibra-facil/schemas/machines'
 
+import { SERVICE_ORDER_STATUS } from '@calibra-facil/shared/service-orders'
 import { recordRouteId } from '@/lib/route-identifiers'
 import { calibraApi } from '@/utils/api'
 
@@ -165,7 +166,7 @@ const serviceOrdersFetcher: SearchFetcher = {
           subtitle: joinParts(
             order.customerName,
             order.assetName,
-            order.statusLabel,
+            SERVICE_ORDER_STATUS.label(order.status),
           ),
           href: `/dashboard/service-orders/${encodeURIComponent(order.publicId)}`,
           peekId: order.publicId,

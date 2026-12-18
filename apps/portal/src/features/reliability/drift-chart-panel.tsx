@@ -54,7 +54,7 @@ export function DriftChartPanel({ assetId }: { assetId: number }) {
         )}
         {data ? (
           <p className="text-muted-foreground text-xs text-pretty">
-            {data.attribution}
+            {t`Margens conforme os resultados “como recebido” do certificado; parecer de conformidade do laboratório, reproduzido sem reavaliação.`}
           </p>
         ) : null}
       </div>

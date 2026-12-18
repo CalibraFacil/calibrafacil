@@ -8,10 +8,7 @@ import {
   serviceOrderExecution,
   user,
 } from "@calibra-facil/db/schema";
-import {
-  SERVICE_ORDER_STATUS,
-  type ServiceOrderStatus,
-} from "@calibra-facil/shared";
+import type { ServiceOrderStatus } from "@calibra-facil/shared";
 import {
   and,
   count,
@@ -200,10 +197,7 @@ export async function listServiceOrdersForLab(
   );
 
   return {
-    data: rows.map((row) => ({
-      ...row,
-      statusLabel: SERVICE_ORDER_STATUS.label(row.status),
-    })),
+    data: rows,
     pagination: {
       page,
       limit,
@@ -255,10 +249,7 @@ export async function listServiceOrdersPendingCalibrationAfterRepair(
   );
 
   return {
-    data: rows.map((row) => ({
-      ...row,
-      statusLabel: SERVICE_ORDER_STATUS.label(row.status),
-    })),
+    data: rows,
     total: rows.length,
   };
 }
@@ -303,7 +294,11 @@ export async function getServiceOrderSummaryReport(member: ServiceOrderScope) {
   >();
   const byTechnician = new Map<
     string,
-    { technicianId: string | null; technicianName: string; total: number }
+    {
+      technicianId: string | null;
+      technicianName: string | null;
+      total: number;
+    }
   >();
   const byCustomer = new Map<
     number,
@@ -330,7 +325,7 @@ export async function getServiceOrderSummaryReport(member: ServiceOrderScope) {
     const techKey = row.technicianId ?? "unassigned";
     const technician = byTechnician.get(techKey) ?? {
       technicianId: row.technicianId,
-      technicianName: row.technicianName ?? "Sem técnico",
+      technicianName: row.technicianName,
       total: 0,
     };
     technician.total += 1;
@@ -359,7 +354,6 @@ export async function getServiceOrderSummaryReport(member: ServiceOrderScope) {
     total: rows.length,
     byStatus: Array.from(byStatus, ([status, total]) => ({
       status,
-      statusLabel: SERVICE_ORDER_STATUS.label(status),
       total,
     })),
     byUnit: Array.from(byUnit.values()),
@@ -438,10 +432,7 @@ export async function listServiceOrdersForPortalCustomer(
   const total = countRow?.total ?? 0;
 
   return {
-    data: pageRows.map((row) => ({
-      ...row,
-      statusLabel: SERVICE_ORDER_STATUS.label(row.status),
-    })),
+    data: pageRows,
     pagination: {
       page: query.page,
       limit: query.limit,

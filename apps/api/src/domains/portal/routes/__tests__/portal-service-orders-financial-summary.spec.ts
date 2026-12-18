@@ -101,7 +101,6 @@ const visibleSummary = {
   documents: [
     {
       kind: "invoice",
-      label: "Fatura",
       availableAt: "2026-05-01T12:00:00.000Z",
       href: null,
     },
@@ -175,7 +174,6 @@ describe("portal service-order financial summary route", () => {
         documents: [
           {
             kind: "invoice",
-            label: "Fatura",
             availableAt: "2026-05-01T12:00:00.000Z",
             href: await params.documentHrefSigner("finance/invoice-7.pdf"),
           },
@@ -196,7 +194,6 @@ describe("portal service-order financial summary route", () => {
         documents: [
           {
             kind: "invoice",
-            label: "Fatura",
             availableAt: "2026-05-01T12:00:00.000Z",
             href: "https://downloads.example.test/finance%2Finvoice-7.pdf",
           },

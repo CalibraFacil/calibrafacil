@@ -29,12 +29,10 @@ type EndpointBase = {
 type EndpointPolicy =
   | {
       policy: "cloud-only";
-      desktopLabel: string;
       desktopFlavor?: DesktopUnsupportedFlavor;
     }
   | {
       policy: Exclude<DataPolicy, "cloud-only">;
-      desktopLabel?: never;
       desktopFlavor?: never;
     };
 
