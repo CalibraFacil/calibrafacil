@@ -677,7 +677,7 @@ describe("REQ-CIN-4: re-rendering the same frozen input is reproducible", () => 
   });
 });
 
-describe("roadmap 2 C1/C2: certificates already issued re-render as they always did", () => {
+describe("roadmap 2 C1/C2: an issued certificate re-renders from what it froze and what its calculation recorded, under the current rules", () => {
   async function downgradeToPreC1C2Input(jobId: number) {
     const [row] = await db
       .select()
@@ -798,7 +798,7 @@ describe("roadmap 2 C1/C2: certificates already issued re-render as they always 
     expect(layoutVersion).toBe("1.1.0");
   });
 
-  it("REQ-C2-2 [HIGH RISK] a RE-render of an already-issued 1.0.0 certificate is byte-identical to what it was issued with", async () => {
+  it("REQ-C2-2 [HIGH RISK] a RE-render of an already-issued 1.0.0 certificate keeps the words of its frozen layout and states the coverage its calculation recorded, as its frozen input builds it today", async () => {
     const { org, job } = await seedPreC1C2Job("frozen");
     await markAlreadyIssued(job.jobId, org.orgId);
     const [row] = await db
@@ -848,7 +848,7 @@ describe("roadmap 2 C1/C2: certificates already issued re-render as they always 
     expect(layoutVersion).toBe("1.1.0");
   });
 
-  it("REQ-C2-2 [HIGH RISK] a RE-render through the legacy live read of an already-issued certificate reproduces it", async () => {
+  it("REQ-C2-2 [HIGH RISK] a RE-render through the legacy live read of an already-issued certificate keeps the words of layout 1.0.0 and states the coverage its calculation recorded", async () => {
     const { org, job } = await seedPreC1C2Job("legacy_live");
     await markAlreadyIssued(job.jobId, org.orgId);
 
