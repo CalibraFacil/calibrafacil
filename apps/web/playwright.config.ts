@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
+import { PREVIEW_API_URL } from './e2e/preview-api-url'
 
 const port = Number(process.env.PLAYWRIGHT_PORT ?? 4173)
 const host = process.env.PLAYWRIGHT_HOST ?? '127.0.0.1'
@@ -26,7 +27,7 @@ export default defineConfig({
         reuseExistingServer: !process.env.CI,
         timeout: 120_000,
         env: {
-          VITE_API_URL: process.env.VITE_API_URL ?? 'http://127.0.0.1:3000',
+          VITE_API_URL: PREVIEW_API_URL,
           VITE_PORTAL_APP_URL:
             process.env.VITE_PORTAL_APP_URL ?? 'http://127.0.0.1:5174',
         },
