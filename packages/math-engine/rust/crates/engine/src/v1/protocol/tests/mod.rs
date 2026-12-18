@@ -1,0 +1,12 @@
+mod canon;
+mod decimal;
+mod decode;
+mod docs;
+mod fingerprint;
+mod fuzz;
+mod growth;
+mod handle;
+mod order;
+mod reader;
+mod shapes;
+mod support;
