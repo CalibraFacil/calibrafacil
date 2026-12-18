@@ -20,15 +20,15 @@ de uma balança medido com dois pesos do mesmo jogo.
 
 ## O modelo
 
-| Campo                   | O que é                                                                                                     |
-| :---------------------- | :---------------------------------------------------------------------------------------------------------- |
-| **Chave**               | O nome do modelo no método. Só os critérios de aceitação podem ler o resultado de um modelo, por esta chave |
-| **Rótulo**              | O nome do modelo para as pessoas                                                                            |
-| **Abrangência**         | **Probabilidade de abrangência** (um modelo novo vem com 0,9545) ou **Fator de abrangência fixo** (vem com 2) |
-| **Escopo**              | **Uma vez por calibração**, ou **Uma vez por linha de uma tabela**: um cálculo por ponto da **Tabela** escolhida |
+| Campo                       | O que é                                                                                                                                                                                             |
+| :-------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Chave**                   | O nome do modelo no método. Só os critérios de aceitação podem ler o resultado de um modelo, por esta chave                                                                                         |
+| **Rótulo**                  | O nome do modelo para as pessoas                                                                                                                                                                    |
+| **Abrangência**             | **Probabilidade de abrangência** (um modelo novo vem com 0,9545) ou **Fator de abrangência fixo** (vem com 2)                                                                                       |
+| **Escopo**                  | **Uma vez por calibração**, ou **Uma vez por linha de uma tabela**: um cálculo por ponto da **Tabela** escolhida                                                                                    |
 | **O resultado do modelo é** | **Resultado principal (erro)**, **Valor medido** ou **Não relatado**: o papel do resultado no certificado e na bancada (veja [Fórmulas](./formulas.mdx)); com **Fase**, de que fase da tabela ele é |
-| **Mensurando**          | O símbolo do resultado ($E$, $V_0$)                                                                         |
-| **Expressão do modelo** | $f(X_1, \ldots, X_N)$, na linguagem das [fórmulas](./formulas.mdx#a-linguagem)                              |
+| **Mensurando**              | O símbolo do resultado ($E$, $V_0$)                                                                                                                                                                 |
+| **Expressão do modelo**     | $f(X_1, \ldots, X_N)$, na linguagem das [fórmulas](./formulas.mdx#a-linguagem)                                                                                                                      |
 
 A **Abrangência** do modelo é obrigatória e vale só para ele: com uma probabilidade, $k$ é o
 quantil t de Student para $\nu_{\text{eff}}$; com um fator fixo, $k$ é esse fator e o resultado
@@ -41,14 +41,14 @@ e o laboratório adota um $k$ justificado. A probabilidade é guardada como deci
 
 Cada símbolo da expressão é uma grandeza (**Quantidades**, **Adicionar**), com:
 
-| Campo                  | O que é                                                                                                                         |
-| :--------------------- | :------------------------------------------------------------------------------------------------------------------------------ |
-| **Símbolo**            | O nome na expressão                                                                                                             |
-| **Fonte**              | De onde vem a estimativa: um campo, uma coluna da tabela do escopo, uma fórmula ou uma constante                                |
-| **Incerteza**          | O tipo da fonte de incerteza (abaixo). Uma grandeza tem uma fonte só                                                            |
-| **Unidade**            | A unidade da grandeza, conferida pela verificação dimensional                                                                  |
-| **Sensibilidade**      | Vazio: o motor deriva $c_i = \partial f / \partial x_i$. Preenchido: esse coeficiente substitui a derivada (veja abaixo)       |
-| **Graus de liberdade** | Vazio: infinitos (ou $n - 1$ no Tipo A). Preenchido: o $\nu$ da grandeza. `Infinity` também é aceito                            |
+| Campo                  | O que é                                                                                                                  |
+| :--------------------- | :----------------------------------------------------------------------------------------------------------------------- |
+| **Símbolo**            | O nome na expressão                                                                                                      |
+| **Fonte**              | De onde vem a estimativa: um campo, uma coluna da tabela do escopo, uma fórmula ou uma constante                         |
+| **Incerteza**          | O tipo da fonte de incerteza (abaixo). Uma grandeza tem uma fonte só                                                     |
+| **Unidade**            | A unidade da grandeza, conferida pela verificação dimensional                                                            |
+| **Sensibilidade**      | Vazio: o motor deriva $c_i = \partial f / \partial x_i$. Preenchido: esse coeficiente substitui a derivada (veja abaixo) |
+| **Graus de liberdade** | Vazio: infinitos (ou $n - 1$ no Tipo A). Preenchido: o $\nu$ da grandeza. `Infinity` também é aceito                     |
 
 Os campos de valor de uma fonte (incerteza, $k$, semiamplitude, limites, divisor) aceitam um
 número ou o nome de um campo, de uma coluna ou de uma fórmula do método. Assim, a incerteza do
@@ -58,15 +58,15 @@ preenchidas a partir do certificado dos pesos. Um número é digitado como núme
 
 ## As fontes de incerteza
 
-| Fonte                                  | O que informar                                                        | Variância   | Quando usar                                                                                                      |
-| :------------------------------------- | :-------------------------------------------------------------------- | :---------- | :--------------------------------------------------------------------------------------------------------------- |
-| **Incerteza-padrão informada**         | **Incerteza-padrão** $u$                                              | $u^2$       | A incerteza-padrão já é conhecida, por exemplo de outra avaliação                                               |
-| **Tipo A (observações)**               | as **Observações**: **Série de um campo repetido** ou **Valores de várias fontes** | $s^2/n$     | Leituras repetidas do mesmo mensurando, na mesma calibração                                                      |
-| **Normal (incerteza expandida e k)**   | **Incerteza expandida** $U$ e **k do certificado**                    | $(U/k)^2$   | O certificado de calibração de um padrão ($U$ com o seu $k$)                                                     |
-| **Retangular**                         | **Semiamplitude** $a$, ou **Limites inferior e superior**             | $a^2/3$     | Só se conhecem limites, sem valor mais provável: a resolução de um indicador digital, uma especificação ±a      |
-| **Triangular**                         | semiamplitude ou limites                                              | $a^2/6$     | Limites conhecidos e valores perto do centro mais prováveis que perto dos limites                               |
-| **Em U**                               | semiamplitude ou limites                                              | $a^2/2$     | O valor fica mais tempo perto dos limites: uma grandeza que oscila senoidalmente, como a temperatura de um banho com controle liga-desliga |
-| **Divisor informado**                  | **Divisor** $d$ e semiamplitude ou limites                            | $(a/d)^2$   | Outra distribuição com divisor conhecido, que não é nenhuma das acima                                           |
+| Fonte                                | O que informar                                                                     | Variância | Quando usar                                                                                                                                |
+| :----------------------------------- | :--------------------------------------------------------------------------------- | :-------- | :----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Incerteza-padrão informada**       | **Incerteza-padrão** $u$                                                           | $u^2$     | A incerteza-padrão já é conhecida, por exemplo de outra avaliação                                                                          |
+| **Tipo A (observações)**             | as **Observações**: **Série de um campo repetido** ou **Valores de várias fontes** | $s^2/n$   | Leituras repetidas do mesmo mensurando, na mesma calibração                                                                                |
+| **Normal (incerteza expandida e k)** | **Incerteza expandida** $U$ e **k do certificado**                                 | $(U/k)^2$ | O certificado de calibração de um padrão ($U$ com o seu $k$)                                                                               |
+| **Retangular**                       | **Semiamplitude** $a$, ou **Limites inferior e superior**                          | $a^2/3$   | Só se conhecem limites, sem valor mais provável: a resolução de um indicador digital, uma especificação ±a                                 |
+| **Triangular**                       | semiamplitude ou limites                                                           | $a^2/6$   | Limites conhecidos e valores perto do centro mais prováveis que perto dos limites                                                          |
+| **Em U**                             | semiamplitude ou limites                                                           | $a^2/2$   | O valor fica mais tempo perto dos limites: uma grandeza que oscila senoidalmente, como a temperatura de um banho com controle liga-desliga |
+| **Divisor informado**                | **Divisor** $d$ e semiamplitude ou limites                                         | $(a/d)^2$ | Outra distribuição com divisor conhecido, que não é nenhuma das acima                                                                      |
 
 Com **Limites inferior e superior**, a semiamplitude é a metade da distância entre eles, e a
 estimativa continua sendo a da **Fonte** (os limites não a mudam). O limite superior não pode ser
@@ -92,11 +92,11 @@ quando o laboratório informa outro valor (por exemplo, quando a própria semiam
 
 Em **Correlações e covariâncias** (**Adicionar**), cada linha liga duas grandezas:
 
-| Campo                        | O que é                                                         |
-| :--------------------------- | :-------------------------------------------------------------- |
-| **Tipo**                     | **Correlação** ou **Covariância**                               |
-| **Símbolo A**, **Símbolo B** | As duas grandezas                                               |
-| **Coeficiente**              | Com correlação: $r$, entre −1 e 1                               |
+| Campo                        | O que é                                                              |
+| :--------------------------- | :------------------------------------------------------------------- |
+| **Tipo**                     | **Correlação** ou **Covariância**                                    |
+| **Símbolo A**, **Símbolo B** | As duas grandezas; embaixo de cada símbolo aparece o rótulo dela     |
+| **Coeficiente**              | Com correlação: $r$, entre −1 e 1                                    |
 | **Covariância**              | Com covariância: $u(x_A, x_B)$, na unidade de $x_A$ vezes a de $x_B$ |
 
 Declare uma correlação quando as duas estimativas partilham um efeito: dois pesos calibrados

@@ -325,6 +325,19 @@ so a concept reads the same on the screen and on the certificate.
   interval labels print only when the item has a capacity and a scale interval, which the golden scenarios do not
   carry; `messages.spec.ts` pins them.
 
+## What the 1.0 engine recorded (every layout)
+
+The coverage statement, the result columns and the provenance line follow what the execution
+recorded, not the layout version: the sentence names the probability the method stated or only the
+coverage factor it fixed, says "normal distribution" only for ν(eff) = ∞, and has a variant for
+more than 100 effective degrees of freedom (`coverageStudentDofAbove`); the results tables carry the
+k and ν(eff) columns and a measured-value column (`columnMeasuredValue`) when the method declares
+those roles; the provenance names the engine module's SHA-256 (`provenanceModule`,
+`provenanceModuleUnverified`). These sentences exist in every certificate language, and the words
+from before layout 1.7.0 (`messages/before-layout-1-7.ts`) carry them in their earlier terms. An
+input frozen under any layout renders them the same way, so the goldens of every layout version show
+them; no layout version was added for them.
+
 ## Code
 
 | What                         | Where                                                                                           |

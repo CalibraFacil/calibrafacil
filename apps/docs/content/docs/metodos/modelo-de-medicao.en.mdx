@@ -20,15 +20,15 @@ of a balance measured with two weights from the same set.
 
 ## The model
 
-| Field                | What it is                                                                                                   |
-| :------------------- | :----------------------------------------------------------------------------------------------------------- |
-| **Key**              | The model's name in the method. Only acceptance criteria can read a model's result, by this key             |
-| **Label**            | The model's name for people                                                                                  |
-| **Coverage**         | **Coverage probability** (a new model starts at 0.9545) or **Fixed coverage factor** (starts at 2)           |
-| **Scope**            | **Once per calibration**, or **Once per row of a table**: one calculation per point of the chosen **Table** |
+| Field                     | What it is                                                                                                                                                                                                   |
+| :------------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Key**                   | The model's name in the method. Only acceptance criteria can read a model's result, by this key                                                                                                              |
+| **Label**                 | The model's name for people                                                                                                                                                                                  |
+| **Coverage**              | **Coverage probability** (a new model starts at 0.9545) or **Fixed coverage factor** (starts at 2)                                                                                                           |
+| **Scope**                 | **Once per calibration**, or **Once per row of a table**: one calculation per point of the chosen **Table**                                                                                                  |
 | **The model's result is** | **Main result (error)**, **Measured value** or **Not reported**: the result's role on the certificate and the bench (see [Formulas](./formulas.mdx)); with **Phase**, which phase of the table it belongs to |
-| **Measurand**        | The result's symbol ($E$, $V_0$)                                                                             |
-| **Model expression** | $f(X_1, \ldots, X_N)$, in the language of [formulas](./formulas.mdx#the-language)                           |
+| **Measurand**             | The result's symbol ($E$, $V_0$)                                                                                                                                                                             |
+| **Model expression**      | $f(X_1, \ldots, X_N)$, in the language of [formulas](./formulas.mdx#the-language)                                                                                                                            |
 
 The model's **Coverage** is required and applies to it alone: with a probability, $k$ is the
 Student's t quantile for $\nu_{\text{eff}}$; with a fixed factor, $k$ is that factor and the result
@@ -41,14 +41,14 @@ the laboratory adopts a justified $k$. The probability is kept as an exact decim
 
 Each symbol of the expression is a quantity (**Quantities**, **Add**), with:
 
-| Field                  | What it is                                                                                                       |
-| :--------------------- | :--------------------------------------------------------------------------------------------------------------- |
-| **Symbol**             | The name in the expression                                                                                       |
-| **Source**             | Where the estimate comes from: a field, a column of the scope's table, a formula or a constant                   |
-| **Uncertainty**        | The kind of uncertainty source (below). A quantity has one source                                                |
-| **Unit**               | The quantity's unit, checked by the dimensional check                                                            |
+| Field                  | What it is                                                                                                                   |
+| :--------------------- | :--------------------------------------------------------------------------------------------------------------------------- |
+| **Symbol**             | The name in the expression                                                                                                   |
+| **Source**             | Where the estimate comes from: a field, a column of the scope's table, a formula or a constant                               |
+| **Uncertainty**        | The kind of uncertainty source (below). A quantity has one source                                                            |
+| **Unit**               | The quantity's unit, checked by the dimensional check                                                                        |
 | **Sensitivity**        | Empty: the engine derives $c_i = \partial f / \partial x_i$. Filled in: that coefficient replaces the derivative (see below) |
-| **Degrees of freedom** | Empty: infinite (or $n - 1$ for Type A). Filled in: the quantity's $\nu$. `Infinity` is accepted too              |
+| **Degrees of freedom** | Empty: infinite (or $n - 1$ for Type A). Filled in: the quantity's $\nu$. `Infinity` is accepted too                         |
 
 A source's value fields (uncertainty, $k$, half-width, limits, divisor) take a number or the name
 of a field, a column or a formula of the method. So a standard's uncertainty can come from the
@@ -58,15 +58,15 @@ exact decimal.
 
 ## The uncertainty sources
 
-| Source                                  | What to enter                                                          | Variance    | When to use it                                                                                                   |
-| :-------------------------------------- | :--------------------------------------------------------------------- | :---------- | :--------------------------------------------------------------------------------------------------------------- |
-| **Stated standard uncertainty**         | **Standard uncertainty** $u$                                           | $u^2$       | The standard uncertainty is already known, for example from another evaluation                                  |
-| **Type A (observations)**               | the **Observations**: **Series of a repeated field** or **Values from several sources** | $s^2/n$     | Repeated readings of the same measurand, in the same calibration                                                 |
-| **Normal (expanded uncertainty and k)** | **Expanded uncertainty** $U$ and **Certificate k**                     | $(U/k)^2$   | A standard's calibration certificate ($U$ with its $k$)                                                          |
-| **Rectangular**                         | **Half-width** $a$, or **Lower and upper limits**                      | $a^2/3$     | Only limits are known, with no most likely value: the resolution of a digital indicator, a ±a specification      |
-| **Triangular**                          | half-width or limits                                                   | $a^2/6$     | Known limits, with values near the centre more likely than near the limits                                      |
-| **U-shaped**                            | half-width or limits                                                   | $a^2/2$     | The value spends more time near the limits: a quantity that oscillates sinusoidally, such as the temperature of a bath with on-off control |
-| **Stated divisor**                      | **Divisor** $d$ and half-width or limits                               | $(a/d)^2$   | Another distribution with a known divisor that is none of the above                                             |
+| Source                                  | What to enter                                                                           | Variance  | When to use it                                                                                                                             |
+| :-------------------------------------- | :-------------------------------------------------------------------------------------- | :-------- | :----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Stated standard uncertainty**         | **Standard uncertainty** $u$                                                            | $u^2$     | The standard uncertainty is already known, for example from another evaluation                                                             |
+| **Type A (observations)**               | the **Observations**: **Series of a repeated field** or **Values from several sources** | $s^2/n$   | Repeated readings of the same measurand, in the same calibration                                                                           |
+| **Normal (expanded uncertainty and k)** | **Expanded uncertainty** $U$ and **Certificate k**                                      | $(U/k)^2$ | A standard's calibration certificate ($U$ with its $k$)                                                                                    |
+| **Rectangular**                         | **Half-width** $a$, or **Lower and upper limits**                                       | $a^2/3$   | Only limits are known, with no most likely value: the resolution of a digital indicator, a ±a specification                                |
+| **Triangular**                          | half-width or limits                                                                    | $a^2/6$   | Known limits, with values near the centre more likely than near the limits                                                                 |
+| **U-shaped**                            | half-width or limits                                                                    | $a^2/2$   | The value spends more time near the limits: a quantity that oscillates sinusoidally, such as the temperature of a bath with on-off control |
+| **Stated divisor**                      | **Divisor** $d$ and half-width or limits                                                | $(a/d)^2$ | Another distribution with a known divisor that is none of the above                                                                        |
 
 With **Lower and upper limits**, the half-width is half the distance between them, and the
 estimate is still the **Source**'s (the limits do not change it). The upper limit cannot be below
@@ -93,12 +93,12 @@ laboratory states another value (for example, when the half-width itself is unce
 
 Under **Correlations and covariances** (**Add**), each row links two quantities:
 
-| Field                        | What it is                                                           |
-| :--------------------------- | :------------------------------------------------------------------- |
-| **Type**                     | **Correlation** or **Covariance**                                    |
-| **Symbol A**, **Symbol B**   | The two quantities                                                   |
-| **Coefficient**              | For a correlation: $r$, between −1 and 1                             |
-| **Covariance**               | For a covariance: $u(x_A, x_B)$, in the unit of $x_A$ times that of $x_B$ |
+| Field                      | What it is                                                                |
+| :------------------------- | :------------------------------------------------------------------------ |
+| **Type**                   | **Correlation** or **Covariance**                                         |
+| **Symbol A**, **Symbol B** | The two quantities; each symbol shows its quantity's label below it       |
+| **Coefficient**            | For a correlation: $r$, between −1 and 1                                  |
+| **Covariance**             | For a covariance: $u(x_A, x_B)$, in the unit of $x_A$ times that of $x_B$ |
 
 Declare a correlation when two estimates share an effect: two weights calibrated together against
 the same reference ($r = 1$ in the example), two readings corrected by the same standard. The
