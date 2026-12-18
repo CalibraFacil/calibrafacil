@@ -77,7 +77,7 @@ fn cases() -> Vec<(Vec<u8>, ErrorCode, String, String)> {
         (model("a+b", &two, r#","relationships":[{"kind":"correlation","between":["a","b"],"value":0.5},{"kind":"covariance","between":["b","a"],"value":0.5}]"#).into_bytes(), ErrorCode::DuplicateRelationship, s("input.relationships[1]"), s(r#"{"first":"a","second":"b"}"#)),
         (raw(r#"{"op":"formula.evaluate","input":{"formula":"1 +","values":{}}}"#), ErrorCode::FormulaSyntax, s("input.formula"), s(r#"{"position":"3","found":""}"#)),
         (raw(r#"{"op":"formula.evaluate","options":{"formulaLimits":{"maxAstNodes":3}},"input":{"formula":"1+1+1","values":{}}}"#), ErrorCode::FormulaLimit, s("input.formula"), s(r#"{"limit":"maxAstNodes","maximum":"3"}"#)),
-        (raw(r#"{"op":"formula.evaluate","input":{"formula":"zz + b + a","values":{"b":1}}}"#), ErrorCode::UnknownIdentifier, s("input.formula"), s(r#"{"identifier":"a"}"#)),
+        (raw(r#"{"op":"formula.evaluate","input":{"formula":"zz + b + a","values":{"b":1}}}"#), ErrorCode::UnknownIdentifier, s("input.formula"), s(r#"{"identifier":"a","identifiers":["a","zz"]}"#)),
         (raw(r#"{"op":"formula.evaluate","input":{"formula":"foo(1)","values":{}}}"#), ErrorCode::UnknownFunction, s("input.formula"), s(r#"{"function":"foo"}"#)),
         (raw(r#"{"op":"formula.evaluate","input":{"formula":"atan(1, 2)","values":{}}}"#), ErrorCode::WrongArity, s("input.formula"), s(r#"{"function":"atan","minimum":"1","maximum":"1","found":"2"}"#)),
         (model("a", &two, "").into_bytes(), ErrorCode::UnusedQuantity, s("input.quantities.b"), s(r#"{"symbol":"b"}"#)),
@@ -88,7 +88,6 @@ fn cases() -> Vec<(Vec<u8>, ErrorCode, String, String)> {
         (model("sqrt(a)", &A.replace(r#""estimate":1"#, r#""estimate":0"#), "").into_bytes(), ErrorCode::DerivativeUndefined, s("input.quantities.a"), s(r#"{"function":"sqrt","quantity":"a"}"#)),
         (model("a+b", &two, r#","relationships":[{"kind":"covariance","between":["a","b"],"value":2}]"#).into_bytes(), ErrorCode::InvalidCovariance, s("input.relationships[0]"), s(r#"{"first":"a","second":"b"}"#)),
         (model("a+b+c", &three, r#","relationships":[{"kind":"correlation","between":["a","b"],"value":0.9},{"kind":"correlation","between":["a","c"],"value":0.9},{"kind":"correlation","between":["b","c"],"value":-0.9}]"#).into_bytes(), ErrorCode::CovarianceNotPsd, s("input.relationships"), s(r#"{"symbol":"c"}"#)),
-        (raw(r#"{"op":"model.evaluate","options":{"secondOrder":false,"monteCarlo":{"kind":"fixed","trials":1000,"seed":1}},"input":{"formula":"if_zero(a - 1, 1, sqrt(-1))","quantities":{"a":{"estimate":1,"sensitivity":0,"uncertainty":{"kind":"standard","standardUncertainty":1}}},"coverageProbability":0.95}}"#), ErrorCode::MonteCarloUndefined, s("options.monteCarlo"), s(r#"{"trials":"1000"}"#)),
     ]
 }
 
@@ -159,7 +158,7 @@ fn a_dependency_on_a_failed_step_is_its_own_code() {
         "{response}"
     );
     assert!(
-        response.contains(r#""error":{"code":"ERR_UNKNOWN_IDENTIFIER","path":"input.steps[3].formula","params":{"identifier":"zz"}"#),
+        response.contains(r#""error":{"code":"ERR_UNKNOWN_IDENTIFIER","path":"input.steps[3].formula","params":{"identifier":"zz","identifiers":["zz"]}"#),
         "{response}"
     );
 }
@@ -262,5 +261,5 @@ fn the_table_drives_every_code_of_the_protocol() {
         .map(|code| code.as_str())
         .collect();
     assert!(missing.is_empty(), "not driven: {missing:?}");
-    assert_eq!(ErrorCode::ALL.len(), 49);
+    assert_eq!(ErrorCode::ALL.len(), 48);
 }

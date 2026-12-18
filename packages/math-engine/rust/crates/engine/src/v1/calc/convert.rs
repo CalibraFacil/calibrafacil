@@ -52,7 +52,7 @@ pub fn computed_exact(value: &Decimal, work: &mut Work) -> Result<Exact, RealErr
     let scale = usize::try_from(exponent.unsigned_abs()).map_err(|_| RealError::Internal {
         what: "a decimal exponent beyond usize",
     })?;
-    let power = int::pow10(scale, work)?;
+    let power = int::pow10_cached(scale, work)?;
     if exponent >= 0 {
         Exact::integer(int::mul(&signed, &power, work)?)
     } else {

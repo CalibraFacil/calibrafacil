@@ -40,7 +40,7 @@ fn every_error_code_is_a_row_of_the_table_with_its_layer() {
             code.as_str()
         );
     }
-    assert_eq!(ErrorCode::ALL.len(), 49);
+    assert_eq!(ErrorCode::ALL.len(), 48);
 }
 
 #[test]
@@ -56,7 +56,7 @@ fn every_diagnostic_code_is_a_row_with_its_severity() {
             code.as_str()
         );
     }
-    assert_eq!(DiagnosticCode::ALL.len(), 20);
+    assert_eq!(DiagnosticCode::ALL.len(), 21);
 }
 
 #[test]

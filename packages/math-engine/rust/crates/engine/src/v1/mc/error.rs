@@ -50,9 +50,18 @@ pub enum McError {
     /// Two input quantities have the same symbol.
     DuplicateSymbol { name: String },
     /// A formula node the module cannot compile (a function with the wrong
-    /// number of arguments, a number literal that is not a finite number, a
-    /// formula beyond the node limit).
+    /// number of arguments, a formula beyond the node limit).
     InvalidFormula { reason: &'static str },
+    /// A number literal of the formula is beyond the range of binary64, so
+    /// the model has no binary64 program.
+    LiteralOverflow,
+    /// The run spent its work limit (SPEC 7): what a trial costs beyond the
+    /// static estimate, counted as it is spent, took the total past the
+    /// limit. A fixed run is refused; an adaptive run that ends this way
+    /// reports the trials it has, so this error is raised for it only when
+    /// the limit is spent before its first batch is complete, or they are too
+    /// few for its coverage interval.
+    WorkExceeded { evaluated: u64 },
     /// An input distribution with parameters outside its domain.
     InvalidDistribution {
         symbol: String,
@@ -93,6 +102,16 @@ impl fmt::Display for McError {
                 write!(formatter, "the symbol {name} is defined by two inputs")
             }
             McError::InvalidFormula { reason } => write!(formatter, "invalid formula: {reason}"),
+            McError::LiteralOverflow => {
+                write!(
+                    formatter,
+                    "a number literal is beyond the range of binary64"
+                )
+            }
+            McError::WorkExceeded { evaluated } => write!(
+                formatter,
+                "the run spent its work limit after {evaluated} trials"
+            ),
             McError::InvalidDistribution { symbol, reason } => {
                 write!(formatter, "invalid distribution for {symbol}: {reason}")
             }

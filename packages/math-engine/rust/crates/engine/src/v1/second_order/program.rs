@@ -23,11 +23,12 @@
 //! [`STUDENT_T_ACCURACY`] of `max(|t|, 1)` when its probability is known to
 //! within `2^-40` of itself and its degrees of freedom truncate to one integer
 //! over their interval, unknown otherwise (the quantile it runs on,
-//! `gum::statistics::student_t_quantile`, is within `1.2 * 10^-13` of
-//! `max(|t|, 1)` of the oracle's exact quantiles on every one of its 181
-//! cases at integer degrees of freedom, `tests.rs`; the bound has a margin of
-//! eight thousand over that and over the effect of a probability known to
-//! `2^-40` of itself away from the far tails). `x - x` of one input is exactly
+//! `v1::mc::student::two_tailed_inverse`, takes the tail probability itself
+//! and is within `4.7 * 10^-14` of the exact one on 12 475 points, from alpha
+//! `5e-324` to `1 - 1e-12` and nu `1` to `1e300`; the bound has a margin of
+//! twenty thousand over that, and covers a probability known to `2^-40` of
+//! itself, whose effect on `t` is `2^-40` times `|d ln t / d ln alpha|`,
+//! at most one). `x - x` of one input is exactly
 //! zero. An `if_zero` whose test is not
 //! known to be zero or not zero has an unknown result.
 //!
@@ -272,9 +273,7 @@ impl Program {
                         NodeView::Number(number) => {
                             let value = number.to_f64();
                             if !value.is_finite() {
-                                return Err(SecondOrderError::InvalidFormula {
-                                    reason: "a number literal is not a finite number",
-                                });
+                                return Err(SecondOrderError::LiteralOverflow);
                             }
                             let bound = match number {
                                 Number::Binary64(_) => 0.0,

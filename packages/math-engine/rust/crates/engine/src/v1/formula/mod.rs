@@ -165,7 +165,7 @@ mod tests;
 
 use std::collections::BTreeMap;
 
-use crate::v1::real::Exact;
+use crate::v1::real::{Exact, Work};
 
 pub use crate::v1::tree::{Arity, BinaryOp, Function};
 pub use arena::{NodeId, View};
@@ -263,9 +263,21 @@ fn index(id: NodeId) -> usize {
 }
 
 impl Formula {
-    /// Reads a formula under `limits`.
+    /// Reads a formula under `limits`, its literals on a budget of their own
+    /// without limit (for tests and tools: a calculation reads its formulas
+    /// with [`Formula::parse_within`]).
     pub fn parse(text: &str, limits: &FormulaLimits) -> Result<Formula, FormulaError> {
-        let parsed = parse::parse(text, limits)?;
+        Formula::parse_within(text, limits, &mut Work::new(u64::MAX))
+    }
+
+    /// Reads a formula under `limits`, the exact values of its literals on
+    /// the calculation's budget `work` (SPEC 10).
+    pub fn parse_within(
+        text: &str,
+        limits: &FormulaLimits,
+        work: &mut Work,
+    ) -> Result<Formula, FormulaError> {
+        let parsed = parse::parse(text, limits, work)?;
         let internal = |site| FormulaError::Internal { site };
         let count = parsed.nodes.len();
         let mut starts: Vec<NodeId> = Vec::with_capacity(count);

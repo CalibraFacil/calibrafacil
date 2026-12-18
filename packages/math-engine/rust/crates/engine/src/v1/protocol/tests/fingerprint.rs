@@ -66,7 +66,7 @@ fn the_canonical_document_of_a_model() {
     assert_eq!(
         text,
         concat!(
-            r#"{"contract":"1.0","formula":"(a * b)","input":{"coverageFactor":"2","quantities":{"a":{"uncertainty":{"kind":"typeA","observations":["1","1.5","2"]}},"#,
+            r#"{"contract":"1.0","formula":"(a * b)","input":{"coverageFactor":"2","quantities":{"a":{"degreesOfFreedom":"2","uncertainty":{"kind":"typeA","observations":["1","1.5","2"]}},"#,
             r#""b":{"degreesOfFreedom":"10","estimate":"2.5","uncertainty":{"halfWidth":"1","kind":"rectangular"}}},"#,
             r#""relationships":[{"between":["a","b"],"kind":"covariance","value":"0.001"}]},"#,
             r#""op":"model.evaluate","options":{"secondOrder":true}}"#
@@ -106,7 +106,7 @@ fn layout_does_not_change_the_input_fingerprint() {
     let compact: String = MODEL.split('\n').map(str::trim).collect();
     assert!(compact.len() < MODEL.len());
     assert_eq!(input_of(&compact), reference);
-    let reordered = r#"{"input":{"coverageProbability":"0.9545","relationships":[{"value":"1e-9","between":["t","alpha"],"kind":"covariance"},{"value":"0.25","between":["t","r"],"kind":"correlation"}],"quantities":{"t":{"uncertainty":{"divisor":"1.7","limits":{"upper":"0.1","lower":"-0.1"},"kind":"custom"},"estimate":20},"alpha":{"uncertainty":{"halfWidth":"0.00001","kind":"rectangular"},"sensitivity":"-2","estimate":"0.00385"},"i":{"uncertainty":{"observations":["1.01","1.02","1.00","1.03"],"kind":"typeA"}},"r":{"degreesOfFreedom":"50","uncertainty":{"coverageFactor":2,"expandedUncertainty":"0.02","kind":"normal"},"metadata":{"x":null,"ok":true,"n":3,"lab":"L1"},"notes":"n","calibrationDate":"2026-03-01","certificateId":"C-17","source":"cert 17","unit":"ohm","estimate":"100.0"}},"formula":"r * i / (1 + alpha * t)"},"options":{"monteCarlo":{"seed":"18446744073709551615","maxTrials":2000000,"significantDigits":2,"kind":"adaptive"},"secondOrder":true,"formulaLimits":{"maxAstDepth":128}},"op":"model.evaluate"}"#;
+    let reordered = r#"{"input":{"coverageProbability":"0.9545","relationships":[{"value":"1e-9","between":["t","alpha"],"kind":"covariance"},{"value":"0.25","between":["t","r"],"kind":"correlation"}],"quantities":{"t":{"uncertainty":{"divisor":"1.7","limits":{"upper":"0.1","lower":"-0.1"},"kind":"custom"},"estimate":20},"alpha":{"uncertainty":{"halfWidth":"0.00001","kind":"rectangular"},"sensitivity":"-2","estimate":"0.00385"},"i":{"uncertainty":{"observations":["1.01","1.02","1.00","1.03"],"kind":"typeA"}},"r":{"degreesOfFreedom":"50","uncertainty":{"coverageFactor":2,"expandedUncertainty":"0.02","kind":"normal"},"metadata":{"x":null,"ok":true,"n":"3","lab":"L1"},"notes":"n","calibrationDate":"2026-03-01","certificateId":"C-17","source":"cert 17","unit":"ohm","estimate":"100.0"}},"formula":"r * i / (1 + alpha * t)"},"options":{"monteCarlo":{"seed":"18446744073709551615","maxTrials":2000000,"significantDigits":2,"kind":"adaptive"},"secondOrder":true,"formulaLimits":{"maxAstDepth":128}},"op":"model.evaluate"}"#;
     assert_eq!(input_of(reordered), reference);
     let escaped = changed("\"formula\": \"r * i", "\"f\\u006frmula\": \"r * i");
     assert_eq!(input_of(&escaped), reference);
@@ -125,7 +125,7 @@ fn what_is_not_a_number_does_not_change_the_input_fingerprint() {
         ),
         ("\"notes\": \"n\"", "\"notes\": \"other notes\""),
         ("\"lab\": \"L1\"", "\"lab\": \"L2\""),
-        ("\"n\": 3", "\"n\": 4"),
+        ("\"n\": \"3\"", "\"n\": \"4\""),
     ] {
         assert_eq!(input_of(&changed(from, to)), reference, "{from}");
     }

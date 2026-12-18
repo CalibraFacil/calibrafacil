@@ -231,7 +231,19 @@ fn cases() -> Vec<(String, DiagnosticCode, &'static str)> {
                 P,
             ),
             DiagnosticCode::MonteCarloNotStabilized,
-            r#"{"trials":"100000"}"#,
+            r#"{"trials":"100000","reason":"trialCap"}"#,
+        ),
+        (
+            // A literal binary64 rounds to zero: the run would report a
+            // distribution of zeros beside a GUM result that is not zero.
+            request(
+                r#""formulaLimits":{"maxExponentMagnitude":400},"monteCarlo":{"kind":"fixed","trials":1000,"seed":7}"#,
+                "a*1e-400",
+                std::slice::from_ref(&a1),
+                P,
+            ),
+            DiagnosticCode::MonteCarloUnavailable,
+            r#"{"reason":"precision"}"#,
         ),
         (
             request(
@@ -288,7 +300,7 @@ fn the_table_drives_every_diagnostic_of_the_protocol() {
         .map(|code| code.as_str())
         .collect();
     assert!(missing.is_empty(), "not driven: {missing:?}");
-    assert_eq!(DiagnosticCode::ALL.len(), 20);
+    assert_eq!(DiagnosticCode::ALL.len(), 21);
 }
 
 #[test]

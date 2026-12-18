@@ -249,7 +249,7 @@ fn a_register_file_is_reusable_after_a_failed_trial() {
     let mut run = |x: f64, y: f64| {
         registers[0] = x;
         registers[1] = y;
-        program.run(&mut registers)
+        program.run(&mut registers, &mut 0)
     };
     assert_eq!(run(2.0, 16.0), Ok(4.5));
     assert!(run(2.0, -1.0).is_err());
@@ -407,7 +407,7 @@ fn oracle(node: &FormulaAstNode, names: &[&str], inputs: &[f64]) -> Result<f64, 
                 BinaryOperator::Subtract => subtract(a, b),
                 BinaryOperator::Multiply => multiply(a, b),
                 BinaryOperator::Divide => divide(a, b),
-                BinaryOperator::Power => apply_binary(BinaryFn::Power, a, b),
+                BinaryOperator::Power => apply_binary(BinaryFn::Power, a, b, &mut 0),
             }
         }
         FormulaAstNode::CallExpression {
@@ -427,15 +427,15 @@ fn oracle(node: &FormulaAstNode, names: &[&str], inputs: &[f64]) -> Result<f64, 
                 Function::Min => values
                     .iter()
                     .skip(1)
-                    .try_fold(values[0], |a, b| apply_binary(BinaryFn::Min, a, *b)),
+                    .try_fold(values[0], |a, b| apply_binary(BinaryFn::Min, a, *b, &mut 0)),
                 Function::Max => values
                     .iter()
                     .skip(1)
-                    .try_fold(values[0], |a, b| apply_binary(BinaryFn::Max, a, *b)),
+                    .try_fold(values[0], |a, b| apply_binary(BinaryFn::Max, a, *b, &mut 0)),
                 Function::StudentTInverse2t => {
-                    apply_binary(BinaryFn::StudentTInverse2t, values[0], values[1])
+                    apply_binary(BinaryFn::StudentTInverse2t, values[0], values[1], &mut 0)
                 }
-                other => apply_unary(unary_function_of(other).unwrap(), values[0]),
+                other => apply_unary(unary_function_of(other).unwrap(), values[0], &mut 0),
             }
         }
     }

@@ -46,7 +46,7 @@ fn sample() -> FormulaCheckResult {
         variables: vec!["a".into(), "x".into()],
         node_count: 9,
         depth: 4,
-        tree: SyntaxTree { nodes, root: 8 },
+        tree: Some(SyntaxTree { nodes, root: 8 }),
     }
 }
 
@@ -138,42 +138,42 @@ fn neither_the_tree_nor_the_normal_form_is_in_the_result_fingerprint() {
 #[test]
 fn an_arena_that_is_not_the_tree_of_its_result_is_refused() {
     let mut shared = sample();
-    shared.tree.nodes[7] = binary(SyntaxOperator::Power, 5, 4);
+    shared.tree.as_mut().unwrap().nodes[7] = binary(SyntaxOperator::Power, 5, 4);
     assert_eq!(site(shared), "tree.shared");
 
     let mut forward = sample();
-    forward.tree.nodes[3] = SyntaxNode::Negate { operand: 5 };
+    forward.tree.as_mut().unwrap().nodes[3] = SyntaxNode::Negate { operand: 5 };
     assert_eq!(site(forward), "tree.child");
 
     let mut itself = sample();
-    itself.tree.nodes[3] = SyntaxNode::Negate { operand: 3 };
+    itself.tree.as_mut().unwrap().nodes[3] = SyntaxNode::Negate { operand: 3 };
     assert_eq!(site(itself), "tree.child");
 
     let mut out_of_range = sample();
-    out_of_range.tree.nodes[5] = SyntaxNode::Call {
+    out_of_range.tree.as_mut().unwrap().nodes[5] = SyntaxNode::Call {
         function: "sqrt".into(),
         arguments: vec![99],
     };
     assert_eq!(site(out_of_range), "tree.child");
 
     let mut root_is_child = sample();
-    root_is_child.tree.root = 7;
+    root_is_child.tree.as_mut().unwrap().root = 7;
     assert_eq!(site(root_is_child), "tree.shared");
 
     let mut orphan = sample();
-    orphan.tree.nodes.push(literal("1"));
+    orphan.tree.as_mut().unwrap().nodes.push(literal("1"));
     orphan.node_count = 10;
     assert_eq!(site(orphan), "tree.unreached");
 
     let mut root_out = sample();
-    root_out.tree.root = 9;
+    root_out.tree.as_mut().unwrap().root = 9;
     assert_eq!(site(root_out), "tree.root");
 
     let empty = FormulaCheckResult {
         variables: vec![],
         node_count: 0,
         depth: 0,
-        tree: SyntaxTree::default(),
+        tree: Some(SyntaxTree::default()),
     };
     assert_eq!(site(empty), "tree.root");
 
@@ -207,7 +207,7 @@ fn an_arena_that_is_not_the_tree_of_its_result_is_refused() {
             SyntaxNode::Literal { .. } => 1,
             _ => 0,
         };
-        result.tree.nodes[at] = node;
+        result.tree.as_mut().unwrap().nodes[at] = node;
         assert_eq!(site(result), "tree.text");
     }
 }
@@ -223,10 +223,10 @@ fn negations(depth: usize) -> FormulaCheckResult {
         variables: vec![],
         node_count: u64::try_from(depth).unwrap(),
         depth: u64::try_from(depth).unwrap(),
-        tree: SyntaxTree {
+        tree: Some(SyntaxTree {
             nodes,
             root: depth.checked_sub(1).unwrap(),
-        },
+        }),
     }
 }
 
@@ -253,7 +253,7 @@ fn a_tree_of_depth_512_is_written_without_a_call_per_level() {
         variables: names.clone(),
         node_count: u64::try_from(tree.nodes.len()).unwrap(),
         depth: 512,
-        tree,
+        tree: Some(tree),
     };
     let response = respond(result);
     let text = tree_text(&response);
@@ -274,7 +274,7 @@ fn a_tree_of_10_000_nodes_and_one_far_deeper_cost_heap_not_stack() {
         variables: vec![],
         node_count: 10_000,
         depth: 2,
-        tree: SyntaxTree { nodes, root: 9_999 },
+        tree: Some(SyntaxTree { nodes, root: 9_999 }),
     };
     let response = respond(wide);
     let text = tree_text(&response);
@@ -292,7 +292,7 @@ fn a_tree_of_10_000_nodes_and_one_far_deeper_cost_heap_not_stack() {
         variables: names,
         node_count: 9_999,
         depth: 5_000,
-        tree,
+        tree: Some(tree),
     };
     let response = respond(chain);
     assert_eq!(tree_text(&response).matches("\"kind\"").count(), 9_999);

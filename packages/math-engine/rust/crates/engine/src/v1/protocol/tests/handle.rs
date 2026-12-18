@@ -41,8 +41,9 @@ fn every_operation_is_answered_with_a_well_formed_success() {
             assert_eq!(operations.len(), 12);
             assert!(operations.contains(&J::Str("formula.evaluateSteps".into())));
             let limits = result.get("limits").unwrap();
-            assert_eq!(limits.get("steps").and_then(J::str), Some("256"));
-            assert_eq!(limits.get("stepValues").and_then(J::str), Some("1024"));
+            assert_eq!(limits.get("steps").and_then(J::str), Some("4096"));
+            assert_eq!(limits.get("stepValues").and_then(J::str), Some("16384"));
+            assert_eq!(limits.get("tagBytes").and_then(J::str), Some("64"));
             assert!(result.get("limits").is_some());
             assert!(
                 result
@@ -68,22 +69,27 @@ fn every_operation_is_answered_with_a_well_formed_success() {
     }
 }
 
+/// No response holds a JSON number at all (PROTOCOL 1): every number is
+/// text, and a metadata value is a string, a boolean or null (a number there
+/// is refused when the request is read).
 #[test]
-fn no_number_of_a_response_is_a_json_number_except_a_metadata_number() {
+fn no_response_holds_a_json_number() {
     for (name, text) in valid_requests() {
         let parsed = check_response(&handle(text.as_bytes(), &Mock, &BUILD));
         let mut found = Vec::new();
         numbers(&parsed, "", &mut found);
-        if name == "model.evaluate" {
-            assert_eq!(found, [".result.budget[2].metadata.n"], "{name}");
-        } else {
-            assert!(found.is_empty(), "{name}: {found:?}");
-        }
+        assert!(found.is_empty(), "{name}: {found:?}");
     }
     let response = handle(MODEL.as_bytes(), &Mock, &BUILD);
-    assert!(response.contains(r#""metadata":{"lab":"L1","n":3,"ok":true,"x":null}"#));
-    let wide = MODEL.replace(r#""n": 3"#, r#""n": 1.50E+2"#);
-    assert!(handle(wide.as_bytes(), &Mock, &BUILD).contains(r#""n":1.50E+2"#));
+    assert!(response.contains(r#""metadata":{"lab":"L1","n":"3","ok":true,"x":null}"#));
+    let wide = MODEL.replace(r#""n": "3""#, r#""n": 1.50E+2"#);
+    let refused = handle(wide.as_bytes(), &Mock, &BUILD);
+    assert!(
+        refused.starts_with(
+            r#"{"ok":false,"error":{"code":"ERR_WRONG_TYPE","path":"input.quantities.r.metadata.n","params":{"expected":"metadata value","found":"number"}"#
+        ),
+        "{refused}"
+    );
 }
 
 #[test]

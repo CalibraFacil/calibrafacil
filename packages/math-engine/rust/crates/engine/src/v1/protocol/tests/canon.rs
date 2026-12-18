@@ -91,10 +91,10 @@ fn structure_and_nesting() {
 #[test]
 fn a_number_has_no_canonical_form_and_a_repeated_name_is_refused() {
     assert_eq!(
-        canonical_json(&obj(vec![("a", Canon::Number("1".into()))])),
+        canonical_json(&obj(vec![("a", Canon::Raw("1".into()))])),
         Err(CanonError::Number)
     );
-    assert_eq!(to_json(&Canon::Number("1.50".into())), "1.50");
+    assert_eq!(to_json(&Canon::Raw("1.50".into())), "1.50");
     assert_eq!(
         canonical_json(&obj(vec![("a", Canon::Null), ("a", Canon::Null)])),
         Err(CanonError::DuplicateKey("a".into()))

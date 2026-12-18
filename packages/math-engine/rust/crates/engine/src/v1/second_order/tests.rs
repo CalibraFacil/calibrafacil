@@ -1809,59 +1809,11 @@ mod resolution {
     }
 }
 
-/// The accuracy of the Student t quantile `student_t_inverse_2t` runs on
-/// (`gum::statistics::student_t_quantile`), measured against the oracle's
-/// exact quantiles at integer degrees of freedom: the basis of the bound
-/// `program.rs` gives it.
-#[test]
-fn the_student_t_quantile_against_the_oracle() {
-    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../oracle");
-    let (Ok(cases), Ok(expected)) = (
-        std::fs::read_to_string(format!("{root}/cases/statistics/studentTQuantile.jsonl")),
-        std::fs::read_to_string(format!("{root}/expected/statistics/studentTQuantile.jsonl")),
-    ) else {
-        eprintln!("no oracle tables");
-        return;
-    };
-    let member = |line: &str, name: &str| -> Option<String> {
-        let at = line.find(&format!("\"{name}\":"))? + name.len() + 3;
-        let rest = &line[at..];
-        let rest = rest.trim_start_matches('"');
-        let end = rest.find(['"', ',', '}'])?;
-        Some(rest[..end].to_owned())
-    };
-    let mut worst = 0.0_f64;
-    let mut compared = 0;
-    for (case, answer) in cases.lines().zip(expected.lines()) {
-        let (Some(p), Some(nu), Some(quantile)) = (
-            member(case, "cumulativeProbability"),
-            member(case, "degreesOfFreedom"),
-            member(answer, "quantile"),
-        ) else {
-            continue;
-        };
-        let (Ok(p), Ok(nu), Ok(quantile)) =
-            (p.parse::<f64>(), nu.parse::<f64>(), quantile.parse::<f64>())
-        else {
-            continue;
-        };
-        if !(nu >= 1.0 && nu == nu.floor() && nu.is_finite() && p > 0.5 && p < 1.0) {
-            continue;
-        }
-        let mine = crate::gum::statistics::student_t_quantile(p, nu).unwrap();
-        let error = (mine - quantile).abs() / js::math_max(quantile.abs(), 1.0);
-        worst = larger(worst, error);
-        compared += 1;
-    }
-    eprintln!(
-        "student t quantile: {compared} cases at integer degrees of freedom, worst error {worst:e} of max(|t|, 1)"
-    );
-    assert!(worst < STUDENT_T_MEASURED);
-}
-
-/// What the measurement above must stay under for the bound of
-/// `program.rs` (`2^-30` of `max(|t|, 1)`) to keep a margin of a thousand.
-const STUDENT_T_MEASURED: f64 = 2.5e-13;
+/// The relative error `v1::mc::student::two_tailed_inverse` is held to by its
+/// tests against the exact layer (`mc::student`: every method within 1e-13;
+/// measured 4.7e-14 on 12 475 points): the bound of `program.rs` (`2^-30` of
+/// `max(|t|, 1)`) keeps a margin of a thousand over it.
+const STUDENT_T_MEASURED: f64 = 1.0e-13;
 
 #[test]
 fn the_student_t_bound_is_the_power_of_two_it_names() {

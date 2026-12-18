@@ -78,15 +78,17 @@ pub fn type_b_source(
 }
 
 /// Observations at `base` (`input.observations`, or a quantity's).
+/// The observations of a Type A source as exact values. An error of reading
+/// them (the work budget) is at the `observations` field itself, `path`, as
+/// is every error of their summary (PROTOCOL 6): a series is one input.
 pub fn observations(
     values: &[crate::v1::protocol::Decimal],
-    base: &str,
+    path: &str,
     work: &mut Work,
 ) -> Outcome<Vec<Exact>> {
     values
         .iter()
-        .enumerate()
-        .map(|(position, value)| exact_at(value, &index_path(base, position), work))
+        .map(|value| exact_at(value, path, work))
         .collect()
 }
 
@@ -100,9 +102,12 @@ fn evaluated(body: ResultBody) -> Evaluated {
 
 /// `uncertainty.typeA`.
 pub fn type_a(request: &TypeARequest, work: &mut Work) -> Outcome<Evaluated> {
-    let values = observations(&request.observations, "input.observations", work)?;
-    let summary = gum::type_a(&values, work).map_err(|error| gum_error(&error, Base::Source))?;
     let path = "input.observations";
+    let values = observations(&request.observations, path, work)?;
+    let summary = gum::type_a(&values, work).map_err(|error| match &error {
+        gum::GumError::Real { error, .. } => real_error(error, path),
+        other => gum_error(other, Base::Source),
+    })?;
     let count = u64::try_from(summary.count).map_err(|_| internal_error("calc.count"))?;
     Ok(evaluated(ResultBody::TypeA(TypeAResult {
         count,

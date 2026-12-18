@@ -29,6 +29,10 @@ pub struct Workspace {
     registers: Vec<f64>,
     deviates: Vec<f64>,
     values: Vec<f64>,
+    /// The work the trials run in this workspace did beyond their static
+    /// cost ([`McModel::trial_cost`]), in the units of [`super::cost`]: a
+    /// function of the draws alone.
+    pub spent: u64,
 }
 
 /// A compiled model and its input samplers.
@@ -191,6 +195,7 @@ impl McModel {
             registers: self.program.registers(),
             deviates: Vec::new(),
             values: Vec::new(),
+            spent: 0,
         }
     }
 
@@ -220,7 +225,8 @@ impl McModel {
                 }
             }
         }
-        self.program.run(&mut workspace.registers)
+        self.program
+            .run(&mut workspace.registers, &mut workspace.spent)
     }
 }
 

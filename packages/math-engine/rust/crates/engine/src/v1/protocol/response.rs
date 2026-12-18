@@ -77,7 +77,9 @@ pub struct FormulaCheckResult {
     pub node_count: u64,
     /// The depth of the tree: a leaf is 1.
     pub depth: u64,
-    pub tree: SyntaxTree,
+    /// The tree; `None` when the request asked for none (`options.tree`
+    /// false).
+    pub tree: Option<SyntaxTree>,
 }
 
 /// `formula.evaluate`.

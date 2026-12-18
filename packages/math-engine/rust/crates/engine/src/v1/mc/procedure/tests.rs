@@ -675,3 +675,66 @@ fn without_a_standard_deviation_the_adaptive_procedure_tests_the_endpoints_and_t
     };
     assert_eq!(plain.tolerance_basis, ToleranceBasis::StandardUncertainty);
 }
+
+/// What a trial costs beyond its static work is counted as it is spent
+/// (SPEC 7, finding H2 of the review of 2026-12-18): `sin` of an argument
+/// near 1e22 takes the long reduction, which the static weight does not
+/// price; the run's work holds it, a fixed run that would pass the limit is
+/// refused at the trial that passes it, an adaptive one ends there, not
+/// stabilized, and both are functions of the draws alone.
+#[test]
+fn the_work_only_the_draws_decide_is_counted_against_the_limit() {
+    let near = model_of(
+        "sin(x * 10000000000000000000000)",
+        &[rectangular("x", 1.0, 2.0)],
+    );
+    let plain = model_of("sin(x)", &[rectangular("x", 1.0, 2.0)]);
+    assert_eq!(near.trial_cost(), plain.trial_cost().saturating_add(1));
+    let report = near.run(&fixed(1, 0.95, 10_000)).unwrap();
+    let static_work = near.trial_cost().saturating_mul(10_000);
+    assert_eq!(
+        report.work,
+        static_work.saturating_add(super::super::cost::LARGE_REDUCTION.saturating_mul(10_000))
+    );
+    let plain_report = plain.run(&fixed(1, 0.95, 10_000)).unwrap();
+    assert_eq!(plain_report.work, plain.trial_cost().saturating_mul(10_000));
+
+    // A limit the static work of 10 000 trials fits but the counted work
+    // does not: refused at the trial that passes it, the same one each time.
+    let limit = static_work.saturating_mul(3);
+    let refused = near.run_within(&fixed(1, 0.95, 10_000), limit);
+    let per_trial = near
+        .trial_cost()
+        .saturating_add(super::super::cost::LARGE_REDUCTION);
+    let passing = limit / per_trial + 1;
+    assert_eq!(refused, Err(McError::WorkExceeded { evaluated: passing }));
+    assert_eq!(near.run_within(&fixed(1, 0.95, 10_000), limit), refused);
+    assert!(plain.run_within(&fixed(1, 0.95, 10_000), limit).is_ok());
+
+    // An adaptive run ends where the limit is spent, not stabilized, with
+    // the trials it has.
+    let adaptive = McOptions {
+        procedure: Procedure::Adaptive(AdaptiveOptions {
+            ndig: 4,
+            max_trials: 1_000_000,
+            ..AdaptiveOptions::default()
+        }),
+        domain_policy: DomainPolicy::DiscardUndefined,
+        ..fixed(1, 0.95, 1)
+    };
+    let limit = per_trial.saturating_mul(250_000);
+    let report = near.run_within(&adaptive, limit).unwrap();
+    let ProcedureOutcome::Adaptive(outcome) = report.procedure else {
+        panic!("not adaptive");
+    };
+    assert!(!outcome.stabilized && outcome.work_exhausted);
+    assert_eq!(report.trials, limit / per_trial + 1);
+    assert!(report.work > limit);
+    assert_eq!(near.run_within(&adaptive, limit).unwrap(), report);
+    // Too few trials for the interval when the limit is spent: refused.
+    let tiny = per_trial.saturating_mul(10);
+    assert_eq!(
+        near.run_within(&adaptive, tiny),
+        Err(McError::WorkExceeded { evaluated: 11 })
+    );
+}
