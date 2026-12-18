@@ -37,6 +37,12 @@ import { truncateAll } from "../../../../test/integration/db";
 import { seedCustomer, seedOrg } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 import { executableMethodSnapshot } from "../../../../test/integration/executable-method";
+import {
+  certifiableExecutableMethodSnapshot,
+  certifiableReviewJob,
+  certifiableWorksheet,
+  withConformityMargins,
+} from "../../../../test/integration/certifiable-job";
 
 vi.mock("../../../lib/background-jobs", () => ({
   enqueueBackgroundJob: vi.fn().mockResolvedValue({ messageId: "test-noop" }),
@@ -145,6 +151,7 @@ async function seedJob(
   jobId: string,
   status: typeof calibrationJob.$inferInsert.status,
 ) {
+  const recorded = status === "REVIEW" ? certifiableReviewJob() : null;
   const [row] = await insertJobs({
     jobId,
     certificateName: jobId,
@@ -157,9 +164,12 @@ async function seedJob(
     technicianId: TECHNICIAN,
     status,
     methodSnapshot: {
-      ...executableMethodSnapshot(),
+      ...certifiableExecutableMethodSnapshot(),
       methodName: "Erro de indicação",
     },
+    data: recorded?.data,
+    results: recorded?.results,
+    performedAt: recorded?.performedAt,
   });
   if (!row) throw new Error("seedJob: insert failed");
   return row.id;
@@ -272,7 +282,7 @@ describe("jobs endpoints: real responses honor the contract schemas (REQ-TC-5)",
     loginAs({ userId: TECHNICIAN, organizationId: ORG });
 
     const worksheet = {
-      data: { indication: "10", reference: "9" },
+      data: certifiableWorksheet(),
       selectedStandardIds: [lab.standardId],
       environment: { temperature: "22", humidity: "50", pressure: "1013" },
       calibrationLocation: { type: "lab", addressText: "Laboratório" },
@@ -351,7 +361,7 @@ describe("jobs endpoints: real responses honor the contract schemas (REQ-TC-5)",
     const id = await seedJob(lab, "JOB-TC-INDEX", "DRAFT");
     loginAs({ userId: TECHNICIAN, organizationId: ORG });
     const worksheet = {
-      data: { indication: "10", reference: "9" },
+      data: certifiableWorksheet(),
       selectedStandardIds: [lab.standardId],
       environment: { temperature: "22", humidity: "50", pressure: "1013" },
       calibrationLocation: { type: "lab", addressText: "Laboratório" },
@@ -400,7 +410,7 @@ describe("jobs endpoints: real responses honor the contract schemas (REQ-TC-5)",
     const id = await seedJob(lab, "JOB-TC-ASFOUND", "REVIEW");
     await db
       .update(calibrationJob)
-      .set({ results: { margem_conformidade_antes: [0.5, -0.1, 0.3] } })
+      .set(withConformityMargins([0.5, -0.1, 0.3]))
       .where(eq(calibrationJob.id, id));
     loginAs({ userId: APPROVER, organizationId: ORG });
 

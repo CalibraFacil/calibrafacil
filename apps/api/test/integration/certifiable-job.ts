@@ -1,4 +1,26 @@
-const ROW = { kind: "table_row", tableKey: "pontos" } as const;
+import { compileMethodDraft } from "@calibra-facil/method-definition";
+import { testMethodEngine } from "../method-engine";
+
+const TABLE_KEY = "pontos";
+function rowScope() {
+  return { kind: "table_row", tableKey: TABLE_KEY } as const;
+}
+
+const NOMINAL_COLUMN = {
+  key: "nominal",
+  label: "Nominal",
+  type: "number",
+  unit: "g",
+  quantityKind: "reference",
+} as const;
+
+const INDICATION_COLUMN = {
+  key: "indicacao",
+  label: "Indicação",
+  type: "number",
+  unit: "g",
+  quantityKind: "indication",
+} as const;
 
 export function certifiableMethodSnapshot() {
   return {
@@ -7,19 +29,11 @@ export function certifiableMethodSnapshot() {
     methodVersion: 1,
     dataFields: [
       {
-        key: "pontos",
+        key: TABLE_KEY,
         label: "Pontos",
         type: "table",
         pointColumn: "nominal",
-        columns: [
-          {
-            key: "nominal",
-            label: "Nominal",
-            type: "number",
-            unit: "g",
-            quantityKind: "reference",
-          },
-        ],
+        columns: [{ ...NOMINAL_COLUMN }],
       },
     ],
     variableBindings: [],
@@ -28,21 +42,21 @@ export function certifiableMethodSnapshot() {
         outputKey: "erro",
         expression: "x",
         unit: "g",
-        scope: ROW,
+        scope: rowScope(),
         reporting: { role: "primary_result", includeInCertificate: true },
       },
       {
         outputKey: "u_c",
         expression: "x",
         unit: "g",
-        scope: ROW,
+        scope: rowScope(),
         reporting: { role: "combined_standard_uncertainty" },
       },
       {
         outputKey: "u_expandida",
         expression: "coverage_factor * u_c",
         unit: "g",
-        scope: ROW,
+        scope: rowScope(),
         reporting: { role: "expanded_uncertainty", includeInCertificate: true },
       },
     ],
@@ -52,11 +66,11 @@ export function certifiableMethodSnapshot() {
   };
 }
 
-export function certifiableJobData() {
+function certifiableJobData(): Record<string, unknown> {
   return { pontos: [{ nominal: "10" }] };
 }
 
-export function certifiableJobResults() {
+export function certifiableJobResults(): Record<string, unknown> {
   return {
     erro: ["0.1"],
     u_c: ["0.05"],
@@ -65,5 +79,118 @@ export function certifiableJobResults() {
       coverage: { kind: "factor", factor: "2" },
       measurementModelResults: [],
     },
+  };
+}
+
+export function certifiableReviewJob() {
+  return {
+    methodSnapshot: certifiableMethodSnapshot(),
+    data: certifiableJobData(),
+    results: certifiableJobResults(),
+    performedAt: new Date("2026-06-25T12:00:00.000Z"),
+  };
+}
+
+export function withConformityMargins(margins: readonly number[]) {
+  const method = certifiableMethodSnapshot();
+  return {
+    methodSnapshot: {
+      ...method,
+      formulas: [
+        ...method.formulas,
+        {
+          outputKey: "margem_conformidade_antes",
+          expression: "x",
+          unit: "g",
+          scope: rowScope(),
+          reporting: { role: "conformity_margin" },
+        },
+      ],
+    },
+    results: {
+      ...certifiableJobResults(),
+      margem_conformidade_antes: [...margins],
+    },
+  };
+}
+
+export function certifiableWorksheet(): Record<string, unknown> {
+  return { pontos: [{ nominal: "10", indicacao: "10.1" }] };
+}
+
+export function certifiableExecutableMethodSnapshot(
+  options: { expandedUncertainty?: string } = {},
+) {
+  const compiled = compileMethodDraft(
+    {
+      id: "erro_indicacao_certificavel",
+      version: 1,
+      status: "draft",
+      name: "Erro de indicação",
+      inputs: [
+        {
+          kind: "table",
+          key: TABLE_KEY,
+          label: "Pontos",
+          required: true,
+          columns: [{ ...NOMINAL_COLUMN }, { ...INDICATION_COLUMN }],
+        },
+      ],
+      formulas: [
+        {
+          key: "erro",
+          label: "Erro",
+          expression: "indicacao - nominal",
+          outputUnit: "g",
+          scope: rowScope(),
+          reporting: { role: "primary_result", includeInCertificate: true },
+        },
+        {
+          key: "u_c",
+          label: "Incerteza-padrão combinada",
+          expression: "0.05",
+          outputUnit: "g",
+          scope: rowScope(),
+          reporting: { role: "combined_standard_uncertainty" },
+        },
+        {
+          key: "u_expandida",
+          label: "Incerteza expandida",
+          expression: options.expandedUncertainty ?? "coverage_factor * u_c",
+          outputUnit: "g",
+          scope: rowScope(),
+          reporting: {
+            role: "expanded_uncertainty",
+            includeInCertificate: true,
+          },
+        },
+      ],
+      coverage: { kind: "factor", factor: "2" },
+      measurementModels: [],
+      acceptanceCriteria: [],
+      previewScenarios: [],
+    },
+    { engine: testMethodEngine },
+  );
+  if (!compiled.ok) {
+    throw new Error(
+      `certifiableExecutableMethodSnapshot: ${JSON.stringify(compiled.diagnostics)}`,
+    );
+  }
+  const method = certifiableMethodSnapshot();
+  return {
+    ...method,
+    dataFields: [
+      {
+        ...method.dataFields[0],
+        columns: [{ ...NOMINAL_COLUMN }, { ...INDICATION_COLUMN }],
+      },
+    ],
+    compiledMethod: compiled.method,
+    methodFingerprint: compiled.method.methodFingerprint,
+    engineVersion: compiled.method.engine.engineVersion,
+    engineContractVersion: compiled.method.engine.contractVersion,
+    engineModuleSha256: compiled.method.engine.moduleSha256,
+    normalizedMethodJson: compiled.method.normalizedMethodJson,
   };
 }
