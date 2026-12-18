@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import type { LocalServerConfig } from "../bootstrap";
 import { createLocalServer } from "../server";
+import { testMethodEngine } from "../test-engine";
 import { PrinterTransportError } from "./errors";
 import { sendCommandsOverNetwork } from "./network-transport";
 import { sendToPrinter } from "./transport-types";
@@ -151,7 +152,9 @@ describe("network transport", () => {
 
 describe("printer routes", () => {
   it("creates, lists and deletes profiles", async () => {
-    const app = createLocalServer(createConfig(), openTempDatabase());
+    const app = createLocalServer(createConfig(), openTempDatabase(), {
+      engine: testMethodEngine,
+    });
 
     const created = await app.fetch(
       new Request("http://127.0.0.1/api/printer/profiles", {
@@ -193,7 +196,9 @@ describe("printer routes", () => {
   });
 
   it("requires ZPL and a printer to print", async () => {
-    const app = createLocalServer(createConfig(), openTempDatabase());
+    const app = createLocalServer(createConfig(), openTempDatabase(), {
+      engine: testMethodEngine,
+    });
 
     const missingZpl = await app.fetch(
       new Request("http://127.0.0.1/api/printer/print", {
@@ -215,7 +220,9 @@ describe("printer routes", () => {
 
   it("prints ZPL to a configured network printer", async () => {
     const server = await startCaptureServer();
-    const app = createLocalServer(createConfig(), openTempDatabase());
+    const app = createLocalServer(createConfig(), openTempDatabase(), {
+      engine: testMethodEngine,
+    });
 
     const response = await app.fetch(
       new Request("http://127.0.0.1/api/printer/print", {

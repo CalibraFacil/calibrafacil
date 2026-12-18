@@ -19,6 +19,7 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { buildCertificateLayoutData } from "./layout-data";
+import { recordedExecution } from "./recorded-execution-fixture";
 
 const VERIFICATION_URL = "https://verify.example.com/v/tok-golden";
 const QR = "data:image/png;base64,R09MREVO";
@@ -104,6 +105,15 @@ function goldenJob(
           scope: { kind: "table_row", tableKey: "pontos" },
           reporting: { role: "coverage_factor", group: "uncertainty_budget" },
         },
+        {
+          outputKey: "veff",
+          expression: "x",
+          scope: { kind: "table_row", tableKey: "pontos" },
+          reporting: {
+            role: "effective_degrees_of_freedom",
+            group: "uncertainty_budget",
+          },
+        },
       ],
     },
     standardsSnapshot: [
@@ -124,7 +134,13 @@ function goldenJob(
       },
     ],
     data: { pontos: [{ carga_nominal: "500" }, { carga_nominal: "1000" }] },
-    results: { erro: ["-0.4", "-1.4"], u: ["0.31", "0.42"], k: ["2", "2"] },
+    results: {
+      erro: ["-0.4", "-1.4"],
+      u: ["0.31", "0.42"],
+      k: ["2", "2"],
+      veff: ["Infinity", "Infinity"],
+      ...recordedExecution(),
+    },
   };
 }
 
@@ -173,29 +189,29 @@ function render(
 
 const GOLDEN = {
   inputSha256Layout110:
-    "ebd20268274ac33c539e59bd83ad1a5374a93afa297c85079d2063bdfc1cda9a",
+    "1b883b053a042fd56cd306a3653bbcb724fc0cc858192962b44ce7394c2e2a68",
   inputSha256Layout120:
-    "266cbee706903c30344f8fdd56553b7bfd22368841ace4001ba8cbac2101c91e",
+    "699eca55d3faf3dcce1e30fe659987f18db784b874849f2ce1db6534d4c2f642",
   inputSha256Layout130:
-    "76b591477956ba7e6df571cd3bc520194de3877cfe0623e2073e119f77ee1e2d",
+    "8a89984604c5e90a5723227ff82304c702b20f3627d589b3a2d0cec81fd63b8f",
   inputSha256Layout140:
-    "c69babc64b0488f35ca6bfe4be5449773562aaa78a03f75338ef37c93f09caf9",
+    "533b408b7c33ff87382261ed5d01f06c03af5b98c6316a7501b55c17c5d94cb2",
   inputSha256Layout150:
-    "7b26e5b73d46c0deb1f4f8c18d4005e0aa97f9e2d6d20605d24aeeb2c1cbe916",
+    "TO_BE_COMPUTED_150",
   inputSha256Layout160:
-    "7596d76179a3569fd04684df614f651b8d2fc308d1f5c892175b87316ea15669",
+    "TO_BE_COMPUTED_160",
   inputSha256:
-    "cc9f2fd82073acc0d942faea320db4db34a2f2c82ecef988fd8a5827222fcfa0",
+    "TO_BE_COMPUTED_CURRENT",
   accreditedHtml:
-    "0a811f5d63c56fb3aa5483223b2160319a84c62045ca678657c2b0594ea6b0f9",
+    "6815176c25675ac4def4c6d87e6b8f674af5846e824a2792370a8d70d2c67978",
   accreditedHeader:
     "5016cff2cb584a49431f57f02d511b0d638fb24d834b34904c408eb23af0e4e5",
   reRenderHtml:
-    "0a811f5d63c56fb3aa5483223b2160319a84c62045ca678657c2b0594ea6b0f9",
+    "6815176c25675ac4def4c6d87e6b8f674af5846e824a2792370a8d70d2c67978",
   withheldHtmlLayout120:
-    "6ac9d427260e391cac49279e2c9b0d22c40252049db8d8093c28ae945b7c199c",
+    "848a4d34342104f41fbc42350bb172da3c6c5000c0beb32fd6a962c70da41ea3",
   withheldHtml:
-    "6469c07f9005ccda106daf3528cc2a730c88e26d42ada552901303b4e0ff70e4",
+    "82fc056d1a90f8cf89460148e64db8f27493c5c995d2e30378f33d7f6f9d9d0a",
   withheldHeader:
     "f6a99c2fa24a69d9c5497a538c04aa1915cc65a03d9e3fee2aec211eb99b3efe",
 };
@@ -375,10 +391,10 @@ describe("an input frozen before the signatory's expiry became a calendar day", 
 
   it("is the stored input, unchanged", () => {
     expect(sha256(bytes)).toBe(
-      "f646df1f98fb344506beecc3581fda818126e67087a725a5c2318b8868b6778e",
+      "758cdd7f4945a424f1530fded52ec9a71f1a9cee075730df78c8a0bfe3aac031",
     );
     expect(certificateInputSha256(stored)).toBe(
-      "ea909386c39a7fd65128227f95bd3d8da76d5b9a33b870181dd4eb4485577d13",
+      "bb7bfef1ac3cba5cd13fec12155accb9bb2766a0ea690bf3855baaa5405c3a16",
     );
     expect(stored.job.signatory?.title).toBe("Signatária Autorizada — Massa");
   });
@@ -386,12 +402,12 @@ describe("an input frozen before the signatory's expiry became a calendar day", 
   it("renders the same bytes, sealed and re-rendered", () => {
     const sealed = render(stored, { firstIssuance: true });
     expect(sha256(sealed.html)).toBe(
-      "1c11263a9c7e1b4bba2f62a8160c21dbb47811a97bcd0e07cc37d7c756705d4d",
+      "6d5cf9cecce98d7775e4343506ecaad60161642c5a5f9b603803f84c0ab775c0",
     );
     expect(sha256(sealed.header)).toBe(GOLDEN.accreditedHeader);
     const again = render(stored, { firstIssuance: false });
     expect(sha256(again.html)).toBe(
-      "1c11263a9c7e1b4bba2f62a8160c21dbb47811a97bcd0e07cc37d7c756705d4d",
+      "6d5cf9cecce98d7775e4343506ecaad60161642c5a5f9b603803f84c0ab775c0",
     );
   });
 

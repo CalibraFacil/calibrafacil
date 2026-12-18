@@ -5,6 +5,7 @@ import { portalSession, session } from "@calibra-facil/db/schema";
 import { inArray } from "drizzle-orm";
 
 import { createApiApp } from "../../app";
+import type { MethodEngine } from "../../lib/method-engine";
 import { portalBaseUrl } from "@calibra-facil/shared/public-urls";
 import { isRecord } from "@calibra-facil/shared/record";
 import { BRAZIL_LAB, type Actor, type DemoLab } from "./labs";
@@ -96,9 +97,10 @@ async function parseBody(response: Response): Promise<unknown> {
 }
 
 export async function createSeedApi(
+  methodEngine: MethodEngine,
   lab: DemoLab = BRAZIL_LAB,
 ): Promise<SeedApi> {
-  const app = createApiApp();
+  const app = createApiApp({ methodEngine });
   const env = runtimeEnv();
   const cookies = new Map<Actor, string>();
   const tokens: string[] = [];

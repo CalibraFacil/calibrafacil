@@ -67,7 +67,22 @@ function source(
     calibrationLocationSnapshot: null,
     calibrationPhaseSnapshot: null,
     data: { pontos: [{ carga_nominal: "500" }] },
-    results: { erro: ["-0.52"], u_expandida: ["0.12"], fator_k: ["2"] },
+    results: {
+      erro: ["-0.52"],
+      u_expandida: ["0.12"],
+      fator_k: ["2"],
+      __compiledExecution: {
+        engine: {
+          engineVersion: "1.0.0",
+          contractVersion: "1.0",
+          moduleSha256:
+            "5cf4a50badb557280d3203a8b9ab60f6f549ea655a0f51c1f5ecf444e6567011",
+          moduleVerified: true,
+        },
+        resultFingerprint: "cf-sha256:result",
+        measurementModelResults: [],
+      },
+    },
     scopeOverrideJustification: null,
     methodDeviations: null,
     supersedesId: null,
@@ -142,7 +157,13 @@ describe("REQ-CIN-1: the frozen certificate input carries everything the rendere
       key: CERTIFICATE_LAYOUT_KEY,
       version: CERTIFICATE_LAYOUT_VERSION,
     });
-    expect(input.engineVersion).toBe("1.4.0");
+    expect(input.engine).toEqual({
+      engineVersion: "1.0.0",
+      contractVersion: "1.0",
+      moduleSha256:
+        "5cf4a50badb557280d3203a8b9ab60f6f549ea655a0f51c1f5ecf444e6567011",
+      moduleVerified: true,
+    });
     expect(input.verificationUrl).toMatch(/\/v\/tok-abc$/);
 
     expect(input.job.lab).toMatchObject({
@@ -161,7 +182,7 @@ describe("REQ-CIN-1: the frozen certificate input carries everything the rendere
       serialNumber: "SN-1",
       tag: "TAG-1",
     });
-    expect(input.job.results).toEqual({
+    expect(input.job.results).toMatchObject({
       erro: ["-0.52"],
       u_expandida: ["0.12"],
       fator_k: ["2"],

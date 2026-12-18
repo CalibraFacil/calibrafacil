@@ -14,6 +14,7 @@ import {
 import { createApiApp } from "../app";
 import { db } from "@calibra-facil/db";
 import { customer as customerTable } from "@calibra-facil/db/schema";
+import { testMethodEngine } from "../../test/method-engine";
 
 vi.mock("@calibra-facil/auth", async (importOriginal) => importOriginal());
 
@@ -95,7 +96,7 @@ type Route = { method: string; path: string; key: string; surface: Surface };
 
 function mountedRoutes(): Route[] {
   const seen = new Map<string, Route>();
-  for (const route of createApiApp().routes) {
+  for (const route of createApiApp({ methodEngine: testMethodEngine }).routes) {
     if (route.method === "ALL") continue;
     const key = `${route.method} ${route.path}`;
     if (seen.has(key)) continue;
@@ -213,7 +214,7 @@ describe("session surfaces: a session works only on the surface that created it"
   });
 
   it("every non-public route answers 401 without a session", async () => {
-    const app = createApiApp();
+    const app = createApiApp({ methodEngine: testMethodEngine });
     const guarded = routes.filter(
       (route) =>
         !PUBLIC_ROUTES.has(route.key) && !AUTH_HANDLER_ROUTES.has(route.key),
@@ -225,7 +226,7 @@ describe("session surfaces: a session works only on the surface that created it"
   }, 600_000);
 
   it("every lab route refuses a portal session presented under the lab cookie name", async () => {
-    const app = createApiApp();
+    const app = createApiApp({ methodEngine: testMethodEngine });
     const forged = renameCookies(portalCookie, "portal", "lab");
     const labRoutes = routes.filter(
       (route) =>
@@ -239,7 +240,7 @@ describe("session surfaces: a session works only on the surface that created it"
   }, 600_000);
 
   it("every portal route refuses a lab session presented under the portal cookie name", async () => {
-    const app = createApiApp();
+    const app = createApiApp({ methodEngine: testMethodEngine });
     const forged = renameCookies(labCookie, "lab", "portal");
     const portalRoutes = routes.filter(
       (route) => route.surface === "portal" && !PUBLIC_ROUTES.has(route.key),
@@ -255,7 +256,7 @@ describe("session surfaces: a session works only on the surface that created it"
   }, 600_000);
 
   it("every API-key route ignores a staff session cookie", async () => {
-    const app = createApiApp();
+    const app = createApiApp({ methodEngine: testMethodEngine });
     const keyRoutes = routes.filter(
       (route) => route.surface === "api-key" && !PUBLIC_ROUTES.has(route.key),
     );
@@ -270,7 +271,7 @@ describe("session surfaces: a session works only on the surface that created it"
   }, 600_000);
 
   it("the genuine cookies still open their own surface (controls)", async () => {
-    const app = createApiApp();
+    const app = createApiApp({ methodEngine: testMethodEngine });
     const lab = await asApplicationRole(() =>
       app.request(
         "/api/auth/lab/get-session",
@@ -305,7 +306,7 @@ describe("session surfaces: a session works only on the surface that created it"
   });
 
   it("Better Auth's own endpoints see no session for a cookie from the other surface", async () => {
-    const app = createApiApp();
+    const app = createApiApp({ methodEngine: testMethodEngine });
     const cases = [
       ["lab", renameCookies(portalCookie, "portal", "lab"), WEB],
       ["portal", renameCookies(labCookie, "lab", "portal"), PORTAL],
@@ -344,7 +345,7 @@ describe("session surfaces: a session works only on the surface that created it"
   });
 
   it("a portal sign-in link cannot be redeemed on the lab surface, nor a lab link on the portal", async () => {
-    const app = createApiApp();
+    const app = createApiApp({ methodEngine: testMethodEngine });
     const portalToken = await seedMagicLinkToken(
       "customer@client.test",
       "portal",

@@ -72,6 +72,7 @@ export const es: CertificateMessages = {
   columnReferenceValue: "Valor convencional",
   columnIndication: "Indicación",
   columnError: "Error",
+  columnMeasuredValue: "Valor medido",
   pointFallback: "Punto {n}",
 
   sectionRepeatability: "Repetibilidad",
@@ -92,22 +93,22 @@ export const es: CertificateMessages = {
     "una probabilidad de cobertura de aproximadamente el {percent} %",
   coverageProbabilityPerPoint:
     "una probabilidad de cobertura registrada para cada punto en el cálculo",
-  coverageNoFactor:
-    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre estándar combinada por el factor de cobertura k, indicado para cada punto en la tabla de resultados, correspondiente a {probability}.",
   coveragePerPointStudent:
     "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre estándar combinada por el factor de cobertura k, indicado para cada punto en la tabla de resultados, que para una distribución t con los grados de libertad efectivos ν(eff) indicados en la tabla de resultados corresponde a {probability}.",
   coveragePerPointNormal:
     "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre estándar combinada por el factor de cobertura k, indicado para cada punto en la tabla de resultados, que corresponde a {probability}.",
-  coverageNormal:
-    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre estándar combinada por el factor de cobertura k = {k}, que para una distribución normal corresponde a {probability}.",
-  coverageStudent:
-    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre estándar combinada por el factor de cobertura k = {k}, que para una distribución t corresponde a {probability}.",
   coverageInfiniteDof:
     "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre estándar combinada por el factor de cobertura k = {k}, con ν(eff) = ∞ grados de libertad efectivos, que para una distribución normal corresponde a {probability}.",
   coverageStudentDof:
     "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre estándar combinada por el factor de cobertura k = {k}, que para una distribución t con ν(eff) = {dof} grados de libertad efectivos corresponde a {probability}.",
+  coverageStudentDofAbove:
+    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre estándar combinada por el factor de cobertura k = {k}, que para una distribución t con más de {cap} grados de libertad efectivos (ν(eff) > {cap}) corresponde a {probability}.",
   coverageStudentPerPointDof:
     "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre estándar combinada por el factor de cobertura k = {k}, que para una distribución t con los grados de libertad efectivos ν(eff) indicados para cada punto en la tabla de resultados corresponde a {probability}.",
+  coverageFactorStated:
+    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre estándar combinada por el factor de cobertura k = {k}.",
+  coverageFactorPerPoint:
+    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre estándar combinada por el factor de cobertura k, indicado para cada punto en la tabla de resultados.",
 
   sectionMethodDeviations: "Desviaciones respecto al método",
   sectionConformity: "Declaración de conformidad",
@@ -145,4 +146,6 @@ export const es: CertificateMessages = {
   provenanceEngine: "motor {version}",
   provenanceMethod: "método {fingerprint}",
   provenanceResult: "resultado {fingerprint}",
+  provenanceModule: "módulo SHA-256 {sha256}",
+  provenanceModuleUnverified: "módulo SHA-256 {sha256} (no verificado)",
 };

@@ -59,7 +59,7 @@ describe("buildPortalCertificateVerdict", () => {
     expect(verdict.expandedUncertainty).toBe("±0,20 g");
   });
 
-  it("tolerates comma decimals and null results", () => {
+  it("reads the engine's decimal text exactly, and tolerates null results", () => {
     expect(
       buildPortalCertificateVerdict({ results: null, formulas: null }),
     ).toEqual({
@@ -70,10 +70,20 @@ describe("buildPortalCertificateVerdict", () => {
     });
 
     const verdict = buildPortalCertificateVerdict({
-      results: { margem_conformidade_apos: ["0,5", "-0,2"] },
-      formulas: [],
+      results: {
+        margem_conformidade_apos: [
+          "0.5",
+          "-0.0000000000000000000000000000000001",
+        ],
+        incerteza_expandida_apos: [
+          "0.1249999999999999999999999999999999",
+          "0.1250000000000000000000000000000001",
+        ],
+      },
+      formulas: UNCERTAINTY_FORMULAS,
     });
     expect(verdict.pointsTotal).toBe(2);
     expect(verdict.pointsWithin).toBe(1);
+    expect(verdict.expandedUncertainty).toBe("±0,13 g");
   });
 });

@@ -19,6 +19,7 @@ import {
   jsonb,
   integer,
   bigint,
+  boolean,
   customType,
 } from "drizzle-orm/pg-core";
 import { calendarDate } from "../calendar-date";
@@ -213,6 +214,8 @@ export const certificateInput = pgTable(
     layoutKey: text("layout_key").notNull(),
     layoutVersion: text("layout_version").notNull(),
     engineVersion: text("engine_version"),
+    engineModuleSha256: text("engine_module_sha256"),
+    engineModuleVerified: boolean("engine_module_verified"),
     language: text("language")
       .$type<CertificateLanguage>()
       .default("pt-BR")
@@ -260,7 +263,8 @@ export type MethodSnapshot = {
   compiledMethod?: unknown;
   methodFingerprint?: string | null;
   engineVersion?: string | null;
-  engineOptionsFingerprint?: string | null;
+  engineContractVersion?: string | null;
+  engineModuleSha256?: string | null;
   normalizedMethodJson?: string | null;
   publicationEvidence?: unknown;
   dataFields: MethodInputField[];

@@ -83,30 +83,51 @@ function validateRequiredAssetSpecs(
   }
 }
 
+type StoredEngineIdentity = {
+  engineVersion: string;
+  contractVersion: string;
+  moduleSha256: string;
+};
+
+function storedEngineIdentity(value: unknown): StoredEngineIdentity | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const record = toRecord(value);
+  const { engineVersion, contractVersion, moduleSha256 } = record;
+  if (
+    typeof engineVersion !== "string" ||
+    typeof contractVersion !== "string" ||
+    typeof moduleSha256 !== "string"
+  ) {
+    return null;
+  }
+  return { engineVersion, contractVersion, moduleSha256 };
+}
+
+function sameEngineIdentity(
+  left: StoredEngineIdentity,
+  right: StoredEngineIdentity,
+): boolean {
+  return (
+    left.engineVersion === right.engineVersion &&
+    left.contractVersion === right.contractVersion &&
+    left.moduleSha256 === right.moduleSha256
+  );
+}
+
 function validatePublishedMethodCompiledArtifact(methodData: {
   compiledMethod: unknown;
   methodFingerprint: string | null;
   methodEngine: unknown;
   publicationEvidence: unknown;
-}) {
+}): StoredEngineIdentity {
   const compiledMethod =
     methodData.compiledMethod &&
     typeof methodData.compiledMethod === "object" &&
     !Array.isArray(methodData.compiledMethod)
       ? toRecord(methodData.compiledMethod)
       : null;
-  const methodEngine =
-    methodData.methodEngine &&
-    typeof methodData.methodEngine === "object" &&
-    !Array.isArray(methodData.methodEngine)
-      ? toRecord(methodData.methodEngine)
-      : null;
-  const compiledEngine =
-    compiledMethod?.engine &&
-    typeof compiledMethod.engine === "object" &&
-    !Array.isArray(compiledMethod.engine)
-      ? toRecord(compiledMethod.engine)
-      : null;
+  const methodEngine = storedEngineIdentity(methodData.methodEngine);
+  const compiledEngine = storedEngineIdentity(compiledMethod?.engine);
 
   if (
     !compiledMethod ||
@@ -116,16 +137,14 @@ function validatePublishedMethodCompiledArtifact(methodData: {
     !methodData.publicationEvidence ||
     compiledMethod.methodFingerprint !== methodData.methodFingerprint ||
     typeof compiledMethod.normalizedMethodJson !== "string" ||
-    typeof methodEngine.version !== "string" ||
-    typeof methodEngine.optionsFingerprint !== "string" ||
-    compiledEngine.version !== methodEngine.version ||
-    compiledEngine.optionsFingerprint !== methodEngine.optionsFingerprint
+    !sameEngineIdentity(compiledEngine, methodEngine)
   ) {
     throw invalid(
       "invalid_request",
       "Método publicado sem artefato compilado consistente não pode gerar job regulado.",
     );
   }
+  return compiledEngine;
 }
 
 export async function createCalibrationJob(params: CreateCalibrationJobParams) {
@@ -233,7 +252,7 @@ export async function createCalibrationJob(params: CreateCalibrationJobParams) {
       "Método do serviço não está publicado. Publique o método antes de criar jobs.",
     );
   }
-  validatePublishedMethodCompiledArtifact(methodData);
+  const compiledEngine = validatePublishedMethodCompiledArtifact(methodData);
 
   if (
     serviceData.assetTypeId &&
@@ -297,20 +316,9 @@ export async function createCalibrationJob(params: CreateCalibrationJobParams) {
     methodVersion: methodData.version,
     compiledMethod: methodData.compiledMethod ?? null,
     methodFingerprint: methodData.methodFingerprint ?? null,
-    engineVersion:
-      methodData.methodEngine &&
-      typeof methodData.methodEngine === "object" &&
-      "version" in methodData.methodEngine &&
-      typeof methodData.methodEngine.version === "string"
-        ? methodData.methodEngine.version
-        : null,
-    engineOptionsFingerprint:
-      methodData.methodEngine &&
-      typeof methodData.methodEngine === "object" &&
-      "optionsFingerprint" in methodData.methodEngine &&
-      typeof methodData.methodEngine.optionsFingerprint === "string"
-        ? methodData.methodEngine.optionsFingerprint
-        : null,
+    engineVersion: compiledEngine.engineVersion,
+    engineContractVersion: compiledEngine.contractVersion,
+    engineModuleSha256: compiledEngine.moduleSha256,
     normalizedMethodJson:
       methodData.compiledMethod &&
       typeof methodData.compiledMethod === "object" &&

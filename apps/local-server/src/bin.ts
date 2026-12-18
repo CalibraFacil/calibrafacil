@@ -5,6 +5,7 @@ import {
   createLocalServerFromEnv,
 } from "./server";
 import { serve } from "@hono/node-server";
+import { loadMathEngine } from "@calibra-facil/math-engine/client";
 import {
   LOCAL_SERVER_BOOTSTRAP_STDIN_ENV,
   rawEnv,
@@ -19,12 +20,19 @@ void main().catch((error) => {
 
 async function main() {
   const env = rawEnv();
+  const engine = await loadMathEngine();
+  if (!engine.identity.verified) {
+    throw new Error(
+      `The calculation engine module ${engine.identity.moduleSha256} was loaded without checking its SHA-256.`,
+    );
+  }
   const { app, config, database } =
     env[LOCAL_SERVER_BOOTSTRAP_STDIN_ENV] === "1"
       ? createLocalServerFromConfig(
           parseLocalServerBootstrapConfig(await readStdin()),
+          engine,
         )
-      : createLocalServerFromEnv(env);
+      : createLocalServerFromEnv(env, engine);
 
   const server = serve({
     hostname: config.host,

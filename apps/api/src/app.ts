@@ -11,8 +11,14 @@ import { applySecurityHeaders } from "./server/security-headers";
 import { mountAuthRoutes } from "./server/auth-routes";
 import { mountApiRoutes } from "./server/route-mounts";
 import type { Env } from "./server/env";
+import { installMethodEngine, type MethodEngine } from "./lib/method-engine";
 
-export function createApiApp() {
+export type ApiAppDependencies = {
+  methodEngine: MethodEngine;
+};
+
+export function createApiApp(dependencies: ApiAppDependencies) {
+  installMethodEngine(dependencies.methodEngine);
   const app = new Hono<{ Bindings: Env }>();
 
   applyRequestObservability(app);

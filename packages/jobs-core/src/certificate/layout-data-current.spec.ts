@@ -7,6 +7,7 @@ import {
 import { describe, expect, it } from "vitest";
 
 import { buildCertificateLayoutData } from "./layout-data";
+import { recordedExecution } from "./recorded-execution-fixture";
 
 const VERIFIED_STANDARD: StandardSnapshot = {
   id: 1,
@@ -112,6 +113,7 @@ function job(overrides: Partial<CertificateJobData> = {}): CertificateJobData {
       u: ["0.31", "0.42"],
       veff: ["1000000000", "1000000000"],
       k: ["2", "2"],
+      ...recordedExecution(),
     },
     ...overrides,
   };
@@ -164,6 +166,7 @@ describe("REQ-C1-1: the coverage sentence on the certificate comes from the froz
           u: ["0.31", "0.42"],
           veff: ["8.2", "8.3"],
           k: ["2.306", "2.306"],
+          ...recordedExecution(),
         },
       }),
     ).uncertaintyStatement;
@@ -180,6 +183,7 @@ describe("REQ-C1-1: the coverage sentence on the certificate comes from the froz
           u: ["0.31", "0.42"],
           veff: ["1000000000", "1000000000"],
           k: ["2.576", "2.576"],
+          ...recordedExecution(),
         },
       }),
     ).uncertaintyStatement;
@@ -194,11 +198,10 @@ describe("REQ-C1-1: the coverage sentence on the certificate comes from the froz
           u: ["0.31", "0.42"],
           veff: ["1000000000", "1000000000"],
           k: ["2.576", "2.576"],
-          __compiledExecution: {
-            measurementModelResults: [
-              { key: "m", result: { coverageProbability: 0.99 } },
-            ],
-          },
+          ...recordedExecution({
+            coverageProbability: "0.99",
+            coverageFactor: "2.575829303548900384158",
+          }),
         },
       }),
     ).uncertaintyStatement;
@@ -391,9 +394,8 @@ describe("existing certificates re-render byte-identically from their frozen inp
     expect(data.uncertaintyStatement).toBe(
       "A incerteza de medição relatada é a incerteza expandida, obtida " +
         "multiplicando-se a incerteza padrão combinada pelo fator de " +
-        "abrangência k = 2,00, que para uma distribuição t com os graus de " +
-        "liberdade efetivos indicados corresponde a uma probabilidade de " +
-        "abrangência de aproximadamente 95 %.",
+        "abrangência k = 2,00, o qual para uma distribuição normal corresponde " +
+        "a uma probabilidade de abrangência de aproximadamente 95 %.",
     );
     expect(data.traceabilityStatementText).toBe(
       "As medições realizadas são metrologicamente rastreáveis ao Sistema " +
@@ -445,7 +447,7 @@ describe("REQ-C2-2: the FIRST issuance of an input frozen under the legacy rules
     return job({ standardsSnapshot: [freeText] });
   }
 
-  it("a re-render of an already-issued certificate reproduces the free-text sentence, the profile title and the fixed coverage sentence", () => {
+  it("a re-render of an already-issued certificate reproduces the free-text sentence and the profile title, and states the recorded coverage", () => {
     const data = unwrap(
       buildCertificateLayoutData(legacyJob(), {
         contentRules: "legacy",
@@ -455,7 +457,7 @@ describe("REQ-C2-2: the FIRST issuance of an input frozen under the legacy rules
     expect(data.traceabilityStatementText).toContain(FREE_TEXT_TRACEABILITY);
     expect(data.signatory.role).toBe("Gerente Técnico");
     expect(data.uncertaintyStatement).toContain(
-      "que para uma distribuição t com os graus de liberdade efetivos indicados",
+      "o qual para uma distribuição normal corresponde a uma probabilidade de abrangência de aproximadamente 95 %",
     );
   });
 

@@ -1,15 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   compileMethodDraft,
-  fingerprintJson,
-  createMethodExecutionEngine,
+  type CompiledMethod,
 } from "@calibra-facil/method-definition";
-import { ENGINE_VERSION } from "@calibra-facil/math-engine";
 
 import { executeLocalCompiledMethod } from "./execution";
+import { testMethodEngine } from "./test-engine";
 
-function compiledMethodWithEngineVersion(version: string, name = "Mass error") {
-  const engine = createMethodExecutionEngine();
+function compiledMethod(name = "Mass error"): CompiledMethod {
   const result = compileMethodDraft(
     {
       id: "mass_error",
@@ -50,15 +48,7 @@ function compiledMethodWithEngineVersion(version: string, name = "Mass error") {
         },
       ],
     },
-    {
-      engine,
-      engineMetadata: {
-        packageName: "@calibra-facil/math-engine",
-        version,
-        optionsFingerprint: fingerprintJson(engine.options, "engine-options"),
-      },
-      requirePublishable: true,
-    },
+    { engine: testMethodEngine, requirePublishable: true },
   );
   if (!result.ok) {
     throw new Error(result.diagnostics[0]?.message ?? "compile failed");
@@ -66,13 +56,22 @@ function compiledMethodWithEngineVersion(version: string, name = "Mass error") {
   return result.method;
 }
 
-const runningVersion = ENGINE_VERSION;
+function compiledUnderContract(
+  contractVersion: string,
+  name?: string,
+): CompiledMethod {
+  const method = compiledMethod(name);
+  return { ...method, engine: { ...method.engine, contractVersion } };
+}
+
+const running = testMethodEngine.identity;
 
 function execute(params: {
   compiledMethod: unknown;
   currentCompiledMethod?: unknown;
 }) {
   return executeLocalCompiledMethod({
+    engine: testMethodEngine,
     methodSnapshot: {
       compiledMethod: params.compiledMethod,
       dataFields: [
@@ -88,21 +87,33 @@ function execute(params: {
 }
 
 describe("executeLocalCompiledMethod — engine reconciliation", () => {
-  it("refuses a snapshot compiled under an older engine when nothing can replace it", () => {
+  it("runs a snapshot compiled under the running contract and records the build that ran", () => {
+    const record: Record<string, unknown> =
+      execute({ compiledMethod: compiledMethod() }) ?? {};
+    expect(record.error).toBe("0.03");
+    expect(record.__compiledExecution).toMatchObject({
+      engine: {
+        engineVersion: running.engineVersion,
+        contractVersion: running.contractVersion,
+        moduleSha256: running.moduleSha256,
+      },
+    });
+  });
+
+  it("refuses a snapshot compiled under another contract when nothing can replace it", () => {
     expect(() =>
-      execute({ compiledMethod: compiledMethodWithEngineVersion("0.3.0") }),
-    ).toThrowError(/motor/i);
+      execute({ compiledMethod: compiledUnderContract("0.9") }),
+    ).toThrowError(/engine contract 0\.9/);
   });
 
   it("adopts the currently published compilation of the same method", () => {
-    const results = execute({
-      compiledMethod: compiledMethodWithEngineVersion("0.3.0"),
-      currentCompiledMethod: compiledMethodWithEngineVersion(runningVersion),
-    });
-    expect(results).not.toBeNull();
-    const record: Record<string, unknown> = results ?? {};
+    const record: Record<string, unknown> =
+      execute({
+        compiledMethod: compiledUnderContract("0.9"),
+        currentCompiledMethod: compiledMethod(),
+      }) ?? {};
     expect(record.__compiledExecution).toMatchObject({
-      engineVersion: runningVersion,
+      engine: { contractVersion: running.contractVersion },
     });
     expect(record.error).toBe("0.03");
   });
@@ -110,13 +121,10 @@ describe("executeLocalCompiledMethod — engine reconciliation", () => {
   it("does not adopt a compilation of a different method", () => {
     expect(() =>
       execute({
-        compiledMethod: compiledMethodWithEngineVersion("0.3.0"),
-        currentCompiledMethod: compiledMethodWithEngineVersion(
-          runningVersion,
-          "Outro método",
-        ),
+        compiledMethod: compiledUnderContract("0.9"),
+        currentCompiledMethod: compiledMethod("Outro método"),
       }),
-    ).toThrowError(/motor/i);
+    ).toThrowError(/engine contract 0\.9/);
   });
 });
 
@@ -137,6 +145,7 @@ describe("executeLocalCompiledMethod — the snapshot is proved, not trusted", (
     const fallback = { total: 1 };
     expect(
       executeLocalCompiledMethod({
+        engine: testMethodEngine,
         methodSnapshot: { compiledMethod: null },
         assetSnapshot: {},
         data: {},

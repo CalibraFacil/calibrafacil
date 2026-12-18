@@ -3,6 +3,7 @@ import { toRecord } from "@calibra-facil/shared/record";
 import { type SyncCommand } from "@calibra-facil/contracts";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import { type MemberData } from "../../middleware/permission";
+import type { MethodEngine } from "../../lib/method-engine";
 import {
   type AppliedEventResult,
   type RefusedEventResult,
@@ -31,6 +32,7 @@ export type ApplyDesktopSyncEventInput = {
   memberData: MemberData;
   o: OrgDb;
   sessionUserId: string;
+  engine: MethodEngine;
   deviceId: string;
   clientBatchId: string;
   batch: PushBatchState;

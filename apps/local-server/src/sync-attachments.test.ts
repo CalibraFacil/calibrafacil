@@ -18,6 +18,7 @@ import {
 import type { LocalServerConfig } from "./bootstrap";
 import { createLocalServerRuntime } from "./server";
 import { createAssetStub, seedSyncedReferenceData } from "./test-support";
+import { testMethodEngine } from "./test-engine";
 
 const tempDirectories: string[] = [];
 
@@ -207,6 +208,7 @@ async function setup(
   const config = { ...createConfig(dbPath), ...overrides };
   const runtime = createLocalServerRuntime(config, database, {
     fetch: cloud.fetchImpl,
+    engine: testMethodEngine,
   });
 
   const form = new FormData();

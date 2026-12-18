@@ -1,83 +1,119 @@
-import { describe, it, expect } from "vitest";
-import {
-  typeAFromRepeatedObservations,
-  typeBStandardUncertainty,
-  coverageFactorForProbability,
-  studentTQuantile,
-  welchSatterthwaiteDegreesOfFreedom,
-  createCalculationEngine,
-  ENGINE_VERSION,
-} from "@calibra-facil/math-engine";
+import { describe, expect, it } from "vitest";
+import { CONTRACT_VERSION } from "@calibra-facil/math-engine/client";
+import { testMethodEngine as engine } from "../../test/method-engine";
 
-const SQRT3 = Math.sqrt(3);
-const SQRT6 = Math.sqrt(6);
+const U_TYPE_A = "0.1154700538379251529018297561003915";
+const T_0975_NU2 = "4.302652729749463852320943892621175";
+const T_0975_NU10 = "2.228138851986274748395490663201807";
+const Z_0975 = "1.959963984540054235524594430520552";
 
-describe("@calibra-facil/math-engine — GUM known-answer tests (real engine)", () => {
-  it("pins the engine version this KAT was validated against", () => {
-    expect(ENGINE_VERSION).toBe("0.7.0");
+describe("the calculation engine the API runs — GUM known answers to 34 digits", () => {
+  it("is the module pinned with the client, verified, speaking the contract the client speaks", () => {
+    expect(engine.identity.verified).toBe(true);
+    expect(engine.identity.contractVersion).toBe(CONTRACT_VERSION);
+    expect(engine.identity.moduleSha256).toMatch(/^[0-9a-f]{64}$/);
   });
 
-  it("Type A: mean, sample s, standard uncertainty s/√n, dof = n − 1", () => {
-    const a = typeAFromRepeatedObservations([9.8, 10.0, 10.2]);
-    expect(Number(a.mean)).toBeCloseTo(10, 10);
-    expect(Number(a.sampleStandardDeviation)).toBeCloseTo(0.2, 10);
-    expect(Number(a.standardUncertainty)).toBeCloseTo(0.2 / SQRT3, 10);
-    expect(a.degreesOfFreedom).toBe(2);
+  it("Type A: mean, s, s/√n and n − 1 degrees of freedom of 9.8, 10.0, 10.2", () => {
+    const result = engine.typeA({ observations: ["9.8", "10.0", "10.2"] });
+    expect(result.count).toBe("3");
+    expect(result.mean).toBe("10");
+    expect(result.sampleVariance).toBe("0.04");
+    expect(result.sampleStandardDeviation).toBe("0.2");
+    expect(result.varianceOfMean).toBe("0.01333333333333333333333333333333333");
+    expect(result.standardUncertainty).toBe(U_TYPE_A);
+    expect(result.degreesOfFreedom).toBe("2");
   });
 
-  it("Type B rectangular uses divisor √3", () => {
-    const b = typeBStandardUncertainty({
-      distribution: "rectangular",
-      halfWidth: 0.003,
-    });
-    expect(Number(b.standardUncertainty)).toBeCloseTo(0.003 / SQRT3, 12);
-    expect(Number(b.divisor)).toBeCloseTo(SQRT3, 12);
-  });
-
-  it("Type B triangular uses divisor √6", () => {
-    const b = typeBStandardUncertainty({
-      distribution: "triangular",
-      halfWidth: 0.003,
-    });
-    expect(Number(b.standardUncertainty)).toBeCloseTo(0.003 / SQRT6, 12);
-    expect(Number(b.divisor)).toBeCloseTo(SQRT6, 12);
-  });
-
-  it("coverage factor at 95% with infinite dof is the normal quantile z₀.₉₇₅ ≈ 1.95996", () => {
-    expect(coverageFactorForProbability(0.95, Infinity)).toBeCloseTo(
-      1.959964,
-      5,
+  it("Type B rectangular: a/√3 of a half-width of 0.003", () => {
+    const result = engine.typeB({ kind: "rectangular", halfWidth: "0.003" });
+    expect(result.variance).toBe("0.000003");
+    expect(result.standardUncertainty).toBe(
+      "0.001732050807568877293527446341505872",
     );
   });
 
-  it("coverage factor at 95% with 10 dof equals Student-t t(0.975, 10) ≈ 2.22814", () => {
-    expect(coverageFactorForProbability(0.95, 10)).toBeCloseTo(2.228139, 5);
-    expect(studentTQuantile(0.975, 10)).toBeCloseTo(2.228139, 5);
-  });
-
-  it("Welch–Satterthwaite: two equal contributions (u=1, ν=10) give ν_eff = 20", () => {
-    expect(welchSatterthwaiteDegreesOfFreedom(2, [1, 1], [10, 10])).toBeCloseTo(
-      20,
-      9,
+  it("Type B triangular: a/√6 of a half-width of 0.003", () => {
+    const result = engine.typeB({ kind: "triangular", halfWidth: "0.003" });
+    expect(result.variance).toBe("0.0000015");
+    expect(result.standardUncertainty).toBe(
+      "0.001224744871391589049098642037352946",
     );
   });
 
-  it("full measurement model (y = x, Type-A only) reproduces k = t(0.975, 2) = 4.30265", () => {
-    const engine = createCalculationEngine();
-    const r = engine.evaluateMeasurementModel({
+  it("coverage factor at 95 % and infinite degrees of freedom is z(0.975) (GUM Table G.2)", () => {
+    expect(
+      engine.coverageFactor({
+        coverageProbability: "0.95",
+        degreesOfFreedom: "Infinity",
+      }).coverageFactor,
+    ).toBe(Z_0975);
+  });
+
+  it("coverage factor at 95 % and 10 degrees of freedom is t(0.975; 10) (GUM Table G.2)", () => {
+    expect(
+      engine.coverageFactor({
+        coverageProbability: "0.95",
+        degreesOfFreedom: 10,
+      }).coverageFactor,
+    ).toBe(T_0975_NU10);
+    expect(
+      engine.studentTQuantile({
+        cumulativeProbability: "0.975",
+        degreesOfFreedom: 10,
+      }).quantile,
+    ).toBe(T_0975_NU10);
+  });
+
+  it("Welch–Satterthwaite: two contributions of u = 1 and ν = 10 give ν_eff = 20", () => {
+    const result = engine.welchSatterthwaite({
+      terms: {
+        a: { scaledUncertainty: "1", degreesOfFreedom: 10 },
+        b: { scaledUncertainty: "1", degreesOfFreedom: 10 },
+      },
+    });
+    expect(result.combinedVariance).toBe("2");
+    expect(result.effectiveDegreesOfFreedom).toBe("20");
+  });
+
+  it("a whole model: y = x with Type A only gives k = t(0.975; 2) and U = RN34(k · u_c)", () => {
+    const result = engine.evaluateModel({
       formula: "x",
       quantities: {
-        x: { estimate: 10, repeatedObservations: [9.8, 10.0, 10.2] },
+        x: {
+          uncertainty: { kind: "typeA", observations: ["9.8", "10.0", "10.2"] },
+        },
       },
-      coverageProbability: 0.95,
+      coverageProbability: "0.95",
     });
-    expect(Number(r.value)).toBeCloseTo(10, 10);
-    expect(Number(r.combinedStandardUncertainty)).toBeCloseTo(0.2 / SQRT3, 10);
-    expect(Number(r.effectiveDegreesOfFreedom)).toBe(2);
-    expect(Number(r.coverageFactor)).toBeCloseTo(4.30265, 4);
-    expect(Number(r.expandedUncertainty)).toBeCloseTo(
-      (0.2 / SQRT3) * 4.30265273,
-      6,
+    expect(result.value).toBe("10");
+    expect(result.combinedVariance).toBe(
+      "0.01333333333333333333333333333333333",
     );
+    expect(result.combinedStandardUncertainty).toBe(U_TYPE_A);
+    expect(result.effectiveDegreesOfFreedom).toBe("2");
+    expect(result.coverageFactor).toBe(T_0975_NU2);
+    expect(result.coverageProbability).toBe("0.95");
+    expect(result.expandedUncertainty).toBe(
+      "0.4968275423500662142078782465201685",
+    );
+    expect(result.build.moduleSha256).toBe(engine.identity.moduleSha256);
+    expect(result.build.moduleVerified).toBe(true);
+  });
+
+  it("a model that fixes k records no coverage probability", () => {
+    const result = engine.evaluateModel({
+      formula: "x",
+      quantities: {
+        x: {
+          estimate: "3",
+          uncertainty: { kind: "standard", standardUncertainty: "0.5" },
+        },
+      },
+      coverageFactor: "2",
+    });
+    expect(result.coverageFactor).toBe("2");
+    expect(result.coverageProbability).toBeUndefined();
+    expect(result.expandedUncertainty).toBe("1");
   });
 });
