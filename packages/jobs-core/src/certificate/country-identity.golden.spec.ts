@@ -14,6 +14,7 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { buildCertificateLayoutData } from "./layout-data";
+import { recordedExecution } from "./recorded-execution-fixture";
 
 const QR = "data:image/png;base64,R09MREVO";
 
@@ -140,7 +141,7 @@ function brazilianJob(
     },
     standardsSnapshot: [],
     data: { pontos: [{ carga_nominal: "500" }] },
-    results: { erro: ["0.41"], u: ["0.031"], k: ["2"] },
+    results: { erro: ["0.41"], u: ["0.031"], k: ["2"], ...recordedExecution() },
     ...overrides,
   };
 }

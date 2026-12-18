@@ -18,6 +18,7 @@ import {
   seedPortalUser,
 } from "../../../test/integration/identity-fixtures";
 import { createApiApp } from "../../app";
+import { testMethodEngine } from "../../../test/method-engine";
 
 vi.mock("@calibra-facil/auth", async (importOriginal) => importOriginal());
 
@@ -40,7 +41,7 @@ function request(
     origin?: string;
   } = {},
 ) {
-  const app = createApiApp();
+  const app = createApiApp({ methodEngine: testMethodEngine });
   return asApplicationRole(() =>
     app.request(
       path,
@@ -177,7 +178,7 @@ describe("the portal signs people in on its own identity", () => {
     const person = await seedPortalUser("pu-1", "person@client.test");
     const token = await seedMagicLinkToken(`${person.id}@portal-actor.invalid`);
     const response = await asApplicationRole(() =>
-      createApiApp().request(
+      createApiApp({ methodEngine: testMethodEngine }).request(
         `/api/auth/lab/magic-link/verify?token=${token}&callbackURL=${encodeURIComponent(`${WEB}/dashboard`)}`,
         { headers: { origin: WEB } },
         ENV,

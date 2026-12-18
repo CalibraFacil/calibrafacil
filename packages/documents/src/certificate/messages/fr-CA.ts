@@ -108,6 +108,10 @@ export const frCA: CertificateMessages = {
     "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k = {k}, qui, pour une loi de Student à ν(eff) = {dof} degrés de liberté effectifs, correspond à {probability}.",
   coverageStudentPerPointDof:
     "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k = {k}, qui, pour une loi de Student avec les degrés de liberté effectifs ν(eff) indiqués pour chaque point dans le tableau des résultats, correspond à {probability}.",
+  coverageFactorStated:
+    "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k = {k}.",
+  coverageFactorPerPoint:
+    "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k, indiqué pour chaque point dans le tableau des résultats.",
 
   sectionMethodDeviations: "Écarts par rapport à la méthode",
   sectionConformity: "Déclaration de conformité",
@@ -145,4 +149,6 @@ export const frCA: CertificateMessages = {
   provenanceEngine: "moteur {version}",
   provenanceMethod: "méthode {fingerprint}",
   provenanceResult: "résultat {fingerprint}",
+  provenanceModule: "module SHA-256 {sha256}",
+  provenanceModuleUnverified: "module SHA-256 {sha256} (non vérifié)",
 };

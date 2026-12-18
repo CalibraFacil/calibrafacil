@@ -4,7 +4,12 @@
     "key": "calibration-certificate-fixed",
     "version": "1.1.0"
   },
-  "engineVersion": null,
+  "engine": {
+    "engineVersion": "1.0.0",
+    "contractVersion": "1.0",
+    "moduleSha256": "5cf4a50badb557280d3203a8b9ab60f6f549ea655a0f51c1f5ecf444e6567011",
+    "moduleVerified": true
+  },
   "verificationUrl": "https://verify.example.com/v/tok-golden",
   "seal": {
     "accredited": true,
@@ -138,7 +143,26 @@
     "results": {
       "erro": ["-0.4", "-1.4"],
       "u": ["0.31", "0.42"],
-      "k": ["2", "2"]
+      "k": ["2", "2"],
+      "__compiledExecution": {
+        "engine": {
+          "engineVersion": "1.0.0",
+          "contractVersion": "1.0",
+          "moduleSha256": "5cf4a50badb557280d3203a8b9ab60f6f549ea655a0f51c1f5ecf444e6567011",
+          "moduleVerified": true
+        },
+        "resultFingerprint": "rfp-fixture",
+        "measurementModelResults": [
+          {
+            "key": "u",
+            "result": {
+              "value": "0",
+              "coverageFactor": "2",
+              "coverageProbability": "0.95"
+            }
+          }
+        ]
+      }
     },
     "signatory": {
       "recordId": 7,

@@ -1,14 +1,15 @@
 import {
-  createMethodExecutionEngine,
   parseCompiledMethod,
   reconcileCompiledMethodEngine,
   runOfficialExecution,
   type CalibrationPhaseSnapshot,
+  type MethodEngine,
 } from "@calibra-facil/method-definition";
 import { LocalUnprocessableError } from "@calibra-facil/local-db";
 import { toRecord } from "@calibra-facil/shared/record";
 
 type ExecutionInput = {
+  engine: MethodEngine;
   methodSnapshot: Record<string, unknown>;
   assetSnapshot: Record<string, unknown>;
   standardsSnapshot?: unknown;
@@ -41,7 +42,7 @@ export function executeLocalCompiledMethod(input: ExecutionInput) {
     );
   }
 
-  const engine = createMethodExecutionEngine();
+  const { engine } = input;
   const { compiledMethod } = reconcileCompiledMethodEngine({
     snapshot: snapshotCompiledMethod,
     current: parseCompiledMethod(input.currentCompiledMethod),

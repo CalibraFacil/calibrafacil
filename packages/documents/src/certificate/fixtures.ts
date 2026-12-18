@@ -191,7 +191,10 @@ export function massCertificateFixture(): CalibrationCertificateData {
       placeAndDateText: "Porto Alegre/RS, 25 de junho de 2026",
     },
     provenance: {
-      engineVersion: "math-engine 0.3.0",
+      engineVersion: "1.0.0",
+      engineModuleSha256:
+        "5cf4a50badb557280d3203a8b9ab60f6f549ea655a0f51c1f5ecf444e6567011",
+      engineModuleVerified: true,
       methodFingerprint: "a614c64c…",
       resultFingerprint: "e4928929…",
     },

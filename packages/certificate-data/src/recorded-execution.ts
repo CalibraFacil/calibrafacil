@@ -1,0 +1,104 @@
+import { isRecord } from "@calibra-facil/shared/record";
+
+import { isProbabilityText, readReportDecimal } from "./decimal-report.js";
+
+export const RECORDED_EXECUTION_KEY = "__compiledExecution";
+
+export type RecordedExecutionEngine = {
+  engineVersion: string;
+  contractVersion: string;
+  moduleSha256: string;
+  moduleVerified: boolean;
+};
+
+export type RecordedCoverage =
+  | { kind: "probability"; probability: string }
+  | { kind: "factor" }
+  | { kind: "per_point" }
+  | { kind: "no_model" }
+  | { kind: "unreadable" };
+
+function envelopeOf(
+  results: Record<string, unknown> | null | undefined,
+): Record<string, unknown> | null {
+  const envelope = results?.[RECORDED_EXECUTION_KEY];
+  return isRecord(envelope) ? envelope : null;
+}
+
+function nonEmptyText(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+export function recordedExecutionEngine(
+  results: Record<string, unknown> | null | undefined,
+): RecordedExecutionEngine | null {
+  const engine = envelopeOf(results)?.engine;
+  if (!isRecord(engine)) return null;
+  const engineVersion = nonEmptyText(engine.engineVersion);
+  const contractVersion = nonEmptyText(engine.contractVersion);
+  const moduleSha256 = nonEmptyText(engine.moduleSha256);
+  if (!engineVersion || !contractVersion || !moduleSha256) return null;
+  return {
+    engineVersion,
+    contractVersion,
+    moduleSha256,
+    moduleVerified: engine.moduleVerified === true,
+  };
+}
+
+export function recordedResultFingerprint(
+  results: Record<string, unknown> | null | undefined,
+): string | null {
+  return nonEmptyText(envelopeOf(results)?.resultFingerprint);
+}
+
+type ModelCoverage =
+  | { kind: "probability"; probability: string }
+  | { kind: "factor" };
+
+function modelCoverageOf(entry: unknown): ModelCoverage | null {
+  if (!isRecord(entry)) return null;
+  if (readReportDecimal(entry.coverageFactor) === null) return null;
+  if (entry.coverageProbability === undefined) return { kind: "factor" };
+  return isProbabilityText(entry.coverageProbability)
+    ? { kind: "probability", probability: entry.coverageProbability }
+    : null;
+}
+
+export function recordedCoverage(
+  results: Record<string, unknown> | null | undefined,
+): RecordedCoverage {
+  const envelope = envelopeOf(results);
+  if (envelope === null) return { kind: "unreadable" };
+  const models = envelope.measurementModelResults;
+  if (!Array.isArray(models)) return { kind: "unreadable" };
+
+  const coverages: ModelCoverage[] = [];
+  for (const model of models) {
+    if (!isRecord(model)) continue;
+    const entries = Array.isArray(model.result) ? model.result : [model.result];
+    for (const entry of entries) {
+      const coverage = modelCoverageOf(entry);
+      if (coverage === null) return { kind: "unreadable" };
+      coverages.push(coverage);
+    }
+  }
+  const [first] = coverages;
+  if (first === undefined) return { kind: "no_model" };
+  if (coverages.some((item) => item.kind === "factor")) {
+    return { kind: "factor" };
+  }
+  const probabilities = new Set(
+    coverages.map((item) =>
+      item.kind === "probability" ? canonicalProbability(item.probability) : "",
+    ),
+  );
+  return probabilities.size === 1 && first.kind === "probability"
+    ? first
+    : { kind: "per_point" };
+}
+
+function canonicalProbability(text: string): string {
+  const exact = readReportDecimal(text);
+  return exact === null ? "" : `${exact.digits}e${exact.exponent}`;
+}

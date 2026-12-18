@@ -106,6 +106,10 @@ export const ptBR = {
     "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k = {k}, o qual para uma distribuição t com ν(eff) = {dof} graus de liberdade efetivos corresponde a {probability}.",
   coverageStudentPerPointDof:
     "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k = {k}, o qual para uma distribuição t com os graus de liberdade efetivos ν(eff) indicados para cada ponto na tabela de resultados corresponde a {probability}.",
+  coverageFactorStated:
+    "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k = {k}.",
+  coverageFactorPerPoint:
+    "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k, indicado para cada ponto na tabela de resultados.",
 
   sectionMethodDeviations: "Desvios em relação ao método",
   sectionConformity: "Declaração de conformidade",
@@ -143,6 +147,8 @@ export const ptBR = {
   provenanceEngine: "motor {version}",
   provenanceMethod: "método {fingerprint}",
   provenanceResult: "resultado {fingerprint}",
+  provenanceModule: "módulo SHA-256 {sha256}",
+  provenanceModuleUnverified: "módulo SHA-256 {sha256} (não verificado)",
 } as const;
 
 export type CertificateMessageKey = keyof typeof ptBR;

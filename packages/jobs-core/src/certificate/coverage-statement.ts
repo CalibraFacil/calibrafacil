@@ -1,18 +1,29 @@
 import {
+  formatDecimalCoverageFactor,
+  formatDecimalPercent,
+  recordedCoverage,
+} from "@calibra-facil/certificate-data";
+import {
   certificateMessages,
   fillMessage,
   type CertificateMessages,
 } from "@calibra-facil/documents";
-import { formatNumber } from "@calibra-facil/shared/format";
-import { formatCoverageFactorValue } from "@calibra-facil/shared/measurement-report";
-import { isRecord } from "@calibra-facil/shared/record";
 
-const DEFAULT_COVERAGE_PROBABILITY = 0.95;
+export const COVERAGE_UNRECORDED = "coverage_unrecorded";
 
 export type CoverageRowFacts = {
   coverageFactor?: string | null;
   effectiveDegreesOfFreedom?: string | null;
 };
+
+export type CertificateCoverage =
+  | { kind: "probability"; probability: string }
+  | { kind: "factor" }
+  | { kind: "per_point" };
+
+export type CertificateCoverageResult =
+  | { ok: true; coverage: CertificateCoverage }
+  | { ok: false; code: typeof COVERAGE_UNRECORDED };
 
 function uniqueNonNull(
   values: ReadonlyArray<string | null | undefined>,
@@ -26,64 +37,54 @@ function uniqueNonNull(
   ];
 }
 
-export function formatCoveragePercent(probability: number): string {
-  return formatNumber(Math.round(probability * 10000) / 100, {
-    maxDecimals: 2,
-  });
+function hasFactor(row: CoverageRowFacts): boolean {
+  return row.coverageFactor !== null && row.coverageFactor !== undefined;
 }
 
-export type FrozenCoverageProbability =
-  | { kind: "recorded"; value: number }
-  | { kind: "unrecorded" }
-  | { kind: "conflict" };
-
-export function frozenCoverageProbability(
+export function certificateCoverage(
   results: Record<string, unknown> | null | undefined,
-): FrozenCoverageProbability {
-  const compiled = results?.__compiledExecution;
-  if (!isRecord(compiled)) return { kind: "unrecorded" };
-  const models = compiled.measurementModelResults;
-  if (!Array.isArray(models)) return { kind: "unrecorded" };
-
-  const found = new Set<number>();
-  for (const model of models) {
-    if (!isRecord(model)) continue;
-    const entries = Array.isArray(model.result) ? model.result : [model.result];
-    for (const entry of entries) {
-      if (!isRecord(entry)) continue;
-      const probability = entry.coverageProbability;
-      if (
-        typeof probability === "number" &&
-        Number.isFinite(probability) &&
-        probability > 0 &&
-        probability < 1
-      ) {
-        found.add(probability);
-      }
-    }
+  rows: readonly CoverageRowFacts[],
+): CertificateCoverageResult {
+  const recorded = recordedCoverage(results);
+  switch (recorded.kind) {
+    case "probability":
+    case "factor":
+    case "per_point":
+      return { ok: true, coverage: recorded };
+    case "no_model":
+      return rows.length > 0 && rows.every(hasFactor)
+        ? { ok: true, coverage: { kind: "factor" } }
+        : { ok: false, code: COVERAGE_UNRECORDED };
+    case "unreadable":
+      return { ok: false, code: COVERAGE_UNRECORDED };
   }
-  if (found.size === 0) return { kind: "unrecorded" };
-  const [only] = [...found];
-  return found.size === 1 && only !== undefined
-    ? { kind: "recorded", value: only }
-    : { kind: "conflict" };
+}
+
+function factorOnlyStatement(
+  rows: readonly CoverageRowFacts[],
+  m: CertificateMessages,
+): string {
+  const factors = uniqueNonNull(rows.map((row) => row.coverageFactor));
+  const [k] = factors;
+  return factors.length === 1 && k !== undefined && rows.every(hasFactor)
+    ? fillMessage(m.coverageFactorStated, { k })
+    : m.coverageFactorPerPoint;
 }
 
 export function buildCoverageStatement(params: {
   rows: readonly CoverageRowFacts[];
-  probability: FrozenCoverageProbability;
+  coverage: CertificateCoverage;
   messages?: CertificateMessages;
 }): string {
   const m = params.messages ?? certificateMessages(null);
+  const { coverage } = params;
+  if (coverage.kind === "factor") return factorOnlyStatement(params.rows, m);
+
   const probability =
-    params.probability.kind === "conflict"
+    coverage.kind === "per_point"
       ? m.coverageProbabilityPerPoint
       : fillMessage(m.coverageProbabilityApproximate, {
-          percent: formatCoveragePercent(
-            params.probability.kind === "recorded"
-              ? params.probability.value
-              : DEFAULT_COVERAGE_PROBABILITY,
-          ),
+          percent: formatDecimalPercent(coverage.probability) ?? "",
         });
   const sentence = (
     template: string,
@@ -94,9 +95,7 @@ export function buildCoverageStatement(params: {
     params.rows.map((row) => row.effectiveDegreesOfFreedom),
   );
 
-  const someMissingFactor = params.rows.some(
-    (row) => row.coverageFactor === null || row.coverageFactor === undefined,
-  );
+  const someMissingFactor = !params.rows.every(hasFactor);
   const someMissingDof = params.rows.some(
     (row) =>
       row.effectiveDegreesOfFreedom === null ||
@@ -115,7 +114,7 @@ export function buildCoverageStatement(params: {
   }
 
   const [k = ""] = factors;
-  if (k === formatCoverageFactorValue(2)) {
+  if (k === formatDecimalCoverageFactor("2")) {
     return sentence(m.coverageNormal, { k });
   }
 

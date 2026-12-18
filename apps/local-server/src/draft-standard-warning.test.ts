@@ -6,6 +6,7 @@ import type { SyncBootstrapResponse } from "@calibra-facil/contracts";
 import { applySyncBootstrap, openLocalDatabase } from "@calibra-facil/local-db";
 import { createLocalServer } from "./server";
 import type { LocalServerConfig } from "./bootstrap";
+import { testMethodEngine } from "./test-engine";
 
 const tempDirectories: string[] = [];
 
@@ -91,7 +92,9 @@ function createApp() {
     serviceOrders: [],
   };
   applySyncBootstrap(database, bootstrap, "2026-01-15T11:00:00.000Z");
-  const app = createLocalServer(createConfig(dbPath), database);
+  const app = createLocalServer(createConfig(dbPath), database, {
+    engine: testMethodEngine,
+  });
   return { app, database };
 }
 

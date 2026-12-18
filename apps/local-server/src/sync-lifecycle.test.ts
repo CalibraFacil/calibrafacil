@@ -10,6 +10,7 @@ import {
 } from "./server";
 import type { LocalServerConfig } from "./bootstrap";
 import { createAssetStub, seedSyncedReferenceData } from "./test-support";
+import { testMethodEngine } from "./test-engine";
 
 const tempDirectories: string[] = [];
 
@@ -115,9 +116,10 @@ function createRuntime(overrides: Partial<LocalServerConfig> = {}) {
       fetch: cloud.fetchImpl,
       scheduler: {
         mutationDebounceMs: 20,
-        pollIntervalMs: 10_000,
+        pollIntervalMs: 1e4,
         backoffBaseMs: 50,
       },
+      engine: testMethodEngine,
     },
   );
 
@@ -201,6 +203,7 @@ describe("continuous sync lifecycle", () => {
     const cloud = createCloudStub();
     const { app } = createLocalServerRuntime(createConfig(dbPath), database, {
       fetch: cloud.fetchImpl,
+      engine: testMethodEngine,
     });
 
     await app.request("/api/local/sync/push", { method: "POST" });
@@ -213,6 +216,7 @@ describe("continuous sync lifecycle", () => {
     const database = openLocalDatabase({ filePath: dbPath });
     const { app } = createLocalServerRuntime(createConfig(dbPath), database, {
       fetch: async () => Response.json({ error: "boom" }, { status: 500 }),
+      engine: testMethodEngine,
     });
 
     const response = await app.request("/api/local/sync/push", {
@@ -286,6 +290,7 @@ describe("continuous sync lifecycle", () => {
     const dbPath = createTempDatabasePath();
     const instance = createLocalServerFromConfig(
       createConfig(dbPath, { autoStartSync: false }),
+      testMethodEngine,
     );
 
     expect(instance.syncScheduler.getState().running).toBe(false);
@@ -293,7 +298,10 @@ describe("continuous sync lifecycle", () => {
 
   it("starts on process startup when automatic sync is on", async () => {
     const dbPath = createTempDatabasePath();
-    const instance = createLocalServerFromConfig(createConfig(dbPath));
+    const instance = createLocalServerFromConfig(
+      createConfig(dbPath),
+      testMethodEngine,
+    );
 
     expect(instance.syncScheduler.getState().running).toBe(true);
     instance.syncScheduler.stop();

@@ -108,6 +108,10 @@ export const en: CertificateMessages = {
     "The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the combined standard uncertainty by the coverage factor k = {k}, which for a t-distribution with ν(eff) = {dof} effective degrees of freedom corresponds to {probability}.",
   coverageStudentPerPointDof:
     "The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the combined standard uncertainty by the coverage factor k = {k}, which for a t-distribution with the effective degrees of freedom ν(eff) stated for each point in the results table corresponds to {probability}.",
+  coverageFactorStated:
+    "The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the combined standard uncertainty by the coverage factor k = {k}.",
+  coverageFactorPerPoint:
+    "The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the combined standard uncertainty by the coverage factor k, stated for each point in the results table.",
 
   sectionMethodDeviations: "Deviations from the method",
   sectionConformity: "Statement of conformity",
@@ -145,4 +149,6 @@ export const en: CertificateMessages = {
   provenanceEngine: "engine {version}",
   provenanceMethod: "method {fingerprint}",
   provenanceResult: "result {fingerprint}",
+  provenanceModule: "module SHA-256 {sha256}",
+  provenanceModuleUnverified: "module SHA-256 {sha256} (not verified)",
 };

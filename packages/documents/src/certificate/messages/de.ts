@@ -108,6 +108,10 @@ export const de: CertificateMessages = {
     "Angegeben ist die erweiterte Messunsicherheit, die sich aus der kombinierten Standardunsicherheit durch Multiplikation mit dem Erweiterungsfaktor k = {k} ergibt, der bei einer t-Verteilung mit ν(eff) = {dof} effektiven Freiheitsgraden {probability} entspricht.",
   coverageStudentPerPointDof:
     "Angegeben ist die erweiterte Messunsicherheit, die sich aus der kombinierten Standardunsicherheit durch Multiplikation mit dem Erweiterungsfaktor k = {k} ergibt, der bei einer t-Verteilung mit der für jeden Messpunkt in der Ergebnistabelle angegebenen effektiven Anzahl der Freiheitsgrade ν(eff) {probability} entspricht.",
+  coverageFactorStated:
+    "Angegeben ist die erweiterte Messunsicherheit, die sich aus der kombinierten Standardunsicherheit durch Multiplikation mit dem Erweiterungsfaktor k = {k} ergibt.",
+  coverageFactorPerPoint:
+    "Angegeben ist die erweiterte Messunsicherheit, die sich aus der kombinierten Standardunsicherheit durch Multiplikation mit dem für jeden Messpunkt in der Ergebnistabelle angegebenen Erweiterungsfaktor k ergibt.",
 
   sectionMethodDeviations: "Abweichungen vom Verfahren",
   sectionConformity: "Konformitätsaussage",
@@ -145,4 +149,6 @@ export const de: CertificateMessages = {
   provenanceEngine: "Rechenkern {version}",
   provenanceMethod: "Methode {fingerprint}",
   provenanceResult: "Ergebnis {fingerprint}",
+  provenanceModule: "Modul SHA-256 {sha256}",
+  provenanceModuleUnverified: "Modul SHA-256 {sha256} (nicht geprüft)",
 };

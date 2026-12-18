@@ -20,7 +20,6 @@ import {
   automaticSendRule,
 } from "@calibra-facil/db/schema";
 import { processBackgroundJob, type Env } from "@calibra-facil/jobs-core";
-import { ENGINE_VERSION } from "@calibra-facil/math-engine";
 import { asc, eq } from "drizzle-orm";
 import { loginAs } from "../../../test/integration/setup";
 import { truncateAll } from "../../../test/integration/db";
@@ -43,6 +42,7 @@ import {
 } from "./certificate-issued-send";
 import { financeRouter } from "./routes/index";
 import { setCustomerTaxId } from "../../../test/integration/seed";
+import { STUB_ENGINE_IDENTITY } from "../../../test/integration/executable-method";
 
 const mocks = vi.hoisted(() => ({
   enqueue: vi.fn(async () => ({ messageId: "test-job" })),
@@ -119,15 +119,9 @@ async function lab(): Promise<BillingLab> {
         compiledMethod: {
           methodFingerprint: "test-fp-autosend-0001",
           normalizedMethodJson: "{}",
-          engine: {
-            version: ENGINE_VERSION,
-            optionsFingerprint: "test-opts-autosend-0001",
-          },
+          engine: STUB_ENGINE_IDENTITY,
         },
-        methodEngine: {
-          version: ENGINE_VERSION,
-          optionsFingerprint: "test-opts-autosend-0001",
-        },
+        methodEngine: STUB_ENGINE_IDENTITY,
         publicationEvidence: { publishedAt: "2026-01-01T00:00:00.000Z" },
         createdBy: a.userId,
       })

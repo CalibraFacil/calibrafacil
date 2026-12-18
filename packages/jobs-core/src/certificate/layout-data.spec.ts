@@ -2,6 +2,7 @@ import type { CertificateJobData } from "@calibra-facil/certificate-data";
 import { describe, expect, it } from "vitest";
 
 import { buildCertificateLayoutData } from "./layout-data";
+import { recordedExecution } from "./recorded-execution-fixture";
 
 function massJob(
   overrides: Partial<CertificateJobData> = {},
@@ -178,6 +179,7 @@ function massJob(
       u_antes: ["12.345", "13.456"],
       dispersao: ["0.5"],
       desvio_exc: ["-500"],
+      ...recordedExecution(),
     },
     ...overrides,
   };

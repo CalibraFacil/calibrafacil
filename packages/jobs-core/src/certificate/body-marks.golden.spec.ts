@@ -16,6 +16,7 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { buildCertificateLayoutData } from "./layout-data";
+import { recordedExecution } from "./recorded-execution-fixture";
 
 const QR = "data:image/png;base64,R09MREVO";
 const BODY_MARK = "data:image/png;base64,Qk9EWU1BUks=";
@@ -119,7 +120,7 @@ function job(lab: Partial<CertificateJobData["lab"]>): CertificateJobData {
     },
     standardsSnapshot: [],
     data: { pontos: [{ carga_nominal: "500" }] },
-    results: { erro: ["0.41"], u: ["0.031"] },
+    results: { erro: ["0.41"], u: ["0.031"], ...recordedExecution() },
   };
 }
 

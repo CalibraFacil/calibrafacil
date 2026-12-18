@@ -17,6 +17,7 @@ import {
   signInWithMagicLink,
 } from "../../../test/integration/identity-fixtures";
 import { createApiApp } from "../../app";
+import { testMethodEngine } from "../../../test/method-engine";
 
 vi.mock("@calibra-facil/auth", async (importOriginal) => importOriginal());
 
@@ -99,7 +100,7 @@ function request(
   path: string,
   init: { method?: string; cookie?: string; body?: unknown } = {},
 ) {
-  const app = createApiApp();
+  const app = createApiApp({ methodEngine: testMethodEngine });
   return asApplicationRole(() =>
     app.request(
       path,

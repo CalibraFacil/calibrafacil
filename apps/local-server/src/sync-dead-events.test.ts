@@ -16,6 +16,7 @@ import type { LocalServerConfig } from "./bootstrap";
 import { createLocalServer } from "./server";
 import { createLocalSyncRuntime, type LocalSyncRuntime } from "./sync";
 import { createLocalSyncScheduler } from "./sync-scheduler";
+import { testMethodEngine } from "./test-engine";
 
 const tempDirectories: string[] = [];
 
@@ -326,6 +327,7 @@ describe("REQ-OB-3: local routes for dead events", () => {
     const livingId = queueCustomer(database, "Vivo");
     const app = createLocalServer(createConfig(dbPath), database, {
       fetch: recordingCloud().fetchImpl,
+      engine: testMethodEngine,
     });
 
     const list = await app.request("/api/local/sync/dead-events");
@@ -378,6 +380,7 @@ describe("REQ-OB-3: local routes for dead events", () => {
     const cloud = recordingCloud();
     const app = createLocalServer(createConfig(dbPath), database, {
       fetch: cloud.fetchImpl,
+      engine: testMethodEngine,
     });
 
     const requeue = await app.request(

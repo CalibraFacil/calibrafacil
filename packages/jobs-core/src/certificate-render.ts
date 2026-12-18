@@ -3,7 +3,10 @@ import { renderToString } from "react-dom/server";
 import { canTransition } from "@calibra-facil/schemas/job-transitions";
 import React from "react";
 import QRCode from "qrcode";
-import type { CertificateRenderFailure } from "@calibra-facil/contracts/certificate-render-failure";
+import type {
+  CertificateLayoutGap,
+  CertificateRenderFailure,
+} from "@calibra-facil/contracts/certificate-render-failure";
 import {
   CertificateRenderError,
   failingAs,
@@ -25,7 +28,11 @@ import {
   renderedLayoutVersionFor,
   type CertificateJobData,
 } from "@calibra-facil/certificate-data";
-import { buildCertificateLayoutData } from "./certificate/layout-data.js";
+import {
+  buildCertificateLayoutData,
+  type LayoutGap,
+} from "./certificate/layout-data.js";
+import { COVERAGE_UNRECORDED } from "./certificate/coverage-statement.js";
 import {
   readCertificateJobRows,
   resolveCertificateJobData,
@@ -85,6 +92,19 @@ async function certificateAlreadyIssued(
     [jobId, organizationId],
   );
   return result.rows[0]?.issued === true;
+}
+
+function isContractLayoutGap(gap: LayoutGap): gap is CertificateLayoutGap {
+  return gap.gap !== COVERAGE_UNRECORDED;
+}
+
+function layoutFailure(
+  reasons: readonly LayoutGap[],
+): CertificateRenderFailure {
+  const gaps = reasons.filter(isContractLayoutGap);
+  return gaps.length === 0 && reasons.length > 0
+    ? { code: "unexpected" }
+    : { code: "layout_incomplete", gaps };
 }
 
 export async function processJob(
@@ -322,7 +342,7 @@ export async function processJob(
       return {
         success: false,
         error: `The certificate layout is incomplete: ${JSON.stringify(layout.reasons)}`,
-        failure: { code: "layout_incomplete", gaps: layout.reasons },
+        failure: layoutFailure(layout.reasons),
         permanent: true,
       };
     }

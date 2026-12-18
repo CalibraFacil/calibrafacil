@@ -18,7 +18,6 @@ import {
   serviceOrderQuote,
   serviceOrderQuoteItem,
 } from "@calibra-facil/db/schema";
-import { ENGINE_VERSION } from "@calibra-facil/math-engine";
 import { asc, eq, sql } from "drizzle-orm";
 import { loginAs } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
@@ -41,6 +40,7 @@ import { serviceOrdersRouter } from "../../service-orders/routes/service-orders"
 import { createBillingDocumentFromServiceOrder } from "../../service-orders/service-order-workflow";
 import { recomputeCertificateReleasesForBillingDocument } from "../certificate-release-reconciliation";
 import { financeRouter } from "./index";
+import { STUB_ENGINE_IDENTITY } from "../../../../test/integration/executable-method";
 
 vi.mock("../../../lib/background-jobs", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../lib/background-jobs")>()),
@@ -89,15 +89,9 @@ async function lab(): Promise<BillingLab> {
         compiledMethod: {
           methodFingerprint: "test-fp-obc-0001",
           normalizedMethodJson: "{}",
-          engine: {
-            version: ENGINE_VERSION,
-            optionsFingerprint: "test-opts-obc-0001",
-          },
+          engine: STUB_ENGINE_IDENTITY,
         },
-        methodEngine: {
-          version: ENGINE_VERSION,
-          optionsFingerprint: "test-opts-obc-0001",
-        },
+        methodEngine: STUB_ENGINE_IDENTITY,
         publicationEvidence: { publishedAt: "2026-01-01T00:00:00.000Z" },
         createdBy: a.userId,
       })

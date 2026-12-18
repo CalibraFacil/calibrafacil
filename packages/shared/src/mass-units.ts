@@ -45,10 +45,6 @@ export function convertMassValue(
   return convertUnitValue(value, normalizedFrom, normalizedTo);
 }
 
-function toCanonicalMassValue(value: number, fromUnit: unknown): number | null {
-  return convertMassValue(value, fromUnit, CANONICAL_MASS_UNIT);
-}
-
 export function isMassMeasurementUnit(unit: unknown): unit is MassUnit {
   return isMassUnit(unit);
 }
@@ -108,94 +104,128 @@ export function denormalizeMethodDataForDisplay(
   return genDenormalizeMethodDataForDisplay(data, fields, baseMeasurementUnit);
 }
 
+type StandardQuantity = number | string;
+
 type NormalizableCertifiedValue = {
-  value: number;
-  uncertainty: number;
+  value: StandardQuantity;
+  uncertainty: StandardQuantity;
   unit: string;
-  maxError?: number | null;
-  drift?: number | null;
-  buoyancy?: number | null;
+  maxError?: StandardQuantity | null;
+  drift?: StandardQuantity | null;
+  buoyancy?: StandardQuantity | null;
 };
 
 export type NormalizableStandardSnapshot = {
-  uncertainty: number | null;
+  uncertainty: StandardQuantity | null;
   uncertaintyUnit: string | null;
-  drift: number | null;
-  certifiedValues: NormalizableCertifiedValue[] | null;
+  drift: StandardQuantity | null;
+  certifiedValues: readonly NormalizableCertifiedValue[] | null;
 };
 
-function normalizeStandardNumberToGrams(
-  value: number | null | undefined,
-  unit: unknown,
-): { value: number | null | undefined; normalized: boolean } {
-  if (value === null || value === undefined) {
-    return { value, normalized: false };
-  }
+const MASS_UNIT_POWER_OF_TEN_IN_GRAMS: Record<MassUnit, number> = {
+  mg: -3,
+  g: 0,
+  kg: 3,
+};
 
-  const normalized = toCanonicalMassValue(value, unit);
-  return normalized === null
-    ? { value, normalized: false }
-    : { value: normalized, normalized: true };
+const WRITTEN_DECIMAL = /^([+-]?)(\d+)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/;
+
+export function shiftDecimalText(
+  value: StandardQuantity,
+  powerOfTen: number,
+): string | null {
+  let written: string;
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) return null;
+    written = String(value);
+  } else {
+    written = value.trim();
+  }
+  const match = WRITTEN_DECIMAL.exec(written);
+  if (!match) return null;
+  const sign = match[1] === "-" ? "-" : "";
+  const whole = match[2] ?? "";
+  const fraction = match[3] ?? "";
+  const exponent = Number(match[4] ?? "0");
+  if (!Number.isSafeInteger(exponent)) return null;
+  const digits = `${whole}${fraction}`.replace(/^0+(?=\d)/, "");
+  const point = digits.length - fraction.length + exponent + powerOfTen;
+  const padded =
+    point <= 0
+      ? `0.${"0".repeat(-point)}${digits}`
+      : point >= digits.length
+        ? `${digits}${"0".repeat(point - digits.length)}`
+        : `${digits.slice(0, point)}.${digits.slice(point)}`;
+  const trimmed = padded.includes(".")
+    ? padded.replace(/0+$/, "").replace(/\.$/, "")
+    : padded;
+  const unpadded = trimmed.replace(/^0+(?=\d)/, "");
+  return /^0(?:\.0*)?$/.test(unpadded) ? "0" : `${sign}${unpadded}`;
 }
+
+function toGrams(
+  value: StandardQuantity | null | undefined,
+  unit: unknown,
+): StandardQuantity | null | undefined {
+  if (value === null || value === undefined) return value;
+  const from = normalizeMassUnit(unit);
+  if (!from) return value;
+  return (
+    shiftDecimalText(value, MASS_UNIT_POWER_OF_TEN_IN_GRAMS[from]) ?? value
+  );
+}
+
+export type NormalizedStandardSnapshot<T extends NormalizableStandardSnapshot> =
+  Omit<T, "uncertainty" | "uncertaintyUnit" | "drift" | "certifiedValues"> & {
+    uncertainty: StandardQuantity | null;
+    uncertaintyUnit: string | null;
+    drift: StandardQuantity | null;
+    certifiedValues: NormalizableCertifiedValue[] | null;
+  };
 
 export function normalizeStandardsForOfficialExecution<
   T extends NormalizableStandardSnapshot,
->(standards: readonly T[] | null | undefined): T[] | null | undefined {
+>(
+  standards: readonly T[] | null | undefined,
+): NormalizedStandardSnapshot<T>[] | null | undefined {
   if (!standards) {
     return standards;
   }
 
   return standards.map((standard) => {
-    const certifiedValues = standard.certifiedValues?.map((certifiedValue) => {
-      const value = normalizeStandardNumberToGrams(
-        certifiedValue.value,
-        certifiedValue.unit,
-      );
-      const uncertainty = normalizeStandardNumberToGrams(
-        certifiedValue.uncertainty,
-        certifiedValue.unit,
-      );
-      const maxError = normalizeStandardNumberToGrams(
-        certifiedValue.maxError,
-        certifiedValue.unit,
-      );
-      const drift = normalizeStandardNumberToGrams(
-        certifiedValue.drift,
-        certifiedValue.unit,
-      );
-      const buoyancy = normalizeStandardNumberToGrams(
-        certifiedValue.buoyancy,
-        certifiedValue.unit,
-      );
-
-      return Object.assign({}, certifiedValue, {
-        value: value.value ?? certifiedValue.value,
-        uncertainty: uncertainty.value ?? certifiedValue.uncertainty,
-        unit: value.normalized ? "g" : certifiedValue.unit,
-        maxError: maxError.value ?? certifiedValue.maxError,
-        drift: drift.value ?? certifiedValue.drift,
-        buoyancy: buoyancy.value ?? certifiedValue.buoyancy,
-      });
-    });
+    const certifiedValues = standard.certifiedValues?.map(
+      (certifiedValue): NormalizableCertifiedValue => {
+        const unit = certifiedValue.unit;
+        const isMass = normalizeMassUnit(unit) !== null;
+        return {
+          ...certifiedValue,
+          value: toGrams(certifiedValue.value, unit) ?? certifiedValue.value,
+          uncertainty:
+            toGrams(certifiedValue.uncertainty, unit) ??
+            certifiedValue.uncertainty,
+          unit: isMass ? CANONICAL_MASS_UNIT : unit,
+          maxError: toGrams(certifiedValue.maxError, unit),
+          drift: toGrams(certifiedValue.drift, unit),
+          buoyancy: toGrams(certifiedValue.buoyancy, unit),
+        };
+      },
+    );
 
     const driftUnit =
       standard.certifiedValues?.[0]?.unit ?? standard.uncertaintyUnit;
-    const normalizedUncertainty = normalizeStandardNumberToGrams(
-      standard.uncertainty,
-      standard.uncertaintyUnit,
-    );
-    const normalizedDrift = normalizeStandardNumberToGrams(
-      standard.drift,
-      driftUnit,
-    );
+    const uncertaintyIsMass =
+      standard.uncertainty !== null &&
+      normalizeMassUnit(standard.uncertaintyUnit) !== null;
 
-    return Object.assign({}, standard, {
-      uncertainty: normalizedUncertainty.value ?? standard.uncertainty,
-      uncertaintyUnit: normalizedUncertainty.normalized
-        ? "g"
+    return {
+      ...standard,
+      uncertainty:
+        toGrams(standard.uncertainty, standard.uncertaintyUnit) ?? null,
+      uncertaintyUnit: uncertaintyIsMass
+        ? CANONICAL_MASS_UNIT
         : standard.uncertaintyUnit,
-      drift: normalizedDrift.value ?? standard.drift,
+      drift: toGrams(standard.drift, driftUnit) ?? null,
       certifiedValues: certifiedValues ?? null,
-    });
+    };
   });
 }

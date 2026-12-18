@@ -5,6 +5,7 @@ import { truncateAll } from "../../test/integration/db";
 import { seedOrg } from "../../test/integration/seed";
 import { createApiKeySecret } from "../lib/api-keys";
 import { createApiApp } from "../app";
+import { testMethodEngine } from "../../test/method-engine";
 
 const ENV = {
   NODE_ENV: "test",
@@ -43,7 +44,7 @@ describe("request rate limit in the real app", () => {
   });
 
   it("answers 429 to a caller that rotates fake API keys from one address", async () => {
-    const app = createApiApp();
+    const app = createApiApp({ methodEngine: testMethodEngine });
     const statuses: number[] = [];
     for (let index = 0; index < 5; index += 1) {
       statuses.push((await get(app, `ck_fake_${index}`)).status);
@@ -55,7 +56,7 @@ describe("request rate limit in the real app", () => {
     const org = await seedOrg({ orgId: "org-rl" });
     const keyA = await seedKey(org.orgId, org.userId, "key-rl-a");
     const keyB = await seedKey(org.orgId, org.userId, "key-rl-b");
-    const app = createApiApp();
+    const app = createApiApp({ methodEngine: testMethodEngine });
 
     const statuses: number[] = [];
     for (let index = 0; index < 5; index += 1) {

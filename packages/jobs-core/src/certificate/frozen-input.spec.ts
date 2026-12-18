@@ -8,6 +8,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildCertificateLayoutData } from "./layout-data";
 import { loadCertificateRenderSource, type RowQuery } from "./frozen-input";
+import { recordedExecution } from "./recorded-execution-fixture";
 
 function job(overrides: Partial<CertificateJobData> = {}): CertificateJobData {
   return {
@@ -89,7 +90,12 @@ function job(overrides: Partial<CertificateJobData> = {}): CertificateJobData {
     },
     standardsSnapshot: null,
     data: { pontos: [{ carga_nominal: "500" }] },
-    results: { erro: ["-0.52"], u: ["0.12"], k: ["2"] },
+    results: {
+      erro: ["-0.52"],
+      u: ["0.12"],
+      k: ["2"],
+      ...recordedExecution(),
+    },
     ...overrides,
   };
 }

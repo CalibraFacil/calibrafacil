@@ -4,6 +4,7 @@ import { assertEphemeralTestDb } from "./guard";
 import { installTenantSqlGuard } from "./tenant-sql-guard";
 import { installReportProbes } from "./app-role-mode";
 import { checkEndpointResponses } from "../../src/lib/endpoint-response-check";
+import "../method-engine";
 
 checkEndpointResponses();
 

@@ -3,6 +3,7 @@ import { assetType, organization } from "@calibra-facil/db/schema";
 import { seedAssetTypes } from "@calibra-facil/db/seed-asset-types";
 import { eq, sql } from "drizzle-orm";
 
+import { loadVerifiedMethodEngine } from "../lib/method-engine";
 import { createSeedApi, LAB_ID } from "./seed-demo/api";
 import { ageFoundations, seedAssetCalibrationDates } from "./seed-demo/aging";
 import { seedAmendment } from "./seed-demo/amendment";
@@ -156,8 +157,9 @@ async function main() {
   for (const key of ["SMTP_HOST", "RESEND_API_KEY"]) delete process.env[key];
   const warnings = muteExpectedWarnings();
 
-  const api = await createSeedApi(BRAZIL_LAB);
-  const germanApi = await createSeedApi(GERMAN_LAB);
+  const methodEngine = await loadVerifiedMethodEngine();
+  const api = await createSeedApi(methodEngine, BRAZIL_LAB);
+  const germanApi = await createSeedApi(methodEngine, GERMAN_LAB);
   const ctx: SeedContext = {
     api,
     rng: createRng("calibra-facil-demo-v2"),

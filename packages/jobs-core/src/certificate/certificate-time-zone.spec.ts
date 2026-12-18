@@ -8,6 +8,7 @@ import {
 import { setLabTimeZone } from "@calibra-facil/shared/calendar-date";
 import { afterEach, describe, expect, it } from "vitest";
 import { buildCertificateLayoutData } from "./layout-data";
+import { recordedExecution } from "./recorded-execution-fixture";
 
 const PERFORMED_AT = "2026-10-16T02:30:00.000Z";
 const APPROVED_AT = "2026-10-17T03:30:00.000Z";
@@ -101,7 +102,7 @@ function job(lab: Partial<CertificateJobData["lab"]> = {}): CertificateJobData {
       },
     ],
     data: { pontos: [{ carga_nominal: "500" }] },
-    results: { erro: ["-0.52"], u: ["0.12"] },
+    results: { erro: ["-0.52"], u: ["0.12"], ...recordedExecution() },
   };
 }
 

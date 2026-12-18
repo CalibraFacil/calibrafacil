@@ -183,6 +183,8 @@ export type CalibrationCertificateData = {
 
   provenance?: {
     engineVersion?: string | null;
+    engineModuleSha256?: string | null;
+    engineModuleVerified?: boolean | null;
     methodFingerprint?: string | null;
     resultFingerprint?: string | null;
   } | null;

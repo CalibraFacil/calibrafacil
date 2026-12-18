@@ -10,6 +10,7 @@ import {
 import { METHOD_DEVIATIONS_MAX_LENGTH } from "@calibra-facil/schemas";
 import { createLocalServer } from "./server";
 import type { LocalServerConfig } from "./bootstrap";
+import { testMethodEngine } from "./test-engine";
 
 const tempDirectories: string[] = [];
 
@@ -48,7 +49,9 @@ function createAppWithJob() {
   const dbPath = path.join(directory, "calibra.sqlite");
   const database = openLocalDatabase({ filePath: dbPath });
   const now = new Date("2026-01-15T10:00:00.000Z").toISOString();
-  const app = createLocalServer(createConfig(dbPath), database);
+  const app = createLocalServer(createConfig(dbPath), database, {
+    engine: testMethodEngine,
+  });
 
   database
     .prepare(

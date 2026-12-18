@@ -19,7 +19,6 @@ import {
   service,
   serviceAuditLog,
 } from "@calibra-facil/db/schema";
-import { ENGINE_VERSION } from "@calibra-facil/math-engine";
 import { eq, sql } from "drizzle-orm";
 import { loginAs } from "../../test/integration/setup";
 import { truncateAll } from "../../test/integration/db";
@@ -39,6 +38,7 @@ import {
   seedPortalInvitation,
   seedPortalUser,
 } from "../../test/integration/identity-fixtures";
+import { STUB_ENGINE_IDENTITY } from "../../test/integration/executable-method";
 
 vi.mock("@calibra-facil/notifications", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@calibra-facil/notifications")>()),
@@ -181,15 +181,9 @@ async function seedPublishedService(lab: Lab): Promise<number> {
         compiledMethod: {
           methodFingerprint: "test-fp-0000000000000001",
           normalizedMethodJson: "{}",
-          engine: {
-            version: ENGINE_VERSION,
-            optionsFingerprint: "test-opts-fp-00000001",
-          },
+          engine: STUB_ENGINE_IDENTITY,
         },
-        methodEngine: {
-          version: ENGINE_VERSION,
-          optionsFingerprint: "test-opts-fp-00000001",
-        },
+        methodEngine: STUB_ENGINE_IDENTITY,
         publicationEvidence: { publishedAt: "2026-01-01T00:00:00.000Z" },
         createdBy: lab.userId,
       })

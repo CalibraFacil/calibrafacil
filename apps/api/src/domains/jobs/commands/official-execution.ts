@@ -6,12 +6,15 @@ import type {
   StandardSnapshot,
 } from "@calibra-facil/db/schema";
 import {
+  COMPILED_EXECUTION_KEY,
   parseCompiledMethod,
   runOfficialExecution,
   type CompiledMethod,
   type CompiledMethodExecutionResult,
   type MethodDiagnostic,
+  type MethodEngine,
 } from "@calibra-facil/method-definition";
+import { isRecord } from "@calibra-facil/shared/record";
 
 function executionDiagnostic(
   code: string,
@@ -45,7 +48,8 @@ function getCompiledMethodSnapshot(
     typeof compiledMethod !== "object" ||
     !methodSnapshot.methodFingerprint ||
     !methodSnapshot.engineVersion ||
-    !methodSnapshot.engineOptionsFingerprint ||
+    !methodSnapshot.engineContractVersion ||
+    !methodSnapshot.engineModuleSha256 ||
     !methodSnapshot.normalizedMethodJson
   ) {
     const message =
@@ -91,7 +95,7 @@ function getCompiledMethodSnapshot(
       ),
     );
   }
-  if (candidate.engine.version !== methodSnapshot.engineVersion) {
+  if (candidate.engine.engineVersion !== methodSnapshot.engineVersion) {
     mismatches.push(
       executionDiagnostic(
         "COMPILED_METHOD_SNAPSHOT_MISMATCH",
@@ -101,14 +105,22 @@ function getCompiledMethodSnapshot(
     );
   }
   if (
-    candidate.engine.optionsFingerprint !==
-    methodSnapshot.engineOptionsFingerprint
+    candidate.engine.contractVersion !== methodSnapshot.engineContractVersion
   ) {
     mismatches.push(
       executionDiagnostic(
         "COMPILED_METHOD_SNAPSHOT_MISMATCH",
-        "Fingerprint das opções do engine diverge do snapshot do job",
-        "methodSnapshot.engineOptionsFingerprint",
+        "Versão do contrato do engine compilado diverge do snapshot do job",
+        "methodSnapshot.engineContractVersion",
+      ),
+    );
+  }
+  if (candidate.engine.moduleSha256 !== methodSnapshot.engineModuleSha256) {
+    mismatches.push(
+      executionDiagnostic(
+        "COMPILED_METHOD_SNAPSHOT_MISMATCH",
+        "SHA-256 do módulo do engine compilado diverge do snapshot do job",
+        "methodSnapshot.engineModuleSha256",
       ),
     );
   }
@@ -146,7 +158,23 @@ type OfficialExecutionOutcome =
       diagnostics: MethodDiagnostic[];
     };
 
+function recordModuleVerification(
+  results: Record<string, unknown>,
+  engine: MethodEngine,
+): Record<string, unknown> {
+  const envelope = results[COMPILED_EXECUTION_KEY];
+  if (!isRecord(envelope) || !isRecord(envelope.engine)) return results;
+  return {
+    ...results,
+    [COMPILED_EXECUTION_KEY]: {
+      ...envelope,
+      engine: { ...envelope.engine, moduleVerified: engine.identity.verified },
+    },
+  };
+}
+
 export function executeOfficialCompiledSnapshot(params: {
+  engine: MethodEngine;
   methodSnapshot: MethodSnapshot;
   data: Record<string, unknown>;
   assetSnapshot: AssetSnapshot;
@@ -167,6 +195,7 @@ export function executeOfficialCompiledSnapshot(params: {
     environmental: params.environmentalSnapshot,
     standards: params.standardsSnapshot,
     calibrationPhases: params.calibrationPhaseSnapshot,
+    engine: params.engine,
   });
 
   if (!execution.ok && params.requireSuccess) {
@@ -180,5 +209,9 @@ export function executeOfficialCompiledSnapshot(params: {
     };
   }
 
-  return { ok: true, results, execution };
+  return {
+    ok: true,
+    results: recordModuleVerification(results, params.engine),
+    execution,
+  };
 }

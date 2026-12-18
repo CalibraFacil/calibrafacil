@@ -4,6 +4,9 @@ import { defineConfig } from "vite";
 const nodeBuiltins = builtinModules.flatMap((name) => [name, `node:${name}`]);
 
 export default defineConfig({
+  define: {
+    "import.meta.url": "__bundleFileUrl",
+  },
   esbuild: {
     jsx: "automatic",
     jsxImportSource: "react",
@@ -17,6 +20,10 @@ export default defineConfig({
     },
     outDir: "dist",
     rollupOptions: {
+      output: {
+        banner:
+          'const __bundleFileUrl = require("node:url").pathToFileURL(__filename).href;',
+      },
       external: [
         ...nodeBuiltins,
         "better-sqlite3",

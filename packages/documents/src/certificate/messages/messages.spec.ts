@@ -118,6 +118,7 @@ describe("certificate catalogs", () => {
       "provenanceEngine",
       "provenanceMethod",
       "provenanceResult",
+      "provenanceModule",
       "fieldVersion",
       "fieldDescription",
       "sectionObservations",

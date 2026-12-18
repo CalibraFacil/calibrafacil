@@ -18,6 +18,10 @@ import {
   stripDesktopNullEntries,
   syncRouter,
 } from "./";
+import { emptyCompiledMethodSnapshot } from "../../../../test/integration/executable-method";
+
+const { compiledMethod: EMPTY_COMPILED, ...EMPTY_SNAPSHOT } =
+  emptyCompiledMethodSnapshot();
 
 const mocks = vi.hoisted(() => {
   const selectResults: unknown[][] = [];
@@ -168,43 +172,6 @@ vi.mock("../../../lib/storage", () => ({
   hashObjectSha256: mocks.hashObjectSha256,
   deleteFromR2: mocks.deleteFromR2,
   uploadToR2: mocks.uploadToR2,
-}));
-
-vi.mock("@calibra-facil/math-engine", () => ({
-  METHOD_ENGINE_OPTIONS: {
-    numericMode: "decimal",
-    rejectUnusedInputs: true,
-    maxExponentMagnitude: 12,
-    maxSignificantDigits: 24,
-  },
-  stableHash: (input: string) => {
-    let hash = 0;
-    for (let index = 0; index < input.length; index += 1) {
-      hash = (Math.imul(hash, 31) + input.charCodeAt(index)) | 0;
-    }
-    return (hash >>> 0).toString(16).padStart(8, "0");
-  },
-  normalizeEngineOptions: (options: Record<string, unknown> = {}) =>
-    Object.freeze({
-      ...options,
-      engineVersion: "engine-test",
-    }),
-  createCalculationEngine: (options: Record<string, unknown> = {}) => {
-    if ("engineVersion" in options) {
-      throw new Error("Object contains an unsupported field.");
-    }
-
-    return {
-      evaluateFormula: () => {
-        throw new Error("Formula evaluation is not expected in this test.");
-      },
-      evaluateMeasurementModel: () => {
-        throw new Error(
-          "Measurement model evaluation is not expected in this test.",
-        );
-      },
-    };
-  },
 }));
 
 function mapDomainErrors(error: Error, c: Context) {
@@ -787,28 +754,11 @@ describe("syncRouter", () => {
           status: "IN_PROGRESS",
           updatedAt: new Date("2026-05-09T12:30:00.000Z"),
           methodSnapshot: {
-            methodFingerprint: "method-v1",
-            engineVersion: "engine-1",
-            engineOptionsFingerprint: "options-1",
-            normalizedMethodJson: "{}",
+            ...EMPTY_SNAPSHOT,
             dataFields: [],
             compiledMethod: {
-              methodId: "method-1",
-              methodVersion: 1,
-              status: "compiled",
-              coreVersion: "0.1.0",
+              ...EMPTY_COMPILED,
               methodFingerprint: "method-v2",
-              engine: {
-                packageName: "@calibra-facil/math-engine",
-                version: "engine-1",
-                optionsFingerprint: "options-1",
-              },
-              normalizedMethodJson: "{}",
-              inputs: [],
-              formulas: [],
-              measurementModels: [],
-              acceptanceCriteria: [],
-              diagnostics: [],
             },
           },
           assetSnapshot: {
@@ -860,24 +810,7 @@ describe("syncRouter", () => {
   });
 
   it("accepts saved desktop executions with a valid compiled method snapshot", async () => {
-    const compiledMethod = {
-      methodId: "method-1",
-      methodVersion: 1,
-      status: "compiled",
-      coreVersion: "0.1.0",
-      methodFingerprint: "method-v1",
-      normalizedMethodJson: "{}",
-      engine: {
-        packageName: "@calibra-facil/math-engine",
-        version: "engine-1",
-        optionsFingerprint: "options-1",
-      },
-      inputs: [],
-      formulas: [],
-      measurementModels: [],
-      acceptanceCriteria: [],
-      diagnostics: [],
-    };
+    const compiledMethod = EMPTY_COMPILED;
 
     mocks.selectResults.push(
       [
@@ -897,10 +830,7 @@ describe("syncRouter", () => {
           data: null,
           results: null,
           methodSnapshot: {
-            methodFingerprint: "method-v1",
-            engineVersion: "engine-1",
-            engineOptionsFingerprint: "options-1",
-            normalizedMethodJson: "{}",
+            ...EMPTY_SNAPSHOT,
             dataFields: [],
             compiledMethod,
           },
@@ -982,24 +912,7 @@ describe("syncRouter", () => {
       occurredAt: string,
       extraPayload: Record<string, unknown> = {},
     ) {
-      const compiledMethod = {
-        methodId: "method-1",
-        methodVersion: 1,
-        status: "compiled",
-        coreVersion: "0.1.0",
-        methodFingerprint: "method-v1",
-        normalizedMethodJson: "{}",
-        engine: {
-          packageName: "@calibra-facil/math-engine",
-          version: "engine-1",
-          optionsFingerprint: "options-1",
-        },
-        inputs: [],
-        formulas: [],
-        measurementModels: [],
-        acceptanceCriteria: [],
-        diagnostics: [],
-      };
+      const compiledMethod = EMPTY_COMPILED;
       mocks.selectResults.push(
         [{ details: { remoteEntityId: 42 } }],
         [
@@ -1012,10 +925,7 @@ describe("syncRouter", () => {
             data: null,
             results: null,
             methodSnapshot: {
-              methodFingerprint: "method-v1",
-              engineVersion: "engine-1",
-              engineOptionsFingerprint: "options-1",
-              normalizedMethodJson: "{}",
+              ...EMPTY_SNAPSHOT,
               dataFields: [],
               compiledMethod,
             },

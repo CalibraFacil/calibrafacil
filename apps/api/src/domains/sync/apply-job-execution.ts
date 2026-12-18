@@ -108,6 +108,7 @@ export async function applyLocalJobExecution(
   } = { conflict: null, read: null };
 
   const execution: JobExecutionCommand = {
+    engine: input.engine,
     actor: {
       kind: "desktop_session",
       userId: actorUserId,

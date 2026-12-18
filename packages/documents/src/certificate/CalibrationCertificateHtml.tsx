@@ -371,6 +371,14 @@ function provenanceText(
           version: provenance.engineVersion,
         })
       : null,
+    provenance.engineModuleSha256
+      ? fillMessage(
+          provenance.engineModuleVerified === true
+            ? m.provenanceModule
+            : m.provenanceModuleUnverified,
+          { sha256: provenance.engineModuleSha256 },
+        )
+      : null,
     provenance.methodFingerprint
       ? fillMessage(m.provenanceMethod, {
           fingerprint: provenance.methodFingerprint,
