@@ -14,7 +14,6 @@ vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children?: ReactNode }) => <a>{children}</a>,
 }))
 
-
 vi.mock('@/features/review/queries', () => ({
   useLastApprovedCalibration: () => ({
     isLoading: false,

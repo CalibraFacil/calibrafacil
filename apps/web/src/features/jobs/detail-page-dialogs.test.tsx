@@ -33,7 +33,6 @@ const apiMocks = vi.hoisted(() => ({
 const toastMocks = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }))
 const navigateMock = vi.hoisted(() => vi.fn())
 
-
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children, to }: { children?: ReactNode; to: string }) => (
     <a href={to}>{children}</a>
