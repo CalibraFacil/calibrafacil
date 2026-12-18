@@ -221,7 +221,7 @@ fn check_domain(function: SafeFunction, value: f64) -> Result<(), Failure> {
         SafeFunction::Asin | SafeFunction::Acos if !(-1.0..=1.0).contains(&value) => Err(
             domain_error(format!("{name} domain requires -1 <= x <= 1."), value),
         ),
-        // `Math.cos` is the runtime's: the pinned libm here.
+        // `Math.cos` is the runtime's: the engine's own port of libm's here.
         SafeFunction::Tan if elementary::cos(value).abs() < 1e-12 => Err(domain_error(
             "tan argument is too close to a pole for GUM linearization.".to_owned(),
             value,

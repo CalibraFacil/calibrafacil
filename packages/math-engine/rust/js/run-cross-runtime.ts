@@ -1,12 +1,17 @@
 // The cross-runtime proof: the same corpus through the engine under Node, Bun,
-// Deno and the native CLI, and the four response streams must be byte-identical.
+// Deno (the WebAssembly module, through the loader) and the native module
+// program, and the four response streams must be byte-identical.
 //
 //   node rust/js/run-cross-runtime.ts [--build] [--no-default-features] [--features a,b]
-//                                     [--cli file] [--skip bun,deno,node,native] [dir...]
+//                                     [--native file] [--cli file] [--skip bun,deno,node,native] [dir...]
 //
-// - `--build` builds the module (build-wasm.mjs) and the CLI first, passing the
-//   feature options to both; without it the existing artifacts are used.
-// - the CLI is the one `--build` made, `--cli file`, or $CALIBRA_MATH_ENGINE_CLI.
+// - `--build` builds the module (build-wasm.mjs), the native module program and the
+//   conformance CLI first, passing the feature options to all three; without it the
+//   existing artifacts are used.
+// - the native program is the one `--build` made, `--native file`, or $CALIBRA_MATH_ENGINE_MODULE;
+//   it is the same crate as the WebAssembly module, built for this machine, and reads
+//   the requests on standard input like the module does.
+// - the CLI, which judges, is the one `--build` made, `--cli file`, or $CALIBRA_MATH_ENGINE_CLI.
 // - Deno is $DENO, `deno` on the PATH, or ~/.cache/calibra-rust/deno/deno.
 // - `dir...` are extra corpus directories (soak corpora) read after the committed one.
 //
@@ -33,6 +38,7 @@ const crossRuntimeScript = join(here, "cross-runtime.ts");
 const args = process.argv.slice(2);
 let build = false;
 let cliPath = process.env.CALIBRA_MATH_ENGINE_CLI;
+let nativePath = process.env.CALIBRA_MATH_ENGINE_MODULE;
 const skip = new Set<string>();
 const cargoFeatureArguments: string[] = [];
 const buildScriptArguments: string[] = [];
@@ -48,6 +54,7 @@ for (let index = 0; index < args.length; index += 1) {
     cargoFeatureArguments.push(argument, value);
     buildScriptArguments.push(argument, value);
   } else if (argument === "--cli") cliPath = resolve(args[++index] ?? "");
+  else if (argument === "--native") nativePath = resolve(args[++index] ?? "");
   else if (argument === "--skip") for (const name of (args[++index] ?? "").split(",")) skip.add(name);
   else if (argument.startsWith("--")) throw new Error(`unknown option ${argument}`);
   else extraDirectories.push(resolve(argument));
@@ -68,24 +75,29 @@ function run(command: string, commandArguments: string[], options: { input?: str
 if (build) {
   const built = spawnSync("node", [join(rustDir, "build-wasm.mjs"), ...buildScriptArguments], { cwd: rustDir, stdio: ["ignore", "inherit", "inherit"] });
   if (built.status !== 0) throw new Error("building the module failed");
-  const cargo = run("cargo", ["build", "--locked", "--release", "--package", "calibra-math-engine-cli", "--message-format=json-render-diagnostics", ...cargoFeatureArguments]);
-  if (cargo.status !== 0) throw new Error("building the CLI failed");
+  const cargo = run("cargo", ["build", "--locked", "--release", "--package", "calibra-math-engine-cli", "--package", "calibra-math-engine-module", "--message-format=json-render-diagnostics", ...cargoFeatureArguments]);
+  if (cargo.status !== 0) throw new Error("building the native programs failed");
   for (const line of cargo.stdout.split("\n")) {
     if (!line.startsWith("{")) continue;
     const message: unknown = JSON.parse(line);
     const executable = typeof message === "object" && message !== null ? Reflect.get(message, "executable") : undefined;
-    if (typeof executable === "string" && executable.includes("calibra-math-engine-cli")) cliPath = executable;
+    if (typeof executable !== "string") continue;
+    if (executable.endsWith("calibra-math-engine-cli")) cliPath = executable;
+    if (executable.endsWith("calibra-math-engine-module")) nativePath = executable;
   }
 }
 if (!existsSync(wasmPath)) throw new Error(`${wasmPath} does not exist: run the build first (pnpm wasm:build, or pass --build)`);
-if (cliPath === undefined || !existsSync(cliPath)) throw new Error("no native CLI: pass --build, --cli <file> or set CALIBRA_MATH_ENGINE_CLI");
+if (cliPath === undefined || !existsSync(cliPath)) throw new Error("no conformance CLI: pass --build, --cli <file> or set CALIBRA_MATH_ENGINE_CLI");
+if (nativePath === undefined || !existsSync(nativePath)) throw new Error("no native module program: pass --build, --native <file> or set CALIBRA_MATH_ENGINE_MODULE");
 
 interface Result {
   readonly name: string;
   readonly version: string;
   readonly cases: number;
   readonly casesPerSecond: number;
-  readonly memoryBytes: number | undefined;
+  readonly manyCasesPerSecond: number | undefined;
+  readonly instantiateMicros: number | undefined;
+  readonly smallestCallMicros: number | undefined;
   readonly total: string;
   readonly files: ReadonlyMap<string, string>;
 }
@@ -98,13 +110,18 @@ function parseChild(name: string, text: string): Result {
   if (typeof get("version") !== "string" || typeof get("cases") !== "number" || typeof get("casesPerSecond") !== "number" || typeof get("total") !== "string" || typeof files !== "object" || files === null) {
     throw new Error(`${name}: unreadable answer: ${line.slice(0, 200)}`);
   }
-  const memory = get("memoryBytes");
+  const optional = (key: string): number | undefined => {
+    const value = get(key);
+    return typeof value === "number" ? value : undefined;
+  };
   return {
     name,
     version: String(get("version")),
     cases: Number(get("cases")),
     casesPerSecond: Number(get("casesPerSecond")),
-    memoryBytes: typeof memory === "number" ? memory : undefined,
+    manyCasesPerSecond: optional("manyCasesPerSecond"),
+    instantiateMicros: optional("instantiateMicros"),
+    smallestCallMicros: optional("smallestCallMicros"),
     total: String(get("total")),
     files: new Map(Object.entries(files).map(([key, value]) => [key, String(value)])),
   };
@@ -153,7 +170,7 @@ try {
 
   if (!skip.has("native")) {
     const input = `${labelled.flatMap((entry) => entry.requests).join("\n")}\n`;
-    const outcome = run(cliPath, [], { input });
+    const outcome = run(nativePath, [], { input });
     if (outcome.status !== 0) problems.push(`native: exit ${outcome.status}`);
     else {
       const lines = outcome.stdout.split("\n");
@@ -171,7 +188,7 @@ try {
         files.set(entry.label, digest.digest("hex"));
       }
       if (position !== lines.length) problems.push(`native: ${lines.length} responses for ${position} requests`);
-      results.push({ name: "native", version: "calibra-math-engine-cli", cases: lines.length, casesPerSecond: Math.round(lines.length / outcome.seconds), memoryBytes: undefined, total: total.digest("hex"), files });
+      results.push({ name: "native", version: "calibra-math-engine-module", cases: lines.length, casesPerSecond: Math.round(lines.length / outcome.seconds), manyCasesPerSecond: undefined, instantiateMicros: undefined, smallestCallMicros: undefined, total: total.digest("hex"), files });
     }
   }
 
@@ -191,8 +208,9 @@ try {
   const sha = createHash("sha256").update(readFileSync(wasmPath)).digest("hex");
   console.log(`module  ${sha}`);
   for (const result of results) {
-    const memory = result.memoryBytes === undefined ? "" : `  module memory ${(result.memoryBytes / 1048576).toFixed(1)} MiB`;
-    console.log(`${result.name.padEnd(7)} ${result.total}  ${String(result.cases).padStart(7)} cases  ${String(result.casesPerSecond).padStart(7)} cases/s  (${result.version})${memory}`);
+    const batched = result.manyCasesPerSecond === undefined ? "" : `  ${String(result.manyCasesPerSecond).padStart(7)} cases/s batched`;
+    const fixed = result.instantiateMicros === undefined ? "" : `  instantiate ${result.instantiateMicros} us, smallest call ${result.smallestCallMicros} us`;
+    console.log(`${result.name.padEnd(7)} ${result.total}  ${String(result.cases).padStart(7)} cases  ${String(result.casesPerSecond).padStart(7)} cases/s per call${batched}  (${result.version})${fixed}`);
   }
 
   if (results.some((result) => result.name === "node") && existsSync(responsesPath)) {

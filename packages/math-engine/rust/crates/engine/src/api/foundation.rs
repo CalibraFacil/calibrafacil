@@ -13,6 +13,7 @@ use crate::value::JsValue;
 /// The foundation's [`super::AreaDispatch`].
 pub fn dispatch(call: &Call<'_>) -> Option<OpResult> {
     let result = match call.op {
+        "info" => info_op(call),
         "canonicalJson" => canonical_json(call.arg(0))
             .map(JsValue::from)
             .map_err(OpError::from),
@@ -39,6 +40,33 @@ pub fn dispatch(call: &Call<'_>) -> Option<OpResult> {
         _ => return None,
     };
     Some(result)
+}
+
+/// `info`: what this build is. `engine` is the crate's version, `reference` the
+/// reference's version it reproduces, `protocol` the wire protocol's, `ops` the
+/// ops this build answers. It takes no arguments.
+fn info_op(call: &Call<'_>) -> OpResult {
+    if !call.args.is_empty() {
+        return Err(protocol("info takes no arguments"));
+    }
+    Ok(JsValue::object(vec![
+        (
+            "engine".to_owned(),
+            JsValue::from(env!("CARGO_PKG_VERSION")),
+        ),
+        (
+            "reference".to_owned(),
+            JsValue::from(crate::REFERENCE_ENGINE_VERSION),
+        ),
+        (
+            "protocol".to_owned(),
+            JsValue::Number(f64::from(super::ops::PROTOCOL_VERSION)),
+        ),
+        (
+            "ops".to_owned(),
+            JsValue::string_array(&super::ops::answered()),
+        ),
+    ]))
 }
 
 fn protocol(message: impl Into<String>) -> OpError {

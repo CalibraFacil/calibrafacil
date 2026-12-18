@@ -133,6 +133,7 @@ const exceeded: string[] = [];
 const findingGroups = new Map<string, number>();
 let cases = 0;
 const started = Date.now();
+const ENGINE_ONLY_OPS = new Set(["info"]);
 
 for (const directory of directories) {
   for (const file of jsonlFiles(directory)) {
@@ -141,6 +142,7 @@ for (const directory of directories) {
     lines.pop();
     for (let index = 0; index < lines.length; index += 1) {
       const entry = JSON.parse(lines[index] as string) as CorpusCase;
+      if (ENGINE_ONLY_OPS.has(entry.op)) continue;
       cases += 1;
       const tally = tallies[entry.class ?? "unclassed"];
       const perOp = tally.byOp.get(entry.op) ?? { total: 0, differ: 0, exceeded: 0 };

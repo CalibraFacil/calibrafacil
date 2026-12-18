@@ -1,9 +1,8 @@
 //! Port of `src/audit/fingerprint.ts`: SHA-256 over the UTF-8 bytes of a
-//! string, in lowercase hex (`@noble/hashes` there, RustCrypto's `sha2` here).
-
-use sha2::{Digest, Sha256};
+//! string, in lowercase hex (`@noble/hashes` there, `audit::sha256` here).
 
 use crate::audit::canonical_json::canonical_json;
+use crate::audit::sha256::sha256;
 use crate::details;
 use crate::errors::{EngineError, ErrorCode, Failure, make_error};
 use crate::js;
@@ -14,7 +13,7 @@ use crate::value::JsValue;
 #[must_use]
 pub fn stable_hash_text(input: &str) -> String {
     const HEX: &[u8; 16] = b"0123456789abcdef";
-    let digest = Sha256::digest(input.as_bytes());
+    let digest = sha256(input.as_bytes());
     let mut out = String::with_capacity(64);
     for byte in digest {
         for nibble in [byte >> 4, byte & 0x0f] {

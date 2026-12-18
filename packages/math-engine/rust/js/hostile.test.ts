@@ -1,28 +1,49 @@
-// What the module and its loader do with input nobody should send: a request of
-// 5 MB, nesting 10 000 deep, bytes that are not UTF-8 written straight into
-// memory, pointers the module never handed out, 100 000 calls in a row, and
-// the traps. Run under Node (the runner of the test files is node:test):
+// What the module and its loader do with input nobody should send, and with
+// hosts that misbehave: a request of 5 MB, nesting 10 000 deep, bytes that are
+// not UTF-8, a request that exhausts the module's memory ceiling or the host's
+// stack, a module that is not the pinned one, and 100 000 calls in a row. Run
+// under Node (the runner of the test files is node:test):
 //
 //   node --test rust/js/hostile.test.ts
 //
 // The module is js/calibra_math_engine.wasm: build it first (pnpm wasm:build).
-// The numbers a reader wants (memory before and after, times) are printed.
+// Two tests build a variant of it (a small memory ceiling, a small stack) into
+// a temporary directory. The numbers a reader wants are printed.
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { closeSync, existsSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { EngineRequestError, EngineTrapError, instantiate } from "./engine.ts";
+import { runInNewContext } from "node:vm";
+import { setFlagsFromString } from "node:v8";
+import { WASI } from "node:wasi";
+import {
+  DEFAULT_MAX_REQUEST_BYTES,
+  EXPORTED,
+  EngineLoadError,
+  EngineRequestError,
+  EngineResponseError,
+  EngineTrapError,
+  IMPORTED,
+  WASI as WASI_MODULE_NAME,
+  decodeResponses,
+  instantiate,
+  runProgram,
+} from "./engine.ts";
 import { MAX_JSON_DEPTH, WIDE_LIMITS, canonicalJsonNesting, deepRequests, formulaNesting } from "./deep-requests.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
+const rustDir = join(here, "..");
 const wasmPath = join(here, "calibra_math_engine.wasm");
 const wasmBytes = new Uint8Array(readFileSync(wasmPath));
+const compiled = new WebAssembly.Module(wasmBytes);
 const MiB = 1024 * 1024;
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
 
 function parse(text: string): unknown {
   return JSON.parse(text);
@@ -32,30 +53,94 @@ function field(value: unknown, name: string): unknown {
   return typeof value === "object" && value !== null ? Reflect.get(value, name) : undefined;
 }
 
-test("a request of 5 MB is answered, and the answer is the right one", () => {
-  const engine = instantiate(wasmBytes);
-  const before = engine.memoryBytes();
+function lines(output: Uint8Array): string[] {
+  const text = decoder.decode(output);
+  return text === "" ? [] : text.slice(0, -1).split("\n");
+}
 
+const NOT_UTF8 = '{"protocolError":"the request is not UTF-8"}';
+const HASH_ABC = '{"ok":true,"value":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"}';
+const ABC = '{"op":"stableHash","args":["abc"]}';
+
+test("the module imports the five WASI functions and exports memory, _start and rustc's __main_void, and the loader agrees with the build's pins", () => {
+  const pins: unknown = JSON.parse(readFileSync(join(rustDir, "build-pins.json"), "utf8"));
+  const imports = WebAssembly.Module.imports(compiled);
+  assert.deepEqual(
+    imports.map((entry) => `${entry.module}.${entry.name}:${entry.kind}`).sort(),
+    ["environ_get", "environ_sizes_get", "fd_read", "fd_write", "proc_exit"].map((name) => `wasi_snapshot_preview1.${name}:function`),
+  );
+  assert.deepEqual(
+    WebAssembly.Module.exports(compiled).map((entry) => entry.name).sort(),
+    ["__main_void", "_start", "memory"],
+  );
+  assert.deepEqual([...IMPORTED].sort(), field(pins, "imports"));
+  assert.deepEqual([...EXPORTED].sort(), field(pins, "exports"));
+  assert.equal(WASI_MODULE_NAME, field(pins, "importModule"));
+});
+
+test("the loader reads the module's own description, and refuses bytes that are not the pinned module", () => {
+  const engine = instantiate(wasmBytes);
+  assert.equal(engine.info().protocol, 1);
+  assert.equal(engine.info().engine, engine.info().reference);
+  assert.ok(engine.info().ops.includes("info") && engine.info().ops.includes("engine.evaluateMeasurementModel"));
+  assert.equal(field(parse(engine.call('{"op":"info"}')), "ok"), true);
+
+  const digest = createHash("sha256").update(wasmBytes).digest("hex");
+  assert.throws(() => instantiate(wasmBytes, { expectedSha256: "0".repeat(64) }), (error: unknown) => error instanceof EngineLoadError && error.message.includes(digest));
+  assert.equal(instantiate(wasmBytes, { expectedSha256: digest }).call(ABC), HASH_ABC);
+  assert.throws(() => instantiate(wasmBytes, { expectedSha256: digest.toUpperCase() }), EngineLoadError);
+
+  const flipped = wasmBytes.slice();
+  flipped[flipped.length - 1] = (flipped[flipped.length - 1] ?? 0) ^ 1;
+  assert.throws(() => instantiate(flipped), (error: unknown) => error instanceof EngineLoadError && /not the module that was built/.test(error.message), "one flipped bit in the last byte");
+  const truncated = wasmBytes.slice(0, wasmBytes.length - 1);
+  assert.throws(() => instantiate(truncated), EngineLoadError);
+  assert.throws(() => instantiate(new Uint8Array([1, 2, 3])), EngineLoadError);
+  assert.throws(() => instantiate(new Uint8Array([1, 2, 3]), { verify: false }), /cannot be compiled/);
+  assert.throws(() => instantiate(compiled, { expectedSha256: digest }), /no bytes to check/);
+  assert.equal(instantiate(compiled).call(ABC), HASH_ABC, "a compiled module cannot be hashed and is taken as given");
+});
+
+test("a request of 5 MB is refused with a typed error, and the next call works", () => {
+  const engine = instantiate(wasmBytes);
+  assert.equal(DEFAULT_MAX_REQUEST_BYTES, 4 * MiB);
   const text = "x".repeat(5 * MiB);
+  const request = JSON.stringify({ op: "stableHash", args: [text] });
+  assert.throws(() => engine.call(request), (error: unknown) => error instanceof EngineRequestError && error.reason === "too-large");
+  assert.throws(() => engine.callMany([ABC, request]), (error: unknown) => error instanceof EngineRequestError && error.reason === "too-large", "nothing of the batch is run");
+  assert.equal(engine.call(ABC), HASH_ABC);
+
+  const wide = instantiate(wasmBytes, { maxRequestBytes: 64 * MiB });
+  const answers = wide.callMany([ABC, request, ABC]);
+  assert.equal(answers[0], HASH_ABC);
+  assert.equal(answers[1], `{"protocolError":"the request is longer than ${4 * MiB} bytes"}`, "the module's own limit, for a host that raised the loader's");
+  assert.equal(answers[2], HASH_ABC, "the line after the refused one is answered");
+  const garbage = `{"op":"mean","args":[${" ".repeat(5 * MiB)}`;
+  assert.match(wide.call(garbage), /^\{"protocolError":"the request is longer/);
+});
+
+test("a request at the limit is answered, and the worst shape for memory fits the ceiling", () => {
+  const engine = instantiate(wasmBytes);
+  const text = "x".repeat(4 * MiB - 100);
   const started = performance.now();
   const response = parse(engine.call(JSON.stringify({ op: "stableHash", args: [text] })));
-  const elapsed = performance.now() - started;
+  console.log(`a ${((4 * MiB - 100) / MiB).toFixed(2)} MiB string, stableHash: ${(performance.now() - started).toFixed(0)} ms`);
   assert.equal(field(response, "value"), createHash("sha256").update(text).digest("hex"));
-  console.log(`5 MiB ASCII string, stableHash: ${elapsed.toFixed(0)} ms, memory ${(before / MiB).toFixed(1)} -> ${(engine.memoryBytes() / MiB).toFixed(1)} MiB`);
 
-  const wide = "€".repeat(1_800_000);
-  assert.equal(field(parse(engine.call(JSON.stringify({ op: "stableHash", args: [wide] }))), "value"), createHash("sha256").update(wide).digest("hex"));
-
-  const numbers = `{"op":"mean","args":[[${Array.from({ length: 2_500_000 }, () => "1").join(",")}]]}`;
-  const afterNumbers = parse(engine.call(numbers));
-  assert.equal(field(afterNumbers, "ok"), true);
-  assert.equal(field(afterNumbers, "value"), 1);
-  console.log(`${(numbers.length / MiB).toFixed(1)} MiB array of 2.5 million numbers, mean: memory now ${(engine.memoryBytes() / MiB).toFixed(1)} MiB (${(engine.memoryBytes() / numbers.length).toFixed(0)}x the request)`);
-
-  const garbage = `{"op":"mean","args":[${" ".repeat(5 * MiB)}`;
-  assert.match(engine.call(garbage), /^\{"protocolError":/);
-  assert.equal(engine.alive, true);
-  assert.equal(field(parse(engine.call('{"op":"mean","args":[[1,2]]}')), "value"), 1.5);
+  const unit = "[".repeat(1100) + "0" + "]".repeat(1100);
+  const count = Math.floor((4 * MiB - 100) / (unit.length + 1));
+  const nested = `{"op":"canonicalJson","args":[[${Array.from({ length: count }, () => unit).join(",")}]]}`;
+  assert.ok(nested.length <= 4 * MiB);
+  let memory = 0;
+  const probing = instantiate(wasmBytes, {
+    observe: (instance, phase) => {
+      if (phase === "after-run") memory = instance.buffer.byteLength;
+    },
+  });
+  const nestedResponse = parse(probing.call(nested));
+  assert.equal(field(nestedResponse, "ok"), true);
+  console.log(`a ${(nested.length / MiB).toFixed(2)} MiB request of ${count} arrays nested 1100 deep: module memory ${(memory / MiB).toFixed(0)} MiB (${(memory / nested.length).toFixed(0)}x the request, ceiling 1024 MiB)`);
+  assert.ok(memory < 512 * MiB);
 });
 
 test("nesting 10 000 deep is refused at the reader, and the limit is exact", () => {
@@ -64,14 +149,14 @@ test("nesting 10 000 deep is refused at the reader, and the limit is exact", () 
     "[".repeat(10_000),
     `{"op":"canonicalJson","args":[${"[".repeat(10_000)}1${"]".repeat(10_000)}]}`,
     `{"op":"canonicalJson","args":[${'{"a":'.repeat(10_000)}1${"}".repeat(10_000)}]}`,
-    "[".repeat(5 * MiB),
+    "[".repeat(3 * MiB),
   ]) {
     const response = engine.call(text);
     assert.match(response, /^\{"protocolError":"[^"]*nesting too deep/, response.slice(0, 120));
   }
   assert.equal(field(parse(engine.call(canonicalJsonNesting("arrays", MAX_JSON_DEPTH))), "ok"), true);
   assert.match(engine.call(canonicalJsonNesting("arrays", MAX_JSON_DEPTH + 1)), /nesting too deep/);
-  assert.equal(engine.alive, true);
+  assert.equal(engine.call(ABC), HASH_ABC);
 });
 
 test("every deepest request of the stack probe is answered by the module", () => {
@@ -80,7 +165,6 @@ test("every deepest request of the stack probe is answered by the module", () =>
     const response = parse(engine.call(request.text));
     assert.ok(field(response, "ok") !== undefined || field(response, "unmodelled") !== undefined || field(response, "pending") !== undefined, `${request.name}: ${JSON.stringify(response).slice(0, 100)}`);
   }
-  assert.equal(engine.alive, true);
 });
 
 test("a formula at the nesting limit is parsed, one level past it is an engine error", () => {
@@ -98,143 +182,90 @@ test("a formula at the nesting limit is parsed, one level past it is an engine e
   const expression = "(".repeat(100_000) + "x" + ")".repeat(100_000);
   const hostile = parse(engine.call(`{"op":"internal.parseFormula","args":[${JSON.stringify(expression)},${WIDE_LIMITS.replace('"maxAstDepth":500', '"maxAstDepth":1000000000')}]}`));
   assert.equal(field(hostile, "ok") === false || field(hostile, "unmodelled") !== undefined, true, JSON.stringify(hostile).slice(0, 200));
-  assert.equal(engine.alive, true);
+  assert.equal(engine.call(ABC), HASH_ABC);
 });
 
-interface Raw {
-  readonly memory: WebAssembly.Memory;
-  alloc(length: number): number;
-  dealloc(address: number, length: number): number;
-  call(address: number, length: number): { address: number; length: number } | undefined;
-}
-
-function raw(): Raw {
-  const instance = new WebAssembly.Instance(new WebAssembly.Module(wasmBytes), {});
-  const memory = instance.exports.memory;
-  if (!(memory instanceof WebAssembly.Memory)) throw new Error("no memory");
-  const fn = (name: string): ((...args: number[]) => unknown) => {
-    const value = instance.exports[name];
-    if (typeof value !== "function") throw new Error(`no ${name}`);
-    return (...args) => value(...args);
-  };
-  const alloc = fn("alloc");
-  const dealloc = fn("dealloc");
-  const call = fn("call");
-  const number = (value: unknown): number => {
-    assert.equal(typeof value, "number");
-    return Number(value) >>> 0;
-  };
-  return {
-    memory,
-    alloc: (length) => number(alloc(length)),
-    dealloc: (address, length) => number(dealloc(address, length)),
-    call: (address, length) => {
-      const packed = call(address, length);
-      assert.equal(typeof packed, "bigint");
-      const value = BigInt.asUintN(64, typeof packed === "bigint" ? packed : 0n);
-      return value === 0n ? undefined : { address: Number(value >> 32n), length: Number(value & 0xffff_ffffn) };
-    },
-  };
-}
-
-function textOf(module: Raw, buffer: { address: number; length: number } | undefined): string {
-  assert.ok(buffer !== undefined, "the call was refused");
-  const text = new TextDecoder().decode(new Uint8Array(module.memory.buffer, buffer.address, buffer.length));
-  assert.equal(module.dealloc(buffer.address, buffer.length), 1);
-  return text;
-}
-
-test("bytes that are not UTF-8, written straight into memory, are a protocol error", () => {
-  const module = raw();
+test("bytes that are not UTF-8, sent as they are, are a protocol error for their own line only", () => {
   const sequences: Array<[string, number[]]> = [
     ["a stray continuation byte", [0x80]],
     ["0xff 0xfe", [0xff, 0xfe, 0x7b]],
-    ["an overlong slash", [...new TextEncoder().encode('{"op":"'), 0xc0, 0xaf, 0x22, 0x7d]],
-    ["a UTF-8 encoded surrogate", [...new TextEncoder().encode('{"op":"'), 0xed, 0xa0, 0x80, 0x22, 0x7d]],
+    ["an overlong slash", [...encoder.encode('{"op":"'), 0xc0, 0xaf, 0x22, 0x7d]],
+    ["a UTF-8 encoded surrogate", [...encoder.encode('{"op":"'), 0xed, 0xa0, 0x80, 0x22, 0x7d]],
     ["a code point past U+10FFFF", [0xf4, 0x90, 0x80, 0x80]],
-    ["a sequence cut at the end", [...new TextEncoder().encode('{"op":"stableHash","args":["'), 0xe2, 0x82]],
-    ["NUL bytes", [0, 0, 0, 0]],
+    ["a sequence cut at the end", [...encoder.encode('{"op":"stableHash","args":["'), 0xe2, 0x82]],
   ];
   for (const [name, bytes] of sequences) {
-    const address = module.alloc(bytes.length);
-    assert.notEqual(address, 0);
-    new Uint8Array(module.memory.buffer, address, bytes.length).set(bytes);
-    const response = textOf(module, module.call(address, bytes.length));
-    if (name === "NUL bytes") assert.match(response, /^\{"protocolError":/, name);
-    else assert.equal(response, '{"protocolError":"the request is not UTF-8"}', name);
-    assert.equal(module.dealloc(address, bytes.length), 1);
+    const input = Uint8Array.from([...encoder.encode(`${ABC}\n`), ...bytes, 0x0a, ...encoder.encode(`${ABC}\n`)]);
+    assert.deepEqual(lines(runProgram(compiled, input)), [HASH_ABC, NOT_UTF8, HASH_ABC], name);
+    const unterminated = Uint8Array.from([...encoder.encode(`${ABC}\n`), ...bytes]);
+    assert.deepEqual(lines(runProgram(compiled, unterminated)), [HASH_ABC, NOT_UTF8], `${name}, as the last line without a line end`);
   }
-});
-
-test("pointers and lengths the module never handed out are refused, and nothing is freed or read", () => {
-  const module = raw();
-  const address = module.alloc(16);
-  new Uint8Array(module.memory.buffer, address, 16).set(new TextEncoder().encode('{"op":"mean"}   '));
-  const size = module.memory.buffer.byteLength;
-  assert.equal(module.call(0, 16), undefined, "address 0");
-  assert.equal(module.call(address + 1, 16), undefined, "a range that runs past the buffer");
-  assert.equal(module.call(address, 17), undefined, "a length past the buffer");
-  assert.equal(module.call(address, 0xffff_ffff), undefined, "a length of 4 GiB");
-  assert.equal(module.call(size - 8, 64), undefined, "past the end of memory");
-  assert.equal(module.call(0xffff_fff0, 32), undefined, "an address that wraps");
-  assert.equal(module.call(8, 8), undefined, "the module's own memory");
-  assert.equal(module.dealloc(address, 15), 0, "wrong length");
-  assert.equal(module.dealloc(address + 1, 15), 0, "inside the buffer");
-  assert.equal(module.dealloc(0, 16), 0, "address 0");
-  assert.equal(module.dealloc(8, 8), 0, "the module's own memory");
-  assert.ok(module.call(address, 16) !== undefined, "the buffer is still live and usable after the refusals");
-  assert.equal(module.dealloc(address, 16), 1);
-  assert.equal(module.dealloc(address, 16), 0, "a second free");
-  assert.equal(module.call(address, 16), undefined, "a freed buffer");
-  assert.equal(module.alloc(0xffff_ffff), 0, "4 GiB of memory");
-  assert.equal(module.alloc(0xffff_fff0), 0, "memory beyond the 32-bit address space");
-  assert.equal(module.memory.buffer.byteLength, size, "a refused allocation grows nothing");
-  assert.equal(module.alloc(0) !== 0, true, "an empty buffer has an address");
-  assert.equal(module.dealloc(module.alloc(0), 0), 1);
-});
-
-test("100 000 calls in a row leave the memory where it was", () => {
+  assert.match(lines(runProgram(compiled, new Uint8Array([0, 0, 0, 0, 0x0a])))[0] ?? "", /^\{"protocolError":/, "NUL bytes");
   const engine = instantiate(wasmBytes);
-  const requests = [
-    '{"op":"stableHash","args":["abc"]}',
-    '{"op":"mean","args":[[1,2,3,4]]}',
-    '{"id":7,"op":"canonicalJson","args":[{"a":[1,2,{"b":null}],"c":"d"}]}',
-    '{"op":"stableHash","args":[1]}',
-    "{",
-    '{"op":"internal.parseFormula","args":["a*(b+c)/d",' + WIDE_LIMITS + "]}",
-    '{"op":"typeAFromRepeatedObservations","args":[[1.1,1.2,1.3,1.25]]}',
-  ];
-  const initial = engine.memoryBytes();
-  let afterWarmup = 0;
-  const started = performance.now();
-  for (let index = 0; index < 100_000; index += 1) {
-    const response = engine.call(requests[index % requests.length] ?? "");
-    if (index === 0) assert.equal(response, '{"ok":true,"value":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"}');
-    if (index === 999) afterWarmup = engine.memoryBytes();
-  }
-  const elapsed = performance.now() - started;
-  const final = engine.memoryBytes();
-  console.log(`100000 calls in ${elapsed.toFixed(0)} ms (${Math.round(100_000 / (elapsed / 1000))}/s); memory.buffer.byteLength ${initial} at instantiation, ${afterWarmup} after 1000 calls, ${final} after 100000`);
-  assert.equal(final, afterWarmup, "the memory grew between call 1000 and call 100000");
-  assert.equal(engine.alive, true);
+  assert.equal(engine.call(ABC), HASH_ABC);
 });
 
-test("a request with a lone surrogate never reaches the module", () => {
-  const engine = instantiate(wasmBytes);
-  for (const text of ["\ud800", "\udc00", 'x\ud83d"', "\ude00\ud83d", `{"op":"stableHash","args":["a\ud800b"]}`]) {
-    assert.throws(() => engine.call(text), (error: unknown) => error instanceof EngineRequestError && error.reason === "lone-surrogate");
+test("the shapes of input the program defines: empty, no final line end, empty lines, a carriage return", () => {
+  const run = (text: string): string[] => lines(runProgram(compiled, encoder.encode(text)));
+  assert.deepEqual(run(""), [], "an empty input has no requests");
+  assert.deepEqual(run(`${ABC}`), [HASH_ABC], "a last line without its line end is a request");
+  assert.deepEqual(run(`${ABC}\n${ABC}`), [HASH_ABC, HASH_ABC]);
+  assert.deepEqual(run(`${ABC}\r\n`), [HASH_ABC], "a carriage return is the whitespace of the request");
+  const withEmpty = run(`\n${ABC}\n\n`);
+  assert.equal(withEmpty.length, 3, "an empty line is a request");
+  assert.match(withEmpty[0] ?? "", /^\{"protocolError":/);
+  assert.equal(withEmpty[1], HASH_ABC);
+  assert.equal(withEmpty[0], withEmpty[2]);
+  assert.deepEqual(run("\n"), [withEmpty[0]]);
+});
+
+test("short reads and short writes change nothing", () => {
+  const requests = [ABC, '{"op":"mean","args":[[1,2,3,4]]}', "{", '{"id":7,"op":"canonicalJson","args":[{"a":[1,2,{"b":null}],"c":"é😀"}]}', canonicalJsonNesting("arrays", 600), '{"op":"info"}'];
+  const normal = instantiate(wasmBytes).callMany(requests);
+  for (const [read, write] of [[1, 1], [3, 5], [7, 1], [1, 64], [4096, 3]] as const) {
+    const engine = instantiate(wasmBytes, { maxBytesPerRead: read, maxBytesPerWrite: write });
+    assert.deepEqual(engine.callMany(requests), normal, `${read} bytes a read, ${write} a write`);
   }
-  assert.equal(engine.call(`{"op":"stableHash","args":["😀"]}`), `{"ok":true,"value":"${createHash("sha256").update("😀").digest("hex")}"}`);
-  assert.equal(engine.alive, true);
-  assert.throws(() => engine.call(Object(1)), (error: unknown) => error instanceof EngineRequestError && error.reason === "not-a-string");
+  assert.throws(() => instantiate(wasmBytes, { maxBytesPerRead: 0 }), RangeError);
+});
+
+test("the module under Node's own WASI host answers the same bytes as under the loader's shim", () => {
+  const requests = [ABC, '{"op":"mean","args":[[1,2,3,4]]}', "{", '{"op":"typeAFromRepeatedObservations","args":[[1.1,1.2,1.3,1.25]]}', '{"op":"info"}'];
+  const input = `${requests.join("\n")}\n`;
+  const directory = mkdtempSync(join(tmpdir(), "calibra-wasi-"));
+  try {
+    writeFileSync(join(directory, "in"), input);
+    const stdin = openSync(join(directory, "in"), "r");
+    const stdout = openSync(join(directory, "out"), "w");
+    const stderr = openSync(join(directory, "err"), "w");
+    const wasi = new WASI({ version: "preview1", args: [], env: {}, stdin, stdout, stderr, returnOnExit: true });
+    const imports: WebAssembly.Imports = { [WASI_MODULE_NAME]: Reflect.get(wasi.getImportObject(), WASI_MODULE_NAME) };
+    const instance = new WebAssembly.Instance(compiled, imports);
+    const code = wasi.start(instance);
+    closeSync(stdin);
+    closeSync(stdout);
+    closeSync(stderr);
+    assert.equal(code, 0);
+    assert.equal(readFileSync(join(directory, "err"), "utf8"), "", "nothing on standard error");
+    assert.deepEqual(lines(readFileSync(join(directory, "out"))), instantiate(wasmBytes).callMany(requests));
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
 
 interface Fake {
-  allocReturns?: number;
-  deallocReturns?: number;
-  call?: "answer" | "unreachable" | "recurse";
-  protocol?: number;
+  readonly imports?: ReadonlyArray<{ module: string; name: string; type: number }>;
+  readonly functions: ReadonlyArray<{ type: number; body: number[] }>;
+  readonly exports: ReadonlyArray<{ name: string; kind: number; index: number }>;
+  readonly data?: ReadonlyArray<{ offset: number; bytes: number[] }>;
 }
+
+const TYPES: number[][] = [
+  [0x60, 0, 0],
+  [0x60, 4, 0x7f, 0x7f, 0x7f, 0x7f, 1, 0x7f],
+  [0x60, 1, 0x7f, 0],
+  [0x60, 2, 0x7f, 0x7f, 1, 0x7f],
+];
 
 function leb(value: number): number[] {
   const out: number[] = [];
@@ -248,13 +279,13 @@ function leb(value: number): number[] {
   return out;
 }
 
-function signedLeb(value: bigint): number[] {
+function signedLeb(value: number): number[] {
   const out: number[] = [];
   let rest = value;
   for (;;) {
-    const byte = Number(rest & 0x7fn);
-    rest >>= 7n;
-    const done = (rest === 0n && (byte & 0x40) === 0) || (rest === -1n && (byte & 0x40) !== 0);
+    const byte = rest & 0x7f;
+    rest >>= 7;
+    const done = (rest === 0 && (byte & 0x40) === 0) || (rest === -1 && (byte & 0x40) !== 0);
     out.push(done ? byte : byte | 0x80);
     if (done) return out;
   }
@@ -269,104 +300,195 @@ function vector(items: number[][]): number[] {
 }
 
 function name(text: string): number[] {
-  const bytes = [...new TextEncoder().encode(text)];
+  const bytes = [...encoder.encode(text)];
   return [...leb(bytes.length), ...bytes];
 }
 
-/** A hand-assembled module with the engine's five exports and a `call` that does what `options` says. */
-function fakeModule(options: Fake): Uint8Array<ArrayBuffer> {
-  const version = [...new TextEncoder().encode(`{"engine":"fake","reference":"0","protocol":${options.protocol ?? 1},"waves":[]}`)];
-  const answer = [...new TextEncoder().encode('{"ok":true,"value":1}')];
-  const packed = (address: number, length: number): bigint => (BigInt(address) << 32n) | BigInt(length);
-  const code = (instructions: number[]): number[] => {
-    const inner = [0, ...instructions, 0x0b];
-    return [...leb(inner.length), ...inner];
-  };
-  const callBody =
-    options.call === "unreachable"
-      ? [0x00]
-      : options.call === "recurse"
-        ? [0x20, 0, 0x20, 1, 0x10, 2]
-        : [0x42, ...signedLeb(packed(512, answer.length))];
+const constant = (value: number): number[] => [0x41, ...signedLeb(value)];
+const call = (index: number): number[] => [0x10, ...leb(index)];
+
+function assemble(spec: Fake): Uint8Array<ArrayBuffer> {
+  const imports = spec.imports ?? [];
   const bytes = [
     0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00,
-    ...section(1, vector([[0x60, 1, 0x7f, 1, 0x7f], [0x60, 2, 0x7f, 0x7f, 1, 0x7f], [0x60, 2, 0x7f, 0x7f, 1, 0x7e], [0x60, 0, 1, 0x7e]])),
-    ...section(3, vector([[0], [1], [2], [3]])),
+    ...section(1, vector(TYPES)),
+    ...(imports.length === 0 ? [] : section(2, vector(imports.map((entry) => [...name(entry.module), ...name(entry.name), 0, ...leb(entry.type)])))),
+    ...section(3, vector(spec.functions.map((entry) => leb(entry.type)))),
     ...section(5, vector([[0, 1]])),
-    ...section(7, vector([[...name("memory"), 2, 0], [...name("alloc"), 0, 0], [...name("dealloc"), 0, 1], [...name("call"), 0, 2], [...name("version"), 0, 3]])),
-    ...section(10, vector([code([0x41, ...signedLeb(BigInt(options.allocReturns ?? 2048))]), code([0x41, ...signedLeb(BigInt(options.deallocReturns ?? 1))]), code(callBody), code([0x42, ...signedLeb(packed(256, version.length))])])),
-    ...section(11, vector([[0, 0x41, ...signedLeb(256n), 0x0b, ...leb(version.length), ...version], [0, 0x41, ...signedLeb(512n), 0x0b, ...leb(answer.length), ...answer]])),
+    ...section(7, vector(spec.exports.map((entry) => [...name(entry.name), entry.kind, ...leb(entry.index)]))),
+    ...section(10, vector(spec.functions.map((entry) => {
+      const inner = [0, ...entry.body, 0x0b];
+      return [...leb(inner.length), ...inner];
+    }))),
+    ...(spec.data === undefined ? [] : section(11, vector(spec.data.map((entry) => [0, ...constant(entry.offset), 0x0b, ...leb(entry.bytes.length), ...entry.bytes])))),
   ];
   return new Uint8Array(bytes);
 }
 
-test("a trap kills the instance: every later call throws, a new instance works", () => {
-  for (const kind of ["unreachable", "recurse"] as const) {
-    const module = new WebAssembly.Module(fakeModule({ call: kind }));
-    const engine = instantiate(module);
-    assert.equal(engine.info().engine, "fake");
-    assert.equal(engine.alive, true);
-    assert.throws(() => engine.call("{}"), (error: unknown) => error instanceof EngineTrapError && error.cause instanceof Error, kind);
-    assert.equal(engine.alive, false);
-    assert.throws(() => engine.call("{}"), EngineTrapError, "the dead instance stays dead");
-    assert.equal(instantiate(module).alive, true);
+const WASI_IMPORT = "wasi_snapshot_preview1";
+const u32 = (value: number): number[] => [value & 0xff, (value >>> 8) & 0xff, (value >>> 16) & 0xff, (value >>> 24) & 0xff];
+
+function echoModule(lengths: number[]): WebAssembly.Module {
+  const iovecs = lengths.flatMap((length, index) => [...u32(256 + index * 32), ...u32(length)]);
+  const body = [
+    ...constant(0), ...constant(64), ...constant(lengths.length), ...constant(40), ...call(0), 0x1a,
+    ...constant(1), ...constant(64), ...constant(lengths.length), ...constant(44), ...call(1), 0x1a,
+  ];
+  return new WebAssembly.Module(
+    assemble({
+      imports: [{ module: WASI_IMPORT, name: "fd_read", type: 1 }, { module: WASI_IMPORT, name: "fd_write", type: 1 }],
+      functions: [{ type: 0, body }],
+      exports: [{ name: "memory", kind: 2, index: 0 }, { name: "_start", kind: 0, index: 2 }],
+      data: [{ offset: 64, bytes: iovecs }],
+    }),
+  );
+}
+
+test("the shim gathers and scatters any iovec layout: zero-length entries, many entries, more room than input", () => {
+  const input = encoder.encode("0123456789abcdefghijklmnopqrstuvwxyz");
+  for (const lengths of [[0, 3, 5], [1, 1, 1, 1], [10], [4, 0, 0, 4], [0], [16, 16], [2, 2, 2, 2, 2, 2, 2, 2]]) {
+    const total = lengths.reduce((sum, length) => sum + length, 0);
+    const output = runProgram(echoModule(lengths), input);
+    assert.equal(decoder.decode(output), decoder.decode(input.subarray(0, total)), `iovec lengths ${lengths.join(",")}`);
+    const trickled = runProgram(echoModule(lengths), input, { maxBytesPerRead: 2, maxBytesPerWrite: 3 });
+    assert.equal(decoder.decode(trickled).length <= total, true);
   }
-  const answering = instantiate(fakeModule({ call: "answer" }));
-  assert.equal(answering.call("{}"), '{"ok":true,"value":1}');
-  assert.equal(answering.alive, true);
+  assert.equal(decoder.decode(runProgram(echoModule([8, 8]), encoder.encode("abc"))).slice(0, 3), "abc", "less input than room");
 });
 
-test("a module that refuses to free its own buffer, or cannot allocate, or speaks another protocol, is not used as if it were fine", () => {
-  assert.throws(() => instantiate(fakeModule({ call: "answer", deallocReturns: 0 })), EngineTrapError, "the buffer of the version answer is refused when freed");
-  const full = instantiate(fakeModule({ call: "answer", allocReturns: 0 }));
-  assert.throws(() => full.call("{}"), (error: unknown) => error instanceof EngineRequestError && error.reason === "out-of-memory");
-  assert.equal(full.alive, true);
-  assert.throws(() => instantiate(fakeModule({ protocol: 2 })), /protocol 2/);
-  assert.throws(() => instantiate(new Uint8Array([1, 2, 3])), /cannot be instantiated/);
+test("a program that exits non-zero, traps, or recurses without end is an EngineTrapError, and the host goes on", () => {
+  const exiting = new WebAssembly.Module(
+    assemble({
+      imports: [{ module: WASI_IMPORT, name: "proc_exit", type: 2 }],
+      functions: [{ type: 0, body: [...constant(3), ...call(0)] }],
+      exports: [{ name: "memory", kind: 2, index: 0 }, { name: "_start", kind: 0, index: 1 }],
+    }),
+  );
+  assert.throws(() => runProgram(exiting, new Uint8Array()), (error: unknown) => error instanceof EngineTrapError && /code 3/.test(error.message));
+  const exitingCleanly = new WebAssembly.Module(
+    assemble({
+      imports: [{ module: WASI_IMPORT, name: "proc_exit", type: 2 }],
+      functions: [{ type: 0, body: [...constant(0), ...call(0)] }],
+      exports: [{ name: "memory", kind: 2, index: 0 }, { name: "_start", kind: 0, index: 1 }],
+    }),
+  );
+  assert.equal(runProgram(exitingCleanly, new Uint8Array()).length, 0, "exit 0 is a normal end");
+  const trapping = new WebAssembly.Module(assemble({ functions: [{ type: 0, body: [0x00] }], exports: [{ name: "memory", kind: 2, index: 0 }, { name: "_start", kind: 0, index: 0 }] }));
+  assert.throws(() => runProgram(trapping, new Uint8Array()), (error: unknown) => error instanceof EngineTrapError && error.cause instanceof WebAssembly.RuntimeError);
+  const recursing = new WebAssembly.Module(
+    assemble({
+      functions: [{ type: 0, body: call(1) }, { type: 0, body: call(1) }],
+      exports: [{ name: "memory", kind: 2, index: 0 }, { name: "_start", kind: 0, index: 0 }],
+    }),
+  );
+  assert.throws(() => runProgram(recursing, new Uint8Array()), (error: unknown) => error instanceof EngineTrapError && error.cause instanceof RangeError, "the host's own stack running out");
+  assert.equal(instantiate(wasmBytes).call(ABC), HASH_ABC);
 });
 
-test("a stack too small for the deepest request traps, and the loader says so", (t) => {
-  const cargo = spawnSync("cargo", ["--version"], { stdio: "ignore", cwd: join(here, "..") });
-  if (cargo.status !== 0 || !existsSync(join(here, "..", "build-wasm.mjs"))) {
-    t.skip("no cargo on this machine: the small-stack module cannot be built");
-    return;
-  }
-  const out = mkdtempSync(join(tmpdir(), "calibra-small-stack-"));
-  try {
-    const build = spawnSync("node", [join(here, "..", "build-wasm.mjs"), "--no-bytes", "--stack-size", "65536", "--out-dir", out, ...(process.env.CALIBRA_WASM_FEATURES?.split(" ").filter(Boolean) ?? [])], { cwd: join(here, ".."), encoding: "utf8" });
-    if (build.status !== 0) {
-      t.skip(`the small-stack build failed: ${build.stderr.slice(0, 400)}`);
-      return;
-    }
-    const small = instantiate(new Uint8Array(readFileSync(join(out, "calibra_math_engine.wasm"))));
-    assert.equal(field(parse(small.call('{"op":"mean","args":[[1,2]]}')), "value"), 1.5, "a shallow request is fine on a 64 KiB stack");
-    const deepest = canonicalJsonNesting("alternating", MAX_JSON_DEPTH);
-    assert.throws(() => small.call(deepest), (error: unknown) => error instanceof EngineTrapError && /memory access out of bounds|unreachable|RuntimeError/i.test(String(error.cause)), "64 KiB of stack cannot hold the deepest request");
-    assert.equal(small.alive, false);
-    assert.throws(() => small.call('{"op":"mean","args":[[1,2]]}'), EngineTrapError);
-    console.log(`64 KiB stack, deepest request: trapped as expected, the instance is dead`);
-  } finally {
-    rmSync(out, { recursive: true, force: true });
-  }
+test("a module that imports or exports anything else is refused when it is instantiated", () => {
+  const start = { type: 0, body: [] as number[] };
+  const memory = { name: "memory", kind: 2, index: 0 };
+  const refused = (spec: Fake, pattern: RegExp): void => {
+    assert.throws(() => instantiate(assemble(spec), { verify: false }), (error: unknown) => error instanceof EngineLoadError && pattern.test(error.message));
+  };
+  refused({ imports: [{ module: WASI_IMPORT, name: "args_get", type: 3 }], functions: [start], exports: [memory, { name: "_start", kind: 0, index: 1 }] }, /imports wasi_snapshot_preview1\.args_get/);
+  refused({ imports: [{ module: "env", name: "fd_write", type: 1 }], functions: [start], exports: [memory, { name: "_start", kind: 0, index: 1 }] }, /imports env\.fd_write/);
+  refused({ functions: [start], exports: [memory, { name: "_start", kind: 0, index: 0 }, { name: "alloc", kind: 0, index: 0 }] }, /exports alloc/);
+  refused({ functions: [start], exports: [memory] }, /no _start/);
+  refused({ functions: [start], exports: [{ name: "_start", kind: 0, index: 0 }] }, /no memory/);
 });
 
-test("a request that exhausts the 32-bit address space traps the module (opt in: CALIBRA_HOSTILE_OOM=1, takes about 2 GiB and five seconds)", (t) => {
-  if (process.env.CALIBRA_HOSTILE_OOM !== "1") {
-    t.skip("set CALIBRA_HOSTILE_OOM=1");
-    return;
-  }
+test("responses are read strictly: UTF-8, a line end, and one line per request", () => {
+  assert.deepEqual(decodeResponses(encoder.encode("a\nb\n"), 2), ["a", "b"]);
+  assert.deepEqual(decodeResponses(new Uint8Array(), 0), []);
+  assert.throws(() => decodeResponses(new Uint8Array([0x61, 0xff, 0x0a]), 1), (error: unknown) => error instanceof EngineResponseError && /not UTF-8/.test(error.message));
+  assert.throws(() => decodeResponses(new Uint8Array([0xed, 0xa0, 0x80, 0x0a]), 1), EngineResponseError, "an encoded surrogate");
+  assert.throws(() => decodeResponses(encoder.encode("a\nb"), 2), /does not end/);
+  assert.throws(() => decodeResponses(new Uint8Array(), 1), /does not end/);
+  assert.throws(() => decodeResponses(encoder.encode("a\n"), 2), /answered 1 lines to 2 requests/);
+  assert.throws(() => decodeResponses(encoder.encode("a\nb\nc\n"), 2), /answered 3 lines to 2 requests/);
+  assert.throws(() => decodeResponses(encoder.encode("a\n"), 0), EngineResponseError);
+  assert.deepEqual(decodeResponses(encoder.encode("\n"), 1), [""], "an empty response line is still a line");
+});
+
+test("a request with a lone surrogate or a line break, or that is not a string, never reaches the module", () => {
   const engine = instantiate(wasmBytes);
-  const text = `{"op":"mean","args":[[${"1,".repeat(70_000_000 - 1)}1]]}`;
-  assert.throws(() => engine.call(text), (error: unknown) => error instanceof EngineTrapError && /unreachable/.test(String(error.cause)));
-  assert.equal(engine.alive, false);
-  console.log(`a ${(text.length / MiB).toFixed(0)} MiB array of numbers: the module aborted on a failed allocation (memory ${(engine.memoryBytes() / MiB).toFixed(0)} MiB), the loader threw EngineTrapError`);
+  for (const text of ["\ud800", "\udc00", 'x\ud83d"', "\ude00\ud83d", `{"op":"stableHash","args":["a\ud800b"]}`]) {
+    assert.throws(() => engine.call(text), (error: unknown) => error instanceof EngineRequestError && error.reason === "lone-surrogate");
+  }
+  for (const text of ['{"op":\n"mean"}', "\n", `${ABC}\n${ABC}`]) {
+    assert.throws(() => engine.call(text), (error: unknown) => error instanceof EngineRequestError && error.reason === "line-break");
+  }
+  assert.equal(engine.call(`{"op":"stableHash","args":["😀"]}`), `{"ok":true,"value":"${createHash("sha256").update("😀").digest("hex")}"}`);
+  assert.equal(engine.call('{"op":"stableHash","args":["a\\nb"]}').slice(0, 10), '{"ok":true', "a line feed escaped inside the JSON is not a line break");
+  assert.match(engine.call('{"op":"stableHash","args":["a\\ud800b"]}'), /^\{"protocolError":/, "a lone surrogate written as an escape is refused by the engine, not the loader");
+  assert.throws(() => engine.call(Object(1)), (error: unknown) => error instanceof EngineRequestError && error.reason === "not-a-string");
+  // @ts-expect-error a number is not a request text
+  assert.throws(() => engine.callMany([ABC, 1]), (error: unknown) => error instanceof EngineRequestError && error.reason === "not-a-string");
+  assert.deepEqual(engine.callMany([]), []);
+  assert.equal(engine.call(""), engine.callMany([""])[0]);
+  assert.match(engine.call(""), /^\{"protocolError":/);
+  assert.equal(engine.call(ABC), HASH_ABC);
 });
 
 test("maxRequestBytes keeps a large request from the module", () => {
   const engine = instantiate(wasmBytes, { maxRequestBytes: 1000 });
   assert.equal(field(parse(engine.call('{"op":"mean","args":[[1,2]]}')), "value"), 1.5);
   assert.throws(() => engine.call(`{"op":"stableHash","args":["${"€".repeat(400)}"]}`), (error: unknown) => error instanceof EngineRequestError && error.reason === "too-large");
-  assert.equal(engine.alive, true);
+  assert.equal(engine.call(`{"op":"stableHash","args":["${"€".repeat(300)}"]}`).slice(0, 10), '{"ok":true');
+  assert.throws(() => instantiate(wasmBytes, { maxRequestBytes: -1 }), RangeError);
+});
+
+function buildVariant(flags: string[]): Uint8Array | undefined {
+  const cargo = spawnSync("cargo", ["--version"], { stdio: "ignore", cwd: rustDir });
+  if (cargo.status !== 0) return undefined;
+  const out = mkdtempSync(join(tmpdir(), "calibra-variant-"));
+  try {
+    const build = spawnSync("node", [join(rustDir, "build-wasm.mjs"), "--no-bytes", "--out-dir", out, ...flags, ...(process.env.CALIBRA_WASM_FEATURES?.split(" ").filter(Boolean) ?? [])], { cwd: rustDir, encoding: "utf8" });
+    if (build.status !== 0) throw new Error(`the variant build failed: ${build.stderr.slice(-800)}`);
+    return new Uint8Array(readFileSync(join(out, "calibra_math_engine.wasm")));
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+}
+
+test("a request that needs more than the memory ceiling traps inside the module, and the next call works", (t) => {
+  const bytes = buildVariant(["--max-memory", String(32 * MiB)]);
+  if (bytes === undefined) {
+    t.skip("no cargo on this machine: the small-ceiling module cannot be built");
+    return;
+  }
+  const engine = instantiate(bytes, { verify: false, maxRequestBytes: 64 * MiB });
+  assert.equal(engine.call(ABC), HASH_ABC);
+  const heavy = `{"op":"canonicalJson","args":[[${Array.from({ length: 200_000 }, () => "[[[0]]]").join(",")}]]}`;
+  let memory = 0;
+  const observed = instantiate(bytes, {
+    verify: false,
+    observe: (instance, phase) => {
+      if (phase === "after-run") memory = instance.buffer.byteLength;
+    },
+  });
+  assert.throws(() => observed.call(heavy), (error: unknown) => error instanceof EngineTrapError && error.cause instanceof WebAssembly.RuntimeError && /unreachable/.test(String(error.cause)));
+  assert.ok(memory <= 32 * MiB, `the instance grew to ${memory} bytes, past its ceiling`);
+  console.log(`a ${(heavy.length / MiB).toFixed(1)} MiB request against a 32 MiB ceiling: the module aborted at ${(memory / MiB).toFixed(0)} MiB, the loader threw EngineTrapError`);
+  assert.throws(() => engine.callMany([ABC, heavy, ABC]), EngineTrapError, "no partial answer is a result");
+  assert.equal(engine.call(ABC), HASH_ABC);
+  const fresh = instantiate(bytes, { verify: false }).call('{"op":"engine.evaluateFormula","args":["a + b",{"a":"1","b":"2"}]}');
+  assert.equal(engine.call('{"op":"engine.evaluateFormula","args":["a + b",{"a":"1","b":"2"}]}'), fresh, "the engine after a trap answers as a new one does");
+});
+
+test("a stack too small for the deepest request traps, and the loader says so", (t) => {
+  const bytes = buildVariant(["--stack-size", "65536"]);
+  if (bytes === undefined) {
+    t.skip("no cargo on this machine: the small-stack module cannot be built");
+    return;
+  }
+  const small = instantiate(bytes, { verify: false });
+  assert.equal(field(parse(small.call('{"op":"mean","args":[[1,2]]}')), "value"), 1.5, "a shallow request is fine on a 64 KiB stack");
+  const deepest = canonicalJsonNesting("alternating", MAX_JSON_DEPTH);
+  assert.throws(() => small.call(deepest), (error: unknown) => error instanceof EngineTrapError && /memory access out of bounds|unreachable|RuntimeError/i.test(String(error.cause)), "64 KiB of stack cannot hold the deepest request");
+  assert.equal(field(parse(small.call('{"op":"mean","args":[[1,2]]}')), "value"), 1.5, "the next call, in a new instance, is fine");
+  console.log("64 KiB stack, deepest request: trapped as expected, the next call works");
 });
 
 test("running out of the host's own stack inside the module is a trap too", () => {
@@ -377,20 +499,72 @@ test("running out of the host's own stack inside the module is a trap too", () =
     const engine = instantiate(new Uint8Array(readFileSync(${JSON.stringify(wasmPath)})));
     let outcome = "no error";
     try { engine.call(canonicalJsonNesting("arrays", 1200)); } catch (error) { outcome = (error instanceof EngineTrapError ? "EngineTrapError: " : "other: ") + String(error.cause ?? error); }
-    console.log(JSON.stringify({ outcome, alive: engine.alive }));
+    let next = "no answer";
+    try { next = engine.call('{"op":"mean","args":[[1,2]]}'); } catch (error) { next = "threw " + String(error); }
+    console.log(JSON.stringify({ outcome, next }));
   `;
-  let seen: { outcome: string; alive: boolean } | undefined;
+  let seen: { outcome: string; next: string } | undefined;
   for (const kib of [120, 150, 180, 220]) {
     const child = spawnSync(process.execPath, [`--stack-size=${kib}`, "--input-type=module", "-e", script], { encoding: "utf8" });
     const line = child.stdout.trim().split("\n").at(-1);
     if (child.status !== 0 || line === undefined) continue;
     const parsed: unknown = JSON.parse(line);
     if (String(field(parsed, "outcome")).startsWith("EngineTrapError")) {
-      seen = { outcome: String(field(parsed, "outcome")), alive: field(parsed, "alive") === true };
-      console.log(`node --stack-size=${kib}: ${seen.outcome}; alive ${String(seen.alive)}`);
+      seen = { outcome: String(field(parsed, "outcome")), next: String(field(parsed, "next")) };
+      console.log(`node --stack-size=${kib}: ${seen.outcome}`);
       break;
     }
   }
   assert.ok(seen !== undefined, "no host stack size in 120-220 KiB made the deepest request overflow it");
-  assert.equal(seen.alive, false);
+  assert.match(seen.outcome, /RangeError/);
+});
+
+test("100 000 calls in a row leave nothing grown on the host", () => {
+  const gc: () => void = runInNewContext((setFlagsFromString("--expose-gc"), "gc"));
+  const settle = (): NodeJS.MemoryUsage => {
+    gc();
+    gc();
+    return process.memoryUsage();
+  };
+  const engine = instantiate(wasmBytes);
+  const requests = [
+    ABC,
+    '{"op":"mean","args":[[1,2,3,4]]}',
+    '{"id":7,"op":"canonicalJson","args":[{"a":[1,2,{"b":null}],"c":"d"}]}',
+    '{"op":"stableHash","args":[1]}',
+    "{",
+    `{"op":"internal.parseFormula","args":["a*(b+c)/d",${WIDE_LIMITS}]}`,
+    '{"op":"typeAFromRepeatedObservations","args":[[1.1,1.2,1.3,1.25]]}',
+  ];
+  for (let index = 0; index < 5000; index += 1) engine.call(requests[index % requests.length] ?? "");
+  const warm = settle();
+  const started = performance.now();
+  for (let index = 0; index < 100_000; index += 1) {
+    const response = engine.call(requests[index % requests.length] ?? "");
+    if (index === 0) assert.equal(response, HASH_ABC);
+  }
+  const elapsed = performance.now() - started;
+  const after = settle();
+  const growth = (key: keyof NodeJS.MemoryUsage): number => after[key] - warm[key];
+  console.log(
+    `100000 calls in ${elapsed.toFixed(0)} ms (${Math.round(100_000 / (elapsed / 1000))}/s); growth after a collection, from 5000 calls to 105000: heap ${growth("heapUsed")} B, external ${growth("external")} B, arrayBuffers ${growth("arrayBuffers")} B, rss ${(growth("rss") / MiB).toFixed(1)} MiB`,
+  );
+  assert.ok(Math.abs(growth("heapUsed")) < 4 * MiB, "the JavaScript heap grew");
+  assert.ok(growth("external") < 1 * MiB, "external memory grew");
+  assert.ok(growth("arrayBuffers") < 1 * MiB, "array buffers (the instances' memories) grew");
+  assert.ok(growth("rss") < 64 * MiB, "the resident set grew");
+});
+
+test("the build record next to the module says what the module is", () => {
+  const record: unknown = JSON.parse(readFileSync(join(here, "calibra_math_engine.build.json"), "utf8"));
+  assert.equal(field(record, "sha256"), createHash("sha256").update(wasmBytes).digest("hex"));
+  assert.equal(field(record, "bytes"), wasmBytes.length);
+  assert.equal(readFileSync(join(here, "calibra_math_engine.wasm.sha256"), "utf8").split(/\s+/)[0], field(record, "sha256"));
+  assert.ok(existsSync(join(here, "digest.generated.ts")));
+  assert.match(readFileSync(join(here, "digest.generated.ts"), "utf8"), new RegExp(String(field(record, "sha256"))));
+  const memory = field(record, "memory");
+  assert.equal(field(memory, "maximumPages"), 16384, "the 1 GiB ceiling of rust/.cargo/config.toml");
+  const initialPages = Number(field(memory, "initialPages"));
+  assert.ok(initialPages >= 16 && initialPages <= 20, `${initialPages} initial pages: the stack, the data and the first heap pages`);
+  assert.equal(field(record, "stackBytes"), 1024 * 1024);
 });

@@ -23,8 +23,11 @@
     "wasm:build": "node rust/build-wasm.mjs",
     "wasm:reproduce": "node rust/reproduce-wasm.mjs",
     "wasm:cross-runtime": "node rust/js/run-cross-runtime.ts --build",
-    "wasm:test": "node --test rust/js/hostile.test.ts",
-    "wasm:stack": "node rust/js/stack-probe.ts --check"
+    "wasm:test": "node --test rust/js/hostile.test.ts rust/js/sha256.test.ts && pnpm run rust:no-unsafe",
+    "wasm:stack": "node rust/js/stack-probe.ts --check",
+    "wasm:memory": "node rust/js/memory-probe.ts --check",
+    "rust:test": "cd rust && cargo test --locked --workspace",
+    "rust:no-unsafe": "cd rust && cargo test --locked -p calibra-math-engine-module --test no_unsafe"
   },
   "keywords": [],
   "license": "MIT",

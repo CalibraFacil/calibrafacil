@@ -5,6 +5,7 @@
 //! is counted in its own column and listed. The summary is printed
 //! (`cargo test -- --nocapture` to see it).
 
+#![forbid(unsafe_code)]
 #![allow(
     clippy::print_stdout,
     clippy::unwrap_used,
