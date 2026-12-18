@@ -303,9 +303,9 @@ describe("the words of certificates frozen before layout 1.7.0", () => {
   });
 
   it("print the 1.7.0 terms only on a certificate frozen under 1.7.0", () => {
-    expect(certificateMessages("es", "before-1.7").coverageStudentDof).toContain(
-      "incertidumbre típica combinada",
-    );
+    expect(
+      certificateMessages("es", "before-1.7").coverageStudentDof,
+    ).toContain("incertidumbre típica combinada");
     expect(certificateMessages("es").coverageStudentDof).toContain(
       "incertidumbre estándar combinada",
     );
