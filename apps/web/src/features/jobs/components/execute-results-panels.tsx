@@ -430,7 +430,10 @@ export function ExecuteCalculationDetailsCard({
   glossary: MethodVariableGlossary
 }) {
   const lines = execution
-    ? [...methodLines(execution), ...modelDiagnosticLines(execution, formulas, glossary)]
+    ? [
+        ...methodLines(execution),
+        ...modelDiagnosticLines(execution, formulas, glossary),
+      ]
     : []
   const observationCount = lines.length
   const version = identity.engineVersion

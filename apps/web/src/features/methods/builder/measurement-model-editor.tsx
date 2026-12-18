@@ -53,7 +53,10 @@ import type {
   MethodDraftValue,
 } from './types'
 import { FormulaExpression } from '@/features/methods/components/formula-expression'
-import type { MethodVariableGlossary } from '@/features/methods/variable-glossary'
+import {
+  variableDisplayName,
+  type MethodVariableGlossary,
+} from '@/features/methods/variable-glossary'
 
 const measurementModelScopes = ['scalar', 'table_row'] as const
 
@@ -390,7 +393,10 @@ export function MeasurementModelEditor({
                 </SelectContent>
               </Select>
             </Field>
-            <Field label={t`Símbolo A`}>
+            <Field
+              label={t`Símbolo A`}
+              description={symbolMeaning(relationship.between[0], glossary)}
+            >
               <Input
                 value={relationship.between[0]}
                 onChange={(event) =>
@@ -401,7 +407,10 @@ export function MeasurementModelEditor({
                 }
               />
             </Field>
-            <Field label={t`Símbolo B`}>
+            <Field
+              label={t`Símbolo B`}
+              description={symbolMeaning(relationship.between[1], glossary)}
+            >
               <Input
                 value={relationship.between[1]}
                 onChange={(event) =>
@@ -897,6 +906,15 @@ function QuantitySourceSelect({
       </SelectContent>
     </Select>
   )
+}
+
+function symbolMeaning(
+  symbol: string,
+  glossary: MethodVariableGlossary,
+): string | undefined {
+  return glossary.has(symbol)
+    ? variableDisplayName(symbol, glossary)
+    : undefined
 }
 
 function numericSourceOptions(
