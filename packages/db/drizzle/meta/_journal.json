@@ -1387,6 +1387,13 @@
       "when": 1799600000000,
       "tag": "0198_certificate_languages_it_nl_pl_pt",
       "breakpoints": true
+    },
+    {
+      "idx": 199,
+      "version": "7",
+      "when": 1799700000000,
+      "tag": "0199_multimeter_display_digits",
+      "breakpoints": true
     }
   ]
 }

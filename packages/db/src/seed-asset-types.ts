@@ -568,7 +568,7 @@ export const ASSET_TYPE_SEED: AssetTypeSeed[] = [
         key: "displayDigits",
         label: "Dígitos",
         type: "select",
-        options: ["3½", "4½", "5½", "6½", "7½"],
+        options: ["3½", "3¾", "4½", "4¾", "5½", "6½", "7½"],
         required: true,
       },
       {

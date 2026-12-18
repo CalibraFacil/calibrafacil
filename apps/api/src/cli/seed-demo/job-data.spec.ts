@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildExecutionData,
   decimalsOf,
+  displayDigitsResolution,
   e2MpeMg,
   hasExactStandardDeviation,
   roundTo,
@@ -118,5 +119,19 @@ describe("buildExecutionData", () => {
       expect(Object.keys(data)).toHaveLength(1);
       expect(standardKeys.length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("displayDigitsResolution", () => {
+  it("reads the whole digits of every display-digits option", () => {
+    expect(displayDigitsResolution("3½")).toBe(1e-3);
+    expect(displayDigitsResolution("3¾")).toBe(1e-3);
+    expect(displayDigitsResolution("4½")).toBe(1e-4);
+    expect(displayDigitsResolution("4¾")).toBe(1e-4);
+    expect(displayDigitsResolution("5½")).toBe(1e-5);
+    expect(displayDigitsResolution("6½")).toBe(1e-6);
+    expect(displayDigitsResolution("7½")).toBe(1e-6);
+    expect(displayDigitsResolution(undefined)).toBe(1e-4);
+    expect(displayDigitsResolution("¾")).toBe(1e-4);
   });
 });
