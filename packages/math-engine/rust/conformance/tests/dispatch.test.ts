@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { wireEqual, libmEqual } from "../compare.js";
+import { classEqual, libmDiffEqual, libmEqual, numericDeviation, wireEqual } from "../compare.js";
 import { classOf } from "../corpus.js";
 import { dispatch, InvalidRequestError, INTERNAL_OPS, PUBLIC_OPS, type WireRequest } from "../dispatch.js";
-import { requestUsesLibm } from "../libm.js";
 import { Rng } from "../rng.js";
 
 function run(request: WireRequest): unknown {
@@ -177,35 +176,90 @@ describe("dispatch", () => {
   });
 });
 
-describe("the libm class", () => {
-  const ops = (formula: string) => requestUsesLibm("engine.evaluateFormula", [formula, {}]);
+describe("the classes of a case", () => {
+  const okResponse = { ok: true, value: {} } as const;
+  const formulaClass = (formula: string, mode?: "number" | "decimal") =>
+    classOf({ op: "engine.evaluateFormula", ...(mode === undefined ? {} : { engine: { numericMode: mode } }), args: [formula, {}] }, okResponse);
 
-  it("is decided on the parsed formula", () => {
-    expect(ops("sin(x)")).toBe(true);
-    expect(ops("1 + atan(x) * 2")).toBe(true);
-    expect(ops("x ^ 0.5")).toBe(true);
-    expect(ops("x ^ y")).toBe(true);
-    expect(ops("x ^ (1 + 1)")).toBe(true);
-    expect(ops("x ^ 2")).toBe(false);
-    expect(ops("x ^ -2")).toBe(false);
-    expect(ops("x ^ - + 3")).toBe(false);
-    expect(ops("exp(x) + log(x) + sqrt(x) + log10(x)")).toBe(false);
-    expect(ops("(")).toBe(false);
-    expect(ops("sin")).toBe(false);
+  it("puts a formula that calls a function of Math in libm, in both modes", () => {
+    for (const formula of ["sin(x)", "1 + atan(x) * 2", "cos(x)", "tan(x)", "asin(x)", "acos(x)"]) {
+      expect(formulaClass(formula)).toBe("libm");
+      expect(formulaClass(formula, "number")).toBe("libm");
+    }
   });
 
-  it("does not take a name in text for a call", () => {
-    expect(requestUsesLibm("engine.evaluateFormula", ["sin_x + cos", { sin_x: 1, cos: 2 }])).toBe(false);
+  it("puts a power in libm in number mode, and in decimal mode only when the exponent is not an integer literal", () => {
+    for (const formula of ["x ^ 2", "x ^ -2", "x ^ - + 3", "2 ^ 10"]) {
+      expect(formulaClass(formula)).toBeUndefined();
+      expect(formulaClass(formula, "decimal")).toBeUndefined();
+      expect(formulaClass(formula, "number")).toBe("libm");
+    }
+    for (const formula of ["x ^ 0.5", "x ^ y", "x ^ (1 + 1)"]) {
+      expect(formulaClass(formula)).toBe("libm");
+      expect(formulaClass(formula, "decimal")).toBe("libm");
+      expect(formulaClass(formula, "number")).toBe("libm");
+    }
   });
 
-  it("covers models, and numerical but not symbolic derivatives, compile and the parser", () => {
-    expect(requestUsesLibm("engine.evaluateMeasurementModel", [{ formula: "cos(a)", quantities: {} }])).toBe(true);
-    expect(requestUsesLibm("engine.compileFormula", ["sin(x)"])).toBe(false);
-    expect(requestUsesLibm("internal.parseFormula", ["sin(x)", {}])).toBe(false);
-    const ast = { kind: "CallExpression", functionName: "tan", args: [{ kind: "Variable", name: "x" }] };
-    expect(requestUsesLibm("internal.numericalDerivative", [ast, "x", { x: 1 }, {}])).toBe(true);
-    expect(requestUsesLibm("internal.symbolicDerivative", [ast, "x"])).toBe(false);
-    expect(classOf({ op: "engine.evaluateFormula", args: ["sin(x)", {}] })).toBe("libm");
+  it("leaves the other functions, a formula that does not parse and a name in text out", () => {
+    for (const mode of [undefined, "number"] as const) {
+      expect(formulaClass("exp(x) + log(x) + sqrt(x) + log10(x)", mode)).toBeUndefined();
+      expect(formulaClass("(", mode)).toBeUndefined();
+      expect(formulaClass("sin", mode)).toBeUndefined();
+      expect(formulaClass("sin_x + cos", mode)).toBeUndefined();
+    }
+    expect(classOf({ op: "engine.evaluateFormula", args: [5, {}] }, okResponse)).toBeUndefined();
+  });
+
+  it("takes the mode from the engine options, decimal when absent or not number", () => {
+    const request = (engine: unknown) => ({ op: "engine.evaluateFormula", engine, args: ["x ^ 2", {}] });
+    expect(classOf(request({ numericMode: "number" }), okResponse)).toBe("libm");
+    expect(classOf(request({ numericMode: "decimal" }), okResponse)).toBeUndefined();
+    expect(classOf(request({}), okResponse)).toBeUndefined();
+    expect(classOf(request(null), okResponse)).toBeUndefined();
+    expect(classOf(request(undefined), okResponse)).toBeUndefined();
+  });
+
+  it("puts a model in libm like a formula, and in libm-diff when the reference took a difference of values of Math", () => {
+    const model = (formula: string, engine?: unknown) => ({
+      op: "engine.evaluateMeasurementModel",
+      ...(engine === undefined ? {} : { engine }),
+      args: [{ formula, quantities: {} }],
+    });
+    const withDiagnostics = (...codes: string[]) => ({ ok: true, value: { diagnostics: codes.map((code) => ({ code, severity: "info" })) } }) as const;
+    expect(classOf(model("cos(a)"), okResponse)).toBe("libm");
+    expect(classOf(model("a ^ 2"), okResponse)).toBeUndefined();
+    expect(classOf(model("a ^ 2", { numericMode: "number" }), okResponse)).toBe("libm");
+    for (const code of ["SENSITIVITY_NUMERICAL_FALLBACK", "LINEARIZATION_SECOND_ORDER_SIGNIFICANT"]) {
+      expect(classOf(model("cos(a)"), withDiagnostics("OTHER", code))).toBe("libm-diff");
+      expect(classOf(model("a ^ 2"), withDiagnostics(code))).toBe("libm-diff");
+      expect(classOf(model("a ^ 2", { numericMode: "number" }), withDiagnostics(code))).toBe("libm-diff");
+      expect(classOf(model("a * b"), withDiagnostics(code))).toBeUndefined();
+      expect(classOf(model("cos(a)"), { ok: false, error: { code, message: "x" } })).toBe("libm");
+    }
+    expect(classOf(model("cos(a)"), withDiagnostics("OTHER"))).toBe("libm");
+    expect(classOf(model("cos(a)"), { ok: true, value: { diagnostics: "SENSITIVITY_NUMERICAL_FALLBACK" } })).toBe("libm");
+    expect(classOf({ op: "engine.evaluateMeasurementModel", args: [{ formula: "(", quantities: {} }] }, withDiagnostics("SENSITIVITY_NUMERICAL_FALLBACK"))).toBeUndefined();
+  });
+
+  it("puts a numerical derivative of a function of Math or a power in libm-diff, in any mode", () => {
+    const call = { kind: "CallExpression", functionName: "tan", args: [{ kind: "Variable", name: "x" }] };
+    const square = { kind: "BinaryExpression", operator: "^", left: { kind: "Variable", name: "x" }, right: { kind: "NumberLiteral", raw: "2", value: "2" } };
+    const product = { kind: "BinaryExpression", operator: "*", left: { kind: "Variable", name: "x" }, right: { kind: "Variable", name: "x" } };
+    const derivative = (ast: unknown, engine?: unknown) => ({ op: "internal.numericalDerivative", ...(engine === undefined ? {} : { engine }), args: [ast, "x", { x: 1 }, {}] });
+    expect(classOf(derivative(call), okResponse)).toBe("libm-diff");
+    expect(classOf(derivative(square), okResponse)).toBe("libm-diff");
+    expect(classOf(derivative(square, { numericMode: "number" }), okResponse)).toBe("libm-diff");
+    expect(classOf(derivative(product), okResponse)).toBeUndefined();
+    expect(classOf(derivative("not an ast"), okResponse)).toBeUndefined();
+  });
+
+  it("gives no class to the ops that compute nothing with Math", () => {
+    const ast = { kind: "CallExpression", functionName: "sin", args: [{ kind: "Variable", name: "x" }] };
+    expect(classOf({ op: "engine.compileFormula", args: ["sin(x)"] }, okResponse)).toBeUndefined();
+    expect(classOf({ op: "internal.parseFormula", args: ["sin(x)", {}] }, okResponse)).toBeUndefined();
+    expect(classOf({ op: "internal.symbolicDerivative", args: [ast, "x"] }, okResponse)).toBeUndefined();
+    expect(classOf({ op: "internal.elementary", args: ["exp", 1] }, okResponse)).toBeUndefined();
   });
 });
 
@@ -218,13 +272,50 @@ describe("equality of responses", () => {
     expect(wireEqual(0.1, 0.1 + Number.EPSILON)).toBe(false);
   });
 
-  it("compares libm cases within 4 units in the last place and leaves texts out", () => {
+  it("compares libm cases within 4 units in the last place, decimal texts as doubles and other texts not at all", () => {
     const base = { ok: true, value: { value: 1, text: "1" } } as const;
-    expect(libmEqual(base, { ok: true, value: { value: 1 + 4 * Number.EPSILON, text: "other" } })).toBe(true);
+    expect(libmEqual(base, { ok: true, value: { value: 1 + 4 * Number.EPSILON, text: "1" } })).toBe(true);
     expect(libmEqual(base, { ok: true, value: { value: 1 + 8 * Number.EPSILON, text: "1" } })).toBe(false);
+    expect(libmEqual(base, { ok: true, value: { value: 1, text: "1.0000000000000009" } })).toBe(true);
+    expect(libmEqual(base, { ok: true, value: { value: 1, text: "1.000000000000002" } })).toBe(false);
+    expect(libmEqual(base, { ok: true, value: { value: 1, text: "sha256:ab" } })).toBe(false);
+    expect(libmEqual({ ok: true, value: "sha256:ab" }, { ok: true, value: "sha256:cd" })).toBe(true);
+    expect(libmEqual({ ok: true, value: "Infinity" }, { ok: true, value: "-Infinity" })).toBe(true);
+    expect(libmEqual({ ok: true, value: 1 }, { ok: true, value: "1" })).toBe(false);
     expect(libmEqual({ ok: false, error: { code: "A", message: "x" } }, { ok: false, error: { code: "A", message: "y" } })).toBe(true);
     expect(libmEqual({ ok: false, error: { code: "A", message: "x" } }, { ok: false, error: { code: "B", message: "x" } })).toBe(false);
     expect(libmEqual(base, { ok: false, error: { code: "A", message: "x" } })).toBe(false);
+  });
+
+  it("compares libm-diff cases within 4 units in the last place or a relative 1e-6", () => {
+    const base = { ok: true, value: { slope: 2, text: "2", note: "a", list: [1, 100] } } as const;
+    const near = (slope: number, text: string, list: number[] = [1, 100]) => ({ ok: true, value: { slope, text, note: "b", list } }) as const;
+    expect(libmDiffEqual(base, near(2 * (1 + 9e-7), "2.0000018"))).toBe(true);
+    expect(libmDiffEqual(base, near(2 * (1 + 2e-6), "2"))).toBe(false);
+    expect(libmDiffEqual(base, near(2, "2.000004"))).toBe(false);
+    expect(libmDiffEqual(base, near(2, "2", [1 + 9e-7, 100 - 9e-5]))).toBe(true);
+    expect(libmDiffEqual(base, near(2, "2", [1 + 3e-6, 100]))).toBe(false);
+    expect(libmDiffEqual(base, near(2, "2", [1]))).toBe(false);
+    expect(libmEqual(base, near(2 * (1 + 9e-7), "2"))).toBe(false);
+    expect(libmDiffEqual({ ok: true, value: 0 }, { ok: true, value: 1e-300 })).toBe(false);
+    expect(libmDiffEqual({ ok: true, value: Number.NaN }, { ok: true, value: Number.NaN })).toBe(true);
+    expect(libmDiffEqual({ ok: true, value: Number.NaN }, { ok: true, value: 1 })).toBe(false);
+    expect(libmDiffEqual({ ok: true, value: Infinity }, { ok: true, value: Infinity })).toBe(true);
+    expect(libmDiffEqual({ ok: true, value: Infinity }, { ok: true, value: 1 })).toBe(false);
+    expect(libmDiffEqual({ ok: false, error: { code: "A", message: "x" } }, { ok: false, error: { code: "A", message: "y" } })).toBe(true);
+    expect(libmDiffEqual({ ok: false, error: { code: "A", message: "x" } }, { ok: false, error: { code: "B", message: "x" } })).toBe(false);
+    expect(libmDiffEqual(base, { ok: false, error: { code: "A", message: "x" } })).toBe(false);
+  });
+
+  it("takes the comparison of a class by its name and measures the deviation between two responses", () => {
+    const expected = { ok: true, value: { a: 1, text: "2" } } as const;
+    const actual = { ok: true, value: { a: 1 + 2 * Number.EPSILON, text: "2.000002" } } as const;
+    expect(classEqual("libm", expected, actual)).toBe(false);
+    expect(classEqual("libm-diff", expected, actual)).toBe(true);
+    const deviation = numericDeviation(expected, actual);
+    expect(deviation.maxUlps).toBeGreaterThan(1000n);
+    expect(deviation.maxRelative).toBeCloseTo(1e-6, 9);
+    expect(numericDeviation(expected, expected)).toEqual({ maxUlps: 0n, maxRelative: 0 });
   });
 });
 

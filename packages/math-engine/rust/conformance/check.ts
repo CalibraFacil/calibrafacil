@@ -8,14 +8,16 @@
  * runs of the recorder and the generators produce the same bytes), ids must be
  * unique, and a case may only carry the `class` the classifier gives it.
  *
- * Libm cases are compared exactly, as everything else. `--libm-tolerant` is for a
- * corpus recorded on another runtime: those cases then pass within 4 ulps.
+ * Cases of a class are compared exactly, as everything else. `--libm-tolerant` is
+ * for a corpus recorded on another runtime: a `libm` case then passes within 4
+ * ulps, a `libm-diff` case within 4 ulps or a relative 1e-6 (the README's
+ * "Conformance" section).
  */
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { libmEqual, wireEqual } from "./compare.js";
+import { classEqual, wireEqual } from "./compare.js";
 import { classOf, formatCase, toRequest, type CorpusCase } from "./corpus.js";
 import { dispatch } from "./dispatch.js";
 
@@ -51,7 +53,7 @@ const fail = (message: string): void => {
 };
 let failureCount = 0;
 let cases = 0;
-let libmCases = 0;
+const classCases = { libm: 0, "libm-diff": 0 };
 let tolerated = 0;
 const ids = new Set<string>();
 const started = Date.now();
@@ -78,11 +80,12 @@ for (const directory of directories) {
       ids.add(entry.id);
       const request = toRequest(entry);
       const response = dispatch(request);
-      if (classOf(request) !== entry.class) fail(`${where} ${entry.id}: class ${String(entry.class)}, the classifier says ${String(classOf(request))}`);
+      const expectedClass = classOf(request, entry.expect);
+      if (expectedClass !== entry.class) fail(`${where} ${entry.id}: class ${String(entry.class)}, the classifier says ${String(expectedClass)}`);
       else if (formatCase(entry.id, request, entry.expect) !== line) fail(`${where} ${entry.id}: the line is not what the writer writes for this case`);
-      if (entry.class === "libm") libmCases += 1;
+      if (entry.class === "libm" || entry.class === "libm-diff") classCases[entry.class] += 1;
       if (wireEqual(response, entry.expect)) continue;
-      if (tolerant && entry.class === "libm" && libmEqual(entry.expect, response)) {
+      if (tolerant && entry.class !== undefined && classEqual(entry.class, entry.expect, response)) {
         tolerated += 1;
         continue;
       }
@@ -91,7 +94,9 @@ for (const directory of directories) {
   }
 }
 
-console.log(`${cases} cases checked (${libmCases} of class libm, ${tolerated} within the libm tolerance) in ${Date.now() - started} ms`);
+console.log(
+  `${cases} cases checked (${classCases.libm} of class libm, ${classCases["libm-diff"]} of class libm-diff, ${tolerated} within the tolerance of their class) in ${Date.now() - started} ms`,
+);
 if (failureCount > 0) {
   console.error(`${failureCount} failure(s):`);
   for (const message of failures) console.error(`  ${message}`);

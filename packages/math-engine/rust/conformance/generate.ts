@@ -18,9 +18,9 @@
  * the exception belongs to the runtime.
  */
 
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { replaceFiles } from "./corpus.js";
 import { AreaContext, type Area, type Defect } from "./gen/context.js";
 import { auditArea } from "./gen/audit.js";
 import { budgetArea } from "./gen/budget.js";
@@ -78,18 +78,18 @@ for (const area of AREAS) {
   const context = new AreaContext(area.name, scale);
   area.run(context);
   const areaDir = join(outDir, area.name);
-  rmSync(areaDir, { recursive: true, force: true });
-  mkdirSync(areaDir, { recursive: true });
   let areaCases = 0;
   let areaBytes = 0;
   const parts: string[] = [];
+  const written = new Map<string, string>();
   for (const [file, lines] of context.lines()) {
     const text = `${lines.join("\n")}\n`;
-    writeFileSync(join(areaDir, `${file}.jsonl`), text);
+    written.set(`${file}.jsonl`, text);
     areaCases += lines.length;
     areaBytes += Buffer.byteLength(text);
     parts.push(`${file}:${lines.length}`);
   }
+  replaceFiles(areaDir, written);
   defects.push(...context.defects);
   surrogateDrops += context.surrogateDrops;
   totalCases += areaCases;
