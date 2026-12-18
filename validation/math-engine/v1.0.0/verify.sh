@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Re-runs the quick proofs of the 1.0.0 dossier and compares their results with
 # what the dossier states (manifest.json and the tables of dossier.tex). About
-# ten minutes on the machine of the dossier; stops at the first difference.
+# four minutes on the machine of the dossier, six with both options; stops at the first difference.
 #
 #   validation/math-engine/v1.0.0/verify.sh [--runtimes] [--reference]
 #

@@ -218,9 +218,10 @@ See `docs/architecture/portal-frontend.md`. `apps/portal` is the cloud-only clie
   use the committed module. Every result is exact or correctly
   rounded to 34 significant digits; the second-order assessment (GUM Amendment 1) and Monte Carlo
   (JCGM 101) are the two results computed in binary64, deterministic and labelled as such. A release
-  that changes the module changes the crates, bumps the version in `rust/Cargo.toml` and
-  `package.json` together when a numeric result changes (with its validation dossier under
-  `validation/math-engine/v<version>/`), runs `wasm:build` and commits `wasm/` with the digest
+  that changes the module's bytes is a new version: it changes the crates, bumps the version in
+  `rust/Cargo.toml` and `package.json` together, adds its validation dossier under
+  `validation/math-engine/v<version>/` (the dossier-manifest test fails while the pinned module is
+  not the one its dossier records), runs `wasm:build` and commits `wasm/` with the digest
   constant. See `packages/math-engine/rust/README.md`.
 - **Every lifecycle is a state machine.** Status columns are owned by machines in
   `packages/schemas/src/machines/` (`defineStateMachine`); writers name a command and compare-and-set
