@@ -1,3 +1,4 @@
+import type { MethodEngine } from "../engine";
 import type { MethodDraft } from "../types";
 import {
   checkMethodDimensions,
@@ -52,10 +53,14 @@ function collectFormulas(draft: MethodDraft): DimensionalFormulaInput[] {
 
 export function checkMethodDraftDimensions(
   draft: MethodDraft,
+  engine: MethodEngine,
 ): DimensionalDiagnostic[] {
-  return checkMethodDimensions({
-    fields: collectFields(draft),
-    quantities: collectQuantities(draft),
-    formulas: collectFormulas(draft),
-  });
+  return checkMethodDimensions(
+    {
+      fields: collectFields(draft),
+      quantities: collectQuantities(draft),
+      formulas: collectFormulas(draft),
+    },
+    engine,
+  );
 }

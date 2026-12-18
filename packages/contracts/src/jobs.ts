@@ -222,8 +222,9 @@ export const compiledMethodSnapshotSchema = z.object({
   methodFingerprint: z.string(),
   engine: z
     .object({
-      version: z.string().optional(),
-      optionsFingerprint: z.string().optional(),
+      engineVersion: z.string(),
+      contractVersion: z.string(),
+      moduleSha256: z.string(),
     })
     .optional(),
   formulas: z
@@ -233,7 +234,7 @@ export const compiledMethodSnapshotSchema = z.object({
         label: z.string().optional(),
         expression: z.string(),
         scope: formulaScopeSchema.optional(),
-        normalizedFormula: z.string().optional(),
+        normalForm: z.string().optional(),
         formulaFingerprint: z.string().optional(),
         variables: z.array(z.string()).optional(),
         outputUnit: z.string().optional(),
@@ -250,7 +251,7 @@ export const compiledMethodSnapshotSchema = z.object({
         expression: z.string(),
         severity: z.enum(ACCEPTANCE_CRITERION_SEVERITIES),
         message: z.string(),
-        normalizedFormula: z.string().optional(),
+        normalForm: z.string().optional(),
         criterionFingerprint: z.string().optional(),
         metadata: z.record(z.string(), z.unknown()).optional(),
       }),
@@ -319,7 +320,8 @@ export const jobMethodSnapshotSchema = z.object({
   compiledMethod: z.unknown().optional(),
   methodFingerprint: nullableString.optional(),
   engineVersion: nullableString.optional(),
-  engineOptionsFingerprint: nullableString.optional(),
+  engineContractVersion: nullableString.optional(),
+  engineModuleSha256: nullableString.optional(),
   normalizedMethodJson: nullableString.optional(),
   publicationEvidence: z.unknown().optional(),
   dataFields: z.array(methodInputFieldSchema),

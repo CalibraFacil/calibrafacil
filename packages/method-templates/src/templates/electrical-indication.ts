@@ -423,11 +423,11 @@ const governance: MetrologyGovernance = {
   workedExample: {
     scenarioKey: "ponto_10V",
     provenance: "engine_characterization",
-    source: "Motor (modo decimal)",
+    source: "Motor de cálculo 1.0 (decimal exato)",
     expected: {
-      erro: 0.002,
-      u_combinada: 0.0025819888974716113,
-      u_expandida: 0.0051639777949432225,
+      erro: "0.002",
+      u_combinada: "0.0025819888974716113",
+      u_expandida: "0.0051639777949432225",
     },
   },
   reviewStatus: "draft_pending_revalidation",

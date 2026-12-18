@@ -62,7 +62,7 @@ export type MetrologyGovernance = {
     scenarioKey: string;
     provenance: "cited_guide_table" | "engine_characterization";
     source: string;
-    expected: Record<string, number>;
+    expected: Record<string, string>;
   };
   reviewStatus: "draft_pending_revalidation";
 };

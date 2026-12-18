@@ -20,14 +20,10 @@ describe("measurement model wire contract", () => {
         {
           symbol: "x1",
           source: { kind: "input", key: "x1" },
-          uncertainty: {
-            kind: "type_b",
-            distribution: "normal",
-            standardUncertainty: "0.1",
-          },
+          uncertainty: { kind: "standard", standardUncertainty: "0.1" },
         },
       ],
-      coverageProbability: 0.9545,
+      coverageProbability: "0.9545",
     };
 
     expect(asWireModel(model)).toBe(model);

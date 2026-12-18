@@ -15,6 +15,7 @@ import {
   ENVIRONMENT_FIELDS,
   FORMULA_REPORTING_GROUPS,
   FORMULA_REPORTING_ROLES,
+  isDecimalStrictlyBetweenZeroAndOne,
   MASS_COMPOSITION_OPTION_SOURCES,
   MASS_COMPOSITION_QUANTITY_MODES,
   MASS_COMPOSITION_UNCERTAINTY_MODES,
@@ -819,15 +820,31 @@ export const MethodMeasurementModelSchema = z
     measurand: z.string().min(1, uiText("Mensurando é obrigatório")),
     expression: z.string().min(1, uiText("Expressão é obrigatória")),
     quantities: z.array(z.unknown()).default([]),
-    correlations: z.array(z.unknown()).optional(),
-    covariances: z.array(z.unknown()).optional(),
-    coverageProbability: z.coerce.number().gt(0).lt(1).optional(),
-    coverageFactor: z.union([z.string(), z.number()]).optional(),
+    relationships: z.array(z.unknown()).optional(),
+    coverageProbability: z
+      .union([z.string(), z.number()])
+      .refine(isDecimalStrictlyBetweenZeroAndOne, {
+        message: uiText(
+          "Probabilidade de abrangência deve ser um decimal entre 0 e 1",
+        ),
+      })
+      .optional(),
+    coverageFactor: z.union([z.string().min(1), z.number()]).optional(),
     outputUnit: z.string().optional(),
-    options: z.record(z.string(), z.unknown()).optional(),
     metadata: z.record(z.string(), z.unknown()).optional(),
   })
-  .passthrough();
+  .strict()
+  .refine(
+    (model) =>
+      (model.coverageProbability === undefined) !==
+      (model.coverageFactor === undefined),
+    {
+      message: uiText(
+        "Informe a probabilidade de abrangência ou o fator de abrangência, um dos dois",
+      ),
+      path: ["coverageProbability"],
+    },
+  );
 
 export type MethodMeasurementModel = z.infer<
   typeof MethodMeasurementModelSchema

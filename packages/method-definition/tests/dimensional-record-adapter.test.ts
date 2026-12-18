@@ -1,9 +1,14 @@
 import { describe, expect, test } from "vitest";
 
 import {
-  checkMethodRecordDimensions,
+  checkMethodRecordDimensions as checkWithEngine,
   dimensionalInputFromMethodRecord,
 } from "../src/dimensional";
+import { engine } from "./support";
+
+const checkMethodRecordDimensions = (
+  record: Parameters<typeof checkWithEngine>[0],
+) => checkWithEngine(record, engine);
 
 describe("dimensionalInputFromMethodRecord", () => {
   test("flattens scalar fields, table columns and formulas (with units)", () => {
