@@ -39,7 +39,6 @@ const apiMocks = vi.hoisted(() => ({
   withdrawCertificate: vi.fn(),
 }))
 
-
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => navigate,
   Link: ({

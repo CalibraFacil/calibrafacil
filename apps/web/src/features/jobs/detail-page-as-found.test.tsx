@@ -15,7 +15,6 @@ const queryMocks = vi.hoisted(() => ({
   useJobTechniciansData: vi.fn(),
 }))
 
-
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children, to }: { children?: ReactNode; to: string }) => (
     <a href={to}>{children}</a>

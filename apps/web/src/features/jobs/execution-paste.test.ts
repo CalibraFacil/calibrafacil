@@ -65,7 +65,11 @@ describe('REQ-DOM-INP-001 parsePastedReadings fills rows and columns', () => {
     })
 
     const ok = expectOk(result)
-    expect(ok.rows).toEqual([{ leitura: '1' }, { leitura: '2' }, { leitura: '3' }])
+    expect(ok.rows).toEqual([
+      { leitura: '1' },
+      { leitura: '2' },
+      { leitura: '3' },
+    ])
     expect(ok.columnCount).toBe(1)
   })
 

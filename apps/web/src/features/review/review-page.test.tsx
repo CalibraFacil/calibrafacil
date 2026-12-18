@@ -74,7 +74,6 @@ vi.mock('@tanstack/react-router', () => ({
   }),
 }))
 
-
 vi.mock('@calibra-facil/ui/toast-facade', () => ({ toast: toastMocks }))
 
 vi.mock('@calibra-facil/ui/use-mobile', () => ({ useIsMobile: () => false }))
