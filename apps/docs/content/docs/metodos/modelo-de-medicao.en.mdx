@@ -25,7 +25,8 @@ of a balance measured with two weights from the same set.
 | **Key**              | The model's name in the method. Only acceptance criteria can read a model's result, by this key             |
 | **Label**            | The model's name for people                                                                                  |
 | **Coverage**         | **Coverage probability** (a new model starts at 0.9545) or **Fixed coverage factor** (starts at 2)           |
-| **Scope**            | `scalar`: one calculation for the calibration; `table_row`: one calculation per point of the chosen **Table** |
+| **Scope**            | **Once per calibration**, or **Once per row of a table**: one calculation per point of the chosen **Table** |
+| **The model's result is** | **Main result (error)**, **Measured value** or **Not reported**: the result's role on the certificate and the bench (see [Formulas](./formulas.mdx)); with **Phase**, which phase of the table it belongs to |
 | **Measurand**        | The result's symbol ($E$, $V_0$)                                                                             |
 | **Model expression** | $f(X_1, \ldots, X_N)$, in the language of [formulas](./formulas.mdx#the-language)                           |
 

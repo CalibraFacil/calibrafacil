@@ -2,6 +2,7 @@ import { t } from '@lingui/core/macro'
 
 import type {
   CertificateLayoutGap,
+  CertificateRequiredRole,
   CertificateRenderFailure,
   SigningFailureCause,
 } from '@calibra-facil/contracts/certificate-render-failure'
@@ -10,10 +11,23 @@ import { formatCalendarDate, formatList } from '@calibra-facil/shared/format'
 const TRY_AGAIN = () =>
   t`Tente emitir de novo; se persistir, avise quem administra o servidor.`
 
+function certificateRoleText(role: CertificateRequiredRole): string {
+  switch (role) {
+    case 'result_value':
+      return t`o valor do resultado (erro, valor medido ou indicação média)`
+    case 'expanded_uncertainty':
+      return t`a incerteza expandida U`
+    case 'coverage_factor':
+      return t`o fator de abrangência k`
+    case 'effective_degrees_of_freedom':
+      return t`os graus de liberdade efetivos ν_eff`
+  }
+}
+
 function layoutGapText(gap: CertificateLayoutGap): string {
   switch (gap.gap) {
     case 'no_results_table':
-      return t`O método não declara a fórmula da incerteza expandida sobre uma tabela de pontos, então não há tabela de resultados a montar.`
+      return t`O método não declara qual saída é a incerteza expandida de uma tabela de pontos (uma fórmula com esse papel, ou um modelo de medição que relata o resultado), então não há tabela de resultados a montar.`
     case 'ambiguous_formulas': {
       const columns = formatList(gap.columns)
       return t`O método declara mais de uma fórmula para a mesma coluna (${columns}). Reexecute a calibração para congelar o método atualizado.`
@@ -30,6 +44,17 @@ function layoutGapText(gap: CertificateLayoutGap): string {
       return t`As datas de calibração ou de emissão são inválidas.`
     case 'coverage_unrecorded':
       return t`O cálculo não registrou a abrangência da incerteza: nem a probabilidade de abrangência nem um fator de abrangência fixo. Declare a abrangência no método e reexecute a calibração.`
+    case 'result_role_undeclared': {
+      const role = certificateRoleText(gap.role)
+      const table = gap.tableKey
+      return t`O método não declara qual saída da tabela ${table} é ${role}, que o certificado precisa para declarar a incerteza com verdade. Declare o papel no método, publique-o e reexecute a calibração.`
+    }
+    case 'result_role_uncomputed': {
+      const role = certificateRoleText(gap.role)
+      const table = gap.tableKey
+      const point = gap.row + 1
+      return t`O cálculo não registrou ${role} para o ponto ${point} da tabela ${table}. Complete as leituras desse ponto e reexecute a calibração.`
+    }
   }
 }
 

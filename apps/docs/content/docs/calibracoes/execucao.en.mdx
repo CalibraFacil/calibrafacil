@@ -119,13 +119,18 @@ the other way round: the comma is decimal and the point groups thousands.
 
 When a text can be read two ways, it is **refused**, never guessed. In English, `100,000` can be a
 hundred (with a decimal comma) or a hundred thousand (with a thousands comma): the field gets a red
-border, the value does not enter the calculation and, when you hover over the field, the
-explanation appears with the two possible readings. When you paste values from a spreadsheet, the
-same refusal appears at once, as a notice, and nothing is pasted:
+border, the value does not enter the calculation and, right below the field, the explanation
+appears with the two possible readings, each on a button (**100.000** and **100000**): one tap
+picks the reading and the value enters the calculation. The explanation stays visible while the
+text is in the field, on a tablet too, and a screen reader announces it as the field's description.
+The same holds for every number field of the execution (readings, standards, environmental
+conditions) and for the numbers of the method builder. When you paste values from a spreadsheet,
+the same refusal appears at once, as a notice, and nothing is pasted:
 
 ![The bench with the indication 100,000 refused (red border), the point result waiting for readings and the notice: Value not read in column "Indication in the error test (I)": “100,000” is ambiguous: did you mean 100.000 or 100000? Use a point (.) as the decimal separator.](./execucao-numero-ambiguo.en.webp)
 
-Fix it by writing the number unambiguously (`100.000` or `100000`). What you type is shown as
+Fix it by tapping one of the readings, or by writing the number unambiguously (`100.000` or
+`100000`). What you type is shown as
 typed: the system neither adds nor drops digits, and the value kept is the exact decimal written
 (`100.0006` is 100.0006, not a nearby binary number). Environment readings (temperature, humidity,
 pressure) follow the same rules.
@@ -136,7 +141,11 @@ As you fill in the readings, the engine calculates the current point in the brow
 the method and the standards you chose. The **Point result** panel on the right shows the main
 result, $U$ and $k$, the **Acceptance criteria** (**Met**, **Not met**, **Warning**, **Pending**),
 the verdict of the method's decision rule and **View uncertainty budget**. The **Results** line at
-the end of the page lists each of the method's formulas with its value:
+the end of the page lists each of the method's formulas with its value. A measurement model appears
+the same way: its result, the expanded uncertainty, the coverage factor, the effective degrees of
+freedom and the combined uncertainty are lines of **Results** (one per point when the model is per
+row), the point panel shows the result with $U$, $k$ and $\nu_{\text{eff}}$, and the engine's
+remarks on the model (for example, the second-order assessment's) appear with the result:
 
 ![The bench with the 100 g point filled in and, on the right, the point result: +0.0007 g, U = 0.0018 g, k = 2.00, indication error; at the end, the Results line with 17 formulas and the Local preview mark](./execucao-resultados.en.webp)
 

@@ -84,6 +84,21 @@ function job(lab: Partial<CertificateJobData["lab"]> = {}): CertificateJobData {
             group: "calibration_result",
           },
         },
+        {
+          outputKey: "k",
+          expression: "2",
+          scope: { kind: "table_row", tableKey: "pontos" },
+          reporting: { role: "coverage_factor", group: "uncertainty_budget" },
+        },
+        {
+          outputKey: "veff",
+          expression: "x",
+          scope: { kind: "table_row", tableKey: "pontos" },
+          reporting: {
+            role: "effective_degrees_of_freedom",
+            group: "uncertainty_budget",
+          },
+        },
       ],
     },
     standardsSnapshot: [
@@ -102,7 +117,13 @@ function job(lab: Partial<CertificateJobData["lab"]> = {}): CertificateJobData {
       },
     ],
     data: { pontos: [{ carga_nominal: "500" }] },
-    results: { erro: ["-0.52"], u: ["0.12"], ...recordedExecution() },
+    results: {
+      erro: ["-0.52"],
+      u: ["0.12"],
+      k: ["2"],
+      veff: ["Infinity"],
+      ...recordedExecution(),
+    },
   };
 }
 

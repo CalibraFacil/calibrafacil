@@ -135,6 +135,7 @@ function balanceExample(locale) {
         expression: "I - (m_A + m_B) + dI",
         outputUnit: "g",
         coverageProbability: "0.9545",
+        reporting: { includeInCertificate: true, role: "primary_result" },
         quantities: [
           {
             symbol: "I",
@@ -810,21 +811,7 @@ const CERTIFICATE_PARTIES = {
 };
 
 function withCoverage(product, coverage) {
-  if (coverage.kind === "probability") {
-    return {
-      ...product,
-      coverage,
-      formulas: product.formulas.map((formula) =>
-        formula.outputKey === "fator_k"
-          ? {
-              ...formula,
-              expression:
-                "student_t_inverse_2t(1 - coverage_probability, veff)",
-            }
-          : formula,
-      ),
-    };
-  }
+  if (coverage.kind === "probability") return { ...product, coverage };
   return {
     ...product,
     coverage,

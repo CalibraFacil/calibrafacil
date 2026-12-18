@@ -25,7 +25,8 @@ de uma balança medido com dois pesos do mesmo jogo.
 | **Chave**               | O nome do modelo no método. Só os critérios de aceitação podem ler o resultado de um modelo, por esta chave |
 | **Rótulo**              | O nome do modelo para as pessoas                                                                            |
 | **Abrangência**         | **Probabilidade de abrangência** (um modelo novo vem com 0,9545) ou **Fator de abrangência fixo** (vem com 2) |
-| **Escopo**              | `scalar`: um cálculo para a calibração; `table_row`: um cálculo por ponto da **Tabela** escolhida          |
+| **Escopo**              | **Uma vez por calibração**, ou **Uma vez por linha de uma tabela**: um cálculo por ponto da **Tabela** escolhida |
+| **O resultado do modelo é** | **Resultado principal (erro)**, **Valor medido** ou **Não relatado**: o papel do resultado no certificado e na bancada (veja [Fórmulas](./formulas.mdx)); com **Fase**, de que fase da tabela ele é |
 | **Mensurando**          | O símbolo do resultado ($E$, $V_0$)                                                                         |
 | **Expressão do modelo** | $f(X_1, \ldots, X_N)$, na linguagem das [fórmulas](./formulas.mdx#a-linguagem)                              |
 

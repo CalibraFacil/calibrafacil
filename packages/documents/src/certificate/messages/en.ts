@@ -72,6 +72,7 @@ export const en: CertificateMessages = {
   columnReferenceValue: "Conventional value",
   columnIndication: "Indication",
   columnError: "Error",
+  columnMeasuredValue: "Measured value",
   pointFallback: "Point {n}",
 
   sectionRepeatability: "Repeatability",
@@ -92,20 +93,16 @@ export const en: CertificateMessages = {
     "a coverage probability of approximately {percent} %",
   coverageProbabilityPerPoint:
     "a coverage probability recorded for each point in the calculation",
-  coverageNoFactor:
-    "The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the combined standard uncertainty by the coverage factor k, stated for each point in the results table, corresponding to {probability}.",
   coveragePerPointStudent:
     "The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the combined standard uncertainty by the coverage factor k, stated for each point in the results table, which for a t-distribution with the effective degrees of freedom ν(eff) stated in the results table corresponds to {probability}.",
   coveragePerPointNormal:
     "The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the combined standard uncertainty by the coverage factor k, stated for each point in the results table, which corresponds to {probability}.",
-  coverageNormal:
-    "The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the combined standard uncertainty by the coverage factor k = {k}, which for a normal distribution corresponds to {probability}.",
-  coverageStudent:
-    "The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the combined standard uncertainty by the coverage factor k = {k}, which for a t-distribution corresponds to {probability}.",
   coverageInfiniteDof:
     "The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the combined standard uncertainty by the coverage factor k = {k}, with ν(eff) = ∞ effective degrees of freedom, which for a normal distribution corresponds to {probability}.",
   coverageStudentDof:
     "The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the combined standard uncertainty by the coverage factor k = {k}, which for a t-distribution with ν(eff) = {dof} effective degrees of freedom corresponds to {probability}.",
+  coverageStudentDofAbove:
+    "The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the combined standard uncertainty by the coverage factor k = {k}, which for a t-distribution with more than {cap} effective degrees of freedom (ν(eff) > {cap}) corresponds to {probability}.",
   coverageStudentPerPointDof:
     "The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the combined standard uncertainty by the coverage factor k = {k}, which for a t-distribution with the effective degrees of freedom ν(eff) stated for each point in the results table corresponds to {probability}.",
   coverageFactorStated:

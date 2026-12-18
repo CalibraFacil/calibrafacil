@@ -40,6 +40,8 @@ export type MethodEvaluation = {
 
 type Expected = MethodPreviewScenario["expected"];
 
+const INFINITE_FIGURE = "Infinity";
+
 function rowOutcomes(
   evaluation: PlanEvaluation,
   outcomes: ReadonlyMap<string, StepOutcome>,
@@ -215,6 +217,18 @@ export function evaluateCompiledMethod(
         `${path}.expandedUncertainty`,
         diagnostics,
       );
+      validateExpected(
+        results.map((result) => result.coverageFactor),
+        expectedModel?.coverageFactor,
+        `${path}.coverageFactor`,
+        diagnostics,
+      );
+      validateExpected(
+        results.map((result) => result.effectiveDegreesOfFreedom),
+        expectedModel?.effectiveDegreesOfFreedom,
+        `${path}.effectiveDegreesOfFreedom`,
+        diagnostics,
+      );
       continue;
     }
     const [result] = results;
@@ -237,6 +251,18 @@ export function evaluateCompiledMethod(
       result.expandedUncertainty,
       expectedModel?.expandedUncertainty,
       `${path}.expandedUncertainty`,
+      diagnostics,
+    );
+    validateExpected(
+      result.coverageFactor,
+      expectedModel?.coverageFactor,
+      `${path}.coverageFactor`,
+      diagnostics,
+    );
+    validateExpected(
+      result.effectiveDegreesOfFreedom,
+      expectedModel?.effectiveDegreesOfFreedom,
+      `${path}.effectiveDegreesOfFreedom`,
       diagnostics,
     );
   }
@@ -330,7 +356,7 @@ export function runMethodPreview(
 }
 
 function validateExpected(
-  actual: FormulaOutput,
+  actual: string | readonly string[],
   expected: ExpectedFigure | undefined,
   path: string,
   diagnostics: MethodDiagnostic[],
@@ -360,6 +386,19 @@ function validateExpected(
     actual.forEach((item, index) => {
       validateExpected(item, expected[index], `${path}.${index}`, diagnostics);
     });
+    return;
+  }
+  if (actual === INFINITE_FIGURE || expected === INFINITE_FIGURE) {
+    if (actual !== expected) {
+      diagnostics.push(
+        errorDiagnostic(
+          "PREVIEW_EXPECTED_VALUE_MISMATCH",
+          `Preview expected ${String(expected)} but got ${actual}`,
+          path,
+          { expected: String(expected), actual },
+        ),
+      );
+    }
     return;
   }
   const figure = writtenFigureOf(expected);

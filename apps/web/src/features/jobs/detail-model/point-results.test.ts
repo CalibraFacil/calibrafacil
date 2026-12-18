@@ -4,6 +4,7 @@ const F = '\u00a0'
 const P = '\u00a0'
 
 import { alignColumnDecimals, buildPointResults } from './point-results'
+import { recordResults } from './reported-results'
 import type { AdjustmentSummaryRow, ReviewMethodField } from './types'
 
 const NAWI_TABLE: ReviewMethodField = {
@@ -16,8 +17,15 @@ const NAWI_TABLE: ReviewMethodField = {
       label: 'Massa convencional (m_ref)',
       type: 'number',
       unit: 'g',
+      quantityKind: 'reference',
     },
-    { key: 'indicacao', label: 'Indicação (I)', type: 'number', unit: 'g' },
+    {
+      key: 'indicacao',
+      label: 'Indicação (I)',
+      type: 'number',
+      unit: 'g',
+      quantityKind: 'indication',
+    },
     { key: 'k_referencia', label: 'Fator k do padrão', type: 'number' },
     {
       key: 'rep_1',
@@ -28,10 +36,29 @@ const NAWI_TABLE: ReviewMethodField = {
   ],
 }
 
+const ROW = { kind: 'table_row', tableKey: 'pontos_pesagem' }
+
 const FORMULAS = [
-  { outputKey: 'erro', label: 'Erro de indicação (E)', unit: 'g' },
-  { outputKey: 'fator_k', label: 'Fator de abrangência (k)' },
-  { outputKey: 'u_expandida', label: 'Incerteza expandida (U)', unit: 'g' },
+  {
+    outputKey: 'erro',
+    label: 'Erro de indicação (E)',
+    unit: 'g',
+    scope: ROW,
+    reporting: { role: 'primary_result' },
+  },
+  {
+    outputKey: 'fator_k',
+    label: 'Fator de abrangência (k)',
+    scope: ROW,
+    reporting: { role: 'coverage_factor' },
+  },
+  {
+    outputKey: 'u_expandida',
+    label: 'Incerteza expandida (U)',
+    unit: 'g',
+    scope: ROW,
+    reporting: { role: 'expanded_uncertainty' },
+  },
 ]
 
 const unit = (value?: string | null) => value ?? undefined
@@ -40,21 +67,23 @@ describe('results per point', () => {
   it('joins the method point table with the per-point error, U and k (the NAWI record)', () => {
     const table = buildPointResults({
       dataFields: [NAWI_TABLE],
-      formulas: FORMULAS,
       displayData: {
         pontos_pesagem: [
           { m_ref: 4.9999994, indicacao: 5, k_referencia: 2, rep_1: 5 },
           { m_ref: 20.0000024, indicacao: 19.9998, k_referencia: 2, rep_1: 20 },
         ],
       },
-      displayResults: {
-        erro: ['0.0000006', '-0.0002024'],
-        u_expandida: [
-          '0.00016009460252570937786577932916128',
-          '0.00037815334871699378603867420747816',
-        ],
-        fator_k: ['2.0739991918786496', '2.001968206236136'],
-      },
+      record: recordResults(
+        { formulas: FORMULAS },
+        {
+          erro: ['0.0000006', '-0.0002024'],
+          u_expandida: [
+            '0.00016009460252570937786577932916128',
+            '0.00037815334871699378603867420747816',
+          ],
+          fator_k: ['2.0739991918786496', '2.001968206236136'],
+        },
+      ),
       displayUnitFor: unit,
       adjustmentRows: [],
       pointDecisions: [],
@@ -62,7 +91,6 @@ describe('results per point', () => {
 
     expect(table?.columns.map((column) => column.label)).toEqual([
       'Ponto',
-      'Massa de referência',
       'Indicação',
       'Erro E',
       'Incerteza U',
@@ -72,7 +100,6 @@ describe('results per point', () => {
     expect(table?.rows.map((row) => row.cells)).toEqual([
       {
         point: '5,00000 g',
-        reference: '5,00000',
         indication: `5${P}${F.repeat(4)}`,
         error: '0,00000',
         uncertainty: '0,00016',
@@ -80,7 +107,6 @@ describe('results per point', () => {
       },
       {
         point: '20,00000 g',
-        reference: '20,00000',
         indication: '19,9998',
         error: '-0,00020',
         uncertainty: '0,00038',
@@ -106,7 +132,6 @@ describe('results per point', () => {
           ],
         },
       ],
-      formulas: FORMULAS,
       displayData: {
         pontos_pesagem: [
           [9.9999988, 10],
@@ -120,23 +145,26 @@ describe('results per point', () => {
           resolucao: 0.0001,
         })),
       },
-      displayResults: {
-        erro: ['0.0000012', '-0.0001', '0.000094', '-0.000088', '0'],
-        u_expandida: [
-          '0.00021904478702420659382647509658668',
-          '0.0003960752062536134505993060390588',
-          '0.0008998411255682143432143727134544',
-          '0.00179121767406300581366094100868925',
-          '0.0035663758769325443184783357705084',
-        ],
-        fator_k: [
-          '2.018280349205883',
-          '2.010428854013973',
-          '2.000063463197792',
-          '2.0000111869354855',
-          '2.0000026911604296',
-        ],
-      },
+      record: recordResults(
+        { formulas: FORMULAS },
+        {
+          erro: ['0.0000012', '-0.0001', '0.000094', '-0.000088', '0'],
+          u_expandida: [
+            '0.00021904478702420659382647509658668',
+            '0.0003960752062536134505993060390588',
+            '0.0008998411255682143432143727134544',
+            '0.00179121767406300581366094100868925',
+            '0.0035663758769325443184783357705084',
+          ],
+          fator_k: [
+            '2.018280349205883',
+            '2.010428854013973',
+            '2.000063463197792',
+            '2.0000111869354855',
+            '2.0000026911604296',
+          ],
+        },
+      ),
       displayUnitFor: unit,
       adjustmentRows: [],
       pointDecisions: [],
@@ -163,13 +191,6 @@ describe('results per point', () => {
       '+0,00009',
       '-0,0001',
       '0,0000',
-    ])
-    expect(cells('reference')).toEqual([
-      '10,00000',
-      '20,00000',
-      '50,00001',
-      '100,0000',
-      '200,0000',
     ])
     expect(cells('k')).toEqual(['2,02', '2,01', '2,00', '2,00', '2,00'])
     expect(cells('point')).toEqual([
@@ -198,18 +219,20 @@ describe('results per point', () => {
           ],
         },
       ],
-      formulas: FORMULAS,
       displayData: {
         pontos_pesagem: [
           { m_ref: 19.9999976, indicacao: 20.001, resolucao: 0.001 },
           { m_ref: 100.000012, indicacao: 100, resolucao: 0.001 },
         ],
       },
-      displayResults: {
-        erro: ['0.001', '0'],
-        u_expandida: ['0.0014', '0.0026'],
-        fator_k: ['2.18', '2.07'],
-      },
+      record: recordResults(
+        { formulas: FORMULAS },
+        {
+          erro: ['0.001', '0'],
+          u_expandida: ['0.0014', '0.0026'],
+          fator_k: ['2.18', '2.07'],
+        },
+      ),
       displayUnitFor: unit,
       adjustmentRows: [],
       pointDecisions: [],
@@ -223,27 +246,29 @@ describe('results per point', () => {
   it('keeps the engine digits of a row without U: no zero is padded', () => {
     const table = buildPointResults({
       dataFields: [NAWI_TABLE],
-      formulas: [FORMULAS[0] ?? { outputKey: 'erro' }],
       displayData: {
         pontos_pesagem: [{ m_ref: 4.9999994, indicacao: 5 }],
       },
-      displayResults: { erro: ['0.0000006'] },
+      record: recordResults(
+        { formulas: [FORMULAS[0] ?? { outputKey: 'erro' }] },
+        { erro: ['0.0000006'] },
+      ),
       displayUnitFor: unit,
       adjustmentRows: [],
       pointDecisions: [],
     })
     expect(table?.rows[0]?.cells).toMatchObject({
-      reference: '4,999999',
+      point: '4,999999 g',
       indication: '5',
       error: '+0,0000006',
     })
   })
 
-  it('never takes a coverage factor or an uncertainty column for the reference', () => {
+  it('labels the point by a declared column only, never by a column name', () => {
     const table = buildPointResults({
       dataFields: [
         {
-          key: 'pontos',
+          key: 'pontos_pesagem',
           label: 'Pontos',
           type: 'table',
           columns: [
@@ -257,9 +282,8 @@ describe('results per point', () => {
           ],
         },
       ],
-      formulas: FORMULAS,
-      displayData: { pontos: [{ k_referencia: 2, valor_lido: 1.5 }] },
-      displayResults: { u_expandida: ['0.01'] },
+      displayData: { pontos_pesagem: [{ k_referencia: 2, valor_lido: 1.5 }] },
+      record: recordResults({ formulas: FORMULAS }, { u_expandida: ['0.01'] }),
       displayUnitFor: unit,
       adjustmentRows: [],
       pointDecisions: [],
@@ -274,7 +298,6 @@ describe('results per point', () => {
   it('is null when the method stores no per-point results, or no table matches their count', () => {
     const base = {
       dataFields: [NAWI_TABLE],
-      formulas: FORMULAS,
       displayUnitFor: unit,
       adjustmentRows: [],
       pointDecisions: [],
@@ -283,14 +306,17 @@ describe('results per point', () => {
       buildPointResults({
         ...base,
         displayData: { pontos_pesagem: [{ m_ref: 1 }] },
-        displayResults: { media: 1 },
+        record: recordResults({ formulas: FORMULAS }, { media: 1 }),
       }),
     ).toBeNull()
     expect(
       buildPointResults({
         ...base,
         displayData: { pontos_pesagem: [{ m_ref: 1 }] },
-        displayResults: { u_expandida: ['0.1', '0.2'] },
+        record: recordResults(
+          { formulas: FORMULAS },
+          { u_expandida: ['0.1', '0.2'] },
+        ),
       }),
     ).toBeNull()
   })
@@ -312,9 +338,8 @@ describe('results per point', () => {
     ]
     const table = buildPointResults({
       dataFields: [],
-      formulas: [],
       displayData: {},
-      displayResults: {},
+      record: recordResults({ formulas: [] }, {}),
       displayUnitFor: unit,
       adjustmentRows: rows,
       pointDecisions: [{ key: '0', tone: 'ok', label: 'Conforme' }],
@@ -421,7 +446,6 @@ describe('decimals down a column (table spec T3)', () => {
   it('every cell of a numeric column of a built table has the same places', () => {
     const table = buildPointResults({
       dataFields: [NAWI_TABLE],
-      formulas: FORMULAS,
       displayData: {
         pontos_pesagem: [
           { m_ref: 1, indicacao: 1, k_referencia: 2, rep_1: 1 },
@@ -429,17 +453,20 @@ describe('decimals down a column (table spec T3)', () => {
           { m_ref: 5, indicacao: 5, k_referencia: 2, rep_1: 5 },
         ],
       },
-      displayResults: {
-        erro: ['0', '-0.0001', '0'],
-        u_expandida: ['0.00016', '0.000160', '0.00021'],
-        fator_k: ['2', '2', '2'],
-      },
+      record: recordResults(
+        { formulas: FORMULAS },
+        {
+          erro: ['0', '-0.0001', '0'],
+          u_expandida: ['0.00016', '0.000160', '0.00021'],
+          fator_k: ['2', '2', '2'],
+        },
+      ),
       displayUnitFor: unit,
       adjustmentRows: [],
       pointDecisions: [],
     })
     const width = (cell: string) => cell.replace(/^[^,\u00a0]*/, '').length
-    for (const key of ['reference', 'indication', 'error', 'uncertainty']) {
+    for (const key of ['indication', 'error', 'uncertainty']) {
       const widths = new Set(
         table?.rows.map((row) => width(row.cells[key] ?? '')),
       )

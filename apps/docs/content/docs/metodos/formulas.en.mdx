@@ -15,17 +15,39 @@ section (**Add formula**) and are compiled and evaluated by the math engine,
 | :----------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
 | **Output**                     | The result's key, used by other formulas and by the criteria. Same rules as a field key                                             |
 | **Label**                      | The result's name in the specification and on the record                                                                            |
-| Unit                           | The result's unit, checked by the dimensional check (labelled **Branch** in the English interface)                                  |
-| **Scope**                      | `scalar` (one value for the calibration) or `table_row` (one value per point of the chosen **Table**)                               |
-| **Expression**                 | The calculation                                                                                                                     |
-| **Include on the certificate** | Whether the result appears on the certificate; with it come **Group on the certificate**, **Role** and **Phase on the certificate** |
+| **Unit**                       | The result's unit, checked by the dimensional check                                                                                 |
+| **Scope**                      | **Once per calibration** or **Once per row of a table** (one value per point of the chosen **Table**) |
+| **Expression**                 | The calculation                                                                                         |
+| **Role**, **Group**, **Phase** | What the number is, which block it appears in and which phase (before or after adjustment) it is of    |
+| **Include on the certificate** | Whether the result appears on the certificate                                                           |
 
-The **Group on the certificate** is `calibration_result`, `uncertainty_budget` or
-`raw_calculation`. The **Role** says what the number is: `primary_result` (the main result, for
-example the error), `expanded_uncertainty`, `coverage_factor`, `conformity_margin`,
-`conformity_verdict`, `uncertainty_component` or `auxiliary`. The **Phase on the certificate**
-is **Before adjustment**, **After adjustment** or **No phase (single table)**. The role is what
-lets the certificate and the record write each number by the right rule (see
+The **Role** declares what the number is, and it is by the role, never by the output's name or
+the shape of the formula, that the certificate, the record, the customer portal and the bench know
+which number is which:
+
+| Role                                          | The number                                                               |
+| :-------------------------------------------- | :----------------------------------------------------------------------- |
+| **Main result (error)**                       | Each point's result, for example the indication error                    |
+| **Measured value**                            | The measurand's value when the result is not an error (a volume)         |
+| **Mean indication**                           | The mean of the instrument's readings                                    |
+| **Reference value**                           | The point's conventional value                                           |
+| **Expanded uncertainty (U)**                  | The uncertainty the certificate reports                                  |
+| **Combined standard uncertainty (u_c)**       | The uncertainty before it is multiplied by k                             |
+| **Coverage factor (k)**                       | The k that multiplies u_c                                                |
+| **Effective degrees of freedom (ν_eff)**      | The degrees of freedom k was computed with                               |
+| **Conformity margin**, **Conformity verdict** | The point's conformity decision                                          |
+| **Uncertainty component**, **Auxiliary**      | Budget figures and intermediate calculations, with no role in the result |
+
+The compiler checks the declarations: each role has a single output per result row (per table and
+phase); an expanded uncertainty needs the result's value in the same row; when the method states a
+coverage probability, the row also declares the coverage factor and the effective degrees of
+freedom; the formula declared as the coverage factor is the only one that computes the t quantile,
+and the quantile is computed with the declared degrees of freedom. Each rule has its diagnostic
+(see [Diagnostics](./diagnosticos.mdx#the-roles-of-the-results)). A measurement model declares
+the role of its result (**The model's result is**); the engine returns with it the expanded
+uncertainty, the combined uncertainty, k and ν_eff, which the certificate uses directly.
+
+The role also says how each number is written (see
 [Rounding the results](../incerteza/motor-matematico.mdx#rounding-the-results)).
 
 ## The language

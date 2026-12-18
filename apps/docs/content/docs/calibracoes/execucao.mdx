@@ -120,13 +120,18 @@ decimal. Em inglês é o contrário: o ponto é decimal e a vírgula agrupa milh
 
 Quando um texto pode ser lido de dois jeitos, ele é **recusado**, nunca adivinhado. Em português,
 `100.000` pode ser cem (com o ponto decimal) ou cem mil (com o ponto de milhar): o campo fica com a
-borda vermelha, o valor não entra no cálculo e, ao passar o ponteiro sobre o campo, aparece a
-explicação com as duas leituras possíveis. Ao colar valores de uma planilha, a mesma recusa aparece
-na hora, como aviso, e nada é colado:
+borda vermelha, o valor não entra no cálculo e, logo abaixo do campo, aparece a explicação com as
+duas leituras possíveis, cada uma num botão (**100,000** e **100000**): um toque escolhe a leitura
+e o valor entra no cálculo. A explicação fica visível enquanto o texto estiver no campo, também num
+tablet, e é anunciada pelo leitor de tela como a descrição do campo. O mesmo vale para todos os
+campos de número da execução (leituras, padrões, condições ambientais) e para os números do
+construtor de métodos. Ao colar valores de uma planilha, a mesma recusa aparece na hora, como aviso,
+e nada é colado:
 
 ![A bancada com a indicação 100.000 recusada (borda vermelha), o resultado do ponto aguardando as leituras e o aviso: Valor não lido na coluna "Indicação no ensaio de erro (I)": “100.000” é ambíguo: quis dizer 100,000 ou 100000? Use a vírgula como separador decimal.](./execucao-numero-ambiguo.webp)
 
-Corrija escrevendo o número sem ambiguidade (`100,000` ou `100000`). O que você digita aparece
+Corrija tocando numa das leituras, ou escrevendo o número sem ambiguidade (`100,000` ou
+`100000`). O que você digita aparece
 como digitado: o sistema não acrescenta nem tira algarismos, e o valor guardado é o decimal exato
 escrito (`100,0006` é 100,0006, não um número binário próximo). As leituras de ambiente
 (temperatura, umidade, pressão) seguem as mesmas regras.
@@ -137,7 +142,11 @@ escrito (`100,0006` é 100,0006, não um número binário próximo). As leituras
 padrões escolhidos. O painel **Resultado do ponto**, à direita, mostra o resultado principal, $U$
 e $k$, os **Critérios de aceitação** (**Atendido**, **Não atendido**, **Aviso**, **Aguardando**), o
 veredito da regra de decisão do método e **Ver orçamento de incerteza**. A linha **Resultados**, no
-fim da página, lista cada fórmula do método com o seu valor:
+fim da página, lista cada fórmula do método com o seu valor. Um modelo de medição aparece da mesma
+forma: o seu resultado, a incerteza expandida, o fator de abrangência, os graus de liberdade
+efetivos e a incerteza combinada são linhas de **Resultados** (uma por ponto quando o modelo é por
+linha), o painel do ponto mostra o resultado com $U$, $k$ e $\nu_{\text{eff}}$, e as observações
+do motor sobre o modelo (por exemplo, a da avaliação de segunda ordem) aparecem junto do resultado:
 
 ![A bancada com o ponto de 100 g preenchido e, à direita, o resultado do ponto: +0,0007 g, U = 0,0018 g, k = 2,00, erro de indicação; no fim, a linha Resultados com 17 fórmulas e a marca Prévia local](./execucao-resultados.webp)
 

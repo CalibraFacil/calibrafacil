@@ -23,6 +23,7 @@ export {
   type CalculationCriterion,
   type ExecutionResultsSource,
 } from './formulas'
+export { modelKeyOf } from './model-results'
 export {
   getOfficialCompiledExecution,
   readCompiledMethodSnapshot,

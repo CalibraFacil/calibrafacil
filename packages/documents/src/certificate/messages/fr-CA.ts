@@ -72,6 +72,7 @@ export const frCA: CertificateMessages = {
   columnReferenceValue: "Valeur conventionnelle",
   columnIndication: "Indication",
   columnError: "Erreur",
+  columnMeasuredValue: "Valeur mesurée",
   pointFallback: "Point {n}",
 
   sectionRepeatability: "Répétabilité",
@@ -92,20 +93,16 @@ export const frCA: CertificateMessages = {
     "une probabilité de couverture d'environ {percent} %",
   coverageProbabilityPerPoint:
     "une probabilité de couverture enregistrée pour chaque point dans le calcul",
-  coverageNoFactor:
-    "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k, indiqué pour chaque point dans le tableau des résultats, ce qui correspond à {probability}.",
   coveragePerPointStudent:
     "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k, indiqué pour chaque point dans le tableau des résultats, qui, pour une loi de Student avec les degrés de liberté effectifs ν(eff) indiqués dans le tableau des résultats, correspond à {probability}.",
   coveragePerPointNormal:
     "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k, indiqué pour chaque point dans le tableau des résultats, qui correspond à {probability}.",
-  coverageNormal:
-    "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k = {k}, qui, pour une loi normale, correspond à {probability}.",
-  coverageStudent:
-    "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k = {k}, qui, pour une loi de Student, correspond à {probability}.",
   coverageInfiniteDof:
     "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k = {k}, avec ν(eff) = ∞ degrés de liberté effectifs, qui, pour une loi normale, correspond à {probability}.",
   coverageStudentDof:
     "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k = {k}, qui, pour une loi de Student à ν(eff) = {dof} degrés de liberté effectifs, correspond à {probability}.",
+  coverageStudentDofAbove:
+    "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k = {k}, qui, pour une loi de Student à plus de {cap} degrés de liberté effectifs (ν(eff) > {cap}), correspond à {probability}.",
   coverageStudentPerPointDof:
     "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k = {k}, qui, pour une loi de Student avec les degrés de liberté effectifs ν(eff) indiqués pour chaque point dans le tableau des résultats, correspond à {probability}.",
   coverageFactorStated:

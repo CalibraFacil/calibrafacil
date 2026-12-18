@@ -9,6 +9,7 @@ import {
   type MethodDiagnosticCode,
 } from '@calibra-facil/method-definition'
 
+import { reportingRoleLabel } from '@/features/methods/reporting-roles'
 import {
   engineErrorText,
   isEngineErrorDetail,
@@ -105,6 +106,29 @@ function codeText(
       return t`O método calcula uma incerteza expandida, mas não declara a abrangência: escolha uma probabilidade de abrangência ou um fator de abrangência fixo.`
     case 'METHOD_COVERAGE_NOT_READ':
       return t`As fórmulas não leem a abrangência declarada: use student_t_inverse_2t(1 - coverage_probability, ν), ou coverage_factor quando o fator é fixo.`
+    case 'REPORTING_ROLE_DUPLICATED': {
+      const role = reportingRoleLabel(detailText(diagnostic, 'role'))
+      const first = `“${detailText(diagnostic, 'first')}”`
+      const second = `“${detailText(diagnostic, 'second')}”`
+      return t`${first} e ${second} declaram o mesmo papel (${role}) para a mesma linha de resultado; cada papel tem uma só saída por linha.`
+    }
+    case 'REPORTING_EXPANDED_UNCERTAINTY_MISSING': {
+      const role = reportingRoleLabel(detailText(diagnostic, 'role'))
+      return t`${field} declara o papel ${role}, mas a linha de resultado dele não declara a incerteza expandida.`
+    }
+    case 'REPORTING_RESULT_VALUE_MISSING':
+      return t`${field} é a incerteza expandida de uma linha de resultado que não declara o valor: marque a saída do resultado como resultado principal, valor medido ou indicação média.`
+    case 'REPORTING_COVERAGE_FACTOR_MISSING':
+      return t`O método declara uma probabilidade de abrangência, mas a linha de resultado de ${field} não declara qual saída é o fator de abrangência k.`
+    case 'REPORTING_DEGREES_OF_FREEDOM_MISSING':
+      return t`O fator de abrangência ${field} só corresponde à probabilidade declarada para os seus graus de liberdade: declare a saída que os calcula como graus de liberdade efetivos.`
+    case 'REPORTING_T_QUANTILE_NOT_DECLARED_DEGREES_OF_FREEDOM': {
+      const declared = `“${detailText(diagnostic, 'declared')}”`
+      const written = `“${detailText(diagnostic, 'written')}”`
+      return t`${field} calcula o quantil t com ${written} graus de liberdade, mas a linha declara ${declared} como os graus de liberdade efetivos.`
+    }
+    case 'REPORTING_T_QUANTILE_OUTSIDE_COVERAGE_FACTOR':
+      return t`${field} calcula um quantil t, mas não está declarada como o fator de abrangência da sua linha de resultado.`
     case 'PREVIEW_REQUIRED':
     case 'POSITIVE_PREVIEW_REQUIRED':
       return t`Para publicar, o método precisa de ao menos um cenário de prévia que passe.`

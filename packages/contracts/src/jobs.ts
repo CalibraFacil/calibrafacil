@@ -7,6 +7,8 @@ import {
   ENVIRONMENT_FIELDS,
   FORMULA_REPORTING_GROUPS,
   FORMULA_REPORTING_ROLES,
+  MEASUREMENT_MODEL_REPORTING_ROLES,
+  REPORTING_PHASES,
   MASS_COMPOSITION_OPTION_SOURCES,
   MASS_COMPOSITION_QUANTITY_MODES,
   MASS_COMPOSITION_UNCERTAINTY_MODES,
@@ -207,6 +209,23 @@ const formulaReportingSchema = z.object({
   includeInCertificate: z.boolean().optional(),
   role: z.enum(FORMULA_REPORTING_ROLES).optional(),
   group: z.enum(FORMULA_REPORTING_GROUPS).optional(),
+  phase: z.enum(REPORTING_PHASES).optional(),
+});
+
+const measurementModelReportingSchema = z.object({
+  includeInCertificate: z.boolean().optional(),
+  role: z.enum(MEASUREMENT_MODEL_REPORTING_ROLES).optional(),
+  phase: z.enum(REPORTING_PHASES).optional(),
+});
+
+const compiledMeasurementModelSnapshotSchema = z.object({
+  key: z.string(),
+  label: z.string().optional(),
+  measurand: z.string().optional(),
+  scope: formulaScopeSchema.optional(),
+  outputUnit: z.string().optional(),
+  reporting: measurementModelReportingSchema.optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 const methodFormulaSchema = z.object({
@@ -258,7 +277,7 @@ export const compiledMethodSnapshotSchema = z.object({
       }),
     )
     .optional(),
-  measurementModels: z.array(z.unknown()).optional(),
+  measurementModels: z.array(compiledMeasurementModelSnapshotSchema).optional(),
 });
 export type CompiledMethodSnapshot = z.infer<
   typeof compiledMethodSnapshotSchema

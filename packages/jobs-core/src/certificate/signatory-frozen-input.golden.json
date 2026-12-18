@@ -110,6 +110,18 @@
             "role": "coverage_factor",
             "group": "uncertainty_budget"
           }
+        },
+        {
+          "outputKey": "veff",
+          "expression": "x",
+          "scope": {
+            "kind": "table_row",
+            "tableKey": "pontos"
+          },
+          "reporting": {
+            "role": "effective_degrees_of_freedom",
+            "group": "uncertainty_budget"
+          }
         }
       ]
     },
@@ -144,6 +156,7 @@
       "erro": ["-0.4", "-1.4"],
       "u": ["0.31", "0.42"],
       "k": ["2", "2"],
+      "veff": ["Infinity", "Infinity"],
       "__compiledExecution": {
         "engine": {
           "engineVersion": "1.0.0",

@@ -27,6 +27,21 @@ que o autor espera; resolva-o ou registre por que ele não se aplica.
 | `METHOD_COVERAGE_NOT_READ`   | As fórmulas não leem a abrangência declarada: use student_t_inverse_2t(1 - coverage_probability, ν), ou coverage_factor quando o fator é fixo. | Uma fórmula escreve a probabilidade como número (`student_t_inverse_2t(0.0455, veff)`), chama o quantil t com um fator fixo declarado, ou nenhuma fórmula lê `coverage_probability` / `coverage_factor`. Leia a declaração pelo nome, uma vez |
 | `METHOD_COVERAGE_NAME_TAKEN` | “coverage_probability” é o nome pelo qual as fórmulas leem a abrangência declarada; renomeie a chave que o usa.                        | Um campo, variável ou fórmula tem a chave `coverage_probability` ou `coverage_factor`. Renomeie-o                                                                  |
 
+## Os papéis dos resultados
+
+O compilador confere os papéis declarados (veja [Fórmulas](./formulas.mdx)), porque é por eles que
+o certificado escreve cada número:
+
+| Código                                                 | O que diz                                                                                                                         | O que fazer                                                                                                     |
+| :----------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
+| `REPORTING_ROLE_DUPLICATED`                            | “a” e “b” declaram o mesmo papel (…) para a mesma linha de resultado; cada papel tem uma só saída por linha.                      | Deixe o papel numa só saída; a outra vira **Componente de incerteza** ou **Auxiliar**                           |
+| `REPORTING_EXPANDED_UNCERTAINTY_MISSING`               | “x” declara o papel …, mas a linha de resultado dele não declara a incerteza expandida.                                           | Declare a incerteza expandida da mesma tabela e fase, ou tire o papel                                           |
+| `REPORTING_RESULT_VALUE_MISSING`                       | “x” é a incerteza expandida de uma linha de resultado que não declara o valor…                                                    | Marque o resultado como **Resultado principal (erro)**, **Valor medido** ou **Indicação média**                 |
+| `REPORTING_COVERAGE_FACTOR_MISSING`                    | O método declara uma probabilidade de abrangência, mas a linha de resultado de “x” não declara qual saída é o fator de abrangência k. | Dê o papel **Fator de abrangência (k)** à fórmula que calcula k                                                 |
+| `REPORTING_DEGREES_OF_FREEDOM_MISSING`                 | O fator de abrangência “x” só corresponde à probabilidade declarada para os seus graus de liberdade…                              | Dê o papel **Graus de liberdade efetivos (ν_eff)** à fórmula que os calcula                                      |
+| `REPORTING_T_QUANTILE_NOT_DECLARED_DEGREES_OF_FREEDOM` | “x” calcula o quantil t com “a” graus de liberdade, mas a linha declara “b” como os graus de liberdade efetivos.                   | O segundo argumento de `student_t_inverse_2t` é a saída declarada como ν_eff, pelo nome                         |
+| `REPORTING_T_QUANTILE_OUTSIDE_COVERAGE_FACTOR`         | “x” calcula um quantil t, mas não está declarada como o fator de abrangência da sua linha de resultado.                           | Calcule o quantil t só na fórmula do fator de abrangência                                                       |
+
 ## Fórmulas e critérios
 
 | Código                                                                                                         | O que diz                                                                                                         | O que fazer                                                                                                     |

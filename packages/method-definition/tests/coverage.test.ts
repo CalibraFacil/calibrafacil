@@ -18,7 +18,12 @@ const readings: MethodDraft["inputs"] = [
 ];
 
 const common: MethodFormula[] = [
-  { key: "m", label: "Média", expression: "(l1 + l2 + l3) / 3" },
+  {
+    key: "m",
+    label: "Média",
+    expression: "(l1 + l2 + l3) / 3",
+    reporting: { role: "mean_indication" },
+  },
   {
     key: "u_rep",
     label: "u repetibilidade",
@@ -44,7 +49,12 @@ function budget(
         label: "u combinada",
         expression: "sqrt(u_rep ^ 2 + u_res ^ 2 + u_ref ^ 2)",
       },
-      { key: "veff", label: "ν efetivo", expression: veff },
+      {
+        key: "veff",
+        label: "ν efetivo",
+        expression: veff,
+        reporting: { role: "effective_degrees_of_freedom" },
+      },
       {
         key: "k",
         label: "k",

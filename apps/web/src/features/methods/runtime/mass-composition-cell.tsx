@@ -1,7 +1,7 @@
 import { Trans } from '@lingui/react/macro'
 import { t } from '@lingui/core/macro'
 import { foldText } from '@calibra-facil/shared/text'
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useId, useMemo, useRef, useState } from 'react'
 import {
   ChevronDownIcon,
   MinusIcon,
@@ -38,8 +38,9 @@ import {
   multiplyDecimals,
   toExactDecimal,
 } from '@calibra-facil/shared/decimal'
-import { parseNumberInput } from '@calibra-facil/shared/number-input'
-import { numberFieldRefusal } from '@/lib/number-input'
+import { parseDecimalInput } from '@calibra-facil/shared/decimal'
+import { decimalFieldRefusalDetail } from '@/lib/number-input'
+import { NumberRefusalNotice } from '@/components/number-refusal-notice'
 
 import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
@@ -180,6 +181,7 @@ export function MassCompositionCell({
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [manualTarget, setManualTarget] = useState('')
+  const manualTargetNoticeId = useId()
   const [highlightedKey, setHighlightedKey] = useState<string | null>(null)
   const [expandedItemKey, setExpandedItemKey] = useState<string | null>(null)
   const [quantityDrafts, setQuantityDrafts] = useState<Record<string, string>>(
@@ -249,8 +251,10 @@ export function MassCompositionCell({
     )
   }, [sortedOptions, quickQuery])
 
-  const manualTargetValue = parseNumberInput(manualTarget)
-  const manualTargetRefusal = numberFieldRefusal(manualTarget)
+  const manualTargetText = parseDecimalInput(manualTarget)
+  const manualTargetValue =
+    manualTargetText === null ? null : Number(manualTargetText)
+  const manualTargetRefusal = decimalFieldRefusalDetail(manualTarget)
   const effectiveTarget =
     resolvedTarget != null
       ? resolvedTarget
@@ -523,13 +527,18 @@ export function MassCompositionCell({
                           }
                           placeholder="0"
                           aria-invalid={manualTargetRefusal ? true : undefined}
-                          title={manualTargetRefusal ?? undefined}
+                          aria-describedby={manualTargetNoticeId}
                           className="h-9 w-28"
                         />
                         <span className="text-xs text-muted-foreground">
                           {formatUnit}
                         </span>
                       </span>
+                      <NumberRefusalNotice
+                        id={manualTargetNoticeId}
+                        refusal={manualTargetRefusal}
+                        onUse={setManualTarget}
+                      />
                     </label>
                   )}
                 </div>

@@ -518,8 +518,75 @@ describe('MeasurementNumberCell in en', () => {
     expect(input.getAttribute('aria-invalid')).toBe('true')
     fireEvent.blur(input)
     expect(input.value).toBe('1,5')
-    expect(input.getAttribute('title')).toBe(
+    expect(refusalOf(input)?.textContent).toContain(
       '“1,5”: use o ponto como separador decimal e a vírgula só para milhares',
     )
+  })
+})
+
+function refusalOf(input: HTMLElement): HTMLElement | null {
+  const id = input.getAttribute('aria-describedby')
+  return id ? document.getElementById(id) : null
+}
+
+describe('an ambiguous number is refused in words the operator sees, with taps that settle it', () => {
+  function Host({ onCommit }: { onCommit: (value: unknown) => void }) {
+    const [value, setValue] = useState<unknown>(null)
+    return (
+      <MeasurementNumberCell
+        value={value}
+        onCommit={(next) => {
+          setValue(next)
+          onCommit(next)
+        }}
+        columnUnit="g"
+        displayUnit="g"
+        aria-label="Leitura 1"
+      />
+    )
+  }
+
+  function typeAmbiguous(onCommit = vi.fn()) {
+    render(<Host onCommit={onCommit} />)
+    const input = screen.getByRole('textbox', { name: 'Leitura 1' })
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: '1.000' } })
+    return { input, onCommit }
+  }
+
+  it('marks the field invalid and describes it with a visible, polite message, not a tooltip', () => {
+    const { input } = typeAmbiguous()
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+    expect(input.getAttribute('title')).toBeNull()
+    const notice = refusalOf(input)
+    expect(notice).not.toBeNull()
+    expect(notice?.getAttribute('aria-live')).toBe('polite')
+    expect(notice?.textContent).toContain('“1.000” é ambíguo')
+    fireEvent.blur(input)
+    expect(refusalOf(input)?.textContent).toContain('“1.000” é ambíguo')
+  })
+
+  it('offers each reading as a button: 1000 stores one thousand', () => {
+    const { input, onCommit } = typeAmbiguous()
+    fireEvent.click(screen.getByRole('button', { name: 'Usar 1000' }))
+    expect(onCommit).toHaveBeenLastCalledWith('1000')
+    expect(input.getAttribute('aria-invalid')).toBeNull()
+    expect(refusalOf(input)?.textContent).toBe('')
+  })
+
+  it('offers each reading as a button: 1,000 stores one, with the digits written', () => {
+    const { onCommit } = typeAmbiguous()
+    fireEvent.click(screen.getByRole('button', { name: 'Usar 1,000' }))
+    expect(onCommit).toHaveBeenLastCalledWith('1.000')
+  })
+
+  it('says nothing for a number that reads one way', () => {
+    render(<Host onCommit={vi.fn()} />)
+    const input = screen.getByRole('textbox', { name: 'Leitura 1' })
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: '1,5' } })
+    expect(input.getAttribute('aria-invalid')).toBeNull()
+    expect(refusalOf(input)?.textContent).toBe('')
+    expect(screen.queryByRole('button')).toBeNull()
   })
 })

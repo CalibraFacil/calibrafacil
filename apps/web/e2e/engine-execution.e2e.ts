@@ -225,6 +225,67 @@ test.describe('the execution screen on the 1.0 engine, under the production CSP'
     expect(blocked).toBe('script-src-elem')
   })
 
+  test('a measurement model shows its result, U, k and ν_eff while the point is typed', async ({
+    page,
+  }) => {
+    const template = TEMPLATE_REGISTRY['humidity-magnus']
+    const [scenario] = template.previewScenarios
+    const rows = scenario?.inputs.pontos_umidade
+    const row = Array.isArray(rows) ? rows[0] : undefined
+    if (!row || typeof row !== 'object') throw new Error('no scenario row')
+    const stored = Object.fromEntries(
+      Object.entries(row)
+        .filter(([key]) => key !== 'leitura_ur')
+        .map(([key, value]) => [key, String(value)]),
+    )
+    const job = buildExecutableJobDetail({
+      methodSnapshot: {
+        ...buildSimpleMethodSnapshot(),
+        methodName: template.defaultName,
+        compiledMethod: compiledOf(template.buildDraft()),
+        dataFields: template.productDefinition.dataFields,
+        formulas: template.productDefinition.formulas,
+      },
+      data: { pontos_umidade: [stored] },
+    })
+
+    const { violations } = await openExecution(page, job)
+    const reading = page.getByRole('textbox', {
+      name: /^Umidade relativa indicada/,
+    })
+    await expect(reading).toBeVisible()
+    await reading.click()
+    await reading.fill('50,5')
+    await reading.press('Tab')
+
+    await expect(
+      page.getByText('Aguardando as leituras deste ponto.'),
+    ).toHaveCount(0)
+    await expect(page.getByText('ν_eff = ∞').first()).toBeVisible()
+
+    await page.getByRole('button', { name: /^Resultados/ }).click()
+    const value = page
+      .locator('div')
+      .filter({ hasText: /^Erro de indicação de UR \(E\)-?\d/ })
+      .first()
+    await expect(value).toContainText('0,545639')
+    const expanded = page
+      .locator('div')
+      .filter({
+        hasText: /^Erro de indicação de UR \(E\) · incerteza expandida/,
+      })
+      .first()
+    await expect(expanded).toContainText('1,54058')
+    const factor = page
+      .locator('div')
+      .filter({
+        hasText: /^Erro de indicação de UR \(E\) · fator de abrangência/,
+      })
+      .first()
+    await expect(factor).toContainText('2')
+    expect(violations).toEqual([])
+  })
+
   test('mass balance at 8 points: typing stays responsive, evaluation measured in Chromium', async ({
     page,
   }) => {

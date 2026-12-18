@@ -30,6 +30,7 @@ export type ReviewMethodField = {
   weighingRangeResolver?: {
     enabled?: boolean
     assetSpecKey?: string
+    pointColumn?: string
   } | null
   columns?: ReviewMethodColumn[] | null
 }
@@ -39,7 +40,13 @@ export type ReviewFormula = {
   expression?: string
   label?: string | null
   unit?: string | null
-  reporting?: { role?: string | null } | null
+  scope?: { kind?: string; tableKey?: string } | null
+  reporting?: {
+    role?: string | null
+    group?: string | null
+    phase?: string | null
+    includeInCertificate?: boolean | null
+  } | null
 }
 
 export type ReviewMethodSnapshot = {
@@ -48,6 +55,7 @@ export type ReviewMethodSnapshot = {
   methodVersion?: number | null
   dataFields?: ReviewMethodField[] | null
   formulas?: ReviewFormula[] | null
+  measurementModels?: unknown[] | null
   validations?: unknown[] | null
   accreditedScope?: boolean | null
 }

@@ -35,7 +35,13 @@ const table: MethodInputField = {
   phaseBlockKey: 'carga',
   phaseBlockLabel: 'Carga',
   columns: [
-    { key: 'valor_padrao', label: 'Valor padrão', type: 'number', unit: 'g' },
+    {
+      key: 'valor_padrao',
+      label: 'Valor padrão',
+      type: 'number',
+      unit: 'g',
+      quantityKind: 'reference',
+    },
     { key: 'antes_1', label: 'Antes 1', type: 'number', phase: 'before' },
     { key: 'apos_1', label: 'Após 1', type: 'number', phase: 'after' },
     { key: 'nota', label: 'Nota', type: 'text' },
@@ -310,7 +316,8 @@ describe('benchPointReadout', () => {
   const formulas = [
     formula('erro_antes', 'primary_result', { phase: 'before' }),
     formula('erro_apos', 'primary_result', { phase: 'after' }),
-    formula('u_combinada_apos', 'expanded_uncertainty', {
+    formula('u_combinada_apos', 'combined_standard_uncertainty', {
+      phase: 'after',
       group: 'uncertainty_budget',
     }),
     formula('incerteza_expandida_apos', 'expanded_uncertainty', {

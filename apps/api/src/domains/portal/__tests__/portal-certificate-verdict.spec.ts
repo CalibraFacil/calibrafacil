@@ -2,16 +2,26 @@ import { describe, expect, it } from "vitest";
 
 import { buildPortalCertificateVerdict } from "../portal-certificate-verdict";
 
-const UNCERTAINTY_FORMULAS = [
-  { outputKey: "incerteza_expandida_apos", unit: "g" },
-  { outputKey: "incerteza_expandida_antes", unit: "g" },
-];
+const ROW = { kind: "table_row", tableKey: "pontos" };
+
+function declared(outputKey: string, role: string, phase: "before" | "after") {
+  return { outputKey, unit: "g", scope: ROW, reporting: { role, phase } };
+}
+
+const METHOD = {
+  formulas: [
+    declared("margem_conformidade_antes", "conformity_margin", "before"),
+    declared("margem_conformidade_apos", "conformity_margin", "after"),
+    declared("incerteza_expandida_antes", "expanded_uncertainty", "before"),
+    declared("incerteza_expandida_apos", "expanded_uncertainty", "after"),
+  ],
+};
 
 describe("buildPortalCertificateVerdict", () => {
   it("reports CONFORMING when every post-adjustment margin is within tolerance", () => {
     const verdict = buildPortalCertificateVerdict({
       results: { margem_conformidade_apos: [0.4, 0, 1.2] },
-      formulas: [],
+      method: METHOD,
     });
 
     expect(verdict.conformity).toBe("CONFORMING");
@@ -22,7 +32,7 @@ describe("buildPortalCertificateVerdict", () => {
   it("reports NON_CONFORMING when any margin is negative", () => {
     const verdict = buildPortalCertificateVerdict({
       results: { margem_conformidade_apos: [0.4, -0.1, 1.2] },
-      formulas: [],
+      method: METHOD,
     });
 
     expect(verdict.conformity).toBe("NON_CONFORMING");
@@ -33,7 +43,7 @@ describe("buildPortalCertificateVerdict", () => {
   it("reports UNKNOWN when the method declares no tolerance margins", () => {
     const verdict = buildPortalCertificateVerdict({
       results: { erro: 0.01 },
-      formulas: [],
+      method: { formulas: [] },
     });
 
     expect(verdict.conformity).toBe("UNKNOWN");
@@ -44,7 +54,7 @@ describe("buildPortalCertificateVerdict", () => {
   it("formats the max post-adjustment expanded uncertainty with the formula unit", () => {
     const verdict = buildPortalCertificateVerdict({
       results: { incerteza_expandida_apos: [0.08, 0.12, 0.05] },
-      formulas: UNCERTAINTY_FORMULAS,
+      method: METHOD,
     });
 
     expect(verdict.expandedUncertainty).toBe("±0,12 g");
@@ -53,7 +63,7 @@ describe("buildPortalCertificateVerdict", () => {
   it("falls back to the pre-adjustment uncertainty when post is absent", () => {
     const verdict = buildPortalCertificateVerdict({
       results: { incerteza_expandida_antes: 0.2 },
-      formulas: UNCERTAINTY_FORMULAS,
+      method: METHOD,
     });
 
     expect(verdict.expandedUncertainty).toBe("±0,20 g");
@@ -61,7 +71,7 @@ describe("buildPortalCertificateVerdict", () => {
 
   it("reads the engine's decimal text exactly, and tolerates null results", () => {
     expect(
-      buildPortalCertificateVerdict({ results: null, formulas: null }),
+      buildPortalCertificateVerdict({ results: null, method: null }),
     ).toEqual({
       conformity: "UNKNOWN",
       pointsTotal: 0,
@@ -80,7 +90,7 @@ describe("buildPortalCertificateVerdict", () => {
           "0.1250000000000000000000000000000001",
         ],
       },
-      formulas: UNCERTAINTY_FORMULAS,
+      method: METHOD,
     });
     expect(verdict.pointsTotal).toBe(2);
     expect(verdict.pointsWithin).toBe(1);

@@ -72,6 +72,7 @@ export type CertificateResultRow = {
   point: string;
   referenceValue?: string | null;
   indication?: string | null;
+  measuredValue?: string | null;
   error?: string | null;
   expandedUncertainty?: string | null;
   coverageFactor?: string | null;

@@ -102,6 +102,16 @@ export function recordedCoverage(
     : { kind: "per_point" };
 }
 
+export function recordedDeclaredCoverageFactor(
+  results: Record<string, unknown> | null | undefined,
+): string | null {
+  const declared = envelopeOf(results)?.coverage;
+  if (!isRecord(declared) || declared.kind !== "factor") return null;
+  return readReportValue(declared.factor) === null
+    ? null
+    : String(declared.factor);
+}
+
 function declaredCoverage(declared: unknown): RecordedCoverage {
   if (!isRecord(declared)) return { kind: "no_model" };
   if (declared.kind === "probability") {

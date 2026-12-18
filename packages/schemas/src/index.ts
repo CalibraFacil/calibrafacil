@@ -15,6 +15,8 @@ import {
   ENVIRONMENT_FIELDS,
   FORMULA_REPORTING_GROUPS,
   FORMULA_REPORTING_ROLES,
+  MEASUREMENT_MODEL_REPORTING_ROLES,
+  REPORTING_PHASES,
   isDecimalStrictlyBetweenZeroAndOne,
   isPositiveDecimal,
   isStrictDecimalText,
@@ -769,7 +771,16 @@ const MethodFormulaReportingSchema = z.object({
   includeInCertificate: z.boolean().optional(),
   role: z.enum(FORMULA_REPORTING_ROLES).optional(),
   group: z.enum(FORMULA_REPORTING_GROUPS).optional(),
+  phase: z.enum(REPORTING_PHASES).optional(),
 });
+
+const MethodMeasurementModelReportingSchema = z
+  .object({
+    includeInCertificate: z.boolean().optional(),
+    role: z.enum(MEASUREMENT_MODEL_REPORTING_ROLES).optional(),
+    phase: z.enum(REPORTING_PHASES).optional(),
+  })
+  .strict();
 
 export const MethodFormulaSchema = z.object({
   outputKey: z
@@ -834,6 +845,7 @@ export const MethodMeasurementModelSchema = z
       .optional(),
     coverageFactor: z.union([z.string().min(1), z.number()]).optional(),
     outputUnit: z.string().optional(),
+    reporting: MethodMeasurementModelReportingSchema.optional(),
     metadata: z.record(z.string(), z.unknown()).optional(),
   })
   .strict()

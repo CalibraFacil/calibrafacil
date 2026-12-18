@@ -30,9 +30,8 @@ function buildJobRecordModel(job: JobDetailData) {
   const review = buildJobReviewModel(job)
   const pointResults = buildPointResults({
     dataFields: review.reviewDataFields,
-    formulas: review.reviewFormulas,
+    record: review.record,
     displayData: review.displayReviewData,
-    displayResults: review.displayReviewResults,
     displayUnitFor: review.displayUnitForReview,
     adjustmentRows: review.adjustmentSummaryRows,
     pointDecisions: review.verdict.pointDecisions,

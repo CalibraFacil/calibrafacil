@@ -2,6 +2,10 @@ import type { MethodDiagnosticCode } from "./diagnostic-codes";
 import type { DecimalText, ModelResult } from "@calibra-facil/math-engine";
 import type { CalibrationPhaseMode } from "@calibra-facil/shared/calibration-record";
 import type {
+  FormulaReportingRole,
+  MeasurementModelReportingRole,
+} from "@calibra-facil/shared";
+import type {
   EngineFailure,
   MethodEngine,
   MethodEngineIdentity,
@@ -184,17 +188,14 @@ export type FormulaScope =
 
 export type FormulaReporting = {
   includeInCertificate?: boolean;
-  role?:
-    | "primary_result"
-    | "mean_indication"
-    | "reference_value"
-    | "expanded_uncertainty"
-    | "coverage_factor"
-    | "conformity_margin"
-    | "conformity_verdict"
-    | "uncertainty_component"
-    | "auxiliary";
+  role?: FormulaReportingRole;
   group?: "calibration_result" | "uncertainty_budget" | "raw_calculation";
+  phase?: CalibrationPhase;
+};
+
+export type MeasurementModelReporting = {
+  includeInCertificate?: boolean;
+  role?: MeasurementModelReportingRole;
   phase?: CalibrationPhase;
 };
 
@@ -268,6 +269,7 @@ type MethodMeasurementModelCommon = {
   quantities: MethodQuantity[];
   relationships?: MethodQuantityRelationship[];
   outputUnit?: string;
+  reporting?: MeasurementModelReporting;
   metadata?: SafeMetadata;
 };
 
@@ -305,6 +307,8 @@ export type MethodPreviewScenario = {
         estimate?: ExpectedFigure;
         standardUncertainty?: ExpectedFigure;
         expandedUncertainty?: ExpectedFigure;
+        coverageFactor?: ExpectedFigure;
+        effectiveDegreesOfFreedom?: ExpectedFigure;
       }
     >;
   };
@@ -496,6 +500,7 @@ export type CompiledMeasurementModelDefinition = {
   relationships: CompiledRelationship[];
   coverage: CompiledCoverage;
   outputUnit?: string;
+  reporting?: MeasurementModelReporting;
   metadata?: SafeMetadata;
 };
 
