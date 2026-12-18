@@ -301,13 +301,13 @@ describe("methods router: lifecycle handlers (P2-18d)", () => {
     );
   });
 
-  it("from-template in German creates the method in German, recognised as the same template version", async () => {
+  it("from-template in German creates the method in German, recognised as the same template version, with its point column, declared roles and normal coverage factor", async () => {
     await twoLabs();
     const portuguese = listTemplates().find(
-      (t) => t.key === "electrical-indication",
+      (t) => t.key === "force-indication",
     );
     const german = listTemplates("de").find(
-      (t) => t.key === "electrical-indication",
+      (t) => t.key === "force-indication",
     );
     if (!portuguese || !german) throw new Error("template missing");
     const actionRefs = (template: typeof german) =>
@@ -353,19 +353,30 @@ describe("methods router: lifecycle handlers (P2-18d)", () => {
     expect(row?.templateKey).toBe(portuguese.key);
     expect(row?.templateVersion).toBe(portuguese.templateVersion);
     expect(row?.dataFields).toEqual(german.productDefinition.dataFields);
+    expect(row?.dataFields?.[0]?.pointColumn).toBe("valor_referencia");
     expect(
       (row?.formulas ?? []).map((formula) => [
         formula.outputKey,
         formula.expression,
         formula.unit,
+        formula.reporting?.role ?? null,
       ]),
     ).toEqual(
       portuguese.productDefinition.formulas.map((formula) => [
         formula.outputKey,
         formula.expression,
         formula.unit,
+        formula.reporting?.role ?? null,
       ]),
     );
+    expect(
+      (row?.formulas ?? []).filter((formula) =>
+        formula.expression.includes("normal_coverage_factor"),
+      ),
+    ).toHaveLength(1);
+    expect(
+      (row?.formulas ?? []).map((formula) => formula.reporting?.role),
+    ).toContain("combined_standard_uncertainty");
 
     const [audit] = await db
       .select({ changes: methodAuditLog.changes })
