@@ -1,17 +1,17 @@
 ---
 title: "Validation and references"
-description: "How math engine 1.0 is verified and where the evidence is: the version's dossier, the independent oracle, the published examples, identity across environments, the reviews, the declared limitations and the normative references."
+description: "The validation dossier of math engine 1.0.0: what it is and what it is not, the layers of evidence with their counts, the published examples, the two reviews, the known limitations, how a laboratory repeats the checks and the normative references."
 ---
 
-The math engine that computes uncertainty is verified for every version, and the evidence lives in
-the repository, next to the code. This page summarizes that evidence for whoever decides whether
-to trust the engine; it can feed the method and software validation each laboratory performs under
-**ISO/IEC 17025:2017**.
+Every version of the math engine that computes uncertainty has a validation dossier in the
+repository, next to the code. This page summarizes the 1.0.0 dossier for whoever decides whether to
+trust the engine. The dossier can be an input to the software validation each laboratory performs
+under **ISO/IEC 17025:2017**; it does not replace it.
 
 <Aside type="caution">
-  CalibraFácil is open-source software, provided without warranty under the
-  terms of the MIT license. The validation dossiers are technical references,
-  not approvals, and they carry no signatures. **Each laboratory is solely
+  CalibraFácil is open-source software, provided as is, without warranty of any
+  kind, under the terms of the MIT license. The dossier is a technical record,
+  not an approval, and it carries no signature. **Each laboratory is solely
   responsible for validating the software for its own use** and for the results
   and certificates it issues.
 </Aside>
@@ -19,130 +19,279 @@ to trust the engine; it can feed the method and software validation each laborat
 **Version in use:** `@calibra-facil/math-engine` <EngineVersion />
 (<EngineDossierLink>this version's dossier</EngineDossierLink>).
 
-## The 1.0.0 dossier
+## What the dossier is and what it is not
 
-The dossier is in
+The dossier is the record of the evidence for the numbers the engine computes: what was checked,
+how, against what, with what result, and how to check it again. It is document
+`CF-VAL-MATH-ENGINE-1.0.0`, revision 1.0, of 2026-12-18. It is not an approval, it carries no
+signature, it is not a third-party certification and it validates no laboratory's method.
+
+It lives in
 [`validation/math-engine/v1.0.0/`](https://github.com/CalibraFacil/calibrafacil/tree/main/validation/math-engine/v1.0.0):
 
-- `dossier.tex`: the dossier, in English, the single source. The PDF is not versioned; build it
-  with `make` in the directory (TeX Live).
-- `manifest.json`: the machine-readable part: the engine version (1.0.0) and contract version
-  (1.0), the source commit, the module's SHA-256 and size, the compiler used, the oracle's case
-  counts and the log of every proof with its command and result.
+| File              | What it is                                                                                                                                                                                   |
+| :---------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `README.md`       | The way in: the nature of the document, the revisions, the files, how to build the PDF and how to verify.                                                                                    |
+| `dossier.tex`     | The dossier, in English, with decimal commas in its tables; the single source. The PDF is not versioned: build it with `make` in the directory (TeX Live).                                   |
+| `manifest.json`   | The machine-readable part: the versions, the module's digest and size, the commit, the toolchain, the oracle's case counts per file and every proof with its command, date, time and result. |
+| `verify.sh`       | Re-runs the quick proofs and compares them with what the dossier states (see [How a laboratory checks it](#how-a-laboratory-checks-it)).                                                     |
+| `verify.mts`      | Called by `verify.sh`: recomputes from the module every number of the dossier's tables.                                                                                                      |
+| `g2-reference.py` | The independent (mpmath) reference of the three-decimal table of coverage factors.                                                                                                           |
 
 The dossier says of every number whether it was **re-run** for the dossier (on 2026-12-18, with the
-command beside it), **quoted** from a file of the repository, or **reported and not re-run**. It
-identifies the engine by the module's digest,
-`cf6144e16ff81f87ce0102ec71b65129345ff996b62a06eb610fa5a27dee6c43`, the same one the application
-checks before running and that every calibration and every certificate record.
+command beside it), **quoted** from a file of the repository, or **reported and not re-run**; the
+proof log, in the appendix, lists every proof with its kind, command, time and result.
 
-## How the engine is verified
+It identifies the engine by the SHA-256 of the WebAssembly module,
+`cf6144e16ff81f87ce0102ec71b65129345ff996b62a06eb610fa5a27dee6c43` (1,488,985 bytes, built from
+commit `b09db21a3` with Rust 1.99.1). The application checks that digest before running the module,
+and every calibration records the engine version and the digest it was computed with, which ties
+the result to these bytes and, through them, to this dossier. A different module, even one that
+computes the same numbers, has a different digest and needs its own dossier.
 
-The engine promises that every number of a result is exact or correctly rounded to 34 significant
-digits (see [Uncertainty calculations](./motor-matematico.mdx#what-is-exact-and-what-is-rounded)).
-Against a correct rounding the tolerance is zero: one different digit is an error. Verification has
-these layers, each with its result recorded in the dossier:
+## The evidence, layer by layer
 
-1. **Each rounded function against high-precision references.** `sqrt`, `exp`, `log`, `log10`, the
-   trigonometric functions, the power and the rest, compared with mpmath at adaptive precision and
-   with Python's `decimal` module: 100,000 arguments per function, 1,200,000 cases, no mismatch in
-   the 34th digit. The hard cases (near exact cases and rounding boundaries, huge and tiny
-   arguments) are added on top.
-2. **The whole engine against an independent implementation.** An oracle written in another
-   language (Python, with exact fractions, mpmath and symbolic derivatives) produced the expected
-   answers of 36,651 requests: the functions, the statistics, formulas, worksheets, generated models
-   and the published examples. The engine answers every one as the oracle does, with no difference.
-   In 34 of them the second-order assessment is withheld, for precision (30) or numeric range (4);
-   they are counted apart, with what the oracle says of each.
-3. **The published worked examples.** 54 examples (GUM Annex H, including the one in Amendment 1;
-   the tables of JCGM 101 clause 9; EA-4/02 M:2022 examples S2 to S7 and S9 to S13) and 195 table
-   cells (GUM Table G.2 and EA-4/02 Table E.1), 486 checks in all: 456 reproduce the printed digits
-   and 30 differ, each difference explained. There are four causes: the publication rounds an
-   intermediate value and computes on with it; the publication truncates $\nu_{\text{eff}}$ before
-   the table lookup, and the engine does not; inconsistencies in the published text itself; and, in
-   one case, a different degrees-of-freedom rule. The dossier has the table of each example, check
-   by check.
-4. **Monte Carlo** against the tables of JCGM 101 clause 9 (the application does not request Monte
-   Carlo for calibrations, but the engine is verified on it too).
-5. **The same result everywhere.** Responses are the same bytes in the native program, in Node, in
-   Bun and in Deno (36,660 requests checked), and the module rebuilt from source has the same digest
-   as the published module, also from another path and with another build environment.
-6. **Robustness.** No failure, hang or unbounded memory in random-testing campaigns: 1,200,000
-   requests to the reader, 1,000,000 formulas, 1,000,000 second-order cases, and 20,000 whole
-   requests through the module, with answers identical to the native program's. The most expensive
-   request measured took 1.457 s through the module.
-7. **Independent reviews.** Two reviews were made before version 1.0: one of the numerics and one of
-   the security of the request path. Each finding was fixed and became a test. The reports are not in
-   the repository; the dossier describes the findings from the fixes and the tests.
+The engine promises that every number of the GUM result is exact or correctly rounded to 34
+significant digits (see [Uncertainty calculations](./motor-matematico.mdx#what-is-exact-and-what-is-rounded)).
+Against a correct rounding there is no tolerance: one different digit is an error. Every number
+below was re-run for the dossier unless it says otherwise.
 
-Comparing results with those of other validated methods, as in layer 3, is a validation technique
-ISO/IEC 17025 recognizes.
+### 1. The rounded functions, against high-precision references
 
-## Declared limitations
+`sqrt`, `exp`, `ln`, `log10`, the six trigonometric functions and the power, and the rounding of
+exact fractions to 34 digits itself: 100,000 arguments each, 1,200,000 cases, **no mismatch**. The
+arguments include random decimals over wide magnitudes, arguments built to fall between $10^{-6}$
+and $10^{-46}$ from a rounding boundary, exact cases and extremes. The reference is mpmath at
+adaptive precision, accepted only when two evaluations at different precisions round alike; for
+`sqrt`, `exp`, `ln` and `log10`, Python's `decimal` module must agree too. A second sweep, at
+another seed, checked another 1,200,000 cases, also with no mismatch. For seven functions, the
+hardest arguments the engine accepts (about $2^{-32\,700}$ from a boundary) were decided correctly
+using at most 22 % of the work limit.
 
-The dossier declares, among others:
+Not re-run for 1.0.0: the sweeps of arguments of 300 to 16,383 digits. Generating their references
+was stopped after 20 minutes unfinished, and the weekly CI job does not run them either.
 
-- **Correct rounding is per operation.** A chain of irrational functions is not correctly rounded as
-  a whole; the error, about $10^{-34}$ relative, can change a `floor`, a `round`, a zero test or the
-  truncated $\nu$ of `student_t_inverse_2t` (hence the compiler's warning, see
+### 2. The statistics
+
+The normal and Student's t distribution functions, their quantiles, the coverage factor and
+`student_t_inverse_2t`: 600,000 arguments. For 570 of them the reference could not decide within
+120 s and they were left out; of the 599,430 compared, **no mismatch**.
+
+- **GUM Table G.2.** The engine reproduces the printed digits of 167 of the 168 cells. The other
+  one is $t_{90}(35)$, which the GUM prints as 1.70: the value is 1.689 572…, which rounds to 1.69
+  (computed by the engine and, independently, with mpmath at 60 digits; at $t = 1.70$ the
+  two-sided tail is 0.0980, not 0.10). The 68.27 %, 95.45 % and 99.73 % columns of G.2 are the
+  coverages of $k = 1, 2, 3$ for a normal variable, computed at $p = \operatorname{erf}(k/\sqrt{2})$:
+  with $p = 0.9973$ exactly, the cell $\nu = 1$ would be 235.78, and the GUM prints 235.80.
+- **EA-4/02 Table E.1.** The 27 factors $k_{95}$, computed at $p = 0.9545$ exactly, are all
+  reproduced.
+- **Factors to three decimals.** At $p$ = 0.95, 0.9545 and 0.99, from $\nu = 1$ to $\nu = \infty$,
+  the engine and an independent reference (mpmath at 60 digits) agree to at least 30 significant
+  digits in every cell. This is the table the project's website shows; it is not the GUM's.
+
+### 3. The whole engine, against an independent implementation
+
+An oracle written in Python (exact fractions, `decimal`, mpmath, symbolic derivatives), which shares
+no code with the engine and was written from the specification and the standards, produced the
+expected answers of 36,651 requests: the functions, the statistics, formula checks, worksheets,
+3,000 generated models, 165 edge cases and the published examples. The engine answers **every one
+as the oracle does**, number by number as text, and every error by its code, path and parameters.
+
+In 34 of those models the engine withholds the second-order assessment (30 for precision, 4 for
+numeric range), as the contract requires when double precision cannot hold the model; they count as
+agreement, form a class of their own and are listed in `manifest.json`. Across the 12,784
+second-order figures of the corpus, every error lies within the bound the engine computes for it.
+
+The oracle is independent in code and language. It is not independent in authorship, as far as the
+repository shows, and it shares the specification: a misreading of a standard that had entered the
+specification would be in both.
+
+### 4. The published worked examples
+
+54 examples (GUM Annex H, with H.1.7 of Amendment 1; the GUM-framework rows of the tables of JCGM
+101 clause 9; EA-4/02 M:2022 examples S2 to S7 and S9 to S13) and 195 table cells (GUM G.2 and
+EA-4/02 E.1), 486 checks in all, made on the engine's own responses: **456 reproduce the printed
+digits and 30 differ**, each difference explained. By source: GUM Annex H, 63 and 11; JCGM 101, 58
+and 8; EA-4/02, 141 and 10; the tables, 194 and 1.
+
+The differences have four causes:
+
+1. **The publication rounds an intermediate value and computes on with it.** In EA-4/02 S2 the
+   document adds the rounded contributions and reaches $u_c$ = 29.2 mg and $U$ = 58 mg; unrounded,
+   they are 29.26 mg and 58.5 mg.
+2. **The publication truncates $\nu_{\text{eff}}$ before the table lookup.** In GUM H.1 the GUM
+   truncates $\nu_{\text{eff}}$ = 16.7 to 16, uses $t_{99}(16)$ = 2.92 and the rounded $u_c$ of
+   32 nm, and prints $U$ = 93 nm; the engine uses the real $\nu_{\text{eff}}$, 16.74 ($k$ = 2.90),
+   and $u_c$ = 31.66 nm, and gives 91.9 nm. In EA-4/02 S12, $k$ = 2.28 with $\nu$ truncated to 10,
+   against 2.27 at 10.36.
+3. **Inconsistencies in the published text itself.** The $u_c$ of 0.016 23 in EA-4/02 S6 is
+   reproducible neither from the printed contributions, which add to 0.016 19, nor from the data,
+   which give 0.016 18; and the $t_{90}(35)$ cell of G.2, above.
+4. **A different degrees-of-freedom rule.** In GUM H.3 the intercept and the slope of the line come
+   from the same $s^2$ and the GUM uses $\nu = n - 2 = 9$; the generalized Welch-Satterthwaite
+   relation the engine applies gives 3.20.
+
+In example H.1.7 of Amendment 1 the engine reports a second-order standard uncertainty of
+33.8013 nm against the first-order 31.658 nm (the GUM gives 34 nm). The dossier's appendix has
+every example, check by check, with the explanation of every difference.
+
+### 5. Monte Carlo
+
+The Monte Carlo layer was run on the worked examples of JCGM 101 clause 9 and compared with
+analytic or numerically exact references (within four standard errors of the run) and with the
+published rows (within the numerical tolerance the standard itself gives): the 9 tests pass. The
+application does not request Monte Carlo for calibrations.
+
+### 6. The same result everywhere, and a reproducible module
+
+- The 36,660 requests of the corpus give **the same bytes** in the native program and in the module
+  under Node, Bun and Deno, and the client's tests pass on the three runtimes, with the same
+  answers.
+- Rebuilt from source, the module has the same digest, the same bytes and the same build record as
+  the committed module (`wasm:check`). Three builds, one from another path with other cargo
+  directories and one with another toolchain directory and a hostile environment, gave the same
+  module; and the build refused a cargo configuration in a parent directory, another in the cargo
+  home, another toolchain and a module with a wider interface (`wasm:reproduce`).
+- Not covered: a build on another operating system or processor; the build refuses any machine
+  other than `x86_64-unknown-linux-gnu`. The dossier ran Node 26.13.1, Bun 1.4.0 and Deno 2.9.9;
+  the repository pins Node 24 and Bun 1.4.5, which the CI job uses.
+
+### 7. Robustness
+
+- **Random testing:** 1,200,000 requests to the request reader, 1,000,000 formulas, 1,000,000
+  second-order cases and 20,000 whole requests, with no failure: the reader gave a well-formed
+  response to every request, and no formula gave `ERR_INTERNAL`. The 20,000 whole requests also
+  went through the module and gave the native program's answers, byte for byte.
+- **The worst requests the protocol allows:** the slowest took 1.457 s through the module, the one
+  that used the most memory took 97.81 MiB of the 1 GiB ceiling, and the deepest stack used
+  20.7 KiB of 1 MiB. The times come from a shared machine; the engine bounds work by counting, not
+  by the clock.
+- **The engine's own pieces** (it has no dependencies) against independent implementations: the big
+  integers over more than two million operations, the double-precision elementary functions on
+  20 million arguments each, and SHA-256.
+- No `unsafe` and no dependencies, checked by tests. The engine's suite has 555 tests; the 38 long
+  ones it leaves aside were run separately for the dossier, except the probes that only print
+  measurements.
+
+## The two reviews
+
+Two reviews were made before version 1.0: one of the numerics and one of the security of the
+request path. Their reports are not in the repository. What the dossier says of them comes from the
+commit messages that fixed the findings and from the regression tests that hold each fix; the
+reviewers' independence from the authors cannot be shown from the repository.
+
+- **The numerics review** found no wrong digit and found two defects of cost: the decision that the
+  correlation matrix is positive semidefinite could spend the whole work limit on one tiny
+  correlation, and the hardest arguments were not decided within the limit. Both were fixed. A third
+  defect turned up afterwards, in the constructed hard cases: above 640 bits, `log`, `log10` and
+  `pow` refused to answer (`ERR_ROUNDING_UNDECIDED`) on 193 of 900 cases (a number reported in the
+  commit, not re-run). The engine refused; it never gave a wrong digit.
+- **The security review** found two wrong numbers, both in Monte Carlo (the two-tailed t inverse
+  lost small tail probabilities, 10 % low at $\alpha = 10^{-15}$; and a run double precision cannot
+  hold was reported), two ways to hold the engine too long (reading literals and reducing huge
+  trigonometric arguments were not counted against the work limit), an internal error, minor
+  findings (the order of errors, two fingerprints for the same input, a tiny $u_c$ treated as zero)
+  and, in the client, a module accepted without its digest, `Object.prototype` pollution, a
+  quadratic regular expression and module pointers accepted unchecked. Each was fixed and has a
+  test.
+
+## Known limitations
+
+The dossier declares:
+
+1. **Correct rounding is per operation.** A chain of irrational functions is not correctly rounded
+   as a whole; the error, about $10^{-34}$ relative, can change a zero test, a `floor`, a `round`
+   or a comparison. `student_t_inverse_2t` truncates $\nu$: that is how engine 0.7.0, with
+   $\nu$ = 7.999… in double precision, gave $k$ = 2.4288 in the frequency template, where the exact
+   value 8 gives 2.3664. The exact engine removes the double-precision error, not the step (hence
+   the compiler's warning, see
+   [Formulas](../metodos/formulas.mdx#degrees-of-freedom-from-the-variances)).
+2. **The end of the rounding is not proved in every case.** It is proved for the elementary
+   functions and for Student's t at integer degrees of freedom, but not for the normal distribution
+   nor for non-integer degrees of freedom. There, a value that fell exactly on a boundary would be
+   refused (`ERR_ROUNDING_UNDECIDED`), never misrounded. No such refusal occurred in any of the
+   dossier's runs.
+3. **The two double-precision assessments only see what they check.** The check compares the value
+   and the first-order terms with the exact ones; a spread lost inside the formula and restored is
+   not detected by the Monte Carlo check. The second-order error bounds assume elementary functions
+   accurate to four units in the last place, which the differential tests support without proving
+   it. Monte Carlo's results are estimates with their own statistical error, and its validation
+   verdicts near the tolerance are themselves random.
+4. **The long random testing runs on the native program**; one corpus of 20,000 requests went
+   through the module.
+5. **Not exercised in the dossier:** a real browser's security policy refusing WebAssembly, the
+   desktop application's copy of the module, the extreme-argument sweeps, regenerating the oracle
+   and a build on another operating system or processor.
+6. **Valid models refused by the work limit**, such as a dense, singular correlation matrix of 128
+   quantities or more: refused with `ERR_WORK_EXCEEDED`, never answered wrongly.
+7. **The oracle is independent in code, not in specification**; the published examples and the
+   independent references of the sweeps are the guard against it.
+8. **The sweeps' references are generated, not stored**, and depend in their last digit on the
+   mpmath version; how many statistics cases are left out as undecided depends on the machine.
+9. **The reviews' reports are not in the repository.**
+10. **What the engine does not check:** units, which the method compiler checks, and whether the
+    model and its inputs describe the measurement well, which is the laboratory's judgement.
+
+The comparison with a laboratory's spreadsheet, which the 0.x dossiers carried, was not repeated for
+1.0.0: the spreadsheets are not in the repository.
+
+## What changes from engine 0.7.0
+
+- **Exact propagation.** 0.7.0 computed everything after a square root or a quantile in double
+  precision (the standard uncertainties, $u_c^2$, $u_c$, $\nu_{\text{eff}}$, $k$ and $U$); 1.0.0
+  is exact or correctly rounded throughout the result. On the expected values of the catalog's
+  templates, 17 figures changed: 15 by at most $1.63 \times 10^{-14}$ relative, and the weighing
+  template's $k$ at 15,538 degrees of freedom (with its $U$) by $3.31 \times 10^{-12}$ relative; an
+  independent 60-digit computation confirms the new value.
+- **The frequency template** goes from $k$ = 2.4288 to 2.3664 at its example point, and $U$ falls
+  by 2.6 %, because the degrees of freedom are now exactly 8 (see
   [Formulas](../metodos/formulas.mdx#degrees-of-freedom-from-the-variances)).
-- **The end of the rounding is not proved in every case.** It is proved for the elementary functions
-  and for Student's t at integer degrees of freedom, but not for the normal distribution nor for
-  fractional degrees of freedom. There, a value that fell exactly on a rounding boundary would be
-  refused (`ERR_ROUNDING_UNDECIDED`), never misrounded.
-- **The two double-precision assessments** (second order and Monte Carlo) only detect what they
-  check: the value and the first-order terms.
-- **Not exercised in the dossier:** a real browser's security policy refusing WebAssembly, the
-  desktop application's copy of the module and a build on another operating system or processor.
-- **Valid models refused by the work limit**, such as a dense, singular correlation matrix of 128
-  quantities or more: refused, never answered wrongly.
-- **The oracle is independent in code, not in specification**: an error in reading a standard would
-  be in both; the published examples are the guard against it.
-- **The comparison with an accredited laboratory's spreadsheet**, which the 0.x dossiers carried,
-  was not repeated for 1.0.0: the spreadsheets are not in the repository.
-- **What the engine does not check:** units (checked by the method compiler), and whether the model
-  and its inputs describe the measurement well, which is the laboratory's judgement.
+- **The coverage on the certificate.** The certificate states the probability the model stated, or
+  only the factor $k$ when the model fixed it, and refuses to issue with neither, instead of
+  falling back to 95 %.
+- **The contract.** A 0.7.0 fingerprint is not comparable with a 1.0.0 one, and a method compiled
+  with 0.7.0 does not run on 1.0.0 until it is recompiled.
 
-## What changes from the previous engine
+## How a laboratory checks it
 
-The dossier lists the differences from version 0.7.0 that change results:
+`validation/math-engine/v1.0.0/verify.sh` re-runs the quick proofs and compares their results with
+what the dossier states, stopping at the first difference. It needs Node 24 or later, `python3` and
+the Rust toolchain of `packages/math-engine/rust/rust-toolchain.toml`, installed with rustup; it
+took 209 s on the dossier's machine.
 
-- propagation is now exact or correctly rounded throughout the result; on the expected values of the
-  catalog's templates, the change stayed within double-precision noise, except the weighing
-  template's $k$ at about 15,500 degrees of freedom, which changed in the 12th place (the new value
-  is the right one, checked independently);
-- the tachometer template goes from $k$ = 2.4288 to 2.3664 at its example point, because the
-  degrees of freedom are now exactly 8 (see
-  [Formulas](../metodos/formulas.mdx#degrees-of-freedom-from-the-variances));
-- the certificate states the coverage recorded, or refuses to issue, instead of falling back to
-  95 %;
-- a 0.7.0 fingerprint is not comparable with a 1.0.0 one, and a method compiled with 0.7.0 does not
-  run on 1.0.0 until it is recompiled.
+```bash title="Check the dossier"
+pnpm install
+validation/math-engine/v1.0.0/verify.sh               # manifest, wasm:check, the engine's suite, the oracle, every table figure
+validation/math-engine/v1.0.0/verify.sh --reference   # and the reference column of the three-decimal table (mpmath)
+validation/math-engine/v1.0.0/verify.sh --runtimes    # and the client's tests and the corpus on Node, Bun and Deno
+cd validation/math-engine/v1.0.0 && make              # builds the dossier's PDF
+```
+
+`verify.sh` checks: the repository against `manifest.json` (versions, the module's digest and size,
+the toolchain, `Cargo.lock` and the oracle's case counts); that the committed module is what the
+source builds; the engine's suite; the second-order error bounds and the oracle, against the
+manifest's counts; and every number of the dossier's tables (each published check, G.2, E.1 and the
+three-decimal table), recomputed from the module.
+
+The long proofs (the sweeps, the differential tests, the random testing and `wasm:reproduce`) are
+listed with their commands in the dossier's proof log and run every week in the `long-proofs` job
+of `.github/workflows/math-engine.yml`, at a new seed each week; the quick proofs run on every pull
+request that touches the engine. When the dossier was written that workflow had not yet run on
+GitHub; its steps were run locally, as written.
+
+**What remains the laboratory's:** validating the software for its own use (ISO/IEC 17025:2017 asks
+for it in 7.2.2 and 7.11), which includes the methods the laboratory builds: whether the model
+describes the measurement and whether its inputs are right. The dossier covers the engine's numbers
+for the models it is given; it can be an input to that validation, not the validation.
 
 ## Module pin
 
 The engine is a single WebAssembly module, built reproducibly from the package's Rust source. Its
 SHA-256 is pinned in the package: the application checks the module's bytes against it before
 running them and refuses any other module. Every result records the digest it ran with and whether
-it was checked. Any change to the engine's code changes the module; a change of result requires a
-new version and a new dossier.
-
-How a new version is released is in
-[Math engine: the module, the pin and the versions](../desenvolvimento/motor-matematico.mdx).
-
-## How to reproduce
-
-With the repository cloned and dependencies installed (`pnpm install`):
-
-```bash title="Reproduce the engine's verification"
-pnpm --filter @calibra-facil/math-engine test:runtimes   # the client's tests and the oracle, on Node, Bun and Deno
-pnpm --filter @calibra-facil/math-engine wasm:check      # rebuilds the module and compares it with the pin (Rust toolchain)
-pnpm --filter @calibra-facil/math-engine rust:test       # the engine's own suite (Rust toolchain)
-cd validation/math-engine/v1.0.0 && make                 # builds the dossier's PDF
-```
-
-The dossier's proof log gives the command of every proof, the long ones included. A certificate
-issued with an engine version corresponds to that version's dossier.
+it was checked. A change to the engine's code, the toolchain or the link arguments changes the
+module; a change of result requires a new version and a new dossier. How a new version is released
+is in [Math engine: the module, the pin and the versions](../desenvolvimento/motor-matematico.mdx).
 
 ## The trail of each calibration
 
@@ -166,32 +315,30 @@ for another engine contract does not run until it is recompiled.
 - **Dimensional algebra in the engine**: the engine treats units as labels. Unit coherence is checked
   by the method compiler (see [Input fields](../metodos/campos-de-entrada.mdx#units)).
 - **Non-smooth functions in propagation**, except with stated sensitivity coefficients.
-- **Correlated components estimated from the same series of observations.**
+- **Degrees of freedom of correlated quantities that come from the same set of observations**, such
+  as the intercept and the slope of a line: the generalized Welch-Satterthwaite relation is not the
+  GUM's rule for that case (see H.3, above).
 - **Third-party certification**: not done.
 
-## History
-
-Up to version 0.7.0 the engine was written in TypeScript, with double-precision propagation and
-tolerances declared against the references. Those versions' dossiers remain in
+The dossiers of versions 0.2.4 to 0.7.0, of the previous engine in TypeScript, remain in
 [`validation/math-engine/`](https://github.com/CalibraFacil/calibrafacil/tree/main/validation/math-engine)
-(`v0.2.4` to `v0.7.0`) and apply to calibrations made with them; their tolerances do not apply to
-1.0.0, which has no tolerance against correct rounding.
+and apply to the calibrations made with them.
 
 ## Normative references
 
-| Document                                                             | What CalibraFácil uses it for                                                                                   |
-| :------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
-| **JCGM 100:2008 (GUM)**                                              | The engine's propagation methodology                                                                            |
-| **JCGM 100:2008, Amendment 1:2026**                                  | The second-order terms reported beside the first-order result                                                   |
-| **JCGM 101:2008** (GUM Supplement 1)                                 | Monte Carlo in the engine, and its example tables as a reference                                               |
-| **EA-4/02 M:2022**                                                   | The worked examples used as a reference                                                                         |
-| **JCGM 200:2012 (VIM)**                                              | The metrological terminology of the interface and of this documentation                                        |
-| **ISO/IEC 17025:2017**                                               | Validation of methods and software, data, and the decision rule                                                |
-| **NIT-DICLA-021** (Cgcre/Inmetro), **ILAC-P14**                      | The presentation of the result and the uncertainty on the certificate                                          |
-| **ILAC-G8**                                                          | The decision rules                                                                                              |
-| **IEEE 754-2019**                                                    | The 34-digit decimal precision, the rounding, and the double precision of the two assessments                  |
-| **FIPS 180-4**, **RFC 8785**                                         | The SHA-256 and the canonical JSON of the fingerprints                                                          |
-| **Castrup (2010, rev. 2020)**                                        | Welch-Satterthwaite for correlated components                                                                   |
+| Document                                        | What CalibraFácil uses it for                                                                                                            |
+| :---------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------- |
+| **JCGM 100:2008 (GUM)**                         | The engine's propagation, Type A and Type B evaluation, Welch-Satterthwaite and the coverage factor; Table G.2 and Annex H as references |
+| **JCGM 100:2008, Amendment 1:2026**             | The second-order terms reported beside the first-order result; example H.1.7 as a reference                                              |
+| **JCGM 101:2008** (GUM Supplement 1)            | Monte Carlo in the engine, and the examples of clause 9 as a reference                                                                   |
+| **EA-4/02 M:2022**                              | The worked examples S2 to S13 and Table E.1 as references                                                                                |
+| **JCGM 200:2012 (VIM)**                         | The metrological terminology of the interface and of this documentation                                                                  |
+| **ISO/IEC 17025:2017**                          | Validation of methods and software, data, and the decision rule                                                                          |
+| **NIT-DICLA-021** (Cgcre/Inmetro), **ILAC-P14** | The presentation of the result and the uncertainty on the certificate                                                                    |
+| **ILAC-G8**                                     | The decision rules                                                                                                                       |
+| **IEEE 754-2019**                               | The 34-digit decimal precision, the rounding, and the double precision of the two assessments                                            |
+| **FIPS 180-4**, **RFC 8785**                    | The SHA-256 and the canonical JSON of the fingerprints                                                                                   |
+| **Castrup (2010, rev. 2020)**                   | Welch-Satterthwaite for correlated components                                                                                            |
 
 Where to find them: the GUM, JCGM 101 and the VIM are free on the BIPM website; ISO/IEC 17025 is sold
 by ISO and national bodies; NIT-DICLA-021 is on the Inmetro website; EA-4/02 on the European

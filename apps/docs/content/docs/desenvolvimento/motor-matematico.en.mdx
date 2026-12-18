@@ -35,9 +35,9 @@ Content-Security-Policy a page needs.
 
 `wasm/calibra_math_engine.wasm.sha256` and `src/module-digest.generated.ts` hold the module's
 SHA-256. The client hashes the bytes before compiling them and refuses any other module, and
-every result records the digest it ran with (`build.moduleSha256`). The API's image and CI have
-no Rust toolchain: the committed module is what ships, and the desktop build checks that the
-renderer carries exactly that module.
+every result records the digest it ran with (`build.moduleSha256`). The API's and the worker's
+images and every CI job except the engine's own workflow have no Rust toolchain: the committed
+module is what ships, and the desktop build checks that the renderer carries exactly that module.
 
 The build is part of the engine's identity. `rust/build-wasm.mjs` checks the toolchain against
 `rust/build-pins.json`, refuses any cargo configuration it does not control, gives cargo an
@@ -53,8 +53,9 @@ The commands that build need the pinned Rust toolchain
 pnpm --filter @calibra-facil/math-engine wasm:check      # rebuild and compare: digest, bytes, build record, constant
 pnpm --filter @calibra-facil/math-engine wasm:reproduce  # three builds from other paths, homes and a hostile environment
 pnpm --filter @calibra-facil/math-engine rust:test       # the engine's own suite
-pnpm --filter @calibra-facil/math-engine test            # the client's tests, on Node
+pnpm --filter @calibra-facil/math-engine test            # the client's tests and the dossier's manifest, on Node
 pnpm --filter @calibra-facil/math-engine test:runtimes   # the tests and the oracle corpus on Node, Bun and Deno
+validation/math-engine/v1.0.0/verify.sh                  # the quick proofs against what the current dossier states
 ```
 
 The proofs that must stay green:
@@ -66,23 +67,52 @@ The proofs that must stay green:
 - **Identity across runtimes**: Node, Bun, Deno and the native program give the same bytes for
   the whole corpus.
 - **The pin**: `wasm:check` and `wasm:reproduce`.
+- **The dossier**: `test/dossier.test.ts` fails when the module's digest or size, the engine or
+  contract version, the toolchain, `Cargo.lock` or the oracle's case counts differ from the
+  `manifest.json` of the current version's dossier.
 
 <Aside type="caution">
   A change to the crates, to the toolchain or to the link arguments changes the
   module. Rebuild it with `wasm:build` and commit `wasm/` with
   `src/module-digest.generated.ts` in the same change; `wasm:check` fails until
-  you do.
+  you do, and `test/dossier.test.ts` fails until a dossier's manifest states the
+  new module.
 </Aside>
+
+## Continuous integration
+
+The pinned Rust toolchain is installed in one workflow only,
+[`.github/workflows/math-engine.yml`](https://github.com/CalibraFacil/calibrafacil/blob/main/.github/workflows/math-engine.yml).
+It runs on a pull request to `main` and on a push to `main` that touch `packages/math-engine/`,
+`validation/math-engine/`, `.deno-version` or the workflow itself, every Sunday at 03:41 UTC, and by
+hand.
+
+- **`proofs`**, on every run: `cargo fmt --check`, `cargo clippy` with warnings as errors, the
+  engine's suite (`cargo test --release`), the second-order figures within their error bounds, the
+  native program against the oracle, `wasm:check`, `test:runtimes` (Node, Bun and Deno), the
+  client's tests with the dossier's manifest test, and the stack and memory probes (`wasm:stack`,
+  `wasm:memory`).
+- **`long-proofs`**, weekly (and by hand when asked): at a seed taken from the ISO week, so that
+  every week sweeps new arguments, it regenerates the references with mpmath pinned by hash and
+  compares the rounded functions (100 000 arguments each, none allowed undecided) and the statistics
+  (10 000 each); it runs the other long tests (the differential runs, the hardest arguments, the
+  hostile shapes), the fuzzers, the fuzzed requests through the module against the native answers,
+  the identity of native, Node, Bun and Deno, the worst-case probe, `wasm:reproduce`, and a module
+  with a 32 MiB memory ceiling that must trap on a larger request without affecting the next call.
+
+The validation dossier of 1.0.0 was written before the workflow had run on GitHub; its steps were
+run locally, as written.
 
 ## Releasing a new version
 
-When a change alters a numeric result:
+A change to the crates, the toolchain or the link arguments changes the module, and a change to a
+numeric result is a new engine version:
 
 <Steps>
 
-1. **The version.** Bump the `version` of `packages/math-engine/rust/Cargo.toml` and of
-   `packages/math-engine/package.json`, together. `info` and every result report it as
-   `engineVersion`; certificates and dossiers cite it.
+1. **The version.** When a numeric result changes, bump the `version` of the workspace in
+   `packages/math-engine/rust/Cargo.toml` and of `packages/math-engine/package.json`, together.
+   `info` and every result report it as `build.engineVersion`; certificates and dossiers cite it.
 
 2. **The module.** Rebuild and pin it:
 
@@ -90,11 +120,16 @@ When a change alters a numeric result:
    pnpm --filter @calibra-facil/math-engine wasm:build
    ```
 
-   Then run `wasm:check`, `wasm:reproduce`, `rust:test` and `test:runtimes`.
+   Commit the three files of `wasm/` with `src/module-digest.generated.ts`. `wasm:check` and
+   `wasm:reproduce` must pass; run `rust:test` and `test:runtimes` too.
 
-3. **The dossier.** Create `validation/math-engine/v<new>/` with the dossier of the new version.
+3. **The dossier.** Create `validation/math-engine/v<version>/` with its own `dossier.tex` and
+   `manifest.json`; `test/dossier.test.ts` fails until they name the version, the module's digest
+   and size, the toolchain, `Cargo.lock` and the oracle's counts. The previous version's directory
+   stays the record of that version: it is edited only by a document revision, which alters no
+   stated result.
 
-4. **The review.** Compare the results with the previous version's, and record the difference
+4. **The review.** Compare the results with the previous version's, and record each difference
    and its reason in the dossier and in the pull request.
 
 </Steps>
@@ -106,7 +141,7 @@ The engine gets one of the strictest reviews in the project
 
 Every result of the GUM calculation is exact or correctly rounded. Rational results (formula
 evaluation with `+ − × ÷` and integer powers, the exact derivatives used as sensitivity
-coefficients, the Type A sums, `u_c²` and `ν_eff`) are exact. Irrational ones (square roots, the
+coefficients, the Type A sums, `u_c²` and `ν_eff`, which is reported correctly rounded) are exact. Irrational ones (square roots, the
 elementary functions, the normal and Student's t quantiles, `u_c`, `k` and `U`) are rounded once,
 correctly, to 34 significant digits. Results travel as decimal text, never as a JavaScript
 number.

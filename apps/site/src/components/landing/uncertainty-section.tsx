@@ -294,24 +294,24 @@ function BudgetTable() {
   );
 }
 
-export const GUM_TABLE_G2: readonly {
+export const COVERAGE_FACTORS: readonly {
   dof: number;
-  table: string;
+  reference: string;
   engine: string;
 }[] = [
-  { dof: 3, table: "3,307", engine: "3,307" },
-  { dof: 5, table: "2,649", engine: "2,649" },
-  { dof: 10, table: "2,284", engine: "2,284" },
-  { dof: 20, table: "2,133", engine: "2,133" },
-  { dof: 50, table: "2,051", engine: "2,051" },
-  { dof: 100, table: "2,025", engine: "2,025" },
-  { dof: 500, table: "2,005", engine: "2,005" },
-  { dof: Number.POSITIVE_INFINITY, table: "2,000", engine: "2,000" },
+  { dof: 3, reference: "3,307", engine: "3,307" },
+  { dof: 5, reference: "2,649", engine: "2,649" },
+  { dof: 10, reference: "2,284", engine: "2,284" },
+  { dof: 20, reference: "2,133", engine: "2,133" },
+  { dof: 50, reference: "2,051", engine: "2,051" },
+  { dof: 100, reference: "2,025", engine: "2,025" },
+  { dof: 500, reference: "2,005", engine: "2,005" },
+  { dof: Number.POSITIVE_INFINITY, reference: "2,000", engine: "2,000" },
 ];
 
-const DOSSIER_URL = `${VALIDATION_URL}/v${ENGINE_VERSION}`;
+export const DOSSIER_URL = `${VALIDATION_URL}/v${ENGINE_VERSION}`;
 
-const ENGINE_PIN_URL = `${REPOSITORY_URL}/blob/main/packages/math-engine/rust/reproduce-wasm.mjs`;
+export const ENGINE_PIN_URL = `${REPOSITORY_URL}/blob/main/packages/math-engine/rust/reproduce-wasm.mjs`;
 
 const parse = (value: string) => Number(value.replace(",", "."));
 const CHART = {
@@ -351,7 +351,7 @@ function CoverageChart() {
   const breakX = PLOT_RIGHT + 18;
   return (
     <Drawing
-      label={t`Gráfico do fator de abrangência k contra os graus de liberdade ν, em escala logarítmica, para p = ${probability}: os valores do motor coincidem com os da Tabela G.2 do GUM em todos os pontos, de ν = 3 a ν = ∞; marcado, o ponto de ${nominal} g desta página, com ν_eff = ${veff} e k = ${k}.`}
+      label={t`Gráfico do fator de abrangência k contra os graus de liberdade ν, em escala logarítmica, para p = ${probability}: os valores do motor coincidem, com três casas, com os de uma referência independente em todos os pontos, de ν = 3 a ν = ∞; marcado, o ponto de ${nominal} g desta página, com ν_eff = ${veff} e k = ${k}.`}
     >
       <svg
         viewBox={`0 0 ${CHART.width} ${CHART.height}`}
@@ -395,7 +395,7 @@ function CoverageChart() {
           <line x1={breakX - 5} x2={breakX - 1} y1={axisY + 5} y2={axisY - 5} />
           <line x1={breakX + 1} x2={breakX + 5} y1={axisY + 5} y2={axisY - 5} />
         </g>
-        {GUM_TABLE_G2.map((row) => (
+        {COVERAGE_FACTORS.map((row) => (
           <g key={row.dof}>
             <line
               x1={chartX(row.dof)}
@@ -480,7 +480,7 @@ function Validation() {
           <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-tx-2">
             <span className="inline-flex items-center gap-1.5">
               <span className="size-2 rounded-full bg-tx" />
-              <Trans>Tabela G.2 e motor {version}: o mesmo valor</Trans>
+              <Trans>Referência e motor {version}: o mesmo valor</Trans>
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="size-2.5 rounded-full bg-signal" />
@@ -503,8 +503,8 @@ function Validation() {
           <table className="w-full border-collapse text-[0.8125rem] normal-nums">
             <caption className="sr-only">
               <Trans>
-                Fator de abrangência k para p = {probability}: Tabela G.2 do GUM
-                e motor {version}
+                Fator de abrangência k para p = {probability}, com três casas:
+                referência independente e motor {version}
               </Trans>
             </caption>
             <thead>
@@ -513,7 +513,7 @@ function Validation() {
                   <i>ν</i>
                 </th>
                 <th scope="col" className="px-2 py-2 text-right font-medium">
-                  <Trans>Tabela G.2</Trans>
+                  <Trans>Referência</Trans>
                 </th>
                 <th scope="col" className="px-2 py-2 text-right font-medium">
                   <Trans>Motor</Trans>
@@ -526,13 +526,13 @@ function Validation() {
               </tr>
             </thead>
             <tbody className={NUMERIC}>
-              {GUM_TABLE_G2.map((row) => (
+              {COVERAGE_FACTORS.map((row) => (
                 <tr key={row.dof} className="border-t border-line">
                   <td className="py-1.5 pr-2 text-tx-2">
                     {Number.isFinite(row.dof) ? row.dof : "∞"}
                   </td>
                   <td className="px-2 py-1.5 text-right text-tx">
-                    {localDecimal(row.table)}
+                    {localDecimal(row.reference)}
                   </td>
                   <td className="px-2 py-1.5 text-right text-tx">
                     {localDecimal(row.engine)}
@@ -552,7 +552,7 @@ function Validation() {
           </table>
         </CellMedia>
         <CellCaption
-          lead={<Trans>E confere com a tabela do GUM</Trans>}
+          lead={<Trans>E confere com uma referência independente</Trans>}
           link={{
             href: DOSSIER_URL,
             label: t`Dossiê de validação do motor ${version}`,
@@ -567,8 +567,9 @@ function Validation() {
             <span className="whitespace-nowrap">
               <i>ν</i> = ∞
             </span>
-            . A cada versão, o motor também roda os exemplos resolvidos do{" "}
-            <span className="whitespace-nowrap">EA-4/02</span>.
+            , como os de um cálculo independente de alta precisão. Da Tabela G.2
+            do GUM, o motor reproduz os algarismos impressos de 167 das 168
+            células; na outra, o GUM imprime 1,70 onde o valor é 1,69.
           </Trans>
         </CellCaption>
       </Cell>
