@@ -9,11 +9,27 @@ const outbox = vi.hoisted(() => {
 vi.mock("@calibra-facil/email-sender", async (importOriginal) => {
   const actual =
     await importOriginal<typeof import("@calibra-facil/email-sender")>();
-  type Payload = { to: unknown; text?: unknown };
+  type Payload = { to: unknown; text?: unknown; react?: unknown };
+  const linksOf = (node: unknown): string[] => {
+    if (Array.isArray(node)) return node.flatMap(linksOf);
+    if (typeof node !== "object" || node === null) return [];
+    const props: unknown = Reflect.get(node, "props");
+    if (typeof props !== "object" || props === null) return [];
+    const own = ["href", "url"].flatMap((key) => {
+      const value: unknown = Reflect.get(props, key);
+      return typeof value === "string" && /^https?:\/\//.test(value)
+        ? [value]
+        : [];
+    });
+    return [...own, ...linksOf(Reflect.get(props, "children"))];
+  };
   const record = (payload: Payload) => {
     outbox.sent.push({
       to: String(payload.to),
-      text: typeof payload.text === "string" ? payload.text : "",
+      text:
+        typeof payload.text === "string"
+          ? payload.text
+          : linksOf(payload.react).join("\n"),
     });
   };
   return {
