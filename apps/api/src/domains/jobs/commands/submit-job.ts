@@ -544,25 +544,6 @@ async function runJobExecutionIn(
   }
   const nextResults = officialExecution.results;
 
-  if (isSubmit) {
-    const gaps = certificateResultGapsOfJob(
-      {
-        methodSnapshot: nextMethodSnapshot,
-        data: nextData ?? null,
-        results: nextResults,
-        assetSnapshot: nextAssetSnapshot,
-      },
-      engineCoverageFactorOf(command.engine),
-    ).filter((gap) => gap.gap !== "no_results_table");
-    if (gaps.length > 0) {
-      return {
-        status: "certificate_refused",
-        gaps,
-        error: certificateRefusedError(gaps),
-      };
-    }
-  }
-
   let scopeClassification: Awaited<
     ReturnType<typeof classifyJobScopeCompliance>
   > | null = null;
@@ -583,6 +564,23 @@ async function runJobExecutionIn(
           "technician_competence_missing",
           "Técnico não possui competência ativa para este tipo de instrumento",
         ),
+      };
+    }
+
+    const gaps = certificateResultGapsOfJob(
+      {
+        methodSnapshot: nextMethodSnapshot,
+        data: nextData ?? null,
+        results: nextResults,
+        assetSnapshot: nextAssetSnapshot,
+      },
+      engineCoverageFactorOf(command.engine),
+    ).filter((gap) => gap.gap !== "no_results_table");
+    if (gaps.length > 0) {
+      return {
+        status: "certificate_refused",
+        gaps,
+        error: certificateRefusedError(gaps),
       };
     }
 
