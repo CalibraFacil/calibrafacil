@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { canonicalJson } from "@calibra-facil/certificate-data";
+import {
+  CERTIFICATE_LAYOUT_VERSION,
+  canonicalJson,
+} from "@calibra-facil/certificate-data";
 import { db } from "@calibra-facil/db";
 import {
   asset,
@@ -910,8 +913,10 @@ describe("roadmap 2 C1/C2: the content decisions are frozen at approval", () => 
     const jobId = await seedReviewJob(fixture);
     expect((await approve(jobId)).status).toBe(200);
     const [row] = await frozenRows(jobId);
-    expect(row?.layoutVersion).toBe("1.6.0");
-    expect(field(field(row?.input, "layout"), "version")).toBe("1.6.0");
+    expect(row?.layoutVersion).toBe(CERTIFICATE_LAYOUT_VERSION);
+    expect(field(field(row?.input, "layout"), "version")).toBe(
+      CERTIFICATE_LAYOUT_VERSION,
+    );
   });
 });
 
