@@ -34,6 +34,7 @@ import type {
   CdfResult,
   CoverageFactorResult,
   FormulaCheckResult,
+  FormulaCheckResultWithoutTree,
   FormulaEvaluateResult,
   FormulaEvaluateStepsResult,
   InfoResult,
@@ -61,6 +62,14 @@ export interface ModuleRecord {
   readonly sha256: string;
   readonly verified: boolean;
 }
+
+/** What the response to a request must hold beyond its operation's members, read from what the writer wrote. */
+export interface ResponseExpectation {
+  /** A `formula.check` result holds `tree` unless `options.tree` was written `false`. */
+  readonly tree: boolean;
+}
+
+export const DEFAULT_EXPECTATION: ResponseExpectation = Object.freeze({ tree: true });
 
 /** A place in the response, built only into text when a decoder fails. */
 export type Path = { readonly parent: Path; readonly key: string | number } | undefined;
@@ -180,7 +189,7 @@ export const MEMBERS = {
   negate: { required: ["kind", "operand"] },
   binary: { required: ["kind", "operator", "left", "right"] },
   call: { required: ["kind", "function", "arguments"] },
-  formulaCheck: { required: ["variables", "nodeCount", "depth", "normalForm", "tree"] },
+  formulaCheck: { required: ["variables", "nodeCount", "depth", "normalForm"], optional: ["tree"] },
   formulaEvaluate: { required: ["value"] },
   formulaEvaluateSteps: { required: ["steps"] },
   stepValue: { required: ["name", "value"] },
@@ -259,7 +268,11 @@ interface RawDetail {
 
 function isEngineErrorDetail(detail: RawDetail, at: Path): detail is EngineErrorDetail {
   if (!isErrorCode(detail.code)) fail(child(at, "code"), `not an error code of the protocol: ${describe(detail.code)}`);
-  return checkParams(ERROR_CODES[detail.code].params, detail.params, child(at, "params"));
+  checkParams(ERROR_CODES[detail.code].params, detail.params, child(at, "params"));
+  if (detail.code === "ERR_WORK_EXCEEDED" && isMembers(detail.params) && Object.prototype.hasOwnProperty.call(detail.params, "maximumTrials") && Object.prototype.hasOwnProperty.call(detail.params, "trials")) {
+    fail(child(at, "params"), "ERR_WORK_EXCEEDED has maximumTrials (refused before the first draw) or trials (spent while running), never both");
+  }
+  return true;
 }
 
 interface RawDiagnostic {
@@ -412,16 +425,21 @@ function syntaxNode(value: unknown, path: Path): SyntaxNode {
   }
 }
 
-function decodeFormulaCheck(members: Members, path: Path, module: ModuleRecord): FormulaCheckResult {
+function decodeFormulaCheck(members: Members, path: Path, module: ModuleRecord, expect: ResponseExpectation): FormulaCheckResult | FormulaCheckResultWithoutTree {
   result(members, path, MEMBERS.formulaCheck);
-  return {
+  const common = {
     variables: texts(members.variables, child(path, "variables")),
     nodeCount: decimal(members.nodeCount, child(path, "nodeCount")),
     depth: decimal(members.depth, child(path, "depth")),
     normalForm: text(members.normalForm, child(path, "normalForm")),
-    tree: syntaxNode(members.tree, child(path, "tree")),
-    ...provenance(members, path, module),
   };
+  const hasTree = Object.prototype.hasOwnProperty.call(members, "tree");
+  if (!expect.tree) {
+    if (hasTree) fail(child(path, "tree"), "present, though the request's options.tree is false");
+    return { ...common, ...provenance(members, path, module) };
+  }
+  if (!hasTree) fail(child(path, "tree"), "missing");
+  return { ...common, tree: syntaxNode(members.tree, child(path, "tree")), ...provenance(members, path, module) };
 }
 
 function decodeFormulaEvaluate(members: Members, path: Path, module: ModuleRecord): FormulaEvaluateResult {
@@ -446,8 +464,7 @@ function decodeSteps(members: Members, path: Path, module: ModuleRecord): Formul
 
 function metadataValue(value: unknown, path: Path): MetadataValue {
   if (value === null || typeof value === "string" || typeof value === "boolean") return value;
-  if (typeof value === "number" && Number.isFinite(value)) return value;
-  return fail(path, `expected a metadata value, found ${describe(value)}`);
+  return fail(path, `expected a metadata value (text, a boolean or null), found ${describe(value)}`);
 }
 
 /** A null-prototype record of the names the request gave: `__proto__`, `constructor` or `toString` is an entry like any other, and a name that is not one reads `undefined`, never an inherited function. */
@@ -535,7 +552,7 @@ function monteCarlo(value: unknown, path: Path): MonteCarloResult {
 function decodeModel(members: Members, path: Path, module: ModuleRecord): ModelResult {
   result(members, path, MEMBERS.model);
   const budgetPath = child(path, "budget");
-  return {
+  const decoded: ModelResult = {
     value: decimal(members.value, child(path, "value")),
     combinedVariance: decimal(members.combinedVariance, child(path, "combinedVariance")),
     combinedStandardUncertainty: decimal(members.combinedStandardUncertainty, child(path, "combinedStandardUncertainty")),
@@ -548,6 +565,10 @@ function decodeModel(members: Members, path: Path, module: ModuleRecord): ModelR
     ...optional(members, "monteCarlo", path, monteCarlo),
     ...provenance(members, path, module),
   };
+  if (decoded.monteCarlo !== undefined && decoded.diagnostics.some((diagnostic) => diagnostic.code === "DIAG_MONTE_CARLO_UNAVAILABLE")) {
+    fail(child(path, "monteCarlo"), "present beside DIAG_MONTE_CARLO_UNAVAILABLE, which says no run is reported");
+  }
+  return decoded;
 }
 
 function decodeTypeA(members: Members, path: Path, module: ModuleRecord): TypeAResult {
@@ -598,7 +619,7 @@ function decodeWelchSatterthwaite(members: Members, path: Path, module: ModuleRe
   };
 }
 
-type ResultDecoder<O extends Operation> = (members: Members, path: Path, module: ModuleRecord) => OperationTypes[O]["result"];
+type ResultDecoder<O extends Operation> = (members: Members, path: Path, module: ModuleRecord, expect: ResponseExpectation) => OperationTypes[O]["result"];
 
 /** The decoder of each operation's result: one entry per row of PROTOCOL 5. */
 export const RESULT_DECODERS: { readonly [O in Operation]: ResultDecoder<O> } = {
@@ -619,10 +640,10 @@ export const RESULT_DECODERS: { readonly [O in Operation]: ResultDecoder<O> } = 
 /** The operations whose results the decoders know, for the test that keeps them and protocol.ts in step. */
 export const DECODED_OPERATIONS: readonly Operation[] = Object.keys(OPERATIONS).filter(isOperation);
 
-/** Decodes a result of a known operation (`decodeEnvelope` first). */
-export function decodeResult<O extends Operation>(op: O, members: Members, path: Path, module: ModuleRecord): OperationTypes[O]["result"] {
+/** Decodes a result of a known operation (`decodeEnvelope` first); `expect` is what the request said its response holds (`writeRequest`). */
+export function decodeResult<O extends Operation>(op: O, members: Members, path: Path, module: ModuleRecord, expect: ResponseExpectation = DEFAULT_EXPECTATION): OperationTypes[O]["result"] {
   const decoder: ResultDecoder<O> = RESULT_DECODERS[op];
-  return decoder(members, path, module);
+  return decoder(members, path, module, expect);
 }
 
 /** A JSON value as `JSON.parse` gives it, for `engine.raw`, whose operation the client does not read. */

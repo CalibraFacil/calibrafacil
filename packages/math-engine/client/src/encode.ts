@@ -12,7 +12,10 @@
 //   - `undefined` in an array, a function, a symbol, or an object that is not
 //     a plain object or an array (a Date, a Map, a class instance);
 //   - a request that holds itself, or nests deeper than the writer walks;
-//   - a member that cannot be read (a getter or a proxy that throws).
+//   - a member that cannot be read (a getter or a proxy that throws);
+//   - a number (or bigint) as a quantity's metadata value in `model.evaluate`
+//     (`CLIENT_METADATA_NUMBER`): metadata is text, booleans or null (PROTOCOL
+//     4.1), and the engine would refuse it at the same path.
 //
 // A member whose value is `undefined` is left out, as JSON.stringify does: in
 // JavaScript an absent optional member and an undefined one are one thing.
@@ -27,8 +30,8 @@
 import { describeType } from "./decimal.ts";
 import type { DecimalText } from "./decimal.ts";
 import { clientError } from "./errors.ts";
-import { pathText } from "./decode.ts";
-import type { Path } from "./decode.ts";
+import { DEFAULT_EXPECTATION, pathText } from "./decode.ts";
+import type { Path, ResponseExpectation } from "./decode.ts";
 import { hasOwnMember, ownMember } from "./own.ts";
 import { CLIENT_MAX_DEPTH } from "./protocol.ts";
 
@@ -77,9 +80,31 @@ function ownKeys(target: object, path: Path): string[] {
   }
 }
 
+/** Whether `path` is `input.quantities.<symbol>.metadata.<name>`: a metadata value of a quantity. */
+function isMetadataValuePath(path: Path): boolean {
+  const metadata = path?.parent;
+  const quantity = metadata?.parent;
+  const quantities = quantity?.parent;
+  const input = quantities?.parent;
+  return metadata?.key === "metadata" && quantities?.key === "quantities" && input?.key === "input" && input.parent === undefined;
+}
+
+/** Whether `path` is `options.tree`. */
+function isTreeOptionPath(path: Path): boolean {
+  return path?.key === "tree" && path.parent?.key === "options" && path.parent.parent === undefined;
+}
+
 class Writer {
   private readonly parts: string[] = [];
   private readonly ancestors = new Set<object>();
+  /** The value written at `options.tree`, if any (`formula.check`). */
+  treeOption: unknown = undefined;
+
+  private readonly isModel: boolean;
+
+  constructor(isModel: boolean) {
+    this.isModel = isModel;
+  }
 
   text(): string {
     return this.parts.join("");
@@ -96,11 +121,13 @@ class Writer {
         this.parts.push(JSON.stringify(value));
         return;
       case "number":
+        if (this.isModel && isMetadataValuePath(path)) throw clientError("CLIENT_METADATA_NUMBER", pathText(path), {});
         if (Number.isNaN(value)) throw clientError("CLIENT_NOT_FINITE", pathText(path), { value: "NaN" });
         if (!Number.isFinite(value)) throw clientError("CLIENT_NOT_FINITE", pathText(path), { value: value > 0 ? "Infinity" : "-Infinity" });
         this.parts.push(String(value));
         return;
       case "bigint":
+        if (this.isModel && isMetadataValuePath(path)) throw clientError("CLIENT_METADATA_NUMBER", pathText(path), {});
         this.parts.push(value.toString());
         return;
       case "boolean":
@@ -153,6 +180,7 @@ class Writer {
       const { value: member } = read(value, key, path);
       if (member === undefined) continue;
       checkString(key, memberPath);
+      if (isTreeOptionPath(memberPath)) this.treeOption = member;
       if (!first) this.parts.push(",");
       first = false;
       this.parts.push(JSON.stringify(key), ":");
@@ -162,13 +190,19 @@ class Writer {
   }
 }
 
+/** A request line, and what its response must hold. */
+export interface WrittenRequest {
+  readonly text: string;
+  readonly expect: ResponseExpectation;
+}
+
 /**
  * The request line for `op`: `{"op":…,"input":…,"options":…}`, `input` and `options` left out when undefined. The
  * order is fixed (the tag first, which the engine reads in one pass; then the input, then the options), so that the
  * engine's "first error in document order" is the same for every caller.
  */
-export function writeRequest(op: unknown, input: unknown, options: unknown): string {
-  const writer = new Writer();
+export function writeRequest(op: unknown, input: unknown, options: unknown): WrittenRequest {
+  const writer = new Writer(op === "model.evaluate");
   const members: [string, unknown][] = [
     ["op", op],
     ["input", input],
@@ -183,7 +217,7 @@ export function writeRequest(op: unknown, input: unknown, options: unknown): str
     writer.value(value, child(undefined, name), 1);
   }
   writer.raw("}");
-  return writer.text();
+  return { text: writer.text(), expect: writer.treeOption === false ? { tree: false } : DEFAULT_EXPECTATION };
 }
 
 /** Reads a member of an untyped request (`op`, `input`, `options` of a batch entry) the way the writer reads members. */

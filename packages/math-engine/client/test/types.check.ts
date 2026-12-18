@@ -7,15 +7,22 @@
 import { loadMathEngine } from "../src/index.ts";
 import type {
   ClientErrorCode,
+  Diagnostic,
   DiagnosticCode,
   ErrorCode,
+  ErrorParams,
+  FormulaCheckOptions,
+  LoadFailureReason,
   MathEngine,
+  MathEngineAsync,
   MathEngineError,
+  MathEngineLoadError,
   ModelInput,
   ModelOptions,
   MonteCarloOption,
   Outcome,
   Quantity,
+  SyntaxNode,
   TypeBSource,
   UncertaintySource,
 } from "../src/index.ts";
@@ -90,7 +97,22 @@ export function requestsThatMustNotCompile(engine: MathEngine): void {
   // @ts-expect-error a batch request of an operation that does not exist
   engine.batch([{ op: "formula.explode", input: {} }]);
 
-  void [runProbability, misplacedProbability, twoKinds, normalWithObservations, limitsAndHalfWidth, noBound, halfLimits, noEstimate, bothCoverages, noCoverage, fixedWithDigits, adaptiveWithTrials, unknownRun, unknownOption, value];
+  // @ts-expect-error a metadata value is text, a boolean or null: a number is refused (PROTOCOL 4.1)
+  const numericMetadata: Quantity = { estimate: 1, uncertainty: { kind: "standard", standardUncertainty: 1 }, metadata: { page: 3 } };
+
+  // @ts-expect-error the tree option is a boolean
+  engine.checkFormula({ formula: "x" }, { tree: "no" });
+
+  // @ts-expect-error a formula.check without its tree has no tree to read
+  const noTree: SyntaxNode = engine.checkFormula({ formula: "x" }, { tree: false }).tree;
+
+  // @ts-expect-error options that may say tree: false leave the tree possibly absent
+  const maybeTree: SyntaxNode = engine.checkFormula({ formula: "x" }, maybeTreeOptions()).tree;
+
+  // @ts-expect-error ERR_WORK_EXCEEDED has maximumTrials or trials, never both
+  const bothTrials: ErrorParams<"ERR_WORK_EXCEEDED"> = { maximumTrials: "1000", trials: "10" };
+
+  void [numericMetadata, noTree, maybeTree, bothTrials, runProbability, misplacedProbability, twoKinds, normalWithObservations, limitsAndHalfWidth, noBound, halfLimits, noEstimate, bothCoverages, noCoverage, fixedWithDigits, adaptiveWithTrials, unknownRun, unknownOption, value];
 }
 
 export function requestsThatCompile(engine: MathEngine): void {
@@ -111,6 +133,92 @@ export function requestsThatCompile(engine: MathEngine): void {
   const quantile: string | undefined = second.ok ? second.result.quantile : undefined;
   const firstValue: string | undefined = first.ok ? first.result.value : undefined;
   void [share, quantile, firstValue];
+
+  const textMetadata: Quantity = { estimate: 1, uncertainty: { kind: "standard", standardUncertainty: 1 }, metadata: { page: "3", checked: true, note: null } };
+  const tree: SyntaxNode = engine.checkFormula({ formula: "x" }).tree;
+  const limitedTree: SyntaxNode = engine.checkFormula({ formula: "x" }, { formulaLimits: { maxAstNodes: 10 } }).tree;
+  const explicitTree: SyntaxNode = engine.checkFormula({ formula: "x" }, { tree: true }).tree;
+  const without: undefined = engine.checkFormula({ formula: "x" }, { tree: false }).tree;
+  const normalForm: string = engine.checkFormula({ formula: "x" }, { tree: false }).normalForm;
+  const [checked, bare] = engine.batch([
+    { op: "formula.check", input: { formula: "x" } },
+    { op: "formula.check", input: { formula: "x" }, options: { tree: false } },
+  ]);
+  const batchTree: SyntaxNode | undefined = checked.ok ? checked.result.tree : undefined;
+  const batchBare: undefined = bare.ok ? bare.result.tree : undefined;
+  void [textMetadata, tree, limitedTree, explicitTree, without, normalForm, batchTree, batchBare];
+}
+
+declare function maybeTreeOptions(): FormulaCheckOptions;
+
+export async function asyncCheckFormula(remote: MathEngineAsync): Promise<void> {
+  const tree: SyntaxNode = (await remote.checkFormula({ formula: "x" })).tree;
+  const without: undefined = (await remote.checkFormula({ formula: "x" }, { tree: false })).tree;
+  void [tree, without];
+}
+
+/** The three shapes of ERR_WORK_EXCEEDED's parameters. */
+export function workExceeded(params: ErrorParams<"ERR_WORK_EXCEEDED">): string {
+  if (params.maximumTrials !== undefined) return `refused before the first draw: at most ${params.maximumTrials} trials`;
+  if (params.trials !== undefined) return `spent while running, at trial ${params.trials}`;
+  return "the work budget";
+}
+
+/** Every load failure reason handled, or the `never` below does not compile. */
+export function describeLoadFailure(error: MathEngineLoadError): string {
+  const reason: LoadFailureReason = error.reason;
+  switch (reason) {
+    case "fetch":
+      return "the module could not be fetched";
+    case "digest":
+      return "the module is not the pinned one";
+    case "policy":
+      return "the page's Content-Security-Policy forbids WebAssembly";
+    case "compile":
+      return "the module is not WebAssembly";
+    case "protocol":
+      return "the module is not this client's engine";
+    case "source":
+      return "the call was malformed";
+    default: {
+      const unhandled: never = reason;
+      return unhandled;
+    }
+  }
+}
+
+/** Every diagnostic handled, or the `never` below does not compile. */
+export function describeDiagnostic(diagnostic: Diagnostic): string {
+  switch (diagnostic.code) {
+    case "DIAG_MONTE_CARLO_UNAVAILABLE":
+      return diagnostic.params.reason;
+    case "DIAG_MONTE_CARLO_NOT_STABILIZED":
+      return `${diagnostic.params.trials} ${diagnostic.params.reason}`;
+    case "DIAG_ZERO_COMBINED_UNCERTAINTY":
+    case "DIAG_EFFECTIVE_DEGREES_OF_FREEDOM_BELOW_ONE":
+    case "DIAG_EXPLICIT_SENSITIVITY":
+    case "DIAG_NON_SMOOTH_MODEL":
+    case "DIAG_COVARIANCE_TERMS_INCLUDED":
+    case "DIAG_DEGREES_OF_FREEDOM_CORRELATED":
+    case "DIAG_COVERAGE_FACTOR_FIXED":
+    case "DIAG_TYPE_A_ESTIMATE_GIVEN":
+    case "DIAG_SECOND_ORDER_SIGNIFICANT":
+    case "DIAG_SECOND_ORDER_NEAR_DOMAIN_EDGE":
+    case "DIAG_SECOND_ORDER_CORRELATED_INPUTS":
+    case "DIAG_SECOND_ORDER_KURTOSIS_ASSUMED":
+    case "DIAG_SECOND_ORDER_UNAVAILABLE":
+    case "DIAG_SECOND_ORDER_QUANTITIES_LEFT_OUT":
+    case "DIAG_SECOND_ORDER_VARIANCE_NEGATIVE":
+    case "DIAG_SECOND_ORDER_RATIO_UNDEFINED":
+    case "DIAG_MONTE_CARLO_NOT_VALIDATED":
+    case "DIAG_MONTE_CARLO_MOMENTS_UNDEFINED":
+    case "DIAG_MONTE_CARLO_UNDEFINED_DRAWS":
+      return diagnostic.code;
+    default: {
+      const unhandled: never = diagnostic;
+      return unhandled;
+    }
+  }
 }
 
 /** Every engine code handled, or the `never` below does not compile. */
@@ -176,7 +284,7 @@ export function describeRefusal(error: MathEngineError): string {
     case "ERR_FORMULA_LIMIT":
       return `${detail.params.limit} ${detail.params.maximum}`;
     case "ERR_UNKNOWN_IDENTIFIER":
-      return detail.params.identifier;
+      return `${detail.params.identifier} ${detail.params.identifiers.join()}`;
     case "ERR_UNKNOWN_FUNCTION":
     case "ERR_ROUNDING_UNDECIDED":
       return detail.params.function;
@@ -185,12 +293,10 @@ export function describeRefusal(error: MathEngineError): string {
     case "ERR_DOMAIN":
       return `${detail.params.function} ${detail.params.argument}`;
     case "ERR_WORK_EXCEEDED":
-      return detail.params.maximumTrials ?? "";
+      return detail.params.maximumTrials ?? detail.params.trials ?? "";
     case "ERR_NON_DIFFERENTIABLE_MODEL":
     case "ERR_DERIVATIVE_UNDEFINED":
       return `${detail.params.function} ${detail.params.quantity}`;
-    case "ERR_MONTE_CARLO_UNDEFINED":
-      return detail.params.trials;
     case "ERR_DEPENDENCY_FAILED":
       return detail.params.step;
     case "ERR_INTERNAL":
@@ -204,6 +310,7 @@ export function describeRefusal(error: MathEngineError): string {
       return detail.params.type;
     case "CLIENT_CYCLE":
     case "CLIENT_UNREADABLE":
+    case "CLIENT_METADATA_NUMBER":
       return "";
     case "CLIENT_NESTING_TOO_DEEP":
       return detail.params.maximum;

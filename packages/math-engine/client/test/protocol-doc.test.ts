@@ -66,7 +66,8 @@ function parenthesized(text: string, start: number): { content: string; end: num
 
 /**
  * The parameters of a cell of the tables of sections 6 and 7: every `name` (kind) at the top level of the cell. The
- * kind is the first words of the parentheses; a parameter is optional when its parentheses say when it is absent;
+ * kind is the first words of the parentheses; a parameter is optional when its parentheses say when it is absent,
+ * or say that it is there only in some case (`only for a Monte Carlo run …`), which states its absence in the others;
  * `one of` lists its values backticked, or names a table (`the reasons below`, `the names of section 9`).
  */
 function documentParams(cell: string, tables: { reasons: readonly string[]; limits: readonly string[] }): Map<string, ParamRow> {
@@ -81,7 +82,7 @@ function documentParams(cell: string, tables: { reasons: readonly string[]; limi
     }
     const open = index + match[0].length - 1;
     const { content, end } = parenthesized(cell, open);
-    const optional = /\babsent\b/.test(content);
+    const optional = /\babsent\b|\bonly (for|when|where)\b/.test(content);
     let row: ParamRow;
     if (content.startsWith("decimal")) row = { kind: "decimal", optional };
     else if (content.startsWith("list of text")) row = { kind: "list", optional };
@@ -153,7 +154,7 @@ test("the error codes are the rows of section 6, in order, with their layer and 
     table.map((cells) => unquote(cells[0])),
     Object.keys(ERROR_CODES),
   );
-  assert.equal(table.length, 49);
+  assert.equal(table.length, 48);
   const reasons = rows(section("6"))
     .filter((cells) => cells.length === 2 && /^`[a-z_]+`$/.test(cells[0] ?? ""))
     .map((cells) => unquote(cells[0]));
@@ -186,7 +187,7 @@ test("the diagnostic codes are the rows of section 7, in order, with their sever
     table.map((cells) => unquote(cells[0])),
     Object.keys(DIAGNOSTIC_CODES),
   );
-  assert.equal(table.length, 20);
+  assert.equal(table.length, 21);
   for (const cells of table) {
     const code = unquote(cells[0]);
     const spec = Object.entries(DIAGNOSTIC_CODES).find(([name]) => name === code)?.[1];

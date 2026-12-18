@@ -99,6 +99,13 @@ function formulaOptions(value: Lossless | undefined): { formulaLimits?: FormulaL
   return limits === undefined ? {} : { formulaLimits: formulaLimits(limits) };
 }
 
+function formulaCheckOptions(value: Lossless | undefined): { formulaLimits?: FormulaLimitsOption; tree?: boolean } {
+  const map = members(value, [], ["formulaLimits", "tree"]);
+  const limits = map.get("formulaLimits");
+  const tree = map.get("tree");
+  return { ...(limits === undefined ? {} : { formulaLimits: formulaLimits(limits) }), ...(tree === undefined ? {} : { tree: flag(tree) }) };
+}
+
 function bound(map: Map<string, Lossless>): { halfWidth: DecimalInput } | { limits: { lower: DecimalInput; upper: DecimalInput } } {
   const halfWidth = map.get("halfWidth");
   const limits = map.get("limits");
@@ -146,11 +153,7 @@ function source(value: Lossless | undefined): UncertaintySource {
 
 function metadataValue(value: Lossless): MetadataValue {
   if (value === null || typeof value === "string" || typeof value === "boolean") return value;
-  if (value instanceof NumberToken) {
-    const number = Number(value.token);
-    if (Number.isFinite(number) && String(number) === value.token) return number;
-  }
-  return no("a metadata value no JavaScript value writes back the same");
+  return no("a metadata value that is not text, a boolean or null (the client refuses a number; the engine names it)");
 }
 
 const QUANTITY_OPTIONAL = ["estimate", "degreesOfFreedom", "sensitivity", "unit", "source", "certificateId", "calibrationDate", "notes", "metadata"];
@@ -250,7 +253,7 @@ function request(value: Lossless): MathEngineRequest {
       return {
         op,
         input: { formula: text(input.get("formula")), ...(variables === undefined ? {} : { variables: list(variables).map(text) }) },
-        ...withOptions(map, formulaOptions),
+        ...withOptions(map, formulaCheckOptions),
       };
     }
     case "formula.evaluate": {

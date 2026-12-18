@@ -40,7 +40,11 @@ OPS = [
     "statistics.normalQuantile",
     "statistics.welchSatterthwaite",
 ]
-OPTIONS_ALLOWED = {"formula.check": {"formulaLimits"}, "formula.evaluate": {"formulaLimits"}, "formula.evaluateSteps": {"formulaLimits"}, "model.evaluate": {"formulaLimits", "secondOrder", "monteCarlo"}}
+OPTIONS_ALLOWED = {"formula.check": {"formulaLimits", "tree"}, "formula.evaluate": {"formulaLimits"}, "formula.evaluateSteps": {"formulaLimits"}, "model.evaluate": {"formulaLimits", "secondOrder", "monteCarlo"}}
+MAX_STEPS = 4096
+MAX_STEP_VALUES = 16384
+MAX_METADATA_ENTRIES = 32
+TEXT_FIELDS = {"unit": 256, "source": 256, "certificateId": 256, "calibrationDate": 256, "notes": 4096}
 FORMULA_LIMITS = {"maxExpressionLength", "maxAstDepth", "maxAstNodes", "maxIdentifierLength", "maxNumberLiteralLength", "maxSignificantDigits", "maxExponentMagnitude"}
 
 
@@ -59,6 +63,13 @@ def type_name(v):
     if isinstance(v, Num):
         return "number"
     return "string"
+
+
+def member_path(parent, key):
+    """PROTOCOL 1: a member is `.key` when it is a symbol, else `["key"]` (JSON string syntax)."""
+    if SYMBOL.match(key):
+        return f"{parent}.{key}" if parent else key
+    return f"{parent}[{json.dumps(key, ensure_ascii=False)}]"
 
 
 def at(path, fn):
@@ -230,24 +241,58 @@ def read_source(src, path, allow_typea=True):
     return out
 
 
+def short_text(value, path, limit):
+    text_value(value, path)
+    if len(value.encode("utf-8")) > limit:
+        fail("ERR_STRING_TOO_LONG", path, maximum=str(limit))
+
+
+def read_metadata(value, path):
+    """PROTOCOL 4.1: a flat object of at most 32 entries, each a string of at most 4096 bytes, a boolean or null; a
+    number is `ERR_WRONG_TYPE` (`expected` `metadata value`), so that no response holds a JSON number."""
+    obj(value, path)
+    for index, (key, item) in enumerate(value.items()):
+        p = member_path(path, key)
+        if index >= MAX_METADATA_ENTRIES:
+            fail("ERR_COLLECTION_TOO_LARGE", p, maximum=str(MAX_METADATA_ENTRIES), scope="object")
+        if item is None or isinstance(item, bool):
+            continue
+        if isinstance(item, str) and not isinstance(item, Num):
+            if len(item.encode("utf-8")) > 4096:
+                fail("ERR_STRING_TOO_LONG", p, maximum="4096")
+            continue
+        fail("ERR_WRONG_TYPE", p, expected="metadata value", found=type_name(item))
+
+
 def read_quantity(sym, spec, path):
+    """The members in document order (a fault at a token is found there, PROTOCOL 2.2), then what is missing, found
+    where the quantity ends: `uncertainty`, then the estimate a source other than Type A needs."""
     fields(spec, {"estimate", "uncertainty", "degreesOfFreedom", "sensitivity"} | METADATA_FIELDS, path)
     out = {}
-    if "estimate" in spec:
-        out["estimate"] = decimal_value(spec["estimate"], f"{path}.estimate")[0]
+    for key in spec:
+        if key == "estimate":
+            out["estimate"] = decimal_value(spec["estimate"], f"{path}.estimate")[0]
+        elif key == "uncertainty":
+            out["source"] = read_source(spec["uncertainty"], f"{path}.uncertainty")
+        elif key == "degreesOfFreedom":
+            out["degreesOfFreedom"] = dof_value(spec["degreesOfFreedom"], f"{path}.degreesOfFreedom")
+        elif key == "sensitivity":
+            out["sensitivity"] = decimal_value(spec["sensitivity"], f"{path}.sensitivity")[0]
+        elif key in TEXT_FIELDS:
+            short_text(spec[key], f"{path}.{key}", TEXT_FIELDS[key])
+        elif key == "metadata":
+            read_metadata(spec[key], f"{path}.metadata")
     if "uncertainty" not in spec:
         fail("ERR_MISSING_FIELD", f"{path}.uncertainty", field="uncertainty")
-    out["source"] = read_source(spec["uncertainty"], f"{path}.uncertainty")
     if "estimate" not in spec and out["source"]["kind"] != "typeA":
         fail("ERR_MISSING_FIELD", f"{path}.estimate", field="estimate")
-    if "degreesOfFreedom" in spec:
-        out["degreesOfFreedom"] = dof_value(spec["degreesOfFreedom"], f"{path}.degreesOfFreedom")
-    if "sensitivity" in spec:
-        out["sensitivity"] = decimal_value(spec["sensitivity"], f"{path}.sensitivity")[0]
-    return out
+    return {key: out[key] for key in ("estimate", "source", "degreesOfFreedom", "sensitivity") if key in out}
 
 
-def read_relationships(items, names, path):
+def read_relationships(items, names, path, unknown=None):
+    """The entries of `relationships`. A symbol that names no quantity is found where `input` ends (PROTOCOL 2.2, rule 3),
+    after every check of an entry and after a missing coverage member: the first one is appended to `unknown` (a list)
+    for the caller to raise there; without a list it is raised at once."""
     if not isinstance(items, list):
         fail("ERR_WRONG_TYPE", path, expected="array", found=type_name(items))
     corr, cov, seen = [], [], set()
@@ -269,7 +314,10 @@ def read_relationships(items, names, path):
         text, q = decimal_value(item["value"], f"{ip}.value")
         for j, s in enumerate((a, b)):
             if s not in names:
-                fail("ERR_UNKNOWN_SYMBOL", f"{ip}.between[{j}]", symbol=s)
+                if unknown is None:
+                    fail("ERR_UNKNOWN_SYMBOL", f"{ip}.between[{j}]", symbol=s)
+                if not unknown:
+                    unknown.append((f"{ip}.between[{j}]", s))
         if a == b:
             fail("ERR_SELF_RELATIONSHIP", f"{ip}.between", symbol=a)
         if item["kind"] == "correlation" and not (-1 <= q <= 1):
@@ -296,8 +344,9 @@ def read_model(inp):
     for sym, spec in qs.items():
         symbol(sym, f'input.quantities["{sym}"]')
         case["quantities"][sym] = read_quantity(sym, spec, f"input.quantities.{sym}")
+    unknown = []
     if "relationships" in inp:
-        corr, cov = read_relationships(inp["relationships"], qs, "input.relationships")
+        corr, cov = read_relationships(inp["relationships"], qs, "input.relationships", unknown)
         if corr:
             case["correlations"] = corr
         if cov:
@@ -309,6 +358,11 @@ def read_model(inp):
         case["coverageProbability"] = probability(inp["coverageProbability"], "input.coverageProbability")
     if "coverageFactor" in inp:
         case["coverageFactor"] = positive(inp["coverageFactor"], "input.coverageFactor")
+    if "coverageProbability" not in inp and "coverageFactor" not in inp:
+        fail("ERR_MISSING_ONE_OF", "input", fields=["coverageProbability", "coverageFactor"])
+    if unknown:
+        where, name = unknown[0]
+        fail("ERR_UNKNOWN_SYMBOL", where, symbol=name)
     check_covariances(inp, case)
     return case
 
@@ -371,8 +425,9 @@ def check_options(op, options):
     if allowed is None:
         fail("ERR_UNKNOWN_FIELD", "options", field="options")
     fields(options, allowed, "options")
-    if "secondOrder" in options and not isinstance(options["secondOrder"], bool):
-        fail("ERR_WRONG_TYPE", "options.secondOrder", expected="boolean", found=type_name(options["secondOrder"]))
+    for flag in ("secondOrder", "tree"):
+        if flag in options and not isinstance(options[flag], bool):
+            fail("ERR_WRONG_TYPE", f"options.{flag}", expected="boolean", found=type_name(options[flag]))
     if "monteCarlo" in options:
         fail("ERR_UNKNOWN_FIELD", "options.monteCarlo", field="monteCarlo")
     if "formulaLimits" in options:
@@ -399,7 +454,15 @@ def op_model(inp, options):
     so = r["secondOrder"]
     if so.get("available"):
         SIDE["secondOrder"] = {"binary64Stable": so["binary64Stable"], "precisionRefusal": so["precisionRefusal"], "exact30": so["exact30"]}
-    return wire_model_result(r, options.get("secondOrder", True))
+    out = wire_model_result(r, options.get("secondOrder", True))
+    for entry in out["budget"]:
+        spec = inp["quantities"][entry["symbol"]]
+        for key in ("unit", "source", "certificateId", "calibrationDate", "notes"):
+            if key in spec:
+                entry[key] = str(spec[key])
+        if spec.get("metadata"):
+            entry["metadata"] = {str(k): (str(v) if isinstance(v, str) else v) for k, v in spec["metadata"].items()}
+    return out
 
 
 def op_formula_evaluate(inp, options):
@@ -416,9 +479,7 @@ def op_formula_evaluate(inp, options):
         env[s] = decimal_value(v, f"input.values.{s}")[1]
     ast = F.parse(inp["formula"], options.get("_limits"))
     used = F.variables(ast)
-    for v in sorted(used, key=model.utf16_key):
-        if v not in env:
-            fail("ERR_MISSING_QUANTITY", "input.formula", symbol=v)
+    unknown_identifiers([v for v in used if v not in env])
     for s in env:
         if s not in used:
             fail("ERR_UNUSED_QUANTITY", f"input.values.{s}", symbol=s)
@@ -426,6 +487,14 @@ def op_formula_evaluate(inp, options):
 
 
 SIDE = {}
+
+
+def unknown_identifiers(names, path="input.formula"):
+    """`ERR_UNKNOWN_IDENTIFIER` for the names of a formula that are not known, if any: `identifiers` is every one of
+    them in UTF-16 order, `identifier` the first (PROTOCOL 6)."""
+    names = sorted(set(names), key=model.utf16_key)
+    if names:
+        raise OracleError("ERR_UNKNOWN_IDENTIFIER", path, identifier=names[0], identifiers=names)
 
 
 def op_formula_check(inp, options):
@@ -448,17 +517,17 @@ def op_formula_check(inp, options):
     ast = F.parse(inp["formula"], options.get("_limits"))
     used = F.variables(ast)
     if allowed is not None:
-        for v in sorted(used, key=model.utf16_key):
-            if v not in allowed:
-                fail("ERR_UNKNOWN_IDENTIFIER", "input.formula", identifier=v)
+        unknown_identifiers([v for v in used if v not in allowed])
     nodes, depth = F.tree_stats(ast)
-    return {
+    out = {
         "variables": sorted(used, key=lambda s: s.encode("utf-16-be")),
         "nodeCount": str(nodes),
         "depth": str(depth),
         "normalForm": F.normal_form(ast),
-        "tree": F.tree_json(ast),
     }
+    if options.get("tree", True):
+        out["tree"] = F.tree_json(ast)
+    return out
 
 
 def step_error(e, index):
@@ -477,8 +546,8 @@ def op_evaluate_steps(inp, options):
     for key in inp:
         if key == "values":
             vals = obj(inp["values"], "input.values")
-            if len(vals) > 1024:
-                fail("ERR_COLLECTION_TOO_LARGE", "input.values", maximum="1024", scope="object")
+            if len(vals) > MAX_STEP_VALUES:
+                fail("ERR_COLLECTION_TOO_LARGE", member_path("input.values", list(vals)[MAX_STEP_VALUES]), maximum=str(MAX_STEP_VALUES), scope="object")
             for s, v in vals.items():
                 symbol(s, f'input.values["{s}"]')
                 if s in seen:
@@ -489,8 +558,8 @@ def op_evaluate_steps(inp, options):
             raw = inp["steps"]
             if not isinstance(raw, list):
                 fail("ERR_WRONG_TYPE", "input.steps", expected="array", found=type_name(raw))
-            if len(raw) > 256:
-                fail("ERR_COLLECTION_TOO_LARGE", "input.steps[256]", maximum="256", scope="array")
+            if len(raw) > MAX_STEPS:
+                fail("ERR_COLLECTION_TOO_LARGE", f"input.steps[{MAX_STEPS}]", maximum=str(MAX_STEPS), scope="array")
             for i, st in enumerate(raw):
                 p = f"input.steps[{i}]"
                 fields(st, {"name", "formula"}, p)
@@ -512,9 +581,7 @@ def op_evaluate_steps(inp, options):
         try:
             ast = F.parse(text, limits)
             names = sorted(F.variables(ast), key=model.utf16_key)
-            for v in names:
-                if v not in ctx and v not in failed:
-                    raise OracleError("ERR_MISSING_QUANTITY", "formula", symbol=v)
+            unknown_identifiers([v for v in names if v not in ctx and v not in failed], "formula")
             for v in names:
                 if v in failed:
                     raise OracleError("ERR_DEPENDENCY_FAILED", None, step=v)
@@ -531,11 +598,17 @@ def op_type_a(inp, options):
     fields(inp, {"observations"}, "input")
     required(inp, "observations", "input")
     src = read_source({"kind": "typeA", "observations": inp["observations"]}, "input")
+    return at("input.observations", lambda: type_a_result(src))
+
+
+def type_a_result(src):
+    """PROTOCOL 6: every calculation error of a series (its mean, its variance, their text) is at its `observations`
+    field, never at one element."""
     xs = [Fraction(Decimal(o)) for o in src["observations"]]
     n = len(xs)
-    mean = sum(xs) / n
-    s2 = sum((x - mean) ** 2 for x in xs) / (n - 1)
-    vm = s2 / n
+    mean = rn34.check_size(sum(xs) / n)
+    s2 = rn34.check_size(sum((x - mean) ** 2 for x in xs) / (n - 1))
+    vm = rn34.check_size(s2 / n)
     return {
         "count": str(n),
         "mean": rn34.text(mean),
@@ -711,7 +784,8 @@ def translate(e):
     elif code == "ERR_DIVISION_BY_ZERO":
         p = {}
     elif code == "ERR_UNKNOWN_IDENTIFIER":
-        p = {"identifier": p.get("identifier", p.get("symbol", ""))}
+        first = p.get("identifier", p.get("symbol", ""))
+        p = {"identifier": first, "identifiers": list(p.get("identifiers", [first]))}
     elif code == "ERR_RESULT_RANGE":
         p = {}
     if "fields" in p and isinstance(p["fields"], str):

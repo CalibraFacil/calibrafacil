@@ -8,21 +8,26 @@ import wire
 HERE = Path(__file__).resolve().parent
 
 
-def request(formula, variables=None, limits=None):
+def request(formula, variables=None, limits=None, tree=None):
     inp = {"formula": formula}
     if variables is not None:
         inp["variables"] = variables
     req = {"op": "formula.check", "input": inp}
+    options = {}
     if limits is not None:
-        req["options"] = {"formulaLimits": limits}
+        options["formulaLimits"] = limits
+    if tree is not None:
+        options["tree"] = tree
+    if options:
+        req["options"] = options
     return req
 
 
 def handwritten():
     rows = []
 
-    def add(name, formula, variables=None, limits=None):
-        rows.append((name, request(formula, variables, limits)))
+    def add(name, formula, variables=None, limits=None, tree=None):
+        rows.append((name, request(formula, variables, limits, tree)))
 
     for i, f in enumerate(
         [
@@ -110,6 +115,12 @@ def handwritten():
     add("variables-listed", "a+b", ["b", "a", "z"])
     add("variables-unknown", "a+b", ["a"])
     add("variables-duplicate", "a+b", ["a", "a", "b"])
+    add("variables-unknown-several", "c + a + B + b + c", ["a"])
+    add("tree-false", "a * (b + 1) - sqrt(c)", tree=False)
+    add("tree-true", "a * (b + 1) - sqrt(c)", tree=True)
+    add("tree-false-with-limits", "a+b*c", None, {"maxAstNodes": 5}, False)
+    add("tree-false-refused-formula", "a +", tree=False)
+    add("tree-not-a-boolean", "a", tree="no")
     add("variables-empty-formula-without-variables", "1+2", [])
     add("limit-length", "1" + " " * 2000)
     add("limit-length-ok", "1" + " " * 1999)
@@ -189,7 +200,7 @@ def main():
                     wide = {"maxExponentMagnitude": 4931, "maxAstDepth": 512, "maxAstNodes": 10000, "maxExpressionLength": 20000}
                     back = F.parse(nf, wide)
                     orig = F.parse(req["input"]["formula"], wide)
-                    if back != orig or F.tree_json(back) != out["result"]["tree"]:
+                    if back != orig or ("tree" in out["result"] and F.tree_json(back) != out["result"]["tree"]):
                         mismatches += 1
                         print("normal form does not read back:", name, req["input"]["formula"], nf)
                 except Exception as e:

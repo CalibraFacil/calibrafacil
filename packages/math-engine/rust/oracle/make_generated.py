@@ -442,6 +442,25 @@ def edge_cases():
 
 
 RAW_EDGE_LINES = [
+    ("edge-raw-metadata-number", '{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"estimate":"1","uncertainty":{"kind":"standard","standardUncertainty":"1"},"metadata":{"page":"3","count":3}}},"coverageProbability":"0.95"}}'),
+    ("edge-raw-metadata-number-quoted-key", '{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"estimate":"1","uncertainty":{"kind":"standard","standardUncertainty":"1"},"metadata":{"a.b":1.5}}},"coverageProbability":"0.95"}}'),
+    ("edge-raw-metadata-object-value", '{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"estimate":"1","uncertainty":{"kind":"standard","standardUncertainty":"1"},"metadata":{"a":{"b":"c"}}}},"coverageProbability":"0.95"}}'),
+    ("edge-raw-metadata-not-an-object", '{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"estimate":"1","uncertainty":{"kind":"standard","standardUncertainty":"1"},"metadata":["a"]}},"coverageProbability":"0.95"}}'),
+    ("edge-raw-metadata-33-entries", '{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"estimate":"1","uncertainty":{"kind":"standard","standardUncertainty":"1"},"metadata":{' + ",".join(f'"k{i}":"v"' for i in range(33)) + '}}},"coverageProbability":"0.95"}}'),
+    ("edge-raw-metadata-string-too-long", '{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"estimate":"1","uncertainty":{"kind":"standard","standardUncertainty":"1"},"metadata":{"a":"' + "x" * 4097 + '"}}},"coverageProbability":"0.95"}}'),
+    ("edge-raw-unit-too-long", '{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"estimate":"1","uncertainty":{"kind":"standard","standardUncertainty":"1"},"unit":"' + "u" * 257 + '"}},"coverageProbability":"0.95"}}'),
+    ("edge-raw-notes-number", '{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"estimate":"1","uncertainty":{"kind":"standard","standardUncertainty":"1"},"notes":5}},"coverageProbability":"0.95"}}'),
+    ("edge-raw-metadata-carried", '{"op":"model.evaluate","input":{"formula":"x+y","quantities":{"y":{"estimate":"2","uncertainty":{"kind":"rectangular","halfWidth":"0.5"},"unit":"g","source":"balance B-7","certificateId":"C-2026/14","calibrationDate":"2026-12-01","notes":"weighed twice","metadata":{"page":"3","checked":true,"none":null,"a.b":"dotted","__proto__":"a name"}},"x":{"estimate":"1","uncertainty":{"kind":"standard","standardUncertainty":"0.1"},"metadata":{}}},"coverageProbability":"0.95"}}'),
+    ("edge-raw-type-a-variance-range", '{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"uncertainty":{"kind":"typeA","observations":["9e4931","-9e4931"]}}},"coverageProbability":"0.95"}}'),
+    ("edge-raw-type-a-op-variance-range", '{"op":"uncertainty.typeA","input":{"observations":["9e4931","-9e4931"]}}'),
+    ("edge-raw-type-a-token-stays-at-element", '{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"uncertainty":{"kind":"typeA","observations":["1",true]}}},"coverageProbability":"0.95"}}'),
+    ("edge-raw-missing-coverage-before-unknown-symbol", '{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"estimate":"1","uncertainty":{"kind":"standard","standardUncertainty":"1"}}},"relationships":[{"kind":"correlation","between":["x","nope"],"value":"0.1"}]}}'),
+    ("edge-raw-relationships-first-missing-coverage-before-unknown-symbol", '{"op":"model.evaluate","input":{"relationships":[{"kind":"correlation","between":["x","nope"],"value":"0.1"}],"formula":"x","quantities":{"x":{"estimate":"1","uncertainty":{"kind":"standard","standardUncertainty":"1"}}}}}'),
+    ("edge-raw-self-relationship-before-unknown-symbol", '{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"estimate":"1","uncertainty":{"kind":"standard","standardUncertainty":"1"}}},"relationships":[{"kind":"correlation","between":["nope","x"],"value":"0.1"},{"kind":"correlation","between":["x","x"],"value":"0.1"}],"coverageProbability":"0.95"}}'),
+    ("edge-raw-unknown-identifiers-several", '{"op":"model.evaluate","input":{"formula":"q + a + b + B + q","quantities":{"a":{"estimate":"1","uncertainty":{"kind":"standard","standardUncertainty":"1"}}},"coverageProbability":"0.95"}}'),
+    ("edge-raw-formula-evaluate-unknown-identifiers", '{"op":"formula.evaluate","input":{"formula":"zeta * alpha + Mid + c","values":{"c":"1"}}}'),
+    ("edge-raw-type-a-default-dof-written", '{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"uncertainty":{"kind":"typeA","observations":["1","2","4"]},"degreesOfFreedom":"2"}},"coverageProbability":"0.95"}}'),
+    ("edge-raw-type-a-default-dof-absent", '{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"uncertainty":{"kind":"typeA","observations":["1","2","4"]}}},"coverageProbability":"0.95"}}'),
     ("edge-raw-trailing-comma", '{"op":"formula.evaluate","input":{"formula":"1","values":{},}}'),
     ("edge-raw-duplicate-key", '{"op":"formula.evaluate","op":"formula.evaluate","input":{"formula":"1","values":{}}}'),
     ("edge-raw-plus-number", '{"op":"formula.evaluate","input":{"formula":"x","values":{"x":"+5"}}}'),
@@ -546,6 +565,8 @@ def main():
             sides[name] = dict(wire.SIDE["secondOrder"])
     for name, line in RAW_EDGE_LINES:
         edge_rows.append((name, line, wire.handle_text(line)))
+        if wire.SIDE.get("secondOrder") and edge_rows[-1][2]["ok"] and "secondOrder" in edge_rows[-1][2]["result"]:
+            sides[name] = dict(wire.SIDE["secondOrder"])
     with open(HERE / "cases" / "generated.jsonl", "w") as f, open(HERE / "expected" / "generated.jsonl", "w") as g:
         for name, line, out in rows + edge_rows:
             f.write(line + "\n")
