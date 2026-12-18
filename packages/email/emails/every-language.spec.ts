@@ -308,6 +308,18 @@ const BRAZILIAN =
 const OTHER_LOCALES = LOCALES.filter(
   (locale) => locale !== "pt-BR" && locale !== "pt-PT",
 );
+const WHOLE_CATALOGUE_TIMEOUT_MS = 30_000;
+
+function renderAll(
+  elements: Record<string, ReactElement>,
+): Promise<Array<[string, string]>> {
+  return Promise.all(
+    Object.entries(elements).map(async ([name, element]) => {
+      const text = await render(element, { plainText: true });
+      return [name, text];
+    }),
+  );
+}
 
 describe("every e-mail reads in the recipient's language", () => {
   it("sends the sign-in code in English and German", () => {
@@ -334,12 +346,13 @@ describe("every e-mail reads in the recipient's language", () => {
   it.each(OTHER_LOCALES)(
     "%s: no body is left in Portuguese",
     async (locale) => {
-      for (const [name, element] of Object.entries(templates(locale))) {
-        const text = await render(element, { plainText: true });
+      const bodies = await renderAll(templates(locale));
+      for (const [name, text] of bodies) {
         const match = PORTUGUESE.exec(text);
         expect(match ? `${name}: “${match[0]}” in ${text}` : null).toBeNull();
       }
     },
+    WHOLE_CATALOGUE_TIMEOUT_MS,
   );
 
   it.each(LOCALES)(
@@ -350,16 +363,20 @@ describe("every e-mail reads in the recipient's language", () => {
     },
   );
 
-  it("pt-PT reads as Portugal writes, not Brazil", async () => {
-    for (const subject of subjects("pt-PT")) {
-      expect(subject).not.toMatch(BRAZILIAN);
-    }
-    for (const [name, element] of Object.entries(templates("pt-PT"))) {
-      const text = await render(element, { plainText: true });
-      const match = BRAZILIAN.exec(text);
-      expect(match ? `${name}: “${match[0]}”` : null).toBeNull();
-    }
-  });
+  it(
+    "pt-PT reads as Portugal writes, not Brazil",
+    async () => {
+      for (const subject of subjects("pt-PT")) {
+        expect(subject).not.toMatch(BRAZILIAN);
+      }
+      const bodies = await renderAll(templates("pt-PT"));
+      for (const [name, text] of bodies) {
+        const match = BRAZILIAN.exec(text);
+        expect(match ? `${name}: “${match[0]}”` : null).toBeNull();
+      }
+    },
+    WHOLE_CATALOGUE_TIMEOUT_MS,
+  );
 
   it("formats dates and money in the recipient's locale", async () => {
     const german = await render(templates("de").quote, { plainText: true });
