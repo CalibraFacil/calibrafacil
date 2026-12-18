@@ -314,10 +314,21 @@ function numberOf(result: Reading): NumberInputResult {
 
 export type LocaleNumberReading = Reading;
 
+const PASTED_MINUS = /^[\u2212\u2010\u2011\u2013\uFE63\uFF0D](?=[\d.,]|$)/;
+
+const PASTED_EXPONENT_MINUS = /([eE])[\u2212\u2010\u2011\u2013\uFE63\uFF0D](?=\d)/;
+
+export function withAsciiMinus(text: string): string {
+  return text
+    .replace(PASTED_MINUS, "-")
+    .replace(PASTED_EXPONENT_MINUS, "$1-");
+}
+
 export function readLocaleNumber(
-  trimmed: string,
+  written: string,
   convention: NumberConvention,
 ): Reading {
+  const trimmed = withAsciiMinus(written);
   switch (convention) {
     case "point-comma":
       return readGroupedPoint(trimmed);
@@ -332,7 +343,7 @@ export function readNumberInput(
   text: string,
   options: NumberInputOptions = {},
 ): NumberInputResult {
-  const trimmed = text.trim();
+  const trimmed = withAsciiMinus(text.trim());
   if (trimmed === "") return { ok: false, reason: "empty" };
   const grouping = options.grouping ?? false;
   const convention = numberConvention(options.locale);
@@ -393,9 +404,10 @@ function isPartialSpaceGroupedInput(text: string): boolean {
 }
 
 export function isPartialNumberInput(
-  text: string,
+  written: string,
   options: NumberInputOptions = {},
 ): boolean {
+  const text = withAsciiMinus(written);
   const grouping = options.grouping ?? false;
   const convention = numberConvention(options.locale);
   if (convention === "comma-space" && grouping) {

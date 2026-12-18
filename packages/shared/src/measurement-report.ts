@@ -1,3 +1,8 @@
+import {
+  formatNominalPoint,
+  readReportValue,
+  type ReportGrid,
+} from "./decimal/report";
 import { isRecord } from "./record";
 
 export type ReportedPhase = "before" | "after";
@@ -282,7 +287,12 @@ export function reportedValueKinds(
 }
 
 export type PointColumnFieldLike = {
-  columns?: ReadonlyArray<{ key: string; quantityKind?: string | null }> | null;
+  pointColumn?: string | null;
+  columns?: ReadonlyArray<{
+    key: string;
+    quantityKind?: string | null;
+    unit?: string | null;
+  }> | null;
   weighingRangeResolver?: { pointColumn?: string | null } | null;
 };
 
@@ -291,12 +301,64 @@ export function pointColumnKeyOf(
 ): string | null {
   if (!field) return null;
   const columns = field.columns ?? [];
-  const resolver = field.weighingRangeResolver?.pointColumn ?? null;
-  if (resolver && columns.some((column) => column.key === resolver)) {
-    return resolver;
-  }
+  const declared = [
+    field.pointColumn ?? null,
+    field.weighingRangeResolver?.pointColumn ?? null,
+  ].find(
+    (key) => key !== null && columns.some((column) => column.key === key),
+  );
+  if (declared) return declared;
   return (
     columns.find((column) => column.quantityKind === "reference")?.key ?? null
+  );
+}
+
+export type PointLabelOptions = {
+  grid?: ReportGrid | null;
+  fallbackResolution?: unknown;
+  unitText?: (unit: string | null) => string | null;
+};
+
+function ownValue(row: object, key: string): unknown {
+  return Object.getOwnPropertyDescriptor(row, key)?.value;
+}
+
+export function reportedPointLabel(
+  field: PointColumnFieldLike | null | undefined,
+  row: unknown,
+  options: PointLabelOptions = {},
+): string | null {
+  if (!field || !isRecord(row)) return null;
+  const columns = field.columns ?? [];
+  const pointKey = pointColumnKeyOf(field);
+  const column = columns.find((candidate) => candidate.key === pointKey);
+  if (!column) return null;
+  const resolutionColumn = columns.find(
+    (candidate) => candidate.quantityKind === "resolution",
+  );
+  const rowResolution = resolutionColumn
+    ? ownValue(row, resolutionColumn.key)
+    : undefined;
+  const resolution =
+    readReportValue(rowResolution) !== null
+      ? rowResolution
+      : options.fallbackResolution;
+  const formatted = formatNominalPoint(ownValue(row, column.key), {
+    resolution,
+    grid: options.grid ?? null,
+  });
+  if (formatted === null) return null;
+  const ownUnit = column.unit ?? null;
+  const unit = options.unitText ? options.unitText(ownUnit) : ownUnit;
+  return unit ? `${formatted} ${unit}` : formatted;
+}
+
+export function pointColumnUnitOf(
+  field: PointColumnFieldLike | null | undefined,
+): string | null {
+  const pointKey = pointColumnKeyOf(field);
+  return (
+    field?.columns?.find((column) => column.key === pointKey)?.unit ?? null
   );
 }
 

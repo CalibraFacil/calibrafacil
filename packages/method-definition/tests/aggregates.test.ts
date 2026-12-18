@@ -245,8 +245,10 @@ describe("aggregates are exact, computed by the engine", () => {
       },
       { engine },
     );
-    expect(result.diagnostics.map((item) => item.code)).toEqual([
-      "METHOD_AGGREGATE_INVALID",
-    ]);
+    expect(
+      result.diagnostics
+        .filter((item) => item.severity === "error")
+        .map((item) => item.code),
+    ).toEqual(["METHOD_AGGREGATE_INVALID"]);
   });
 });

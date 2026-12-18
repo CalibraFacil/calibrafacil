@@ -13,6 +13,13 @@ const ROW_SCOPE = { kind: "table_row", tableKey: "determinacoes" } as const;
 
 const determinationColumns = [
   {
+    key: "volume_nominal",
+    label: "Volume nominal da vidraria",
+    type: "number",
+    unit: "mL",
+    quantityKind: "other",
+  },
+  {
     key: "I_L",
     label: "Pesagem do recipiente cheio (I_L)",
     type: "number",
@@ -58,6 +65,7 @@ const determinationColumns = [
 const dataFields = [
   {
     key: "determinacoes",
+    pointColumn: "volume_nominal",
     label: "Determinações gravimétricas",
     type: "table",
     required: true,
@@ -239,6 +247,7 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
     inputs: {
       determinacoes: [
         {
+          volume_nominal: 100,
           I_L: 149.82,
           I_E: 50.0,
           t_w: 20,
@@ -266,6 +275,7 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
     inputs: {
       determinacoes: [
         {
+          volume_nominal: 100,
           I_L: 150.0,
           I_E: 50.0,
           t_w: 5,
@@ -395,9 +405,9 @@ const governance: MetrologyGovernance = {
   ],
   workedExample: {
     scenarioKey: "balao_100mL_20C",
-    provenance: "engine_characterization",
+    provenance: "independent_reference",
     source:
-      "Motor de cálculo 1.0 (decimal exato); k da distribuição t de Student a 95 % com ν_eff de Welch–Satterthwaite",
+      "Recalculado de forma independente: packages/method-templates/reference/independent-reference.py (frações exatas e mpmath, sem código do produto) a partir das fórmulas e das entradas do exemplo; o teste confere cada número declarado com ele; k da distribuição t de Student a 95 % com o ν_eff real de Welch–Satterthwaite",
     expected: {
       "volume_v0.estimate": "100.104665735215",
       "volume_v0.standardUncertainty": "0.01651493136661448",
@@ -411,7 +421,7 @@ const governance: MetrologyGovernance = {
 
 export const volumeGlasswareTemplate = defineTemplate({
   key: "volume-glassware",
-  templateVersion: 2,
+  templateVersion: 3,
   discipline: "volume",
   defaultAccreditedScope: false,
   citations: ["EURAMET cg-19 v4.1", "ISO 4787:2010", "EA-4/02 M:2022"],

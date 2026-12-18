@@ -41,6 +41,7 @@ const humidityColumns = [
 const dataFields = [
   {
     key: "pontos_umidade",
+    pointColumn: "ponto_orvalho",
     label: "Pontos de calibração de umidade",
     type: "table",
     required: true,
@@ -356,8 +357,9 @@ const governance: MetrologyGovernance = {
   ],
   workedExample: {
     scenarioKey: "ponto_23C_orvalho12C",
-    provenance: "engine_characterization",
-    source: "Motor de cálculo 1.0 (decimal exato)",
+    provenance: "independent_reference",
+    source:
+      "Recalculado de forma independente: packages/method-templates/reference/independent-reference.py (frações exatas e mpmath, sem código do produto) a partir das fórmulas e das entradas do exemplo; o teste confere cada número declarado com ele",
     expected: {
       ur_referencia: "49.95436074109317",
       "erro_ur.estimate": "0.5456392589068289",
@@ -372,7 +374,7 @@ const governance: MetrologyGovernance = {
 
 export const humidityMagnusTemplate = defineTemplate({
   key: "humidity-magnus",
-  templateVersion: 2,
+  templateVersion: 3,
   discipline: "humidity",
   defaultAccreditedScope: false,
   citations: ["WMO No. 8 (CIMO Guide) Annex 4.B", "EA-4/02"],

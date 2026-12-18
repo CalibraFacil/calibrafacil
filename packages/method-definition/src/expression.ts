@@ -402,3 +402,55 @@ export function bindIdentifiers(
     return bound === undefined ? name : `(${bound})`;
   });
 }
+
+function withoutOuterParentheses(tokens: readonly Token[]): readonly Token[] {
+  let current = tokens;
+  while (
+    current.length >= 2 &&
+    current[0]?.text === "(" &&
+    current[current.length - 1]?.text === ")"
+  ) {
+    let depth = 0;
+    let closesAtEnd = true;
+    for (let index = 0; index < current.length; index += 1) {
+      const text = current[index]?.text;
+      if (text === "(") depth += 1;
+      if (text === ")") depth -= 1;
+      if (depth === 0 && index < current.length - 1) {
+        closesAtEnd = false;
+        break;
+      }
+    }
+    if (!closesAtEnd) return current;
+    current = current.slice(1, -1);
+  }
+  return current;
+}
+
+export function isNumberLiteralText(text: string): boolean {
+  const tokens = withoutOuterParentheses(tokenize(text));
+  const [first, second] = tokens;
+  if (tokens.length === 1) return first?.kind === "number";
+  return (
+    tokens.length === 2 &&
+    first?.kind === "punctuation" &&
+    (first.text === "-" || first.text === "+") &&
+    second?.kind === "number"
+  );
+}
+
+export function isProductOfIdentifiers(
+  expression: string,
+  left: string,
+  right: string,
+): boolean {
+  const tokens = withoutOuterParentheses(tokenize(expression));
+  if (tokens.length !== 3) return false;
+  const [a, times, b] = tokens;
+  if (times?.text !== "*") return false;
+  if (a?.kind !== "identifier" || b?.kind !== "identifier") return false;
+  return (
+    (a.text === left && b.text === right) ||
+    (a.text === right && b.text === left)
+  );
+}

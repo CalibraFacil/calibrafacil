@@ -325,9 +325,17 @@ pelo motor não mudam. O arredondamento é ao mais próximo, com a metade para l
    a resolução, a leitura mantém os próprios algarismos.
 4. **Incerteza combinada $u_c$**, quando aparece ao lado de $U$: três algarismos significativos,
    um a mais que $U$.
-5. **Graus de liberdade efetivos $\nu_{\text{eff}}$**: o inteiro com que se entra na tabela t,
-   com a fração **truncada**, nunca arredondada (35,86 vira 35). Acima de 100, escreve-se >100;
-   a partir de $10^6$, ∞ (os orçamentos em fórmulas usam $10^9$ quando não há Tipo A).
+5. **Graus de liberdade efetivos $\nu_{\text{eff}}$**: escritos de modo que a frase do
+   certificado seja verdadeira, isto é, que o fator de abrangência da probabilidade declarada
+   com o $\nu$ impresso, arredondado a duas casas, seja o $k$ impresso. A partir de $10^6$,
+   escreve-se ∞, e $k$ tem de ser o fator normal; acima de 100, >100, e $k$ tem de estar entre
+   o fator normal e o fator t com 100 graus; abaixo disso, o inteiro **truncado** (35,86 vira
+   35), que é o $\nu$ de uma fórmula com `student_t_inverse_2t`, porque essa função trunca. Um
+   modelo de medição calcula $k$ com o $\nu$ real, não inteiro: quando o inteiro não reproduz o
+   $k$ (com $\nu$ pequeno, perto de 2, o $k$ muda muito de um inteiro ao seguinte), imprime-se
+   o $\nu$ truncado no menor número de casas, de uma a quatro, que o reproduz (2,1247 vira
+   2,124). Se nenhum reproduz, o certificado não é emitido (veja
+   [Layout e numeração](../certificados/layout-e-numeracao.mdx)).
 6. **Fator de abrangência $k$**: duas casas decimais (2,02).
 
 Os números saem sem separador de milhar, e um valor que arredonda para zero sai sem sinal. O

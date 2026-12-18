@@ -109,6 +109,7 @@ export const pl: CertificateMessages = {
     "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k = {k}.",
   coverageFactorPerPoint:
     "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k podany dla każdego punktu w tabeli wyników.",
+  coverageStatementForTable: "{table}: {statement}",
 
   sectionMethodDeviations: "Odstępstwa od metody",
   sectionConformity: "Stwierdzenie zgodności",

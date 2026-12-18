@@ -1374,6 +1374,10 @@ msgid "{field} calcula um quantil t, mas não está declarada como o fator de ab
 msgstr "{field} calcule un quantile t, mais n’est pas déclarée comme facteur d’élargissement de sa ligne de résultat."
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} declara {role} na unidade {unit}, mas a linha de resultado pede {expected}: o erro, U e u_c de um ponto têm a mesma unidade, e k e ν(eff) não têm unidade."
+msgstr "{field} déclare {role} dans l’unité {unit}, mais la ligne de résultat demande {expected} : l’erreur, U et u_c d’un point ont la même unité, et k et ν(eff) n’en ont pas."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "{field} declara o papel {role}, mas a linha de resultado dele não declara a incerteza expandida."
 msgstr "{field} déclare le rôle {role}, mais sa ligne de résultat ne déclare pas l’incertitude élargie."
 
@@ -1382,12 +1386,20 @@ msgid "{field} é a incerteza expandida de uma linha de resultado que não decla
 msgstr "{field} est l’incertitude élargie d’une ligne de résultat qui ne déclare pas de valeur : marquez la sortie du résultat comme résultat principal, valeur mesurée ou indication moyenne."
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} escreve o número {literal} como fator de abrangência, mas o método declara uma probabilidade: onde os graus de liberdade são infinitos use normal_coverage_factor; nos demais casos, student_t_inverse_2t(1 - coverage_probability, ν)."
+msgstr "{field} écrit le nombre {literal} comme facteur d’élargissement, mais la méthode déclare une probabilité : là où les degrés de liberté sont infinis, utilisez normal_coverage_factor; sinon, student_t_inverse_2t(1 - coverage_probability, ν)."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "{field} mistura linhas de tabelas diferentes."
 msgstr "{field} mélange des lignes de tableaux différents."
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "{field} não compila: confira a expressão."
 msgstr "{field} ne compile pas : vérifiez l’expression."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} não está escrita como {factor} * {combined}. O certificado recusa todo ponto em que U difere de k · u_c."
+msgstr "{field} n’est pas écrite comme {factor} * {combined}. Le certificat refuse tout point où U diffère de k · u_c."
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "{field} se refere a uma tabela que o método não tem."
@@ -3699,6 +3711,10 @@ msgstr "L’incertitude est en {declaredUnit} et les valeurs certifiées en {val
 #: apps/web/src/features/jobs/render-failure-text.ts
 msgid "a incerteza expandida U"
 msgstr "l’incertitude élargie U"
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "a incerteza-padrão combinada u_c"
+msgstr "l’incertitude-type composée u_c"
 
 #: apps/web/src/features/settings/privacy-page.tsx
 msgid "A instalação não usa armazenamento, e-mail, PDF ou ERP de terceiros."
@@ -11622,8 +11638,8 @@ msgid "Confere"
 msgstr "Concorde"
 
 #: apps/web/src/features/methods/components/template-governance-panel.tsx
-msgid "Confere o cálculo do motor — não o processo de medição do seu laboratório."
-msgstr "Vérifie le calcul du moteur — pas le processus de mesure de votre laboratoire."
+msgid "Confere o cálculo contra uma referência independente — não o processo de medição do seu laboratório."
+msgstr "Vérifie le calcul par rapport à une référence indépendante — pas le processus de mesure de votre laboratoire."
 
 #: apps/web/src/features/settings/registry.ts
 msgid "conferência"
@@ -24702,7 +24718,6 @@ msgid "Motivo: {reason}"
 msgstr "Motif : {reason}"
 
 #: apps/web/src/features/methods/components/method-record-header.tsx
-#: apps/web/src/features/methods/from-template-page.tsx
 msgid "Motor"
 msgstr "Moteur"
 
@@ -27236,6 +27251,18 @@ msgstr "Personne ne sera avisé."
 msgid "NIP do laboratório"
 msgstr "NIP du laboratoire"
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "No {where}, a incerteza expandida U = {expanded} não é o fator de abrangência k vezes a incerteza-padrão combinada u_c (k·u_c = {product}). No método, escreva a fórmula de U como a fórmula de k vezes a de u_c, publique-o e reexecute a calibração."
+msgstr "Au {where}, l’incertitude élargie U = {expanded} n’est pas le facteur d’élargissement k multiplié par l’incertitude-type composée u_c (k·u_c = {product}). Dans la méthode, écrivez la formule de U comme la formule de k multipliée par celle de u_c, publiez-la et relancez l’étalonnage."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "No {where}, o certificado diria que k = {factor} corresponde a {percent} % com ν(eff) = {dof}, mas o fator dessa probabilidade com esses graus de liberdade é {expected}. Calcule k com student_t_inverse_2t(1 - coverage_probability, ν) e, onde ν não é finito, com normal_coverage_factor; publique o método e reexecute a calibração."
+msgstr "Au {where}, le certificat affirmerait que k = {factor} correspond à {percent} % avec ν(eff) = {dof}, mais le facteur de cette probabilité à ces degrés de liberté est {expected}. Calculez k avec student_t_inverse_2t(1 - coverage_probability, ν) et, là où ν n’est pas fini, avec normal_coverage_factor; publiez la méthode et relancez l’étalonnage."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "No {where}, o fator de abrangência calculado (k = {factor}) não é o fator fixo declarado no método (k = {declared}). Use coverage_factor na fórmula de k, publique o método e reexecute a calibração."
+msgstr "Au {where}, le facteur d’élargissement calculé (k = {factor}) n’est pas le facteur fixe déclaré par la méthode (k = {declared}). Utilisez coverage_factor dans la formule de k, publiez la méthode et relancez l’étalonnage."
+
 #: apps/web/src/features/settings/finance-policy-queries.ts
 msgid "No aniversário do contrato"
 msgstr "À la date anniversaire du contrat"
@@ -27522,6 +27549,10 @@ msgstr "Normale"
 #: apps/web/src/features/methods/builder/measurement-model-forms.ts
 msgid "Normal (incerteza expandida e k)"
 msgstr "Normale (incertitude élargie et k)"
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "normal_coverage_factor é o fator de abrangência normal da probabilidade declarada, mas o método não declara uma probabilidade de abrangência."
+msgstr "normal_coverage_factor est le facteur d’élargissement de la loi normale pour la probabilité déclarée, mais la méthode ne déclare aucune probabilité de couverture."
 
 #: apps/web/src/features/methods/components/method-spec-preview.tsx
 msgid "Normas de referência"
@@ -28528,6 +28559,10 @@ msgstr "Le certificat {original} a été rectifié. Nouveau : {amended}."
 msgid "O certificado {original} foi retificado. Novo: {amended}. Motivo: {reason}"
 msgstr "Le certificat {original} a été rectifié. Nouveau : {amended}. Motif : {reason}"
 
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O certificado confere que {field} é o fator de abrangência vezes a incerteza-padrão combinada: declare a saída que calcula u_c como incerteza-padrão combinada."
+msgstr "Le certificat vérifie que {field} est le facteur d’élargissement multiplié par l’incertitude-type composée : déclarez la sortie qui calcule u_c comme incertitude-type composée."
+
 #: apps/web/src/features/notifications/notification-text.ts
 msgid "O certificado da calibração {jobCode} foi emitido."
 msgstr "Le certificat de l’étalonnage {jobCode} a été émis."
@@ -28583,6 +28618,10 @@ msgstr "Le certificat ne remonte pas à une autorité de certification reconnue 
 #: apps/web/src/features/jobs/render-failure-text.ts
 msgid "O certificado não pode ser montado. Devolva a calibração para correção."
 msgstr "Le certificat ne peut pas être assemblé. Retournez l’étalonnage pour correction."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "O certificado não poderia declarar estes resultados com verdade, por isso a calibração não avançou."
+msgstr "Le certificat ne pourrait pas déclarer ces résultats de façon exacte, c’est pourquoi l’étalonnage n’a pas avancé."
 
 #: apps/web/src/features/settings/signing-profile.ts
 msgid "O certificado não traz o identificador da organização (por exemplo, o número de IVA)."
@@ -29077,6 +29116,10 @@ msgstr "Le facteur d’élargissement {field} ne correspond à la probabilité d
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "O fator de abrangência é fixo pelo método: k = {k}."
 msgstr "Le facteur d’élargissement est fixé par la méthode : k = {k}."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "O fator de abrangência e os graus de liberdade não foram conferidos na aprovação. Devolva a calibração e aprove-a de novo."
+msgstr "Le facteur d’élargissement et les degrés de liberté n’ont pas été vérifiés à l’approbation. Renvoyez l’étalonnage et approuvez-le de nouveau."
 
 #: apps/web/src/features/jobs/render-failure-text.ts
 msgid "o fator de abrangência k"
@@ -32851,6 +32894,18 @@ msgstr "Point {point}"
 msgid "Ponto {point} · {nominal}"
 msgstr "Point {point} · {nominal}"
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "ponto {point} da tabela {table}"
+msgstr "point {point} du tableau {table}"
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "ponto {point} da tabela {table}, antes do ajuste"
+msgstr "point {point} du tableau {table}, avant ajustage"
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "ponto {point} da tabela {table}, após o ajuste"
+msgstr "point {point} du tableau {table}, après ajustage"
+
 #: apps/web/src/features/jobs/components/scope-assessment.tsx
 msgid "Ponto {point}: incerteza {reported} menor que a CMC {cmc}."
 msgstr "Point {point} : incertitude {reported} inférieure à la CMC {cmc}."
@@ -34714,6 +34769,10 @@ msgstr "Réaffecter le technicien"
 msgid "Reavaliar medição"
 msgstr "Réévaluer la mesure"
 
+#: apps/web/src/features/methods/components/template-governance-panel.tsx
+msgid "Recalculado de forma independente"
+msgstr "Recalculé de façon indépendante"
+
 #: apps/web/src/features/jobs/components/execute-results-panels.tsx
 msgid "Recalculando…"
 msgstr "Recalcul en cours…"
@@ -35148,6 +35207,7 @@ msgstr "Renvoi en attente"
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 #: apps/web/src/features/jobs/detail-model/point-results.ts
 #: apps/web/src/features/methods/builder/inputs-section.tsx
+#: apps/web/src/features/methods/from-template-page.tsx
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/detail-page.tsx
@@ -40790,6 +40850,10 @@ msgstr "Le titre est obligatoire"
 msgid "Título resumido da ação corretiva"
 msgstr "Titre court de l’action corrective"
 
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "Toda calibração aprovada emite um certificado, e a tabela de resultados dele precisa de uma tabela de pontos com o valor do resultado e a sua incerteza expandida. Declare esses papéis nas fórmulas de uma tabela ou num modelo de medição."
+msgstr "Tout étalonnage approuvé émet un certificat, dont le tableau des résultats a besoin d’un tableau de points avec la valeur du résultat et son incertitude élargie. Déclarez ces rôles dans les formules d’un tableau ou dans un modèle de mesure."
+
 #: apps/web/src/features/settings/retention-page.tsx
 msgid "Toda semana a rotina conta o que passou do prazo. Só os tipos com anonimização ou eliminação ligada são alterados, e nunca o que está sob retenção legal."
 msgstr "Chaque semaine, la routine compte ce qui a dépassé sa durée. Seuls les types dont l’anonymisation ou la suppression est activée sont modifiés, et jamais ce qui est sous gel juridique."
@@ -43085,10 +43149,6 @@ msgstr "Vérification du domaine"
 #: apps/web/src/features/spc/components/standard-spc-panel.tsx
 msgid "Verificação intermediária"
 msgstr "Vérification intermédiaire"
-
-#: apps/web/src/features/methods/components/template-governance-panel.tsx
-msgid "Verificação interna do motor"
-msgstr "Vérification interne du moteur"
 
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 msgid "Verificação legal"

@@ -129,6 +129,27 @@ function codeText(
     }
     case 'REPORTING_T_QUANTILE_OUTSIDE_COVERAGE_FACTOR':
       return t`${field} calcula um quantil t, mas não está declarada como o fator de abrangência da sua linha de resultado.`
+    case 'METHOD_NORMAL_COVERAGE_WITHOUT_PROBABILITY':
+      return t`normal_coverage_factor é o fator de abrangência normal da probabilidade declarada, mas o método não declara uma probabilidade de abrangência.`
+    case 'METHOD_CERTIFICATE_TABLE_MISSING':
+      return t`Toda calibração aprovada emite um certificado, e a tabela de resultados dele precisa de uma tabela de pontos com o valor do resultado e a sua incerteza expandida. Declare esses papéis nas fórmulas de uma tabela ou num modelo de medição.`
+    case 'REPORTING_COMBINED_UNCERTAINTY_MISSING':
+      return t`O certificado confere que ${field} é o fator de abrangência vezes a incerteza-padrão combinada: declare a saída que calcula u_c como incerteza-padrão combinada.`
+    case 'REPORTING_COVERAGE_FACTOR_LITERAL': {
+      const literal = detailText(diagnostic, 'literal')
+      return t`${field} escreve o número ${literal} como fator de abrangência, mas o método declara uma probabilidade: onde os graus de liberdade são infinitos use normal_coverage_factor; nos demais casos, student_t_inverse_2t(1 - coverage_probability, ν).`
+    }
+    case 'REPORTING_EXPANDED_UNCERTAINTY_NOT_K_TIMES_UC': {
+      const factor = `“${detailText(diagnostic, 'factor')}”`
+      const combined = `“${detailText(diagnostic, 'combined')}”`
+      return t`${field} não está escrita como ${factor} * ${combined}. O certificado recusa todo ponto em que U difere de k · u_c.`
+    }
+    case 'REPORTING_ROLE_UNIT_MISMATCH': {
+      const role = reportingRoleLabel(detailText(diagnostic, 'role'))
+      const unit = detailText(diagnostic, 'unit') || '—'
+      const expected = detailText(diagnostic, 'expected') || '—'
+      return t`${field} declara ${role} na unidade ${unit}, mas a linha de resultado pede ${expected}: o erro, U e u_c de um ponto têm a mesma unidade, e k e ν(eff) não têm unidade.`
+    }
     case 'PREVIEW_REQUIRED':
     case 'POSITIVE_PREVIEW_REQUIRED':
       return t`Para publicar, o método precisa de ao menos um cenário de prévia que passe.`

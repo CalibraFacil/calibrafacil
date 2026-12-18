@@ -78,6 +78,7 @@ import {
   type BenchWarning,
   type SubmitCheck,
 } from './board-submit-warnings'
+import { certificateRefusalText } from '../render-failure-text'
 
 export type BoardSubmitCheckProps = {
   jobId: string
@@ -378,7 +379,9 @@ function SubmitCheckBody({
       onSubmitted()
     },
     onError: (mutationError) => {
-      toast.error(mutationError.message)
+      toast.error(
+        certificateRefusalText(mutationError) ?? mutationError.message,
+      )
     },
   })
 

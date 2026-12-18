@@ -47,3 +47,23 @@ export const EVALUATION_FORMULA_LIMITS = {
   maxSignificantDigits: FORMULA_LIMITS.maxSignificantDigits.ceiling,
   maxExponentMagnitude: FORMULA_LIMITS.maxExponentMagnitude.ceiling,
 } as const satisfies FormulaLimitsOption;
+
+export function engineCoverageFactorOf(
+  engine: MethodEngine,
+): (probability: string, degreesOfFreedom: string) => string | null {
+  const known = new Map<string, string | null>();
+  return (probability, degreesOfFreedom) => {
+    const key = `${probability}\u0000${degreesOfFreedom}`;
+    const cached = known.get(key);
+    if (cached !== undefined) return cached;
+    const [outcome] = engine.batch([
+      {
+        op: "statistics.coverageFactor",
+        input: { coverageProbability: probability, degreesOfFreedom },
+      },
+    ]);
+    const factor = outcome?.ok ? outcome.result.coverageFactor : null;
+    known.set(key, factor);
+    return factor;
+  };
+}

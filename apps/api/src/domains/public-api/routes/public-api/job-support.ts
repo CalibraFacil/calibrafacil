@@ -73,6 +73,15 @@ export function publicApiJobExecutionRefusal(
           details: { diagnostics: result.failure.diagnostics },
         }),
       };
+    case "certificate_refused":
+      return {
+        status: 422,
+        body: buildPublicApiError({
+          code: result.error.code,
+          message: result.error.message,
+          details: { gaps: result.gaps },
+        }),
+      };
     case "competence_missing":
       return {
         status: 422,

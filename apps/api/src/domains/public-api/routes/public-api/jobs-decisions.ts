@@ -163,6 +163,16 @@ export const jobDecisionRoutes = createRouter<PublicApiRouteEnv>()
               }),
             };
           }
+          case "certificate_refused":
+            return {
+              status: 422,
+              body: buildPublicApiError({
+                code: "certificate_refused",
+                message:
+                  "O certificado não pode declarar estes resultados: corrija o método ou as leituras e reenvie a calibração",
+                details: { gaps: result.gaps },
+              }),
+            };
           case "approval_requires_signatory":
           case "role_not_permitted":
           case "not_authorized_signatory":

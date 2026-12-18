@@ -103,13 +103,13 @@ describe("mass-balance template on the 1.0 engine", () => {
     engine: loaded,
   });
 
-  it("compiles with one engine call for every formula check", () => {
+  it("compiles with one engine call for the normal coverage factor and one for every formula check", () => {
     const { counter, engine } = counting(loaded);
     const result = compileMethodDraft(buildDraft({ methodId: 6, version: 1 }), {
       engine,
     });
     expect(result.ok).toBe(true);
-    expect(counter.calls).toBe(1);
+    expect(counter.calls).toBe(2);
   });
 
   it("evaluates every formula of eight points in one worksheet", () => {

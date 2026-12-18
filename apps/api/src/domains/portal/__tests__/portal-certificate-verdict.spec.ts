@@ -97,3 +97,63 @@ describe("buildPortalCertificateVerdict", () => {
     expect(verdict.expandedUncertainty).toBe("±0,13 g");
   });
 });
+
+describe("the portal decides by the laboratory's decision rule", () => {
+  const withRule = (decisionRuleKind: string) => ({
+    ...METHOD,
+    certificateContent: { decisionRuleKind },
+  });
+  const verdictOf = (rule: string, margins: string[], uncertainties: string[]) =>
+    buildPortalCertificateVerdict({
+      results: {
+        margem_conformidade_apos: margins,
+        incerteza_expandida_apos: uncertainties,
+      },
+      method: withRule(rule),
+    }).conformity;
+
+  it("simple acceptance: inside, outside, and a margin it cannot read", () => {
+    expect(verdictOf("simple_acceptance", ["0.05"], ["0.1"])).toBe(
+      "CONFORMING",
+    );
+    expect(verdictOf("simple_acceptance", ["-0.01"], ["0.1"])).toBe(
+      "NON_CONFORMING",
+    );
+    expect(verdictOf("simple_acceptance", [], ["0.1"])).toBe("UNKNOWN");
+  });
+
+  it("guarded acceptance: a margin inside the tolerance but within U is not conforming", () => {
+    expect(verdictOf("guarded_acceptance", ["0.1"], ["0.1"])).toBe(
+      "CONFORMING",
+    );
+    expect(verdictOf("guarded_acceptance", ["0.05"], ["0.1"])).toBe(
+      "NON_CONFORMING",
+    );
+    expect(verdictOf("guarded_acceptance", ["0.05"], [])).toBe("UNKNOWN");
+  });
+
+  it("non-binary: conditional pass is conforming, conditional fail is not, a missing U is unknown", () => {
+    expect(verdictOf("non_binary", ["0.05"], ["0.1"])).toBe("CONFORMING");
+    expect(verdictOf("non_binary", ["-0.05"], ["0.1"])).toBe(
+      "NON_CONFORMING",
+    );
+    expect(verdictOf("non_binary", ["0.05"], [])).toBe("UNKNOWN");
+  });
+
+  it("compares exact decimals: a margin equal to U is outside no guard band", () => {
+    expect(
+      verdictOf(
+        "guarded_acceptance",
+        ["0.1000000000000000000000000000000001"],
+        ["0.1"],
+      ),
+    ).toBe("CONFORMING");
+    expect(
+      verdictOf(
+        "guarded_acceptance",
+        ["0.0999999999999999999999999999999999"],
+        ["0.1"],
+      ),
+    ).toBe("NON_CONFORMING");
+  });
+});

@@ -143,6 +143,7 @@ export type CalibrationCertificateData = {
   secondary?: {
     resultTableTitles: string[];
     uncertaintyStatement: string;
+    uncertaintyStatements?: string[];
     traceabilityStatementText?: string | null;
     supersedesText?: string | null;
     placeAndDateText?: string | null;
@@ -170,6 +171,7 @@ export type CalibrationCertificateData = {
   repeatability?: CertificateRepeatability | null;
   eccentricity?: CertificateEccentricity | null;
   uncertaintyStatement: string;
+  uncertaintyStatements?: string[];
 
   standards: CertificateStandard[];
   traceabilityStatementText?: string | null;
