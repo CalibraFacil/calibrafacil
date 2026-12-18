@@ -16,6 +16,11 @@ import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { cn } from '@calibra-facil/ui/utils'
 
 import { describeDiagnostic } from './diagnostics'
+import { FormulaExpression } from '@/features/methods/components/formula-expression'
+import {
+  variableDisplayName,
+  type MethodVariableGlossary,
+} from '@/features/methods/variable-glossary'
 import type {
   MethodCompileResult,
   MethodDiagnostic,
@@ -41,6 +46,7 @@ function severityOf(severity: string): { tone: SignalTone; label: string } {
 }
 
 export function CompilePreviewPanel({
+  glossary,
   compileResult,
   compileFailed = false,
   diagnostics,
@@ -48,6 +54,7 @@ export function CompilePreviewPanel({
   sampleDataText,
   onSampleDataTextChange,
 }: {
+  glossary: MethodVariableGlossary
   compileResult: MethodCompileResult | null
   compileFailed?: boolean
   diagnostics: Array<MethodDiagnostic>
@@ -85,14 +92,16 @@ export function CompilePreviewPanel({
             {compileResult?.normalizedFormulas.length ? (
               <div className="space-y-2">
                 {compileResult.normalizedFormulas.map((formula) => (
-                  <div
-                    key={formula.outputKey}
-                    className="rounded-lg border bg-muted/48 p-2.5 font-mono text-xs"
-                  >
-                    <div className="font-semibold">{formula.outputKey}</div>
-                    <div className="mt-0.5 break-words text-muted-foreground">
-                      {formula.normalizedExpression}
+                  <div key={formula.outputKey} className="text-xs">
+                    <div className="font-semibold">
+                      {variableDisplayName(formula.outputKey, glossary)}
                     </div>
+                    <FormulaExpression
+                      className="mt-0.5"
+                      expression={formula.normalizedExpression}
+                      glossary={glossary}
+                      legend={false}
+                    />
                   </div>
                 ))}
               </div>

@@ -27,10 +27,20 @@ import {
   TableHeader,
   TableRow,
 } from '@calibra-facil/ui/table'
-import { cn } from '@calibra-facil/ui/utils'
 import { NUMERIC_CELL, ValueTable } from '@/shared/value-table'
 import { EmptyValue } from '@calibra-facil/ui/table-cells'
 import { reportingRoleLabel } from '@/features/methods/reporting-roles'
+import {
+  methodVariable,
+  methodVariableGlossary,
+  variableDisplayName,
+  type MethodVariableGlossary,
+} from '@/features/methods/variable-glossary'
+import {
+  FormulaExpression,
+  MethodVariableSymbol,
+} from '@/features/methods/components/formula-expression'
+import { VerifyMarkerText } from '@/shared/verify-marker-text'
 
 export type MethodSpec = {
   dataFields: ReadonlyArray<{
@@ -39,6 +49,11 @@ export type MethodSpec = {
     type: string
     unit?: string | null
     required?: boolean | null
+    columns?: ReadonlyArray<{
+      key: string
+      label: string
+      type?: string | null
+    }> | null
   }>
   formulas: ReadonlyArray<{
     outputKey: string
@@ -53,6 +68,11 @@ export type MethodSpec = {
     measurand?: string | null
     expression?: string | null
     outputUnit?: string | null
+    quantities?: unknown
+  }> | null
+  variableBindings?: ReadonlyArray<{
+    key: string
+    label?: string | null
   }> | null
   validations: ReadonlyArray<{
     leftExpression: string
@@ -85,6 +105,7 @@ function hasCertificateContent(method: MethodSpec): boolean {
 }
 
 export function MethodSpecPreview({ method }: { method: MethodSpec }) {
+  const glossary = methodVariableGlossary(method)
   const modelCount = method.measurementModels?.length ?? 0
   const budgetCount = method.uncertaintyParams.length + modelCount
   const hasBudget = budgetCount > 0
@@ -108,7 +129,7 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
             <TableHeader>
               <TableRow>
                 <TableHead>{t`Campo`}</TableHead>
-                <TableHead>{t`Chave`}</TableHead>
+                <TableHead>{t`Símbolo`}</TableHead>
                 <TableHead>{t`Tipo`}</TableHead>
                 <TableHead>
                   {t({ message: 'Unidade', context: 'unit of measure' })}
@@ -117,30 +138,42 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {method.dataFields.map((field) => (
-                <TableRow key={field.key}>
-                  <TableCell className="font-medium">{field.label}</TableCell>
-                  <TableCell className="font-mono text-muted-foreground">
-                    {field.key}
-                  </TableCell>
-                  <TableCell className="font-mono text-muted-foreground text-xs">
-                    {field.type}
-                  </TableCell>
-                  <TableCell
-                    empty={t`Sem unidade`}
-                    className="text-muted-foreground"
-                  >
-                    {field.unit || <EmptyValue />}
-                  </TableCell>
-                  <TableCell>
-                    {field.required ? (
-                      t`obrigatório`
-                    ) : (
-                      <span className="text-muted-foreground">{t`opcional`}</span>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
+              {method.dataFields.map((field) => {
+                const variable = methodVariable(field.label)
+                return (
+                  <TableRow key={field.key}>
+                    <TableCell className="font-medium">
+                      {variable.label}
+                    </TableCell>
+                    <TableCell
+                      empty={t`Sem símbolo`}
+                      className="font-serif text-muted-foreground"
+                    >
+                      {variable.symbol ? (
+                        <MethodVariableSymbol variable={variable} />
+                      ) : (
+                        <EmptyValue />
+                      )}
+                    </TableCell>
+                    <TableCell className="font-mono text-muted-foreground text-xs">
+                      {field.type}
+                    </TableCell>
+                    <TableCell
+                      empty={t`Sem unidade`}
+                      className="text-muted-foreground"
+                    >
+                      {field.unit || <EmptyValue />}
+                    </TableCell>
+                    <TableCell>
+                      {field.required ? (
+                        t`obrigatório`
+                      ) : (
+                        <span className="text-muted-foreground">{t`opcional`}</span>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                )
+              })}
             </TableBody>
           </ValueTable>
         )}
@@ -160,7 +193,7 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
               : t`Nenhuma fórmula definida.`}
           </EmptyNote>
         ) : (
-          <FormulaList formulas={method.formulas} />
+          <FormulaList formulas={method.formulas} glossary={glossary} />
         )}
       </SpecBlock>
 
@@ -181,10 +214,11 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
                 className="flex flex-col gap-1.5"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <Expression className="mt-0 flex-1">
-                    {validation.leftExpression} {validation.operator}{' '}
-                    {validation.rightExpression}
-                  </Expression>
+                  <FormulaExpression
+                    className="mt-0 flex-1"
+                    expression={`${validation.leftExpression} ${validation.operator} ${validation.rightExpression}`}
+                    glossary={glossary}
+                  />
                   <StatusBadge
                     tone={
                       validation.severity === 'error' ? 'critical' : 'warning'
@@ -242,7 +276,10 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
                         ) : null}
                       </div>
                       {model.expression ? (
-                        <Expression>{model.expression}</Expression>
+                        <FormulaExpression
+                          expression={model.expression}
+                          glossary={glossary}
+                        />
                       ) : null}
                     </li>
                   ))}
@@ -308,7 +345,9 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
           <DetailsList>
             {method.certificateContent?.procedureCode ? (
               <DetailsItem label={t`Procedimento`} mono>
-                {method.certificateContent.procedureCode}
+                <VerifyMarkerText
+                  text={method.certificateContent.procedureCode}
+                />
               </DetailsItem>
             ) : null}
             {(method.certificateContent?.referenceStandards?.length ?? 0) >
@@ -377,7 +416,13 @@ function ResultLine({
   )
 }
 
-function FormulaList({ formulas }: { formulas: MethodSpec['formulas'] }) {
+function FormulaList({
+  formulas,
+  glossary,
+}: {
+  formulas: MethodSpec['formulas']
+  glossary: MethodVariableGlossary
+}) {
   const [open, setOpen] = useState(false)
   const unit = commonValue(formulas.map((formula) => formula.unit))
   const role = commonValue(formulas.map((formula) => formula.reporting?.role))
@@ -395,7 +440,7 @@ function FormulaList({ formulas }: { formulas: MethodSpec['formulas'] }) {
         <span className="min-w-0 text-pretty">
           {result ? (
             <ResultLine
-              name={result.label || result.outputKey}
+              name={variableDisplayName(result.outputKey, glossary)}
               unit={result.unit}
             />
           ) : (
@@ -429,18 +474,25 @@ function FormulaList({ formulas }: { formulas: MethodSpec['formulas'] }) {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                       <span className="font-medium text-sm">
-                        {formula.label || formula.outputKey}
+                        {variableDisplayName(formula.outputKey, glossary)}
                       </span>
-                      <span className="font-mono text-muted-foreground text-xs">
-                        {formula.outputKey}
-                      </span>
+                      {glossary.get(formula.outputKey)?.symbol ? (
+                        <span className="font-serif text-muted-foreground text-xs">
+                          <MethodVariableSymbol
+                            variable={glossary.get(formula.outputKey)}
+                          />
+                        </span>
+                      ) : null}
                       {ownUnit || ownRole ? (
                         <span className="text-muted-foreground text-xs">
                           {[ownUnit, ownRole].filter(Boolean).join(' · ')}
                         </span>
                       ) : null}
                     </div>
-                    <Expression>{formula.expression}</Expression>
+                    <FormulaExpression
+                      expression={formula.expression}
+                      glossary={glossary}
+                    />
                   </div>
                 </li>
               )
@@ -492,25 +544,6 @@ function SpecBlock({
       </div>
       <div className="mt-4 sm:ps-11">{children}</div>
     </section>
-  )
-}
-
-function Expression({
-  children,
-  className,
-}: {
-  children: ReactNode
-  className?: string
-}) {
-  return (
-    <code
-      className={cn(
-        'mt-1.5 block max-w-full overflow-x-auto rounded-md border bg-muted/48 px-2.5 py-2 font-mono text-xs leading-relaxed',
-        className,
-      )}
-    >
-      {children}
-    </code>
   )
 }
 

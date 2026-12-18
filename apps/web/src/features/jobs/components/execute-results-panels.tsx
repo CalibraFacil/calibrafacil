@@ -21,6 +21,10 @@ import {
 } from '@/features/jobs/execution'
 import { formatContextValue } from '../execute-page-helpers'
 import type { useAssetUnitConversion } from '../use-asset-unit-conversion'
+import {
+  variableDisplayName,
+  type MethodVariableGlossary,
+} from '@/features/methods/variable-glossary'
 
 const FINGERPRINT_LABELS = [
   [msg`Método`, 'methodFingerprint'],
@@ -305,10 +309,12 @@ export function ExecuteCalculationContextCard({
   open,
   onOpenChange,
   context,
+  glossary,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   context: ReturnType<typeof buildExecutionFormulaContext>
+  glossary: MethodVariableGlossary
 }) {
   return (
     <ExecuteSection
@@ -344,10 +350,13 @@ export function ExecuteCalculationContextCard({
                 className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-3 px-3 py-2 text-xs"
               >
                 <span
-                  className="truncate font-mono text-muted-foreground"
-                  title={key}
+                  className={cn(
+                    'truncate text-muted-foreground',
+                    glossary.has(key) ? undefined : 'font-mono',
+                  )}
+                  title={variableDisplayName(key, glossary)}
                 >
-                  {key}
+                  {variableDisplayName(key, glossary)}
                 </span>
                 <span className="min-w-0 font-mono tabular-nums [overflow-wrap:anywhere]">
                   {formatContextValue(value)}

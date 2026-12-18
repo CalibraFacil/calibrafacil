@@ -82,12 +82,18 @@ describe('MethodSpecPreview', () => {
     render(<MethodSpecPreview method={formulaSpec} />)
 
     expect(screen.getByText('Campos de entrada')).toBeTruthy()
-    expect(screen.getByText('Massa de referência')).toBeTruthy()
+    expect(screen.getAllByText('Massa de referência').length).toBeGreaterThan(0)
     expect(screen.getByText('Fórmulas')).toBeTruthy()
     expect(screen.getAllByText('Erro de indicação').length).toBeGreaterThan(0)
     expect(screen.getByText(/Resultado:/)).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Ver fórmulas' })).toBeTruthy()
-    expect(screen.getByText('indicacao - m_ref')).toBeTruthy()
+    const expressions = [...document.querySelectorAll('code')].map(
+      (code) => code.textContent,
+    )
+    expect(expressions).toContain('indicacao - Massa de referência')
+    expect(expressions.join(' ')).not.toContain('m_ref')
+    expect(expressions).toContain('abs(Erro de indicação) ≤ tolerancia')
+    expect(screen.queryByText('Chave')).toBeNull()
     expect(document.querySelectorAll('[data-slot="badge"]')).toHaveLength(1)
     expect(screen.getByText('Critérios de aceitação')).toBeTruthy()
     expect(screen.getByText('Componentes de incerteza (tipo B)')).toBeTruthy()
@@ -112,12 +118,59 @@ describe('MethodSpecPreview', () => {
 
     expect(screen.getByText('Modelo de medição (GUM)')).toBeTruthy()
     expect(screen.getByText('Volume a 20 °C (V₀)')).toBeTruthy()
-    expect(screen.getByText('(I_L - I_E) / (rho_w - rho_a)')).toBeTruthy()
+    expect(document.querySelector('code')?.textContent).toBe(
+      '(Pesagem cheia - I_E) / (rho_w - rho_a)',
+    )
     expect(screen.queryByText('Nenhuma fórmula definida.')).toBeNull()
     expect(
       screen.getByText(
         'Sem fórmulas explícitas — resultado via modelo de medição (GUM) abaixo.',
       ),
     ).toBeTruthy()
+  })
+
+  it('shows a field symbol defined in its label, never the field key', () => {
+    render(
+      <MethodSpecPreview
+        method={{
+          ...emptySpec,
+          dataFields: [
+            {
+              key: 'massa_convencional',
+              label: 'Konventioneller Wägewert (m_ref)',
+              type: 'number',
+            },
+          ],
+          formulas: [
+            {
+              outputKey: 'erro',
+              label: 'Messabweichung (E)',
+              expression: 'indicacao - massa_convencional',
+            },
+          ],
+        }}
+      />,
+    )
+
+    expect(screen.getAllByText('Konventioneller Wägewert').length).toBe(2)
+    expect(screen.queryByText('massa_convencional')).toBeNull()
+    expect(document.querySelector('code')?.textContent).toBe('indicacao - mref')
+    expect(screen.getByLabelText('Símbolos da fórmula').textContent).toContain(
+      'Konventioneller Wägewert',
+    )
+  })
+
+  it('shows a verification marker as a badge in the reader language', () => {
+    render(
+      <MethodSpecPreview
+        method={{
+          ...emptySpec,
+          certificateContent: { procedureCode: '[PRÜFEN]' },
+        }}
+      />,
+    )
+
+    expect(screen.getByText('A verificar')).toBeTruthy()
+    expect(screen.queryByText('[PRÜFEN]')).toBeNull()
   })
 })

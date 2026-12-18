@@ -19,6 +19,8 @@ import {
 } from '@calibra-facil/shared'
 
 import type { MethodDraftFormula, MethodDraftInput } from './types'
+import { FormulaExpression } from '@/features/methods/components/formula-expression'
+import type { MethodVariableGlossary } from '@/features/methods/variable-glossary'
 
 const reportingGroups = FORMULA_REPORTING_GROUPS
 const reportingRoles = FORMULA_REPORTING_ROLES
@@ -68,11 +70,13 @@ function parseReportingRole(
 export function FormulaEditor({
   formula,
   inputs,
+  glossary,
   onChange,
   onRemove,
 }: {
   formula: MethodDraftFormula
   inputs: Array<MethodDraftInput>
+  glossary: MethodVariableGlossary
   onChange: (patch: Partial<MethodDraftFormula>) => void
   onRemove: () => void
 }) {
@@ -164,6 +168,12 @@ export function FormulaEditor({
           onChange={(event) => onChange({ expression: event.target.value })}
           rows={2}
         />
+        {formula.expression.trim() ? (
+          <FormulaExpression
+            expression={formula.expression}
+            glossary={glossary}
+          />
+        ) : null}
       </Field>
       <div className="mt-3 flex items-center gap-2">
         <Checkbox
