@@ -1,0 +1,132 @@
+---
+title: "Measurement model"
+description: "The GUM model editor: the model expression, the coverage, the quantities and each one's uncertainty source (Type A, normal, rectangular, triangular, U-shaped, divisor), correlations and covariances, stated sensitivity coefficients and degrees of freedom."
+---
+
+A **measurement model** states the measurand as a function of the input quantities,
+$Y = f(X_1, \ldots, X_N)$, and what is known about the uncertainty of each. The engine does the
+propagation by the GUM: sensitivities, combined uncertainty, effective degrees of freedom, $k$ and
+$U$ (see [Uncertainty calculations](../incerteza/motor-matematico.mdx)). It is the alternative to
+writing the uncertainty budget as [formulas](./formulas.mdx).
+
+Models are in the **GUM models** section of the method editor (**Add model**). A method can have
+more than one.
+
+![The editor of a measurement model: key e_balanca, Coverage set to Coverage probability 0.9545, scope per point of the pontos table, measurand E and the expression I - (m_A + m_B) + dI; the quantity I of Type A with five readings as the sources of the observations, m_A and m_B normal with the expanded uncertainty u_pesos and the certificate k k_pesos, dI rectangular with half-width meia_d, and the correlation 1 between m_A and m_B](./metodo-modelo-medicao.en.webp)
+
+The figure is the model of the worked example in
+[Uncertainty calculations](../incerteza/motor-matematico.mdx#worked-example): the indication error
+of a balance measured with two weights from the same set.
+
+## The model
+
+| Field                | What it is                                                                                                   |
+| :------------------- | :----------------------------------------------------------------------------------------------------------- |
+| **Key**              | The model's name in the method. Only acceptance criteria can read a model's result, by this key             |
+| **Label**            | The model's name for people                                                                                  |
+| **Coverage**         | **Coverage probability** (a new model starts at 0.9545) or **Fixed coverage factor** (starts at 2)           |
+| **Scope**            | `scalar`: one calculation for the calibration; `table_row`: one calculation per point of the chosen **Table** |
+| **Measurand**        | The result's symbol ($E$, $V_0$)                                                                             |
+| **Model expression** | $f(X_1, \ldots, X_N)$, in the language of [formulas](./formulas.mdx#the-language)                           |
+
+The model's **Coverage** is required and applies to it alone: with a probability, $k$ is the
+Student's t quantile for $\nu_{\text{eff}}$; with a fixed factor, $k$ is that factor and the result
+carries the note "The coverage factor is fixed by the method". A fixed factor is the right choice
+when the output is not approximately normal, for example dominated by a rectangular component, and
+the laboratory adopts a justified $k$. The probability is kept as an exact decimal: 0.9545 is
+9545/10000.
+
+## Quantities
+
+Each symbol of the expression is a quantity (**Quantities**, **Add**), with:
+
+| Field                  | What it is                                                                                                       |
+| :--------------------- | :--------------------------------------------------------------------------------------------------------------- |
+| **Symbol**             | The name in the expression                                                                                       |
+| **Source**             | Where the estimate comes from: a field, a column of the scope's table, a formula or a constant                   |
+| **Uncertainty**        | The kind of uncertainty source (below). A quantity has one source                                                |
+| **Unit**               | The quantity's unit, checked by the dimensional check                                                            |
+| **Sensitivity**        | Empty: the engine derives $c_i = \partial f / \partial x_i$. Filled in: that coefficient replaces the derivative (see below) |
+| **Degrees of freedom** | Empty: infinite (or $n - 1$ for Type A). Filled in: the quantity's $\nu$. `Infinity` is accepted too              |
+
+A source's value fields (uncertainty, $k$, half-width, limits, divisor) take a number or the name
+of a field, a column or a formula of the method. So a standard's uncertainty can come from the
+point's row: in the example, `u_pesos` and `k_pesos` are columns of the table, filled from the
+weights' certificate. A number is typed as an interface number (0.00016 in English) and kept as an
+exact decimal.
+
+## The uncertainty sources
+
+| Source                                  | What to enter                                                          | Variance    | When to use it                                                                                                   |
+| :-------------------------------------- | :--------------------------------------------------------------------- | :---------- | :--------------------------------------------------------------------------------------------------------------- |
+| **Stated standard uncertainty**         | **Standard uncertainty** $u$                                           | $u^2$       | The standard uncertainty is already known, for example from another evaluation                                  |
+| **Type A (observations)**               | the **Observations**: **Series of a repeated field** or **Values from several sources** | $s^2/n$     | Repeated readings of the same measurand, in the same calibration                                                 |
+| **Normal (expanded uncertainty and k)** | **Expanded uncertainty** $U$ and **Certificate k**                     | $(U/k)^2$   | A standard's calibration certificate ($U$ with its $k$)                                                          |
+| **Rectangular**                         | **Half-width** $a$, or **Lower and upper limits**                      | $a^2/3$     | Only limits are known, with no most likely value: the resolution of a digital indicator, a ±a specification      |
+| **Triangular**                          | half-width or limits                                                   | $a^2/6$     | Known limits, with values near the centre more likely than near the limits                                      |
+| **U-shaped**                            | half-width or limits                                                   | $a^2/2$     | The value spends more time near the limits: a quantity that oscillates sinusoidally, such as the temperature of a bath with on-off control |
+| **Stated divisor**                      | **Divisor** $d$ and half-width or limits                               | $(a/d)^2$   | Another distribution with a known divisor that is none of the above                                             |
+
+With **Lower and upper limits**, the half-width is half the distance between them, and the
+estimate is still the **Source**'s (the limits do not change it). The upper limit cannot be below
+the lower one.
+
+**Type A.** The estimate is the mean of the observations, and **Source** shows **Mean of the
+observations**. The observations come from **Series of a repeated field** (a field with several
+readings, through **Repeated field**) or from **Values from several sources** (a list, under
+**Sources of the observations**, of fields, the point's columns, formulas or constants;
+**Observation** adds one). At least two are needed. The uncertainty is the standard deviation of
+the mean, $s/\sqrt{n}$, with $\nu = n - 1$, unless **Degrees of freedom** states another value.
+Use Type A when the repeated readings are part of this calibration; a repeatability evaluated
+earlier (in a study of the method) enters as **Stated standard uncertainty**, with its degrees of
+freedom.
+
+**Normal.** The $k$ is the one on the standard's certificate, not this calibration's. Without
+**Degrees of freedom**, the quantity enters with $\nu = \infty$; if the certificate states
+$\nu_{\text{eff}}$, enter it.
+
+**Degrees of freedom of a Type B source.** A Type B source enters with $\nu = \infty$ unless the
+laboratory states another value (for example, when the half-width itself is uncertain).
+
+## Correlations and covariances
+
+Under **Correlations and covariances** (**Add**), each row links two quantities:
+
+| Field                        | What it is                                                           |
+| :--------------------------- | :------------------------------------------------------------------- |
+| **Type**                     | **Correlation** or **Covariance**                                    |
+| **Symbol A**, **Symbol B**   | The two quantities                                                   |
+| **Coefficient**              | For a correlation: $r$, between −1 and 1                             |
+| **Covariance**               | For a covariance: $u(x_A, x_B)$, in the unit of $x_A$ times that of $x_B$ |
+
+Declare a correlation when two estimates share an effect: two weights calibrated together against
+the same reference ($r = 1$ in the example), two readings corrected by the same standard. The
+engine refuses a relationship of a quantity with itself, a pair with two relationships, a symbol
+that is not a quantity of the model, a coefficient outside [−1, 1], a covariance larger than the
+uncertainties allow and a set of correlations that contradict each other. With relationships
+declared, the effective degrees of freedom use the Welch-Satterthwaite generalization for
+correlated quantities, and the second-order assessment is not made (both appear as engine notes in
+execution).
+
+## Stated sensitivity coefficients
+
+Without **Sensitivity**, the engine derives the coefficient from the expression, exactly. State a
+coefficient in two cases, which the compiler requires:
+
+- **A quantity the expression does not use.** It is a component of the budget that the equation
+  does not show (a correction of value zero whose uncertainty enters with $c = 1$, for example).
+  Without a coefficient, the compiler refuses with `MEASUREMENT_MODEL_QUANTITY_UNUSED`.
+- **A quantity inside a function with no derivative**: `abs`, `floor`, `ceil`, `round`, `min`,
+  `max`, `if_zero` or `student_t_inverse_2t`. The engine does not invent a derivative; without a
+  coefficient, the compiler refuses with `MEASUREMENT_MODEL_NON_SMOOTH_QUANTITY`.
+
+A coefficient stated on any other quantity replaces the derivative; the result carries the note
+"… uses the sensitivity coefficient stated in the method, not the derivative", so that the reviewer
+knows.
+
+## What happens next
+
+The compiler checks the model on every **Compile** (see [Compiler diagnostics](./diagnosticos.mdx)).
+When the calibration is executed, the engine calculates the model at every reading, in the
+browser, and again on the server at submission, with the same result; the engine's notes about the
+model appear under [Calculation details](../calibracoes/execucao.mdx#calculation-details).

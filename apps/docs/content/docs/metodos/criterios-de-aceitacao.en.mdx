@@ -41,60 +41,19 @@ Each component is a formula with the `uncertainty_component` role, the combined 
 the root sum of squares, and $k$ and $U$ come from formulas with the `coverage_factor` and
 `expanded_uncertainty` roles. This is how the mass, force, tachometer and multimeter templates
 work. The effective degrees of freedom are another formula (role `auxiliary`), read by the
-formula for $k$ (see the example in [Formulas](./formulas.mdx#functions)).
+formula for $k$ (see the example in [Formulas](./formulas.mdx#the-methods-coverage)).
 
 On this path the author writes every division: $u = a/\sqrt{3}$ for a rectangular distribution
 of half-width $a$, $U_{\text{ref}}/k_{\text{ref}}$ for a standard's certificate, and so on.
 
-### GUM model
+### Measurement model
 
-In the **GUM models** section (**Add model**), the author declares the measurement model and the
-engine propagates it by the GUM (see [Uncertainty calculations](../incerteza/motor-matematico.mdx)):
-
-- **Key**, **Label**, **Measurand** and **Model expression** (for example
-  `L0 * (1 + alpha * (T - 20)) + dl`);
-- **Scope**: one model for the calibration, or one per point of a **Table**;
-- **Coverage prob.**: 0.9545 on a new model;
-- **Quantities**: one per symbol of the expression;
-- **Correlations** (**Symbol A**, **Symbol B**, **Coefficient**) and **Covariances**
-  (**Symbol A**, **Symbol B**, **Covariance**) between input quantities.
-
-Each quantity has a **Symbol**, a **Source** (a field, a column, a formula or a constant, which
-gives the estimate), a unit, a **Sensitivity** (optional), **Degrees of freedom** and the kind of
-**Uncertainty**:
-
-- `type_a`: statistical evaluation of repeated observations, from a **Repeated input** or from
-  the **Type A observations per source**. The uncertainty is the standard deviation of the mean,
-  $s/\sqrt{n}$, with $\nu = n - 1$. The quantity's **Degrees of freedom** or the **Minimum DoF**,
-  when filled in, replace $n - 1$.
-- `type_b`: evaluation from other information, with the **Distribution** and the values it
-  needs (table below).
-- `direct_standard_uncertainty`: a **Standard uncertainty** already known, with its degrees of
-  freedom.
-
-| Distribution  | What to enter                                                              | Standard uncertainty |
-| :------------ | :------------------------------------------------------------------------- | :------------------- |
-| `normal`      | **Expanded uncertainty** and **Certificate k**, or the **Standard uncertainty** | $u = U/k$        |
-| `rectangular` | **Half-width** $a$, or **Lower limit** and **Upper limit**                 | $u = a/\sqrt{3}$     |
-| `triangular`  | **Half-width** $a$, or the limits                                          | $u = a/\sqrt{6}$     |
-| `u_shaped`    | **Half-width** $a$, or the limits                                          | $u = a/\sqrt{2}$     |
-| `custom`      | **Half-width** $a$ (or the limits) and the **Divisor** $d$                 | $u = a/d$            |
-
-With limits, $a$ is half the distance between them. A **Standard uncertainty** on its own works
-for any distribution. The engine refuses ambiguous combinations, such as a normal distribution
-with a half-width, or a divisor outside the `custom` distribution. A Type B component with no
-degrees of freedom entered counts with $\nu = \infty$.
-
-A quantity's value fields take a number, the name of a field or formula, or an expression. So
-the standard's uncertainty can come from the point's row (for example the expanded-uncertainty
-column filled from the standard).
-
-**Sensitivity.** Left empty, the engine derives the sensitivity coefficient
-$c_i = \partial f / \partial x_i$ symbolically from the model expression. A model that uses
-non-smooth functions (`abs`, `floor`, `ceil`, `round`, `min`, `max`, `if_zero`) is refused for
-propagation unless every quantity has an explicit sensitivity and the model declares that it
-accepts this setup. The editor does not expose that option; it comes from catalogue templates
-or imported methods.
+In the **GUM models** section (**Add model**), the author declares the measurement model, the
+uncertainty source of each quantity (Type A, normal, rectangular, triangular, U-shaped, stated
+divisor), the correlations and covariances and the coverage, and the engine does the propagation
+by the GUM. The editor, each source and when to use it are in
+[Measurement model](./modelo-de-medicao.mdx); the propagation, in
+[Uncertainty calculations](../incerteza/motor-matematico.mdx).
 
 ### Old-format Type B components
 
@@ -186,9 +145,10 @@ value per margin, in the same order.
   [Rounding the results](../incerteza/motor-matematico.mdx#rounding-the-results): $U$ with two
   significant digits and the result on $U$'s decimal place.
 - The certificate's uncertainty statement says the reported uncertainty is the expanded one,
-  the combined standard uncertainty multiplied by $k$, with the GUM model's coverage probability
-  or, for a formula-only method, approximately 95 %. Like the rest of the PDF, it is in
-  Portuguese.
+  the combined standard uncertainty multiplied by $k$, and states the coverage the calculation
+  recorded: the probability declared in the method or the model, or the $k$ alone when it is
+  fixed. A calculation that recorded neither issues no certificate (see
+  [Layout and numbering](../certificados/layout-e-numeracao.mdx#uncertainty-and-calculation-provenance)).
 - The PDF certificate prints no statement of conformity and no decision rule, even when the
   method declares one.
 

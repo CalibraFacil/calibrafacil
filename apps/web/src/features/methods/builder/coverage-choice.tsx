@@ -34,7 +34,12 @@ export function CoverageChoice({
     current === null ? t`Não declarada` : coverageModeLabel(current)
   return (
     <div className="grid gap-3 md:grid-cols-[1fr_160px]">
-      <Field label={t`Abrangência`}>
+      <Field
+        label={t({
+          message: 'Abrangência',
+          context: 'coverage of an expanded uncertainty',
+        })}
+      >
         <Select
           value={mode ?? UNDECLARED}
           onValueChange={(next) => {

@@ -1,0 +1,85 @@
+---
+title: "Compiler diagnostics"
+description: "The Compilation panel of the method editor: what each compiler error and warning means and what to do, including the coverage, truncated degrees of freedom, the measurement model and the engine's messages about an expression."
+---
+
+**Compile**, in the method editor's bottom bar, sends the draft to the compiler and shows the
+result in the **Compilation** panel on the right: the compiled method's **Fingerprint**, the
+diagnostics and the **Normalized formulas**. Each diagnostic has its severity (**Error**,
+**Warning** or **Information**), its code, a sentence in the interface language and, below, where
+it is (`coverage`, `formulas.fator_k`). **Technical detail** opens the compiler's original text.
+
+![The Compilation panel with the fingerprint not generated, a METHOD_COVERAGE_UNDECLARED error ("The method computes an expanded uncertainty but does not declare its coverage…") and a FORMULA_TRUNCATED_ARGUMENT_ROUNDED warning ("“fator_k” truncates to an integer (student_t_inverse_2t) a value computed through a rounded function…")](./metodo-compilacao.en.webp)
+
+The figure is the tachometer template written as it was before version 1.0 of the engine: with no
+coverage declared and $\nu_{\text{eff}}$ computed from $u_c^4$. The two diagnostics say what to
+change (see [Formulas](./formulas.mdx#the-methods-coverage)).
+
+An **error** keeps the method from compiling: there is no fingerprint, and the method cannot be
+sent for approval. A **warning** blocks nothing, but points at a calculation that may give a
+different number from the one the author expects; resolve it or record why it does not apply.
+
+## The coverage
+
+| Code                         | What it says                                                                                                                       | What to do                                                                                                                                                           |
+| :--------------------------- | :--------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `METHOD_COVERAGE_UNDECLARED` | The method computes an expanded uncertainty but does not declare its coverage: choose a coverage probability or a fixed coverage factor. | Under **Formulas → Coverage**, choose **Coverage probability** or **Fixed coverage factor**. The error appears when a formula has the role of expanded uncertainty or coverage factor, or calls `student_t_inverse_2t` |
+| `METHOD_COVERAGE_NOT_READ`   | The formulas do not read the declared coverage: use student_t_inverse_2t(1 - coverage_probability, ν), or coverage_factor when the factor is fixed. | A formula writes the probability as a number (`student_t_inverse_2t(0.0455, veff)`), calls the t quantile with a fixed factor declared, or no formula reads `coverage_probability` / `coverage_factor`. Read the declaration by name, once |
+| `METHOD_COVERAGE_NAME_TAKEN` | “coverage_probability” is the name formulas read the declared coverage by; rename the key that uses it.                           | A field, variable or formula has the key `coverage_probability` or `coverage_factor`. Rename it                                                                     |
+
+## Formulas and criteria
+
+| Code                                                                                                           | What it says                                                                                                   | What to do                                                                                                     |
+| :------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------- |
+| `FORMULA_TRUNCATED_ARGUMENT_ROUNDED` (warning)                                                                 | “fator_k” truncates to an integer (student_t_inverse_2t) a value computed through a rounded function…        | Write the argument with squares and products of the inputs (see [Degrees of freedom from the variances](./formulas.mdx#degrees-of-freedom-from-the-variances)) |
+| `FORMULA_COMPILE_FAILED`, `ACCEPTANCE_CRITERION_COMPILE_FAILED`, `MEASUREMENT_MODEL_COMPILE_FAILED`            | The engine's sentence about the expression (table below), or “x” does not compile: check the expression.       | Fix the expression at the position given                                                                       |
+| `UNKNOWN_FORMULA_VARIABLE`, `UNKNOWN_ACCEPTANCE_CRITERION_VARIABLE`, `UNKNOWN_MEASUREMENT_MODEL_VARIABLE`      | “x” uses a name the method does not declare.                                                                   | Check the spelling, or create the field, variable or formula                                                   |
+| `NON_NUMERIC_FORMULA_VARIABLE`, `NON_NUMERIC_ACCEPTANCE_CRITERION_VARIABLE`                                    | “x” uses a field that is not numeric.                                                                          | Use a number field                                                                                             |
+| `DUPLICATE_METHOD_KEY`, `DUPLICATE_TABLE_COLUMN_KEY`, `ROW_FORMULA_VARIABLE_COLLISION`                         | The name “x” is used by more than one definition of the method; use distinct names.                            | Rename one of the two                                                                                          |
+| `FORMULA_CYCLE`                                                                                                | The formulas depend on each other in a cycle, starting at “x”.                                                 | Break the cycle: a formula cannot depend, even indirectly, on itself                                          |
+| `TABLE_COLUMN_BINDING_REQUIRES_AGGREGATE`, `ROW_FORMULA_OUTPUT_REQUIRES_AGGREGATE`, `ROW_MEASUREMENT_MODEL_OUTPUT_REQUIRES_AGGREGATE` | “x” uses a table column outside its row: use the mean, standard deviation, minimum or maximum. | Use `mean`, `std`, `min` or `max`, or change the scope to the table's row                                     |
+| `ROW_FORMULA_CROSS_TABLE_BINDING`, `ROW_FORMULA_CROSS_TABLE_DEPENDENCY`                                        | “x” mixes rows of different tables.                                                                            | A row formula reads one table                                                                                  |
+| `VARIABLE_BINDING_TABLE_UNKNOWN`, `ROW_FORMULA_TABLE_UNKNOWN`                                                  | “x” refers to a table the method does not have.                                                                | Choose a table that exists                                                                                     |
+| `METHOD_AGGREGATE_INVALID`, `METHOD_AGGREGATE_TOO_FEW_VALUES`                                                  | The aggregation in “x” is invalid or has too few values.                                                       | `std` needs at least two values; check the argument                                                            |
+| `DIMENSIONAL_ERROR`                                                                                            | The units of “x” are not consistent.                                                                           | **Technical detail** says which dimensions do not match (see [Input fields](./campos-de-entrada.mdx#units))     |
+
+## The measurement model
+
+| Code                                     | What it says                                                                                             | What to do                                                                                                     |
+| :--------------------------------------- | :------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------- |
+| `MEASUREMENT_MODEL_QUANTITY_UNUSED`      | A quantity of the model “x” does not appear in the expression.                                           | Remove the quantity, or state its **Sensitivity** (see [Measurement model](./modelo-de-medicao.mdx#stated-sensitivity-coefficients)) |
+| `MEASUREMENT_MODEL_NON_SMOOTH_QUANTITY`  | A quantity of the model “x” appears in a function without a derivative: enter its sensitivity coefficient. | State the **Sensitivity** of the quantity that is inside `abs`, `floor`, `ceil`, `round`, `min`, `max`, `if_zero` or `student_t_inverse_2t` |
+| `UNCERTAINTY_PARAMS_NOT_GUM_MODELED`     | Type B uncertainty components are configured, but no measurement model uses them.                        | Declare the sources in a measurement model or a budget in formulas and remove the old-format components         |
+
+## The engine's messages about an expression
+
+When the problem is in the expression itself, the diagnostic carries the engine's sentence:
+
+| From the engine          | The sentence                                                                                                            |
+| :----------------------- | :---------------------------------------------------------------------------------------------------------------------- |
+| `ERR_FORMULA_SYNTAX`     | Syntax error at position 12: ) was not expected. (or: The expression ends earlier than expected)                        |
+| `ERR_UNKNOWN_FUNCTION`   | The function “sen” does not exist in the calculation engine.                                                            |
+| `ERR_WRONG_ARITY`        | Arguments given to student_t_inverse_2t: 1; the function needs exactly 2.                                               |
+| `ERR_UNKNOWN_IDENTIFIER` | The expression uses “x”, which is not an input, a variable or an earlier result of the method.                         |
+| `ERR_FORMULA_LIMIT`      | The expression is too long for the engine (at most 2000 characters), and the other limits                              |
+| `ERR_INVALID_NUMBER`     | A number in the method is not written as a decimal (digits, a decimal point and an optional exponent).                 |
+| `ERR_UNUSED_QUANTITY`    | The quantity “x” does not appear in the model expression; remove it or give it an explicit sensitivity coefficient.     |
+| `ERR_UNKNOWN_SYMBOL`, `ERR_SELF_RELATIONSHIP`, `ERR_DUPLICATE_RELATIONSHIP` | The relationship names “x”, which is not a quantity of the model. / A relationship links “x” to itself. / The pair “a” and “b” has more than one relationship. |
+| `ERR_NON_DIFFERENTIABLE_MODEL` | floor is not differentiable with respect to “x”: give that quantity an explicit sensitivity coefficient.          |
+
+## Preview scenarios
+
+To publish, the method needs at least one preview scenario that passes (`PREVIEW_REQUIRED`,
+`POSITIVE_PREVIEW_REQUIRED`). A scenario that does not pass (`PREVIEW_FAILED`) gives the cause: a
+value that is not a decimal, below the minimum or above the maximum, too few or too many readings
+or rows, or a result that does not round to the expected value as written
+(`PREVIEW_EXPECTED_VALUE_MISMATCH`). The expected value is compared at the number of places it was
+written with: `2.37` matches 2.3664…, `2.36` does not.
+
+## In execution
+
+The same codes appear when a calibration is executed and a point's data do not allow a
+calculation, with the sentence written for the technician (see
+[Execution at the bench](../calibracoes/execucao.mdx#engine-messages)). A method compiled for
+another engine contract is not executed (`ENGINE_CONTRACT_MISMATCH`, see
+[Method lifecycle](./ciclo-de-vida.mdx#math-engine-and-recompilation)).

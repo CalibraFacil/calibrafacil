@@ -42,61 +42,19 @@ Cada componente é uma fórmula com o papel `uncertainty_component`, a incerteza
 raiz da soma dos quadrados, e $k$ e $U$ saem de fórmulas com os papéis `coverage_factor` e
 `expanded_uncertainty`. É o caminho dos modelos de massa, força, tacômetro e multímetro. Os
 graus de liberdade efetivos são outra fórmula (papel `auxiliary`), lida pela fórmula de $k$
-(veja o exemplo em [Fórmulas](./formulas.mdx#funções)).
+(veja o exemplo em [Fórmulas](./formulas.mdx#a-abrangência-do-método)).
 
 Nesse caminho, o autor escreve cada divisão: $u = a/\sqrt{3}$ para uma distribuição
 retangular de meia largura $a$, $U_{\text{ref}}/k_{\text{ref}}$ para o certificado de um
 padrão, e assim por diante.
 
-### Modelo GUM
+### Modelo de medição
 
-Na seção **Modelos GUM** (**Adicionar modelo**), o autor declara o modelo de medição e o motor
-faz a propagação pelo GUM (veja [Cálculos de incerteza](../incerteza/motor-matematico.mdx)):
-
-- **Chave**, **Rótulo**, **Mensurando** e **Expressão do modelo** (por exemplo
-  `L0 * (1 + alpha * (T - 20)) + dl`);
-- **Escopo**: um modelo para a calibração ou um por ponto de uma **Tabela**;
-- **Prob. de abrangência**: 0,9545 num modelo novo;
-- **Quantidades**: uma por símbolo da expressão;
-- **Correlações** (**Símbolo A**, **Símbolo B**, **Coeficiente**) e **Covariâncias**
-  (**Símbolo A**, **Símbolo B**, **Covariância**) entre grandezas de entrada.
-
-Cada quantidade tem **Símbolo**, **Fonte** (um campo, uma coluna, uma fórmula ou uma
-constante, que dá a estimativa), **Unidade**, **Sensibilidade** (opcional), **Graus de
-liberdade** e o tipo de **Incerteza**:
-
-- `type_a`: avaliação estatística de observações repetidas, de um **Input repetido** ou das
-  **Observações Type A por fonte**. A incerteza é o desvio padrão da média,
-  $s/\sqrt{n}$, com $\nu = n - 1$. Os **Graus de liberdade** da quantidade ou o **GL mínimo**,
-  quando preenchidos, substituem $n - 1$.
-- `type_b`: avaliação a partir de outra informação, com a **Distribuição** e os valores que ela
-  pede (tabela abaixo).
-- `direct_standard_uncertainty`: uma **Incerteza padrão** já conhecida, com seus graus de
-  liberdade.
-
-| Distribuição   | O que informar                                                            | Incerteza padrão                 |
-| :------------- | :------------------------------------------------------------------------ | :------------------------------- |
-| `normal`       | **Incerteza expandida** e **k do certificado**, ou a **Incerteza padrão** | $u = U/k$                        |
-| `rectangular`  | **Semi-amplitude** $a$, ou **Limite inferior** e **Limite superior**      | $u = a/\sqrt{3}$                 |
-| `triangular`   | **Semi-amplitude** $a$, ou os limites                                     | $u = a/\sqrt{6}$                 |
-| `u_shaped`     | **Semi-amplitude** $a$, ou os limites                                     | $u = a/\sqrt{2}$                 |
-| `custom`       | **Semi-amplitude** $a$ (ou os limites) e o **Divisor** $d$                | $u = a/d$                        |
-
-Com os limites, $a$ é a metade da distância entre eles. A **Incerteza padrão** sozinha vale
-para qualquer distribuição. O motor recusa combinações ambíguas, como uma distribuição
-normal com semi-amplitude, ou um divisor fora da distribuição `custom`. Uma componente Tipo B
-sem graus de liberdade informados entra com $\nu = \infty$.
-
-Os campos de valor de uma quantidade aceitam um número, o nome de um campo ou de uma fórmula,
-ou uma expressão. Assim, a incerteza do padrão pode vir da linha do ponto (por exemplo a coluna
-da incerteza expandida preenchida a partir do padrão).
-
-**Sensibilidade.** Sem valor, o motor deriva o coeficiente de sensibilidade
-$c_i = \partial f / \partial x_i$ simbolicamente da expressão do modelo. Um modelo que usa
-funções não suaves (`abs`, `floor`, `ceil`, `round`, `min`, `max`, `if_zero`) é recusado na
-propagação, a menos que todas as quantidades tenham sensibilidade explícita e o modelo
-declare que aceita essa configuração. O editor não expõe essa opção; ela vem de modelos do
-catálogo ou de métodos importados.
+Na seção **Modelos GUM** (**Adicionar modelo**), o autor declara o modelo de medição, a fonte de
+incerteza de cada grandeza (Tipo A, normal, retangular, triangular, em U, divisor informado), as
+correlações e covariâncias e a abrangência, e o motor faz a propagação pelo GUM. O editor, cada
+fonte e quando usá-la estão em [Modelo de medição](./modelo-de-medicao.mdx); a propagação, em
+[Cálculos de incerteza](../incerteza/motor-matematico.mdx).
 
 ### Componentes Tipo B no formato antigo
 
@@ -189,8 +147,10 @@ margem, na mesma ordem.
   [Arredondamento dos resultados](../incerteza/motor-matematico.mdx#arredondamento-dos-resultados):
   $U$ com dois algarismos significativos e o resultado na casa decimal de $U$.
 - A frase de incerteza do certificado diz que a incerteza relatada é a expandida, obtida pela
-  incerteza padrão combinada multiplicada por $k$, com a probabilidade de abrangência do
-  modelo GUM ou, num método só de fórmulas, de aproximadamente 95 %.
+  incerteza padrão combinada multiplicada por $k$, e declara a abrangência que o cálculo
+  registrou: a probabilidade declarada no método ou no modelo, ou só o $k$ quando ele é fixo. Um
+  cálculo que não registrou nenhuma das duas não emite certificado (veja
+  [Layout e numeração](../certificados/layout-e-numeracao.mdx#incerteza-e-proveniência-do-cálculo)).
 - O certificado em PDF não imprime declaração de conformidade nem a regra de decisão, mesmo
   quando o método declara uma.
 

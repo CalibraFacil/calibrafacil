@@ -205,7 +205,9 @@ function certificateJob(text) {
       k: ["2", "2", "2.07"],
       __compiledExecution: {
         resultFingerprint: "rfp-7c41",
-        measurementModelResults: [{ result: { coverageProbability: 0.9545 } }],
+        measurementModelResults: [
+          { result: { coverageProbability: "0.9545", coverageFactor: "2.07" } },
+        ],
       },
     },
   };

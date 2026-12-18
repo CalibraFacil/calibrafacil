@@ -126,13 +126,17 @@ The record stays reachable in the list, with the status **Archived**.
 
 ## Math engine and recompilation
 
-Each published revision stores the math engine version it was compiled with (the **Engine**
-property on the method record), and each calibration stores the same information. A revision
-compiled with another engine version does not run: the calculation stops with "Método compilado
-com o motor ..., mas o motor em execução é ...; recompile o método antes de executar." (the
-method was compiled with another engine version; recompile it before running). This only
-happens after a system upgrade that changes the engine version (see
-[Upgrades and migrations](../auto-hospedagem/atualizacoes.mdx)).
+Each published revision stores the identity of the math engine it was compiled with: the version
+(the **Engine** property on the method record), the contract version and the module's SHA-256. Each calibration stores the same information about the calculation that made it.
+
+What decides whether a revision can run is the engine's **contract**, not its version: a new engine
+version that speaks the same contract runs the method as it is. When the contract changes (after a
+system upgrade, see [Upgrades and migrations](../auto-hospedagem/atualizacoes.mdx)), a revision
+compiled for the previous contract does not run, and the calculation stops with
+`ENGINE_CONTRACT_MISMATCH`: "The method was compiled for engine contract …, but this engine
+speaks contract …. Recompile the method before executing it." If the method's record has already
+been recompiled for the new contract and is the same method (the same inputs, formulas, models and
+coverage), the calibration uses that compilation.
 
 ## History
 
