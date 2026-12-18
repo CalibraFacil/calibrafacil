@@ -20,6 +20,7 @@ import {
   mockNotifications,
   routeJson,
 } from './helpers'
+import { PREVIEW_API_URL } from './preview-api-url'
 
 const JOB_PUBLIC_ID = fixturePublicId(7)
 const PREVIEW_DIR = new URL('../node_modules/.cache/e2e-dist/', import.meta.url)
@@ -29,6 +30,18 @@ const PRODUCTION_CSP = (
     .split('\n')
     .find((line) => line.trim().startsWith('Content-Security-Policy:')) ?? ''
 ).replace(/^\s*Content-Security-Policy:\s*/, '')
+
+function deployedPolicy(appOrigin: string): string {
+  const apiOrigin = new URL(PREVIEW_API_URL || '/', appOrigin).origin
+  if (apiOrigin === appOrigin) return PRODUCTION_CSP
+  return PRODUCTION_CSP.split(';')
+    .map((directive) =>
+      directive.trim().startsWith('connect-src ')
+        ? `${directive} ${apiOrigin}`
+        : directive,
+    )
+    .join(';')
+}
 
 const engine = await loadMathEngine()
 
@@ -135,7 +148,9 @@ async function openExecution(
         response,
         headers: {
           ...response.headers(),
-          'content-security-policy': PRODUCTION_CSP,
+          'content-security-policy': deployedPolicy(
+            new URL(route.request().url()).origin,
+          ),
         },
       })
     },
