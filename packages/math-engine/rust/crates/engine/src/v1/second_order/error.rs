@@ -22,6 +22,14 @@ pub enum Reason {
     /// A value or a derivative is not a finite binary64 number: an overflow,
     /// or a derivative that is infinite (`sqrt` at zero).
     Overflow,
+    /// The bounds on the rounding errors of the figures are too wide for
+    /// the assessment to support a judgement (SPEC section 6): the bound on
+    /// `u2/u_c - 1` above [`crate::v1::second_order::RATIO_BOUND_LIMIT`], the
+    /// bound on `y2 - y` above
+    /// [`crate::v1::second_order::SHIFT_BOUND_FRACTION`] of the larger of
+    /// `u_c` and `u2`, a bound that is not finite, or a sign of `u2^2` its
+    /// bound leaves undecided.
+    Precision,
 }
 
 impl Reason {
@@ -31,6 +39,7 @@ impl Reason {
         match self {
             Reason::Undefined => "undefined",
             Reason::Overflow => "overflow",
+            Reason::Precision => "precision",
         }
     }
 }

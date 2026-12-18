@@ -177,6 +177,20 @@ fn student_t_deviate(degrees_of_freedom: f64, radius_uniform: f64, angle_uniform
 }
 
 impl Sampler {
+    /// The work of one deviate, in the units of [`super::cost`].
+    pub(crate) fn cost(&self) -> u64 {
+        use super::cost::Draw;
+        super::cost::draw(match self {
+            Sampler::Gaussian { .. } => Draw::Normal,
+            Sampler::Rectangular { .. } => Draw::Uniform,
+            Sampler::Triangular { .. }
+            | Sampler::Trapezoidal { .. }
+            | Sampler::CurvilinearTrapezoid { .. } => Draw::TwoUniforms,
+            Sampler::Arcsine { .. } => Draw::Arcsine,
+            Sampler::StudentT { .. } => Draw::StudentT,
+        })
+    }
+
     pub(crate) fn new(symbol: &str, distribution: &Distribution) -> Result<Sampler, McError> {
         match *distribution {
             Distribution::Gaussian {
@@ -469,6 +483,17 @@ impl JointSampler {
 
     pub(crate) fn dimension(&self) -> usize {
         self.means.len()
+    }
+
+    /// The work of one draw of the n deviates, in the units of
+    /// [`super::cost`]: n normal deviates and the n(n + 1)/2 products of the
+    /// triangular factor.
+    pub(crate) fn cost(&self) -> u64 {
+        let n = u64::try_from(self.dimension()).unwrap_or(u64::MAX);
+        let products = n.saturating_mul(n.saturating_add(1)) / 2;
+        super::cost::draw(super::cost::Draw::Normal)
+            .saturating_mul(n)
+            .saturating_add(products.saturating_mul(super::cost::FACTOR_PRODUCT))
     }
 
     /// Draws n normal deviates z (one uniform each) into `z`, then writes

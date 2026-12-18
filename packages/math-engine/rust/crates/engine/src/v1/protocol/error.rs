@@ -256,7 +256,7 @@ fn list(params: &Params, name: &str) -> String {
 pub fn render_message(code: ErrorCode, params: &Params) -> String {
     match code {
         ErrorCode::RequestTooLarge => {
-            format!("The request is larger than {} bytes.", text(params, "limit"))
+            format!("The request is larger than {} bytes.", text(params, "maximum"))
         }
         ErrorCode::JsonSyntax => format!(
             "The request is not valid JSON ({}) at byte {}.",
@@ -277,18 +277,18 @@ pub fn render_message(code: ErrorCode, params: &Params) -> String {
         ),
         ErrorCode::NestingTooDeep => format!(
             "The request nests arrays and objects deeper than {} levels.",
-            text(params, "limit")
+            text(params, "maximum")
         ),
         ErrorCode::DuplicateKey => format!(
             "The member \"{}\" appears twice in one object.",
             text(params, "key")
         ),
         ErrorCode::StringTooLong => {
-            format!("The string is longer than {} bytes.", text(params, "limit"))
+            format!("The string is longer than {} bytes.", text(params, "maximum"))
         }
         ErrorCode::KeyTooLong => format!(
             "The member name is longer than {} bytes.",
-            text(params, "limit")
+            text(params, "maximum")
         ),
         ErrorCode::WrongType => {
             let expected = match text(params, "expected") {
@@ -321,32 +321,37 @@ pub fn render_message(code: ErrorCode, params: &Params) -> String {
         ErrorCode::InvalidNumber => match text(params, "reason") {
             "too_long" => format!(
                 "A number is written with at most {} characters.",
-                text(params, "limit")
+                text(params, "maximum")
             ),
-            "exponent" => format!(
-                "A number's decimal exponent is at most {} in magnitude.",
-                text(params, "limit")
-            ),
+            "exponent" => match params.get_text("maximum") {
+                Some(maximum) => format!(
+                    "A number's leading digit is at most 10^{maximum}."
+                ),
+                None => format!(
+                    "A number's last non-zero digit is at least 10^{}.",
+                    text(params, "minimum")
+                ),
+            },
             _ => "The text is not a decimal number: write digits, an optional fraction and an optional exponent, as JSON does."
                 .to_owned(),
         },
         ErrorCode::NotAnInteger => "The value must be a whole number.".to_owned(),
         ErrorCode::OutOfRange => format!(
             "The value must be between {} and {}.",
-            text(params, "min"),
-            text(params, "max")
+            text(params, "minimum"),
+            text(params, "maximum")
         ),
         ErrorCode::CollectionTooLarge => format!(
             "At most {} items are accepted ({}).",
-            text(params, "limit"),
+            text(params, "maximum"),
             text(params, "scope")
         ),
-        ErrorCode::TooFewItems => format!("At least {} items are required.", text(params, "min")),
+        ErrorCode::TooFewItems => format!("At least {} items are required.", text(params, "minimum")),
         ErrorCode::InvalidIdentifier => match text(params, "reason") {
             "empty" => "A name cannot be empty.".to_owned(),
             "too_long" => format!(
                 "A name is at most {} bytes long.",
-                text(params, "limit")
+                text(params, "maximum")
             ),
             "first_character" => {
                 "A name starts with a letter or an underscore (ASCII only).".to_owned()

@@ -4,6 +4,8 @@
 
 pub mod tree;
 
+#[cfg(feature = "v1-calc")]
+pub mod calc;
 #[cfg(feature = "v1-formula")]
 pub mod formula;
 #[cfg(feature = "v1-gum")]
@@ -16,3 +18,5 @@ pub mod protocol;
 pub mod real;
 #[cfg(feature = "v1-second-order")]
 pub mod second_order;
+#[cfg(feature = "v1-stats")]
+pub mod stats;

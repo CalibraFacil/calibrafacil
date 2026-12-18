@@ -6,6 +6,7 @@ Run with mpmath, which is not installed system-wide:
     uv run --with mpmath python oracle/real_sweep.py rn34 100000 1 /path/rn34.tsv
     uv run --with mpmath python oracle/real_sweep.py search exp 300000 1 /path/exp-search.tsv
     uv run --with mpmath python oracle/real_sweep.py constants
+    uv run --with mpmath python oracle/real_sweep.py maxhard all 16383 9 /path/maxhard.tsv
     uv run --with mpmath python oracle/real_sweep.py table exp $DIR/exp.tsv $DIR/search-exp.tsv > crates/engine/src/v1/real/tables/exp.tsv
 
 Each output line is `function <TAB> arguments <TAB> expected <TAB> exact <TAB> kind
@@ -661,17 +662,26 @@ def ref_job(item):
 
 
 def constants():
-    """The stored limbs of `consts.rs`: floor(C · 2^(64·n − 8)), 64 bits each,
-    with n = 280 for π (the reduction of the largest arguments) and 34 for
-    ln 2 and ln 10."""
-    mp.mp.dps = 6000
-    for name, v, n, kind in (("PI", mp.pi, 280, "PI_STORED_LIMBS"), ("LN2", mp.log(2), 34, "STORED_LIMBS"), ("LN10", mp.log(10), 34, "STORED_LIMBS")):
+    """`crates/engine/src/v1/real/consts/limbs.rs`: floor(C · 2^(64·n − 8))
+    of π, ln 2 and ln 10 as 64-bit limbs, most significant first, with
+    n = 1 300 (83 192 bits: more than any precision the engine asks for)."""
+    n = 1300
+    mp.mp.dps = 26000
+    print("//! `floor(C · 2^(64·1300 − 8))` of π, ln 2 and ln 10, as 64-bit limbs, most")
+    print("//! significant first: the output of `oracle/real_sweep.py constants` (mpmath")
+    print("//! at 26 000 digits). `tests/properties.rs` recomputes every limb by the")
+    print("//! series of `consts.rs`.")
+    print()
+    print("/// The limbs stored of each constant.")
+    print(f"pub const LIMBS: usize = {n};")
+    for name, v in (("PI", mp.pi), ("LN2", mp.log(2)), ("LN10", mp.log(10))):
         shift = 64 * n - 8
         t = int(mp.floor(v * mp.mpf(2) ** shift))
         limbs = [(t >> (64 * (n - 1 - i))) & ((1 << 64) - 1) for i in range(n)]
-        print(f"const {name}_LIMBS: [u64; {kind}] = [")
-        for i in range(0, n, 3):
-            print("    " + ", ".join(f"0x{l:016x}" for l in limbs[i : i + 3]) + ",")
+        print()
+        print(f"pub const {name}: [u64; LIMBS] = [")
+        for i in range(0, n, 4):
+            print("    " + ", ".join(f"0x{l:016x}" for l in limbs[i : i + 4]) + ",")
         print("];")
 
 
@@ -717,6 +727,67 @@ def table(paths, rows=300):
     return chosen[:rows]
 
 
+def best_convergent(v, maxbits):
+    """The last continued-fraction convergent of v whose numerator and
+    denominator both have at most maxbits bits."""
+    h0, h1, k0, k1 = 0, 1, 1, 0
+    x = v
+    best = None
+    for _ in range(200000):
+        a = int(mp.floor(x))
+        h0, h1 = h1, a * h1 + h0
+        k0, k1 = k1, a * k1 + k0
+        if max(abs(h1).bit_length(), k1.bit_length()) > maxbits:
+            break
+        best = Fraction(h1, k1)
+        fraction = x - a
+        if fraction == 0:
+            break
+        x = 1 / fraction
+    return best
+
+
+def maxhard_cases(seed, maxbits, per_function):
+    """The independent review's hardest legal arguments: for a random
+    34-digit midpoint m, the best convergent within maxbits of f^-1(m), so
+    that f(x) lies within about 2^(-2·maxbits) of a rounding boundary."""
+    rng = random.Random(seed)
+
+    def midpoint(e):
+        c = rng.randrange(10**33, 10**34)
+        return (Fraction(c) + Fraction(1, 2)) * Fraction(10) ** (e - 33)
+
+    mp.mp.dps = int(maxbits * 0.30103 * 2.2) + 200
+    out = []
+    for fn in ["exp", "ln", "log10", "sin", "cos", "tan", "asin", "acos", "atan", "pow"]:
+        for _ in range(per_function):
+            y = None
+            if fn == "exp":
+                m = midpoint(rng.randint(-5, 5)); v = mp.log(mp.mpf(m.numerator) / m.denominator)
+            elif fn == "ln":
+                m = midpoint(rng.randint(-1, 0)); v = mp.exp(mp.mpf(m.numerator) / m.denominator)
+            elif fn == "log10":
+                m = midpoint(rng.randint(-1, 0)); v = mp.power(10, mp.mpf(m.numerator) / m.denominator)
+            elif fn in ("sin", "cos"):
+                m = midpoint(rng.randint(-3, -1)); mm = mp.mpf(m.numerator) / m.denominator
+                v = mp.asin(mm) if fn == "sin" else mp.acos(mm)
+            elif fn == "tan":
+                m = midpoint(rng.randint(-3, 3)); v = mp.atan(mp.mpf(m.numerator) / m.denominator)
+            elif fn == "atan":
+                m = midpoint(rng.randint(-3, -1)); v = mp.tan(mp.mpf(m.numerator) / m.denominator)
+            elif fn == "asin":
+                m = midpoint(rng.randint(-3, -1)); v = mp.sin(mp.mpf(m.numerator) / m.denominator)
+            elif fn == "acos":
+                m = midpoint(rng.randint(-3, -1)); v = mp.cos(mp.mpf(m.numerator) / m.denominator)
+            else:
+                m = midpoint(rng.randint(-3, 3)); y = "1/3"
+                v = mp.power(mp.mpf(m.numerator) / m.denominator, 3)
+            x = best_convergent(v, maxbits)
+            args = [f"{x.numerator}/{x.denominator}"] + ([y] if y else [])
+            out.append((fn, ("maxhard", args)))
+    return out
+
+
 def main():
     command = sys.argv[1]
     sys.set_int_max_str_digits(0)
@@ -736,6 +807,9 @@ def main():
         if command == "sweep":
             items = [(fn, c) for c in cases(fn, count, seed)]
             lines = pool.map(ref_job, items, chunksize=64)
+        elif command == "maxhard":
+            items = maxhard_cases(seed, count, 2)
+            lines = pool.map(ref_job, items, chunksize=1)
         elif command == "search":
             chunk = 2000
             jobs = [(fn, f"{seed}:{i}", chunk) for i in range(count // chunk)]

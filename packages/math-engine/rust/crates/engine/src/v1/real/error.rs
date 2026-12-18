@@ -27,6 +27,18 @@ pub enum Function {
     Pi,
     /// `a / b`.
     Divide,
+    /// `Φ(x)` (`v1::stats`).
+    NormalCdf,
+    /// `Φ⁻¹(p)` (`v1::stats`).
+    NormalQuantile,
+    /// `P(T <= t)`, Student's t (`v1::stats`).
+    StudentTCdf,
+    /// The one-sided Student's t quantile (`v1::stats`).
+    StudentTQuantile,
+    /// The two-sided coverage factor (`v1::stats`).
+    CoverageFactor,
+    /// `TINV(α, ν)` (`v1::stats`).
+    StudentTInverse2t,
 }
 
 impl Function {
@@ -47,6 +59,12 @@ impl Function {
             Function::Pow => "pow",
             Function::Pi => "pi",
             Function::Divide => "divide",
+            Function::NormalCdf => "normal_cdf",
+            Function::NormalQuantile => "normal_quantile",
+            Function::StudentTCdf => "student_t_cdf",
+            Function::StudentTQuantile => "student_t_quantile",
+            Function::CoverageFactor => "coverage_factor",
+            Function::StudentTInverse2t => "student_t_inverse_2t",
         }
     }
 }

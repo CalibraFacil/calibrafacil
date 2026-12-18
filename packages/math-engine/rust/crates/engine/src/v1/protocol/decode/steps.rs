@@ -69,7 +69,9 @@ pub(super) fn formula_evaluate_steps(reader: &mut Reader<'_>) -> Outcome<Request
                     step(reader, values.as_ref(), &mut names)
                 })?;
                 if list.is_empty() {
-                    return Err(reader.error(ErrorCode::TooFewItems, Params::new().int("min", 1)));
+                    return Err(
+                        reader.error(ErrorCode::TooFewItems, Params::new().int("minimum", 1))
+                    );
                 }
                 steps = Some(list);
             }

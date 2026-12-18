@@ -12,7 +12,8 @@ use crate::numeric::bigint::BigInt;
 
 use super::error::RealError;
 use super::work::{
-    Work, check_bits, cost_div, cost_gcd, cost_linear, cost_mul, cost_pow, cost_radix, cost_sqrt,
+    Work, check_bits, cost_div, cost_gcd, cost_linear, cost_mul, cost_pow, cost_radix,
+    cost_radix_parse, cost_sqrt,
 };
 
 pub fn add(a: &BigInt, b: &BigInt, work: &mut Work) -> Result<BigInt, RealError> {
@@ -102,8 +103,66 @@ pub fn pow10(n: usize, work: &mut Work) -> Result<BigInt, RealError> {
     pow(&BigInt::from_u64(10), n, work)
 }
 
+/// Up to this many bits [`sqrt_floor`] takes the facade's square root
+/// directly; above, it builds the root from the root of the top half.
+const SQRT_DIRECT_BITS: usize = 2048;
+
 /// `floor(sqrt(a))` of a non-negative `a`.
+///
+/// Above [`SQRT_DIRECT_BITS`], from the top down: `a_k = ⌊a / 4^(D_k)⌋` for
+/// shifts `D_k` that halve the size at each level, the smallest root by the
+/// facade, then at each level up `x_0 = (r + 1)·2^d`, where `r = ⌊sqrt(a_(k+1))⌋`
+/// and `a_k < (a_(k+1) + 1)·4^d`, so `x_0 > sqrt(a_k)`: Newton's integer
+/// iteration `x ← ⌊(x + ⌊a_k/x⌋)/2⌋` from any start at or above the root
+/// decreases to `⌊sqrt(a_k)⌋` and stops there (the first `x` whose successor
+/// is not smaller is the root). The start is within a relative `2^(−bits/4)`,
+/// so two or three divisions settle each level, against about
+/// `log2(bits)` from the facade's start at `2^⌈bits/2⌉`. Should a level not
+/// settle in 16 steps (it cannot), the facade's root is taken instead.
 pub fn sqrt_floor(a: &BigInt, work: &mut Work) -> Result<BigInt, RealError> {
+    if a.is_negative() {
+        return Err(RealError::internal("square root of a negative integer"));
+    }
+    if a.bit_length() <= SQRT_DIRECT_BITS {
+        return sqrt_floor_direct(a, work);
+    }
+    let mut shifts: Vec<usize> = Vec::new();
+    let mut bits = a.bit_length();
+    for _ in 0..64 {
+        if bits <= SQRT_DIRECT_BITS {
+            break;
+        }
+        let d = bits / 4;
+        shifts.push(d);
+        bits = bits.saturating_sub(d.saturating_mul(2));
+    }
+    let mut below: usize = shifts.iter().fold(0_usize, |t, &d| t.saturating_add(d));
+    let mut root = sqrt_floor_direct(&shr(a, below.saturating_mul(2), work)?, work)?;
+    for &d in shifts.iter().rev() {
+        below = below.saturating_sub(d);
+        let level = shr(a, below.saturating_mul(2), work)?;
+        let mut x = shl(&add(&root, &BigInt::one(), work)?, d, work)?;
+        let mut settled = false;
+        for _ in 0..16 {
+            let quotient = div(&level, &x, work)?;
+            let next = shr(&add(&x, &quotient, work)?, 1, work)?;
+            if compare(&next, &x, work)?.is_ge() {
+                settled = true;
+                break;
+            }
+            x = next;
+        }
+        root = if settled {
+            x
+        } else {
+            sqrt_floor_direct(&level, work)?
+        };
+    }
+    Ok(root)
+}
+
+/// `floor(sqrt(a))` by the facade.
+fn sqrt_floor_direct(a: &BigInt, work: &mut Work) -> Result<BigInt, RealError> {
     work.charge(cost_sqrt(a.bit_length()))?;
     a.sqrt_floor()
         .ok_or_else(|| RealError::internal("square root of a negative integer"))
@@ -123,7 +182,7 @@ pub fn digits(a: &BigInt, work: &mut Work) -> Result<String, RealError> {
 
 /// An integer from ASCII decimal digits (no sign).
 pub fn parse_digits(digits: &str, work: &mut Work) -> Result<BigInt, RealError> {
-    work.charge(cost_radix(digits.len()))?;
+    work.charge(cost_radix_parse(digits.len()))?;
     BigInt::parse_decimal(digits).ok_or_else(|| RealError::internal("digits that do not parse"))
 }
 

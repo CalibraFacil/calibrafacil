@@ -1,4 +1,5 @@
 import decimal
+import math
 import re
 from decimal import Decimal
 from fractions import Fraction
@@ -136,7 +137,7 @@ def read_quantity(symbol, spec, path):
                 raise OracleError("ERR_RANGE", f"{sp}.upper")
             a = rn34.check_size((hi - lo) / 2, f"{sp}")
         q.variance = a * a / LIMIT_DIVISOR[kind]
-    rn34.check_size(q.variance, sp)
+    rn34.check_size(q.variance, path)
     if estimate is None:
         raise OracleError("ERR_MISSING_FIELD", f"{path}.estimate")
     q.estimate = estimate
@@ -201,13 +202,64 @@ def digits15(x):
     return rn34.decimal_text(DIGITS15.plus(d), DIGITS15)
 
 
+DIGITS6 = decimal.Context(prec=6, rounding=decimal.ROUND_HALF_EVEN, Emin=decimal.MIN_EMIN, Emax=decimal.MAX_EMAX)
+
+
+BIG = decimal.Context(prec=400, rounding=decimal.ROUND_HALF_EVEN, Emin=decimal.MIN_EMIN, Emax=decimal.MAX_EMAX)
+
+
+def to_decimal(x):
+    return Decimal(mpmath.nstr(x, 50))
+
+
+def six_digits(d):
+    if d == 0:
+        return "0"
+    return rn34.decimal_text(DIGITS6.plus(d), DIGITS6)
+
+
+def six(x):
+    if x is None:
+        return None
+    return six_digits(to_decimal(x))
+
+
+def quantized(d, exponent):
+    q = BIG.quantize(d, Decimal(1).scaleb(exponent))
+    return q
+
+
+FIGURE_KEYS = ("estimateShift", "variance", "standardUncertainty", "relativeIncrease")
+DIGITS30 = decimal.Context(prec=30, rounding=decimal.ROUND_HALF_EVEN, Emin=decimal.MIN_EMIN, Emax=decimal.MAX_EMAX)
+
+
+def figures(full):
+    return {k: (None if full[k] is None else six(full[k])) for k in FIGURE_KEYS}
+
+
+def thirty(x):
+    d = Decimal(mpmath.nstr(x, 45))
+    if d == 0:
+        return "0"
+    return rn34.decimal_text(DIGITS30.plus(d), DIGITS30)
+
+
+def ulp_step(x, direction):
+    return Fraction(math.nextafter(float(x), math.inf if direction > 0 else -math.inf))
+
+
 def second_order(ast, names, estimates, variances, uc2, y, uc, exclude, kurtosis):
     import sympy
 
+    try:
+        est_r = {n: Fraction(float(estimates[n])) for n in names}
+        sd_r = {n: Fraction(float(rn34.f_sqrt(variances[n]))) for n in names}
+    except OverflowError:
+        return {"available": False, "reason": "overflow"}
     constants = set(exclude) | {v for _, v in F.explicit_requirements(ast)}
     active = [n for n in names if variances[n] != 0 and n not in constants]
     syms = {n: sympy.Symbol(n) for n in names}
-    expr = F.to_sympy(ast, syms, constants, estimates)
+    expr = F.to_sympy(ast, syms, constants, est_r)
     order = [syms[n] for n in names]
     cache = {}
 
@@ -216,16 +268,16 @@ def second_order(ast, names, estimates, variances, uc2, y, uc, exclude, kurtosis
             e = expr
             for v in vs:
                 e = sympy.diff(e, syms[v])
-            cache[vs] = (e, sympy.lambdify(order, e, modules="mpmath"))
+            cache[vs] = (e, sympy.lambdify(order, e, modules="mpmath"), None)
         return cache[vs]
 
-    def run(dps):
+    def evaluate(dps, xs, sds):
         with mp.workdps(dps):
-            args = [mpf(estimates[n].numerator) / estimates[n].denominator for n in names]
-            u2 = {n: mpf(variances[n].numerator) / variances[n].denominator for n in names}
+            args = [mpf(xs[n].numerator) / xs[n].denominator for n in names]
+            u2 = {n: (mpf(sds[n].numerator) / sds[n].denominator) ** 2 for n in names}
 
             def val(*vs):
-                e, fn = deriv(*vs)
+                e, fn, _ = deriv(*vs)
                 if e == 0:
                     return mpf(0)
                 r = fn(*args)
@@ -237,10 +289,12 @@ def second_order(ast, names, estimates, variances, uc2, y, uc, exclude, kurtosis
                     raise ValueError("not finite")
                 return mpf(r)
 
-            shift = mpf(0)
+            shift = shift_abs = mpf(0)
             for i in active:
-                shift += val(i, i) * u2[i] / 2
-            u2sq = mpf(uc2.numerator) / uc2.denominator
+                t = val(i, i) * u2[i] / 2
+                shift += t
+                shift_abs += abs(t)
+            excess = excess_abs = mpf(0)
             for i in active:
                 fi = val(i)
                 kappa = mpf(kurtosis[i].numerator) / kurtosis[i].denominator
@@ -248,38 +302,207 @@ def second_order(ast, names, estimates, variances, uc2, y, uc, exclude, kurtosis
                     if i == j:
                         fii = val(i, i)
                         fiii = val(i, i, i)
-                        u2sq += ((kappa - 1) / 4 * fii * fii + kappa / 3 * fi * fiii) * u2[i] * u2[i]
+                        t = ((kappa - 1) / 4 * fii * fii + kappa / 3 * fi * fiii) * u2[i] * u2[i]
                     else:
                         fij = val(i, j)
                         fijj = val(i, j, j)
-                        u2sq += (fij * fij / 2 + fi * fijj) * u2[i] * u2[j]
-            yv = mpf(y.numerator) / y.denominator
-            return shift, u2sq, yv
+                        t = (fij * fij / 2 + fi * fijj) * u2[i] * u2[j]
+                    excess += t
+                    excess_abs += abs(t)
+            return shift, excess, shift_abs, excess_abs
+
+
+    def zeroish(x, absum, dps):
+        return abs(x) <= mpf(10) ** -(dps - 20) * absum
+
+    def settle(xs, sds, schedule):
+        previous = None
+        for dps in schedule:
+            cur = evaluate(dps, xs, sds)
+            if previous is not None:
+                good = True
+                for k in (0, 1):
+                    x, z = previous[k], cur[k]
+                    scale = max(abs(x), abs(z))
+                    zero_both = zeroish(x, previous[k + 2], schedule[schedule.index(dps) - 1]) and zeroish(z, cur[k + 2], dps)
+                    if not zero_both and abs(x - z) > mpf(10) ** -32 * scale:
+                        good = False
+                if good:
+                    out = []
+                    for k in (0, 1):
+                        out.append(mpf(0) if zeroish(cur[k], cur[k + 2], dps) else cur[k])
+                    return out[0], out[1], dps
+            previous = cur
+        raise ValueError("working precision exhausted")
+
+    def summarize(shift, excess, dps):
+        with mp.workdps(dps):
+            uc2w = mpf(uc2.numerator) / uc2.denominator
+            u2sq = uc2w + excess
+            out = {"estimateShift": shift, "variance": u2sq, "varianceIncrement": excess}
+            if u2sq < 0:
+                out["standardUncertainty"] = None
+                out["relativeIncrease"] = None
+            else:
+                u2 = mpmath.sqrt(u2sq)
+                out["standardUncertainty"] = u2
+                if uc2 == 0:
+                    out["relativeIncrease"] = None
+                else:
+                    ucm = mpmath.sqrt(uc2w)
+                    out["relativeIncrease"] = excess / (ucm * (u2 + ucm))
+            return out
 
     try:
-        a = run(80)
-        b = run(120)
+        shift, excess, dps = settle(est_r, sd_r, [60, 120, 240, 480, 960])
     except (ValueError, ZeroDivisionError, TypeError) as exc:
         return {"available": False, "reason": f"undefined: {exc}"}
-    for x, z in zip(a[:2], b[:2]):
-        scale = max(abs(x), abs(z), mpf(10) ** -60)
-        if abs(x - z) > scale * mpf(10) ** -25:
-            return {"available": False, "reason": "unstable"}
-    shift, u2sq, yv = b
-    with mp.workdps(120):
-        out = {"available": True, "estimateShift": digits15(shift), "estimate": digits15(yv + shift), "variance": digits15(u2sq), "leftOut": sorted(constants)}
-        if u2sq < 0:
-            out["standardUncertainty"] = None
-            out["relativeIncrease"] = None
-            return out
-        u2 = mpmath.sqrt(u2sq)
-        out["standardUncertainty"] = digits15(u2)
-        if uc == 0:
-            out["relativeIncrease"] = None
-        else:
-            ucm = mpmath.sqrt(mpf(uc2.numerator) / uc2.denominator)
-            out["relativeIncrease"] = digits15(u2 / ucm - 1)
+    full = summarize(shift, excess, dps + 20)
+    with mp.workdps(dps + 20):
+        ymp = mpf(y.numerator) / y.denominator
+        out = dict(figures(full))
+        out["available"] = True
+        out["estimate"] = digits15(ymp + shift)
+        out["exact30"] = {
+            "estimateShift": thirty(full["estimateShift"]),
+            "variance": thirty(full["variance"]),
+            "standardUncertainty": None if full["standardUncertainty"] is None else thirty(full["standardUncertainty"]),
+            "relativeIncrease": None if full["relativeIncrease"] is None else thirty(full["relativeIncrease"]),
+            "varianceIncrement": thirty(full["varianceIncrement"]),
+            "combinedVariance": rn34.text(uc2),
+        }
+        out["leftOut"] = sorted(constants)
+    base = tuple(figures(full)[k] for k in FIGURE_KEYS)
+    stable = True
+    patterns = [(1, 1), (-1, -1), (1, -1), (-1, 1)]
+    moves = [{n: p for n in names} for p in patterns]
+    for n in active:
+        for sx, su in patterns:
+            moves.append({n: (sx, su)})
+    try:
+        for mv in moves:
+            xs, sds = dict(est_r), dict(sd_r)
+            for n, (sx, su) in mv.items():
+                xs[n] = ulp_step(est_r[n], sx)
+                sds[n] = ulp_step(sd_r[n], su)
+            s2, e2, d2 = settle(xs, sds, [60, 120, 240, 480])
+            pert = summarize(s2, e2, d2 + 20)
+            if tuple(figures(pert)[k] for k in FIGURE_KEYS) != base:
+                stable = False
+                break
+    except (ValueError, ZeroDivisionError, TypeError, OverflowError):
+        stable = False
+    out["binary64Stable"] = stable
+    out["precisionRefusal"] = precision_refusal(ast, expr, order, names, active, est_r, sd_r, constants, deriv)
     return out
+
+
+def fdual(node, env, var, constants, exact_env):
+    k = node[0]
+    if k == "num":
+        return float(node[1]), 0.0
+    if k == "var":
+        return env[node[1]], (1.0 if node[1] == var and node[1] not in constants else 0.0)
+    if k == "neg":
+        v, d = fdual(node[1], env, var, constants, exact_env)
+        return -v, -d
+    if k == "bin":
+        op = node[1]
+        a, da = fdual(node[2], env, var, constants, exact_env)
+        b, db = fdual(node[3], env, var, constants, exact_env)
+        if op == "+":
+            return a + b, da + db
+        if op == "-":
+            return a - b, da - db
+        if op == "*":
+            return a * b, da * b + a * db
+        if op == "/":
+            q = a / b
+            return q, ((da - q * db) / b if (da != 0 or db != 0) else 0.0)
+        if b.is_integer():
+            n = int(b)
+            v = a**n
+            d = 0.0
+            if da != 0 and n != 0:
+                d = n * a ** (n - 1) * da
+            if db != 0:
+                d += v * math.log(a) * db
+            return v, d
+        pw = math.pow(a, b)
+        inner = 0.0
+        if da != 0:
+            inner = b * da / a
+        if db != 0:
+            inner += math.log(a) * db
+        return pw, (pw * inner if inner != 0 else 0.0)
+    name, args = node[1], node[2]
+    if name in F.NONSMOOTH:
+        return float(F.ev(node, exact_env)), 0.0
+    if name == "pi":
+        return math.pi, 0.0
+    u, du = fdual(args[0], env, var, constants, exact_env)
+    if name == "sqrt":
+        v = math.sqrt(u)
+        return v, (du / (2 * v) if du != 0 else 0.0)
+    if name == "exp":
+        v = math.exp(u)
+        return v, v * du
+    if name == "log":
+        return math.log(u), (du / u if du != 0 else 0.0)
+    if name == "log10":
+        return math.log10(u), (du / (u * math.log(10)) if du != 0 else 0.0)
+    if name == "sin":
+        return math.sin(u), math.cos(u) * du
+    if name == "cos":
+        return math.cos(u), -math.sin(u) * du
+    if name == "tan":
+        v = math.tan(u)
+        return v, (1 + v * v) * du
+    if name == "asin":
+        return math.asin(u), (du / math.sqrt(1 - u * u) if du != 0 else 0.0)
+    if name == "acos":
+        return math.acos(u), (-du / math.sqrt(1 - u * u) if du != 0 else 0.0)
+    if name == "atan":
+        return math.atan(u), du / (1 + u * u)
+    raise AssertionError(name)
+
+
+def precision_refusal(ast, expr, order, names, active, est_r, sd_r, constants, deriv):
+    import sympy
+
+    try:
+        with mp.workdps(80):
+            margs = [mpf(est_r[n].numerator) / est_r[n].denominator for n in names]
+            y_exact = sympy.lambdify(order, expr, modules="mpmath")(*margs)
+            if isinstance(y_exact, mpmath.mpc):
+                return True
+            gs = {}
+            for i in active:
+                e, _, _ = deriv(i)
+                d = sympy.lambdify(order, e, modules="mpmath")(*margs) if e != 0 else mpf(0)
+                gs[i] = d * (mpf(sd_r[i].numerator) / sd_r[i].denominator)
+            G = max((abs(g) for g in gs.values()), default=mpf(0))
+            S = max(abs(y_exact), G)
+            env = {n: float(est_r[n]) for n in names}
+            y64, _ = fdual(ast, env, None, constants, est_r)
+            g64 = {}
+            for i in active:
+                _, d = fdual(ast, env, i, constants, est_r)
+                g64[i] = d * float(sd_r[i])
+            if S == 0:
+                if y64 != 0:
+                    return True
+            elif abs(mpf(y64) - y_exact) > mpf(10) ** -9 * S:
+                return True
+            for i in active:
+                if G == 0:
+                    if g64[i] != 0:
+                        return True
+                elif abs(mpf(g64[i]) - gs[i]) > mpf(10) ** -9 * G:
+                    return True
+        return False
+    except (ValueError, OverflowError, ZeroDivisionError, TypeError):
+        return True
 
 
 def kurtosis_of(q):
@@ -392,6 +615,16 @@ def welch_expanded(c, V, dofs):
 
 
 def evaluate_case(case):
+    stage = [None]
+    try:
+        return evaluate_staged(case, stage)
+    except OracleError as e:
+        if e.path is None and stage[0]:
+            e.path = stage[0]
+        raise
+
+
+def evaluate_staged(case, stage):
     check_fields(case, CASE_FIELDS, "input")
     for need in ("formula", "quantities"):
         if need not in case:
@@ -409,7 +642,7 @@ def evaluate_case(case):
             raise OracleError("ERR_IDENTIFIER", f"input.quantities.{nm}")
     quantities = {nm: read_quantity(nm, raw[nm], f"input.quantities.{nm}") for nm in names}
     ast = F.parse(case["formula"], case.get("_limits"))
-    for v in F.variables(ast):
+    for v in sorted(F.variables(ast), key=utf16_key):
         if v not in quantities:
             raise OracleError("ERR_MISSING_QUANTITY", "input.formula", symbol=v)
     used = set(F.variables(ast))
@@ -470,6 +703,7 @@ def evaluate_case(case):
     y_exact, coeff = F.evaluate_with_sensitivities(ast, est, names, explicit)
     y = y_exact
     c = [coeff[nm] for nm in names]
+    stage[0] = "input"
     uc2 = Fraction(0)
     for i in range(n):
         for j in range(n):
@@ -497,6 +731,7 @@ def evaluate_case(case):
     nu_rounded = None if nu_eff is None else rn34.round34(nu_eff)
     if nu_rounded is not None and nu_rounded < 1:
         diagnostics.append({"code": "EFFECTIVE_DEGREES_OF_FREEDOM_BELOW_ONE", "severity": "warning"})
+    stage[0] = "input.coverageFactor" if k_fixed is not None else "input.coverageProbability"
     if k_fixed is not None:
         k = k_fixed
         kind = "fixed"
@@ -504,6 +739,7 @@ def evaluate_case(case):
         k = rn34.quantile_rn34(p, nu_rounded)
         kind = "normal" if nu_rounded is None else "student"
     U = rn34.round34(k * uc)
+    stage[0] = "input"
 
     budget = []
     Vc = [sum(V[i][j] * c[j] for j in range(n)) for i in range(n)]

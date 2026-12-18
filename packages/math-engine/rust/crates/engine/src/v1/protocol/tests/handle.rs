@@ -164,12 +164,12 @@ fn the_message_is_a_function_of_the_code_and_the_parameters() {
     let one = ProtocolError::new(
         ErrorCode::OutOfRange,
         "a.b",
-        Params::new().text("min", "1").text("max", "9"),
+        Params::new().text("minimum", "1").text("maximum", "9"),
     );
     let two = ProtocolError::new(
         ErrorCode::OutOfRange,
         "x[3]",
-        Params::new().text("min", "1").text("max", "9"),
+        Params::new().text("minimum", "1").text("maximum", "9"),
     );
     assert_eq!(one.message(), two.message());
     assert_eq!(
@@ -180,7 +180,7 @@ fn the_message_is_a_function_of_the_code_and_the_parameters() {
     let other = ProtocolError::new(
         ErrorCode::OutOfRange,
         "a.b",
-        Params::new().text("min", "1").text("max", "10"),
+        Params::new().text("minimum", "1").text("maximum", "10"),
     );
     assert_ne!(one.message(), other.message());
     for code in ErrorCode::ALL {

@@ -383,3 +383,19 @@ fn the_budget_bounds_rounded_functions() {
         "ERR_WORK_EXCEEDED"
     );
 }
+
+#[test]
+fn the_division_bound_of_a_reduction_is_a_true_maximum() {
+    use crate::v1::real::work::{cost_div, cost_div_at_most};
+    // The review's case first: a 19 968-bit dividend, a divisor of at most
+    // 14 912 bits, where the model peaks near 10 049 bits.
+    let dividends = [19_968_usize, 64, 640, 2_560, 5_000, 32_768, 65_000];
+    for &a in &dividends {
+        for cap in [0, 64, 2_560, 14_912, 32_768, a] {
+            let bound = cost_div_at_most(a, cap);
+            for k in 0..=cap.min(a) {
+                assert!(cost_div(a, k) <= bound, "{a} / {k} (cap {cap})");
+            }
+        }
+    }
+}

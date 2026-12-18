@@ -10,6 +10,9 @@ writes, beside this file, the three tables the tests read:
                            f_i f_ii f_iii f_ij f_aab f_abb and the results, from
                            sympy derivatives evaluated at 50 digits at the exact
                            binary64 value of every estimate and uncertainty
+  tables/resolution.tsv    doubles, a quantum exponent q, and their text rounded to a
+                           multiple of 10**q then to 6 digits (`resolution_text`); written
+                           alone by `reference.py resolution`
   tables/text.tsv          doubles and their 6-significant-digit text, by Python's
                            decimal module (exact conversion, half-even)
 
@@ -556,12 +559,74 @@ def text_table(rng):
     return len(rows)
 
 
+def resolution_of(x, quantum):
+    """x rounded half-even to a multiple of 10**quantum, then to 6 significant
+    digits, by the text rule; zero is "0" (SPEC 6)."""
+    wide = Context(prec=2000, rounding=ROUND_HALF_EVEN)
+    d = Decimal(x).quantize(Decimal(1).scaleb(quantum), rounding=ROUND_HALF_EVEN, context=wide)
+    if d == 0:
+        return "0"
+    return text_of_decimal(d)
+
+
+def text_of_decimal(d):
+    context = Context(prec=6, rounding=ROUND_HALF_EVEN)
+    wide = Context(prec=2000)
+    d = context.plus(d).normalize(wide)
+    if d == 0:
+        return "0"
+    sign, digits, exponent = d.as_tuple()
+    if exponent > 0 and len(digits) + exponent <= 34:
+        d = d.quantize(Decimal(1), context=wide)
+    return str(d)
+
+
+def resolution_table(rng):
+    """Doubles, a quantum exponent and the text: values straddling the quantum
+    (a tenth, a half, one, a few quanta, and the doubles next to a half),
+    negative values, zero, and the regimes where the quantum or the six digits
+    decide."""
+    rows = []
+    for _ in range(600):
+        q = rng.randint(-60, 20)
+        k = rng.choice([0.05, 0.1, 0.49, 0.5, 0.51, 0.9, 1, 1.5, 2.5, 7, 123.456, 1e3, 1e5, 1e6, 1e7, 1e12])
+        x = rng.choice([1, -1]) * k * rng.uniform(0.9, 1.1) * 10.0 ** q
+        rows.append((x, q))
+    for q in range(-40, 10, 3):
+        for half in [0.5, 1.5, 2.5, 3.5, 0.25, 0.75]:
+            x = half * 10.0 ** q
+            for v in [x, math.nextafter(x, math.inf), math.nextafter(x, -math.inf)]:
+                rows.append((v, q))
+                rows.append((-v, q))
+    for q in [-12, -20, -30, 0, 5]:
+        rows.append((0.0, q))
+        rows.append((-0.0, q))
+        rows.append((5e-324, q))
+    rows += [(1.90261e-14, -10), (-1.90261e-14, -10), (1.97911e-8, 5), (3.38813e-21, -5),
+             (0.224745, -12), (6.14143, -12), (-1.33227e-15, -12), (1.40737e-25, -12),
+             (0.0000361235, -14), (1044140000000000000000000000.0, 31), (123456.5, 0), (2.5, 0),
+             (3.5, 0), (0.5, 0), (1.5, 0), (9.999995e5, -3), (0.0700000000001, -12)]
+    out = []
+    for x, q in rows:
+        if not math.isfinite(x):
+            continue
+        out.append((x, q, resolution_of(x, q)))
+    with open(TABLES / "resolution.tsv", "w") as handle:
+        for x, q, t in out:
+            handle.write("%s\t%d\t%s\n" % (repr(x), q, t))
+    return len(out)
+
+
 def main():
     TABLES.mkdir(exist_ok=True)
+    if sys.argv[1:] == ["resolution"]:
+        print("resolution rows:", resolution_table(random.Random(20261218)))
+        return
     rng = random.Random(20261218)
     print("kurtosis formula checks (exact moments):", kurtosis_check(rng))
     print("text rows:", text_table(rng))
     print("coefficient rows:", coefficient_table())
+    print("resolution rows:", resolution_table(rng))
     models = build_models(int(sys.argv[1]) if len(sys.argv) > 1 else 420, 20261218)
     write_models(models)
     print("models:", len(models))

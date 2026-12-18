@@ -43,168 +43,237 @@
 //! A coefficient that is not a finite binary64 number is [`Reason::Overflow`]
 //! (the derivative is infinite, as for `sqrt` at zero, or does not fit); an
 //! argument outside the domain is [`Reason::Undefined`].
+//!
+//! ## Bounds
+//!
+//! The argument comes with a bound on its error (the value of the node in the
+//! run at the estimates, `bounded.rs`), and each coefficient leaves with a
+//! bound on its distance from the exact coefficient at the exact argument.
+//! The function value `g0` takes the rule of its function in `bounded.rs`
+//! (the slope over the argument's interval and four units in the last place);
+//! the coefficients above it are written with the operations of [`Bounded`]
+//! starting from the bounded argument (`1/a`, `t t`, `(1 - a)(1 + a)`, ...),
+//! in the order of the plain expressions, so the argument's error and every
+//! rounding are carried by the rules of a sum, a product, a quotient and a
+//! square root. A constant that is not exact in binary64 (`log10 e`) enters
+//! as rounded.
 
 use std::f64::consts::LOG10_E;
 
+use super::bounded::{self, Bounded};
+use super::error::Reason;
 use crate::numeric::elementary;
 
-use super::error::Reason;
+/// A table of four Taylor coefficients, each with its bound.
+pub(super) type Table = [Bounded; 4];
 
-fn finite(table: [f64; 4]) -> Result<[f64; 4], Reason> {
-    let [g0, g1, g2, g3] = table;
-    if g0.is_finite() && g1.is_finite() && g2.is_finite() && g3.is_finite() {
+fn finite(table: Table) -> Result<Table, Reason> {
+    if table
+        .iter()
+        .all(|coefficient| coefficient.value.is_finite())
+    {
         Ok(table)
     } else {
         Err(Reason::Overflow)
     }
 }
 
+const ONE: Bounded = Bounded::exact(1.0);
+
 /// `exp`: every derivative is `exp a`.
-pub(super) fn exp(a: f64) -> Result<[f64; 4], Reason> {
-    exp_scaled(elementary::exp(a))
+pub(super) fn exp(a: Bounded) -> Result<Table, Reason> {
+    exp_scaled(bounded::exp(a))
 }
 
 /// The table of `value * exp(h)`.
-pub(super) fn exp_scaled(value: f64) -> Result<[f64; 4], Reason> {
-    finite([value, value, value * 0.5, value / 6.0])
+pub(super) fn exp_scaled(value: Bounded) -> Result<Table, Reason> {
+    finite([value, value, value.times_exact(0.5), value.over_exact(6.0)])
 }
 
 /// `ln`: needs `a > 0`.
-pub(super) fn log(a: f64) -> Result<[f64; 4], Reason> {
-    if a <= 0.0 {
+pub(super) fn log(a: Bounded) -> Result<Table, Reason> {
+    if a.value <= 0.0 {
         return Err(Reason::Undefined);
     }
-    let g1 = 1.0 / a;
-    let squared = g1 * g1;
-    finite([elementary::log(a), g1, -0.5 * squared, (squared * g1) / 3.0])
+    let g1 = ONE.over(a);
+    let squared = g1.times(g1);
+    finite([
+        bounded::log(a),
+        g1,
+        squared.times_exact(-0.5),
+        squared.times(g1).over_exact(3.0),
+    ])
 }
 
 /// `log10`: the `ln` coefficients times `log10(e)`, with `g0` from the
 /// engine's `log10` itself.
-pub(super) fn log10(a: f64) -> Result<[f64; 4], Reason> {
+pub(super) fn log10(a: Bounded) -> Result<Table, Reason> {
     let [_, l1, l2, l3] = log(a)?;
+    let factor = Bounded::rounded(LOG10_E);
     finite([
-        elementary::log10(a),
-        l1 * LOG10_E,
-        l2 * LOG10_E,
-        l3 * LOG10_E,
+        bounded::log10(a),
+        l1.times(factor),
+        l2.times(factor),
+        l3.times(factor),
     ])
 }
 
 /// `sqrt`: needs `a >= 0`; at zero the derivative is infinite.
-pub(super) fn sqrt(a: f64) -> Result<[f64; 4], Reason> {
-    if a < 0.0 {
+pub(super) fn sqrt(a: Bounded) -> Result<Table, Reason> {
+    if a.value < 0.0 {
         return Err(Reason::Undefined);
     }
     let r = a.sqrt();
-    let g1 = 0.5 / r;
-    let g2 = -g1 / (4.0 * a);
-    let g3 = -g2 / (2.0 * a);
+    let g1 = Bounded::exact(0.5).over(r);
+    let g2 = g1.negate().over(a.times_exact(4.0));
+    let g3 = g2.negate().over(a.times_exact(2.0));
     finite([r, g1, g2, g3])
 }
 
 /// `sin`.
-pub(super) fn sin(a: f64) -> Result<[f64; 4], Reason> {
-    let s = elementary::sin(a);
-    let c = elementary::cos(a);
-    finite([s, c, -0.5 * s, -c / 6.0])
+pub(super) fn sin(a: Bounded) -> Result<Table, Reason> {
+    let s = bounded::sin(a);
+    let c = bounded::cos(a);
+    finite([s, c, s.times_exact(-0.5), c.negate().over_exact(6.0)])
 }
 
 /// `cos`.
-pub(super) fn cos(a: f64) -> Result<[f64; 4], Reason> {
-    let s = elementary::sin(a);
-    let c = elementary::cos(a);
-    finite([c, -s, -0.5 * c, s / 6.0])
+pub(super) fn cos(a: Bounded) -> Result<Table, Reason> {
+    let s = bounded::sin(a);
+    let c = bounded::cos(a);
+    finite([c, s.negate(), c.times_exact(-0.5), s.over_exact(6.0)])
 }
 
 /// `tan`.
-pub(super) fn tan(a: f64) -> Result<[f64; 4], Reason> {
-    let t = elementary::tan(a);
-    let d = 1.0 + t * t;
-    finite([t, d, t * d, (d * (1.0 + 3.0 * (t * t))) / 3.0])
+pub(super) fn tan(a: Bounded) -> Result<Table, Reason> {
+    let t = bounded::tan(a);
+    let d = ONE.plus(t.times(t));
+    let g3 = d
+        .times(ONE.plus(t.times(t).times_exact(3.0)))
+        .over_exact(3.0);
+    finite([t, d, t.times(d), g3])
 }
 
 /// The coefficients of `asin` above `g0`: `(1/r, a/(2 r^3), (1 + 2 a^2)/(6 r^5))`.
-fn inverse_sine_tail(a: f64) -> Result<(f64, f64, f64), Reason> {
-    if a.abs() > 1.0 {
+fn inverse_sine_tail(a: Bounded) -> Result<(Bounded, Bounded, Bounded), Reason> {
+    if a.value.abs() > 1.0 {
         return Err(Reason::Undefined);
     }
-    let w = (1.0 - a) * (1.0 + a);
-    if w <= 0.0 {
+    let w = ONE.minus(a).times(ONE.plus(a));
+    if w.value <= 0.0 {
         return Err(Reason::Overflow);
     }
-    let g1 = 1.0 / w.sqrt();
-    let g2 = (0.5 * a * g1) / w;
-    let g3 = ((1.0 + 2.0 * (a * a)) * g1) / (6.0 * w * w);
+    let g1 = ONE.over(w.sqrt());
+    let g2 = a.times_exact(0.5).times(g1).over(w);
+    let g3 = ONE
+        .plus(a.times(a).times_exact(2.0))
+        .times(g1)
+        .over(w.times_exact(6.0).times(w));
     Ok((g1, g2, g3))
 }
 
 /// `asin`: needs `|a| <= 1`; the derivative is infinite at `+-1`.
-pub(super) fn asin(a: f64) -> Result<[f64; 4], Reason> {
+pub(super) fn asin(a: Bounded) -> Result<Table, Reason> {
     let (g1, g2, g3) = inverse_sine_tail(a)?;
-    finite([elementary::asin(a), g1, g2, g3])
+    finite([bounded::asin(a), g1, g2, g3])
 }
 
 /// `acos`.
-pub(super) fn acos(a: f64) -> Result<[f64; 4], Reason> {
+pub(super) fn acos(a: Bounded) -> Result<Table, Reason> {
     let (g1, g2, g3) = inverse_sine_tail(a)?;
-    finite([elementary::acos(a), -g1, -g2, -g3])
+    finite([bounded::acos(a), g1.negate(), g2.negate(), g3.negate()])
 }
 
+/// `2^512`: from here on `a^2` overflows binary64.
+const ATAN_FAR: f64 = 1.340_780_792_994_259_7e154;
+
+/// `2^-1022`, the smallest normal number: for `|a| >= 2^512`, `|atan'| <
+/// 1/a^2`, `|atan''| / 2 < 1/|a|^3` and `|atan'''| / 6 < 1/a^4` are all below
+/// it.
+const ATAN_FAR_BOUND: f64 = 2.225_073_858_507_201_4e-308;
+
 /// `atan`. For `|a|` so large that `a^2` overflows, the derivatives are
-/// below the smallest binary64 number and are zero.
-pub(super) fn atan(a: f64) -> Result<[f64; 4], Reason> {
-    let squared = a * a;
-    if !squared.is_finite() {
-        return finite([elementary::atan(a), 0.0, 0.0, 0.0]);
+/// below the smallest normal number and are written as zero, with that as
+/// their bound (when the argument's whole interval is that far out; else
+/// nothing is known of them).
+pub(super) fn atan(a: Bounded) -> Result<Table, Reason> {
+    let squared = a.times(a);
+    if !squared.value.is_finite() {
+        let far = a.value.abs() - a.safe_bound() >= ATAN_FAR;
+        let tail = Bounded {
+            value: 0.0,
+            bound: if far { ATAN_FAR_BOUND } else { f64::INFINITY },
+        };
+        return finite([bounded::atan(a), tail, tail, tail]);
     }
-    let d = 1.0 + squared;
-    let g1 = 1.0 / d;
-    let g2 = -((a * g1) * g1);
-    let g3 = (((3.0 * squared - 1.0) * g1) * g1 * g1) / 3.0;
-    finite([elementary::atan(a), g1, g2, g3])
+    let d = ONE.plus(squared);
+    let g1 = ONE.over(d);
+    let g2 = a.times(g1).times(g1).negate();
+    let g3 = squared
+        .times_exact(3.0)
+        .minus(ONE)
+        .times(g1)
+        .times(g1)
+        .times(g1)
+        .over_exact(3.0);
+    finite([bounded::atan(a), g1, g2, g3])
 }
 
 /// `a^k` raised to a power that is not a function of the inputs, for
 /// `k = alpha - j` (see the module documentation).
-fn power_term(a: f64, exponent: f64) -> Result<f64, Reason> {
-    if a == 0.0 {
-        return if exponent > 0.0 {
-            Ok(0.0)
-        } else if exponent == 0.0 {
-            Ok(1.0)
+fn power_term(a: Bounded, exponent: Bounded) -> Result<Bounded, Reason> {
+    if a.value == 0.0 {
+        return if exponent.value > 0.0 {
+            Ok(bounded::power(0.0, a, exponent))
+        } else if exponent.value == 0.0 {
+            Ok(bounded::power(1.0, a, exponent))
         } else {
             Err(Reason::Overflow)
         };
     }
-    let value = elementary::pow(a, exponent);
+    let value = elementary::pow(a.value, exponent.value);
     if value.is_nan() {
         Err(Reason::Undefined)
     } else if value.is_finite() {
-        Ok(value)
+        Ok(bounded::power(value, a, exponent))
     } else {
         Err(Reason::Overflow)
     }
 }
 
 /// `x^alpha` at `a`, `alpha` constant.
-pub(super) fn power(a: f64, alpha: f64) -> Result<[f64; 4], Reason> {
+pub(super) fn power(a: Bounded, alpha: Bounded) -> Result<Table, Reason> {
+    let less_one = alpha.minus(ONE);
     let binomials = [
-        1.0,
+        ONE,
         alpha,
-        alpha * (alpha - 1.0) / 2.0,
-        alpha * (alpha - 1.0) * (alpha - 2.0) / 6.0,
+        alpha.times(less_one).over_exact(2.0),
+        alpha
+            .times(less_one)
+            .times(alpha.minus(Bounded::exact(2.0)))
+            .over_exact(6.0),
     ];
-    let mut table = [0.0; 4];
+    let mut table = [Bounded::default(); 4];
     for ((slot, binomial), order) in table.iter_mut().zip(binomials).zip(0_u8..) {
-        if !binomial.is_finite() {
+        if !binomial.value.is_finite() {
             return Err(Reason::Overflow);
         }
-        *slot = if binomial == 0.0 {
-            0.0
+        let exponent = alpha.minus(Bounded::exact(f64::from(order)));
+        *slot = if binomial.is_exact_zero() {
+            Bounded::exact(0.0)
+        } else if binomial.value == 0.0 {
+            // A binomial computed as zero that may not be zero: the term is
+            // zero in value, and its bound is the binomial's bound times the
+            // size of the power where that exists.
+            match power_term(a, exponent) {
+                Ok(term) => Bounded {
+                    value: 0.0,
+                    bound: binomial.times(term).bound,
+                },
+                Err(_) => Bounded::unknown(0.0),
+            }
         } else {
-            let term = power_term(a, alpha - f64::from(order))?;
-            binomial * term
+            binomial.times(power_term(a, exponent)?)
         };
     }
     finite(table)

@@ -11,6 +11,7 @@
 //! procedure     the fixed and the adaptive procedure (7.2, 7.9) and the report
 //! validation    the numerical tolerance (7.9.2) and the validation of clause 8
 //! probability   the coverage probability as an exact rational
+//! cost          the work of a run: trials times the weighted instructions and deviates of one
 //! ```
 //!
 //! Nothing here reads a clock, an environment or an entropy source, and the
@@ -46,6 +47,7 @@
 //! The worked examples run 10^6 trials and more: `cargo test --release` runs
 //! the module's tests in seconds, the default profile in a minute or two.
 
+pub mod cost;
 mod distribution;
 mod error;
 mod model;

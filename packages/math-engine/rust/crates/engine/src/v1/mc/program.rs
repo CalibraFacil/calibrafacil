@@ -324,6 +324,42 @@ enum Op {
     Fail(TrialFailure),
 }
 
+/// What an instruction costs depends on its kind alone.
+fn operation_kind(operation: &Op) -> super::cost::Instruction {
+    use super::cost::Instruction;
+    match operation {
+        Op::Add { .. }
+        | Op::Subtract { .. }
+        | Op::Multiply { .. }
+        | Op::Negate { .. }
+        | Op::Move { .. }
+        | Op::JumpIfNonZero { .. }
+        | Op::Jump { .. }
+        | Op::Fail(_) => Instruction::Arithmetic,
+        Op::Divide { .. } => Instruction::Divide,
+        Op::Unary { function, .. } => match function {
+            UnaryFn::Abs | UnaryFn::Floor | UnaryFn::Ceil | UnaryFn::Round => {
+                Instruction::Arithmetic
+            }
+            UnaryFn::Sqrt => Instruction::Divide,
+            UnaryFn::Sin
+            | UnaryFn::Cos
+            | UnaryFn::Tan
+            | UnaryFn::Asin
+            | UnaryFn::Acos
+            | UnaryFn::Atan
+            | UnaryFn::Log
+            | UnaryFn::Log10
+            | UnaryFn::Exp => Instruction::Elementary,
+        },
+        Op::Binary { function, .. } => match function {
+            BinaryFn::Min | BinaryFn::Max => Instruction::Arithmetic,
+            BinaryFn::Power => Instruction::Power,
+            BinaryFn::StudentTInverse2t => Instruction::StudentTQuantile,
+        },
+    }
+}
+
 /// Why a run of the program stopped without a value.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Fault {
@@ -808,6 +844,16 @@ impl Program {
     #[must_use]
     pub fn instruction_count(&self) -> usize {
         self.operations.len()
+    }
+
+    /// The work of one run of the program, in the units of
+    /// [`super::cost`]: every instruction by its weight, the branches of an
+    /// `if_zero` both counted (an upper bound).
+    #[must_use]
+    pub fn cost(&self) -> u64 {
+        self.operations.iter().fold(0_u64, |total, operation| {
+            total.saturating_add(super::cost::instruction(operation_kind(operation)))
+        })
     }
 
     /// Runs the program on a register file whose first `input_count()`

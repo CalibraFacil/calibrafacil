@@ -221,6 +221,14 @@ impl BigInt {
         ))
     }
 
+    /// The non-negative integer whose base-2^64 digits are `digits`, most
+    /// significant first (leading zero digits allowed): one copy, where
+    /// building it digit by digit with shifts and additions is quadratic.
+    #[must_use]
+    pub fn from_u64_digits_be(digits: &[u64]) -> BigInt {
+        BigInt::natural(digits.iter().rev().copied().collect())
+    }
+
     /// `[a / d, |a % d|]` for a machine word `d`: the quotient truncated
     /// toward zero, as [`BigInt::div_rem`] gives it, and the magnitude of the
     /// remainder as a word. `None` when `d` is zero. One pass of 2-by-1

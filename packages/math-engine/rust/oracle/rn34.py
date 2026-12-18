@@ -377,11 +377,21 @@ def newton_quantile(tail, density, alpha, prec):
     with mp.workprec(53 + extra):
         a = mpf(alpha.numerator) / mpf(alpha.denominator)
         hi = mpf(1)
-        while tail(hi) > a:
-            hi *= 2
-            if hi > mpf(2) ** 16000:
-                raise OracleError("ERR_RESULT_RANGE", None)
         lo = mpf(0)
+        while tail(hi) > a:
+            lo = hi
+            hi = hi * 2 if hi < mpf(2) ** 32 else hi * hi
+            if hi > mpf(2) ** 16000:
+                hi = mpf(2) ** 16000
+                if tail(hi) > a:
+                    raise OracleError("ERR_RESULT_RANGE", None)
+                break
+        while lo > 0 and hi > 2 * lo:
+            mid = mp.sqrt(lo * hi)
+            if tail(mid) > a:
+                lo = mid
+            else:
+                hi = mid
         for _ in range(70):
             mid = (lo + hi) / 2
             if tail(mid) > a:

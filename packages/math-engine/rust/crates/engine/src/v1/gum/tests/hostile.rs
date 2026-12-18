@@ -128,8 +128,11 @@ fn work_of_typical_large_and_correlated_models() {
         );
         let _ = result;
     }
-    assert!(typical < 100_000, "{typical}");
-    assert!(large < 20_000_000, "{large}");
+    // Bounds as shares of the budget, so that a recalibration of the unit
+    // does not move them: a typical model under 1/5000, 256 quantities under 1/50.
+    let budget = crate::v1::real::DEFAULT_WORK_LIMIT;
+    assert!(typical < budget / 5_000, "{typical}");
+    assert!(large < budget / 50, "{large}");
 }
 
 fn result_route(quantities: &[Quantity], r: &str) -> gum::Route {
@@ -469,6 +472,224 @@ fn where_the_integer_route_meets_the_budget() {
                     error: RealError::WorkExceeded { .. }
                 }
             ));
+        }
+    }
+}
+
+/// The reviewer's reproducers and the shapes built to break the exact
+/// route: each decided, with its units, against the stated expectation.
+mod reproducers {
+    use super::super::shapes::{entries, set, unit};
+    use super::super::support::{after, minus, plus, small, upto};
+    use crate::numeric::bigint::BigInt;
+    use crate::v1::gum::psd::{self, Verdict};
+    use crate::v1::real::{Exact, Work};
+
+    fn w() -> Work {
+        Work::new(u64::MAX / 4)
+    }
+    fn int(n: i64) -> Exact {
+        Exact::from_i64(n)
+    }
+    fn ten_to(e: usize) -> Exact {
+        Exact::integer(BigInt::from_u64(10).pow(e)).unwrap()
+    }
+    fn one_eps() -> Exact {
+        int(1)
+            .add(&psd::epsilon(&mut w()).unwrap(), &mut w())
+            .unwrap()
+    }
+    fn neg(x: &Exact) -> Exact {
+        x.neg(&mut w()).unwrap()
+    }
+    fn over(x: &Exact, d: i64) -> Exact {
+        x.div(&int(d), &mut w()).unwrap()
+    }
+
+    /// A block of `b` at r = −(1 + ε)/(b − 1) (exactly singular) and one
+    /// more quantity related to q0 by t and, when `both`, to q1 by −t.
+    fn block_plus(b: usize, t: &Exact, both: bool) -> Vec<Vec<Exact>> {
+        let mut r = unit(plus(b, 1));
+        let rb = neg(&over(&one_eps(), small(minus(b, 1))));
+        for i in upto(b) {
+            for j in after(i, b) {
+                set(&mut r, i, j, &rb);
+            }
+        }
+        set(&mut r, b, 0, t);
+        if both {
+            set(&mut r, b, 1, &neg(t));
+        }
+        r
+    }
+
+    /// A hub at `hub` related to m² leaves at ρ = (1 + ε)/m, exactly at the
+    /// threshold, among `n` quantities.
+    fn star(n: usize, m: usize, hub: usize) -> Vec<Vec<Exact>> {
+        let mut r = unit(n);
+        let rho = over(&one_eps(), small(m));
+        let leaves: Vec<usize> = upto(n)
+            .filter(|&i| i != hub)
+            .take(m.checked_mul(m).unwrap())
+            .collect();
+        for leaf in leaves {
+            set(&mut r, hub, leaf, &rho);
+        }
+        r
+    }
+
+    fn run(label: &str, r: &[Vec<Exact>], expected: Verdict) -> u64 {
+        let mut work = Work::default();
+        let (verdict, route) = psd::decide_with_route(r.len(), &entries(r), &mut work).unwrap();
+        let basis_points = work.spent().checked_mul(10_000).unwrap() >> 30;
+        println!(
+            "{label}: {verdict:?}, {} units ({}.{:02} % of the budget), {route:?}",
+            work.spent(),
+            basis_points / 100,
+            basis_points % 100
+        );
+        assert_eq!(verdict, expected, "{label}");
+        work.spent()
+    }
+
+    #[test]
+    fn the_reviewers_reproducers() {
+        let tiny = int(1).div(&ten_to(1000), &mut w()).unwrap();
+        let small_t = int(1).div(&ten_to(30), &mut w()).unwrap();
+        let budget = 1_u64 << 30;
+        let mut worst = 0;
+        for (label, r, expected) in [
+            (
+                "27: block of 26 at the threshold, ±1e-1000 to q0, q1",
+                block_plus(26, &tiny, true),
+                Verdict::Accepted,
+            ),
+            (
+                "22: block of 21, ±1e-1000",
+                block_plus(21, &tiny, true),
+                Verdict::Accepted,
+            ),
+            (
+                "22: block of 21, ±1e-30",
+                block_plus(21, &small_t, true),
+                Verdict::Accepted,
+            ),
+            (
+                "22: block of 21, 1e-1000 to q0 only",
+                block_plus(21, &tiny, false),
+                Verdict::Rejected { quantity: 21 },
+            ),
+            (
+                "27: block of 26, 1e-1000 to q0 only",
+                block_plus(26, &tiny, false),
+                Verdict::Rejected { quantity: 26 },
+            ),
+            (
+                "star of 128, hub first",
+                star(128, 11, 0),
+                Verdict::Accepted,
+            ),
+            (
+                "star of 128, hub last",
+                star(128, 11, 127),
+                Verdict::Accepted,
+            ),
+            (
+                "star of 256, hub first",
+                star(256, 15, 0),
+                Verdict::Accepted,
+            ),
+            (
+                "star of 256, hub in the middle",
+                star(256, 15, 100),
+                Verdict::Accepted,
+            ),
+        ] {
+            worst = worst.max(run(label, &r, expected));
+        }
+        assert!(worst < budget / 20, "{worst}");
+    }
+
+    #[test]
+    #[ignore = "slow outside a release build: cargo test --release … -- --ignored --nocapture"]
+    fn shapes_built_to_break_the_exact_route() {
+        // Several rows with different long denominators coupled to a
+        // singular block: rows 26.. each related to two block members by
+        // ±10^−(300·k).
+        let b = 26;
+        let extra = 6;
+        let mut r = unit(plus(b, extra));
+        let rb = neg(&over(&one_eps(), small(minus(b, 1))));
+        for i in upto(b) {
+            for j in after(i, b) {
+                set(&mut r, i, j, &rb);
+            }
+        }
+        for k in upto(extra) {
+            let t = int(1)
+                .div(
+                    &ten_to(300_usize.checked_mul(plus(k, 1)).unwrap()),
+                    &mut w(),
+                )
+                .unwrap();
+            set(&mut r, plus(b, k), k, &t);
+            set(&mut r, plus(b, k), plus(k, 1), &neg(&t));
+        }
+        run(
+            "32: block of 26, six rows at 1e-300 … 1e-1800",
+            &r,
+            Verdict::Accepted,
+        );
+        // The same long rows placed first in the numbering.
+        let n = plus(b, extra);
+        let p: Vec<usize> = upto(n)
+            .map(|i| if i < b { plus(i, extra) } else { minus(i, b) })
+            .collect();
+        let mut q = unit(n);
+        for i in upto(n) {
+            for j in upto(n) {
+                q[p[i]][p[j]] = r[i][j].clone();
+            }
+        }
+        run(
+            "32: the same, long rows numbered first",
+            &q,
+            Verdict::Accepted,
+        );
+        // A dense block every entry of which has 500 digits, at the
+        // threshold: r = −(1 + ε)/(b − 1) − δ_ij·10^−600 … with the
+        // perturbation symmetric and summing to zero along each row, so the
+        // block stays exactly singular.
+        for size in [12_usize, 24, 32] {
+            let mut r = unit(size);
+            let base = neg(&over(&one_eps(), small(minus(size, 1))));
+            let digits: String = "7".repeat(500);
+            let d = Exact::integer(BigInt::parse_decimal(&digits).unwrap())
+                .unwrap()
+                .div(&ten_to(1100), &mut w())
+                .unwrap();
+            // ±d on a pattern whose row sums are zero: +d on (i, i+1), −d on
+            // (i, i+2) and so on cyclically keeps 1 in the null space only
+            // when balanced; use (i, i+1): +d, (i, i+2): −d for i even.
+            for i in upto(size) {
+                for j in after(i, size) {
+                    set(&mut r, i, j, &base);
+                }
+            }
+            for i in (0..size).step_by(4) {
+                if plus(i, 3) < size {
+                    let a = base.add(&d, &mut w()).unwrap();
+                    let c = base.sub(&d, &mut w()).unwrap();
+                    set(&mut r, i, plus(i, 1), &a);
+                    set(&mut r, plus(i, 2), plus(i, 3), &a);
+                    set(&mut r, i, plus(i, 2), &c);
+                    set(&mut r, plus(i, 1), plus(i, 3), &c);
+                }
+            }
+            let label = format!("{size}: singular block with 500-digit entries");
+            let mut work = Work::default();
+            let outcome = psd::decide_with_route(size, &entries(&r), &mut work);
+            println!("{label}: {outcome:?}, {} units", work.spent());
         }
     }
 }

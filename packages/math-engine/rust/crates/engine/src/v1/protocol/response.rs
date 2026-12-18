@@ -157,6 +157,10 @@ pub struct MonteCarloResult {
     pub trials: u64,
     /// `None` for a fixed number of trials.
     pub stabilized: Option<bool>,
+    /// The cap on trials that held, for the adaptive procedure: the one the
+    /// request stated, or the model's own (PROTOCOL.md 4.4). `None` for a
+    /// fixed number of trials.
+    pub trial_cap: Option<u64>,
     /// The seed used, as decimal text.
     pub seed: String,
     /// `None` where the mean does not exist (a t input with two degrees of freedom or fewer).
@@ -167,7 +171,11 @@ pub struct MonteCarloResult {
     pub shortest_interval: Interval,
     pub skewness: Option<String>,
     pub excess_kurtosis: Option<String>,
-    pub against_gum: McCheck,
+    /// `None` where the validation cannot be made: the numerical tolerance δ
+    /// of JCGM 101 7.9.2 is formed from u(y), which is zero or does not exist.
+    pub against_gum: Option<McCheck>,
+    /// `None` as for `against_gum`, and where the second-order assessment was
+    /// not made or its standard uncertainty does not exist.
     pub against_second_order: Option<McCheck>,
 }
 

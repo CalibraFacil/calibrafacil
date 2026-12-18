@@ -239,6 +239,55 @@ def welch_forms_check():
     return len(checked), sum(1 for r in checked if not r)
 
 
+def small_nu_rows():
+    rows = []
+    for c, e in zip(open(HERE / "cases" / "functions" / "coverageFactor.jsonl"), open(HERE / "expected" / "functions" / "coverageFactor.jsonl")):
+        req, exp = wire.parse_json(c), json.loads(e)
+        inp = req["input"]
+        if "degreesOfFreedom" not in inp or Fraction(Decimal(inp["degreesOfFreedom"])) > Fraction(1, 100):
+            continue
+        rows.append((Fraction(Decimal(inp["coverageProbability"])), Fraction(Decimal(inp["degreesOfFreedom"])), exp))
+    bad = []
+    accepted = refused = 0
+    for p, nu, exp in rows:
+        alpha = 1 - p
+        tail = rn34.make_t_functions(nu)[2]
+        if exp["ok"]:
+            accepted += 1
+            c = Fraction(Decimal(exp["result"]["coverageFactor"]))
+            lo, hi = rn34.rounding_interval(c)
+            if not rn34.certify_bracket(tail, lo, hi, alpha, start=640):
+                bad.append(("accepted value not bracketed", str(p), str(nu)))
+        else:
+            refused += 1
+            with mp.workprec(1200):
+                if not tail(mpf(10) ** 4800) > mpf(alpha.numerator) / alpha.denominator:
+                    bad.append(("refusal not supported by the tail at 10^4800", str(p), str(nu)))
+    return len(rows), accepted, refused, bad
+
+
+def second_order_exactness():
+    checked = 0
+    bad = []
+    for name in ("second-order-stability.jsonl", "published-second-order-stability.jsonl"):
+        for line in open(HERE / "expected" / name):
+            row = json.loads(line)
+            e = row["exact30"]
+            q = lambda key: None if e[key] is None else Fraction(Decimal(e[key]))
+            var, inc, cv, sd, rel = q("variance"), q("varianceIncrement"), q("combinedVariance"), q("standardUncertainty"), q("relativeIncrease")
+            checked += 1
+            scale = max(abs(var), abs(inc), abs(cv))
+            if scale == 0:
+                continue
+            if abs(var - (cv + inc)) > Fraction(2, 10**29) * scale:
+                bad.append((row["id"], "variance != combinedVariance + varianceIncrement"))
+            if sd is not None and abs(sd * sd - var) > Fraction(3, 10**29) * abs(var):
+                bad.append((row["id"], "standardUncertainty^2 != variance"))
+            if rel is not None and cv != 0 and abs((1 + rel) ** 2 * cv - var) > Fraction(3, 10**29) * abs(var):
+                bad.append((row["id"], "(1 + relativeIncrease)^2 combinedVariance != variance"))
+    return checked, bad
+
+
 def series_vs_beta():
     rng = random.Random(SEED + 1)
     worst = mpf(0)
@@ -332,6 +381,10 @@ def main():
     report["decimal_crosscheck"] = {k: {"arguments": v["arguments"], "disagreements": len(v["disagreements"]), "examples": v["disagreements"][:5]} for k, v in summary.items()}
     n, bad = closed_forms()
     report["closed_forms_nu1_nu2"] = {"checks": n, "failures": bad}
+    n_exact, bad_exact = second_order_exactness()
+    report["second_order_exact30_identities"] = {"assessments": n_exact, "failures": bad_exact}
+    nrows, nacc, nref, nbad = small_nu_rows()
+    report["small_nu_coverage_factor_rows"] = {"rows": nrows, "accepted_and_bracketed": nacc, "refused_with_tail_bound": nref, "failures": nbad}
     wchecked, wbad = welch_forms_check()
     report["welch_satterthwaite_two_forms_equal"] = {"models": wchecked, "differences": wbad}
     n2, bad2 = cdf_checks()
