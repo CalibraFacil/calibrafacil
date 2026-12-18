@@ -34,9 +34,12 @@ import { seedExtraMember } from "../../../../test/integration/tenant-refs";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 import { executableMethodSnapshot } from "../../../../test/integration/executable-method";
 import {
+  certifiableExecutableMethodSnapshot,
   certifiableReviewJob,
+  certifiableWorksheet,
   withConformityMargins,
 } from "../../../../test/integration/certifiable-job";
+import { requireCompetenceForJob } from "../../../../test/integration/job-competence";
 
 vi.mock("../../../lib/background-jobs", () => ({
   enqueueBackgroundJob: vi.fn().mockResolvedValue({ messageId: "test-noop" }),
@@ -1368,6 +1371,35 @@ describe("jobsRouter — the registered scope decides the accreditation mark at 
     expect(await frozenSealOf(world.jobId)).toBeUndefined();
   });
 
+  it("[HIGH RISK] numbers the certificate cannot state are refused before the approver is asked to confirm the scope verdict", async () => {
+    const world = await seedScopeGuardWorld({
+      orgId: "org-cert-first",
+      userId: "user-cert-first",
+      tagSuffix: "cert-first",
+      reportedU: 0.002,
+      combinedUncertainty: 0.002,
+    });
+
+    const res = await approveAs(
+      "user-cert-first",
+      "org-cert-first",
+      world.jobId,
+    );
+
+    expect(res.status).toBe(422);
+    const body = await res.json();
+    expect(body.code).toBe("certificate_refused");
+    expect(body.details.gaps).toEqual([
+      expect.objectContaining({
+        gap: "expanded_uncertainty_not_k_times_uc",
+        tableKey: "pontos_indicacao",
+        row: 0,
+      }),
+    ]);
+    expect(await jobStatusOf(world.jobId)).toBe("REVIEW");
+    expect(await frozenSealOf(world.jobId)).toBeUndefined();
+  });
+
   it("[HIGH RISK] a unit with no scope lines is outside the scope: confirmed, no mark", async () => {
     const world = await seedScopeGuardWorld({
       orgId: "org-seal-nolines",
@@ -1488,6 +1520,83 @@ async function auditActions(id: number) {
 function changeStatusBeforeNextTransaction(id: number, status: JobStatus) {
   changeJobBeforeNextTransaction(id, { status });
 }
+
+describe("jobsRouter — what a submission is refused for first", () => {
+  beforeEach(async () => {
+    await truncateAll();
+  });
+
+  it("[HIGH RISK] a technician without the competence hears that before what the certificate cannot state; once competent, the refusal names the relation", async () => {
+    const fixture = await seedJobFixture({
+      orgId: "org-order",
+      userId: "user-order",
+      tagSuffix: "order",
+    });
+    await seedExtraMember({
+      orgId: "org-order",
+      userId: "user-order-other",
+      role: "technician",
+      unitId: fixture.unitId,
+      unitRole: "technician",
+    });
+    const id = await seedJob({
+      jobId: "JOB-ORDER-001",
+      organizationId: "org-order",
+      unitId: fixture.unitId,
+      customerId: fixture.customerId,
+      assetId: fixture.assetId,
+      serviceId: fixture.serviceId,
+      createdBy: fixture.userId,
+      technicianId: fixture.userId,
+      status: "IN_PROGRESS",
+      methodSnapshot: certifiableExecutableMethodSnapshot({
+        expandedUncertainty: "coverage_factor * u_c + 0.01",
+      }),
+    });
+    await requireCompetenceForJob({
+      jobId: id,
+      organizationId: "org-order",
+      competentUserId: "user-order-other",
+      createdBy: fixture.userId,
+    });
+    const submit = () => {
+      loginAs({ userId: fixture.userId, organizationId: "org-order" });
+      return jobsRouter.request(`/${id}/submit`, {
+        method: "POST",
+        headers: JSON_HEADERS,
+        body: JSON.stringify({
+          data: certifiableWorksheet(),
+          calibrationLocation: { type: "lab", addressText: "Laboratório" },
+        }),
+      });
+    };
+
+    const withoutCompetence = await submit();
+    expect(withoutCompetence.status).toBeGreaterThanOrEqual(400);
+    expect((await withoutCompetence.json()).code).toBe(
+      "technician_competence_missing",
+    );
+
+    await requireCompetenceForJob({
+      jobId: id,
+      organizationId: "org-order",
+      competentUserId: fixture.userId,
+      createdBy: fixture.userId,
+    });
+    const competent = await submit();
+    expect(competent.status).toBe(422);
+    const body = await competent.json();
+    expect(body.code).toBe("certificate_refused");
+    expect(body.details.gaps).toEqual([
+      expect.objectContaining({
+        gap: "expanded_uncertainty_not_k_times_uc",
+        tableKey: "pontos",
+        row: 0,
+      }),
+    ]);
+    expect(await statusOf(id)).toBe("IN_PROGRESS");
+  });
+});
 
 describe("jobsRouter — status guards (cancel allow-list, compare-and-set)", () => {
   beforeEach(async () => {

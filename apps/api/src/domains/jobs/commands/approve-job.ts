@@ -55,6 +55,7 @@ import type { StandardsRefusal } from "./standards-judgement";
 import {
   CertificateImagesChangedError,
   CertificateLayoutRefusedError,
+  certificateResultGapsOfJob,
   type CertificateImageKeys,
   discardUnreleasedCertificateInput,
   findCertificateImageKeys,
@@ -333,6 +334,17 @@ export async function approveJob(
         return {
           kind: "refused",
           result: { status: "standards_refused", refusal: standardsRefusal },
+        };
+      }
+
+      const certificateGaps = certificateResultGapsOfJob(
+        existing,
+        engineCoverageFactorOf(methodEngine()),
+      );
+      if (certificateGaps.length > 0) {
+        return {
+          kind: "refused",
+          result: { status: "certificate_refused", gaps: certificateGaps },
         };
       }
 
