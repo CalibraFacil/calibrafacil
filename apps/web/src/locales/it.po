@@ -397,6 +397,10 @@ msgstr "{0} ha calcolato {providerTax} di imposta; il documento mostra {ourTax}.
 msgid "{0} não está nesta fila"
 msgstr "{0} non è in questa coda"
 
+#: apps/web/src/components/record/audit-log-timeline.ts
+msgid "{accepted, plural, =0 {reconhecimentos registrados} one {reconhecimentos registrados (# item a verificar)} other {reconhecimentos registrados (# itens a verificar)}}"
+msgstr "{accepted, plural, =0 {conferme registrate} one {conferme registrate (# punto da verificare)} other {conferme registrate (# punti da verificare)}}"
+
 #: apps/web/src/features/quality/chain-model.ts
 msgid "{acknowledged} de {total} clientes confirmaram"
 msgstr "{acknowledged} clienti su {total} hanno confermato"
@@ -3700,8 +3704,8 @@ msgid "A página não pôde ser carregada. Confira a conexão e tente de novo."
 msgstr "Non è stato possibile caricare la pagina. Controlla la connessione e riprova."
 
 #: apps/web/src/features/settings/appearance-page.tsx
-msgid "A página recarrega no idioma escolhido. Certificados e emails aos clientes continuam em português."
-msgstr "La pagina si ricarica nella lingua scelta. I certificati e le e-mail ai clienti restano in portoghese."
+msgid "A página recarrega no idioma escolhido, e os e-mails que você recebe passam a chegar nele. Certificados e e-mails aos clientes seguem o idioma de cada cliente."
+msgstr "La pagina si ricarica nella lingua scelta e le e-mail che riceve arriveranno in questa lingua. I certificati e le e-mail ai clienti seguono la lingua di ciascun cliente."
 
 #: apps/web/src/features/nfse/blocker-text.ts
 msgid "A partir da data de competência 01/01/2027, a NFS-e de um optante do Simples Nacional precisa declarar IBS e CBS, e faltam dados para isso. Complete os campos de IBS e CBS em Configurações → NFS-e, ou emita esta nota pelo Emissor Nacional e depois use “Vincular NFS-e” neste documento."
@@ -3998,6 +4002,7 @@ msgid "A verificação da trilha de auditoria de calibrações ({table}) encontr
 msgstr "La verifica dell’audit trail delle tarature ({table}) ha trovato un’incoerenza: {what}. I record sono stati conservati così come sono. Avvisi chi amministra il server e conservi il database e i backup per l’indagine."
 
 #: apps/web/src/features/methods/from-template-page.tsx
+#: apps/web/src/shared/verify-marker-text.tsx
 msgid "A verificar"
 msgstr "Da verificare"
 
@@ -5021,8 +5026,8 @@ msgid "Adotar: {templateName}"
 msgstr "Adotta: {templateName}"
 
 #: apps/web/src/features/onboarding/steps.ts
-msgid "Adote um método do catálogo e resolva os itens marcados [VERIFICAR] antes de publicar."
-msgstr "Adotta un metodo dal catalogo e risolvi le voci contrassegnate [VERIFICAR] prima di pubblicare."
+msgid "Adote um método do catálogo e resolva os itens a verificar antes de publicar."
+msgstr "Adotti un metodo dal catalogo e risolva i punti da verificare prima di pubblicarlo."
 
 #: apps/web/src/features/marks/display.ts
 msgid "Afixado"
@@ -9853,7 +9858,6 @@ msgstr "chiave"
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 #: apps/web/src/features/methods/builder/variable-editor.tsx
-#: apps/web/src/features/methods/components/method-spec-preview.tsx
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/detail-page.tsx
@@ -14024,6 +14028,10 @@ msgstr "Scostamento ≤ 10% della banda di tolleranza del cliente: scostamenti d
 #: apps/web/src/features/quality/capa-new-page.tsx
 msgid "Desvio isolado, sem risco aos resultados já emitidos."
 msgstr "Scostamento isolato, senza rischio per i risultati già emessi."
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "desvio-padrão de {column}"
+msgstr "scarto tipo di {column}"
 
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "desvios do método"
@@ -22702,8 +22710,8 @@ msgid "Levar ao laboratório"
 msgstr "Porta in laboratorio"
 
 #: apps/web/src/features/methods/from-template-page.tsx
-msgid "Li os itens [VERIFICAR] e os componentes situacionais deste modelo."
-msgstr "Ho letto le voci [VERIFICAR] e i componenti situazionali di questo modello."
+msgid "Li os itens a verificar e os componentes situacionais deste modelo."
+msgstr "Ho letto i punti da verificare e i componenti situazionali di questo modello."
 
 #: apps/web/src/features/settings/registry.ts
 msgid "liberação ao cliente"
@@ -23498,10 +23506,18 @@ msgstr "Massimo"
 msgid "Máximo da faixa"
 msgstr "Massimo del campo"
 
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "máximo de {column}"
+msgstr "massimo di {column}"
+
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/detail-page.tsx
 msgid "Média"
 msgstr "Media"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "média de {column}"
+msgstr "media di {column}"
 
 #: apps/web/src/features/spc/overview-page.tsx
 msgid "Média móvel ponderada. Sensível a mudanças graduais no processo."
@@ -23835,6 +23851,10 @@ msgstr "Minimo"
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Mínimo da faixa"
 msgstr "Minimo del campo"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "mínimo de {column}"
+msgstr "minimo di {column}"
 
 #: apps/web/src/features/settings/organization/delete-organization-card.tsx
 msgid "Mínimo de {minReasonLength} caracteres."
@@ -27744,6 +27764,10 @@ msgstr "Numero IVA"
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número de IVA intracomunitário"
 msgstr "Numero IVA intracomunitario"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "número de leituras de {column}"
+msgstr "numero di letture di {column}"
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número de PST provincial"
@@ -32858,6 +32882,7 @@ msgid "Pressão"
 msgstr "Pressione"
 
 #: apps/web/src/features/methods/runtime/math-runtime.ts
+#: apps/web/src/features/methods/variable-glossary.ts
 msgid "Pressão ambiente"
 msgstr "Pressione ambiente"
 
@@ -34342,14 +34367,6 @@ msgstr "Riconoscimento MRA"
 #: apps/web/src/features/methods/from-template-page.tsx
 msgid "Reconhecimentos (registrados na trilha de auditoria)"
 msgstr "Dichiarazioni (registrate nel registro di audit)"
-
-#: apps/web/src/components/record/audit-log-timeline.ts
-msgid "reconhecimentos registrados"
-msgstr "conferme registrate"
-
-#: apps/web/src/components/record/audit-log-timeline.ts
-msgid "reconhecimentos registrados ({accepted} ref. [VERIFICAR])"
-msgstr "conferme registrate ({accepted} rif. [VERIFICAR])"
 
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Recorrência para receita e vendas geradas."
@@ -37886,6 +37903,10 @@ msgstr "Senza serie, Holded usa la serie predefinita dell'account."
 msgid "Sem serviço"
 msgstr "Nessun servizio"
 
+#: apps/web/src/features/methods/components/method-spec-preview.tsx
+msgid "Sem símbolo"
+msgstr "Nessun simbolo"
+
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Sem sinal"
 msgstr "Nessun segnale"
@@ -38506,6 +38527,7 @@ msgid "símbolo"
 msgstr "simbolo"
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+#: apps/web/src/features/methods/components/method-spec-preview.tsx
 msgid "Símbolo"
 msgstr "Simbolo"
 
@@ -38528,6 +38550,10 @@ msgstr "Simbolo sulle etichette di taratura"
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Símbolos"
 msgstr "Simboli"
+
+#: apps/web/src/features/methods/components/formula-expression.tsx
+msgid "Símbolos da fórmula"
+msgstr "Simboli della formula"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "simples nacional"
@@ -39679,6 +39705,7 @@ msgid "Temperatura (°C)"
 msgstr "Temperatura (°C)"
 
 #: apps/web/src/features/methods/runtime/math-runtime.ts
+#: apps/web/src/features/methods/variable-glossary.ts
 msgid "Temperatura ambiente"
 msgstr "Temperatura ambiente"
 
@@ -40985,6 +41012,7 @@ msgid "Umidade"
 msgstr "Umidità"
 
 #: apps/web/src/features/methods/runtime/math-runtime.ts
+#: apps/web/src/features/methods/variable-glossary.ts
 msgid "Umidade ambiente"
 msgstr "Umidità ambiente"
 

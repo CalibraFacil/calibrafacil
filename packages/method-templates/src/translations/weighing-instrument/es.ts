@@ -3,7 +3,7 @@ import type { TemplateTranslation } from "../../types";
 export const es: TemplateTranslation = {
   name: "Calibración de instrumentos para pesar de funcionamiento no automático (NAWI) por error de indicación",
   description:
-    "Calibración de instrumentos para pesar de funcionamiento no automático (balanzas electrónicas) por error de indicación E = indicación − m_ref (masa convencional de las pesas patrón), según EURAMET cg-18. Incertidumbre que combina la repetibilidad (tipo A), el redondeo en cero y con carga, la excentricidad, la incertidumbre de las pesas patrón, el empuje del aire y la deriva, por suma cuadrática; factor de cobertura k por Welch–Satterthwaite + t de Student al 95.45 % (Apéndice B3). Convección pospuesta ([VERIFICAR]). Borrador pendiente de revisión metrológica.",
+    "Calibración de instrumentos para pesar de funcionamiento no automático (balanzas electrónicas) por error de indicación E = indicación − m_ref (masa convencional de las pesas patrón), según EURAMET cg-18. Incertidumbre que combina la repetibilidad (tipo A), el redondeo en cero y con carga, la excentricidad, la incertidumbre de las pesas patrón, el empuje del aire y la deriva, por suma cuadrática; factor de cobertura k por Welch–Satterthwaite + t de Student al 95.45 % (Apéndice B3). Convección pospuesta ({{verify}}). Borrador pendiente de revisión metrológica.",
   "field.pontos_pesagem.label": "Puntos de calibración de pesada",
   "field.pontos_pesagem.column.m_ref.label":
     "Masa convencional de las pesas patrón (m_ref)",
@@ -62,7 +62,7 @@ export const es: TemplateTranslation = {
   "certificate.section.2.paragraph.1":
     "La incertidumbre expandida es U = k·u_c, con el factor de cobertura k determinado a partir de los grados de libertad efectivos (Welch–Satterthwaite) y de la distribución t de Student para una probabilidad de cobertura de aproximadamente 95.45 % (cg-18 Apéndice B3). k tiende a 2 cuando predominan las contribuciones de tipo B y aumenta (p. ej. ~2.87 con carga cero) cuando predomina la repetibilidad.",
   "certificate.section.2.paragraph.2":
-    "[VERIFICAR] La contribución por convección (§7.1.2.4) no está incluida (relevante para la clase F1 o superior).",
+    "{{verify}} La contribución por convección (§7.1.2.4) no está incluida (relevante para la clase F1 o superior).",
   "certificate.section.3.item.0":
     "Los resultados se refieren exclusivamente al instrumento calibrado, en el momento de la calibración.",
   "certificate.section.3.item.1":

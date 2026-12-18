@@ -3,7 +3,7 @@ import type { TemplateTranslation } from "../../types";
 export const it: TemplateTranslation = {
   name: "Taratura di strumenti per pesare a funzionamento non automatico (NAWI) mediante l’errore di indicazione",
   description:
-    "Taratura di strumenti per pesare a funzionamento non automatico (bilance elettroniche) mediante l’errore di indicazione E = indicazione − m_ref (massa convenzionale dei campioni), secondo EURAMET cg-18. Incertezza che combina in somma quadratica ripetibilità (categoria A), arrotondamento a zero e sotto carico, eccentricità, incertezza dei campioni, spinta aerostatica e deriva; fattore di copertura k mediante Welch–Satterthwaite + t di Student al 95,45 % (Appendice B3). Convezione rinviata ([VERIFICAR]). Bozza in attesa di riesame metrologico.",
+    "Taratura di strumenti per pesare a funzionamento non automatico (bilance elettroniche) mediante l’errore di indicazione E = indicazione − m_ref (massa convenzionale dei campioni), secondo EURAMET cg-18. Incertezza che combina in somma quadratica ripetibilità (categoria A), arrotondamento a zero e sotto carico, eccentricità, incertezza dei campioni, spinta aerostatica e deriva; fattore di copertura k mediante Welch–Satterthwaite + t di Student al 95,45 % (Appendice B3). Convezione rinviata ({{verify}}). Bozza in attesa di riesame metrologico.",
   "field.pontos_pesagem.label": "Punti di taratura in pesatura",
   "field.pontos_pesagem.column.m_ref.label":
     "Massa convenzionale dei campioni (m_ref)",
@@ -59,7 +59,7 @@ export const it: TemplateTranslation = {
   "certificate.section.2.paragraph.1":
     "L’incertezza estesa è U = k·u_c, con il fattore di copertura k determinato a partire dai gradi di libertà effettivi (Welch–Satterthwaite) e dalla distribuzione t di Student per una probabilità di copertura di circa il 95,45 % (cg-18 Appendice B3). k tende a 2 quando prevalgono i contributi di categoria B e aumenta (p. es. ~2,87 a carico nullo) quando prevale la ripetibilità.",
   "certificate.section.2.paragraph.2":
-    "[VERIFICAR] Il contributo della convezione (§7.1.2.4) non è incluso (rilevante per la classe F1 o superiore).",
+    "{{verify}} Il contributo della convezione (§7.1.2.4) non è incluso (rilevante per la classe F1 o superiore).",
   "certificate.section.3.item.0":
     "I risultati si riferiscono esclusivamente allo strumento tarato, al momento della taratura.",
   "certificate.section.3.item.1":

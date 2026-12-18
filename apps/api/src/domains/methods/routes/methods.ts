@@ -847,7 +847,7 @@ mount(
     if (missingRefs.length > 0) {
       throw invalid(
         "template_acknowledgements_missing",
-        "Reconhecimentos pendentes para itens [VERIFICAR] de ação do modelo",
+        "Reconhecimentos pendentes para itens a verificar de ação do modelo",
         { details: { missing: missingRefs } },
       );
     }

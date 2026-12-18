@@ -87,7 +87,8 @@
     "./country/marks": "./src/country/marks.ts",
     "./mark-labels": "./src/mark-labels.ts",
     "./country/mark-ids": "./src/country/mark-ids.ts",
-    "./country/legal-metrology-ids": "./src/country/legal-metrology-ids.ts"
+    "./country/legal-metrology-ids": "./src/country/legal-metrology-ids.ts",
+    "./verify-marker": "./src/verify-marker.ts"
   },
   "scripts": {
     "test": "vitest run --passWithNoTests",

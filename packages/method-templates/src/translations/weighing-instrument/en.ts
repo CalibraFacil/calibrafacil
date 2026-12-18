@@ -3,7 +3,7 @@ import type { TemplateTranslation } from "../../types";
 export const en: TemplateTranslation = {
   name: "Calibration of a non-automatic weighing instrument (NAWI) by error of indication",
   description:
-    "Calibration of non-automatic weighing instruments (electronic balances) by error of indication E = indication − m_ref (conventional mass of the reference weights), following EURAMET cg-18. Uncertainty combining repeatability (Type A), rounding error at zero and at load, eccentricity, uncertainty of the reference weights, air buoyancy and drift, summed in quadrature; coverage factor k from Welch–Satterthwaite and Student's t at 95.45% (Appendix B3). Convection deferred ([VERIFICAR]). Draft pending metrological review.",
+    "Calibration of non-automatic weighing instruments (electronic balances) by error of indication E = indication − m_ref (conventional mass of the reference weights), following EURAMET cg-18. Uncertainty combining repeatability (Type A), rounding error at zero and at load, eccentricity, uncertainty of the reference weights, air buoyancy and drift, summed in quadrature; coverage factor k from Welch–Satterthwaite and Student's t at 95.45% (Appendix B3). Convection deferred ({{verify}}). Draft pending metrological review.",
   "field.pontos_pesagem.label": "Weighing calibration points",
   "field.pontos_pesagem.column.m_ref.label":
     "Conventional mass of the reference weights (m_ref)",
@@ -62,7 +62,7 @@ export const en: TemplateTranslation = {
   "certificate.section.2.paragraph.1":
     "The expanded uncertainty is U = k·u_c, with the coverage factor k determined from the effective degrees of freedom (Welch–Satterthwaite) and Student's t-distribution for a coverage probability of approximately 95.45% (cg-18 Appendix B3). k tends to 2 when the Type B contributions dominate and increases (e.g. ~2.87 at no load) when repeatability dominates.",
   "certificate.section.2.paragraph.2":
-    "[VERIFICAR] The convection contribution (§7.1.2.4) is not included (relevant for class F1 or better).",
+    "{{verify}} The convection contribution (§7.1.2.4) is not included (relevant for class F1 or better).",
   "certificate.section.3.item.0":
     "The results relate only to the calibrated instrument, at the time of calibration.",
   "certificate.section.3.item.1":

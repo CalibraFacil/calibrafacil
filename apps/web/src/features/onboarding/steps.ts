@@ -88,7 +88,7 @@ export const ACTIVATION_STEPS: ActivationStep[] = [
   {
     id: 'methodPublished',
     label: msg`Publicar um método de calibração`,
-    help: msg`Adote um método do catálogo e resolva os itens marcados [VERIFICAR] antes de publicar.`,
+    help: msg`Adote um método do catálogo e resolva os itens a verificar antes de publicar.`,
     to: '/dashboard/methods',
     requires: [],
     pointer: {

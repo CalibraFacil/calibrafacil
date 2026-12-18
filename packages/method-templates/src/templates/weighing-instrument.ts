@@ -8,7 +8,7 @@ const METHOD_NAME =
   "Calibração de Instrumento de Pesagem Não-Automático (NAWI) por Erro de Indicação";
 const BALANCE_ASSET_TYPE_SLUG = "balanca-digital";
 const methodDescription =
-  "Calibração de instrumentos de pesagem não-automáticos (balanças eletrônicas) por erro de indicação E = indicação − m_ref (massa convencional dos padrões), conforme EURAMET cg-18. Incerteza combinando repetibilidade (Tipo A), arredondamento no zero e na carga, excentricidade, incerteza dos padrões, empuxo do ar e deriva, por soma quadrática; fator de abrangência k por Welch–Satterthwaite + t-Student a 95,45% (Apêndice B3). Convecção adiada ([VERIFICAR]). Rascunho pendente de revisão metrológica.";
+  "Calibração de instrumentos de pesagem não-automáticos (balanças eletrônicas) por erro de indicação E = indicação − m_ref (massa convencional dos padrões), conforme EURAMET cg-18. Incerteza combinando repetibilidade (Tipo A), arredondamento no zero e na carga, excentricidade, incerteza dos padrões, empuxo do ar e deriva, por soma quadrática; fator de abrangência k por Welch–Satterthwaite + t-Student a 95,45% (Apêndice B3). Convecção adiada ({{verify}}). Rascunho pendente de revisão metrológica.";
 
 const ROW_SCOPE = { kind: "table_row", tableKey: "pontos_pesagem" } as const;
 
@@ -247,7 +247,7 @@ const formulas = [
 ];
 
 const certificateContent = {
-  procedureCode: "[VERIFICAR]",
+  procedureCode: "{{verify}}",
   referenceStandards: [
     "EURAMET cg-18 v4.0",
     "EA-4/02 M:2022",
@@ -282,7 +282,7 @@ const certificateContent = {
       paragraphs: [
         "A incerteza-padrão combinada foi determinada conforme a EA-4/02 / cg-18 §7.1.3, combinando por soma quadrática a repetibilidade (Tipo A), o arredondamento no zero e na carga, a excentricidade, a incerteza dos padrões, o empuxo do ar e a deriva.",
         "A incerteza expandida é U = k·u_c, com o fator de abrangência k determinado a partir dos graus de liberdade efetivos (Welch–Satterthwaite) e da distribuição t-Student para uma probabilidade de abrangência de aproximadamente 95,45% (cg-18 Apêndice B3). k tende a 2 quando as contribuições Tipo B predominam e aumenta (p.ex. ~2,87 em carga nula) quando a repetibilidade predomina.",
-        "[VERIFICAR] A contribuição de convecção (§7.1.2.4) não está incluída (relevante para classe F1 ou superior).",
+        "{{verify}} A contribuição de convecção (§7.1.2.4) não está incluída (relevante para classe F1 ou superior).",
       ],
     },
     {
