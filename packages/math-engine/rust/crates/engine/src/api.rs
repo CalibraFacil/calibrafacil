@@ -311,9 +311,12 @@ mod tests {
         );
     }
 
+    /// With every area compiled in, no op is pending: the last one answered
+    /// was the model's.
     #[test]
+    #[cfg(not(feature = "wave-model"))]
     fn a_known_op_without_an_area_is_pending() {
-        // engine.evaluateMeasurementModel belongs to no area of this wave.
+        // engine.evaluateMeasurementModel belongs to an area compiled out.
         assert_eq!(
             call(r#"{"op":"engine.evaluateMeasurementModel","engine":{},"args":[{}]}"#),
             r#"{"pending":true,"op":"engine.evaluateMeasurementModel"}"#

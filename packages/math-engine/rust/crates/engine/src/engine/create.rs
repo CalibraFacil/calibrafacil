@@ -1,9 +1,6 @@
 //! Port of `src/engine/create.ts`: `createCalculationEngine` and the engine's
-//! formula methods.
-//!
-//! `evaluateMeasurementModel` belongs to the next wave (`gum::measurement`,
-//! feature `wave-model`); it is added to [`CalculationEngine`] there, as
-//! `evaluateMeasurementModelInternal(input, &self.options)`.
+//! methods. `evaluateMeasurementModel` is compiled with the `wave-model`
+//! feature (`gum::measurement`).
 
 use crate::details;
 use crate::engine::options::{NormalizedCalculationEngineOptions, normalize_engine_options};
@@ -12,6 +9,8 @@ use crate::formula::compiled::{
     CompiledFormula, FormulaEvaluationResult, compile_formula_internal, compile_formula_text,
     split_formula_options,
 };
+#[cfg(feature = "wave-model")]
+use crate::gum::measurement::{MeasurementModelResult, evaluate_measurement_model_internal};
 use crate::validation::shape::value_kind;
 use crate::value::JsValue;
 
@@ -101,6 +100,16 @@ impl CalculationEngine {
             }
         }
         compiled.evaluate_with(inputs, evaluation)
+    }
+
+    /// `evaluateMeasurementModel(input)`: the model as the caller gave it,
+    /// its formula as text.
+    #[cfg(feature = "wave-model")]
+    pub fn evaluate_measurement_model(
+        &self,
+        input: &JsValue,
+    ) -> Result<MeasurementModelResult, Failure> {
+        evaluate_measurement_model_internal(input, &self.options)
     }
 }
 
