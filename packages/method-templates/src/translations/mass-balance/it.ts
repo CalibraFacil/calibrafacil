@@ -12,7 +12,8 @@ export const it: TemplateTranslation = {
   "field.pontos_indicacao.column.divisao.label": "Divisione utilizzata",
   "field.pontos_indicacao.column.erro_maximo_pesos.label":
     "Errore massimo dei pesi",
-  "field.pontos_indicacao.column.incerteza_pesos.label": "Incertezza dei pesi",
+  "field.pontos_indicacao.column.incerteza_pesos_quadrados.label":
+    "Somma dei quadrati delle incertezze dei pesi",
   "field.pontos_indicacao.column.efeito_empuxo.label":
     "Effetto della spinta aerostatica",
   "field.pontos_indicacao.column.deriva_pesos.label": "Deriva dei pesi",
@@ -46,6 +47,8 @@ export const it: TemplateTranslation = {
   "formula.erro_indicacao_antes.label":
     "Errore di indicazione prima della regolazione",
   "formula.u_resolucao.label": "Incertezza della risoluzione",
+  "formula.var_repetibilidade_indicacao_antes.label":
+    "Varianza di ripetibilità dell’indicazione prima della regolazione",
   "formula.u_repetibilidade_indicacao_antes.label":
     "Incertezza di ripetibilità prima della regolazione",
   "formula.u_erro_pesos.label": "Incertezza dovuta all’errore massimo dei pesi",
@@ -54,6 +57,8 @@ export const it: TemplateTranslation = {
   "formula.u_deriva.label": "Incertezza dovuta alla deriva dei pesi",
   "formula.u_excentricidade_antes.label":
     "Incertezza di eccentricità prima della regolazione",
+  "formula.var_combinada_antes.label":
+    "Varianza composta prima della regolazione",
   "formula.u_combinada_antes.label":
     "Incertezza tipo composta prima della regolazione",
   "formula.veff_antes.label":
@@ -64,10 +69,13 @@ export const it: TemplateTranslation = {
   "formula.media_indicacao_apos.label": "Media per punto dopo la regolazione",
   "formula.erro_indicacao_apos.label":
     "Errore di indicazione dopo la regolazione",
+  "formula.var_repetibilidade_indicacao_apos.label":
+    "Varianza di ripetibilità dell’indicazione dopo la regolazione",
   "formula.u_repetibilidade_indicacao_apos.label":
     "Incertezza di ripetibilità dopo la regolazione",
   "formula.u_excentricidade_apos.label":
     "Incertezza di eccentricità dopo la regolazione",
+  "formula.var_combinada_apos.label": "Varianza composta dopo la regolazione",
   "formula.u_combinada_apos.label":
     "Incertezza tipo composta dopo la regolazione",
   "formula.veff_apos.label": "Gradi di libertà effettivi dopo la regolazione",

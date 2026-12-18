@@ -22,9 +22,11 @@ export const frFR: TemplateTranslation = {
   "formula.media.label": "Indication moyenne",
   "formula.erro.label": "Erreur d’indication (E)",
   "formula.desvio_padrao.label": "Écart-type expérimental",
+  "formula.var_repetibilidade.label": "Variance de répétabilité (type A)",
   "formula.u_repetibilidade.label": "Incertitude de répétabilité (type A)",
   "formula.u_resolucao.label": "Incertitude de résolution",
   "formula.u_referencia.label": "Incertitude de l’étalon de référence",
+  "formula.var_combinada.label": "Variance composée",
   "formula.u_combinada.label": "Incertitude-type composée",
   "formula.veff.label":
     "Nombre effectif de degrés de liberté (Welch–Satterthwaite)",
@@ -142,5 +144,5 @@ export const frFR: TemplateTranslation = {
   "governance.omitted.7.ref": "cg-04 v3.0 (effets électromagnétiques)",
   "governance.omitted.7.component":
     "Effets électromagnétiques (CEM) — peuvent affecter sensiblement le mesurage",
-  "governance.workedExample.source": "Moteur (mode décimal)",
+  "governance.workedExample.source": "Moteur de calcul 1.0 (décimal exact)",
 };

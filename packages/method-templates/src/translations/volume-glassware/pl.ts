@@ -104,5 +104,5 @@ export const pl: TemplateTranslation = {
   "governance.omitted.1.ref": "cg-19 (parowanie)",
   "governance.omitted.1.component": "parowanie",
   "governance.workedExample.source":
-    "Silnik obliczeniowy (tryb dziesiętny); k = 2.1059 wyznaczone z ν_eff = 17.43 (Welch–Satterthwaite, rozkład t-Studenta 95 %)",
+    "Silnik obliczeniowy 1.0 (dokładna arytmetyka dziesiętna); k z rozkładu t-Studenta dla 95 % z ν_eff według Welcha–Satterthwaite’a",
 };

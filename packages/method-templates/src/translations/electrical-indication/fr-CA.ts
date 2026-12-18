@@ -138,5 +138,5 @@ export const frCA: TemplateTranslation = {
   "governance.omitted.6.ref": "cg-15 tableaux 1–2",
   "governance.omitted.6.component":
     "Tension/courant alternatifs, réactance et phase — méthode en courant continu seulement; c.a. reporté à la v1.",
-  "governance.workedExample.source": "Moteur (mode décimal)",
+  "governance.workedExample.source": "Moteur de calcul 1.0 (décimal exact)",
 };

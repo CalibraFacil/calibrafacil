@@ -12,7 +12,8 @@ export const ptPT: TemplateTranslation = {
   "field.pontos_indicacao.column.divisao.label": "Divisão usada",
   "field.pontos_indicacao.column.erro_maximo_pesos.label":
     "Erro máximo dos pesos",
-  "field.pontos_indicacao.column.incerteza_pesos.label": "Incerteza dos pesos",
+  "field.pontos_indicacao.column.incerteza_pesos_quadrados.label":
+    "Soma dos quadrados das incertezas dos pesos",
   "field.pontos_indicacao.column.efeito_empuxo.label": "Efeito da impulsão",
   "field.pontos_indicacao.column.deriva_pesos.label": "Deriva dos pesos",
   "field.pontos_indicacao.column.antes_leitura_1.label": "Leitura 1",
@@ -43,6 +44,8 @@ export const ptPT: TemplateTranslation = {
   "formula.media_indicacao_antes.label": "Média por ponto antes do ajuste",
   "formula.erro_indicacao_antes.label": "Erro de indicação antes do ajuste",
   "formula.u_resolucao.label": "Incerteza da resolução",
+  "formula.var_repetibilidade_indicacao_antes.label":
+    "Variância de repetibilidade da indicação antes do ajuste",
   "formula.u_repetibilidade_indicacao_antes.label":
     "Incerteza devida à repetibilidade antes do ajuste",
   "formula.u_erro_pesos.label": "Incerteza devida ao erro máximo dos pesos",
@@ -51,6 +54,7 @@ export const ptPT: TemplateTranslation = {
   "formula.u_deriva.label": "Incerteza devida à deriva dos pesos",
   "formula.u_excentricidade_antes.label":
     "Incerteza devida à excentricidade antes do ajuste",
+  "formula.var_combinada_antes.label": "Variância combinada antes do ajuste",
   "formula.u_combinada_antes.label":
     "Incerteza-padrão combinada antes do ajuste",
   "formula.veff_antes.label": "Graus de liberdade efetivos antes do ajuste",
@@ -59,10 +63,13 @@ export const ptPT: TemplateTranslation = {
     "Incerteza expandida antes do ajuste",
   "formula.media_indicacao_apos.label": "Média por ponto após o ajuste",
   "formula.erro_indicacao_apos.label": "Erro de indicação após o ajuste",
+  "formula.var_repetibilidade_indicacao_apos.label":
+    "Variância de repetibilidade da indicação após o ajuste",
   "formula.u_repetibilidade_indicacao_apos.label":
     "Incerteza devida à repetibilidade após o ajuste",
   "formula.u_excentricidade_apos.label":
     "Incerteza devida à excentricidade após o ajuste",
+  "formula.var_combinada_apos.label": "Variância combinada após o ajuste",
   "formula.u_combinada_apos.label": "Incerteza-padrão combinada após o ajuste",
   "formula.veff_apos.label": "Graus de liberdade efetivos após o ajuste",
   "formula.fator_k_apos.label": "Fator de expansão após o ajuste",

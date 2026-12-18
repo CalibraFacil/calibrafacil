@@ -104,5 +104,5 @@ export const es: TemplateTranslation = {
   "governance.omitted.1.ref": "cg-19 (evaporación)",
   "governance.omitted.1.component": "evaporación",
   "governance.workedExample.source":
-    "Motor (modo decimal); k = 2.1059 derivado de ν_eff = 17.43 (Welch–Satterthwaite, t de Student 95 %)",
+    "Motor de cálculo 1.0 (decimal exacto); k de la distribución t de Student al 95 % con ν_eff de Welch–Satterthwaite",
 };

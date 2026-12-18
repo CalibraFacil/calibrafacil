@@ -22,9 +22,11 @@ export const frCA: TemplateTranslation = {
   "formula.media.label": "Indication moyenne",
   "formula.erro.label": "Erreur d’indication (E)",
   "formula.desvio_padrao.label": "Écart-type expérimental",
+  "formula.var_repetibilidade.label": "Variance de répétabilité (type A)",
   "formula.u_repetibilidade.label": "Incertitude de répétabilité (type A)",
   "formula.u_resolucao.label": "Incertitude due à la résolution",
   "formula.u_referencia.label": "Incertitude de l’étalon de référence",
+  "formula.var_combinada.label": "Variance composée",
   "formula.u_combinada.label": "Incertitude-type composée",
   "formula.veff.label":
     "Nombre effectif de degrés de liberté (Welch–Satterthwaite)",
@@ -119,5 +121,5 @@ export const frCA: TemplateTranslation = {
   "governance.omitted.2.ref": "EA-4/02 M:2022 (stroboscope)",
   "governance.omitted.2.component":
     "Quantification du stroboscope — pas de balayage en fréquence du captage optique par stroboscope",
-  "governance.workedExample.source": "Moteur (mode décimal)",
+  "governance.workedExample.source": "Moteur de calcul 1.0 (décimal exact)",
 };

@@ -139,5 +139,6 @@ export const nl: TemplateTranslation = {
   "governance.omitted.6.ref": "cg-15 Tabellen 1–2",
   "governance.omitted.6.component":
     "Wisselspanning/-stroom, reactantie en fase — methode alleen voor DC; AC uitgesteld naar v1.",
-  "governance.workedExample.source": "Rekenmotor (decimale modus)",
+  "governance.workedExample.source":
+    "Rekenmotor 1.0 (exacte decimale rekenkunde)",
 };

@@ -22,9 +22,11 @@ export const es: TemplateTranslation = {
   "formula.media.label": "Indicación media",
   "formula.erro.label": "Error de indicación (E)",
   "formula.desvio_padrao.label": "Desviación estándar experimental",
+  "formula.var_repetibilidade.label": "Varianza por repetibilidad (tipo A)",
   "formula.u_repetibilidade.label": "Incertidumbre por repetibilidad (tipo A)",
   "formula.u_resolucao.label": "Incertidumbre por resolución",
   "formula.u_referencia.label": "Incertidumbre del patrón de referencia",
+  "formula.var_combinada.label": "Varianza combinada",
   "formula.u_combinada.label": "Incertidumbre estándar combinada",
   "formula.veff.label": "Grados de libertad efectivos (Welch–Satterthwaite)",
   "formula.fator_k.label": "Factor de cobertura (k)",
@@ -118,5 +120,5 @@ export const es: TemplateTranslation = {
   "governance.omitted.2.ref": "EA-4/02 M:2022 (estroboscopio)",
   "governance.omitted.2.component":
     "Cuantización del estroboscopio: paso de barrido de frecuencia en la lectura óptica con estroboscopio",
-  "governance.workedExample.source": "Motor (modo decimal)",
+  "governance.workedExample.source": "Motor de cálculo 1.0 (decimal exacto)",
 };

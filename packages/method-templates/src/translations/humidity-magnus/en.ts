@@ -114,5 +114,5 @@ export const en: TemplateTranslation = {
   "governance.omitted.1.ref": "WMO No. 8 Annex 4.B",
   "governance.omitted.1.component":
     "Temperature gradient term (assumption t_d ≈ t_water)",
-  "governance.workedExample.source": "Engine (decimal mode)",
+  "governance.workedExample.source": "Calculation engine 1.0 (exact decimal)",
 };

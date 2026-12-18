@@ -32,12 +32,17 @@ export const de: TemplateTranslation = {
   "formula.erro.label": "Messabweichung der Anzeige (E)",
   "formula.desvio_padrao.label":
     "Empirische Standardabweichung (Wiederholpräzision)",
+  "formula.var_repetibilidade.label": "Varianz der Wiederholpräzision (Typ A)",
   "formula.u_repetibilidade.label":
     "Unsicherheit der Wiederholpräzision (Typ A)",
+  "formula.var_res_zero.label": "Varianz durch Rundung bei Nulllast",
   "formula.u_res_zero.label": "Unsicherheit durch Rundung bei Nulllast",
+  "formula.var_res_carga.label": "Varianz durch Rundung bei Belastung",
   "formula.u_res_carga.label": "Unsicherheit durch Rundung bei Belastung",
+  "formula.var_excentricidade.label": "Varianz durch außermittige Belastung",
   "formula.u_excentricidade.label": "Unsicherheit durch außermittige Belastung",
   "formula.u_referencia.label": "Unsicherheit der Bezugsnormale",
+  "formula.var_combinada.label": "Kombinierte Varianz",
   "formula.u_combinada.label": "Kombinierte Standardunsicherheit",
   "formula.veff.label": "Effektive Freiheitsgrade (Welch–Satterthwaite)",
   "formula.fator_k.label": "Erweiterungsfaktor (k)",

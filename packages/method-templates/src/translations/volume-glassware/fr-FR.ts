@@ -105,5 +105,5 @@ export const frFR: TemplateTranslation = {
   "governance.omitted.1.ref": "cg-19 (évaporation)",
   "governance.omitted.1.component": "évaporation",
   "governance.workedExample.source":
-    "Moteur (mode décimal) ; k = 2,1059 déterminé à partir de ν_eff = 17,43 (Welch–Satterthwaite, loi de Student 95 %)",
+    "Moteur de calcul 1.0 (décimal exact) ; k tiré de la loi de Student à 95 % avec ν_eff de Welch–Satterthwaite",
 };

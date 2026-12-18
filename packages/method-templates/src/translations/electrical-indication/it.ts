@@ -139,5 +139,5 @@ export const it: TemplateTranslation = {
   "governance.omitted.6.ref": "cg-15 Tabelle 1–2",
   "governance.omitted.6.component":
     "Tensione/corrente alternata, reattanza e fase: metodo solo DC; AC rinviata alla v1.",
-  "governance.workedExample.source": "Motore (modalità decimale)",
+  "governance.workedExample.source": "Motore di calcolo 1.0 (decimale esatto)",
 };
