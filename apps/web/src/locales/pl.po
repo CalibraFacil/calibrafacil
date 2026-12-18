@@ -1341,6 +1341,10 @@ msgstr "{exceptions, plural, =0 {Brak wyjątków} one {# wyjątek} few {# wyjąt
 msgid "{expiring, plural, =0 {0 expiram em 30 dias} one {# expira em 30 dias} other {# expiram em 30 dias}}"
 msgstr "{expiring, plural, =0 {0 wygasa w ciągu 30 dni} one {# wygasa w ciągu 30 dni} few {# wygasają w ciągu 30 dni} many {# wygasa w ciągu 30 dni} other {# wygasa w ciągu 30 dni}}"
 
+#: apps/web/src/features/reports/model.ts
+msgid "{expiring, plural, =0 {0 padrões expirando em 30 dias} one {# padrão expirando em 30 dias} other {# padrões expirando em 30 dias}}"
+msgstr "{expiring, plural, =0 {0 wzorców traci ważność w ciągu 30 dni} one {# wzorzec traci ważność w ciągu 30 dni} few {# wzorce tracą ważność w ciągu 30 dni} many {# wzorców traci ważność w ciągu 30 dni} other {# wzorca traci ważność w ciągu 30 dni}}"
+
 #: apps/web/src/features/standards/list-page.tsx
 msgid "{expiringCount} a vencer em {expiringDays} dias"
 msgstr "{expiringCount} z terminem w ciągu {expiringDays} dni"
@@ -1968,6 +1972,10 @@ msgstr "{otherCount, plural, =0 {Zakończyć 0 pozostałych sesji?} one {Zakońc
 msgid "{outOfToleranceCount} fora de tolerância"
 msgstr "{outOfToleranceCount} poza tolerancją"
 
+#: apps/web/src/features/reports/model.ts
+msgid "{overdue, plural, =0 {0 calibrações atrasadas em aberto} one {# calibração atrasada em aberto} other {# calibrações atrasadas em aberto}}"
+msgstr "{overdue, plural, =0 {0 zaległych otwartych wzorcowań} one {# zaległe otwarte wzorcowanie} few {# zaległe otwarte wzorcowania} many {# zaległych otwartych wzorcowań} other {# zaległego otwartego wzorcowania}}"
+
 #: apps/web/src/features/customer-groups/detail-layout.tsx
 msgid "{overdue, plural, =0 {0 instrumentos vencidos} one {# instrumento vencido} other {# instrumentos vencidos}}"
 msgstr "{overdue, plural, =0 {0 przyrządów po terminie} one {# przyrząd po terminie} few {# przyrządy po terminie} many {# przyrządów po terminie} other {# przyrządu po terminie}}"
@@ -2182,6 +2190,10 @@ msgstr "{refused, plural, =0 {Nie udało się wysłać 0 dokumentów.} one {Nie 
 msgid "{regimeLabel}. Definido pelo enquadramento legal do instrumento, não pelo laboratório. “Metrologia legal” fixa a periodicidade de verificação por regulamento (Inmetro); habilita marcas de selagem e Marca de Reparo na OS."
 msgstr "{regimeLabel}. Ustalany przez klasyfikację prawną przyrządu, nie przez laboratorium. „Metrologia prawna” ustala odstęp legalizacji przepisami (Inmetro); włącza znaki plombowania i znak naprawy w zleceniu."
 
+#: apps/web/src/features/reports/model.ts
+msgid "{rejected, plural, =0 {0 rejeições no período} one {# rejeição no período} other {# rejeições no período}}"
+msgstr "{rejected, plural, =0 {0 odrzuceń w okresie} one {# odrzucenie w okresie} few {# odrzucenia w okresie} many {# odrzuceń w okresie} other {# odrzucenia w okresie}}"
+
 #: apps/web/src/features/reports/trend-chart.tsx
 msgid "{rejected, plural, =0 {0 rejeitadas} one {# rejeitada} other {# rejeitadas}}"
 msgstr "{rejected, plural, =0 {0 odrzuconych} one {# odrzucone} few {# odrzucone} many {# odrzuconych} other {# odrzuconego}}"
@@ -2289,6 +2301,10 @@ msgstr "{selectedCustomers, plural, =0 {klientów} one {klient} few {klienci} ma
 #: apps/web/src/features/reports/page.tsx
 msgid "{selectedUnitCount} de {availableUnitCount} unidades"
 msgstr "Oddziały: {selectedUnitCount} z {availableUnitCount}"
+
+#: apps/web/src/features/reports/page.tsx
+msgid "{selectedUnitsIncluded, plural, =0 {0 unidades selecionadas} one {# unidade selecionada} other {# unidades selecionadas}}"
+msgstr "{selectedUnitsIncluded, plural, =0 {0 wybranych oddziałów} one {# wybrany oddział} few {# wybrane oddziały} many {# wybranych oddziałów} other {# wybranego oddziału}}"
 
 #: apps/web/src/features/finance/mutations.ts
 msgid "{sent} ao financeiro"
@@ -2760,7 +2776,7 @@ msgstr "<0>Enter</0> dodaje"
 
 #: apps/web/src/features/jobs/components/review-evidence-main.tsx
 msgid "<0>U</0>: incerteza expandida do padrão. <1>k</1>: fator de abrangência; k = 2 corresponde a cerca de 95% de confiança. Soma-se ao orçamento de incerteza desta calibração."
-msgstr "<0>U</0>: niepewność rozszerzona wzorca. <1>k</1>: współczynnik rozszerzenia; k = 2 odpowiada około 95% poziomu ufności. Dodaje się do budżetu niepewności tego wzorcowania."
+msgstr "<0>U</0>: niepewność rozszerzona wzorca. <1>k</1>: współczynnik rozszerzenia; k = 2 odpowiada prawdopodobieństwu rozszerzenia wynoszącemu około 95%. Dodaje się do budżetu niepewności tego wzorcowania."
 
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 msgid "0–30 dias"
@@ -4976,12 +4992,21 @@ msgstr "administrator"
 
 #: apps/web/src/features/public/accept-invitation-page.tsx
 #: apps/web/src/features/settings/organization-model.ts
+#: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Administrador"
 msgstr "Administrator"
 
 #: apps/web/src/app/shell/unit-switcher.tsx
 msgid "Administrador da unidade"
 msgstr "Administrator oddziału"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Administrador de unidade"
+msgstr "Administrator oddziału"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Administrador global"
+msgstr "Administrator globalny"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "administradores"
@@ -23525,6 +23550,7 @@ msgstr "Najlepszy wskaźnik zatwierdzeń"
 #: apps/web/src/features/public/accept-invitation-page.tsx
 #: apps/web/src/features/settings/organization-model.ts
 #: apps/web/src/features/settings/organization/members-section.tsx
+#: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Membro"
 msgstr "Członek"
 
@@ -30005,6 +30031,10 @@ msgstr "Operacja"
 #: apps/web/src/features/finance/analytics-hub-page.tsx
 msgid "Operação ao caixa"
 msgstr "Od realizacji do wpływu środków"
+
+#: apps/web/src/features/reports/model.ts
+msgid "Operação sem alertas executivos no período"
+msgstr "Brak alertów dla kierownictwa w okresie"
 
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Operacionais"
@@ -39517,6 +39547,7 @@ msgstr "technik"
 #: apps/web/src/features/requests/detail-page.tsx
 #: apps/web/src/features/service-orders/list-page.tsx
 #: apps/web/src/features/settings/organization-model.ts
+#: apps/web/src/features/settings/organization/profile-section.tsx
 #: apps/web/src/features/visits/detail-page.tsx
 #: apps/web/src/features/visits/list-page.tsx
 msgid "Técnico"
@@ -40146,6 +40177,10 @@ msgstr "Wszystkie aktywne sesje zostaną zakończone, także ta, i konieczne bę
 #: apps/web/src/hooks/use-dashboard-units.ts
 msgid "Todas as unidades"
 msgstr "Wszystkie oddziały"
+
+#: apps/web/src/features/reports/page.tsx
+msgid "Todas as unidades ativas"
+msgstr "Wszystkie aktywne oddziały"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Todo o país"
@@ -41045,6 +41080,10 @@ msgstr "Oddział #{unitId}"
 msgid "Unidade arquivada"
 msgstr "Oddział zarchiwizowany"
 
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Unidade ativa"
+msgstr "Aktywny oddział"
+
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
 #: apps/web/src/features/assets/forms.ts
 msgid "Unidade base"
@@ -41102,6 +41141,10 @@ msgstr "Domyślna jednostka produktów."
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Unidade reativada"
 msgstr "Oddział aktywowany ponownie"
+
+#: apps/web/src/features/settings/organization/units-section.tsx
+msgid "Unidade removida"
+msgstr "Usunięty oddział"
 
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Unidade renomeada para {unitName}"
@@ -41369,6 +41412,7 @@ msgstr "Nie znaleziono użytkownika"
 #: apps/web/src/components/record/record-history.tsx
 #: apps/web/src/features/customers/compliance-page.tsx
 #: apps/web/src/features/jobs/detail-model/activity.ts
+#: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Usuário removido"
 msgstr "Użytkownik usunięty"
 

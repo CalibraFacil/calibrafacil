@@ -85,7 +85,7 @@ export const ptPT: TemplateTranslation = {
   "governance.conformance.2.ref": "cg-18 (incerteza da massa de referência)",
   "governance.conformance.2.note":
     "u²(m_ref) = u²(δm_c) + u²(δm_B) + u²(δm_D) [+ u²(δm_conv)]: valor certificado U/k, impulsão do ar e deriva.",
-  "governance.conformance.3.ref": "cg-18 (incerteza combinada)",
+  "governance.conformance.3.ref": "cg-18 (incerteza-padrão combinada)",
   "governance.conformance.3.note":
     "Combinação por soma quadrática (RSS), entradas não correlacionadas.",
   "governance.verificar.0.item":

@@ -1341,6 +1341,10 @@ msgstr "{exceptions, plural, =0 {Nenhuma exceção} one {# exceção} other {# e
 msgid "{expiring, plural, =0 {0 expiram em 30 dias} one {# expira em 30 dias} other {# expiram em 30 dias}}"
 msgstr "{expiring, plural, =0 {0 expiram em 30 dias} one {# expira em 30 dias} other {# expiram em 30 dias}}"
 
+#: apps/web/src/features/reports/model.ts
+msgid "{expiring, plural, =0 {0 padrões expirando em 30 dias} one {# padrão expirando em 30 dias} other {# padrões expirando em 30 dias}}"
+msgstr "{expiring, plural, =0 {0 padrões expirando em 30 dias} one {# padrão expirando em 30 dias} other {# padrões expirando em 30 dias}}"
+
 #: apps/web/src/features/standards/list-page.tsx
 msgid "{expiringCount} a vencer em {expiringDays} dias"
 msgstr "{expiringCount} a vencer em {expiringDays} dias"
@@ -1968,6 +1972,10 @@ msgstr "{otherCount, plural, =0 {Encerrar 0 outras sessões?} one {Encerrar # ou
 msgid "{outOfToleranceCount} fora de tolerância"
 msgstr "{outOfToleranceCount} fora de tolerância"
 
+#: apps/web/src/features/reports/model.ts
+msgid "{overdue, plural, =0 {0 calibrações atrasadas em aberto} one {# calibração atrasada em aberto} other {# calibrações atrasadas em aberto}}"
+msgstr "{overdue, plural, =0 {0 calibrações atrasadas em aberto} one {# calibração atrasada em aberto} other {# calibrações atrasadas em aberto}}"
+
 #: apps/web/src/features/customer-groups/detail-layout.tsx
 msgid "{overdue, plural, =0 {0 instrumentos vencidos} one {# instrumento vencido} other {# instrumentos vencidos}}"
 msgstr "{overdue, plural, =0 {0 instrumentos vencidos} one {# instrumento vencido} other {# instrumentos vencidos}}"
@@ -2182,6 +2190,10 @@ msgstr "{refused, plural, =0 {Não foi possível enviar 0 documentos.} one {Não
 msgid "{regimeLabel}. Definido pelo enquadramento legal do instrumento, não pelo laboratório. “Metrologia legal” fixa a periodicidade de verificação por regulamento (Inmetro); habilita marcas de selagem e Marca de Reparo na OS."
 msgstr "{regimeLabel}. Definido pelo enquadramento legal do instrumento, não pelo laboratório. “Metrologia legal” fixa a periodicidade de verificação por regulamento (Inmetro); habilita marcas de selagem e Marca de Reparo na OS."
 
+#: apps/web/src/features/reports/model.ts
+msgid "{rejected, plural, =0 {0 rejeições no período} one {# rejeição no período} other {# rejeições no período}}"
+msgstr "{rejected, plural, =0 {0 rejeições no período} one {# rejeição no período} other {# rejeições no período}}"
+
 #: apps/web/src/features/reports/trend-chart.tsx
 msgid "{rejected, plural, =0 {0 rejeitadas} one {# rejeitada} other {# rejeitadas}}"
 msgstr "{rejected, plural, =0 {0 rejeitadas} one {# rejeitada} other {# rejeitadas}}"
@@ -2289,6 +2301,10 @@ msgstr "{selectedCustomers, plural, =0 {clientes} one {cliente} other {clientes}
 #: apps/web/src/features/reports/page.tsx
 msgid "{selectedUnitCount} de {availableUnitCount} unidades"
 msgstr "{selectedUnitCount} de {availableUnitCount} unidades"
+
+#: apps/web/src/features/reports/page.tsx
+msgid "{selectedUnitsIncluded, plural, =0 {0 unidades selecionadas} one {# unidade selecionada} other {# unidades selecionadas}}"
+msgstr "{selectedUnitsIncluded, plural, =0 {0 unidades selecionadas} one {# unidade selecionada} other {# unidades selecionadas}}"
 
 #: apps/web/src/features/finance/mutations.ts
 msgid "{sent} ao financeiro"
@@ -4976,12 +4992,21 @@ msgstr "administrador"
 
 #: apps/web/src/features/public/accept-invitation-page.tsx
 #: apps/web/src/features/settings/organization-model.ts
+#: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Administrador"
 msgstr "Administrador"
 
 #: apps/web/src/app/shell/unit-switcher.tsx
 msgid "Administrador da unidade"
 msgstr "Administrador da unidade"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Administrador de unidade"
+msgstr "Administrador de unidade"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Administrador global"
+msgstr "Administrador global"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "administradores"
@@ -23525,6 +23550,7 @@ msgstr "Melhor taxa de aprovação"
 #: apps/web/src/features/public/accept-invitation-page.tsx
 #: apps/web/src/features/settings/organization-model.ts
 #: apps/web/src/features/settings/organization/members-section.tsx
+#: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Membro"
 msgstr "Membro"
 
@@ -30005,6 +30031,10 @@ msgstr "Operação"
 #: apps/web/src/features/finance/analytics-hub-page.tsx
 msgid "Operação ao caixa"
 msgstr "Operação ao caixa"
+
+#: apps/web/src/features/reports/model.ts
+msgid "Operação sem alertas executivos no período"
+msgstr "Operação sem alertas executivos no período"
 
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Operacionais"
@@ -39517,6 +39547,7 @@ msgstr "técnico"
 #: apps/web/src/features/requests/detail-page.tsx
 #: apps/web/src/features/service-orders/list-page.tsx
 #: apps/web/src/features/settings/organization-model.ts
+#: apps/web/src/features/settings/organization/profile-section.tsx
 #: apps/web/src/features/visits/detail-page.tsx
 #: apps/web/src/features/visits/list-page.tsx
 msgid "Técnico"
@@ -40146,6 +40177,10 @@ msgstr "Todas as suas sessões ativas serão encerradas, incluindo esta, e você
 #: apps/web/src/hooks/use-dashboard-units.ts
 msgid "Todas as unidades"
 msgstr "Todas as unidades"
+
+#: apps/web/src/features/reports/page.tsx
+msgid "Todas as unidades ativas"
+msgstr "Todas as unidades ativas"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Todo o país"
@@ -41045,6 +41080,10 @@ msgstr "Unidade #{unitId}"
 msgid "Unidade arquivada"
 msgstr "Unidade arquivada"
 
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Unidade ativa"
+msgstr "Unidade ativa"
+
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
 #: apps/web/src/features/assets/forms.ts
 msgid "Unidade base"
@@ -41102,6 +41141,10 @@ msgstr "Unidade padrão de produtos."
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Unidade reativada"
 msgstr "Unidade reativada"
+
+#: apps/web/src/features/settings/organization/units-section.tsx
+msgid "Unidade removida"
+msgstr "Unidade removida"
 
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Unidade renomeada para {unitName}"
@@ -41369,6 +41412,7 @@ msgstr "Usuário não encontrado"
 #: apps/web/src/components/record/record-history.tsx
 #: apps/web/src/features/customers/compliance-page.tsx
 #: apps/web/src/features/jobs/detail-model/activity.ts
+#: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Usuário removido"
 msgstr "Usuário removido"
 

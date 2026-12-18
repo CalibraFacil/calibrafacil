@@ -90,7 +90,7 @@ export const nl: TemplateTranslation = {
   "governance.conformance.2.ref": "cg-18 (onzekerheid van de referentiemassa)",
   "governance.conformance.2.note":
     "u²(m_ref) = u²(δm_c) + u²(δm_B) + u²(δm_D) [+ u²(δm_conv)]: gecertificeerde waarde U/k, luchtopwaartse kracht en drift.",
-  "governance.conformance.3.ref": "cg-18 (gecombineerde onzekerheid)",
+  "governance.conformance.3.ref": "cg-18 (gecombineerde standaardonzekerheid)",
   "governance.conformance.3.note":
     "Kwadratische sommatie (RSS), ongecorreleerde ingangsgrootheden.",
   "governance.verificar.0.item":

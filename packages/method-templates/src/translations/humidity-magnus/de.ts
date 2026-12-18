@@ -79,7 +79,7 @@ export const de: TemplateTranslation = {
     "Erweiterungsfaktor FESTGELEGT: Da keine Eingangsgröße nach Typ A aus wenigen Beobachtungen ermittelt ist, hält die EA-4/02 den Schätzwert für ausreichend zuverlässig; da alle nach Typ B ermittelt sind, ist ν_eff = ∞ (Anhang E), und Tabelle E.1 ergibt k = 2,00, vereinbar mit dem k = 2, das die EA-4/02 für normalverteilte und zuverlässige Unsicherheit zulässt. Daher ist k im Modell auf 2 festgelegt.",
   "governance.conformance.4.ref": "EA-4/02 M:2022",
   "governance.conformance.4.note":
-    "Die Standardunsicherheit wird von den Eingangsgrößen (angezeigte relative Feuchte, Temperatur, Taupunkt) über die exp()-Terme der Magnus-Formel fortgepflanzt und um den Näherungsterm ergänzt; die erweiterte Unsicherheit ist U = k·u_c (symbolische Sensitivitäten, ohne von Hand abgeleitete Koeffizienten).",
+    "Die Standardunsicherheit wird von den Eingangsgrößen (angezeigte relative Feuchte, Temperatur, Taupunkt) über die exp()-Terme der Magnus-Formel fortgepflanzt und um den Näherungsterm ergänzt; die erweiterte Messunsicherheit ist U = k·u_c (symbolische Sensitivitäten, ohne von Hand abgeleitete Koeffizienten).",
   "governance.verificar.0.ref": "Alduchov & Eskridge (1996) Tabelle III",
   "governance.verificar.0.item":
     "Zu bestätigender WERT: die Halbweite des Näherungsterms der Magnus-Formel (c_aprox). Standardwert 0,597 % (größte Grenze von −40 bis 50 °C, Satz SA90), rechteckverteilt ⇒ u = a/√3, ν = ∞. An typischen Einsatzpunkten ist die Abweichung kleiner als dieser ungünstigste Fall – der Metrologe kann einen kleineren Wert begründen. Zugeschrieben Alduchov & Eskridge, NICHT der WMO.",

@@ -3,7 +3,7 @@ import type { TemplateTranslation } from "../../types";
 export const de: TemplateTranslation = {
   name: "Rückgeführte Kalibrierung von Waagen",
   description:
-    "Beispielmethode, abgeleitet aus der Kalibriertabelle eines Pilotlabors für rückgeführte Waagenkalibrierungen: Anzeige vor und nach der Justierung, Wiederholbarkeit, außermittige Belastung, Zusammensetzung der Gewichte und Messunsicherheitsbudget mit Auflösung je Bereich, Wiederholbarkeit, Abweichung der Gewichte, Unsicherheit der Gewichte, Luftauftrieb, Drift und Exzentrizität. Die Umgebungsbedingungen werden im Ablauf der Durchführung erfasst und in der Kalibrierung festgeschrieben.",
+    "Beispielmethode, abgeleitet aus der Kalibriertabelle eines Pilotlabors für rückgeführte Waagenkalibrierungen: Anzeige vor und nach der Justierung, Wiederholpräzision, außermittige Belastung, Zusammensetzung der Gewichte und Messunsicherheitsbudget mit Auflösung je Bereich, Wiederholpräzision, Abweichung der Gewichte, Unsicherheit der Gewichte, Luftauftrieb, Drift und außermittige Belastung. Die Umgebungsbedingungen werden im Ablauf der Durchführung erfasst und in der Kalibrierung festgeschrieben.",
   "field.pontos_indicacao.label": "Ergebnisse der Anzeige",
   "field.pontos_indicacao.phaseBlockLabel": "Anzeige",
   "field.pontos_indicacao.column.carga_nominal.label": "Nennlast",
@@ -24,8 +24,8 @@ export const de: TemplateTranslation = {
   "field.pontos_indicacao.column.apos_leitura_1.label": "Ablesung 1",
   "field.pontos_indicacao.column.apos_leitura_2.label": "Ablesung 2",
   "field.pontos_indicacao.column.apos_leitura_3.label": "Ablesung 3",
-  "field.repetibilidade.label": "Wiederholbarkeit",
-  "field.repetibilidade.phaseBlockLabel": "Wiederholbarkeit",
+  "field.repetibilidade.label": "Wiederholpräzision",
+  "field.repetibilidade.phaseBlockLabel": "Wiederholpräzision",
   "field.repetibilidade.column.condicao.label": "Bedingung",
   "field.repetibilidade.column.leitura_1.label": "Ablesung 1",
   "field.repetibilidade.column.leitura_2.label": "Ablesung 2",
@@ -49,16 +49,16 @@ export const de: TemplateTranslation = {
     "Messabweichung der Anzeige vor der Justierung",
   "formula.u_resolucao.label": "Unsicherheit der Auflösung",
   "formula.u_repetibilidade_indicacao_antes.label":
-    "Unsicherheit durch Wiederholbarkeit vor der Justierung",
+    "Unsicherheit durch Wiederholpräzision vor der Justierung",
   "formula.u_erro_pesos.label":
     "Unsicherheit durch die Fehlergrenze der Gewichte",
   "formula.u_incerteza_pesos.label": "Unsicherheit der Normalgewichte",
   "formula.u_empuxo.label": "Unsicherheit durch Luftauftrieb",
   "formula.u_deriva.label": "Unsicherheit durch Drift der Gewichte",
   "formula.u_excentricidade_antes.label":
-    "Unsicherheit durch Exzentrizität vor der Justierung",
+    "Unsicherheit durch außermittige Belastung vor der Justierung",
   "formula.u_combinada_antes.label":
-    "Kombinierte Unsicherheit vor der Justierung",
+    "Kombinierte Standardunsicherheit vor der Justierung",
   "formula.veff_antes.label": "Effektive Freiheitsgrade vor der Justierung",
   "formula.fator_k_antes.label": "Erweiterungsfaktor vor der Justierung",
   "formula.incerteza_expandida_antes.label":
@@ -68,19 +68,19 @@ export const de: TemplateTranslation = {
   "formula.erro_indicacao_apos.label":
     "Messabweichung der Anzeige nach der Justierung",
   "formula.u_repetibilidade_indicacao_apos.label":
-    "Unsicherheit durch Wiederholbarkeit nach der Justierung",
+    "Unsicherheit durch Wiederholpräzision nach der Justierung",
   "formula.u_excentricidade_apos.label":
-    "Unsicherheit durch Exzentrizität nach der Justierung",
+    "Unsicherheit durch außermittige Belastung nach der Justierung",
   "formula.u_combinada_apos.label":
-    "Kombinierte Unsicherheit nach der Justierung",
+    "Kombinierte Standardunsicherheit nach der Justierung",
   "formula.veff_apos.label": "Effektive Freiheitsgrade nach der Justierung",
   "formula.fator_k_apos.label": "Erweiterungsfaktor nach der Justierung",
   "formula.incerteza_expandida_apos.label":
     "Erweiterte Messunsicherheit nach der Justierung",
-  "formula.repetibilidade_desvio.label": "Wiederholbarkeit je Bedingung",
-  "formula.maior_repetibilidade.label": "Größte Wiederholbarkeit",
+  "formula.repetibilidade_desvio.label": "Wiederholpräzision je Bedingung",
+  "formula.maior_repetibilidade.label": "Größte Wiederholpräzision",
   "formula.repetibilidade_desvio_apos.label":
-    "Wiederholbarkeit nach der Justierung je Bedingung",
+    "Wiederholpräzision nach der Justierung je Bedingung",
   "formula.desvio_excentricidade_antes.label":
     "Abweichung bei außermittiger Belastung vor der Justierung",
   "formula.desvio_excentricidade_antes_abs.label":

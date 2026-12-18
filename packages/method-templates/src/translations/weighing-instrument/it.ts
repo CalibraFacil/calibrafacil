@@ -86,7 +86,7 @@ export const it: TemplateTranslation = {
     "cg-18 (incertezza della massa di riferimento)",
   "governance.conformance.2.note":
     "u²(m_ref) = u²(δm_c) + u²(δm_B) + u²(δm_D) [+ u²(δm_conv)]: valore certificato U/k, spinta aerostatica e deriva.",
-  "governance.conformance.3.ref": "cg-18 (incertezza composta)",
+  "governance.conformance.3.ref": "cg-18 (incertezza tipo composta)",
   "governance.conformance.3.note":
     "Combinazione in somma quadratica (RSS), grandezze d’ingresso non correlate.",
   "governance.verificar.0.item":

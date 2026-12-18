@@ -55,7 +55,7 @@ export const it: TemplateTranslation = {
   "formula.u_excentricidade_antes.label":
     "Incertezza di eccentricità prima della regolazione",
   "formula.u_combinada_antes.label":
-    "Incertezza composta prima della regolazione",
+    "Incertezza tipo composta prima della regolazione",
   "formula.veff_antes.label":
     "Gradi di libertà effettivi prima della regolazione",
   "formula.fator_k_antes.label": "Fattore di copertura prima della regolazione",
@@ -68,7 +68,8 @@ export const it: TemplateTranslation = {
     "Incertezza di ripetibilità dopo la regolazione",
   "formula.u_excentricidade_apos.label":
     "Incertezza di eccentricità dopo la regolazione",
-  "formula.u_combinada_apos.label": "Incertezza composta dopo la regolazione",
+  "formula.u_combinada_apos.label":
+    "Incertezza tipo composta dopo la regolazione",
   "formula.veff_apos.label": "Gradi di libertà effettivi dopo la regolazione",
   "formula.fator_k_apos.label": "Fattore di copertura dopo la regolazione",
   "formula.incerteza_expandida_apos.label":

@@ -1341,6 +1341,10 @@ msgstr "{exceptions, plural, =0 {Aucune exception} one {# exception} other {# ex
 msgid "{expiring, plural, =0 {0 expiram em 30 dias} one {# expira em 30 dias} other {# expiram em 30 dias}}"
 msgstr "{expiring, plural, =0 {0 expire dans 30 jours} one {# expire dans 30 jours} other {# expirent dans 30 jours}}"
 
+#: apps/web/src/features/reports/model.ts
+msgid "{expiring, plural, =0 {0 padrões expirando em 30 dias} one {# padrão expirando em 30 dias} other {# padrões expirando em 30 dias}}"
+msgstr "{expiring, plural, =0 {0 étalon arrivant à échéance sous 30 jours} one {# étalon arrivant à échéance sous 30 jours} other {# étalons arrivant à échéance sous 30 jours}}"
+
 #: apps/web/src/features/standards/list-page.tsx
 msgid "{expiringCount} a vencer em {expiringDays} dias"
 msgstr "{expiringCount} à échéance dans {expiringDays} jours"
@@ -1968,6 +1972,10 @@ msgstr "{otherCount, plural, =0 {Fermer 0 autre session ?} one {Fermer # autre
 msgid "{outOfToleranceCount} fora de tolerância"
 msgstr "{outOfToleranceCount} hors tolérance"
 
+#: apps/web/src/features/reports/model.ts
+msgid "{overdue, plural, =0 {0 calibrações atrasadas em aberto} one {# calibração atrasada em aberto} other {# calibrações atrasadas em aberto}}"
+msgstr "{overdue, plural, =0 {0 étalonnage en retard ouvert} one {# étalonnage en retard ouvert} other {# étalonnages en retard ouverts}}"
+
 #: apps/web/src/features/customer-groups/detail-layout.tsx
 msgid "{overdue, plural, =0 {0 instrumentos vencidos} one {# instrumento vencido} other {# instrumentos vencidos}}"
 msgstr "{overdue, plural, =0 {0 instrument échu} one {# instrument échu} other {# instruments échus}}"
@@ -2182,6 +2190,10 @@ msgstr "{refused, plural, =0 {Impossible d’envoyer 0 document.} one {Impossibl
 msgid "{regimeLabel}. Definido pelo enquadramento legal do instrumento, não pelo laboratório. “Metrologia legal” fixa a periodicidade de verificação por regulamento (Inmetro); habilita marcas de selagem e Marca de Reparo na OS."
 msgstr "{regimeLabel}. Défini par la classification légale de l’instrument, et non par le laboratoire. « Métrologie légale » fixe la périodicité de vérification par règlement (Inmetro) ; active les marques de scellement et la marque de réparation sur l’OT."
 
+#: apps/web/src/features/reports/model.ts
+msgid "{rejected, plural, =0 {0 rejeições no período} one {# rejeição no período} other {# rejeições no período}}"
+msgstr "{rejected, plural, =0 {0 refus sur la période} one {# refus sur la période} other {# refus sur la période}}"
+
 #: apps/web/src/features/reports/trend-chart.tsx
 msgid "{rejected, plural, =0 {0 rejeitadas} one {# rejeitada} other {# rejeitadas}}"
 msgstr "{rejected, plural, =0 {0 rejeté} one {# rejeté} other {# rejetés}}"
@@ -2289,6 +2301,10 @@ msgstr "{selectedCustomers, plural, =0 {client} one {client} other {clients}}"
 #: apps/web/src/features/reports/page.tsx
 msgid "{selectedUnitCount} de {availableUnitCount} unidades"
 msgstr "{selectedUnitCount} sites sur {availableUnitCount}"
+
+#: apps/web/src/features/reports/page.tsx
+msgid "{selectedUnitsIncluded, plural, =0 {0 unidades selecionadas} one {# unidade selecionada} other {# unidades selecionadas}}"
+msgstr "{selectedUnitsIncluded, plural, =0 {0 site sélectionné} one {# site sélectionné} other {# sites sélectionnés}}"
 
 #: apps/web/src/features/finance/mutations.ts
 msgid "{sent} ao financeiro"
@@ -4976,12 +4992,21 @@ msgstr "administrateur"
 
 #: apps/web/src/features/public/accept-invitation-page.tsx
 #: apps/web/src/features/settings/organization-model.ts
+#: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Administrador"
 msgstr "Administrateur"
 
 #: apps/web/src/app/shell/unit-switcher.tsx
 msgid "Administrador da unidade"
 msgstr "Administrateur du site"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Administrador de unidade"
+msgstr "Administrateur de site"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Administrador global"
+msgstr "Administrateur global"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "administradores"
@@ -21278,7 +21303,7 @@ msgstr "Indicateur d’opération, service au laboratoire"
 #: apps/web/src/features/assets/detail-page.tsx
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Indicador de excentricidade"
-msgstr "Indicateur d’excentricité"
+msgstr "Indicateur d’excentration"
 
 #: apps/web/src/components/eccentricity-indicator.tsx
 msgid "Indicador posicionado à direita da plataforma"
@@ -23525,6 +23550,7 @@ msgstr "Meilleur taux d’approbation"
 #: apps/web/src/features/public/accept-invitation-page.tsx
 #: apps/web/src/features/settings/organization-model.ts
 #: apps/web/src/features/settings/organization/members-section.tsx
+#: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Membro"
 msgstr "Membre"
 
@@ -30005,6 +30031,10 @@ msgstr "Opérations"
 #: apps/web/src/features/finance/analytics-hub-page.tsx
 msgid "Operação ao caixa"
 msgstr "Des opérations à l’encaissement"
+
+#: apps/web/src/features/reports/model.ts
+msgid "Operação sem alertas executivos no período"
+msgstr "Aucune alerte de direction sur la période"
 
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Operacionais"
@@ -39517,6 +39547,7 @@ msgstr "technicien"
 #: apps/web/src/features/requests/detail-page.tsx
 #: apps/web/src/features/service-orders/list-page.tsx
 #: apps/web/src/features/settings/organization-model.ts
+#: apps/web/src/features/settings/organization/profile-section.tsx
 #: apps/web/src/features/visits/detail-page.tsx
 #: apps/web/src/features/visits/list-page.tsx
 msgid "Técnico"
@@ -40146,6 +40177,10 @@ msgstr "Toutes vos sessions actives seront fermées, y compris celle-ci, et vous
 #: apps/web/src/hooks/use-dashboard-units.ts
 msgid "Todas as unidades"
 msgstr "Tous les sites"
+
+#: apps/web/src/features/reports/page.tsx
+msgid "Todas as unidades ativas"
+msgstr "Tous les sites actifs"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Todo o país"
@@ -41045,6 +41080,10 @@ msgstr "Site n° {unitId}"
 msgid "Unidade arquivada"
 msgstr "Site archivé"
 
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Unidade ativa"
+msgstr "Site actif"
+
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
 #: apps/web/src/features/assets/forms.ts
 msgid "Unidade base"
@@ -41102,6 +41141,10 @@ msgstr "Unité par défaut des produits."
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Unidade reativada"
 msgstr "Site réactivé"
+
+#: apps/web/src/features/settings/organization/units-section.tsx
+msgid "Unidade removida"
+msgstr "Site supprimé"
 
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Unidade renomeada para {unitName}"
@@ -41369,6 +41412,7 @@ msgstr "Utilisateur introuvable"
 #: apps/web/src/components/record/record-history.tsx
 #: apps/web/src/features/customers/compliance-page.tsx
 #: apps/web/src/features/jobs/detail-model/activity.ts
+#: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Usuário removido"
 msgstr "Utilisateur retiré"
 

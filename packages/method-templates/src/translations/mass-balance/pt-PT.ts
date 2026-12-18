@@ -51,7 +51,8 @@ export const ptPT: TemplateTranslation = {
   "formula.u_deriva.label": "Incerteza devida à deriva dos pesos",
   "formula.u_excentricidade_antes.label":
     "Incerteza devida à excentricidade antes do ajuste",
-  "formula.u_combinada_antes.label": "Incerteza combinada antes do ajuste",
+  "formula.u_combinada_antes.label":
+    "Incerteza-padrão combinada antes do ajuste",
   "formula.veff_antes.label": "Graus de liberdade efetivos antes do ajuste",
   "formula.fator_k_antes.label": "Fator de expansão antes do ajuste",
   "formula.incerteza_expandida_antes.label":
@@ -62,7 +63,7 @@ export const ptPT: TemplateTranslation = {
     "Incerteza devida à repetibilidade após o ajuste",
   "formula.u_excentricidade_apos.label":
     "Incerteza devida à excentricidade após o ajuste",
-  "formula.u_combinada_apos.label": "Incerteza combinada após o ajuste",
+  "formula.u_combinada_apos.label": "Incerteza-padrão combinada após o ajuste",
   "formula.veff_apos.label": "Graus de liberdade efetivos após o ajuste",
   "formula.fator_k_apos.label": "Fator de expansão após o ajuste",
   "formula.incerteza_expandida_apos.label": "Incerteza expandida após o ajuste",

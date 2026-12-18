@@ -87,7 +87,7 @@ export const pl: TemplateTranslation = {
   "governance.conformance.2.ref": "cg-18 (niepewność masy odniesienia)",
   "governance.conformance.2.note":
     "u²(m_ref) = u²(δm_c) + u²(δm_B) + u²(δm_D) [+ u²(δm_conv)]: wartość ze świadectwa U/k, wypór powietrza i dryf.",
-  "governance.conformance.3.ref": "cg-18 (niepewność złożona)",
+  "governance.conformance.3.ref": "cg-18 (niepewność standardowa złożona)",
   "governance.conformance.3.note":
     "Łączenie metodą pierwiastka z sumy kwadratów (RSS), wielkości wejściowe nieskorelowane.",
   "governance.verificar.0.item":

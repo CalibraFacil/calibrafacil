@@ -53,7 +53,7 @@ export const frCA: TemplateTranslation = {
   "formula.u_deriva.label": "Incertitude due à la dérive des poids",
   "formula.u_excentricidade_antes.label":
     "Incertitude d’excentration avant ajustage",
-  "formula.u_combinada_antes.label": "Incertitude composée avant ajustage",
+  "formula.u_combinada_antes.label": "Incertitude-type composée avant ajustage",
   "formula.veff_antes.label":
     "Nombre effectif de degrés de liberté avant ajustage",
   "formula.fator_k_antes.label": "Facteur d’élargissement avant ajustage",
@@ -65,7 +65,7 @@ export const frCA: TemplateTranslation = {
     "Incertitude de répétabilité après ajustage",
   "formula.u_excentricidade_apos.label":
     "Incertitude d’excentration après ajustage",
-  "formula.u_combinada_apos.label": "Incertitude composée après ajustage",
+  "formula.u_combinada_apos.label": "Incertitude-type composée après ajustage",
   "formula.veff_apos.label":
     "Nombre effectif de degrés de liberté après ajustage",
   "formula.fator_k_apos.label": "Facteur d’élargissement après ajustage",

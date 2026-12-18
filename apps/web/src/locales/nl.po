@@ -1341,6 +1341,10 @@ msgstr "{exceptions, plural, =0 {Geen uitzonderingen} one {# uitzondering} other
 msgid "{expiring, plural, =0 {0 expiram em 30 dias} one {# expira em 30 dias} other {# expiram em 30 dias}}"
 msgstr "{expiring, plural, =0 {0 verlopen binnen 30 dagen} one {# verloopt binnen 30 dagen} other {# verlopen binnen 30 dagen}}"
 
+#: apps/web/src/features/reports/model.ts
+msgid "{expiring, plural, =0 {0 padrões expirando em 30 dias} one {# padrão expirando em 30 dias} other {# padrões expirando em 30 dias}}"
+msgstr "{expiring, plural, =0 {0 normalen verlopen binnen 30 dagen} one {# normaal verloopt binnen 30 dagen} other {# normalen verlopen binnen 30 dagen}}"
+
 #: apps/web/src/features/standards/list-page.tsx
 msgid "{expiringCount} a vencer em {expiringDays} dias"
 msgstr "{expiringCount} verlopen binnen {expiringDays} dagen"
@@ -1968,6 +1972,10 @@ msgstr "{otherCount, plural, =0 {0 andere sessies beëindigen?} one {# andere se
 msgid "{outOfToleranceCount} fora de tolerância"
 msgstr "{outOfToleranceCount} buiten tolerantie"
 
+#: apps/web/src/features/reports/model.ts
+msgid "{overdue, plural, =0 {0 calibrações atrasadas em aberto} one {# calibração atrasada em aberto} other {# calibrações atrasadas em aberto}}"
+msgstr "{overdue, plural, =0 {0 achterstallige open kalibraties} one {# achterstallige open kalibratie} other {# achterstallige open kalibraties}}"
+
 #: apps/web/src/features/customer-groups/detail-layout.tsx
 msgid "{overdue, plural, =0 {0 instrumentos vencidos} one {# instrumento vencido} other {# instrumentos vencidos}}"
 msgstr "{overdue, plural, =0 {0 verlopen meetinstrumenten} one {# verlopen meetinstrument} other {# verlopen meetinstrumenten}}"
@@ -2182,6 +2190,10 @@ msgstr "{refused, plural, =0 {0 documenten konden niet worden verstuurd.} one {#
 msgid "{regimeLabel}. Definido pelo enquadramento legal do instrumento, não pelo laboratório. “Metrologia legal” fixa a periodicidade de verificação por regulamento (Inmetro); habilita marcas de selagem e Marca de Reparo na OS."
 msgstr "{regimeLabel}. Bepaald door de wettelijke indeling van het meetinstrument, niet door het laboratorium. “Wettelijke metrologie” legt het keuringsinterval vast via regelgeving (Inmetro); schakelt verzegelingsmerken en het Reparatiemerk op de WO in."
 
+#: apps/web/src/features/reports/model.ts
+msgid "{rejected, plural, =0 {0 rejeições no período} one {# rejeição no período} other {# rejeições no período}}"
+msgstr "{rejected, plural, =0 {0 afwijzingen in de periode} one {# afwijzing in de periode} other {# afwijzingen in de periode}}"
+
 #: apps/web/src/features/reports/trend-chart.tsx
 msgid "{rejected, plural, =0 {0 rejeitadas} one {# rejeitada} other {# rejeitadas}}"
 msgstr "{rejected, plural, =0 {0 afgekeurd} one {# afgekeurd} other {# afgekeurd}}"
@@ -2289,6 +2301,10 @@ msgstr "{selectedCustomers, plural, =0 {klanten} one {klant} other {klanten}}"
 #: apps/web/src/features/reports/page.tsx
 msgid "{selectedUnitCount} de {availableUnitCount} unidades"
 msgstr "{selectedUnitCount} van {availableUnitCount} vestigingen"
+
+#: apps/web/src/features/reports/page.tsx
+msgid "{selectedUnitsIncluded, plural, =0 {0 unidades selecionadas} one {# unidade selecionada} other {# unidades selecionadas}}"
+msgstr "{selectedUnitsIncluded, plural, =0 {0 vestigingen geselecteerd} one {# vestiging geselecteerd} other {# vestigingen geselecteerd}}"
 
 #: apps/web/src/features/finance/mutations.ts
 msgid "{sent} ao financeiro"
@@ -4976,12 +4992,21 @@ msgstr "beheerder"
 
 #: apps/web/src/features/public/accept-invitation-page.tsx
 #: apps/web/src/features/settings/organization-model.ts
+#: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Administrador"
 msgstr "Beheerder"
 
 #: apps/web/src/app/shell/unit-switcher.tsx
 msgid "Administrador da unidade"
 msgstr "Vestigingsbeheerder"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Administrador de unidade"
+msgstr "Vestigingsbeheerder"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Administrador global"
+msgstr "Globale beheerder"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "administradores"
@@ -15717,15 +15742,15 @@ msgstr "Bedrijf bij de uitgever"
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 #: apps/web/src/features/standards/detail-page.tsx
 msgid "Empuxo"
-msgstr "Opwaartse kracht"
+msgstr "Luchtopwaartse kracht"
 
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 msgid "Empuxo (g)"
-msgstr "Opwaartse kracht (g)"
+msgstr "Luchtopwaartse kracht (g)"
 
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 msgid "Empuxo:"
-msgstr "Opwaartse kracht:"
+msgstr "Luchtopwaartse kracht:"
 
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "En (erro normalizado)"
@@ -18112,7 +18137,7 @@ msgstr "Bijv. Hoofdcontract 2026"
 
 #: apps/web/src/features/methods/detail-page.tsx
 msgid "Ex.: corrigir a fórmula do erro de indicação"
-msgstr "Bijv.: de formule van de aanwijzingsfout corrigeren"
+msgstr "Bijv.: de formule van de aanwijsfout corrigeren"
 
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Ex.: diafragma, ultrassônico…"
@@ -23525,6 +23550,7 @@ msgstr "Beste goedkeuringspercentage"
 #: apps/web/src/features/public/accept-invitation-page.tsx
 #: apps/web/src/features/settings/organization-model.ts
 #: apps/web/src/features/settings/organization/members-section.tsx
+#: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Membro"
 msgstr "Lid"
 
@@ -30005,6 +30031,10 @@ msgstr "Bewerking"
 #: apps/web/src/features/finance/analytics-hub-page.tsx
 msgid "Operação ao caixa"
 msgstr "Van werkorder tot betaling"
+
+#: apps/web/src/features/reports/model.ts
+msgid "Operação sem alertas executivos no período"
+msgstr "Geen managementwaarschuwingen in de periode"
 
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Operacionais"
@@ -39517,6 +39547,7 @@ msgstr "technicus"
 #: apps/web/src/features/requests/detail-page.tsx
 #: apps/web/src/features/service-orders/list-page.tsx
 #: apps/web/src/features/settings/organization-model.ts
+#: apps/web/src/features/settings/organization/profile-section.tsx
 #: apps/web/src/features/visits/detail-page.tsx
 #: apps/web/src/features/visits/list-page.tsx
 msgid "Técnico"
@@ -40146,6 +40177,10 @@ msgstr "Al uw actieve sessies worden beëindigd, ook deze, en u moet opnieuw inl
 #: apps/web/src/hooks/use-dashboard-units.ts
 msgid "Todas as unidades"
 msgstr "Alle vestigingen"
+
+#: apps/web/src/features/reports/page.tsx
+msgid "Todas as unidades ativas"
+msgstr "Alle actieve vestigingen"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Todo o país"
@@ -41045,6 +41080,10 @@ msgstr "Vestiging #{unitId}"
 msgid "Unidade arquivada"
 msgstr "Vestiging gearchiveerd"
 
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Unidade ativa"
+msgstr "Actieve vestiging"
+
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
 #: apps/web/src/features/assets/forms.ts
 msgid "Unidade base"
@@ -41102,6 +41141,10 @@ msgstr "Standaardeenheid voor producten."
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Unidade reativada"
 msgstr "Vestiging opnieuw geactiveerd"
+
+#: apps/web/src/features/settings/organization/units-section.tsx
+msgid "Unidade removida"
+msgstr "Verwijderde vestiging"
 
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Unidade renomeada para {unitName}"
@@ -41369,6 +41412,7 @@ msgstr "Gebruiker niet gevonden"
 #: apps/web/src/components/record/record-history.tsx
 #: apps/web/src/features/customers/compliance-page.tsx
 #: apps/web/src/features/jobs/detail-model/activity.ts
+#: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Usuário removido"
 msgstr "Verwijderde gebruiker"
 
