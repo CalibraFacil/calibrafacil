@@ -13,7 +13,7 @@ import { isCompiledFormula } from "../../../src/formula/compiled.js";
 import { wireEqual } from "../compare.js";
 import { readsAccessor } from "../corpus.js";
 import { dispatch, InvalidRequestError, type WireRequest, type WireResponse } from "../dispatch.js";
-import { encode, isWellFormedString, UnencodableValueError } from "../tjson.js";
+import { encode, hasLoneSurrogateEscape, isWellFormedString, UnencodableValueError } from "../tjson.js";
 
 export interface EngineContext {
   readonly present: boolean;
@@ -234,6 +234,10 @@ function settle(op: string, request: WireRequest, text: string, outcome: Outcome
     expect: replayed,
   };
   const serialized = JSON.stringify(line);
+  if (hasLoneSurrogateEscape(serialized)) {
+    skip("a response with a lone surrogate (a divergence the wire cannot carry)");
+    return;
+  }
   if (serialized.length > MAX_CASE_BYTES) {
     skip(`larger than ${MAX_CASE_BYTES} bytes`);
     return;

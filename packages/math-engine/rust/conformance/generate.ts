@@ -8,6 +8,10 @@
  * more cases of the same kinds; it is not a superset of the default scale where an
  * area balances values against errors (the balance depends on the count).
  *
+ * A case whose recorded response would hold a lone surrogate is left out and counted:
+ * the reference slices a string inside a surrogate pair, or reports half an emoji as a
+ * token, and a line holding one cannot be read as Unicode text.
+ *
  * Besides the corpus the run prints the defects it met: a request the reference
  * answered by throwing something that is not a CalculationEngineError (a TypeError
  * from an argument it never checked). Such a request is left out, since the text of
@@ -64,6 +68,7 @@ const outDir = resolve(option("--out") ?? join(here, "vectors/generated"));
 const only = option("--area")?.split(",");
 
 const defects: Defect[] = [];
+let surrogateDrops = 0;
 let totalCases = 0;
 let totalBytes = 0;
 console.log(`scale ${scale}, out ${outDir}`);
@@ -86,11 +91,13 @@ for (const area of AREAS) {
     parts.push(`${file}:${lines.length}`);
   }
   defects.push(...context.defects);
+  surrogateDrops += context.surrogateDrops;
   totalCases += areaCases;
   totalBytes += areaBytes;
   console.log(`${area.name.padEnd(16)} ${String(areaCases).padStart(6)} cases ${String(areaBytes).padStart(9)} bytes ${String(Date.now() - started).padStart(7)} ms  ${parts.join(" ")}`);
 }
 console.log(`total ${totalCases} cases, ${totalBytes} bytes`);
+console.log(`left out because the reference's response holds a lone surrogate (a divergence the wire cannot carry): ${surrogateDrops}`);
 if (defects.length > 0) {
   console.log(`reference defects met while generating (cases left out): ${defects.length}`);
   const byKind = new Map<string, Defect>();
