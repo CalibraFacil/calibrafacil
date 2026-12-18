@@ -43,8 +43,51 @@ para as próximas aprovações, não para os certificados já emitidos.
   calibração. A declaração de conformidade só sai quando o método declara a especificação e a regra de
   decisão.
 - Se o método não traz o que o layout precisa para montar a tabela de resultados (por exemplo, uma fórmula
-  de incerteza expandida sobre uma tabela de pontos), a emissão **é bloqueada** com a lista do que falta,
-  em vez de gerar um documento que só parece completo. Veja [Emissão](./emissao.mdx).
+  de incerteza expandida sobre uma tabela de pontos), a calibração **não é aprovada**: a aprovação é
+  recusada com a lista do que falta, e a calibração fica em revisão para ser devolvida e corrigida, em vez
+  de gerar um documento que só parece completo. Veja [Emissão](./emissao.mdx).
+- Um método que declara resultados em mais de uma tabela de pontos (tensão e corrente, por exemplo) tem
+  uma tabela de resultados para cada uma, com o rótulo da tabela como título, na ordem das entradas do
+  método. O ponto de cada linha é a coluna que a tabela declara como identificação do ponto (o volume
+  nominal de uma vidraria, a carga nominal de uma balança), na unidade dessa coluna.
+
+### O que o certificado confere antes de ser emitido
+
+Cada relação que a frase de incerteza afirma é conferida nos números registrados, ponto a ponto, quando a
+calibração é enviada para revisão e de novo na aprovação, antes de os dados serem congelados:
+
+1. **$U = k \cdot u_c$.** A incerteza expandida registrada é o fator de abrangência vezes a incerteza-padrão
+   combinada registrada, com folga relativa de $10^{-12}$ (os três números são decimais exatos ou
+   arredondamentos a 34 algarismos de fórmulas uns dos outros, cuja diferença fica perto de $10^{-33}$; um
+   $U$ escrito como 2 vezes $u_c$ ao lado de um $k$ = 2,37 difere em 18 %). Por isso o método declara a
+   saída que calcula $u_c$ (o papel **Incerteza-padrão combinada**).
+2. **$k$ é o fator da probabilidade declarada com o $\nu_{\text{eff}}$ impresso.** O fator de abrangência da
+   probabilidade do método com os graus de liberdade como o certificado os imprime, arredondado a duas
+   casas, tem de ser o $k$ impresso; com ∞, o fator da distribuição normal; com >100, um valor entre o
+   fator normal e o fator t com 100 graus. Com um fator fixo, o $k$ registrado tem de ser o fator
+   declarado, e nenhuma probabilidade é afirmada.
+3. **O $\nu_{\text{eff}}$ impresso é o que torna a frase verdadeira** (veja
+   [Arredondamento dos resultados](../incerteza/motor-matematico.mdx#arredondamento-dos-resultados)): o
+   inteiro truncado, ou, para um modelo com poucos graus de liberdade, a fração com o menor número de
+   casas que reproduz o $k$.
+
+O que foi conferido é congelado com a calibração, e o certificado imprime esse $k$ e esse
+$\nu_{\text{eff}}$, sem recalcular nada. Um ponto que não passa recusa o envio ou a aprovação, e a
+mensagem diz qual tabela, qual ponto, qual relação e os dois números:
+
+| Recusa | O que corrigir |
+| :--- | :--- |
+| $U$ não é $k$ vezes $u_c$ | Escreva a fórmula de $U$ como a de $k$ vezes a de $u_c$, ou declare o papel de $u_c$ na saída certa |
+| $k$ não é o fator fixo declarado | Use `coverage_factor` na fórmula de $k$ |
+| $k$ não é o fator da probabilidade com esses graus de liberdade | Calcule $k$ com `student_t_inverse_2t(1 - coverage_probability, ν)` e, onde $\nu$ é infinito, com `normal_coverage_factor` |
+| O método não declara $u_c$ | Declare a saída que calcula $u_c$ como **Incerteza-padrão combinada** |
+
+O que o certificado não pode conferir é que o papel esteja na fórmula certa quando duas grandezas têm a
+mesma dimensão: o "resultado principal" declarado na média em vez do erro, por exemplo. Isso é
+responsabilidade de quem escreve o método (veja [Fórmulas](../metodos/formulas.mdx)).
+
+Quando as tabelas de resultados têm o mesmo $k$ e os mesmos graus de liberdade, a frase sai uma vez; quando
+diferem, sai uma frase por tabela, cada uma com o título da sua tabela, nunca uma frase que junte as duas.
 
 ## Incerteza e proveniência do cálculo
 

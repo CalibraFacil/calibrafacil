@@ -97,6 +97,7 @@ export type MethodDraftInput = {
   source?: (typeof METHOD_INPUT_FIELD_SOURCES)[number]
   assetSpecKey?: string
   allowOverride?: boolean
+  pointColumn?: string
   eccentricityIndicator?: MethodDraftEccentricityIndicatorConfig
   weighingRangeResolver?: MethodDraftWeighingRangeResolverConfig
 }

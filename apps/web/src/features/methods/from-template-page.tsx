@@ -505,7 +505,7 @@ function ContextStep({
               worked
                 ? worked.provenance === 'cited_guide_table'
                   ? t`Guia`
-                  : t`Motor`
+                  : t`Referência`
                 : '—'
             }
             tone={worked?.provenance === 'cited_guide_table' ? 'ok' : 'neutral'}

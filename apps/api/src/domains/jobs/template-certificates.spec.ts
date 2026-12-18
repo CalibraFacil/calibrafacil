@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { CertificateJobData } from "@calibra-facil/certificate-data";
-import { buildCertificateLayoutData } from "@calibra-facil/jobs-core/certificate/layout-data";
+import { buildCheckedCertificateLayoutData } from "@calibra-facil/jobs-core/certificate/layout-data";
 import {
   compileMethodDraft,
+  engineCoverageFactorOf,
   runOfficialExecution,
+  type MethodDraft,
   type CompiledMethod,
   type CompiledMethodExecutionResult,
 } from "@calibra-facil/method-definition";
@@ -14,10 +16,20 @@ import {
 import {
   formatCoverageFactor,
   formatCoveragePercent,
-  formatEffectiveDegreesOfFreedom,
   formatExpandedUncertainty,
+  reportedCoverageFactorText,
 } from "@calibra-facil/shared/decimal";
 import { testMethodEngine as engine } from "../../../test/method-engine";
+
+const coverageFactorOf = engineCoverageFactorOf(engine);
+
+function buildCertificateLayoutData(job: CertificateJobData) {
+  return buildCheckedCertificateLayoutData(job, coverageFactorOf);
+}
+
+function canonicalDegrees(printed: string): string {
+  return printed.replace(",", ".");
+}
 
 type Figures = {
   expandedUncertainty: string;
@@ -184,13 +196,24 @@ describe("the certificate of each template's worked example states what the engi
         expect(row.coverageFactor).toBe(
           formatCoverageFactor(engineRow.coverageFactor),
         );
-        expect(row.effectiveDegreesOfFreedom ?? null).toBe(
-          engineRow.effectiveDegreesOfFreedom === null
-            ? null
-            : formatEffectiveDegreesOfFreedom(
-                engineRow.effectiveDegreesOfFreedom,
-              ),
-        );
+        if (engineRow.effectiveDegreesOfFreedom === null) {
+          expect(row.effectiveDegreesOfFreedom ?? null).toBeNull();
+        }
+        const printedDegrees = row.effectiveDegreesOfFreedom;
+        const probability = statedProbability(method);
+        if (
+          probability !== null &&
+          printedDegrees &&
+          !printedDegrees.startsWith(">")
+        ) {
+          const atPrinted = coverageFactorOf(
+            probability,
+            printedDegrees === "∞"
+              ? "Infinity"
+              : canonicalDegrees(printedDegrees),
+          );
+          expect(formatCoverageFactor(atPrinted)).toBe(row.coverageFactor);
+        }
       });
       const probability = statedProbability(method);
       const statement = layout.data.uncertaintyStatement;
@@ -198,20 +221,6 @@ describe("the certificate of each template's worked example states what the engi
         expect(statement).not.toContain("%");
       } else {
         expect(statement).toContain(`${formatCoveragePercent(probability)} %`);
-      }
-      const [first] = figures;
-      if (
-        probability !== null &&
-        first &&
-        first.effectiveDegreesOfFreedom !== null
-      ) {
-        const dof = formatEffectiveDegreesOfFreedom(
-          first.effectiveDegreesOfFreedom,
-        );
-        if (dof === "∞") expect(statement).toContain("ν(eff) = ∞");
-        else if (dof && !dof.startsWith(">")) {
-          expect(statement).toContain(`ν(eff) = ${dof} `);
-        }
       }
     });
   }
@@ -257,6 +266,403 @@ describe("the tachometer: ν_eff is the one its k was computed with", () => {
       gap: "result_role_undeclared",
       role: "effective_degrees_of_freedom",
       tableKey: "pontos_rotacao",
+    });
+  });
+});
+
+function byKey(key: string): TemplateModule {
+  const found = listTemplates().find((template) => template.key === key);
+  if (!found) throw new Error(`no template ${key}`);
+  return found;
+}
+
+function snapshotFormulasOf(draft: MethodDraft) {
+  return draft.formulas.map((formula) => ({
+    outputKey: formula.key,
+    label: formula.label,
+    expression: formula.expression,
+    ...(formula.scope ? { scope: formula.scope } : {}),
+    ...(formula.outputUnit ? { unit: formula.outputUnit } : {}),
+    ...(formula.reporting ? { reporting: formula.reporting } : {}),
+  }));
+}
+
+type Attempt =
+  | { compiled: false; codes: string[] }
+  | {
+      compiled: true;
+      layout: ReturnType<typeof buildCertificateLayoutData>;
+      warnings: string[];
+    };
+
+function attempt(
+  template: TemplateModule,
+  inputs: Record<string, unknown>,
+  mutate: (draft: MethodDraft) => void = () => {},
+): Attempt {
+  const draft = template.buildDraft();
+  mutate(draft);
+  const compiled = compileMethodDraft(draft, {
+    engine,
+    previewScenarios: [],
+    includePreviewScenariosInFingerprint: false,
+  });
+  if (!compiled.ok) {
+    return {
+      compiled: false,
+      codes: compiled.diagnostics
+        .filter((item) => item.severity === "error")
+        .map((item) => item.code),
+    };
+  }
+  const { execution, results } = runOfficialExecution(compiled.method, {
+    data: inputs,
+    dataFields: template.productDefinition.dataFields,
+    calibrationPhases: null,
+    engine,
+  });
+  expect(execution.ok).toBe(true);
+  const job = certificateJob(
+    template,
+    inputs,
+    results,
+    template.productDefinition.formulas.length > 0
+      ? snapshotFormulasOf(draft)
+      : template.productDefinition.formulas,
+  );
+  return {
+    compiled: true,
+    layout: buildCertificateLayoutData(job),
+    warnings: compiled.diagnostics
+      .filter((item) => item.severity === "warning")
+      .map((item) => item.code),
+  };
+}
+
+function printed(result: Attempt) {
+  if (!result.compiled) throw new Error(`compile refused: ${result.codes}`);
+  if (!result.layout.ok) {
+    throw new Error(JSON.stringify(result.layout.reasons));
+  }
+  return result.layout.data;
+}
+
+function gapsOf(result: Attempt) {
+  if (!result.compiled) throw new Error(`compile refused: ${result.codes}`);
+  if (result.layout.ok) throw new Error("the certificate was not refused");
+  return result.layout.reasons;
+}
+
+function formulaOf(draft: MethodDraft, key: string) {
+  const found = draft.formulas.find((formula) => formula.key === key);
+  if (!found) throw new Error(`no formula ${key}`);
+  return found;
+}
+
+describe("the reviewer's adversarial cases: what the certificate states is true", () => {
+  it("A: the tachometer with zero repeatability states the normal factor of 95.45 %", () => {
+    const data = printed(
+      attempt(byKey("frequency-indication"), {
+        pontos_rotacao: [
+          {
+            valor_referencia: 1500,
+            incerteza_referencia: 1,
+            k_referencia: 2,
+            resolucao: 1,
+            u_deriva_padrao: 0,
+            u_resolucao_referencia: 0,
+            leitura_1: 1501,
+            leitura_2: 1501,
+            leitura_3: 1501,
+          },
+        ],
+      }),
+    );
+    const [row] = data.resultTables.flatMap((table) => table.rows);
+    expect(row?.coverageFactor).toBe("2,00");
+    expect(row?.effectiveDegreesOfFreedom).toBe("∞");
+    expect(data.uncertaintyStatement).toContain("95,45 %");
+  });
+
+  it("B: the force template at 95 % with zero repeatability prints k = 1,96, the normal factor of 95 %", () => {
+    const data = printed(
+      attempt(
+        byKey("force-indication"),
+        {
+          pontos_forca: [
+            {
+              valor_referencia: 1000,
+              incerteza_referencia: 0.5,
+              k_referencia: 2,
+              resolucao: 0.1,
+              u_deriva: 0,
+              u_temperatura: 0,
+              leitura_1: 1000.2,
+              leitura_2: 1000.2,
+              leitura_3: 1000.2,
+            },
+          ],
+        },
+        (draft) => {
+          draft.coverage = { kind: "probability", probability: "0.95" };
+        },
+      ),
+    );
+    const [row] = data.resultTables.flatMap((table) => table.rows);
+    expect(row?.coverageFactor).toBe("1,96");
+    expect(row?.effectiveDegreesOfFreedom).toBe("∞");
+    expect(data.uncertaintyStatement).toContain("k = 1,96");
+    expect(data.uncertaintyStatement).toContain("95 %");
+  });
+
+  it("C: a model at ν = 2.1247 prints the ν whose t factor is the printed k, not 2", () => {
+    const data = printed(
+      attempt(
+        byKey("volume-glassware"),
+        {
+          determinacoes: [
+            {
+              volume_nominal: 100,
+              I_L: 149.82,
+              I_E: 50,
+              t_w: 20,
+              rho_a: 0.0012,
+              rho_b: 8,
+              gamma: 0.00001,
+            },
+          ],
+        },
+        (draft) => {
+          const [model] = draft.measurementModels;
+          for (const quantity of model?.quantities ?? []) {
+            if (quantity.symbol !== "dv_rep") continue;
+            quantity.uncertainty = {
+              kind: "standard",
+              standardUncertainty: "0.05",
+            };
+            quantity.degreesOfFreedom = 2;
+          }
+        },
+      ),
+    );
+    const [row] = data.resultTables.flatMap((table) => table.rows);
+    expect(row?.coverageFactor).toBe("4,07");
+    expect(row?.effectiveDegreesOfFreedom).toBe("2,124");
+    expect(row?.point).toBe("100,00 mL");
+    expect(data.uncertaintyStatement).toContain("ν(eff) = 2,124 graus");
+    expect(
+      reportedCoverageFactorText(coverageFactorOf("0.95", "2.124")),
+    ).toBe("4.07");
+    expect(reportedCoverageFactorText(coverageFactorOf("0.95", "2"))).toBe(
+      "4.30",
+    );
+  });
+
+  it("D: negative errors, many digits and three points", () => {
+    const data = printed(
+      attempt(byKey("force-indication"), {
+        pontos_forca: [
+          {
+            valor_referencia: "1000",
+            incerteza_referencia: "0.5",
+            k_referencia: "2",
+            resolucao: "0.1",
+            u_deriva: "0",
+            u_temperatura: "0",
+            leitura_1: "999.85",
+            leitura_2: "999.75",
+            leitura_3: "999.95",
+          },
+          {
+            valor_referencia: "123456789012",
+            incerteza_referencia: "50",
+            k_referencia: "2",
+            resolucao: "1",
+            u_deriva: "0",
+            u_temperatura: "0",
+            leitura_1: "123456789000",
+            leitura_2: "123456789010",
+            leitura_3: "123456789030",
+          },
+        ],
+      }),
+    );
+    const rows = data.resultTables.flatMap((table) => table.rows);
+    expect(rows.map((row) => row.error)).toEqual(["-0,15", "1"]);
+    expect(rows.map((row) => row.effectiveDegreesOfFreedom)).toEqual([
+      ">100",
+      ">100",
+    ]);
+  });
+
+  it("F: the humidity points are labelled by the dew point in °C, not in %RH", () => {
+    const data = printed(
+      attempt(byKey("humidity-magnus"), {
+        pontos_umidade: [
+          { temperatura: 23, ponto_orvalho: 12, leitura_ur: 50.5 },
+          { temperatura: 23, ponto_orvalho: -5, leitura_ur: 20.1 },
+        ],
+      }),
+    );
+    const rows = data.resultTables.flatMap((table) => table.rows);
+    expect(rows.map((row) => row.point)).toEqual(["12,0 °C", "-5,00 °C"]);
+    expect(data.resultTables[0]?.unit).toBe("%RH");
+  });
+
+  it("G: the weighing certificate labels a point by its nominal load", () => {
+    const data = printed(
+      attempt(byKey("weighing-instrument"), {
+        pontos_pesagem: [
+          {
+            carga_nominal: 200,
+            m_ref: 200,
+            indicacao: "200.00025",
+            incerteza_padrao: 0.00005,
+            k_referencia: 2,
+            resolucao: 0.0001,
+            rep_1: 200.0003,
+            rep_2: 200.0003,
+            rep_3: 200.0003,
+            rep_4: 200.0003,
+            rep_5: 200.0003,
+            excentricidade_max: 0,
+            carga_excentricidade: 200,
+            u_empuxo: 0,
+            u_deriva: 0,
+          },
+        ],
+      }),
+    );
+    const [row] = data.resultTables.flatMap((table) => table.rows);
+    expect(row?.point).toBe("200,0000 g");
+    expect(row?.coverageFactor).toBe("2,00");
+    expect(row?.effectiveDegreesOfFreedom).toBe("∞");
+  });
+});
+
+describe("the reviewer's role cases: a relation the numbers do not satisfy is refused", () => {
+  const frequency = byKey("frequency-indication");
+  const inputs = frequency.previewScenarios[0]?.inputs ?? {};
+
+  it("the shipped template at 95 % states t(0.95, 8)", () => {
+    const data = printed(
+      attempt(frequency, inputs, (draft) => {
+        draft.coverage = { kind: "probability", probability: "0.95" };
+      }),
+    );
+    expect(data.uncertaintyStatement).toContain("k = 2,31");
+    expect(data.uncertaintyStatement).toContain("ν(eff) = 8 ");
+  });
+
+  it("R1: k = max(3, t) does not compile", () => {
+    const result = attempt(frequency, inputs, (draft) => {
+      formulaOf(draft, "fator_k").expression =
+        "max(3, student_t_inverse_2t(1 - coverage_probability, veff))";
+    });
+    expect(result).toEqual({
+      compiled: false,
+      codes: ["REPORTING_COVERAGE_FACTOR_LITERAL"],
+    });
+  });
+
+  it("R2: U written as 2·u_c beside the t factor is refused", () => {
+    const result = attempt(frequency, inputs, (draft) => {
+      formulaOf(draft, "u_expandida").expression = "2 * u_combinada";
+    });
+    expect(result.compiled && result.warnings).toContain(
+      "REPORTING_EXPANDED_UNCERTAINTY_NOT_K_TIMES_UC",
+    );
+    expect(gapsOf(result)).toEqual([
+      expect.objectContaining({
+        gap: "expanded_uncertainty_not_k_times_uc",
+        tableKey: "pontos_rotacao",
+        row: 0,
+      }),
+    ]);
+  });
+
+  it("R6: k = t · 1.1 is refused: it is not the factor of the probability", () => {
+    const result = attempt(frequency, inputs, (draft) => {
+      formulaOf(draft, "fator_k").expression =
+        "student_t_inverse_2t(1 - coverage_probability, veff) * 1.1";
+    });
+    expect(gapsOf(result)).toEqual([
+      {
+        gap: "coverage_factor_not_of_probability",
+        tableKey: "pontos_rotacao",
+        phase: null,
+        row: 0,
+        coverageFactor: "2.60",
+        expectedCoverageFactor: "2.37",
+        probability: "0.9545",
+        effectiveDegreesOfFreedom: "8",
+      },
+    ]);
+  });
+
+  it("R7: k = 2 + 0·p is refused", () => {
+    const result = attempt(frequency, inputs, (draft) => {
+      formulaOf(draft, "fator_k").expression = "2 + 0 * coverage_probability";
+    });
+    expect(gapsOf(result)).toEqual([
+      expect.objectContaining({
+        gap: "coverage_factor_not_of_probability",
+        coverageFactor: "2.00",
+        expectedCoverageFactor: "2.37",
+      }),
+    ]);
+  });
+
+  it("R8: a fixed factor of 2 with U = 3·u_c is refused", () => {
+    const result = attempt(frequency, inputs, (draft) => {
+      draft.coverage = { kind: "factor", factor: "2" };
+      draft.formulas = draft.formulas.filter(
+        (formula) => !["fator_k", "veff"].includes(formula.key),
+      );
+      formulaOf(draft, "u_expandida").expression =
+        "3 * u_combinada + 0 * coverage_factor";
+    });
+    expect(gapsOf(result)).toEqual([
+      expect.objectContaining({ gap: "expanded_uncertainty_not_k_times_uc" }),
+    ]);
+  });
+
+  it("R10: u_c declared on another output is caught by U = k · u_c", () => {
+    const result = attempt(frequency, inputs, (draft) => {
+      formulaOf(draft, "u_combinada").reporting = { role: "auxiliary" };
+      formulaOf(draft, "u_repetibilidade").reporting = {
+        role: "combined_standard_uncertainty",
+      };
+    });
+    expect(gapsOf(result)).toEqual([
+      expect.objectContaining({ gap: "expanded_uncertainty_not_k_times_uc" }),
+    ]);
+  });
+
+  it("R11: U declared on u_c is caught by U = k · u_c", () => {
+    const result = attempt(frequency, inputs, (draft) => {
+      formulaOf(draft, "u_expandida").reporting = { role: "auxiliary" };
+      formulaOf(draft, "u_combinada").reporting = {
+        role: "expanded_uncertainty",
+        includeInCertificate: true,
+      };
+      const variance = formulaOf(draft, "var_combinada");
+      variance.reporting = { role: "combined_standard_uncertainty" };
+      variance.outputUnit = "rpm";
+    });
+    expect(gapsOf(result)).toEqual([
+      expect.objectContaining({ gap: "expanded_uncertainty_not_k_times_uc" }),
+    ]);
+  });
+
+  it("R13: the shipped shape's literal 2 branch does not compile in a probability method", () => {
+    const result = attempt(frequency, inputs, (draft) => {
+      formulaOf(draft, "fator_k").expression =
+        "if_zero(var_repetibilidade, 2, student_t_inverse_2t(1 - coverage_probability, veff))";
+    });
+    expect(result).toEqual({
+      compiled: false,
+      codes: ["REPORTING_COVERAGE_FACTOR_LITERAL"],
     });
   });
 });

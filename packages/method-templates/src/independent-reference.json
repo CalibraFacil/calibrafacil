@@ -1,0 +1,251 @@
+{
+  "digits": 34,
+  "templates": {
+    "force-indication": {
+      "ponto_1kN": {
+        "inputs": {
+          "pontos_forca": [
+            {
+              "valor_referencia": "1000",
+              "incerteza_referencia": "0.5",
+              "k_referencia": "2",
+              "resolucao": "0.1",
+              "u_deriva": "0",
+              "u_temperatura": "0",
+              "leitura_1": "1000.2",
+              "leitura_2": "1000.1",
+              "leitura_3": "1000.3"
+            }
+          ]
+        },
+        "figures": {
+          "desvio_padrao": "0.1",
+          "erro": "0.2",
+          "fator_k": "2.003055793866821949981186380195971",
+          "media": "1000.2",
+          "u_combinada": "0.2598076211353315940291169512258809",
+          "u_expandida": "0.5204091608058821351684483442541972",
+          "u_referencia": "0.25",
+          "u_repetibilidade": "0.05773502691896257645091487805019575",
+          "u_resolucao": "0.04082482904638630163662140124509819",
+          "var_combinada": "0.0675",
+          "var_repetibilidade": "0.003333333333333333333333333333333333",
+          "veff": "820.125"
+        }
+      },
+      "ponto_1kN_repeti_domina": {
+        "inputs": {
+          "pontos_forca": [
+            {
+              "valor_referencia": "1000",
+              "incerteza_referencia": "0.01",
+              "k_referencia": "2",
+              "resolucao": "0.001",
+              "u_deriva": "0",
+              "u_temperatura": "0",
+              "leitura_1": "1000.2",
+              "leitura_2": "1000.1",
+              "leitura_3": "1000.3"
+            }
+          ]
+        },
+        "figures": {
+          "desvio_padrao": "0.1",
+          "erro": "0.2",
+          "fator_k": "4.526550760081991160832494975507102",
+          "media": "1000.2",
+          "u_combinada": "0.05795256681114305915329907555281984",
+          "u_expandida": "0.2623252353476819891051592279848579",
+          "u_referencia": "0.005",
+          "u_repetibilidade": "0.05773502691896257645091487805019575",
+          "u_resolucao": "0.0004082482904638630163662140124509819",
+          "var_combinada": "0.0033585",
+          "var_repetibilidade": "0.003333333333333333333333333333333333",
+          "veff": "2.030314005"
+        }
+      }
+    },
+    "frequency-indication": {
+      "ponto_1500rpm": {
+        "inputs": {
+          "pontos_rotacao": [
+            {
+              "valor_referencia": "1500",
+              "incerteza_referencia": "1",
+              "k_referencia": "2",
+              "resolucao": "1",
+              "u_deriva_padrao": "0",
+              "u_resolucao_referencia": "0",
+              "leitura_1": "1502",
+              "leitura_2": "1501",
+              "leitura_3": "1503"
+            }
+          ]
+        },
+        "figures": {
+          "desvio_padrao": "1.0",
+          "erro": "2.0",
+          "fator_k": "2.366419499743067783254442152733751",
+          "media": "1502.0",
+          "u_combinada": "0.8164965809277260327324280249019638",
+          "u_expandida": "1.932173430580914698012726541866933",
+          "u_referencia": "0.5",
+          "u_repetibilidade": "0.5773502691896257645091487805019575",
+          "u_resolucao": "0.2886751345948128822545743902509787",
+          "var_combinada": "0.6666666666666666666666666666666667",
+          "var_repetibilidade": "0.3333333333333333333333333333333333",
+          "veff": "8.0"
+        }
+      },
+      "ponto_1500rpm_repeti_domina": {
+        "inputs": {
+          "pontos_rotacao": [
+            {
+              "valor_referencia": "1500",
+              "incerteza_referencia": "0.02",
+              "k_referencia": "2",
+              "resolucao": "0.02",
+              "u_deriva_padrao": "0",
+              "u_resolucao_referencia": "0",
+              "leitura_1": "1502",
+              "leitura_2": "1501",
+              "leitura_3": "1503"
+            }
+          ]
+        },
+        "figures": {
+          "desvio_padrao": "1.0",
+          "erro": "2.0",
+          "fator_k": "4.526550760081991160832494975507102",
+          "media": "1502.0",
+          "u_combinada": "0.5774657276987671297576342266949327",
+          "u_expandida": "2.613927928636154487622441189023435",
+          "u_referencia": "0.01",
+          "u_repetibilidade": "0.5773502691896257645091487805019575",
+          "u_resolucao": "0.005773502691896257645091487805019575",
+          "var_combinada": "0.3334666666666666666666666666666667",
+          "var_repetibilidade": "0.3333333333333333333333333333333333",
+          "veff": "2.00160032"
+        }
+      }
+    },
+    "electrical-indication": {
+      "ponto_10V": {
+        "inputs": {
+          "pontos_tensao": [
+            {
+              "valor_referencia": "10",
+              "incerteza_referencia": "0.005",
+              "k_referencia": "2",
+              "resolucao": "0.001",
+              "leitura_1": "10.002",
+              "leitura_2": "10.001",
+              "leitura_3": "10.003"
+            }
+          ]
+        },
+        "figures": {
+          "desvio_padrao": "0.001",
+          "erro": "0.002",
+          "media": "10.002",
+          "u_combinada": "0.002581988897471611256786176933188266",
+          "u_expandida": "0.005163977794943222513572353866376533",
+          "u_referencia": "0.0025",
+          "u_repetibilidade": "0.0005773502691896257645091487805019575",
+          "u_resolucao": "0.0002886751345948128822545743902509787"
+        }
+      }
+    },
+    "volume-glassware": {
+      "balao_100mL_20C": {
+        "inputs": {
+          "determinacoes": [
+            {
+              "volume_nominal": "100",
+              "I_L": "149.82",
+              "I_E": "50",
+              "t_w": "20",
+              "rho_a": "0.0012",
+              "rho_b": "8",
+              "gamma": "0.00001"
+            }
+          ]
+        },
+        "figures": {
+          "volume_v0.coverageFactor": "2.105879166842251656710082876042968",
+          "volume_v0.effectiveDegreesOfFreedom": "17.4275950245537108719353039585022",
+          "volume_v0.estimate": "100.1046657352150206775676851374522",
+          "volume_v0.expandedUncertainty": "0.03477844990678306687490871723377292",
+          "volume_v0.standardUncertainty": "0.01651493136661447866326645614556702"
+        }
+      }
+    },
+    "humidity-magnus": {
+      "ponto_23C_orvalho12C": {
+        "inputs": {
+          "pontos_umidade": [
+            {
+              "temperatura": "23",
+              "ponto_orvalho": "12",
+              "leitura_ur": "50.5"
+            }
+          ]
+        },
+        "figures": {
+          "erro_ur.coverageFactor": "2.0",
+          "erro_ur.effectiveDegreesOfFreedom": "Infinity",
+          "erro_ur.estimate": "0.545639258906828920221983217722477",
+          "erro_ur.expandedUncertainty": "1.540580244582753768576007193459053",
+          "erro_ur.standardUncertainty": "0.7702901222913768842880035967295265",
+          "es_t": "28.02510982794327394446149706975285",
+          "es_td": "13.99976446153833878449782608562857",
+          "ur_referencia": "49.95436074109317107977801678227752"
+        }
+      }
+    },
+    "weighing-instrument": {
+      "ponto_100g_h1": {
+        "inputs": {
+          "pontos_pesagem": [
+            {
+              "carga_nominal": "100",
+              "m_ref": "99.9999",
+              "indicacao": "100.0006",
+              "incerteza_padrao": "0.00005",
+              "k_referencia": "2",
+              "resolucao": "0.0001",
+              "rep_1": "100.0006",
+              "rep_2": "100.0003",
+              "rep_3": "100.0005",
+              "rep_4": "100.0004",
+              "rep_5": "100.0005",
+              "excentricidade_max": "0.0002",
+              "carga_excentricidade": "100",
+              "u_empuxo": "0.000889",
+              "u_deriva": "0.000036"
+            }
+          ]
+        },
+        "figures": {
+          "desvio_padrao": "0.0001140175425099137979136049025566754",
+          "erro": "0.0007",
+          "fator_k": "2.000163352964666335936250810428165",
+          "media_repetibilidade": "100.00046",
+          "u_combinada": "0.0009001344566230758394675742188630193",
+          "u_excentricidade": "0.00005773537332912409022637358353946405",
+          "u_expandida": "0.001800415952878239379740227805903742",
+          "u_referencia": "0.000025",
+          "u_repetibilidade": "0.0001140175425099137979136049025566754",
+          "u_res_carga": "0.00002886751345948128822545743902509787",
+          "u_res_zero": "0.00002886751345948128822545743902509787",
+          "var_combinada": "0.00000081024204000012",
+          "var_excentricidade": "0.000000003333373333453333333333333333333333",
+          "var_repetibilidade": "0.000000013",
+          "var_res_carga": "0.0000000008333333333333333333333333333333333",
+          "var_res_zero": "0.0000000008333333333333333333333333333333333",
+          "veff": "15538.2760564155280021207104"
+        }
+      }
+    }
+  }
+}

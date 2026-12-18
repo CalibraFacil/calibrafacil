@@ -324,9 +324,17 @@ change. Rounding is to nearest, with halves away from zero.
    resolution, the reading keeps its own digits.
 4. **Combined uncertainty $u_c$**, when it appears beside $U$: three significant digits, one more
    than $U$.
-5. **Effective degrees of freedom $\nu_{\text{eff}}$**: the integer used to enter the t table,
-   with the fraction **truncated**, never rounded (35.86 becomes 35). Above 100 it is written
-   >100; from $10^6$, ∞ (budgets in formulas use $10^9$ when there is no Type A).
+5. **Effective degrees of freedom $\nu_{\text{eff}}$**: written so that the certificate's
+   sentence is true, that is, so that the coverage factor of the stated probability at the
+   printed $\nu$, rounded to two decimals, is the printed $k$. From $10^6$ it is written ∞, and
+   $k$ must be the normal factor; above 100, >100, and $k$ must lie between the normal factor
+   and the t factor at 100 degrees; below that, the **truncated** integer (35.86 becomes 35),
+   which is the $\nu$ of a formula that calls `student_t_inverse_2t`, since that function
+   truncates. A measurement model computes $k$ at the real, non-integer $\nu$: where the integer
+   does not reproduce $k$ (at small $\nu$, near 2, $k$ moves a lot from one integer to the
+   next), the $\nu$ is printed truncated to the fewest decimals, one to four, that reproduce it
+   (2.1247 becomes 2.124). If none does, the certificate is not issued (see
+   [Layout and numbering](../certificados/layout-e-numeracao.mdx)).
 6. **Coverage factor $k$**: two decimal places (2.02).
 
 Numbers are written without a thousands separator, and a value that rounds to zero is written

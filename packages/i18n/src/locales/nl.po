@@ -36,6 +36,10 @@ msgid "A classificação tributária tem 6 dígitos (ex.: 000001)"
 msgstr "De belastingclassificatie heeft 6 cijfers (bijv. 000001)"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "A coluna que identifica o ponto precisa ser uma coluna da tabela"
+msgstr "De kolom die het punt aanduidt, moet een kolom van de tabel zijn"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "A comunicar"
 msgstr "Te melden"
 

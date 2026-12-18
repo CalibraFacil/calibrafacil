@@ -27,7 +27,11 @@ import {
   renderedLayoutVersionFor,
   type CertificateJobData,
 } from "@calibra-facil/certificate-data";
-import { buildCertificateLayoutData } from "./certificate/layout-data.js";
+import {
+  buildCertificateLayoutData,
+  buildCheckedCertificateLayoutData,
+  frozenLayoutOptions,
+} from "./certificate/layout-data.js";
 import {
   readCertificateJobRows,
   resolveCertificateJobData,
@@ -70,6 +74,8 @@ import { log } from "./log";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 
 const WORKER_RENDERER_VERSION = "worker/1";
+
+const WITHOUT_ENGINE = () => null;
 
 async function certificateAlreadyIssued(
   client: Parameters<typeof loadCertificateRenderSource>[0],
@@ -306,25 +312,21 @@ export async function processJob(
       margin: 0,
       width: 240,
     });
-    const layout = buildCertificateLayoutData(job, {
-      contentRules,
-      accreditationRules: certificateAccreditationRulesFor(frozenLayoutVersion),
-      firstIssuance,
-      typography: certificateTypographyFor(frozenLayoutVersion),
-      markRules: certificateMarkRulesFor(frozenLayoutVersion),
-      ...(source.status === "ok" && source.input.paper
-        ? { paper: source.input.paper }
-        : {}),
-      language,
-      qrCodeDataUrl,
-      ...(source.status === "ok"
-        ? {
-            accredited: source.input.seal.accredited,
-            seal: source.input.seal,
-            verificationUrl: source.input.verificationUrl,
-          }
-        : {}),
-    });
+    const layout =
+      source.status === "ok"
+        ? buildCertificateLayoutData(job, {
+            ...frozenLayoutOptions(source.input, firstIssuance),
+            qrCodeDataUrl,
+          })
+        : buildCheckedCertificateLayoutData(job, WITHOUT_ENGINE, {
+            contentRules,
+            accreditationRules: certificateAccreditationRulesFor(null),
+            firstIssuance,
+            typography: certificateTypographyFor(null),
+            markRules: certificateMarkRulesFor(null),
+            language,
+            qrCodeDataUrl,
+          });
     if (!layout.ok) {
       return {
         success: false,

@@ -160,7 +160,7 @@ export function TemplateGovernancePanel({
             {governance.workedExample.provenance === 'cited_guide_table' ? (
               <StatusBadge tone="ok">{t`Reproduz o guia`}</StatusBadge>
             ) : (
-              <Badge variant="outline">{t`Verificação interna do motor`}</Badge>
+              <Badge variant="outline">{t`Recalculado de forma independente`}</Badge>
             )}
             <span className="text-sm text-muted-foreground">
               {governance.workedExample.source}
@@ -168,7 +168,7 @@ export function TemplateGovernancePanel({
           </div>
           {governance.workedExample.provenance !== 'cited_guide_table' ? (
             <p className="mt-1 text-pretty text-xs text-muted-foreground">
-              {t`Confere o cálculo do motor — não o processo de medição do seu laboratório.`}
+              {t`Confere o cálculo contra uma referência independente — não o processo de medição do seu laboratório.`}
             </p>
           ) : null}
         </LabelledSection>

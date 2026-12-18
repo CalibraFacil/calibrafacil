@@ -3,7 +3,6 @@ import {
   formatCoverageFactor,
   formatEffectiveDegreesOfFreedom,
   formatExpandedUncertainty,
-  formatNominalPoint,
   formatOnReportGrid,
   formatReading,
   reportGrid,
@@ -14,7 +13,7 @@ import {
 } from '@calibra-facil/shared/decimal'
 
 import {
-  pointColumnKeyOf,
+  reportedPointLabel,
   preferredResultSet,
   resultValueOutput,
   type ReportedOutput,
@@ -165,8 +164,6 @@ function buildPointResultsRaw(
   const rows = rowsOf(input.displayData?.[table.key])
   if (rows.length !== count) return null
   const columns = table.columns ?? []
-  const pointKey = pointColumnKeyOf(table)
-  const pointColumn = columns.find((column) => column.key === pointKey)
   const indicationColumns = columns.filter(
     (column) => column.quantityKind === 'indication',
   )
@@ -180,7 +177,6 @@ function buildPointResultsRaw(
     const value = row[resolutionColumn.key]
     return resolutionDecimalPlaces(value) === null ? null : value
   }
-  const pointUnit = input.displayUnitFor(pointColumn?.unit) ?? undefined
   const unitOf = (output: ReportedOutput | undefined) =>
     input.displayUnitFor(output?.unit)
 
@@ -256,16 +252,12 @@ function buildPointResultsRaw(
     rows: rows.map((row, index) => {
       const uncertaintyValue = uncertaintyValues[index]
       const grid = reportGrid(uncertaintyValue)
-      const pointText = pointKey
-        ? formatNominalPoint(row[pointKey], {
-            resolution: resolutionOf(row) ?? input.assetResolution,
-            grid,
-          })
-        : null
       const pointLabel =
-        pointText === null
-          ? `${index + 1}`
-          : `${pointText}${pointUnit ? ` ${pointUnit}` : ''}`
+        reportedPointLabel(table, row, {
+          grid,
+          fallbackResolution: input.assetResolution,
+          unitText: (unit) => input.displayUnitFor(unit) ?? null,
+        }) ?? `${index + 1}`
       const cells: Record<string, string> = { point: pointLabel }
       if (referenceOutput)
         cells.reference = onGrid(referenceValues[index], grid)

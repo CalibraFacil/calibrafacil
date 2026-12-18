@@ -1366,6 +1366,10 @@ msgid "{field} calcula um quantil t, mas não está declarada como o fator de ab
 msgstr "{field} computes a t quantile but is not declared as the coverage factor of its result row."
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} declara {role} na unidade {unit}, mas a linha de resultado pede {expected}: o erro, U e u_c de um ponto têm a mesma unidade, e k e ν(eff) não têm unidade."
+msgstr "{field} declares {role} in the unit {unit}, but its result row calls for {expected}: a point's error, U and u_c share one unit, and k and ν(eff) have none."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "{field} declara o papel {role}, mas a linha de resultado dele não declara a incerteza expandida."
 msgstr "{field} declares the role {role}, but its result row declares no expanded uncertainty."
 
@@ -1374,12 +1378,20 @@ msgid "{field} é a incerteza expandida de uma linha de resultado que não decla
 msgstr "{field} is the expanded uncertainty of a result row that declares no value: mark the result’s output as main result, measured value or mean indication."
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} escreve o número {literal} como fator de abrangência, mas o método declara uma probabilidade: onde os graus de liberdade são infinitos use normal_coverage_factor; nos demais casos, student_t_inverse_2t(1 - coverage_probability, ν)."
+msgstr "{field} writes the number {literal} as a coverage factor, but the method states a probability: where the degrees of freedom are infinite use normal_coverage_factor; otherwise student_t_inverse_2t(1 - coverage_probability, ν)."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "{field} mistura linhas de tabelas diferentes."
 msgstr "{field} mixes rows of different tables."
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "{field} não compila: confira a expressão."
 msgstr "{field} does not compile: check the expression."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} não está escrita como {factor} * {combined}. O certificado recusa todo ponto em que U difere de k · u_c."
+msgstr "{field} is not written as {factor} * {combined}. The certificate refuses every point where U differs from k · u_c."
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "{field} se refere a uma tabela que o método não tem."
@@ -3643,6 +3655,10 @@ msgstr "The uncertainty is in {declaredUnit} and the certified values are in {va
 #: apps/web/src/features/jobs/render-failure-text.ts
 msgid "a incerteza expandida U"
 msgstr "the expanded uncertainty U"
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "a incerteza-padrão combinada u_c"
+msgstr "the combined standard uncertainty u_c"
 
 #: apps/web/src/features/settings/privacy-page.tsx
 msgid "A instalação não usa armazenamento, e-mail, PDF ou ERP de terceiros."
@@ -11553,8 +11569,8 @@ msgid "Confere"
 msgstr "Matches"
 
 #: apps/web/src/features/methods/components/template-governance-panel.tsx
-msgid "Confere o cálculo do motor — não o processo de medição do seu laboratório."
-msgstr "Checks the engine's calculation — not your laboratory's measurement process."
+msgid "Confere o cálculo contra uma referência independente — não o processo de medição do seu laboratório."
+msgstr "Checks the calculation against an independent reference — not your laboratory's measurement process."
 
 #: apps/web/src/features/settings/registry.ts
 msgid "conferência"
@@ -24608,7 +24624,6 @@ msgid "Motivo: {reason}"
 msgstr "Reason: {reason}"
 
 #: apps/web/src/features/methods/components/method-record-header.tsx
-#: apps/web/src/features/methods/from-template-page.tsx
 msgid "Motor"
 msgstr "Engine"
 
@@ -27142,6 +27157,18 @@ msgstr "Nobody will be notified."
 msgid "NIP do laboratório"
 msgstr "Laboratory NIP"
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "No {where}, a incerteza expandida U = {expanded} não é o fator de abrangência k vezes a incerteza-padrão combinada u_c (k·u_c = {product}). No método, escreva a fórmula de U como a fórmula de k vezes a de u_c, publique-o e reexecute a calibração."
+msgstr "At {where}, the expanded uncertainty U = {expanded} is not the coverage factor k times the combined standard uncertainty u_c (k·u_c = {product}). In the method, write the formula of U as the formula of k times that of u_c, publish it and run the calibration again."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "No {where}, o certificado diria que k = {factor} corresponde a {percent} % com ν(eff) = {dof}, mas o fator dessa probabilidade com esses graus de liberdade é {expected}. Calcule k com student_t_inverse_2t(1 - coverage_probability, ν) e, onde ν não é finito, com normal_coverage_factor; publique o método e reexecute a calibração."
+msgstr "At {where}, the certificate would say that k = {factor} corresponds to {percent} % with ν(eff) = {dof}, but the factor of that probability at those degrees of freedom is {expected}. Compute k with student_t_inverse_2t(1 - coverage_probability, ν) and, where ν is not finite, with normal_coverage_factor; publish the method and run the calibration again."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "No {where}, o fator de abrangência calculado (k = {factor}) não é o fator fixo declarado no método (k = {declared}). Use coverage_factor na fórmula de k, publique o método e reexecute a calibração."
+msgstr "At {where}, the computed coverage factor (k = {factor}) is not the fixed factor the method declares (k = {declared}). Use coverage_factor in the formula of k, publish the method and run the calibration again."
+
 #: apps/web/src/features/settings/finance-policy-queries.ts
 msgid "No aniversário do contrato"
 msgstr "On the contract anniversary"
@@ -27428,6 +27455,10 @@ msgstr "Normal"
 #: apps/web/src/features/methods/builder/measurement-model-forms.ts
 msgid "Normal (incerteza expandida e k)"
 msgstr "Normal (expanded uncertainty and k)"
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "normal_coverage_factor é o fator de abrangência normal da probabilidade declarada, mas o método não declara uma probabilidade de abrangência."
+msgstr "normal_coverage_factor is the normal coverage factor of the declared probability, but the method declares no coverage probability."
 
 #: apps/web/src/features/methods/components/method-spec-preview.tsx
 msgid "Normas de referência"
@@ -28430,6 +28461,10 @@ msgstr "Certificate {original} was amended. New: {amended}."
 msgid "O certificado {original} foi retificado. Novo: {amended}. Motivo: {reason}"
 msgstr "Certificate {original} was amended. New: {amended}. Reason: {reason}"
 
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O certificado confere que {field} é o fator de abrangência vezes a incerteza-padrão combinada: declare a saída que calcula u_c como incerteza-padrão combinada."
+msgstr "The certificate checks that {field} is the coverage factor times the combined standard uncertainty: declare the output that computes u_c as the combined standard uncertainty."
+
 #: apps/web/src/features/notifications/notification-text.ts
 msgid "O certificado da calibração {jobCode} foi emitido."
 msgstr "The certificate of calibration {jobCode} was issued."
@@ -28485,6 +28520,10 @@ msgstr "The certificate does not chain to a certificate authority this signing p
 #: apps/web/src/features/jobs/render-failure-text.ts
 msgid "O certificado não pode ser montado. Devolva a calibração para correção."
 msgstr "The certificate cannot be assembled. Return the calibration for correction."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "O certificado não poderia declarar estes resultados com verdade, por isso a calibração não avançou."
+msgstr "The certificate could not state these results truthfully, so the calibration did not move on."
 
 #: apps/web/src/features/settings/signing-profile.ts
 msgid "O certificado não traz o identificador da organização (por exemplo, o número de IVA)."
@@ -28979,6 +29018,10 @@ msgstr "The coverage factor {field} corresponds to the declared probability only
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "O fator de abrangência é fixo pelo método: k = {k}."
 msgstr "The coverage factor is fixed by the method: k = {k}."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "O fator de abrangência e os graus de liberdade não foram conferidos na aprovação. Devolva a calibração e aprove-a de novo."
+msgstr "The coverage factor and the degrees of freedom were not checked at approval. Send the calibration back and approve it again."
 
 #: apps/web/src/features/jobs/render-failure-text.ts
 msgid "o fator de abrangência k"
@@ -32749,6 +32792,18 @@ msgstr "Point {point}"
 msgid "Ponto {point} · {nominal}"
 msgstr "Point {point} · {nominal}"
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "ponto {point} da tabela {table}"
+msgstr "point {point} of table {table}"
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "ponto {point} da tabela {table}, antes do ajuste"
+msgstr "point {point} of table {table}, before adjustment"
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "ponto {point} da tabela {table}, após o ajuste"
+msgstr "point {point} of table {table}, after adjustment"
+
 #: apps/web/src/features/jobs/components/scope-assessment.tsx
 msgid "Ponto {point}: incerteza {reported} menor que a CMC {cmc}."
 msgstr "Point {point}: uncertainty {reported} smaller than the CMC {cmc}."
@@ -34608,6 +34663,10 @@ msgstr "Reassign technician"
 msgid "Reavaliar medição"
 msgstr "Reassess measurement"
 
+#: apps/web/src/features/methods/components/template-governance-panel.tsx
+msgid "Recalculado de forma independente"
+msgstr "Recomputed independently"
+
 #: apps/web/src/features/jobs/components/execute-results-panels.tsx
 msgid "Recalculando…"
 msgstr "Recalculating…"
@@ -35050,6 +35109,7 @@ msgstr "Resend pending"
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 #: apps/web/src/features/jobs/detail-model/point-results.ts
 #: apps/web/src/features/methods/builder/inputs-section.tsx
+#: apps/web/src/features/methods/from-template-page.tsx
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/detail-page.tsx
@@ -40674,6 +40734,10 @@ msgstr "Title is required"
 msgid "Título resumido da ação corretiva"
 msgstr "Short title for the corrective action"
 
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "Toda calibração aprovada emite um certificado, e a tabela de resultados dele precisa de uma tabela de pontos com o valor do resultado e a sua incerteza expandida. Declare esses papéis nas fórmulas de uma tabela ou num modelo de medição."
+msgstr "Every approved calibration issues a certificate, and its results table needs a table of points with the result's value and its expanded uncertainty. Declare those roles on a table's formulas or on a measurement model."
+
 #: apps/web/src/features/settings/retention-page.tsx
 msgid "Toda semana a rotina conta o que passou do prazo. Só os tipos com anonimização ou eliminação ligada são alterados, e nunca o que está sob retenção legal."
 msgstr "Every week the routine counts what is past its period. Only the classes with anonymization or deletion switched on are altered, and never anything under legal hold."
@@ -42952,10 +43016,6 @@ msgstr "Domain verification"
 #: apps/web/src/features/spc/components/standard-spc-panel.tsx
 msgid "Verificação intermediária"
 msgstr "Intermediate checks"
-
-#: apps/web/src/features/methods/components/template-governance-panel.tsx
-msgid "Verificação interna do motor"
-msgstr "Internal engine check"
 
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 msgid "Verificação legal"

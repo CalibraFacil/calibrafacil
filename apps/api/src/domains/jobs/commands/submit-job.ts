@@ -1,3 +1,7 @@
+import type { CertificateLayoutGap } from "@calibra-facil/contracts/certificate-render-failure";
+import { certificateResultGapsOfJob } from "@calibra-facil/jobs-core/certificate-input";
+import { engineCoverageFactorOf } from "@calibra-facil/method-definition";
+import { certificateRefusedError } from "./certificate-refusal";
 import type { OutboxRejectionCode } from "@calibra-facil/contracts/outbox-rejections";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import {
@@ -161,6 +165,11 @@ export type JobExecutionResult =
       error: DomainError;
     }
   | { status: "competence_missing"; error: DomainError }
+  | {
+      status: "certificate_refused";
+      gaps: CertificateLayoutGap[];
+      error: DomainError;
+    }
   | { status: "concurrent_update" };
 
 export function executeJob(
@@ -534,6 +543,25 @@ async function runJobExecutionIn(
     };
   }
   const nextResults = officialExecution.results;
+
+  if (isSubmit) {
+    const gaps = certificateResultGapsOfJob(
+      {
+        methodSnapshot: nextMethodSnapshot,
+        data: nextData ?? null,
+        results: nextResults,
+        assetSnapshot: nextAssetSnapshot,
+      },
+      engineCoverageFactorOf(command.engine),
+    ).filter((gap) => gap.gap !== "no_results_table");
+    if (gaps.length > 0) {
+      return {
+        status: "certificate_refused",
+        gaps,
+        error: certificateRefusedError(gaps),
+      };
+    }
+  }
 
   let scopeClassification: Awaited<
     ReturnType<typeof classifyJobScopeCompliance>

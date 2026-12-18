@@ -18,7 +18,7 @@ import React from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { buildCertificateLayoutData } from "./layout-data";
+import { buildCheckedLayoutData } from "./checked-layout-fixture";
 import { recordedExecution } from "./recorded-execution-fixture";
 
 const VERIFICATION_URL = "https://verify.example.com/v/tok-golden";
@@ -168,7 +168,7 @@ function render(
   input: CertificateInput,
   options: { firstIssuance: boolean },
 ): { html: string; header: string } {
-  const layout = buildCertificateLayoutData(input.job, {
+  const layout = buildCheckedLayoutData(input.job, {
     contentRules: certificateContentRulesFor(input.layout.version),
     accreditationRules: certificateAccreditationRulesFor(input.layout.version),
     markRules: certificateMarkRulesFor(input.layout.version),
@@ -189,25 +189,25 @@ function render(
 
 const GOLDEN = {
   inputSha256Layout110:
-    "1b883b053a042fd56cd306a3653bbcb724fc0cc858192962b44ce7394c2e2a68",
+    "edd576ae6de798591f103382f1793e49234133175a30e24d5566f6626b540988",
   inputSha256Layout120:
-    "699eca55d3faf3dcce1e30fe659987f18db784b874849f2ce1db6534d4c2f642",
+    "e520bcc1158234fbcf0f8817a2080af788b6b7525609dbd647c7ec3981061d98",
   inputSha256Layout130:
-    "8a89984604c5e90a5723227ff82304c702b20f3627d589b3a2d0cec81fd63b8f",
+    "71d6dac720b867a26b7b60a02a8421244300b8946ed2aa3621ec1170a8aad704",
   inputSha256Layout140:
-    "533b408b7c33ff87382261ed5d01f06c03af5b98c6316a7501b55c17c5d94cb2",
+    "89791ceebc293a528abfc47cac6f506148a7345e841d528f0ad92d4898b8cfaa",
   inputSha256:
-    "038b57f402dea08d1ff95ea04cc423574c08c160159caa990f1f77117a8dc5e6",
+    "2b11c50ef40d26f146e9c98ea12b35e52d1b1eb5e456fb7dd971b0d8d3819d83",
   accreditedHtml:
-    "6815176c25675ac4def4c6d87e6b8f674af5846e824a2792370a8d70d2c67978",
+    "8ecbca298d3dd4e2234495cdfbebdd22d98e7c13e717a53b672fa44d3a6bc4f9",
   accreditedHeader:
     "5016cff2cb584a49431f57f02d511b0d638fb24d834b34904c408eb23af0e4e5",
   reRenderHtml:
-    "6815176c25675ac4def4c6d87e6b8f674af5846e824a2792370a8d70d2c67978",
+    "8ecbca298d3dd4e2234495cdfbebdd22d98e7c13e717a53b672fa44d3a6bc4f9",
   withheldHtmlLayout120:
-    "848a4d34342104f41fbc42350bb172da3c6c5000c0beb32fd6a962c70da41ea3",
+    "f2c5df649a6d685e8a0977645b53c1c7e1e0e7c2dde3eb26f9fc37b530ecbfc3",
   withheldHtml:
-    "82fc056d1a90f8cf89460148e64db8f27493c5c995d2e30378f33d7f6f9d9d0a",
+    "0477d13e9127efea09e57672c04a51d77bfbe787cfbbcc0a10bb08d607537b81",
   withheldHeader:
     "f6a99c2fa24a69d9c5497a538c04aa1915cc65a03d9e3fee2aec211eb99b3efe",
 };
@@ -367,10 +367,10 @@ describe("an input frozen before the signatory's expiry became a calendar day", 
 
   it("is the stored input, unchanged", () => {
     expect(sha256(bytes)).toBe(
-      "758cdd7f4945a424f1530fded52ec9a71f1a9cee075730df78c8a0bfe3aac031",
+      "f437101a14322564e71ee90dc2caaf679b86c1de46db1afbcf219ca912bf2f9a",
     );
     expect(certificateInputSha256(stored)).toBe(
-      "bb7bfef1ac3cba5cd13fec12155accb9bb2766a0ea690bf3855baaa5405c3a16",
+      "997e48ce528d8cc96b9645ebaefb6f857b57aacdab620e2afe7a6d30aa76439a",
     );
     expect(stored.job.signatory?.title).toBe("Signatária Autorizada — Massa");
   });
@@ -378,12 +378,12 @@ describe("an input frozen before the signatory's expiry became a calendar day", 
   it("renders the same bytes, sealed and re-rendered", () => {
     const sealed = render(stored, { firstIssuance: true });
     expect(sha256(sealed.html)).toBe(
-      "6d5cf9cecce98d7775e4343506ecaad60161642c5a5f9b603803f84c0ab775c0",
+      "feaa5708d070ac888878e21cea9fe8b4f8705fa00c19c5e8127bd787b17ca327",
     );
     expect(sha256(sealed.header)).toBe(GOLDEN.accreditedHeader);
     const again = render(stored, { firstIssuance: false });
     expect(sha256(again.html)).toBe(
-      "6d5cf9cecce98d7775e4343506ecaad60161642c5a5f9b603803f84c0ab775c0",
+      "feaa5708d070ac888878e21cea9fe8b4f8705fa00c19c5e8127bd787b17ca327",
     );
   });
 
@@ -400,3 +400,4 @@ describe("an input frozen before the signatory's expiry became a calendar day", 
     ).toBe(certificateInputSha256(stored));
   });
 });
+

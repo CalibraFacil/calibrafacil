@@ -144,7 +144,7 @@ describe("the method declares which output is which, and the compiler checks it"
         "k",
         row(
           "k",
-          "if_zero(var_rep, 2, student_t_inverse_2t(1 - coverage_probability, var_rep))",
+          "if_zero(var_rep, normal_coverage_factor, student_t_inverse_2t(1 - coverage_probability, var_rep))",
           "coverage_factor",
         ),
       ),
@@ -159,13 +159,127 @@ describe("the method declares which output is which, and the compiler checks it"
       "k",
       row(
         "k",
-        "if_zero(var_rep, 2, student_t_inverse_2t(1 - coverage_probability, veff))",
+        "if_zero(var_rep, normal_coverage_factor, student_t_inverse_2t(1 - coverage_probability, veff))",
         "coverage_factor",
       ),
     );
     expect(
       codes(formulas).filter((code) => code.startsWith("REPORTING_")),
     ).toEqual([]);
+  });
+
+  it("refuses a literal coverage factor in a branch of k when the method states a probability", () => {
+    for (const expression of [
+      "if_zero(var_rep, 2, student_t_inverse_2t(1 - coverage_probability, veff))",
+      "if_zero(var_rep, 2.00, student_t_inverse_2t(1 - coverage_probability, veff))",
+      "max(3, student_t_inverse_2t(1 - coverage_probability, veff))",
+      "2",
+    ]) {
+      expect(
+        codes(replaced("k", row("k", expression, "coverage_factor"))),
+      ).toContain("REPORTING_COVERAGE_FACTOR_LITERAL");
+    }
+  });
+
+  it("binds normal_coverage_factor to the normal quantile of the declared probability", () => {
+    const result = compileMethodDraft(
+      validDraft({
+        inputs: [{ kind: "scalar", key: "x", label: "x", required: true }],
+        formulas: [
+          { key: "z", label: "z", expression: "normal_coverage_factor + 0 * x" },
+        ],
+        coverage: { kind: "probability", probability: "0.95" },
+        acceptanceCriteria: [],
+        previewScenarios: [],
+      }),
+      { engine },
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.method.formulas[0]?.normalForm).toContain(
+      "1.959963984540054235524594430520552",
+    );
+  });
+
+  it("refuses normal_coverage_factor in a method that fixes its factor", () => {
+    const result = compileMethodDraft(
+      validDraft({
+        inputs: [{ kind: "scalar", key: "x", label: "x", required: true }],
+        formulas: [
+          {
+            key: "z",
+            label: "z",
+            expression: "normal_coverage_factor * coverage_factor + 0 * x",
+          },
+        ],
+        coverage: { kind: "factor", factor: "2" },
+        acceptanceCriteria: [],
+        previewScenarios: [],
+      }),
+      { engine },
+    );
+    expect(result.diagnostics.map((item) => item.code)).toContain(
+      "METHOD_NORMAL_COVERAGE_WITHOUT_PROBABILITY",
+    );
+  });
+
+  it("requires the combined standard uncertainty beside U and k", () => {
+    expect(
+      codes(replaced("u_c", row("u_c", "sqrt(var_c)", "auxiliary"))),
+    ).toContain("REPORTING_COMBINED_UNCERTAINTY_MISSING");
+  });
+
+  it("warns where U is not written as k times u_c", () => {
+    const result = compileMethodDraft(
+      draft(replaced("U", row("U", "2 * u_c", "expanded_uncertainty"))),
+      { engine },
+    );
+    expect(
+      result.diagnostics.find(
+        (item) => item.code === "REPORTING_EXPANDED_UNCERTAINTY_NOT_K_TIMES_UC",
+      )?.severity,
+    ).toBe("warning");
+    expect(
+      codes(replaced("U", row("U", "(u_c * k)", "expanded_uncertainty"))),
+    ).not.toContain("REPORTING_EXPANDED_UNCERTAINTY_NOT_K_TIMES_UC");
+  });
+
+  it("refuses U in another unit than the result, and k or ν(eff) with a unit", () => {
+    const withUnit = (formula: MethodFormula, unit: string): MethodFormula => ({
+      ...formula,
+      outputUnit: unit,
+    });
+    const units = (key: string, unit: string) =>
+      BASE.map((formula) =>
+        formula.key === "erro" || formula.key === "U" || formula.key === "u_c"
+          ? withUnit(formula, "g")
+          : formula,
+      ).map((formula) =>
+        formula.key === key ? withUnit(formula, unit) : formula,
+      );
+    expect(codes(units("erro", "g"))).not.toContain(
+      "REPORTING_ROLE_UNIT_MISMATCH",
+    );
+    expect(codes(units("U", "mg"))).toContain("REPORTING_ROLE_UNIT_MISMATCH");
+    expect(codes(units("k", "g"))).toContain("REPORTING_ROLE_UNIT_MISMATCH");
+  });
+
+  it("warns, without refusing, a method whose certificate has no results table", () => {
+    const result = compileMethodDraft(
+      validDraft({
+        inputs: [{ kind: "scalar", key: "x", label: "x", required: true }],
+        formulas: [{ key: "y", label: "y", expression: "2 * x" }],
+        acceptanceCriteria: [],
+        previewScenarios: [],
+      }),
+      { engine },
+    );
+    expect(result.ok).toBe(true);
+    expect(
+      result.diagnostics.find(
+        (item) => item.code === "METHOD_CERTIFICATE_TABLE_MISSING",
+      )?.severity,
+    ).toBe("warning");
   });
 
   it("refuses an expanded uncertainty whose row declares no value", () => {

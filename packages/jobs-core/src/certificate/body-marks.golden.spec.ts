@@ -14,7 +14,7 @@ import React from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { buildCertificateLayoutData } from "./layout-data";
+import { buildCheckedLayoutData } from "./checked-layout-fixture";
 import { recordedExecution } from "./recorded-execution-fixture";
 
 const QR = "data:image/png;base64,R09MREVO";
@@ -152,7 +152,7 @@ function render(
     paper?: PaperSize;
   },
 ) {
-  const layout = buildCertificateLayoutData(certificateJob, {
+  const layout = buildCheckedLayoutData(certificateJob, {
     contentRules: "current",
     accreditationRules: certificateAccreditationRulesFor(options.layoutVersion),
     markRules: certificateMarkRulesFor(options.layoutVersion),
@@ -440,7 +440,7 @@ describe("layout 1.4.0: the marks and legends of each accreditation", () => {
   });
 
   it("a certificate issued without the seal prints no mark at all", () => {
-    const layout = buildCertificateLayoutData(job(COFRAC_LAB), {
+    const layout = buildCheckedLayoutData(job(COFRAC_LAB), {
       contentRules: "current",
       accreditationRules: "scope",
       markRules: "body_marks",

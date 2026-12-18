@@ -42,6 +42,7 @@ import { jobsRouter } from "../routes/jobs";
 import { certificateLanguageRouter } from "../../org/routes/certificate-language";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 import { isRecord } from "@calibra-facil/shared/record";
+import { certifiableMethodSnapshot } from "../../../../test/integration/certifiable-job";
 
 const mocks = vi.hoisted(() => ({
   enqueue: vi.fn(),
@@ -231,19 +232,21 @@ async function seedReviewJob(
       methodVersion: 2,
       accreditedScope: true,
       engineVersion: "1.4.0",
-      dataFields: [],
+      dataFields: certifiableMethodSnapshot().dataFields,
       variableBindings: [],
-      formulas: [],
+      formulas: certifiableMethodSnapshot().formulas,
       measurementModels: [],
       validations: [],
       uncertaintyParams: [],
     },
-    data: { pontos: [{ carga_nominal: "500" }] },
+    data: { pontos: [{ nominal: "500" }] },
     results: {
       erro: ["-0.52"],
+      u_c: ["0.06"],
       u_expandida: ["0.12"],
       fator_k: ["2"],
       __compiledExecution: {
+        coverage: { kind: "factor", factor: "2" },
         engine: {
           engineVersion: "1.4.0",
           contractVersion: "1.0",

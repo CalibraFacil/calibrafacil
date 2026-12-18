@@ -9,6 +9,7 @@ import {
 import { jobNotFound } from "../job-access";
 import type { ApproveJobResult } from "./approve-job";
 import { approvalStandardsRefusalDomainError } from "./standards-judgement";
+import { certificateRefusedError } from "./certificate-refusal";
 
 export function approvalRefusalError(
   result: Exclude<ApproveJobResult, { status: "approved" }>,
@@ -55,6 +56,8 @@ export function approvalRefusalError(
       );
     case "standards_refused":
       return approvalStandardsRefusalDomainError(result.refusal);
+    case "certificate_refused":
+      return certificateRefusedError(result.gaps);
     case "not_authorized_signatory":
       return forbidden(
         "APPROVER_NOT_AUTHORIZED_SIGNATORY",

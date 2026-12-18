@@ -7,7 +7,7 @@ import {
   resolveDisplayUnit,
 } from '@calibra-facil/shared/units'
 import { normalizeMethodValidations } from '@/features/methods/runtime/method-validations'
-import { decisionRuleKindOf } from '@/features/jobs/bench/bench-model'
+import { decisionRuleKindOf } from '@calibra-facil/shared/decision-rule'
 import { type AcceptanceItem, type ReviewJobDetailData } from './types'
 import {
   buildReviewAssetSpecDefinitions,

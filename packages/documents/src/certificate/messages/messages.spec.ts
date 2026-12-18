@@ -113,6 +113,7 @@ describe("certificate catalogs", () => {
       "positionFallback",
       "columnIndication",
       "columnMeasuredValue",
+      "coverageStatementForTable",
     ]);
     const others: CertificateLanguage[] = ["en", "fr-CA", "es", "de", "fr-FR"];
     for (const language of others) {

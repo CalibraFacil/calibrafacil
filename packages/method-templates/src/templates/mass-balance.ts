@@ -19,7 +19,7 @@ function safeCoverageFactorExpression(
   veffKey: string,
   repeatabilityVarianceKey: string,
 ): string {
-  return `if_zero(${repeatabilityVarianceKey}, 2, student_t_inverse_2t(1 - coverage_probability, ${veffKey}))`;
+  return `if_zero(${repeatabilityVarianceKey}, normal_coverage_factor, student_t_inverse_2t(1 - coverage_probability, ${veffKey}))`;
 }
 
 function repeatabilityVarianceExpression(phase: "antes" | "apos"): string {

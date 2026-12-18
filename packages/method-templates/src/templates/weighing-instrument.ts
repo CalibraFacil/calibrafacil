@@ -25,6 +25,13 @@ const ROW_SCOPE = { kind: "table_row", tableKey: "pontos_pesagem" } as const;
 
 const weighingColumns = [
   {
+    key: "carga_nominal",
+    label: "Carga nominal do ponto",
+    type: "number",
+    unit: "g",
+    quantityKind: "other",
+  },
+  {
     key: "m_ref",
     label: "Massa convencional dos padrões (m_ref)",
     type: "number",
@@ -136,6 +143,7 @@ const weighingColumns = [
 const dataFields = [
   {
     key: "pontos_pesagem",
+    pointColumn: "carga_nominal",
     label: "Pontos de calibração de pesagem",
     type: "table",
     required: true,
@@ -282,7 +290,7 @@ const formulas = [
     outputKey: "fator_k",
     label: "Fator de abrangência (k)",
     expression:
-      "if_zero(var_repetibilidade, 2, student_t_inverse_2t(1 - coverage_probability, veff))",
+      "if_zero(var_repetibilidade, normal_coverage_factor, student_t_inverse_2t(1 - coverage_probability, veff))",
     scope: ROW_SCOPE,
     reporting: {
       includeInCertificate: true,
@@ -393,6 +401,7 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
     inputs: {
       pontos_pesagem: [
         {
+          carga_nominal: 100,
           m_ref: 99.9999,
           indicacao: 100.0006,
           incerteza_padrao: 0.00005,
@@ -428,7 +437,7 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
 
 export const weighingInstrumentTemplate: TemplateModule = {
   key: "weighing-instrument",
-  templateVersion: 3,
+  templateVersion: 4,
   discipline: "mass",
   defaultName: METHOD_NAME,
   defaultAccreditedScope: false,
@@ -517,7 +526,8 @@ export const weighingInstrumentTemplate: TemplateModule = {
     workedExample: {
       scenarioKey: "ponto_100g_h1",
       provenance: "cited_guide_table",
-      source: "EURAMET cg-18 Apêndice H1 (100 g)",
+      source:
+        "EURAMET cg-18 v4.0, Apêndice H1/A, opção 1, carga de 99,9999 g; os dígitos que o guia imprime (erro, contribuições, u(E), ν(eff), k e U(E)) e os demais números declarados são conferidos com a referência independente packages/method-templates/reference/independent-reference.py",
       expected: {
         erro: "0.0007",
         u_expandida: "0.001800415952878239",

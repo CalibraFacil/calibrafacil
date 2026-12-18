@@ -20,6 +20,23 @@ import {
   unitKind,
   type QuantityKind,
 } from "./units/registry";
+import {
+  absoluteDecimal,
+  addDecimals,
+  canonicalDecimalText,
+  compareDecimals,
+  decimalOfRational,
+  divideRationals,
+  ENGINE_WORKING_PRECISION,
+  multiplyDecimals,
+  multiplyRationals,
+  rationalOfDecimal,
+  REPORT_ROUNDING,
+  roundToSignificantDigits as roundToSignificantDigitsExact,
+  signOfDecimal,
+  toExactDecimal,
+  type ExactDecimal,
+} from "./decimal";
 
 export type CmcExpressionType = "fixed" | "linear";
 
@@ -83,12 +100,14 @@ export function scopeLineCoversService(
   return methodRootId != null && line.methodRootIds.includes(methodRootId);
 }
 
+type DecimalLike = number | string;
+
 export type ScopeEvaluationPoint = {
-  value: number;
+  value: DecimalLike;
   unit: string;
-  expandedUncertainty: number | null;
+  expandedUncertainty: DecimalLike | null;
   uncertaintyUnit: string;
-  coverageFactor?: number | null;
+  coverageFactor?: DecimalLike | null;
   tableKey?: string | null;
   rowIndex?: number | null;
 };
@@ -144,32 +163,66 @@ export function roundToSignificantDigits(
   return Math.round(value * factor) / factor;
 }
 
-function convertedNumber(
-  value: number,
+function convertedExact(
+  value: ExactDecimal,
   fromUnit: unknown,
   toUnit: unknown,
   mode: ConversionMode,
-): number | null {
-  const converted = convertDecimal(value, fromUnit, toUnit, mode);
-  return converted === null ? null : Number(converted);
+): ExactDecimal | null {
+  return toExactDecimal(
+    convertDecimal(canonicalDecimalText(value), fromUnit, toUnit, mode),
+  );
 }
+
+const TWO: ExactDecimal = { negative: false, coefficient: 2n, exponent: 0 };
+
+const REPORTED_UNCERTAINTY_DIGITS = 2;
 
 function cmcAtPoint(
   line: AccreditedScopeLineLike,
-  valueInRangeUnit: number,
-): number {
-  if (line.cmcType === "linear") {
-    return line.cmcA + (line.cmcB ?? 0) * Math.abs(valueInRangeUnit);
-  }
-  return line.cmcA;
+  valueInRangeUnit: ExactDecimal,
+): ExactDecimal | null {
+  const a = toExactDecimal(line.cmcA);
+  if (a === null) return null;
+  if (line.cmcType !== "linear") return a;
+  const b = toExactDecimal(line.cmcB ?? 0);
+  if (b === null) return null;
+  return addDecimals(a, multiplyDecimals(b, absoluteDecimal(valueInRangeUnit)));
 }
 
-const REL_EPSILON = 1e-9;
+function positiveOr(value: DecimalLike | null | undefined): ExactDecimal | null {
+  const exact = toExactDecimal(value);
+  return exact !== null && signOfDecimal(exact) > 0 ? exact : null;
+}
 
-function withinRange(value: number, min: number, max: number): boolean {
-  const span = Math.max(Math.abs(min), Math.abs(max), 1);
-  const eps = span * REL_EPSILON;
-  return value >= min - eps && value <= max + eps;
+function withinRange(
+  value: ExactDecimal,
+  min: ExactDecimal,
+  max: ExactDecimal,
+): boolean {
+  return compareDecimals(value, min) >= 0 && compareDecimals(value, max) <= 0;
+}
+
+function atCoverageFactorTwo(
+  uncertainty: ExactDecimal,
+  coverageFactor: ExactDecimal,
+): ExactDecimal {
+  const atTwo = decimalOfRational(
+    divideRationals(
+      multiplyRationals(rationalOfDecimal(uncertainty), rationalOfDecimal(TWO)),
+      rationalOfDecimal(coverageFactor),
+    ),
+    ENGINE_WORKING_PRECISION,
+  );
+  return roundToSignificantDigitsExact(
+    atTwo,
+    REPORTED_UNCERTAINTY_DIGITS,
+    REPORT_ROUNDING,
+  );
+}
+
+function numberOf(value: ExactDecimal): number {
+  return Number(canonicalDecimalText(value));
 }
 
 function pointLocation(point: ScopeEvaluationPoint): {
@@ -213,26 +266,29 @@ export function evaluateScopeComplianceWithLines(input: ScopeComplianceInput): {
 
   for (const point of input.points) {
     const pointKind = unitKind(point.unit);
+    const pointValue = toExactDecimal(point.value);
+    const pointNumber = Number(point.value);
 
     const matching = activeLines.flatMap((line) => {
       if (pointKind === null || line.quantityKind !== pointKind) return [];
-      const valueInRangeUnit = convertedNumber(
-        point.value,
+      if (pointValue === null) return [];
+      const valueInRangeUnit = convertedExact(
+        pointValue,
         point.unit,
         line.rangeUnit,
         "absolute",
       );
-      if (valueInRangeUnit == null) return [];
-      if (!withinRange(valueInRangeUnit, line.rangeMin, line.rangeMax)) {
-        return [];
-      }
+      const min = toExactDecimal(line.rangeMin);
+      const max = toExactDecimal(line.rangeMax);
+      if (valueInRangeUnit === null || min === null || max === null) return [];
+      if (!withinRange(valueInRangeUnit, min, max)) return [];
       return [{ line, valueInRangeUnit }];
     });
 
     if (matching.length === 0) {
       findings.push({
         kind: "out_of_scope",
-        pointValue: point.value,
+        pointValue: pointNumber,
         pointUnit: point.unit,
         reportedU: null,
         cmcValue: null,
@@ -244,10 +300,13 @@ export function evaluateScopeComplianceWithLines(input: ScopeComplianceInput): {
       continue;
     }
 
-    if (point.expandedUncertainty === null) {
+    const reportedExpandedUncertainty = toExactDecimal(
+      point.expandedUncertainty,
+    );
+    if (reportedExpandedUncertainty === null) {
       findings.push({
         kind: "not_evaluated",
-        pointValue: point.value,
+        pointValue: pointNumber,
         pointUnit: point.unit,
         reportedU: null,
         cmcValue: null,
@@ -258,40 +317,46 @@ export function evaluateScopeComplianceWithLines(input: ScopeComplianceInput): {
       });
       continue;
     }
-    const reportedExpandedUncertainty = point.expandedUncertainty;
 
     let best: {
       line: AccreditedScopeLineLike;
-      cmc: number;
-      reportedU: number;
+      cmcTimesLineFactor: ExactDecimal;
+      lineFactor: ExactDecimal;
+      reportedU: ExactDecimal;
     } | null = null;
     let passed = false;
 
     for (const { line, valueInRangeUnit } of matching) {
-      const lineK =
-        line.coverageFactor != null &&
-        Number.isFinite(line.coverageFactor) &&
-        line.coverageFactor > 0
-          ? line.coverageFactor
-          : 2;
-      const cmc = (cmcAtPoint(line, valueInRangeUnit) / lineK) * 2;
-      const uInCmcUnit = convertedNumber(
+      const lineFactor = positiveOr(line.coverageFactor) ?? TWO;
+      const cmcAtLine = cmcAtPoint(line, valueInRangeUnit);
+      const uInCmcUnit = convertedExact(
         reportedExpandedUncertainty,
         point.uncertaintyUnit,
         line.cmcUnit,
         "delta",
       );
-      if (uInCmcUnit == null) continue;
-
-      const k = point.coverageFactor ?? 2;
-      const uAtK2 =
-        Number.isFinite(k) && k > 0 ? (uInCmcUnit / k) * 2 : uInCmcUnit;
-      const reportedU = roundToSignificantDigits(uAtK2, 2);
-
-      if (best === null || cmc < best.cmc) {
-        best = { line, cmc, reportedU };
+      if (uInCmcUnit === null || cmcAtLine === null) {
+        continue;
       }
-      if (reportedU >= cmc - Math.abs(cmc) * REL_EPSILON) {
+      const pointFactor = positiveOr(point.coverageFactor) ?? TWO;
+      const reportedU = atCoverageFactorTwo(uInCmcUnit, pointFactor);
+      const cmcTimesLineFactor = multiplyDecimals(cmcAtLine, TWO);
+      const candidate = { line, cmcTimesLineFactor, lineFactor, reportedU };
+      if (
+        best === null ||
+        compareDecimals(
+          multiplyDecimals(cmcTimesLineFactor, best.lineFactor),
+          multiplyDecimals(best.cmcTimesLineFactor, lineFactor),
+        ) < 0
+      ) {
+        best = candidate;
+      }
+      if (
+        compareDecimals(
+          multiplyDecimals(reportedU, lineFactor),
+          cmcTimesLineFactor,
+        ) >= 0
+      ) {
         passed = true;
         if (line.id != null) matchedScopeLineIds.add(line.id);
         break;
@@ -301,7 +366,7 @@ export function evaluateScopeComplianceWithLines(input: ScopeComplianceInput): {
     if (best === null) {
       findings.push({
         kind: "not_evaluated",
-        pointValue: point.value,
+        pointValue: pointNumber,
         pointUnit: point.unit,
         reportedU: null,
         cmcValue: null,
@@ -315,15 +380,24 @@ export function evaluateScopeComplianceWithLines(input: ScopeComplianceInput): {
 
     pointsEvaluated += 1;
     if (!passed) {
+      const cmc = decimalOfRational(
+        divideRationals(
+          rationalOfDecimal(best.cmcTimesLineFactor),
+          rationalOfDecimal(best.lineFactor),
+        ),
+        { significantDigits: 12, rule: "half-even" },
+      );
+      const reportedU = numberOf(best.reportedU);
+      const cmcValue = numberOf(cmc);
       findings.push({
         kind: "u_below_cmc",
-        pointValue: point.value,
+        pointValue: pointNumber,
         pointUnit: point.unit,
-        reportedU: best.reportedU,
-        cmcValue: best.cmc,
+        reportedU,
+        cmcValue,
         cmcUnit: best.line.cmcUnit,
         scopeLineId: best.line.id ?? null,
-        message: `Incerteza reportada (${best.reportedU} ${best.line.cmcUnit}, k=2) menor que a CMC acreditada (${best.cmc} ${best.line.cmcUnit}) no ponto ${point.value} ${point.unit}: fora do escopo da acreditação.`,
+        message: `Incerteza reportada (${reportedU} ${best.line.cmcUnit}, k=2) menor que a CMC acreditada (${cmcValue} ${best.line.cmcUnit}) no ponto ${point.value} ${point.unit}: fora do escopo da acreditação.`,
         ...pointLocation(point),
       });
     }
@@ -438,11 +512,12 @@ export function extractScopeEvaluationPoints(input: {
   return points;
 }
 
-function numberAt(values: ReadonlyArray<string | null>, index: number) {
+function decimalAt(values: ReadonlyArray<string | null>, index: number) {
   const value = values[index];
-  return value === undefined || value === null
-    ? null
-    : parseNumericValue(value);
+  if (value === undefined || value === null) return null;
+  const exact =
+    toExactDecimal(value) ?? toExactDecimal(parseNumericValue(value));
+  return exact === null ? null : canonicalDecimalText(exact);
 }
 
 function extractPointsForTable(params: {
@@ -487,14 +562,16 @@ function extractPointsForTable(params: {
     const row = rows[i];
     if (typeof row !== "object" || row === null) continue;
     const record: Record<string, unknown> = { ...row };
-    const value = parseNumericValue(record[pointColumnKey]);
-    if (value == null) continue;
+    const written = record[pointColumnKey];
+    const exact =
+      toExactDecimal(written) ?? toExactDecimal(parseNumericValue(written));
+    if (exact === null) continue;
     points.push({
-      value,
+      value: canonicalDecimalText(exact),
       unit: pointUnit,
-      expandedUncertainty: numberAt(uValues, i),
+      expandedUncertainty: decimalAt(uValues, i),
       uncertaintyUnit,
-      coverageFactor: numberAt(kValues, i),
+      coverageFactor: decimalAt(kValues, i),
       tableKey,
       rowIndex: i,
     });

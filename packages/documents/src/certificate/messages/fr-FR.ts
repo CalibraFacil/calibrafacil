@@ -109,6 +109,7 @@ export const frFR: CertificateMessages = {
     "L’incertitude de mesure déclarée est l’incertitude élargie, obtenue en multipliant l’incertitude-type composée par le facteur d’élargissement k = {k}.",
   coverageFactorPerPoint:
     "L’incertitude de mesure déclarée est l’incertitude élargie, obtenue en multipliant l’incertitude-type composée par le facteur d’élargissement k, indiqué pour chaque point dans le tableau des résultats.",
+  coverageStatementForTable: "{table} : {statement}",
 
   sectionMethodDeviations: "Écarts par rapport à la méthode",
   sectionConformity: "Déclaration de conformité",

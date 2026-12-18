@@ -434,7 +434,7 @@ export function compileMethodDraft(
   validateNamespace(context);
   diagnostics.push(...validateCoverage(draft, context.namespace));
   diagnostics.push(...validateReportingRoles(draft));
-  const coverage = coverageBindings(draft.coverage);
+  const coverage = coverageBindings(draft, engine);
 
   const formulaJobs = draft.formulas.map((formula) =>
     prepareExpression(

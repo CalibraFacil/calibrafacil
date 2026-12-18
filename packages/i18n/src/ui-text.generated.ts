@@ -15,6 +15,7 @@ export const UI_TEXT_MESSAGES = [
   msg`A chave de acesso deve ter 44 dígitos`,
   msg`A classificação tributária começa pelos 3 dígitos da situação tributária`,
   msg`A classificação tributária tem 6 dígitos (ex.: 000001)`,
+  msg`A coluna que identifica o ponto precisa ser uma coluna da tabela`,
   msg`A comunicar`,
   msg`A data de execução não pode estar no futuro`,
   msg`A emissão foi confirmada fora do escopo da acreditação, com justificativa.`,

@@ -813,9 +813,17 @@ export function CalibrationCertificateHtml({
           title={t.tx("sectionUncertainty", "inline")}
           keepTogether
         >
-          <p className="prose">
-            {t.both(data.uncertaintyStatement, second?.uncertaintyStatement)}
-          </p>
+          {data.uncertaintyStatements && data.uncertaintyStatements.length > 1 ? (
+            data.uncertaintyStatements.map((statement, index) => (
+              <p className="prose" key={statement}>
+                {t.both(statement, second?.uncertaintyStatements?.[index])}
+              </p>
+            ))
+          ) : (
+            <p className="prose">
+              {t.both(data.uncertaintyStatement, second?.uncertaintyStatement)}
+            </p>
+          )}
         </Section>
 
         {data.methodDeviations ? (

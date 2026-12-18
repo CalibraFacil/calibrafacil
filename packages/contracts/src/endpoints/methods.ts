@@ -134,7 +134,7 @@ const methodGovernanceSchema = z.object({
   workedExample: z
     .object({
       scenarioKey: z.string(),
-      provenance: z.enum(["cited_guide_table", "engine_characterization"]),
+      provenance: z.enum(["cited_guide_table", "independent_reference"]),
       source: z.string(),
       expected: z.record(z.string(), z.string()),
     })

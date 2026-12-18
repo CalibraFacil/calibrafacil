@@ -1,11 +1,17 @@
 import { t } from '@lingui/core/macro'
 
-import type {
-  CertificateLayoutGap,
-  CertificateRequiredRole,
-  CertificateRenderFailure,
-  SigningFailureCause,
+import {
+  certificateLayoutGapSchema,
+  type CertificateLayoutGap,
+  type CertificateRequiredRole,
+  type CertificateRenderFailure,
+  type SigningFailureCause,
 } from '@calibra-facil/contracts/certificate-render-failure'
+import {
+  formatCoveragePercent,
+  formatDecimalValue,
+  formatStatedDegreesOfFreedom,
+} from '@calibra-facil/shared/decimal'
 import { formatCalendarDate, formatList } from '@calibra-facil/shared/format'
 
 const TRY_AGAIN = () =>
@@ -17,11 +23,33 @@ function certificateRoleText(role: CertificateRequiredRole): string {
       return t`o valor do resultado (erro, valor medido ou indicação média)`
     case 'expanded_uncertainty':
       return t`a incerteza expandida U`
+    case 'combined_standard_uncertainty':
+      return t`a incerteza-padrão combinada u_c`
     case 'coverage_factor':
       return t`o fator de abrangência k`
     case 'effective_degrees_of_freedom':
       return t`os graus de liberdade efetivos ν_eff`
   }
+}
+
+function resultRowText(gap: {
+  tableKey: string
+  phase: 'before' | 'after' | null
+  row: number
+}): string {
+  const table = gap.tableKey
+  const point = gap.row + 1
+  if (gap.phase === 'before') {
+    return t`ponto ${point} da tabela ${table}, antes do ajuste`
+  }
+  if (gap.phase === 'after') {
+    return t`ponto ${point} da tabela ${table}, após o ajuste`
+  }
+  return t`ponto ${point} da tabela ${table}`
+}
+
+function decimalText(value: string): string {
+  return formatDecimalValue(value, { maxFractionDigits: 10 })
 }
 
 function layoutGapText(gap: CertificateLayoutGap): string {
@@ -54,6 +82,30 @@ function layoutGapText(gap: CertificateLayoutGap): string {
       const table = gap.tableKey
       const point = gap.row + 1
       return t`O cálculo não registrou ${role} para o ponto ${point} da tabela ${table}. Complete as leituras desse ponto e reexecute a calibração.`
+    }
+    case 'coverage_unchecked':
+      return t`O fator de abrangência e os graus de liberdade não foram conferidos na aprovação. Devolva a calibração e aprove-a de novo.`
+    case 'expanded_uncertainty_not_k_times_uc': {
+      const where = resultRowText(gap)
+      const expanded = decimalText(gap.expandedUncertainty)
+      const product = decimalText(gap.coverageFactorTimesCombined)
+      return t`No ${where}, a incerteza expandida U = ${expanded} não é o fator de abrangência k vezes a incerteza-padrão combinada u_c (k·u_c = ${product}). No método, escreva a fórmula de U como a fórmula de k vezes a de u_c, publique-o e reexecute a calibração.`
+    }
+    case 'coverage_factor_not_declared': {
+      const where = resultRowText(gap)
+      const factor = decimalText(gap.coverageFactor)
+      const declared = decimalText(gap.declaredFactor)
+      return t`No ${where}, o fator de abrangência calculado (k = ${factor}) não é o fator fixo declarado no método (k = ${declared}). Use coverage_factor na fórmula de k, publique o método e reexecute a calibração.`
+    }
+    case 'coverage_factor_not_of_probability': {
+      const where = resultRowText(gap)
+      const factor = decimalText(gap.coverageFactor)
+      const expected = gap.expectedCoverageFactor
+        ? decimalText(gap.expectedCoverageFactor)
+        : '—'
+      const percent = formatCoveragePercent(gap.probability) ?? gap.probability
+      const dof = formatStatedDegreesOfFreedom(gap.effectiveDegreesOfFreedom)
+      return t`No ${where}, o certificado diria que k = ${factor} corresponde a ${percent} % com ν(eff) = ${dof}, mas o fator dessa probabilidade com esses graus de liberdade é ${expected}. Calcule k com student_t_inverse_2t(1 - coverage_probability, ν) e, onde ν não é finito, com normal_coverage_factor; publique o método e reexecute a calibração.`
     }
   }
 }
@@ -141,4 +193,23 @@ export function renderFailureText(failure: CertificateRenderFailure): string {
     case 'unexpected':
       return `${t`O PDF não foi gerado por um erro inesperado.`} ${TRY_AGAIN()}`
   }
+}
+
+const refusalGapsSchema = certificateLayoutGapSchema.array()
+
+export function certificateRefusalText(error: unknown): string | null {
+  if (typeof error !== 'object' || error === null) return null
+  const payload = Reflect.get(error, 'payload')
+  if (typeof payload !== 'object' || payload === null) return null
+  if (Reflect.get(payload, 'code') !== 'certificate_refused') return null
+  const details = Reflect.get(payload, 'details')
+  const gaps = refusalGapsSchema.safeParse(
+    typeof details === 'object' && details !== null
+      ? Reflect.get(details, 'gaps')
+      : null,
+  )
+  return [
+    t`O certificado não poderia declarar estes resultados com verdade, por isso a calibração não avançou.`,
+    ...(gaps.success ? gaps.data.map(layoutGapText) : []),
+  ].join(' ')
 }

@@ -6,16 +6,21 @@ import {
 } from "../format";
 import {
   absoluteDecimal,
+  canonicalDecimalText,
+  compareDecimals,
   fixedDecimalText,
   fractionDigitsOf,
   isZeroDecimal,
   leadingDigitExponent,
+  multiplyDecimals,
   normalizedDecimal,
   plainDecimalText,
   roundToExponent,
   roundToFractionDigits,
   roundToSignificantDigits,
+  sameDecimalValue,
   shiftDecimal,
+  subtractDecimals,
   toExactDecimal,
   truncateToInteger,
   type ExactDecimal,
@@ -257,27 +262,316 @@ export function formatCombinedUncertainty(
   return written(rounded, Math.max(0, -exponent));
 }
 
+export const COVERAGE_FACTOR_REPORT_DECIMALS = 2;
+
+export function reportedCoverageFactorText(
+  coverageFactor: unknown,
+): string | null {
+  const exact = readReportValue(coverageFactor);
+  return exact === null
+    ? null
+    : fixedDecimalText(exact, COVERAGE_FACTOR_REPORT_DECIMALS, REPORT_ROUNDING);
+}
+
 export function formatCoverageFactor(coverageFactor: unknown): string | null {
-  return formatAtDecimalPlaces(coverageFactor, 2);
+  const text = reportedCoverageFactorText(coverageFactor);
+  return text === null ? null : localizeDecimalText(text);
+}
+
+export const INFINITE_DEGREES_OF_FREEDOM_SYMBOL = "∞";
+
+export const ABOVE_CAP_DEGREES_OF_FREEDOM_TEXT = `>${REPORTED_DEGREES_OF_FREEDOM_CAP}`;
+
+const MAX_REPORTED_DEGREES_OF_FREEDOM_DECIMALS = 4;
+
+type DegreesOfFreedomReading =
+  | { kind: "infinite" }
+  | { kind: "finite"; value: ExactDecimal };
+
+function readDegreesOfFreedom(value: unknown): DegreesOfFreedomReading | null {
+  if (
+    (typeof value === "string" &&
+      INFINITE_DEGREES_OF_FREEDOM_TEXT.test(value.trim())) ||
+    value === Number.POSITIVE_INFINITY
+  ) {
+    return { kind: "infinite" };
+  }
+  const exact = readReportValue(value);
+  if (exact === null || exact.negative || isZeroDecimal(exact)) return null;
+  if (truncateToInteger(exact) >= INFINITE_REPORTED_DEGREES_OF_FREEDOM) {
+    return { kind: "infinite" };
+  }
+  return { kind: "finite", value: exact };
+}
+
+function isAboveReportedCap(value: ExactDecimal): boolean {
+  const whole = truncateToInteger(value);
+  const cap = BigInt(REPORTED_DEGREES_OF_FREEDOM_CAP);
+  return whole > cap || (whole === cap && value.exponent < 0);
 }
 
 export function formatEffectiveDegreesOfFreedom(value: unknown): string | null {
-  if (
-    typeof value === "string" &&
-    INFINITE_DEGREES_OF_FREEDOM_TEXT.test(value.trim())
+  const reading = readDegreesOfFreedom(value);
+  if (reading === null) return null;
+  if (reading.kind === "infinite") return INFINITE_DEGREES_OF_FREEDOM_SYMBOL;
+  if (isAboveReportedCap(reading.value)) {
+    return ABOVE_CAP_DEGREES_OF_FREEDOM_TEXT;
+  }
+  return truncateToInteger(reading.value).toString();
+}
+
+export function formatStatedDegreesOfFreedom(stated: string): string {
+  return stated === INFINITE_DEGREES_OF_FREEDOM_SYMBOL ||
+    stated === ABOVE_CAP_DEGREES_OF_FREEDOM_TEXT
+    ? stated
+    : localizeDecimalText(stated);
+}
+
+export const COVERAGE_RELATION_RELATIVE_TOLERANCE_EXPONENT = -12;
+
+export const INFINITE_DEGREES_OF_FREEDOM_ARGUMENT = "Infinity";
+
+export type CoverageFactorOf = (
+  probability: string,
+  degreesOfFreedom: string,
+) => string | null;
+
+export type CoverageFacts = {
+  coverage:
+    | { kind: "probability"; probability: string }
+    | { kind: "factor"; factor: string | null };
+  coverageFactor: unknown;
+  combinedStandardUncertainty: unknown;
+  expandedUncertainty: unknown;
+  effectiveDegreesOfFreedom: unknown;
+};
+
+export type StatedCoverage = {
+  coverageFactor: string;
+  effectiveDegreesOfFreedom: string | null;
+};
+
+export type CoverageFactRole =
+  | "coverage_factor"
+  | "combined_standard_uncertainty"
+  | "expanded_uncertainty"
+  | "effective_degrees_of_freedom";
+
+export type CoverageRelationFailure =
+  | { relation: "uncomputed"; role: CoverageFactRole }
+  | {
+      relation: "expanded_uncertainty";
+      expandedUncertainty: string;
+      coverageFactorTimesCombined: string;
+    }
+  | {
+      relation: "declared_factor";
+      coverageFactor: string;
+      declaredFactor: string;
+    }
+  | {
+      relation: "coverage_factor";
+      coverageFactor: string;
+      expectedCoverageFactor: string;
+      probability: string;
+      effectiveDegreesOfFreedom: string;
+    };
+
+export type StatedCoverageResult =
+  | { ok: true; stated: StatedCoverage }
+  | { ok: false; failure: CoverageRelationFailure };
+
+function failed(failure: CoverageRelationFailure): StatedCoverageResult {
+  return { ok: false, failure };
+}
+
+function withinRelationTolerance(
+  stated: ExactDecimal,
+  computed: ExactDecimal,
+): boolean {
+  const difference = absoluteDecimal(subtractDecimals(stated, computed));
+  const bound = shiftDecimal(
+    absoluteDecimal(computed),
+    COVERAGE_RELATION_RELATIVE_TOLERANCE_EXPONENT,
+  );
+  return compareDecimals(difference, bound) <= 0;
+}
+
+function roundedFactorAt(
+  coverageFactorOf: CoverageFactorOf,
+  probability: string,
+  degreesOfFreedom: string,
+): string | null {
+  let factor: string | null;
+  try {
+    factor = coverageFactorOf(probability, degreesOfFreedom);
+  } catch {
+    return null;
+  }
+  return factor === null ? null : reportedCoverageFactorText(factor);
+}
+
+function truncatedDegreesOfFreedom(
+  value: ExactDecimal,
+  decimals: number,
+): ExactDecimal {
+  return roundToFractionDigits(value, decimals, "toward-zero");
+}
+
+function statedDegreesOfFreedom(
+  reading: DegreesOfFreedomReading,
+  stated: string,
+  probability: string,
+  coverageFactorOf: CoverageFactorOf,
+):
+  | { ok: true; text: string }
+  | { ok: false; expected: string | null; text: string } {
+  if (reading.kind === "infinite") {
+    const expected = roundedFactorAt(
+      coverageFactorOf,
+      probability,
+      INFINITE_DEGREES_OF_FREEDOM_ARGUMENT,
+    );
+    return expected === stated
+      ? { ok: true, text: INFINITE_DEGREES_OF_FREEDOM_SYMBOL }
+      : { ok: false, expected, text: INFINITE_DEGREES_OF_FREEDOM_SYMBOL };
+  }
+  if (isAboveReportedCap(reading.value)) {
+    const normal = roundedFactorAt(
+      coverageFactorOf,
+      probability,
+      INFINITE_DEGREES_OF_FREEDOM_ARGUMENT,
+    );
+    const atCap = roundedFactorAt(
+      coverageFactorOf,
+      probability,
+      String(REPORTED_DEGREES_OF_FREEDOM_CAP),
+    );
+    const text = ABOVE_CAP_DEGREES_OF_FREEDOM_TEXT;
+    if (normal === null || atCap === null) {
+      return { ok: false, expected: null, text };
+    }
+    const k = readReportValue(stated);
+    const low = readReportValue(normal);
+    const high = readReportValue(atCap);
+    if (k === null || low === null || high === null) {
+      return { ok: false, expected: null, text };
+    }
+    if (compareDecimals(k, low) >= 0 && compareDecimals(k, high) <= 0) {
+      return { ok: true, text };
+    }
+    return {
+      ok: false,
+      expected: compareDecimals(k, low) < 0 ? normal : atCap,
+      text,
+    };
+  }
+  const whole = truncatedDegreesOfFreedom(reading.value, 0);
+  const wholeText = plainDecimalText(whole);
+  let firstExpected: string | null = null;
+  let previous: ExactDecimal | null = null;
+  for (
+    let decimals = 0;
+    decimals <= MAX_REPORTED_DEGREES_OF_FREEDOM_DECIMALS;
+    decimals += 1
   ) {
-    return "∞";
+    const candidate = truncatedDegreesOfFreedom(reading.value, decimals);
+    if (previous !== null && sameDecimalValue(candidate, previous)) continue;
+    previous = candidate;
+    if (isZeroDecimal(candidate)) continue;
+    const text = fixedDecimalText(candidate, decimals, "toward-zero");
+    const expected = roundedFactorAt(coverageFactorOf, probability, text);
+    if (firstExpected === null) firstExpected = expected;
+    if (expected === stated) return { ok: true, text };
   }
-  if (value === Number.POSITIVE_INFINITY) return "∞";
-  const exact = readReportValue(value);
-  if (exact === null || exact.negative || isZeroDecimal(exact)) return null;
-  const whole = truncateToInteger(exact);
-  if (whole >= INFINITE_REPORTED_DEGREES_OF_FREEDOM) return "∞";
-  const cap = BigInt(REPORTED_DEGREES_OF_FREEDOM_CAP);
-  if (whole > cap || (whole === cap && exact.exponent < 0)) {
-    return `>${REPORTED_DEGREES_OF_FREEDOM_CAP}`;
+  return { ok: false, expected: firstExpected, text: wholeText };
+}
+
+export function checkStatedCoverage(
+  facts: CoverageFacts,
+  coverageFactorOf: CoverageFactorOf,
+): StatedCoverageResult {
+  const declared =
+    facts.coverage.kind === "factor" && facts.coverage.factor !== null
+      ? readReportValue(facts.coverage.factor)
+      : null;
+  const recordedFactor = readReportValue(facts.coverageFactor);
+  const factor =
+    recordedFactor ?? (facts.coverage.kind === "factor" ? declared : null);
+  if (factor === null) {
+    return failed({ relation: "uncomputed", role: "coverage_factor" });
   }
-  return whole.toString();
+  const combined = readReportValue(facts.combinedStandardUncertainty);
+  if (combined === null) {
+    return failed({
+      relation: "uncomputed",
+      role: "combined_standard_uncertainty",
+    });
+  }
+  const expanded = readReportValue(facts.expandedUncertainty);
+  if (expanded === null) {
+    return failed({ relation: "uncomputed", role: "expanded_uncertainty" });
+  }
+  const product = multiplyDecimals(factor, combined);
+  if (!withinRelationTolerance(expanded, product)) {
+    return failed({
+      relation: "expanded_uncertainty",
+      expandedUncertainty: canonicalDecimalText(expanded),
+      coverageFactorTimesCombined: canonicalDecimalText(product),
+    });
+  }
+  const stated = fixedDecimalText(
+    factor,
+    COVERAGE_FACTOR_REPORT_DECIMALS,
+    REPORT_ROUNDING,
+  );
+
+  if (facts.coverage.kind === "factor") {
+    if (declared !== null && !sameDecimalValue(factor, declared)) {
+      return failed({
+        relation: "declared_factor",
+        coverageFactor: canonicalDecimalText(factor),
+        declaredFactor: canonicalDecimalText(declared),
+      });
+    }
+    return {
+      ok: true,
+      stated: {
+        coverageFactor: stated,
+        effectiveDegreesOfFreedom: formatEffectiveDegreesOfFreedom(
+          facts.effectiveDegreesOfFreedom,
+        ),
+      },
+    };
+  }
+
+  const reading = readDegreesOfFreedom(facts.effectiveDegreesOfFreedom);
+  if (reading === null) {
+    return failed({
+      relation: "uncomputed",
+      role: "effective_degrees_of_freedom",
+    });
+  }
+  const probability = facts.coverage.probability;
+  const dof = statedDegreesOfFreedom(
+    reading,
+    stated,
+    probability,
+    coverageFactorOf,
+  );
+  if (!dof.ok) {
+    return failed({
+      relation: "coverage_factor",
+      coverageFactor: stated,
+      expectedCoverageFactor: dof.expected ?? "",
+      probability,
+      effectiveDegreesOfFreedom: dof.text,
+    });
+  }
+  return {
+    ok: true,
+    stated: { coverageFactor: stated, effectiveDegreesOfFreedom: dof.text },
+  };
 }
 
 export function isProbabilityText(value: unknown): value is string {

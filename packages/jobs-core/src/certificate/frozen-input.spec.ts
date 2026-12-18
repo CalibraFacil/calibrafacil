@@ -6,7 +6,7 @@ import {
   type CertificateJobData,
 } from "@calibra-facil/certificate-data";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildCertificateLayoutData } from "./layout-data";
+import { buildCheckedLayoutData } from "./checked-layout-fixture";
 import { loadCertificateRenderSource, type RowQuery } from "./frozen-input";
 import { recordedExecution } from "./recorded-execution-fixture";
 
@@ -119,7 +119,7 @@ function frozen(): CertificateInput {
 }
 
 function layoutFromFrozen(input: CertificateInput) {
-  const result = buildCertificateLayoutData(input.job, {
+  const result = buildCheckedLayoutData(input.job, {
     qrCodeDataUrl: null,
     accredited: input.seal.accredited,
     verificationUrl: input.verificationUrl,
@@ -145,7 +145,7 @@ describe("REQ-CIN-4: the data handed to the template depends on the frozen input
   it("REQ-CIN-4 the live path does not have that property (the vigência is evaluated at render time): it is the legacy behaviour the frozen seal replaces", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2031-06-01T12:00:00.000Z"));
-    const legacy = buildCertificateLayoutData(job(), { qrCodeDataUrl: null });
+    const legacy = buildCheckedLayoutData(job(), { qrCodeDataUrl: null });
     expect(legacy.ok && legacy.data.accredited).toBe(false);
   });
 

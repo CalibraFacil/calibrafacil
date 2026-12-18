@@ -87,6 +87,7 @@ const voltageColumns = [
 const dataFields = [
   {
     key: "pontos_tensao",
+    pointColumn: "valor_referencia",
     label: "Pontos de calibração de tensão DC",
     type: "table",
     required: true,
@@ -427,8 +428,9 @@ const governance: MetrologyGovernance = {
   ],
   workedExample: {
     scenarioKey: "ponto_10V",
-    provenance: "engine_characterization",
-    source: "Motor de cálculo 1.0 (decimal exato)",
+    provenance: "independent_reference",
+    source:
+      "Recalculado de forma independente: packages/method-templates/reference/independent-reference.py (frações exatas e mpmath, sem código do produto) a partir das fórmulas e das entradas do exemplo; o teste confere cada número declarado com ele",
     expected: {
       erro: "0.002",
       u_combinada: "0.0025819888974716113",
@@ -440,7 +442,7 @@ const governance: MetrologyGovernance = {
 
 export const electricalIndicationTemplate: TemplateModule = {
   key: "electrical-indication",
-  templateVersion: 3,
+  templateVersion: 4,
   discipline: "voltage",
   defaultName: METHOD_NAME,
   defaultAccreditedScope: false,

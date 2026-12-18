@@ -408,20 +408,20 @@ describe("extractScopeEvaluationPoints", () => {
     });
     expect(points).toEqual([
       {
-        value: 100,
+        value: "100",
         unit: "g",
-        expandedUncertainty: 0.02,
+        expandedUncertainty: "0.02",
         uncertaintyUnit: "g",
-        coverageFactor: 2.0,
+        coverageFactor: "2",
         tableKey: "pontos_indicacao",
         rowIndex: 0,
       },
       {
-        value: 200,
+        value: "200",
         unit: "g",
-        expandedUncertainty: 0.03,
+        expandedUncertainty: "0.03",
         uncertaintyUnit: "g",
-        coverageFactor: 2.65,
+        coverageFactor: "2.65",
         tableKey: "pontos_indicacao",
         rowIndex: 1,
       },
@@ -438,8 +438,8 @@ describe("extractScopeEvaluationPoints", () => {
       method: { formulas },
       dataFields,
     });
-    expect(points.map((p) => p.expandedUncertainty)).toEqual([0.05, 0.06]);
-    expect(points.map((p) => p.coverageFactor)).toEqual([2.1, 2.2]);
+    expect(points.map((p) => p.expandedUncertainty)).toEqual(["0.05", "0.06"]);
+    expect(points.map((p) => p.coverageFactor)).toEqual(["2.1", "2.2"]);
   });
 
   it("finds no point when no output declares the expanded uncertainty, whatever its key", () => {
@@ -469,9 +469,9 @@ describe("extractScopeEvaluationPoints", () => {
     });
     expect(points).toEqual([
       {
-        value: 100.5,
+        value: "100.5",
         unit: "g",
-        expandedUncertainty: 0.02,
+        expandedUncertainty: "0.02",
         uncertaintyUnit: "g",
         coverageFactor: null,
         tableKey: "pontos_indicacao",
@@ -578,9 +578,9 @@ describe("extractScopeEvaluationPoints — stored-canonical unit labeling", () =
     });
     expect(points).toEqual([
       {
-        value: 200000,
+        value: "200000",
         unit: "g",
-        expandedUncertainty: 2,
+        expandedUncertainty: "2",
         uncertaintyUnit: "g",
         coverageFactor: null,
         tableKey: "pontos_indicacao",
@@ -657,9 +657,9 @@ describe("extractScopeEvaluationPoints — sparse result series stay row-aligned
       ],
     });
     expect(points).toHaveLength(3);
-    expect(points[0]).toMatchObject({ value: 100, expandedUncertainty: null });
-    expect(points[1]).toMatchObject({ value: 200, expandedUncertainty: 0.02 });
-    expect(points[2]).toMatchObject({ value: 500, expandedUncertainty: 0.03 });
+    expect(points[0]).toMatchObject({ value: "100", expandedUncertainty: null });
+    expect(points[1]).toMatchObject({ value: "200", expandedUncertainty: "0.02" });
+    expect(points[2]).toMatchObject({ value: "500", expandedUncertainty: "0.03" });
   });
 });
 
@@ -699,7 +699,7 @@ describe("Q52 — a point without an uncertainty is not evaluated, never dropped
       method: { formulas },
       dataFields,
     });
-    expect(points.map((p) => p.expandedUncertainty)).toEqual([0.02, null]);
+    expect(points.map((p) => p.expandedUncertainty)).toEqual(["0.02", null]);
   });
 
   it("a row without a measurement point is still not a point", () => {
@@ -712,7 +712,7 @@ describe("Q52 — a point without an uncertainty is not evaluated, never dropped
       dataFields,
     });
     expect(points).toHaveLength(1);
-    expect(points[0]).toMatchObject({ value: 200, expandedUncertainty: 0.03 });
+    expect(points[0]).toMatchObject({ value: "200", expandedUncertainty: "0.03" });
   });
 
   it("a table whose declared U formula produced nothing is still evaluated", () => {
@@ -824,7 +824,7 @@ describe("extractScopeEvaluationPoints — every uncertainty-bearing table is ev
         },
       ],
     });
-    expect(points.map((p) => p.value).sort((a, b) => a - b)).toEqual([
+    expect(points.map((p) => Number(p.value)).sort((a, b) => a - b)).toEqual([
       100, 5000,
     ]);
   });
@@ -876,7 +876,7 @@ describe("extractScopeEvaluationPoints — every uncertainty-bearing table is ev
       ],
     });
     expect(points).toHaveLength(1);
-    expect(points[0]?.expandedUncertainty).toBe(0.02);
+    expect(points[0]?.expandedUncertainty).toBe("0.02");
   });
 });
 
@@ -1062,5 +1062,62 @@ describe("evaluateScopeComplianceWithLines", () => {
       atDate: AT_DATE,
     });
     expect(matchedScopeLineIds).toEqual([]);
+  });
+});
+
+describe("scope compliance compares exact decimals", () => {
+  const line: AccreditedScopeLineLike = {
+    id: 9,
+    quantityKind: "mass",
+    rangeMin: 0,
+    rangeMax: 200,
+    rangeUnit: "g",
+    cmcType: "fixed",
+    cmcA: 0.12,
+    cmcB: null,
+    cmcUnit: "mg",
+    coverageFactor: 2,
+  };
+  const statusAt = (overrides: Partial<ScopeEvaluationPoint>) =>
+    evaluateScopeCompliance({
+      scopeLines: [line],
+      points: [
+        {
+          value: "200",
+          unit: "g",
+          expandedUncertainty: "0.00012",
+          uncertaintyUnit: "g",
+          coverageFactor: "2",
+          ...overrides,
+        },
+      ],
+      atDate: AT_DATE,
+    }).status;
+
+  it("passes U equal to the capability, in another unit", () => {
+    expect(statusAt({})).toBe("PASS");
+  });
+
+  it("refuses U one unit in the last place below the capability, and passes one above", () => {
+    expect(statusAt({ expandedUncertainty: "0.00011" })).toBe("U_BELOW_CMC");
+    expect(statusAt({ expandedUncertainty: "0.00013" })).toBe("PASS");
+  });
+
+  it("compares U at the reported two digits after bringing k to 2 exactly", () => {
+    expect(
+      statusAt({
+        expandedUncertainty: "0.000124",
+        coverageFactor: "2.0000000000000000000000000000000001",
+      }),
+    ).toBe("PASS");
+    expect(
+      statusAt({ expandedUncertainty: "0.000113", coverageFactor: "2" }),
+    ).toBe("U_BELOW_CMC");
+  });
+
+  it("takes the range bounds exactly: 200 g is in, 200.000000000000000001 g is out", () => {
+    expect(statusAt({ value: "200" })).toBe("PASS");
+    expect(statusAt({ value: "200.000000000000000001" })).toBe("OUT_OF_SCOPE");
+    expect(statusAt({ value: "200000", unit: "mg" })).toBe("PASS");
   });
 });

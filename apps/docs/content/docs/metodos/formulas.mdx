@@ -41,8 +41,20 @@ O compilador confere as declarações: cada papel tem uma só saída por linha d
 tabela e fase); uma incerteza expandida pede o valor do resultado na mesma linha; quando o método
 declara uma probabilidade de abrangência, a linha declara também o fator de abrangência e os graus
 de liberdade efetivos; a fórmula declarada como fator de abrangência é a única que calcula o
-quantil t, e o quantil é calculado com os graus de liberdade declarados. Cada regra tem o seu
-diagnóstico (veja [Diagnósticos](./diagnosticos.mdx#os-papéis-dos-resultados)). Um modelo de
+quantil t, e o quantil é calculado com os graus de liberdade declarados; ao lado de $U$ e $k$ numa
+tabela de pontos, a linha declara a incerteza-padrão combinada (o certificado confere que
+$U = k \cdot u_c$); o fator de abrangência não é um número escrito quando o método declara uma
+probabilidade; $U$, $u_c$ e o resultado estão na mesma unidade, e $k$ e $\nu_{\text{eff}}$ não têm
+unidade; e um método sem nenhuma tabela de pontos com resultado e $U$ recebe um aviso, porque não
+poderá emitir certificado. Cada regra tem o seu diagnóstico (veja
+[Diagnósticos](./diagnosticos.mdx#os-papéis-dos-resultados)).
+
+O compilador confere a forma; o certificado confere os números (veja
+[O que o certificado confere](../certificados/layout-e-numeracao.mdx#o-que-o-certificado-confere-antes-de-ser-emitido)).
+O que nenhum dos dois pode conferir é que um papel esteja na fórmula que calcula aquele número quando
+outra fórmula tem a mesma dimensão: o **Resultado principal** declarado na média em vez do erro sai no
+certificado como se fosse o erro. Essa escolha é de quem escreve o método, e é ela que o revisor do
+método confere antes de publicá-lo. Um modelo de
 medição declara o papel do seu resultado (**O resultado do modelo é**); o motor devolve com ele a
 incerteza expandida, a incerteza combinada, k e ν_eff, que o certificado usa diretamente.
 
@@ -83,7 +95,10 @@ Um método que calcula uma incerteza expandida por fórmulas declara a sua abran
 no início da seção **Fórmulas**, no campo **Abrangência**: uma **probabilidade de abrangência** (o catálogo usa 0,9545) ou
 um **fator de abrangência fixo** (por exemplo $k = 2$ por política do laboratório). As fórmulas
 leem a declaração pelo nome: `coverage_probability` quando é uma probabilidade,
-`coverage_factor` quando é um fator. O número existe num só lugar, e o certificado declara
+`coverage_factor` quando é um fator. Com uma probabilidade, `normal_coverage_factor` é o fator de
+abrangência da distribuição normal para essa probabilidade, calculado pelo motor quando o método é
+compilado (1,959963984540054… para 0,95; 2,000002443899604… para 0,9545): é o $k$ de um ponto sem
+componente Tipo A, cujos graus de liberdade são infinitos. O número existe num só lugar, e o certificado declara
 exatamente a mesma abrangência: "95,45 %" para a probabilidade, só o $k$ para o fator fixo.
 
 ![O bloco de abrangência no início da seção Fórmulas: Abrangência em Probabilidade de abrangência e Probabilidade (p) 0,9545, com a frase de que as fórmulas leem coverage_probability ou coverage_factor e o certificado declara a mesma abrangência](./metodo-abrangencia.webp)
@@ -95,18 +110,21 @@ calcula incerteza expandida (veja [Declaração de incerteza no certificado](../
 O compilador recusa um método que produz uma incerteza expandida, ou que chama
 `student_t_inverse_2t`, sem declarar a abrangência; recusa também uma chamada que escreve a
 probabilidade como número em vez de `1 - coverage_probability`, e uma declaração que nenhuma
-fórmula lê.
+fórmula lê. Num método com probabilidade, um fator de abrangência escrito como número (um `2` num
+ramo do `if_zero`, um `max(3, …)`) é recusado: ele não acompanha a probabilidade declarada, e um
+`2` diz "95 %" com $k$ = 2,00 quando o fator normal de 95 % é 1,96.
 
 `student_t_inverse_2t(1 - coverage_probability, veff)` dá o fator de abrangência para a
 probabilidade declarada com $\nu$ graus de liberdade, e `if_zero` evita a divisão por zero
-quando não há componente Tipo A. É assim que os modelos de massa e de força calculam $k$:
+quando não há componente Tipo A, usando então o fator normal. É assim que os modelos de massa e de força calculam $k$:
 
 ```text title="Fator de abrangência num método por fórmulas"
 var_rep  = ((l1 - media) ^ 2 + (l2 - media) ^ 2 + (l3 - media) ^ 2) / 6
 var_c    = var_rep + (resolucao ^ 2) / 12 + (incerteza_referencia / k_referencia) ^ 2
 veff     = if_zero(var_rep, 1000000000, (var_c ^ 2) / ((var_rep ^ 2) / 2))
-fator_k  = if_zero(var_rep, 2, student_t_inverse_2t(1 - coverage_probability, veff))
-U        = fator_k * sqrt(var_c)
+fator_k  = if_zero(var_rep, normal_coverage_factor, student_t_inverse_2t(1 - coverage_probability, veff))
+u_c      = sqrt(var_c)
+U        = fator_k * u_c
 ```
 
 ### Graus de liberdade a partir das variâncias
@@ -183,6 +201,12 @@ de tabelas diferentes numa fórmula de linha (`ROW_FORMULA_CROSS_TABLE_BINDING`,
 `ROW_FORMULA_CROSS_TABLE_DEPENDENCY`) e uma chave que é ao mesmo tempo coluna e saída de
 fórmula (`ROW_FORMULA_VARIABLE_COLLISION`).
 
+Cada tabela que declara resultados vira uma tabela de resultados no certificado. O ponto de cada linha é
+identificado pela coluna que a tabela declara para isso (o volume nominal, a carga nominal), na unidade
+dessa coluna; sem essa declaração, pela coluna de **Tipo de grandeza** referência; sem nenhuma das duas,
+"Ponto 1", "Ponto 2"… Os modelos do catálogo declaram a coluna do ponto, e um método criado a partir
+deles a mantém ao ser editado.
+
 ## Como o cálculo é feito
 
 Cada número digitado entra no cálculo como o decimal que foi escrito, e o motor calcula em
@@ -227,4 +251,8 @@ A lista completa, com o que fazer em cada caso, está em
 | `ACCEPTANCE_CRITERION_COMPILE_FAILED`     | Um critério de aceitação não compila                                                               |
 | `UNCERTAINTY_PARAMS_NOT_GUM_MODELED`      | Há componentes Tipo B no formato antigo e nenhum modelo GUM                                        |
 | `METHOD_COVERAGE_UNDECLARED`              | O método calcula $U$ ou chama `student_t_inverse_2t` sem declarar a abrangência                    |
+| `REPORTING_COVERAGE_FACTOR_LITERAL`       | O fator de abrangência é um número escrito num método que declara uma probabilidade               |
+| `REPORTING_COMBINED_UNCERTAINTY_MISSING`  | A linha de resultado declara $U$ e $k$ mas não declara $u_c$                                       |
+| `REPORTING_EXPANDED_UNCERTAINTY_NOT_K_TIMES_UC` | Aviso: $U$ não está escrita como $k$ vezes $u_c$                                             |
+| `METHOD_CERTIFICATE_TABLE_MISSING`        | Aviso: nenhuma tabela de pontos declara resultado e $U$; o método não emitirá certificado          |
 | `FORMULA_TRUNCATED_ARGUMENT_ROUNDED`      | Aviso: um argumento truncado passa por uma função arredondada (acima)                              |
