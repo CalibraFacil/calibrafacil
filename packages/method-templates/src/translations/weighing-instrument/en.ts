@@ -88,7 +88,7 @@ export const en: TemplateTranslation = {
   "governance.conformance.2.ref": "cg-18 (uncertainty of the reference mass)",
   "governance.conformance.2.note":
     "u²(m_ref) = u²(δm_c) + u²(δm_B) + u²(δm_D) [+ u²(δm_conv)]: certified value U/k, air buoyancy and drift.",
-  "governance.conformance.3.ref": "cg-18 (combined uncertainty)",
+  "governance.conformance.3.ref": "cg-18 (combined standard uncertainty)",
   "governance.conformance.3.note":
     "Combined in quadrature (RSS), uncorrelated inputs.",
   "governance.verificar.0.item":

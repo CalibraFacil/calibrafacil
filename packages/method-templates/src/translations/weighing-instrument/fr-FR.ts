@@ -3,7 +3,7 @@ import type { TemplateTranslation } from "../../types";
 export const frFR: TemplateTranslation = {
   name: "Étalonnage d’instrument de pesage à fonctionnement non automatique (IPFNA) par erreur d’indication",
   description:
-    "Étalonnage des instruments de pesage à fonctionnement non automatique (balances électroniques) par erreur d’indication E = indication − m_ref (masse conventionnelle des étalons), selon l’EURAMET cg-18. Incertitude composée par somme quadratique de la répétabilité (type A), de l’arrondi au zéro et en charge, de l’excentration, de l’incertitude des étalons, de la poussée de l’air et de la dérive ; facteur d’élargissement k par Welch–Satterthwaite + loi de Student à 95,45 % (annexe B3). Convection reportée ([VERIFICAR]). Brouillon en attente de revue métrologique.",
+    "Étalonnage des instruments de pesage à fonctionnement non automatique (balances électroniques) par erreur d’indication E = indication − m_ref (masse conventionnelle des étalons), selon l’EURAMET cg-18. Incertitude-type composée par somme quadratique de la répétabilité (type A), de l’arrondi au zéro et en charge, de l’excentration, de l’incertitude des étalons, de la poussée de l’air et de la dérive ; facteur d’élargissement k par Welch–Satterthwaite + loi de Student à 95,45 % (annexe B3). Convection reportée ([VERIFICAR]). Brouillon en attente de revue métrologique.",
   "field.pontos_pesagem.label": "Points d’étalonnage en pesage",
   "field.pontos_pesagem.column.m_ref.label":
     "Masse conventionnelle des étalons (m_ref)",
@@ -88,7 +88,7 @@ export const frFR: TemplateTranslation = {
     "cg-18 (incertitude de la masse de référence)",
   "governance.conformance.2.note":
     "u²(m_ref) = u²(δm_c) + u²(δm_B) + u²(δm_D) [+ u²(δm_conv)] : valeur certifiée U/k, poussée de l’air et dérive.",
-  "governance.conformance.3.ref": "cg-18 (incertitude composée)",
+  "governance.conformance.3.ref": "cg-18 (incertitude-type composée)",
   "governance.conformance.3.note":
     "Composition par somme quadratique (RSS), grandeurs d’entrée non corrélées.",
   "governance.verificar.0.item":

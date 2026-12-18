@@ -214,10 +214,6 @@ msgid "Adesivo de exame"
 msgstr "Keuringssticker"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Admin. da unidade"
-msgstr "Vestigingsbeheerder"
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "Administrador"
 msgstr "Beheerder"
 
@@ -891,14 +887,6 @@ msgstr "Factuurgegevens van de klant onvolledig"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Dados insuficientes"
 msgstr "Onvoldoende gegevens"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Dados locais sincronizados de todas as unidades acessiveis neste dispositivo."
-msgstr "Lokaal gesynchroniseerde gegevens van alle toegankelijke vestigingen op dit apparaat."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Dados locais sincronizados para a unidade ativa neste dispositivo."
-msgstr "Lokaal gesynchroniseerde gegevens voor de actieve vestiging op dit apparaat."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Danificada"
@@ -2303,6 +2291,14 @@ msgstr "Deze rol bestaat niet in het laboratorium."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Esta ação precisa ser salva no outbox local antes de sincronizar com a nuvem. Tente novamente ou verifique o status de sincronização."
 msgstr "Deze actie moet eerst in de lokale outbox worden opgeslagen voordat ze met de cloud wordt gesynchroniseerd. Probeer het opnieuw of controleer de synchronisatiestatus."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Esta ação requer a conexão com a nuvem neste momento."
+msgstr "Voor deze actie is nu de verbinding met de cloud nodig."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Esta ação requer sincronização com a nuvem neste momento."
+msgstr "Voor deze actie is nu een synchronisatie met de cloud nodig."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Esta conta ainda não possui uma senha definida. Use o link de acesso enviado por email."
@@ -5379,10 +5375,6 @@ msgid "Responsável é obrigatório"
 msgstr "Verantwoordelijke is verplicht"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Responsável técnico"
-msgstr "Technisch verantwoordelijke"
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "Retido para faturamento"
 msgstr "Ingehouden voor facturatie"
 
@@ -5822,10 +5814,6 @@ msgid "Título deve ter pelo menos 5 caracteres"
 msgstr "Titel moet minstens 5 tekens bevatten"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Todas as unidades"
-msgstr "Alle vestigingen"
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "Torque"
 msgstr "Koppel"
 
@@ -5939,10 +5927,6 @@ msgstr "Eenheid is verplicht"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Unidade é obrigatória"
 msgstr "Eenheid is verplicht"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Unidade local"
-msgstr "Lokale vestiging"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgctxt "asset type paquimetro"

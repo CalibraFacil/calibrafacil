@@ -214,10 +214,6 @@ msgid "Adesivo de exame"
 msgstr "Adesivo di esame"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Admin. da unidade"
-msgstr "Amministratore sede"
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "Administrador"
 msgstr "Amministratore"
 
@@ -891,14 +887,6 @@ msgstr "Dati di fatturazione del cliente incompleti"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Dados insuficientes"
 msgstr "Dati insufficienti"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Dados locais sincronizados de todas as unidades acessiveis neste dispositivo."
-msgstr "Dati locali sincronizzati di tutte le sedi accessibili su questo dispositivo."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Dados locais sincronizados para a unidade ativa neste dispositivo."
-msgstr "Dati locali sincronizzati per la sede attiva su questo dispositivo."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Danificada"
@@ -2303,6 +2291,14 @@ msgstr "Questo ruolo non esiste nel laboratorio."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Esta ação precisa ser salva no outbox local antes de sincronizar com a nuvem. Tente novamente ou verifique o status de sincronização."
 msgstr "Questa azione deve essere salvata nell’outbox locale prima di sincronizzare con il cloud. Riprova o controlla lo stato della sincronizzazione."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Esta ação requer a conexão com a nuvem neste momento."
+msgstr "Questa azione richiede ora la connessione al cloud."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Esta ação requer sincronização com a nuvem neste momento."
+msgstr "Questa azione richiede ora una sincronizzazione con il cloud."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Esta conta ainda não possui uma senha definida. Use o link de acesso enviado por email."
@@ -5379,10 +5375,6 @@ msgid "Responsável é obrigatório"
 msgstr "Il responsabile è obbligatorio"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Responsável técnico"
-msgstr "Responsabile tecnico"
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "Retido para faturamento"
 msgstr "Trattenuto per la fatturazione"
 
@@ -5822,10 +5814,6 @@ msgid "Título deve ter pelo menos 5 caracteres"
 msgstr "Il titolo deve avere almeno 5 caratteri"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Todas as unidades"
-msgstr "Tutte le sedi"
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "Torque"
 msgstr "Coppia"
 
@@ -5939,10 +5927,6 @@ msgstr "L’unità è obbligatoria"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Unidade é obrigatória"
 msgstr "L’unità è obbligatoria"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Unidade local"
-msgstr "Sede locale"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgctxt "asset type paquimetro"

@@ -1527,6 +1527,10 @@ msgstr "Document nog niet beschikbaar om te downloaden."
 msgid "Documento alterado"
 msgstr "Document gewijzigd"
 
+#: apps/portal/src/features/service-orders/financial-summary-card.tsx
+msgid "Documento fiscal"
+msgstr "Fiscaal document"
+
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 #: apps/portal/src/features/certificates/certificates-page.tsx
 #: apps/portal/src/lib/route-registry.ts
@@ -2090,6 +2094,10 @@ msgid "Falhou"
 msgstr "Mislukt"
 
 #: apps/portal/src/features/service-orders/financial-summary-card.tsx
+msgid "Fatura"
+msgstr "Factuur"
+
+#: apps/portal/src/features/service-orders/financial-summary-card.tsx
 msgid "Fatura disponível"
 msgstr "Factuur beschikbaar"
 
@@ -2561,6 +2569,10 @@ msgstr "Alles als gelezen markeren"
 #: apps/portal/src/features/service-orders/service-order-detail-page.tsx
 msgid "Marcas de Reparo e de Selagem"
 msgstr "Reparatie- en verzegelingsmerken"
+
+#: apps/portal/src/features/reliability/drift-chart-panel.tsx
+msgid "Margens conforme os resultados “como recebido” do certificado; parecer de conformidade do laboratório, reproduzido sem reavaliação."
+msgstr "Marges volgens de resultaten “zoals ontvangen” van het certificaat; beoordeling van de conformiteit door het laboratorium, ongewijzigd weergegeven."
 
 #: apps/portal/src/features/requests/new-request-page.tsx
 msgid "Marque ao menos um instrumento"
@@ -3565,6 +3577,10 @@ msgstr "Paginering van aanvragen"
 msgid "Pago"
 msgstr "Betaald"
 
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Pareceres de conformidade conforme a regra de decisão aplicada pelo laboratório em cada certificado; o portal reproduz os pareceres sem reavaliação."
+msgstr "Conformiteitsbeoordelingen volgens de beslisregel die het laboratorium op elk certificaat toepaste; het portaal geeft ze weer zonder ze opnieuw te beoordelen."
+
 #: apps/portal/src/features/assets/instrument-timeline-section.tsx
 msgid "Parte do histórico não carregou; a lista pode estar incompleta."
 msgstr "Een deel van de geschiedenis is niet geladen; de lijst is mogelijk onvolledig."
@@ -3937,6 +3953,10 @@ msgstr "Ontvangst bevestigd op {date} (via {viaLabel})."
 #: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
 msgid "Recebimento confirmado em {date}."
 msgstr "Ontvangst bevestigd op {date}."
+
+#: apps/portal/src/features/service-orders/financial-summary-card.tsx
+msgid "Recibo"
+msgstr "Ontvangstbewijs"
 
 #: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
 msgid "Recomendamos avaliar o impacto nas medições feitas com o instrumento."

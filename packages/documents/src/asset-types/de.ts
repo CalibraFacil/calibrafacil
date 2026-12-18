@@ -14,7 +14,7 @@ export const de: AssetTypeDocumentText = {
       portaria: "Inmetro-Bauartzulassung (PAM)",
       inmetroRegistration: "Inmetro-Registrierung/-Zulassung",
       linearity: "Linearität",
-      repeatability: "Wiederholbarkeit",
+      repeatability: "Wiederholpräzision",
     },
   },
   termohigrometro: {

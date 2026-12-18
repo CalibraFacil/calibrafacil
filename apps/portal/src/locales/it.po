@@ -1527,6 +1527,10 @@ msgstr "Documento non ancora disponibile per il download."
 msgid "Documento alterado"
 msgstr "Documento modificato"
 
+#: apps/portal/src/features/service-orders/financial-summary-card.tsx
+msgid "Documento fiscal"
+msgstr "Documento fiscale"
+
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 #: apps/portal/src/features/certificates/certificates-page.tsx
 #: apps/portal/src/lib/route-registry.ts
@@ -2090,6 +2094,10 @@ msgid "Falhou"
 msgstr "Non riuscito"
 
 #: apps/portal/src/features/service-orders/financial-summary-card.tsx
+msgid "Fatura"
+msgstr "Fattura"
+
+#: apps/portal/src/features/service-orders/financial-summary-card.tsx
 msgid "Fatura disponível"
 msgstr "Fattura disponibile"
 
@@ -2561,6 +2569,10 @@ msgstr "Segna tutte come lette"
 #: apps/portal/src/features/service-orders/service-order-detail-page.tsx
 msgid "Marcas de Reparo e de Selagem"
 msgstr "Marchi di riparazione e di sigillatura"
+
+#: apps/portal/src/features/reliability/drift-chart-panel.tsx
+msgid "Margens conforme os resultados “como recebido” do certificado; parecer de conformidade do laboratório, reproduzido sem reavaliação."
+msgstr "Margini secondo i risultati «come ricevuto» del certificato; esito di conformità del laboratorio, riportato senza rivalutazione."
 
 #: apps/portal/src/features/requests/new-request-page.tsx
 msgid "Marque ao menos um instrumento"
@@ -3565,6 +3577,10 @@ msgstr "Paginazione delle richieste"
 msgid "Pago"
 msgstr "Pagato"
 
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Pareceres de conformidade conforme a regra de decisão aplicada pelo laboratório em cada certificado; o portal reproduz os pareceres sem reavaliação."
+msgstr "Esiti di conformità secondo la regola decisionale applicata dal laboratorio su ogni certificato; il portale li riporta senza rivalutazione."
+
 #: apps/portal/src/features/assets/instrument-timeline-section.tsx
 msgid "Parte do histórico não carregou; a lista pode estar incompleta."
 msgstr "Una parte dello storico non è stata caricata; l’elenco potrebbe essere incompleto."
@@ -3937,6 +3953,10 @@ msgstr "Ricevimento confermato il {date} (tramite {viaLabel})."
 #: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
 msgid "Recebimento confirmado em {date}."
 msgstr "Ricevimento confermato il {date}."
+
+#: apps/portal/src/features/service-orders/financial-summary-card.tsx
+msgid "Recibo"
+msgstr "Ricevuta"
 
 #: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
 msgid "Recomendamos avaliar o impacto nas medições feitas com o instrumento."

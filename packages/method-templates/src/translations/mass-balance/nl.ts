@@ -57,7 +57,7 @@ export const nl: TemplateTranslation = {
   "formula.u_excentricidade_antes.label":
     "Onzekerheid door excentriciteit vóór de justering",
   "formula.u_combinada_antes.label":
-    "Gecombineerde onzekerheid vóór de justering",
+    "Gecombineerde standaardonzekerheid vóór de justering",
   "formula.veff_antes.label":
     "Effectief aantal vrijheidsgraden vóór de justering",
   "formula.fator_k_antes.label": "Dekkingsfactor vóór de justering",
@@ -69,7 +69,8 @@ export const nl: TemplateTranslation = {
     "Onzekerheid door herhaalbaarheid na de justering",
   "formula.u_excentricidade_apos.label":
     "Onzekerheid door excentriciteit na de justering",
-  "formula.u_combinada_apos.label": "Gecombineerde onzekerheid na de justering",
+  "formula.u_combinada_apos.label":
+    "Gecombineerde standaardonzekerheid na de justering",
   "formula.veff_apos.label": "Effectief aantal vrijheidsgraden na de justering",
   "formula.fator_k_apos.label": "Dekkingsfactor na de justering",
   "formula.incerteza_expandida_apos.label":

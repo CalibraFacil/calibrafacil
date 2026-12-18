@@ -52,7 +52,8 @@ export const pl: TemplateTranslation = {
   "formula.u_deriva.label": "Niepewność od dryfu odważników",
   "formula.u_excentricidade_antes.label":
     "Niepewność mimośrodowości przed adiustacją",
-  "formula.u_combinada_antes.label": "Niepewność złożona przed adiustacją",
+  "formula.u_combinada_antes.label":
+    "Niepewność standardowa złożona przed adiustacją",
   "formula.veff_antes.label":
     "Efektywna liczba stopni swobody przed adiustacją",
   "formula.fator_k_antes.label": "Współczynnik rozszerzenia przed adiustacją",
@@ -64,7 +65,8 @@ export const pl: TemplateTranslation = {
     "Niepewność powtarzalności po adiustacji",
   "formula.u_excentricidade_apos.label":
     "Niepewność mimośrodowości po adiustacji",
-  "formula.u_combinada_apos.label": "Niepewność złożona po adiustacji",
+  "formula.u_combinada_apos.label":
+    "Niepewność standardowa złożona po adiustacji",
   "formula.veff_apos.label": "Efektywna liczba stopni swobody po adiustacji",
   "formula.fator_k_apos.label": "Współczynnik rozszerzenia po adiustacji",
   "formula.incerteza_expandida_apos.label":

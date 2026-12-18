@@ -53,7 +53,8 @@ export const en: TemplateTranslation = {
   "formula.u_deriva.label": "Uncertainty from the drift of the weights",
   "formula.u_excentricidade_antes.label":
     "Eccentricity uncertainty before adjustment",
-  "formula.u_combinada_antes.label": "Combined uncertainty before adjustment",
+  "formula.u_combinada_antes.label":
+    "Combined standard uncertainty before adjustment",
   "formula.veff_antes.label": "Effective degrees of freedom before adjustment",
   "formula.fator_k_antes.label": "Coverage factor before adjustment",
   "formula.incerteza_expandida_antes.label":
@@ -64,7 +65,8 @@ export const en: TemplateTranslation = {
     "Repeatability uncertainty after adjustment",
   "formula.u_excentricidade_apos.label":
     "Eccentricity uncertainty after adjustment",
-  "formula.u_combinada_apos.label": "Combined uncertainty after adjustment",
+  "formula.u_combinada_apos.label":
+    "Combined standard uncertainty after adjustment",
   "formula.veff_apos.label": "Effective degrees of freedom after adjustment",
   "formula.fator_k_apos.label": "Coverage factor after adjustment",
   "formula.incerteza_expandida_apos.label":
