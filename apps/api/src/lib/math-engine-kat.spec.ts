@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CONTRACT_VERSION } from "@calibra-facil/math-engine/client";
+import { CONTRACT_VERSION } from "@calibra-facil/math-engine";
 import { testMethodEngine as engine } from "../../test/method-engine";
 
 const U_TYPE_A = "0.1154700538379251529018297561003915";

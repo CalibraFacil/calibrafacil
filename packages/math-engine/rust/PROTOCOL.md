@@ -12,7 +12,7 @@ What a request and a response look like, which errors and diagnostics exist, how
 - **A path** names a field of the request: `input.quantities.r.uncertainty.halfWidth`, `input.relationships[2].between[1]`, `input.steps[3].formula`, `options.formulaLimits.maxAstNodes`. A name that is not `[A-Za-z_][A-Za-z0-9_]*` is written `input.metadata["a.b"]`. The path of an error about the request as a whole (its size) is the empty string.
 - **Defaults are resolved when the request is read.** A request that spells a default out is the same request, with the same fingerprint, as one that leaves it out. One default is not resolved by the reader: the cap on trials of an adaptive Monte Carlo run that states none is the model's own (4.4), which only the compiled model determines; it stays absent in the request and in the input fingerprint, which holds the model that determines it, and the response states it (`trialCap`).
 - **Transport.** The module (`crates/module`) reads requests from standard input, **one request per line** (lines end with `\n`; a last line without it is a request too), and writes **one response line per request, in the order of the requests**: line n of the output answers line n of the input. A request holds no raw line feed: JSON never needs one (a line feed inside a string is the escape `\n`, and whitespace between tokens can be a space). An **empty line** is a request like any other and is answered `ERR_JSON_SYNTAX` (`reason` `unexpected_end`, `offset` `0`, path empty); nothing is skipped, so n lines get n answers. A line longer than `requestBytes` (section 10, the line without its `\n`) is not read beyond that limit and not parsed: it is answered `ERR_REQUEST_TOO_LARGE` (path empty, `maximum` the limit), and the next line is answered normally. An empty input has no lines and gets no output.
-- **No nulls, no aliases.** `null` is a value only in metadata. A field has one name; the names of 0.7.0 that were synonyms (`value` for `estimate`, `coefficient` and `correlation`, `symbols` for the pair) are unknown fields.
+- **No nulls, no aliases.** `null` is a value only in metadata. A field has one name, and a synonym of it (`value` for `estimate`, `coefficient` or `correlation` for `value`, `symbols` for `between`) is an unknown field.
 
 ## 2. Reading a request
 
@@ -217,26 +217,6 @@ A **bound** is exactly one of `halfWidth` (decimal ≥ 0) or `limits` (`{ "lower
 A **term** is `{ "scaledUncertainty": decimal, "degreesOfFreedom": decimal or "Infinity" }`: the signed contribution `c_i · u_i` (required; the sign matters when terms are correlated) and its degrees of freedom (greater than 0; absent: infinite). The combined variance is derived from the terms and the correlations, so it is not an input.
 
 The correlations pass **the same positive-semidefinite check as a model's** (SPEC 4.1), a calculation: over the terms whose scaled uncertainty is not zero, the matrix of the correlations as given is accepted when no eigenvalue is below −10⁻³⁰; a refusal is `ERR_COVARIANCE_NOT_PSD` naming the term of the smallest index m, in the UTF-16 order of the symbols, for which the matrix of the terms up to m already fails. A combined variance below zero is refused the same way, naming the first term whose contribution is negative.
-
-### 4.8 What changed from 0.7.0 and why
-
-| 0.7.0 | 1.0 | Why |
-| --- | --- | --- |
-| `estimate` or `value` | `estimate` | one name; the engine used the estimate and dropped a `value` given beside it, silently |
-| `standardUncertainty`, `halfWidth`, `lowerLimit`, `upperLimit`, `expandedUncertainty`, `coverageFactor`, `distribution` and `typeB: { … }` on one quantity, whose combinations were refused at run time | `uncertainty`: a tagged union | a combination that is not a source cannot be written; the error is at the field that does not belong |
-| `repeatedObservations` plus an `estimate` that could be missing | `uncertainty.kind = "typeA"` | Type A is a source like the others |
-| `lowerLimit` and `upperLimit` as two members, either of which could be missing | `limits: { lower, upper }`, one input with the half-width it gives | both or neither, by shape; the fingerprint holds the half-width |
-| `distribution: "uniform"` and `"rectangular"`, `"u-shaped"` and `"arcsine"` | `rectangular`, `uShaped` | one name per distribution |
-| `degreesOfFreedom: "Infinity"`, accepted as a number | the text `Infinity` is the one non-number a degrees-of-freedom field accepts | a Type A source can be given infinite degrees of freedom; any other text is `ERR_INVALID_NUMBER` |
-| `correlations` and `covariances`, each a list of triples, a list of objects with `coefficient` or `correlation`, or a nested matrix | `relationships`: a list of `{ kind, between, value }` | one shape; a pair given twice is refused, where 0.7.0 kept the first and compared the second to a tolerance |
-| `symbols` | `between` | the entry says what is between what |
-| `coverageProbability` (default 0.95) and `coverageFactor` allowed together | exactly one of the two, no default | SPEC 4.3: a model states its coverage; with k fixed there is no probability to state |
-| `correlatedDegreesOfFreedom: "diagonal"` | removed | the pre-0.4.0 behaviour that always warned |
-| `rejectUnusedInputs` option, `QUANTITY_NOT_IN_FORMULA` warning, `allowNonSmoothWithExplicitSensitivities` | a quantity the formula does not use is `ERR_UNUSED_QUANTITY` unless it has an explicit sensitivity; non-smooth functions need explicit sensitivities, with no flag | SPEC 4.1 and 4.2 (both checks need the formula, so they are the calculation layer's) |
-| `numericMode`, `angleMode`, `decimalPrecision`, `maxNumericInputLength`, `numericalDerivativeRelativeStep`, `covarianceMatrixTolerance`, `maxSignificantDigits` and `maxExponentMagnitude` for inputs | removed | SPEC section 11; the limits that remain are the formula's and the boundary's |
-| limits raisable to 100 000 | fixed ceilings (section 9) | a caller must not be able to raise a limit without bound |
-| compiled formula objects as input | removed | SPEC section 11 |
-| `unit`, `source`, `certificateId`, `calibrationDate`, `notes`, `metadata` in the canonical input | carried to the result, in no fingerprint | SPEC section 9: nothing that can change without a number changing |
 
 ## 5. Results
 

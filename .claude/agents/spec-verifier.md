@@ -65,9 +65,9 @@ and judge each EARS criterion.
   own independent pass.
 - A change to the **math engine** (`packages/math-engine`) without a
   corresponding numeric-oracle test update **and** dossier note
-  (`validation/math-engine/v<ENGINE_VERSION>/`, with `ENGINE_VERSION` bumped and
-  `pnpm --filter @calibra-facil/math-engine run engine:pin` re-run; the source pin
-  fails on any byte change).
+  (`validation/math-engine/v<version>/`, with the version bumped in `rust/Cargo.toml`
+  and `package.json`, the module rebuilt with `wasm:build` and `wasm:check` passing;
+  the client refuses any module that is not the pinned one).
 - A migration that **edits an already-applied** `packages/db/drizzle/NNNN_*.sql`,
   renumbers one, or breaks the journal (`drizzle/meta/_journal.json`: contiguous `idx`,
   strictly increasing `when`, `tag` equal to the file name). Migrations are

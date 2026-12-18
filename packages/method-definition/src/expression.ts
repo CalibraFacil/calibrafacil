@@ -1,7 +1,7 @@
 import {
   canonicalDecimalText,
   type DecimalText,
-} from "@calibra-facil/math-engine/client";
+} from "@calibra-facil/math-engine";
 import {
   canonicalDecimalText as writtenCanonical,
   negateDecimal,

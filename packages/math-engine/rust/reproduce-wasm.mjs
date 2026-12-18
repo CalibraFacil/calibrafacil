@@ -25,12 +25,15 @@
 //      has (so the module "imports beyond the five" and "exports beyond"): the
 //      build compiles, finds it, and writes nothing.
 // With --pinned dir, the first build is also compared with the module committed
-// in that directory (its .wasm, .sha256 and build record: client/wasm for the
-// 1.0 client), so that what the repository ships is shown to be what this
-// source builds. Exits 1 when the digests differ, the committed module is not
-// the rebuilt one, or a refusal does not happen. The options after the
-// script's own go to every build (for example --no-default-features, or
-// --features v1 for the 1.0 module).
+// in that directory (its .wasm, .sha256 and build record: the package's wasm/),
+// so that what the repository ships is shown to be what this source builds.
+// Exits 1 when the digests differ, the committed module is not the rebuilt one,
+// or a refusal does not happen. The options after the script's own go to every
+// build (for example --stack-size or --max-memory for a variant).
+//
+// The work directory (copies of this directory and of the cargo registry, three
+// target directories) is under the system's temporary directory unless
+// --work-dir says where, and is removed at the end unless --keep.
 //
 // Not covered: another operating system or CPU architecture. The toolchain
 // identity pins the host (x86_64-unknown-linux-gnu), and the build refuses any
@@ -66,7 +69,7 @@ const firstRustupHome = resolve(process.env.RUSTUP_HOME ?? join(home, ".rustup")
 if (!existsSync(join(firstCargoHome, "registry"))) throw new Error(`no registry under ${firstCargoHome}: build once first`);
 
 function attempt(script, environment, outDir) {
-  return spawnSync("node", [script, "--out-dir", outDir, "--no-bytes", ...buildArguments], {
+  return spawnSync("node", [script, "--out-dir", outDir, ...buildArguments], {
     env: { ...process.env, ...environment },
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
@@ -104,7 +107,7 @@ try {
   const copy = join(work, "elsewhere", "deeper", "rust-copy");
   cpSync(rustDir, copy, {
     recursive: true,
-    filter: (source) => !["target", "node_modules"].includes(basename(source)) && !/\.(wasm|sha256)$|bytes\.generated\.ts$/.test(source),
+    filter: (source) => !["target", "node_modules", "__pycache__"].includes(basename(source)) && !/\.(wasm|sha256)$/.test(source),
   });
   const secondCargoHome = join(work, "cargo-home-2");
   cpSync(join(firstCargoHome, "registry"), join(secondCargoHome, "registry"), { recursive: true });

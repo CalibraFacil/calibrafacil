@@ -5,7 +5,7 @@ import {
   createLocalServerFromEnv,
 } from "./server";
 import { serve } from "@hono/node-server";
-import { loadMathEngine } from "@calibra-facil/math-engine/client";
+import { loadMathEngine } from "@calibra-facil/math-engine";
 import {
   LOCAL_SERVER_BOOTSTRAP_STDIN_ENV,
   rawEnv,

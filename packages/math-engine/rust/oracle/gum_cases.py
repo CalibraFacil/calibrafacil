@@ -1,12 +1,12 @@
 """Turns the oracle's cases into the line format read by the tests of
-crates/engine/src/v1/gum (tests/oracle.rs).
+crates/engine/src/gum (tests/oracle.rs).
 
     uv run --with mpmath --with sympy python oracle/gum_cases.py OUT_DIR
 
 writes OUT_DIR/published.txt, generated.txt, generated-sample.txt (the
 edge cases and every 20th generated model), typeA.txt, typeB.txt and
 welchSatterthwaite.txt. All but generated.txt are committed as
-crates/engine/src/v1/gum/tables/. The uncertainty layer takes the sensitivities as
+crates/engine/src/gum/tables/. The uncertainty layer takes the sensitivities as
 given, so each model case carries the oracle's own exact sensitivity
 coefficients (formula.evaluate_with_sensitivities, as exact fractions).
 Quantities are written in the UTF-16 order of their symbols, the order of

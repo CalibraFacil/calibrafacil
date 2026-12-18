@@ -1,0 +1,394 @@
+//! `model.evaluate`: the formula, the uncertainty layer, the coverage factor,
+//! then the two binary64 assessments.
+//!
+//! # The order of the checks
+//!
+//! 1. The formula is read (`input.formula`).
+//! 2. Its names: a name that is not a quantity is `ERR_UNKNOWN_IDENTIFIER`,
+//!    the first in UTF-16 order; then a quantity the formula does not use and
+//!    that has no explicit sensitivity is `ERR_UNUSED_QUANTITY` (SPEC 4.1),
+//!    the first in budget order.
+//! 3. The sources, quantity by quantity in budget order, then the
+//!    relationships (`gum::prepare`).
+//! 4. The value and the sensitivities at the estimates (`Formula::
+//!    differentiate`): the quantities without an explicit sensitivity are
+//!    wanted; one of them inside a non-smooth function is
+//!    `ERR_NON_DIFFERENTIABLE_MODEL`, an error of the value comes before an
+//!    error of a derivative (SPEC 4.2).
+//! 5. u_c², ν_eff, k and U (`Prepared::finish`), k from the statistics layer.
+//! 6. The second-order assessment (SPEC 6), when asked and no relationship is
+//!    declared.
+//! 7. Monte Carlo (SPEC 7), when asked.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use crate::formula::{Formula, Function};
+use crate::gum::{self, Coverage, GumResult, Prepared, RelationshipKind, Source};
+use crate::protocol::{
+    BudgetEntry, Diagnostic, DiagnosticCode, ErrorCode, Evaluated, ModelRequest, ModelResult,
+    Outcome, Params, ProtocolError, Request, ResultBody, Uncertainty, field_path, index_path,
+    internal_error,
+};
+use crate::real::{Exact, Work};
+use crate::second_order::SecondOrder;
+
+use super::convert;
+use super::errors::{Base, eval_error, gum_diagnostic, gum_error, real_error};
+use super::formula_ops::{parse, unknown_identifier};
+use super::quantiles::Statistics;
+use super::stats_ops::{observations, type_b_source};
+use super::{monte_carlo, second};
+
+/// Everything the assessments need of a model that has a GUM result.
+pub struct Solved<'a> {
+    pub request: &'a ModelRequest,
+    pub formula: &'a Formula,
+    /// The symbols, in budget order (UTF-16 order).
+    pub symbols: Vec<String>,
+    pub prepared: Prepared,
+    /// The explicit sensitivity of each quantity, if it has one.
+    pub explicit: Vec<Option<Exact>>,
+    pub value: Exact,
+    pub gum: GumResult,
+}
+
+impl Solved<'_> {
+    /// The path of a quantity.
+    #[must_use]
+    pub fn quantity_path(&self, index: usize) -> String {
+        field_path(
+            "input.quantities",
+            self.symbols.get(index).map_or("", String::as_str),
+        )
+    }
+}
+
+fn quantity_path(symbol: &str) -> String {
+    field_path("input.quantities", symbol)
+}
+
+/// A quantity of the request as the uncertainty layer's.
+fn quantity(
+    symbol: &str,
+    given: &crate::protocol::Quantity,
+    work: &mut Work,
+) -> Outcome<(gum::Quantity, Option<Exact>)> {
+    let base = quantity_path(symbol);
+    let at = |name: &str| field_path(&base, name);
+    let exact = |value: &crate::protocol::Decimal, path: &str, work: &mut Work| {
+        convert::exact(value, work).map_err(|error| real_error(&error, path))
+    };
+    let estimate = match &given.estimate {
+        Some(value) => Some(exact(value, &at("estimate"), work)?),
+        None => None,
+    };
+    let source_base = at("uncertainty");
+    let source = match &given.uncertainty {
+        Uncertainty::TypeA {
+            observations: values,
+        } => Source::TypeA {
+            observations: observations(values, &field_path(&source_base, "observations"), work)?,
+        },
+        other => Source::TypeB(Box::new(type_b_source(other, &source_base, work)?)),
+    };
+    let degrees_of_freedom = match &given.degrees_of_freedom {
+        Some(value) => Some(
+            convert::dof(value, work)
+                .map_err(|error| real_error(&error, &at("degreesOfFreedom")))?,
+        ),
+        None => None,
+    };
+    let sensitivity = match &given.sensitivity {
+        Some(value) => Some(exact(value, &at("sensitivity"), work)?),
+        None => None,
+    };
+    Ok((
+        gum::Quantity {
+            estimate,
+            source,
+            degrees_of_freedom,
+        },
+        sensitivity,
+    ))
+}
+
+/// The text of an exact value of the result, or its error at `input`.
+fn text(value: &Exact, work: &mut Work) -> Outcome<String> {
+    convert::text(value, work).map_err(|error| real_error(&error, "input"))
+}
+
+/// `model.evaluate`.
+pub fn evaluate(whole: &Request, request: &ModelRequest, work: &mut Work) -> Outcome<Evaluated> {
+    evaluate_keeping(whole, request, work, &mut None)
+}
+
+/// `model.evaluate`, and the second-order layer's numbers with their bounds
+/// whether or not they were reported (the tests' entry to the bounds).
+#[cfg(test)]
+pub fn evaluate_with_second_order(
+    whole: &Request,
+    request: &ModelRequest,
+    work: &mut Work,
+) -> (Outcome<Evaluated>, Option<SecondOrder>) {
+    let mut kept = None;
+    let outcome = evaluate_keeping(whole, request, work, &mut kept);
+    (outcome, kept)
+}
+
+fn evaluate_keeping(
+    whole: &Request,
+    request: &ModelRequest,
+    work: &mut Work,
+    kept: &mut Option<SecondOrder>,
+) -> Outcome<Evaluated> {
+    let formula_path = "input.formula";
+    let formula = parse(
+        &request.formula,
+        &request.options.limits,
+        formula_path,
+        work,
+    )?;
+    unknown_identifier(
+        &formula,
+        &|name| request.quantities.contains_key(name),
+        formula_path,
+    )?;
+    let used: BTreeSet<&str> = formula.variables().collect();
+    if let Some((symbol, _)) = request
+        .quantities
+        .iter()
+        .find(|(symbol, given)| given.sensitivity.is_none() && !used.contains(symbol.as_str()))
+    {
+        return Err(ProtocolError::new(
+            ErrorCode::UnusedQuantity,
+            quantity_path(symbol),
+            Params::new().text("symbol", symbol.as_str()),
+        ));
+    }
+    let symbols: Vec<String> = request.quantities.keys().cloned().collect();
+    let mut quantities = Vec::with_capacity(symbols.len());
+    let mut explicit = Vec::with_capacity(symbols.len());
+    for (symbol, given) in &request.quantities {
+        let (converted, sensitivity) = quantity(symbol, given, work)?;
+        quantities.push(converted);
+        explicit.push(sensitivity);
+    }
+    let position = |symbol: &str| {
+        symbols
+            .binary_search(&symbol.to_owned())
+            .map_err(|_| internal_error("calc.relationshipSymbol"))
+    };
+    let mut relationships = Vec::with_capacity(request.relationships.len());
+    for (index, relationship) in request.relationships.iter().enumerate() {
+        let [first, second] = &relationship.between;
+        let value = convert::exact(&relationship.value, work).map_err(|error| {
+            real_error(
+                &error,
+                &field_path(&index_path("input.relationships", index), "value"),
+            )
+        })?;
+        relationships.push(gum::Relationship {
+            kind: match relationship.kind {
+                crate::protocol::RelationshipKind::Correlation => RelationshipKind::Correlation,
+                crate::protocol::RelationshipKind::Covariance => RelationshipKind::Covariance,
+            },
+            first: position(first)?,
+            second: position(second)?,
+            value,
+        });
+    }
+    let fixed_factor = matches!(request.coverage, crate::protocol::Coverage::Factor(_));
+    let base = Base::Model {
+        symbols: &symbols,
+        fixed_factor,
+    };
+    // A number error of a quantity's source is at the quantity, except for a
+    // Type A source, whose only calculation is the summary of its series: at
+    // the series, `…uncertainty.observations` (PROTOCOL 6).
+    let prepared = gum::prepare(&quantities, &relationships, work).map_err(|error| {
+        if let gum::GumError::Real {
+            site: gum::Site::Quantity(index),
+            error: inner,
+        } = &error
+            && let Some(symbol) = symbols.get(*index)
+            && request
+                .quantities
+                .get(symbol)
+                .is_some_and(|given| matches!(given.uncertainty, Uncertainty::TypeA { .. }))
+        {
+            return real_error(
+                inner,
+                &field_path(
+                    &field_path(&quantity_path(symbol), "uncertainty"),
+                    "observations",
+                ),
+            );
+        }
+        gum_error(&error, base)
+    })?;
+    let estimates = prepared.estimates();
+    let values: BTreeMap<&str, Exact> = symbols
+        .iter()
+        .map(String::as_str)
+        .zip(estimates.iter().cloned())
+        .collect();
+    let wanted: Vec<&str> = symbols
+        .iter()
+        .zip(&explicit)
+        .filter(|(symbol, sensitivity)| sensitivity.is_none() && used.contains(symbol.as_str()))
+        .map(|(symbol, _)| symbol.as_str())
+        .collect();
+    let statistics = Statistics;
+    let differentiated = formula
+        .differentiate(&values, &wanted, &statistics, work)
+        .map_err(|error| eval_error(&error, formula_path, &quantity_path))?;
+    let mut sensitivities = Vec::with_capacity(symbols.len());
+    for (symbol, given) in symbols.iter().zip(&explicit) {
+        sensitivities.push(match given {
+            Some(value) => value.clone(),
+            None => differentiated
+                .sensitivity(symbol)
+                .cloned()
+                .ok_or_else(|| internal_error("calc.sensitivity"))?,
+        });
+    }
+    let coverage = match &request.coverage {
+        crate::protocol::Coverage::Probability(p) => Coverage::Probability(
+            convert::exact(p, work)
+                .map_err(|error| real_error(&error, "input.coverageProbability"))?,
+        ),
+        crate::protocol::Coverage::Factor(k) => Coverage::Factor(
+            convert::exact(k, work).map_err(|error| real_error(&error, "input.coverageFactor"))?,
+        ),
+    };
+    let coverage_statistics = Statistics;
+    let result = prepared
+        .finish(&sensitivities, &coverage, &coverage_statistics, work)
+        .map_err(|error| gum_error(&error, base))?;
+    let solved = Solved {
+        request,
+        formula: &formula,
+        symbols,
+        prepared,
+        explicit,
+        value: differentiated.value,
+        gum: result,
+    };
+    let mut diagnostics = Vec::new();
+    for diagnostic in &solved.gum.diagnostics {
+        diagnostics.push(
+            gum_diagnostic(diagnostic, &solved.symbols, work)
+                .map_err(|error| real_error(&error, "input"))?,
+        );
+    }
+    for (symbol, given) in solved.symbols.iter().zip(&solved.explicit) {
+        if given.is_some() {
+            diagnostics.push(Diagnostic::new(
+                DiagnosticCode::ExplicitSensitivity,
+                Params::new().text("quantity", symbol.as_str()),
+            ));
+        }
+    }
+    let non_smooth = formula.non_smooth();
+    if !non_smooth.symbols.is_empty() {
+        diagnostics.push(Diagnostic::new(
+            DiagnosticCode::NonSmoothModel,
+            Params::new().list(
+                "functions",
+                non_smooth
+                    .functions
+                    .iter()
+                    .map(|function: &Function| function.name()),
+            ),
+        ));
+    }
+    let budget = budget(&solved, work)?;
+    let second_order = if !request.options.second_order {
+        None
+    } else if solved.prepared.covariances.declared > 0 {
+        diagnostics.push(Diagnostic::new(
+            DiagnosticCode::SecondOrderCorrelatedInputs,
+            Params::new().int("count", solved.prepared.covariances.declared),
+        ));
+        None
+    } else {
+        Some(second::assess(&solved, work, &mut diagnostics)?)
+    };
+    let (second_order_result, second_order_numbers) = match second_order {
+        Some(assessed) => {
+            *kept = assessed.computed;
+            (assessed.result, assessed.numbers)
+        }
+        None => (None, None),
+    };
+    let monte_carlo = match &request.options.monte_carlo {
+        Some(run) => monte_carlo::run(
+            &solved,
+            whole,
+            run,
+            second_order_numbers.as_ref(),
+            work,
+            &mut diagnostics,
+        )?,
+        None => None,
+    };
+    let combined = &solved.gum.combined;
+    let expanded = &solved.gum.expanded;
+    let coverage_probability = match &expanded.coverage_probability {
+        Some(p) => Some(text(p, work)?),
+        None => None,
+    };
+    let effective = convert::dof_text(&combined.effective_degrees_of_freedom, work)
+        .map_err(|error| real_error(&error, "input"))?;
+    let body = ModelResult {
+        value: convert::text(&solved.value, work)
+            .map_err(|error| real_error(&error, formula_path))?,
+        combined_variance: text(&combined.combined_variance, work)?,
+        combined_standard_uncertainty: text(&combined.combined_standard_uncertainty, work)?,
+        effective_degrees_of_freedom: effective,
+        coverage_factor: text(&expanded.coverage_factor, work)?,
+        coverage_probability,
+        expanded_uncertainty: text(&expanded.expanded_uncertainty, work)?,
+        budget,
+        second_order: second_order_result,
+        monte_carlo,
+    };
+    Ok(Evaluated {
+        normal_form: Some(formula.normal_form().to_owned()),
+        diagnostics,
+        body: ResultBody::Model(Box::new(body)),
+    })
+}
+
+/// The budget, in the order of the symbols.
+fn budget(solved: &Solved<'_>, work: &mut Work) -> Outcome<Vec<BudgetEntry>> {
+    let mut entries = Vec::with_capacity(solved.symbols.len());
+    for ((symbol, line), given) in solved
+        .symbols
+        .iter()
+        .zip(&solved.gum.budget)
+        .zip(solved.request.quantities.values())
+    {
+        let share = match &line.share {
+            Some(value) => Some(text(value, work)?),
+            None => None,
+        };
+        entries.push(BudgetEntry {
+            symbol: symbol.clone(),
+            kind: given.uncertainty.kind(),
+            estimate: text(&line.estimate, work)?,
+            variance: text(&line.variance, work)?,
+            standard_uncertainty: text(&line.standard_uncertainty, work)?,
+            degrees_of_freedom: convert::dof_text(&line.degrees_of_freedom, work)
+                .map_err(|error| real_error(&error, "input"))?,
+            sensitivity: text(&line.sensitivity, work)?,
+            contribution: text(&line.contribution, work)?,
+            share,
+            meta: given.meta.clone(),
+        });
+    }
+    if entries.len() != solved.symbols.len() {
+        return Err(internal_error("calc.budgetLength"));
+    }
+    Ok(entries)
+}

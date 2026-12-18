@@ -1,6 +1,6 @@
 # The engine's contract, version 1
 
-What the engine computes, to which digit, and what it promises. This is the specification the 1.0.0 engine is built and tested against. [`README.md`](./README.md) describes the code as it stands today, which still reproduces the TypeScript engine 0.7.0; this file is where it is going. Nobody runs the application yet, so nothing here is constrained by what 0.7.0 did.
+What the engine computes, to which digit, and what it promises: the specification engine 1.0.0 implements and is tested against. The wire protocol that carries it is [`PROTOCOL.md`](./PROTOCOL.md); the code, its rules and its proofs are described in [`README.md`](./README.md).
 
 Normative references: JCGM 100:2008 (GUM) with Amendment 1:2026 (nonlinearity); JCGM 101:2008 (Monte Carlo); EA-4/02 M:2022; IEEE 754-2019 (decimal128 precision, round-half-even, and the decimal-to-text conversion of the General Decimal Arithmetic specification); FIPS 180-4 (SHA-256); RFC 8785 (JSON Canonicalization Scheme).
 
@@ -45,7 +45,7 @@ An input enters a fingerprint by the same rule without the rounding: the exact v
 
 ## 3. Formulas
 
-The grammar of 0.7.0 is kept: numeric literals, ASCII identifiers, parentheses, unary `+ −`, binary `+ − * / ^` with the conventional precedence (`-2^2` is −4, `2^3^2` is 512), and calls to a fixed list of functions: `sqrt`, `abs`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `log`, `log10`, `exp`, `min`, `max`, `floor`, `ceil`, `round`, `if_zero(test, then, else)`, `student_t_inverse_2t(alpha, nu)`, and the new `pi()`. A formula is data: there is no assignment, property access, user function or evaluation of text.
+The grammar: numeric literals, ASCII identifiers, parentheses, unary `+ −`, binary `+ − * / ^` with the conventional precedence (`-2^2` is −4, `2^3^2` is 512), and calls to a fixed list of functions: `sqrt`, `abs`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `log`, `log10`, `exp`, `min`, `max`, `floor`, `ceil`, `round`, `if_zero(test, then, else)`, `student_t_inverse_2t(alpha, nu)`, and the new `pi()`. A formula is data: there is no assignment, property access, user function or evaluation of text.
 
 - A literal is digits with an optional fraction and an optional exponent (`12`, `0.5`, `.5`, `1.5e-7`); it has no sign (a sign is the unary operator). A point is followed by at least one digit: `1.` and `1.e5` are not literals. The exponent limit applies to the exponent as it is written, so `1e13` is refused at the default of 12 and `10000000000000` is not. `min` and `max` take one or more arguments.
 - `round(x)` is `floor(x + 1/2)`. `if_zero` evaluates only the branch taken, on an exact test.
@@ -182,16 +182,22 @@ Neither contains a sentence, the engine's build version, or anything that can ch
 - Monte Carlo: a cap on trials, and a limit on trials times the cost of one trial (section 7).
 - The module: a fixed ceiling on linear memory; a fresh instance for every call.
 
-## 11. What is gone from 0.7.0
+## 11. What the engine does not do
 
-`number` mode. Numerical differentiation and its options and diagnostics. Binary64 in u_c, ν_eff, k and U. The canonical text of doubles. Compiled-formula objects with identity. Engine options that changed how results are written (`decimalPrecision`). Sentences and the engine version inside fingerprints. Every behaviour listed in `DIVERGENCES.md`.
+The engine replaced a TypeScript engine (0.7.0) that worked differently; these are its choices that 1.0 does not make, each deliberately:
+
+- no binary64 mode of calculation: a number is exact or correctly rounded (section 2), and only the two assessments of sections 6 and 7 run in binary64;
+- no numerical differentiation, and no option or diagnostic about it: sensitivities are exact derivatives (section 4.2);
+- no binary64 anywhere in u_c, ν_eff, k and U;
+- no option that changes how a result is written (a number of decimal places, a precision): the text of a number is fixed by section 2.3;
+- no formula object with an identity of its own: a formula is text, and the same text is the same formula;
+- no sentence and no engine version inside a fingerprint (section 9).
 
 ## 12. How it is validated
 
 - **Each rounded function** against mpmath at adaptive precision and, where it has one, Python's `decimal`: at least 10⁵ arguments per function plus the hard cases (near exact cases, near rounding boundaries, huge and tiny arguments), zero mismatches in the 34th digit.
 - **The coverage factor** by a bracket test at higher precision, the closed forms at ν = 1 and ν = 2, and GUM Table G.2.
 - **The whole model** against an independent implementation in another language (Python: exact fractions, mpmath, symbolic derivatives), on generated models and on the published worked examples: GUM Annex H, EA-4/02 S2 to S13, JCGM 101 clause 9 (Tables 2 to 11).
-- **The engine 0.7.0** as a regression net: on its 17 936 recorded cases, every number the two engines both compute agrees to 12 significant digits or the difference is explained.
 - **Monte Carlo** against the published tables within the tolerance the standard itself gives (δ/5), and against the analytic results of JCGM 101 Annexes E and F.
-- **Identity across runtimes**: Node, Bun, Deno, a browser and the native build return the same bytes for the whole corpus; the module's digest is reproducible from source and pinned in the validation dossier.
+- **Identity across runtimes**: Node, Bun, Deno and the native build return the same bytes for the whole corpus; the module's digest is reproducible from source, pinned in the package and recorded in the validation dossier.
 - **Robustness**: no panic, trap, hang or unbounded memory on any request, by fuzzing through the module under its memory ceiling.

@@ -5,19 +5,21 @@
 # or in the cargo home, and parses this one strictly (a table and the array
 # below, nothing else) so that it can record what it contains.
 #
-# -zstack-size: the shadow stack, in bytes. The deepest request the engine
-# accepts (js/deep-requests.ts: JSON 1200 levels deep, formulas at maxAstDepth
-# 500, a 1190-level AST) needs under 200 KiB of it in a release build, measured
-# by `node js/stack-probe.ts` against the module itself; 1 MiB is five times
-# that. The probe's --check fails above half of the number: raise it then, here
-# and nowhere else. It is written out although it is lld's default, because the
+# -zstack-size: the shadow stack, in bytes. No layer of the engine recurses on
+# its input, so the deepest requests it accepts (test/deep-requests.ts: JSON at
+# nestingDepth, formulas at the ceilings of maxAstDepth and maxAstNodes through
+# every operation, a worksheet of 4 096 chained steps) need about 21 KiB of it,
+# measured by `node test/stack-probe.ts` against the module itself. The probe's
+# --check fails above half of the number: lower it, or raise it, here and
+# nowhere else. It is written out although it is lld's default, because the
 # size is part of the module's identity and a toolchain's default can move.
 #
 # --max-memory: the ceiling of the module's linear memory, in bytes (a multiple
 # of 65536). A request that needs more makes an allocation fail, which aborts
-# the program: a trap inside the sandbox, an EngineTrapError in the host, and
-# not gigabytes taken from the host. js/README.md has the measurements the
-# number comes from.
+# the program: a trap inside the sandbox, a MathEngineTrapError in the host,
+# and not gigabytes taken from the host. The largest request the protocol
+# allows needs about 100 MiB (`node test/memory-probe.ts`; PROTOCOL.md section
+# 12 has the growth of the typed request).
 [target.wasm32-wasip1]
 rustflags = [
   "-C", "link-arg=-zstack-size=1048576",

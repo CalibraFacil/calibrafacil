@@ -11,7 +11,7 @@ import {
   type ErrorCode,
   type FormulaLimit,
   type MathEngineErrorDetail,
-} from '@calibra-facil/math-engine/client'
+} from '@calibra-facil/math-engine'
 import { formatDecimalValue } from '@calibra-facil/shared/decimal'
 
 export type EngineAudience = 'operator' | 'author'

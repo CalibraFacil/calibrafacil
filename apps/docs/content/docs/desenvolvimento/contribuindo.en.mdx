@@ -140,8 +140,9 @@ Beyond the linter, `pnpm knip` refuses unused files and dependencies, and
 
 Calibra Fácil produces regulated records. Changes in these areas get a stricter review:
 
-- **Math engine** (`packages/math-engine`): any code change needs a new `ENGINE_VERSION` and
-  a new dossier directory ([Math engine: versions and dossiers](./motor-matematico.mdx)).
+- **Math engine** (`packages/math-engine`): a code change rebuilds and re-pins the module, and a
+  change to a result needs a new version and a new dossier directory
+  ([Math engine: the module, its pin and its versions](./motor-matematico.mdx)).
 - **Calibration methods** (`packages/method-templates`): cite the guide or standard each model
   and uncertainty component comes from.
 - **Approval, signing and certificates**: approved records are immutable; corrections go

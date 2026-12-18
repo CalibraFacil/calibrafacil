@@ -1,17 +1,20 @@
 ---
 title: "Cálculos de incerteza"
-description: "Como o motor propaga a incerteza pelo GUM: Tipo A e B, sensibilidades, u_c, graus de liberdade efetivos, k, U e o arredondamento no certificado."
+description: "Como o motor propaga a incerteza pelo GUM: Tipo A e B, sensibilidades, u_c, graus de liberdade efetivos, k, U, as verificações de segunda ordem e Monte Carlo, e o arredondamento no certificado."
 ---
 
 O CalibraFácil calcula a incerteza de medição pela metodologia do **GUM (JCGM 100:2008)**, com
-propagação de primeira ordem. O cálculo é feito pelo pacote `@calibra-facil/math-engine`, na
+propagação de primeira ordem, e a verifica pelos termos de segunda ordem da Emenda 1 do GUM e,
+quando o método pede, por Monte Carlo (JCGM 101). O cálculo é feito pelo pacote
+`@calibra-facil/math-engine`, na
 versão <EngineVersion /> nesta documentação. Esta página descreve o que o motor faz, para que
 responsáveis técnicos, gerentes da qualidade e avaliadores possam conferir os resultados dos
 certificados.
 
 <Aside type="note">
-  A verificação do motor (método, escopo, tolerâncias e casos de referência) está em
-  [Validação e referências](./validacao.mdx), e o dossiê de cada versão fica no repositório:
+  A verificação do motor (método, escopo, tolerâncias e casos de referência)
+  está em [Validação e referências](./validacao.mdx), e o dossiê de cada versão
+  fica no repositório:
   <EngineDossierLink>dossiê da versão em uso</EngineDossierLink>.
 </Aside>
 
@@ -27,22 +30,26 @@ Um método chega à incerteza expandida de um destes jeitos (veja
 - **Modelo GUM**: o autor declara o modelo $Y = f(X_1, \ldots, X_N)$ e as fontes de incerteza
   de cada grandeza de entrada, e o motor faz toda a propagação descrita abaixo.
 
-## O que é exato e o que é ponto flutuante
+## O que é exato e o que é arredondado
 
-O motor trabalha em modo decimal, com números racionais de precisão arbitrária:
+Todo número do resultado GUM é exato ou arredondado corretamente:
 
-- **Exatos**: a avaliação da fórmula com `+`, `-`, `*`, `/` e potências inteiras, os
-  coeficientes de sensibilidade simbólicos, a média e a soma dos quadrados dos desvios do Tipo
-  A, e o texto de cada valor.
-- **Dupla precisão (IEEE-754 binary64)**: tudo o que vem depois de uma raiz quadrada ou de um
-  quantil. Isso inclui o desvio padrão e a incerteza padrão da média do Tipo A, os divisores do
-  Tipo B ($\sqrt{3}$, $\sqrt{6}$, $\sqrt{2}$), $u_c^2$ (somado em dupla precisão a partir das
-  sensibilidades exatas), $u_c$, $\nu_{\text{eff}}$, $k$ e $U$, além das funções
-  transcendentais. O último algarismo desses resultados reflete a dupla precisão (erro
-  relativo da ordem de $10^{-16}$ por operação).
+- **Exatos** (números racionais de qualquer tamanho): a avaliação da fórmula com `+`, `-`, `*`,
+  `/` e potências inteiras, os coeficientes de sensibilidade, a média e a soma dos quadrados dos
+  desvios do Tipo A, $u_c^2$ e $\nu_{\text{eff}}$.
+- **Arredondados corretamente para 34 algarismos significativos**: tudo o que é irracional. Isso
+  inclui as raízes quadradas (o desvio padrão e a incerteza padrão da média do Tipo A, os
+  divisores do Tipo B $\sqrt{3}$, $\sqrt{6}$, $\sqrt{2}$, $u_c$), as funções de uma fórmula
+  (`exp`, `log`, `sin`, potências de expoente não inteiro…), o quantil da t de Student por trás
+  de $k$, e $U$. Arredondado corretamente quer dizer que os 34 algarismos são os do valor exato:
+  nenhum é efeito do cálculo.
 
-Nada é arredondado durante o cálculo. O arredondamento acontece só na hora de escrever o
-número (veja [Arredondamento dos resultados](#arredondamento-dos-resultados)).
+Nada é arredondado para menos algarismos durante o cálculo. O arredondamento do certificado só
+acontece quando o número é escrito (veja [Arredondamento dos resultados](#arredondamento-dos-resultados)).
+
+Duas verificações são calculadas em dupla precisão (IEEE-754 binary64) e informadas à parte do
+resultado GUM, nunca misturadas a ele: a avaliação de segunda ordem e o Monte Carlo (veja
+[Verificação do resultado de primeira ordem](#verificação-do-resultado-de-primeira-ordem)).
 
 ## A propagação pelo GUM
 
@@ -64,47 +71,35 @@ com $\nu_A = n - 1$ graus de liberdade, salvo quando o método informa outro val
 
 O valor informado é convertido em incerteza padrão pelo divisor da distribuição:
 
-| Distribuição                        | Entrada                                    | Incerteza padrão               |
-| :---------------------------------- | :----------------------------------------- | :----------------------------- |
-| Normal                              | $U$ e o $k$ do certificado                 | $u = U/k$                      |
-| Retangular (uniforme)               | meia largura $a$, ou limites inferior e superior | $u = a/\sqrt{3}$         |
-| Triangular                          | meia largura $a$, ou os limites            | $u = a/\sqrt{6}$               |
-| Em U (arco-seno)                    | meia largura $a$, ou os limites            | $u = a/\sqrt{2}$               |
-| Personalizada                       | meia largura $a$ e o divisor $d$           | $u = a/d$                      |
-| Qualquer                            | a incerteza padrão $u$                     | $u$                            |
+| Distribuição          | Entrada                                          | Incerteza padrão |
+| :-------------------- | :----------------------------------------------- | :--------------- |
+| Normal                | $U$ e o $k$ do certificado                       | $u = U/k$        |
+| Retangular (uniforme) | meia largura $a$, ou limites inferior e superior | $u = a/\sqrt{3}$ |
+| Triangular            | meia largura $a$, ou os limites                  | $u = a/\sqrt{6}$ |
+| Em U (arco-seno)      | meia largura $a$, ou os limites                  | $u = a/\sqrt{2}$ |
+| Personalizada         | meia largura $a$ e o divisor $d$                 | $u = a/d$        |
+| Qualquer              | a incerteza padrão $u$                           | $u$              |
 
 Com limites, $a = (\text{superior} - \text{inferior})/2$. Sem graus de liberdade informados, uma
-componente Tipo B entra com $\nu = \infty$. O motor aceita também as grafias `uniform` e
-`arcsine`; os modelos GUM do método usam `normal`, `rectangular`, `triangular`, `u_shaped` e
-`custom`.
+componente Tipo B entra com $\nu = \infty$. Cada distribuição tem um nome só; não há sinônimos.
 
 ### Coeficientes de sensibilidade
 
-$c_i = \partial f / \partial x_i$ é derivado **simbolicamente** da expressão do modelo e
-avaliado com aritmética exata na estimativa de cada grandeza. Quando a derivada simbólica não
-existe ou não é finita no ponto, o motor usa diferenciação numérica, com o diagnóstico
-`SENSITIVITY_NUMERICAL_FALLBACK`, num intervalo de $\pm u(x)$ em torno da estimativa (JCGM 100,
-5.1.3, nota 2). O autor pode também informar o coeficiente.
+$c_i = \partial f / \partial x_i$ é calculado **exatamente** a partir da expressão do modelo, por
+diferenciação automática na estimativa de cada grandeza: sem diferenciação numérica, sem passo.
+Onde uma derivada não tem valor na estimativa embora a função tenha ($\sqrt{x}$ em 0, `asin` ou
+`acos` em ±1, uma potência de base zero), o motor recusa o modelo, dizendo a função e a grandeza.
+O autor também pode informar o coeficiente, que então substitui o calculado.
 
-Funções não suaves (`abs`, `floor`, `ceil`, `round`, `min`, `max`, `if_zero`) quebram a
-hipótese de diferenciabilidade da propagação de primeira ordem. O motor recusa o modelo, a
-menos que todas as grandezas tenham coeficiente explícito e o modelo declare que aceita essa
-configuração.
+Funções não suaves (`abs`, `floor`, `ceil`, `round`, `min`, `max`, `if_zero`) não têm derivada que
+o motor vá inventar: uma grandeza que aparece dentro de uma delas precisa de um coeficiente
+explícito, ou o modelo é recusado. Um modelo que usa uma delas recebe um aviso de que roda com
+coeficientes explícitos.
 
 A propagação de primeira ordem só vale onde o modelo é aproximadamente linear no alcance das
-incertezas. Em $y = x^2$ com $x = 0$ e $u(x) = 0{,}1$, o coeficiente é zero e $u_c = 0$, embora
-$y$ se disperse com desvio padrão $\sqrt{2}\,u^2 = 0{,}014$. O motor avalia o modelo em cada
-estimativa $\pm u(x)$, e em cada par de grandezas, para estimar o termo de segunda ordem da nota
-do item 5.1.2 da JCGM 100. O resultado não muda; ele ganha um aviso:
-
-- `LINEARIZATION_SECOND_ORDER_SIGNIFICANT`, com a incerteza de primeira ordem e a estimativa do
-  termo de segunda ordem, quando desprezá-lo subestima $u_c$ em mais de 5 %;
-- `LINEARIZATION_INTERVAL_OUTSIDE_DOMAIN`, quando o modelo não pode ser avaliado numa
-  estimativa $\pm u(x)$ (por exemplo, $\sqrt{x}$ com $x = 0{,}01$ e $u(x) = 0{,}02$).
-
-Com um desses avisos, avalie o modelo por outro método (veja as limitações abaixo). A ausência
-do aviso não prova que o modelo é linear: a verificação é uma estimativa em dupla precisão, que
-supõe grandezas independentes.
+incertezas. Para $y = x^2$ em $x = 0$ com $u(x) = 0,1$, o coeficiente é zero e $u_c = 0$, embora
+$y$ se espalhe com desvio padrão $\sqrt{2}\,u^2 = 0,014$. O motor verifica isso em todo modelo
+(veja [Verificação do resultado de primeira ordem](#verificação-do-resultado-de-primeira-ordem)).
 
 ### Incerteza combinada
 
@@ -129,7 +124,7 @@ As componentes com $\nu_i = \infty$ não entram no denominador; sem nenhuma comp
 $\nu_{\text{eff}} = \infty$. O motor devolve $\nu_{\text{eff}}$ como número real, sem truncar.
 Quando há correlações, usa a generalização de Welch-Satterthwaite para componentes
 correlacionados (Castrup, 2010, rev. 2020, Eq. 46), que se reduz à G.2b quando todas as
-correlações são nulas; o modelo pode pedir a forma só com os termos diagonais.
+correlações são nulas.
 
 ### Fator de abrangência e incerteza expandida
 
@@ -140,8 +135,9 @@ $$
 O fator $k$ não é fixo em 2. No modelo GUM, $k$ é o quantil da distribuição t de Student com
 $\nu_{\text{eff}}$ graus de liberdade para a probabilidade de abrangência $p$ do modelo, de modo
 que $P(\lvert t \rvert \le k) = p$. Qualquer $p$ entre 0 e 1 é aceito; um modelo novo vem com
-95,45 %, e o motor usa 95 % quando o modelo não declara nenhuma. O modelo pode também fixar
-$k$ (o modelo de umidade do catálogo usa $k = 2$, porque todas as entradas são do Tipo B).
+95,45 %. Em vez de $p$, o modelo pode fixar $k$ (o modelo de umidade do catálogo usa $k = 2$,
+porque todas as entradas são do Tipo B): um modelo declara um dos dois, e o motor não supõe
+nenhum.
 
 No caminho por fórmulas, `student_t_inverse_2t(1 - coverage_probability, veff)` descarta a parte fracionária de
 $\nu$ antes de calcular o quantil, como as planilhas fazem. O $k$ da linha é então o da tabela
@@ -172,11 +168,11 @@ O primeiro caso de referência do dossiê: $y = a + b_1 + b_2$, com $a$ a média
 (0,1835; 0,1835; 0,197; 0,2105; 0,2105), $b_1$ retangular de meia largura 0,065 com
 $\nu = 24$, $b_2$ triangular de meia largura 0,041 com $\nu = \infty$, e $p$ = 95,45 %.
 
-| Grandeza | Estimativa | Incerteza padrão                         | $\nu$    | Contribuição |
-| :------- | :--------- | :--------------------------------------- | :------- | :----------- |
-| $a$      | 0,197      | $0{,}0135/\sqrt{5} = 0{,}006037$         | 4        | 2,1 %        |
-| $b_1$    | 0          | $0{,}065/\sqrt{3} = 0{,}037528$          | 24       | 81,6 %       |
-| $b_2$    | 0          | $0{,}041/\sqrt{6} = 0{,}016738$          | $\infty$ | 16,2 %       |
+| Grandeza | Estimativa | Incerteza padrão                 | $\nu$    | Contribuição |
+| :------- | :--------- | :------------------------------- | :------- | :----------- |
+| $a$      | 0,197      | $0{,}0135/\sqrt{5} = 0{,}006037$ | 4        | 2,1 %        |
+| $b_1$    | 0          | $0{,}065/\sqrt{3} = 0{,}037528$  | 24       | 81,6 %       |
+| $b_2$    | 0          | $0{,}041/\sqrt{6} = 0{,}016738$  | $\infty$ | 16,2 %       |
 
 Todas as sensibilidades valem 1. O motor dá $u_c = 0{,}041533$, $\nu_{\text{eff}} = 35{,}86$,
 $k = 2{,}0722$ (quantil t em $\nu = 35{,}86$) e $U = 0{,}086062$. No certificado, pelas regras
@@ -187,6 +183,39 @@ simbólicas são $c_{L_0} = 1 + \alpha\,(T - 20)$, $c_\alpha = L_0\,(T - 20)$ e
 $c_T = L_0\,\alpha$. Com $U = 0{,}0010289$, o certificado escreve $U$ = 0,0010 (o zero final
 fica, porque faz parte dos dois algarismos significativos) e o resultado na mesma casa:
 100,0043.
+
+## Verificação do resultado de primeira ordem
+
+### Termos de segunda ordem
+
+Em todo modelo cujas grandezas são independentes, o motor também calcula os termos de segunda
+ordem da série de Taylor que a Emenda 1 do GUM (e a nota ao JCGM 100, 5.1.2) dá: o deslocamento
+da estimativa e a variância de segunda ordem, com a curtose da distribuição de cada entrada. Eles
+são uma avaliação informada ao lado do resultado, não somada a $u_c$, $k$ ou $U$. Quando elevam
+$u_c$ em mais de 5 %, o resultado traz um aviso, e o mesmo vale para um modelo que deixa de ser
+definido a menos de uma incerteza padrão de uma estimativa (por exemplo $\sqrt{x}$ em
+$x = 0,01$ com $u(x) = 0,02$); nos dois casos, avalie o modelo por Monte Carlo. A avaliação é
+calculada em dupla precisão e conferida contra o resultado exato de primeira ordem antes de ser
+aceita: onde a dupla precisão não comporta o modelo, nenhuma avaliação é informada, e o resultado
+diz por quê.
+
+### Monte Carlo
+
+Quando o método pede, o motor também propaga as próprias distribuições (JCGM 101): um número fixo
+de tentativas, ou o procedimento adaptativo para um número declarado de algarismos significativos.
+Ele informa a média, o desvio padrão, os intervalos de abrangência na probabilidade do modelo e a
+validação da cláusula 8 do JCGM 101: se o intervalo GUM concorda com o de Monte Carlo dentro da
+tolerância numérica. Uma execução é reproduzível: a mesma requisição dá os mesmos sorteios e os
+mesmos números em qualquer computador. Como a avaliação de segunda ordem, roda em dupla precisão
+e não é informada onde a dupla precisão não comporta o modelo; o resultado GUM vale de qualquer
+forma.
+
+### Diagnósticos
+
+Avisos e observações sobre um cálculo (um termo de segunda ordem significativo, uma execução de
+Monte Carlo que não valida o intervalo GUM, coeficientes explícitos, $\nu_{\text{eff}}$ abaixo
+de 1…) vêm do motor como códigos com os seus parâmetros. A aplicação mostra cada um como uma frase
+no idioma da sua interface.
 
 ## Arredondamento dos resultados
 
@@ -221,25 +250,23 @@ formatador usa o
 
 ## Determinismo e auditoria
 
-Cada cálculo produz, além do valor, o JSON canônico da fórmula normalizada, das entradas e do
-resultado, e um **fingerprint SHA-256** sobre ele (`sha256:...`). O método compilado tem o seu
+Cada cálculo produz, além do valor, dois **fingerprints SHA-256** sobre um texto JSON canônico:
+um das entradas (a fórmula normalizada e cada número que entra nela) e um do resultado. Nenhum
+contém frase nem a versão do motor, então uma versão que calcula os mesmos números dá os mesmos
+fingerprints. O método compilado tem o seu
 fingerprint, e cada calibração guarda a versão do motor, o fingerprint do método e o do
 resultado. O certificado imprime os três no rodapé ("motor ...", "método ...", "resultado
 ..."). Isso permite refazer o cálculo de uma calibração e ligá-lo ao dossiê da versão do motor
 (veja [Rastreabilidade metrológica](../conceitos/rastreabilidade.mdx)).
 
-A aritmética decimal exata, a raiz quadrada, `exp`, `log`, `log10` e os quantis da normal e da
-t de Student dão o mesmo resultado, bit a bit, em qualquer ambiente: o servidor, o aplicativo de
-desktop e o navegador chegam ao mesmo $k$, ao mesmo $U$ e ao mesmo fingerprint. As funções
-`sin`, `cos`, `tan`, `asin`, `acos`, `atan` e a potência de expoente não inteiro dependem da
-implementação de `Math` do JavaScript, então o último algarismo de uma fórmula que as usa pode
-variar entre motores JavaScript diferentes: para elas, o resultado é determinístico em cada
-ambiente.
+O motor é um único módulo WebAssembly, identificado pelo seu SHA-256, e dá o mesmo resultado,
+algarismo por algarismo, em qualquer ambiente: o servidor, o aplicativo de desktop e o navegador
+chegam ao mesmo $k$, ao mesmo $U$, aos mesmos números de segunda ordem e de Monte Carlo e ao
+mesmo fingerprint. A aplicação se recusa a rodar um módulo que não seja o que a versão fixa.
 
 Um cálculo tem um limite de trabalho de aritmética exata. Modelos comuns usam uma fração mínima
-dele; um produto de dezenas de grandezas com mais de vinte algarismos cada, por exemplo, é
-recusado com `ERR_ARITHMETIC_WORK_EXCEEDED` em vez de ocupar o servidor por minutos. Um modelo
-declara no máximo 256 grandezas.
+dele; um modelo que ocuparia o servidor por muito tempo é recusado com `ERR_WORK_EXCEEDED`. Um
+modelo declara no máximo 256 grandezas.
 
 ## Unidades
 
@@ -249,15 +276,15 @@ das unidades é feita antes, pelo compilador do método, a cada salvamento e na 
 
 ## Limitações declaradas
 
-1. **Propagação de primeira ordem.** Modelos fortemente não lineares em torno do ponto de
-   operação podem exigir o método de Monte Carlo (GUM Suplemento 1), que o motor não implementa.
-   O motor avisa quando o termo de segunda ordem é significativo, mas não o soma a $u_c$.
+1. **Propagação de primeira ordem.** O resultado GUM é o de primeira ordem. Os termos de segunda
+   ordem e o Monte Carlo são verificações informadas ao lado dele; não mudam $u_c$, $k$ nem $U$.
 2. **Saídas não gaussianas.** O motor deriva $k$ da distribuição t, ou usa um $k$ fixado. Ele
    não faz a convolução de distribuições dominantes dos exemplos S9 a S11 da EA-4/02 (resultado
    retangular ou trapezoidal); nesses casos, o laboratório fixa $k$, como faz o modelo de
-   multímetro do catálogo.
+   multímetro do catálogo, e o Monte Carlo mostra se esse $k$ cobre a probabilidade.
 3. **Funções não suaves** só entram na propagação com coeficientes de sensibilidade explícitos.
-4. **Dupla precisão** em $u_c$, $\nu_{\text{eff}}$, $k$, $U$ e nas funções transcendentais.
+4. **A avaliação de segunda ordem** só é feita para grandezas independentes: com correlações
+   declaradas, ela não é feita.
 5. **Correlações** estimadas da mesma série de observações não são cobertas pela generalização
    de Welch-Satterthwaite: modele-as como uma única grandeza ou informe $\nu$.
 
@@ -266,8 +293,8 @@ das unidades é feita antes, pelo compilador do método, a cada salvamento e na 
 - **JCGM 100:2008 (GUM)**: §5 (incerteza combinada), §5.1.3 (coeficientes de sensibilidade), §6
   (incerteza expandida), 7.2.6 (algarismos do resultado), Anexo F (divisores), Anexo G (G.2b,
   G.4.1, G.6.4 e Tabela G.2).
-- **EA-4/02 M:2022**, *Evaluation of the Uncertainty of Measurement in Calibration*.
+- **EA-4/02 M:2022**, _Evaluation of the Uncertainty of Measurement in Calibration_.
 - **NIT-DICLA-021 Rev. 10** (Cgcre/Inmetro), A.6.2 e A.6.3; **ILAC-P14**.
-- **Castrup, H.**, *A Welch-Satterthwaite Relation for Correlated Errors* (2010, rev. 2020).
+- **Castrup, H.**, _A Welch-Satterthwaite Relation for Correlated Errors_ (2010, rev. 2020).
 
 A lista completa, com o uso de cada documento, está em [Validação e referências](./validacao.mdx).

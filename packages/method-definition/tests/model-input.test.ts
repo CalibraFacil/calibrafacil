@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ModelResult } from "@calibra-facil/math-engine/client";
+import type { ModelResult } from "@calibra-facil/math-engine";
 import {
   compileMethodDraft,
   executeCompiledMethod,

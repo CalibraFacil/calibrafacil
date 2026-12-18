@@ -1,8 +1,5 @@
 import { METHOD_DIAGNOSTIC_CODES } from "./diagnostic-codes";
-import {
-  isDecimalText,
-  type DecimalText,
-} from "@calibra-facil/math-engine/client";
+import { isDecimalText, type DecimalText } from "@calibra-facil/math-engine";
 import {
   ACCEPTANCE_CRITERION_SEVERITIES,
   FORMULA_REPORTING_GROUPS,

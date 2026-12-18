@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Builds the WebAssembly module reproducibly and writes it to js/.
+// Builds the WebAssembly module reproducibly and writes it, with its pin, to the
+// package's wasm/ directory.
 //
-//   node rust/build-wasm.mjs [--no-default-features] [--features a,b] [--out-dir dir]
-//                            [--stack-size bytes] [--max-memory bytes] [--no-bytes]
-//                            [--digest-ts file] [--check] [--print-identity]
+//   node rust/build-wasm.mjs [--out-dir dir] [--digest-ts file] [--stack-size bytes]
+//                            [--max-memory bytes] [--check] [--print-identity]
 //
 // The module is part of the engine's identity (rust/README.md): the same sources
 // and the same toolchain must give the same bytes, wherever the checkout, the
@@ -30,14 +30,16 @@
 //     pins.imports and exports only pins.exports, or nothing is written;
 //   - nothing is done to the file after the linker: no wasm-opt, no stripping tool.
 //
-// Next to the module it writes calibra_math_engine.wasm.sha256 (the pin),
+// Next to the module it writes calibra_math_engine.wasm.sha256 (the pin) and
 // calibra_math_engine.build.json (the digest, size, toolchain identity and build
-// flags, none of which depends on the machine's paths) and, unless --no-bytes,
-// the two TypeScript files the loader and the browser bundle read. With
-// --digest-ts it also writes the digest as a TypeScript constant to that file:
-// the 1.0 client's pin (client/src/module-digest.generated.ts), which it
-// verifies the module against before compiling it; the client has no base64
-// copy of the module, so it is used with --no-bytes.
+// flags, none of which depends on the machine's paths), and it writes the digest
+// as a TypeScript constant to the --digest-ts file: the client's pin
+// (src/module-digest.generated.ts), which it verifies the module against before
+// compiling it. With --out-dir elsewhere (a variant: another stack or memory
+// ceiling) the constant is not written unless --digest-ts names a file.
+//
+// --check rebuilds and compares, writing nothing: the digest, the bytes, the
+// build record and the constant must all be what is committed.
 
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -52,11 +54,14 @@ const MODULE_NAME = "calibra_math_engine.wasm";
 const BUILD_RECORD_NAME = "calibra_math_engine.build.json";
 
 const rustDir = dirname(fileURLToPath(import.meta.url));
+const packageDir = dirname(rustDir);
+const committedDir = join(packageDir, "wasm");
+const committedDigest = join(packageDir, "src", "module-digest.generated.ts");
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 function parseArguments(argv) {
-  const options = { features: [], defaultFeatures: true, outDir: join(rustDir, "js"), stackSize: undefined, maxMemory: undefined, bytes: true, digestTs: undefined, check: false, printIdentity: false };
+  const options = { outDir: committedDir, stackSize: undefined, maxMemory: undefined, digestTs: undefined, check: false, printIdentity: false };
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
     const value = () => {
@@ -65,12 +70,9 @@ function parseArguments(argv) {
       return argv[index];
     };
     if (argument === "--") continue;
-    if (argument === "--no-default-features") options.defaultFeatures = false;
-    else if (argument === "--features") options.features.push(...value().split(",").filter(Boolean));
-    else if (argument === "--out-dir") options.outDir = resolve(value());
+    if (argument === "--out-dir") options.outDir = resolve(value());
     else if (argument === "--stack-size") options.stackSize = Number(value());
     else if (argument === "--max-memory") options.maxMemory = Number(value());
-    else if (argument === "--no-bytes") options.bytes = false;
     else if (argument === "--digest-ts") options.digestTs = resolve(value());
     else if (argument === "--check") options.check = true;
     else if (argument === "--print-identity") options.printIdentity = true;
@@ -82,6 +84,7 @@ function parseArguments(argv) {
   if (options.maxMemory !== undefined && !(Number.isInteger(options.maxMemory) && options.maxMemory >= 65536 * 32 && options.maxMemory <= 2 ** 32 && options.maxMemory % 65536 === 0)) {
     throw new Error("--max-memory is a multiple of 65536, from 2 MiB to 4 GiB");
   }
+  if (options.digestTs === undefined && options.outDir === committedDir) options.digestTs = committedDigest;
   return options;
 }
 
@@ -250,8 +253,6 @@ function build(options, pins) {
     "--config",
     `target.${TARGET}.rustflags=${JSON.stringify(flags)}`,
   ];
-  if (!options.defaultFeatures) args.push("--no-default-features");
-  if (options.features.length > 0) args.push("--features", options.features.join(","));
 
   const result = run("cargo", args, environment);
   if (result.status !== 0) throw new Error(`cargo build failed (exit ${result.status})`);
@@ -270,7 +271,6 @@ function build(options, pins) {
     toolchain,
     paths,
     flags: [...configured, ...flags.map(placeholders)],
-    features: { default: options.defaultFeatures, list: options.features },
   };
 }
 
@@ -358,24 +358,14 @@ function assertNoPaths(bytes, paths, toolchain) {
   if (found.length > 0) throw new Error(`the module contains the path of ${found.map(([name, path]) => `${name} (${path})`).join(", ")}: a remapping is missing`);
 }
 
-function writeDigestModule(directory, digest) {
-  writeFileSync(join(directory, "digest.generated.ts"), ["// Generated by rust/build-wasm.mjs: the SHA-256 of js/calibra_math_engine.wasm. Committed with the pin.", `export const MODULE_SHA256 = ${JSON.stringify(digest)};`, ""].join("\n"));
-}
-
 function writeClientDigest(file, digest) {
   const text = [
-    "// Generated by rust/build-wasm.mjs (--digest-ts): the SHA-256 of client/wasm/calibra_math_engine.wasm, which loadMathEngine",
-    "// verifies the module's bytes against before compiling them. Committed with the module; rebuilt and compared by wasm:client:check.",
+    "// Generated by rust/build-wasm.mjs: the SHA-256 of wasm/calibra_math_engine.wasm, which loadMathEngine",
+    "// verifies the module's bytes against before compiling them. Committed with the module; rebuilt and compared by wasm:check.",
     `export const MODULE_SHA256 = ${JSON.stringify(digest)};`,
     "",
   ].join("\n");
   writeFileSync(file, text);
-}
-
-function writeBytesModule(directory, bytes) {
-  const text = ["// Generated by rust/build-wasm.mjs from calibra_math_engine.wasm: do not edit, do not commit.", `export const WASM_BASE64 = ${JSON.stringify(Buffer.from(bytes).toString("base64"))};`, ""].join("\n");
-  writeFileSync(join(directory, "bytes.generated.ts"), text);
-  return Buffer.byteLength(text);
 }
 
 const options = parseArguments(process.argv.slice(2));
@@ -405,7 +395,6 @@ const record = {
   package: PACKAGE,
   toolchain: { release: built.toolchain.release, "commit-hash": built.toolchain["commit-hash"], "llvm-version": built.toolchain["llvm-version"], host: built.toolchain.host, targetLibraries: built.toolchain.targetLibraries },
   rustflags: built.flags,
-  features: built.features,
   cargoLock: sha256(readFileSync(join(rustDir, "Cargo.lock"))),
   imports: inspection.imports.map((entry) => `${entry.module}.${entry.name}`).sort(),
   exports: inspection.exports.map((entry) => entry.name).sort(),
@@ -447,9 +436,5 @@ let generated = "";
 if (options.digestTs !== undefined) {
   writeClientDigest(options.digestTs, digest);
   generated += `, ${relative(process.cwd(), options.digestTs)}`;
-}
-if (options.bytes) {
-  writeDigestModule(options.outDir, digest);
-  generated += `, digest.generated.ts, bytes.generated.ts ${writeBytesModule(options.outDir, bytes)} bytes`;
 }
 console.log(`${join(options.outDir, MODULE_NAME)}: ${bytes.length} bytes${generated}\nsha256 ${digest}`);

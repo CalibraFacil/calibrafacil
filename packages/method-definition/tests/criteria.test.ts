@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toDecimalText } from "@calibra-facil/math-engine/client";
+import { toDecimalText } from "@calibra-facil/math-engine";
 import {
   compileMethodDraft,
   criterionHolds,

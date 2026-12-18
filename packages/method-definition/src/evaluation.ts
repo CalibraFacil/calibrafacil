@@ -8,7 +8,7 @@ import {
   type Relationship,
   type TypeBSource,
   type UncertaintySource,
-} from "@calibra-facil/math-engine/client";
+} from "@calibra-facil/math-engine";
 import { errorDiagnostic } from "./diagnostics";
 import {
   engineFailureOf,

@@ -1,146 +1,217 @@
 # @calibra-facil/math-engine
 
-Secure, dependency-light, ESM-first TypeScript calculation engine for calibration formulas and GUM-aligned uncertainty propagation.
+The measurement-uncertainty engine of Calibra Fácil, version 1.0.0: one WebAssembly module built from
+[`rust/`](./rust/README.md) and the typed, dependency-free TypeScript client through which every application calls it
+(contract: [`rust/SPEC.md`](./rust/SPEC.md), wire: [`rust/PROTOCOL.md`](./rust/PROTOCOL.md)). Every result is exact or
+correctly rounded to 34 significant digits, and travels as decimal text; the second-order assessment and Monte Carlo
+are the two results computed in binary64, and are labelled so. Loading is asynchronous and happens once; every call afterwards is
+synchronous and runs in a fresh instance of the compiled module, so a React render or the method compiler's
+synchronous compile step can call it.
 
-**Status:** stable. Every released `ENGINE_VERSION` has a versioned validation dossier in [`validation/math-engine/`](../../validation/math-engine/).
+```ts
+import { loadMathEngine, MathEngineError } from "@calibra-facil/math-engine";
 
-> **No warranty.** This package is provided "as is", without warranty of any kind, under the MIT License. The validation dossiers are technical references, not approvals: each laboratory that uses the engine is solely responsible for validating it for its own use (ISO/IEC 17025:2017 §7.2.2 and §7.11) and for the results it issues.
+const engine = await loadMathEngine();          // read or fetch the module, verify its SHA-256, compile, check `info`
 
-This package is the calculation core only — not a UI, report renderer, certificate generator, accreditation claim, legal-compliance claim, or substitute for laboratory method validation. It implements the GUM (JCGM 100:2008) methodology and is audit-friendly; regulated use relies on the validation evidence maintained per engine version (a fresh validation pass is expected on each `ENGINE_VERSION` bump).
+const result = engine.evaluateModel({
+  formula: "m * g / A",
+  quantities: {
+    m: { estimate: "10.000", uncertainty: { kind: "normal", expandedUncertainty: "0.002", coverageFactor: 2 }, unit: "kg" },
+    g: { estimate: 9.80665, uncertainty: { kind: "standard", standardUncertainty: 0 } },
+    A: { uncertainty: { kind: "typeA", observations: ["0.01001", "0.00999", "0.01000"] } },
+  },
+  coverageProbability: "0.9545",
+});
+result.expandedUncertainty;                      // DecimalText: "0.000…", never a JavaScript number
+result.inputFingerprint; result.build.moduleSha256; result.build.moduleVerified;
 
-## Test
+try {
+  engine.evaluateFormula({ formula: "asin(x)", values: { x: 2 } });
+} catch (error) {
+  if (error instanceof MathEngineError && error.detail.code === "ERR_DOMAIN") error.detail.params.argument; // "2"
+}
+```
+
+## The surface
+
+| export | what |
+| --- | --- |
+| `loadMathEngine(source?, { expectedSha256? })` | `Promise<MathEngine>`. Sources: `{ bytes }`, `{ response }`, `{ url }`, `{ path }`, `{ module, sha256 }` (the digest is required: a compiled module has no bytes to verify); none: the module shipped in the package's `wasm/` |
+| `MathEngine` | `info()`, `checkFormula` (`{ tree: false }` leaves the tree out, and the result's type says so: `FormulaCheckResultFor<O>`), `evaluateFormula`, `evaluateSteps`, `evaluateModel`, `typeA`, `typeB`, `coverageFactor`, `studentTQuantile`, `studentTCdf`, `normalQuantile`, `welchSatterthwaite` (each `(input, options?) => result`, throws `MathEngineError`); `batch(requests)` (one instance, one `Outcome` per request, never throws for a request's own refusal); `raw(text \| bytes)`, `rawBatch` (tests: what no typed request can be); `sha256(text)`; `identity` (`engineVersion`, `contractVersion`, `moduleSha256`, `verified`) |
+| `createMathEngineWorker(engine, worker)` | the same methods returning promises, run by a worker (`./worker`); `terminate()` |
+| types | every request and result of PROTOCOL 4 and 5 (`ModelInput`, `UncertaintySource`, `MonteCarloOption`, `ModelResult`, `BudgetEntry`, `MonteCarloResult`, `StepOutcome`, `SyntaxNode`, `FormulaCheckOptions`, `FormulaCheckResult`, `FormulaCheckResultWithoutTree`, `FormulaCheckResultFor<O>`, …), `MathEngineRequest` (a batch entry), `Outcome<R>`, `BatchOutcomes<R>` (typed per entry, a `formula.check` with or without its tree as its options say), `CheckFormulaMethod` |
+| errors | `MathEngineError` (`code`, `path`, `params`, `message`, `detail`: the discriminated union for an exhaustive `switch`), `MathEngineLoadError` (`reason`: one of `LOAD_FAILURE_REASONS`, `LoadFailureReason`), `MathEngineTrapError`, `MathEngineDecodeError`; `WorkExceededParams` (the three shapes of `ERR_WORK_EXCEEDED`'s parameters) |
+| codes | `ERROR_CODES` (48), `DIAGNOSTIC_CODES` (21), `CLIENT_ERROR_CODES` (9), `OPERATIONS`, `UNCERTAINTY_KINDS`, `BOUNDARY_LIMITS`, `FORMULA_LIMITS`, `CONTRACT_VERSION`; `ErrorParams<C>`, `DiagnosticParams<C>`, `Diagnostic` |
+| decimals | `DecimalText` (branded), `DecimalInput` (`number \| bigint \| string`), `toDecimalText`, `canonicalDecimalText`, `isCanonicalDecimalText`, `isDecimalText`, `decimalTextFault` |
+| hashing | `sha256Text(text)`, `sha256Hex(bytes)`: synchronous, no module needed |
+
+## Decisions, and how they are built
+
+- **One place for the protocol's lists.** `src/protocol.ts` holds the operations, the 48 error codes with their layer
+  and parameters, the 21 diagnostics with their severity and parameters, the kinds and both limit tables. The types are
+  derived from it, the decoders check against it, and `test/protocol-doc.test.ts` reads PROTOCOL.md's tables (sections
+  3, 4.5, 6 with the request-path and syntax-reason tables, 7, 9, 10) and fails when they differ. For each parameter
+  of each error and diagnostic it reads the document's `name` (kind) and when it is absent, and requires protocol.ts to
+  have the same name, kind (decimal, text, list of text, boolean, one of …, with the same values) and optionality (a
+  parameter is optional when the document says when it is absent, or that it is there "only for" or "only when" some
+  case). It
+  also fails when a member the decoders read (`src/decode.ts`, `MEMBERS`) is not named in sections 3 and 5 to 7. A new
+  row is one edit.
+- **Every response is decoded.** `src/decode.ts` builds each result member by member: no member missing or unknown,
+  every number canonical decimal text (SPEC 2.3), every code and parameter one of protocol.ts's, every severity the
+  one its code has. Anything else is a `MathEngineDecodeError` naming the place (`result.budget[2].share`). No `as`
+  anywhere: type guards that check what they claim, and decoders that construct. Beyond the member lists, the decoders
+  hold the module to what the types promise: a `formula.check` result has `tree` exactly when the request did not
+  write `options.tree: false` (the writer tells the decoder what it wrote); `ERR_WORK_EXCEEDED` has `maximumTrials`
+  or `trials`, never both; a model result has no `monteCarlo` beside `DIAG_MONTE_CARLO_UNAVAILABLE`; a metadata value is
+  text, a boolean or `null`.
+- **The engine validates the schema; the client refuses only what the engine could never see.** The request writer
+  (`src/encode.ts`) writes what it is given, in the caller's member order, with the tag first; a wrong shape from an
+  untyped caller reaches the engine, which names it (`ERR_WRONG_TYPE` at its path). The client's own refusals, before
+  any instance exists, are `CLIENT_*` codes with a path: a number that is not finite, a lone surrogate (in a value or
+  a member name), `undefined` in an array, a function, a symbol, a non-plain object, a cycle, nesting beyond 64, a
+  member whose getter or proxy throws (`cause` is what it threw), a hole in an array (`CLIENT_UNSUPPORTED_VALUE`,
+  `type: "hole"`). One refusal is about the schema, because the types promise it and an untyped caller should hear it
+  before any call: a number or bigint as a quantity's metadata value in `model.evaluate` (`CLIENT_METADATA_NUMBER` at
+  `input.quantities.<q>.metadata.<name>`; the engine would answer `ERR_WRONG_TYPE` there). Only own members are ever read, each once: an object's own enumerable members, an array's own
+  elements, a batch entry's own `op`, `input` and `options` (`src/own.ts`); so a polluted `Object.prototype` or
+  `Array.prototype` changes neither the request text nor its fingerprint, and an own `__proto__` member is written as
+  a member. An `undefined` member is absent.
+- **Names a request chooses are data.** A quantity symbol, a value or step name, a term or a metadata key may be
+  `__proto__`, `constructor` or `toString` (they match the identifier grammar): the writer writes them as members, the
+  results hold symbols and step names as values in arrays, and a budget entry's `metadata` is a frozen
+  null-prototype record, so a name the request did not give reads `undefined`, never an inherited function.
+- **Linear time on any input.** No regular expression of the client backtracks super-linearly; zeros are stripped by
+  loops, and `canonicalDecimalText`/`isCanonicalDecimalText` read at most `MAX_DECIMAL_TEXT_LENGTH` (4 096)
+  characters. `test/security.test.ts` times each on 10^5 and 10^6 adversarial characters.
+- **The module is not trusted with the host's memory either.** Every pointer and length the module passes to
+  `fd_read`, `fd_write` and `environ_sizes_get` is read as unsigned and checked against its memory before use; a
+  region that does not fit is a `MathEngineTrapError`, never clamped or counted from the end (a hostile module can
+  only reach this past the digest check, and the tests build one by hand).
+- **Numbers.** A finite JavaScript number is written as its shortest round-trip text (`0.1` → `0.1`, `-0` → `0`), a
+  bigint as its digits, a string as written: the engine reads each as the decimal written. `toDecimalText` judges a
+  string exactly as the engine does (grammar, 512 bytes, leading digit ≤ 10^4931, last digit ≥ 10^−4932; checked
+  against the engine on 4 000 strings) for an application that validates a form field before building a request.
+  Results stay text; the client never turns them into doubles.
+- **Single calls throw, batches return outcomes.** A batch's request that the client refuses is its outcome and the
+  rest run. A trap (the module's memory ceiling, a host stack overflow) or a response that does not decode is not a
+  request's refusal: it throws, from a batch too; the next call is unaffected (a fresh instance each time).
+- **No sentences of the client's.** `message` is the engine's English (or, for a client refusal, the code and path);
+  applications render from `code` and `params`. `describeRefusal` in `test/types.check.ts` is the shape of such a
+  renderer, checked exhaustive by the compiler.
+- **The module's digest, and what was checked.** The response carries `build.engineVersion`; SPEC 9 has the host
+  record the module's SHA-256, so every result carries `build.moduleSha256`, and `build.moduleVerified` beside it.
+  Where there are bytes, the digest is computed from them before they are compiled (and must match the pinned or
+  expected one): `moduleVerified: true`. A compiled `WebAssembly.Module` has no bytes: the caller must state its
+  digest (`{ module, sha256 }`, a type error and a `MathEngineLoadError` without it), and every result says
+  `moduleVerified: false`, so that a calculation record never claims a check that was not made.
+  `identity.verified` is the same fact for the engine.
+
+## Loading, per host
+
+The module is a URL asset in browsers, never base64 in a `.ts` file. No consumer runtime of this repository needs a
+bytes-in-JavaScript copy: every host below can fetch a URL, read a file, or import a compiled module.
+
+| host | lines |
+| --- | --- |
+| apps/web, apps/portal, apps/site (Vite, browser) | `const engine = await loadMathEngine();` The module's URL is `new URL("../wasm/calibra_math_engine.wasm", import.meta.url)` inside `src/load.ts`, which Vite turns into an emitted, hashed asset (checked with Vite 8.1.7: `assets/calibra_math_engine-<hash>.wasm`, about 1.4 MB, 0.5 MB gzip; the page's JavaScript gains 38.6 KB, 13.0 KB gzip). To place it yourself: `import wasmUrl from "@calibra-facil/math-engine/wasm?url"; await loadMathEngine({ url: wasmUrl });` |
+| Electron renderer (apps/desktop, `app://`) | the same lines as apps/web: `app://` is registered with `supportFetchAPI` (`apps/desktop/src/main/packaged-renderer-protocol.ts`). The loader fetches bytes and calls `WebAssembly.compile`, never `compileStreaming`, so the asset's `Content-Type` does not matter |
+| apps/api, apps/worker (Bun) | `const engine = await loadMathEngine();` (reads `wasm/` by its `file:` URL), or `await loadMathEngine({ path: "/app/…/calibra_math_engine.wasm" })` where a bundler moved the file. single calls in a loop are 2.5 times slower on Bun than on Node (its collector reclaims the instances late), so batch where calls come in groups |
+| apps/local-server, tests (Node) | `const engine = await loadMathEngine();` |
+| Deno | `const engine = await loadMathEngine();` (`--allow-read` for the file) |
+| a Cloudflare Worker | `import wasm from "@calibra-facil/math-engine/wasm"; const engine = await loadMathEngine({ module: wasm, sha256: PINNED_MODULE_SHA256 });` Workers forbid compiling bytes at run time; the import is a compiled `WebAssembly.Module` (no bytes to hash, so `identity.verified` and every result's `build.moduleVerified` are false: the digest is the one stated) |
+| a browser worker | `import MathEngineWorker from "@calibra-facil/math-engine/worker?worker"; const remote = createMathEngineWorker(engine, new MathEngineWorker());` (below) |
+
+### Content-Security-Policy
+
+`WebAssembly.compile` needs **`'wasm-unsafe-eval'`** in `script-src` (not `'unsafe-eval'`); without it the load fails
+with a `MathEngineLoadError` whose `reason` is `"policy"`. The client decides that once (`isPolicyRefusal` in
+`src/load.ts`): an `EvalError` (WebKit), or an error whose message names the policy (Chromium's `CompileError`
+"Refused to compile or instantiate WebAssembly module because 'wasm-unsafe-eval' is not an allowed source of script in
+the following Content Security Policy directive", Gecko's "blocked by CSP", V8's "Wasm code generation disallowed by
+embedder"). An application reads `error.reason`, never the message. The other reasons: `fetch` (the bytes could not be
+obtained), `digest` (not the pinned module), `compile` (not a valid module), `protocol` (another interface, or an
+`info` answer this client does not expect), `source` (a malformed argument). Where the repository sets the policy of a page that would load the module
+(none of these has it today; this client edits none of them):
+
+- `apps/web/public/_headers` and `apps/portal/public/_headers` (Cloudflare Pages);
+- `deploy/Caddyfile`, the `(csp_web)` and `(csp_portal)` snippets (self-hosted);
+- `apps/desktop/src/main/content-security-policy.ts` (`buildContentSecurityPolicy`, the `app://` pages);
+- and the tests that pin them: `packages/config/src/deploy-hardening.spec.ts` and
+  `apps/desktop/src/main/content-security-policy.test.ts` (which asserts `script-src` is exactly `'self'`, and that the
+  desktop's sources are a subset of the hosted page's).
+
+`apps/api/src/server/security-headers.ts` sets the API's own responses' policy, which no page that runs the engine is
+served under. A worker made by Vite's `?worker` is a same-origin script, allowed by `script-src 'self'` (`worker-src`
+falls back to it); it instantiates the module the page compiled and posts it, and compiles nothing.
+
+## Batching and cost
+
+Medians of three runs of `test/bench.ts` on one machine (x86-64 Linux; Node 26.13, Bun 1.4, Deno 2.9), module
+`bb4334c…`, measured while other work held the load average between 6 and 11: take them as orders of magnitude (the
+three Bun runs of one row differ by up to five times), the ratios as the finding.
+
+| µs | Node | Bun | Deno |
+| --- | --- | --- | --- |
+| `loadMathEngine()` (read, hash, compile, `info`) | 22 ms | 20 ms | 28 ms |
+| one bare instantiation and `_start` | 110 | 241 | 113 |
+| `evaluateFormula` `x * 2 + 1` | 232 | 293 | 263 |
+| `evaluateModel`, 5 quantities, second order | 1 327 | 1 735 | 1 625 |
+| the same, `secondOrder: false` | 1 120 | 2 203 | 1 194 |
+| `coverageFactor` at ν = 7.3 | 1 040 | 1 272 | 1 219 |
+| a 30-step worksheet, one `evaluateSteps` | 1 099 | 1 357 | 1 095 |
+| 200 `evaluateFormula`, one call each | 53 499 | 130 805 | 36 476 |
+| the same 200 as one `batch` | 6 312 | 8 202 | 6 534 |
+
+The client's own share of a call (writing the request + reading and decoding the response, Node, the two quieter
+runs), in µs: a formula 3–4 + 3 of ~160; a model 16–18 + 38–46 of ~1 230; a worksheet 40–45 + 27–28 of ~1 100; a
+`formula.check` of a 400-node tree 3 + 237–245 of ~480 (the tree is rebuilt node by node; `{ tree: false }` leaves
+that out). So 2–6 % for calculations, about half for a large `formula.check`, whose engine side is cheap. A batch saves
+the instantiation (~110 µs) per request after the first: 8 times faster for 200 formulas on Node, 16 times on Bun, 6
+times on Deno.
+
+## A long call off the main thread
+
+A Monte Carlo request can run for seconds. `createMathEngineWorker(engine, worker)` gives the same typed methods
+returning promises. The page keeps writing the requests and decoding the answers (every type stays on the page, the
+client's refusals reject at once); the worker (`src/worker.ts`, 3 KB) is given the page's compiled module once and
+then only runs request bytes in fresh instances. `terminate()` is how a run is abandoned: it stops the worker and
+rejects what is in flight. Measured: 2 000 000 trials in the worker took 1.0–1.2 s, during which a 5 ms timer on the
+main thread fired 180–240 times (`test/worker.test.ts`, on Node through `worker_threads`, on Bun and Deno through
+`Worker`).
+
+## The module and its proof
+
+`wasm/` holds the module, its `.sha256` and its build record, committed (the API's image and CI have no Rust
+toolchain); `src/module-digest.generated.ts` is the same digest as a constant, which `loadMathEngine` verifies before
+compiling. The module is built reproducibly from `rust/` and pinned; [`rust/README.md`](./rust/README.md) has the rules
+of the engine, its build and the oracle.
 
 ```bash
-pnpm --dir packages/math-engine test:run
-pnpm --filter @calibra-facil/math-engine check-types
-pnpm --filter @calibra-facil/math-engine run engine:pin:check
+. ~/.cache/calibra-rust/env.sh                 # the pinned toolchain (rust/README.md)
+pnpm --dir packages/math-engine wasm:build     # rebuild wasm/ and the digest constant
+pnpm --dir packages/math-engine wasm:check     # rebuild and compare: digest, bytes, build record, constant
+pnpm --dir packages/math-engine wasm:reproduce # three builds (other path, other homes, hostile env) + the committed one
+pnpm --dir packages/math-engine wasm:stack     # the stack the deepest requests use (test/stack-probe.ts)
+pnpm --dir packages/math-engine wasm:memory    # the memory every request needs (test/memory-probe.ts)
+pnpm --dir packages/math-engine rust:test      # the engine's own suite
+pnpm --dir packages/math-engine test           # the client's tests, Node
+pnpm --dir packages/math-engine test:runtimes  # the tests and the oracle corpus on Node, Bun and Deno
+pnpm --dir packages/math-engine oracle         # the oracle corpus, Node, with the list of differences
+pnpm --dir packages/math-engine bench
 ```
 
-The package is consumed from source inside the monorepo (`main` is `./src/index.ts`): there is no build step and it is not published to npm. Its only runtime dependency is `@noble/hashes`.
-
-## Basic formula evaluation
-
-```ts
-import { createCalculationEngine } from "@calibra-facil/math-engine";
-
-const engine = createCalculationEngine({
-  numericMode: "decimal",
-  angleMode: "radian",
-  maxExpressionLength: 2000,
-  maxAstDepth: 256,
-  maxAstNodes: 512,
-  maxExponentMagnitude: 12,
-  maxNumericInputLength: 512,
-  maxSignificantDigits: 128,
-});
-
-const formula = engine.compileFormula(
-  "((pontos_indicacao_antes_leitura_1 + pontos_indicacao_antes_leitura_2 + pontos_indicacao_antes_leitura_3) / 3)",
-);
-
-const result = formula.evaluate({
-  pontos_indicacao_antes_leitura_1: 10.01,
-  pontos_indicacao_antes_leitura_2: 10.03,
-  pontos_indicacao_antes_leitura_3: 10.02,
-});
-
-console.log(result.value); // "10.02" in decimal mode
-console.log(result.calculationFingerprint);
-```
-
-A `CompiledFormula` carries compatibility metadata, including the engine version, numeric mode, decimal precision, numeric/formula limits, canonical AST fingerprint, and options fingerprint. Passing a compiled formula to an engine with incompatible options fails with `INCOMPATIBLE_COMPILED_FORMULA`. Compile formulas with the same engine/options that will evaluate them, or pass formula text and let the target engine compile it. Compiled formula instances and their ASTs are frozen at runtime; evaluation also checks that the AST fingerprint still matches the stored audit metadata before executing. Engine boundaries only accept exact compiled-formula instances returned by this package; subclasses are rejected. `CompiledFormula` is exported from the root package as a TypeScript type, not as a runtime constructor. Formula and measurement-model result objects are frozen after calculation; measurement metadata and diagnostic details returned by measurement models are recursively frozen. Persist `canonicalResultJson` and fingerprints as the audit evidence.
-
-## GUM-style measurement model
-
-```ts
-const uncertaintyResult = engine.evaluateMeasurementModel({
-  formula: "((x1 + x2 + x3) / 3) + correction",
-  quantities: {
-    x1: { estimate: 10.01, standardUncertainty: 0.01, degreesOfFreedom: 9 },
-    x2: { estimate: 10.03, standardUncertainty: 0.01, degreesOfFreedom: 9 },
-    x3: { estimate: 10.02, standardUncertainty: 0.01, degreesOfFreedom: 9 },
-    correction: {
-      estimate: -0.005,
-      standardUncertainty: 0.002,
-      degreesOfFreedom: "Infinity",
-      distribution: "normal",
-      certificateId: "CERT-REF-2026-001",
-    },
-  },
-  coverageProbability: 0.95,
-});
-
-console.log(uncertaintyResult.value);
-console.log(uncertaintyResult.combinedStandardUncertainty);
-console.log(uncertaintyResult.expandedUncertainty);
-console.log(uncertaintyResult.uncertaintyBudget);
-```
-
-## Supported formula syntax
-
-Allowed syntax is intentionally small: numeric literals, ASCII identifiers matching `[A-Za-z_][A-Za-z0-9_]*`, parentheses, unary `+` and `-`, binary `+`, `-`, `*`, `/`, `^`, and the functions `sqrt`, `abs`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `log`, `log10`, `exp`, `min`, `max`, `floor`, `ceil`, `round`, `if_zero(test, then, else)` (evaluates only the branch taken: `then` when `test` is exactly zero) and `student_t_inverse_2t(alpha, nu)` (two-tailed Student's t quantile, `t` with `P(|T| > t) = alpha`; `nu` is truncated to an integer, as spreadsheets' `TINV` does).
-
-Trigonometric functions use radians only. There is no implicit degree mode.
-
-Operator precedence follows conventional mathematical notation for exponentiation and unary minus: `-2^2` is interpreted as `-(2^2)` and returns `-4`; `(-2)^2` returns `4`; `2^-2` returns `0.25`.
-
-Rejected syntax includes assignment, property access, object access, index access, matrices, imports, user-defined functions, callbacks, loops, recursion, random values, dates, locale-sensitive parsing, and anything outside the whitelist grammar.
-
-## Security and runtime validation model
-
-User formulas are data, not code. The engine uses a custom tokenizer, recursive-descent parser, AST validator, and evaluator. It does not use `eval`, `new Function`, `vm`, dynamic imports, or runtime code generation. Identifier names such as `__proto__`, `prototype`, `constructor`, `import`, `require`, `process`, and `globalThis` are rejected.
-
-All external numeric values are validated before decimal expansion, including formula literals, formula inputs, quantity estimates, uncertainties, degrees of freedom, coverage factors, correlations, and covariances. The engine rejects `NaN`, `Infinity`, `-Infinity` except the explicit DOF sentinel, blank strings, malformed exponent strings, oversized strings, excessive significant digits, and exponents outside configured limits.
-
-Public APIs validate malformed JavaScript inputs before property access and throw `CalculationEngineError` with stable codes rather than raw `TypeError`. Formula compile/evaluation options and the measurement-model root object use explicit allow-lists, so typos such as `coverageProbablity`, `correlation`, `rejectUnusedInput`, or unsupported fields fail instead of being ignored. Metadata is flat and limited to string, finite number, boolean, or null. Dangerous keys such as `__proto__`, `prototype`, `constructor`, `toString`, and `valueOf` are rejected. A value that is rejected is never converted to text through its own `toString`: an error names an object by its kind.
-
-## Numeric and determinism model
-
-`numericMode: "decimal"` uses an internal deterministic decimal/rational representation for decimal literals and core arithmetic. Addition, subtraction, multiplication, division, and integer powers are represented exactly where practical. In measurement models, nominal decimal estimates are preserved for evaluation and audit output.
-
-**What is exact and what is float64.** In `decimal` mode the following are exact (arbitrary-precision rationals over `BigInt`): evaluating the formula with `+ − × ÷` and integer powers, symbolic sensitivity coefficients, the Type A mean and sum of squared deviations, and the canonical text of every value (exact expansion up to 120 fractional places, then exact half-up rounding of the rational to `decimalPrecision`). An exact value becomes a double only where it has to, and then it is the nearest one (ties to even), square roots included. Everything computed after a square root or a quantile is **IEEE-754 binary64**, not exact: the Type A standard deviation and the standard uncertainty of the mean, Type B divisors (√3, √6, √2), the combined variance `uc²` (GUM Eq. 10/13, summed in double from the exact sensitivities and the double standard uncertainties), `uc = √uc²`, the Welch–Satterthwaite `ν_eff`, the Student's t coverage factor `k` and `U = k·uc`. The last digit of those results therefore reflects double precision (relative error of the order of 1e-16 per operation); the validation dossier lists this as a declared limitation. Transcendental functions and numerical differentiation also use JavaScript `Math` / IEEE-754 double precision. Numerical sensitivity fallback emits a diagnostic; its stencil spans the estimate ± the quantity's standard uncertainty (JCGM 100:2008, 5.1.3, note 2). If nominal values needed for differentiation are outside the safe double-precision range, the engine rejects the model and requires explicit sensitivity coefficients.
-
-**Determinism scope.** Exact decimal arithmetic (`+ − × ÷` and integer powers), `sqrt`, `exp`, `log`, `log10` and the quantiles of the normal and Student's t distributions are bit-for-bit reproducible across runtimes: a model built from them has the same value, `u_c`, `ν_eff`, `k`, `U` and fingerprints under Node, Bun and a browser. `exp`, `log`, `log1p` and `log10` are the engine's own (`src/numeric/elementary.ts`, after FreeBSD's msun), written with the four IEEE-754 operations; they return, bit for bit, what V8's `Math` returns, at most 0.84 ulp from the true value (1.8 for `log10`). `sin`, `cos`, `tan`, `asin`, `acos`, `atan` and a power with a non-integer exponent still go through `Math.*`, which ECMA-262 leaves implementation-approximated, so their last ULP — and therefore the canonical output string and fingerprint of a formula that uses them — may differ between JavaScript engines (measured between V8 and JavaScriptCore: about one evaluation in ten). For those, results are deterministic _per runtime_. The exponent limit (`maxExponentMagnitude`) applies to user-supplied literals and inputs only — engine-computed values (transcendental results, GUM outputs) are not constrained by it. It is a limit on exponent notation (`1e-13` is refused under the default of 12, `0.0000000000001` is not; size is bounded by `maxNumericInputLength` and `maxSignificantDigits`), and on the exponent of a power when it is a literal (`x^13`, `x^-13`); an exponent that is an expression is checked when it is evaluated. A JavaScript number given as input is read in plain positional notation, so it is accepted or refused like the same value written out.
-
-**Formula limits.** `maxAstNodes` (default 512) bounds the size of the tree and `maxAstDepth` (default 256, at most 500) its depth. A chain of operators of one precedence is as deep as it is long (`a + b + c` is three levels), so with the defaults a plain sum can have 256 terms. The parser applies `maxAstDepth` to nesting (parentheses, unary signs, powers, call arguments) before the tree exists; the validator applies it to the tree.
-
-**Work limits.** An exact value is capped at 2^16384. A calculation is capped too: each public call (`evaluate`, `evaluateMeasurementModel`, `typeAFromRepeatedObservations`) runs on a budget of 2^19 units of exact-arithmetic work, charged as each exact value is built (one unit, plus `bits²/2^16` once its numerator or denominator passes 256 bits), and fails with `ERR_ARITHMETIC_WORK_EXCEEDED` when it is spent. The count depends on the operands alone, so the same calculation is accepted or refused on every machine. A unit is 0.5 to 3.5 µs; ordinary models spend a few hundred (the five golden models 35 to 76, a sum of 250 quantities 2 757). Without it a product of 100 quantities of 24 digits, inside every other limit, held one core for 20 s. A measurement model declares at most `⌈maxAstNodes / 2⌉` quantities (256 by default), the most a formula can reference.
-
-`numericMode: "number"` uses native IEEE-754 binary64 numbers and returns numbers. `numericMode: "decimal"` returns canonical decimal strings. Rounding for display is separate from internal calculation; the core does not round user inputs in the calculation. `decimalPrecision` is the number of significant digits of the canonical text where the text has to be rounded: every value in number mode; in decimal mode, a non-terminating rational or one with more than 120 fractional places (a terminating value within that prints in full, and `toExactString` always does).
-
-## GUM propagation model
-
-The engine evaluates `Y = f(X1, X2, ..., Xn)`, computes sensitivity coefficients symbolically where practical (evaluated with exact rational arithmetic in decimal mode), combines uncertainty using `uc² = ΣΣ ci cj u(xi,xj)`, supports covariance/correlation terms, computes Welch-Satterthwaite effective degrees of freedom, and computes expanded uncertainty `U = k * uc`.
-
-When correlations or covariances are declared, `ν_eff` uses the Welch-Satterthwaite generalization for correlated components (Castrup, _A Welch-Satterthwaite Relation for Correlated Errors_, 2010/rev. 2020, Eq. 46; cf. Willink, Metrologia 44 (2007) 340) — `generalizedWelchSatterthwaiteDegreesOfFreedom`, which reduces to GUM Eq. G.2b when every correlation is zero. Set `correlatedDegreesOfFreedom: "diagonal"` on the model to keep the diagonal-only G.2b form (the pre-0.4.0 behaviour); the engine then emits `WELCH_SATTERTHWAITE_CORRELATION_LIMITATION`. The relation carries the shared-index cross-products (`2 Σ_i (1/ν_i) Σ_{j<k, j,k≠i} ρ_ij ρ_ik b_i² b_j b_k`), which only appear when a quantity takes part in more than one relationship; the correlation matrix is validated as positive semidefinite before it is used, including when the helper is called directly. The option is ignored, and not fingerprinted, when no relationship is declared — an empty `correlations`/`covariances` collection declares none.
-
-For GUM propagation, non-smooth functions such as `abs`, `floor`, `ceil`, `round`, `min`, `max`, and `if_zero` are rejected by default. They are allowed only when every formula variable has an explicit `sensitivityCoefficient` and the caller sets `allowNonSmoothWithExplicitSensitivities: true`.
-
-First-order propagation says little where a sensitivity vanishes or changes over the reach of an input's uncertainty: `y = x²` at `x = 0` has `c = 0` and `u_c = 0`. The engine estimates the second-order term of JCGM 100:2008, 5.1.2, note (`Σ_i Σ_j ½ (∂²f/∂x_i∂x_j)² u_i² u_j²`) by evaluating the model at each estimate ± u and at the four corners of each pair, and emits `LINEARIZATION_SECOND_ORDER_SIGNIFICANT` when leaving it out understates `u_c` by more than 5 %, and `LINEARIZATION_INTERVAL_OUTSIDE_DOMAIN` when the model cannot be evaluated at an estimate ± u. These are warnings: no result changes, and no warning does not prove a model linear (the check runs in double precision, assumes independent inputs, probes pairs for up to 24 quantities, and leaves out quantities with a caller-given sensitivity and models with non-smooth functions).
-
-Repeated observations cannot be combined with `standardUncertainty` or Type B source fields on the same quantity. `estimate` and `value` are two names for one field: a quantity gives one of them. Model repeatability and other uncertainty sources as separate quantities so each contributes to the budget with its own degrees of freedom.
-
-Type B distributions are validated at runtime. Supported values are `normal`, `rectangular`, `uniform`, `triangular`, `u-shaped`, `arcsine`, and `custom`. Ambiguous configurations are rejected: for example, `normal + halfWidth` and `custom + halfWidth` without an explicit divisor fail with structured errors.
-
-Units are metadata labels only. The package does not implement dimensional algebra or unit compatibility checks.
-
-## Auditability
-
-Formula results and measurement-model results include normalized formula text, normalized AST, formula fingerprint, calculation fingerprint, diagnostics, and canonical result JSON (a formula evaluation has no diagnostics of its own: its list is empty; the measurement model reports how each sensitivity was obtained and what was assumed). Fingerprints use SHA-256 (via `@noble/hashes`, a synchronous pure-JavaScript implementation that runs identically in Node, Bun, the browser, and the container worker) over canonical JSON, prefixed `sha256:` / `ast-sha256:`. Canonical JSON serializes numbers in their shortest round-tripping form, so distinct double values never collapse to the same fingerprint. Formula literals and input estimates are recorded with every digit; a result with more than 120 fractional places is rounded to `decimalPrecision`. The digest gives preimage and collision resistance suitable as audit integrity evidence; it is still traceability metadata, not a signed attestation of authorship.
-
-## Validation gates
-
-Each `ENGINE_VERSION` is validated by a dossier under [`validation/math-engine/v<version>/`](../../validation/math-engine/) whose `manifest.json` is checked by the test suite (`src/audit/`):
-
-- `engine-dossier-gate.spec.ts`: `ENGINE_VERSION` equals the dossier's `\docVersion` and the manifest's version, and the reference formula reproduces the pinned fingerprint under `METHOD_ENGINE_OPTIONS`.
-- `engine-source-pin.spec.ts`: `ENGINE_VERSION` equals this package's `version`; the SHA-256 of every non-test source file under `src/` equals the `sourcePin` recorded in the manifest (CRLF normalised, per-file digests listed so a failure names the changed files); and five golden measurement models reproduce, to the last digit, the value, `uc`, `ν_eff`, `k`, `U`, sensitivities and calculation fingerprint recorded in `propagationGoldens`. The hash pins the code to the version; the version string is not derived from it, because certificates and dossiers cite it. Any byte change to the engine source, a comment or a reformat included, fails the pin: a deliberate release bumps `ENGINE_VERSION` and `version` together, adds `validation/math-engine/v<new>/` with its own manifest, and runs `pnpm --filter @calibra-facil/math-engine run engine:pin` (`engine:pin:check` is read-only). The script refuses to rewrite evidence already pinned for a version.
-- `numeric/elementary.spec.ts`: the double `exp`, `log`, `log1p` and `log10` return for 80 arguments, pinned bit for bit (the same under Node and Bun) and compared with mpmath at 60 digits (`scripts/elementary-reference.py`).
-- `gum/ea-4-02-examples.spec.ts`: the worked examples of EA-4/02 M:2022 (S2 to S7, S9 to S13 and Table E.1) as an external oracle, compared at half a unit of the last published digit; where the document's own arithmetic differs from the exact result the deviation is declared with its reason.
-
-## Documentation
-
-- [`validation/math-engine/`](../../validation/math-engine/): the validation dossier of each version (`dossier.tex`, `manifest.json`).
-- [`docs/audits/`](../../docs/audits/): the audit records and the release note of each version.
-- [`apps/docs/content/docs/incerteza/motor-matematico.en.mdx`](../../apps/docs/content/docs/incerteza/motor-matematico.en.mdx): what the engine computes, for technical managers and assessors.
-- [`apps/docs/content/docs/desenvolvimento/motor-matematico.en.mdx`](../../apps/docs/content/docs/desenvolvimento/motor-matematico.en.mdx): versions, dossiers and the release procedure.
-- [`apps/docs/content/docs/metodos/formulas.en.mdx`](../../apps/docs/content/docs/metodos/formulas.en.mdx): the formula syntax as a method author uses it.
+| test | what |
+| --- | --- |
+| `test/oracle.ts` | every line of `rust/oracle/cases` (36 651) through the typed method of its operation, compared with `rust/oracle/expected` member by member, error by code, path and parameters; a line the types cannot express goes through `raw`. Second-order figures are compared with the side file's `exact30` at the resolution the engine wrote each one (q the power of ten of its last non-zero digit, \|written − exact\| ≤ q; a `0` against the refusal thresholds of SPEC 6), and the engine's `precision`/`overflow` refusal of an assessment is counted as a class of its own (`test/support/compare.ts`). Prints an answers digest that must be equal on every runtime |
+| `test/protocol-doc.test.ts` | PROTOCOL.md's tables against `src/protocol.ts` and the decoders' members |
+| `test/decimal.test.ts` | `toDecimalText` and the canonical text, and the client's verdict against the engine's on 4 000 strings |
+| `test/engine.test.ts` | every method, refusals, batches, raw, PROTOCOL 8.1's pinned fingerprints, Monte Carlo, every load source, a wrong or truncated module, a module with another interface, `formula.check` without its tree, `ERR_UNKNOWN_IDENTIFIER`'s `identifiers`, metadata numbers refused, Type A errors at the series, `DIAG_MONTE_CARLO_UNAVAILABLE` for each `reason`, and the decoders refusing what breaks the protocol's rules |
+| `test/load.test.ts` | every `reason` of `MathEngineLoadError` produced by a load that fails that way; the `policy` case by a `WebAssembly.compile` stub that throws what Chromium, WebKit, Gecko and V8's embedder refusal throw (no runtime here has a Content-Security-Policy, so it is not exercised in a real browser) |
+| `test/module.test.ts` | the module as a program under the shim: the framing (empty input, no final line end, empty lines, a carriage return), bytes that are not UTF-8 on their own line, short reads and writes, the same bytes under Node's own WASI host, any iovec layout, a program that exits, traps or recurses without end, strict output, and the build record against the module |
+| `test/hostile.test.ts` | the size limit, lone surrogates, `NaN`/`Infinity`/`-0`, a polluted prototype, throwing getters and proxies, cycles, deep nesting, 10 000 calls in a loop and 10 000 in one batch (memory watched), a module that runs out of memory (`MATH_ENGINE_SMALL_WASM`: `node rust/build-wasm.mjs --max-memory 33554432 --out-dir <dir>`) |
+| `test/security.test.ts` | the security review's findings: a compiled module's stated digest and `moduleVerified`; every regular expression timed on 10^5 and 10^6 adversarial characters; `Object.prototype` and `Array.prototype` polluted with every member name of the protocol and with indices, the request text and fingerprint unchanged, holes refused; the WASI shim against ten hand-built hostile modules; `__proto__`, `constructor`, `toString`, `hasOwnProperty` and `valueOf` as symbols, values, steps, terms, variables and metadata keys |
+| `test/worker.test.ts` | the worker proxy |
+| `test/types.check.ts` | requests that must not compile (`@ts-expect-error`), and an exhaustive `switch` over every code; checked by `check-types` |
+| `test/stack-probe.ts` | the stack high-water mark of the deepest requests (`test/deep-requests.ts`): 20.7 KiB of the linked 1 MiB; `--check` fails above half |
+| `test/memory-probe.ts` | the linear memory of every oracle request and of the largest shapes the protocol allows: 1.25 MiB at the median, 98 MiB for 16 MB of metadata text, against the 1 GiB ceiling; `--check` fails on a trap or above half |

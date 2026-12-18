@@ -27,7 +27,7 @@ test("other .env files are stripped", () => {
 test("the math engine, its validation dossiers, generated and golden files are left alone", () => {
   for (const file of [
     "packages/math-engine/src/index.ts",
-    "packages/math-engine/scripts/statistics-reference.py",
+    "packages/math-engine/rust/oracle/stats_sweep.py",
     "validation/math-engine/v0.6.0/dossier.tex",
     "apps/web/src/routeTree.gen.ts",
     "packages/signing/src/trust-store.generated.ts",

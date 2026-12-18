@@ -6,7 +6,7 @@ import {
   isDiagnosticCode,
   isErrorCode,
   type ErrorCode,
-} from '@calibra-facil/math-engine/client'
+} from '@calibra-facil/math-engine'
 
 import {
   AUTHOR_ERROR_REACH,
@@ -49,9 +49,8 @@ function detailOf(code: ErrorCode) {
 }
 
 const ERROR_CODE_LIST = Object.keys(ERROR_CODES).filter(isErrorCode)
-const DIAGNOSTIC_CODE_LIST = Object.keys(DIAGNOSTIC_CODES).filter(
-  isDiagnosticCode,
-)
+const DIAGNOSTIC_CODE_LIST =
+  Object.keys(DIAGNOSTIC_CODES).filter(isDiagnosticCode)
 
 describe('engine errors in the reader’s language', () => {
   it('knows every code of the protocol, for both audiences', () => {
@@ -139,7 +138,11 @@ describe('engine errors in the reader’s language', () => {
 })
 
 function parseDecimal(text: string) {
-  const value = { code: 'ERR_DOMAIN', path: '', params: { function: 'ln', argument: text } }
+  const value = {
+    code: 'ERR_DOMAIN',
+    path: '',
+    params: { function: 'ln', argument: text },
+  }
   if (!isEngineErrorDetail(value) || value.code !== 'ERR_DOMAIN') {
     throw new Error(text)
   }

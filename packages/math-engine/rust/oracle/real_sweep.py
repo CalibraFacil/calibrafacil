@@ -1,4 +1,4 @@
-"""Reference values for `v1::real`: RN34 of each function at exact arguments.
+"""Reference values for `real`: RN34 of each function at exact arguments.
 
 Run with mpmath, which is not installed system-wide:
 
@@ -9,7 +9,7 @@ Run with mpmath, which is not installed system-wide:
     uv run --with mpmath python oracle/real_sweep.py maxhard all 16383 9 /path/maxhard.tsv
     uv run --with mpmath python oracle/real_sweep.py extreme all 300 1 /path/extreme.tsv
     uv run --with mpmath python oracle/real_sweep.py extreme-deep all 6 1 /path/extreme-deep.tsv
-    uv run --with mpmath python oracle/real_sweep.py table exp $DIR/exp.tsv $DIR/search-exp.tsv > crates/engine/src/v1/real/tables/exp.tsv
+    uv run --with mpmath python oracle/real_sweep.py table exp $DIR/exp.tsv $DIR/search-exp.tsv > crates/engine/src/real/tables/exp.tsv
 
 Each output line is `function <TAB> arguments <TAB> expected <TAB> exact <TAB> kind
 <TAB> hardness`: the arguments as decimal text or `n/d` separated by a space,
@@ -664,7 +664,7 @@ def ref_job(item):
 
 
 def constants():
-    """`crates/engine/src/v1/real/consts/limbs.rs`: floor(C · 2^(64·n − 8))
+    """`crates/engine/src/real/consts/limbs.rs`: floor(C · 2^(64·n − 8))
     of π, ln 2 and ln 10 as 64-bit limbs, most significant first, with
     n = 1 300 (83 192 bits: more than any precision the engine asks for)."""
     n = 1300

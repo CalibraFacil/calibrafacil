@@ -47,8 +47,9 @@ It is a Turborepo + pnpm monorepo. Apps never import other apps; shared code liv
    → [state-machines.md](./docs/architecture/state-machines.md)
 2. **Execution.** The technician fills the worksheet of a method compiled by
    `packages/method-definition` from a template in `packages/method-templates`; the GUM engine in
-   `packages/math-engine` computes results and uncertainty. The engine is source-pinned and
-   versioned with a validation dossier in `validation/math-engine/`.
+   `packages/math-engine` computes results and uncertainty: one WebAssembly module, built
+   reproducibly from Rust and pinned by its SHA-256, versioned with a validation dossier in
+   `validation/math-engine/`.
 3. **Review and approval.** Two people: the technician submits, a reviewer approves. An approved
    record is immutable; corrections go through an amendment that supersedes it.
 4. **Certificate.** Approval freezes the certificate input, queues a `CERTIFICATE` job, and the
@@ -90,7 +91,7 @@ It is a Turborepo + pnpm monorepo. Apps never import other apps; shared code liv
 | Status moves only through the machines                    | generated triggers, `status-guard-sql.test.ts`                |
 | Every statement is scoped to a laboratory                 | RLS as `calibra_app`, the integration tier's tenant SQL guard |
 | Migrations are hand-written and in order                  | `packages/db/src/migration-journal.test.ts`                   |
-| The GUM engine does not change silently                   | `packages/math-engine/src/audit/engine-source-pin.spec.ts`    |
+| The GUM engine does not change silently                   | the module's pinned SHA-256, `wasm:check`, `wasm:reproduce`   |
 
 ## 5. Running it
 

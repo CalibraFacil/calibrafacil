@@ -1,24 +1,14 @@
 import {
   FORMULA_LIMITS,
-  loadMathEngine,
   MathEngineError,
   type FormulaLimitsOption,
-  type LoadOptions,
   type MathEngine,
   type MathEngineErrorDetail,
-  type MathEngineSource,
-} from "@calibra-facil/math-engine/client";
+} from "@calibra-facil/math-engine";
 
 export const METHOD_ENGINE_PACKAGE_NAME = "@calibra-facil/math-engine";
 
 export type MethodEngine = Pick<MathEngine, "identity" | "batch">;
-
-export function loadMethodEngine(
-  source?: MathEngineSource,
-  options?: LoadOptions,
-): Promise<MathEngine> {
-  return loadMathEngine(source, options);
-}
 
 export type MethodEngineIdentity = {
   packageName: typeof METHOD_ENGINE_PACKAGE_NAME;

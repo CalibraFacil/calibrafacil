@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   compileMethodDraft,
-  loadMethodEngine,
   type MethodDraft,
 } from "@calibra-facil/method-definition";
+import { loadMathEngine } from "@calibra-facil/math-engine";
 
 import { buildDraft as buildMassBalanceDraft } from "./templates/mass-balance";
 import type { BuildDraftArgs } from "./types";
@@ -25,7 +25,7 @@ const FINGERPRINT_FIXTURES: ReadonlyArray<{
   },
 ];
 
-const engine = await loadMethodEngine();
+const engine = await loadMathEngine();
 
 describe("lab-method fingerprint stability", () => {
   for (const fixture of FINGERPRINT_FIXTURES) {

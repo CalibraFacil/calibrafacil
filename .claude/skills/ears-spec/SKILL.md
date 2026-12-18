@@ -67,7 +67,7 @@ requireCalibrationAction. [HIGH RISK]`
 - **Metrology criteria state value AND uncertainty.** A result criterion must
   specify the value **and** its expanded uncertainty plus the coverage factor
   `k` (and distribution/νeff where relevant) — never value-only. Bind the real
-  engine (`packages/math-engine`, decimal backend).
+  engine (`packages/math-engine`).
   - Good: `REQ-UNC-001: WHEN combining the given Type A and Type B components,
 the engine SHALL report y = 10.000 g with U = 0.012 g at k = 2.00
 (≈95%, normal), matching the oracle in type-b.spec.ts.`
