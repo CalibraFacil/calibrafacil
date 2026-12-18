@@ -23,6 +23,8 @@ import type {
   MethodDraftMeasurementModelQuantity,
   MethodDraftMeasurementModelSource,
 } from './types'
+import { FormulaExpression } from '@/features/methods/components/formula-expression'
+import type { MethodVariableGlossary } from '@/features/methods/variable-glossary'
 
 const measurementModelScopes = ['scalar', 'table_row'] as const
 
@@ -62,12 +64,14 @@ export function MeasurementModelEditor({
   model,
   inputs,
   formulas,
+  glossary,
   onChange,
   onRemove,
 }: {
   model: MethodDraftMeasurementModel
   inputs: Array<MethodDraftInput>
   formulas: Array<MethodDraftFormula>
+  glossary: MethodVariableGlossary
   onChange: (patch: Partial<MethodDraftMeasurementModel>) => void
   onRemove: () => void
 }) {
@@ -217,6 +221,12 @@ export function MeasurementModelEditor({
           value={model.expression}
           onChange={(event) => onChange({ expression: event.target.value })}
         />
+        {model.expression.trim() ? (
+          <FormulaExpression
+            expression={model.expression}
+            glossary={glossary}
+          />
+        ) : null}
       </Field>
       <div className="space-y-2">
         <div className="flex items-center justify-between">

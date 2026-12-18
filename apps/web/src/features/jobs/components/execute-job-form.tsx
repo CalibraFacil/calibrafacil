@@ -118,6 +118,7 @@ import {
 } from '../bench/bench-setup-pills'
 import { ExecuteSectionAs } from './execute-section'
 import { KeyboardShortcuts } from '@calibra-facil/ui/shortcuts'
+import { methodVariableGlossary } from '@/features/methods/variable-glossary'
 import { BENCH_SAVE_SHORTCUT } from '../bench/bench-save-shortcut'
 import {
   BenchResultRail,
@@ -1020,6 +1021,10 @@ export function ExecuteJobForm({
                 open={sectionsOpen.debug}
                 onOpenChange={setSectionOpen('debug')}
                 context={context}
+                glossary={methodVariableGlossary({
+                  dataFields: manualFields,
+                  formulas: activeCalculationFormulas,
+                })}
               />
             </ExecuteSectionAs>
           </div>

@@ -90,6 +90,7 @@ import type {
   MethodPreviewResult,
 } from './types'
 import { VariableEditor } from './variable-editor'
+import { methodVariableGlossary } from '@/features/methods/variable-glossary'
 
 interface MethodBuilderProps {
   initialDraft: MethodDraft
@@ -163,6 +164,11 @@ export function MethodBuilder({
   isNew = false,
 }: MethodBuilderProps) {
   const [draft, setDraft] = useState(() => cloneMethodDraft(initialDraft))
+  const glossary = methodVariableGlossary({
+    dataFields: draft.inputs,
+    formulas: draft.formulas,
+    measurementModels: draft.measurementModels,
+  })
   const [sampleDataText, setSampleDataText] = useState(() =>
     JSON.stringify(buildInitialSampleData(initialDraft), null, 2),
   )
@@ -580,6 +586,7 @@ export function MethodBuilder({
                   key={index}
                   formula={formula}
                   inputs={draft.inputs}
+                  glossary={glossary}
                   onChange={(patch) => updateFormula(index, patch)}
                   onRemove={() =>
                     updateDraft({
@@ -706,6 +713,7 @@ export function MethodBuilder({
                   model={model}
                   inputs={draft.inputs}
                   formulas={draft.formulas}
+                  glossary={glossary}
                   onChange={(patch) => updateMeasurementModel(index, patch)}
                   onRemove={() =>
                     updateDraft({
@@ -826,6 +834,7 @@ export function MethodBuilder({
         </div>
 
         <CompilePreviewPanel
+          glossary={glossary}
           compileResult={compileResult}
           compileFailed={compileFailed}
           diagnostics={diagnostics}
