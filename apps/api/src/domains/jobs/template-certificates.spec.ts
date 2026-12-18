@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CertificateJobData } from "@calibra-facil/certificate-data";
+import { certificateMessages } from "@calibra-facil/documents";
 import { buildCertificateLayoutData } from "@calibra-facil/jobs-core/certificate/layout-data";
 import {
   compileMethodDraft,
@@ -11,6 +12,8 @@ import {
   listTemplates,
   type TemplateModule,
 } from "@calibra-facil/method-templates";
+import type { MethodTemplateLanguage } from "@calibra-facil/schemas";
+import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
 import {
   formatCoverageFactor,
   formatCoveragePercent,
@@ -259,4 +262,83 @@ describe("the tachometer: ν_eff is the one its k was computed with", () => {
       tableKey: "pontos_rotacao",
     });
   });
+});
+
+const LANGUAGES = [
+  "pt-BR",
+  "en",
+  "de",
+  "pl",
+  "it",
+] as const satisfies ReadonlyArray<
+  MethodTemplateLanguage & CertificateLanguage
+>;
+
+const PORTUGUESE =
+  /(?:^|[^\p{L}])(incerteza|abrangência|medição|calibração|repetibilidade|indicação|padrão|leitura|erro|fator)(?![\p{L}])/iu;
+
+function sameNumber(text: string | null | undefined): string | null {
+  return text === null || text === undefined ? null : text.replace(",", ".");
+}
+
+describe("each template's worked example in each language", () => {
+  for (const template of templates) {
+    const reference = executeWorkedExample(template);
+    const referenceLayout = buildCertificateLayoutData(
+      certificateJob(template, reference.data, reference.results),
+    );
+
+    for (const language of LANGUAGES) {
+      it(`${template.key} in ${language}`, () => {
+        const localized = template.inLanguage(language);
+        const { method, execution, results, data } =
+          executeWorkedExample(localized);
+        expect(execution.ok).toBe(true);
+        expect(execution.outputs).toEqual(reference.execution.outputs);
+        expect(execution.measurementModelResults).toEqual(
+          reference.execution.measurementModelResults,
+        );
+        expect(engineFigures(method, execution)).toEqual(
+          engineFigures(reference.method, reference.execution),
+        );
+
+        const layout = buildCertificateLayoutData(
+          certificateJob(localized, data, results),
+          { language },
+        );
+        if (!layout.ok) throw new Error(JSON.stringify(layout.reasons));
+        if (!referenceLayout.ok) throw new Error("pt-BR layout refused");
+        const rows = layout.data.resultTables.flatMap((table) => table.rows);
+        const referenceRows = referenceLayout.data.resultTables.flatMap(
+          (table) => table.rows,
+        );
+        expect(rows.length).toBe(referenceRows.length);
+        rows.forEach((row, index) => {
+          const pt = referenceRows[index];
+          expect(sameNumber(row.expandedUncertainty)).toBe(
+            sameNumber(pt?.expandedUncertainty),
+          );
+          expect(sameNumber(row.coverageFactor)).toBe(
+            sameNumber(pt?.coverageFactor),
+          );
+          expect(sameNumber(row.effectiveDegreesOfFreedom)).toBe(
+            sameNumber(pt?.effectiveDegreesOfFreedom),
+          );
+        });
+
+        const statement = layout.data.uncertaintyStatement ?? "";
+        const opening =
+          certificateMessages(language).coverageFactorStated.split("{k}")[0];
+        expect(opening).toBeDefined();
+        expect(statement.startsWith(opening ?? "")).toBe(true);
+        if (language !== "pt-BR") {
+          const texts = [
+            statement,
+            ...layout.data.resultTables.map((table) => table.title),
+          ];
+          expect(texts.filter((text) => PORTUGUESE.test(text))).toEqual([]);
+        }
+      });
+    }
+  }
 });
