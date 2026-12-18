@@ -1,8 +1,8 @@
+import { recordedCoverage } from "@calibra-facil/certificate-data";
 import {
-  formatDecimalCoverageFactor,
-  formatDecimalPercent,
-  recordedCoverage,
-} from "@calibra-facil/certificate-data";
+  formatCoverageFactor,
+  formatCoveragePercent,
+} from "@calibra-facil/shared/decimal";
 import {
   certificateMessages,
   fillMessage,
@@ -52,9 +52,6 @@ export function certificateCoverage(
     case "per_point":
       return { ok: true, coverage: recorded };
     case "no_model":
-      return rows.length > 0 && rows.every(hasFactor)
-        ? { ok: true, coverage: { kind: "factor" } }
-        : { ok: false, code: COVERAGE_UNRECORDED };
     case "unreadable":
       return { ok: false, code: COVERAGE_UNRECORDED };
   }
@@ -84,7 +81,7 @@ export function buildCoverageStatement(params: {
     coverage.kind === "per_point"
       ? m.coverageProbabilityPerPoint
       : fillMessage(m.coverageProbabilityApproximate, {
-          percent: formatDecimalPercent(coverage.probability) ?? "",
+          percent: formatCoveragePercent(coverage.probability) ?? "",
         });
   const sentence = (
     template: string,
@@ -114,7 +111,7 @@ export function buildCoverageStatement(params: {
   }
 
   const [k = ""] = factors;
-  if (k === formatDecimalCoverageFactor("2")) {
+  if (k === formatCoverageFactor("2")) {
     return sentence(m.coverageNormal, { k });
   }
 

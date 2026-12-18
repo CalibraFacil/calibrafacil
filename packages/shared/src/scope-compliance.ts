@@ -1,9 +1,9 @@
 import { uiText, uiTextOptions } from "./ui-text.js";
 import { isLabDayWithinBounds } from "./accreditation";
 import {
-  convertUnitDelta,
-  convertUnitValue,
+  convertDecimal,
   parseNumericValue,
+  type ConversionMode,
 } from "./units/convert";
 import {
   canonicalUnitFor,
@@ -134,6 +134,16 @@ export function roundToSignificantDigits(
   return Math.round(value * factor) / factor;
 }
 
+function convertedNumber(
+  value: number,
+  fromUnit: unknown,
+  toUnit: unknown,
+  mode: ConversionMode,
+): number | null {
+  const converted = convertDecimal(value, fromUnit, toUnit, mode);
+  return converted === null ? null : Number(converted);
+}
+
 function cmcAtPoint(
   line: AccreditedScopeLineLike,
   valueInRangeUnit: number,
@@ -196,10 +206,11 @@ export function evaluateScopeComplianceWithLines(input: ScopeComplianceInput): {
 
     const matching = activeLines.flatMap((line) => {
       if (pointKind === null || line.quantityKind !== pointKind) return [];
-      const valueInRangeUnit = convertUnitValue(
+      const valueInRangeUnit = convertedNumber(
         point.value,
         point.unit,
         line.rangeUnit,
+        "absolute",
       );
       if (valueInRangeUnit == null) return [];
       if (!withinRange(valueInRangeUnit, line.rangeMin, line.rangeMax)) {
@@ -254,10 +265,11 @@ export function evaluateScopeComplianceWithLines(input: ScopeComplianceInput): {
           ? line.coverageFactor
           : 2;
       const cmc = (cmcAtPoint(line, valueInRangeUnit) / lineK) * 2;
-      const uInCmcUnit = convertUnitDelta(
+      const uInCmcUnit = convertedNumber(
         reportedExpandedUncertainty,
         point.uncertaintyUnit,
         line.cmcUnit,
+        "delta",
       );
       if (uInCmcUnit == null) continue;
 

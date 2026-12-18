@@ -848,8 +848,8 @@ describe('readings are never cut', () => {
   const OPTIONS: CertifiedValueOption[] = [
     {
       label: '2 kg',
-      value: 2000.00024,
-      uncertainty: 0.0001,
+      value: '2000.00024',
+      uncertainty: '0.0001',
       unit: 'g',
       standardName: 'Jogo M1',
     },

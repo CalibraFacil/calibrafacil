@@ -1,31 +1,37 @@
 import { t } from '@lingui/core/macro'
 
-import { formatNumber } from '@calibra-facil/shared/format'
-
 import {
-  convertUnitValue,
+  canonicalTextOf,
+  compareDecimals,
+  formatUpToDecimalPlaces,
+  toExactDecimal,
+  type ExactDecimal,
+} from '@calibra-facil/shared/decimal'
+import {
+  convertExact,
   decimalsForResolution,
-  parseNumericValue,
   unitKind,
 } from '@calibra-facil/shared/units'
 
-export { decimalsForResolution, parseNumericValue }
+export { decimalsForResolution }
+
+type RangeNumber = number | string
 
 export type WeighingRangeSpec = {
   label?: string
-  min?: number | null
-  max?: number | null
+  min?: RangeNumber | null
+  max?: RangeNumber | null
   rangeUnit?: string
-  resolution?: number | null
+  resolution?: RangeNumber | null
   resolutionUnit?: string
 }
 
 export type ResolvedWeighingRange = {
   label: string
-  min: number | null
-  max: number | null
+  min: string | null
+  max: string | null
   rangeUnit: string
-  resolution: number
+  resolution: string
   resolutionUnit: string
 }
 
@@ -57,26 +63,31 @@ export function isWeighingRangeSpecArray(
   )
 }
 
+function boundIn(
+  value: RangeNumber | null | undefined,
+  rangeUnit: string | undefined,
+  pointUnit: string | undefined,
+): ExactDecimal | null | undefined {
+  if (value == null) return undefined
+  const exact = toExactDecimal(value)
+  return exact === null
+    ? null
+    : convertExact(exact, rangeUnit, pointUnit, 'absolute')
+}
+
 function hasRangeBoundaryMatch(
-  pointValue: number,
+  pointValue: ExactDecimal,
   range: WeighingRangeSpec,
   pointUnit: string | undefined,
 ): boolean {
   if (!sameKind(range.rangeUnit, pointUnit)) return false
 
-  const min =
-    range.min == null
-      ? null
-      : convertUnitValue(range.min, range.rangeUnit, pointUnit)
-  const max =
-    range.max == null
-      ? null
-      : convertUnitValue(range.max, range.rangeUnit, pointUnit)
+  const min = boundIn(range.min, range.rangeUnit, pointUnit)
+  const max = boundIn(range.max, range.rangeUnit, pointUnit)
 
-  if (range.min != null && min == null) return false
-  if (range.max != null && max == null) return false
-  if (min != null && pointValue < min) return false
-  if (max != null && pointValue > max) return false
+  if (min === null || max === null) return false
+  if (min !== undefined && compareDecimals(pointValue, min) < 0) return false
+  if (max !== undefined && compareDecimals(pointValue, max) > 0) return false
 
   return true
 }
@@ -86,30 +97,30 @@ export function resolveWeighingRange(
   pointUnit: string | undefined,
   ranges: unknown,
 ): ResolvedWeighingRange | null {
-  const numericPointValue = parseNumericValue(pointValue)
-  if (numericPointValue == null || unitKind(pointUnit) == null) return null
+  const exactPointValue = toExactDecimal(pointValue)
+  if (exactPointValue == null || unitKind(pointUnit) == null) return null
   if (!isWeighingRangeSpecArray(ranges)) return null
 
   for (const range of ranges) {
+    const resolution = canonicalTextOf(range.resolution)
     if (
       !sameKind(range.rangeUnit, pointUnit) ||
       !sameKind(range.resolutionUnit, pointUnit) ||
-      typeof range.resolution !== 'number' ||
-      !Number.isFinite(range.resolution)
+      resolution === null
     ) {
       continue
     }
 
-    if (!hasRangeBoundaryMatch(numericPointValue, range, pointUnit)) {
+    if (!hasRangeBoundaryMatch(exactPointValue, range, pointUnit)) {
       continue
     }
 
     return {
       label: range.label?.trim() || buildFallbackRangeLabel(range),
-      min: range.min ?? null,
-      max: range.max ?? null,
+      min: canonicalTextOf(range.min),
+      max: canonicalTextOf(range.max),
       rangeUnit: range.rangeUnit ?? '',
-      resolution: range.resolution,
+      resolution,
       resolutionUnit: range.resolutionUnit ?? '',
     }
   }
@@ -125,8 +136,8 @@ function buildFallbackRangeLabel(range: WeighingRangeSpec): string {
   return unit ? `${bounds} ${unit}` : bounds
 }
 
-function rangeNumber(value: number): string {
-  return formatNumber(value, { maxDecimals: 20, grouping: false })
+function rangeNumber(value: RangeNumber): string {
+  return formatUpToDecimalPlaces(value, 20) ?? String(value)
 }
 
 export function formatWeighingRangeSpec(range: WeighingRangeSpec): string {

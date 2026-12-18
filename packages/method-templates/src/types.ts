@@ -5,6 +5,7 @@ import type {
 } from "@calibra-facil/method-definition";
 import type {
   MethodCertificateContent,
+  MethodCoverage,
   MethodTemplateLanguage,
   MethodFormula,
   MethodInputField,
@@ -30,6 +31,7 @@ export type TemplateProductDefinition = {
   variableBindings: MethodVariableBinding[];
   formulas: MethodFormula[];
   measurementModels: MethodMeasurementModel[];
+  coverage: MethodCoverage | null;
   validations: MethodValidation[];
   uncertaintyParams: MethodTypeBComponent[];
   certificateContent: MethodCertificateContent | null;
@@ -84,6 +86,7 @@ export type TemplateSource = {
   dataFields: readonly JsonRecord[];
   formulas: readonly JsonRecord[];
   measurementModels?: readonly JsonRecord[];
+  coverage?: MethodCoverage;
   certificateContent?: JsonRecord;
   previewScenarios?: readonly MethodPreviewScenario[];
   governance?: MetrologyGovernance;

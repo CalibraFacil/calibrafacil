@@ -6,18 +6,17 @@ import type {
   StandardSnapshot,
 } from "@calibra-facil/db/schema";
 import {
-  COMPILED_EXECUTION_KEY,
   parseCompiledMethod,
   runOfficialExecution,
   type CompiledMethod,
   type CompiledMethodExecutionResult,
   type MethodDiagnostic,
+  type MethodDiagnosticCode,
   type MethodEngine,
 } from "@calibra-facil/method-definition";
-import { isRecord } from "@calibra-facil/shared/record";
 
 function executionDiagnostic(
-  code: string,
+  code: MethodDiagnosticCode,
   message: string,
   path: string,
 ): MethodDiagnostic {
@@ -158,21 +157,6 @@ type OfficialExecutionOutcome =
       diagnostics: MethodDiagnostic[];
     };
 
-function recordModuleVerification(
-  results: Record<string, unknown>,
-  engine: MethodEngine,
-): Record<string, unknown> {
-  const envelope = results[COMPILED_EXECUTION_KEY];
-  if (!isRecord(envelope) || !isRecord(envelope.engine)) return results;
-  return {
-    ...results,
-    [COMPILED_EXECUTION_KEY]: {
-      ...envelope,
-      engine: { ...envelope.engine, moduleVerified: engine.identity.verified },
-    },
-  };
-}
-
 export function executeOfficialCompiledSnapshot(params: {
   engine: MethodEngine;
   methodSnapshot: MethodSnapshot;
@@ -211,7 +195,7 @@ export function executeOfficialCompiledSnapshot(params: {
 
   return {
     ok: true,
-    results: recordModuleVerification(results, params.engine),
+    results,
     execution,
   };
 }

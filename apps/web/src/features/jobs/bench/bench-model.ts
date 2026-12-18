@@ -6,14 +6,15 @@ import {
   isDecisionRuleKind,
   type DecisionRuleKind,
 } from '@calibra-facil/shared/decision-rule'
-import { formatNumber } from '@calibra-facil/shared/format'
 import {
+  formatCoverageFactor,
   formatNominalPoint,
   formatOnReportGrid,
   reportGrid,
+  signOfDecimal,
+  toExactDecimal,
   type ReportGrid,
-} from '@calibra-facil/shared/measurement-report'
-import { parseNumericValue } from '@calibra-facil/shared/units'
+} from '@calibra-facil/shared/decimal'
 import { toRecordArray } from '@calibra-facil/shared/record'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import type { FocusStep } from '@calibra-facil/ui/focus-shell'
@@ -670,29 +671,38 @@ export function pointValueText(
   return null
 }
 
-function withSign(text: string) {
-  const numeric = parseNumericValue(text)
-  return numeric !== null && numeric > 0 && !/^[+-]/.test(text)
-    ? `+${text}`
-    : text
+function pointRawValue(
+  result: FormulaResult | undefined,
+  rowIndex: number,
+): string | null {
+  if (!result || result.error || isAwaitingInputResult(result)) return null
+  if (!Array.isArray(result.value)) return null
+  const item = result.value[rowIndex]
+  return item === undefined || item === '' ? null : item
 }
 
-function onGrid(value: number, grid: ReportGrid): string {
+function withSign(text: string) {
+  return /^\d/.test(text) && /[1-9]/.test(text) ? `+${text}` : text
+}
+
+function onGrid(value: unknown, grid: ReportGrid): string {
   return formatOnReportGrid(value, grid) ?? String(value)
 }
 
-function textOnGrid(text: string, grid: ReportGrid | null): string {
-  const value = parseNumericValue(text)
-  return grid && value !== null ? onGrid(value, grid) : text
+function textOnGrid(
+  text: string,
+  raw: string | null,
+  grid: ReportGrid | null,
+): string {
+  return grid && raw !== null ? onGrid(raw, grid) : text
 }
 
 function withUnit(text: string, unit: string | undefined) {
   return `${text}${unit ? ` ${unit}` : ''}`
 }
 
-function coverageFactorText(text: string): string {
-  const value = parseNumericValue(text)
-  return value === null ? text : formatNumber(value, { decimals: 2 })
+function coverageFactorText(text: string, raw: string | null): string {
+  return formatCoverageFactor(raw) ?? text
 }
 
 export type BenchDecision = {
@@ -775,13 +785,18 @@ export function verdictFromText(text: string): Omit<BenchDecision, 'source'> {
   }
 }
 
+function isNonNegative(value: unknown): boolean {
+  const exact = toExactDecimal(value)
+  return exact !== null && signOfDecimal(exact) >= 0
+}
+
 export function decisionFromMargin({
   margin,
   expandedUncertainty,
   rule,
 }: {
-  margin: number
-  expandedUncertainty: number | null
+  margin: string | number
+  expandedUncertainty: string | number | null
   rule: DecisionRuleKind | null
 }): Omit<BenchDecision, 'source' | 'detail'> {
   const undeclared =
@@ -817,7 +832,7 @@ export function decisionFromMargin({
       })
     case 'fail':
       return withNote(
-        rule === 'guarded_acceptance' && margin >= 0
+        rule === 'guarded_acceptance' && isNonNegative(margin)
           ? {
               tone: 'critical',
               label: t`Não conforme`,
@@ -873,6 +888,8 @@ export function benchPointReadout({
   )
   const valueOf = (formula: MethodFormula) =>
     pointValueText(results[formula.outputKey], point.rowIndex)
+  const rawOf = (formula: MethodFormula) =>
+    pointRawValue(results[formula.outputKey], point.rowIndex)
 
   const phaseRank = (formula: MethodFormula) => {
     const phase = phaseOf(formula)
@@ -912,8 +929,7 @@ export function benchPointReadout({
 
   const expandedText = expanded ? valueOf(expanded) : null
   const expandedUnit = expanded ? displayUnitFor(expanded.unit) : undefined
-  const expandedValue =
-    expandedText === null ? null : parseNumericValue(expandedText)
+  const expandedValue = expanded ? rawOf(expanded) : null
   const grid = reportGrid(expandedValue)
 
   const nominal = nominalOf(field, rows[point.rowIndex], displayUnitFor, grid)
@@ -928,7 +944,7 @@ export function benchPointReadout({
     decision = { ...verdictFromText(verdictText), source: 'verdict' }
   } else if (marginFormula) {
     const marginText = valueOf(marginFormula)
-    const margin = marginText === null ? null : parseNumericValue(marginText)
+    const margin = rawOf(marginFormula)
     if (margin !== null && marginText !== null) {
       const marginUnit = displayUnitFor(marginFormula.unit)
       const sameUnit = expanded !== undefined && expandedUnit === marginUnit
@@ -941,7 +957,7 @@ export function benchPointReadout({
         detail: [
           marginDetail(
             withUnit(
-              withSign(textOnGrid(marginText, sameUnit ? grid : null)),
+              withSign(textOnGrid(marginText, margin, sameUnit ? grid : null)),
               marginUnit,
             ),
           ),
@@ -982,7 +998,7 @@ export function benchPointReadout({
       primary && primaryText !== null
         ? {
             label: primary.label || primary.outputKey,
-            text: withSign(textOnGrid(primaryText, valueGrid)),
+            text: withSign(textOnGrid(primaryText, rawOf(primary), valueGrid)),
             unit: primaryUnit,
           }
         : undefined,
@@ -994,7 +1010,10 @@ export function benchPointReadout({
             k:
               coverageText === null
                 ? undefined
-                : coverageFactorText(coverageText),
+                : coverageFactorText(
+                    coverageText,
+                    coverage ? rawOf(coverage) : null,
+                  ),
           }
         : undefined,
     decision,
@@ -1025,10 +1044,8 @@ function nominalOf(
     (candidate) => candidate.quantityKind === 'resolution',
   )
   const formatted =
-    formatNominalPoint(parseNumericValue(value), {
-      resolution: resolutionColumn
-        ? parseNumericValue(row[resolutionColumn.key])
-        : null,
+    formatNominalPoint(value, {
+      resolution: resolutionColumn ? row[resolutionColumn.key] : null,
       grid,
     }) ?? formatCalibrationValue(value)
   const unit = displayUnitFor(column.unit)

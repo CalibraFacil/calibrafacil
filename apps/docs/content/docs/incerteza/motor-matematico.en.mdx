@@ -141,7 +141,7 @@ $P(\lvert t \rvert \le k) = p$. Any $p$ between 0 and 1 is accepted; a new model
 95.45 %, and the engine uses 95 % when the model declares none. The model can also fix $k$ (the
 catalogue's humidity template uses $k = 2$, because every input is Type B).
 
-On the formula path, `student_t_inverse_2t(0.0455, veff)` drops the fractional part of $\nu$
+On the formula path, `student_t_inverse_2t(1 - coverage_probability, veff)` drops the fractional part of $\nu$
 before computing the quantile, as spreadsheets do. The row's $k$ is then the t-table value at
 the whole $\nu$ that is printed.
 

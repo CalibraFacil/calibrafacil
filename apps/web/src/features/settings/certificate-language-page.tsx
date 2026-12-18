@@ -12,7 +12,7 @@ import {
   formatNumber,
   withFormatLocale,
 } from '@calibra-facil/shared/format'
-import { formatCoverageFactorValue } from '@calibra-facil/shared/measurement-report'
+import { formatCoverageFactor } from '@calibra-facil/shared/decimal'
 import { Alert, AlertDescription } from '@calibra-facil/ui/alert'
 import { Field } from '@calibra-facil/ui/field'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
@@ -44,7 +44,7 @@ const SAMPLE_DAY = '2026-06-26T00:00:00.000Z'
 function formatSamples(language: CertificateLanguage) {
   return withFormatLocale(CERTIFICATE_FORMAT_LOCALES[language], () => ({
     reading: formatNumber(1013.25, { maxDecimals: 1 }),
-    coverageFactor: formatCoverageFactorValue(2) ?? '',
+    coverageFactor: formatCoverageFactor(2) ?? '',
     date: formatCalendarDate(SAMPLE_DAY),
   }))
 }

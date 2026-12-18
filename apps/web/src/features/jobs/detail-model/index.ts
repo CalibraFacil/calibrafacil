@@ -23,7 +23,7 @@ export {
 export {
   arrayValueAt,
   jobCloudCommandTarget,
-  numericValues,
+  decimalValues,
 } from './job-values'
 export {
   buildJobReviewModel,

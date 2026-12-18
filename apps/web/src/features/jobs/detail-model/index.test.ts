@@ -27,7 +27,7 @@ const SURFACE = [
   'formatReviewValue',
   'getApprovedReviewMeasurementFields',
   'jobCloudCommandTarget',
-  'numericValues',
+  'decimalValues',
   'reviewColumnDisplayLabel',
 ]
 

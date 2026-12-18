@@ -80,6 +80,10 @@ const massCompositionTargetFields = [
   ['certifiedValue', msg`Valor certificado`],
   ['compositionLabel', msg`Rótulo da composição`],
   ['expandedUncertainty', msg`Incerteza expandida`],
+  [
+    'expandedUncertaintySquares',
+    msg`Soma dos quadrados das incertezas expandidas`,
+  ],
   ['maxError', msg`Erro máximo`],
   ['drift', msg`Deriva`],
   ['buoyancy', msg`Empuxo`],

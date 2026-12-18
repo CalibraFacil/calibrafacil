@@ -5,16 +5,23 @@ import { type MassCompositionOption } from '@/features/methods/runtime/mass-comp
 import type { StandardCertifiedValueOption } from '@/features/methods/runtime/standard-value-utils'
 import { type ReferenceStandard } from './types'
 
+type DisplayConversion = (value: number, unit?: string | null) => string
+
+function optionalDisplay(
+  value: number | null | undefined,
+  unit: string,
+  convert: DisplayConversion,
+): string | null {
+  return value == null ? null : convert(value, unit)
+}
+
 export function buildCertifiedValueOptions({
   standardsData,
   convertValueToDisplayUnit,
   displayUnitFor,
 }: {
   standardsData: ReferenceStandard[]
-  convertValueToDisplayUnit: (
-    value: number,
-    unit?: string | null,
-  ) => number | unknown
+  convertValueToDisplayUnit: DisplayConversion
   displayUnitFor: (unit?: string | null) => string | undefined
 }): CertifiedValueOption[] {
   const options: CertifiedValueOption[] = []
@@ -36,14 +43,8 @@ export function buildCertifiedValueOptions({
         displayUnitFor(certifiedValue.unit) ?? certifiedValue.unit
       options.push({
         label: certifiedValue.nominal,
-        value:
-          typeof displayValue === 'number'
-            ? displayValue
-            : certifiedValue.value,
-        uncertainty:
-          typeof displayUncertainty === 'number'
-            ? displayUncertainty
-            : certifiedValue.uncertainty,
+        value: displayValue,
+        uncertainty: displayUncertainty,
         unit: displayUnit,
         standardName: standard.name,
       })
@@ -59,10 +60,7 @@ export function buildStandardCertifiedValueOptions({
   displayUnitFor,
 }: {
   standardsData: ReferenceStandard[]
-  convertValueToDisplayUnit: (
-    value: number,
-    unit?: string | null,
-  ) => number | unknown
+  convertValueToDisplayUnit: DisplayConversion
   displayUnitFor: (unit?: string | null) => string | undefined
 }): StandardCertifiedValueOption[] {
   const options: StandardCertifiedValueOption[] = []
@@ -86,10 +84,11 @@ export function buildStandardCertifiedValueOptions({
         certifiedValue.uncertainty,
         certifiedValue.unit,
       )
-      const displayDrift =
-        drift == null
-          ? null
-          : convertValueToDisplayUnit(drift, certifiedValue.unit)
+      const displayDrift = optionalDisplay(
+        drift,
+        certifiedValue.unit,
+        convertValueToDisplayUnit,
+      )
 
       options.push({
         standardId: standard.id,
@@ -97,16 +96,10 @@ export function buildStandardCertifiedValueOptions({
         certificateNumber: standard.certificateNumber,
         certifiedValueIndex,
         nominal: certifiedValue.nominal,
-        value:
-          typeof displayValue === 'number'
-            ? displayValue
-            : certifiedValue.value,
-        uncertainty:
-          typeof displayUncertainty === 'number'
-            ? displayUncertainty
-            : certifiedValue.uncertainty,
+        value: displayValue,
+        uncertainty: displayUncertainty,
         coverageFactor,
-        drift: typeof displayDrift === 'number' ? displayDrift : null,
+        drift: displayDrift,
         unit: displayUnit,
         optionLabel: `${certifiedValue.nominal} - ${standard.name} (${standard.certificateNumber})`,
       })
@@ -122,10 +115,7 @@ export function buildMassCompositionOptions({
   displayUnitFor,
 }: {
   standardsData: ReferenceStandard[]
-  convertValueToDisplayUnit: (
-    value: number,
-    unit?: string | null,
-  ) => number | unknown
+  convertValueToDisplayUnit: DisplayConversion
   displayUnitFor: (unit?: string | null) => string | undefined
 }): MassCompositionOption[] {
   const individualOptions: MassCompositionOption[] = []
@@ -150,24 +140,21 @@ export function buildMassCompositionOptions({
         certifiedValue.uncertainty,
         certifiedValue.unit,
       )
-      const displayMaxError =
-        certifiedValue.maxError == null
-          ? null
-          : convertValueToDisplayUnit(
-              certifiedValue.maxError,
-              certifiedValue.unit,
-            )
-      const displayDrift =
-        drift == null
-          ? null
-          : convertValueToDisplayUnit(drift, certifiedValue.unit)
-      const displayBuoyancy =
-        certifiedValue.buoyancy == null
-          ? null
-          : convertValueToDisplayUnit(
-              certifiedValue.buoyancy,
-              certifiedValue.unit,
-            )
+      const displayMaxError = optionalDisplay(
+        certifiedValue.maxError,
+        certifiedValue.unit,
+        convertValueToDisplayUnit,
+      )
+      const displayDrift = optionalDisplay(
+        drift,
+        certifiedValue.unit,
+        convertValueToDisplayUnit,
+      )
+      const displayBuoyancy = optionalDisplay(
+        certifiedValue.buoyancy,
+        certifiedValue.unit,
+        convertValueToDisplayUnit,
+      )
 
       if (isProfile) {
         const key = `${profileKey}:${displayUnit}`
@@ -183,21 +170,13 @@ export function buildMassCompositionOptions({
           certifiedValueIndex,
           nominal: certifiedValue.nominal,
           authentication: certifiedValue.authentication,
-          value:
-            typeof displayValue === 'number'
-              ? displayValue
-              : certifiedValue.value,
-          uncertainty:
-            typeof displayUncertainty === 'number'
-              ? displayUncertainty
-              : certifiedValue.uncertainty,
+          value: displayValue,
+          uncertainty: displayUncertainty,
           unit: displayUnit,
           coverageFactor,
-          maxError:
-            typeof displayMaxError === 'number' ? displayMaxError : null,
-          drift: typeof displayDrift === 'number' ? displayDrift : null,
-          buoyancy:
-            typeof displayBuoyancy === 'number' ? displayBuoyancy : null,
+          maxError: displayMaxError,
+          drift: displayDrift,
+          buoyancy: displayBuoyancy,
           compositionProfile: true,
           profileKey,
           profileClass: certifiedValue.profileClass ?? null,
@@ -215,19 +194,13 @@ export function buildMassCompositionOptions({
         certifiedValueIndex,
         nominal: certifiedValue.nominal,
         authentication: certifiedValue.authentication,
-        value:
-          typeof displayValue === 'number'
-            ? displayValue
-            : certifiedValue.value,
-        uncertainty:
-          typeof displayUncertainty === 'number'
-            ? displayUncertainty
-            : certifiedValue.uncertainty,
+        value: displayValue,
+        uncertainty: displayUncertainty,
         unit: displayUnit,
         coverageFactor,
-        maxError: typeof displayMaxError === 'number' ? displayMaxError : null,
-        drift: typeof displayDrift === 'number' ? displayDrift : null,
-        buoyancy: typeof displayBuoyancy === 'number' ? displayBuoyancy : null,
+        maxError: displayMaxError,
+        drift: displayDrift,
+        buoyancy: displayBuoyancy,
         optionLabel: `${certifiedValue.nominal} - ${standard.name} (${standard.certificateNumber})`,
       })
     })

@@ -106,9 +106,9 @@ describe("official execution inputs", () => {
       ],
       assetSpecifications: { capacity: 200 },
       environmental: {
-        temperature: 20,
-        humidity: 50,
-        pressure: 1013,
+        temperature: "20",
+        humidity: "50",
+        pressure: "1013",
         recordedBy: "ignored",
       },
       standards: [
@@ -123,7 +123,7 @@ describe("official execution inputs", () => {
     expect(inputs).toMatchObject({
       indication: "10",
       nominal: 200,
-      environment: { temperature: 20, humidity: 50, pressure: 1013 },
+      environment: { temperature: "20", humidity: "50", pressure: "1013" },
       standards: [{ certifiedValues: [{ value: "1000", unit: "g" }] }],
     });
     expect(inputs).not.toHaveProperty("missing");

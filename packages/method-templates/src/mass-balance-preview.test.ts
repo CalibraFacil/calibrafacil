@@ -24,13 +24,16 @@ const NOMINALS = [
 ];
 
 function indicationRows(count: number) {
-  return NOMINALS.slice(0, count).map((nominal, index) => ({
+  return Array.from(
+    { length: count },
+    (_, index) => NOMINALS[index] ?? String(index + 1),
+  ).map((nominal, index) => ({
     carga_nominal: nominal,
     valor_padrao: nominal,
     composicao: `peso ${nominal} g`,
     divisao: "0.001",
     erro_maximo_pesos: "0.0003",
-    incerteza_pesos: "0.0002",
+    incerteza_pesos_quadrados: "0.00000004",
     efeito_empuxo: "0.00001",
     deriva_pesos: "0.00005",
     antes_leitura_1: `${nominal}.00${index % 3}`,
@@ -151,7 +154,7 @@ describe("mass-balance template on the 1.0 engine", () => {
     const { counter, engine } = counting(loaded);
     const execution = executeCompiledMethod(
       compiled.method,
-      { inputs: inputs(12) },
+      { inputs: inputs(200) },
       { engine },
     );
     expect(execution.diagnostics).toEqual([]);
@@ -159,7 +162,7 @@ describe("mass-balance template on the 1.0 engine", () => {
     expect(counter.calls).toBe(2);
     const reference = executeCompiledMethod(
       compiled.method,
-      { inputs: { ...inputs(12), pontos_indicacao: indicationRows(8) } },
+      { inputs: { ...inputs(200), pontos_indicacao: indicationRows(8) } },
       { engine: loaded },
     );
     expect(execution.outputs.u_excentricidade_antes).toBe(

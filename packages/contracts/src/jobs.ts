@@ -87,6 +87,7 @@ const methodTableColumnSchema = z.object({
           certifiedValue: z.string().optional(),
           compositionLabel: z.string().optional(),
           expandedUncertainty: z.string().optional(),
+          expandedUncertaintySquares: z.string().optional(),
           maxError: z.string().optional(),
           drift: z.string().optional(),
           buoyancy: z.string().optional(),

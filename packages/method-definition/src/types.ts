@@ -1,3 +1,4 @@
+import type { MethodDiagnosticCode } from "./diagnostic-codes";
 import type {
   DecimalText,
   ModelResult,
@@ -44,7 +45,7 @@ export type CalculationCause =
   | { readonly kind: "missing"; readonly name: string };
 
 export type MethodDiagnostic = {
-  code: string;
+  code: MethodDiagnosticCode;
   severity: MethodDiagnosticSeverity;
   message: string;
   path?: string;
@@ -112,6 +113,7 @@ type TableColumn = {
       certifiedValue?: string;
       compositionLabel?: string;
       expandedUncertainty?: string;
+      expandedUncertaintySquares?: string;
       maxError?: string;
       drift?: string;
       buoyancy?: string;
@@ -316,6 +318,14 @@ type MethodMetadata = SafeMetadata & {
   validationStatus?: "pending_revalidation" | "validated" | "not_validated";
 };
 
+export type MethodCoverage =
+  | { kind: "probability"; probability: string }
+  | { kind: "factor"; factor: string };
+
+export const COVERAGE_PROBABILITY_NAME = "coverage_probability";
+
+export const COVERAGE_FACTOR_NAME = "coverage_factor";
+
 export type MethodDraft = {
   id: string;
   version: number;
@@ -326,6 +336,7 @@ export type MethodDraft = {
   discipline?: string;
   inputs: MethodInput[];
   formulas: MethodFormula[];
+  coverage?: MethodCoverage;
   measurementModels: MethodMeasurementModel[];
   acceptanceCriteria: MethodAcceptanceCriterion[];
   previewScenarios: MethodPreviewScenario[];
@@ -503,6 +514,7 @@ export type CompiledMethod = {
   formulas: CompiledFormulaDefinition[];
   measurementModels: CompiledMeasurementModelDefinition[];
   acceptanceCriteria: NormalizedAcceptanceCriterion[];
+  coverage?: MethodCoverage;
   plan: EvaluationPlan;
   diagnostics: CompiledMethodDiagnostic[];
 };
@@ -565,6 +577,7 @@ export type CompiledMethodExecutionResult = {
   ok: boolean;
   methodFingerprint: string;
   engine: MethodEngineIdentity;
+  coverage?: MethodCoverage;
   calls: EngineCallRecord[];
   inputFingerprint: string;
   resultFingerprint: string;

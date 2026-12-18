@@ -1,7 +1,12 @@
 import { formatCalibrationValue } from '@calibra-facil/shared'
 import type { DecisionRuleKind } from '@calibra-facil/shared/decision-rule'
-import { formatNumber } from '@calibra-facil/shared/format'
-import { formatExpandedUncertainty as formatUncertaintyDigits } from '@calibra-facil/shared/measurement-report'
+import {
+  absoluteDecimal,
+  compareDecimals,
+  formatAtDecimalPlaces,
+  formatExpandedUncertainty as formatUncertaintyDigits,
+  plainDecimalText,
+} from '@calibra-facil/shared/decimal'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import { decisionFromMargin } from '@/features/jobs/bench/bench-model'
 import {
@@ -9,7 +14,7 @@ import {
   type AdjustmentSummaryRow,
   type ReviewFormula,
 } from './types'
-import { numericValues } from './job-values'
+import { decimalValues } from './job-values'
 
 export type JobVerdictLevel =
   | 'conforme'
@@ -60,12 +65,19 @@ export function formatExpandedUncertainty(
     formulas.map((formula) => [formula.outputKey, formula]),
   )
   for (const { u: key } of UNCERTAINTY_KEYS) {
-    const values = numericValues(displayResults?.[key])
-    if (values.length === 0) continue
+    const values = decimalValues(displayResults?.[key]).map(absoluteDecimal)
+    const [first, ...rest] = values
+    if (first === undefined) continue
 
-    const max = Math.max(...values.map((value) => Math.abs(value)))
+    const max = rest.reduce(
+      (largest, value) =>
+        compareDecimals(value, largest) > 0 ? value : largest,
+      first,
+    )
     const unit = displayUnitFor(formulasByOutputKey.get(key)?.unit)
-    const text = formatUncertaintyDigits(max) ?? formatCalibrationValue(max)
+    const text =
+      formatUncertaintyDigits(max) ??
+      formatCalibrationValue(plainDecimalText(max))
     return `±${text}${unit ? ` ${unit}` : ''}`
   }
 
@@ -76,13 +88,20 @@ export function formatCoverageFactor(
   displayResults: Record<string, unknown> | null | undefined,
 ): string | null {
   for (const { u, k } of UNCERTAINTY_KEYS) {
-    if (numericValues(displayResults?.[u]).length === 0) continue
-    const values = numericValues(displayResults?.[k] ?? displayResults?.fator_k)
-    if (values.length === 0) return null
-    const min = Math.min(...values)
-    const max = Math.max(...values)
-    const low = formatNumber(min, { decimals: 2 })
-    const high = formatNumber(max, { decimals: 2 })
+    if (decimalValues(displayResults?.[u]).length === 0) continue
+    const values = decimalValues(displayResults?.[k] ?? displayResults?.fator_k)
+    const [first, ...rest] = values
+    if (first === undefined) return null
+    const min = rest.reduce(
+      (low, value) => (compareDecimals(value, low) < 0 ? value : low),
+      first,
+    )
+    const max = rest.reduce(
+      (high, value) => (compareDecimals(value, high) > 0 ? value : high),
+      first,
+    )
+    const low = formatAtDecimalPlaces(min, 2) ?? ''
+    const high = formatAtDecimalPlaces(max, 2) ?? ''
     return low === high ? `k = ${low}` : `k = ${low}–${high}`
   }
   return null

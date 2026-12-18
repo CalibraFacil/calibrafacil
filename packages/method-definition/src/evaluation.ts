@@ -1,3 +1,4 @@
+import type { MethodDiagnosticCode } from "./diagnostic-codes";
 import {
   canonicalDecimalText,
   type DecimalText,
@@ -686,7 +687,10 @@ function translated(error: EngineFailure): EngineFailure {
   if (error.code === "ERR_UNKNOWN_IDENTIFIER") {
     return {
       ...error,
-      params: { identifier: methodNameOf(error.params.identifier) },
+      params: {
+        identifier: methodNameOf(error.params.identifier),
+        identifiers: error.params.identifiers.map(methodNameOf),
+      },
     };
   }
   if (error.code === "ERR_DEPENDENCY_FAILED") {
@@ -696,7 +700,7 @@ function translated(error: EngineFailure): EngineFailure {
 }
 
 export function failureDiagnostic(
-  code: string,
+  code: MethodDiagnosticCode,
   fallback: string,
   path: string,
   failure: StepFailure,

@@ -187,7 +187,7 @@ describe("aggregates are exact, computed by the engine", () => {
       failure?.cause?.kind === "engine"
         ? failure.cause.error.params
         : undefined,
-    ).toEqual({ identifier: "a" });
+    ).toEqual({ identifier: "a", identifiers: ["a"] });
     expect(failure && isAwaitingInput(failure)).toBe(true);
   });
 

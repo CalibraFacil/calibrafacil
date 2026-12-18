@@ -3,9 +3,10 @@ import { type KeyboardEvent, useRef, useState } from 'react'
 import { ChevronDownIcon } from 'lucide-react'
 
 import {
+  formatDecimalValue,
   isPartialDecimalInput,
   parseDecimalInput,
-} from '@calibra-facil/shared/number-input'
+} from '@calibra-facil/shared/decimal'
 
 import { Button } from '@calibra-facil/ui/button'
 import { Input } from '@calibra-facil/ui/input'
@@ -202,12 +203,15 @@ export function StandardValueCell({
                         {option.nominal}
                       </span>
                       <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
-                        {Number(option.value.toPrecision(8))} {option.unit}
+                        {formatDecimalValue(option.value, {
+                          significantDigits: 8,
+                        })}{' '}
+                        {option.unit}
                       </span>
                     </span>
                     <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                      U {Number(option.uncertainty.toPrecision(6))}{' '}
-                      {option.unit} · k {option.coverageFactor}
+                      U {formatDecimalValue(option.uncertainty)} {option.unit} ·
+                      k {option.coverageFactor}
                     </span>
                   </button>
                 ))}

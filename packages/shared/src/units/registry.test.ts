@@ -9,13 +9,7 @@ import {
   unitKind,
   unitsForKind,
 } from "./registry";
-import {
-  convertUnitDelta,
-  convertUnitValue,
-  decimalsForResolution,
-  fromCanonicalValue,
-  toCanonicalValue,
-} from "./convert";
+import { convertDecimal, decimalsForResolution } from "./convert";
 import { normalizeUnitToken } from "./registry";
 
 describe("registry membership", () => {
@@ -46,7 +40,7 @@ describe("registry membership", () => {
       const canonical = canonicalUnitFor(kind);
       expect(unitKind(canonical)).toBe(kind);
       expect(CANONICAL_BY_KIND[kind]).toBe(canonical);
-      expect(convertUnitValue(1, canonical, canonical)).toBe(1);
+      expect(convertDecimal("1", canonical, canonical)).toBe("1");
     }
   });
 
@@ -69,57 +63,69 @@ describe("registry membership", () => {
     expect(unitKind("V")).toBe("voltage");
     expect(unitKind("A")).toBe("current");
     expect(unitKind("Ω")).toBe("resistance");
-    expect(convertUnitValue(1, "V", "A")).toBeNull();
-    expect(convertUnitValue(1, "A", "Ω")).toBeNull();
-    expect(convertUnitValue(1, "Ω", "V")).toBeNull();
+    expect(convertDecimal("1", "V", "A")).toBeNull();
+    expect(convertDecimal("1", "A", "Ω")).toBeNull();
+    expect(convertDecimal("1", "Ω", "V")).toBeNull();
   });
 });
 
-describe("convertUnitValue / Delta round-trips", () => {
-  const roundTripCases: Array<[string, string, number]> = [
-    ["mg", "kg", 1234.5],
-    ["µm", "m", 9.87],
-    ["bar", "psi", 3.2],
-    ["mL", "L", 250],
-    ["m³", "L", 1.5],
-    ["min", "h", 90],
-    ["kgf·m", "N·m", 4.4],
-    ["kgf", "N", 5],
-    ["mV", "kV", 1234.5],
-    ["mA", "A", 250],
-    ["kΩ", "MΩ", 47],
-    ["rpm", "Hz", 3000],
+describe("exact conversion by rational factors", () => {
+  const terminating: Array<[string, string, string, string]> = [
+    ["mg", "kg", "1234.5", "0.0012345"],
+    ["µm", "m", "9.87", "0.00000987"],
+    ["mL", "L", "250", "0.25"],
+    ["m³", "L", "1.5", "1500"],
+    ["min", "h", "90", "1.5"],
+    ["kgf·m", "N·m", "4.4", "43.14926"],
+    ["kgf", "N", "5", "49.03325"],
+    ["mV", "kV", "1234.5", "0.0012345"],
+    ["mA", "A", "250", "0.25"],
+    ["kΩ", "MΩ", "47", "0.047"],
+    ["rpm", "Hz", "3000", "50"],
+    ["mmHg", "kPa", "760", "101.3250144354"],
   ];
 
-  it("is reversible within a kind", () => {
-    for (const [from, to, value] of roundTripCases) {
-      const forward = convertUnitValue(value, from, to);
-      expect(forward).not.toBeNull();
-      const back = convertUnitValue(forward ?? 0, to, from);
-      expect(back).toBeCloseTo(value, 9);
-    }
+  it.each(terminating)(
+    "converts %s to %s exactly (%s → %s) and back",
+    (from, to, value, expected) => {
+      expect(convertDecimal(value, from, to)).toBe(expected);
+      expect(convertDecimal(expected, to, from)).toBe(value);
+    },
+  );
+
+  it("rounds a repeating result to 34 significant digits", () => {
+    expect(convertDecimal("3.2", "bar", "psi")).toBe(
+      "46.41207607366694884935712894438207",
+    );
+    expect(convertDecimal("1", "Hz", "rpm")).toBe("60");
+    expect(convertDecimal("1", "rpm", "Hz")).toBe(
+      "0.01666666666666666666666666666666667",
+    );
   });
 
   it("returns null across kinds and for unknown tokens", () => {
-    expect(convertUnitValue(1, "g", "mm")).toBeNull();
-    expect(convertUnitValue(1, "°C", "kPa")).toBeNull();
-    expect(convertUnitValue(1, "g", "furlong")).toBeNull();
-    expect(convertUnitDelta(1, "g", "mm")).toBeNull();
+    expect(convertDecimal("1", "g", "mm")).toBeNull();
+    expect(convertDecimal("1", "°C", "kPa")).toBeNull();
+    expect(convertDecimal("1", "g", "furlong")).toBeNull();
+    expect(convertDecimal("1", "g", "mm", "delta")).toBeNull();
+    expect(convertDecimal("1,5", "g", "kg")).toBeNull();
   });
 });
 
 describe("affine temperature", () => {
   it("converts absolute values with offsets", () => {
-    expect(convertUnitValue(25, "°C", "°F")).toBeCloseTo(77, 9);
-    expect(convertUnitValue(0, "°C", "K")).toBeCloseTo(273.15, 9);
-    expect(convertUnitValue(77, "°F", "°C")).toBeCloseTo(25, 9);
-    expect(toCanonicalValue(273.15, "K")).toBeCloseTo(0, 9);
-    expect(fromCanonicalValue(0, "K")).toBeCloseTo(273.15, 9);
+    expect(convertDecimal("25", "°C", "°F")).toBe("77");
+    expect(convertDecimal("0", "°C", "K")).toBe("273.15");
+    expect(convertDecimal("77", "°F", "°C")).toBe("25");
+    expect(convertDecimal("273.15", "K", "°C")).toBe("0");
+    expect(convertDecimal("20", "°F", "°C")).toBe(
+      "-6.666666666666666666666666666666667",
+    );
   });
 
   it("converts deltas factor-only (no offset)", () => {
-    expect(convertUnitDelta(0.1, "°C", "°F")).toBeCloseTo(0.18, 9);
-    expect(convertUnitDelta(1, "K", "°C")).toBeCloseTo(1, 9);
+    expect(convertDecimal("0.1", "°C", "°F", "delta")).toBe("0.18");
+    expect(convertDecimal("1", "K", "°C", "delta")).toBe("1");
   });
 
   it("caps display decimals from a delta-converted resolution", () => {

@@ -1,5 +1,7 @@
 import {
   measurementModelForEditing,
+  methodCoverageForEditing,
+  methodCoverageForSaving,
   measurementModelForSaving,
 } from './measurement-model-forms'
 import {
@@ -29,6 +31,9 @@ export function methodDataToDraft(
     measurementModels: (method.measurementModels ?? []).map(
       measurementModelForEditing,
     ),
+    ...(method.coverage
+      ? { coverage: methodCoverageForEditing(method.coverage) }
+      : {}),
     validations: method.validations ?? [],
     uncertainty: method.uncertaintyParams ?? [],
     certificate: method.certificateContent ?? {
@@ -49,6 +54,7 @@ export function draftToMethodSavePayload(
     variableBindings: draft.variables,
     formulas: draft.formulas,
     measurementModels: draft.measurementModels.map(measurementModelForSaving),
+    coverage: draft.coverage ? methodCoverageForSaving(draft.coverage) : null,
     validations: draft.validations,
     uncertaintyParams: draft.uncertainty,
     certificateContent: draft.certificate,

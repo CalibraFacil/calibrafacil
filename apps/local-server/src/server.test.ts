@@ -2153,9 +2153,9 @@ INSERT INTO environmental_limits (
           data: { indication: "10.03", reference: "10" },
           selectedStandardIds: [999],
           environment: {
-            temperature: 20,
-            humidity: 50,
-            pressure: 1013,
+            temperature: "20",
+            humidity: "50",
+            pressure: "1013",
           },
           calibrationLocation: {
             type: "customer_site",
@@ -2326,9 +2326,9 @@ INSERT INTO environmental_limits (
         },
       },
       environmentalSnapshot: {
-        temperature: 20,
-        humidity: 50,
-        pressure: 1013,
+        temperature: "20",
+        humidity: "50",
+        pressure: "1013",
         withinLimits: true,
         limits: {
           temperature: { min: 18, max: 22 },

@@ -103,7 +103,7 @@ describe("checkEnvironmentWithinLimits", () => {
   it("is true when no limits are configured", () => {
     expect(
       checkEnvironmentWithinLimits(
-        { temperature: 999, humidity: 999, pressure: 999 },
+        { temperature: "999", humidity: "999", pressure: "999" },
         null,
       ),
     ).toBe(true);
@@ -112,7 +112,7 @@ describe("checkEnvironmentWithinLimits", () => {
   it("is true when all readings are inside the limits", () => {
     expect(
       checkEnvironmentWithinLimits(
-        { temperature: 20, humidity: 50, pressure: 1010 },
+        { temperature: "20", humidity: "50", pressure: "1010" },
         limits,
       ),
     ).toBe(true);
@@ -121,7 +121,7 @@ describe("checkEnvironmentWithinLimits", () => {
   it("is true at the inclusive boundaries", () => {
     expect(
       checkEnvironmentWithinLimits(
-        { temperature: 18, humidity: 60, pressure: 990 },
+        { temperature: "18", humidity: "60", pressure: "990" },
         limits,
       ),
     ).toBe(true);
@@ -130,7 +130,7 @@ describe("checkEnvironmentWithinLimits", () => {
   it("is false when temperature is below the minimum", () => {
     expect(
       checkEnvironmentWithinLimits(
-        { temperature: 17.9, humidity: 50, pressure: 1010 },
+        { temperature: "17.9", humidity: "50", pressure: "1010" },
         limits,
       ),
     ).toBe(false);
@@ -139,7 +139,7 @@ describe("checkEnvironmentWithinLimits", () => {
   it("is false when humidity exceeds the maximum", () => {
     expect(
       checkEnvironmentWithinLimits(
-        { temperature: 20, humidity: 61, pressure: 1010 },
+        { temperature: "20", humidity: "61", pressure: "1010" },
         limits,
       ),
     ).toBe(false);
@@ -148,7 +148,7 @@ describe("checkEnvironmentWithinLimits", () => {
   it("is false when pressure is out of range", () => {
     expect(
       checkEnvironmentWithinLimits(
-        { temperature: 20, humidity: 50, pressure: 1031 },
+        { temperature: "20", humidity: "50", pressure: "1031" },
         limits,
       ),
     ).toBe(false);
@@ -157,7 +157,7 @@ describe("checkEnvironmentWithinLimits", () => {
   it("ignores a reading that is null even if its limit is configured", () => {
     expect(
       checkEnvironmentWithinLimits(
-        { temperature: null, humidity: 50, pressure: 1010 },
+        { temperature: null, humidity: "50", pressure: "1010" },
         limits,
       ),
     ).toBe(true);

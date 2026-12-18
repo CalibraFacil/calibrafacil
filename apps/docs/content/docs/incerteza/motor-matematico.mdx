@@ -143,7 +143,7 @@ que $P(\lvert t \rvert \le k) = p$. Qualquer $p$ entre 0 e 1 é aceito; um model
 95,45 %, e o motor usa 95 % quando o modelo não declara nenhuma. O modelo pode também fixar
 $k$ (o modelo de umidade do catálogo usa $k = 2$, porque todas as entradas são do Tipo B).
 
-No caminho por fórmulas, `student_t_inverse_2t(0.0455, veff)` descarta a parte fracionária de
+No caminho por fórmulas, `student_t_inverse_2t(1 - coverage_probability, veff)` descarta a parte fracionária de
 $\nu$ antes de calcular o quantil, como as planilhas fazem. O $k$ da linha é então o da tabela
 t no $\nu$ inteiro impresso.
 

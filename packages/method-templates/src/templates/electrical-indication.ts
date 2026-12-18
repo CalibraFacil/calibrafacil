@@ -143,12 +143,15 @@ const formulas = [
       "sqrt(u_repetibilidade ^ 2 + u_resolucao ^ 2 + u_referencia ^ 2)",
     scope: ROW_SCOPE,
     unit: "V",
-    reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
+    reporting: {
+      role: "combined_standard_uncertainty",
+      group: "uncertainty_budget",
+    },
   },
   {
     outputKey: "u_expandida",
     label: "Incerteza expandida (U)",
-    expression: "2 * u_combinada",
+    expression: "coverage_factor * u_combinada",
     scope: ROW_SCOPE,
     unit: "V",
     reporting: {
@@ -402,6 +405,7 @@ export const electricalIndicationTemplate = defineTemplate({
     description: methodDescription,
     dataFields,
     formulas,
+    coverage: { kind: "factor", factor: "2" },
     certificateContent,
     previewScenarios,
     governance,

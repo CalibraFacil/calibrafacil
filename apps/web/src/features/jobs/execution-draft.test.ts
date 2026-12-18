@@ -19,7 +19,7 @@ function values(overrides: Partial<ExecutionFormValues> = {}) {
   return {
     formData: { load: 10, readings: [{ indication: 9.99 }] },
     selectedStandardIds: [1, 2],
-    environment: { temperature: 21.5, humidity: null, pressure: null },
+    environment: { temperature: '21.5', humidity: null, pressure: null },
     calibrationLocation: { type: 'lab', addressText: 'Rua Laboratorio' },
     calibrationPhases: { blocks: {} },
     performedAt: '2026-05-20',
@@ -98,7 +98,7 @@ describe('execution draft model', () => {
       expect(
         isExecutionFormDirty(
           values({
-            environment: { temperature: 22, humidity: null, pressure: null },
+            environment: { temperature: '22', humidity: null, pressure: null },
           }),
           baseline,
         ),

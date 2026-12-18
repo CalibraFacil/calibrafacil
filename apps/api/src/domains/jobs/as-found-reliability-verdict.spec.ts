@@ -51,10 +51,10 @@ describe("buildAsFoundReliabilityVerdict", () => {
     expect(verdict.conformity).toBe("NON_CONFORMING");
   });
 
-  it("parses comma decimals and flattens nested arrays", () => {
+  it("reads the engine's decimal text and flattens nested arrays", () => {
     const verdict = buildAsFoundReliabilityVerdict({
       results: {
-        margem_conformidade_antes: [["0,5", "0,1"], ["-0,3"]],
+        margem_conformidade_antes: [["0.5", "0.1"], ["-0.3"]],
       },
     });
     expect(verdict.pointsTotal).toBe(3);

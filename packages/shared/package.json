@@ -29,6 +29,8 @@
     "./country/privacy-vocabulary": "./src/country/privacy-vocabulary.ts",
     "./calibration-format": "./src/calibration-format.ts",
     "./number-input": "./src/number-input.ts",
+    "./decimal": "./src/decimal/index.ts",
+    "./environment-readings": "./src/environment-readings.ts",
     "./measurement-report": "./src/measurement-report.ts",
     "./calibration-record": "./src/calibration-record.ts",
     "./cnpj": "./src/cnpj.ts",

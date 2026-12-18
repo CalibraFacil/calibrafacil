@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro'
-import { readDecimalInput } from '@calibra-facil/shared/number-input'
+import { readDecimalInput } from '@calibra-facil/shared/decimal'
 import type { MethodTableColumn } from './types'
 import { parseClipboardMatrix } from '@/lib/clipboard-table'
 import { numberRefusalMessage } from '@/lib/number-input'

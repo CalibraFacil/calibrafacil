@@ -204,7 +204,10 @@ describe("local server: the calibration record on execute and submit", () => {
       "a phase block without a mode",
       { calibrationPhases: { blocks: { a: {} } } },
     ],
-    ["an environment missing a reading", { environment: { temperature: 20 } }],
+    [
+      "an environment missing a reading",
+      { environment: { temperature: "20" } },
+    ],
     ["a non-numeric standard id", { selectedStandardIds: [1, "2"] }],
     [
       "deviations over the cloud limit",

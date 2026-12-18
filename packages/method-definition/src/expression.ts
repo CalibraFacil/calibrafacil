@@ -2,6 +2,11 @@ import {
   canonicalDecimalText,
   type DecimalText,
 } from "@calibra-facil/math-engine/client";
+import {
+  canonicalDecimalText as writtenCanonical,
+  negateDecimal,
+  parseDecimal,
+} from "@calibra-facil/shared/decimal";
 
 type Token =
   | { kind: "identifier"; text: string; start: number; end: number }
@@ -50,17 +55,17 @@ function tokenize(text: string): Token[] {
   return tokens;
 }
 
+const FORMULA_LITERAL = /^[0-9]*(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$/;
+
 export function formulaLiteralDecimal(
   written: string,
   negative: boolean,
 ): DecimalText | undefined {
-  const match = /^([0-9]*)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?$/.exec(written);
-  if (!match) return undefined;
-  const whole = (match[1] ?? "").replace(/^0+(?=[0-9])/, "") || "0";
-  const fraction = match[2] === undefined ? "" : `.${match[2]}`;
-  const exponent = match[3] === undefined ? "" : `e${match[3]}`;
+  if (!FORMULA_LITERAL.test(written)) return undefined;
+  const exact = parseDecimal(written);
+  if (exact === null) return undefined;
   return canonicalDecimalText(
-    `${negative ? "-" : ""}${whole}${fraction}${exponent}`,
+    writtenCanonical(negative ? negateDecimal(exact) : exact),
   );
 }
 
@@ -345,4 +350,55 @@ export function renameIdentifiers(
     cursor = token.end;
   });
   return result + normalForm.slice(cursor);
+}
+
+export function callArgumentTexts(expression: string, fn: string): string[][] {
+  const tokens = tokenize(expression);
+  const calls: string[][] = [];
+  tokens.forEach((token, index) => {
+    if (token.kind !== "identifier" || token.text !== fn) return;
+    const open = tokens[index + 1];
+    if (open?.kind !== "punctuation" || open.text !== "(") return;
+    let depth = 1;
+    let cursor = index + 2;
+    const inner: Token[] = [];
+    while (cursor < tokens.length && depth > 0) {
+      const current = tokens[cursor];
+      if (current?.kind === "punctuation") {
+        if (current.text === "(" || current.text === "[") depth += 1;
+        if (current.text === ")" || current.text === "]") depth -= 1;
+      }
+      if (depth > 0 && current) inner.push(current);
+      cursor += 1;
+    }
+    calls.push(
+      splitArguments(inner).map((part) =>
+        part.map((item) => item.text).join(" "),
+      ),
+    );
+  });
+  return calls;
+}
+
+export function mentionsIdentifier(expression: string, name: string): boolean {
+  return tokenize(expression).some(
+    (token, index, tokens) =>
+      token.kind === "identifier" &&
+      token.text === name &&
+      !(
+        tokens[index + 1]?.kind === "punctuation" &&
+        tokens[index + 1]?.text === "("
+      ),
+  );
+}
+
+export function bindIdentifiers(
+  expression: string,
+  bindings: ReadonlyMap<string, string>,
+): string {
+  if (bindings.size === 0) return expression;
+  return renameIdentifiers(expression, (name) => {
+    const bound = bindings.get(name);
+    return bound === undefined ? name : `(${bound})`;
+  });
 }

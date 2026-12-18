@@ -1,4 +1,4 @@
-import { convertUnitValue, unitKind } from '@calibra-facil/shared/units'
+import { convertDecimal, unitKind } from '@calibra-facil/shared/units'
 
 import type { MethodTableColumn } from './types'
 
@@ -8,19 +8,19 @@ export interface StandardCertifiedValueOption {
   certificateNumber: string
   certifiedValueIndex: number
   nominal: string
-  value: number
-  uncertainty: number
+  value: string
+  uncertainty: string
   coverageFactor: number
-  drift: number | null
+  drift: string | null
   unit: string
   optionLabel: string
 }
 
 function toColumnUnit(
-  rawValue: number,
+  rawValue: string,
   optionUnit: string | undefined,
   targetColumn: MethodTableColumn | undefined,
-): number {
+): string {
   const columnUnit = targetColumn?.unit
   const kind = unitKind(columnUnit)
   if (
@@ -30,8 +30,7 @@ function toColumnUnit(
   ) {
     return rawValue
   }
-  const converted = convertUnitValue(rawValue, optionUnit, columnUnit)
-  return converted == null ? rawValue : Number(converted.toPrecision(12))
+  return convertDecimal(rawValue, optionUnit, columnUnit) ?? rawValue
 }
 
 export function applyStandardValueOption({
@@ -51,7 +50,7 @@ export function applyStandardValueOption({
 
   const assign = (
     targetKey: string | undefined,
-    rawValue: number | null,
+    rawValue: string | number | null,
     convert: boolean,
   ) => {
     if (!targetKey || rawValue == null) return
@@ -59,8 +58,8 @@ export function applyStandardValueOption({
       (candidate) => candidate.key === targetKey,
     )
     nextRow[targetKey] = convert
-      ? toColumnUnit(rawValue, option.unit, targetColumn)
-      : rawValue
+      ? toColumnUnit(String(rawValue), option.unit, targetColumn)
+      : String(rawValue)
   }
 
   assign(targetColumns.value ?? columnKey, option.value, true)

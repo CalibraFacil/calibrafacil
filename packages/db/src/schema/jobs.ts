@@ -322,9 +322,9 @@ export type EnvironmentalLimitsSnapshot = {
 };
 
 export type EnvironmentalSnapshot = {
-  temperature: number | null;
-  humidity: number | null;
-  pressure: number | null;
+  temperature: string | null;
+  humidity: string | null;
+  pressure: string | null;
   recordedAt: string;
   recordedBy: string;
   limits: EnvironmentalLimitsSnapshot | null;

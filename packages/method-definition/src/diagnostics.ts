@@ -1,3 +1,4 @@
+import type { MethodDiagnosticCode } from "./diagnostic-codes";
 import type {
   CalculationCause,
   MethodDiagnostic,
@@ -5,7 +6,7 @@ import type {
 } from "./types";
 
 function diagnostic(
-  code: string,
+  code: MethodDiagnosticCode,
   severity: MethodDiagnosticSeverity,
   message: string,
   path?: string,
@@ -25,7 +26,7 @@ export function hasErrors(diagnostics: readonly MethodDiagnostic[]): boolean {
 }
 
 export function errorDiagnostic(
-  code: string,
+  code: MethodDiagnosticCode,
   message: string,
   path?: string,
   details?: MethodDiagnostic["details"],
@@ -47,4 +48,13 @@ export function isAwaitingInput(
   if (root === undefined) return false;
   if (root.kind === "missing") return true;
   return root.error.code === "ERR_UNKNOWN_IDENTIFIER";
+}
+
+export function warningDiagnostic(
+  code: MethodDiagnosticCode,
+  message: string,
+  path?: string,
+  details?: MethodDiagnostic["details"],
+): MethodDiagnostic {
+  return diagnostic(code, "warning", message, path, details);
 }

@@ -1411,9 +1411,9 @@ describe("approval completion (real Postgres)", () => {
   it("REQ-APPROVAL-004: a justification given with the approval is persisted into the environmental snapshot, and the job is released", async () => {
     const jobId = await seedReviewJob(fixture, {
       environmentalSnapshot: {
-        temperature: 30,
-        humidity: 50,
-        pressure: 1013,
+        temperature: "30",
+        humidity: "50",
+        pressure: "1013",
         recordedAt: "2026-02-01T10:00:00.000Z",
         recordedBy: MAKER,
         limits: { temperature: { min: 18, max: 25 } },
@@ -1442,7 +1442,7 @@ describe("approval completion (real Postgres)", () => {
     expect(row?.status).toBe("GENERATING_PDF");
     expect(row?.environmentalSnapshot).toMatchObject({
       withinLimits: false,
-      temperature: 30,
+      temperature: "30",
       outOfLimitsJustification: "Estufa em manutenção",
     });
   });

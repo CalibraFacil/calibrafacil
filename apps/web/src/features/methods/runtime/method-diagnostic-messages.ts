@@ -1,10 +1,12 @@
 import { t } from '@lingui/core/macro'
 import {
   isAwaitingInput,
+  isMethodDiagnosticCode,
   rootCauseOf,
   type CalculationCause,
   type EngineFailure,
   type MethodDiagnostic,
+  type MethodDiagnosticCode,
 } from '@calibra-facil/method-definition'
 
 import {
@@ -12,43 +14,6 @@ import {
   isEngineErrorDetail,
   type EngineAudience,
 } from './engine-messages'
-
-const EXECUTION_DIAGNOSTIC_CODES = [
-  'REQUIRED_PREVIEW_INPUT_MISSING',
-  'PREVIEW_INPUT_NOT_DECIMAL',
-  'PREVIEW_INPUT_BELOW_MIN',
-  'PREVIEW_INPUT_ABOVE_MAX',
-  'PREVIEW_INPUT_NOT_INTEGER',
-  'PREVIEW_INPUT_NOT_ARRAY',
-  'PREVIEW_OBSERVATION_COUNT_BELOW_MIN',
-  'PREVIEW_OBSERVATION_COUNT_ABOVE_MAX',
-  'PREVIEW_OBSERVATION_NOT_DECIMAL',
-  'PREVIEW_SELECT_INPUT_NOT_TEXT',
-  'PREVIEW_SELECT_INPUT_INVALID_OPTION',
-  'PREVIEW_TABLE_NOT_ARRAY',
-  'PREVIEW_TABLE_ROW_COUNT_BELOW_MIN',
-  'PREVIEW_TABLE_ROW_COUNT_ABOVE_MAX',
-  'PREVIEW_TABLE_ROW_INVALID',
-  'PREVIEW_TABLE_CELL_MISSING',
-  'PREVIEW_TABLE_CELL_NOT_DECIMAL',
-  'FORMULA_PREVIEW_FAILED',
-  'ROW_FORMULA_PREVIEW_FAILED',
-  'ROW_FORMULA_TABLE_INPUT_MISSING',
-  'MEASUREMENT_MODEL_PREVIEW_FAILED',
-  'ROW_MEASUREMENT_MODEL_PREVIEW_FAILED',
-  'ROW_MEASUREMENT_MODEL_TABLE_INPUT_MISSING',
-  'ACCEPTANCE_CRITERION_PREVIEW_FAILED',
-  'BLOCKING_ACCEPTANCE_CRITERION_FAILED',
-  'ENGINE_CONTRACT_MISMATCH',
-] as const
-
-type ExecutionDiagnosticCode = (typeof EXECUTION_DIAGNOSTIC_CODES)[number]
-
-function isExecutionDiagnosticCode(
-  code: string,
-): code is ExecutionDiagnosticCode {
-  return EXECUTION_DIAGNOSTIC_CODES.some((known) => known === code)
-}
 
 const AWAITING_CODES: ReadonlySet<string> = new Set([
   'REQUIRED_PREVIEW_INPUT_MISSING',
@@ -85,11 +50,76 @@ function fieldOf(path: string | undefined): string {
 }
 
 function codeText(
-  code: ExecutionDiagnosticCode,
+  code: MethodDiagnosticCode,
   diagnostic: MethodDiagnostic,
 ): string {
   const field = fieldOf(diagnostic.path)
   switch (code) {
+    case 'METHOD_SHAPE_INVALID':
+      return t`O método está num formato que o compilador não lê.`
+    case 'DUPLICATE_METHOD_KEY':
+    case 'DUPLICATE_TABLE_COLUMN_KEY':
+    case 'ROW_FORMULA_VARIABLE_COLLISION':
+      return t`O nome ${field} é usado por mais de uma definição do método; use nomes distintos.`
+    case 'METHOD_COVERAGE_NAME_TAKEN': {
+      const name = `“${detailText(diagnostic, 'name')}”`
+      return t`${name} é o nome pelo qual as fórmulas leem a abrangência declarada; renomeie a chave que o usa.`
+    }
+    case 'VARIABLE_BINDING_TABLE_UNKNOWN':
+    case 'ROW_FORMULA_TABLE_UNKNOWN':
+      return t`${field} se refere a uma tabela que o método não tem.`
+    case 'TABLE_COLUMN_BINDING_REQUIRES_AGGREGATE':
+    case 'ROW_FORMULA_OUTPUT_REQUIRES_AGGREGATE':
+    case 'ROW_MEASUREMENT_MODEL_OUTPUT_REQUIRES_AGGREGATE':
+      return t`${field} usa uma coluna de tabela fora da linha: use média, desvio-padrão, mínimo ou máximo.`
+    case 'ROW_FORMULA_CROSS_TABLE_BINDING':
+    case 'ROW_FORMULA_CROSS_TABLE_DEPENDENCY':
+      return t`${field} mistura linhas de tabelas diferentes.`
+    case 'UNKNOWN_FORMULA_VARIABLE':
+    case 'UNKNOWN_ACCEPTANCE_CRITERION_VARIABLE':
+    case 'UNKNOWN_MEASUREMENT_MODEL_VARIABLE':
+      return t`${field} usa um nome que o método não declara.`
+    case 'NON_NUMERIC_FORMULA_VARIABLE':
+    case 'NON_NUMERIC_ACCEPTANCE_CRITERION_VARIABLE':
+      return t`${field} usa um campo que não é numérico.`
+    case 'METHOD_AGGREGATE_INVALID':
+    case 'METHOD_AGGREGATE_TOO_FEW_VALUES':
+      return t`A agregação em ${field} é inválida ou tem valores de menos.`
+    case 'FORMULA_COMPILE_FAILED':
+    case 'ACCEPTANCE_CRITERION_COMPILE_FAILED':
+    case 'MEASUREMENT_MODEL_COMPILE_FAILED':
+      return t`${field} não compila: confira a expressão.`
+    case 'DIMENSIONAL_ERROR':
+      return t`As unidades de ${field} não são coerentes.`
+    case 'FORMULA_CYCLE':
+      return t`As fórmulas dependem umas das outras em ciclo, a partir de ${field}.`
+    case 'FORMULA_TRUNCATED_ARGUMENT_ROUNDED': {
+      const fn = detailText(diagnostic, 'function')
+      return t`${field} trunca para inteiro (${fn}) um valor calculado com uma função arredondada: um inteiro exato pode chegar como um a menos. Escreva-o a partir de quadrados e produtos das entradas.`
+    }
+    case 'MEASUREMENT_MODEL_NON_SMOOTH_QUANTITY':
+      return t`Uma grandeza do modelo ${field} aparece numa função sem derivada: informe o coeficiente de sensibilidade.`
+    case 'MEASUREMENT_MODEL_QUANTITY_UNUSED':
+      return t`Uma grandeza do modelo ${field} não aparece na expressão.`
+    case 'METHOD_COVERAGE_UNDECLARED':
+      return t`O método calcula uma incerteza expandida, mas não declara a abrangência: escolha uma probabilidade de abrangência ou um fator de abrangência fixo.`
+    case 'METHOD_COVERAGE_NOT_READ':
+      return t`As fórmulas não leem a abrangência declarada: use student_t_inverse_2t(1 - coverage_probability, ν), ou coverage_factor quando o fator é fixo.`
+    case 'PREVIEW_REQUIRED':
+    case 'POSITIVE_PREVIEW_REQUIRED':
+      return t`Para publicar, o método precisa de ao menos um cenário de prévia que passe.`
+    case 'PREVIEW_FAILED':
+      return t`O cenário de prévia ${field} não passou.`
+    case 'PREVIEW_EXPECTED_VALUE_INVALID':
+      return t`O valor esperado em ${field} não é um número decimal.`
+    case 'PREVIEW_EXPECTED_VALUE_MISMATCH':
+      return t`O resultado de ${field} não arredonda para o valor esperado escrito.`
+    case 'COMPILED_METHOD_SNAPSHOT_REQUIRED':
+    case 'COMPILED_METHOD_SNAPSHOT_INVALID':
+    case 'COMPILED_METHOD_SNAPSHOT_MISMATCH':
+      return t`O método congelado nesta calibração não confere com o registro do método; reexecute a calibração com o método atual.`
+    case 'UNCERTAINTY_PARAMS_NOT_GUM_MODELED':
+      return t`Há componentes de incerteza Tipo B configurados, mas nenhum modelo de medição os usa.`
     case 'REQUIRED_PREVIEW_INPUT_MISSING':
     case 'PREVIEW_TABLE_CELL_MISSING':
     case 'ROW_FORMULA_TABLE_INPUT_MISSING':
@@ -146,9 +176,7 @@ export function methodDiagnosticText(
 ): string {
   const cause = rootCauseOf(diagnostic)
   if (cause) return causeText(cause, audience)
-  return isExecutionDiagnosticCode(diagnostic.code)
-    ? codeText(diagnostic.code, diagnostic)
-    : diagnostic.message
+  return codeText(diagnostic.code, diagnostic)
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -165,7 +193,8 @@ function readCause(value: unknown): CalculationCause | undefined {
   if (value.kind === 'missing' && typeof value.name === 'string') {
     return { kind: 'missing', name: value.name }
   }
-  const error = value.kind === 'engine' ? readEngineFailure(value.error) : undefined
+  const error =
+    value.kind === 'engine' ? readEngineFailure(value.error) : undefined
   return error ? { kind: 'engine', error } : undefined
 }
 
@@ -190,7 +219,7 @@ function readDetails(value: unknown): MethodDiagnostic['details'] {
 }
 
 export function readMethodDiagnostic(value: unknown): MethodDiagnostic | null {
-  if (!isRecord(value) || typeof value.code !== 'string') return null
+  if (!isRecord(value) || !isMethodDiagnosticCode(value.code)) return null
   const cause = readCause(value.cause)
   const engine = readEngineFailure(value.engine)
   const details = readDetails(value.details)

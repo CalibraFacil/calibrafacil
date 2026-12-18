@@ -57,6 +57,7 @@ interface MassCompositionConfig {
     certifiedValue?: string
     compositionLabel?: string
     expandedUncertainty?: string
+    expandedUncertaintySquares?: string
     maxError?: string
     drift?: string
     buoyancy?: string

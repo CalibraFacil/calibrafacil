@@ -35,7 +35,7 @@ function massBalanceData() {
       composicao: `peso ${nominal} g`,
       divisao: "0.001",
       erro_maximo_pesos: "0.0003",
-      incerteza_pesos: "0.0002",
+      incerteza_pesos_quadrados: "0.00000004",
       efeito_empuxo: "0.00001",
       deriva_pesos: "0.00005",
       antes_leitura_1: `${nominal}.00${index % 3}`,

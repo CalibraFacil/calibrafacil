@@ -66,7 +66,7 @@ describe('weighing-range-utils', () => {
   it('resolves the first weighing range', () => {
     expect(resolveWeighingRange(2000, 'g', ranges)).toMatchObject({
       label: '0 a 3 kg',
-      resolution: 1,
+      resolution: '1',
       resolutionUnit: 'g',
     })
   })
@@ -74,7 +74,7 @@ describe('weighing-range-utils', () => {
   it('resolves the middle weighing range', () => {
     expect(resolveWeighingRange(4000, 'g', ranges)).toMatchObject({
       label: '3 a 6 kg',
-      resolution: 2,
+      resolution: '2',
       resolutionUnit: 'g',
     })
   })
@@ -82,7 +82,7 @@ describe('weighing-range-utils', () => {
   it('resolves the last weighing range', () => {
     expect(resolveWeighingRange(10, 'kg', ranges)).toMatchObject({
       label: '6 a 15 kg',
-      resolution: 5,
+      resolution: '5',
       resolutionUnit: 'g',
     })
   })
@@ -90,14 +90,14 @@ describe('weighing-range-utils', () => {
   it('uses the first matching boundary in configured order', () => {
     expect(resolveWeighingRange(3000, 'g', ranges)).toMatchObject({
       label: '0 a 3 kg',
-      resolution: 1,
+      resolution: '1',
     })
   })
 
   it('converts mixed mass units', () => {
-    expect(convertMassValue(1500, 'mg', 'g')).toBe(1.5)
-    expect(convertMassValue(1.5, 'kg', 'g')).toBe(1500)
-    expect(convertMassValue(2500, 'g', 'kg')).toBe(2.5)
+    expect(convertMassValue('1500', 'mg', 'g')).toBe('1.5')
+    expect(convertMassValue('1.5', 'kg', 'g')).toBe('1500')
+    expect(convertMassValue('2500', 'g', 'kg')).toBe('2.5')
   })
 
   it('resolves a length-kind range for a caliper (mm)', () => {
@@ -113,7 +113,7 @@ describe('weighing-range-utils', () => {
     ]
     expect(resolveWeighingRange(75, 'mm', lengthRanges)).toMatchObject({
       label: '0 a 150 mm',
-      resolution: 0.01,
+      resolution: '0.01',
       resolutionUnit: 'mm',
     })
     expect(
@@ -127,7 +127,7 @@ describe('weighing-range-utils', () => {
           resolutionUnit: 'mm',
         },
       ]),
-    ).toMatchObject({ label: '0 a 15 cm', resolution: 0.1 })
+    ).toMatchObject({ label: '0 a 15 cm', resolution: '0.1' })
   })
 
   it('returns null for unsupported units or missing ranges', () => {

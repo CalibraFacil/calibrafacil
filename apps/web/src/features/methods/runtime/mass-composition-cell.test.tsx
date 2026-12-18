@@ -28,8 +28,8 @@ function option(
     certificateNumber: 'CERT-001',
     certifiedValueIndex: 0,
     nominal: '1 kg',
-    value: 1,
-    uncertainty: 0.001,
+    value: '1',
+    uncertainty: '0.001',
     unit: 'kg',
     coverageFactor: 2,
     ...overrides,
@@ -37,14 +37,14 @@ function option(
   return { optionLabel: merged.nominal, ...merged }
 }
 
-const TWO_KG = option({ certifiedValueIndex: 0, nominal: '2 kg', value: 2 })
-const ONE_KG = option({ certifiedValueIndex: 1, nominal: '1 kg', value: 1 })
+const TWO_KG = option({ certifiedValueIndex: 0, nominal: '2 kg', value: '2' })
+const ONE_KG = option({ certifiedValueIndex: 1, nominal: '1 kg', value: '1' })
 const DEFAULT_OPTIONS = [TWO_KG, ONE_KG]
 
 interface HarnessProps {
   options?: MassCompositionOption[]
   config?: MassCompositionConfig
-  target?: { value: number; unit: 'mg' | 'g' | 'kg' } | null
+  target?: { value: string | number; unit: 'mg' | 'g' | 'kg' } | null
   previousComposition?: MassCompositionValue | null
   initialValue?: MassCompositionValue | null
   onChange?: (value: MassCompositionValue | null) => void
@@ -122,7 +122,7 @@ describe('MassCompositionCell', () => {
 
     const last = onChange.mock.calls.at(-1)?.[0]
     expect(last.items).toHaveLength(1)
-    expect(last.items[0].value).toBe(2)
+    expect(last.items[0].value).toBe('2')
     if (!(searchInput instanceof HTMLInputElement)) {
       throw new Error('search is not an input')
     }
@@ -139,19 +139,19 @@ describe('MassCompositionCell', () => {
     fireEvent.keyDown(searchInput, { key: 'Enter' })
 
     const last = onChange.mock.calls.at(-1)?.[0]
-    expect(last.items[0].value).toBe(1)
+    expect(last.items[0].value).toBe('1')
     expect(last.items[0].quantity).toBe(3)
   })
 
   it('suggests a composition from the target', () => {
     const onChange = vi.fn()
-    render(<Harness onChange={onChange} target={{ value: 2, unit: 'kg' }} />)
+    render(<Harness onChange={onChange} target={{ value: '2', unit: 'kg' }} />)
     openDialog()
 
     fireEvent.click(screen.getByRole('button', { name: /sugerir composição/i }))
     const last = onChange.mock.calls.at(-1)?.[0]
     expect(last.items).toHaveLength(1)
-    expect(last.items[0].value).toBe(2)
+    expect(last.items[0].value).toBe('2')
   })
 
   it('disables suggestion without a target and shows the manual target input', () => {
@@ -176,8 +176,8 @@ describe('MassCompositionCell', () => {
           certifiedValueIndex: 0,
           nominal: '2 kg',
           quantity: 2,
-          value: 2,
-          uncertainty: 0.001,
+          value: '2',
+          uncertainty: '0.001',
           unit: 'kg',
           coverageFactor: 2,
         },
@@ -193,7 +193,7 @@ describe('MassCompositionCell', () => {
     )
     const last = onChange.mock.calls.at(-1)?.[0]
     expect(last.items[0].quantity).toBe(2)
-    expect(last.items[0].value).toBe(2)
+    expect(last.items[0].value).toBe('2')
   })
 
   it('hides the repeat button without a previous composition', () => {
@@ -214,8 +214,8 @@ describe('MassCompositionCell', () => {
           certifiedValueIndex: 0,
           nominal: '2 kg',
           quantity: 1,
-          value: 2,
-          uncertainty: 0.001,
+          value: '2',
+          uncertainty: '0.001',
           unit: 'kg',
           coverageFactor: 2,
         },
@@ -242,8 +242,8 @@ describe('MassCompositionCell', () => {
           certifiedValueIndex: 0,
           nominal: '2 kg',
           quantity: 1,
-          value: 2,
-          uncertainty: 0.001,
+          value: '2',
+          uncertainty: '0.001',
           unit: 'kg',
           coverageFactor: 2,
         },
@@ -277,7 +277,7 @@ describe('MassCompositionCell', () => {
     const profile = option({
       certifiedValueIndex: 0,
       nominal: '2 kg',
-      value: 2,
+      value: '2',
       compositionProfile: true,
       profileKey: '2 kg',
       profileClass: 'F1',

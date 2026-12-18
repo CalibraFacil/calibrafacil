@@ -115,9 +115,9 @@ function goldenJob(
       capturedAt: "2026-06-25T12:00:00.000Z",
     },
     environmentalSnapshot: {
-      temperature: 21.4,
-      humidity: 55,
-      pressure: 1013.25,
+      temperature: "21.4",
+      humidity: "55",
+      pressure: "1013.25",
       recordedAt: "2026-06-25T12:00:00.000Z",
       recordedBy: "user-1",
       limits: null,
