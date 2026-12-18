@@ -261,6 +261,7 @@ function methodRecord(product) {
     status: "DRAFT",
     assetTypeId: null,
     assetTypeName: null,
+    assetTypeSlug: null,
     methodEngine: null,
     publishedAt: null,
     parentId: null,
