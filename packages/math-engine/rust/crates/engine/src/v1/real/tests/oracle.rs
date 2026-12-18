@@ -8,6 +8,8 @@
 //! ```text
 //! uv run --with mpmath python oracle/real_sweep.py sweep exp 100000 1 $DIR/exp.tsv   # each function
 //! uv run --with mpmath python oracle/real_sweep.py rn34 100000 1 $DIR/rn34.tsv
+//! uv run --with mpmath python oracle/real_sweep.py extreme all 300 1 $DIR/extreme.tsv
+//! uv run --with mpmath python oracle/real_sweep.py extreme-deep all 6 1 $DIR/extreme-deep.tsv
 //! V1_REAL_ORACLE_DIR=$DIR cargo test --release -p calibra-math-engine --features v1-real \
 //!     v1::real::tests::oracle::sweep -- --ignored --nocapture
 //! ```
@@ -201,6 +203,12 @@ table!(table_acos, "acos.tsv");
 table!(table_atan, "atan.tsv");
 table!(table_pow, "pow.tsv");
 table!(table_rn34, "rn34.tsv");
+// Hard cases at extreme magnitudes (`oracle/real_sweep.py extreme`): results
+// or arguments far from 1 decided above the 640 bits where `ln` and `atan`
+// switch to correction steps. The `ln`, `log10` and `pow` rows include
+// cases that the correction step of `ln` once refused at every precision
+// (`ERR_ROUNDING_UNDECIDED`).
+table!(table_extreme, "extreme.tsv");
 
 #[test]
 #[ignore = "reads the oracle sweeps named by V1_REAL_ORACLE_DIR; see the module documentation"]

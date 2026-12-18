@@ -399,3 +399,66 @@ fn the_division_bound_of_a_reduction_is_a_true_maximum() {
         }
     }
 }
+
+#[test]
+fn ln_of_a_ratio_far_from_one_above_the_refinement_switch() {
+    use crate::v1::real::kernel;
+    // The statistics author's reproducer: ln(2^-2271) at 684 bits once
+    // returned Imprecise at every precision (the ratio underflowed the fixed
+    // point in the correction step).
+    for (num, den) in [
+        (BigInt::one(), BigInt::one().shl(2271)),
+        (BigInt::one().shl(2271), BigInt::one()),
+        (BigInt::from_u64(3), BigInt::one().shl(16_000)),
+        (BigInt::one().shl(16_000), BigInt::from_u64(7)),
+    ] {
+        for prec in [641, 684, 2_000, 20_000] {
+            let mut work = Work::new(u64::MAX);
+            let ball = kernel::ln_ratio(&num, &den, prec, &mut work)
+                .unwrap_or_else(|e| panic!("{prec}: {e:?}"));
+            let mut work = Work::new(u64::MAX);
+            let direct = kernel::ln_ratio(&num, &den, 600, &mut work).unwrap();
+            let gap = ball
+                .with_prec(600, &mut work)
+                .unwrap()
+                .mid()
+                .sub(direct.with_prec(600, &mut work).unwrap().mid())
+                .abs();
+            assert!(
+                gap.compare(&BigInt::from_u64(64)).is_le(),
+                "{prec}: {gap:?}"
+            );
+            assert!(ball.rel_bits() > i64::try_from(prec).unwrap(), "{prec}");
+        }
+    }
+}
+
+#[test]
+fn ln_of_a_ball_far_from_one_above_the_refinement_switch() {
+    use crate::v1::real::ball::Ball;
+    use crate::v1::real::kernel;
+    // The same defect through `ln_ball`: a ball of 2^-2271 (or 2^+2271) at a
+    // precision above the switch, against the exact fraction's logarithm.
+    for (num, den) in [
+        (BigInt::from_u64(5), BigInt::one().shl(2273)),
+        (BigInt::one().shl(2271).add(&BigInt::one()), BigInt::one()),
+    ] {
+        for prec in [700_usize, 3_000, 9_000] {
+            let mut work = Work::new(u64::MAX);
+            // At `prec + 2 300` bits the tiny ball keeps about `prec` bits.
+            let x = Ball::ratio(&num, &den, prec.saturating_add(2_300), &mut work).unwrap();
+            let got = kernel::ln_ball(&x, &mut work).unwrap_or_else(|e| panic!("{prec}: {e:?}"));
+            let reference = kernel::ln_ratio(&num, &den, 600, &mut work).unwrap();
+            let gap = got
+                .with_prec(600, &mut work)
+                .unwrap()
+                .mid()
+                .sub(reference.with_prec(600, &mut work).unwrap().mid())
+                .abs();
+            assert!(
+                gap.compare(&BigInt::from_u64(64)).is_le(),
+                "{prec}: {gap:?}"
+            );
+        }
+    }
+}
