@@ -1,23 +1,33 @@
 import {
+  isDecimalText,
+  type DecimalText,
+} from "@calibra-facil/math-engine/client";
+import {
   ACCEPTANCE_CRITERION_SEVERITIES,
   FORMULA_REPORTING_GROUPS,
   FORMULA_REPORTING_ROLES,
-  GUM_TYPE_B_DISTRIBUTIONS,
+  isDecimalStrictlyBetweenZeroAndOne,
   MASS_COMPOSITION_OPTION_SOURCES,
   MASS_COMPOSITION_QUANTITY_MODES,
   MASS_COMPOSITION_UNCERTAINTY_MODES,
   MASS_UNITS,
   METHOD_COLUMN_PHASES,
   METHOD_QUANTITY_KINDS,
+  METHOD_QUANTITY_RELATIONSHIP_KINDS,
   METHOD_TABLE_COLUMN_ROLES,
   METHOD_TABLE_COLUMN_TYPES,
 } from "@calibra-facil/shared";
 import { CALIBRATION_PHASE_MODES } from "@calibra-facil/shared/calibration-record";
 import { z } from "zod";
-import {
-  METHOD_ENGINE_PACKAGE_NAME,
-  type CompiledMethod,
-  type MethodPreviewScenario,
+import { METHOD_ENGINE_PACKAGE_NAME } from "./engine";
+import type {
+  CompiledMethod,
+  CompiledValue,
+  MethodPreviewScenario,
+  PlanListItem,
+  PlanReference,
+  PlanSeries,
+  PlanStep,
 } from "./types";
 
 const SafeKeySchema = z
@@ -26,7 +36,10 @@ const SafeKeySchema = z
   .min(1)
   .regex(/^[a-zA-Z][a-zA-Z0-9_]*$/);
 
-const NumericValueSchema = z.union([z.string().trim().min(1), z.number()]);
+const MethodValueSchema = z.union([
+  z.string().trim().min(1),
+  z.number().finite(),
+]);
 
 const SafeMetadataValueSchema = z.union([
   z.string(),
@@ -50,7 +63,7 @@ const BaseInputSchema = z.object({
 const ScalarInputSchema = BaseInputSchema.extend({
   kind: z.literal("scalar"),
   quantityKind: z.enum(METHOD_QUANTITY_KINDS).optional(),
-  defaultValue: NumericValueSchema.optional(),
+  defaultValue: MethodValueSchema.optional(),
   constraints: z
     .object({
       min: z.number().finite().optional(),
@@ -191,8 +204,17 @@ const QuantitySourceSchema = z.discriminatedUnion("kind", [
       columnKey: SafeKeySchema,
     })
     .strict(),
-  z.object({ kind: z.literal("constant"), value: NumericValueSchema }).strict(),
+  z.object({ kind: z.literal("constant"), value: MethodValueSchema }).strict(),
 ]);
+
+const FormulaReportingSchema = z
+  .object({
+    includeInCertificate: z.boolean().optional(),
+    role: z.enum(FORMULA_REPORTING_ROLES).optional(),
+    group: z.enum(FORMULA_REPORTING_GROUPS).optional(),
+    phase: z.enum(["before", "after"]).optional(),
+  })
+  .strict();
 
 const MethodFormulaSchema = z
   .object({
@@ -212,116 +234,121 @@ const MethodFormulaSchema = z
       .optional(),
     required: z.boolean().default(true),
     dependencies: z.array(SafeKeySchema).optional(),
-    reporting: z
-      .object({
-        includeInCertificate: z.boolean().optional(),
-        role: z.enum(FORMULA_REPORTING_ROLES).optional(),
-        group: z.enum(FORMULA_REPORTING_GROUPS).optional(),
-        phase: z.enum(["before", "after"]).optional(),
-      })
-      .strict()
-      .optional(),
+    reporting: FormulaReportingSchema.optional(),
     metadata: SafeMetadataSchema.optional(),
   })
   .strict();
 
-const TypeAUncertaintySchema = z
-  .object({
-    kind: z.literal("type_a"),
-    observationsInputKey: SafeKeySchema.optional(),
-    observations: z.array(QuantitySourceSchema).min(2).optional(),
-    minDegreesOfFreedom: z.number().finite().positive().optional(),
-  })
-  .strict();
+const HalfWidthSchema = { halfWidth: MethodValueSchema };
+const LimitsSchema = {
+  limits: z
+    .object({ lower: MethodValueSchema, upper: MethodValueSchema })
+    .strict(),
+};
+const BoundedKindSchema = z.enum(["rectangular", "triangular", "uShaped"]);
 
-const TypeBUncertaintySchema = z
-  .object({
-    kind: z.literal("type_b"),
-    distribution: z.enum(GUM_TYPE_B_DISTRIBUTIONS),
-    standardUncertainty: NumericValueSchema.optional(),
-    halfWidth: NumericValueSchema.optional(),
-    limits: z
-      .object({ lower: NumericValueSchema, upper: NumericValueSchema })
-      .strict()
-      .optional(),
-    divisor: NumericValueSchema.optional(),
-    coverageFactor: NumericValueSchema.optional(),
-    expandedUncertainty: NumericValueSchema.optional(),
-    degreesOfFreedom: z.number().finite().positive().optional(),
-  })
-  .strict();
-
-const DirectStandardUncertaintySchema = z
-  .object({
-    kind: z.literal("direct_standard_uncertainty"),
-    standardUncertainty: NumericValueSchema,
-    degreesOfFreedom: z
-      .union([z.number().finite().positive(), z.literal("Infinity")])
-      .optional(),
-  })
-  .strict();
+const MethodUncertaintySchema = z.union([
+  z
+    .object({
+      kind: z.literal("standard"),
+      standardUncertainty: MethodValueSchema,
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("typeA"),
+      observations: z.discriminatedUnion("kind", [
+        z
+          .object({ kind: z.literal("series"), inputKey: SafeKeySchema })
+          .strict(),
+        z
+          .object({
+            kind: z.literal("values"),
+            sources: z.array(QuantitySourceSchema).min(2),
+          })
+          .strict(),
+      ]),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("normal"),
+      expandedUncertainty: MethodValueSchema,
+      coverageFactor: MethodValueSchema,
+    })
+    .strict(),
+  z.object({ kind: BoundedKindSchema, ...HalfWidthSchema }).strict(),
+  z.object({ kind: BoundedKindSchema, ...LimitsSchema }).strict(),
+  z
+    .object({
+      kind: z.literal("custom"),
+      divisor: MethodValueSchema,
+      ...HalfWidthSchema,
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("custom"),
+      divisor: MethodValueSchema,
+      ...LimitsSchema,
+    })
+    .strict(),
+]);
 
 const MethodQuantitySchema = z
   .object({
     symbol: SafeKeySchema,
-    source: QuantitySourceSchema,
+    source: QuantitySourceSchema.optional(),
     unit: z.string().trim().optional(),
-    uncertainty: z.discriminatedUnion("kind", [
-      TypeAUncertaintySchema,
-      TypeBUncertaintySchema,
-      DirectStandardUncertaintySchema,
-    ]),
-    degreesOfFreedom: z
-      .union([z.number().finite().positive(), z.literal("Infinity")])
-      .optional(),
-    sensitivity: NumericValueSchema.optional(),
+    uncertainty: MethodUncertaintySchema,
+    degreesOfFreedom: MethodValueSchema.optional(),
+    sensitivity: MethodValueSchema.optional(),
     metadata: SafeMetadataSchema.optional(),
+  })
+  .strict()
+  .refine(
+    (quantity) =>
+      quantity.source !== undefined || quantity.uncertainty.kind === "typeA",
+    {
+      message: "a quantity needs a source unless its uncertainty is Type A",
+      path: ["source"],
+    },
+  );
+
+const MethodRelationshipSchema = z
+  .object({
+    kind: z.enum(METHOD_QUANTITY_RELATIONSHIP_KINDS),
+    between: z.tuple([SafeKeySchema, SafeKeySchema]),
+    value: MethodValueSchema,
   })
   .strict();
 
-const MethodMeasurementModelSchema = z
-  .object({
-    key: SafeKeySchema,
-    label: z.string().trim().min(1),
-    scope: FormulaScopeSchema.optional(),
-    measurand: SafeKeySchema,
-    expression: z.string().trim().min(1),
-    quantities: z.array(MethodQuantitySchema).min(1),
-    correlations: z
-      .array(
-        z
-          .object({
-            symbols: z.tuple([SafeKeySchema, SafeKeySchema]),
-            coefficient: NumericValueSchema,
-          })
-          .strict(),
-      )
-      .optional(),
-    covariances: z
-      .array(
-        z
-          .object({
-            symbols: z.tuple([SafeKeySchema, SafeKeySchema]),
-            covariance: NumericValueSchema,
-          })
-          .strict(),
-      )
-      .optional(),
-    coverageProbability: z.number().finite().gt(0).lt(1).optional(),
-    coverageFactor: NumericValueSchema.optional(),
-    outputUnit: z.string().trim().optional(),
-    options: z
-      .object({
-        allowNonSmoothWithExplicitSensitivities: z.boolean().optional(),
-        correlatedDegreesOfFreedom: z
-          .enum(["generalized", "diagonal"])
-          .optional(),
-      })
-      .strict()
-      .optional(),
-    metadata: SafeMetadataSchema.optional(),
-  })
-  .strict();
+const ProbabilitySchema = z
+  .union([z.string().trim(), z.number().finite()])
+  .refine(isDecimalStrictlyBetweenZeroAndOne, {
+    message: "coverageProbability must be a decimal strictly between 0 and 1",
+  });
+
+const MeasurementModelBaseSchema = z.object({
+  key: SafeKeySchema,
+  label: z.string().trim().min(1),
+  scope: FormulaScopeSchema.optional(),
+  measurand: SafeKeySchema,
+  expression: z.string().trim().min(1),
+  quantities: z.array(MethodQuantitySchema).min(1),
+  relationships: z.array(MethodRelationshipSchema).optional(),
+  outputUnit: z.string().trim().optional(),
+  metadata: SafeMetadataSchema.optional(),
+});
+
+const MethodMeasurementModelSchema = z.union([
+  MeasurementModelBaseSchema.extend({
+    coverageProbability: ProbabilitySchema,
+  }).strict(),
+  MeasurementModelBaseSchema.extend({
+    coverageFactor: MethodValueSchema,
+  }).strict(),
+]);
 
 const MethodAcceptanceCriterionSchema = z
   .object({
@@ -350,6 +377,11 @@ const CalibrationPhaseSnapshotSchema = z
   })
   .strict();
 
+const ExpectedFigureSchema = z.union([
+  MethodValueSchema,
+  z.array(MethodValueSchema),
+]);
+
 const MethodPreviewScenarioSchema = z
   .object({
     key: SafeKeySchema,
@@ -358,26 +390,15 @@ const MethodPreviewScenarioSchema = z
     calibrationPhases: CalibrationPhaseSnapshotSchema.optional(),
     expected: z
       .object({
-        formulas: z
-          .record(
-            z.string(),
-            z.union([NumericValueSchema, z.array(NumericValueSchema)]),
-          )
-          .optional(),
+        formulas: z.record(z.string(), ExpectedFigureSchema).optional(),
         measurementModels: z
           .record(
             z.string(),
             z
               .object({
-                estimate: z
-                  .union([NumericValueSchema, z.array(NumericValueSchema)])
-                  .optional(),
-                standardUncertainty: z
-                  .union([NumericValueSchema, z.array(NumericValueSchema)])
-                  .optional(),
-                expandedUncertainty: z
-                  .union([NumericValueSchema, z.array(NumericValueSchema)])
-                  .optional(),
+                estimate: ExpectedFigureSchema.optional(),
+                standardUncertainty: ExpectedFigureSchema.optional(),
+                expandedUncertainty: ExpectedFigureSchema.optional(),
               })
               .strict(),
           )
@@ -415,6 +436,10 @@ export const MethodDraftSchema = z
   })
   .strict();
 
+const DecimalTextSchema = z.custom<DecimalText>(
+  (value) => typeof value === "string" && isDecimalText(value),
+);
+
 const MethodDiagnosticSchema = z
   .object({
     code: z.string(),
@@ -425,35 +450,299 @@ const MethodDiagnosticSchema = z
   })
   .strict();
 
-const CompiledFormulaSchema = MethodFormulaSchema.omit({
-  required: true,
-  dependencies: true,
-})
-  .extend({
-    normalizedFormula: z.string(),
+const PlanReferenceSchema: z.ZodType<PlanReference> = z.discriminatedUnion(
+  "kind",
+  [
+    z.object({ kind: z.literal("value"), name: z.string() }).strict(),
+    z
+      .object({
+        kind: z.literal("count"),
+        table: z.string(),
+        column: z.string(),
+      })
+      .strict(),
+    z
+      .object({
+        kind: z.literal("cell"),
+        table: z.string(),
+        column: z.string(),
+      })
+      .strict(),
+    z.object({ kind: z.literal("step"), name: z.string() }).strict(),
+    z
+      .object({
+        kind: z.literal("rowStep"),
+        table: z.string(),
+        name: z.string(),
+      })
+      .strict(),
+    z.object({ kind: z.literal("model"), name: z.string() }).strict(),
+  ],
+);
+
+const PlanSeriesSchema: z.ZodType<PlanSeries> = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("observations"), input: z.string() }).strict(),
+  z
+    .object({
+      kind: z.literal("column"),
+      table: z.string(),
+      column: z.string(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("rowSteps"),
+      table: z.string(),
+      name: z.string(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("rowModels"),
+      table: z.string(),
+      name: z.string(),
+    })
+    .strict(),
+]);
+
+const PlanListItemSchema: z.ZodType<PlanListItem> = z.discriminatedUnion(
+  "kind",
+  [
+    z
+      .object({ kind: z.literal("reference"), reference: PlanReferenceSchema })
+      .strict(),
+    z.object({ kind: z.literal("series"), series: PlanSeriesSchema }).strict(),
+    z.object({ kind: z.literal("literal"), value: DecimalTextSchema }).strict(),
+  ],
+);
+
+const PlanScopeSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("scalar") }).strict(),
+  z.object({ kind: z.literal("row"), table: z.string() }).strict(),
+]);
+
+const PlanActivationSchema = z
+  .object({
+    phaseBlock: z.string(),
+    phase: z.enum(["before", "after"]).optional(),
+  })
+  .strict();
+
+const PlanOriginSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("formula"), key: z.string() }).strict(),
+  z.object({ kind: z.literal("statistic"), input: z.string() }).strict(),
+  z.object({ kind: z.literal("aggregate"), owner: z.string() }).strict(),
+  z
+    .object({
+      kind: z.literal("modelField"),
+      model: z.string(),
+      field: z.string(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("criterion"),
+      key: z.string(),
+      side: z.enum(["left", "right"]),
+    })
+    .strict(),
+]);
+
+const PlanStepSchema: z.ZodType<PlanStep> = z.discriminatedUnion("kind", [
+  z
+    .object({
+      kind: z.literal("formula"),
+      name: z.string(),
+      scope: PlanScopeSchema,
+      formula: z.string(),
+      references: z.record(z.string(), PlanReferenceSchema),
+      activation: PlanActivationSchema.optional(),
+      origin: PlanOriginSchema,
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("aggregate"),
+      name: z.string(),
+      scope: PlanScopeSchema,
+      reduce: z.enum(["mean", "std", "min", "max"]),
+      ddof: z.number().int().min(0),
+      items: z.array(PlanListItemSchema),
+      activation: PlanActivationSchema.optional(),
+      origin: PlanOriginSchema,
+    })
+    .strict(),
+]);
+
+const CriterionOperatorSchema = z.enum(["<", "<=", ">", ">=", "==", "!="]);
+
+const EvaluationPlanSchema = z
+  .object({
+    formulaSteps: z.array(PlanStepSchema),
+    models: z.array(
+      z
+        .object({
+          key: z.string(),
+          activation: PlanActivationSchema.optional(),
+        })
+        .strict(),
+    ),
+    criterionSteps: z.array(PlanStepSchema),
+    criteria: z.array(
+      z
+        .object({
+          key: z.string(),
+          operator: CriterionOperatorSchema,
+          left: z.string(),
+          right: z.string(),
+          stage: z.enum(["formulas", "afterModels"]),
+          activation: PlanActivationSchema.optional(),
+        })
+        .strict(),
+    ),
+  })
+  .strict();
+
+const CompiledValueSchema: z.ZodType<CompiledValue> = z.discriminatedUnion(
+  "kind",
+  [
+    z.object({ kind: z.literal("decimal"), value: DecimalTextSchema }).strict(),
+    z.object({ kind: z.literal("infinity") }).strict(),
+    z
+      .object({ kind: z.literal("reference"), reference: PlanReferenceSchema })
+      .strict(),
+  ],
+);
+
+const CompiledBoundSchema = z.discriminatedUnion("kind", [
+  z
+    .object({ kind: z.literal("halfWidth"), halfWidth: CompiledValueSchema })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("limits"),
+      lower: CompiledValueSchema,
+      upper: CompiledValueSchema,
+    })
+    .strict(),
+]);
+
+const CompiledUncertaintySchema = z.union([
+  z
+    .object({
+      kind: z.literal("standard"),
+      standardUncertainty: CompiledValueSchema,
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("typeA"),
+      observations: z.discriminatedUnion("kind", [
+        z
+          .object({ kind: z.literal("series"), series: PlanSeriesSchema })
+          .strict(),
+        z
+          .object({
+            kind: z.literal("values"),
+            values: z.array(CompiledValueSchema),
+          })
+          .strict(),
+      ]),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("normal"),
+      expandedUncertainty: CompiledValueSchema,
+      coverageFactor: CompiledValueSchema,
+    })
+    .strict(),
+  z.object({ kind: BoundedKindSchema, bound: CompiledBoundSchema }).strict(),
+  z
+    .object({
+      kind: z.literal("custom"),
+      divisor: CompiledValueSchema,
+      bound: CompiledBoundSchema,
+    })
+    .strict(),
+]);
+
+const CompiledQuantitySchema = z
+  .object({
+    symbol: z.string(),
+    estimate: CompiledValueSchema.optional(),
+    uncertainty: CompiledUncertaintySchema,
+    degreesOfFreedom: CompiledValueSchema.optional(),
+    sensitivity: CompiledValueSchema.optional(),
+    unit: z.string().optional(),
+  })
+  .strict();
+
+const CompiledFormulaSchema = z
+  .object({
+    key: z.string(),
+    label: z.string(),
+    expression: z.string(),
+    scope: FormulaScopeSchema.optional(),
+    normalForm: z.string(),
     formulaFingerprint: z.string(),
     variables: z.array(z.string()),
+    outputUnit: z.string().optional(),
+    outputKind: MethodFormulaSchema.shape.outputKind,
+    reporting: FormulaReportingSchema.optional(),
+    metadata: z.record(z.string(), SafeMetadataValueSchema).optional(),
   })
-  .strip();
+  .strict();
 
-const CompiledMeasurementModelSchema = MethodMeasurementModelSchema.omit({
-  label: true,
-  measurand: true,
-  outputUnit: true,
-})
-  .extend({
-    formulaKey: SafeKeySchema.optional(),
-    normalizedFormula: z.string(),
+const CompiledMeasurementModelSchema = z
+  .object({
+    key: z.string(),
+    label: z.string(),
+    measurand: z.string(),
+    scope: FormulaScopeSchema.optional(),
+    expression: z.string(),
+    normalForm: z.string(),
+    variables: z.array(z.string()),
     modelFingerprint: z.string(),
+    quantities: z.array(CompiledQuantitySchema),
+    relationships: z.array(
+      z
+        .object({
+          kind: z.enum(METHOD_QUANTITY_RELATIONSHIP_KINDS),
+          between: z.tuple([z.string(), z.string()]),
+          value: CompiledValueSchema,
+        })
+        .strict(),
+    ),
+    coverage: z.discriminatedUnion("kind", [
+      z
+        .object({
+          kind: z.literal("probability"),
+          probability: DecimalTextSchema,
+        })
+        .strict(),
+      z
+        .object({ kind: z.literal("factor"), factor: CompiledValueSchema })
+        .strict(),
+    ]),
+    outputUnit: z.string().optional(),
+    metadata: z.record(z.string(), SafeMetadataValueSchema).optional(),
   })
-  .strip();
+  .strict();
 
-const NormalizedAcceptanceCriterionSchema =
-  MethodAcceptanceCriterionSchema.extend({
-    normalizedFormula: z.string(),
+const NormalizedAcceptanceCriterionSchema = z
+  .object({
+    key: z.string(),
+    label: z.string(),
+    expression: z.string(),
+    severity: z.enum(ACCEPTANCE_CRITERION_SEVERITIES),
+    message: z.string(),
+    metadata: z.record(z.string(), SafeMetadataValueSchema).optional(),
+    normalForm: z.string(),
     variables: z.array(z.string()),
     criterionFingerprint: z.string(),
-  }).strip();
+  })
+  .strict();
 
 const CompiledMethodSchema = z
   .object({
@@ -463,10 +752,11 @@ const CompiledMethodSchema = z
     engine: z
       .object({
         packageName: z.literal(METHOD_ENGINE_PACKAGE_NAME),
-        version: z.string(),
-        optionsFingerprint: z.string(),
+        engineVersion: z.string(),
+        contractVersion: z.string(),
+        moduleSha256: z.string().regex(/^[0-9a-f]{64}$/),
       })
-      .strip(),
+      .strict(),
     coreVersion: z.string(),
     normalizedMethodJson: z.string(),
     methodFingerprint: z.string(),
@@ -474,9 +764,10 @@ const CompiledMethodSchema = z
     formulas: z.array(CompiledFormulaSchema),
     measurementModels: z.array(CompiledMeasurementModelSchema),
     acceptanceCriteria: z.array(NormalizedAcceptanceCriterionSchema),
+    plan: EvaluationPlanSchema,
     diagnostics: z.array(MethodDiagnosticSchema),
   })
-  .strip();
+  .strict();
 
 export function parseCompiledMethod(value: unknown): CompiledMethod | null {
   const parsed = CompiledMethodSchema.safeParse(value);

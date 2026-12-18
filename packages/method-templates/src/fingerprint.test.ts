@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   compileMethodDraft,
+  loadMethodEngine,
   type MethodDraft,
-  createMethodExecutionEngine,
-  methodEngineMetadata,
 } from "@calibra-facil/method-definition";
 
 import { buildDraft as buildMassBalanceDraft } from "./templates/mass-balance";
@@ -22,14 +21,13 @@ const FINGERPRINT_FIXTURES: ReadonlyArray<{
     methodId: 6,
     version: 1,
     fingerprint:
-      "method:20ece65dfc4c701b8002d039bf1e0cdfb99d361d8a2a63feb34bcf209ad235a3",
+      "method:242185c7b5ef1df22b9d75bcf3f2a7b5f5f2a6e4e711f98294c789506bc05046",
   },
 ];
 
-describe("lab-method fingerprint stability", () => {
-  const engine = createMethodExecutionEngine();
-  const engineMetadata = methodEngineMetadata();
+const engine = await loadMethodEngine();
 
+describe("lab-method fingerprint stability", () => {
   for (const fixture of FINGERPRINT_FIXTURES) {
     it(`${fixture.label} reproduces the pinned fingerprint`, () => {
       const result = compileMethodDraft(
@@ -37,7 +35,7 @@ describe("lab-method fingerprint stability", () => {
           methodId: fixture.methodId,
           version: fixture.version,
         }),
-        { engine, engineMetadata },
+        { engine },
       );
       if (!result.ok) {
         throw new Error(
@@ -49,4 +47,24 @@ describe("lab-method fingerprint stability", () => {
       expect(result.method.methodFingerprint).toBe(fixture.fingerprint);
     });
   }
+
+  it("does not depend on the engine build that compiled it", () => {
+    const draft = buildMassBalanceDraft({ methodId: 6, version: 1 });
+    const otherBuild = {
+      identity: {
+        ...engine.identity,
+        engineVersion: "9.9.9",
+        moduleSha256: "0".repeat(64),
+      },
+      batch: engine.batch,
+    };
+    const first = compileMethodDraft(draft, { engine });
+    const second = compileMethodDraft(draft, { engine: otherBuild });
+    expect(first.ok && second.ok).toBe(true);
+    if (!first.ok || !second.ok) return;
+    expect(second.method.methodFingerprint).toBe(
+      first.method.methodFingerprint,
+    );
+    expect(second.method.engine.moduleSha256).toBe("0".repeat(64));
+  });
 });

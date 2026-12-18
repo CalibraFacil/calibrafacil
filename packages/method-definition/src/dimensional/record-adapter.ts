@@ -6,6 +6,7 @@ import {
   type DimensionalFormulaInput,
 } from "./check";
 import { isRecord } from "@calibra-facil/shared/record";
+import type { MethodEngine } from "../engine";
 
 export interface MethodDimensionalRecord {
   readonly dataFields?: unknown;
@@ -96,6 +97,10 @@ export function dimensionalInputFromMethodRecord(
 
 export function checkMethodRecordDimensions(
   record: MethodDimensionalRecord,
+  engine: MethodEngine,
 ): DimensionalDiagnostic[] {
-  return checkMethodDimensions(dimensionalInputFromMethodRecord(record));
+  return checkMethodDimensions(
+    dimensionalInputFromMethodRecord(record),
+    engine,
+  );
 }

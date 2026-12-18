@@ -1,75 +1,93 @@
-import { DEFAULT_ENGINE_METADATA } from "./compile";
 import { errorDiagnostic } from "./diagnostics";
+import { methodEngineIdentity, type MethodEngine } from "./engine";
 import { canonicalJson, fingerprintJson } from "./fingerprint";
-import { runMethodPreview } from "./preview";
+import { evaluateCompiledMethod, type MethodEvaluation } from "./preview";
 import type {
-  CalculationEngineLike,
   CompiledMethod,
   CompiledMethodExecutionInput,
   CompiledMethodExecutionResult,
+  EngineCallRecord,
   ExecuteCompiledMethodOptions,
+  MethodDiagnostic,
 } from "./types";
 
-function runningEngineVersion(
-  engine: CalculationEngineLike,
-): string | undefined {
-  const engineOptions: unknown = engine.options;
-  if (engineOptions === null || typeof engineOptions !== "object")
-    return undefined;
-  const version = Reflect.get(engineOptions, "engineVersion");
-  return typeof version === "string" && version.length > 0
-    ? version
-    : undefined;
+function callInput(call: EngineCallRecord): unknown {
+  return "refused" in call
+    ? { op: call.op, refused: call.refused }
+    : call.inputFingerprint;
 }
 
-function runningEngineOptionsFingerprint(
-  engine: CalculationEngineLike,
-): string | undefined {
-  const engineOptions: unknown = engine.options;
-  if (engineOptions === null || typeof engineOptions !== "object")
-    return undefined;
-  return fingerprintJson(engineOptions, "engine-options");
+function callResult(call: EngineCallRecord): unknown {
+  return "refused" in call
+    ? { op: call.op, refused: call.refused }
+    : call.resultFingerprint;
 }
 
-function engineContractMismatch(
+function diagnosticFacts(diagnostics: readonly MethodDiagnostic[]): unknown[] {
+  return diagnostics
+    .map((item) => ({
+      code: item.code,
+      path: item.path ?? "",
+      ...(item.engine
+        ? { engine: { code: item.engine.code, params: item.engine.params } }
+        : {}),
+      ...(item.cause
+        ? {
+            cause:
+              item.cause.kind === "missing"
+                ? item.cause
+                : {
+                    code: item.cause.error.code,
+                    params: item.cause.error.params,
+                  },
+          }
+        : {}),
+    }))
+    .map((fact) => ({ fact, text: canonicalJson(fact) }))
+    .sort((left, right) =>
+      left.text < right.text ? -1 : left.text > right.text ? 1 : 0,
+    )
+    .map((entry) => entry.fact);
+}
+
+export function executionFingerprints(
   method: CompiledMethod,
-  engine: CalculationEngineLike,
-):
-  | {
-      readonly field: "version";
-      readonly compiled: string;
-      readonly running: string;
-    }
-  | {
-      readonly field: "options";
-      readonly compiled: string;
-      readonly running: string;
-    }
-  | undefined {
-  if (method.engine.version === DEFAULT_ENGINE_METADATA.version)
-    return undefined;
-  const running = runningEngineVersion(engine);
-  if (running !== undefined && running !== method.engine.version) {
-    return { field: "version", compiled: method.engine.version, running };
-  }
-  if (
-    method.engine.optionsFingerprint ===
-    DEFAULT_ENGINE_METADATA.optionsFingerprint
-  ) {
-    return undefined;
-  }
-  const runningOptions = runningEngineOptionsFingerprint(engine);
-  if (
-    runningOptions !== undefined &&
-    runningOptions !== method.engine.optionsFingerprint
-  ) {
-    return {
-      field: "options",
-      compiled: method.engine.optionsFingerprint,
-      running: runningOptions,
-    };
-  }
-  return undefined;
+  evaluation: Pick<
+    MethodEvaluation,
+    "calls" | "acceptanceCriteriaResults" | "diagnostics"
+  >,
+): { inputFingerprint: string; resultFingerprint: string } {
+  const inputFingerprint = fingerprintJson(
+    {
+      contract: method.engine.contractVersion,
+      methodFingerprint: method.methodFingerprint,
+      calls: evaluation.calls.map(callInput),
+    },
+    "execution-input",
+  );
+  const resultFingerprint = fingerprintJson(
+    {
+      inputFingerprint,
+      calls: evaluation.calls.map(callResult),
+      criteria: evaluation.acceptanceCriteriaResults.map((item) => ({
+        key: item.key,
+        passed: item.passed,
+      })),
+      diagnostics: diagnosticFacts(evaluation.diagnostics),
+    },
+    "execution-result",
+  );
+  return { inputFingerprint, resultFingerprint };
+}
+
+function contractMismatch(
+  method: CompiledMethod,
+  engine: MethodEngine,
+): { compiled: string; running: string } | undefined {
+  const running = engine.identity.contractVersion;
+  return method.engine.contractVersion === running
+    ? undefined
+    : { compiled: method.engine.contractVersion, running };
 }
 
 function methodIdentityWithoutEngine(method: CompiledMethod): string | null {
@@ -79,22 +97,25 @@ function methodIdentityWithoutEngine(method: CompiledMethod): string | null {
   } catch {
     return null;
   }
-  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed))
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
     return null;
-  const entries = Object.entries(parsed).filter(([key]) => key !== "engine");
+  }
+  const entries = Object.entries(parsed).filter(
+    ([key]) => key !== "engineContract",
+  );
   return canonicalJson(Object.fromEntries(entries));
 }
 
 export function reconcileCompiledMethodEngine(params: {
   readonly snapshot: CompiledMethod;
   readonly current: CompiledMethod | null | undefined;
-  readonly engine: CalculationEngineLike;
+  readonly engine: MethodEngine;
 }): { readonly compiledMethod: CompiledMethod; readonly adopted: boolean } {
   const { snapshot, current, engine } = params;
-  if (engineContractMismatch(snapshot, engine) === undefined) {
+  if (contractMismatch(snapshot, engine) === undefined) {
     return { compiledMethod: snapshot, adopted: false };
   }
-  if (!current || engineContractMismatch(current, engine) !== undefined) {
+  if (!current || contractMismatch(current, engine) !== undefined) {
     return { compiledMethod: snapshot, adopted: false };
   }
   const snapshotIdentity = methodIdentityWithoutEngine(snapshot);
@@ -110,131 +131,55 @@ export function executeCompiledMethod(
   input: CompiledMethodExecutionInput,
   options: ExecuteCompiledMethodOptions,
 ): CompiledMethodExecutionResult {
-  const mismatch = engineContractMismatch(method, options.engine);
+  const engine = methodEngineIdentity(options.engine);
+  const mismatch = contractMismatch(method, options.engine);
   if (mismatch !== undefined) {
-    const executionInput = {
-      inputs: input.inputs,
-      calibrationPhases: input.calibrationPhases ?? null,
-    };
-    const inputFingerprint = fingerprintJson(executionInput, "execution-input");
     const diagnostics = [
-      mismatch.field === "version"
-        ? errorDiagnostic(
-            "ENGINE_VERSION_MISMATCH",
-            `Método compilado com o motor ${mismatch.compiled}, mas o motor em execução é ${mismatch.running}; recompile o método antes de executar.`,
-            "engine.version",
-            {
-              compiledEngineVersion: mismatch.compiled,
-              runningEngineVersion: mismatch.running,
-            },
-          )
-        : errorDiagnostic(
-            "ENGINE_OPTIONS_MISMATCH",
-            `Método compilado com outra configuração numérica do motor (${mismatch.compiled}); o motor em execução usa ${mismatch.running}; recompile o método antes de executar.`,
-            "engine.optionsFingerprint",
-            {
-              compiledEngineOptionsFingerprint: mismatch.compiled,
-              runningEngineOptionsFingerprint: mismatch.running,
-            },
-          ),
+      errorDiagnostic(
+        "ENGINE_CONTRACT_MISMATCH",
+        `The method was compiled against the engine contract ${mismatch.compiled}, but the engine answers contract ${mismatch.running}; recompile the method before executing it`,
+        "engine.contractVersion",
+        {
+          compiledContractVersion: mismatch.compiled,
+          runningContractVersion: mismatch.running,
+        },
+      ),
     ];
-    const canonicalResultJson = canonicalJson({
-      methodFingerprint: method.methodFingerprint,
-      engine: method.engine,
-      inputFingerprint,
+    const evaluation = {
+      calls: [],
+      acceptanceCriteriaResults: [],
       diagnostics,
-    });
+    };
     return {
       ok: false,
       methodFingerprint: method.methodFingerprint,
-      engineVersion: method.engine.version,
-      engineOptionsFingerprint: method.engine.optionsFingerprint,
-      inputFingerprint,
+      engine,
+      calls: [],
+      ...executionFingerprints(method, evaluation),
       formulaResults: [],
       measurementModelResults: [],
       acceptanceCriteriaResults: [],
       diagnostics,
       outputs: {},
-      canonicalResultJson,
-      calculationFingerprint: fingerprintJson(
-        canonicalResultJson,
-        "calculation",
-      ),
-      resultFingerprint: fingerprintJson(canonicalResultJson, "result"),
     };
   }
 
-  const preview = runMethodPreview(
+  const evaluation = evaluateCompiledMethod(
     method,
-    {
-      key: "official_execution",
-      label: "Official execution",
-      inputs: input.inputs,
-      calibrationPhases: input.calibrationPhases,
-    },
-    { engine: options.engine, calibrationPhases: input.calibrationPhases },
+    input.inputs,
+    input.calibrationPhases,
+    options.engine,
   );
-  const outputs: CompiledMethodExecutionResult["outputs"] = {};
-
-  for (const result of preview.formulaResults) {
-    outputs[result.key] = result.value;
-  }
-
-  for (const result of preview.measurementModelResults) {
-    const modelResult = result.result;
-    const value =
-      modelResult &&
-      typeof modelResult === "object" &&
-      !Array.isArray(modelResult)
-        ? Object.fromEntries(Object.entries(modelResult)).value
-        : null;
-    outputs[result.key] = Array.isArray(modelResult)
-      ? modelResult.map((item) => item.value)
-      : typeof value === "string" || typeof value === "number"
-        ? value
-        : 0;
-  }
-
-  const executionInput = {
-    inputs: input.inputs,
-    calibrationPhases: input.calibrationPhases ?? null,
-  };
-  const inputFingerprint = fingerprintJson(executionInput, "execution-input");
-  const calculationFingerprint = fingerprintJson(
-    {
-      methodFingerprint: method.methodFingerprint,
-      inputFingerprint,
-      ...executionInput,
-      outputs,
-    },
-    "calculation",
-  );
-  const canonicalResultJson = canonicalJson({
-    methodFingerprint: method.methodFingerprint,
-    engine: method.engine,
-    inputFingerprint,
-    calibrationPhases: input.calibrationPhases ?? null,
-    calculationFingerprint,
-    formulaResults: preview.formulaResults,
-    measurementModelResults: preview.measurementModelResults,
-    acceptanceCriteriaResults: preview.acceptanceCriteriaResults,
-    diagnostics: preview.diagnostics,
-    outputs,
-  });
-
   return {
-    ok: preview.passed,
+    ok: !evaluation.diagnostics.some((item) => item.severity === "error"),
     methodFingerprint: method.methodFingerprint,
-    engineVersion: method.engine.version,
-    engineOptionsFingerprint: method.engine.optionsFingerprint,
-    inputFingerprint,
-    formulaResults: preview.formulaResults,
-    measurementModelResults: preview.measurementModelResults,
-    acceptanceCriteriaResults: preview.acceptanceCriteriaResults,
-    diagnostics: preview.diagnostics,
-    outputs,
-    canonicalResultJson,
-    calculationFingerprint,
-    resultFingerprint: fingerprintJson(canonicalResultJson, "result"),
+    engine,
+    calls: evaluation.calls,
+    ...executionFingerprints(method, evaluation),
+    formulaResults: evaluation.formulaResults,
+    measurementModelResults: evaluation.measurementModelResults,
+    acceptanceCriteriaResults: evaluation.acceptanceCriteriaResults,
+    diagnostics: evaluation.diagnostics,
+    outputs: evaluation.outputs,
   };
 }
