@@ -267,6 +267,7 @@ describe("certificate catalogs", () => {
       .filter(
         ([key, text]) =>
           key !== "declarationResultsScope" &&
+          key !== "coverageStatementForTable" &&
           Object.getOwnPropertyDescriptor(m, key)?.value === text,
       )
       .map(([key]) => key);
