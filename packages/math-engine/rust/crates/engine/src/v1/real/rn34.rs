@@ -117,14 +117,18 @@ impl Decimal34 {
         })
     }
 
-    /// `to-scientific-string` of the value with trailing zeros removed:
-    /// `0`, `0.3`, `-12.5`, `1E+40`, `1.5E-7`, `0.000001`, `1E-7`.
+    /// The text of SPEC 2.3: `to-scientific-string` of the value with
+    /// trailing zeros removed, except that an integer of at most 34 digits
+    /// is written in full: `0`, `0.3`, `-12.5`, `20`, `100`, `1E+40`,
+    /// `1.5E-7`, `0.000001`, `1E-7`.
     ///
     /// With the digits `d` (no trailing zero) and the exponent `q` of the
-    /// last digit, the adjusted exponent is `a = q + len(d) - 1`. When `q <=
-    /// 0` and `a >= -6` the number is written without an exponent; otherwise
-    /// as `d[0]`, then `.` and the other digits if there are any, then `E`,
-    /// the sign of `a` and its digits.
+    /// last digit, the adjusted exponent is `a = q + len(d) - 1`. When `q >
+    /// 0` and `a < 34` the value is an integer of `a + 1 <= 34` digits: `d`
+    /// followed by `q` zeros. When `q <= 0` and `a >= -6` the number is
+    /// written without an exponent; otherwise as `d[0]`, then `.` and the
+    /// other digits if there are any, then `E`, the sign of `a` and its
+    /// digits.
     pub fn to_text(&self, work: &mut Work) -> Result<String, RealError> {
         if self.is_zero() {
             return Ok("0".to_owned());
@@ -139,7 +143,12 @@ impl Decimal34 {
         if self.negative {
             out.push('-');
         }
-        if q <= 0 && adjusted >= -6 {
+        if q > 0 && adjusted < int::i64_of(DIGITS) {
+            let zeros =
+                int::usize_of(q).ok_or_else(|| RealError::internal("a negative count of zeros"))?;
+            out.push_str(kept);
+            out.extend(std::iter::repeat_n('0', zeros));
+        } else if q <= 0 && adjusted >= -6 {
             // The point goes after `count + q` digits (q <= 0).
             let before = count.saturating_add(q);
             if q == 0 {

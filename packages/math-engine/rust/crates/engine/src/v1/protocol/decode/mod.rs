@@ -19,6 +19,7 @@
 mod common;
 mod model;
 mod stats;
+mod steps;
 
 use crate::v1::protocol::error::{ErrorCode, Outcome, Params, ProtocolError};
 use crate::v1::protocol::limits::{
@@ -82,9 +83,10 @@ fn root(reader: &mut Reader<'_>) -> Outcome<Request> {
     };
     let fields: &'static [&'static str] = match operation {
         Operation::Info => &["op"],
-        Operation::FormulaCheck | Operation::FormulaEvaluate | Operation::ModelEvaluate => {
-            &["op", "options", "input"]
-        }
+        Operation::FormulaCheck
+        | Operation::FormulaEvaluate
+        | Operation::FormulaEvaluateSteps
+        | Operation::ModelEvaluate => &["op", "options", "input"],
         _ => &["op", "input"],
     };
     let mut options = None;
@@ -110,6 +112,9 @@ fn root(reader: &mut Reader<'_>) -> Outcome<Request> {
         (Request::FormulaEvaluate(evaluate), Some(Options::Limits(limits))) => {
             evaluate.limits = limits;
         }
+        (Request::FormulaEvaluateSteps(worksheet), Some(Options::Limits(limits))) => {
+            worksheet.limits = limits;
+        }
         (Request::ModelEvaluate(model), Some(Options::Model(options))) => model.options = options,
         _ => {}
     }
@@ -118,7 +123,7 @@ fn root(reader: &mut Reader<'_>) -> Outcome<Request> {
 
 fn options_of(reader: &mut Reader<'_>, operation: Operation) -> Outcome<Options> {
     match operation {
-        Operation::FormulaCheck | Operation::FormulaEvaluate => {
+        Operation::FormulaCheck | Operation::FormulaEvaluate | Operation::FormulaEvaluateSteps => {
             let mut limits = FormulaLimits::DEFAULT;
             reader.object(&["formulaLimits"], |reader, name| {
                 match name {
@@ -193,6 +198,7 @@ fn input_of(reader: &mut Reader<'_>, operation: Operation) -> Outcome<Request> {
         Operation::Info => Err(reader.internal("decode.input")),
         Operation::FormulaCheck => formula_check(reader),
         Operation::FormulaEvaluate => formula_evaluate(reader),
+        Operation::FormulaEvaluateSteps => steps::formula_evaluate_steps(reader),
         Operation::ModelEvaluate => model::model_input(reader),
         Operation::UncertaintyTypeA => stats::type_a(reader),
         Operation::UncertaintyTypeB => stats::type_b(reader),

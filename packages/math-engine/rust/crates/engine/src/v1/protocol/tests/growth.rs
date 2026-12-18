@@ -6,7 +6,7 @@
 use crate::v1::protocol::{ErrorCode, decode_request, decode_request_scanned};
 
 use super::shapes::{
-    ModelShape, evaluate_values, formula_check, metadata_wide, model, spaces, type_a,
+    ModelShape, evaluate_values, formula_check, metadata_wide, model, spaces, type_a, worksheet,
 };
 use super::support::Rng;
 
@@ -99,6 +99,59 @@ fn reading_is_linear_in_metadata_formula_and_whitespace() {
 }
 
 #[test]
+fn reading_is_linear_in_the_values_and_the_steps_of_a_worksheet() {
+    let mut rng = Rng(5);
+    let mut previous = 0usize;
+    for (values, steps) in [(128usize, 32usize), (256, 64), (512, 128), (1024, 256)] {
+        for op_last in [false, true] {
+            let text = worksheet(values, steps, 24, op_last, &mut rng);
+            let scanned = linear(text.as_bytes());
+            if op_last {
+                assert!(scanned <= text.len().saturating_mul(2).saturating_add(64));
+            } else {
+                if previous > 0 {
+                    assert!(doubles(previous, scanned));
+                }
+                previous = scanned;
+            }
+        }
+    }
+    let largest = worksheet(1024, 256, 20_000, true, &mut rng);
+    assert!(largest.len() > 5_000_000);
+    let scanned = linear(largest.as_bytes());
+    assert!(scanned <= largest.len().saturating_mul(2).saturating_add(64));
+}
+
+#[test]
+fn a_worksheet_beyond_its_caps_is_refused_at_the_first_excess_item() {
+    let mut rng = Rng(6);
+    let text = worksheet(1, 100_000, 8, false, &mut rng);
+    let (outcome, scanned) = decode_request_scanned(text.as_bytes());
+    let error = outcome.unwrap_err();
+    assert_eq!(error.code, ErrorCode::CollectionTooLarge);
+    assert_eq!(error.path, "input.steps[256]");
+    assert!(scanned < 12_000, "{scanned} of {}", text.len());
+
+    let text = worksheet(100_000, 1, 8, false, &mut rng);
+    let (outcome, scanned) = decode_request_scanned(text.as_bytes());
+    let error = outcome.unwrap_err();
+    assert_eq!(error.code, ErrorCode::CollectionTooLarge);
+    assert_eq!(error.path, "input.values.v1024");
+    assert!(scanned < 40_000, "{scanned} of {}", text.len());
+
+    let mut repeated = String::from(
+        r#"{"op":"formula.evaluateSteps","input":{"values":{},"steps":[{"name":"a","formula":"1"}"#,
+    );
+    for _ in 0..200_000 {
+        repeated.push_str(r#",{"name":"a","formula":"1"}"#);
+    }
+    repeated.push_str("]}}");
+    let (outcome, scanned) = decode_request_scanned(repeated.as_bytes());
+    assert_eq!(outcome.unwrap_err().code, ErrorCode::DuplicateItem);
+    assert!(scanned < 200, "{scanned}");
+}
+
+#[test]
 fn the_requests_that_must_fail_fail_after_a_bounded_prefix() {
     let (outcome, scanned) = decode_request_scanned(evaluate_values(100_000).as_bytes());
     assert_eq!(outcome.unwrap_err().code, ErrorCode::CollectionTooLarge);
@@ -184,6 +237,8 @@ fn probe_request(shape_name: &str, n: usize) -> Vec<u8> {
         "formula" => formula_check(n).into_bytes(),
         "spaces" => spaces(n),
         "values" => evaluate_values(n).into_bytes(),
+        "worksheet" => worksheet(1024, n, 24, true, &mut rng).into_bytes(),
+        "worksheet_long" => worksheet(1024, n, 20_000, true, &mut rng).into_bytes(),
         "nesting" => format!(
             r#"{{"input":{}{},"op":"info"}}"#,
             "[".repeat(n),

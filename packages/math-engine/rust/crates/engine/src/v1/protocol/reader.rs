@@ -23,7 +23,7 @@ use super::decimal::{Decimal, DecimalFault, NumberParts, Spelling, scan_number};
 use super::error::{ErrorCode, Outcome, Params, ProtocolError};
 use super::limits::{
     MAX_ANY_STRING_BYTES, MAX_DECIMAL_EXPONENT, MAX_KEY_BYTES, MAX_NESTING_DEPTH,
-    MAX_NUMBER_TOKEN_BYTES, MAX_TEXT_BYTES,
+    MAX_NUMBER_TOKEN_BYTES, MAX_TEXT_BYTES, MIN_LAST_DIGIT_EXPONENT,
 };
 use super::path::{Seg, field_path, render};
 use super::request::MetaValue;
@@ -325,7 +325,13 @@ impl<'a> Reader<'a> {
                 ErrorCode::InvalidNumber,
                 Params::new()
                     .text("reason", "exponent")
-                    .big_int("limit", MAX_DECIMAL_EXPONENT.unsigned_abs()),
+                    .text("limit", MAX_DECIMAL_EXPONENT.to_string()),
+            ),
+            DecimalFault::LastDigitExponent => self.error(
+                ErrorCode::InvalidNumber,
+                Params::new()
+                    .text("reason", "exponent")
+                    .text("limit", MIN_LAST_DIGIT_EXPONENT.to_string()),
             ),
         }
     }

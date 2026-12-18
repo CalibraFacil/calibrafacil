@@ -138,3 +138,43 @@ pub fn metadata_wide(quantities: usize, entries: usize, rng: &mut Rng) -> String
         rng,
     )
 }
+
+/// A worksheet of `values` values and `steps` steps whose formulas are
+/// `formula_length` bytes long (at least a few), `op` last when asked.
+pub fn worksheet(
+    values: usize,
+    steps: usize,
+    formula_length: usize,
+    op_last: bool,
+    rng: &mut Rng,
+) -> String {
+    let mut out = String::from("{");
+    if !op_last {
+        out.push_str(r#""op":"formula.evaluateSteps","#);
+    }
+    out.push_str(r#""input":{"values":{"#);
+    for index in 0..values {
+        if index > 0 {
+            out.push(',');
+        }
+        out.push_str(&format!("\"v{index}\":\"{}\"", number(rng)));
+    }
+    out.push_str(r#"},"steps":["#);
+    for index in 0..steps {
+        if index > 0 {
+            out.push(',');
+        }
+        let mut formula = format!("v{} * 2", index.checked_rem(values.max(1)).unwrap_or(0));
+        while formula.len() < formula_length {
+            formula.push_str(" + 1");
+        }
+        formula.truncate(formula_length.max(1));
+        out.push_str(&format!(r#"{{"name":"s{index}","formula":"{formula}"}}"#));
+    }
+    out.push_str("]}");
+    if op_last {
+        out.push_str(r#","op":"formula.evaluateSteps""#);
+    }
+    out.push('}');
+    out
+}

@@ -40,7 +40,7 @@ fn every_error_code_is_a_row_of_the_table_with_its_layer() {
             code.as_str()
         );
     }
-    assert_eq!(ErrorCode::ALL.len(), 47);
+    assert_eq!(ErrorCode::ALL.len(), 49);
 }
 
 #[test]
@@ -162,4 +162,38 @@ fn the_pinned_example_of_the_document_is_what_the_code_computes() {
     assert!(DOC.contains(&fingerprint), "{fingerprint}");
     let text = crate::v1::protocol::input_canonical_json(&request, None).unwrap();
     assert!(DOC.contains(&text), "{text}");
+}
+
+#[test]
+fn the_pinned_worksheet_of_the_document_is_what_the_code_computes() {
+    let request = crate::v1::protocol::decode_request(
+        br#"{"op":"formula.evaluateSteps","input":{"values":{"m":"2.50","g":9.81},"steps":[{"name":"w","formula":"m * g"},{"name":"half","formula":"w / 2"},{"name":"bad","formula":"w +"},{"name":"after","formula":"bad * 2"}]}}"#,
+    )
+    .unwrap();
+    let crate::v1::protocol::Request::FormulaEvaluateSteps(worksheet) = &request else {
+        panic!("not a worksheet");
+    };
+    let forms = [Some("m*g"), Some("w/2"), None, Some("bad*2")];
+    let text = crate::v1::protocol::steps_input_canonical_json(worksheet, &forms).unwrap();
+    assert!(DOC.contains(&text), "{text}");
+    let fingerprint = crate::v1::protocol::steps_input_fingerprint(worksheet, &forms).unwrap();
+    assert!(DOC.contains(&fingerprint), "{fingerprint}");
+    assert!(DOC.contains("9afb4a70ab98cb0c19015d586108acfdd8e712f0994193cff19bba477dcb0e45"));
+}
+
+#[test]
+fn the_rows_that_say_what_spec_says() {
+    for row in [
+        "| `DIAG_SECOND_ORDER_SIGNIFICANT` | warning | 6 | the second-order terms raise u_c by more than 5 %",
+        "| `DIAG_COVARIANCE_TERMS_INCLUDED` | info | 4.1 | relationships are declared and entered u_c | `count`: the number of relationships declared |",
+        "| `DIAG_DEGREES_OF_FREEDOM_CORRELATED` | info | 4.3 | a relationship is declared and u_c is not zero",
+        "| `ERR_WRONG_ARITY` | calculation | a call with the wrong number of arguments | `function`, `minimum`, `maximum`",
+        "| `ERR_DEPENDENCY_FAILED` | calculation |",
+        "| `ERR_DERIVATIVE_UNDEFINED` | calculation |",
+        "| `formula.evaluateSteps` | `formulaLimits` |",
+    ] {
+        assert!(has_row(row), "{row}");
+    }
+    assert!(DOC.contains("`normalForm` (string, 8.1), `tree`"));
+    assert!(DOC.contains("`value`, `combinedVariance`"));
 }

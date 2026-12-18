@@ -29,6 +29,7 @@ pub mod path;
 mod reader;
 pub mod request;
 pub mod response;
+mod syntax_tree;
 
 #[cfg(test)]
 mod tests;
@@ -41,20 +42,21 @@ pub use encode::{Build, error_json, info_json, success_json};
 pub use error::{ErrorCode, Layer, Outcome, Param, Params, ProtocolError, render_message};
 pub use fingerprint::{
     Fingerprints, input_canonical_json, input_fingerprint, result_canonical_json,
-    result_fingerprint, seal, sha256_hex,
+    result_fingerprint, seal, sha256_hex, steps_input_canonical_json, steps_input_fingerprint,
 };
 pub use handle::{Calculator, handle, internal_error, respond};
 pub use limits::{CONTRACT_VERSION, FormulaLimits};
 pub use path::{field_path, index_path};
 pub use request::{
     Bound, Coverage, CoverageFactorRequest, Dof, FormulaCheckRequest, FormulaEvaluateRequest,
-    MetaValue, ModelOptions, ModelRequest, MonteCarlo, NormalQuantileRequest, Operation, Quantity,
-    QuantityMeta, Relationship, RelationshipKind, Request, StudentTCdfRequest,
-    StudentTQuantileRequest, TypeARequest, TypeBRequest, Uncertainty, UncertaintyKind,
-    WelchSatterthwaiteRequest, WelchTerm,
+    FormulaEvaluateStepsRequest, MetaValue, ModelOptions, ModelRequest, MonteCarlo,
+    NormalQuantileRequest, Operation, Quantity, QuantityMeta, Relationship, RelationshipKind,
+    Request, Step, StudentTCdfRequest, StudentTQuantileRequest, TypeARequest, TypeBRequest,
+    Uncertainty, UncertaintyKind, WelchSatterthwaiteRequest, WelchTerm,
 };
 pub use response::{
     BudgetEntry, CdfResult, CoverageFactorResult, Evaluated, FormulaCheckResult,
-    FormulaEvaluateResult, Interval, McCheck, ModelResult, MonteCarloResult, QuantileResult,
-    ResultBody, SecondOrderResult, TypeAResult, TypeBResult, WelchSatterthwaiteResult,
+    FormulaEvaluateResult, FormulaEvaluateStepsResult, Interval, McCheck, ModelResult,
+    MonteCarloResult, QuantileResult, ResultBody, SecondOrderResult, StepOutcome, SyntaxNode,
+    SyntaxOperator, SyntaxTree, TypeAResult, TypeBResult, WelchSatterthwaiteResult,
 };

@@ -9,4 +9,6 @@ mod handle;
 mod order;
 mod reader;
 mod shapes;
+mod steps;
 mod support;
+mod tree;

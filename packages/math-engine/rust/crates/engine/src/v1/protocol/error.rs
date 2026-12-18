@@ -98,9 +98,11 @@ error_codes! {
     RoundingUndecided, "ERR_ROUNDING_UNDECIDED", Calculation;
     ResultRange, "ERR_RESULT_RANGE", Calculation;
     NonDifferentiableModel, "ERR_NON_DIFFERENTIABLE_MODEL", Calculation;
+    DerivativeUndefined, "ERR_DERIVATIVE_UNDEFINED", Calculation;
     InvalidCovariance, "ERR_INVALID_COVARIANCE", Calculation;
     CovarianceNotPsd, "ERR_COVARIANCE_NOT_PSD", Calculation;
     MonteCarloUndefined, "ERR_MONTE_CARLO_UNDEFINED", Calculation;
+    DependencyFailed, "ERR_DEPENDENCY_FAILED", Calculation;
     Internal, "ERR_INTERNAL", Calculation;
 }
 
@@ -379,10 +381,20 @@ pub fn render_message(code: ErrorCode, params: &Params) -> String {
             text(params, "first"),
             text(params, "second")
         ),
-        ErrorCode::FormulaSyntax => format!(
-            "The formula is not valid at position {}.",
-            text(params, "position")
-        ),
+        ErrorCode::FormulaSyntax => match params.get_text("found") {
+            Some("") => format!(
+                "The formula ends at position {} where it needs more.",
+                text(params, "position")
+            ),
+            Some(found) => format!(
+                "The formula is not valid at position {} (\"{found}\").",
+                text(params, "position")
+            ),
+            None => format!(
+                "The formula is not valid at position {}.",
+                text(params, "position")
+            ),
+        },
         ErrorCode::FormulaLimit => format!(
             "The formula exceeds the limit {} ({}).",
             text(params, "limit"),
@@ -396,12 +408,20 @@ pub fn render_message(code: ErrorCode, params: &Params) -> String {
             "\"{}\" is not a function of the formula language.",
             text(params, "function")
         ),
-        ErrorCode::WrongArity => format!(
-            "{} takes {} arguments, not {}.",
-            text(params, "function"),
-            text(params, "expected"),
-            text(params, "found")
-        ),
+        ErrorCode::WrongArity => {
+            let minimum = text(params, "minimum");
+            let count = match params.get_text("maximum") {
+                None => format!("at least {minimum}"),
+                Some(maximum) if maximum == minimum => minimum.to_owned(),
+                Some(maximum) => format!("{minimum} to {maximum}"),
+            };
+            let noun = if count == "1" { "argument" } else { "arguments" };
+            format!(
+                "{} takes {count} {noun}, not {}.",
+                text(params, "function"),
+                text(params, "found")
+            )
+        }
         ErrorCode::UnusedQuantity => format!(
             "The quantity \"{}\" does not appear in the formula.",
             text(params, "symbol")
@@ -432,13 +452,22 @@ pub fn render_message(code: ErrorCode, params: &Params) -> String {
             text(params, "first"),
             text(params, "second")
         ),
+        ErrorCode::DerivativeUndefined => format!(
+            "The derivative of {} has no value at the estimate of \"{}\": its rule divides by zero.",
+            text(params, "function"),
+            text(params, "quantity")
+        ),
         ErrorCode::CovarianceNotPsd => format!(
-            "The covariance matrix is not positive semidefinite (at \"{}\").",
+            "The relationships are not possible together: the covariance matrix is not positive semidefinite (it fails at \"{}\").",
             text(params, "symbol")
         ),
         ErrorCode::MonteCarloUndefined => format!(
             "The model is undefined in all {} Monte Carlo trials.",
             text(params, "trials")
+        ),
+        ErrorCode::DependencyFailed => format!(
+            "The step uses \"{}\", an earlier step that failed.",
+            text(params, "step")
         ),
         ErrorCode::Internal => format!(
             "An internal check failed at {}; this is a defect of the engine.",

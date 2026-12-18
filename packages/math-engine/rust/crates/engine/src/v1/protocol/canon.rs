@@ -19,6 +19,9 @@ pub enum Canon {
     Str(String),
     /// A JSON number token, written as it came. Not canonicalizable.
     Number(String),
+    /// JSON text written by a writer of its own (the tree of `formula.check`,
+    /// written without a recursion), placed as it is. Not canonicalizable.
+    Raw(String),
     Array(Vec<Canon>),
     /// Members in insertion order; canonical JSON sorts them.
     Object(Vec<(String, Canon)>),
@@ -27,7 +30,7 @@ pub enum Canon {
 /// Why a value cannot be written as canonical JSON.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum CanonError {
-    /// The value holds a JSON number.
+    /// The value holds a JSON number, or JSON text written elsewhere.
     Number,
     /// An object has two members with one name.
     DuplicateKey(String),
@@ -135,7 +138,7 @@ fn open<'a>(
         Canon::Null => out.push_str("null"),
         Canon::Bool(flag) => out.push_str(if *flag { "true" } else { "false" }),
         Canon::Str(text) => write_json_string(text, out),
-        Canon::Number(token) => {
+        Canon::Number(token) | Canon::Raw(token) => {
             if sorted {
                 return Err(CanonError::Number);
             }

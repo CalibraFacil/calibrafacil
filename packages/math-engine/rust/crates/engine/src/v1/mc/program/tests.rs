@@ -4,6 +4,7 @@
 //! call stack could follow.
 
 use super::*;
+use crate::numeric::number_text::parse_number;
 use crate::parser::options::{DEFAULT_FORMULA_LIMITS, FormulaLimits};
 use crate::parser::parser::parse_formula;
 
@@ -265,14 +266,16 @@ enum Tree {
     Binary(BinaryOp, Box<Tree>, Box<Tree>),
 }
 
-impl FormulaNode for Tree {
-    fn view(&self) -> Result<NodeView<'_, Tree>, McError> {
-        Ok(match self {
-            Tree::Number(value) => NodeView::Number(*value),
+impl OwnedNode for Tree {
+    fn node_view(&self) -> NodeView<'_, &Tree> {
+        match self {
+            Tree::Number(value) => NodeView::Number(Number::Binary64(*value)),
             Tree::Variable(name) => NodeView::Variable(name),
-            Tree::Call(function, arguments) => NodeView::Call(*function, arguments),
+            Tree::Call(function, arguments) => {
+                NodeView::Call(*function, arguments.iter().collect())
+            }
             Tree::Binary(operator, left, right) => NodeView::Binary(*operator, left, right),
-        })
+        }
     }
 }
 

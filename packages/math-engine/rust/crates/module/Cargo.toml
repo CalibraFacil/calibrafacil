@@ -16,6 +16,8 @@ default = ["wave-formula", "wave-uncertainty", "wave-model"]
 wave-formula = ["calibra-math-engine/wave-formula"]
 wave-uncertainty = ["calibra-math-engine/wave-uncertainty"]
 wave-model = ["calibra-math-engine/wave-model"]
+# The 1.0 engine: the module answers the requests of PROTOCOL.md.
+v1 = ["calibra-math-engine/v1"]
 
 [dependencies]
 calibra-math-engine.workspace = true

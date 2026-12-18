@@ -284,10 +284,26 @@ pub fn sin_cos_small(r: &Ball, cosine: bool, work: &mut Work) -> Step<Ball> {
 ///
 /// For `|x| <= 3/4` (decided exactly) `k = 0`. Otherwise `k` is the integer
 /// nearest a quotient `x/(π/2)` computed with 32 bits beyond the integer
-/// part; as for `exp`, what matters is that the reduced ball lies in
-/// `[−1, 1]`, which is checked. The reduced value needs `π` to `bits(k)`
-/// more bits than the result: the cost grows with the argument, which is
-/// why the trigonometric functions refuse arguments of `1E+300` or more.
+/// part `i` of `x`: π at `i + 32` bits has a relative radius below
+/// `2^−(i+30)`, so the quotient (below `2^i`) is known to about `2^−30`
+/// and its nearest integer is within one of the nearest integer of the true
+/// `x/(π/2)`. As for `exp`, what matters is that the reduced ball lies in
+/// `[−1, 1]`, which is checked, not assumed.
+///
+/// The reduction's error: `R = X − k·π/2` with `X` the ball of `x` at
+/// precision `p` (radius at most one ulp) and `k·π/2` from
+/// [`consts::k_half_pi`], which takes π at `p + bits(k) + 3` bits (radius at
+/// most `ρ` ulps of that precision: `ρ = 1` for the stored limbs and `ρ <= 3` for the
+/// series lowered to it), so that `k·π` has a radius of at most `|k|·ρ·2^−(p+bits(k)+3)
+/// <= ρ/8` ulps at `p`; halving and lowering to `p` add at most 4 more. `R`'s
+/// radius is therefore at most `ρ/8 + 5` ulps whatever the size of `x`: the
+/// absolute accuracy of the reduced argument does not degrade with `|x|`,
+/// and only its relative accuracy near a multiple of π/2 does, which Ziv's
+/// loop repairs by raising `p`. The price is π to `bits(x) + p` bits: up to
+/// [`consts::PI_STORED_PREC`] (17 904 bits: every argument of the size cap
+/// at its first attempts) from the stored limbs, beyond by Machin's series
+/// (about `bits/4.6` terms, charged to the work budget and kept in `Work`
+/// for the calculation).
 pub fn reduce_half_pi(x: &Exact, prec: usize, work: &mut Work) -> Step<(Ball, u8)> {
     let num = x.numerator().abs();
     let small = int::compare(

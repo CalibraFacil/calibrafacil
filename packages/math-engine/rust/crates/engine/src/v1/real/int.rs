@@ -46,6 +46,21 @@ pub fn div(a: &BigInt, b: &BigInt, work: &mut Work) -> Result<BigInt, RealError>
     Ok(div_rem(a, b, work)?.0)
 }
 
+/// `trunc(a / ±d)` for a machine word `d > 0`, negated when `negative`:
+/// [`div`] by a one-limb divisor, without building it or the remainder.
+pub fn div_word(a: &BigInt, d: u64, negative: bool, work: &mut Work) -> Result<BigInt, RealError> {
+    work.charge(cost_div(a.bit_length(), 64))?;
+    let quotient = a
+        .div_rem_u64(d)
+        .ok_or_else(|| RealError::internal("division by a zero word"))?
+        .0;
+    Ok(if negative {
+        quotient.negated()
+    } else {
+        quotient
+    })
+}
+
 /// The quotient rounded toward negative infinity.
 pub fn div_floor(a: &BigInt, b: &BigInt, work: &mut Work) -> Result<BigInt, RealError> {
     let (quotient, remainder) = div_rem(a, b, work)?;
