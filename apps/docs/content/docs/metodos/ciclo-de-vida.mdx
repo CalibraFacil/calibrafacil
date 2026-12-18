@@ -124,12 +124,18 @@ registro continua acessível na lista, com o status **Arquivado**.
 
 ## Motor matemático e recompilação
 
-Cada revisão publicada guarda a versão do motor matemático com que foi compilada (a
-propriedade **Motor** na página do método) e cada calibração guarda a mesma informação. Uma
-revisão compilada com outra versão do motor não é executada: o cálculo para com a mensagem
-"Método compilado com o motor ..., mas o motor em execução é ...; recompile o método antes de
-executar." Isso só acontece depois de uma atualização do sistema que muda a versão do motor
-(veja [Atualizações e migrações](../auto-hospedagem/atualizacoes.mdx)).
+Cada revisão publicada guarda a identidade do motor matemático com que foi compilada: a versão
+(a propriedade **Motor** na página do método), a versão do contrato e o SHA-256 do módulo.
+Cada calibração guarda a mesma informação do cálculo que a fez.
+
+O que decide se uma revisão pode ser executada é o **contrato** do motor, não a versão: uma
+versão nova do motor que fala o mesmo contrato executa o método como está. Quando o contrato muda
+(depois de uma atualização do sistema, veja [Atualizações e migrações](../auto-hospedagem/atualizacoes.mdx)),
+uma revisão compilada para o contrato anterior não é executada, e o cálculo para com
+`ENGINE_CONTRACT_MISMATCH`: "O método foi compilado para o contrato … do motor, mas este motor
+fala o contrato …. Recompile o método antes de executar." Se o registro do método já foi
+recompilado para o contrato novo e é o mesmo método (as mesmas entradas, fórmulas, modelos e
+abrangência), a calibração usa essa compilação.
 
 ## Histórico
 

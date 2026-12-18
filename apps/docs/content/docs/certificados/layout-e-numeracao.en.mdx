@@ -55,6 +55,69 @@ the next approvals, not to certificates already issued.
   missing, instead of producing a document that only looks complete. See
   [Issuing a certificate](./emissao.mdx).
 
+## Uncertainty and calculation provenance
+
+The certificate's **Measurement uncertainty** section is one sentence, built from what the
+calibration's calculation recorded. It never assumes a coverage: it states the one the method
+declared and the engine used.
+
+**A declared probability.** The method (or the measurement model) declared a coverage probability,
+and the certificate writes it with the digits declared (0.9545 becomes "95.45 %"), together with
+$k$ and the effective degrees of freedom:
+
+![Section 8. Measurement uncertainty of a certificate in English: coverage factor k = 2.37, t-distribution with ν(eff) = 8 effective degrees of freedom, coverage probability of approximately 95.45 %](./certificado-abrangencia-probabilidade.en.webp)
+
+> The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the
+> combined standard uncertainty by the coverage factor k = 2.37, which for a t-distribution with
+> ν(eff) = 8 effective degrees of freedom corresponds to a coverage probability of approximately
+> 95.45 %.
+
+The sentence changes with what the points have in common: with $k$ = 2.00 it speaks of "a normal
+distribution"; with $\nu_{\text{eff}} = \infty$, "with ν(eff) = ∞ effective degrees of freedom";
+with $k$ or $\nu_{\text{eff}}$ different per point, "stated for each point in the results table".
+With different probabilities across models, the coverage is "a coverage probability recorded for
+each point in the calculation".
+
+**A fixed factor.** The method fixed $k$; the certificate states the factor alone, with no
+probability:
+
+![Section 8. Measurement uncertainty with the coverage factor k = 2.00 and no probability](./certificado-abrangencia-fator.en.webp)
+
+> The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the
+> combined standard uncertainty by the coverage factor k = 2.00.
+
+**Neither.** A calculation that recorded neither the probability nor a fixed factor has no
+certificate: issuing is refused, and the calibration's card says "The calculation did not record
+the coverage of the uncertainty: neither a coverage probability nor a fixed coverage factor.
+Declare the coverage in the method and run the calibration again." (see [Issuing](./emissao.mdx)).
+There is no fallback "approximately 95 %". Since the compiler already refuses a method that
+computes an expanded uncertainty without declaring its coverage (see
+[Formulas](../metodos/formulas.mdx#the-methods-coverage)), this only happens to a calibration
+executed with a method that did not record its coverage.
+
+The sentences exist in every certificate language (see [Certificate language](./idioma.mdx)); in
+Portuguese, for example, "…pelo fator de abrangência k = 2,37, o qual para uma distribuição t com
+ν(eff) = 8 graus de liberdade efetivos corresponde a uma probabilidade de abrangência de
+aproximadamente 95,45 %."
+
+**Provenance.** At the end of the certificate, below the declarations, one line ties the document
+to the calculation that produced it:
+
+![The certificate's provenance line: engine 1.0.0, module SHA-256, method and result, each with its identifier](./certificado-proveniencia.en.webp)
+
+- **engine**: the math engine's version;
+- **module SHA-256**: the digest of the module that computed; when the application could not check
+  the module's bytes against that digest before running it, the line says "(not verified)";
+- **method**: the fingerprint of the compiled method;
+- **result**: the fingerprint of the execution's result.
+
+What each one proves is in
+[Uncertainty calculations](../incerteza/motor-matematico.mdx#fingerprints-and-what-they-prove).
+
+The certificate's numbers are rounded for display from the exact decimal text the engine recorded,
+by the rules in [Rounding the results](../incerteza/motor-matematico.mdx#rounding-the-results);
+the calibration record uses the same formatter.
+
 ## Identity and accreditation mark
 
 In **Settings → General** (the **Organization** page) the laboratory maintains its name (**Identification**
