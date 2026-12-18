@@ -1,5 +1,9 @@
 # The WebAssembly module and its JavaScript side
 
+This directory serves the module of the 0.7.0 wire (the old protocol) and its tests, and goes with the old engine.
+The 1.0 module's client, artefacts and proofs are in [`../../client`](../../client/README.md), whose transport
+(`client/src/wasi.ts`) is a fork of `engine.ts` here.
+
 The module is an ordinary program, not a library: it reads requests (JSON Lines) from standard
 input and writes one response line each to standard output, compiled for `wasm32-wasip1` as a
 WASI command (`crates/module`, protocol in [`../README.md`](../README.md), "The program"). It

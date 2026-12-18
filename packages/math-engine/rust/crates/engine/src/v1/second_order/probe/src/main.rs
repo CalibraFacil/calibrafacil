@@ -28,6 +28,8 @@ fn models() -> Vec<Model> {
                         standard_uncertainty: parts[2].parse().unwrap(),
                         kurtosis: parts[3].parse().unwrap(),
                         included: parts[4] == "1",
+                        estimate_bound: None,
+                        uncertainty_bound: None,
                     }
                 })
                 .collect();
@@ -59,7 +61,7 @@ fn describe(label: &str, formula: &str, inputs: &[Input], limits: &FormulaLimits
     let tree = parse_formula(formula, limits).unwrap();
     let options = Options {
         work_limit: u64::MAX,
-        left_out_variance: 0.0,
+        ..Options::default()
     };
     match assess(&tree, inputs, &options) {
         Err(error) => format!("{label} error {error}"),
@@ -203,7 +205,10 @@ fn scenario(name: &str) -> Option<(String, Vec<Input>, FormulaLimits)> {
         ),
         "squares" => (
             "x1 ^ 2 + x2 ^ 2".to_owned(),
-            vec![Input::normal("x1", 0.0, 0.005), Input::normal("x2", 0.0, 0.005)],
+            vec![
+                Input::normal("x1", 0.0, 0.005),
+                Input::normal("x2", 0.0, 0.005),
+            ],
             DEFAULT_FORMULA_LIMITS,
         ),
         "undefined" => (
@@ -230,7 +235,10 @@ fn scenario(name: &str) -> Option<(String, Vec<Input>, FormulaLimits)> {
             vec![
                 Input::normal("a", 2.0, 0.2).left_out(),
                 Input::normal("b", -3.0, 0.1).left_out(),
-                Input::normal("c", 0.0, 0.1).left_out(),
+                Input {
+                    estimate_bound: Some(0.0),
+                    ..Input::normal("c", 0.0, 0.1).left_out()
+                },
                 Input::normal("d", 4.0, 0.3).with_kurtosis(RECTANGULAR_KURTOSIS),
             ],
             DEFAULT_FORMULA_LIMITS,
@@ -246,7 +254,7 @@ fn timed(name: &str, repetitions: u32) -> String {
     let tree = parse_formula(&formula, &limits).unwrap();
     let options = Options {
         work_limit: u64::MAX,
-        left_out_variance: 0.0,
+        ..Options::default()
     };
     let start = Instant::now();
     let mut work = 0;
@@ -274,7 +282,17 @@ fn main() {
                 let count: usize = count.parse().unwrap();
                 for model in all.iter().skip(from).take(count) {
                     let label = format!("{} {}", model.id, model.formula);
-                    writeln!(out, "{}", describe(&label, &model.formula, &model.inputs, &DEFAULT_FORMULA_LIMITS)).unwrap();
+                    writeln!(
+                        out,
+                        "{}",
+                        describe(
+                            &label,
+                            &model.formula,
+                            &model.inputs,
+                            &DEFAULT_FORMULA_LIMITS
+                        )
+                    )
+                    .unwrap();
                 }
             }
             ["scenario", name] => {

@@ -147,7 +147,9 @@ pub(super) fn welch_satterthwaite(reader: &mut Reader<'_>) -> Outcome<Request> {
                     term(reader)
                 })?;
                 if map.is_empty() {
-                    return Err(reader.error(ErrorCode::TooFewItems, Params::new().int("min", 1)));
+                    return Err(
+                        reader.error(ErrorCode::TooFewItems, Params::new().int("minimum", 1))
+                    );
                 }
                 terms = Some(map);
             }

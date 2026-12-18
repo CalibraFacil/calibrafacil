@@ -1,14 +1,14 @@
 mod canon;
 mod decimal;
 mod decode;
-mod docs;
+pub(crate) mod docs;
 mod fingerprint;
-mod fuzz;
+pub(crate) mod fuzz;
 mod growth;
 mod handle;
 mod order;
 mod reader;
-mod shapes;
+pub(crate) mod shapes;
 mod steps;
-mod support;
+pub(crate) mod support;
 mod tree;

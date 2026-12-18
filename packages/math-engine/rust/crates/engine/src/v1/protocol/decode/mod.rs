@@ -18,6 +18,7 @@
 
 mod common;
 mod model;
+mod monte_carlo;
 mod stats;
 mod steps;
 
@@ -53,7 +54,7 @@ pub fn decode_request_scanned(bytes: &[u8]) -> (Outcome<Request>, usize) {
             Err(ProtocolError::new(
                 ErrorCode::RequestTooLarge,
                 "",
-                Params::new().int("limit", MAX_REQUEST_BYTES),
+                Params::new().int("maximum", MAX_REQUEST_BYTES),
             )),
             0,
         );
@@ -118,6 +119,9 @@ fn root(reader: &mut Reader<'_>) -> Outcome<Request> {
         (Request::ModelEvaluate(model), Some(Options::Model(options))) => model.options = options,
         _ => {}
     }
+    if let Request::ModelEvaluate(model) = &request {
+        monte_carlo::check(model)?;
+    }
     Ok(request)
 }
 
@@ -161,10 +165,17 @@ fn monte_carlo(reader: &mut Reader<'_>) -> Outcome<MonteCarlo> {
     let mut digits = None;
     let mut max_trials = None;
     let mut seed = None;
+    let mut probability = None;
     let fields: &'static [&'static str] = if kind == "fixed" {
-        &["kind", "trials", "seed"]
+        &["kind", "trials", "seed", "coverageProbability"]
     } else {
-        &["kind", "significantDigits", "maxTrials", "seed"]
+        &[
+            "kind",
+            "significantDigits",
+            "maxTrials",
+            "seed",
+            "coverageProbability",
+        ]
     };
     reader.object(fields, |reader, name| {
         match name {
@@ -175,6 +186,13 @@ fn monte_carlo(reader: &mut Reader<'_>) -> Outcome<MonteCarlo> {
             "significantDigits" => digits = Some(reader.integer(1, MC_MAX_SIGNIFICANT_DIGITS)?),
             "maxTrials" => max_trials = Some(reader.integer(MC_MIN_TRIALS, MC_MAX_TRIALS)?),
             "seed" => seed = Some(reader.integer(0, u64::MAX)?),
+            "coverageProbability" => {
+                let value = common::open_probability(reader)?;
+                if !monte_carlo::holds(&value) {
+                    return Err(monte_carlo::precision(reader.current_path()));
+                }
+                probability = Some(value);
+            }
             _ => return Err(reader.internal("decode.monteCarlo")),
         }
         Ok(())
@@ -183,12 +201,14 @@ fn monte_carlo(reader: &mut Reader<'_>) -> Outcome<MonteCarlo> {
         Ok(MonteCarlo::Fixed {
             trials: required(reader, trials, "trials")?,
             seed,
+            coverage_probability: probability,
         })
     } else {
         Ok(MonteCarlo::Adaptive {
             significant_digits: required(reader, digits, "significantDigits")?,
-            max_trials: max_trials.unwrap_or(MC_MAX_TRIALS),
+            max_trials,
             seed,
+            coverage_probability: probability,
         })
     }
 }

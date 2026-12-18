@@ -209,7 +209,7 @@ class Parser:
         self.expect(")")
         lo, hi = ARITY[name]
         if len(args) < lo or (hi is not None and len(args) > hi):
-            raise OracleError("ERR_ARITY", "formula", function=name, expected=f"{lo}..{hi if hi is not None else 'n'}", found=len(args))
+            raise OracleError("ERR_ARITY", "formula", function=name, minimum=lo, maximum=hi, found=len(args))
         return self.make(("call", name, tuple(args)), 1 + depth)
 
 

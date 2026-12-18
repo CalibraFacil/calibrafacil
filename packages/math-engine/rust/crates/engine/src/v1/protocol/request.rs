@@ -298,16 +298,65 @@ pub enum Coverage {
 }
 
 /// The Monte Carlo run asked for (SPEC.md, section 7).
+///
+/// `coverage_probability` is the run's own probability, given exactly when
+/// the model fixes its coverage factor (PROTOCOL.md 4.4); the reader refuses
+/// it on a model that states a probability, and requires it on one that does
+/// not.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum MonteCarlo {
     /// A fixed number of trials.
-    Fixed { trials: u64, seed: Option<u64> },
+    Fixed {
+        trials: u64,
+        seed: Option<u64>,
+        coverage_probability: Option<Decimal>,
+    },
     /// The adaptive procedure of JCGM 101, 7.9, for `significant_digits` of u(y).
     Adaptive {
         significant_digits: u64,
-        max_trials: u64,
+        /// The cap on trials the request states. `None`: the model's own,
+        /// `min(10 000 000, the trials the work limit allows)`, which the
+        /// calculation determines from the compiled model (PROTOCOL.md 4.4);
+        /// the one default the reader does not resolve.
+        max_trials: Option<u64>,
         seed: Option<u64>,
+        coverage_probability: Option<Decimal>,
     },
+}
+
+impl MonteCarlo {
+    /// The seed given, if any.
+    #[must_use]
+    pub fn seed(&self) -> Option<u64> {
+        match self {
+            MonteCarlo::Fixed { seed, .. } | MonteCarlo::Adaptive { seed, .. } => *seed,
+        }
+    }
+
+    /// The run's own coverage probability, if given.
+    #[must_use]
+    pub fn coverage_probability(&self) -> Option<&Decimal> {
+        match self {
+            MonteCarlo::Fixed {
+                coverage_probability,
+                ..
+            }
+            | MonteCarlo::Adaptive {
+                coverage_probability,
+                ..
+            } => coverage_probability.as_ref(),
+        }
+    }
+
+    /// The most trials the request states: the trials of a fixed run, the
+    /// cap of an adaptive one when it states one.
+    #[must_use]
+    pub fn stated_trials(&self) -> Option<u64> {
+        match self {
+            MonteCarlo::Fixed { trials, .. } => Some(*trials),
+            MonteCarlo::Adaptive { max_trials, .. } => *max_trials,
+        }
+    }
 }
 
 /// The options of `model.evaluate`.

@@ -13,11 +13,16 @@
 //!
 //! For each function the exact cases are taken out before the loop
 //! (`functions.rs`); at every other exact argument the value is irrational
-//! (transcendental for `exp`, `log`, `log10`, the trigonometric functions
-//! and their inverses, by the Lindemann–Weierstrass theorem; an irrational
-//! algebraic number for a power with a non-integer exponent of a base that
-//! is not a perfect power). It is therefore not a rounding boundary, which is
-//! rational, and at some finite precision the ball excludes every boundary.
+//! (`exp`, `log`, the trigonometric functions and their inverses are
+//! transcendental at a non-zero algebraic argument, by the
+//! Lindemann–Weierstrass theorem; `log10 x` is rational only when `x = 10^n`,
+//! by unique factorisation: `log10 x = a/b` with `x = p/q` in lowest terms
+//! gives `p^b = 10^a·q^b`, so `q = 1` and `p = 10^(a/b)`, an integer only
+//! when `b` divides `a` (Gelfond–Schneider makes it transcendental, but
+//! irrational is all that is needed); a power with a non-integer exponent of
+//! a base that is not a perfect power is an irrational algebraic number). It
+//! is therefore not a rounding boundary, which is rational, and at some
+//! finite precision the ball excludes every boundary.
 //! How high that precision is has no a priori bound, so the loop has a cap:
 //! [`precision_cap`] bits, above which the answer is
 //! [`RealError::RoundingUndecided`], never a guess.
@@ -26,15 +31,25 @@
 //!
 //! The first attempt uses [`START_BITS`] plus the function's guard for its
 //! argument (34 digits need 113 bits; the rest leaves the radius room to
-//! grow). After an attempt fails, if the ball's relative accuracy
-//! (`Ball::rel_bits`) is below [`TARGET_BITS`], the precision grows by the
-//! deficit plus 32, and at least by a quarter (a guard that was too small
-//! for this argument); otherwise the value sits close to a boundary and the
-//! precision grows by half. The precision never exceeds the cap, and the
-//! last attempt is made at the cap itself. Each attempt multiplies the
-//! precision by at least 1.25 until the cap, so the loop makes at most
-//! `log(cap/start)/log(1.25) + 1` attempts; [`MAX_ATTEMPTS`] bounds it as
-//! well.
+//! grow). After an attempt fails:
+//!
+//! - if the ball's relative accuracy (`Ball::rel_bits`) is positive but
+//!   below [`TARGET_BITS`], the ball shows how many bits were missing (a
+//!   guard too small for this argument): the next attempt is aimed at
+//!   exactly that, the deficit plus 32;
+//! - if the ball holds zero or the step was `Imprecise`, it shows nothing
+//!   reliable: the precision grows by the deficit plus 32 and at least by
+//!   half;
+//! - otherwise the value sits close to a boundary, and nothing in the ball
+//!   says how close (its midpoint's distance to the boundary is within its
+//!   radius by definition): the precision grows by half. That factor bounds
+//!   the total work of the attempts by about `1/(1 − 1.5^−2) ≈ 1.8` times the
+//!   last one's, and the last one at `1.5` times the precision needed.
+//!
+//! The precision never exceeds the cap, and the last attempt is made at the
+//! cap itself. Each attempt adds at least 32 bits, so the loop makes at most
+//! `(cap − start)/32 + 1` attempts, and in practice `log(cap/start)/log(1.5)`;
+//! [`MAX_ATTEMPTS`] bounds it as well.
 
 use crate::numeric::bigint::BigInt;
 
@@ -172,11 +187,11 @@ pub fn ziv(
             Err(Fail::Error(error)) => return Err(error),
         };
         let deficit = TARGET_BITS.saturating_sub(rel_bits);
-        let growth = if deficit > 0 {
-            int::usize_of(deficit)
-                .unwrap_or(0)
-                .saturating_add(32)
-                .max(precision / 4)
+        let aimed = int::usize_of(deficit).unwrap_or(0).saturating_add(32);
+        let growth = if deficit > 0 && rel_bits > 0 {
+            aimed
+        } else if deficit > 0 {
+            aimed.max(precision / 2)
         } else {
             (precision / 2).max(32)
         };

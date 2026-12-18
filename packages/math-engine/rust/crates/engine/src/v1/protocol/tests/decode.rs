@@ -3,6 +3,7 @@ use crate::v1::protocol::{
 };
 
 use super::support::{MODEL, accepted, refusal, valid_requests};
+use crate::v1::tree::Limit;
 
 fn r(text: &str) -> (String, String) {
     refusal(text)
@@ -47,15 +48,16 @@ fn the_model_is_read_into_typed_data() {
     assert_eq!(model.formula, "r * i / (1 + alpha * t)");
     let symbols: Vec<&str> = model.quantities.keys().map(String::as_str).collect();
     assert_eq!(symbols, ["alpha", "i", "r", "t"]);
-    assert_eq!(model.options.limits.max_ast_depth, 128);
-    assert_eq!(model.options.limits.max_ast_nodes, 512);
+    assert_eq!(model.options.limits.get(Limit::AstDepth), 128);
+    assert_eq!(model.options.limits.get(Limit::AstNodes), 512);
     assert!(model.options.second_order);
     assert_eq!(
         model.options.monte_carlo,
         Some(MonteCarlo::Adaptive {
             significant_digits: 2,
-            max_trials: 2_000_000,
-            seed: Some(u64::MAX)
+            max_trials: Some(2_000_000),
+            seed: Some(u64::MAX),
+            coverage_probability: None,
         })
     );
     assert!(
@@ -109,7 +111,7 @@ fn defaults_are_resolved_when_the_request_is_read() {
     );
     assert!(model.options.second_order);
     assert_eq!(model.options.monte_carlo, None);
-    assert_eq!(model.options.limits.max_expression_length, 2000);
+    assert_eq!(model.options.limits.get(Limit::ExpressionLength), 2000);
     assert!(model.relationships.is_empty());
 }
 
@@ -503,7 +505,7 @@ fn the_observations_of_a_request_share_one_cap() {
     );
     let error = crate::v1::protocol::decode_request(quantities(10, 2).as_bytes()).unwrap_err();
     assert_eq!(error.params.get_text("scope"), Some("request"));
-    assert_eq!(error.params.get_text("limit"), Some("100000"));
+    assert_eq!(error.params.get_text("maximum"), Some("100000"));
 }
 
 #[test]
@@ -1042,16 +1044,16 @@ fn options() {
     else {
         panic!()
     };
-    assert_eq!(parsed.limits.max_ast_nodes, 64);
-    assert_eq!(parsed.limits.max_exponent_magnitude, 30);
-    assert_eq!(parsed.limits.max_ast_depth, 256);
+    assert_eq!(parsed.limits.get(Limit::AstNodes), 64);
+    assert_eq!(parsed.limits.get(Limit::ExponentMagnitude), 30);
+    assert_eq!(parsed.limits.get(Limit::AstDepth), 256);
 }
 
 #[test]
 fn monte_carlo_options() {
     let with = |monte_carlo: &str| {
         format!(
-            r#"{{"op":"model.evaluate","options":{{"monteCarlo":{monte_carlo}}},"input":{{"formula":"a","coverageFactor":2,"quantities":{{"a":{{"estimate":1,"uncertainty":{{"kind":"standard","standardUncertainty":1}}}}}}}}}}"#
+            r#"{{"op":"model.evaluate","options":{{"monteCarlo":{monte_carlo}}},"input":{{"formula":"a","coverageProbability":0.95,"quantities":{{"a":{{"estimate":1,"uncertainty":{{"kind":"standard","standardUncertainty":1}}}}}}}}}}"#
         )
     };
     let Request::ModelEvaluate(fixed) = accepted(&with(r#"{"kind":"fixed","trials":1000000}"#))
@@ -1062,7 +1064,8 @@ fn monte_carlo_options() {
         fixed.options.monte_carlo,
         Some(MonteCarlo::Fixed {
             trials: 1_000_000,
-            seed: None
+            seed: None,
+            coverage_probability: None,
         })
     );
     let Request::ModelEvaluate(adaptive) =
@@ -1074,8 +1077,9 @@ fn monte_carlo_options() {
         adaptive.options.monte_carlo,
         Some(MonteCarlo::Adaptive {
             significant_digits: 1,
-            max_trials: 10_000_000,
-            seed: None
+            max_trials: None,
+            seed: None,
+            coverage_probability: None,
         })
     );
     expect(
@@ -1154,7 +1158,8 @@ fn monte_carlo_options() {
         parsed.options.monte_carlo,
         Some(MonteCarlo::Fixed {
             trials: 1000,
-            seed: Some(u64::MAX)
+            seed: Some(u64::MAX),
+            coverage_probability: None,
         })
     );
     let off = r#"{"op":"model.evaluate","options":{"secondOrder":false},"input":{"formula":"a","coverageFactor":2,"quantities":{"a":{"estimate":1,"uncertainty":{"kind":"standard","standardUncertainty":1}}}}}"#;
@@ -1331,5 +1336,143 @@ fn statistics_operations() {
         r#"{"op":"statistics.welchSatterthwaite","input":{"terms":{"x":{"scaledUncertainty":1},"y":{"scaledUncertainty":1}},"correlations":[{"between":["x","y"],"value":2}]}}"#,
         "ERR_INVALID_CORRELATION",
         "input.correlations[0].value",
+    );
+}
+
+#[test]
+fn the_rules_of_a_monte_carlo_run_are_the_readers_at_the_end_of_the_request() {
+    let model = |coverage: &str, run: &str, options_first: bool| {
+        let options = format!(r#""options":{{"monteCarlo":{run}}}"#);
+        let input = format!(
+            r#""input":{{"formula":"a",{coverage},"quantities":{{"a":{{"estimate":1,"uncertainty":{{"kind":"standard","standardUncertainty":1}}}}}}}}"#
+        );
+        if options_first {
+            format!(r#"{{"op":"model.evaluate",{options},{input}}}"#)
+        } else {
+            format!(r#"{{"op":"model.evaluate",{input},{options}}}"#)
+        }
+    };
+    let refused = |text: &str| crate::v1::protocol::decode_request(text.as_bytes()).unwrap_err();
+    let fixed_k = r#""coverageFactor":2"#;
+    let p95 = r#""coverageProbability":"0.95""#;
+    // A model that fixes k needs the run's own probability, and may have it.
+    expect(
+        &model(fixed_k, r#"{"kind":"fixed","trials":1000}"#, true),
+        "ERR_MISSING_FIELD",
+        "options.monteCarlo.coverageProbability",
+    );
+    let Request::ModelEvaluate(given) = accepted(&model(
+        fixed_k,
+        r#"{"kind":"fixed","trials":1000,"coverageProbability":"0.9545"}"#,
+        true,
+    )) else {
+        panic!()
+    };
+    let run = given.options.monte_carlo.as_ref().unwrap();
+    assert_eq!(
+        run.coverage_probability().map(Decimal::to_canonical_text),
+        Some("0.9545".to_owned())
+    );
+    // A model that states a probability may not be given a second one: the
+    // error is at the run's, whatever the order of `input` and `options`.
+    let both = r#"{"kind":"fixed","trials":1000,"coverageProbability":"0.9"}"#;
+    expect(
+        &model(p95, both, true),
+        "ERR_EXCLUSIVE_FIELDS",
+        "options.monteCarlo.coverageProbability",
+    );
+    expect(
+        &model(p95, both, false),
+        "ERR_EXCLUSIVE_FIELDS",
+        "options.monteCarlo.coverageProbability",
+    );
+    // At most 18 decimal places: the run's own probability at its token, the
+    // model's at the end of the request, and only when a run is asked for.
+    let nineteen = "0.9500000000000000001";
+    let error = refused(&model(
+        fixed_k,
+        &format!(r#"{{"kind":"fixed","trials":1000,"coverageProbability":"{nineteen}"}}"#),
+        true,
+    ));
+    assert_eq!(
+        (
+            error.code,
+            error.path.as_str(),
+            error.params.get_text("reason")
+        ),
+        (
+            crate::v1::protocol::ErrorCode::InvalidProbability,
+            "options.monteCarlo.coverageProbability",
+            Some("precision")
+        )
+    );
+    let long = format!(r#""coverageProbability":"{nineteen}""#);
+    let error = refused(&model(&long, r#"{"kind":"fixed","trials":1000}"#, true));
+    assert_eq!(
+        (
+            error.code,
+            error.path.as_str(),
+            error.params.get_text("reason")
+        ),
+        (
+            crate::v1::protocol::ErrorCode::InvalidProbability,
+            "input.coverageProbability",
+            Some("precision")
+        )
+    );
+    let no_run = format!(
+        r#"{{"op":"model.evaluate","input":{{"formula":"a",{long},"quantities":{{"a":{{"estimate":1,"uncertainty":{{"kind":"standard","standardUncertainty":1}}}}}}}}}}"#
+    );
+    accepted(&no_run);
+    accepted(&model(
+        r#""coverageProbability":"0.950000000000000001""#,
+        r#"{"kind":"fixed","trials":1000}"#,
+        true,
+    ));
+    // The trials a run needs: M > 1/(2(1 − p)), and room for ten batches of
+    // max(⌈100/(1 − p)⌉, 10 000).
+    let p9999 = r#""coverageProbability":"0.9999""#;
+    let error = refused(&model(p9999, r#"{"kind":"fixed","trials":5000}"#, true));
+    assert_eq!(
+        (
+            error.code,
+            error.path.as_str(),
+            error.params.get_text("minimum")
+        ),
+        (
+            crate::v1::protocol::ErrorCode::OutOfRange,
+            "options.monteCarlo.trials",
+            Some("5001")
+        )
+    );
+    accepted(&model(p9999, r#"{"kind":"fixed","trials":5001}"#, true));
+    let error = refused(&model(
+        p95,
+        r#"{"kind":"adaptive","significantDigits":2,"maxTrials":99999}"#,
+        true,
+    ));
+    assert_eq!(
+        (
+            error.code,
+            error.path.as_str(),
+            error.params.get_text("minimum")
+        ),
+        (
+            crate::v1::protocol::ErrorCode::OutOfRange,
+            "options.monteCarlo.maxTrials",
+            Some("100000")
+        )
+    );
+    let error = refused(&model(
+        r#""coverageProbability":"0.99999""#,
+        r#"{"kind":"adaptive","significantDigits":2}"#,
+        true,
+    ));
+    assert_eq!(
+        (
+            error.params.get_text("minimum"),
+            error.params.get_text("maximum")
+        ),
+        (Some("100000000"), Some("10000000"))
     );
 }

@@ -7,12 +7,29 @@
 //! are the identities used and the bound on a series' tail; the rounding of
 //! every step is already inside the balls.
 //!
-//! A series stops at the first term (or power) whose midpoint is at most
-//! 64 ulps. The radius of a term stays a few ulps (each step divides
-//! the previous radius by at least 2 and adds at most 4), so a geometrically
-//! shrinking true term makes its midpoint reach that size; the loops are
-//! nevertheless bounded by `p + 16` iterations at precision `p` and fail with
-//! an internal error past it.
+//! A series stops at the first term (or power) whose midpoint is below 64
+//! ulps, and widens its sum by the bound on the rest, `mag_upper` of the last
+//! term's ball, which holds whatever that ball's radius is: no tail bound
+//! depends on the radii staying small. They do stay small in practice (a
+//! term's radius is the previous one times a factor at most 1, from the
+//! product with an argument of magnitude below 1 and the division by an
+//! index at least 1, plus at most 4 ulps of rounding), so a geometrically
+//! shrinking true term makes its midpoint reach that size; were it not to,
+//! the loops are bounded by `p + 16` iterations at precision `p` and fail
+//! with an internal error past it, never with a wrong ball.
+//!
+//! # Reductions that follow the precision
+//!
+//! A series of fixed reduction needs a number of terms proportional to the
+//! precision `p`, each a product of `p` bits: its cost grows like `p·M(p)`,
+//! which at the 40 000 bits of the hardest arguments is the whole budget. So
+//! every reduction here grows with `p`, as `exp`'s squarings already did:
+//! `sin`/`cos` divide their argument by `2^h` with `h ≈ sqrt(p)/2` and double
+//! back; `ln` and `atan` above a few hundred bits are computed from a value
+//! at half the precision by one correction step (`ln x = y + ln(x·e^−y)`,
+//! `atan y = θ + atan((y·cos θ − sin θ)/(cos θ + y·sin θ))`), whose series
+//! then needs one or two terms. The cost of each is then a few `sqrt(p)`
+//! products of `p` bits.
 
 use crate::numeric::bigint::BigInt;
 
@@ -27,8 +44,50 @@ use super::work::Work;
 /// (is below 64 ulps).
 const SMALL_BITS: usize = 6;
 
-/// The halvings of `atan`'s argument before its series.
+/// The halvings of `atan`'s argument before its series, at the precisions
+/// where the series is summed directly.
 const ATAN_HALVINGS: usize = 3;
+
+/// Above this precision `ln` and `atan` are computed by a correction step
+/// from a value at about half the precision (measured: below it the direct
+/// series is as fast).
+const REFINE_ABOVE: usize = 640;
+
+/// Below this precision `sin` and `cos` are summed without halving the
+/// argument (measured: the halvings and doublings cost more than the terms
+/// they save).
+const TRIG_HALVE_ABOVE: usize = 400;
+
+/// The precisions of a correction ladder for `p`: `p`, then each about half
+/// the previous plus 32, down to the first at or below [`REFINE_ABOVE`];
+/// returned lowest first. At most 64 rungs (the halving reaches the floor in
+/// `log2(p)` of them).
+fn ladder(prec: usize) -> Vec<usize> {
+    let mut rungs = vec![prec];
+    let mut current = prec;
+    for _ in 0..64 {
+        if current <= REFINE_ABOVE {
+            break;
+        }
+        current = (current / 2).saturating_add(32);
+        rungs.push(current);
+    }
+    rungs.reverse();
+    rungs
+}
+
+/// The exact dyadic number the midpoint of `ball` stands for, as a ball of
+/// radius zero at precision `prec` (at least the ball's): a starting value
+/// for a correction step, which need not be close to anything for the step
+/// to be rigorous.
+fn midpoint_at(ball: &Ball, prec: usize, work: &mut Work) -> Result<Ball, RealError> {
+    let point = Ball::from_parts(ball.mid().clone(), BigInt::zero(), ball.prec())?;
+    if prec >= ball.prec() {
+        point.with_prec(prec, work)
+    } else {
+        Ok(point)
+    }
+}
 
 fn is_small(ball: &Ball) -> bool {
     ball.mid().bit_length() <= SMALL_BITS
@@ -70,10 +129,17 @@ fn index_product(a: usize, b: usize) -> Result<BigInt, RealError> {
     Ok(index(product))
 }
 
-/// The squarings after the reduction of `exp`: `s ≈ sqrt(p)/2 + 6` balances
-/// the series' length (about `p / (s + 2)` terms) against `s` squarings.
+/// The squarings after the reduction of `exp`: the series needs about
+/// `p/(s + log2 j)` terms of one product and one small division each, the
+/// reconstruction `s` squarings; `s ≈ sqrt(p) + 2` balances the two at large
+/// precisions (measured against `sqrt(p)/2` and `2·sqrt(p)`), and the
+/// earlier `sqrt(p)/2 + 6` was measured faster at the precisions of 34
+/// digits.
 fn exp_squarings(prec: usize) -> usize {
-    (prec.isqrt() / 2).saturating_add(6)
+    if prec <= REFINE_ABOVE {
+        return (prec.isqrt() / 2).saturating_add(6);
+    }
+    prec.isqrt().saturating_add(2)
 }
 
 /// `exp(X)` for a ball with `|X| < 2^16`, as a ball `Y` and an integer `k`
@@ -175,6 +241,62 @@ fn atanh_series(z: &Ball, work: &mut Work) -> Step<Ball> {
 /// 0`, `z` small) the value is about `2z`; the caller raises `prec` by
 /// `−log2|x − 1|` to keep its relative accuracy.
 pub fn ln_ratio(num: &BigInt, den: &BigInt, prec: usize, work: &mut Work) -> Step<Ball> {
+    if prec <= REFINE_ABOVE {
+        return ln_ratio_direct(num, den, prec, work);
+    }
+    let rungs = ladder(prec);
+    let lowest = rungs.first().copied().unwrap_or(prec);
+    let mut value = ln_ratio_direct(num, den, lowest, work)?;
+    for &rung in rungs.iter().skip(1) {
+        value = ln_correct(
+            &value,
+            rung,
+            |scale, work| scale.mul_ratio(num, den, work),
+            work,
+        )?;
+    }
+    // The precision the direct series returns, so that callers see one shape.
+    let inner = prec
+        .saturating_add(8)
+        .saturating_add(int::of_usize(prec).bit_length());
+    Ok(value.with_prec(inner, work)?)
+}
+
+/// One correction step of `ln`: from any `y` (the midpoint of `previous`, an
+/// exact dyadic number), `ln x = y + ln(w)` with `w = x·e^−y`, exactly; with
+/// `y` within `2^−q` of `ln x`, `|w − 1| < 2^(1−q)` and `ln w = 2·atanh((w −
+/// 1)/(w + 1))` needs about `p/(2q)` terms. `e^−y` is a ball from
+/// [`exp_ball`] (`E·2^k`); `times_x` multiplies a ball by `x` (an exact
+/// fraction or a ball), and the product is scaled by `2^k`, exactly upward
+/// or with at most two ulps downward. Every step is a ball operation, so the
+/// result contains `ln x` whatever `y` was; a `y` too far for `|z| <= 1/4` is
+/// `Imprecise`.
+fn ln_correct(
+    previous: &Ball,
+    prec: usize,
+    mut times_x: impl FnMut(&Ball, &mut Work) -> Result<Ball, RealError>,
+    work: &mut Work,
+) -> Step<Ball> {
+    let y = midpoint_at(previous, prec.saturating_add(8), work)?;
+    let (scale, k) = exp_ball(&y.neg(), work)?;
+    let product = times_x(&scale, work)?;
+    let shift = usize::try_from(k.unsigned_abs())
+        .map_err(|_| RealError::internal("an exp exponent beyond usize"))?;
+    let w = if k >= 0 {
+        product.scale_up(shift, work)?
+    } else {
+        product.scale_down(shift, work)?
+    };
+    let one = Ball::one(w.prec(), work)?;
+    let z = w.sub(&one, work)?.div(&w.add(&one, work)?, work)?;
+    let correction = atanh_series(&z, work)?.mul_int(&BigInt::from_u64(2), work)?;
+    Ok(y.with_prec(correction.prec(), work)?
+        .add(&correction, work)?)
+}
+
+/// [`ln_ratio`] by its direct series: the reduction to `[1/√2, √2]` and
+/// `atanh`, about `p/5` terms.
+fn ln_ratio_direct(num: &BigInt, den: &BigInt, prec: usize, work: &mut Work) -> Step<Ball> {
     if !num.is_positive() || !den.is_positive() {
         return Err(Fail::Error(RealError::internal(
             "ln of a fraction that is not positive",
@@ -224,6 +346,29 @@ pub fn ln_ball(x: &Ball, work: &mut Work) -> Step<Ball> {
         return Err(Fail::Imprecise);
     }
     let prec = x.prec();
+    if prec <= REFINE_ABOVE {
+        return ln_ball_direct(x, work);
+    }
+    let rungs = ladder(prec);
+    let lowest = rungs.first().copied().unwrap_or(prec);
+    let mut value = ln_ball_direct(&x.with_prec(lowest, work)?, work)?;
+    for &rung in rungs.iter().skip(1) {
+        value = ln_correct(
+            &value,
+            rung,
+            |scale, work| {
+                let at = scale.prec();
+                scale.mul(&x.with_prec(at, work)?, work)
+            },
+            work,
+        )?;
+    }
+    Ok(value.with_prec(prec, work)?)
+}
+
+/// [`ln_ball`] by its direct series.
+fn ln_ball_direct(x: &Ball, work: &mut Work) -> Step<Ball> {
+    let prec = x.prec();
     let mut k = int::i64_of(x.mid().bit_length())
         .saturating_sub(1)
         .saturating_sub(int::i64_of(prec));
@@ -253,6 +398,69 @@ pub fn ln_ball(x: &Ball, work: &mut Work) -> Step<Ball> {
 /// 1`), so the part after a term is at most the next term, which is at most
 /// that term, bounded by `mag_upper` of its ball.
 pub fn sin_cos_small(r: &Ball, cosine: bool, work: &mut Work) -> Step<Ball> {
+    if r.prec() <= TRIG_HALVE_ABOVE {
+        return sin_cos_series(r, cosine, work);
+    }
+    let (sin, cos) = sin_cos(r, work)?;
+    Ok(if cosine { cos } else { sin })
+}
+
+/// [`sin_cos`] returns its pair at the argument's precision.
+fn at_prec(pair: (Ball, Ball), prec: usize, work: &mut Work) -> Step<(Ball, Ball)> {
+    Ok((pair.0.with_prec(prec, work)?, pair.1.with_prec(prec, work)?))
+}
+
+/// The halvings of `sin_cos`'s argument: about `sqrt(p)/2`, which balances
+/// the series (about `p/(2h)` terms) against `h` doublings of two products
+/// (measured), and none at low precision.
+fn trig_halvings(prec: usize) -> usize {
+    if prec <= TRIG_HALVE_ABOVE {
+        return 0;
+    }
+    prec.isqrt() / 2
+}
+
+/// `sin(R)` and `cos(R)` for `|R| <= 1`.
+///
+/// `R' = R/2^h`; `sin R'` by its series (`|R'| <= 2^−h`, so each term gains
+/// `2h` bits) and `cos R' = sqrt(1 − sin² R')`, the positive root since
+/// `|R'| < π/2` (one square root, where a second series would cost as many
+/// products as the first); then `h` doublings, `sin 2a = 2·sin a·cos a`
+/// and `cos 2a = 1 − 2·sin² a`, both identities for every real `a`. All in
+/// balls, so the result contains the true pair. Each doubling multiplies the
+/// absolute radius by at most `2 + 4|sin a|` (the derivatives of the two
+/// formulas), and `Σ |sin a_i| <= 2|R|` over the doublings (the angles
+/// double up to `R`), so the radius grows by at most `2^h·e^(4|R|) <
+/// 2^(h+6)`: the series run at `p + h + 8` bits.
+pub fn sin_cos(r: &Ball, work: &mut Work) -> Step<(Ball, Ball)> {
+    if !at_most_pow2(r, 0, work)? {
+        return Err(Fail::Imprecise);
+    }
+    let halvings = trig_halvings(r.prec());
+    if halvings == 0 {
+        return Ok((
+            sin_cos_series(r, false, work)?,
+            sin_cos_series(r, true, work)?,
+        ));
+    }
+    let inner = r.prec().saturating_add(halvings).saturating_add(8);
+    let small = r.with_prec(inner, work)?.scale_down(halvings, work)?;
+    let mut sin = sin_cos_series(&small, false, work)?;
+    let one = Ball::one(sin.prec(), work)?;
+    let mut cos = one.sub(&sin.mul(&sin, work)?, work)?.sqrt(work)?;
+    let two = BigInt::from_u64(2);
+    for _ in 0..halvings {
+        let one = Ball::one(cos.prec(), work)?;
+        let doubled_sin = sin.mul(&cos, work)?.mul_int(&two, work)?;
+        let doubled_cos = one.sub(&sin.mul(&sin, work)?.mul_int(&two, work)?, work)?;
+        sin = doubled_sin;
+        cos = doubled_cos;
+    }
+    at_prec((sin, cos), r.prec(), work)
+}
+
+/// `sin(R)` or `cos(R)` for `|R| <= 1` by Taylor's series alone.
+fn sin_cos_series(r: &Ball, cosine: bool, work: &mut Work) -> Step<Ball> {
     if !at_most_pow2(r, 0, work)? {
         return Err(Fail::Imprecise);
     }
@@ -299,11 +507,9 @@ pub fn sin_cos_small(r: &Ball, cosine: bool, work: &mut Work) -> Step<Ball> {
 /// radius is therefore at most `ρ/8 + 5` ulps whatever the size of `x`: the
 /// absolute accuracy of the reduced argument does not degrade with `|x|`,
 /// and only its relative accuracy near a multiple of π/2 does, which Ziv's
-/// loop repairs by raising `p`. The price is π to `bits(x) + p` bits: up to
-/// [`consts::PI_STORED_PREC`] (17 904 bits: every argument of the size cap
-/// at its first attempts) from the stored limbs, beyond by Machin's series
-/// (about `bits/4.6` terms, charged to the work budget and kept in `Work`
-/// for the calculation).
+/// loop repairs by raising `p`. The price is π to `bits(x) + p` bits, at
+/// most `16 384 + 65 536 + 11`: within [`consts::PI_STORED_PREC`] (83 184
+/// bits), so it always comes from the stored limbs.
 pub fn reduce_half_pi(x: &Exact, prec: usize, work: &mut Work) -> Step<(Ball, u8)> {
     let num = x.numerator().abs();
     let small = int::compare(
@@ -352,15 +558,70 @@ pub fn reduce_half_pi(x: &Exact, prec: usize, work: &mut Work) -> Step<(Ball, u8
 /// 3. Times `2^3`, exactly.
 pub fn atan_small(y: &Ball, work: &mut Work) -> Step<Ball> {
     let prec = y.prec();
+    if prec <= REFINE_ABOVE {
+        return atan_direct(y, work);
+    }
+    let rungs = ladder(prec);
+    let lowest = rungs.first().copied().unwrap_or(prec);
+    let mut value = atan_direct(&y.with_prec(lowest, work)?, work)?;
+    for &rung in rungs.iter().skip(1) {
+        value = atan_correct(&value, &y.with_prec(rung, work)?, work)?;
+    }
+    Ok(value.with_prec(prec, work)?)
+}
+
+/// One correction step of `atan`: from any `θ` (the midpoint of `previous`,
+/// exact) with `|θ| <= 1`, `atan y = θ + atan(δ)`, `δ = (y·cos θ − sin θ) /
+/// (cos θ + y·sin θ)`. This is the addition formula of `tan` (`tan(θ + φ) =
+/// y` for `tan φ = (y − tan θ)/(1 + y·tan θ)`, multiplied through by `cos θ >
+/// 0`), and `θ + atan δ` is `atan y` itself, not another branch, as long as
+/// it stays in `(−π/2, π/2)`: `|θ| <= 1` and `|atan δ| <= |δ| <= 1/8` (checked
+/// by [`atan_series`]) keep it below 1.2. With `θ` within `2^−q` of `atan y`,
+/// `|δ| < 2^(1−q)` and the series needs about `p/(2q)` terms. The
+/// denominator is `cos θ·(1 + y·tan θ)`, about `cos θ·(1 + y²) > 0.38` when
+/// `θ` is near `atan y`; a ball of it that holds zero (a `θ` far off) is
+/// `Imprecise`, so nothing rests on that estimate.
+fn atan_correct(previous: &Ball, y: &Ball, work: &mut Work) -> Step<Ball> {
+    let prec = y.prec();
+    let theta = midpoint_at(previous, prec, work)?;
+    if !at_most_pow2(&theta, 0, work)? {
+        return Err(Fail::Imprecise);
+    }
+    let (sin, cos) = sin_cos(&theta, work)?;
+    let at = sin.prec().max(prec);
+    let (sin, cos, y) = (
+        sin.with_prec(at, work)?,
+        cos.with_prec(at, work)?,
+        y.with_prec(at, work)?,
+    );
+    let numerator = y.mul(&cos, work)?.sub(&sin, work)?;
+    let denominator = cos.add(&y.mul(&sin, work)?, work)?;
+    let delta = numerator.div(&denominator, work)?;
+    let correction = atan_series(&delta, work)?;
+    Ok(theta.with_prec(at, work)?.add(&correction, work)?)
+}
+
+/// [`atan_small`] by three halvings and the series.
+fn atan_direct(y: &Ball, work: &mut Work) -> Step<Ball> {
+    let prec = y.prec();
     let one = Ball::one(prec, work)?;
     let mut y = y.clone();
     for _ in 0..ATAN_HALVINGS {
         let root = one.add(&y.mul(&y, work)?, work)?.sqrt(work)?;
         y = y.div(&one.add(&root, work)?, work)?;
     }
-    if !at_most_pow2(&y, -3, work)? {
+    Ok(atan_series(&y, work)?.scale_up(ATAN_HALVINGS, work)?)
+}
+
+/// `atan y = Σ (−1)^i y^(2i+1)/(2i+1)` for `|y| <= 1/8` (checked):
+/// alternating, decreasing, so the rest after the power `P_i` is at most
+/// `|P_(i+1)|/(2i+3) <= |P_i|`.
+fn atan_series(y: &Ball, work: &mut Work) -> Step<Ball> {
+    let prec = y.prec();
+    if !at_most_pow2(y, -3, work)? {
         return Err(Fail::Imprecise);
     }
+    let y = y.clone();
     let y2 = y.mul(&y, work)?;
     let mut power = y.clone();
     let mut sum = y;
@@ -377,8 +638,7 @@ pub fn atan_small(y: &Ball, work: &mut Work) -> Step<Ball> {
             sum.add(&term, work)?
         };
         if is_small(&power) {
-            let sum = sum.widen(&power.mag_upper(work)?, work)?;
-            return Ok(sum.scale_up(ATAN_HALVINGS, work)?);
+            return Ok(sum.widen(&power.mag_upper(work)?, work)?);
         }
     }
     Err(not_converged())

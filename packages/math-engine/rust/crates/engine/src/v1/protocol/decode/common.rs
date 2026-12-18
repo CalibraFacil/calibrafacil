@@ -23,7 +23,7 @@ impl Budget {
             return Err(reader.error(
                 ErrorCode::CollectionTooLarge,
                 Params::new()
-                    .int("limit", MAX_TOTAL_OBSERVATIONS)
+                    .int("maximum", MAX_TOTAL_OBSERVATIONS)
                     .text("scope", "request"),
             ));
         }
@@ -136,7 +136,7 @@ pub(super) fn check_symbol(reader: &Reader<'_>, name: &str) -> Outcome<()> {
             ErrorCode::InvalidIdentifier,
             Params::new()
                 .text("reason", "too_long")
-                .int("limit", MAX_IDENTIFIER_BYTES),
+                .int("maximum", MAX_IDENTIFIER_BYTES),
         )),
         Some(reason) => Err(reader.error(
             ErrorCode::InvalidIdentifier,
@@ -196,9 +196,8 @@ pub(super) fn relationships(
                     match (items.next(), items.next()) {
                         (Some(first), Some(second)) => between = Some([first, second]),
                         _ => {
-                            return Err(
-                                reader.error(ErrorCode::TooFewItems, Params::new().int("min", 2))
-                            );
+                            return Err(reader
+                                .error(ErrorCode::TooFewItems, Params::new().int("minimum", 2)));
                         }
                     }
                 }

@@ -266,13 +266,25 @@ fn sqrt_squared_and_pow_half() {
 
 #[test]
 fn stored_constants_agree_with_their_series() {
+    // The first 4 096 bits in every run; all of them below, in release.
+    check_stored_constants(4096);
+}
+
+#[test]
+#[ignore = "every stored bit, 83 184 of each constant: about a second in release"]
+fn every_stored_bit_agrees_with_the_series() {
+    check_stored_constants(consts::STORED_PREC);
+}
+
+/// The stored limbs against the series at `prec` bits: the two balls
+/// overlap, and each is a few ulps wide, so the stored limbs are right to
+/// within those ulps.
+fn check_stored_constants(prec: usize) {
     let mut work = Work::new(u64::MAX);
-    let prec = consts::STORED_PREC;
-    let pi_prec = consts::PI_STORED_PREC;
     let pairs = [
         (
-            consts::pi(pi_prec, &mut work).unwrap(),
-            consts::pi_series(pi_prec.saturating_add(1), &mut work).unwrap(),
+            consts::pi(prec, &mut work).unwrap(),
+            consts::pi_series(prec.saturating_add(1), &mut work).unwrap(),
         ),
         (
             consts::ln2(prec, &mut work).unwrap(),
@@ -285,9 +297,6 @@ fn stored_constants_agree_with_their_series() {
     ];
     for (stored, series) in pairs {
         let series = series.with_prec(stored.prec(), &mut work).unwrap();
-        // The two balls overlap, and each is a few ulps wide: the stored
-        // limbs are right to within those ulps, all of them (17 904 bits of
-        // π, 2 152 of each logarithm).
         let gap = stored.mid().sub(series.mid()).abs();
         let reach = stored.rad().add(series.rad());
         assert!(gap.compare(&reach).is_le(), "{gap:?} > {reach:?}");

@@ -9,6 +9,28 @@
 //! while the list is built and is what lets a pass skip every node that does
 //! not depend on the two inputs it differentiates.
 //!
+//! ## Bounds
+//!
+//! [`Program::run_bounded`] runs the program at the estimates and gives every
+//! value reached a bound on its error (`bounded.rs`): an input starts with the
+//! bound its caller gives (half a unit in the last place: the estimate is the
+//! double nearest to a decimal); a literal of the formula with none when its
+//! decimal is exactly a double and half a unit otherwise; `pi()` half a unit;
+//! the four operations, the powers and the smooth functions by the rules of
+//! `bounded.rs`; `abs`, `min`, `max` move their result by no more than their
+//! arguments move; `floor`, `ceil`, `round` move by no more than they move
+//! between the ends of the argument's interval (they are monotone); `student_t_inverse_2t` within
+//! [`STUDENT_T_ACCURACY`] of `max(|t|, 1)` when its probability is known to
+//! within `2^-40` of itself and its degrees of freedom truncate to one integer
+//! over their interval, unknown otherwise (the quantile it runs on,
+//! `gum::statistics::student_t_quantile`, is within `1.2 * 10^-13` of
+//! `max(|t|, 1)` of the oracle's exact quantiles on every one of its 181
+//! cases at integer degrees of freedom, `tests.rs`; the bound has a margin of
+//! eight thousand over that and over the effect of a probability known to
+//! `2^-40` of itself away from the far tails). `x - x` of one input is exactly
+//! zero. An `if_zero` whose test is not
+//! known to be zero or not zero has an unknown result.
+//!
 //! `if_zero(test, then, else)` evaluates only the branch taken, as the Monte
 //! Carlo program does, with jumps: a `Slot` that holds the result, the test,
 //! a `Branch` past the then-block, a `Move` from each block into the slot. The
@@ -19,10 +41,12 @@
 
 use std::f64::consts::PI;
 
-use crate::v1::tree::{BinaryOp, FormulaTree, Function, NodeView};
+use crate::v1::tree::{BinaryOp, FormulaTree, Function, NodeView, Number};
 
+use super::bounded::{self, Bounded};
 use super::error::{Fail, SecondOrderError};
 use super::scalar::{self, FlatBinaryFn, FlatFn, SmoothFn};
+use crate::js;
 
 /// The most nodes a formula may have (the same ceiling as the Monte Carlo
 /// compiler's).
@@ -31,7 +55,8 @@ pub const MAX_NODES: usize = 100_000;
 /// One operation; its operands are positions of earlier operations.
 #[derive(Clone, Copy, Debug)]
 pub(super) enum Op {
-    Const(f64),
+    /// A constant and the bound on its error (zero when it is exact).
+    Const(f64, f64),
     Input(usize),
     Negate(usize),
     Add(usize, usize),
@@ -43,9 +68,20 @@ pub(super) enum Op {
     Flat(FlatFn, usize),
     FlatBinary(FlatBinaryFn, usize, usize),
     Slot,
-    Branch { test: usize, else_start: usize },
-    Move { destination: usize, source: usize },
-    Jump { target: usize },
+    /// Jumps to `else_start` unless `test` is zero; `slot` is the register
+    /// of the `if_zero` the branch decides.
+    Branch {
+        test: usize,
+        else_start: usize,
+        slot: usize,
+    },
+    Move {
+        destination: usize,
+        source: usize,
+    },
+    Jump {
+        target: usize,
+    },
 }
 
 const LOST: SecondOrderError = SecondOrderError::Internal {
@@ -240,7 +276,17 @@ impl Program {
                                     reason: "a number literal is not a finite number",
                                 });
                             }
-                            operands.push(builder.push(Op::Const(value), &[], None)?);
+                            let bound = match number {
+                                Number::Binary64(_) => 0.0,
+                                Number::Decimal(text) => {
+                                    if decimal_is(text, value) {
+                                        0.0
+                                    } else {
+                                        bounded::rounding(value)
+                                    }
+                                }
+                            };
+                            operands.push(builder.push(Op::Const(value, bound), &[], None)?);
                         }
                         NodeView::Variable(name) => {
                             let index = symbols
@@ -282,7 +328,11 @@ impl Program {
                             if !args.is_empty() {
                                 return Err(BAD_ARITY);
                             }
-                            operands.push(builder.push(Op::Const(PI), &[], None)?);
+                            operands.push(builder.push(
+                                Op::Const(PI, bounded::rounding(PI)),
+                                &[],
+                                None,
+                            )?);
                         }
                         NodeView::Call(function, args) => {
                             let arity_ok = match function {
@@ -332,6 +382,7 @@ impl Program {
                         Op::Branch {
                             test,
                             else_start: 0,
+                            slot,
                         },
                         &[test],
                         None,
@@ -414,14 +465,53 @@ impl Program {
     /// Runs the program at `inputs`, leaving the value of every operation it
     /// reached in `values`, and returns the value of the formula.
     pub(super) fn run(&self, inputs: &[f64], values: &mut Vec<f64>) -> Result<f64, Fail> {
+        self.execute(inputs, values, None)
+    }
+
+    /// As [`Program::run`], and also the bound on the error of every value it
+    /// reached in `bounds`, the inputs' bounds being `input_bounds` (see the
+    /// module documentation).
+    pub(super) fn run_bounded(
+        &self,
+        inputs: &[f64],
+        input_bounds: &[f64],
+        values: &mut Vec<f64>,
+        bounds: &mut Vec<f64>,
+    ) -> Result<f64, Fail> {
+        self.execute(inputs, values, Some((input_bounds, bounds)))
+    }
+
+    /// Whether `op` is `x - x` for one input `x`: its value is exactly zero
+    /// whatever the input's error (the analysis of a difference would add the
+    /// two errors as if they were independent).
+    pub(super) fn same_input(&self, op: Op) -> bool {
+        let Op::Subtract(a, b) = op else {
+            return false;
+        };
+        matches!(
+            (self.ops.get(a), self.ops.get(b)),
+            (Some(Op::Input(first)), Some(Op::Input(second))) if first == second
+        )
+    }
+
+    fn execute(
+        &self,
+        inputs: &[f64],
+        values: &mut Vec<f64>,
+        mut bounds: Option<(&[f64], &mut Vec<f64>)>,
+    ) -> Result<f64, Fail> {
         values.clear();
         values.resize(self.ops.len(), 0.0);
+        if let Some((_, bounds)) = bounds.as_mut() {
+            bounds.clear();
+            bounds.resize(self.ops.len(), 0.0);
+        }
         let mut counter = 0_usize;
         while let Some(op) = self.ops.get(counter).copied() {
             let at = counter;
             counter = counter.saturating_add(1);
             let value = match op {
-                Op::Const(value) => value,
+                Op::Const(value, _) => value,
                 Op::Input(index) => *inputs
                     .get(index)
                     .ok_or(Fail::Internal("input out of range"))?,
@@ -437,8 +527,24 @@ impl Program {
                     scalar::flat_binary(function, read(values, a)?, read(values, b)?)?
                 }
                 Op::Slot => continue,
-                Op::Branch { test, else_start } => {
-                    if read(values, test)? != 0.0 {
+                Op::Branch {
+                    test,
+                    else_start,
+                    slot,
+                } => {
+                    let tested = read(values, test)?;
+                    if let Some((_, bounds)) = bounds.as_mut() {
+                        let error = Bounded {
+                            value: tested,
+                            bound: read(bounds, test)?,
+                        }
+                        .safe_bound();
+                        let decided = (tested == 0.0 && error == 0.0) || tested.abs() > error;
+                        if !decided {
+                            write(bounds, slot, f64::INFINITY)?;
+                        }
+                    }
+                    if tested != 0.0 {
                         if else_start <= at {
                             return Err(Fail::Internal("a branch goes backwards"));
                         }
@@ -452,6 +558,15 @@ impl Program {
                 } => {
                     let moved = read(values, source)?;
                     write(values, destination, moved)?;
+                    if let Some((_, bounds)) = bounds.as_mut() {
+                        let held = read(bounds, destination)?;
+                        let carried = if held.is_infinite() {
+                            held
+                        } else {
+                            read(bounds, source)?
+                        };
+                        write(bounds, destination, carried)?;
+                    }
                     continue;
                 }
                 Op::Jump { target } => {
@@ -463,8 +578,215 @@ impl Program {
                 }
             };
             write(values, at, value)?;
+            if let Some((input_bounds, bounds)) = bounds.as_mut() {
+                let bound = if self.same_input(op) {
+                    0.0
+                } else {
+                    bound_of(op, value, values, input_bounds, bounds)?
+                };
+                write(bounds, at, bound)?;
+            }
         }
         read(values, self.root)
+    }
+}
+
+/// The bound on the error of the value `value` that `op` computed (see the
+/// module documentation); the bounds of its operands are in `bounds`.
+fn bound_of(
+    op: Op,
+    value: f64,
+    values: &[f64],
+    input_bounds: &[f64],
+    bounds: &[f64],
+) -> Result<f64, Fail> {
+    let operand = |at: usize| -> Result<Bounded, Fail> {
+        Ok(Bounded {
+            value: read(values, at)?,
+            bound: read(bounds, at)?,
+        })
+    };
+    Ok(match op {
+        Op::Const(_, bound) => bound,
+        Op::Input(index) => *input_bounds
+            .get(index)
+            .ok_or(Fail::Internal("input out of range"))?,
+        Op::Negate(a) => read(bounds, a)?,
+        Op::Add(a, b) => operand(a)?.plus(operand(b)?).bound,
+        Op::Subtract(a, b) => operand(a)?.minus(operand(b)?).bound,
+        Op::Multiply(a, b) => operand(a)?.times(operand(b)?).bound,
+        Op::Divide(a, b) => operand(a)?.over(operand(b)?).bound,
+        Op::Power(a, b) => bounded::power(value, operand(a)?, operand(b)?).bound,
+        Op::Smooth(function, a) => {
+            let argument = operand(a)?;
+            match function {
+                SmoothFn::Sqrt => argument.sqrt(),
+                SmoothFn::Sin => bounded::sin(argument),
+                SmoothFn::Cos => bounded::cos(argument),
+                SmoothFn::Tan => bounded::tan(argument),
+                SmoothFn::Asin => bounded::asin(argument),
+                SmoothFn::Acos => bounded::acos(argument),
+                SmoothFn::Atan => bounded::atan(argument),
+                SmoothFn::Log => bounded::log(argument),
+                SmoothFn::Log10 => bounded::log10(argument),
+                SmoothFn::Exp => bounded::exp(argument),
+            }
+            .bound
+        }
+        Op::Flat(function, a) => {
+            let argument = operand(a)?;
+            match function {
+                FlatFn::Abs | FlatFn::Pass => argument.bound,
+                FlatFn::Floor => bounded::step(value, argument, f64::floor).bound,
+                FlatFn::Ceil => bounded::step(value, argument, f64::ceil).bound,
+                FlatFn::Round => bounded::step(value, argument, js::math_round).bound,
+            }
+        }
+        Op::FlatBinary(function, a, b) => match function {
+            FlatBinaryFn::Min | FlatBinaryFn::Max => {
+                js::math_max(read(bounds, a)?, read(bounds, b)?)
+            }
+            FlatBinaryFn::StudentT => {
+                let probability = operand(a)?;
+                let degrees = operand(b)?;
+                let truncated =
+                    bounded::step(js::math_trunc(degrees.value), degrees, js::math_trunc);
+                let known =
+                    probability.safe_bound() <= STUDENT_T_ARGUMENT * probability.value.abs();
+                if known && truncated.bound == 0.0 {
+                    STUDENT_T_ACCURACY * js::math_max(value.abs(), 1.0)
+                } else {
+                    f64::INFINITY
+                }
+            }
+        },
+        Op::Slot | Op::Branch { .. } | Op::Move { .. } | Op::Jump { .. } => 0.0,
+    })
+}
+
+/// The bound, relative to `max(|t|, 1)`, on the error of the Student t
+/// quantile of `student_t_inverse_2t` (see the module documentation): `2^-30`.
+pub(super) const STUDENT_T_ACCURACY: f64 = 9.313_225_746_154_785e-10;
+
+/// How well, relative to itself, the probability of `student_t_inverse_2t`
+/// must be known for its result to have a bound: `2^-40`.
+const STUDENT_T_ARGUMENT: f64 = 9.094_947_017_729_282e-13;
+
+/// The mantissa and the exponent of a finite double, `value = m 2^e` with `m`
+/// odd (or zero).
+fn binary_parts(value: f64) -> (u64, i64) {
+    let bits = value.to_bits();
+    let field = (bits >> 52) & 0x7ff;
+    let fraction = bits & 0x000f_ffff_ffff_ffff;
+    let (mut mantissa, mut exponent) = if field == 0 {
+        (fraction, -1074_i64)
+    } else {
+        (
+            fraction | 0x0010_0000_0000_0000,
+            i64::try_from(field).unwrap_or(0).saturating_sub(1075),
+        )
+    };
+    while mantissa != 0 && mantissa % 2 == 0 {
+        mantissa /= 2;
+        exponent = exponent.saturating_add(1);
+    }
+    (mantissa, exponent)
+}
+
+/// `value * 2^shift` for a non-negative `shift`, or `None` past 128 bits.
+fn shifted(value: u128, shift: i64) -> Option<u128> {
+    let shift = u32::try_from(shift).ok()?;
+    if shift >= 128 || (value != 0 && value.leading_zeros() < shift) {
+        return None;
+    }
+    Some(value << shift)
+}
+
+/// Whether the decimal literal `text` is exactly the double `value` (its
+/// nearest double): `D 10^K = m 2^e` is decided in integers of 128 bits; a
+/// literal too long for them counts as not exact, which only makes its bound
+/// larger than it need be.
+fn decimal_is(text: &str, value: f64) -> bool {
+    let text = text.trim_start_matches('+');
+    let (text, negative) = match text.strip_prefix('-') {
+        Some(rest) => (rest, true),
+        None => (text, false),
+    };
+    let (mantissa_text, exponent_text) = match text.find(['e', 'E']) {
+        Some(at) => (
+            text.get(..at).unwrap_or(""),
+            text.get(at.saturating_add(1)..),
+        ),
+        None => (text, None),
+    };
+    let Ok(mut exponent) = exponent_text.map_or(Ok(0_i64), str::parse::<i64>) else {
+        return false;
+    };
+    let mut digits: u128 = 0;
+    let mut seen_point = false;
+    for character in mantissa_text.chars() {
+        match character {
+            '.' if !seen_point => seen_point = true,
+            '0'..='9' => {
+                let Some(digit) = character.to_digit(10) else {
+                    return false;
+                };
+                let Some(next) = digits
+                    .checked_mul(10)
+                    .and_then(|d| d.checked_add(u128::from(digit)))
+                else {
+                    return false;
+                };
+                digits = next;
+                if seen_point {
+                    exponent = exponent.saturating_sub(1);
+                }
+            }
+            _ => return false,
+        }
+    }
+    if digits == 0 {
+        return value == 0.0;
+    }
+    if value == 0.0 || (value < 0.0) != negative {
+        return false;
+    }
+    while digits.is_multiple_of(10) {
+        digits /= 10;
+        exponent = exponent.saturating_add(1);
+    }
+    let (mantissa, binary) = binary_parts(value.abs());
+    let mantissa = u128::from(mantissa);
+    // D 10^K = m 2^e, i.e. D 5^K 2^K = m 2^e. Bring the powers of five to the
+    // side where K's sign puts them, then compare the powers of two.
+    let (left, right, twos) = if exponent >= 0 {
+        let Ok(power) = u32::try_from(exponent) else {
+            return false;
+        };
+        let Some(fives) = 5_u128.checked_pow(power) else {
+            return false;
+        };
+        let Some(left) = digits.checked_mul(fives) else {
+            return false;
+        };
+        (left, mantissa, binary.saturating_sub(exponent))
+    } else {
+        let Ok(power) = u32::try_from(exponent.saturating_neg()) else {
+            return false;
+        };
+        let Some(fives) = 5_u128.checked_pow(power) else {
+            return false;
+        };
+        let Some(right) = mantissa.checked_mul(fives) else {
+            return false;
+        };
+        (digits, right, binary.saturating_sub(exponent))
+    };
+    // left = right 2^twos.
+    if twos >= 0 {
+        shifted(right, twos) == Some(left)
+    } else {
+        shifted(left, twos.saturating_neg()) == Some(right)
     }
 }
 

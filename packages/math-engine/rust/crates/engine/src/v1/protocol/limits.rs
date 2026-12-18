@@ -57,103 +57,25 @@ pub const MC_MIN_TRIALS: u64 = 1_000;
 pub const MC_MAX_TRIALS: u64 = 10_000_000;
 /// Significant digits of u(y) the adaptive procedure may ask for.
 pub const MC_MAX_SIGNIFICANT_DIGITS: u64 = 4;
+/// The decimal places of a probability a Monte Carlo run can hold: it keeps
+/// the probability as a ratio of 64-bit integers (PROTOCOL.md 4.4).
+pub const MC_MAX_DECIMAL_PLACES: u32 = 18;
+/// The smallest batch of the adaptive procedure (JCGM 101 7.9.4 b): the mc
+/// layer's `MIN_BATCH_TRIALS`, which a test of the calculation layer checks.
+pub const MC_MIN_BATCH_TRIALS: u64 = 10_000;
+/// The batches the adaptive procedure runs before its first test: the mc
+/// layer's `DEFAULT_MINIMUM_BATCHES`.
+pub const MC_MINIMUM_BATCHES: u64 = 10;
+/// The most work a Monte Carlo run may cost (SPEC.md section 7): the mc
+/// layer's `cost::WORK_LIMIT`, about half a second of one native core.
+pub const MC_WORK_LIMIT: u64 = 500_000_000;
 
-/// The formula limits of SPEC.md, section 3.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct FormulaLimits {
-    pub max_expression_length: usize,
-    pub max_ast_depth: usize,
-    pub max_ast_nodes: usize,
-    pub max_identifier_length: usize,
-    pub max_number_literal_length: usize,
-    pub max_significant_digits: usize,
-    pub max_exponent_magnitude: usize,
-}
-
-impl FormulaLimits {
-    /// What a request that names no limit gets (the defaults of 0.7.0).
-    pub const DEFAULT: FormulaLimits = FormulaLimits {
-        max_expression_length: 2000,
-        max_ast_depth: 256,
-        max_ast_nodes: 512,
-        max_identifier_length: 96,
-        max_number_literal_length: 128,
-        max_significant_digits: 128,
-        max_exponent_magnitude: 12,
-    };
-
-    /// The most a request may ask for. A limit above its ceiling is refused.
-    pub const CEILING: FormulaLimits = FormulaLimits {
-        max_expression_length: MAX_FORMULA_BYTES,
-        max_ast_depth: 512,
-        max_ast_nodes: 10_000,
-        max_identifier_length: MAX_IDENTIFIER_BYTES,
-        max_number_literal_length: MAX_NUMBER_TOKEN_BYTES,
-        max_significant_digits: 512,
-        max_exponent_magnitude: 4931,
-    };
-
-    /// The names of the limits in a request, in the order of the struct.
-    pub const FIELDS: [&'static str; 7] = [
-        "maxExpressionLength",
-        "maxAstDepth",
-        "maxAstNodes",
-        "maxIdentifierLength",
-        "maxNumberLiteralLength",
-        "maxSignificantDigits",
-        "maxExponentMagnitude",
-    ];
-
-    /// The smallest value of the limit at `index` (an exponent magnitude may be 0).
-    pub(super) const fn floor(index: usize) -> usize {
-        if index == 6 { 0 } else { 1 }
-    }
-
-    /// The limits as `(name, value)` in the order of [`Self::FIELDS`].
-    #[must_use]
-    pub fn entries(&self) -> [(&'static str, usize); 7] {
-        [
-            ("maxExpressionLength", self.max_expression_length),
-            ("maxAstDepth", self.max_ast_depth),
-            ("maxAstNodes", self.max_ast_nodes),
-            ("maxIdentifierLength", self.max_identifier_length),
-            ("maxNumberLiteralLength", self.max_number_literal_length),
-            ("maxSignificantDigits", self.max_significant_digits),
-            ("maxExponentMagnitude", self.max_exponent_magnitude),
-        ]
-    }
-
-    /// The limit at `index` of [`Self::FIELDS`], mutably.
-    pub(super) fn slot(&mut self, index: usize) -> Option<&mut usize> {
-        match index {
-            0 => Some(&mut self.max_expression_length),
-            1 => Some(&mut self.max_ast_depth),
-            2 => Some(&mut self.max_ast_nodes),
-            3 => Some(&mut self.max_identifier_length),
-            4 => Some(&mut self.max_number_literal_length),
-            5 => Some(&mut self.max_significant_digits),
-            6 => Some(&mut self.max_exponent_magnitude),
-            _ => None,
-        }
-    }
-
-    /// The ceiling of the limit at `index`.
-    pub(super) fn ceiling(index: usize) -> usize {
-        Self::CEILING
-            .entries()
-            .get(index)
-            .map_or(0, |(_, value)| *value)
-    }
-}
-
-impl Default for FormulaLimits {
-    fn default() -> FormulaLimits {
-        FormulaLimits::DEFAULT
-    }
-}
+/// The formula limits of SPEC.md, section 3 (PROTOCOL.md, section 9): one
+/// type with the formula layer, which parses under them.
+pub use crate::v1::tree::{FormulaLimits, Limit};
 
 /// Every boundary limit as `(name, value)`, for `info` and for `PROTOCOL.md`.
-pub const BOUNDARY_LIMITS: [(&str, usize); 20] = [
+pub const BOUNDARY_LIMITS: [(&str, usize); 21] = [
     ("requestBytes", MAX_REQUEST_BYTES),
     ("nestingDepth", MAX_NESTING_DEPTH),
     ("keyBytes", MAX_KEY_BYTES),
@@ -174,4 +96,5 @@ pub const BOUNDARY_LIMITS: [(&str, usize); 20] = [
     ("monteCarloMinTrials", 1_000),
     ("monteCarloMaxTrials", 10_000_000),
     ("monteCarloMaxSignificantDigits", 4),
+    ("monteCarloWork", 500_000_000),
 ];

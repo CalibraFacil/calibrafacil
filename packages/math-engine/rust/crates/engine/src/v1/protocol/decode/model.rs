@@ -4,7 +4,7 @@
 use crate::v1::protocol::decimal::Decimal;
 use crate::v1::protocol::error::{ErrorCode, Outcome, Params};
 use crate::v1::protocol::limits::{
-    FormulaLimits, MAX_FORMULA_BYTES, MAX_OBSERVATIONS, MAX_QUANTITIES, MAX_RELATIONSHIPS,
+    FormulaLimits, Limit, MAX_FORMULA_BYTES, MAX_OBSERVATIONS, MAX_QUANTITIES, MAX_RELATIONSHIPS,
     MAX_SHORT_TEXT_BYTES, MAX_TEXT_BYTES,
 };
 use crate::v1::protocol::reader::Reader;
@@ -82,7 +82,7 @@ pub(super) fn observation_series(
         reader.decimal()
     })?;
     if series.len() < 2 {
-        return Err(reader.error(ErrorCode::TooFewItems, Params::new().int("min", 2)));
+        return Err(reader.error(ErrorCode::TooFewItems, Params::new().int("minimum", 2)));
     }
     Ok(series)
 }
@@ -287,7 +287,9 @@ pub(super) fn model_input(reader: &mut Reader<'_>) -> Outcome<Request> {
                     quantity(reader, &mut budget)
                 })?;
                 if map.is_empty() {
-                    return Err(reader.error(ErrorCode::TooFewItems, Params::new().int("min", 1)));
+                    return Err(
+                        reader.error(ErrorCode::TooFewItems, Params::new().int("minimum", 1))
+                    );
                 }
                 quantities = Some(map);
             }
@@ -347,20 +349,13 @@ pub(super) fn model_input(reader: &mut Reader<'_>) -> Outcome<Request> {
 pub(super) fn formula_limits(reader: &mut Reader<'_>) -> Outcome<FormulaLimits> {
     let mut limits = FormulaLimits::DEFAULT;
     reader.object(&FormulaLimits::FIELDS, |reader, name| {
-        let Some(index) = FormulaLimits::FIELDS
-            .iter()
-            .position(|field| *field == name)
-        else {
+        let Some(limit) = Limit::from_name(name) else {
             return Err(reader.internal("decode.limits"));
         };
-        let floor = u64::try_from(FormulaLimits::floor(index)).unwrap_or(0);
-        let ceiling = u64::try_from(FormulaLimits::ceiling(index)).unwrap_or(0);
-        let value = reader.integer(floor, ceiling)?;
-        match (limits.slot(index), usize::try_from(value)) {
-            (Some(slot), Ok(value)) => *slot = value,
-            _ => return Err(reader.internal("decode.limits")),
-        }
-        Ok(())
+        let value = reader.integer(u64::from(limit.minimum()), u64::from(limit.ceiling()))?;
+        limits
+            .set(limit, value)
+            .map_err(|_| reader.internal("decode.limits"))
     })?;
     Ok(limits)
 }

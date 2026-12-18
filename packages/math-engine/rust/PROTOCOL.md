@@ -7,10 +7,11 @@ What a request and a response look like, which errors and diagnostics exist, how
 - **One request, one response, both JSON text** (RFC 8259, UTF-8). A request is read in one pass into typed data; there is no generic tree and no recursion on the depth of the input.
 - **A number is a decimal.** Wherever a number is expected, a request carries a JSON number or a JSON string of decimal text, and nothing else. The text is the number grammar of RFC 8259, section 6, for both: an optional `-`, digits with no leading zero, an optional fraction, an optional exponent. `+5`, `.5`, `5.`, `01`, `NaN`, `Infinity`, `1,5` and ` 1` are not numbers. A number is **never converted to a float**: it is read as the digits written (`0.1` is one tenth) and kept as `±digits × 10^exponent` with the digits stripped of leading and trailing zeros, together with whether it came as a number or as text. **Every number accepted is an exact value of the engine** (SPEC 10: numerator and denominator below 2^16384): its leading digit is at most 10^4931 and its last non-zero digit at least 10^−4932, so `9.99e4931` and `1e-4932` are accepted and `1e4932`, `1e-4933` and `1.5e-4932` are not (`ERR_INVALID_NUMBER`, reason `exponent`). The bound on the small side is the last digit, not the leading one: 501 digits written `7.77…7e-4432` end at 10^−4932 and are accepted, `7.77…7e-4433` are not. Reading a number therefore never fails later for its size; a value computed from numbers (the half-width of two limits, a formula's result) can.
 - **One text rule for every number** (SPEC 2.3): `c × 10^e` with `c` an integer not divisible by ten, by the General Decimal Arithmetic to-scientific-string, except that an integer of at most 34 digits is written in full (`20`, `100`, not `2E+1`); zero is `0`. Results use it after RN34, the canonical form of an input in a fingerprint without the rounding.
-- **No response holds a JSON number the engine computed.** Every value, every count, every parameter is a string. The only JSON number a response can contain is a metadata number echoed as its token came (section 4.1); it is in no fingerprint.
+- **No response holds a JSON number the engine computed.** Every value, every count, every parameter is a string. The only JSON number a response can contain is a metadata number echoed as its token came (section 4.1); it is in no fingerprint. **Every number of a response, every count, every seed and every numeric parameter of an error or a diagnostic is canonical text by SPEC 2.3** (the rule above; a computed value after its rounding), so equal numbers are equal strings.
 - **Infinite degrees of freedom** are the text `Infinity`, in a request (`"degreesOfFreedom": "Infinity"`, besides a positive number) and in a response. Leaving `degreesOfFreedom` out means the source's default: `n − 1` for Type A, infinite for every other source (the engine resolves it, so that `Infinity` and an absent member are one input). `null` in a response is a quantity that does not exist (the share of a zero variance).
 - **A path** names a field of the request: `input.quantities.r.uncertainty.halfWidth`, `input.relationships[2].between[1]`, `input.steps[3].formula`, `options.formulaLimits.maxAstNodes`. A name that is not `[A-Za-z_][A-Za-z0-9_]*` is written `input.metadata["a.b"]`. The path of an error about the request as a whole (its size) is the empty string.
-- **Defaults are resolved when the request is read.** A request that spells a default out is the same request, with the same fingerprint, as one that leaves it out.
+- **Defaults are resolved when the request is read.** A request that spells a default out is the same request, with the same fingerprint, as one that leaves it out. One default is not resolved by the reader: the cap on trials of an adaptive Monte Carlo run that states none is the model's own (4.4), which only the compiled model determines; it stays absent in the request and in the input fingerprint, which holds the model that determines it, and the response states it (`trialCap`).
+- **Transport.** The module (`crates/module`) reads requests from standard input, **one request per line** (lines end with `\n`; a last line without it is a request too), and writes **one response line per request, in the order of the requests**: line n of the output answers line n of the input. A request holds no raw line feed: JSON never needs one (a line feed inside a string is the escape `\n`, and whitespace between tokens can be a space). An **empty line** is a request like any other and is answered `ERR_JSON_SYNTAX` (`reason` `unexpected_end`, `offset` `0`, path empty); nothing is skipped, so n lines get n answers. A line longer than `requestBytes` (section 10, the line without its `\n`) is not read beyond that limit and not parsed: it is answered `ERR_REQUEST_TOO_LARGE` (path empty, `maximum` the limit), and the next line is answered normally. An empty input has no lines and gets no output.
 - **No nulls, no aliases.** `null` is a value only in metadata. A field has one name; the names of 0.7.0 that were synonyms (`value` for `estimate`, `coefficient` and `correlation`, `symbols` for the pair) are unknown fields.
 
 ## 2. Reading a request
@@ -31,7 +32,7 @@ Validation reports **one** error, the first in document order. Precisely:
    - a symbol of a relationship that names no quantity (`ERR_UNKNOWN_SYMBOL`): found at the end of `input`, because `quantities` may come after `relationships`;
    - the `estimate` of a quantity whose source is not Type A.
    Several absences in one object are reported in the order of the schema (the order of the tables below); a missing member comes before a missing alternative (`coverageProbability` or `coverageFactor`), which comes before a cross-reference.
-4. Two members of which only one may be given (`ERR_EXCLUSIVE_FIELDS`) are an error at the **second** of them, in document order.
+4. Two members of which only one may be given (`ERR_EXCLUSIVE_FIELDS`) are an error at the **second** of them, in document order; except the two coverage probabilities of a model and of its Monte Carlo run (4.4), members of two different top-level members, which are always at `options.monteCarlo.coverageProbability`, found where the request ends.
 5. A relationship entry is checked when it ends, in this order: absent members, the pair is two different symbols, a correlation is within [-1, 1], the pair is new.
 6. The members of an object that has a tag (`op` of the request, `kind` of an uncertainty source, of a relationship, of a Monte Carlo run) are read in one pass whatever the position of the tag: the tag is found first, by reading past the members before it (checked for syntax and limits), and the object is then read again from its start, member by member, in document order. **If the tag is missing or unknown, the members of that object are not examined**; the error is the tag's. A tag that is not a string is `ERR_WRONG_TYPE` at the tag.
 7. **A worksheet's names are one namespace** (`formula.evaluateSteps`, 4.3.1): the names of `values` and the `name` of every step. A name that repeats one met before it in document order is `ERR_DUPLICATE_ITEM` **at the token of the second name**, found when that name is read: at `input.steps[i].name` when `values` comes first or when it repeats an earlier step, at `input.values.x` when `steps` comes first and a value repeats a step. It ranks there, before anything later in the request, and after a name that is not a symbol (`ERR_INVALID_IDENTIFIER` at the same token comes first) and, for a value, after the repeated key and the collection limit of `values` itself. An empty `steps` is `ERR_TOO_FEW_ITEMS` at `input.steps`, where the array ends; a step without `name` or `formula` is `ERR_MISSING_FIELD` where the step ends, `name` before `formula`.
@@ -67,7 +68,7 @@ The reader looks at every byte of a request at most three times (the request; th
 | `statistics.normalQuantile` | no | 4.7 |
 | `statistics.welchSatterthwaite` | no | 4.7 |
 
-The `message` of an error is English rendered from `code` and `params` by one function; it is not part of anything that is hashed. A success carries, beside the result of the operation: `diagnostics`, `inputFingerprint`, `resultFingerprint` and `build: { "engineVersion": … }` (section 8). `info` has neither fingerprint.
+The `message` of an error is English rendered from `code` and `params` by one function; it is not part of anything that is hashed. The `result` of a success holds, besides the members of section 5, `diagnostics`, `inputFingerprint`, `resultFingerprint` and `build` (`{ "engineVersion": … }`, section 8); `info`'s holds none of them. A host that knows the SHA-256 of the module it loaded records it as `build.moduleSha256` beside `build.engineVersion` (the module cannot hold its own digest, section 8.2).
 
 ## 4. Schemas of the requests
 
@@ -122,8 +123,8 @@ What the calculation does (the request layer documents it; the calculation layer
 
 - **The steps run in order.** A step's formula may name the values and the steps before it that succeeded; it sees each by its exact value (a step's value is the exact or RN34 value its evaluation produced, not its text).
 - **The values are a context, not the arguments of one formula**: unlike `formula.evaluate`, a value that no step uses is not an error, and a step need not use any value.
-- **A step fails on its own**, with any calculation code of section 6, and the later steps still run. A formula that does not parse, or breaks a formula limit, fails its step (`ERR_FORMULA_SYNTAX`, `ERR_FORMULA_LIMIT`, `ERR_UNKNOWN_FUNCTION`, `ERR_WRONG_ARITY`), as does a value the step cannot compute (`ERR_DOMAIN`, `ERR_DIVISION_BY_ZERO`, `ERR_RESULT_RANGE`, `ERR_ROUNDING_UNDECIDED`). A name that is neither a value nor an earlier step (a later step's name included) is `ERR_UNKNOWN_IDENTIFIER`.
-- **A step that names an earlier step that failed** fails with `ERR_DEPENDENCY_FAILED`, `step` = the failed name (the first such name in the formula's text), without being evaluated. Its formula is read first: a formula that is not read fails with its own code, whatever names it holds. A step that does not name a failed step is unaffected by it.
+- **A step fails on its own**, with any calculation code of section 6, and the later steps still run. A formula that does not parse, or breaks a formula limit, fails its step (`ERR_FORMULA_SYNTAX`, `ERR_FORMULA_LIMIT`, `ERR_UNKNOWN_FUNCTION`, `ERR_WRONG_ARITY`), as does a value the step cannot compute (`ERR_DOMAIN`, `ERR_DIVISION_BY_ZERO`, `ERR_RESULT_RANGE`, `ERR_ROUNDING_UNDECIDED`). A name that is neither a value nor an earlier step (a later step's name included) is `ERR_UNKNOWN_IDENTIFIER`; among several, the first in UTF-16 order of the names.
+- **A step that names an earlier step that failed** fails with `ERR_DEPENDENCY_FAILED`, `step` = the failed name (among several, the first in UTF-16 order of the names), without being evaluated. Its formula is read first: a formula that is not read fails with its own code, whatever names it holds. A name that is not there comes before a failed one: a step that holds both is `ERR_UNKNOWN_IDENTIFIER` (a missing name is a mistake of the worksheet whatever the values; a failed dependency is a consequence). A step that does not name a failed step is unaffected by it.
 - **The work budget is one for the request** (SPEC 10): the step during which it is spent, and every step after it, fail with `ERR_WORK_EXCEEDED`.
 - The error of a step has the path `input.steps[i].formula`.
 - `ERR_INTERNAL` is never the outcome of one step: it fails the whole request.
@@ -149,15 +150,30 @@ A **relationship** entry:
 | `between` | array of two symbols | yes | two different quantities; the pair is new (`(a, b)` is `(b, a)`); both must be quantities |
 | `value` | decimal | yes | a correlation is within [-1, 1]; a covariance is any decimal |
 
-`options.monteCarlo` is tagged by `kind`:
+`options.monteCarlo` is tagged by `kind` (the rules of the run below the table):
 
 | `kind` | Field | Type | Required | Rule |
 | --- | --- | --- | --- | --- |
 | `fixed` | `trials` | integer | yes | 1 000 to 10 000 000 |
 | `fixed` | `seed` | integer | no | 0 to 2^64 − 1; absent: derived from the input fingerprint (SPEC section 7) |
 | `adaptive` | `significantDigits` | integer | yes | 1 to 4 |
-| `adaptive` | `maxTrials` | integer | no | 1 000 to 10 000 000; default 10 000 000 |
+| `adaptive` | `maxTrials` | integer | no | 1 000 to 10 000 000; absent: the model's own cap, min(10 000 000, the trials `monteCarloWork` allows this model) |
 | `adaptive` | `seed` | integer | no | as above |
+| either | `coverageProbability` | decimal | when the model states `coverageFactor` | strictly between 0 and 1, at most 18 decimal places; the probability of the run's intervals and of its validation; refused when the model states `coverageProbability` |
+
+The rules of a run that relate its options to the model need no calculation, so they are the reader's. Each is found where the request object ends and ranks there (2.2, rule 3), in this order:
+
+1. **The probability of the run** (SPEC 7): a model that fixes its coverage factor states none, so the run needs its own: without it, `ERR_MISSING_FIELD` at `options.monteCarlo.coverageProbability`. A model that states `coverageProbability` may not be given a second: `ERR_EXCLUSIVE_FIELDS` at `options.monteCarlo.coverageProbability` whatever the order of `input` and `options` (a relation between two top-level members, found where the request ends: 2.2, rule 4), `fields` = `["input.coverageProbability", "options.monteCarlo.coverageProbability"]`.
+2. **A probability the run can hold**: the run keeps it as a ratio of 64-bit integers, so it takes a probability of **at most 18 decimal places**. More is `ERR_INVALID_PROBABILITY` with `reason: "precision"` at the probability's field: at `options.monteCarlo.coverageProbability` where that token is read (a fault of the token alone), at `input.coverageProbability` here, and only when a run is asked for.
+3. **Trials**: a fixed run needs at least the trials for which the coverage interval exists, M > 1/(2(1 − p)) (JCGM 101 7.7.2: q + 1 ≤ M with q = ⌊pM + ½⌋), and at least 1 000; an adaptive run's cap (given or the default) leaves room for its first ten batches of max(⌈100/(1 − p)⌉, 10 000) trials (7.9.4). Fewer is `ERR_OUT_OF_RANGE` at `options.monteCarlo.trials` (`maxTrials`), `minimum` the trials needed, `maximum` 10 000 000 (`minimum` above `maximum` says that no run at this probability is possible).
+
+**The work of a run** is the calculation's (SPEC 7, 10): a run costs its trials times the work of one trial, the weighted instructions of the compiled model and the deviates of its inputs (`mc::cost`: units of one arithmetic instruction, about 3 ns natively). A fixed run whose trials, or an adaptive run whose cap, cost more than `monteCarloWork` (section 10) is refused before the first draw: `ERR_WORK_EXCEEDED` at `options.monteCarlo`, `maximumTrials` the most trials this model may have. An adaptive run that states no cap has the model's own: as many trials as the limit allows, at most 10 000 000 (one normal input and `a + 1` cost 56 units a trial, so 8 928 571); the result states it as `trialCap`. A stated cap the limit cannot afford is refused as above, never lowered; a model so dear that its own cap cannot hold the first ten batches is `ERR_WORK_EXCEEDED` too.
+
+**The model sampled** is the formula, plus c·(X − x) for each quantity the formula does not use (its explicit sensitivity c, SPEC 7); an explicit coefficient on a quantity the formula does use is not applied.
+
+**The validation** of JCGM 101 clause 8 compares y ± U (U with the model's k, fixed or not) and, when the second-order assessment gave u₂, y₂ ± k·u₂, with the probabilistically symmetric coverage interval at the run's probability, δ of 7.9.2 being formed from u(y) at the adaptive run's `significantDigits`, or at two digits in a fixed run.
+
+**The seed** given, or derived: the first 64 bits of the input fingerprint (8.1), that is its first sixteen hexadecimal digits read as a big-endian unsigned integer. The fingerprint holds every number of the model and the options of the run without a seed, so a request gives the same run wherever it is sent, and the response's `seed` reproduces it. Every input is drawn from the stream of its position in budget order, the quantities joined by a non-zero covariance being one multivariate Gaussian input at the position of the first of them; a quantity the formula does not use draws for its linear term. A trial where the model is undefined is left out and counted (`DIAG_MONTE_CARLO_UNDEFINED_DRAWS`).
 
 ### 4.5 An uncertainty source (`uncertainty` of a quantity; the whole `input` of `uncertainty.typeB`)
 
@@ -226,7 +242,7 @@ Every value is a string produced by the number layer (RN34 text, SPEC section 2.
 | `op` | Members of `result` |
 | --- | --- |
 | `info` | `contractVersion`, `engineVersion`, `operations` (all twelve), `limits` (section 10, every value decimal text), `formulaLimits` (`default`, `ceiling`) |
-| `formula.check` | `variables` (sorted), `nodeCount`, `depth`, `normalForm` (string, 8.1), `tree` (below) |
+| `formula.check` | `variables` (in UTF-16 order), `nodeCount`, `depth`, `normalForm` (string, 8.1), `tree` (below) |
 | `formula.evaluate` | `value` |
 | `formula.evaluateSteps` | `steps`: one entry per step, in the order of the request (below) |
 | `model.evaluate` | `value`, `combinedVariance` (u_c², exact, written by the text rule), `combinedStandardUncertainty`, `effectiveDegreesOfFreedom` (`Infinity` when infinite), `coverageFactor`, `coverageProbability` (absent when the model fixes k), `expandedUncertainty`, `budget`, `secondOrder` (absent when not made), `monteCarlo` (absent when not asked) |
@@ -253,90 +269,167 @@ A **step** of `formula.evaluateSteps` is `{ "name", "value" }` when it succeeded
 
 A **budget** entry (one per quantity, in the UTF-16 order of the symbols): `symbol`, `kind`, `estimate`, `variance`, `standardUncertainty`, `degreesOfFreedom` (`Infinity` when infinite), `sensitivity`, `contribution`, `share` (`null` when the combined variance is zero), then the metadata of the quantity as the request gave it (`unit`, `source`, `certificateId`, `calibrationDate`, `notes`, `metadata`, each when given).
 
-`secondOrder` (SPEC section 6): `estimateShift`, `variance`, `standardUncertainty` (`null` when the variance is negative), `relativeIncrease` (`null` when u_c is zero or the variance is negative); absent when a relationship is declared. `monteCarlo` (SPEC section 7): `trials`, `stabilized` (adaptive only), `seed` (the one used), `mean` and `standardDeviation` (absent where they do not exist: a t input with 2 degrees of freedom or fewer), `median`, `symmetricInterval` and `shortestInterval` (`low`, `high`), `skewness` (absent where it does not exist: a t input with 3 degrees of freedom or fewer) and `excessKurtosis` (absent at 4 or fewer), `againstGum` and `againstSecondOrder` (`dLow`, `dHigh`, `delta`, `validated`).
+`secondOrder` (SPEC section 6): `estimateShift`, `variance`, `standardUncertainty` (`null` when the variance is negative), `relativeIncrease` (`null` when u_c is zero or the variance is negative); absent when a relationship is declared or when `options.secondOrder` is false, and absent with `DIAG_SECOND_ORDER_UNAVAILABLE` when it cannot be made. `variance` is the GUM result's u_c² (exact, read as the nearest binary64 number) plus the second-order terms, which alone are evaluated in binary64, so that a model whose first-order part cancels in binary64 keeps the certificate's u_c², and `relativeIncrease` is `null` exactly when that u_c² is zero. The inputs are the estimates and standard uncertainties read as the nearest binary64 numbers. **No figure is written finer than it is known** (SPEC 6). Each of the four figures is computed together with a bound on its error, by a running error analysis through the run at the estimates, the Taylor passes and the sums: the error bounded is the distance to the exact figure at the exact estimates, standard uncertainties, literals and kurtoses, with the exact u_c² of the GUM result, so the rounding of each of those to binary64 (half a unit in its last place) is part of it; every elementary function of the engine is taken as accurate to four units in its last place (its tests hold it to 1.5, 2.5 for `log10`, against mpmath), and `student_t_inverse_2t` to 2⁻³⁰ of max(|t|, 1) (its quantile is within 1.2·10⁻¹³ of the oracle's exact one). A figure is written to at most 6 significant digits, half to even on its exact binary value, and **no finer than the power of ten at or above its bound**; a figure no larger than its bound is `0`; a figure whose bound is zero (computed exactly) is written to 6 significant digits. So an estimate that binary64 cannot hold to the digits that matter (a periodic function of an argument near 10^12 or above) has a bound as wide as that, and its figures are written coarsely or not at all (section 7). `DIAG_SECOND_ORDER_SIGNIFICANT` is decided on the ratio before this rounding (its parameter is the written figure). `monteCarlo` (SPEC section 7): `trials`, `stabilized` (adaptive only), `trialCap` (adaptive only: the cap on trials that held, stated or the model's own, 4.4), `seed` (the one used), `mean` and `standardDeviation` (absent where they do not exist: a t input with 2 degrees of freedom or fewer), `median`, `symmetricInterval` and `shortestInterval` (`low`, `high`), `skewness` (absent where it does not exist: a t input with 3 degrees of freedom or fewer) and `excessKurtosis` (absent at 4 or fewer), `againstGum` and `againstSecondOrder` (`dLow`, `dHigh`, `delta`, `validated`): the validation of JCGM 101 clause 8 of the GUM interval y ± U, and of the second-order one y₂ ± k·u₂, against the probabilistically symmetric coverage interval (4.4), with δ of 7.9.2 for u(y) at the run's `significantDigits` (2 for a fixed number of trials); each is absent where δ does not exist (u(y) is zero, or does not exist), and `againstSecondOrder` also where the second-order assessment was not made or u₂ does not exist.
 
 ## 6. Error codes
 
-One enum, `ErrorCode`, 49 codes. **Request** codes are raised by the request layer, always at a path of the request. **Calculation** codes are raised by the formula, number, model, statistics and Monte Carlo layers through the same `ProtocolError` (a code, the path of the field the error is about, parameters), so that every refusal of the engine has one shape; in a worksheet they are also the outcome of one step (4.3.1). Parameters are strings, lists of strings or booleans; whole numbers are decimal text.
+One enum, `ErrorCode`, 49 codes. **Request** codes are raised by the request layer, always at a path of the request. **Calculation** codes are raised by the formula, number, model, statistics and Monte Carlo layers through the same `ProtocolError` (a code, the path of the field the error is about, parameters), so that every refusal of the engine has one shape; in a worksheet they are also the outcome of one step (4.3.1). Each parameter is written `name` (kind), the kind being **decimal** (canonical decimal text, section 1), **text**, **list of text**, **boolean** or **one of** a closed list of texts, with when it is absent; a parameter whose absence is not stated is always present. A name has one meaning in every code: `maximum` and `minimum` are the greatest and least values allowed (a count of bytes, of entries or of arguments; a bound on an integer), `limit` is the name of a formula limit (section 9).
 
 | Code | Layer | When | Parameters |
 | --- | --- | --- | --- |
-| `ERR_REQUEST_TOO_LARGE` | request | the request is longer than `requestBytes`; the path is empty | `limit` |
-| `ERR_JSON_SYNTAX` | request | the text is not JSON | `offset` (byte), `reason`: `unexpected_end`, `unexpected_character`, `expected_key`, `expected_colon`, `expected_comma_or_brace`, `expected_comma_or_bracket`, `expected_comma_or_close`, `unterminated_string`, `control_character`, `invalid_escape`, `invalid_literal`, `invalid_number` |
-| `ERR_INVALID_UTF8` | request | a string holds bytes that are not UTF-8 | `offset` |
-| `ERR_LONE_SURROGATE` | request | a `\uD800`–`\uDFFF` escape without its partner | `offset` |
-| `ERR_TRAILING_DATA` | request | data follows the JSON value | `offset` |
-| `ERR_NESTING_TOO_DEEP` | request | arrays and objects nest deeper than `nestingDepth` | `limit` |
-| `ERR_DUPLICATE_KEY` | request | a name occurs twice in one object | `key` |
-| `ERR_STRING_TOO_LONG` | request | a string is longer than its limit | `limit` |
-| `ERR_KEY_TOO_LONG` | request | a member name is longer than `keyBytes` | `limit` |
-| `ERR_WRONG_TYPE` | request | a value of another JSON type than the schema's | `expected` (`object`, `array`, `string`, `boolean`, `decimal`, `metadata value`), `found` (`object`, `array`, `string`, `number`, `boolean`, `null`) |
-| `ERR_UNKNOWN_FIELD` | request | a member the schema does not name at this place | `field` |
-| `ERR_MISSING_FIELD` | request | a required member is absent; the path is the member | `field` |
-| `ERR_MISSING_ONE_OF` | request | none of the alternatives is given: `halfWidth` or `limits` of a bound; `coverageProbability` or `coverageFactor` of a model | `fields` |
-| `ERR_EXCLUSIVE_FIELDS` | request | two members of which one may be given | `fields` |
-| `ERR_UNKNOWN_OPERATION` | request | `op` names no operation | `value`, `allowed` |
-| `ERR_UNKNOWN_VARIANT` | request | a `kind` that is not one of the variants | `value`, `allowed` |
-| `ERR_INVALID_NUMBER` | request | a string that is not decimal text, a number token or text longer than `numberTokenBytes`, or a number that is not an exact value of the engine: its leading digit above 10^4931 or its last non-zero digit below 10^−4932 (section 1) | `reason`: `syntax`, `too_long`, `exponent`; `limit` for the last two: for `exponent`, `4931` (the leading digit) or `-4932` (the last digit) |
+| `ERR_REQUEST_TOO_LARGE` | request | the request is longer than `requestBytes`; the path is empty | `maximum` (decimal: `requestBytes`) |
+| `ERR_JSON_SYNTAX` | request | the text is not JSON | `offset` (decimal: a byte offset), `reason` (one of the reasons below) |
+| `ERR_INVALID_UTF8` | request | a string holds bytes that are not UTF-8 | `offset` (decimal) |
+| `ERR_LONE_SURROGATE` | request | a `\uD800`–`\uDFFF` escape without its partner | `offset` (decimal) |
+| `ERR_TRAILING_DATA` | request | data follows the JSON value | `offset` (decimal) |
+| `ERR_NESTING_TOO_DEEP` | request | arrays and objects nest deeper than `nestingDepth` | `maximum` (decimal: `nestingDepth`) |
+| `ERR_DUPLICATE_KEY` | request | a name occurs twice in one object | `key` (text) |
+| `ERR_STRING_TOO_LONG` | request | a string is longer than its limit | `maximum` (decimal: the string's limit in bytes) |
+| `ERR_KEY_TOO_LONG` | request | a member name is longer than `keyBytes` | `maximum` (decimal: `keyBytes`) |
+| `ERR_WRONG_TYPE` | request | a value of another JSON type than the schema's | `expected` (one of `object`, `array`, `string`, `boolean`, `decimal`, `metadata value`), `found` (one of `object`, `array`, `string`, `number`, `boolean`, `null`) |
+| `ERR_UNKNOWN_FIELD` | request | a member the schema does not name at this place | `field` (text) |
+| `ERR_MISSING_FIELD` | request | a required member is absent; the path is the member | `field` (text) |
+| `ERR_MISSING_ONE_OF` | request | none of the alternatives is given: `halfWidth` or `limits` of a bound; `coverageProbability` or `coverageFactor` of a model | `fields` (list of text) |
+| `ERR_EXCLUSIVE_FIELDS` | request | two members of which one may be given | `fields` (list of text) |
+| `ERR_UNKNOWN_OPERATION` | request | `op` names no operation | `value` (text), `allowed` (list of text) |
+| `ERR_UNKNOWN_VARIANT` | request | a `kind` that is not one of the variants | `value` (text), `allowed` (list of text) |
+| `ERR_INVALID_NUMBER` | request | a string that is not decimal text, a number token or text longer than `numberTokenBytes`, or a number that is not an exact value of the engine: its leading digit above 10^4931 or its last non-zero digit below 10^−4932 (section 1) | `reason` (one of `syntax`, `too_long`, `exponent`), `maximum` (decimal: `numberTokenBytes` for `too_long`, `4931` for an `exponent` of the leading digit; absent otherwise), `minimum` (decimal: `-4932` for an `exponent` of the last digit; absent otherwise) |
 | `ERR_NOT_AN_INTEGER` | request | a whole number was expected | none |
-| `ERR_OUT_OF_RANGE` | request | an integer outside its range (a limit above its ceiling, trials, seed, significant digits) | `min`, `max` |
-| `ERR_COLLECTION_TOO_LARGE` | request | an array or object has more entries than its limit, or the request more observations than `totalObservations`; the path is the first excess entry | `limit`, `scope`: `array`, `object`, `request` |
-| `ERR_TOO_FEW_ITEMS` | request | fewer items than needed (two observations, one quantity, one term, one step, two symbols) | `min` |
-| `ERR_INVALID_IDENTIFIER` | request | a symbol that is not `[A-Za-z_][A-Za-z0-9_]*` of at most `identifierBytes` | `reason`: `empty`, `too_long`, `first_character`, `character`; `limit` for `too_long` |
-| `ERR_DUPLICATE_ITEM` | request | a name listed twice in `variables`; in a worksheet, a step name that is a value's name or an earlier step's, at the second of the two names (2.2, rule 7) | `item` |
-| `ERR_INVALID_PROBABILITY` | request | a probability not strictly between 0 and 1 | none |
+| `ERR_OUT_OF_RANGE` | request | an integer outside its range (a limit above its ceiling, trials, seed, significant digits) | `minimum` (decimal), `maximum` (decimal) |
+| `ERR_COLLECTION_TOO_LARGE` | request | an array or object has more entries than its limit, or the request more observations than `totalObservations`; the path is the first excess entry | `maximum` (decimal), `scope` (one of `array`, `object`, `request`) |
+| `ERR_TOO_FEW_ITEMS` | request | fewer items than needed (two observations, one quantity, one term, one step, two symbols) | `minimum` (decimal) |
+| `ERR_INVALID_IDENTIFIER` | request | a symbol that is not `[A-Za-z_][A-Za-z0-9_]*` of at most `identifierBytes` | `reason` (one of `empty`, `too_long`, `first_character`, `character`), `maximum` (decimal: `identifierBytes`; absent unless `too_long`) |
+| `ERR_DUPLICATE_ITEM` | request | a name listed twice in `variables`; in a worksheet, a step name that is a value's name or an earlier step's, at the second of the two names (2.2, rule 7) | `item` (text) |
+| `ERR_INVALID_PROBABILITY` | request | a probability not strictly between 0 and 1; or one of more than 18 decimal places that a Monte Carlo run would hold (4.4) | `reason` (one of `precision`; absent for a probability not strictly between 0 and 1) |
 | `ERR_NOT_POSITIVE` | request | a value that must be greater than zero (degrees of freedom, coverage factor, divisor) | none |
 | `ERR_NEGATIVE_VALUE` | request | a value that must not be negative (an uncertainty, a half-width) | none |
 | `ERR_INVALID_LIMITS` | request | `limits.upper` below `limits.lower` | none |
 | `ERR_INVALID_CORRELATION` | request | a correlation outside [-1, 1] | none |
-| `ERR_UNKNOWN_SYMBOL` | request | a relationship names a symbol that is not a quantity (or a term) | `symbol` |
-| `ERR_SELF_RELATIONSHIP` | request | both symbols of a pair are one | `symbol` |
-| `ERR_DUPLICATE_RELATIONSHIP` | request | a pair given twice | `first`, `second` (UTF-16 order) |
-| `ERR_FORMULA_SYNTAX` | calculation | the formula does not parse; the path is `input.formula` (`input.steps[i].formula` for a step) | `position` (0-based, UTF-16 code units), `found` (the text found there; the empty string at the end of the formula) |
-| `ERR_FORMULA_LIMIT` | calculation | a formula limit of section 9 is exceeded | `limit` (its name), `maximum` |
-| `ERR_UNKNOWN_IDENTIFIER` | calculation | the formula uses a name that is not a quantity (not in `variables`; not a value or an earlier step of a worksheet) | `identifier` |
-| `ERR_UNKNOWN_FUNCTION` | calculation | a call of a function that is not in SPEC section 3 | `function` |
-| `ERR_WRONG_ARITY` | calculation | a call with the wrong number of arguments | `function`, `minimum`, `maximum` (absent when there is none, as for `min` and `max`), `found` |
-| `ERR_UNUSED_QUANTITY` | calculation | a quantity (or a value of `formula.evaluate`) the formula does not use and that has no explicit sensitivity (SPEC 4.1); the path is the quantity. Never raised by a worksheet | `symbol` |
-| `ERR_DOMAIN` | calculation | a function outside its domain (SPEC section 3), including `student_t_inverse_2t` | `function`, `argument` (canonical text) |
+| `ERR_UNKNOWN_SYMBOL` | request | a relationship names a symbol that is not a quantity (or a term) | `symbol` (text) |
+| `ERR_SELF_RELATIONSHIP` | request | both symbols of a pair are one | `symbol` (text) |
+| `ERR_DUPLICATE_RELATIONSHIP` | request | a pair given twice | `first` (text), `second` (text), in UTF-16 order |
+| `ERR_FORMULA_SYNTAX` | calculation | the formula does not parse; the path is `input.formula` (`input.steps[i].formula` for a step) | `position` (decimal: 0-based, in UTF-16 code units), `found` (text: what is there; empty at the end of the formula) |
+| `ERR_FORMULA_LIMIT` | calculation | a formula limit of section 9 is exceeded | `limit` (one of the names of section 9), `maximum` (decimal) |
+| `ERR_UNKNOWN_IDENTIFIER` | calculation | the formula uses a name that is not a quantity (not in `variables`; not a value or an earlier step of a worksheet); among several, the first in UTF-16 order of the names, in every operation | `identifier` (text) |
+| `ERR_UNKNOWN_FUNCTION` | calculation | a call of a function that is not in SPEC section 3 | `function` (text) |
+| `ERR_WRONG_ARITY` | calculation | a call with the wrong number of arguments | `function` (text), `minimum` (decimal), `maximum` (decimal; absent when there is none, as for `min` and `max`), `found` (decimal) |
+| `ERR_UNUSED_QUANTITY` | calculation | a quantity (or a value of `formula.evaluate`) the formula does not use and that has no explicit sensitivity (SPEC 4.1); the path is the quantity. Never raised by a worksheet | `symbol` (text) |
+| `ERR_DOMAIN` | calculation | a function outside its domain (SPEC section 3), including `student_t_inverse_2t` | `function` (text), `argument` (decimal) |
 | `ERR_DIVISION_BY_ZERO` | calculation | `x / 0`, `0 ^ −n` | none |
-| `ERR_WORK_EXCEEDED` | calculation | the work budget of SPEC section 10 is spent; in a worksheet, the step that spends it and every later step | none |
-| `ERR_ROUNDING_UNDECIDED` | calculation | the Ziv precision cap is reached | `function` |
+| `ERR_WORK_EXCEEDED` | calculation | the work budget of SPEC section 10 is spent; in a worksheet, the step that spends it and every later step. Also the second-order assessment's work limit (path `options.secondOrder`) and a Monte Carlo run that costs more than `monteCarloWork` (path `options.monteCarlo`, 4.4) | `maximumTrials` (decimal; only for a Monte Carlo run, absent otherwise) |
+| `ERR_ROUNDING_UNDECIDED` | calculation | the Ziv precision cap is reached | `function` (text) |
 | `ERR_RESULT_RANGE` | calculation | an exact value would need a numerator or denominator of 2^16384 or more | none |
-| `ERR_NON_DIFFERENTIABLE_MODEL` | calculation | a quantity appears inside the arguments of a non-smooth function (SPEC 4.2) and has no explicit sensitivity | `function`, `quantity` |
-| `ERR_DERIVATIVE_UNDEFINED` | calculation | a rule of the SPEC 4.2 table has no value at the estimate where the function has one: `sqrt` at 0, `asin` or `acos` at ±1, a power at a zero base, a power of a base that is not positive in the quantities of its exponent; an error of the value itself comes first | `function`, `quantity` |
-| `ERR_INVALID_COVARIANCE` | calculation | a covariance whose square exceeds the product of the two variances, or that is not zero when either variance is (SPEC 4.1); the path is the relationship | `first`, `second` |
-| `ERR_COVARIANCE_NOT_PSD` | calculation | the matrix of correlations, over the quantities whose variance is not zero, has an eigenvalue below −10⁻³⁰; or the combined variance is below zero (SPEC 4.1; for `statistics.welchSatterthwaite`, 4.7). The path is the list of relationships, `input.relationships` (`input.correlations` for `statistics.welchSatterthwaite`): the fault is of the relationships together, not of one entry | `symbol`: for the matrix, the quantity of the smallest index m, in budget order, for which the matrix of the quantities up to m already fails; for the variance, the first quantity whose contribution is negative |
-| `ERR_MONTE_CARLO_UNDEFINED` | calculation | the model is undefined in every trial | `trials` |
-| `ERR_DEPENDENCY_FAILED` | calculation | a step of a worksheet names an earlier step that failed (4.3.1); the path is the step's formula | `step` (the failed name) |
-| `ERR_INTERNAL` | calculation | a check the engine's own code should make impossible failed; never a panic | `site` |
+| `ERR_NON_DIFFERENTIABLE_MODEL` | calculation | a quantity appears inside the arguments of a non-smooth function (SPEC 4.2) and has no explicit sensitivity; the path is the quantity | `function` (text), `quantity` (text) |
+| `ERR_DERIVATIVE_UNDEFINED` | calculation | a rule of the SPEC 4.2 table has no value at the estimate where the function has one: `sqrt` at 0, `asin` or `acos` at ±1, a power at a zero base, a power of a base that is not positive in the quantities of its exponent; an error of the value itself comes first; the path is the quantity | `function` (text), `quantity` (text) |
+| `ERR_INVALID_COVARIANCE` | calculation | a covariance whose square exceeds the product of the two variances, or that is not zero when either variance is (SPEC 4.1); the path is the relationship | `first` (text), `second` (text) |
+| `ERR_COVARIANCE_NOT_PSD` | calculation | the matrix of correlations, over the quantities whose variance is not zero, has an eigenvalue below −10⁻³⁰; or the combined variance is below zero (SPEC 4.1; for `statistics.welchSatterthwaite`, 4.7). The path is the list of relationships, `input.relationships` (`input.correlations` for `statistics.welchSatterthwaite`): the fault is of the relationships together, not of one entry | `symbol` (text): for the matrix, the quantity of the smallest index m, in budget order, for which the matrix of the quantities up to m already fails; for the variance, the first quantity whose contribution is negative |
+| `ERR_MONTE_CARLO_UNDEFINED` | calculation | the model is undefined in every trial (or in so many that fewer remain than the coverage interval needs); the path is `options.monteCarlo` | `trials` (decimal) |
+| `ERR_DEPENDENCY_FAILED` | calculation | a step of a worksheet names an earlier step that failed (4.3.1); the path is the step's formula | `step` (text: the failed name) |
+| `ERR_INTERNAL` | calculation | a check the engine's own code should make impossible failed; never a panic | `site` (text) |
+
+**A syntax error** names the first fault in the text, by these reasons and offsets (bytes from 0). A number token is the longest prefix the RFC 8259 grammar reads, and a literal is `true`, `false` or `null` whole: a value's type is known when its token has been read, so `tru` is a syntax error and not a boolean, while `[1 2]` where a number is expected is a wrong type at `[`, which comes before the fault at `2`.
+
+| `reason` | `offset` |
+| --- | --- |
+| `unexpected_end` | the length of the text: it ends inside a value |
+| `unexpected_character` | a byte that starts no value where a value must come |
+| `expected_key` | the byte where a member name must come (after `{` or a `,` in an object; `{"a":1,}` at the `}`) |
+| `expected_colon` | the byte after a member name that is not `:` |
+| `expected_comma_or_brace` | the byte after a member's value that is neither `,` nor `}` (`{"x":01}` at the `1`: the number is `0`) |
+| `expected_comma_or_bracket` | the byte after an element that is neither `,` nor `]` |
+| `unterminated_string` | the length of the text: a string that never closes |
+| `control_character` | a byte below 0x20 inside a string |
+| `invalid_escape` | the byte after a backslash that does not make an escape (`"\q"` at the `q`), or the first of the four bytes after `\u` that is not a hexadecimal digit |
+| `invalid_literal` | the first byte of a token that starts like `true`, `false` or `null` and is not one |
+| `invalid_number` | the first byte of a number token the grammar refuses (`-`, `1.`, `1e`, `.5` is `unexpected_character`) |
+
+**The path of a request error** is where the reader found it (2.2). The example column is what the reader answers to the requests of `calc/tests/errors.rs`, which checks it against this table:
+
+| Code | Path | Example |
+| --- | --- | --- |
+| `ERR_REQUEST_TOO_LARGE` | empty | `` |
+| `ERR_JSON_SYNTAX` | a fault inside a value or where a value must start (a string, a number, a literal, a byte that starts no value: `unterminated_string`, `control_character`, `invalid_escape`, `invalid_number`, `invalid_literal`, `unexpected_character`) is at the member or element that value is for (`{"x":-}` at `x`); a fault between the tokens of an object or array (`expected_key`, `expected_colon`, `expected_comma_or_brace`, `expected_comma_or_bracket`) are at that object or array (`{"x":01}` at the object: the value `0` is whole); `unexpected_end` follows where the text ends: where a value must start (`{"op":` at `op`) or inside a string, at the member, else at the object or array | `input` |
+| `ERR_INVALID_UTF8` | the member whose string holds the bytes | `input.formula` |
+| `ERR_LONE_SURROGATE` | the member whose string holds the escape | `input.formula` |
+| `ERR_TRAILING_DATA` | empty | `` |
+| `ERR_NESTING_TOO_DEEP` | the member whose value nests too deep | `input` |
+| `ERR_DUPLICATE_KEY` | the repeated member, at its second occurrence | `op` |
+| `ERR_STRING_TOO_LONG` | the member | `input.quantities.a.unit` |
+| `ERR_KEY_TOO_LONG` | the object that holds the name | `input` |
+| `ERR_WRONG_TYPE` | the member | `input.formula` |
+| `ERR_UNKNOWN_FIELD` | the member | `input.extra` |
+| `ERR_MISSING_FIELD` | the member that is missing | `input.formula` |
+| `ERR_MISSING_ONE_OF` | the object that should hold one of them | `input` |
+| `ERR_EXCLUSIVE_FIELDS` | the second of the two in the request; the two coverage probabilities (4.4) at `options.monteCarlo.coverageProbability` | `input.limits` |
+| `ERR_UNKNOWN_OPERATION` | `op` | `op` |
+| `ERR_UNKNOWN_VARIANT` | the tag | `input.kind` |
+| `ERR_INVALID_NUMBER` | the member | `input.values.x` |
+| `ERR_NOT_AN_INTEGER` | the member | `options.monteCarlo.trials` |
+| `ERR_OUT_OF_RANGE` | the member (for the trials of a run, 4.4: `trials` or `maxTrials`) | `options.monteCarlo.trials` |
+| `ERR_COLLECTION_TOO_LARGE` | the first entry beyond the limit | `input.variables[256]` |
+| `ERR_TOO_FEW_ITEMS` | the array or object | `input.observations` |
+| `ERR_INVALID_IDENTIFIER` | the name (a key, or an item of a list) | `input.values["1a"]` |
+| `ERR_DUPLICATE_ITEM` | the second of the two | `input.variables[2]` |
+| `ERR_INVALID_PROBABILITY` | the member | `input.cumulativeProbability` |
+| `ERR_NOT_POSITIVE` | the member | `input.divisor` |
+| `ERR_NEGATIVE_VALUE` | the member | `input.standardUncertainty` |
+| `ERR_INVALID_LIMITS` | the `limits` object | `input.limits` |
+| `ERR_INVALID_CORRELATION` | the relationship's `value` | `input.relationships[0].value` |
+| `ERR_UNKNOWN_SYMBOL` | the symbol in `between` | `input.relationships[0].between[1]` |
+| `ERR_SELF_RELATIONSHIP` | the relationship's `between` | `input.relationships[0].between` |
+| `ERR_DUPLICATE_RELATIONSHIP` | the second relationship of the pair | `input.relationships[1]` |
+
+**The path of a calculation error** is the field the failed calculation is about:
+
+| Error | Path |
+| --- | --- |
+| reading the formula, and any error of evaluating its value (`ERR_DOMAIN`, `ERR_DIVISION_BY_ZERO`, `ERR_RESULT_RANGE`, `ERR_ROUNDING_UNDECIDED`, `ERR_WORK_EXCEEDED` there) | `input.formula` (`input.steps[i].formula` for a step) |
+| `ERR_UNKNOWN_IDENTIFIER` | the formula |
+| `ERR_UNUSED_QUANTITY`, `ERR_DERIVATIVE_UNDEFINED`, `ERR_NON_DIFFERENTIABLE_MODEL` | the quantity, `input.quantities.<symbol>` (a value of `formula.evaluate`: `input.values.<symbol>`) |
+| a source's variance or Type A summary | the quantity; the half-width of two limits that is not an exact value (SPEC 4.1): `…uncertainty.limits` (`input.limits` for `uncertainty.typeB`) |
+| `ERR_INVALID_COVARIANCE` | the relationship, `input.relationships[i]` |
+| `ERR_COVARIANCE_NOT_PSD` | `input.relationships` (`input.correlations` for `statistics.welchSatterthwaite`) |
+| the combination (u_c², the contributions, the shares, ν_eff) and the text of the result | `input` |
+| the coverage factor and U | `input.coverageProbability` (`input.coverageFactor` when the model fixes k); a coverage factor outside the range of SPEC 2.2 (a ν_eff too small for any interval, SPEC 4.3) at `input` |
+| a statistics operation | the input it computes from: `input.coverageProbability`, `input.cumulativeProbability`, `input.t`; `input.observations` and `input` for `uncertainty.typeA` and `uncertainty.typeB` |
+| the second-order assessment's work limit | `options.secondOrder` (`ERR_WORK_EXCEEDED`) |
+| Monte Carlo | `options.monteCarlo`, or the option or input named in 4.4 |
+
+`ERR_WORK_EXCEEDED`, `ERR_RESULT_RANGE` and `ERR_ROUNDING_UNDECIDED` take the path of the row the calculation was in when it happened. `ERR_INTERNAL` has the empty path.
 
 ## 7. Diagnostics
 
-A diagnostic is `{ "code", "severity", "params" }`. The severity belongs to the code (`info`: a fact of how the result was obtained; `warning`: a condition under which the result needs a second look). The engine's own English rendering is a convenience; a caller renders its own from the code and the parameters. Parameters are strings, lists of strings and booleans; a quantity is named by its symbol.
+A diagnostic is `{ "code", "severity", "params" }`. The severity belongs to the code (`info`: a fact of how the result was obtained; `warning`: a condition under which the result needs a second look). The engine's own English rendering is a convenience; a caller renders its own from the code and the parameters. Parameters are written as in section 6, `name` (kind); a quantity is named by its symbol.
 
 | Code | Severity | SPEC | When | Parameters |
 | --- | --- | --- | --- | --- |
 | `DIAG_ZERO_COMBINED_UNCERTAINTY` | warning | 4.3 | u_c = 0 | none |
-| `DIAG_EFFECTIVE_DEGREES_OF_FREEDOM_BELOW_ONE` | warning | 4.3 | ν_eff below 1 | `effectiveDegreesOfFreedom` |
-| `DIAG_EXPLICIT_SENSITIVITY` | info | 4.2 | an explicit sensitivity replaced the computed one (or is the whole component of a quantity the formula does not use) | `quantity` |
-| `DIAG_NON_SMOOTH_MODEL` | warning | 4.2 | the model uses non-smooth functions: the quantities inside them run on explicit sensitivities | `functions` |
-| `DIAG_COVARIANCE_TERMS_INCLUDED` | info | 4.1 | relationships are declared and entered u_c | `count`: the number of relationships declared |
+| `DIAG_EFFECTIVE_DEGREES_OF_FREEDOM_BELOW_ONE` | warning | 4.3 | ν_eff below 1 | `effectiveDegreesOfFreedom` (decimal) |
+| `DIAG_EXPLICIT_SENSITIVITY` | info | 4.2 | an explicit sensitivity replaced the computed one (or is the whole component of a quantity the formula does not use) | `quantity` (text) |
+| `DIAG_NON_SMOOTH_MODEL` | warning | 4.2 | a quantity appears inside the arguments of a non-smooth function, so it runs on its explicit sensitivity; not reported for a non-smooth function of constants alone | `functions` (list of text: every non-smooth function the formula uses, in the order of SPEC 3's list) |
+| `DIAG_COVARIANCE_TERMS_INCLUDED` | info | 4.1 | relationships are declared and entered u_c | `count` (decimal: the number of relationships declared) |
 | `DIAG_DEGREES_OF_FREEDOM_CORRELATED` | info | 4.3 | a relationship is declared and u_c is not zero: ν_eff is the generalization to correlated inputs | none |
-| `DIAG_COVERAGE_FACTOR_FIXED` | info | 4.3 | k is the model's, no probability is stated | `coverageFactor` |
-| `DIAG_TYPE_A_ESTIMATE_GIVEN` | info | 4.1 | a Type A quantity has an estimate of its own, not the mean | `quantity` |
-| `DIAG_SECOND_ORDER_SIGNIFICANT` | warning | 6 | the second-order terms raise u_c by more than 5 % (a decrease is not flagged) | `relativeIncrease` |
-| `DIAG_SECOND_ORDER_NEAR_DOMAIN_EDGE` | warning | 6 | the model stops being defined within one standard uncertainty of an estimate (f evaluated at x_i ± u_i and x_i ± u_i/2, one input at a time) | `quantity` |
-| `DIAG_SECOND_ORDER_CORRELATED_INPUTS` | info | 6 | relationships are declared: the formula does not apply, no assessment is made and `secondOrder` is absent | `count` |
-| `DIAG_SECOND_ORDER_KURTOSIS_ASSUMED` | info | 6 | for some inputs the fourth moment is not known (a custom divisor) or does not exist (4 degrees of freedom or fewer): the normal kurtosis, 3, is used for them | `quantities` |
-| `DIAG_SECOND_ORDER_UNAVAILABLE` | info | 6 | the assessment could not be made | `reason`: `undefined`, `overflow` |
-| `DIAG_SECOND_ORDER_QUANTITIES_LEFT_OUT` | info | 6 | quantities with an explicit sensitivity, or in the arguments of a non-smooth function, are left out of the assessment | `quantities` |
-| `DIAG_SECOND_ORDER_VARIANCE_NEGATIVE` | warning | 6 | the second-order variance is negative: its standard uncertainty and the ratio are `null` | `variance` |
+| `DIAG_COVERAGE_FACTOR_FIXED` | info | 4.3 | k is the model's, no probability is stated | `coverageFactor` (decimal) |
+| `DIAG_TYPE_A_ESTIMATE_GIVEN` | info | 4.1 | a Type A quantity has an estimate of its own, not the mean | `quantity` (text) |
+| `DIAG_SECOND_ORDER_SIGNIFICANT` | warning | 6 | the second-order terms raise u_c by more than 5 % (a decrease is not flagged) | `relativeIncrease` (decimal: the written figure) |
+| `DIAG_SECOND_ORDER_NEAR_DOMAIN_EDGE` | warning | 6 | the model stops being defined within one standard uncertainty of an estimate (f evaluated at x_i ± u_i and x_i ± u_i/2, one input at a time) | `quantity` (text) |
+| `DIAG_SECOND_ORDER_CORRELATED_INPUTS` | info | 6 | relationships are declared: the formula does not apply, no assessment is made and `secondOrder` is absent | `count` (decimal) |
+| `DIAG_SECOND_ORDER_KURTOSIS_ASSUMED` | info | 6 | for some inputs the fourth moment is not known (a custom divisor) or does not exist (a standard, normal or Type A source with 4 degrees of freedom or fewer): the normal kurtosis, 3, is used for them. Only the inputs the assessment differentiates are named: one with an explicit sensitivity, or with a variance of zero, does not need a kurtosis | `quantities` (list of text, in budget order) |
+| `DIAG_SECOND_ORDER_UNAVAILABLE` | info | 6 | the assessment could not be made, or binary64 does not hold the model | `reason` (one of `undefined`: the formula is undefined at the estimates in binary64; `overflow`: a value or a derivative is not a finite binary64 number; `precision`: one of the two checks below) |
+| `DIAG_SECOND_ORDER_QUANTITIES_LEFT_OUT` | info | 6 | quantities with an explicit sensitivity, or in the arguments of a non-smooth function, are left out of the assessment | `quantities` (list of text, in budget order) |
+| `DIAG_SECOND_ORDER_VARIANCE_NEGATIVE` | warning | 6 | the second-order variance is negative: its standard uncertainty and the ratio are `null` | `variance` (decimal: the written figure) |
 | `DIAG_SECOND_ORDER_RATIO_UNDEFINED` | info | 6 | u_c is zero: `relativeIncrease` is `null` | none |
-| `DIAG_MONTE_CARLO_NOT_VALIDATED` | warning | 7 | the GUM interval is not validated by the run (clause 8 of JCGM 101) | `against` (`gum`, `secondOrder`), `dLow`, `dHigh`, `delta` |
-| `DIAG_MONTE_CARLO_NOT_STABILIZED` | warning | 7 | the adaptive procedure reached `maxTrials` first | `trials` |
-| `DIAG_MONTE_CARLO_MOMENTS_UNDEFINED` | info | 7 | a t input with 4 degrees of freedom or fewer: the moments it lacks are absent (mean and standard deviation at 2 or fewer, skewness at 3 or fewer, excess kurtosis at 4 or fewer) | `quantity`, `degreesOfFreedom` |
-| `DIAG_MONTE_CARLO_UNDEFINED_DRAWS` | warning | 7 | the model was undefined in some trials | `count`, `trials` |
+| `DIAG_MONTE_CARLO_NOT_VALIDATED` | warning | 7 | the GUM interval is not validated by the run (clause 8 of JCGM 101) | `against` (one of `gum`, `secondOrder`), `dLow` (decimal), `dHigh` (decimal), `delta` (decimal) |
+| `DIAG_MONTE_CARLO_NOT_STABILIZED` | warning | 7 | the adaptive procedure reached `maxTrials` first | `trials` (decimal) |
+| `DIAG_MONTE_CARLO_MOMENTS_UNDEFINED` | info | 7 | a t input with 4 degrees of freedom or fewer: the moments it lacks are absent (mean and standard deviation at 2 or fewer, skewness at 3 or fewer, excess kurtosis at 4 or fewer) | `quantity` (text), `degreesOfFreedom` (decimal) |
+| `DIAG_MONTE_CARLO_UNDEFINED_DRAWS` | warning | 7 | the model was undefined in some trials | `count` (decimal), `trials` (decimal) |
+
+**The checks of the binary64 assessment** (SPEC 6). The assessment is reported only when both pass; otherwise `DIAG_SECOND_ORDER_UNAVAILABLE` with `reason: "precision"` and no `secondOrder`.
+
+1. **Against the exact result.** With y the exact value, g_i = c_i·u_i the exact first-order terms of the quantities the assessment differentiates (c_i the computed sensitivity, u_i the standard uncertainty), y₆₄ and g₆₄ the binary64 ones the assessment computed (the value at the estimates, and the Taylor coefficients f_i·u_i), G = max_i |g_i| and S = max(|y|, G): |y₆₄ − y| ≤ 10⁻⁹·S and max_i |g₆₄,i − g_i| ≤ 10⁻⁹·G, compared exactly; where S or G is zero the binary64 number must be exactly zero.
+2. **The bounds** (section 5). The bound on u₂/u_c − 1 is at most 10⁻⁶ (times the ratio, when the ratio is above 1); the bound on y₂ − y is at most 10⁻³ of the larger of u_c and √|u₂²| (no limit when both are zero: there is no uncertainty to judge the shift against, and it is written through its bound); every bound is finite; and a negative u₂² exceeds its bound (its sign is decided).
+
+What each catches that the other cannot: the first compares with the truth, so it sees a fault of the analysis's assumptions (a function less accurate than assumed) and a binary64 program that differs from the exact model in what it computes (a step function whose jump the binary64 argument crosses, `floor(sqrt(2)^2)`; a sum that loses a term, `x2 + x1 − x1` with x1 near 10^14), where the bounds are only as good as their assumptions; but it sees only y and the first-order terms. The second bounds every figure, the second and third derivatives included, where cancellation inside the Taylor passes leaves noise the first cannot see (`x2·(3·x2 − x1/x2)` with x1 near 10^31: the two ±2x1/x2² terms of the second derivative cancel to 6). A first-order part of exactly zero leaves u₂² to the second-order terms alone: the first check then needs the binary64 first-order terms to be exactly zero too (`x·((π/x)/k)` fails it, `x²` at 0 passes).
 
 ## 8. Canonical JSON and fingerprints
 
@@ -353,7 +446,7 @@ SHA-256, as 64 lower-case hex digits, of the canonical JSON of this document (me
 | `contract` | every operation | `"1.0"` |
 | `op` | every operation | the operation name |
 | `formula` | `formula.check`, `formula.evaluate`, `model.evaluate` | the formula's normal form, a string produced by the formula layer (below). A worksheet has no `formula` member: its normal forms are in its steps |
-| `options` | `model.evaluate` | `secondOrder` (boolean, resolved), `monteCarlo` when asked: `kind`, and `trials`, `significantDigits`, `maxTrials` (resolved) and `seed` when given, as decimal text |
+| `options` | `model.evaluate` | `secondOrder` (boolean, resolved), `monteCarlo` when asked: `kind`, and `trials`, `significantDigits`, `seed`, `coverageProbability` and `maxTrials` when given (an absent `maxTrials` is the model's own cap and stays absent: the model that determines it is in this document; section 1), as decimal text |
 | `input` | every operation | the exact inputs, below |
 
 **The normal form** is the text of the formula's tree, written by the formula layer: two formulas have the same normal form exactly when they have the same tree. Whitespace, redundant parentheses, unary plus and the spelling of a literal are not in it; everything else is (`a+b` and `b+a`, `x*1` and `x`, `--x` and `x` are different). It is written as follows:
@@ -420,7 +513,7 @@ SHA-256 of the canonical JSON of `{ "inputFingerprint": …, "result": …, "dia
 - `result` is the result of section 5 **without its echoes**: the symbols and the numbers (strings; infinite degrees of freedom are `Infinity`, a share that does not exist is `null`), and the counts as decimal text. Not in it: the `kind`, the metadata of the budget entries, the normal form and the tree of `formula.check` (the tree is determined by the normal form, which is in the input fingerprint), the build. In it: `combinedVariance` of a model; for a worksheet, each step as `{ name, value }` or `{ name, error: { code, params } }`, in order (an error's path follows from the step's index and its message from the code and the parameters, so neither is written).
 - `diagnostics` is the array of `{ "code", "params" }` (no severity, which the code determines, and no message), sorted by their canonical text so that the order in which the engine found them does not matter.
 
-The engine's version is not in either fingerprint: a build that computes the same numbers produces the same fingerprints. The response records the build beside them (`build.engineVersion`); the digest of the module is recorded by the host that loaded it, because a module cannot hold its own digest.
+The engine's version is not in either fingerprint: a build that computes the same numbers produces the same fingerprints. The response records the build beside them (`build.engineVersion`); the digest of the module is recorded by the host that loaded it, as `build.moduleSha256` (64 lower-case hex digits), because a module cannot hold its own digest.
 
 ## 9. Formula limits
 
@@ -474,6 +567,7 @@ Enforced when the request is read, by constants of `limits.rs`; no request or op
 | `monteCarloMinTrials` | 1000 | |
 | `monteCarloMaxTrials` | 10000000 | |
 | `monteCarloMaxSignificantDigits` | 4 | |
+| `monteCarloWork` | 500000000 | the most work a Monte Carlo run may cost, in units of one arithmetic instruction (4.4) |
 
 The exact-value limit (numerator and denominator below 2^16384), the work budget, the Ziv precision cap and the module's memory ceiling of SPEC section 10 belong to the layers that enforce them; they report `ERR_RESULT_RANGE`, `ERR_WORK_EXCEEDED` and `ERR_ROUNDING_UNDECIDED`.
 
@@ -546,3 +640,4 @@ The deterministic laws run with the suite (`tests/growth.rs`): the bytes the rea
 ## 13. What this file decides for SPEC.md
 
 1. **The SHA-256 of the module** (SPEC 9) cannot be inside the module. The response records the engine version; the host records the digest.
+2. **The second-order bounds** (SPEC 6) differ from SPEC's paragraph in four details, for SPEC to follow or overrule. (a) The elementary functions are taken as accurate to **four** units in the last place, not two: their tests hold `log10` to two units of the correctly rounded result, 2.5 of the exact one, and the others to 1.5; four is that with a margin. (b) `student_t_inverse_2t`, which SPEC's paragraph does not name, is taken as accurate to 2⁻³⁰ of max(|t|, 1) (measured: 1.2·10⁻¹³). (c) The bound on u₂/u_c − 1 is compared with 10⁻⁶ times the ratio when the ratio is above 1: a model whose second-order terms multiply u_c a thousand times over is judged by the ratio's own digits. (d) The bound on y₂ − y is compared with 10⁻³ of the larger of u_c and √|u₂²| (the size of the second-order terms also when u₂² is negative), and not at all when both are zero.

@@ -9,6 +9,7 @@ use crate::v1::protocol::{
 };
 
 use super::support::{BUILD, J, Mock, STEPS, accepted, check_response, error_of, refusal};
+use crate::v1::tree::Limit;
 
 fn worksheet(input: &str) -> String {
     format!(r#"{{"op":"formula.evaluateSteps","input":{{{input}}}}}"#)
@@ -47,8 +48,8 @@ fn values_json(count: usize) -> String {
 fn a_worksheet_is_read_into_typed_data() {
     let request = accepted(STEPS);
     let worksheet = steps_of(&request);
-    assert_eq!(worksheet.limits.max_ast_nodes, 64);
-    assert_eq!(worksheet.limits.max_ast_depth, 256);
+    assert_eq!(worksheet.limits.get(Limit::AstNodes), 64);
+    assert_eq!(worksheet.limits.get(Limit::AstDepth), 256);
     let names: Vec<&str> = worksheet
         .steps
         .iter()
@@ -65,7 +66,7 @@ fn a_worksheet_is_read_into_typed_data() {
     let worksheet = steps_of(&steps_first);
     assert!(worksheet.values.is_empty());
     assert_eq!(worksheet.steps.len(), 1);
-    assert_eq!(worksheet.limits.max_ast_nodes, 512);
+    assert_eq!(worksheet.limits.get(Limit::AstNodes), 512);
     let escaped = accepted(&worksheet_with(
         r#""values":{},"steps":[{"name":"a","formula":"1\u0020+\t2"}]"#,
     ));

@@ -123,6 +123,38 @@ impl McModel {
         })
     }
 
+    /// The work of one trial, in the units of [`super::cost`]: the draws of
+    /// every input the formula reads, and one run of the program. A function
+    /// of the compiled model alone.
+    #[must_use]
+    pub fn trial_cost(&self) -> u64 {
+        let draws = self
+            .units
+            .iter()
+            .filter(|unit| unit.targets.iter().any(Option::is_some))
+            .map(|unit| match &unit.source {
+                Source::Independent(sampler) => sampler.cost(),
+                Source::Joint(sampler) => sampler.cost(),
+            })
+            .fold(0_u64, u64::saturating_add);
+        draws
+            .saturating_add(self.program.cost())
+            .saturating_add(super::cost::TRIAL)
+    }
+
+    /// The work of a run of `trials` trials (SPEC 7): trials times the work
+    /// of one.
+    #[must_use]
+    pub fn run_cost(&self, trials: u64) -> u64 {
+        trials.saturating_mul(self.trial_cost())
+    }
+
+    /// The most trials a run of this model may have within `limit` units.
+    #[must_use]
+    pub fn trials_within(&self, limit: u64) -> u64 {
+        limit.checked_div(self.trial_cost()).unwrap_or(u64::MAX)
+    }
+
     /// The symbols of the quantities, in input order.
     #[must_use]
     pub fn symbols(&self) -> &[String] {

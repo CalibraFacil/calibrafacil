@@ -301,7 +301,7 @@ def build_case(index):
         out = wire.handle_text(line)
         if out["ok"] and band_ok(case):
             tree_check(tree, text_formula, case)
-            return line, case, out
+            return line, case, out, dict(wire.SIDE.get("secondOrder", {}))
     raise RuntimeError(f"no valid case for {index}")
 
 
@@ -474,6 +474,32 @@ RAW_EDGE_LINES = [
     ("edge-raw-coverage-factor-infinite", '{"op":"statistics.coverageFactor","input":{"coverageProbability":"0.95","degreesOfFreedom":"Infinity"}}'),
     ("edge-raw-welch-infinite-term", '{"op":"statistics.welchSatterthwaite","input":{"terms":{"a":{"scaledUncertainty":"1","degreesOfFreedom":"Infinity"},"b":{"scaledUncertainty":"2","degreesOfFreedom":"5"}}}}'),
     ("edge-raw-welch-all-infinite", '{"op":"statistics.welchSatterthwaite","input":{"terms":{"a":{"scaledUncertainty":"1"},"b":{"scaledUncertainty":"2"}}}}'),
+    ("edge-raw-syntax-unexpected-end", '{"op":"formula.evaluate","input":{"formula":"1","values":{'),
+    ("edge-raw-syntax-expected-key", '{"op":"formula.evaluate",}'),
+    ("edge-raw-syntax-expected-colon", '{"op" "formula.evaluate"}'),
+    ("edge-raw-syntax-expected-comma-or-brace", '{"op":"formula.evaluate" "input":{}}'),
+    ("edge-raw-syntax-expected-comma-or-bracket", '{"op":"statistics.studentTCdf","input":{"t":"1","degreesOfFreedom":["1" "2"]}}'),
+    ("edge-raw-syntax-unterminated-string", '{"op":"formula.evaluate'),
+    ("edge-raw-syntax-control-character", '{"op":"formula.\tevaluate"}'.replace("\\t", "\t")),
+    ("edge-raw-syntax-invalid-escape", '{"op":"formula.\\qevaluate"}'),
+    ("edge-raw-syntax-invalid-literal", '{"op":tru}'),
+    ("edge-raw-syntax-invalid-number", '{"op":"formula.evaluate","input":{"formula":"x","values":{"x":01}}}'),
+    ("edge-raw-syntax-unexpected-character", '{"op":"formula.evaluate","input":{"formula":"x","values":{"x":+1}}}'),
+    ("edge-raw-syntax-number-leading-zero", '{"op":"formula.evaluate","input":{"formula":"x","values":{"x":01}}}'),
+    ("edge-raw-syntax-number-bare-minus", '{"op":"formula.evaluate","input":{"formula":"x","values":{"x":-}}}'),
+    ("edge-raw-syntax-number-trailing-point", '{"op":"formula.evaluate","input":{"formula":"x","values":{"x":1.}}}'),
+    ("edge-raw-syntax-number-empty-exponent", '{"op":"formula.evaluate","input":{"formula":"x","values":{"x":1e}}}'),
+    ("edge-raw-syntax-number-leading-point", '{"op":"formula.evaluate","input":{"formula":"x","values":{"x":.5}}}'),
+    ("edge-raw-syntax-string-value-unterminated", '{"op":"formula.evaluate","input":{"formula":"x'),
+    ("edge-raw-trailing-data", '{"op":"formula.evaluate","input":{"formula":"1","values":{}}} {}'),
+    ("edge-raw-lone-surrogate", '{"op":"formula.\\ud800evaluate"}'),
+    ("edge-raw-nesting-too-deep", '{"op":"formula.evaluate","input":{"formula":"1","values":' + '[' * 40 + ']' * 40 + '}}'),
+    ("edge-raw-identifier-empty", '{"op":"formula.evaluate","input":{"formula":"1","values":{"":"1"}}}'),
+    ("edge-raw-identifier-character", '{"op":"formula.evaluate","input":{"formula":"1","values":{"a-b":"1"}}}'),
+    ("edge-raw-wrong-type-found-null", '{"op":"formula.evaluate","input":{"formula":null,"values":{}}}'),
+    ("edge-raw-unknown-variant", '{"op":"uncertainty.typeB","input":{"kind":"gaussian"}}'),
+    ("edge-raw-missing-one-of", '{"op":"uncertainty.typeB","input":{"kind":"rectangular"}}'),
+    ("edge-raw-number-last-digit-too-small", '{"op":"formula.evaluate","input":{"formula":"x","values":{"x":"1.5e-4932"}}}'),
     ("edge-raw-second-order-off", '{"op":"model.evaluate","options":{"secondOrder":false},"input":{"formula":"x^2","quantities":{"x":{"estimate":"2","uncertainty":{"kind":"standard","standardUncertainty":"0.1"}}},"coverageProbability":"0.95"}}'),
 ]
 
@@ -506,7 +532,8 @@ def main():
     (HERE / "expected").mkdir(exist_ok=True)
     with multiprocessing.Pool(14) as pool:
         results = pool.map(process, range(count), chunksize=8)
-    rows = [(f"gen-{i:05d}", line, out) for i, (line, case, out) in enumerate(results)]
+    rows = [(f"gen-{i:05d}", line, out) for i, (line, case, out, side) in enumerate(results)]
+    sides = {f"gen-{i:05d}": side for i, (line, case, out, side) in enumerate(results) if side}
     edge_rows = []
     for name, case in edge_cases():
         case = dict(case)
@@ -515,6 +542,8 @@ def main():
         except ValueError:
             continue
         edge_rows.append((name, line, wire.handle_text(line)))
+        if wire.SIDE.get("secondOrder"):
+            sides[name] = dict(wire.SIDE["secondOrder"])
     for name, line in RAW_EDGE_LINES:
         edge_rows.append((name, line, wire.handle_text(line)))
     with open(HERE / "cases" / "generated.jsonl", "w") as f, open(HERE / "expected" / "generated.jsonl", "w") as g:
@@ -524,6 +553,15 @@ def main():
             if borderline(line):
                 row["borderline"] = True
             g.write(json.dumps(row, separators=(",", ":")) + "\n")
+    with open(HERE / "expected" / "second-order-stability.jsonl", "w") as h:
+        for name, side in sides.items():
+            h.write(json.dumps(dict({"id": name}, **side), separators=(",", ":")) + "\n")
+    with_figures = {name for name, _, o in rows + edge_rows if o["ok"] and "secondOrder" in o["result"]}
+    if with_figures != set(sides):
+        raise RuntimeError(f"second-order figures and stability rows differ: {sorted(with_figures ^ set(sides))[:5]}")
+    unstable = sum(1 for s in sides.values() if not s["binary64Stable"])
+    refused = sum(1 for s in sides.values() if s["precisionRefusal"])
+    print(f"second order: {len(sides)} assessments, {unstable} binary64-unstable, {refused} would be refused for precision")
     ok = sum(1 for _, _, o in rows + edge_rows if o["ok"])
     print(f"generated {count} + {len(edge_rows)} edge cases, {ok} ok, {len(rows) + len(edge_rows) - ok} refused, {time.time() - t0:.1f}s")
 
