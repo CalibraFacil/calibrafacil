@@ -1,0 +1,374 @@
+//! The responses as JSON text, and the one description of a result that the
+//! response and the result fingerprint share.
+//!
+//! A response is built as a [`Canon`] and written by [`to_json`]. No number of
+//! the engine is a JSON number: counts and every computed value are strings.
+//! The only JSON number a response can hold is a metadata number, written as
+//! its token came, which is in no fingerprint.
+
+use super::canon::{Canon, to_json};
+use super::diagnostic::Diagnostic;
+use super::error::{Param, Params, ProtocolError};
+use super::limits::{BOUNDARY_LIMITS, CONTRACT_VERSION, FormulaLimits};
+use super::request::{MetaValue, Operation, QuantityMeta};
+use super::response::{
+    BudgetEntry, Evaluated, Interval, McCheck, ModelResult, MonteCarloResult, ResultBody,
+    SecondOrderResult,
+};
+
+/// What the response says about the build that produced it. The digest of the
+/// module is not here: an engine cannot know the digest of the file it is in;
+/// the host that loaded the module records it.
+#[derive(Clone, Copy, Debug)]
+pub struct Build<'a> {
+    pub engine_version: &'a str,
+}
+
+fn text(value: &str) -> Canon {
+    Canon::Str(value.to_owned())
+}
+
+fn count(value: u64) -> Canon {
+    Canon::Str(value.to_string())
+}
+
+fn nullable(value: &Option<String>) -> Canon {
+    value
+        .as_ref()
+        .map_or(Canon::Null, |text_value| text(text_value))
+}
+
+fn push_opt(members: &mut Vec<(String, Canon)>, name: &str, value: &Option<String>) {
+    if let Some(inner) = value {
+        members.push((name.to_owned(), text(inner)));
+    }
+}
+
+fn member(name: &str, value: Canon) -> (String, Canon) {
+    (name.to_owned(), value)
+}
+
+/// The parameters as a JSON object, in the order the code defines them.
+#[must_use]
+pub fn params_canon(params: &Params) -> Canon {
+    Canon::Object(
+        params
+            .entries()
+            .iter()
+            .map(|(name, value)| {
+                let canon = match value {
+                    Param::Text(item) => Canon::Str(item.clone()),
+                    Param::List(items) => Canon::strings(items.iter().cloned()),
+                    Param::Flag(flag) => Canon::Bool(*flag),
+                };
+                ((*name).to_owned(), canon)
+            })
+            .collect(),
+    )
+}
+
+fn meta_canon(meta: &QuantityMeta, members: &mut Vec<(String, Canon)>) {
+    for (name, value) in [
+        ("unit", &meta.unit),
+        ("source", &meta.source),
+        ("certificateId", &meta.certificate_id),
+        ("calibrationDate", &meta.calibration_date),
+        ("notes", &meta.notes),
+    ] {
+        push_opt(members, name, value);
+    }
+    if !meta.metadata.is_empty() {
+        members.push(member(
+            "metadata",
+            Canon::Object(
+                meta.metadata
+                    .iter()
+                    .map(|(key, value)| {
+                        let canon = match value {
+                            MetaValue::Text(item) => Canon::Str(item.clone()),
+                            MetaValue::Number(token) => Canon::Number(token.clone()),
+                            MetaValue::Bool(flag) => Canon::Bool(*flag),
+                            MetaValue::Null => Canon::Null,
+                        };
+                        (key.clone(), canon)
+                    })
+                    .collect(),
+            ),
+        ));
+    }
+}
+
+fn budget_entry(entry: &BudgetEntry, full: bool) -> Canon {
+    let mut members = vec![member("symbol", text(&entry.symbol))];
+    if full {
+        members.push(member("kind", text(entry.kind.name())));
+    }
+    members.extend([
+        member("estimate", text(&entry.estimate)),
+        member("variance", text(&entry.variance)),
+        member("standardUncertainty", text(&entry.standard_uncertainty)),
+        member("degreesOfFreedom", text(&entry.degrees_of_freedom)),
+        member("sensitivity", text(&entry.sensitivity)),
+        member("contribution", text(&entry.contribution)),
+        member("share", nullable(&entry.share)),
+    ]);
+    if full {
+        meta_canon(&entry.meta, &mut members);
+    }
+    Canon::Object(members)
+}
+
+fn second_order(result: &SecondOrderResult) -> Canon {
+    Canon::object(vec![
+        ("estimateShift", text(&result.estimate_shift)),
+        ("variance", text(&result.variance)),
+        (
+            "standardUncertainty",
+            nullable(&result.standard_uncertainty),
+        ),
+        ("relativeIncrease", nullable(&result.relative_increase)),
+    ])
+}
+
+fn interval(value: &Interval) -> Canon {
+    Canon::object(vec![("low", text(&value.low)), ("high", text(&value.high))])
+}
+
+fn check(value: &McCheck) -> Canon {
+    Canon::object(vec![
+        ("dLow", text(&value.d_low)),
+        ("dHigh", text(&value.d_high)),
+        ("delta", text(&value.delta)),
+        ("validated", Canon::Bool(value.validated)),
+    ])
+}
+
+fn monte_carlo(result: &MonteCarloResult) -> Canon {
+    let mut members = vec![member("trials", count(result.trials))];
+    if let Some(stabilized) = result.stabilized {
+        members.push(member("stabilized", Canon::Bool(stabilized)));
+    }
+    members.push(member("seed", text(&result.seed)));
+    push_opt(&mut members, "mean", &result.mean);
+    push_opt(
+        &mut members,
+        "standardDeviation",
+        &result.standard_deviation,
+    );
+    members.push(member("median", text(&result.median)));
+    members.push(member(
+        "symmetricInterval",
+        interval(&result.symmetric_interval),
+    ));
+    members.push(member(
+        "shortestInterval",
+        interval(&result.shortest_interval),
+    ));
+    push_opt(&mut members, "skewness", &result.skewness);
+    push_opt(&mut members, "excessKurtosis", &result.excess_kurtosis);
+    members.push(member("againstGum", check(&result.against_gum)));
+    if let Some(second) = &result.against_second_order {
+        members.push(member("againstSecondOrder", check(second)));
+    }
+    Canon::Object(members)
+}
+
+fn model(result: &ModelResult, full: bool) -> Vec<(String, Canon)> {
+    let mut members = vec![
+        member("value", text(&result.value)),
+        member(
+            "combinedStandardUncertainty",
+            text(&result.combined_standard_uncertainty),
+        ),
+        member(
+            "effectiveDegreesOfFreedom",
+            text(&result.effective_degrees_of_freedom),
+        ),
+        member("coverageFactor", text(&result.coverage_factor)),
+    ];
+    push_opt(
+        &mut members,
+        "coverageProbability",
+        &result.coverage_probability,
+    );
+    members.push(member(
+        "expandedUncertainty",
+        text(&result.expanded_uncertainty),
+    ));
+    members.push(member(
+        "budget",
+        Canon::Array(
+            result
+                .budget
+                .iter()
+                .map(|entry| budget_entry(entry, full))
+                .collect(),
+        ),
+    ));
+    if let Some(second) = &result.second_order {
+        members.push(member("secondOrder", second_order(second)));
+    }
+    if let Some(run) = &result.monte_carlo {
+        members.push(member("monteCarlo", monte_carlo(run)));
+    }
+    members
+}
+
+/// The members of a result. With `full` false, only what the result
+/// fingerprint covers: the symbols and the numbers.
+#[must_use]
+pub fn body_members(body: &ResultBody, full: bool) -> Vec<(String, Canon)> {
+    match body {
+        ResultBody::FormulaCheck(result) => vec![
+            member(
+                "variables",
+                Canon::strings(result.variables.iter().cloned()),
+            ),
+            member("nodeCount", count(result.node_count)),
+            member("depth", count(result.depth)),
+        ],
+        ResultBody::FormulaEvaluate(result) => vec![member("value", text(&result.value))],
+        ResultBody::Model(result) => model(result, full),
+        ResultBody::TypeA(result) => vec![
+            member("count", count(result.count)),
+            member("mean", text(&result.mean)),
+            member("sampleVariance", text(&result.sample_variance)),
+            member(
+                "sampleStandardDeviation",
+                text(&result.sample_standard_deviation),
+            ),
+            member("varianceOfMean", text(&result.variance_of_mean)),
+            member("standardUncertainty", text(&result.standard_uncertainty)),
+            member("degreesOfFreedom", text(&result.degrees_of_freedom)),
+        ],
+        ResultBody::TypeB(result) => {
+            let mut members = Vec::new();
+            push_opt(&mut members, "halfWidth", &result.half_width);
+            members.push(member("variance", text(&result.variance)));
+            members.push(member(
+                "standardUncertainty",
+                text(&result.standard_uncertainty),
+            ));
+            members
+        }
+        ResultBody::CoverageFactor(result) => {
+            vec![member("coverageFactor", text(&result.coverage_factor))]
+        }
+        ResultBody::Quantile(result) => vec![member("quantile", text(&result.quantile))],
+        ResultBody::Cdf(result) => vec![member("cdf", text(&result.cdf))],
+        ResultBody::WelchSatterthwaite(result) => vec![
+            member("combinedVariance", text(&result.combined_variance)),
+            member(
+                "effectiveDegreesOfFreedom",
+                text(&result.effective_degrees_of_freedom),
+            ),
+        ],
+    }
+}
+
+/// One diagnostic as a JSON object. The fingerprint holds the code and the
+/// parameters; a response holds the severity too.
+#[must_use]
+pub fn diagnostic_canon(diagnostic: &Diagnostic, full: bool) -> Canon {
+    let mut members = vec![member("code", text(diagnostic.code.as_str()))];
+    if full {
+        members.push(member("severity", text(diagnostic.severity().as_str())));
+    }
+    members.push(member("params", params_canon(&diagnostic.params)));
+    Canon::Object(members)
+}
+
+/// A successful response: `{ "ok": true, "result": { … } }`.
+#[must_use]
+pub fn success_json(
+    evaluated: &Evaluated,
+    input_fingerprint: &str,
+    result_fingerprint: &str,
+    build: &Build<'_>,
+) -> String {
+    let mut members = body_members(&evaluated.body, true);
+    members.push(member(
+        "diagnostics",
+        Canon::Array(
+            evaluated
+                .diagnostics
+                .iter()
+                .map(|diagnostic| diagnostic_canon(diagnostic, true))
+                .collect(),
+        ),
+    ));
+    members.push(member("inputFingerprint", text(input_fingerprint)));
+    members.push(member("resultFingerprint", text(result_fingerprint)));
+    members.push(member(
+        "build",
+        Canon::object(vec![("engineVersion", text(build.engine_version))]),
+    ));
+    to_json(&Canon::object(vec![
+        ("ok", Canon::Bool(true)),
+        ("result", Canon::Object(members)),
+    ]))
+}
+
+fn limits_canon(limits: &FormulaLimits) -> Canon {
+    Canon::object(
+        limits
+            .entries()
+            .iter()
+            .map(|(name, value)| (*name, count(u64::try_from(*value).unwrap_or(u64::MAX))))
+            .collect(),
+    )
+}
+
+/// The formula limits as a JSON object of decimal texts.
+#[must_use]
+pub fn formula_limits_canon(limits: &FormulaLimits) -> Canon {
+    limits_canon(limits)
+}
+
+/// The response to `info`.
+#[must_use]
+pub fn info_json(build: &Build<'_>) -> String {
+    let limits = Canon::object(
+        BOUNDARY_LIMITS
+            .iter()
+            .map(|(name, value)| (*name, count(u64::try_from(*value).unwrap_or(u64::MAX))))
+            .collect(),
+    );
+    let result = Canon::object(vec![
+        ("contractVersion", text(CONTRACT_VERSION)),
+        ("engineVersion", text(build.engine_version)),
+        (
+            "operations",
+            Canon::strings(Operation::ALL.iter().map(|operation| operation.name())),
+        ),
+        ("limits", limits),
+        (
+            "formulaLimits",
+            Canon::object(vec![
+                ("default", limits_canon(&FormulaLimits::DEFAULT)),
+                ("ceiling", limits_canon(&FormulaLimits::CEILING)),
+            ]),
+        ),
+    ]);
+    to_json(&Canon::object(vec![
+        ("ok", Canon::Bool(true)),
+        ("result", result),
+    ]))
+}
+
+/// An error response: `{ "ok": false, "error": { code, path, params, message } }`.
+#[must_use]
+pub fn error_json(error: &ProtocolError) -> String {
+    to_json(&Canon::object(vec![
+        ("ok", Canon::Bool(false)),
+        (
+            "error",
+            Canon::object(vec![
+                ("code", text(error.code.as_str())),
+                ("path", text(&error.path)),
+                ("params", params_canon(&error.params)),
+                ("message", Canon::Str(error.message())),
+            ]),
+        ),
+    ]))
+}
