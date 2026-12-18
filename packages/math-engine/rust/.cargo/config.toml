@@ -1,5 +1,10 @@
-# The deepest request the engine accepts recurses about 1200 levels
-# (value::json::MAX_DEPTH); the default WebAssembly stack of 1 MiB is not
-# enough for every pass at once. api::DEEPEST_REQUEST_STACK is the budget.
+# The shadow stack of the module, in bytes. The deepest request the engine
+# accepts (js/deep-requests.ts: JSON 1200 levels deep, formulas at maxAstDepth
+# 500, a 1190-level AST) needs 188 KiB of it in a release build, measured by
+# `node js/stack-probe.ts` (the module traps below 192 KiB); 1 MiB is five and
+# a half times that. A recursive layer that lands later is measured by the same
+# probe, whose --check fails above half of this number: raise it then, here and
+# nowhere else. It is written out although it is lld's default, because the
+# size is part of the module's identity and a toolchain's default can move.
 [target.wasm32-unknown-unknown]
-rustflags = ["-C", "link-arg=-zstack-size=8388608"]
+rustflags = ["-C", "link-arg=-zstack-size=1048576"]

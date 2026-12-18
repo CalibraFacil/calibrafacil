@@ -70,6 +70,7 @@ fn the_cases_the_engine_declines_are_exactly_the_ones_documented() {
 }
 
 #[test]
+#[cfg(not(feature = "wave-formula"))]
 fn the_ops_of_the_next_wave_are_still_pending() {
     assert_eq!(
         call(r#"{"op":"engine.compileFormula","engine":{},"args":["a + 1"]}"#),

@@ -256,7 +256,8 @@ pub fn response_to_json(response: &Response, id: Option<&Json>) -> Json {
 /// The stack a thread running [`call`] needs for the deepest request, with
 /// room to spare: 6 MiB (a debug build uses about 3 MiB, a release build
 /// about 1 MiB on x86-64). The CLI and the conformance test run calls on a
-/// thread this size; the WebAssembly module is linked with a stack of 8 MiB.
+/// thread this size; the WebAssembly module is linked with a stack of 1 MiB,
+/// which `js/stack-probe.ts` measures against the deepest requests.
 pub const DEEPEST_REQUEST_STACK: usize = 6 * 1024 * 1024;
 
 /// One call on the wire: request text in, response text out. Never fails: a

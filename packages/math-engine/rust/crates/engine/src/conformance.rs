@@ -28,11 +28,19 @@ use crate::value::{JsValue, Record, tjson};
 /// The tolerance of a `"libm"` case, in units in the last place.
 pub const LIBM_ULPS: u64 = 4;
 
+/// The relative tolerance of a `"libm-diff"` case. Its numbers are difference
+/// quotients of values that are themselves host-dependent in the last place
+/// (a numerical derivative over a step of 1e-6·|x|, a second difference): one
+/// unit in the last place of f becomes about 1e-11 of the quotient, more when
+/// the quotient is small against f.
+pub const LIBM_DIFF_RELATIVE: f64 = 1e-6;
+
 /// How a case is compared.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Class {
     Exact,
     Libm,
+    LibmDiff,
 }
 
 /// The recorded outcome of a case.
@@ -90,7 +98,8 @@ pub fn parse_case(line: &str) -> Result<Case, String> {
     let class = match tree.get("class") {
         None => Class::Exact,
         Some(Json::String(name)) if name == "libm" => Class::Libm,
-        Some(_) => return Err("\"class\" must be \"libm\"".to_owned()),
+        Some(Json::String(name)) if name == "libm-diff" => Class::LibmDiff,
+        Some(_) => return Err("\"class\" must be \"libm\" or \"libm-diff\"".to_owned()),
     };
     let request_members: Vec<(String, Json)> = members
         .iter()
@@ -168,10 +177,12 @@ pub fn values_equal(expected: &JsValue, actual: &JsValue, class: Class) -> bool 
         (JsValue::Number(a), JsValue::Number(b)) => match class {
             Class::Exact => a.to_bits() == b.to_bits() || (a.is_nan() && b.is_nan()),
             Class::Libm => ulps_between(*a, *b) <= LIBM_ULPS,
+            Class::LibmDiff => relatively_close(*a, *b),
         },
         (JsValue::String(a), JsValue::String(b)) => match class {
             Class::Exact => a == b,
-            Class::Libm => libm_texts_equal(a, b),
+            Class::Libm => libm_texts_equal(a, b, |x, y| ulps_between(x, y) <= LIBM_ULPS),
+            Class::LibmDiff => libm_texts_equal(a, b, relatively_close),
         },
         (JsValue::Array(a), JsValue::Array(b)) => {
             a.len() == b.len() && a.iter().zip(b).all(|(x, y)| values_equal(x, y, class))
@@ -205,12 +216,27 @@ pub fn values_equal(expected: &JsValue, actual: &JsValue, class: Class) -> bool 
     }
 }
 
+/// Whether two numbers of a `"libm-diff"` case agree: within [`LIBM_ULPS`], or
+/// within [`LIBM_DIFF_RELATIVE`] of the larger magnitude. NaN agrees with NaN
+/// only, an infinity with itself only.
+#[must_use]
+pub fn relatively_close(a: f64, b: f64) -> bool {
+    if ulps_between(a, b) <= LIBM_ULPS {
+        return true;
+    }
+    if !a.is_finite() || !b.is_finite() {
+        return false;
+    }
+    let scale = if a.abs() > b.abs() { a.abs() } else { b.abs() };
+    (a - b).abs() <= LIBM_DIFF_RELATIVE * scale
+}
+
 /// Two texts of a `"libm"` case: equal within [`LIBM_ULPS`] when both are
 /// decimal numbers, not compared when neither is, different when only one is.
 #[must_use]
-pub fn libm_texts_equal(expected: &str, actual: &str) -> bool {
+pub fn libm_texts_equal(expected: &str, actual: &str, close: impl Fn(f64, f64) -> bool) -> bool {
     match (is_decimal_literal(expected), is_decimal_literal(actual)) {
-        (true, true) => ulps_between(parse_number(expected), parse_number(actual)) <= LIBM_ULPS,
+        (true, true) => close(parse_number(expected), parse_number(actual)),
         (false, false) => true,
         _ => false,
     }
@@ -279,15 +305,86 @@ fn expected_text(expected: &Expected) -> String {
     }
 }
 
-/// Runs a case and judges it.
+/// What a response says, as the judge reads it: the outcome of the engine run
+/// in this process ([`observe`]) or of a response text that came from
+/// elsewhere, a WebAssembly host for instance ([`observe_text`]).
+#[derive(Clone, Debug)]
+pub enum Observed {
+    Value(JsValue),
+    Error {
+        code: String,
+        message: String,
+        details: Option<JsValue>,
+    },
+    Pending,
+    Unmodelled(String),
+    Protocol(String),
+}
+
+/// The outcome of a request run in this process.
 #[must_use]
-pub fn run_case(case: &Case) -> Verdict {
-    let response = api::run(&case.request);
-    let passed = match (&case.expect, &response) {
-        (_, Response::Pending(_)) => return Verdict::Pending,
-        (_, Response::Unmodelled(reason)) => return Verdict::Unmodelled(reason.clone()),
-        (_, Response::Protocol(_)) => false,
-        (Expected::Value(expected), Response::Value(actual)) => {
+pub fn observe(response: &Response) -> Observed {
+    match response {
+        Response::Value(value) => Observed::Value(value.clone()),
+        Response::Error(error) => Observed::Error {
+            code: error.code.as_str().to_owned(),
+            message: error.message.clone(),
+            details: error.details.clone().map(JsValue::object),
+        },
+        Response::Pending(_) => Observed::Pending,
+        Response::Unmodelled(reason) => Observed::Unmodelled(reason.clone()),
+        Response::Protocol(message) => Observed::Protocol(message.clone()),
+    }
+}
+
+/// Reads a response text (the wire's, `api::call`'s output) back into what it
+/// says; an `id` member is ignored.
+pub fn observe_text(text: &str) -> Result<Observed, String> {
+    let tree = json::parse(text).map_err(|error| error.to_string())?;
+    if let Some(Json::String(message)) = tree.get("protocolError") {
+        return Ok(Observed::Protocol(message.clone()));
+    }
+    if let Some(Json::String(reason)) = tree.get("unmodelled") {
+        return Ok(Observed::Unmodelled(reason.clone()));
+    }
+    if matches!(tree.get("pending"), Some(Json::Bool(true))) {
+        return Ok(Observed::Pending);
+    }
+    match tree.get("ok") {
+        Some(Json::Bool(true)) => {
+            let value = tree.get("value").ok_or("an ok response needs \"value\"")?;
+            Ok(Observed::Value(tjson::decode(value)?))
+        }
+        Some(Json::Bool(false)) => {
+            let error = tree
+                .get("error")
+                .ok_or("a failed response needs \"error\"")?;
+            let text = |key: &str| {
+                error
+                    .get(key)
+                    .and_then(Json::as_str)
+                    .map(str::to_owned)
+                    .ok_or_else(|| format!("error.{key} must be a string"))
+            };
+            Ok(Observed::Error {
+                code: text("code")?,
+                message: text("message")?,
+                details: error.get("details").map(tjson::decode).transpose()?,
+            })
+        }
+        _ => Err("not a response of the wire protocol".to_owned()),
+    }
+}
+
+/// Judges what was observed against the case. `actual_text` writes the
+/// response out, and is called only for a failure.
+#[must_use]
+pub fn judge(case: &Case, observed: &Observed, actual_text: impl FnOnce() -> String) -> Verdict {
+    let passed = match (&case.expect, observed) {
+        (_, Observed::Pending) => return Verdict::Pending,
+        (_, Observed::Unmodelled(reason)) => return Verdict::Unmodelled(reason.clone()),
+        (_, Observed::Protocol(_)) => false,
+        (Expected::Value(expected), Observed::Value(actual)) => {
             values_equal(expected, actual, case.class)
         }
         (
@@ -296,29 +393,52 @@ pub fn run_case(case: &Case) -> Verdict {
                 message,
                 details,
             },
-            Response::Error(actual),
+            Observed::Error {
+                code: actual_code,
+                message: actual_message,
+                details: actual_details,
+            },
         ) => {
-            let actual_details = actual.details.clone().map(JsValue::object);
-            code == actual.code.as_str()
-                && (case.class == Class::Libm
-                    || (*message == actual.message
-                        && match (details, &actual_details) {
+            code == actual_code
+                && (case.class != Class::Exact
+                    || (message == actual_message
+                        && match (details, actual_details) {
                             (None, None) => true,
                             (Some(a), Some(b)) => values_equal(a, b, case.class),
                             _ => false,
                         }))
         }
-        (Expected::Value(_), Response::Error(_)) | (Expected::Error { .. }, Response::Value(_)) => {
-            false
-        }
+        (Expected::Value(_), Observed::Error { .. })
+        | (Expected::Error { .. }, Observed::Value(_)) => false,
     };
     if passed {
         Verdict::Passed
     } else {
         Verdict::Failed {
             expected: expected_text(&case.expect),
-            actual: json::to_text(&api::response_to_json(&response, None)),
+            actual: actual_text(),
         }
+    }
+}
+
+/// Runs a case and judges it.
+#[must_use]
+pub fn run_case(case: &Case) -> Verdict {
+    let response = api::run(&case.request);
+    judge(case, &observe(&response), || {
+        json::to_text(&api::response_to_json(&response, None))
+    })
+}
+
+/// Judges a response text, from elsewhere, against the case it answers.
+#[must_use]
+pub fn judge_response_text(case: &Case, response_text: &str) -> Verdict {
+    match observe_text(response_text) {
+        Ok(observed) => judge(case, &observed, || response_text.to_owned()),
+        Err(message) => Verdict::Failed {
+            expected: expected_text(&case.expect),
+            actual: format!("{message}: {response_text}"),
+        },
     }
 }
 
@@ -614,6 +734,83 @@ mod tests {
         let report = summary.report();
         assert!(report.contains("UNMODELLED u (inline:1)"));
         assert!(report.contains("FAILED p (inline:2)"));
+    }
+
+    /// A response text judged from elsewhere (what a WebAssembly host sends back)
+    /// gets the verdict of the run in this process, for every kind of answer.
+    #[test]
+    fn a_response_text_is_judged_as_the_run_it_came_from() {
+        let abc = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+        let cases = [
+            (
+                format!(
+                    r#"{{"id":"pass","op":"stableHash","args":["abc"],"expect":{{"ok":true,"value":"{abc}"}}}}"#
+                ),
+                "Passed",
+            ),
+            (
+                r#"{"id":"wrong","op":"stableHash","args":["abc"],"expect":{"ok":true,"value":"x"}}"#
+                    .to_owned(),
+                "Failed",
+            ),
+            (
+                r#"{"id":"error","op":"stableHash","args":[1],"expect":{"ok":false,"error":{"code":"ERR_INVALID_INPUT","message":"A fingerprint is taken over a string.","details":{"valueType":"number"}}}}"#
+                    .to_owned(),
+                "Passed",
+            ),
+            (
+                r#"{"id":"error-other","op":"stableHash","args":[1],"expect":{"ok":false,"error":{"code":"ERR_INVALID_INPUT","message":"other","details":{"valueType":"number"}}}}"#
+                    .to_owned(),
+                "Failed",
+            ),
+            (
+                r#"{"id":"unmodelled","op":"canonicalJson","args":[{"a":{"$js":"accessor"}}],"expect":{"ok":true,"value":"x"}}"#
+                    .to_owned(),
+                "Unmodelled",
+            ),
+            (
+                r#"{"id":"protocol","op":"internal.numberInputText","args":["x"],"expect":{"ok":true,"value":"x"}}"#
+                    .to_owned(),
+                "Failed",
+            ),
+        ];
+        for (line, kind) in cases {
+            let case = parse_case(&line).unwrap();
+            let in_process = run_case(&case);
+            let request = json::to_text(&Json::Object(vec![
+                ("id".to_owned(), Json::String(case.id.clone())),
+                ("op".to_owned(), Json::String(case.request.op.clone())),
+                (
+                    "args".to_owned(),
+                    json::parse(&line)
+                        .unwrap()
+                        .get("args")
+                        .cloned()
+                        .unwrap_or(Json::Null),
+                ),
+            ]));
+            let from_text = judge_response_text(&case, &api::call(&request));
+            assert_eq!(
+                format!("{in_process:?}").split([' ', '{', '(']).next(),
+                Some(kind),
+                "{}",
+                case.id
+            );
+            assert_eq!(
+                std::mem::discriminant(&in_process),
+                std::mem::discriminant(&from_text),
+                "{}",
+                case.id
+            );
+        }
+        assert!(matches!(
+            judge_response_text(&parse_case(cases_line()).unwrap(), "not a response"),
+            Verdict::Failed { .. }
+        ));
+    }
+
+    fn cases_line() -> &'static str {
+        r#"{"id":"a","op":"mean","args":[[1,2]],"expect":{"ok":true,"value":1.5}}"#
     }
 
     #[test]

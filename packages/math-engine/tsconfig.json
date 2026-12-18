@@ -7,10 +7,11 @@
     "lib": ["ES2022", "DOM"],
     "exactOptionalPropertyTypes": true,
     "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
     "noImplicitOverride": true,
     "noFallthroughCasesInSwitch": true,
     "types": ["node"]
   },
-  "include": ["src/**/*", "scripts/**/*", "rust/conformance/**/*"],
+  "include": ["src/**/*", "scripts/**/*", "rust/conformance/**/*", "rust/js/**/*"],
   "exclude": ["node_modules", "dist"]
 }

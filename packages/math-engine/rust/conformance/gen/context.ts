@@ -6,7 +6,7 @@
 
 import { formatCase, padIndex, readsAccessor, requestKey } from "../corpus.js";
 import { dispatch, type WireRequest, type WireResponse } from "../dispatch.js";
-import { isWellFormedString } from "../tjson.js";
+import { hasLoneSurrogateEscape, isWellFormedString } from "../tjson.js";
 import { Rng } from "../rng.js";
 
 export interface Defect {
@@ -58,6 +58,8 @@ function assertPlainWire(value: unknown, path: string): void {
 export class AreaContext {
   readonly rng: Rng;
   readonly defects: Defect[] = [];
+  /** Cases dropped because their recorded response holds a lone surrogate: the reference slices a string inside a surrogate pair, or reports half an emoji as a token. */
+  surrogateDrops = 0;
   private readonly files = new Map<string, { request: WireRequest; response: WireResponse }[]>();
   private readonly seen = new Set<string>();
 
@@ -107,8 +109,13 @@ export class AreaContext {
       this.seen.add(key);
       return undefined;
     }
-    const bytes = formatCase("x", request, response).length;
-    if (bytes > (options.maxBytes ?? 100_000)) return undefined;
+    const line = formatCase("x", request, response);
+    if (hasLoneSurrogateEscape(line)) {
+      this.surrogateDrops += 1;
+      this.seen.add(key);
+      return undefined;
+    }
+    if (line.length > (options.maxBytes ?? 100_000)) return undefined;
     this.seen.add(key);
     let list = this.files.get(file);
     if (list === undefined) {

@@ -57,6 +57,34 @@ export function isWellFormedString(text: string): boolean {
   return !/\p{Cs}/u.test(text);
 }
 
+const STRING_ESCAPE = /\\(?:u([dD][89a-fA-F][0-9a-fA-F]{2})|[\s\S])/gu;
+
+/**
+ * Whether a line of JSON text holds a `\uD800`-`\uDFFF` escape that is not half of a
+ * pair. `JSON.stringify` writes a lone surrogate that way (and a pair as the character), so
+ * such a line cannot be read by a reader of Unicode text: it is a documented divergence of
+ * the reference (it slices inside a surrogate pair, or reports half an emoji as a token),
+ * not a case. Escaped backslashes are skipped, so the text `\\ud800` is not one.
+ */
+export function hasLoneSurrogateEscape(line: string): boolean {
+  if (!line.includes("\\u")) return false;
+  let pendingHigh = false;
+  let previousEnd = -1;
+  for (const match of line.matchAll(STRING_ESCAPE)) {
+    const unit = match[1];
+    const adjacent = match.index === previousEnd;
+    previousEnd = match.index + match[0].length;
+    const code = unit === undefined ? undefined : Number.parseInt(unit, 16);
+    const isLow = code !== undefined && code >= 0xdc00;
+    if (pendingHigh && !(adjacent && isLow)) return true;
+    if (code === undefined) pendingHigh = false;
+    else if (!isLow) pendingHigh = true;
+    else if (!pendingHigh) return true;
+    else pendingHigh = false;
+  }
+  return pendingHigh;
+}
+
 export function encode(value: unknown): unknown {
   return encodeValue(value, new Set<object>(), 0);
 }

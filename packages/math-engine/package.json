@@ -10,7 +10,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "check-types": "node ../../scripts/typecheck.mjs --noEmit",
+    "check-types": "node ../../scripts/typecheck.mjs --noEmit && node ../../scripts/typecheck.mjs --noEmit -p rust/js/tsconfig.json",
     "engine:pin": "tsx scripts/engine-pin.ts",
     "engine:pin:check": "tsx scripts/engine-pin.ts --check",
     "test": "vitest run",
@@ -18,7 +18,12 @@
     "conformance:record": "tsx rust/conformance/record/run.ts",
     "conformance:generate": "tsx rust/conformance/generate.ts",
     "conformance:check": "tsx rust/conformance/check.ts",
-    "conformance:test": "vitest run --config rust/conformance/vitest.conformance.config.ts"
+    "conformance:test": "vitest run --config rust/conformance/vitest.conformance.config.ts",
+    "wasm:build": "node rust/build-wasm.mjs",
+    "wasm:reproduce": "node rust/reproduce-wasm.mjs",
+    "wasm:cross-runtime": "node rust/js/run-cross-runtime.ts --build",
+    "wasm:test": "node --test rust/js/hostile.test.ts",
+    "wasm:stack": "node rust/js/stack-probe.ts --check"
   },
   "keywords": [],
   "license": "MIT",
