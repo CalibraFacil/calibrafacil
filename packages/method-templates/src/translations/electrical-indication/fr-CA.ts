@@ -138,5 +138,6 @@ export const frCA: TemplateTranslation = {
   "governance.omitted.6.ref": "cg-15 tableaux 1–2",
   "governance.omitted.6.component":
     "Tension/courant alternatifs, réactance et phase — méthode en courant continu seulement; c.a. reporté à la v1.",
-  "governance.workedExample.source": "Moteur de calcul 1.0 (décimal exact)",
+  "governance.workedExample.source":
+    "Recalculé de façon indépendante : packages/method-templates/reference/independent-reference.py (fractions exactes et mpmath, sans code du produit) à partir des formules et des entrées de l’exemple; le test vérifie chaque nombre déclaré par rapport à lui",
 };

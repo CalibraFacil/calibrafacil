@@ -5,6 +5,7 @@ export const de: TemplateTranslation = {
   description:
     "Kalibrierung nichtselbsttätiger Waagen (elektronische Waagen) über die Messabweichung der Anzeige E = Anzeige − m_ref (konventioneller Wägewert der Normalgewichte) nach EURAMET cg-18. Messunsicherheit aus Wiederholpräzision (Typ A), Rundung bei Nulllast und bei Belastung, außermittige Belastung, Unsicherheit der Normalgewichte, Luftauftrieb und Drift, quadratisch addiert; Erweiterungsfaktor k über Welch–Satterthwaite + Student-t-Verteilung bei 95,45 % (Anhang B3). Konvektion zurückgestellt ({{verify}}). Entwurf, metrologische Prüfung ausstehend.",
   "field.pontos_pesagem.label": "Kalibrierpunkte der Wägung",
+  "field.pontos_pesagem.column.carga_nominal.label": "Nennlast des Messpunkts",
   "field.pontos_pesagem.column.m_ref.label":
     "Konventioneller Wägewert der Normalgewichte (m_ref)",
   "field.pontos_pesagem.column.indicacao.label":
@@ -116,5 +117,6 @@ export const de: TemplateTranslation = {
   "governance.omitted.1.ref": "cg-18 (Teilungswert)",
   "governance.omitted.1.component":
     "Einheitlicher Teilungswert: Die Vorlage verwendet ein einziges d (Spalte resolucao) sowohl bei Nulllast (d₀) als auch bei Belastung (d_L), setzt also d₀ = d_L voraus. Bei einer Mehrteilungswaage ändert sich d_I mit der Last (Anmerkung der cg-18 zu Mehrteilungswaagen) – geben Sie für jeden Punkt das d seines Teilwägebereichs an.",
-  "governance.workedExample.source": "EURAMET cg-18 Anhang H1 (100 g)",
+  "governance.workedExample.source":
+    "EURAMET cg-18 v4.0, Anhang H1/A, Option 1, Last 99,9999 g; die vom Leitfaden gedruckten Stellen (Messabweichung, Beiträge, u(E), ν(eff), k und U(E)) und die übrigen angegebenen Zahlen werden mit der unabhängigen Referenz packages/method-templates/reference/independent-reference.py geprüft",
 };

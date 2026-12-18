@@ -5,6 +5,8 @@ export const nl: TemplateTranslation = {
   description:
     "Kalibratie van niet-automatische weegwerktuigen (elektronische balansen) op basis van de aanwijsfout E = aanwijzing − m_ref (conventionele massa van de referentiegewichten), volgens EURAMET cg-18. Onzekerheid uit herhaalbaarheid (type A), afronding bij nul en bij belasting, excentriciteit, onzekerheid van de referentiegewichten, luchtopwaartse kracht en drift, kwadratisch gesommeerd; dekkingsfactor k via Welch–Satterthwaite + Student-t bij 95,45 % (Bijlage B3). Convectie uitgesteld ({{verify}}). Concept in afwachting van metrologische beoordeling.",
   "field.pontos_pesagem.label": "Kalibratiepunten voor de weging",
+  "field.pontos_pesagem.column.carga_nominal.label":
+    "Nominale belasting van het punt",
   "field.pontos_pesagem.column.m_ref.label":
     "Conventionele massa van de referentiegewichten (m_ref)",
   "field.pontos_pesagem.column.indicacao.label":
@@ -117,5 +119,6 @@ export const nl: TemplateTranslation = {
   "governance.omitted.1.ref": "cg-18 (afleeseenheid)",
   "governance.omitted.1.component":
     "Eén afleeseenheid: het sjabloon gebruikt één d (kolom resolucao) zowel bij nul (d₀) als bij belasting (d_L) en veronderstelt dus d₀ = d_L. Bij een instrument met meerdere intervallen varieert d_I met de belasting (opmerking in de cg-18 over instrumenten met meerdere intervallen) — vul voor elk punt de d van het betreffende interval in.",
-  "governance.workedExample.source": "EURAMET cg-18 Bijlage H1 (100 g)",
+  "governance.workedExample.source":
+    "EURAMET cg-18 v4.0, Bijlage H1/A, optie 1, belasting van 99,9999 g; de cijfers die de gids afdrukt (fout, bijdragen, u(E), ν(eff), k en U(E)) en de overige opgegeven getallen worden getoetst aan de onafhankelijke referentie packages/method-templates/reference/independent-reference.py",
 };

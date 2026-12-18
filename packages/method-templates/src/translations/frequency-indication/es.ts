@@ -120,5 +120,6 @@ export const es: TemplateTranslation = {
   "governance.omitted.2.ref": "EA-4/02 M:2022 (estroboscopio)",
   "governance.omitted.2.component":
     "Cuantización del estroboscopio: paso de barrido de frecuencia en la lectura óptica con estroboscopio",
-  "governance.workedExample.source": "Motor de cálculo 1.0 (decimal exacto)",
+  "governance.workedExample.source":
+    "Recalculado de forma independiente: packages/method-templates/reference/independent-reference.py (fracciones exactas y mpmath, sin código del producto) a partir de las fórmulas y las entradas del ejemplo; la prueba verifica con él cada número declarado",
 };

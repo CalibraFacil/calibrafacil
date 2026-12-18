@@ -145,5 +145,5 @@ export const nl: TemplateTranslation = {
   "governance.omitted.7.component":
     "Elektromagnetische effecten (EMC) — kunnen de meting aanzienlijk beïnvloeden",
   "governance.workedExample.source":
-    "Rekenmotor 1.0 (exacte decimale rekenkunde)",
+    "Onafhankelijk herberekend: packages/method-templates/reference/independent-reference.py (exacte breuken en mpmath, zonder code van het product) uit de formules en de invoer van het voorbeeld; de test toetst elk opgegeven getal eraan",
 };

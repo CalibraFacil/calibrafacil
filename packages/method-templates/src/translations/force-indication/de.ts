@@ -146,5 +146,5 @@ export const de: TemplateTranslation = {
   "governance.omitted.7.component":
     "Elektromagnetische Einflüsse (EMV) – können die Messung erheblich beeinflussen",
   "governance.workedExample.source":
-    "Rechenkern 1.0 (exakte Dezimalarithmetik)",
+    "Unabhängig nachgerechnet: packages/method-templates/reference/independent-reference.py (exakte Brüche und mpmath, ohne Produktcode) aus den Formeln und Eingaben des Beispiels; der Test prüft jede angegebene Zahl daran",
 };

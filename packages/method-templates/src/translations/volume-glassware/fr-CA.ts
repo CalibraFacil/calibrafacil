@@ -5,6 +5,8 @@ export const frCA: TemplateTranslation = {
   description:
     "Étalonnage gravimétrique de verrerie volumétrique (fioles jaugées, pipettes, burettes) à 20 °C : on pèse le récipient vide puis rempli d’eau; la masse d’eau est convertie en volume par l’équation de l’ISO 4787 / EURAMET cg-19 éq. (1), avec la masse volumique de l’eau donnée par la formule de Tanaka (éq. 2). L’incertitude est propagée par le moteur GUM à partir des incertitudes d’entrée (EA-4/02 / cg-19). Brouillon en attente de revue métrologique.",
   "field.determinacoes.label": "Déterminations gravimétriques",
+  "field.determinacoes.column.volume_nominal.label":
+    "Volume nominal de la verrerie",
   "field.determinacoes.column.I_L.label": "Pesée du récipient plein (I_L)",
   "field.determinacoes.column.I_E.label": "Pesée du récipient vide (I_E)",
   "field.determinacoes.column.t_w.label": "Température de l’eau (t_w)",
@@ -104,5 +106,5 @@ export const frCA: TemplateTranslation = {
   "governance.omitted.1.ref": "cg-19 (évaporation)",
   "governance.omitted.1.component": "évaporation",
   "governance.workedExample.source":
-    "Moteur de calcul 1.0 (décimal exact); k tiré de la loi de Student à 95 % avec ν_eff de Welch–Satterthwaite",
+    "Recalculé de façon indépendante : packages/method-templates/reference/independent-reference.py (fractions exactes et mpmath, sans code du produit) à partir des formules et des entrées de l’exemple; le test vérifie chaque nombre déclaré par rapport à lui; k tiré de la loi de Student à 95 % avec le ν_eff réel de Welch–Satterthwaite",
 };
