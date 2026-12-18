@@ -15,10 +15,19 @@ import {
 } from "@calibra-facil/method-definition";
 import {
   listTemplates,
+  localizeTemplateSource,
+  massBalance,
   type TemplateModule,
 } from "@calibra-facil/method-templates";
-import type { MethodTemplateLanguage } from "@calibra-facil/schemas";
-import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
+import {
+  MethodFormulaSchema,
+  MethodInputFieldSchema,
+  type MethodTemplateLanguage,
+} from "@calibra-facil/schemas";
+import {
+  CERTIFICATE_LANGUAGES,
+  type CertificateLanguage,
+} from "@calibra-facil/shared/certificate-language";
 import {
   formatCoverageFactor,
   formatCoveragePercent,
@@ -387,6 +396,7 @@ function attempt(
   template: TemplateModule,
   inputs: Record<string, unknown>,
   mutate: (draft: MethodDraft) => void = () => {},
+  options: BuildLayoutDataOptions = {},
 ): Attempt {
   const draft = template.buildDraft();
   mutate(draft);
@@ -420,7 +430,7 @@ function attempt(
   );
   return {
     compiled: true,
-    layout: buildCertificateLayoutData(job),
+    layout: buildCertificateLayoutData(job, options),
     warnings: compiled.diagnostics
       .filter((item) => item.severity === "warning")
       .map((item) => item.code),
@@ -445,6 +455,39 @@ function formulaOf(draft: MethodDraft, key: string) {
   const found = draft.formulas.find((formula) => formula.key === key);
   if (!found) throw new Error(`no formula ${key}`);
   return found;
+}
+
+function volumeAtTwoDegreesOfFreedom(
+  options: BuildLayoutDataOptions = {},
+): Attempt {
+  return attempt(
+    byKey("volume-glassware"),
+    {
+      determinacoes: [
+        {
+          volume_nominal: 100,
+          I_L: 149.82,
+          I_E: 50,
+          t_w: 20,
+          rho_a: 0.0012,
+          rho_b: 8,
+          gamma: 0.00001,
+        },
+      ],
+    },
+    (draft) => {
+      const [model] = draft.measurementModels;
+      for (const quantity of model?.quantities ?? []) {
+        if (quantity.symbol !== "dv_rep") continue;
+        quantity.uncertainty = {
+          kind: "standard",
+          standardUncertainty: "0.05",
+        };
+        quantity.degreesOfFreedom = 2;
+      }
+    },
+    options,
+  );
 }
 
 describe("the reviewer's adversarial cases: what the certificate states is true", () => {
@@ -504,43 +547,15 @@ describe("the reviewer's adversarial cases: what the certificate states is true"
   });
 
   it("C: a model at ν = 2.1247 prints the ν whose t factor is the printed k, not 2", () => {
-    const data = printed(
-      attempt(
-        byKey("volume-glassware"),
-        {
-          determinacoes: [
-            {
-              volume_nominal: 100,
-              I_L: 149.82,
-              I_E: 50,
-              t_w: 20,
-              rho_a: 0.0012,
-              rho_b: 8,
-              gamma: 0.00001,
-            },
-          ],
-        },
-        (draft) => {
-          const [model] = draft.measurementModels;
-          for (const quantity of model?.quantities ?? []) {
-            if (quantity.symbol !== "dv_rep") continue;
-            quantity.uncertainty = {
-              kind: "standard",
-              standardUncertainty: "0.05",
-            };
-            quantity.degreesOfFreedom = 2;
-          }
-        },
-      ),
-    );
+    const data = printed(volumeAtTwoDegreesOfFreedom());
     const [row] = data.resultTables.flatMap((table) => table.rows);
     expect(row?.coverageFactor).toBe("4,07");
     expect(row?.effectiveDegreesOfFreedom).toBe("2,124");
     expect(row?.point).toBe("100,00 mL");
     expect(data.uncertaintyStatement).toContain("ν(eff) = 2,124 graus");
-    expect(
-      reportedCoverageFactorText(coverageFactorOf("0.95", "2.124")),
-    ).toBe("4.07");
+    expect(reportedCoverageFactorText(coverageFactorOf("0.95", "2.124"))).toBe(
+      "4.07",
+    );
     expect(reportedCoverageFactorText(coverageFactorOf("0.95", "2"))).toBe(
       "4.30",
     );
@@ -753,4 +768,129 @@ describe("the reviewer's role cases: a relation the numbers do not satisfy is re
       codes: ["REPORTING_COVERAGE_FACTOR_LITERAL"],
     });
   });
+});
+
+const DECIMAL_POINT_LANGUAGES: ReadonlySet<CertificateLanguage> = new Set([
+  "en",
+  "es-MX",
+]);
+
+describe("ν(eff) with decimals reads in each certificate language's number format", () => {
+  for (const language of CERTIFICATE_LANGUAGES) {
+    it(language, () => {
+      const data = printed(volumeAtTwoDegreesOfFreedom({ language }));
+      const [row] = data.resultTables.flatMap((table) => table.rows);
+      const separator = DECIMAL_POINT_LANGUAGES.has(language) ? "." : ",";
+      const dof = `2${separator}124`;
+      const factor = `4${separator}07`;
+      expect(row?.effectiveDegreesOfFreedom).toBe(dof);
+      expect(row?.coverageFactor).toBe(factor);
+      expect(row?.point).toBe(`100${separator}00 mL`);
+      expect(data.uncertaintyStatement).toContain(`k = ${factor}`);
+      expect(data.uncertaintyStatement).toContain(`ν(eff) = ${dof} `);
+    });
+  }
+});
+
+const MASS_BALANCE_NOMINALS = ["1", "10", "100"];
+
+const MASS_BALANCE_DATA = {
+  pontos_indicacao: MASS_BALANCE_NOMINALS.map((nominal, index) => ({
+    carga_nominal: nominal,
+    valor_padrao: nominal,
+    composicao: `peso ${nominal} g`,
+    divisao: "0.001",
+    erro_maximo_pesos: "0.0003",
+    incerteza_pesos_quadrados: "0.00000004",
+    efeito_empuxo: "0.00001",
+    deriva_pesos: "0.00005",
+    antes_leitura_1: `${nominal}.00${index % 3}`,
+    antes_leitura_2: `${nominal}.001`,
+    antes_leitura_3: `${nominal}.002`,
+    apos_leitura_1: `${nominal}.000`,
+    apos_leitura_2: `${nominal}.001`,
+    apos_leitura_3: `${nominal}.000`,
+  })),
+  repetibilidade: [
+    {
+      condicao: "meia carga",
+      leitura_1: "100.001",
+      leitura_2: "100.002",
+      leitura_3: "100.000",
+      leitura_4: "100.001",
+      leitura_5: "100.003",
+      apos_leitura_1: "100.000",
+      apos_leitura_2: "100.001",
+      apos_leitura_3: "100.000",
+      apos_leitura_4: "100.001",
+      apos_leitura_5: "100.000",
+    },
+  ],
+  excentricidade: ["A", "B", "C", "D", "E"].map((posicao, index) => ({
+    posicao,
+    antes: `100.00${index}`,
+    apos: `100.00${index % 2}`,
+  })),
+};
+
+function massBalanceCertificate(language: (typeof LANGUAGES)[number]) {
+  const { source, translations } = massBalance.localization;
+  const localized = localizeTemplateSource(
+    source,
+    language === "pt-BR" ? undefined : translations[language],
+  );
+  const draft = massBalance.buildDraft({ language });
+  const compiled = compileMethodDraft(draft, { engine });
+  if (!compiled.ok) throw new Error(JSON.stringify(compiled.diagnostics));
+  const dataFields = MethodInputFieldSchema.array().parse(localized.dataFields);
+  const { execution, results } = runOfficialExecution(compiled.method, {
+    data: MASS_BALANCE_DATA,
+    dataFields,
+    calibrationPhases: null,
+    engine,
+  });
+  expect(execution.ok).toBe(true);
+  const job: CertificateJobData = {
+    ...certificateJob(byKey("weighing-instrument"), MASS_BALANCE_DATA, results),
+    methodSnapshot: {
+      methodId: 1,
+      methodName: localized.name,
+      methodVersion: 1,
+      dataFields,
+      formulas: MethodFormulaSchema.array().parse(localized.formulas),
+      measurementModels: [],
+    },
+  };
+  return buildCertificateLayoutData(job, { language });
+}
+
+describe("the mass-balance method certifies the same numbers in each language", () => {
+  const reference = massBalanceCertificate("pt-BR");
+  for (const language of LANGUAGES) {
+    it(language, () => {
+      const layout = massBalanceCertificate(language);
+      if (!layout.ok) throw new Error(JSON.stringify(layout.reasons));
+      if (!reference.ok) throw new Error(JSON.stringify(reference.reasons));
+      const figures = (tables: typeof layout.data.resultTables) =>
+        tables.flatMap((table) =>
+          table.rows.map((row) => [
+            sameNumber(row.error),
+            sameNumber(row.expandedUncertainty),
+            sameNumber(row.coverageFactor),
+            sameNumber(row.effectiveDegreesOfFreedom),
+          ]),
+        );
+      expect(layout.data.resultTables.length).toBeGreaterThan(0);
+      expect(figures(layout.data.resultTables)).toEqual(
+        figures(reference.data.resultTables),
+      );
+      if (language !== "pt-BR") {
+        const texts = [
+          layout.data.uncertaintyStatement ?? "",
+          ...layout.data.resultTables.map((table) => table.title),
+        ];
+        expect(texts.filter((text) => PORTUGUESE.test(text))).toEqual([]);
+      }
+    });
+  }
 });
