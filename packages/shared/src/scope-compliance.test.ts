@@ -657,9 +657,18 @@ describe("extractScopeEvaluationPoints — sparse result series stay row-aligned
       ],
     });
     expect(points).toHaveLength(3);
-    expect(points[0]).toMatchObject({ value: "100", expandedUncertainty: null });
-    expect(points[1]).toMatchObject({ value: "200", expandedUncertainty: "0.02" });
-    expect(points[2]).toMatchObject({ value: "500", expandedUncertainty: "0.03" });
+    expect(points[0]).toMatchObject({
+      value: "100",
+      expandedUncertainty: null,
+    });
+    expect(points[1]).toMatchObject({
+      value: "200",
+      expandedUncertainty: "0.02",
+    });
+    expect(points[2]).toMatchObject({
+      value: "500",
+      expandedUncertainty: "0.03",
+    });
   });
 });
 
@@ -712,7 +721,10 @@ describe("Q52 — a point without an uncertainty is not evaluated, never dropped
       dataFields,
     });
     expect(points).toHaveLength(1);
-    expect(points[0]).toMatchObject({ value: "200", expandedUncertainty: "0.03" });
+    expect(points[0]).toMatchObject({
+      value: "200",
+      expandedUncertainty: "0.03",
+    });
   });
 
   it("a table whose declared U formula produced nothing is still evaluated", () => {

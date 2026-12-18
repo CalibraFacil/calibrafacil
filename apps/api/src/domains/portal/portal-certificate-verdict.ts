@@ -55,7 +55,10 @@ function formatExpandedUncertainty(
 
 export function buildPortalCertificateVerdict(input: {
   results: Record<string, unknown> | null | undefined;
-  method: (ReportedMethodLike & { certificateContent?: unknown }) | null | undefined;
+  method:
+    | (ReportedMethodLike & { certificateContent?: unknown })
+    | null
+    | undefined;
 }): PortalCertificateVerdict {
   const source = recordedResultSource(input.results);
   const sets = reportedResultSets(input.method ?? {});

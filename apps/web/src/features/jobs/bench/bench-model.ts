@@ -1062,4 +1062,3 @@ export function decisionRuleStatementOf(methodSnapshot: object): string | null {
   }
   return null
 }
-

@@ -235,8 +235,8 @@ describe("a certificate is only printed from checked numbers", () => {
     });
     if (!layout.ok) throw new Error(JSON.stringify(layout.reasons));
     expect(layout.data.resultTables[1]?.rows[0]?.coverageFactor).toBe("2,37");
-    expect(layout.data.resultTables[1]?.rows[0]?.effectiveDegreesOfFreedom).toBe(
-      "8",
-    );
+    expect(
+      layout.data.resultTables[1]?.rows[0]?.effectiveDegreesOfFreedom,
+    ).toBe("8");
   });
 });

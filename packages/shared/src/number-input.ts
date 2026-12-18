@@ -316,12 +316,11 @@ export type LocaleNumberReading = Reading;
 
 const PASTED_MINUS = /^[\u2212\u2010\u2011\u2013\uFE63\uFF0D](?=[\d.,]|$)/;
 
-const PASTED_EXPONENT_MINUS = /([eE])[\u2212\u2010\u2011\u2013\uFE63\uFF0D](?=\d)/;
+const PASTED_EXPONENT_MINUS =
+  /([eE])[\u2212\u2010\u2011\u2013\uFE63\uFF0D](?=\d)/;
 
 export function withAsciiMinus(text: string): string {
-  return text
-    .replace(PASTED_MINUS, "-")
-    .replace(PASTED_EXPONENT_MINUS, "$1-");
+  return text.replace(PASTED_MINUS, "-").replace(PASTED_EXPONENT_MINUS, "$1-");
 }
 
 export function readLocaleNumber(

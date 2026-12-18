@@ -190,7 +190,9 @@ function cmcAtPoint(
   return addDecimals(a, multiplyDecimals(b, absoluteDecimal(valueInRangeUnit)));
 }
 
-function positiveOr(value: DecimalLike | null | undefined): ExactDecimal | null {
+function positiveOr(
+  value: DecimalLike | null | undefined,
+): ExactDecimal | null {
   const exact = toExactDecimal(value);
   return exact !== null && signOfDecimal(exact) > 0 ? exact : null;
 }
