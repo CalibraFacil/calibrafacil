@@ -1,0 +1,263 @@
+name: Math engine
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "packages/math-engine/**"
+      - "validation/math-engine/**"
+      - ".deno-version"
+      - ".github/workflows/math-engine.yml"
+  push:
+    branches: [main]
+    paths:
+      - "packages/math-engine/**"
+      - "validation/math-engine/**"
+      - ".deno-version"
+      - ".github/workflows/math-engine.yml"
+  schedule:
+    - cron: "41 3 * * 0"
+  workflow_dispatch:
+    inputs:
+      long:
+        description: "Also run the long proofs (sweeps, differentials, fuzzers, reproducible build)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  proofs:
+    name: Engine proofs
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: "pnpm"
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version-file: .deno-version
+
+      - name: Cargo home and target directory of this job
+        run: |
+          {
+            echo "CARGO_HOME=$RUNNER_TEMP/cargo"
+            echo "CARGO_TARGET_DIR=$RUNNER_TEMP/target"
+          } >> "$GITHUB_ENV"
+
+      - name: Cache the pinned toolchain, the crates and the build
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.rustup/toolchains
+            ~/.rustup/update-hashes
+            ${{ runner.temp }}/cargo/registry
+            ${{ runner.temp }}/target
+          key: math-engine-${{ runner.os }}-${{ hashFiles('packages/math-engine/rust/rust-toolchain.toml', 'packages/math-engine/rust/Cargo.lock') }}-${{ hashFiles('packages/math-engine/rust/crates/**') }}
+          restore-keys: math-engine-${{ runner.os }}-${{ hashFiles('packages/math-engine/rust/rust-toolchain.toml', 'packages/math-engine/rust/Cargo.lock') }}-
+
+      - name: Install the toolchain pinned in rust-toolchain.toml
+        working-directory: packages/math-engine/rust
+        run: |
+          rustup toolchain install
+          rustc -vV
+          cargo -V
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Format (cargo fmt)
+        working-directory: packages/math-engine/rust
+        run: cargo fmt --all --check
+
+      - name: Lints (clippy, warnings are errors)
+        working-directory: packages/math-engine/rust
+        run: cargo clippy --locked --workspace --all-targets --release -- -D warnings
+
+      - name: Engine tests (cargo test, release)
+        working-directory: packages/math-engine/rust
+        run: cargo test --locked --release --workspace
+
+      - name: Second-order figures within their error bounds, and their quanta
+        working-directory: packages/math-engine/rust
+        run: BOUNDS_WRITE="$RUNNER_TEMP/quanta.jsonl" cargo test --locked --release -p calibra-math-engine -- --ignored every_second_order_figure
+
+      - name: The engine against the independent oracle (native program)
+        working-directory: packages/math-engine/rust
+        run: |
+          cargo build --locked --release -p calibra-math-engine-module
+          QUANTA="$RUNNER_TEMP/quanta.jsonl" oracle/e2e_run.sh "$CARGO_TARGET_DIR/release/calibra-math-engine-module" "$RUNNER_TEMP/e2e"
+
+      - name: The committed module is what the source builds (wasm:check)
+        run: pnpm --filter @calibra-facil/math-engine wasm:check
+
+      - name: The client's tests and the oracle on Node, Bun and Deno (test:runtimes)
+        run: pnpm --filter @calibra-facil/math-engine test:runtimes
+
+      - name: The client's tests and the dossier manifest (Node)
+        run: pnpm --filter @calibra-facil/math-engine test
+
+      - name: Stack and memory of the deepest and largest requests in the module
+        run: |
+          pnpm --filter @calibra-facil/math-engine wasm:stack
+          pnpm --filter @calibra-facil/math-engine wasm:memory
+
+  long-proofs:
+    name: Engine long proofs
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.long)
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: "pnpm"
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version-file: .deno-version
+
+      - name: Cargo home, target directory, work directory and seed of this job (the ISO week, so that every week sweeps new arguments)
+        run: |
+          {
+            echo "CARGO_HOME=$RUNNER_TEMP/cargo"
+            echo "CARGO_TARGET_DIR=$RUNNER_TEMP/target"
+            echo "WORK=$RUNNER_TEMP/long"
+            echo "SEED=$(date -u +%G%V)"
+          } >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/long/real" "$RUNNER_TEMP/long/stats" "$RUNNER_TEMP/long/fuzz"
+          date -u +%G%V
+
+      - name: Cache the pinned toolchain, the crates and the build
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.rustup/toolchains
+            ~/.rustup/update-hashes
+            ${{ runner.temp }}/cargo/registry
+            ${{ runner.temp }}/target
+          key: math-engine-${{ runner.os }}-${{ hashFiles('packages/math-engine/rust/rust-toolchain.toml', 'packages/math-engine/rust/Cargo.lock') }}-${{ hashFiles('packages/math-engine/rust/crates/**') }}
+          restore-keys: math-engine-${{ runner.os }}-${{ hashFiles('packages/math-engine/rust/rust-toolchain.toml', 'packages/math-engine/rust/Cargo.lock') }}-
+
+      - name: Install the toolchain pinned in rust-toolchain.toml
+        working-directory: packages/math-engine/rust
+        run: |
+          rustup toolchain install
+          rustc -vV
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Python with mpmath, pinned by hash, for the sweep references
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --require-hashes -r packages/math-engine/rust/oracle/requirements-sweeps.txt
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+
+      - name: Regenerate the references of the rounded functions at this week's seed (mpmath and decimal, 100 000 arguments each, none undecided)
+        working-directory: packages/math-engine/rust
+        run: |
+          for function in sqrt exp ln log10 sin cos tan asin acos atan pow; do
+            python oracle/real_sweep.py sweep "$function" 100000 "$SEED" "$WORK/real/$function.tsv"
+          done
+          python oracle/real_sweep.py rn34 100000 "$SEED" "$WORK/real/rn34.tsv"
+          ! grep -lE $'\tUNDECIDED\t|\tDISAGREE' "$WORK"/real/*.tsv
+
+      - name: The rounded functions against their references
+        working-directory: packages/math-engine/rust
+        run: REAL_ORACLE_DIR="$WORK/real" cargo test --locked --release -p calibra-math-engine --lib real::tests::oracle::sweep -- --ignored --nocapture
+
+      - name: Regenerate the references of the statistics at this week's seed (10 000 arguments each; a case mpmath cannot decide in 120 s is left out of the comparison)
+        working-directory: packages/math-engine/rust
+        run: |
+          for function in normal_cdf student_t_cdf normal_quantile student_t_quantile coverage_factor student_t_inverse_2t; do
+            python oracle/stats_sweep.py sweep "$function" 10000 "$SEED" "$WORK/stats/$function.tsv"
+          done
+
+      - name: The statistics against their references
+        working-directory: packages/math-engine/rust
+        run: STATS_ORACLE_DIR="$WORK/stats" cargo test --locked --release -p calibra-math-engine --lib stats::tests::oracle::sweep -- --ignored --nocapture
+
+      - name: The other long runs of the engine's suite (differentials, hardest arguments, hostile shapes)
+        working-directory: packages/math-engine/rust
+        run: |
+          cargo test --locked --release -p calibra-math-engine --lib -- --ignored --nocapture \
+            binary64::elementary::differential bigint::differential::full_differential_run bigint::properties::full_property_run \
+            sha256::tests real::tests::oracle::hardest_legal_arguments real::tests::properties::every_stored_bit \
+            mc::student::tests::dense_against_the_exact_layer formula::tests::oracle::function_tables \
+            gum::tests::hostile gum::tests::shapes::psd_on_hard_shapes_against_exact_references_long
+
+      - name: Fuzzers (a million requests, a million formulas, a million second-order cases, 20 000 requests through the engine at this week's seed)
+        working-directory: packages/math-engine/rust
+        run: |
+          cargo test --locked --release -p calibra-math-engine --lib protocol::tests::fuzz::fuzz_long -- --ignored --nocapture
+          FORMULA_FUZZ_N=1000000 FORMULA_FUZZ_SEED="$SEED" cargo test --locked --release -p calibra-math-engine --lib formula::tests::fuzz::fuzz_long -- --ignored --nocapture
+          cargo test --locked --release -p calibra-math-engine --lib second_order::tests::fuzz_million -- --ignored --nocapture
+          FUZZ_N=20000 FUZZ_SEED="$SEED" FUZZ_WRITE="$WORK/fuzz" cargo test --locked --release -p calibra-math-engine --lib calc::tests::fuzz::fuzz_engine_long -- --ignored --nocapture
+
+      - name: The fuzzed requests through the module give the native answers
+        working-directory: packages/math-engine/rust
+        run: |
+          node oracle/e2e_run-wasi.mjs ../wasm/calibra_math_engine.wasm < "$WORK/fuzz/requests-$SEED.jsonl" > "$WORK/fuzz/module-$SEED.jsonl"
+          cmp "$WORK/fuzz/native-$SEED.jsonl" "$WORK/fuzz/module-$SEED.jsonl"
+
+      - name: Native, Node, Bun and Deno answer the corpus with the same bytes
+        working-directory: packages/math-engine/rust
+        run: |
+          cargo build --locked --release -p calibra-math-engine-module
+          DENO=deno REQUIRE_ALL_RUNTIMES=1 oracle/e2e_identity.sh "$CARGO_TARGET_DIR/release/calibra-math-engine-module" ../wasm/calibra_math_engine.wasm "$WORK/identity"
+
+      - name: Worst-case requests, timed through the module and natively
+        working-directory: packages/math-engine
+        run: node test/hostile-probe.ts --native "$CARGO_TARGET_DIR/release/calibra-math-engine-module"
+
+      - name: The build is reproducible and refuses where it could drift (wasm:reproduce)
+        run: pnpm --filter @calibra-facil/math-engine wasm:reproduce -- --work-dir "$WORK/reproduce"
+
+      - name: A module built with a 32 MiB memory ceiling traps on a larger request, and the next call is unaffected
+        working-directory: packages/math-engine
+        run: |
+          node rust/build-wasm.mjs --max-memory 33554432 --out-dir "$WORK/small-wasm"
+          MATH_ENGINE_SMALL_WASM="$WORK/small-wasm/calibra_math_engine.wasm" node --test test/hostile.test.ts

@@ -48,6 +48,12 @@ from fractions import Fraction
 
 import mpmath as mp
 
+# At import, not in main(): the pool's workers import this module, and from
+# Python 3.14 they are started by forkserver rather than forked, so a limit
+# set in main() would not reach them, and every argument or value of more
+# than 4300 digits would fail in the reference ("oracle failed").
+sys.set_int_max_str_digits(0)
+
 CTX = Context(prec=34, rounding=ROUND_HALF_EVEN, Emax=999999999, Emin=-999999999)
 EXP_MAX = 4800
 EXP_MIN = -4800

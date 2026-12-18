@@ -114,7 +114,10 @@ covers the big-picture architecture; `CONTRIBUTING.md` covers the contribution f
   result needs a new version (`rust/Cargo.toml` and `package.json` together) and its dossier under
   `validation/math-engine/`; a change to the crates is rebuilt with
   `pnpm --filter @calibra-facil/math-engine wasm:build`, and `wasm:check` and `wasm:reproduce`
-  must pass. Never reformat it as part of a sweep.
+  must pass. CI installs the pinned Rust toolchain only in `.github/workflows/math-engine.yml`, which
+  runs the engine's proofs (and `wasm:check`) on every change to the engine and the long ones weekly;
+  `packages/math-engine/test/dossier.test.ts` fails when the module, the version or the oracle's
+  counts differ from the current version's `manifest.json`. Never reformat it as part of a sweep.
 - Approved calibrations and issued certificates are immutable records; changes go through the
   amendment flow, never through in-place edits.
 - Keep changes scoped; avoid broad rewrites mixed with feature work.
