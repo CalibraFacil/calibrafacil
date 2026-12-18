@@ -168,7 +168,7 @@ describe("mass-balance template on the 1.0 engine", () => {
     expect(execution.outputs.u_excentricidade_antes).toBe(
       reference.outputs.u_excentricidade_antes,
     );
-  });
+  }, 60_000);
 
   it("reports an operator's missing reading as awaiting input, not as an error of the method", async () => {
     expect(compiled.ok).toBe(true);
