@@ -25,6 +25,10 @@ vi.mock("resend", () => {
   };
 });
 
+vi.mock("./recipient-locale", () => ({
+  customerRecipientLocale: vi.fn().mockResolvedValue("pt-BR"),
+}));
+
 vi.mock("@react-email/render", () => ({
   render: vi.fn().mockResolvedValue("<html>rendered email</html>"),
 }));
@@ -65,7 +69,7 @@ function makeBrand() {
   return {
     name: "Lab Acme",
     logoSrc: "https://lab.com/logo.png",
-    footerLegalLines: ["CNPJ 00.000.000/0001-00"],
+    legal: { cnpj: "00.000.000/0001-00" },
     supportEmail: "lab@acme.com",
     website: "https://acme.com",
     isWhiteLabel: true as const,
@@ -141,7 +145,7 @@ describe("REQ-SOEMAIL-002: no valid recipient → skip, no throw", () => {
       serviceOrder: makeSO({ clientContactSnapshot: null }),
       customer: makeCustomer({ email: null }),
       brand: makeBrand(),
-      subject: "Ordem de Serviço OS-2024-001",
+      subject: () => "Ordem de Serviço OS-2024-001",
       renderEmail: vi.fn().mockReturnValue(null),
     };
 
@@ -169,7 +173,7 @@ describe("REQ-SOEMAIL-002: no valid recipient → skip, no throw", () => {
       serviceOrder: makeSO({ clientContactSnapshot: null }),
       customer: makeCustomer({ email: null }),
       brand: makeBrand(),
-      subject: "Test Subject",
+      subject: () => "Test Subject",
       renderEmail: vi.fn().mockReturnValue(null),
     };
 
@@ -194,7 +198,7 @@ describe("REQ-SOEMAIL-003: apply lab white-label brand", () => {
       serviceOrder: makeSO(),
       customer: makeCustomer(),
       brand,
-      subject: "Test",
+      subject: () => "Test",
       renderEmail,
     };
 
@@ -215,7 +219,7 @@ describe("REQ-SOEMAIL-003: apply lab white-label brand", () => {
       serviceOrder: so,
       customer: cust,
       brand,
-      subject: "Test",
+      subject: () => "Test",
       renderEmail,
     };
 
@@ -249,7 +253,7 @@ describe("REQ-SOEMAIL-004: tenant isolation [HIGH RISK]", () => {
       serviceOrder: so,
       customer: customerData,
       brand,
-      subject: "Test",
+      subject: () => "Test",
       renderEmail,
     };
 
@@ -281,7 +285,7 @@ describe("REQ-SOEMAIL-005: Resend throw → failure result, no propagation [HIGH
       serviceOrder: makeSO(),
       customer: makeCustomer(),
       brand: makeBrand(),
-      subject: "Test",
+      subject: () => "Test",
       renderEmail: vi.fn().mockReturnValue(STUB_ELEMENT),
     };
 
@@ -303,7 +307,7 @@ describe("REQ-SOEMAIL-005: Resend throw → failure result, no propagation [HIGH
       serviceOrder: makeSO(),
       customer: makeCustomer(),
       brand: makeBrand(),
-      subject: "Test",
+      subject: () => "Test",
       renderEmail: vi.fn().mockReturnValue(STUB_ELEMENT),
     };
 
@@ -318,7 +322,7 @@ describe("REQ-SOEMAIL-005: Resend throw → failure result, no propagation [HIGH
       serviceOrder: makeSO(),
       customer: makeCustomer(),
       brand: makeBrand(),
-      subject: "Test",
+      subject: () => "Test",
       renderEmail: vi.fn().mockReturnValue(STUB_ELEMENT),
     };
 
@@ -336,6 +340,7 @@ describe("REQ-SOEMAIL-006: shared service-order email layout", () => {
     >("@react-email/render");
     return render(
       ServiceOrderEmailLayout({
+        locale: "pt-BR",
         previewText: "OS-2024-999",
         brand,
         children: null,
@@ -346,7 +351,10 @@ describe("REQ-SOEMAIL-006: shared service-order email layout", () => {
   const labBrand: EmailBrand = {
     name: "Acme Metrologia",
     logoSrc: "https://acme.com/logo.svg",
-    footerLegalLines: ["CNPJ 99.888.777/0001-11", "R. das Flores, 42 - Centro"],
+    legal: {
+      cnpj: "99.888.777/0001-11",
+      address: "R. das Flores, 42 - Centro",
+    },
     supportEmail: "contato@acme.com",
     website: "https://acme.com",
     isWhiteLabel: true,

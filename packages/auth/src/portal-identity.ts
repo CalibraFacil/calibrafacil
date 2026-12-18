@@ -41,6 +41,7 @@ export type PendingPortalInvitation = {
   email: string;
   labOrganizationId: string;
   targetName: string;
+  customerCertificateLanguage: string | null;
 };
 
 export async function findPendingPortalInvitation(
@@ -59,6 +60,7 @@ export async function findPendingPortalInvitation(
       email: portalInvitation.email,
       labOrganizationId: portalInvitation.labOrganizationId,
       customerName: customer.name,
+      customerCertificateLanguage: customer.certificateLanguage,
       groupName: customerGroup.name,
     })
     .from(portalInvitation)
@@ -76,6 +78,7 @@ export async function findPendingPortalInvitation(
     email: row.email,
     labOrganizationId: row.labOrganizationId,
     targetName: row.customerName ?? row.groupName ?? "",
+    customerCertificateLanguage: row.customerCertificateLanguage,
   };
 }
 

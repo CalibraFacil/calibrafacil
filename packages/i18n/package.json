@@ -12,7 +12,8 @@
     "./runtime-text": "./src/runtime-text.ts",
     "./catalog": "./src/locales/index.ts",
     "./po": "./src/po.d.ts",
-    "./trans": "./src/trans.tsx"
+    "./trans": "./src/trans.tsx",
+    "./po-catalog": "./src/po-catalog.ts"
   },
   "scripts": {
     "test": "vitest run --passWithNoTests",

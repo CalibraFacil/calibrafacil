@@ -6,72 +6,111 @@ import {
   DetailRow,
   EmailCard,
   EmailLayout,
+  Eyebrow,
   HighlightValue,
   LinkFallback,
   Paragraph,
   StatusBox,
   Title,
-  Eyebrow,
   type EmailBrand,
 } from "./components/email-layout";
+import { emailText, type EmailLocale } from "../src/i18n";
 
 interface AuditPackReadyEmailProps {
-  recipientName: string;
+  locale: EmailLocale;
+  recipientName?: string;
   customerName?: string;
-  periodLabel?: string;
+  dateFrom: string;
+  dateTo: string;
   certificateCount?: number;
-  expiresAtLabel?: string;
+  expiresAt?: string | Date;
+  timeZone?: string;
   portalUrl: string;
   logoSrc?: string;
   brand?: EmailBrand;
 }
 
 export function AuditPackReadyEmail({
-  recipientName = "Usuário",
+  locale,
+  recipientName,
   customerName,
-  periodLabel = "últimos 12 meses",
+  dateFrom = "2026-01-01",
+  dateTo = "2026-12-31",
   certificateCount = 0,
-  expiresAtLabel,
+  expiresAt,
+  timeZone,
   portalUrl = "https://app.example.com/portal/certificates",
   logoSrc,
   brand,
 }: AuditPackReadyEmailProps) {
-  const previewText = `Pacote de auditoria pronto para download`;
+  const { t, day, instantDay } = emailText(locale);
+  const period = t("{from} a {to}", {
+    from: day(dateFrom, timeZone),
+    to: day(dateTo, timeZone),
+  });
 
   return (
-    <EmailLayout previewText={previewText} logoSrc={logoSrc} brand={brand}>
+    <EmailLayout
+      locale={locale}
+      previewText={t("Pacote de auditoria pronto para download")}
+      logoSrc={logoSrc}
+      brand={brand}
+    >
       <EmailCard logoSrc={logoSrc} brand={brand}>
-        <Eyebrow>Pacote de auditoria</Eyebrow>
-        <Title>Pacote de auditoria disponível</Title>
+        <Eyebrow>{t("Pacote de auditoria")}</Eyebrow>
+        <Title>{t("Pacote de auditoria disponível")}</Title>
 
-        <Paragraph>Olá, {recipientName},</Paragraph>
         <Paragraph>
-          O pacote de auditoria solicitado foi gerado e está pronto para
-          download no Portal do Cliente.
+          {recipientName
+            ? t("Olá, {name},", { name: recipientName })
+            : t("Olá,")}
+        </Paragraph>
+        <Paragraph>
+          {t(
+            "O pacote de auditoria solicitado foi gerado e está pronto para download no Portal do Cliente.",
+          )}
         </Paragraph>
 
         <DetailBox>
           <DetailRow
-            label="Período"
-            value={<HighlightValue>{periodLabel}</HighlightValue>}
+            label={t("Período")}
+            value={<HighlightValue>{period}</HighlightValue>}
           />
-          {customerName && <DetailRow label="Cliente" value={customerName} />}
-          <DetailRow label="Certificados" value={String(certificateCount)} />
-          {expiresAtLabel && (
-            <DetailRow label="Disponível até" value={expiresAtLabel} />
+          {customerName && (
+            <DetailRow label={t("Cliente")} value={customerName} />
+          )}
+          <DetailRow
+            label={t("Certificados")}
+            value={String(certificateCount)}
+          />
+          {expiresAt && (
+            <DetailRow
+              label={t("Disponível até")}
+              value={instantDay(expiresAt, timeZone)}
+            />
           )}
         </DetailBox>
 
         <StatusBox variant="success">
-          O arquivo ZIP contém os certificados do período, o relatório de
-          situação da frota e o índice com links de verificação.
+          {t(
+            "O arquivo ZIP contém os certificados do período, o relatório de situação da frota e o índice com links de verificação.",
+          )}
         </StatusBox>
 
-        <ActionButton href={portalUrl}>Baixar pacote</ActionButton>
-        <LinkFallback url={portalUrl} />
+        <ActionButton href={portalUrl}>{t("Baixar pacote")}</ActionButton>
+        <LinkFallback locale={locale} url={portalUrl} />
       </EmailCard>
     </EmailLayout>
   );
 }
+
+AuditPackReadyEmail.PreviewProps = {
+  locale: "pt-BR",
+  recipientName: "Ana",
+  dateFrom: "2026-01-01",
+  dateTo: "2026-06-30",
+  certificateCount: 12,
+  portalUrl: "https://portal.example.com/certificates",
+} satisfies AuditPackReadyEmailProps;
 
 export default AuditPackReadyEmail;

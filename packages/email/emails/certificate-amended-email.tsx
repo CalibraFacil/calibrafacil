@@ -14,71 +14,88 @@ import {
   Title,
   type EmailBrand,
 } from "./components/email-layout";
+import { emailText, type EmailLocale } from "../src/i18n";
 
 interface CertificateAmendedEmailProps {
-  recipientName: string;
+  locale: EmailLocale;
+  recipientName?: string;
   originalJobId: string;
   amendedJobId: string;
   assetName?: string;
   customerName?: string;
-  reason: string;
+  reason?: string;
   actionUrl: string;
   logoSrc?: string;
   brand?: EmailBrand;
 }
 
 export function CertificateAmendedEmail({
-  recipientName = "Usuário",
+  locale,
+  recipientName,
   originalJobId = "CAL-2024-0001",
   amendedJobId = "CAL-2024-0001-R1",
   assetName,
   customerName,
-  reason = "Correção de dados do certificado",
+  reason,
   actionUrl = "https://app.example.com/portal/certificates",
   logoSrc,
   brand,
 }: CertificateAmendedEmailProps) {
+  const { t } = emailText(locale);
   return (
     <EmailLayout
-      previewText={`Certificado ${originalJobId} retificado`}
+      locale={locale}
+      previewText={t("Certificado {jobId} retificado", {
+        jobId: originalJobId,
+      })}
       logoSrc={logoSrc}
       brand={brand}
     >
       <EmailCard logoSrc={logoSrc} brand={brand}>
-        <Badge variant="warning">Retificado</Badge>
-        <Title>Certificado retificado</Title>
+        <Badge variant="warning">{t("Retificado")}</Badge>
+        <Title>{t("Certificado retificado")}</Title>
 
-        <Paragraph>Olá, {recipientName},</Paragraph>
         <Paragraph>
-          Um certificado de calibração foi retificado. A versão anterior foi
-          substituída pela nova emissão abaixo.
+          {recipientName
+            ? t("Olá, {name},", { name: recipientName })
+            : t("Olá,")}
+        </Paragraph>
+        <Paragraph>
+          {t(
+            "Um certificado de calibração foi retificado. A versão anterior foi substituída pela nova emissão abaixo.",
+          )}
         </Paragraph>
 
         <DetailBox>
-          <DetailRow label="Certificado anterior" value={originalJobId} />
+          <DetailRow label={t("Certificado anterior")} value={originalJobId} />
           <DetailRow
-            label="Novo certificado"
+            label={t("Novo certificado")}
             value={
               <HighlightValue tone="warning">{amendedJobId}</HighlightValue>
             }
           />
-          {assetName && <DetailRow label="Instrumento" value={assetName} />}
-          {customerName && <DetailRow label="Cliente" value={customerName} />}
-          <DetailRow label="Motivo" value={reason} />
+          {assetName && (
+            <DetailRow label={t("Instrumento")} value={assetName} />
+          )}
+          {customerName && (
+            <DetailRow label={t("Cliente")} value={customerName} />
+          )}
+          {reason && <DetailRow label={t("Motivo")} value={reason} />}
         </DetailBox>
 
         <StatusBox variant="warning">
-          Use a versão retificada como referência a partir de agora.
+          {t("Use a versão retificada como referência a partir de agora.")}
         </StatusBox>
 
-        <ActionButton href={actionUrl}>Ver certificado</ActionButton>
-        <LinkFallback url={actionUrl} />
+        <ActionButton href={actionUrl}>{t("Ver certificado")}</ActionButton>
+        <LinkFallback locale={locale} url={actionUrl} />
       </EmailCard>
     </EmailLayout>
   );
 }
 
 CertificateAmendedEmail.PreviewProps = {
+  locale: "pt-BR",
   recipientName: "Ana",
   originalJobId: "CAL-2026-0012",
   amendedJobId: "CAL-2026-0012-R1",

@@ -3,9 +3,11 @@ import { render } from "@react-email/components";
 import { VisitNotificationEmail } from "./visit-notification-email";
 
 const BASE_PROPS = {
+  locale: "pt-BR",
   recipientName: "Maria Silva",
   customerName: "ACME Indústria Ltda",
-  scheduledDate: "25/06/2026",
+  scheduledAt: "2026-06-25T13:00:00Z",
+  timeZone: "America/Sao_Paulo",
   technicianName: "João Técnico",
   addressText: "Rua das Flores, 100 — São Paulo, SP",
   labName: "Lab Metrologia",

@@ -16,7 +16,8 @@ vi.mock("@calibra-facil/notifications", () => ({
   getLabEmailBrand: mockGetLabEmailBrand,
 }));
 
-vi.mock("@calibra-facil/email", () => ({
+vi.mock("@calibra-facil/email", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@calibra-facil/email")>()),
   ServiceOrderCreatedEmail: mockNovaOsEmail,
 }));
 
@@ -68,7 +69,7 @@ describe("REQ-SOEMAIL-011: nova OS email sent on service order creation", () => 
     const call = mockSendSOEmail.mock.calls[0];
     expect(call).toBeDefined();
     const emailInput = call[0];
-    expect(emailInput.subject).toContain("OS-2026-099");
+    expect(emailInput.subject("pt-BR")).toContain("OS-2026-099");
   });
 
   it("REQ-SOEMAIL-011: renderEmail callback passes serviceOrderNumber to ServiceOrderCreatedEmail", async () => {
@@ -137,7 +138,7 @@ describe("REQ-SOEMAIL-011: nova OS email sent on service order creation", () => 
     );
   });
 
-  it("REQ-SOEMAIL-011: renderEmail passes intake date (pt-BR formatted) to ServiceOrderCreatedEmail", async () => {
+  it("REQ-SOEMAIL-011: renderEmail passes the intake instant, which the template writes in the recipient's language and the lab's zone", async () => {
     const input = makeInput({
       openedAt: new Date("2026-06-19T01:30:00.000Z"),
     });
@@ -164,7 +165,7 @@ describe("REQ-SOEMAIL-011: nova OS email sent on service order creation", () => 
     };
     emailInput.renderEmail(ctx);
     const callArgs = mockNovaOsEmail.mock.calls[0][0];
-    expect(callArgs.intakeDate).toBe("18/06/2026");
+    expect(callArgs.intakeDate).toEqual(new Date("2026-06-19T01:30:00.000Z"));
   });
 
   it("REQ-SOEMAIL-011: renderEmail passes claimedDefect to ServiceOrderCreatedEmail", async () => {

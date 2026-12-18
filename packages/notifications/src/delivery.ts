@@ -63,6 +63,13 @@ import { log } from "./log";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 import { accreditationBodyName } from "@calibra-facil/shared/accreditation";
 import { notificationEmailText } from "./email-text";
+import {
+  firstEmailLocale,
+  labEmailLocale,
+  storedEmailLocale,
+  type EmailLocale,
+  type LabLanguageSignals,
+} from "@calibra-facil/email";
 
 let emailMisconfigWarningLogged = false;
 
@@ -91,9 +98,10 @@ interface CertificateEmailContext {
 
 interface AuditPackEmailContext {
   customerName?: string;
-  periodLabel: string;
+  dateFrom: string;
+  dateTo: string;
   certificateCount: number;
-  expiresAtLabel?: string;
+  expiresAt?: Date;
   portalUrl: string;
 }
 
@@ -112,7 +120,7 @@ interface NCEmailContext {
 }
 
 interface CompetenceEmailContext {
-  subjectName: string;
+  subjectName?: string;
   scopeDescription: string;
   dueDate?: string;
   daysRemaining?: number;
@@ -124,7 +132,7 @@ export interface CalibrationRequestEmailContext {
   customerName: string;
   labName?: string;
   itemCount: number;
-  requestedDueDate?: string;
+  requestedDueDate?: Date;
   actorName?: string;
   reason?: string;
   jobCodes?: string[];
@@ -132,7 +140,7 @@ export interface CalibrationRequestEmailContext {
 
 interface VisitEmailContext {
   customerName: string;
-  scheduledDate: string;
+  scheduledAt: Date | null;
   technicianName?: string;
   addressText?: string;
   labName?: string;
@@ -261,25 +269,21 @@ export async function deliverStagedNotifications(
 ): Promise<NotificationResult[]> {
   const results: NotificationResult[] = [];
   const emailedByOrganization = new Map<string, number[]>();
-  const timeZones = new Map<string, string>();
+  const labs = new Map<string, LabEmailSettings>();
   for (const item of staged) {
     const channels: NotificationChannel[] =
       item.notificationId === null ? [] : ["IN_APP"];
     let emailSent = false;
     if (item.email) {
       const organizationId = item.options.organizationId;
-      const timeZone =
-        timeZones.get(organizationId) ?? (await labTimeZoneOf(organizationId));
-      timeZones.set(organizationId, timeZone);
-      const { title, message } = notificationEmailText(
-        item.options.content,
-        timeZone,
-      );
+      const lab =
+        labs.get(organizationId) ?? (await labEmailSettingsOf(organizationId));
+      labs.set(organizationId, lab);
       emailSent = await sendNotificationEmail({
         recipientUserId: item.options.recipientUserId,
         type: item.options.type,
-        title,
-        message,
+        content: item.options.content,
+        lab,
         actionUrl: item.options.actionUrl,
         emailContext: item.options.emailContext,
         emailBrand: item.options.emailBrand,
@@ -321,13 +325,33 @@ export async function sendNotification(
   return result ?? { notificationId: null, channels: [], emailSent: false };
 }
 
-async function labTimeZoneOf(organizationId: string): Promise<string> {
+export type LabEmailSettings = {
+  timeZone: string;
+  locale: EmailLocale;
+  language: LabLanguageSignals;
+};
+
+export async function labEmailSettingsOf(
+  organizationId: string,
+): Promise<LabEmailSettings> {
   const [row] = await db
-    .select({ timeZone: organization.timeZone })
+    .select({
+      timeZone: organization.timeZone,
+      certificateLanguage: organization.certificateLanguage,
+      country: organization.country,
+    })
     .from(organization)
     .where(eq(organization.id, organizationId))
     .limit(1);
-  return resolveLabTimeZone(row?.timeZone);
+  const language = {
+    labCertificateLanguage: row?.certificateLanguage,
+    labCountry: row?.country,
+  };
+  return {
+    timeZone: resolveLabTimeZone(row?.timeZone),
+    locale: labEmailLocale(language),
+    language,
+  };
 }
 
 const JOB_EMAIL_TYPES = {
@@ -500,17 +524,16 @@ function createLabEmailBrand(
   const accreditation = [accreditationBodyName(lab), lab.accreditationNumber]
     .filter(Boolean)
     .join(" ");
-  const legalLines = [
-    lab.cnpj ? `CNPJ ${lab.cnpj}` : undefined,
-    accreditation ? `Acreditação ${accreditation}` : undefined,
-    formatLabAddress(lab),
-    lab.phone ? `Telefone: ${lab.phone}` : undefined,
-  ].filter((line): line is string => Boolean(line));
 
   return {
     name: lab.name,
     logoSrc: lab.logo ?? getEmailLogoSrc(),
-    footerLegalLines: legalLines,
+    legal: {
+      cnpj: lab.cnpj ?? undefined,
+      accreditation: accreditation || undefined,
+      address: formatLabAddress(lab),
+      phone: lab.phone ?? undefined,
+    },
     supportEmail: lab.email ?? undefined,
     website: lab.website ?? undefined,
     isWhiteLabel: true,
@@ -576,20 +599,34 @@ function resolveEmailActionUrl(
   }
 }
 
-function renderEmailTemplate(
-  type: NotificationType,
-  recipientName: string,
-  title: string,
-  message: string,
-  actionUrl: string | undefined,
-  emailContext: EmailContext | undefined,
-  logoSrc: string,
-  emailBrand: EmailBrand | undefined,
-): React.ReactElement {
+function renderEmailTemplate({
+  locale,
+  timeZone,
+  type,
+  recipientName,
+  title,
+  message,
+  actionUrl,
+  emailContext,
+  logoSrc,
+  emailBrand,
+}: {
+  locale: EmailLocale;
+  timeZone: string;
+  type: NotificationType;
+  recipientName: string | undefined;
+  title: string;
+  message: string;
+  actionUrl: string | undefined;
+  emailContext: EmailContext | undefined;
+  logoSrc: string;
+  emailBrand: EmailBrand | undefined;
+}): React.ReactElement {
   const jobType = jobEmailType(type);
   if (emailContext?.type === "job" && jobType) {
     const { jobId, actorName, reason } = emailContext.data;
     return JobNotificationEmail({
+      locale,
       recipientName,
       type: jobType,
       jobId,
@@ -605,6 +642,7 @@ function renderEmailTemplate(
   if (emailContext?.type === "certificate" && type === "CERTIFICATE_READY") {
     const { jobId, assetName, customerName, portalUrl } = emailContext.data;
     return CertificateReadyEmail({
+      locale,
       recipientName,
       jobId,
       assetName,
@@ -621,6 +659,7 @@ function renderEmailTemplate(
   ) {
     const { assetTag, assetName, jobId, portalUrl } = emailContext.data;
     return AssetOotEmail({
+      locale,
       recipientName,
       assetTag,
       assetName,
@@ -634,17 +673,21 @@ function renderEmailTemplate(
   if (emailContext?.type === "auditPack" && type === "AUDIT_PACK_READY") {
     const {
       customerName,
-      periodLabel,
+      dateFrom,
+      dateTo,
       certificateCount,
-      expiresAtLabel,
+      expiresAt,
       portalUrl,
     } = emailContext.data;
     return AuditPackReadyEmail({
+      locale,
       recipientName,
       customerName,
-      periodLabel,
+      dateFrom,
+      dateTo,
       certificateCount,
-      expiresAtLabel,
+      expiresAt,
+      timeZone,
       portalUrl,
       logoSrc,
       brand: emailBrand,
@@ -655,12 +698,13 @@ function renderEmailTemplate(
     const { jobId, originalJobId, assetName, customerName, reason, portalUrl } =
       emailContext.data;
     return CertificateAmendedEmail({
+      locale,
       recipientName,
       originalJobId: originalJobId ?? jobId,
       amendedJobId: jobId,
       assetName,
       customerName,
-      reason: reason ?? message,
+      reason,
       actionUrl: actionUrl ?? portalUrl,
       logoSrc,
       brand: emailBrand,
@@ -678,6 +722,7 @@ function renderEmailTemplate(
   ) {
     const { itemName, dueDate, daysRemaining } = emailContext.data;
     return ComplianceAlertEmail({
+      locale,
       recipientName,
       type:
         type === "ASSET_DUE_FOR_RECALIBRATION" ||
@@ -688,6 +733,7 @@ function renderEmailTemplate(
             : "standard",
       itemName,
       dueDate,
+      timeZone: "UTC",
       daysRemaining,
       actionUrl: actionUrl ?? "#",
       logoSrc,
@@ -702,6 +748,7 @@ function renderEmailTemplate(
     const { ncNumber, ncType, description, capaNumber, actorName } =
       emailContext.data;
     return NCNotificationEmail({
+      locale,
       recipientName,
       type: type === "NC_CREATED" ? "created" : "escalated",
       ncNumber,
@@ -727,11 +774,13 @@ function renderEmailTemplate(
     const { subjectName, scopeDescription, dueDate, daysRemaining, actorName } =
       emailContext.data;
     return CompetenceNotificationEmail({
+      locale,
       recipientName,
       type: getCompetenceEmailType(type),
       subjectName,
       scopeDescription,
       dueDate,
+      timeZone: "UTC",
       daysRemaining,
       actorName,
       actionUrl: actionUrl ?? "#",
@@ -762,6 +811,7 @@ function renderEmailTemplate(
     } = emailContext.data;
 
     return CalibrationRequestEmail({
+      locale,
       recipientName,
       type: getCalibrationRequestEmailType(type),
       requestId,
@@ -769,6 +819,7 @@ function renderEmailTemplate(
       labName,
       itemCount,
       requestedDueDate,
+      timeZone,
       actorName,
       reason,
       jobCodes,
@@ -791,17 +842,19 @@ function renderEmailTemplate(
   ) {
     const {
       customerName,
-      scheduledDate,
+      scheduledAt,
       technicianName,
       addressText,
       labName,
       reason,
     } = emailContext.data;
     return VisitNotificationEmail({
+      locale,
       recipientName,
       variant: getVisitEmailType(type),
       customerName,
-      scheduledDate,
+      scheduledAt,
+      timeZone,
       technicianName,
       addressText,
       labName,
@@ -813,11 +866,11 @@ function renderEmailTemplate(
   }
 
   return NotificationEmail({
+    locale,
     recipientName,
     title,
     message,
     actionUrl,
-    actionLabel: "Ver Detalhes",
     logoSrc,
     brand: emailBrand,
   });
@@ -826,8 +879,8 @@ function renderEmailTemplate(
 async function sendNotificationEmail(options: {
   recipientUserId: string;
   type: NotificationType;
-  title: string;
-  message: string;
+  content: NotificationContent;
+  lab: LabEmailSettings;
   actionUrl?: string;
   emailContext?: EmailContext;
   emailBrand?: EmailBrand;
@@ -835,8 +888,8 @@ async function sendNotificationEmail(options: {
   const {
     recipientUserId,
     type,
-    title,
-    message,
+    content,
+    lab,
     actionUrl,
     emailContext,
     emailBrand,
@@ -856,25 +909,28 @@ async function sendNotificationEmail(options: {
   }
 
   const [actorData] = await db
-    .select({ email: user.email, name: user.name })
+    .select({ email: user.email, name: user.name, locale: user.locale })
     .from(user)
     .where(eq(user.id, recipientUserId))
     .limit(1);
-  const userData =
+  const portalData =
     typeof actorData?.email === "string" &&
     actorData.email.toLowerCase().endsWith(".invalid")
-      ? {
-          name: actorData.name,
-          email:
-            (
-              await db
-                .select({ email: portalUser.email })
-                .from(portalUser)
-                .where(eq(portalUser.id, recipientUserId))
-                .limit(1)
-            )[0]?.email ?? "",
-        }
-      : actorData;
+      ? (
+          await db
+            .select({ email: portalUser.email, locale: portalUser.locale })
+            .from(portalUser)
+            .where(eq(portalUser.id, recipientUserId))
+            .limit(1)
+        )[0]
+      : undefined;
+  const userData = actorData
+    ? {
+        name: actorData.name,
+        email: portalData ? portalData.email : actorData.email,
+        locale: portalData ? portalData.locale : actorData.locale,
+      }
+    : undefined;
 
   if (!userData?.email) {
     log.warn(`[Notifications] User ${recipientUserId} has no email`);
@@ -886,7 +942,16 @@ async function sendNotificationEmail(options: {
   }
 
   try {
-    const recipientName = userData.name ?? "Usuário";
+    const recipientName = userData.name || undefined;
+    const locale = firstEmailLocale(
+      storedEmailLocale(userData.locale),
+      lab.locale,
+    );
+    const { title, message } = notificationEmailText(
+      content,
+      locale,
+      lab.timeZone,
+    );
     const logoSrc = getEmailLogoSrc();
     const emailActionUrl = resolveEmailActionUrl(actionUrl);
 
@@ -895,16 +960,18 @@ async function sendNotificationEmail(options: {
       labSender: labEmailSenderResolver,
       buildPayload: async (sender) => {
         const brandVariant = sender ? emailBrand : stripBrandSender(emailBrand);
-        const emailElement = renderEmailTemplate(
+        const emailElement = renderEmailTemplate({
+          locale,
+          timeZone: lab.timeZone,
           type,
           recipientName,
           title,
           message,
-          emailActionUrl,
+          actionUrl: emailActionUrl,
           emailContext,
           logoSrc,
-          brandVariant,
-        );
+          emailBrand: brandVariant,
+        });
         const html = await render(emailElement);
         return {
           from:

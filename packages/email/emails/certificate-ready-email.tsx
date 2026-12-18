@@ -6,17 +6,19 @@ import {
   DetailRow,
   EmailCard,
   EmailLayout,
+  Eyebrow,
   HighlightValue,
   LinkFallback,
   Paragraph,
   StatusBox,
   Title,
-  Eyebrow,
   type EmailBrand,
 } from "./components/email-layout";
+import { emailText, type EmailLocale } from "../src/i18n";
 
 interface CertificateReadyEmailProps {
-  recipientName: string;
+  locale: EmailLocale;
+  recipientName?: string;
   jobId: string;
   assetName?: string;
   customerName?: string;
@@ -26,46 +28,73 @@ interface CertificateReadyEmailProps {
 }
 
 export function CertificateReadyEmail({
-  recipientName = "Usuário",
+  locale,
+  recipientName,
   jobId = "CAL-2024-0001",
-  assetName = "Instrumento",
+  assetName,
   customerName,
   portalUrl = "https://app.example.com/portal/certificates",
   logoSrc,
   brand,
 }: CertificateReadyEmailProps) {
-  const previewText = `Certificado de calibração ${jobId} disponível para download`;
-
+  const { t } = emailText(locale);
   return (
-    <EmailLayout previewText={previewText} logoSrc={logoSrc} brand={brand}>
+    <EmailLayout
+      locale={locale}
+      previewText={t(
+        "Certificado de calibração {jobId} disponível para download",
+        { jobId },
+      )}
+      logoSrc={logoSrc}
+      brand={brand}
+    >
       <EmailCard logoSrc={logoSrc} brand={brand}>
-        <Eyebrow>Certificado emitido</Eyebrow>
-        <Title>Certificado disponível</Title>
+        <Eyebrow>{t("Certificado emitido")}</Eyebrow>
+        <Title>{t("Certificado disponível")}</Title>
 
-        <Paragraph>Olá, {recipientName},</Paragraph>
         <Paragraph>
-          O certificado de calibração está pronto para download no Portal do
-          Cliente.
+          {recipientName
+            ? t("Olá, {name},", { name: recipientName })
+            : t("Olá,")}
+        </Paragraph>
+        <Paragraph>
+          {t(
+            "O certificado de calibração está pronto para download no Portal do Cliente.",
+          )}
         </Paragraph>
 
         <DetailBox>
           <DetailRow
-            label="Ordem de serviço"
+            label={t("Calibração")}
             value={<HighlightValue>{jobId}</HighlightValue>}
           />
-          {assetName && <DetailRow label="Instrumento" value={assetName} />}
-          {customerName && <DetailRow label="Cliente" value={customerName} />}
+          {assetName && (
+            <DetailRow label={t("Instrumento")} value={assetName} />
+          )}
+          {customerName && (
+            <DetailRow label={t("Cliente")} value={customerName} />
+          )}
         </DetailBox>
 
         <StatusBox variant="success">
-          O certificado está disponível para download no Portal do Cliente.
+          {t(
+            "O certificado está disponível para download no Portal do Cliente.",
+          )}
         </StatusBox>
 
-        <ActionButton href={portalUrl}>Acessar portal</ActionButton>
-        <LinkFallback url={portalUrl} />
+        <ActionButton href={portalUrl}>{t("Acessar portal")}</ActionButton>
+        <LinkFallback locale={locale} url={portalUrl} />
       </EmailCard>
     </EmailLayout>
   );
 }
+
+CertificateReadyEmail.PreviewProps = {
+  locale: "pt-BR",
+  recipientName: "Ana",
+  jobId: "CAL-2026-0012",
+  assetName: "Balança analítica",
+  portalUrl: "https://portal.example.com/certificates",
+} satisfies CertificateReadyEmailProps;
 
 export default CertificateReadyEmail;

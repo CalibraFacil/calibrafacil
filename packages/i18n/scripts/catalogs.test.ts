@@ -14,6 +14,7 @@ const CATALOGS = [
   "apps/web/src/locales",
   "apps/portal/src/locales",
   "apps/site/src/locales",
+  "packages/email/src/locales",
 ];
 const TRANSLATED_LOCALES = LOCALES.filter((locale) => locale !== SOURCE_LOCALE);
 const EXACT_BRANCH_LOCALES = new Set([

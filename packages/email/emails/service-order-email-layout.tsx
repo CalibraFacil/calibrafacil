@@ -6,12 +6,8 @@ import {
   type ServiceOrderStatus,
 } from "@calibra-facil/shared/service-orders";
 import type { SignalTone } from "@calibra-facil/shared/status-vocabulary";
-import {
-  Badge,
-  DetailRow,
-  EmailLayout,
-  type EmailBrand,
-} from "./components/email-layout";
+import { Badge, EmailLayout, type EmailBrand } from "./components/email-layout";
+import type { EmailLocale, EmailText } from "../src/i18n";
 
 const BADGE_VARIANT_BY_TONE = {
   ok: "success",
@@ -23,6 +19,14 @@ const BADGE_VARIANT_BY_TONE = {
   SignalTone,
   "success" | "error" | "warning" | "info"
 >;
+
+export function serviceOrderStatusLabel(
+  { vocabulary }: EmailText,
+  status: ServiceOrderStatus,
+): string {
+  const presentation = SERVICE_ORDER_STATUS.presentation[status];
+  return vocabulary(presentation.label, presentation.labelContext);
+}
 
 export function ServiceOrderStatusBadge({
   status,
@@ -38,17 +42,8 @@ export function ServiceOrderStatusBadge({
   );
 }
 
-export function ServiceOrderStatusRow({
-  status,
-}: {
-  status: ServiceOrderStatus;
-}) {
-  return (
-    <DetailRow label="Status" value={SERVICE_ORDER_STATUS.label(status)} />
-  );
-}
-
 export interface ServiceOrderEmailLayoutProps {
+  locale: EmailLocale;
   previewText: string;
   brand?: EmailBrand;
   footerNote?: string;
@@ -56,6 +51,7 @@ export interface ServiceOrderEmailLayoutProps {
 }
 
 export function ServiceOrderEmailLayout({
+  locale,
   previewText,
   brand,
   footerNote,
@@ -63,6 +59,7 @@ export function ServiceOrderEmailLayout({
 }: ServiceOrderEmailLayoutProps) {
   return (
     <EmailLayout
+      locale={locale}
       previewText={previewText}
       brand={brand}
       footerNote={footerNote}

@@ -6,6 +6,10 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "node",
-    include: ["emails/**/*.spec.ts", "src/**/*.spec.ts"],
+    include: [
+      "emails/**/*.spec.ts",
+      "src/**/*.spec.ts",
+      "scripts/**/*.spec.ts",
+    ],
   },
 });

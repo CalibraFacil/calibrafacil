@@ -10,7 +10,8 @@ import {
   stripBrandSender,
 } from "@calibra-facil/email-sender";
 import { labEmailSenderResolver } from "@calibra-facil/lab-email-domain";
-import type { EmailBrand } from "@calibra-facil/email";
+import type { EmailBrand, EmailLocale } from "@calibra-facil/email";
+import { customerRecipientLocale } from "./recipient-locale";
 import { log } from "./log";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 
@@ -30,6 +31,7 @@ export interface CustomerDispatchTarget {
 }
 
 export interface ServiceOrderEmailRenderContext {
+  locale: EmailLocale;
   serviceOrder: ServiceOrderDispatchTarget;
   customer: CustomerDispatchTarget;
   brand: EmailBrand | undefined;
@@ -39,7 +41,7 @@ export interface ServiceOrderEmailInput {
   serviceOrder: ServiceOrderDispatchTarget;
   customer: CustomerDispatchTarget;
   brand: EmailBrand | undefined;
-  subject: string;
+  subject: (locale: EmailLocale) => string;
   renderEmail: (ctx: ServiceOrderEmailRenderContext) => React.ReactNode;
 }
 
@@ -115,7 +117,13 @@ export async function sendServiceOrderCustomerEmail(
     } satisfies ServiceOrderCustomerEmailResult;
   }
 
+  const locale = await customerRecipientLocale({
+    organizationId: serviceOrder.organizationId,
+    customerId: customer.id,
+    email: recipientEmail,
+  });
   const ctx: ServiceOrderEmailRenderContext = {
+    locale,
     serviceOrder,
     customer,
     brand,
@@ -143,7 +151,12 @@ export async function sendServiceOrderCustomerEmail(
         const element =
           brandVariant === brand
             ? emailElement
-            : renderEmail({ serviceOrder, customer, brand: brandVariant });
+            : renderEmail({
+                locale,
+                serviceOrder,
+                customer,
+                brand: brandVariant,
+              });
         if (!element) {
           throw new Error("renderEmail returned no element for variant");
         }
@@ -154,7 +167,7 @@ export async function sendServiceOrderCustomerEmail(
               ? formatLabFromHeader(brandVariant.name, sender.fromAddress)
               : formatFromEmail(fromEmail, brandVariant),
           to: recipientEmail,
-          subject: sanitizeMailHeader(subject),
+          subject: sanitizeMailHeader(subject(locale)),
           html,
           replyTo: getReplyToEmail(brandVariant),
         };

@@ -12,8 +12,10 @@ import {
   Title,
   type EmailBrand,
 } from "./components/email-layout";
+import { emailText, type EmailLocale } from "../src/i18n";
 
 interface PortalInvitationEmailProps {
+  locale: EmailLocale;
   recipientName?: string;
   organizationName: string;
   labName?: string | null;
@@ -22,46 +24,81 @@ interface PortalInvitationEmailProps {
   brand?: EmailBrand;
 }
 
+export function portalInvitationEmailSubject(
+  locale: EmailLocale,
+  organizationName: string,
+  labName: string | null,
+): string {
+  const { t } = emailText(locale);
+  return labName
+    ? t(
+        "{labName} convidou você para o portal do cliente de {organizationName}",
+        {
+          labName,
+          organizationName,
+        },
+      )
+    : t("Convite para o portal do cliente de {organizationName}", {
+        organizationName,
+      });
+}
+
 export function PortalInvitationEmail({
-  recipientName = "usuário",
+  locale,
+  recipientName,
   organizationName = "Cliente",
   labName,
   inviteUrl = "https://app.example.com/portal/accept-invite",
   logoSrc,
   brand,
 }: PortalInvitationEmailProps) {
+  const { t, rich } = emailText(locale);
   return (
     <EmailLayout
-      previewText={`Convite para ${organizationName}`}
+      locale={locale}
+      previewText={t("Convite para o portal do cliente de {organizationName}", {
+        organizationName,
+      })}
       logoSrc={logoSrc}
       brand={brand}
     >
       <EmailCard logoSrc={logoSrc} brand={brand}>
-        <Title>Acesse o portal do cliente</Title>
+        <Title>{t("Acesse o portal do cliente")}</Title>
 
-        <Paragraph>Olá, {recipientName},</Paragraph>
         <Paragraph>
-          Você recebeu um convite para acessar{" "}
-          <strong>{organizationName}</strong> no Portal CalibraFácil.
+          {recipientName
+            ? t("Olá, {name},", { name: recipientName })
+            : t("Olá,")}
+        </Paragraph>
+        <Paragraph>
+          {rich(
+            "Você recebeu um convite para acessar <0>{organizationName}</0> no Portal CalibraFácil.",
+            { organizationName },
+            [<strong key="0" />],
+          )}
         </Paragraph>
         {labName && (
           <Paragraph>
-            Este convite foi enviado pelo laboratório <strong>{labName}</strong>
-            .
+            {rich(
+              "Este convite foi enviado pelo laboratório <0>{labName}</0>.",
+              { labName },
+              [<strong key="0" />],
+            )}
           </Paragraph>
         )}
 
         <DetailBox>
-          {labName && <DetailRow label="Laboratório" value={labName} />}
-          <DetailRow label="Cliente" value={organizationName} />
+          {labName && <DetailRow label={t("Laboratório")} value={labName} />}
+          <DetailRow label={t("Cliente")} value={organizationName} />
         </DetailBox>
 
-        <ActionButton href={inviteUrl}>Aceitar convite</ActionButton>
-        <LinkFallback url={inviteUrl} />
+        <ActionButton href={inviteUrl}>{t("Aceitar convite")}</ActionButton>
+        <LinkFallback locale={locale} url={inviteUrl} />
 
         <StatusBox variant="info">
-          Este link expira em poucos minutos. Se você não esperava este convite,
-          pode ignorar esta mensagem.
+          {t(
+            "Este link expira em poucos minutos. Se você não esperava este convite, pode ignorar esta mensagem.",
+          )}
         </StatusBox>
       </EmailCard>
     </EmailLayout>
@@ -69,6 +106,7 @@ export function PortalInvitationEmail({
 }
 
 PortalInvitationEmail.PreviewProps = {
+  locale: "pt-BR",
   recipientName: "Ana",
   organizationName: "ACME Laboratórios",
   labName: "CalibraFácil Metrologia",

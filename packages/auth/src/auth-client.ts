@@ -1,5 +1,6 @@
 import {
   emailOTPClient,
+  inferAdditionalFields,
   magicLinkClient,
   organizationClient,
 } from "better-auth/client/plugins";
@@ -62,6 +63,9 @@ export const labAuthClient = createBetterAuthClient({
     emailOTPClient(),
     organizationPluginConfig,
     ssoClient({ domainVerification: { enabled: true } }),
+    inferAdditionalFields({
+      user: { locale: { type: "string", required: false } },
+    }),
   ],
 });
 

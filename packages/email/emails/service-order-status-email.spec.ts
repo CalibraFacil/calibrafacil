@@ -98,6 +98,7 @@ function renderStatus(
 ) {
   return render(
     ServiceOrderStatusEmail({
+      locale: "pt-BR",
       status,
       brand,
       serviceOrderNumber: SERVICE_ORDER_NUMBER,
@@ -145,9 +146,9 @@ describe("service-order status emails", () => {
 
     it("names its requirement and its subject", () => {
       expect(serviceOrderStatusEmailRequirement(status)).toBe(req);
-      expect(serviceOrderStatusEmailSubject(status, SERVICE_ORDER_NUMBER)).toBe(
-        subject,
-      );
+      expect(
+        serviceOrderStatusEmailSubject("pt-BR", status, SERVICE_ORDER_NUMBER),
+      ).toBe(subject);
     });
 
     it("puts the preview line in the pre-header of the HTML", async () => {

@@ -12,6 +12,7 @@ describe("REQ-SOEMAIL-032: QuoteRejectedEmail template renders the required fiel
   ): Promise<string> {
     return render(
       QuoteRejectedEmail({
+        locale: "pt-BR",
         brand: { name: "Lab Acme", isWhiteLabel: true },
         serviceOrderNumber: "OS-2026-042",
         customerName: "Empresa Teste SA",

@@ -40,7 +40,7 @@ export const ncRecipes = {
             ncNumber,
             ncType,
             description,
-            actorName: creatorName ?? "Um usuário",
+            actorName: creatorName ?? undefined,
           },
         },
       };
@@ -108,7 +108,7 @@ export const ncRecipes = {
             ncNumber,
             description,
             capaNumber,
-            actorName: escalatorName ?? "Um usuário",
+            actorName: escalatorName ?? undefined,
           },
         },
       };

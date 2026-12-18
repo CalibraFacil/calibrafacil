@@ -1394,6 +1394,13 @@
       "when": 1799700000000,
       "tag": "0199_multimeter_display_digits",
       "breakpoints": true
+    },
+    {
+      "idx": 200,
+      "version": "7",
+      "when": 1799800000000,
+      "tag": "0200_user_locale",
+      "breakpoints": true
     }
   ]
 }

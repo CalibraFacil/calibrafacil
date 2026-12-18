@@ -48,7 +48,7 @@ export const jobRecipes = {
           data: {
             jobId: job.jobIdentifier,
             jobInternalId: jobId,
-            actorName: submitterName ?? "Um técnico",
+            actorName: submitterName ?? undefined,
           },
         },
       };
@@ -86,7 +86,7 @@ export const jobRecipes = {
         data: {
           jobId: job.jobIdentifier,
           jobInternalId: jobId,
-          actorName: approverName ?? "Um gestor",
+          actorName: approverName ?? undefined,
         },
       },
     };
@@ -143,7 +143,7 @@ export const jobRecipes = {
         data: {
           jobId: job.jobIdentifier,
           jobInternalId: jobId,
-          actorName: rejectorName ?? "Um gestor",
+          actorName: rejectorName ?? undefined,
           reason,
         },
       },
@@ -188,7 +188,7 @@ export const jobRecipes = {
         data: {
           jobId: job.jobIdentifier,
           jobInternalId: jobId,
-          actorName: isSelfAssignment ? "Você" : (assignerName ?? "Um gestor"),
+          actorName: isSelfAssignment ? undefined : (assignerName ?? undefined),
         },
       },
     };
