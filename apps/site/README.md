@@ -13,7 +13,8 @@ joined cells (`CellGroup` in `section.tsx`), each a screenshot cut by the cell e
 or fading out, with a one-line caption. In order: the hero, with the release notes link and the
 whole lab app (sidebar included) on the record of one calibration (CAL-2026-0054, the Ohaus PX224
 balance LCB-BAL-018 of the story demo seed), with the public verification card over its corner; the
-uncertainty budget of one of its points, with the engine pin and GUM Table G.2; the certificate
+uncertainty budget of one of its points, with the engine pin and the coverage factors the engine
+computes beside an independent reference (the dossier's three-decimal table); the certificate
 beside the public page its QR code opens; the client portal with the offline desktop and the
 database isolation; what a lab in Brazil or abroad sets, as ruled rows (the four languages, numbers
 per locale, any accrediting body, currency and time zone, SSO, and the Brazil-only ERP integrations,
