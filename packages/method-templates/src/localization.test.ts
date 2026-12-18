@@ -7,6 +7,7 @@ import {
   type MethodPreviewScenario,
 } from "@calibra-facil/method-definition";
 import { LOCALES } from "@calibra-facil/i18n/locales";
+import { VERIFY_MARKER_TOKEN } from "@calibra-facil/shared/verify-marker";
 import { METHOD_TEMPLATE_LANGUAGES } from "@calibra-facil/schemas";
 
 import {
@@ -35,7 +36,7 @@ const PORTUGUESE_WORDS =
 const PORTUGUESE_LETTERS = /[ãõ]|ção|ções/iu;
 const BRAZILIAN_WORDS =
   /(?:^|[^\p{L}])(umidade|empuxo|tacômetro|termohigrômetro|higrômetro|dinamômetro|registros?|arquivos?|usuári[oa]s?|telas?|você|planilhas?|equipes?|contatos?|econômic\p{L}*|eletrônic\p{L}*|abrangência)(?![\p{L}])/iu;
-const MARKER = "[VERIFICAR]";
+const MARKER = VERIFY_MARKER_TOKEN;
 
 const IDENTIFIER = /[\p{L}\p{N}]*_[\p{L}\p{N}_]*/gu;
 
@@ -75,7 +76,7 @@ describe.each(LOCALIZATIONS)("%s text", (_key, localization) => {
       expect(empty).toEqual([]);
     });
 
-    it("keeps every number and every [VERIFICAR] marker of the source", () => {
+    it("keeps every number and every verification marker of the source", () => {
       const drift = paths.flatMap((path) => {
         const original = source[path] ?? "";
         const translated = translation[path] ?? "";
@@ -222,5 +223,28 @@ describe("mass-balance example method in every language", () => {
     expect(withoutText(localized.method.inputs)).toEqual(
       withoutText(reference.method.inputs),
     );
+  });
+});
+
+describe("the verification marker", () => {
+  it("reads in the method's language once a template is materialized", () => {
+    const expected: Record<string, string> = {
+      "pt-BR": "[VERIFICAR]",
+      en: "[VERIFY]",
+      de: "[PRÜFEN]",
+      it: "[DA VERIFICARE]",
+      "fr-FR": "[À VÉRIFIER]",
+    };
+    for (const [language, marker] of Object.entries(expected)) {
+      const template = listTemplates(
+        METHOD_TEMPLATE_LANGUAGES.find((candidate) => candidate === language),
+      ).find((candidate) => candidate.key === "weighing-instrument");
+      const definition = JSON.stringify(template?.productDefinition);
+      expect(definition).toContain(marker);
+      expect(definition).not.toContain(VERIFY_MARKER_TOKEN);
+      expect(
+        template?.productDefinition.certificateContent?.procedureCode,
+      ).toBe(marker);
+    }
   });
 });

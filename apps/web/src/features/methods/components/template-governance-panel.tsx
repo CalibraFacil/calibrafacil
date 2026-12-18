@@ -6,6 +6,7 @@ import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import { Badge } from '@calibra-facil/ui/badge'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { Panel, PanelHeader } from '@calibra-facil/ui/instrument-panel'
+import { VerifyMarkerText } from '@/shared/verify-marker-text'
 
 type VerificarSeverity = MethodGovernance['verificarItems'][number]['severity']
 
@@ -71,7 +72,9 @@ export function TemplateGovernancePanel({
                     </span>
                   ) : null}
                 </div>
-                <p className="text-pretty text-sm">{item.item}</p>
+                <p className="text-pretty text-sm">
+                  <VerifyMarkerText text={item.item} />
+                </p>
               </li>
             )
           })}

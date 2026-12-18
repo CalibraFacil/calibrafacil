@@ -6,6 +6,7 @@ import {
   parseCompiledMethod,
 } from "@calibra-facil/method-definition";
 
+import { VERIFY_MARKER_TEXT } from "@calibra-facil/shared/verify-marker";
 import { listTemplates } from "./registry";
 import type { TemplateModule } from "./types";
 
@@ -108,11 +109,12 @@ describe("method-templates governance — picker contract", () => {
         }
       });
 
-      it("does not understate the literal [VERIFICAR] markers in the definition", () => {
+      it("does not understate the verification markers in the definition", () => {
         const serialized = JSON.stringify(
           template.productDefinition.certificateContent ?? {},
         );
-        const literalMarkers = serialized.split("[VERIFICAR]").length - 1;
+        const literalMarkers =
+          serialized.split(VERIFY_MARKER_TEXT["pt-BR"]).length - 1;
         expect(governance.verificarItems.length).toBeGreaterThanOrEqual(
           literalMarkers,
         );

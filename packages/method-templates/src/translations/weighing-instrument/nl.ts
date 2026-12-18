@@ -3,7 +3,7 @@ import type { TemplateTranslation } from "../../types";
 export const nl: TemplateTranslation = {
   name: "Kalibratie van niet-automatische weegwerktuigen (NAWI) op basis van de aanwijsfout",
   description:
-    "Kalibratie van niet-automatische weegwerktuigen (elektronische balansen) op basis van de aanwijsfout E = aanwijzing − m_ref (conventionele massa van de referentiegewichten), volgens EURAMET cg-18. Onzekerheid uit herhaalbaarheid (type A), afronding bij nul en bij belasting, excentriciteit, onzekerheid van de referentiegewichten, luchtopwaartse kracht en drift, kwadratisch gesommeerd; dekkingsfactor k via Welch–Satterthwaite + Student-t bij 95,45 % (Bijlage B3). Convectie uitgesteld ([VERIFICAR]). Concept in afwachting van metrologische beoordeling.",
+    "Kalibratie van niet-automatische weegwerktuigen (elektronische balansen) op basis van de aanwijsfout E = aanwijzing − m_ref (conventionele massa van de referentiegewichten), volgens EURAMET cg-18. Onzekerheid uit herhaalbaarheid (type A), afronding bij nul en bij belasting, excentriciteit, onzekerheid van de referentiegewichten, luchtopwaartse kracht en drift, kwadratisch gesommeerd; dekkingsfactor k via Welch–Satterthwaite + Student-t bij 95,45 % (Bijlage B3). Convectie uitgesteld ({{verify}}). Concept in afwachting van metrologische beoordeling.",
   "field.pontos_pesagem.label": "Kalibratiepunten voor de weging",
   "field.pontos_pesagem.column.m_ref.label":
     "Conventionele massa van de referentiegewichten (m_ref)",
@@ -64,7 +64,7 @@ export const nl: TemplateTranslation = {
   "certificate.section.2.paragraph.1":
     "De uitgebreide meetonzekerheid is U = k·u_c, waarbij de dekkingsfactor k is bepaald uit het effectieve aantal vrijheidsgraden (Welch–Satterthwaite) en de Student-t-verdeling voor een dekkingswaarschijnlijkheid van ongeveer 95,45 % (cg-18 Bijlage B3). k nadert 2 wanneer de type B-bijdragen overheersen en neemt toe (bijv. ~2,87 bij nulbelasting) wanneer de herhaalbaarheid overheerst.",
   "certificate.section.2.paragraph.2":
-    "[VERIFICAR] De bijdrage van convectie (§7.1.2.4) is niet meegenomen (relevant voor klasse F1 of beter).",
+    "{{verify}} De bijdrage van convectie (§7.1.2.4) is niet meegenomen (relevant voor klasse F1 of beter).",
   "certificate.section.3.item.0":
     "De resultaten hebben uitsluitend betrekking op het gekalibreerde instrument, op het moment van de kalibratie.",
   "certificate.section.3.item.1":

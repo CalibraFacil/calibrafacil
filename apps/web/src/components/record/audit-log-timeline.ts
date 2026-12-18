@@ -1,5 +1,5 @@
 import { i18n, type MessageDescriptor } from '@lingui/core'
-import { msg, t } from '@lingui/core/macro'
+import { msg, plural, t } from '@lingui/core/macro'
 
 import { LOCALE_NAMES, isLocale } from '@calibra-facil/i18n/locales'
 import { isRecord } from '@calibra-facil/shared/record'
@@ -110,9 +110,11 @@ function describeAuditChanges(log: AuditLogRecord): string | undefined {
         ? acks.acceptedVerificarRefs.length
         : 0
     parts.push(
-      accepted > 0
-        ? t`reconhecimentos registrados (${accepted} ref. [VERIFICAR])`
-        : t`reconhecimentos registrados`,
+      plural(accepted, {
+        0: 'reconhecimentos registrados',
+        one: 'reconhecimentos registrados (# item a verificar)',
+        other: 'reconhecimentos registrados (# itens a verificar)',
+      }),
     )
   }
   const snapshot = changes.governanceSnapshot

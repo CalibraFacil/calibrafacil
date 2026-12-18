@@ -225,12 +225,12 @@ describe("methods router: lifecycle handlers (P2-18d)", () => {
       ).length;
     }
 
-    it("the chosen template has action-severity [VERIFICAR] references to acknowledge (guard of the cases below)", () => {
+    it("the chosen template has action-severity verification references to acknowledge (guard of the cases below)", () => {
       expect(electrical).toBeTruthy();
       expect(actionRefs.length).toBeGreaterThan(0);
     });
 
-    it("refuses (400, naming the missing ones) an adoption that leaves an action-severity [VERIFICAR] unacknowledged, and persists nothing", async () => {
+    it("refuses (400, naming the missing ones) an adoption that leaves an action-severity verification item unacknowledged, and persists nothing", async () => {
       await twoLabs();
 
       const res = await adopt({ accepted: [] });

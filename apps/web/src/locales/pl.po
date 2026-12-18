@@ -397,6 +397,10 @@ msgstr "{0}: naliczony podatek {providerTax}; dokument pokazuje {ourTax}. Sprawd
 msgid "{0} não está nesta fila"
 msgstr "{0} nie ma w tej kolejce"
 
+#: apps/web/src/components/record/audit-log-timeline.ts
+msgid "{accepted, plural, =0 {reconhecimentos registrados} one {reconhecimentos registrados (# item a verificar)} other {reconhecimentos registrados (# itens a verificar)}}"
+msgstr "{accepted, plural, =0 {potwierdzenia zapisane} one {potwierdzenia zapisane (# punkt do sprawdzenia)} few {potwierdzenia zapisane (# punkty do sprawdzenia)} many {potwierdzenia zapisane (# punktów do sprawdzenia)} other {potwierdzenia zapisane (# punktu do sprawdzenia)}}"
+
 #: apps/web/src/features/quality/chain-model.ts
 msgid "{acknowledged} de {total} clientes confirmaram"
 msgstr "{acknowledged} z {total} klientów potwierdziło"
@@ -3700,8 +3704,8 @@ msgid "A página não pôde ser carregada. Confira a conexão e tente de novo."
 msgstr "Nie udało się załadować strony. Sprawdź połączenie i spróbuj ponownie."
 
 #: apps/web/src/features/settings/appearance-page.tsx
-msgid "A página recarrega no idioma escolhido. Certificados e emails aos clientes continuam em português."
-msgstr "Strona wczyta się ponownie w wybranym języku. Świadectwa i e-maile do klientów pozostają po portugalsku."
+msgid "A página recarrega no idioma escolhido, e os e-mails que você recebe passam a chegar nele. Certificados e e-mails aos clientes seguem o idioma de cada cliente."
+msgstr "Strona przeładuje się w wybranym języku, a e-maile do Ciebie będą przychodzić w tym języku. Świadectwa i e-maile do klientów są w języku danego klienta."
 
 #: apps/web/src/features/nfse/blocker-text.ts
 msgid "A partir da data de competência 01/01/2027, a NFS-e de um optante do Simples Nacional precisa declarar IBS e CBS, e faltam dados para isso. Complete os campos de IBS e CBS em Configurações → NFS-e, ou emita esta nota pelo Emissor Nacional e depois use “Vincular NFS-e” neste documento."
@@ -3998,6 +4002,7 @@ msgid "A verificação da trilha de auditoria de calibrações ({table}) encontr
 msgstr "Weryfikacja ścieżki audytu wzorcowań ({table}) wykryła niespójność: {what}. Rekordy zachowano bez zmian. Powiadom administratora serwera i zabezpiecz bazę danych oraz kopie zapasowe na potrzeby dochodzenia."
 
 #: apps/web/src/features/methods/from-template-page.tsx
+#: apps/web/src/shared/verify-marker-text.tsx
 msgid "A verificar"
 msgstr "Do zweryfikowania"
 
@@ -5021,8 +5026,8 @@ msgid "Adotar: {templateName}"
 msgstr "Przejmij: {templateName}"
 
 #: apps/web/src/features/onboarding/steps.ts
-msgid "Adote um método do catálogo e resolva os itens marcados [VERIFICAR] antes de publicar."
-msgstr "Przejmij metodę z katalogu i rozwiąż pozycje oznaczone [VERIFICAR] przed publikacją."
+msgid "Adote um método do catálogo e resolva os itens a verificar antes de publicar."
+msgstr "Przyjmij metodę z katalogu i rozwiąż punkty do sprawdzenia przed publikacją."
 
 #: apps/web/src/features/marks/display.ts
 msgid "Afixado"
@@ -9853,7 +9858,6 @@ msgstr "klucz"
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 #: apps/web/src/features/methods/builder/variable-editor.tsx
-#: apps/web/src/features/methods/components/method-spec-preview.tsx
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/detail-page.tsx
@@ -14024,6 +14028,10 @@ msgstr "Odchylenie ≤ 10% pasma tolerancji klienta — odchylenia tego rzędu r
 #: apps/web/src/features/quality/capa-new-page.tsx
 msgid "Desvio isolado, sem risco aos resultados já emitidos."
 msgstr "Odosobnione odchylenie, bez ryzyka dla już wydanych wyników."
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "desvio-padrão de {column}"
+msgstr "odchylenie standardowe: {column}"
 
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "desvios do método"
@@ -22702,8 +22710,8 @@ msgid "Levar ao laboratório"
 msgstr "Dostarczenie do laboratorium"
 
 #: apps/web/src/features/methods/from-template-page.tsx
-msgid "Li os itens [VERIFICAR] e os componentes situacionais deste modelo."
-msgstr "Zapoznano się z pozycjami [VERIFICAR] i ze składnikami zależnymi od sytuacji tego szablonu."
+msgid "Li os itens a verificar e os componentes situacionais deste modelo."
+msgstr "Przeczytałem(-am) punkty do sprawdzenia i składniki sytuacyjne tego szablonu."
 
 #: apps/web/src/features/settings/registry.ts
 msgid "liberação ao cliente"
@@ -23498,10 +23506,18 @@ msgstr "Maksimum"
 msgid "Máximo da faixa"
 msgstr "Maksimum zakresu"
 
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "máximo de {column}"
+msgstr "maksimum: {column}"
+
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/detail-page.tsx
 msgid "Média"
 msgstr "Średnia"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "média de {column}"
+msgstr "średnia: {column}"
 
 #: apps/web/src/features/spc/overview-page.tsx
 msgid "Média móvel ponderada. Sensível a mudanças graduais no processo."
@@ -23835,6 +23851,10 @@ msgstr "Minimum"
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Mínimo da faixa"
 msgstr "Minimum zakresu"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "mínimo de {column}"
+msgstr "minimum: {column}"
 
 #: apps/web/src/features/settings/organization/delete-organization-card.tsx
 msgid "Mínimo de {minReasonLength} caracteres."
@@ -27744,6 +27764,10 @@ msgstr "Numer VAT"
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número de IVA intracomunitário"
 msgstr "Numer VAT UE"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "número de leituras de {column}"
+msgstr "liczba odczytów: {column}"
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número de PST provincial"
@@ -32858,6 +32882,7 @@ msgid "Pressão"
 msgstr "Ciśnienie"
 
 #: apps/web/src/features/methods/runtime/math-runtime.ts
+#: apps/web/src/features/methods/variable-glossary.ts
 msgid "Pressão ambiente"
 msgstr "Ciśnienie otoczenia"
 
@@ -34342,14 +34367,6 @@ msgstr "Uznanie MRA"
 #: apps/web/src/features/methods/from-template-page.tsx
 msgid "Reconhecimentos (registrados na trilha de auditoria)"
 msgstr "Potwierdzenia (zapisywane w ścieżce audytu)"
-
-#: apps/web/src/components/record/audit-log-timeline.ts
-msgid "reconhecimentos registrados"
-msgstr "zapisane potwierdzenia"
-
-#: apps/web/src/components/record/audit-log-timeline.ts
-msgid "reconhecimentos registrados ({accepted} ref. [VERIFICAR])"
-msgstr "zapisane potwierdzenia ({accepted} ref. [VERIFICAR])"
 
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Recorrência para receita e vendas geradas."
@@ -37886,6 +37903,10 @@ msgstr "Bez serii Holded używa domyślnej serii konta."
 msgid "Sem serviço"
 msgstr "Brak usługi"
 
+#: apps/web/src/features/methods/components/method-spec-preview.tsx
+msgid "Sem símbolo"
+msgstr "Brak symbolu"
+
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Sem sinal"
 msgstr "Brak sygnału"
@@ -38506,6 +38527,7 @@ msgid "símbolo"
 msgstr "symbol"
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+#: apps/web/src/features/methods/components/method-spec-preview.tsx
 msgid "Símbolo"
 msgstr "Symbol"
 
@@ -38528,6 +38550,10 @@ msgstr "Symbol na etykietach wzorcowania"
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Símbolos"
 msgstr "Symbole"
+
+#: apps/web/src/features/methods/components/formula-expression.tsx
+msgid "Símbolos da fórmula"
+msgstr "Symbole wzoru"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "simples nacional"
@@ -39679,6 +39705,7 @@ msgid "Temperatura (°C)"
 msgstr "Temperatura (°C)"
 
 #: apps/web/src/features/methods/runtime/math-runtime.ts
+#: apps/web/src/features/methods/variable-glossary.ts
 msgid "Temperatura ambiente"
 msgstr "Temperatura otoczenia"
 
@@ -40985,6 +41012,7 @@ msgid "Umidade"
 msgstr "Wilgotność"
 
 #: apps/web/src/features/methods/runtime/math-runtime.ts
+#: apps/web/src/features/methods/variable-glossary.ts
 msgid "Umidade ambiente"
 msgstr "Wilgotność otoczenia"
 

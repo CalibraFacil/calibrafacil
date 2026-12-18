@@ -3,7 +3,7 @@ import type { TemplateTranslation } from "../../types";
 export const frCA: TemplateTranslation = {
   name: "Étalonnage d’un instrument de pesage à fonctionnement non automatique (IPFNA) par erreur d’indication",
   description:
-    "Étalonnage d’instruments de pesage à fonctionnement non automatique (balances électroniques) par erreur d’indication E = indication − m_ref (masse conventionnelle des poids étalons), selon l’EURAMET cg-18. Incertitude combinant la répétabilité (type A), l’arrondissage au zéro et en charge, l’excentration, l’incertitude des poids étalons, la poussée de l’air et la dérive, par somme quadratique; facteur d’élargissement k par Welch–Satterthwaite + loi de Student à 95,45 % (annexe B3). Convection reportée ([VERIFICAR]). Brouillon en attente de revue métrologique.",
+    "Étalonnage d’instruments de pesage à fonctionnement non automatique (balances électroniques) par erreur d’indication E = indication − m_ref (masse conventionnelle des poids étalons), selon l’EURAMET cg-18. Incertitude combinant la répétabilité (type A), l’arrondissage au zéro et en charge, l’excentration, l’incertitude des poids étalons, la poussée de l’air et la dérive, par somme quadratique; facteur d’élargissement k par Welch–Satterthwaite + loi de Student à 95,45 % (annexe B3). Convection reportée ({{verify}}). Brouillon en attente de revue métrologique.",
   "field.pontos_pesagem.label": "Points d’étalonnage de pesage",
   "field.pontos_pesagem.column.m_ref.label":
     "Masse conventionnelle des poids étalons (m_ref)",
@@ -60,7 +60,7 @@ export const frCA: TemplateTranslation = {
   "certificate.section.2.paragraph.1":
     "L’incertitude élargie est U = k·u_c, le facteur d’élargissement k étant déterminé à partir du nombre effectif de degrés de liberté (Welch–Satterthwaite) et de la loi de Student pour une probabilité de couverture d’environ 95,45 % (cg-18 annexe B3). k tend vers 2 lorsque les contributions de type B prédominent et augmente (p. ex. ~2,87 à charge nulle) lorsque la répétabilité prédomine.",
   "certificate.section.2.paragraph.2":
-    "[VERIFICAR] La contribution de la convection (§7.1.2.4) n’est pas incluse (pertinente pour la classe F1 ou supérieure).",
+    "{{verify}} La contribution de la convection (§7.1.2.4) n’est pas incluse (pertinente pour la classe F1 ou supérieure).",
   "certificate.section.3.item.0":
     "Les résultats se rapportent exclusivement à l’instrument étalonné, au moment de l’étalonnage.",
   "certificate.section.3.item.1":

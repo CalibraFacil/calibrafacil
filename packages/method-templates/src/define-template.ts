@@ -10,7 +10,11 @@ import {
   type MethodTemplateLanguage,
 } from "@calibra-facil/schemas";
 
-import { localizeTemplateSource, translationFor } from "./localization";
+import {
+  localizeTemplateSource,
+  translationFor,
+  withVerifyMarkers,
+} from "./localization";
 import { buildDraftFromProduct } from "./product-to-draft";
 import type {
   BuildDraftArgs,
@@ -67,9 +71,12 @@ function templateInLanguage(
   definition: TemplateDefinition,
   language: MethodTemplateLanguage,
 ): TemplateModule {
-  const localized = localizeTemplateSource(
-    definition.source,
-    translationFor(definition.translations, language),
+  const localized = withVerifyMarkers(
+    localizeTemplateSource(
+      definition.source,
+      translationFor(definition.translations, language),
+    ),
+    language,
   );
   const governance = localized.governance ?? definition.source.governance;
   const measurementModels = localized.measurementModels ?? [];

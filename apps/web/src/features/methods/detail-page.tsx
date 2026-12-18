@@ -37,6 +37,7 @@ import {
   RecordSection,
 } from '@/components/record/record-section'
 import { MethodSpecPreview } from '@/features/methods/components/method-spec-preview'
+import { VerifyMarkerText } from '@/shared/verify-marker-text'
 import {
   buildMethodTimelineEvents,
   methodPrimaryCommand,
@@ -440,7 +441,7 @@ export function MethodDetailPage({ id }: { id: string }) {
         {method.description ? (
           <RecordSection title={t`Escopo`}>
             <p className="max-w-3xl text-pretty text-sm leading-6">
-              {method.description}
+              <VerifyMarkerText text={method.description} />
             </p>
           </RecordSection>
         ) : null}

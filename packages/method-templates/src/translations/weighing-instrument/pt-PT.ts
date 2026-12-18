@@ -3,7 +3,7 @@ import type { TemplateTranslation } from "../../types";
 export const ptPT: TemplateTranslation = {
   name: "Calibração de Instrumento de Pesagem de Funcionamento Não Automático (IPFnA) por Erro de Indicação",
   description:
-    "Calibração de instrumentos de pesagem de funcionamento não automático (balanças eletrónicas) por erro de indicação E = indicação − m_ref (massa convencional dos padrões), segundo a EURAMET cg-18. Incerteza que combina, por soma quadrática, a repetibilidade (Tipo A), o arredondamento no zero e na carga, a excentricidade, a incerteza dos padrões, a impulsão do ar e a deriva; fator de expansão k por Welch–Satterthwaite + t de Student a 95,45 % (Apêndice B3). Convecção adiada ([VERIFICAR]). Rascunho pendente de revisão metrológica.",
+    "Calibração de instrumentos de pesagem de funcionamento não automático (balanças eletrónicas) por erro de indicação E = indicação − m_ref (massa convencional dos padrões), segundo a EURAMET cg-18. Incerteza que combina, por soma quadrática, a repetibilidade (Tipo A), o arredondamento no zero e na carga, a excentricidade, a incerteza dos padrões, a impulsão do ar e a deriva; fator de expansão k por Welch–Satterthwaite + t de Student a 95,45 % (Apêndice B3). Convecção adiada ({{verify}}). Rascunho pendente de revisão metrológica.",
   "field.pontos_pesagem.label": "Pontos de calibração de pesagem",
   "field.pontos_pesagem.column.m_ref.label":
     "Massa convencional dos padrões (m_ref)",
@@ -59,7 +59,7 @@ export const ptPT: TemplateTranslation = {
   "certificate.section.2.paragraph.1":
     "A incerteza expandida é U = k·u_c, sendo o fator de expansão k determinado a partir dos graus de liberdade efetivos (Welch–Satterthwaite) e da distribuição t de Student para uma probabilidade de expansão de aproximadamente 95,45 % (cg-18 Apêndice B3). k tende para 2 quando as contribuições de Tipo B predominam e aumenta (p. ex. ~2,87 com carga nula) quando a repetibilidade predomina.",
   "certificate.section.2.paragraph.2":
-    "[VERIFICAR] A contribuição da convecção (§7.1.2.4) não está incluída (relevante para a classe F1 ou superior).",
+    "{{verify}} A contribuição da convecção (§7.1.2.4) não está incluída (relevante para a classe F1 ou superior).",
   "certificate.section.3.item.0":
     "Os resultados referem-se exclusivamente ao instrumento calibrado, no momento da calibração.",
   "certificate.section.3.item.1":

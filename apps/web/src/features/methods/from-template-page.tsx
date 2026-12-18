@@ -331,7 +331,7 @@ function ConfirmStep({
             {t`Reconhecimentos (registrados na trilha de auditoria)`}
           </legend>
           <AckRow checked={ackRead} onChange={setAckRead}>
-            {t`Li os itens [VERIFICAR] e os componentes situacionais deste modelo.`}
+            {t`Li os itens a verificar e os componentes situacionais deste modelo.`}
           </AckRow>
           <AckRow checked={ackDuty} onChange={setAckDuty}>
             <Trans>

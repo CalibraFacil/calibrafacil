@@ -1,5 +1,6 @@
 import type { MethodPreviewScenario } from "@calibra-facil/method-definition";
 import type { MethodTemplateLanguage } from "@calibra-facil/schemas";
+import { withVerifyMarker } from "@calibra-facil/shared/verify-marker";
 
 import type {
   MetrologyGovernance,
@@ -299,6 +300,25 @@ export function localizeTemplateSource(
       ? translated
       : value;
   });
+}
+
+export function withVerifyMarkers(
+  source: TemplateSource,
+  language: MethodTemplateLanguage,
+): TemplateSource {
+  const marked = visitTemplateSource(source, (_path, value) =>
+    withVerifyMarker(value, language),
+  );
+  const content = marked.certificateContent;
+  const procedureCode = content?.procedureCode;
+  if (!content || typeof procedureCode !== "string") return marked;
+  return {
+    ...marked,
+    certificateContent: {
+      ...content,
+      procedureCode: withVerifyMarker(procedureCode, language),
+    },
+  };
 }
 
 export function templateStructure(source: TemplateSource): TemplateSource {

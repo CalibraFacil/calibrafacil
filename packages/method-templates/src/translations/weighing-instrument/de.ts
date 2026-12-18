@@ -3,7 +3,7 @@ import type { TemplateTranslation } from "../../types";
 export const de: TemplateTranslation = {
   name: "Kalibrierung nichtselbsttätiger Waagen (NSW) über die Messabweichung der Anzeige",
   description:
-    "Kalibrierung nichtselbsttätiger Waagen (elektronische Waagen) über die Messabweichung der Anzeige E = Anzeige − m_ref (konventioneller Wägewert der Normalgewichte) nach EURAMET cg-18. Messunsicherheit aus Wiederholpräzision (Typ A), Rundung bei Nulllast und bei Belastung, außermittige Belastung, Unsicherheit der Normalgewichte, Luftauftrieb und Drift, quadratisch addiert; Erweiterungsfaktor k über Welch–Satterthwaite + Student-t-Verteilung bei 95,45 % (Anhang B3). Konvektion zurückgestellt ([VERIFICAR]). Entwurf, metrologische Prüfung ausstehend.",
+    "Kalibrierung nichtselbsttätiger Waagen (elektronische Waagen) über die Messabweichung der Anzeige E = Anzeige − m_ref (konventioneller Wägewert der Normalgewichte) nach EURAMET cg-18. Messunsicherheit aus Wiederholpräzision (Typ A), Rundung bei Nulllast und bei Belastung, außermittige Belastung, Unsicherheit der Normalgewichte, Luftauftrieb und Drift, quadratisch addiert; Erweiterungsfaktor k über Welch–Satterthwaite + Student-t-Verteilung bei 95,45 % (Anhang B3). Konvektion zurückgestellt ({{verify}}). Entwurf, metrologische Prüfung ausstehend.",
   "field.pontos_pesagem.label": "Kalibrierpunkte der Wägung",
   "field.pontos_pesagem.column.m_ref.label":
     "Konventioneller Wägewert der Normalgewichte (m_ref)",
@@ -63,7 +63,7 @@ export const de: TemplateTranslation = {
   "certificate.section.2.paragraph.1":
     "Die erweiterte Messunsicherheit ist U = k·u_c; der Erweiterungsfaktor k wird aus den effektiven Freiheitsgraden (Welch–Satterthwaite) und der Student-t-Verteilung für eine Überdeckungswahrscheinlichkeit von etwa 95,45 % bestimmt (cg-18 Anhang B3). k geht gegen 2, wenn die Beiträge nach Typ B überwiegen, und steigt (z. B. ~2,87 bei Nulllast), wenn die Wiederholpräzision überwiegt.",
   "certificate.section.2.paragraph.2":
-    "[VERIFICAR] Der Beitrag der Konvektion (§7.1.2.4) ist nicht enthalten (relevant ab Klasse F1 oder genauer).",
+    "{{verify}} Der Beitrag der Konvektion (§7.1.2.4) ist nicht enthalten (relevant ab Klasse F1 oder genauer).",
   "certificate.section.3.item.0":
     "Die Ergebnisse beziehen sich ausschließlich auf die kalibrierte Waage zum Zeitpunkt der Kalibrierung.",
   "certificate.section.3.item.1":

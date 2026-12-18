@@ -3,7 +3,7 @@ import type { TemplateTranslation } from "../../types";
 export const pl: TemplateTranslation = {
   name: "Wzorcowanie wagi nieautomatycznej (NAWI) metodą błędu wskazania",
   description:
-    "Wzorcowanie wag nieautomatycznych (wag elektronicznych) przez wyznaczenie błędu wskazania E = wskazanie − m_ref (masa umowna wzorców) zgodnie z EURAMET cg-18. Niepewność łączy metodą pierwiastka z sumy kwadratów powtarzalność (typ A), zaokrąglenie przy zerze i przy obciążeniu, mimośrodowość, niepewność wzorców, wypór powietrza i dryf; współczynnik rozszerzenia k wyznacza się ze wzoru Welch–Satterthwaite’a i rozkładu t-Studenta dla 95,45% (Załącznik B3). Konwekcja odłożona ([VERIFICAR]). Wersja robocza do przeglądu metrologicznego.",
+    "Wzorcowanie wag nieautomatycznych (wag elektronicznych) przez wyznaczenie błędu wskazania E = wskazanie − m_ref (masa umowna wzorców) zgodnie z EURAMET cg-18. Niepewność łączy metodą pierwiastka z sumy kwadratów powtarzalność (typ A), zaokrąglenie przy zerze i przy obciążeniu, mimośrodowość, niepewność wzorców, wypór powietrza i dryf; współczynnik rozszerzenia k wyznacza się ze wzoru Welch–Satterthwaite’a i rozkładu t-Studenta dla 95,45% (Załącznik B3). Konwekcja odłożona ({{verify}}). Wersja robocza do przeglądu metrologicznego.",
   "field.pontos_pesagem.label": "Punkty wzorcowania wagi",
   "field.pontos_pesagem.column.m_ref.label": "Masa umowna wzorców (m_ref)",
   "field.pontos_pesagem.column.indicacao.label":
@@ -61,7 +61,7 @@ export const pl: TemplateTranslation = {
   "certificate.section.2.paragraph.1":
     "Niepewność rozszerzona wynosi U = k·u_c, przy czym współczynnik rozszerzenia k wyznaczono na podstawie efektywnej liczby stopni swobody (Welch–Satterthwaite) i rozkładu t-Studenta dla prawdopodobieństwa rozszerzenia wynoszącego około 95,45% (cg-18 Załącznik B3). k dąży do 2, gdy przeważają składniki typu B, i rośnie (np. ~2,87 przy obciążeniu zerowym), gdy przeważa powtarzalność.",
   "certificate.section.2.paragraph.2":
-    "[VERIFICAR] Udział konwekcji (§7.1.2.4) nie jest uwzględniony (istotny dla klasy F1 lub wyższej).",
+    "{{verify}} Udział konwekcji (§7.1.2.4) nie jest uwzględniony (istotny dla klasy F1 lub wyższej).",
   "certificate.section.3.item.0":
     "Wyniki odnoszą się wyłącznie do wzorcowanego przyrządu w chwili wzorcowania.",
   "certificate.section.3.item.1":
