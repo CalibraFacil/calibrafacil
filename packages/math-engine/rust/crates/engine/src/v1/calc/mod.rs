@@ -111,7 +111,7 @@ impl Engine {
     fn dispatch(&self, request: &Request, work: &mut Work) -> Outcome<Evaluated> {
         match request {
             Request::Info => Err(internal_error("calc.info")),
-            Request::FormulaCheck(check) => formula_ops::check(check),
+            Request::FormulaCheck(check) => formula_ops::check(check, work),
             Request::FormulaEvaluate(evaluate) => formula_ops::evaluate(evaluate, work),
             Request::FormulaEvaluateSteps(steps) => formula_ops::evaluate_steps(steps, work),
             Request::ModelEvaluate(model) => model::evaluate(request, model, work),

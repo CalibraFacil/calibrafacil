@@ -57,18 +57,23 @@ fn fraction(p: &Decimal) -> Option<(u128, u128)> {
 }
 
 /// The fewest trials of a fixed run at probability `p`: the smallest M with
-/// M > 1/(2(1 − p)), and at least the request layer's minimum.
-pub fn fewest_fixed_trials(numerator: u128, denominator: u128) -> u64 {
+/// M > 1/(2(1 − p)), and at least the request layer's minimum. Exact in
+/// 128 bits: the denominator is at most 10^18 (18 decimal places), so the
+/// quotient is at most 10^18 / 2 + 1.
+pub fn fewest_fixed_trials(numerator: u128, denominator: u128) -> u128 {
     let twice_complement = denominator.saturating_sub(numerator).saturating_mul(2);
     let bound = denominator
         .checked_div(twice_complement)
         .unwrap_or(u128::MAX)
         .saturating_add(1);
-    u64::try_from(bound).unwrap_or(u64::MAX).max(MC_MIN_TRIALS)
+    bound.max(u128::from(MC_MIN_TRIALS))
 }
 
-/// The fewest trials the cap of an adaptive run allows: its first batches.
-pub fn fewest_adaptive_cap(numerator: u128, denominator: u128) -> u64 {
+/// The fewest trials the cap of an adaptive run allows: its first batches,
+/// ten of max(⌈100/(1 − p)⌉, 10 000). Exact in 128 bits: the batch is at
+/// most 100 · 10^18 and ten of them 10^21, which does not fit 64 bits (at
+/// p = 0.999999999999999999 the minimum is 1 000 000 000 000 000 000 000).
+pub fn fewest_adaptive_cap(numerator: u128, denominator: u128) -> u128 {
     let complement = denominator.saturating_sub(numerator);
     let batch = denominator
         .saturating_mul(100)
@@ -76,15 +81,18 @@ pub fn fewest_adaptive_cap(numerator: u128, denominator: u128) -> u64 {
         .checked_div(complement)
         .unwrap_or(u128::MAX)
         .max(u128::from(MC_MIN_BATCH_TRIALS));
-    u64::try_from(batch.saturating_mul(u128::from(MC_MINIMUM_BATCHES))).unwrap_or(u64::MAX)
+    batch.saturating_mul(u128::from(MC_MINIMUM_BATCHES))
 }
 
-fn out_of_range(path: &str, min: u64) -> ProtocolError {
+/// `ERR_OUT_OF_RANGE` for the trials of a run: `minimum` the trials needed,
+/// written as the integer it is (at most 22 digits, so the text rule writes
+/// it in full), and `maximum` the cap.
+fn out_of_range(path: &str, min: u128) -> ProtocolError {
     ProtocolError::new(
         ErrorCode::OutOfRange,
         path,
         Params::new()
-            .big_int("minimum", min)
+            .text("minimum", min.to_string())
             .big_int("maximum", MC_MAX_TRIALS),
     )
 }
@@ -127,7 +135,7 @@ pub(super) fn check(model: &ModelRequest) -> Outcome<()> {
     match run {
         MonteCarlo::Fixed { trials, .. } => {
             let fewest = fewest_fixed_trials(numerator, denominator);
-            if *trials < fewest {
+            if u128::from(*trials) < fewest {
                 return Err(out_of_range("options.monteCarlo.trials", fewest));
             }
         }
@@ -137,7 +145,7 @@ pub(super) fn check(model: &ModelRequest) -> Outcome<()> {
             // refused here; one the model's work cannot afford is the
             // calculation's `ERR_WORK_EXCEEDED`.
             let fewest = fewest_adaptive_cap(numerator, denominator);
-            if max_trials.unwrap_or(MC_MAX_TRIALS) < fewest {
+            if u128::from(max_trials.unwrap_or(MC_MAX_TRIALS)) < fewest {
                 return Err(out_of_range("options.monteCarlo.maxTrials", fewest));
             }
         }

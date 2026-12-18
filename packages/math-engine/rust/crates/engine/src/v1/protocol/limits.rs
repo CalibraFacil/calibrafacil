@@ -47,10 +47,16 @@ pub const MAX_TOTAL_OBSERVATIONS: usize = 100_000;
 pub const MAX_RELATIONSHIPS: usize = 32_640;
 /// Free metadata entries of one quantity.
 pub const MAX_METADATA_ENTRIES: usize = 32;
-/// Steps of a worksheet (`formula.evaluateSteps`).
-pub const MAX_STEPS: usize = 256;
+/// Steps of a worksheet (`formula.evaluateSteps`). The request size and the
+/// work budget bound a worksheet; this bounds the steps of tiny formulas
+/// (4 096 steps of `x` are about 100 KB).
+pub const MAX_STEPS: usize = 4096;
 /// Values of a worksheet (`formula.evaluateSteps`).
-pub const MAX_STEP_VALUES: usize = 1024;
+pub const MAX_STEP_VALUES: usize = 16_384;
+/// The tags of a request: `op`, and the `kind` of an uncertainty source, a
+/// relationship or a Monte Carlo run. Every tag the protocol names is
+/// shorter; a longer one is `ERR_STRING_TOO_LONG` before it is compared.
+pub const MAX_TAG_BYTES: usize = 64;
 
 /// Monte Carlo trials: the smallest and the largest a request may ask for.
 pub const MC_MIN_TRIALS: u64 = 1_000;
@@ -75,7 +81,7 @@ pub const MC_WORK_LIMIT: u64 = 500_000_000;
 pub use crate::v1::tree::{FormulaLimits, Limit};
 
 /// Every boundary limit as `(name, value)`, for `info` and for `PROTOCOL.md`.
-pub const BOUNDARY_LIMITS: [(&str, usize); 21] = [
+pub const BOUNDARY_LIMITS: [(&str, usize); 22] = [
     ("requestBytes", MAX_REQUEST_BYTES),
     ("nestingDepth", MAX_NESTING_DEPTH),
     ("keyBytes", MAX_KEY_BYTES),
@@ -83,6 +89,7 @@ pub const BOUNDARY_LIMITS: [(&str, usize); 21] = [
     ("shortTextBytes", MAX_SHORT_TEXT_BYTES),
     ("formulaBytes", MAX_FORMULA_BYTES),
     ("identifierBytes", MAX_IDENTIFIER_BYTES),
+    ("tagBytes", MAX_TAG_BYTES),
     ("numberTokenBytes", MAX_NUMBER_TOKEN_BYTES),
     ("quantities", MAX_QUANTITIES),
     ("variables", MAX_VARIABLES),

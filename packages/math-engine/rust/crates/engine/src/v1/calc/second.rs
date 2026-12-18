@@ -37,7 +37,6 @@
 use std::cmp::Ordering;
 
 use crate::v1::gum::Dof;
-use crate::v1::mc::McError;
 use crate::v1::protocol::{
     Diagnostic, DiagnosticCode, ErrorCode, Outcome, Params, ProtocolError, SecondOrderResult,
     UncertaintyKind, internal_error,
@@ -67,7 +66,7 @@ pub struct Assessment {
 /// A double at least the distance between the exact value `exact` and the
 /// double `binary` nearest to it: the exact distance, rounded up (zero when
 /// the double is the value).
-fn distance_bound(exact: &Exact, binary: f64, work: &mut Work) -> Result<f64, RealError> {
+pub fn distance_bound(exact: &Exact, binary: f64, work: &mut Work) -> Result<f64, RealError> {
     let distance = convert::exact_of_f64(binary, work)?
         .sub(exact, work)?
         .abs(work)?;
@@ -150,18 +149,55 @@ fn believed(
     assessment: &second_order::Assessment,
     work: &mut Work,
 ) -> Result<bool, RealError> {
-    use crate::numeric::bigint::BigInt;
     let Some(value) = assessment.value else {
         return Ok(false);
     };
+    agrees(solved, value, &assessment.first_order_terms, work)
+}
+
+/// The check of [`believed`] on a binary64 value `value` and first-order
+/// terms `terms` (by symbol), whoever computed them: also the check of a
+/// Monte Carlo run (SPEC 7, `monte_carlo::binary64_holds`).
+pub fn agrees(
+    solved: &Solved<'_>,
+    value: f64,
+    terms: &[(String, f64)],
+    work: &mut Work,
+) -> Result<bool, RealError> {
+    match agrees_exactly(solved, value, terms, work) {
+        Err(error) if is_size(&error) => Ok(false),
+        other => other,
+    }
+}
+
+/// Whether a number error is the size limit of exact values (SPEC 10). The
+/// exact differences of [`agrees`] are made for a binary64 purpose: a
+/// subnormal binary64 number has a denominator of 2^1074, and its difference
+/// with an exact value whose denominator is already near 2^16384 (`(1/3)^9600`
+/// added to the model) does not fit. That is binary64 failing to hold the
+/// model, `precision`, never `ERR_RESULT_RANGE` of the request.
+pub fn is_size(error: &RealError) -> bool {
+    matches!(
+        error,
+        RealError::ResultRange { .. } | RealError::ValueSize { .. }
+    )
+}
+
+fn agrees_exactly(
+    solved: &Solved<'_>,
+    value: f64,
+    terms: &[(String, f64)],
+    work: &mut Work,
+) -> Result<bool, RealError> {
+    use crate::numeric::bigint::BigInt;
     let tolerance = Exact::ratio(
         BigInt::from_u64(TOLERANCE.0),
         BigInt::from_u64(TOLERANCE.1),
         work,
     )?;
-    let mut exact_terms = Vec::with_capacity(assessment.first_order_terms.len());
+    let mut exact_terms = Vec::with_capacity(terms.len());
     let mut largest = Exact::zero();
-    for (symbol, binary) in &assessment.first_order_terms {
+    for (symbol, binary) in terms {
         let Ok(index) = solved.symbols.binary_search(symbol) else {
             return Err(RealError::Internal {
                 what: "calc.secondOrderSymbol",
@@ -306,6 +342,18 @@ pub fn assess(
     if !finite || !first_order_variance.is_finite() {
         return Ok(unavailable(second_order::Reason::Overflow, diagnostics));
     }
+    // A u_c that is not zero but whose binary64 square (or itself) is zero
+    // or subnormal: binary64 cannot hold the first-order variance the
+    // assessment is formed from, and would report u_c as zero
+    // (`DIAG_SECOND_ORDER_RATIO_UNDEFINED`). That is a failure of precision,
+    // not a zero uncertainty.
+    let combined = &solved.gum.combined;
+    if !combined.combined_variance.is_zero() {
+        let uncertainty = nearest_f64(&combined.combined_standard_uncertainty);
+        if !first_order_variance.is_normal() || !uncertainty.is_normal() {
+            return Ok(not_reported(PRECISION, diagnostics));
+        }
+    }
     let options = Options {
         work_limit: second_order::DEFAULT_WORK_LIMIT,
         left_out_variance: 0.0,
@@ -320,11 +368,30 @@ pub fn assess(
                 Params::new(),
             ));
         }
+        // A model binary64 cannot write (a literal beyond its range) or an
+        // input it cannot hold: the assessment is unavailable, never an
+        // error of the request (SPEC 6).
+        Err(SecondOrderError::LiteralOverflow | SecondOrderError::InvalidInput { .. }) => {
+            return Ok(unavailable(second_order::Reason::Overflow, diagnostics));
+        }
+        // Every other error is a request the layer cannot carry out that the
+        // calculation has already refused (an unknown or repeated symbol, a
+        // non-smooth function of an included quantity, more inputs than 256,
+        // a formula beyond 10 000 nodes or of the wrong arity): reaching one
+        // is a defect, named by its variant.
+        Err(SecondOrderError::Formula(_)) => return Err(internal_error("calc.secondOrderFormula")),
+        Err(SecondOrderError::UnknownSymbol { .. } | SecondOrderError::DuplicateSymbol { .. }) => {
+            return Err(internal_error("calc.secondOrderSymbol"));
+        }
+        Err(SecondOrderError::NonSmooth { .. }) => {
+            return Err(internal_error("calc.secondOrderNonSmooth"));
+        }
         Err(
-            SecondOrderError::Formula(McError::InvalidFormula { .. })
-            | SecondOrderError::InvalidInput { .. },
-        ) => return Ok(unavailable(second_order::Reason::Overflow, diagnostics)),
-        Err(_) => return Err(internal_error("calc.secondOrder")),
+            SecondOrderError::InvalidOptions { .. }
+            | SecondOrderError::TooManyInputs { .. }
+            | SecondOrderError::InvalidFormula { .. }
+            | SecondOrderError::Internal { .. },
+        ) => return Err(internal_error("calc.secondOrder")),
     };
     for symbol in &assessment.near_domain_edge {
         diagnostics.push(Diagnostic::new(

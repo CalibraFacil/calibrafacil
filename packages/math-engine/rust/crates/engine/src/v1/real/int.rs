@@ -103,6 +103,31 @@ pub fn pow10(n: usize, work: &mut Work) -> Result<BigInt, RealError> {
     pow(&BigInt::from_u64(10), n, work)
 }
 
+/// The largest power of ten the reading of numbers keeps: the scale of any
+/// number a request or a formula can write (its leading digit at most
+/// 10^4931, its last at least 10^-4932). Every power up to it held at once
+/// is about 5 MB (`10^n` has `n log2(10)` bits), a bound on the cache's
+/// memory whatever the request.
+pub const CACHED_POWERS_OF_TEN: usize = 4932;
+
+/// `10^n` for reading a number, from the calculation's cache when it holds
+/// it: the first time built and charged as [`pow10`], every later time
+/// charged as a copy of it (a linear pass). Reading the 20 000 literals of a
+/// worksheet written `1e-4931` builds that power once, not 20 000 times
+/// (SPEC 10: the reading of every number is charged, by what it costs).
+pub fn pow10_cached(n: usize, work: &mut Work) -> Result<BigInt, RealError> {
+    let cached = work.powers_of_ten.get(&n).cloned();
+    if let Some(power) = cached {
+        work.charge(cost_linear(power.bit_length(), 0))?;
+        return Ok(power);
+    }
+    let power = pow10(n, work)?;
+    if n <= CACHED_POWERS_OF_TEN {
+        work.powers_of_ten.insert(n, power.clone());
+    }
+    Ok(power)
+}
+
 /// Up to this many bits [`sqrt_floor`] takes the facade's square root
 /// directly; above, it builds the root from the root of the top half.
 const SQRT_DIRECT_BITS: usize = 2048;

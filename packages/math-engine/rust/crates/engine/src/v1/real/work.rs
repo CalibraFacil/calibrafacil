@@ -171,13 +171,15 @@ pub const RADIX_WEIGHT: u64 = 4;
 /// A 19-digit chunk of a radix conversion.
 pub const RADIX_LINEAR: u64 = 100;
 
-/// The work budget of one calculation, and the constants (π, ln 2, ln 10)
-/// it has computed so far.
+/// The work budget of one calculation, the constants (π, ln 2, ln 10) it has
+/// computed so far, and the powers of ten it has built to read numbers
+/// (`int::pow10_cached`).
 #[derive(Clone, Debug)]
 pub struct Work {
     limit: u64,
     spent: u64,
     pub(super) constants: Constants,
+    pub(super) powers_of_ten: std::collections::BTreeMap<usize, crate::numeric::bigint::BigInt>,
 }
 
 impl Default for Work {
@@ -194,6 +196,7 @@ impl Work {
             limit,
             spent: 0,
             constants: Constants::default(),
+            powers_of_ten: std::collections::BTreeMap::new(),
         }
     }
 

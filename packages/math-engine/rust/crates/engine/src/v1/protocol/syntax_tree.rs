@@ -86,7 +86,9 @@ fn is_literal(text: &str) -> bool {
 /// Checks that `result.tree` is a tree whose node count, depth and variables
 /// are the ones `result` states. Linear in the arena; no recursion.
 pub(super) fn check_tree(result: &FormulaCheckResult) -> Result<(), TreeFault> {
-    let tree = &result.tree;
+    let Some(tree) = &result.tree else {
+        return Ok(());
+    };
     let count = tree.nodes.len();
     if count == 0 || tree.root >= count {
         return Err(TreeFault::Root);

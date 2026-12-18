@@ -71,7 +71,7 @@ fn the_model_is_read_into_typed_data() {
     );
     assert_eq!(r.meta.unit.as_deref(), Some("ohm"));
     assert_eq!(r.meta.certificate_id.as_deref(), Some("C-17"));
-    assert_eq!(r.meta.metadata["n"], MetaValue::Number("3".into()));
+    assert_eq!(r.meta.metadata["n"], MetaValue::Text("3".into()));
     assert_eq!(r.meta.metadata["ok"], MetaValue::Bool(true));
     assert_eq!(r.meta.metadata["x"], MetaValue::Null);
     assert!(
@@ -622,7 +622,7 @@ fn metadata_is_flat_and_bounded() {
         r#"input.quantities.a.metadata["a.b"]"#,
     );
     expect(
-        &with(r#"{"k":1,"k":2}"#),
+        &with(r#"{"k":"1","k":"2"}"#),
         "ERR_DUPLICATE_KEY",
         "input.quantities.a.metadata.k",
     );
@@ -633,7 +633,7 @@ fn metadata_is_flat_and_bounded() {
     );
     let many = |count: usize| {
         let parts: Vec<String> = (0..count)
-            .map(|index| format!(r#""k{index}":{index}"#))
+            .map(|index| format!(r#""k{index}":"{index}""#))
             .collect();
         with(&format!("{{{}}}", parts.join(",")))
     };
@@ -644,19 +644,35 @@ fn metadata_is_flat_and_bounded() {
         "input.quantities.a.metadata.k32",
     );
     let Request::ModelEvaluate(parsed) = accepted(&with(
-        r#"{"n":1.50,"big":12345678901234567890123,"e":1E+2,"s":"1.50","t":true,"z":null,"neg":-0}"#,
+        r#"{"s":"1.50","t":true,"z":null,"big":"12345678901234567890123"}"#,
     )) else {
         panic!()
     };
     let meta = &parsed.quantities["a"].meta.metadata;
-    assert_eq!(meta["n"], MetaValue::Number("1.50".into()));
+    assert_eq!(meta["s"], MetaValue::Text("1.50".into()));
+    assert_eq!(meta["t"], MetaValue::Bool(true));
+    assert_eq!(meta["z"], MetaValue::Null);
     assert_eq!(
         meta["big"],
-        MetaValue::Number("12345678901234567890123".into())
+        MetaValue::Text("12345678901234567890123".into())
     );
-    assert_eq!(meta["e"], MetaValue::Number("1E+2".into()));
-    assert_eq!(meta["s"], MetaValue::Text("1.50".into()));
-    assert_eq!(meta["neg"], MetaValue::Number("-0".into()));
+    // A metadata value is a string, a boolean or null: a number, whatever
+    // its token, is a wrong type (no client can be sure to read `1e400` or
+    // `12345678901234567890123` back as written, and no response holds a
+    // JSON number), and a token that is not a number is a syntax error.
+    for number in ["1.50", "12345678901234567890123", "1E+2", "-0", "1e400"] {
+        let (code, path) = refusal(&with(&format!(r#"{{"n":{number}}}"#)));
+        assert_eq!(
+            (code.as_str(), path.as_str()),
+            ("ERR_WRONG_TYPE", "input.quantities.a.metadata.n"),
+            "{number}"
+        );
+    }
+    expect(
+        &with(r#"{"n":-}"#),
+        "ERR_JSON_SYNTAX",
+        "input.quantities.a.metadata.n",
+    );
     let long_text = format!(r#"{{"k":"{}"}}"#, "x".repeat(4097));
     expect(
         &with(&long_text),
@@ -941,7 +957,15 @@ fn degrees_of_freedom_are_a_positive_number_or_the_text_infinity() {
     )) else {
         panic!()
     };
-    assert_eq!(parsed.quantities["a"].degrees_of_freedom, None);
+    // The default is resolved by the reader (PROTOCOL 1): n − 1, the same
+    // input as a request that writes it out.
+    assert_eq!(
+        parsed.quantities["a"]
+            .degrees_of_freedom
+            .as_ref()
+            .map(Dof::canonical_text),
+        Some("2".to_owned())
+    );
     for (op, field) in [
         (
             "statistics.coverageFactor",
@@ -1475,4 +1499,21 @@ fn the_rules_of_a_monte_carlo_run_are_the_readers_at_the_end_of_the_request() {
         ),
         (Some("100000000"), Some("10000000"))
     );
+    // At 18 decimal places the minimum is beyond 64 bits: the true integer,
+    // not a saturated one (2^64 − 1 would be 18446744073709551615).
+    let error = refused(&model(
+        r#""coverageProbability":"0.999999999999999999""#,
+        r#"{"kind":"adaptive","significantDigits":2,"maxTrials":10000000}"#,
+        true,
+    ));
+    assert_eq!(
+        error.params.get_text("minimum"),
+        Some("1000000000000000000000")
+    );
+    let error = refused(&model(
+        r#""coverageProbability":"0.999999999999999999""#,
+        r#"{"kind":"fixed","trials":10000000}"#,
+        true,
+    ));
+    assert_eq!(error.params.get_text("minimum"), Some("500000000000000001"));
 }

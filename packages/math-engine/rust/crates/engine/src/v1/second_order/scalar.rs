@@ -12,7 +12,6 @@
 //! included quantity is refused at compile time, so in the passes they are
 //! constants.
 
-use crate::gum::statistics::student_t_quantile;
 use crate::js;
 use crate::numeric::elementary;
 
@@ -176,9 +175,9 @@ pub(super) fn flat_binary(function: FlatBinaryFn, a: f64, b: f64) -> Result<f64,
             if degrees_of_freedom.is_nan() || degrees_of_freedom < 1.0 {
                 return Err(Reason::Undefined);
             }
-            match student_t_quantile(1.0 - a / 2.0, degrees_of_freedom) {
-                Ok(quantile) => quantile,
-                Err(_) => return Err(Reason::Undefined),
+            match crate::v1::mc::student::two_tailed_inverse(a, degrees_of_freedom) {
+                Some(quantile) => quantile,
+                None => return Err(Reason::Undefined),
             }
         }
     };

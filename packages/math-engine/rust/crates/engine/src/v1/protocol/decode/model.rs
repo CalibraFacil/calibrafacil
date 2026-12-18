@@ -246,8 +246,18 @@ fn quantity(reader: &mut Reader<'_>, budget: &mut Budget) -> Outcome<Quantity> {
         return Err(reader.missing("estimate"));
     }
     let uncertainty = required(reader, source, "uncertainty")?;
+    // Every default is resolved here (PROTOCOL 1), so that a request that
+    // spells it out is the same input: n − 1 for a Type A source (its series
+    // has at least two observations, so n − 1 is at least 1), infinite for
+    // every other.
     let degrees_of_freedom = match (degrees_of_freedom, &uncertainty) {
-        (None, Uncertainty::TypeA { .. }) => None,
+        (None, Uncertainty::TypeA { observations }) => {
+            let count = observations.len().saturating_sub(1);
+            Some(Dof::Finite(
+                Decimal::from_text(&count.to_string())
+                    .map_err(|_| reader.internal("decode.typeADegrees"))?,
+            ))
+        }
         (None, _) => Some(Dof::Infinite),
         (given, _) => given,
     };
@@ -312,8 +322,21 @@ pub(super) fn model_input(reader: &mut Reader<'_>) -> Outcome<Request> {
         }
         Ok(())
     })?;
+    // The rules of the end of `input` (PROTOCOL 2.2, rule 3), in their
+    // order: the missing members in the order of the schema, then the
+    // missing alternative, then the cross-references.
     let formula = required(reader, formula, "formula")?;
     let quantities = required(reader, quantities, "quantities")?;
+    let coverage = match (probability, factor) {
+        (_, Some(factor)) => Coverage::Factor(factor),
+        (Some(probability), None) => Coverage::Probability(probability),
+        (None, None) => {
+            return Err(reader.error(
+                ErrorCode::MissingOneOf,
+                Params::new().list("fields", ["coverageProbability", "coverageFactor"]),
+            ));
+        }
+    };
     let base = reader.current_path();
     for (index, relationship) in relationships.iter().enumerate() {
         for (which, name) in relationship.between.iter().enumerate() {
@@ -326,16 +349,6 @@ pub(super) fn model_input(reader: &mut Reader<'_>) -> Outcome<Request> {
             }
         }
     }
-    let coverage = match (probability, factor) {
-        (_, Some(factor)) => Coverage::Factor(factor),
-        (Some(probability), None) => Coverage::Probability(probability),
-        (None, None) => {
-            return Err(reader.error(
-                ErrorCode::MissingOneOf,
-                Params::new().list("fields", ["coverageProbability", "coverageFactor"]),
-            ));
-        }
-    };
     Ok(Request::ModelEvaluate(Box::new(ModelRequest {
         options: ModelOptions::default(),
         formula,

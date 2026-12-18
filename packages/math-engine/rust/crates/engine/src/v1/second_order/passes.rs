@@ -342,6 +342,19 @@ impl Passes<'_> {
         child(jets, active, self.values, self.bounds, self.program.root)
     }
 
+    /// The first-order coefficient `c10 = f_i u_i` of each active input, one
+    /// pass of one input each (no pairs): what a caller that only checks the
+    /// first-order terms needs ([`super::first_order`]).
+    pub(super) fn first_order(&self, active_inputs: &[usize]) -> Result<Vec<Bounded>, Fail> {
+        let mut terms = Vec::with_capacity(active_inputs.len());
+        let mut jets = Vec::new();
+        let mut active = Vec::new();
+        for &input in active_inputs {
+            terms.push(self.pass(input, None, &mut jets, &mut active)?.c10);
+        }
+        Ok(terms)
+    }
+
     /// All the passes.
     pub(super) fn coefficients(&self, active_inputs: &[usize]) -> Result<Coefficients, Fail> {
         let count = active_inputs.len();

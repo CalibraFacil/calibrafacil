@@ -101,7 +101,6 @@ error_codes! {
     DerivativeUndefined, "ERR_DERIVATIVE_UNDEFINED", Calculation;
     InvalidCovariance, "ERR_INVALID_COVARIANCE", Calculation;
     CovarianceNotPsd, "ERR_COVARIANCE_NOT_PSD", Calculation;
-    MonteCarloUndefined, "ERR_MONTE_CARLO_UNDEFINED", Calculation;
     DependencyFailed, "ERR_DEPENDENCY_FAILED", Calculation;
     Internal, "ERR_INTERNAL", Calculation;
 }
@@ -465,10 +464,6 @@ pub fn render_message(code: ErrorCode, params: &Params) -> String {
         ErrorCode::CovarianceNotPsd => format!(
             "The relationships are not possible together: the covariance matrix is not positive semidefinite (it fails at \"{}\").",
             text(params, "symbol")
-        ),
-        ErrorCode::MonteCarloUndefined => format!(
-            "The model is undefined in all {} Monte Carlo trials.",
-            text(params, "trials")
         ),
         ErrorCode::DependencyFailed => format!(
             "The step uses \"{}\", an earlier step that failed.",

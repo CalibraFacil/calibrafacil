@@ -527,7 +527,10 @@ pub fn seal(request: &Request, evaluated: &Evaluated) -> Outcome<Fingerprints> {
                 .collect();
             steps_input_fingerprint(worksheet, &forms)?
         }
-        (_, ResultBody::FormulaCheck(result)) => {
+        (Request::FormulaCheck(check), ResultBody::FormulaCheck(result)) => {
+            if check.tree != result.tree.is_some() {
+                return Err(internal("seal.treeAsked"));
+            }
             check_tree(result).map_err(|fault| internal(fault.site()))?;
             input_fingerprint(request, evaluated.normal_form.as_deref())?
         }

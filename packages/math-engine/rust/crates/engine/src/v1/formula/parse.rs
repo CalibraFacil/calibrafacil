@@ -280,6 +280,7 @@ fn literal_value(
     bytes: &[u8],
     parts: &LiteralParts,
     position: usize,
+    work: &mut Work,
 ) -> Result<Literal, FormulaError> {
     let digits_of = |range: (usize, usize)| bytes.get(range.0..range.1).unwrap_or_default();
     let mut coefficient: Vec<u8> = Vec::new();
@@ -323,10 +324,13 @@ fn literal_value(
         max_digits: usize::MAX,
         max_exponent: u64::MAX,
     };
-    let mut work = Work::new(u64::MAX);
-    match parse_decimal(&source, &wide, &mut work) {
+    // Read on the calculation's budget (SPEC 10): the digits, the power of
+    // ten (built once per exponent for the calculation, `int::pow10_cached`)
+    // and the fraction they make, each charged by its operands.
+    match parse_decimal(&source, &wide, work) {
         Ok(value) => Ok(Literal { value, text }),
         Err(RealError::ValueSize { .. }) => Err(FormulaError::LiteralRange { position }),
+        Err(RealError::WorkExceeded { .. }) => Err(FormulaError::WorkExceeded { position }),
         Err(_) => Err(FormulaError::Internal {
             site: "a canonical literal that the number layer does not read",
         }),
@@ -484,7 +488,11 @@ impl Builder<'_> {
 
 /// Reads `text` under `limits` (the module documentation has the order of
 /// the checks).
-pub(super) fn parse(text: &str, limits: &FormulaLimits) -> Result<Parsed, FormulaError> {
+pub(super) fn parse(
+    text: &str,
+    limits: &FormulaLimits,
+    work: &mut Work,
+) -> Result<Parsed, FormulaError> {
     let maximum = limits.get_usize(Limit::ExpressionLength);
     let mut length: usize = 0;
     for c in text.chars() {
@@ -530,7 +538,7 @@ pub(super) fn parse(text: &str, limits: &FormulaLimits) -> Result<Parsed, Formul
         if expect_operand {
             match token.kind {
                 Kind::Number => {
-                    let literal = literal_value(lexer.bytes, &lexer.literal, token.start)?;
+                    let literal = literal_value(lexer.bytes, &lexer.literal, token.start, work)?;
                     builder.add(Node::Literal(literal), 1)?;
                     expect_operand = false;
                 }

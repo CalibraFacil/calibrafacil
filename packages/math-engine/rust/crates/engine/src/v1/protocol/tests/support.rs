@@ -450,7 +450,7 @@ pub fn mock_check(variables: &[String]) -> FormulaCheckResult {
         variables: sorted,
         node_count: u64::try_from(tree.nodes.len()).unwrap_or(0),
         depth,
-        tree,
+        tree: Some(tree),
     }
 }
 
@@ -587,7 +587,7 @@ pub const MODEL: &str = r#"{
     "quantities": {
       "r": { "estimate": "100.0", "unit": "ohm", "source": "cert 17", "certificateId": "C-17", "calibrationDate": "2026-03-01", "notes": "n",
              "uncertainty": { "kind": "normal", "expandedUncertainty": "0.02", "coverageFactor": 2 },
-             "degreesOfFreedom": "50", "metadata": { "lab": "L1", "n": 3, "ok": true, "x": null } },
+             "degreesOfFreedom": "50", "metadata": { "lab": "L1", "n": "3", "ok": true, "x": null } },
       "i": { "uncertainty": { "kind": "typeA", "observations": ["1.01", "1.02", "1.00", "1.03"] } },
       "alpha": { "estimate": "0.00385", "sensitivity": "-2", "uncertainty": { "kind": "rectangular", "halfWidth": "0.00001" } },
       "t": { "estimate": 20, "uncertainty": { "kind": "custom", "limits": { "lower": "-0.1", "upper": "0.1" }, "divisor": "1.7" } }

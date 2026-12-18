@@ -66,6 +66,11 @@ pub enum SecondOrderError {
     /// A formula with a shape the module cannot compile (wrong arity, more
     /// nodes than the ceiling).
     InvalidFormula { reason: &'static str },
+    /// A literal of the formula is beyond the range of binary64: the model
+    /// cannot be written in binary64 at all, which the caller reports as an
+    /// assessment that is unavailable (`overflow`), never as an error of the
+    /// request.
+    LiteralOverflow,
     /// A function without a derivative has an included quantity among its
     /// arguments: the caller should have left that quantity out.
     NonSmooth { function: &'static str },
@@ -96,6 +101,12 @@ impl fmt::Display for SecondOrderError {
             }
             SecondOrderError::InvalidFormula { reason } => {
                 write!(formatter, "invalid formula: {reason}")
+            }
+            SecondOrderError::LiteralOverflow => {
+                write!(
+                    formatter,
+                    "a number literal is beyond the range of binary64"
+                )
             }
             SecondOrderError::NonSmooth { function } => write!(
                 formatter,

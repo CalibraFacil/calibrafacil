@@ -9,7 +9,9 @@
 //!
 //! * mean (16) and standard deviation (17) in the two-pass form the standard
 //!   prescribes (note 1 of 7.6 forbids the one-pass mean-square-minus-square
-//!   form), with the mean itself corrected by the sum of the residuals;
+//!   form), with the mean itself corrected by the sum of the residuals, each
+//!   pass on values scaled by a power of two so that no sum or square leaves
+//!   the range of binary64 while the data are in it (`binade`);
 //! * the median, with the mean of the two central values for an even count;
 //! * skewness g1 = m3 / m2^(3/2) and excess kurtosis g2 = m4 / m2^2 - 3, from
 //!   the central moments m_k = (1/M) sum (y - mean)^k;
@@ -44,15 +46,52 @@ impl Compensated {
     }
 }
 
-/// The count, the mean, the sum of squared deviations and the third and fourth
-/// central sums of a sample.
+/// The power of two a sum is scaled by: `2^e` with `2^e <= |x| < 2^(e+1)`
+/// for a normal `x`; the smallest normal number for a subnormal `x`; 1 for
+/// zero and for what is not finite.
+///
+/// Multiplying by the reciprocal of a power of two (itself a power of two,
+/// exact for every `binade`: 2^-1023 is a subnormal number but exact) is
+/// exact unless it underflows, and the
+/// rounding of a sum, a product, a quotient or a square root commutes with
+/// it (each is the correctly rounded result of the scaled operands, scaled),
+/// so a statistic computed on the scaled values and scaled back is the same
+/// double as the one computed on the values whenever neither leaves the
+/// normal range: scaling changes no bit of an ordinary sample, and keeps the
+/// statistics of a sample whose squares would underflow (a standard
+/// deviation of 1e-300) or whose sums would overflow (values near 1e308).
+fn binade(x: f64) -> f64 {
+    let size = x.abs();
+    if !size.is_finite() || size == 0.0 {
+        return 1.0;
+    }
+    if size < f64::MIN_POSITIVE {
+        return f64::MIN_POSITIVE;
+    }
+    f64::from_bits(size.to_bits() & 0x7ff0_0000_0000_0000)
+}
+
+/// The largest magnitude of a slice (0 for an empty one).
+fn largest_magnitude(values: &[f64]) -> f64 {
+    values
+        .iter()
+        .fold(0.0_f64, |largest, value| js::math_max(largest, value.abs()))
+}
+
+/// The count, the mean, and the second, third and fourth central sums of a
+/// sample, the central sums of the deviations divided by `unit` (a power of
+/// two, held as two factors so that their product cannot underflow): see
+/// [`binade`].
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Moments {
     pub(crate) count: f64,
     pub(crate) mean: f64,
-    pub(crate) sum_squares: f64,
-    pub(crate) sum_cubes: f64,
-    pub(crate) sum_fourth_powers: f64,
+    /// The scale of the values (`binade` of the largest) and of their scaled
+    /// deviations: a deviation is `unit.0 * unit.1` times its scaled value.
+    unit: (f64, f64),
+    sum_squares: f64,
+    sum_cubes: f64,
+    sum_fourth_powers: f64,
 }
 
 impl Moments {
@@ -62,11 +101,26 @@ impl Moments {
         if self.count < 2.0 {
             return None;
         }
-        let deviation = (self.sum_squares / (self.count - 1.0)).sqrt();
+        let deviation = (self.sum_squares / (self.count - 1.0)).sqrt() * self.unit.1 * self.unit.0;
         deviation.is_finite().then_some(deviation)
     }
 
-    /// g1 = m3 / m2^(3/2); `None` where m2 is zero or a moment overflows.
+    /// The sum of squared deviations, unscaled (for the tests: it can
+    /// underflow or overflow where the scaled one does not).
+    #[cfg(test)]
+    pub(crate) fn sum_squares(&self) -> f64 {
+        self.sum_squares * self.unit.1 * self.unit.1 * self.unit.0 * self.unit.0
+    }
+
+    /// The fourth central sum, unscaled (for the tests).
+    #[cfg(test)]
+    pub(crate) fn sum_fourth_powers(&self) -> f64 {
+        let square = self.unit.1 * self.unit.1 * self.unit.0 * self.unit.0;
+        self.sum_fourth_powers * square * square
+    }
+
+    /// g1 = m3 / m2^(3/2), which the scale does not change; `None` where m2
+    /// is zero or a moment overflows.
     pub(crate) fn skewness(&self) -> Option<f64> {
         let second = self.sum_squares / self.count;
         let third = self.sum_cubes / self.count;
@@ -77,7 +131,8 @@ impl Moments {
         value.is_finite().then_some(value)
     }
 
-    /// g2 = m4 / m2^2 - 3; `None` where m2 is zero or a moment overflows.
+    /// g2 = m4 / m2^2 - 3, which the scale does not change; `None` where m2
+    /// is zero or a moment overflows.
     pub(crate) fn excess_kurtosis(&self) -> Option<f64> {
         let second = self.sum_squares / self.count;
         let fourth = self.sum_fourth_powers / self.count;
@@ -89,27 +144,39 @@ impl Moments {
     }
 }
 
-/// The moments of a non-empty slice, in two passes.
+/// The moments of a non-empty slice, in two passes, each on values scaled by
+/// a power of two ([`binade`]): the values by that of the largest of them,
+/// so that their sum cannot overflow; their deviations from the mean by that
+/// of the largest deviation, so that the squares and the fourth powers
+/// neither overflow nor underflow.
 pub(crate) fn moments(values: &[f64]) -> Option<Moments> {
     if values.is_empty() {
         return None;
     }
     let count = js::usize_to_f64(values.len());
+    let scale = binade(largest_magnitude(values));
+    let to_scale = 1.0 / scale;
     let mut sum = Compensated::default();
     for &value in values {
-        sum.add(value);
+        sum.add(value * to_scale);
     }
     let rough_mean = sum.total() / count;
     let mut residuals = Compensated::default();
     for &value in values {
-        residuals.add(value - rough_mean);
+        residuals.add(value * to_scale - rough_mean);
     }
     let mean = rough_mean + residuals.total() / count;
+    let mut largest_deviation = 0.0_f64;
+    for &value in values {
+        largest_deviation = js::math_max(largest_deviation, (value * to_scale - mean).abs());
+    }
+    let spread = binade(largest_deviation);
+    let to_spread = 1.0 / spread;
     let mut squares = Compensated::default();
     let mut cubes = Compensated::default();
     let mut fourth_powers = Compensated::default();
     for &value in values {
-        let deviation = value - mean;
+        let deviation = (value * to_scale - mean) * to_spread;
         let square = deviation * deviation;
         squares.add(square);
         cubes.add(square * deviation);
@@ -117,7 +184,8 @@ pub(crate) fn moments(values: &[f64]) -> Option<Moments> {
     }
     Some(Moments {
         count,
-        mean,
+        mean: mean * scale,
+        unit: (scale, spread),
         sum_squares: squares.total(),
         sum_cubes: cubes.total(),
         sum_fourth_powers: fourth_powers.total(),
@@ -126,11 +194,14 @@ pub(crate) fn moments(values: &[f64]) -> Option<Moments> {
 
 /// The mean and the sum of squared deviations of two samples, combined (Chan,
 /// Golub and LeVeque): used to follow u(y) over the batches of the adaptive
-/// procedure without revisiting the values.
+/// procedure without revisiting the values. The sum of squares is held
+/// divided by `unit`², a power of two set by the first sample merged, as in
+/// [`moments`].
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Running {
     count: f64,
     mean: f64,
+    unit: f64,
     sum_squares: f64,
 }
 
@@ -139,6 +210,7 @@ impl Running {
         Running {
             count: 0.0,
             mean: 0.0,
+            unit: 1.0,
             sum_squares: 0.0,
         }
     }
@@ -148,10 +220,21 @@ impl Running {
         if total == 0.0 {
             return;
         }
+        if self.count == 0.0 {
+            self.unit = other.unit.0 * other.unit.1;
+            if self.unit == 0.0 {
+                self.unit = 1.0;
+            }
+        }
+        // `other.sum_squares` is of deviations divided by `other`'s unit; as
+        // a multiple of this one's, it is multiplied by the square of the
+        // ratio of the two (a power of two).
+        let ratio = (other.unit.0 / self.unit) * other.unit.1;
         let difference = other.mean - self.mean;
+        let scaled = difference / self.unit;
         self.mean += difference * (other.count / total);
         self.sum_squares +=
-            other.sum_squares + difference * difference * self.count * other.count / total;
+            other.sum_squares * ratio * ratio + scaled * scaled * self.count * other.count / total;
         self.count = total;
     }
 
@@ -159,7 +242,7 @@ impl Running {
         if self.count < 2.0 {
             return None;
         }
-        let deviation = (self.sum_squares / (self.count - 1.0)).sqrt();
+        let deviation = (self.sum_squares / (self.count - 1.0)).sqrt() * self.unit;
         deviation.is_finite().then_some(deviation)
     }
 }
@@ -243,22 +326,33 @@ pub(crate) fn median(sorted: &[f64]) -> Option<f64> {
 
 /// The standard deviation of the average of `estimates` about their mean
 /// (7.9.4 g): s^2 = sum (e_r - mean)^2 / (h (h - 1)). `None` for fewer than 2.
+/// Scaled as [`moments`] is, so that the result is the same double where
+/// nothing leaves the normal range and still a number where the squares of
+/// the deviations would underflow.
 pub(crate) fn standard_error_of_mean(estimates: &[f64]) -> Option<f64> {
     let count = js::usize_to_f64(estimates.len());
     if count < 2.0 {
         return None;
     }
+    let scale = binade(largest_magnitude(estimates));
+    let to_scale = 1.0 / scale;
     let mut sum = Compensated::default();
     for &estimate in estimates {
-        sum.add(estimate);
+        sum.add(estimate * to_scale);
     }
     let mean = sum.total() / count;
+    let mut largest_deviation = 0.0_f64;
+    for &estimate in estimates {
+        largest_deviation = js::math_max(largest_deviation, (estimate * to_scale - mean).abs());
+    }
+    let spread = binade(largest_deviation);
+    let to_spread = 1.0 / spread;
     let mut squares = Compensated::default();
     for &estimate in estimates {
-        let deviation = estimate - mean;
+        let deviation = (estimate * to_scale - mean) * to_spread;
         squares.add(deviation * deviation);
     }
-    Some((squares.total() / (count * (count - 1.0))).sqrt())
+    Some((squares.total() / (count * (count - 1.0))).sqrt() * spread * scale)
 }
 
 /// What is derived from a sorted sample and a coverage probability.

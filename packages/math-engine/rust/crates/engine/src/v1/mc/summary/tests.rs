@@ -170,3 +170,54 @@ fn a_summary_of_a_sample_is_a_function_of_the_multiset() {
     assert_eq!(forward.symmetric, again.symmetric);
     assert_eq!(forward.coverage_count, 900);
 }
+
+/// The statistics do not depend on the scale of the data while the data are
+/// representable (SPEC 7, finding C2 of the review of 2026-12-18): a sample
+/// scaled by a power of two has its mean, standard deviation and standard
+/// error scaled by exactly that power, and the same skewness and kurtosis,
+/// down where the squares of the deviations underflow (2^-1000: the old sums
+/// gave a standard deviation of 0) and up where the sums overflow (2^1020:
+/// the old sums gave none).
+#[test]
+fn the_statistics_are_exact_under_a_change_of_scale() {
+    let base: Vec<f64> = (0..1000_u32)
+        .map(|k| 1.0 + f64::from(k * 7919 % 1000) / 1024.0)
+        .collect();
+    let reference = moments(&base).unwrap();
+    let reference_error = standard_error_of_mean(&base).unwrap();
+    for exponent in [-1000_i32, -500, 0, 500, 1020] {
+        let factor = js::pow2(exponent);
+        let scaled: Vec<f64> = base.iter().map(|value| value * factor).collect();
+        let measured = moments(&scaled).unwrap();
+        assert_eq!(measured.mean, reference.mean * factor, "2^{exponent}");
+        assert_eq!(
+            measured.standard_deviation(),
+            reference.standard_deviation().map(|sd| sd * factor),
+            "2^{exponent}"
+        );
+        assert_eq!(measured.skewness(), reference.skewness(), "2^{exponent}");
+        assert_eq!(
+            measured.excess_kurtosis(),
+            reference.excess_kurtosis(),
+            "2^{exponent}"
+        );
+        assert_eq!(
+            standard_error_of_mean(&scaled),
+            Some(reference_error * factor),
+            "2^{exponent}"
+        );
+        let mut running = Running::empty();
+        let (first, second) = scaled.split_at(400);
+        running.merge(&moments(first).unwrap());
+        running.merge(&moments(second).unwrap());
+        let mut reference_running = Running::empty();
+        let (first, second) = base.split_at(400);
+        reference_running.merge(&moments(first).unwrap());
+        reference_running.merge(&moments(second).unwrap());
+        assert_eq!(
+            running.standard_deviation(),
+            reference_running.standard_deviation().map(|sd| sd * factor),
+            "2^{exponent}"
+        );
+    }
+}

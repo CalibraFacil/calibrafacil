@@ -332,7 +332,7 @@ pub(crate) fn assert_moments(
 ) {
     let measured = moments(sample).unwrap();
     let count = measured.count;
-    let sample_variance = measured.sum_squares / (count - 1.0);
+    let sample_variance = measured.sum_squares() / (count - 1.0);
     let mean_error = (sample_variance / count).sqrt();
     assert!(
         (measured.mean - mean).abs() <= sigmas * mean_error,
@@ -340,8 +340,8 @@ pub(crate) fn assert_moments(
         measured.mean
     );
     if check_variance {
-        let second = measured.sum_squares / count;
-        let fourth = measured.sum_fourth_powers / count;
+        let second = measured.sum_squares() / count;
+        let fourth = measured.sum_fourth_powers() / count;
         let variance_error = ((fourth - second * second) / count).sqrt();
         assert!(
             (sample_variance - variance).abs() <= sigmas * variance_error,

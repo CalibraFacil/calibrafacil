@@ -220,17 +220,17 @@ fn wrap(inner: &str, rng: &mut Rng) -> String {
     wrappers.get(pick).map_or_else(String::new, |w| w(inner))
 }
 
-/// A worksheet at and around its limits: 1 024 values, 256 steps, names
+/// A worksheet at and around its limits: 16 384 values, 4 096 steps, names
 /// repeated among the steps or between a step and a value (either first),
 /// and formulas of 20 000 bytes in every step up to the request limit.
 pub fn hostile_steps(rng: &mut Rng) -> String {
     let value_count = match rng.below(4) {
-        0 => 1_020usize.saturating_add(rng.below(10)),
+        0 => 16_380usize.saturating_add(rng.below(10)),
         1 => 0,
         _ => rng.below(40),
     };
     let step_count = match rng.below(5) {
-        0 => 250usize.saturating_add(rng.below(12)),
+        0 => 4_090usize.saturating_add(rng.below(12)),
         1 => 0,
         _ => 1usize.saturating_add(rng.below(30)),
     };
@@ -475,8 +475,11 @@ fn one(bytes: &[u8], tally: &mut Tally) {
                 let second = steps_input_fingerprint(worksheet, &forms).unwrap();
                 assert_eq!(first, second);
                 assert!(input_fingerprint(request, Some("n")).is_err());
-                assert!(!worksheet.steps.is_empty() && worksheet.steps.len() <= 256);
-                assert!(worksheet.values.len() <= 1024);
+                assert!(
+                    !worksheet.steps.is_empty()
+                        && worksheet.steps.len() <= crate::v1::protocol::limits::MAX_STEPS
+                );
+                assert!(worksheet.values.len() <= crate::v1::protocol::limits::MAX_STEP_VALUES);
             } else if request.operation() != Operation::Info {
                 let first = input_fingerprint(request, Some("n")).unwrap();
                 let second = input_fingerprint(request, Some("n")).unwrap();

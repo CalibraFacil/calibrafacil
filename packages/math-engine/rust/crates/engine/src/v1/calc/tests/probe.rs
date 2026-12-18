@@ -223,6 +223,21 @@ fn mc_cost() {
             wrap(10, "student_t_inverse_2t(0.05, X*10)"),
             independent(10, rect.clone()),
         ),
+        (
+            "10 student_t_inverse_2t, small tails",
+            wrap(10, "student_t_inverse_2t(X*1e-200, 3 + X)"),
+            independent(10, rect.clone()),
+        ),
+        (
+            "50 sin of rectangular times 1e22 (long reduction)",
+            wrap(50, "sin(X*1e22)"),
+            independent(50, rect.clone()),
+        ),
+        (
+            "50 tan of rectangular times 1e300 (long reduction)",
+            wrap(50, "tan(X*1e300)"),
+            independent(50, rect.clone()),
+        ),
         ("joint normal, 50", joined(50, "+"), joint(50)),
         ("joint normal, 4", joined(4, "+"), joint(4)),
         ("1 normal, a + 1", "x0+1".to_owned(), independent(1, gauss)),
@@ -231,7 +246,7 @@ fn mc_cost() {
         let formula = Formula::parse(&formula, &FormulaLimits::CEILING).unwrap();
         let model = McModel::new(&formula, &inputs).unwrap();
         let cost = model.trial_cost();
-        let trials = (2_000_000_000 / cost.max(1)).clamp(1_000, 2_000_000);
+        let trials = (500_000_000 / cost.max(1)).clamp(1_000, 2_000_000);
         let options = McOptions {
             seed: 1,
             coverage_probability: Probability::new(95, 100).unwrap(),
@@ -240,13 +255,87 @@ fn mc_cost() {
             validation: None,
         };
         let start = Instant::now();
-        model.run(&options).unwrap();
+        let report = model.run(&options).unwrap();
         let seconds = start.elapsed().as_secs_f64();
-        let units = crate::js::u64_to_f64(cost * trials);
+        let units = crate::js::u64_to_f64(report.work);
         println!(
-            "mc_cost: {label}: {cost} units/trial, {trials} trials, {:.2} ns/unit, limit = {:.2} s",
+            "mc_cost: {label}: {cost} units/trial static, {:.0} spent, {trials} trials, {:.2} ns/unit, limit = {:.2} s",
+            units / crate::js::u64_to_f64(trials),
             seconds / units * 1e9,
             seconds / units * crate::js::u64_to_f64(crate::v1::mc::cost::WORK_LIMIT)
         );
     }
+}
+
+/// Where the work of a `statistics.welchSatterthwaite` request goes: the
+/// relationships (with the positive-semidefinite decision) and the
+/// combination, each with its units and time on an unlimited budget. The
+/// request is the file `WELCH_FILE` (the review of 2026-12-18 used 256 terms
+/// with all 32 640 correlations).
+///
+/// ```text
+/// WELCH_FILE=… cargo test --release -p calibra-math-engine --features v1 \
+///   v1::calc::tests::probe::welch_cost -- --ignored --nocapture
+/// ```
+#[test]
+#[ignore = "a probe of the cost of the Welch-Satterthwaite operation"]
+fn welch_cost() {
+    use crate::v1::gum::{self, Relationship, RelationshipKind};
+    use crate::v1::protocol::{Request, decode_request};
+    use crate::v1::real::Work;
+    let Ok(path) = std::env::var("WELCH_FILE") else {
+        eprintln!("no WELCH_FILE");
+        return;
+    };
+    let text = std::fs::read(path).unwrap();
+    let Ok(Request::StatisticsWelchSatterthwaite(request)) = decode_request(&text) else {
+        panic!("not a Welch-Satterthwaite request");
+    };
+    let mut work = Work::new(u64::MAX);
+    let symbols: Vec<&String> = request.terms.keys().collect();
+    let mut variances = Vec::new();
+    let mut signs = Vec::new();
+    let mut dofs = Vec::new();
+    for term in request.terms.values() {
+        let b = crate::v1::calc::convert::exact(&term.scaled_uncertainty, &mut work).unwrap();
+        variances.push(b.mul(&b, &mut work).unwrap());
+        signs.push(crate::v1::real::Exact::from_i64(if b.is_negative() {
+            -1
+        } else {
+            1
+        }));
+        dofs.push(match &term.degrees_of_freedom {
+            crate::v1::protocol::Dof::Infinite => gum::Dof::Infinite,
+            crate::v1::protocol::Dof::Finite(nu) => {
+                gum::Dof::Finite(crate::v1::calc::convert::exact(nu, &mut work).unwrap())
+            }
+        });
+    }
+    let relationships: Vec<Relationship> = request
+        .correlations
+        .iter()
+        .map(|c| Relationship {
+            kind: RelationshipKind::Correlation,
+            first: symbols.iter().position(|s| **s == c.between[0]).unwrap(),
+            second: symbols.iter().position(|s| **s == c.between[1]).unwrap(),
+            value: crate::v1::calc::convert::exact(&c.value, &mut Work::new(u64::MAX)).unwrap(),
+        })
+        .collect();
+    let read = work.spent();
+    let start = Instant::now();
+    let covariances = gum::relate(&variances, &relationships, &mut work).unwrap();
+    let relate_units = work.spent() - read;
+    let relate_time = start.elapsed().as_secs_f64();
+    let start = Instant::now();
+    let combined = gum::combine(&variances, &dofs, &signs, &covariances, &mut work);
+    let combine_units = work.spent() - read - relate_units;
+    let combine_time = start.elapsed().as_secs_f64();
+    println!(
+        "welch_cost: {} terms, {} correlations: reading {read} units; relate (with the PSD decision) {relate_units} units, {relate_time:.3} s; combine {combine_units} units, {combine_time:.3} s, ok {}; total {} of the budget {}",
+        variances.len(),
+        relationships.len(),
+        combined.is_ok(),
+        work.spent(),
+        crate::v1::real::DEFAULT_WORK_LIMIT
+    );
 }

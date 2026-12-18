@@ -56,6 +56,7 @@ mod philox;
 mod probability;
 mod procedure;
 mod program;
+pub mod student;
 mod summary;
 mod validation;
 
