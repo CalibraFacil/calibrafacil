@@ -131,8 +131,7 @@ function unitsOfRow(set: ReportedResultSet): {
   others: Array<{ key: string; role: ResultRowRole; unit: string }>;
 } {
   const value = resultValueOutput(set);
-  const others: Array<{ key: string; role: ResultRowRole; unit: string }> =
-    [];
+  const others: Array<{ key: string; role: ResultRowRole; unit: string }> = [];
   for (const role of [
     "expanded_uncertainty",
     "combined_standard_uncertainty",

@@ -304,9 +304,7 @@ export function pointColumnKeyOf(
   const declared = [
     field.pointColumn ?? null,
     field.weighingRangeResolver?.pointColumn ?? null,
-  ].find(
-    (key) => key !== null && columns.some((column) => column.key === key),
-  );
+  ].find((key) => key !== null && columns.some((column) => column.key === key));
   if (declared) return declared;
   return (
     columns.find((column) => column.quantityKind === "reference")?.key ?? null

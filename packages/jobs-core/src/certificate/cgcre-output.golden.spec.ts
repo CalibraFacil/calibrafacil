@@ -424,4 +424,3 @@ describe("an input frozen before the signatory's expiry became a calendar day", 
     ).toBe(certificateInputSha256(stored));
   });
 });
-

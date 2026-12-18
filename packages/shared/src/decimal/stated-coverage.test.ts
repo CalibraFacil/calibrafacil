@@ -128,7 +128,10 @@ describe("U = k · u_c on the recorded numbers", () => {
     );
     expect(result).toEqual({
       ok: false,
-      failure: { relation: "uncomputed", role: "combined_standard_uncertainty" },
+      failure: {
+        relation: "uncomputed",
+        role: "combined_standard_uncertainty",
+      },
     });
   });
 });

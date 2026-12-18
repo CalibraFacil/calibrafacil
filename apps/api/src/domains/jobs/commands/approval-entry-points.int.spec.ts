@@ -457,7 +457,9 @@ describe("approval policy — one policy across every entry point", () => {
             {
               tableKey: "pontos",
               phase: null,
-              rows: [{ coverageFactor: "2.00", effectiveDegreesOfFreedom: null }],
+              rows: [
+                { coverageFactor: "2.00", effectiveDegreesOfFreedom: null },
+              ],
             },
           ],
         },

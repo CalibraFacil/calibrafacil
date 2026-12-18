@@ -54,9 +54,7 @@ function sameRow(a: MethodFormula, b: MethodFormula): boolean {
   );
 }
 
-function withCombinedUncertainty<J extends CertificateJobData>(
-  job: J,
-): J {
+function withCombinedUncertainty<J extends CertificateJobData>(job: J): J {
   const formulas = job.methodSnapshot?.formulas ?? [];
   const results: Record<string, unknown> = { ...job.results };
   const added: MethodFormula[] = [];
