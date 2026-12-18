@@ -1,10 +1,25 @@
-# The shadow stack of the module, in bytes. The deepest request the engine
+# The link arguments of the module, in the one place cargo reads them from, so
+# that a plain `cargo build --target wasm32-wasip1` and build-wasm.mjs agree.
+# This is the only cargo configuration file the module's build may read:
+# build-wasm.mjs refuses to build when another one exists in a parent directory
+# or in the cargo home, and parses this one strictly (a table and the array
+# below, nothing else) so that it can record what it contains.
+#
+# -zstack-size: the shadow stack, in bytes. The deepest request the engine
 # accepts (js/deep-requests.ts: JSON 1200 levels deep, formulas at maxAstDepth
-# 500, a 1190-level AST) needs 188 KiB of it in a release build, measured by
-# `node js/stack-probe.ts` (the module traps below 192 KiB); 1 MiB is five and
-# a half times that. A recursive layer that lands later is measured by the same
-# probe, whose --check fails above half of this number: raise it then, here and
-# nowhere else. It is written out although it is lld's default, because the
+# 500, a 1190-level AST) needs under 200 KiB of it in a release build, measured
+# by `node js/stack-probe.ts` against the module itself; 1 MiB is five times
+# that. The probe's --check fails above half of the number: raise it then, here
+# and nowhere else. It is written out although it is lld's default, because the
 # size is part of the module's identity and a toolchain's default can move.
-[target.wasm32-unknown-unknown]
-rustflags = ["-C", "link-arg=-zstack-size=1048576"]
+#
+# --max-memory: the ceiling of the module's linear memory, in bytes (a multiple
+# of 65536). A request that needs more makes an allocation fail, which aborts
+# the program: a trap inside the sandbox, an EngineTrapError in the host, and
+# not gigabytes taken from the host. js/README.md has the measurements the
+# number comes from.
+[target.wasm32-wasip1]
+rustflags = [
+  "-C", "link-arg=-zstack-size=1048576",
+  "-C", "link-arg=--max-memory=1073741824",
+]

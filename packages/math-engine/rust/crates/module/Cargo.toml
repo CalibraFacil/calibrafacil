@@ -1,15 +1,15 @@
 [package]
-name = "calibra-math-engine-wasm"
-description = "The math engine as a WebAssembly module: alloc, dealloc and call."
+name = "calibra-math-engine-module"
+description = "The math engine as a program: JSON Lines on stdin, one response line each on stdout. Built for wasm32-wasip1 it is the shipped WebAssembly module; built natively it is the driver."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
-[lib]
-crate-type = ["cdylib", "rlib"]
-path = "src/lib.rs"
+[[bin]]
+name = "calibra-math-engine-module"
+path = "src/main.rs"
 
 [features]
 default = ["wave-formula", "wave-uncertainty", "wave-model"]

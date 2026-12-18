@@ -10,8 +10,9 @@ allow-print-in-tests = true
 # Rule 1: the float methods below call the platform's libm natively and another
 # one in WebAssembly, fuse a multiply-add, or follow a NaN/-0/tie rule that is
 # not JavaScript's. Each has its replacement in `crate::elementary` (the
-# reference's own exp/log/log1p/log10, and the pinned libm wrappers for the
-# functions the reference takes from `Math`) or in `crate::js` (Math.max,
+# reference's own exp/log/log1p/log10, and the engine's own ports of libm's
+# sin/cos/tan/asin/acos/atan/pow, the functions the reference takes from
+# `Math`) or in `crate::js` (Math.max,
 # Math.min, Math.round, the % operator).
 disallowed-methods = [
   { path = "f64::exp", reason = "libm: use crate::elementary::exp" },

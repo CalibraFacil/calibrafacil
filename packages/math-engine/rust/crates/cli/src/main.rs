@@ -1,7 +1,9 @@
 //! `calibra-math-engine-cli`
 //!
-//! - With no arguments: reads requests as JSON Lines on stdin and writes one
-//!   response line each to stdout (the differential fuzzer's peer).
+//! The conformance tooling that needs files. Requests on standard input are
+//! answered by `calibra-math-engine-module`, the program that is also the
+//! shipped WebAssembly module; this one only judges.
+//!
 //! - `check <dir>…`: runs every `*.jsonl` under the directories through the
 //!   engine and prints, per op, how many cases passed, failed and are pending,
 //!   with the first failures in full. Exits non-zero on any failure.
@@ -17,7 +19,6 @@
     reason = "a command-line tool: its output is its interface"
 )]
 
-use std::io::{BufRead, BufWriter, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -42,7 +43,6 @@ fn main() -> ExitCode {
 fn run() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.split_first() {
-        None => serve(),
         Some((command, directories)) if command == "check" && !directories.is_empty() => {
             check(directories)
         }
@@ -58,30 +58,9 @@ fn run() -> ExitCode {
 
 fn usage() -> ExitCode {
     eprintln!(
-        "usage: calibra-math-engine-cli                                (JSON Lines on stdin)\n       calibra-math-engine-cli check <dir>…\n       calibra-math-engine-cli check-responses <responses.jsonl> <dir>…"
+        "usage: calibra-math-engine-cli check <dir>…\n       calibra-math-engine-cli check-responses <responses.jsonl> <dir>…"
     );
     ExitCode::from(2)
-}
-
-fn serve() -> ExitCode {
-    let stdin = std::io::stdin();
-    let mut out = BufWriter::new(std::io::stdout().lock());
-    for line in stdin.lock().lines() {
-        let Ok(line) = line else {
-            eprintln!("stdin is not valid UTF-8");
-            return ExitCode::from(2);
-        };
-        if line.trim().is_empty() {
-            continue;
-        }
-        if writeln!(out, "{}", api::call(&line))
-            .and_then(|()| out.flush())
-            .is_err()
-        {
-            return ExitCode::from(2);
-        }
-    }
-    ExitCode::SUCCESS
 }
 
 /// Every `*.jsonl` under `directory`, sorted, so the run is the same every time.

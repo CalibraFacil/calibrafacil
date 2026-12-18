@@ -1,3 +1,4 @@
 target/
 js/calibra_math_engine.wasm
 js/bytes.generated.ts
+__pycache__/

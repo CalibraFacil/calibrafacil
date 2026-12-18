@@ -36,7 +36,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "calibra-math-engine-wasm"
+name = "calibra-math-engine-module"
 version = "0.7.0"
 dependencies = [
  "calibra-math-engine",

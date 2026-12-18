@@ -15,6 +15,13 @@ pub mod conformance;
 pub mod errors;
 pub mod js;
 pub mod numeric;
+#[cfg(any(
+    feature = "v1-real",
+    feature = "v1-mc",
+    feature = "v1-protocol",
+    feature = "v1-second-order"
+))]
+pub mod v1;
 pub mod validation;
 pub mod value;
 
