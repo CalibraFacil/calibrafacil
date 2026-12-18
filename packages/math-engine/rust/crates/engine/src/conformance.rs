@@ -718,7 +718,14 @@ mod tests {
             ),
             &mut summary,
         );
-        assert_eq!(summary.failed_total, 1);
+        // `q` is pending while its area is compiled out; with `wave-model` it
+        // is answered (an error, not the expected value) and fails.
+        let (failed, pending) = if cfg!(feature = "wave-model") {
+            (2, 0)
+        } else {
+            (1, 1)
+        };
+        assert_eq!(summary.failed_total, failed);
         assert_eq!(summary.unmodelled.len(), 1);
         assert!(summary.unmodelled[0].0.starts_with("u (inline:1)"));
         let totals = summary.totals();
@@ -729,7 +736,7 @@ mod tests {
                 totals.pending,
                 totals.unmodelled
             ),
-            (0, 1, 1, 1)
+            (0, failed, pending, 1)
         );
         let report = summary.report();
         assert!(report.contains("UNMODELLED u (inline:1)"));
