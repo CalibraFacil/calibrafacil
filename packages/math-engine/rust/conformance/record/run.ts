@@ -9,11 +9,11 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { formatCase, padIndex, requestKey } from "../corpus.js";
+import { formatCase, padIndex, replaceFiles, requestKey } from "../corpus.js";
 import type { WireRequest, WireResponse } from "../dispatch.js";
 
 const recordDir = dirname(fileURLToPath(import.meta.url));
@@ -64,9 +64,7 @@ try {
     .sort(compare)
     .map((name) => JSON.parse(readFileSync(join(rawDir, name), "utf8")) as RawFile);
 
-  rmSync(outputDir, { recursive: true, force: true });
-  mkdirSync(outputDir, { recursive: true });
-
+  const outputFiles = new Map<string, string>();
   const seen = new Set<string>();
   const skippedTotals = new Map<string, number>();
   let calls = 0;
@@ -100,11 +98,12 @@ try {
     if (fresh.length === 0) continue;
     fresh.sort((a, b) => compare(a.request.op, b.request.op) || compare(a.key, b.key));
     const out = fresh.map((entry, index) => formatCase(`recorded/${file.file}/${padIndex(index, 5)}`, entry.request, entry.expect));
-    writeFileSync(join(outputDir, `${file.file}.jsonl`), `${out.join("\n")}\n`);
+    outputFiles.set(`${file.file}.jsonl`, `${out.join("\n")}\n`);
     written += out.length;
     lines.push(`  ${file.file.padEnd(32)} calls ${String(file.calls).padStart(4)}  cases ${String(out.length).padStart(4)}`);
   }
 
+  replaceFiles(outputDir, outputFiles);
   console.log(lines.join("\n"));
   console.log(`calls observed ${calls}; cases written ${written}; duplicates within a spec file ${inFiles}, across spec files ${acrossFiles}`);
   console.log("skipped calls by reason:");
