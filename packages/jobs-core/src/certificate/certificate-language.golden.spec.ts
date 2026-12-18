@@ -17,9 +17,7 @@ import React from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import {
-  type FrozenSealForLayout,
-} from "./layout-data";
+import { type FrozenSealForLayout } from "./layout-data";
 import { buildCheckedLayoutData } from "./checked-layout-fixture";
 import { recordedExecution } from "./recorded-execution-fixture";
 
@@ -1204,7 +1202,9 @@ describe("layout 1.6.0: the European Portuguese certificate", () => {
     expect(html).toContain("incerteza expandida");
     expect(html).toContain("fator de expansão k, indicado para cada ponto");
     expect(html).toContain('<td class="num">2,20</td>');
-    expect(html).toContain("probabilidade de expansão de aproximadamente 95,45 %");
+    expect(html).toContain(
+      "probabilidade de expansão de aproximadamente 95,45 %",
+    );
     expect(html).toContain("Humidade relativa");
     expect(html).not.toContain("abrangência");
   });

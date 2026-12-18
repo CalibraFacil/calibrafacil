@@ -186,7 +186,11 @@ describe("the method declares which output is which, and the compiler checks it"
       validDraft({
         inputs: [{ kind: "scalar", key: "x", label: "x", required: true }],
         formulas: [
-          { key: "z", label: "z", expression: "normal_coverage_factor + 0 * x" },
+          {
+            key: "z",
+            label: "z",
+            expression: "normal_coverage_factor + 0 * x",
+          },
         ],
         coverage: { kind: "probability", probability: "0.95" },
         acceptanceCriteria: [],

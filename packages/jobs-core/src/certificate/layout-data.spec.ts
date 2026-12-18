@@ -98,7 +98,8 @@ function massJob(
         },
         {
           outputKey: "k_apos",
-          expression: "if_zero(u_rep, normal_coverage_factor, student_t(veff_apos))",
+          expression:
+            "if_zero(u_rep, normal_coverage_factor, student_t(veff_apos))",
           scope: { kind: "table_row", tableKey: "pontos" },
           reporting: {
             role: "coverage_factor",
@@ -414,9 +415,7 @@ describe("buildCertificateLayoutData", () => {
   });
 
   it("refuses to build without an approver or an approval date", () => {
-    const noApprover = buildCheckedLayoutData(
-      massJob({ approverName: null }),
-    );
+    const noApprover = buildCheckedLayoutData(massJob({ approverName: null }));
     expect(noApprover).toEqual({
       ok: false,
       reasons: [{ gap: "missing_approver" }],
@@ -481,8 +480,7 @@ describe("buildCertificateLayoutData", () => {
       },
     ];
     expect(
-      unwrap(buildCheckedLayoutData(unattributed))
-        .traceabilityStatementText,
+      unwrap(buildCheckedLayoutData(unattributed)).traceabilityStatementText,
     ).toBeNull();
   });
 

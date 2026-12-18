@@ -147,7 +147,10 @@ function checkSet(
       const missing = (
         [
           ["coverage_factor", outputs.coverage_factor],
-          ["effective_degrees_of_freedom", outputs.effective_degrees_of_freedom],
+          [
+            "effective_degrees_of_freedom",
+            outputs.effective_degrees_of_freedom,
+          ],
         ] as const
       ).filter(([, output]) => !output);
       for (const [role] of missing) {

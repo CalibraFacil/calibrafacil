@@ -103,7 +103,11 @@ describe("the portal decides by the laboratory's decision rule", () => {
     ...METHOD,
     certificateContent: { decisionRuleKind },
   });
-  const verdictOf = (rule: string, margins: string[], uncertainties: string[]) =>
+  const verdictOf = (
+    rule: string,
+    margins: string[],
+    uncertainties: string[],
+  ) =>
     buildPortalCertificateVerdict({
       results: {
         margem_conformidade_apos: margins,
@@ -134,9 +138,7 @@ describe("the portal decides by the laboratory's decision rule", () => {
 
   it("non-binary: conditional pass is conforming, conditional fail is not, a missing U is unknown", () => {
     expect(verdictOf("non_binary", ["0.05"], ["0.1"])).toBe("CONFORMING");
-    expect(verdictOf("non_binary", ["-0.05"], ["0.1"])).toBe(
-      "NON_CONFORMING",
-    );
+    expect(verdictOf("non_binary", ["-0.05"], ["0.1"])).toBe("NON_CONFORMING");
     expect(verdictOf("non_binary", ["0.05"], [])).toBe("UNKNOWN");
   });
 

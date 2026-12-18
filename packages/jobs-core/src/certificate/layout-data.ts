@@ -266,7 +266,11 @@ function buildResultTable(
     sameResultSet(table, set),
   );
   if (!stated || stated.rows.length !== rowCount) {
-    return { built: null, ambiguous: [], gaps: [{ gap: "coverage_unchecked" }] };
+    return {
+      built: null,
+      ambiguous: [],
+      gaps: [{ gap: "coverage_unchecked" }],
+    };
   }
 
   const unit = anchor.unit ?? null;
@@ -1224,9 +1228,7 @@ function resolveBlockTableKey(
   const candidates = new Set(
     formulas
       .map(tableKeyOf)
-      .filter(
-        (key): key is string => key !== null && !resultTables.has(key),
-      ),
+      .filter((key): key is string => key !== null && !resultTables.has(key)),
   );
 
   for (const key of candidates) {

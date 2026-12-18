@@ -202,7 +202,9 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
       if (isScopeViolationError(mutationError)) {
         setScopeViolationBlocked(true)
       }
-      toast.error(certificateRefusalText(mutationError) ?? mutationError.message)
+      toast.error(
+        certificateRefusalText(mutationError) ?? mutationError.message,
+      )
     },
   })
 
