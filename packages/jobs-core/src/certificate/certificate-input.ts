@@ -14,10 +14,19 @@ import {
   withBrazilianPrintKeys,
   resolveCalibratingBody,
   type CertificateInput,
+  type CertificateJobData,
   type CertificateJobSource,
   type FrozenIdentifier,
   type FrozenSigning,
 } from "@calibra-facil/certificate-data";
+import type { CertificateLayoutGap } from "@calibra-facil/contracts/certificate-render-failure";
+import type { CoverageFactorOf } from "@calibra-facil/shared/decimal";
+import {
+  buildCertificateLayoutData,
+  certificateResultGaps,
+  frozenLayoutOptions,
+} from "./layout-data";
+import { withStatedCoverage } from "./stated-coverage";
 import { resolveCertificateLanguage } from "@calibra-facil/shared/certificate-language";
 import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
 import { getLogoKeyFromUrl } from "@calibra-facil/shared/storage-keys";
@@ -657,6 +666,49 @@ async function loadCertificateJobSource(
   };
 }
 
+export class CertificateLayoutRefusedError extends Error {
+  constructor(readonly gaps: readonly CertificateLayoutGap[]) {
+    super(
+      `The certificate cannot state these results: ${JSON.stringify(gaps)}`,
+    );
+    this.name = "CertificateLayoutRefusedError";
+  }
+}
+
+export function checkedCertificateInput(
+  job: CertificateJobData,
+  seal: Parameters<typeof buildCertificateInput>[1],
+  options: Parameters<typeof buildCertificateInput>[2],
+  coverageFactorOf: CoverageFactorOf,
+): CertificateInput {
+  const checked = withStatedCoverage(job, coverageFactorOf);
+  if (!checked.ok) throw new CertificateLayoutRefusedError(checked.gaps);
+  const input = buildCertificateInput(checked.job, seal, options);
+  const dryRun = buildCertificateLayoutData(
+    input.job,
+    frozenLayoutOptions(input, true),
+  );
+  if (!dryRun.ok) throw new CertificateLayoutRefusedError(dryRun.reasons);
+  return input;
+}
+
+export function certificateResultGapsOfJob(
+  job: Pick<JobRow, "methodSnapshot" | "data" | "results" | "assetSnapshot">,
+  coverageFactorOf: CoverageFactorOf,
+): CertificateLayoutGap[] {
+  return certificateResultGaps(
+    {
+      methodSnapshot: certificateView(job.methodSnapshot),
+      data: job.data ?? null,
+      results: job.results ?? null,
+      assetSnapshot: job.assetSnapshot
+        ? certificateView(job.assetSnapshot)
+        : null,
+    },
+    coverageFactorOf,
+  );
+}
+
 export async function freezeCertificateInput(
   tx: Transaction,
   job: JobRow,
@@ -664,7 +716,8 @@ export async function freezeCertificateInput(
   scope: {
     pointsTotal?: number | null;
     matchedScopeLineIds?: readonly number[] | null;
-  } = {},
+  },
+  coverageFactorOf: CoverageFactorOf,
 ): Promise<{ sha256: string; input: CertificateInput }> {
   const { source, language, paper, signing } = await loadCertificateJobSource(
     tx,
@@ -672,7 +725,7 @@ export async function freezeCertificateInput(
     images,
     scope.matchedScopeLineIds ?? null,
   );
-  const input = buildCertificateInput(
+  const input = checkedCertificateInput(
     assembleCertificateJobData(source),
     job.scopeComplianceStatus
       ? {
@@ -684,6 +737,7 @@ export async function freezeCertificateInput(
         }
       : null,
     { language, paper, signing },
+    coverageFactorOf,
   );
   const sha256 = certificateInputSha256(input);
 

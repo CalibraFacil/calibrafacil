@@ -7,7 +7,7 @@ import {
 } from "@calibra-facil/certificate-data";
 import { setLabTimeZone } from "@calibra-facil/shared/calendar-date";
 import { afterEach, describe, expect, it } from "vitest";
-import { buildCertificateLayoutData } from "./layout-data";
+import { buildCheckedLayoutData } from "./checked-layout-fixture";
 import { recordedExecution } from "./recorded-execution-fixture";
 
 const PERFORMED_AT = "2026-10-16T02:30:00.000Z";
@@ -128,7 +128,7 @@ function job(lab: Partial<CertificateJobData["lab"]> = {}): CertificateJobData {
 }
 
 function render(input: CertificateInput) {
-  const result = buildCertificateLayoutData(input.job, {
+  const result = buildCheckedLayoutData(input.job, {
     qrCodeDataUrl: null,
     accredited: input.seal.accredited,
     verificationUrl: input.verificationUrl,

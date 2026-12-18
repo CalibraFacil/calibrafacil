@@ -109,6 +109,7 @@ export const it: CertificateMessages = {
     "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k = {k}.",
   coverageFactorPerPoint:
     "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k, indicato per ciascun punto nella tabella dei risultati.",
+  coverageStatementForTable: "{table}: {statement}",
 
   sectionMethodDeviations: "Scostamenti dal metodo",
   sectionConformity: "Dichiarazione di conformità",

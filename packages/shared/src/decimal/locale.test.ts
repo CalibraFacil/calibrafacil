@@ -109,7 +109,7 @@ describe("readDecimalInput refuses what reads two ways", () => {
     );
   });
 
-  it.each(["abc", "1,2,3", "1e", "--1", "−1", "1 23,5", "NaN", "Infinity"])(
+  it.each(["abc", "1,2,3", "1e", "--1", "1 23,5", "NaN", "Infinity"])(
     "%j is not a number",
     (typed) => {
       for (const locale of ["pt-BR", "en", "fr-CA"]) {
@@ -234,5 +234,50 @@ describe("isPartialDecimalInput lets a grouped number be typed", () => {
       ).toBe(true);
     }
     expect(isPartialDecimalInput("1a", { locale: "pt-BR" })).toBe(false);
+  });
+});
+
+describe("readDecimalInput reads the minus signs pasted from documents and spreadsheets", () => {
+  const signs = [
+    ["the minus sign", "\u2212"],
+    ["the hyphen", "\u2010"],
+    ["the non-breaking hyphen", "\u2011"],
+    ["the en dash", "\u2013"],
+    ["the small hyphen-minus", "\ufe63"],
+    ["the fullwidth hyphen-minus", "\uff0d"],
+  ] as const;
+
+  for (const [name, sign] of signs) {
+    it(`reads ${name} before a number in every shipped locale`, () => {
+      for (const locale of SHIPPED_FORMAT_LOCALES) {
+        expect(readDecimalInput(`${sign}2`, { locale })).toEqual(text("-2"));
+      }
+      expect(readDecimalInput(`${sign}2,5`, { locale: "pt-BR" })).toEqual(
+        text("-2.5"),
+      );
+      expect(readDecimalInput(`${sign}2.5`, { locale: "en" })).toEqual(
+        text("-2.5"),
+      );
+      expect(readNumberInput(`${sign}2,5`, { locale: "pt-BR" })).toEqual({
+        ok: true,
+        value: -2.5,
+      });
+      expect(isPartialDecimalInput(sign, { locale: "pt-BR" })).toBe(true);
+    });
+  }
+
+  it("reads the minus sign of an exponent", () => {
+    expect(readDecimalInput("1e\u22123", { locale: "en" })).toEqual(
+      text("1e-3"),
+    );
+  });
+
+  it("refuses the em dash, a blank cell's mark, and a dash between two numbers", () => {
+    expect(readDecimalInput("\u20142", { locale: "pt-BR" }).ok).toBe(false);
+    expect(readDecimalInput("\u2014", { locale: "pt-BR" }).ok).toBe(false);
+    expect(readDecimalInput("5\u201310", { locale: "pt-BR" }).ok).toBe(false);
+    expect(readDecimalInput("\u2212\u22122", { locale: "pt-BR" }).ok).toBe(
+      false,
+    );
   });
 });

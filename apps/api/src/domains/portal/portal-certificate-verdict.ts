@@ -6,6 +6,11 @@ import {
   type ExactDecimal,
 } from "@calibra-facil/shared/decimal";
 import {
+  decidePoints,
+  decisionRuleKindOf,
+  type PointsConformity,
+} from "@calibra-facil/shared/decision-rule";
+import {
   preferredResultSet,
   recordedResultSource,
   reportedResultSets,
@@ -15,10 +20,8 @@ import {
   type ReportedResultSource,
 } from "@calibra-facil/shared/measurement-report";
 
-type CertificateConformity = "CONFORMING" | "NON_CONFORMING" | "UNKNOWN";
-
 export type PortalCertificateVerdict = {
-  conformity: CertificateConformity;
+  conformity: PointsConformity;
   pointsTotal: number;
   pointsWithin: number;
   expandedUncertainty: string | null;
@@ -52,7 +55,7 @@ function formatExpandedUncertainty(
 
 export function buildPortalCertificateVerdict(input: {
   results: Record<string, unknown> | null | undefined;
-  method: ReportedMethodLike | null | undefined;
+  method: (ReportedMethodLike & { certificateContent?: unknown }) | null | undefined;
 }): PortalCertificateVerdict {
   const source = recordedResultSource(input.results);
   const sets = reportedResultSets(input.method ?? {});
@@ -72,18 +75,18 @@ export function buildPortalCertificateVerdict(input: {
       ),
   );
   const marginOutput = asLeft?.outputs.conformity_margin;
+  const uncertaintyOutput = asLeft?.outputs.expanded_uncertainty;
   const margins = marginOutput
     ? decimalValues(reportedValues(marginOutput, source))
     : [];
-  const pointsTotal = margins.length;
-  const pointsWithin = margins.filter((margin) => !margin.negative).length;
-
-  const conformity: CertificateConformity =
-    pointsTotal === 0
-      ? "UNKNOWN"
-      : pointsWithin === pointsTotal
-        ? "CONFORMING"
-        : "NON_CONFORMING";
+  const uncertainties = uncertaintyOutput
+    ? decimalValues(reportedValues(uncertaintyOutput, source))
+    : [];
+  const { conformity, pointsTotal, pointsWithin } = decidePoints(
+    decisionRuleKindOf(input.method) ?? "simple_acceptance",
+    margins,
+    uncertainties,
+  );
 
   return {
     conformity,

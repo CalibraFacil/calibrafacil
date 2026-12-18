@@ -109,6 +109,7 @@ export const en: CertificateMessages = {
     "The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the combined standard uncertainty by the coverage factor k = {k}.",
   coverageFactorPerPoint:
     "The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the combined standard uncertainty by the coverage factor k, stated for each point in the results table.",
+  coverageStatementForTable: "{table}: {statement}",
 
   sectionMethodDeviations: "Deviations from the method",
   sectionConformity: "Statement of conformity",

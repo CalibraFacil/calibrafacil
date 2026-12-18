@@ -3,12 +3,10 @@ import { plural, t } from '@lingui/core/macro'
 import { formatCalibrationValue } from '@calibra-facil/shared/calibration-format'
 import {
   decidePoint,
-  isDecisionRuleKind,
   type DecisionRuleKind,
 } from '@calibra-facil/shared/decision-rule'
 import {
   formatCoverageFactor,
-  formatNominalPoint,
   formatOnReportGrid,
   reportGrid,
   signOfDecimal,
@@ -16,7 +14,10 @@ import {
   type ReportGrid,
 } from '@calibra-facil/shared/decimal'
 import { toRecordArray } from '@calibra-facil/shared/record'
-import { pointColumnKeyOf } from '@calibra-facil/shared/measurement-report'
+import {
+  pointColumnKeyOf,
+  reportedPointLabel,
+} from '@calibra-facil/shared/measurement-report'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import type { FocusStep } from '@calibra-facil/ui/focus-shell'
 
@@ -1036,21 +1037,14 @@ function nominalOf(
   grid: ReportGrid | null,
 ): string | null {
   if (!field || !row) return null
-  const columns = field.columns ?? []
   const pointKey = pointColumnKeyOf(field)
-  const column = columns.find((candidate) => candidate.key === pointKey)
-  const value = column ? row[column.key] : undefined
-  if (!column || !hasValue(value)) return null
-  const resolutionColumn = columns.find(
-    (candidate) => candidate.quantityKind === 'resolution',
-  )
-  const formatted =
-    formatNominalPoint(value, {
-      resolution: resolutionColumn ? row[resolutionColumn.key] : null,
+  if (!pointKey || !hasValue(row[pointKey])) return null
+  return (
+    reportedPointLabel(field, row, {
       grid,
-    }) ?? formatCalibrationValue(value)
-  const unit = displayUnitFor(column.unit)
-  return `${formatted}${unit ? ` ${unit}` : ''}`
+      unitText: (unit) => displayUnitFor(unit) ?? null,
+    }) ?? formatCalibrationValue(row[pointKey])
+  )
 }
 
 export function decisionRuleStatementOf(methodSnapshot: object): string | null {
@@ -1069,20 +1063,3 @@ export function decisionRuleStatementOf(methodSnapshot: object): string | null {
   return null
 }
 
-export function decisionRuleKindOf(
-  methodSnapshot: object,
-): DecisionRuleKind | null {
-  const content =
-    'certificateContent' in methodSnapshot
-      ? methodSnapshot.certificateContent
-      : null
-  if (
-    content &&
-    typeof content === 'object' &&
-    'decisionRuleKind' in content &&
-    isDecisionRuleKind(content.decisionRuleKind)
-  ) {
-    return content.decisionRuleKind
-  }
-  return null
-}

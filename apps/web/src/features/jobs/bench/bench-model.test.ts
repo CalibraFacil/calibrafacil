@@ -18,7 +18,6 @@ import {
   benchSubmitChecklist,
   buildBenchSteps,
   decisionFromMargin,
-  decisionRuleKindOf,
   decisionRuleStatementOf,
   normalizeVerdictText,
   pointValueText,
@@ -26,6 +25,7 @@ import {
   readingsStepId,
   type BenchStepInput,
 } from './bench-model'
+import { decisionRuleKindOf } from '@calibra-facil/shared/decision-rule'
 
 const table: MethodInputField = {
   key: 'pontos',

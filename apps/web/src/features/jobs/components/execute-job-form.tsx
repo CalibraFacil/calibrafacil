@@ -100,11 +100,11 @@ import {
   benchPointGroups,
   benchPointReadout,
   benchSubmitChecklist,
-  decisionRuleKindOf,
   decisionRuleStatementOf,
   fieldKeyOfStep,
   type BenchChecklistItem,
 } from '../bench/bench-model'
+import { decisionRuleKindOf } from '@calibra-facil/shared/decision-rule'
 import {
   BenchInstrumentSummary,
   BenchSaveState,

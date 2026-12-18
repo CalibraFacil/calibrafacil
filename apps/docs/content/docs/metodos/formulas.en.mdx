@@ -42,8 +42,20 @@ The compiler checks the declarations: each role has a single output per result r
 phase); an expanded uncertainty needs the result's value in the same row; when the method states a
 coverage probability, the row also declares the coverage factor and the effective degrees of
 freedom; the formula declared as the coverage factor is the only one that computes the t quantile,
-and the quantile is computed with the declared degrees of freedom. Each rule has its diagnostic
-(see [Diagnostics](./diagnosticos.mdx#the-roles-of-the-results)). A measurement model declares
+and the quantile is computed with the declared degrees of freedom; beside $U$ and $k$ in a table of
+points, the row declares the combined standard uncertainty (the certificate checks that
+$U = k \cdot u_c$); the coverage factor is not a written number when the method states a
+probability; $U$, $u_c$ and the result share one unit, and $k$ and $\nu_{\text{eff}}$ have none; and a
+method with no table of points carrying a result and its $U$ gets a warning, because it cannot issue a
+certificate. Each rule has its diagnostic (see
+[Diagnostics](./diagnosticos.mdx#the-roles-of-the-results)).
+
+The compiler checks the shape; the certificate checks the numbers (see
+[What the certificate checks](../certificados/layout-e-numeracao.mdx#what-the-certificate-checks-before-it-is-issued)).
+What neither can check is that a role sits on the formula that computes that number when another
+formula has the same dimension: a **Primary result** declared on the mean instead of the error is
+printed on the certificate as if it were the error. That choice is the method author's, and it is what
+the method's reviewer checks before publishing it. A measurement model declares
 the role of its result (**The model's result is**); the engine returns with it the expanded
 uncertainty, the combined uncertainty, k and ν_eff, which the certificate uses directly.
 
@@ -84,7 +96,11 @@ mathematical notation: `-2^2` is `-4`, `(-2)^2` is `4` and `2^-2` is `0.25`.
 A method that calculates an expanded uncertainty with formulas declares its coverage once, at the
 top of the **Formulas** section, in the **Coverage** field: a **coverage probability** (the catalogue uses 0.9545) or a **fixed
 coverage factor** (for example $k = 2$ by laboratory policy). Formulas read the declaration by
-name: `coverage_probability` for a probability, `coverage_factor` for a factor. The number
+name: `coverage_probability` for a probability, `coverage_factor` for a factor. With a
+probability, `normal_coverage_factor` is the coverage factor of the normal distribution for that
+probability, computed by the engine when the method is compiled (1.959963984540054… for 0.95;
+2.000002443899604… for 0.9545): the $k$ of a point with no Type A component, whose degrees of freedom
+are infinite. The number
 exists in one place, and the certificate states exactly the same coverage: "95.45 %" for the
 probability, the $k$ alone for a fixed factor.
 
@@ -97,18 +113,21 @@ not calculate an expanded uncertainty (see [The uncertainty statement on the cer
 The compiler refuses a method that produces an expanded uncertainty, or calls
 `student_t_inverse_2t`, without declaring its coverage; it also refuses a call that writes the
 probability as a number instead of `1 - coverage_probability`, and a declaration no formula
-reads.
+reads. In a method with a probability, a coverage factor written as a number (a `2` in a branch of
+`if_zero`, a `max(3, …)`) is refused: it does not follow the declared probability, and a `2` states
+"95 %" with $k$ = 2.00 where the normal factor of 95 % is 1.96.
 
 `student_t_inverse_2t(1 - coverage_probability, veff)` gives the coverage factor for the
 declared probability with $\nu$ degrees of freedom, and `if_zero` avoids a division by zero when
-there is no Type A component. This is how the mass and force templates calculate $k$:
+there is no Type A component, using the normal factor then. This is how the mass and force templates calculate $k$:
 
 ```text title="Coverage factor in a formula-based method"
 var_rep  = ((l1 - media) ^ 2 + (l2 - media) ^ 2 + (l3 - media) ^ 2) / 6
 var_c    = var_rep + (resolucao ^ 2) / 12 + (incerteza_referencia / k_referencia) ^ 2
 veff     = if_zero(var_rep, 1000000000, (var_c ^ 2) / ((var_rep ^ 2) / 2))
-fator_k  = if_zero(var_rep, 2, student_t_inverse_2t(1 - coverage_probability, veff))
-U        = fator_k * sqrt(var_c)
+fator_k  = if_zero(var_rep, normal_coverage_factor, student_t_inverse_2t(1 - coverage_probability, veff))
+u_c      = sqrt(var_c)
+U        = fator_k * u_c
 ```
 
 ### Degrees of freedom from the variances
@@ -202,6 +221,12 @@ Outside row scope, a column or a row formula can only appear inside an aggregate
 (`ROW_FORMULA_CROSS_TABLE_BINDING`, `ROW_FORMULA_CROSS_TABLE_DEPENDENCY`) and a key that is both
 a column and a formula output (`ROW_FORMULA_VARIABLE_COLLISION`).
 
+Each table that declares results becomes a results table on the certificate. The point of each row is
+identified by the column the table declares for it (the nominal volume, the nominal load), in that
+column's unit; without that declaration, by the column whose **Quantity kind** is reference; without
+either, "Point 1", "Point 2"… The catalogue's templates declare the point column, and a method made
+from them keeps it when edited.
+
 ## How evaluation works
 
 Every number typed enters the calculation as the decimal that was written, and the engine computes
@@ -245,4 +270,8 @@ The full list, with what to do about each, is in [Compiler diagnostics](./diagno
 | `ACCEPTANCE_CRITERION_COMPILE_FAILED`     | An acceptance criterion does not compile                                                                 |
 | `UNCERTAINTY_PARAMS_NOT_GUM_MODELED`      | There are old-format Type B components and no GUM model                                                  |
 | `METHOD_COVERAGE_UNDECLARED`              | The method computes $U$ or calls `student_t_inverse_2t` without declaring its coverage                   |
+| `REPORTING_COVERAGE_FACTOR_LITERAL`       | The coverage factor is a written number in a method that states a probability                           |
+| `REPORTING_COMBINED_UNCERTAINTY_MISSING`  | The result row declares $U$ and $k$ but no $u_c$                                                        |
+| `REPORTING_EXPANDED_UNCERTAINTY_NOT_K_TIMES_UC` | Warning: $U$ is not written as $k$ times $u_c$                                                    |
+| `METHOD_CERTIFICATE_TABLE_MISSING`        | Warning: no table of points declares a result and its $U$; the method will issue no certificate         |
 | `FORMULA_TRUNCATED_ARGUMENT_ROUNDED`      | Warning: a truncated argument passes through a rounded function (above)                                  |

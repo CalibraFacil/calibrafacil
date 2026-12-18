@@ -172,6 +172,7 @@ async function jobExecutionRefusal(
     case "asset_unavailable":
     case "record_incomplete":
     case "competence_missing":
+    case "certificate_refused":
       return result.error;
   }
 }

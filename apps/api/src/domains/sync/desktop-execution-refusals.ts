@@ -89,6 +89,12 @@ export async function desktopExecutionRefusal(
         reason:
           "The technician assigned to the job has no active competence for this instrument type.",
       };
+    case "certificate_refused":
+      return {
+        ok: false,
+        code: "DOMAIN_VALIDATION_FAILED",
+        reason: result.error.message,
+      };
     case "concurrent_update":
       return await rejectLostDesktopExecutionRace(input, jobId, statusAtRead);
   }

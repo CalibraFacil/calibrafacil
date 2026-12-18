@@ -114,6 +114,22 @@ export type CertificateJobData = {
   amendmentReason?: string | null;
   originalJobId?: string | null;
   originalApprovedAt?: Date | string | null;
+  statedCoverage?: CertificateStatedCoverage | null;
+};
+
+export type StatedCoverageRow = {
+  coverageFactor: string;
+  effectiveDegreesOfFreedom: string | null;
+};
+
+export type StatedCoverageTable = {
+  tableKey: string;
+  phase: "before" | "after" | null;
+  rows: StatedCoverageRow[];
+};
+
+export type CertificateStatedCoverage = {
+  tables: StatedCoverageTable[];
 };
 
 export type CustomerAddress = {
@@ -155,6 +171,7 @@ type MethodInputField = {
   allowOverride?: boolean;
   phaseBlockKey?: string;
   phaseBlockLabel?: string;
+  pointColumn?: string;
   eccentricityIndicator?: {
     enabled?: boolean;
     variant?: "circular_platform" | "road_scale";

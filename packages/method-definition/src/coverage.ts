@@ -1,9 +1,12 @@
 import { errorDiagnostic } from "./diagnostics";
+import { engineCoverageFactorOf, type MethodEngine } from "./engine";
+import { INFINITE_DEGREES_OF_FREEDOM_ARGUMENT } from "@calibra-facil/shared/decimal";
 import { callArgumentTexts, mentionsIdentifier } from "./expression";
 import type { MethodNamespace } from "./namespace";
 import {
   COVERAGE_FACTOR_NAME,
   COVERAGE_PROBABILITY_NAME,
+  NORMAL_COVERAGE_FACTOR_NAME,
   type MethodCoverage,
   type MethodDiagnostic,
   type MethodDraft,
@@ -18,13 +21,41 @@ const COVERAGE_ROLES: ReadonlySet<string> = new Set([
 
 const COVERAGE_PROBABILITY_ARGUMENT = `1 - ${COVERAGE_PROBABILITY_NAME}`;
 
+function normalCoverageFactor(
+  probability: string,
+  engine: MethodEngine,
+): string | null {
+  return engineCoverageFactorOf(engine)(
+    probability,
+    INFINITE_DEGREES_OF_FREEDOM_ARGUMENT,
+  );
+}
+
 export function coverageBindings(
-  coverage: MethodCoverage | undefined,
+  draft: MethodDraft,
+  engine: MethodEngine,
 ): ReadonlyMap<string, string> {
+  const coverage = draft.coverage;
   if (coverage === undefined) return new Map();
-  return coverage.kind === "probability"
-    ? new Map([[COVERAGE_PROBABILITY_NAME, coverage.probability]])
-    : new Map([[COVERAGE_FACTOR_NAME, coverage.factor]]);
+  if (coverage.kind === "factor") {
+    return new Map([[COVERAGE_FACTOR_NAME, coverage.factor]]);
+  }
+  const bindings = new Map([[COVERAGE_PROBABILITY_NAME, coverage.probability]]);
+  if (!mentionedAnywhere(draft, NORMAL_COVERAGE_FACTOR_NAME)) return bindings;
+  const normal = normalCoverageFactor(coverage.probability, engine);
+  if (normal !== null) bindings.set(NORMAL_COVERAGE_FACTOR_NAME, normal);
+  return bindings;
+}
+
+function mentionedAnywhere(draft: MethodDraft, name: string): boolean {
+  return (
+    draft.formulas.some((formula) =>
+      mentionsIdentifier(formula.expression, name),
+    ) ||
+    draft.acceptanceCriteria.some((criterion) =>
+      mentionsIdentifier(criterion.expression, name),
+    )
+  );
 }
 
 function readerName(coverage: MethodCoverage): string {
@@ -38,7 +69,11 @@ export function validateCoverage(
   namespace: MethodNamespace,
 ): MethodDiagnostic[] {
   const diagnostics: MethodDiagnostic[] = [];
-  for (const name of [COVERAGE_PROBABILITY_NAME, COVERAGE_FACTOR_NAME]) {
+  for (const name of [
+    COVERAGE_PROBABILITY_NAME,
+    COVERAGE_FACTOR_NAME,
+    NORMAL_COVERAGE_FACTOR_NAME,
+  ]) {
     if (namespace.names.has(name)) {
       diagnostics.push(
         errorDiagnostic(
@@ -58,6 +93,17 @@ export function validateCoverage(
     COVERAGE_ROLES.has(formula.reporting?.role ?? ""),
   );
   const coverage = draft.coverage;
+  const readsNormal = mentionedAnywhere(draft, NORMAL_COVERAGE_FACTOR_NAME);
+  if (readsNormal && coverage?.kind !== "probability") {
+    diagnostics.push(
+      errorDiagnostic(
+        "METHOD_NORMAL_COVERAGE_WITHOUT_PROBABILITY",
+        `${NORMAL_COVERAGE_FACTOR_NAME} is the normal coverage factor of the method's coverage probability; the method states no probability`,
+        "coverage",
+        { name: NORMAL_COVERAGE_FACTOR_NAME },
+      ),
+    );
+  }
   if (coverage === undefined) {
     if (callsT || reportsCoverage) {
       diagnostics.push(
@@ -94,12 +140,8 @@ export function validateCoverage(
 
   const name = readerName(coverage);
   const read =
-    draft.formulas.some((formula) =>
-      mentionsIdentifier(formula.expression, name),
-    ) ||
-    draft.acceptanceCriteria.some((criterion) =>
-      mentionsIdentifier(criterion.expression, name),
-    );
+    mentionedAnywhere(draft, name) ||
+    (coverage.kind === "probability" && readsNormal);
   if (!read) {
     diagnostics.push(
       errorDiagnostic(

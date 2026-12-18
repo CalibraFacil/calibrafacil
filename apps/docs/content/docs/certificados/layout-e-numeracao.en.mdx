@@ -51,9 +51,53 @@ the next approvals, not to certificates already issued.
   calibration date. The statement of conformity is printed only when the method declares the specification
   and the decision rule.
 - If the method does not carry what the layout needs to build the results table (for example, an
-  expanded-uncertainty formula over a table of points), issuance **is blocked** with a list of what is
-  missing, instead of producing a document that only looks complete. See
+  expanded-uncertainty formula over a table of points), the calibration **is not approved**: the
+  approval is refused with a list of what is missing, and the calibration stays in review to be sent
+  back and corrected, instead of producing a document that only looks complete. See
   [Issuing a certificate](./emissao.mdx).
+- A method that declares results in more than one table of points (voltage and current, for example)
+  has one results table for each, titled with the table's label, in the order of the method's inputs.
+  The point of each row is the column the table declares as identifying the point (the nominal volume of
+  glassware, the nominal load of a balance), in that column's unit.
+
+### What the certificate checks before it is issued
+
+Each relation the uncertainty sentence states is checked on the recorded numbers, point by point, when
+the calibration is submitted for review and again at approval, before the data are frozen:
+
+1. **$U = k \cdot u_c$.** The recorded expanded uncertainty is the coverage factor times the recorded
+   combined standard uncertainty, to a relative $10^{-12}$ (the three numbers are exact decimals or
+   34-digit roundings of formulas of each other, whose difference is near $10^{-33}$; a $U$ written as
+   2 times $u_c$ beside a $k$ of 2.37 is 18 % off). The method therefore declares the output that
+   computes $u_c$ (the **Combined standard uncertainty** role).
+2. **$k$ is the factor of the stated probability at the printed $\nu_{\text{eff}}$.** The coverage factor of
+   the method's probability at the degrees of freedom as the certificate prints them, rounded to two
+   decimals, must be the printed $k$; at ∞, the normal factor; at >100, a value between the normal
+   factor and the t factor at 100 degrees. With a fixed factor, the recorded $k$ must be the declared
+   factor, and no probability is stated.
+3. **The printed $\nu_{\text{eff}}$ is the one that makes the sentence true** (see
+   [Rounding the results](../incerteza/motor-matematico.mdx#rounding-the-results)): the truncated
+   integer or, for a model with few degrees of freedom, the fraction with the fewest decimals that
+   reproduces $k$.
+
+What was checked is frozen with the calibration, and the certificate prints that $k$ and that
+$\nu_{\text{eff}}$ without recomputing anything. A point that fails refuses the submission or the approval,
+and the message names the table, the point, the relation and the two numbers:
+
+| Refusal | What to correct |
+| :--- | :--- |
+| $U$ is not $k$ times $u_c$ | Write the formula of $U$ as $k$'s formula times $u_c$'s, or declare the $u_c$ role on the right output |
+| $k$ is not the declared fixed factor | Use `coverage_factor` in the formula of $k$ |
+| $k$ is not the factor of the probability at those degrees of freedom | Compute $k$ with `student_t_inverse_2t(1 - coverage_probability, ν)` and, where $\nu$ is infinite, with `normal_coverage_factor` |
+| The method declares no $u_c$ | Declare the output that computes $u_c$ as **Combined standard uncertainty** |
+
+What the certificate cannot check is that a role sits on the right formula when two quantities have
+the same dimension: a "primary result" declared on the mean instead of the error, for example. That is
+the method author's responsibility (see [Formulas](../metodos/formulas.mdx)).
+
+Where the results tables have the same $k$ and the same degrees of freedom, the sentence is printed once;
+where they differ, there is one sentence per table, each headed by its table's title, never one sentence
+that merges them.
 
 ## Uncertainty and calculation provenance
 
