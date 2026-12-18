@@ -1866,9 +1866,45 @@ msgstr "{name} wird benachrichtigt."
 msgid "{name}, há pendências"
 msgstr "{name}, offene Punkte vorhanden"
 
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: correção do canal {channelKey}"
+msgstr "{name}: Korrektion des Kanals {channelKey}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: deriva"
+msgstr "{name}: Drift"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: fator de abrangência"
+msgstr "{name}: Erweiterungsfaktor"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: fator de abrangência do canal {channelKey}"
+msgstr "{name}: Erweiterungsfaktor des Kanals {channelKey}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: incerteza do canal {channelKey}"
+msgstr "{name}: Unsicherheit des Kanals {channelKey}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: incerteza do valor certificado de {nominal}"
+msgstr "{name}: Unsicherheit des kalibrierten Werts von {nominal}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: incerteza expandida"
+msgstr "{name}: erweiterte Messunsicherheit"
+
 #: apps/web/src/features/onboarding/country-step.tsx
 msgid "{name}: padrões regionais"
 msgstr "{name}: regionale Standards"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: valor certificado de {nominal}"
+msgstr "{name}: kalibrierter Wert von {nominal}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: valor do canal {channelKey}"
+msgstr "{name}: Wert des Kanals {channelKey}"
 
 #: apps/web/src/features/visits/forms.ts
 msgid "{names} serão avisados."

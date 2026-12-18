@@ -5,6 +5,7 @@ import {
   expressionSymbols,
   methodVariable,
   methodVariableGlossary,
+  textParts,
 } from './variable-glossary'
 
 const METHOD = {
@@ -66,6 +67,13 @@ describe('methodVariable', () => {
       label: 'Umidade relativa (%)',
       symbol: null,
     })
+    expect(
+      methodVariable('Desvio-padrão experimental (repetibilidade)'),
+    ).toEqual({
+      label: 'Desvio-padrão experimental (repetibilidade)',
+      symbol: null,
+    })
+    expect(methodVariable('Volume a 20 °C (V₀)').symbol).toBe('V₀')
   })
 })
 
@@ -108,5 +116,27 @@ describe('methodVariableGlossary', () => {
         (variable) => variable.symbol,
       ),
     ).toEqual(['E', 'm_ref'])
+  })
+
+  it('names the keys a template text cites, and leaves short words alone', () => {
+    const rendered = textParts(
+      'Hier ist pontos_leitura eine Einzelablesung (u_repetibilidade); d bleibt.',
+      methodVariableGlossary({
+        ...METHOD,
+        dataFields: [
+          ...METHOD.dataFields,
+          { key: 'd', label: 'D', type: 'number' },
+        ],
+      }),
+    )
+      .map((part) =>
+        part.kind === 'text'
+          ? part.text
+          : (part.variable.symbol ?? part.variable.label),
+      )
+      .join('')
+    expect(rendered).toBe(
+      'Hier ist Anzeige eine Einzelablesung (Standardunsicherheit); d bleibt.',
+    )
   })
 })

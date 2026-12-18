@@ -59,6 +59,7 @@ import {
 } from './template-spec'
 import { MethodSpecPreview } from './components/method-spec-preview'
 import { TemplateGovernancePanel } from './components/template-governance-panel'
+import { methodVariableGlossary } from './variable-glossary'
 import {
   WizardStepper,
   type FromTemplateStepKey,
@@ -574,7 +575,10 @@ function ContextStep({
       </Panel>
 
       <div className="grid min-w-0 items-start gap-6 xl:grid-cols-2">
-        <TemplateGovernancePanel governance={entry.governance} />
+        <TemplateGovernancePanel
+          governance={entry.governance}
+          glossary={methodVariableGlossary(parseTemplateSpec(entry.spec))}
+        />
         <div className="min-w-0 space-y-6">
           <MethodSpecPreview method={parseTemplateSpec(entry.spec)} />
         </div>
