@@ -42,7 +42,17 @@ export type ParamsOf<P extends Readonly<Record<string, ParamSpec>>> = Simplify<
   }
 >;
 
-export type ErrorParams<C extends ErrorCode> = ParamsOf<(typeof ERROR_CODES)[C]["params"]>;
+/**
+ * `ERR_WORK_EXCEEDED`'s parameters are one of three shapes (PROTOCOL 4.4, 6): `maximumTrials` for a Monte Carlo run
+ * refused before its first draw, `trials` for one that spent the limit while it ran, and none otherwise (the work
+ * budget of a calculation, the second-order assessment's limit, a sample that does not fit in memory). Never both.
+ */
+export type WorkExceededParams =
+  | { readonly maximumTrials: DecimalText; readonly trials?: never }
+  | { readonly trials: DecimalText; readonly maximumTrials?: never }
+  | { readonly maximumTrials?: never; readonly trials?: never };
+
+export type ErrorParams<C extends ErrorCode> = C extends "ERR_WORK_EXCEEDED" ? WorkExceededParams : ParamsOf<(typeof ERROR_CODES)[C]["params"]>;
 export type DiagnosticParams<C extends DiagnosticCode> = ParamsOf<(typeof DIAGNOSTIC_CODES)[C]["params"]>;
 export type ClientErrorParams<C extends ClientErrorCode> = ParamsOf<(typeof CLIENT_ERROR_CODES)[C]["params"]>;
 
@@ -93,9 +103,33 @@ export class MathEngineError extends Error {
   }
 }
 
-/** The module could not be loaded: not WebAssembly, not the pinned bytes, not this module's interface, or not the protocol this client speaks. */
+/**
+ * Why a module could not be loaded, decided once by the client so that an application does not read messages:
+ *
+ * - `fetch`: the bytes could not be obtained (an HTTP failure, a network error, a file that cannot be read, a host
+ *   that cannot read files);
+ * - `digest`: they are not the pinned module (or not the one `expectedSha256` names);
+ * - `policy`: the host refused to compile WebAssembly at all: a Content-Security-Policy without `'wasm-unsafe-eval'`
+ *   in `script-src` (the page's administrator has to allow it);
+ * - `compile`: the bytes are not a valid WebAssembly module;
+ * - `protocol`: the module compiles but is not this client's engine: another interface, or an `info` answer this client
+ *   does not expect (another contract version, other operations or limits), or no answer to `info` at all;
+ * - `source`: an argument of the call is malformed (a URL that is not one, a compiled module without its stated digest,
+ *   a digest that is not 64 lower-case hexadecimal digits, an engine `createMathEngineWorker` cannot use).
+ */
+export const LOAD_FAILURE_REASONS = ["fetch", "digest", "policy", "compile", "protocol", "source"] as const;
+
+export type LoadFailureReason = (typeof LOAD_FAILURE_REASONS)[number];
+
+/** The module could not be loaded; `reason` says which step failed (`LOAD_FAILURE_REASONS`), `message` the details in English. */
 export class MathEngineLoadError extends Error {
   override readonly name: string = "MathEngineLoadError";
+  readonly reason: LoadFailureReason;
+
+  constructor(reason: LoadFailureReason, message: string, options?: { cause?: unknown }) {
+    super(message, options);
+    this.reason = reason;
+  }
 }
 
 /**

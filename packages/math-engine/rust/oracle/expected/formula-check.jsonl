@@ -2751,8 +2751,9 @@
 {"id":"generated-02750","ok":true,"result":{"variables":["a","b"],"nodeCount":"7","depth":"3","normalForm":"a^4+b^4","tree":{"kind":"binary","operator":"+","left":{"kind":"binary","operator":"^","left":{"kind":"variable","name":"a"},"right":{"kind":"literal","value":"4"}},"right":{"kind":"binary","operator":"^","left":{"kind":"variable","name":"b"},"right":{"kind":"literal","value":"4"}}}}}
 {"id":"generated-02751","ok":true,"result":{"variables":["x","y","z"],"nodeCount":"8","depth":"4","normalForm":"x^3+abs(y)*z","tree":{"kind":"binary","operator":"+","left":{"kind":"binary","operator":"^","left":{"kind":"variable","name":"x"},"right":{"kind":"literal","value":"3"}},"right":{"kind":"binary","operator":"*","left":{"kind":"call","function":"abs","arguments":[{"kind":"variable","name":"y"}]},"right":{"kind":"variable","name":"z"}}}}}
 {"id":"generated-02752","ok":false,"error":{"code":"ERR_FORMULA_SYNTAX","path":"input.formula","params":{"position":"1","found":"."}}}
-{"id":"generated-02753","ok":true,"result":{"variables":["x"],"nodeCount":"2","depth":"2","normalForm":"abs(x)","tree":{"kind":"call","function":"abs","arguments":[{"kind":"variable","name":"x"}]}}}
-{"id":"generated-02754","ok":true,"result":{"variables":["x"],"nodeCount":"3","depth":"2","normalForm":"x^2","tree":{"kind":"binary","operator":"^","left":{"kind":"variable","name":"x"},"right":{"kind":"literal","value":"2"}}}}
+{"id":"generated-02753","ok":true,"result":{"variables":["B","a","b","q"],"nodeCount":"9","depth":"5","normalForm":"q+a+b+B+q","tree":{"kind":"binary","operator":"+","left":{"kind":"binary","operator":"+","left":{"kind":"binary","operator":"+","left":{"kind":"binary","operator":"+","left":{"kind":"variable","name":"q"},"right":{"kind":"variable","name":"a"}},"right":{"kind":"variable","name":"b"}},"right":{"kind":"variable","name":"B"}},"right":{"kind":"variable","name":"q"}}}}
+{"id":"generated-02754","ok":true,"result":{"variables":["x"],"nodeCount":"2","depth":"2","normalForm":"abs(x)","tree":{"kind":"call","function":"abs","arguments":[{"kind":"variable","name":"x"}]}}}
+{"id":"generated-02755","ok":true,"result":{"variables":["x"],"nodeCount":"3","depth":"2","normalForm":"x^2","tree":{"kind":"binary","operator":"^","left":{"kind":"variable","name":"x"},"right":{"kind":"literal","value":"2"}}}}
 {"id":"normal-form-000","ok":true,"result":{"variables":["x"],"nodeCount":"1","depth":"1","normalForm":"x","tree":{"kind":"variable","name":"x"}}}
 {"id":"normal-form-001","ok":true,"result":{"variables":["x"],"nodeCount":"1","depth":"1","normalForm":"x","tree":{"kind":"variable","name":"x"}}}
 {"id":"normal-form-002","ok":true,"result":{"variables":[],"nodeCount":"1","depth":"1","normalForm":"1","tree":{"kind":"literal","value":"1"}}}
@@ -2832,8 +2833,14 @@
 {"id":"normal-form-076","ok":true,"result":{"variables":["x"],"nodeCount":"1","depth":"1","normalForm":"x","tree":{"kind":"variable","name":"x"}}}
 {"id":"normal-form-077","ok":true,"result":{"variables":["x"],"nodeCount":"3","depth":"3","normalForm":"--x","tree":{"kind":"negate","operand":{"kind":"negate","operand":{"kind":"variable","name":"x"}}}}}
 {"id":"variables-listed","ok":true,"result":{"variables":["a","b"],"nodeCount":"3","depth":"2","normalForm":"a+b","tree":{"kind":"binary","operator":"+","left":{"kind":"variable","name":"a"},"right":{"kind":"variable","name":"b"}}}}
-{"id":"variables-unknown","ok":false,"error":{"code":"ERR_UNKNOWN_IDENTIFIER","path":"input.formula","params":{"identifier":"b"}}}
+{"id":"variables-unknown","ok":false,"error":{"code":"ERR_UNKNOWN_IDENTIFIER","path":"input.formula","params":{"identifier":"b","identifiers":["b"]}}}
 {"id":"variables-duplicate","ok":false,"error":{"code":"ERR_DUPLICATE_ITEM","path":"input.variables[1]","params":{"item":"a"}}}
+{"id":"variables-unknown-several","ok":false,"error":{"code":"ERR_UNKNOWN_IDENTIFIER","path":"input.formula","params":{"identifier":"B","identifiers":["B","b","c"]}}}
+{"id":"tree-false","ok":true,"result":{"variables":["a","b","c"],"nodeCount":"8","depth":"4","normalForm":"a*(b+1)-sqrt(c)"}}
+{"id":"tree-true","ok":true,"result":{"variables":["a","b","c"],"nodeCount":"8","depth":"4","normalForm":"a*(b+1)-sqrt(c)","tree":{"kind":"binary","operator":"-","left":{"kind":"binary","operator":"*","left":{"kind":"variable","name":"a"},"right":{"kind":"binary","operator":"+","left":{"kind":"variable","name":"b"},"right":{"kind":"literal","value":"1"}}},"right":{"kind":"call","function":"sqrt","arguments":[{"kind":"variable","name":"c"}]}}}}
+{"id":"tree-false-with-limits","ok":true,"result":{"variables":["a","b","c"],"nodeCount":"5","depth":"3","normalForm":"a+b*c"}}
+{"id":"tree-false-refused-formula","ok":false,"error":{"code":"ERR_FORMULA_SYNTAX","path":"input.formula","params":{"position":"3","found":""}}}
+{"id":"tree-not-a-boolean","ok":false,"error":{"code":"ERR_WRONG_TYPE","path":"options.tree","params":{"expected":"boolean","found":"string"}}}
 {"id":"variables-empty-formula-without-variables","ok":true,"result":{"variables":[],"nodeCount":"3","depth":"2","normalForm":"1+2","tree":{"kind":"binary","operator":"+","left":{"kind":"literal","value":"1"},"right":{"kind":"literal","value":"2"}}}}
 {"id":"limit-length","ok":false,"error":{"code":"ERR_FORMULA_LIMIT","path":"input.formula","params":{"limit":"maxExpressionLength","maximum":"2000"}}}
 {"id":"limit-length-ok","ok":true,"result":{"variables":[],"nodeCount":"1","depth":"1","normalForm":"1","tree":{"kind":"literal","value":"1"}}}

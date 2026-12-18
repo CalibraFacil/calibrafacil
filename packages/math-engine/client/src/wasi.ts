@@ -48,15 +48,15 @@ function describe(error: unknown): string {
 export function checkInterface(module: WebAssembly.Module): void {
   for (const entry of WebAssembly.Module.imports(module)) {
     if (entry.module !== WASI || entry.kind !== "function" || !IMPORTED.includes(entry.name)) {
-      throw new MathEngineLoadError(`the module imports ${entry.module}.${entry.name} (${entry.kind}): it is not the engine, which imports only ${IMPORTED.join(", ")}`);
+      throw new MathEngineLoadError("protocol", `the module imports ${entry.module}.${entry.name} (${entry.kind}): it is not the engine, which imports only ${IMPORTED.join(", ")}`);
     }
   }
   const exported = WebAssembly.Module.exports(module);
   for (const entry of exported) {
-    if (!EXPORTED.includes(entry.name)) throw new MathEngineLoadError(`the module exports ${entry.name}: it is not the engine, which exports only ${EXPORTED.join(", ")}`);
+    if (!EXPORTED.includes(entry.name)) throw new MathEngineLoadError("protocol", `the module exports ${entry.name}: it is not the engine, which exports only ${EXPORTED.join(", ")}`);
   }
   for (const needed of ["_start", "memory"]) {
-    if (!exported.some((entry) => entry.name === needed)) throw new MathEngineLoadError(`the module exports no ${needed}`);
+    if (!exported.some((entry) => entry.name === needed)) throw new MathEngineLoadError("protocol", `the module exports no ${needed}`);
   }
 }
 
@@ -166,10 +166,10 @@ export function runProgram(module: WebAssembly.Module, input: Uint8Array, option
   try {
     const instance = new WebAssembly.Instance(module, { [WASI]: wasi });
     const exported = instance.exports.memory;
-    if (!(exported instanceof WebAssembly.Memory)) throw new MathEngineLoadError("the module exports no memory");
+    if (!(exported instanceof WebAssembly.Memory)) throw new MathEngineLoadError("protocol", "the module exports no memory");
     memory = exported;
     const start = Reflect.get(instance.exports, "_start");
-    if (typeof start !== "function") throw new MathEngineLoadError("the module exports no _start");
+    if (typeof start !== "function") throw new MathEngineLoadError("protocol", "the module exports no _start");
     options.observe?.(exported, "before-start");
     start();
   } catch (error) {

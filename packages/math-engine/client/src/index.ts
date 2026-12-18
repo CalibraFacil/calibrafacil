@@ -10,12 +10,12 @@
 export { loadMathEngine, defaultModuleUrl, PINNED_MODULE_SHA256 } from "./load.ts";
 export type { LoadOptions, MathEngineSource } from "./load.ts";
 export { METHODS } from "./engine.ts";
-export type { BatchOutcomes, EngineMethods, MathEngine, MathEngineIdentity, MethodName, Outcome, RawOutcome } from "./engine.ts";
+export type { BatchOutcomes, CheckFormulaMethod, EngineMethods, MathEngine, MathEngineIdentity, MethodName, Outcome, RawOutcome } from "./engine.ts";
 export { createMathEngineWorker } from "./worker-proxy.ts";
 export type { MathEngineAsync, WorkerLike } from "./worker-proxy.ts";
 export { canonicalDecimalText, decimalTextFault, isCanonicalDecimalText, isDecimalText, toDecimalText } from "./decimal.ts";
 export type { DecimalInput, DecimalText, DegreesOfFreedomText } from "./decimal.ts";
-export { MathEngineDecodeError, MathEngineError, MathEngineLoadError, MathEngineTrapError } from "./errors.ts";
+export { LOAD_FAILURE_REASONS, MathEngineDecodeError, MathEngineError, MathEngineLoadError, MathEngineTrapError } from "./errors.ts";
 export type {
   ClientErrorDetail,
   ClientErrorParams,
@@ -23,8 +23,10 @@ export type {
   DiagnosticParams,
   EngineErrorDetail,
   ErrorParams,
+  LoadFailureReason,
   MathEngineErrorDetail,
   StepError,
+  WorkExceededParams,
 } from "./errors.ts";
 export {
   BOUNDARY_LIMITS,

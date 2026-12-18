@@ -21,7 +21,7 @@ import { compiledModuleOf } from "./load.ts";
 import { ownMember } from "./own.ts";
 import type { Operation } from "./protocol.ts";
 import { sha256Text } from "./sha256.ts";
-import type { InfoResult, MathEngineRequest, OperationTypes } from "./types.ts";
+import type { FormulaCheckInput, FormulaCheckOptions, FormulaCheckResultFor, InfoResult, MathEngineRequest, OperationTypes } from "./types.ts";
 import { joinRequests, splitResponses } from "./wasi.ts";
 import type { WorkerRequest } from "./worker.ts";
 
@@ -57,7 +57,7 @@ function isResponse(data: unknown): data is { id: number; ok: true; output: Uint
 /** The engine's methods, run by `worker` on the module `engine` was loaded with. */
 export function createMathEngineWorker(engine: MathEngine, worker: WorkerLike): MathEngineAsync {
   const module = compiledModuleOf(engine);
-  if (module === undefined) throw new MathEngineLoadError("this engine was not made by loadMathEngine: there is no compiled module to give a worker");
+  if (module === undefined) throw new MathEngineLoadError("source", "this engine was not made by loadMathEngine: there is no compiled module to give a worker");
   const sha: ModuleRecord = { sha256: engine.identity.moduleSha256, verified: engine.identity.verified };
   const pending = new Map<number, Pending>();
   let nextId = 0;
@@ -101,10 +101,16 @@ export function createMathEngineWorker(engine: MathEngine, worker: WorkerLike): 
   };
 
   const call = async <O extends Exclude<Operation, "info">>(op: O, input: unknown, options?: unknown): Promise<OperationTypes[O]["result"]> => {
-    const [line] = await run([prepareCall(op, input, options)]);
+    const prepared = prepareCall(op, input, options);
+    const [line] = await run([prepared.line]);
     if (line === undefined) throw new MathEngineTrapError("the worker answered no line");
-    return finish(op, line, sha);
+    return finish(op, line, sha, prepared.expect);
   };
+
+  function checkFormula<const O extends FormulaCheckOptions | undefined = undefined>(input: FormulaCheckInput, options?: O): Promise<FormulaCheckResultFor<O>>;
+  function checkFormula(input: FormulaCheckInput, options?: FormulaCheckOptions): Promise<OperationTypes["formula.check"]["result"]> {
+    return call("formula.check", input, options);
+  }
 
   function batch<const R extends readonly MathEngineRequest[]>(requests: R): Promise<BatchOutcomes<R>>;
   async function batch(requests: readonly MathEngineRequest[]): Promise<Outcome<OperationTypes[Operation]["result"]>[]> {
@@ -115,7 +121,7 @@ export function createMathEngineWorker(engine: MathEngine, worker: WorkerLike): 
   return Object.freeze({
     identity: engine.identity,
     info: () => engine.info(),
-    checkFormula: (input, options) => call("formula.check", input, options),
+    checkFormula,
     evaluateFormula: (input, options) => call("formula.evaluate", input, options),
     evaluateSteps: (input, options) => call("formula.evaluateSteps", input, options),
     evaluateModel: (input, options) => call("model.evaluate", input, options),

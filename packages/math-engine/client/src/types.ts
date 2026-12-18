@@ -68,8 +68,12 @@ export type UncertaintySource = TypeASource | TypeBSource;
 
 // ---------------------------------------------------------------- the model (PROTOCOL 4.1, 4.4)
 
-/** A metadata value: carried to the budget untouched, in no fingerprint. */
-export type MetadataValue = string | number | boolean | null;
+/**
+ * A metadata value: carried to the budget untouched, in no fingerprint. Text, a boolean or `null` (PROTOCOL 4.1): a
+ * number is refused (by the client, `CLIENT_METADATA_NUMBER`, before any call), so that no response holds a JSON
+ * number; write it as text.
+ */
+export type MetadataValue = string | boolean | null;
 
 interface QuantityCommon {
   /** Greater than 0, or `"Infinity"`; absent: `n − 1` for Type A, else infinite. */
@@ -147,6 +151,12 @@ export interface ModelOptions extends FormulaOptions {
 
 // ---------------------------------------------------------------- formulas (PROTOCOL 4.2, 4.3, 4.3.1)
 
+/** The options of `formula.check`: the formula limits, and whether the result holds the tree (default `true`). */
+export interface FormulaCheckOptions extends FormulaOptions {
+  /** `false` leaves `tree` out of the result (it is in no fingerprint). Default `true`. */
+  readonly tree?: boolean;
+}
+
 export interface FormulaCheckInput {
   readonly formula: string;
   /** The names the formula may use; none twice. */
@@ -165,9 +175,9 @@ export interface Step {
 }
 
 export interface FormulaEvaluateStepsInput {
-  /** At most 1 024 values: a context, not the arguments of one formula. */
+  /** At most 16 384 values: a context, not the arguments of one formula. */
   readonly values: Readonly<Record<SymbolName, DecimalInput>>;
-  /** 1 to 256 steps, run in order; each may name the values and the earlier steps. */
+  /** 1 to 4 096 steps, run in order; each may name the values and the earlier steps. */
   readonly steps: readonly Step[];
 }
 
@@ -251,15 +261,35 @@ export type SyntaxNode =
   | { readonly kind: "binary"; readonly operator: "+" | "-" | "*" | "/" | "^"; readonly left: SyntaxNode; readonly right: SyntaxNode }
   | { readonly kind: "call"; readonly function: string; readonly arguments: readonly SyntaxNode[] };
 
-export interface FormulaCheckResult extends Provenance {
+/** `formula.check`'s result when `options.tree` is `false`: everything but the tree. */
+export interface FormulaCheckResultWithoutTree extends Provenance {
   /** The distinct variables, in UTF-16 order. */
   readonly variables: readonly string[];
   readonly nodeCount: DecimalText;
   readonly depth: DecimalText;
   /** The text of the tree (PROTOCOL 8.1): equal exactly when the trees are equal. */
   readonly normalForm: string;
+  readonly tree?: never;
+}
+
+/** `formula.check`'s result by default (`options.tree` absent or `true`): with the tree. */
+export interface FormulaCheckResult extends Omit<FormulaCheckResultWithoutTree, "tree"> {
   readonly tree: SyntaxNode;
 }
+
+/**
+ * The result of `formula.check` for options of type `O`: without the tree exactly when `O` says `tree: false`, with it
+ * when `tree` is absent or `true`, and either when `O` only says `boolean`.
+ */
+export type FormulaCheckResultFor<O> = O extends unknown
+  ? "tree" extends keyof O
+    ? O extends { readonly tree: false }
+      ? FormulaCheckResultWithoutTree
+      : O extends { readonly tree?: true | undefined }
+        ? FormulaCheckResult
+        : FormulaCheckResult | FormulaCheckResultWithoutTree
+    : FormulaCheckResult
+  : never;
 
 export interface FormulaEvaluateResult extends Provenance {
   readonly value: DecimalText;
@@ -354,7 +384,11 @@ export interface ModelResult extends Provenance {
   readonly budget: readonly BudgetEntry[];
   /** Absent when a relationship is declared, when `options.secondOrder` is false, or when it cannot be made (with a diagnostic). */
   readonly secondOrder?: SecondOrderResult;
-  /** Absent when no run was asked for. */
+  /**
+   * Absent when no run was asked for, and when the run is not reported: binary64 cannot hold the model, or the model is
+   * undefined in every trial; then `diagnostics` holds `DIAG_MONTE_CARLO_UNAVAILABLE` (with its `reason`) and the GUM
+   * result stands.
+   */
   readonly monteCarlo?: MonteCarloResult;
 }
 
@@ -397,7 +431,7 @@ export interface WelchSatterthwaiteResult extends Provenance {
 /** Every operation with its input, its options and its result: the one table the engine object and `batch` are typed from. */
 export interface OperationTypes {
   info: { input: undefined; options: undefined; result: InfoResult };
-  "formula.check": { input: FormulaCheckInput; options: FormulaOptions; result: FormulaCheckResult };
+  "formula.check": { input: FormulaCheckInput; options: FormulaCheckOptions; result: FormulaCheckResult | FormulaCheckResultWithoutTree };
   "formula.evaluate": { input: FormulaEvaluateInput; options: FormulaOptions; result: FormulaEvaluateResult };
   "formula.evaluateSteps": { input: FormulaEvaluateStepsInput; options: FormulaOptions; result: FormulaEvaluateStepsResult };
   "model.evaluate": { input: ModelInput; options: ModelOptions; result: ModelResult };
@@ -419,4 +453,9 @@ export type MathEngineRequest = {
       : { readonly op: O; readonly input: OperationTypes[O]["input"]; readonly options?: OperationTypes[O]["options"] };
 }[Operation];
 
-export type ResultOf<R extends { readonly op: Operation }> = OperationTypes[R["op"]]["result"];
+/** The result of one batch request: its operation's, and for `formula.check` with or without the tree as its options say. */
+export type ResultOf<R extends { readonly op: Operation }> = R extends { readonly op: "formula.check" }
+  ? R extends { readonly options?: infer O }
+    ? FormulaCheckResultFor<O>
+    : FormulaCheckResult
+  : OperationTypes[R["op"]]["result"];
