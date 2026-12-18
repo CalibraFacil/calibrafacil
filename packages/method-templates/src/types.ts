@@ -63,7 +63,7 @@ export type MetrologyGovernance = {
   }>;
   workedExample?: {
     scenarioKey: string;
-    provenance: "cited_guide_table" | "engine_characterization";
+    provenance: "cited_guide_table" | "independent_reference";
     source: string;
     expected: Record<string, string>;
   };

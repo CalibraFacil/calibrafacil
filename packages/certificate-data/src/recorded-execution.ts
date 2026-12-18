@@ -112,6 +112,25 @@ export function recordedDeclaredCoverageFactor(
     : String(declared.factor);
 }
 
+export type RecordedDeclaredCoverage =
+  | { kind: "probability"; probability: string }
+  | { kind: "factor"; factor: string };
+
+export function recordedDeclaredCoverage(
+  results: Record<string, unknown> | null | undefined,
+): RecordedDeclaredCoverage | null {
+  const declared = envelopeOf(results)?.coverage;
+  if (!isRecord(declared)) return null;
+  if (
+    declared.kind === "probability" &&
+    isProbabilityText(declared.probability)
+  ) {
+    return { kind: "probability", probability: declared.probability };
+  }
+  const factor = recordedDeclaredCoverageFactor(results);
+  return factor === null ? null : { kind: "factor", factor };
+}
+
 function declaredCoverage(declared: unknown): RecordedCoverage {
   if (!isRecord(declared)) return { kind: "no_model" };
   if (declared.kind === "probability") {

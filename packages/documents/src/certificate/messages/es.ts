@@ -109,6 +109,7 @@ export const es: CertificateMessages = {
     "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre estándar combinada por el factor de cobertura k = {k}.",
   coverageFactorPerPoint:
     "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre estándar combinada por el factor de cobertura k, indicado para cada punto en la tabla de resultados.",
+  coverageStatementForTable: "{table}: {statement}",
 
   sectionMethodDeviations: "Desviaciones respecto al método",
   sectionConformity: "Declaración de conformidad",

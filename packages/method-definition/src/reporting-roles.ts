@@ -4,9 +4,18 @@ import {
   type ReportedResultSet,
   type ResultRowRole,
 } from "@calibra-facil/shared/measurement-report";
-import { errorDiagnostic } from "./diagnostics";
-import { callArgumentTexts } from "./expression";
-import type { MethodDiagnostic, MethodDraft } from "./types";
+import { errorDiagnostic, warningDiagnostic } from "./diagnostics";
+import {
+  callArgumentTexts,
+  isNumberLiteralText,
+  isProductOfIdentifiers,
+} from "./expression";
+import {
+  COVERAGE_FACTOR_NAME,
+  NORMAL_COVERAGE_FACTOR_NAME,
+  type MethodDiagnostic,
+  type MethodDraft,
+} from "./types";
 
 const T_QUANTILE = "student_t_inverse_2t";
 
@@ -99,6 +108,87 @@ function duplicatedRoles(
   }
 }
 
+const BRANCHING_FUNCTIONS = ["if_zero", "max", "min"] as const;
+
+function literalCoverageFactor(expression: string): string | null {
+  if (isNumberLiteralText(expression)) return expression.trim();
+  for (const fn of BRANCHING_FUNCTIONS) {
+    for (const call of callArgumentTexts(expression, fn)) {
+      const branches = fn === "if_zero" ? call.slice(1) : call;
+      const literal = branches.find((argument) =>
+        isNumberLiteralText(argument),
+      );
+      if (literal !== undefined) return literal.trim();
+    }
+  }
+  return null;
+}
+
+const DIMENSIONLESS_UNITS: ReadonlySet<string> = new Set(["", "1"]);
+
+function unitsOfRow(set: ReportedResultSet): {
+  value: string | null;
+  others: Array<{ key: string; role: ResultRowRole; unit: string }>;
+} {
+  const value = resultValueOutput(set);
+  const others: Array<{ key: string; role: ResultRowRole; unit: string }> =
+    [];
+  for (const role of [
+    "expanded_uncertainty",
+    "combined_standard_uncertainty",
+  ] as const) {
+    const output = set.outputs[role];
+    if (output && output.source.kind === "formula") {
+      others.push({ key: output.key, role, unit: output.unit ?? "" });
+    }
+  }
+  for (const role of [
+    "coverage_factor",
+    "effective_degrees_of_freedom",
+  ] as const) {
+    const output = set.outputs[role];
+    if (output && output.source.kind === "formula") {
+      others.push({ key: output.key, role, unit: output.unit ?? "" });
+    }
+  }
+  return { value: value ? (value.unit ?? "") : null, others };
+}
+
+function roleUnitDiagnostics(
+  draft: MethodDraft,
+  set: ReportedResultSet,
+): MethodDiagnostic[] {
+  const { value, others } = unitsOfRow(set);
+  const diagnostics: MethodDiagnostic[] = [];
+  for (const other of others) {
+    const dimensionless =
+      other.role === "coverage_factor" ||
+      other.role === "effective_degrees_of_freedom";
+    const expected = dimensionless ? "" : value;
+    if (expected === null) continue;
+    const matches = dimensionless
+      ? DIMENSIONLESS_UNITS.has(other.unit.trim())
+      : other.unit.trim() === expected.trim();
+    if (matches) continue;
+    diagnostics.push(
+      errorDiagnostic(
+        "REPORTING_ROLE_UNIT_MISMATCH",
+        dimensionless
+          ? `${other.key} declares ${other.role}, which has no unit, but its unit is ${other.unit}`
+          : `${other.key} declares ${other.role} in ${other.unit || "no unit"}, but the result of its row is in ${expected || "no unit"}`,
+        pathOf(draft, other.key),
+        {
+          role: other.role,
+          unit: other.unit,
+          expected,
+          ...rowDetails(set),
+        },
+      ),
+    );
+  }
+  return diagnostics;
+}
+
 export function validateReportingRoles(draft: MethodDraft): MethodDiagnostic[] {
   const diagnostics: MethodDiagnostic[] = [];
   duplicatedRoles(draft, diagnostics);
@@ -154,9 +244,61 @@ export function validateReportingRoles(draft: MethodDraft): MethodDiagnostic[] {
       );
     }
     if (expanded.source.kind === "model") continue;
+    diagnostics.push(...roleUnitDiagnostics(draft, set));
 
     const coverageFactor = outputs.coverage_factor;
     const degrees = outputs.effective_degrees_of_freedom;
+    const combined = outputs.combined_standard_uncertainty;
+    if (!combined && set.tableKey !== null) {
+      diagnostics.push(
+        errorDiagnostic(
+          "REPORTING_COMBINED_UNCERTAINTY_MISSING",
+          `The certificate checks that ${expanded.key} is the coverage factor times the combined standard uncertainty; declare the formula that computes u_c as combined_standard_uncertainty`,
+          pathOf(draft, expanded.key),
+          rowDetails(set),
+        ),
+      );
+    }
+    const factorName =
+      coverageFactor?.key ??
+      (draft.coverage?.kind === "factor" ? COVERAGE_FACTOR_NAME : null);
+    const expandedFormula = formulaByKey.get(expanded.key);
+    if (
+      combined &&
+      factorName &&
+      expandedFormula &&
+      !isProductOfIdentifiers(
+        expandedFormula.expression,
+        factorName,
+        combined.key,
+      )
+    ) {
+      diagnostics.push(
+        warningDiagnostic(
+          "REPORTING_EXPANDED_UNCERTAINTY_NOT_K_TIMES_UC",
+          `${expanded.key} is not written as ${factorName} * ${combined.key}; the certificate refuses any row where U differs from k · u_c`,
+          `formulas.${expanded.key}`,
+          { factor: factorName, combined: combined.key, ...rowDetails(set) },
+        ),
+      );
+    }
+    const factorFormula = coverageFactor
+      ? formulaByKey.get(coverageFactor.key)
+      : undefined;
+    const literal =
+      draft.coverage?.kind === "probability" && factorFormula
+        ? literalCoverageFactor(factorFormula.expression)
+        : null;
+    if (factorFormula && literal !== null) {
+      diagnostics.push(
+        errorDiagnostic(
+          "REPORTING_COVERAGE_FACTOR_LITERAL",
+          `${factorFormula.key} writes the number ${literal} as a coverage factor, but the method states a coverage probability: write ${NORMAL_COVERAGE_FACTOR_NAME} where the degrees of freedom are infinite, or ${T_QUANTILE}(1 - coverage_probability, ν)`,
+          `formulas.${factorFormula.key}`,
+          { literal, ...rowDetails(set) },
+        ),
+      );
+    }
     if (draft.coverage?.kind === "probability" && !coverageFactor) {
       diagnostics.push(
         errorDiagnostic(
@@ -206,6 +348,21 @@ export function validateReportingRoles(draft: MethodDraft): MethodDiagnostic[] {
         "REPORTING_T_QUANTILE_OUTSIDE_COVERAGE_FACTOR",
         `${formula.key} calls ${T_QUANTILE} but is not declared as the coverage factor of its result row`,
         `formulas.${formula.key}`,
+      ),
+    );
+  }
+
+  const certificateTable = sets.some(
+    (set) =>
+      set.tableKey !== null &&
+      set.outputs.expanded_uncertainty?.includeInCertificate === true,
+  );
+  if (!certificateTable) {
+    diagnostics.push(
+      warningDiagnostic(
+        "METHOD_CERTIFICATE_TABLE_MISSING",
+        "Every approved calibration issues a certificate, whose results table needs a table of points with a result value and its expanded uncertainty; declare them on a table's formulas or measurement model",
+        "formulas",
       ),
     );
   }

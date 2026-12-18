@@ -1,13 +1,11 @@
 import {
   type DecisionRuleKind,
   type PointDecision,
-  decidePoint,
-  isNonConformingDecision,
+  decidePoints,
 } from "@calibra-facil/shared/decision-rule";
 import {
   canonicalDecimalText,
   readReportValue,
-  signOfDecimal,
   type ExactDecimal,
 } from "@calibra-facil/shared/decimal";
 import {
@@ -56,26 +54,11 @@ export function buildAsFoundReliabilityVerdict(input: {
   const uncertainties = uncertaintyOutput
     ? decimalValues(reportedValues(uncertaintyOutput, source))
     : [];
-  const uncertaintyAt = (index: number) =>
-    uncertainties.length === margins.length
-      ? (uncertainties[index] ?? null)
-      : null;
-  const decisions = margins.map((margin, index) =>
-    decidePoint(rule, margin, uncertaintyAt(index)),
+  const { conformity, decisions, pointsTotal, pointsWithin } = decidePoints(
+    rule,
+    margins,
+    uncertainties,
   );
-  const pointsTotal = margins.length;
-  const pointsWithin = margins.filter(
-    (margin) => signOfDecimal(margin) >= 0,
-  ).length;
-
-  const conformity: AsFoundConformity =
-    pointsTotal === 0
-      ? "UNKNOWN"
-      : decisions.some(isNonConformingDecision)
-        ? "NON_CONFORMING"
-        : decisions.some((decision) => decision === "undetermined")
-          ? "UNKNOWN"
-          : "CONFORMING";
 
   return {
     conformity,

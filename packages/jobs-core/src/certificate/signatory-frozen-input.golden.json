@@ -153,16 +153,32 @@
       ]
     },
     "results": {
-      "erro": ["-0.4", "-1.4"],
-      "u": ["0.31", "0.42"],
-      "k": ["2", "2"],
-      "veff": ["Infinity", "Infinity"],
+      "erro": [
+        "-0.4",
+        "-1.4"
+      ],
+      "u": [
+        "0.31",
+        "0.42"
+      ],
+      "k": [
+        "2",
+        "2"
+      ],
+      "veff": [
+        "Infinity",
+        "Infinity"
+      ],
       "__compiledExecution": {
         "engine": {
           "engineVersion": "1.0.0",
           "contractVersion": "1.0",
           "moduleSha256": "5cf4a50badb557280d3203a8b9ab60f6f549ea655a0f51c1f5ecf444e6567011",
           "moduleVerified": true
+        },
+        "coverage": {
+          "kind": "probability",
+          "probability": "0.9545"
         },
         "resultFingerprint": "rfp-fixture",
         "measurementModelResults": [
@@ -171,7 +187,7 @@
             "result": {
               "value": "0",
               "coverageFactor": "2",
-              "coverageProbability": "0.95"
+              "coverageProbability": "0.9545"
             }
           }
         ]

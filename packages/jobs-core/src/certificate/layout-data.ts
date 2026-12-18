@@ -11,11 +11,16 @@ import {
   postalAddressFromRecord,
   postalAddressText,
   printsAsBrazil,
-  recordedDeclaredCoverageFactor,
   recordedExecutionEngine,
   recordedResultFingerprint,
   renderEccentricityIndicatorSvgMarkup,
   certificateImageContextFromJob,
+  certificateAccreditationRulesFor,
+  certificateContentRulesFor,
+  certificateMarkRulesFor,
+  certificateTextRevisionFor,
+  certificateTypographyFor,
+  type CertificateInput,
   type CertificateAccreditationRules,
   type CertificateContentRules,
   type CertificateJobData,
@@ -26,12 +31,13 @@ import {
 } from "@calibra-facil/certificate-data";
 import { convertDecimal } from "@calibra-facil/shared/units";
 import {
+  canonicalTextOf,
+  type CoverageFactorOf,
   formatGroupedUpToDecimalPlaces,
   formatAtDecimalPlaces,
-  formatCoverageFactor,
-  formatEffectiveDegreesOfFreedom,
-  formatNominalPoint,
   formatOnReportGrid,
+  formatStatedDegreesOfFreedom,
+  localizeDecimalText,
   readReportValue,
   reportGrid,
   roundMeasurementForReport,
@@ -78,13 +84,21 @@ import {
   buildCoverageStatement,
   certificateCoverage,
   type CertificateCoverage,
+  type CoverageRowFacts,
 } from "./coverage-statement";
 import {
+  certificateResultSets,
+  rowCoverageOf,
+  sameResultSet,
+  withStatedCoverage,
+  type CertificateResultsSource,
+} from "./stated-coverage";
+import {
+  pointColumnUnitOf,
   recordedResultSource,
-  reportedResultSets,
+  reportedPointLabel,
   reportedValues,
   resultValueOutput,
-  pointColumnKeyOf,
   type ReportedOutput,
   type ReportedResultSet,
 } from "@calibra-facil/shared/measurement-report";
@@ -92,17 +106,6 @@ import {
 export type LayoutDataResult =
   | { ok: true; data: CalibrationCertificateData }
   | { ok: false; reasons: CertificateLayoutGap[] };
-
-type Phase = "before" | "after";
-
-function resultsTableTitle(
-  phase: Phase | null,
-  m: CertificateMessages,
-): string {
-  if (phase === "before") return m.resultsTableBefore;
-  if (phase === "after") return m.resultsTableAfter;
-  return m.resultsTableSingle;
-}
 
 function numbered(template: string, index: number): string {
   return fillMessage(template, { n: index + 1 });
@@ -121,40 +124,20 @@ function isReported(formula: MethodFormula): boolean {
   return formula.reporting?.includeInCertificate !== false;
 }
 
-function reportedMethodOf(job: CertificateJobData) {
-  return {
-    formulas: job.methodSnapshot?.formulas ?? [],
-    measurementModels: job.methodSnapshot?.measurementModels ?? [],
-  };
-}
-
-function certificateSets(job: CertificateJobData): ReportedResultSet[] {
-  return reportedResultSets(reportedMethodOf(job)).filter(
-    (set) =>
-      set.tableKey !== null &&
-      set.outputs.expanded_uncertainty?.includeInCertificate === true,
-  );
-}
-
-function resolveResultsTableKey(job: CertificateJobData): string | null {
-  return certificateSets(job)[0]?.tableKey ?? null;
-}
-
 type RowGaps = CertificateLayoutGap[];
 
 function shown(output: ReportedOutput | undefined): ReportedOutput | null {
   return output && output.includeInCertificate ? output : null;
 }
-function tableColumnsOf(job: CertificateJobData, tableKey: string) {
-  return (
-    (job.methodSnapshot.dataFields ?? []).find(
-      (field) => field.key === tableKey,
-    )?.columns ?? []
+
+function tableFieldOf(job: CertificateResultsSource, tableKey: string) {
+  return (job.methodSnapshot.dataFields ?? []).find(
+    (field) => field.key === tableKey,
   );
 }
 
 function assetResolutionIn(
-  job: CertificateJobData,
+  job: CertificateResultsSource,
   unit: string | null | undefined,
 ): number | string | null {
   const specifications = job.assetSnapshot?.specifications ?? {};
@@ -174,70 +157,91 @@ function assetResolutionIn(
 }
 
 function resolvePointLabels(
-  job: CertificateJobData,
+  job: CertificateResultsSource,
   tableKey: string,
-  unit: string | null,
   grids: ReadonlyArray<ReportGrid | null>,
   m: CertificateMessages,
 ): string[] {
   const table = job.data?.[tableKey];
   const rows = Array.isArray(table) ? table : [];
-  const columns = tableColumnsOf(job, tableKey);
-  const pointKey = pointColumnKeyOf(
-    (job.methodSnapshot.dataFields ?? []).find(
-      (field) => field.key === tableKey,
-    ),
+  const field = tableFieldOf(job, tableKey);
+  const fallbackResolution = assetResolutionIn(job, pointColumnUnitOf(field));
+  return grids.map(
+    (grid, index) =>
+      reportedPointLabel(field, rows[index], { grid, fallbackResolution }) ??
+      numbered(m.pointFallback, index),
   );
-  const reference = columns.find((column) => column.key === pointKey);
-  const resolutionColumn = columns.find(
-    (column) => column.quantityKind === "resolution",
-  );
-  const assetResolution = assetResolutionIn(job, reference?.unit);
-
-  return grids.map((grid, index) => {
-    const row = rows[index];
-    if (reference && row && typeof row === "object") {
-      const written = readAny(row, reference.key);
-      const rowResolution = resolutionColumn
-        ? readAny(row, resolutionColumn.key)
-        : undefined;
-      const resolution =
-        readReportValue(rowResolution) !== null
-          ? rowResolution
-          : assetResolution;
-      const formatted = formatNominalPoint(written, {
-        resolution,
-        grid,
-      });
-      if (formatted !== null) {
-        return unit ? `${formatted} ${unit}` : formatted;
-      }
-    }
-    return numbered(m.pointFallback, index);
-  });
 }
 
+function resultsTableTitle(
+  job: CertificateResultsSource,
+  set: ReportedResultSet,
+  named: boolean,
+  m: CertificateMessages,
+): string {
+  const phaseTitle =
+    set.phase === "before"
+      ? m.resultsTableBefore
+      : set.phase === "after"
+        ? m.resultsTableAfter
+        : m.resultsTableSingle;
+  if (!named) return phaseTitle;
+  const label = tableFieldOf(job, set.tableKey ?? "")?.label?.trim();
+  if (!label) return phaseTitle;
+  return set.phase === null ? label : `${label} — ${phaseTitle}`;
+}
+
+type BuiltResultTable = {
+  table: CertificateResultTable;
+  coverageRows: CoverageRowFacts[];
+  coverage: CertificateCoverage;
+};
+
 type ResultTableBuild = {
-  table: CertificateResultTable | null;
+  built: BuiltResultTable | null;
   ambiguous: string[];
   gaps: RowGaps;
 };
 
-function buildResultTable(
-  job: CertificateJobData,
+function tableCoverage(
+  job: CertificateResultsSource,
   set: ReportedResultSet,
+  rowCount: number,
+): CertificateCoverage {
+  const coverages = Array.from({ length: rowCount }, (_, index) =>
+    rowCoverageOf(job, set, index),
+  );
+  if (coverages.some((coverage) => coverage?.kind !== "probability")) {
+    return { kind: "factor" };
+  }
+  const probabilities = new Set(
+    coverages.map((coverage) =>
+      coverage?.kind === "probability"
+        ? (canonicalTextOf(coverage.probability) ?? "")
+        : "",
+    ),
+  );
+  const [first] = coverages;
+  return probabilities.size === 1 && first?.kind === "probability"
+    ? { kind: "probability", probability: first.probability }
+    : { kind: "per_point" };
+}
+
+function buildResultTable(
+  job: CertificateResultsSource,
+  set: ReportedResultSet,
+  named: boolean,
   m: CertificateMessages,
   outsideRows: ReadonlySet<string>,
-  coverage: CertificateCoverage,
 ): ResultTableBuild {
   const tableKey = set.tableKey ?? "";
   if (set.ambiguous.length > 0) {
-    return { table: null, ambiguous: set.ambiguous, gaps: [] };
+    return { built: null, ambiguous: set.ambiguous, gaps: [] };
   }
   const anchor = resultValueOutput(set);
   if (!anchor) {
     return {
-      table: null,
+      built: null,
       ambiguous: [],
       gaps: [{ gap: "result_role_undeclared", role: "result_value", tableKey }],
     };
@@ -255,71 +259,55 @@ function buildResultTable(
   const uncertaintyValues = values(outputs.expanded_uncertainty);
 
   const gaps: RowGaps = [];
-  const probabilityStated = coverage.kind !== "factor";
-  const declaredFactor = recordedDeclaredCoverageFactor(job.results);
-  const factorOutput = outputs.coverage_factor;
-  const dofOutput = outputs.effective_degrees_of_freedom;
-  if (!factorOutput && (probabilityStated || declaredFactor === null)) {
-    gaps.push({
-      gap: "result_role_undeclared",
-      role: "coverage_factor",
-      tableKey,
-    });
-  }
-  if (probabilityStated && !dofOutput) {
-    gaps.push({
-      gap: "result_role_undeclared",
-      role: "effective_degrees_of_freedom",
-      tableKey,
-    });
-  }
-  const coverageValues = factorOutput ? values(factorOutput) : [];
-  const dofValues = dofOutput ? values(dofOutput) : [];
-
   const rowCount = anchorValues.length;
-  if (rowCount === 0) return { table: null, ambiguous: [], gaps };
+  if (rowCount === 0) return { built: null, ambiguous: [], gaps };
+
+  const stated = (job.statedCoverage?.tables ?? []).find((table) =>
+    sameResultSet(table, set),
+  );
+  if (!stated || stated.rows.length !== rowCount) {
+    return { built: null, ambiguous: [], gaps: [{ gap: "coverage_unchecked" }] };
+  }
 
   const unit = anchor.unit ?? null;
   const grids = Array.from({ length: rowCount }, (_, index) =>
     reportGrid(uncertaintyValues[index]),
   );
-  const points = resolvePointLabels(job, tableKey, unit, grids, m);
-
-  const uncomputed = (
-    role: CertificateRequiredRole,
-    row: number,
-    present: boolean,
-  ) => {
-    if (!present) {
-      gaps.push({ gap: "result_role_uncomputed", role, tableKey, row });
-    }
-  };
+  const points = resolvePointLabels(job, tableKey, grids, m);
 
   const rows: CertificateResultRow[] = [];
+  const coverageRows: CoverageRowFacts[] = [];
   for (let index = 0; index < rowCount; index += 1) {
     const grid = grids[index] ?? null;
     const rounded = roundMeasurementForReport(
       anchorValues[index],
       uncertaintyValues[index],
     );
-    const coverageFactor = factorOutput
-      ? formatCoverageFactor(coverageValues[index])
-      : formatCoverageFactor(declaredFactor);
-    const effectiveDegreesOfFreedom = dofOutput
-      ? formatEffectiveDegreesOfFreedom(dofValues[index])
+    if (rounded === null) {
+      gaps.push({
+        gap: "result_role_uncomputed",
+        role: "result_value",
+        tableKey,
+        row: index,
+      });
+    }
+    if (!rounded?.uncertainty) {
+      gaps.push({
+        gap: "result_role_uncomputed",
+        role: "expanded_uncertainty",
+        tableKey,
+        row: index,
+      });
+    }
+    const statedRow = stated.rows[index];
+    const coverageFactor = statedRow
+      ? localizeDecimalText(statedRow.coverageFactor)
       : null;
-    uncomputed("result_value", index, rounded !== null);
-    uncomputed("expanded_uncertainty", index, Boolean(rounded?.uncertainty));
-    if (factorOutput || declaredFactor !== null) {
-      uncomputed("coverage_factor", index, coverageFactor !== null);
-    }
-    if (dofOutput) {
-      uncomputed(
-        "effective_degrees_of_freedom",
-        index,
-        effectiveDegreesOfFreedom !== null,
-      );
-    }
+    const effectiveDegreesOfFreedom =
+      statedRow?.effectiveDegreesOfFreedom != null
+        ? formatStatedDegreesOfFreedom(statedRow.effectiveDegreesOfFreedom)
+        : null;
+    coverageRows.push({ coverageFactor, effectiveDegreesOfFreedom });
 
     rows.push({
       point: points[index] ?? numbered(m.pointFallback, index),
@@ -337,10 +325,14 @@ function buildResultTable(
   }
 
   return {
-    table: {
-      title: resultsTableTitle(set.phase, m),
-      unit,
-      rows,
+    built: {
+      table: {
+        title: resultsTableTitle(job, set, named, m),
+        unit,
+        rows,
+      },
+      coverageRows,
+      coverage: tableCoverage(job, set, rowCount),
     },
     ambiguous: [],
     gaps,
@@ -352,27 +344,79 @@ function outsideRowKey(tableKey: string, rowIndex: number): string {
 }
 
 function buildResultTables(
-  job: CertificateJobData,
-  tableKey: string,
+  job: CertificateResultsSource,
   m: CertificateMessages,
-  coverage: CertificateCoverage,
   outsideRows: ReadonlySet<string> = new Set(),
-): { tables: CertificateResultTable[]; ambiguous: string[]; gaps: RowGaps } {
-  const order = (phase: Phase | null) =>
-    phase === "before" ? 0 : phase === "after" ? 1 : 2;
-  const sets = certificateSets(job)
-    .filter((set) => set.tableKey === tableKey)
-    .sort((a, b) => order(a.phase) - order(b.phase));
-  const tables: CertificateResultTable[] = [];
+): { built: BuiltResultTable[]; ambiguous: string[]; gaps: RowGaps } {
+  const sets = certificateResultSets(job);
+  const named = new Set(sets.map((set) => set.tableKey)).size > 1;
+  const built: BuiltResultTable[] = [];
   const ambiguous: string[] = [];
   const gaps: RowGaps = [];
   for (const set of sets) {
-    const built = buildResultTable(job, set, m, outsideRows, coverage);
-    if (built.table) tables.push(built.table);
-    ambiguous.push(...built.ambiguous);
-    gaps.push(...built.gaps);
+    const result = buildResultTable(job, set, named, m, outsideRows);
+    if (result.built) built.push(result.built);
+    ambiguous.push(...result.ambiguous);
+    gaps.push(...result.gaps);
   }
-  return { tables, ambiguous, gaps };
+  const unique = new Map(gaps.map((gap) => [JSON.stringify(gap), gap]));
+  return { built, ambiguous, gaps: [...unique.values()] };
+}
+
+function coverageStatements(
+  built: readonly BuiltResultTable[],
+  m: CertificateMessages,
+  titles: readonly string[],
+): string[] {
+  const sentences = built.map((entry) =>
+    buildCoverageStatement({
+      rows: entry.coverageRows,
+      coverage: entry.coverage,
+      messages: m,
+    }),
+  );
+  if (new Set(sentences).size <= 1) return sentences.slice(0, 1);
+  return sentences.map((sentence, index) =>
+    fillMessage(m.coverageStatementForTable, {
+      table: titles[index] ?? "",
+      statement: sentence,
+    }),
+  );
+}
+
+const APPROVAL_GAPS: ReadonlySet<CertificateLayoutGap["gap"]> = new Set([
+  "missing_approval_date",
+  "missing_approver",
+  "invalid_dates",
+]);
+
+export function certificateResultGaps(
+  source: CertificateResultsSource,
+  coverageFactorOf: CoverageFactorOf,
+): CertificateLayoutGap[] {
+  const checked = withStatedCoverage(source, coverageFactorOf);
+  if (!checked.ok) return checked.gaps;
+  const job = checked.job;
+  return withFormatLocale(
+    CERTIFICATE_FORMAT_LOCALES[DEFAULT_CERTIFICATE_LANGUAGE],
+    () => {
+      const gaps: CertificateLayoutGap[] = [];
+      if (certificateResultSets(job).length === 0) {
+        return [{ gap: "no_results_table" }];
+      }
+      const coverage = certificateCoverage(job.results);
+      if (!coverage.ok) gaps.push({ gap: coverage.code });
+      const built = buildResultTables(
+        job,
+        certificateMessages(DEFAULT_CERTIFICATE_LANGUAGE),
+      );
+      if (built.ambiguous.length > 0) {
+        gaps.push({ gap: "ambiguous_formulas", columns: built.ambiguous });
+      }
+      gaps.push(...built.gaps);
+      return gaps.filter((gap) => !APPROVAL_GAPS.has(gap.gap));
+    },
+  );
 }
 
 function certificateTimeZone(job: CertificateJobData): string {
@@ -572,6 +616,36 @@ function buildProvenance(
   };
 }
 
+export function buildCheckedCertificateLayoutData(
+  job: CertificateJobData,
+  coverageFactorOf: CoverageFactorOf,
+  options: BuildLayoutDataOptions = {},
+): LayoutDataResult {
+  const checked = withStatedCoverage(job, coverageFactorOf);
+  if (!checked.ok) return { ok: false, reasons: checked.gaps };
+  return buildCertificateLayoutData(checked.job, options);
+}
+
+export function frozenLayoutOptions(
+  input: CertificateInput,
+  firstIssuance: boolean,
+): BuildLayoutDataOptions {
+  const version = input.layout.version;
+  return {
+    contentRules: certificateContentRulesFor(version),
+    accreditationRules: certificateAccreditationRulesFor(version),
+    firstIssuance,
+    typography: certificateTypographyFor(version),
+    textRevision: certificateTextRevisionFor(version),
+    markRules: certificateMarkRulesFor(version),
+    ...(input.paper ? { paper: input.paper } : {}),
+    language: input.language ?? DEFAULT_CERTIFICATE_LANGUAGE,
+    accredited: input.seal.accredited,
+    seal: input.seal,
+    verificationUrl: input.verificationUrl,
+  };
+}
+
 export function buildCertificateLayoutData(
   job: CertificateJobData,
   options: BuildLayoutDataOptions = {},
@@ -592,8 +666,8 @@ function buildLayoutDataIn(
   const reasons: CertificateLayoutGap[] = [];
   const formulas = job.methodSnapshot?.formulas ?? [];
 
-  const tableKey = resolveResultsTableKey(job);
-  if (!tableKey) {
+  const hasResultSets = certificateResultSets(job).length > 0;
+  if (!hasResultSets) {
     reasons.push({ gap: "no_results_table" });
   }
 
@@ -604,28 +678,23 @@ function buildLayoutDataIn(
 
   const accreditation = scopeAccreditationLayout(job, options, language, m);
   const built =
-    tableKey && coverage.ok
-      ? buildResultTables(
-          job,
-          tableKey,
-          m,
-          coverage.coverage,
-          accreditation.outsideRows,
-        )
-      : { tables: [], ambiguous: [], gaps: [] };
-  const tables = built.tables;
+    hasResultSets && coverage.ok
+      ? buildResultTables(job, m, accreditation.outsideRows)
+      : { built: [], ambiguous: [], gaps: [] };
+  const tables = built.built.map((entry) => entry.table);
   if (built.ambiguous.length > 0) {
     reasons.push({ gap: "ambiguous_formulas", columns: built.ambiguous });
   }
   reasons.push(...built.gaps);
   if (
-    tableKey &&
+    hasResultSets &&
     coverage.ok &&
     tables.length === 0 &&
     built.ambiguous.length === 0 &&
     built.gaps.length === 0
   ) {
-    reasons.push({ gap: "no_result_points", tableKey });
+    const [first] = certificateResultSets(job);
+    reasons.push({ gap: "no_result_points", tableKey: first?.tableKey ?? "" });
   }
 
   if (!job.approvedAt) {
@@ -635,9 +704,13 @@ function buildLayoutDataIn(
     reasons.push({ gap: "missing_approver" });
   }
 
-  const coverageRows = tables.flatMap((table) => table.rows);
-
   if (reasons.length > 0 || !coverage.ok) return { ok: false, reasons };
+
+  const statements = coverageStatements(
+    built.built,
+    m,
+    tables.map((table) => table.title),
+  );
 
   const performedAtText =
     formatInstant(job.performedAt, "date", {
@@ -811,11 +884,8 @@ function buildLayoutDataIn(
     ...accreditation.data,
     ...(marks.block ? { accreditationBlock: marks.block } : {}),
     resultTables: tables,
-    uncertaintyStatement: buildCoverageStatement({
-      rows: coverageRows,
-      coverage: coverage.coverage,
-      messages: m,
-    }),
+    uncertaintyStatement: statements.join(" "),
+    ...(statements.length > 1 ? { uncertaintyStatements: statements } : {}),
 
     standards: buildStandards(job),
     traceabilityStatementText: verified
@@ -851,23 +921,20 @@ function buildLayoutDataIn(
   if (repeatability) data.repeatability = repeatability;
 
   const secondLanguage = certificateLanguageParts(language).secondary;
-  if (m2 && secondLanguage && tableKey) {
+  if (m2 && secondLanguage) {
     const inSecond = <T>(
       render: () => T extends PromiseLike<unknown> ? never : T,
     ): T =>
       withFormatLocale(CERTIFICATE_FORMAT_LOCALES[secondLanguage], render);
+    const secondTables = buildResultTables(job, m2).built;
+    const secondTitles = secondTables.map((entry) => entry.table.title);
+    const secondStatements = coverageStatements(secondTables, m2, secondTitles);
     data.secondary = {
-      resultTableTitles: buildResultTables(
-        job,
-        tableKey,
-        m2,
-        coverage.coverage,
-      ).tables.map((table) => table.title),
-      uncertaintyStatement: buildCoverageStatement({
-        rows: coverageRows,
-        coverage: coverage.coverage,
-        messages: m2,
-      }),
+      resultTableTitles: secondTitles,
+      uncertaintyStatement: secondStatements.join(" "),
+      ...(secondStatements.length > 1
+        ? { uncertaintyStatements: secondStatements }
+        : {}),
       traceabilityStatementText: inSecond(() =>
         buildVerifiedTraceabilityStatement(job, m2),
       ),
@@ -1151,11 +1218,15 @@ function resolveBlockTableKey(
   formulas: MethodFormula[],
   markerColumn: string,
 ): string | null {
-  const resultsTable = resolveResultsTableKey(job);
+  const resultTables = new Set(
+    certificateResultSets(job).map((set) => set.tableKey),
+  );
   const candidates = new Set(
     formulas
       .map(tableKeyOf)
-      .filter((key): key is string => key !== null && key !== resultsTable),
+      .filter(
+        (key): key is string => key !== null && !resultTables.has(key),
+      ),
   );
 
   for (const key of candidates) {

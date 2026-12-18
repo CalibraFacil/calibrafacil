@@ -711,6 +711,7 @@ export const MethodInputFieldSchema = z
     allowOverride: z.boolean().optional().default(false),
     phaseBlockKey: z.string().optional(),
     phaseBlockLabel: z.string().optional(),
+    pointColumn: z.string().min(1).optional(),
     eccentricityIndicator: EccentricityIndicatorConfigSchema.optional(),
     weighingRangeResolver: WeighingRangeResolverConfigSchema.optional(),
   })
@@ -758,6 +759,17 @@ export const MethodInputFieldSchema = z
     ),
     path: ["type"],
   })
+  .refine(
+    (data) =>
+      data.pointColumn === undefined ||
+      (data.columns ?? []).some((column) => column.key === data.pointColumn),
+    {
+      message: uiText(
+        "A coluna que identifica o ponto precisa ser uma coluna da tabela",
+      ),
+      path: ["pointColumn"],
+    },
+  )
   .refine((data) => data.source !== "asset_spec" || !data.columns, {
     message: uiText(
       "Campos de especificação do instrumento não aceitam colunas",

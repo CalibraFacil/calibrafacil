@@ -89,6 +89,7 @@ const tachometerColumns = [
 const dataFields = [
   {
     key: "pontos_rotacao",
+    pointColumn: "valor_referencia",
     label: "Pontos de calibração de rotação",
     type: "table",
     required: true,
@@ -194,7 +195,7 @@ const formulas = [
     outputKey: "fator_k",
     label: "Fator de abrangência (k)",
     expression:
-      "if_zero(var_repetibilidade, 2, student_t_inverse_2t(1 - coverage_probability, veff))",
+      "if_zero(var_repetibilidade, normal_coverage_factor, student_t_inverse_2t(1 - coverage_probability, veff))",
     scope: ROW_SCOPE,
     reporting: {
       includeInCertificate: true,
@@ -433,8 +434,9 @@ const governance: MetrologyGovernance = {
   ],
   workedExample: {
     scenarioKey: "ponto_1500rpm",
-    provenance: "engine_characterization",
-    source: "Motor de cálculo 1.0 (decimal exato)",
+    provenance: "independent_reference",
+    source:
+      "Recalculado de forma independente: packages/method-templates/reference/independent-reference.py (frações exatas e mpmath, sem código do produto) a partir das fórmulas e das entradas do exemplo; o teste confere cada número declarado com ele",
     expected: {
       erro: "2",
       u_combinada: "0.816496580927726",
@@ -448,7 +450,7 @@ const governance: MetrologyGovernance = {
 
 export const frequencyIndicationTemplate = defineTemplate({
   key: "frequency-indication",
-  templateVersion: 3,
+  templateVersion: 4,
   discipline: "frequency",
   defaultAccreditedScope: false,
   citations: ["EA-4/02 M:2022"],

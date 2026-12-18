@@ -88,6 +88,7 @@ const forceColumns = [
 const dataFields = [
   {
     key: "pontos_forca",
+    pointColumn: "valor_referencia",
     label: "Pontos de calibração de força",
     type: "table",
     required: true,
@@ -193,7 +194,7 @@ const formulas = [
     outputKey: "fator_k",
     label: "Fator de abrangência (k)",
     expression:
-      "if_zero(var_repetibilidade, 2, student_t_inverse_2t(1 - coverage_probability, veff))",
+      "if_zero(var_repetibilidade, normal_coverage_factor, student_t_inverse_2t(1 - coverage_probability, veff))",
     scope: ROW_SCOPE,
     reporting: {
       includeInCertificate: true,
@@ -465,8 +466,9 @@ const governance: MetrologyGovernance = {
   ],
   workedExample: {
     scenarioKey: "ponto_1kN",
-    provenance: "engine_characterization",
-    source: "Motor de cálculo 1.0 (decimal exato)",
+    provenance: "independent_reference",
+    source:
+      "Recalculado de forma independente: packages/method-templates/reference/independent-reference.py (frações exatas e mpmath, sem código do produto) a partir das fórmulas e das entradas do exemplo; o teste confere cada número declarado com ele",
     expected: {
       erro: "0.2",
       u_combinada: "0.2598076211353316",
@@ -479,7 +481,7 @@ const governance: MetrologyGovernance = {
 
 export const forceIndicationTemplate = defineTemplate({
   key: "force-indication",
-  templateVersion: 3,
+  templateVersion: 4,
   discipline: "force",
   defaultAccreditedScope: false,
   citations: ["EURAMET cg-04 v3.0", "EA-4/02 M:2022"],

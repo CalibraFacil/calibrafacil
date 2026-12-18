@@ -107,6 +107,7 @@ export const ptBR = {
     "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k = {k}.",
   coverageFactorPerPoint:
     "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k, indicado para cada ponto na tabela de resultados.",
+  coverageStatementForTable: "{table}: {statement}",
 
   sectionMethodDeviations: "Desvios em relação ao método",
   sectionConformity: "Declaração de conformidade",

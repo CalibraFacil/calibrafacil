@@ -6,6 +6,7 @@ import {
   toExactDecimal,
   type ExactDecimal,
 } from "./decimal";
+import { isRecord } from "./record";
 import { uiText, uiTextRecord } from "./ui-text.js";
 export const DECISION_RULE_KINDS = [
   "simple_acceptance",
@@ -66,4 +67,57 @@ export function decidePoint(
 
 export function isNonConformingDecision(decision: PointDecision): boolean {
   return decision === "fail" || decision === "conditional_fail";
+}
+
+export type PointsConformity = "CONFORMING" | "NON_CONFORMING" | "UNKNOWN";
+
+export type PointsDecision = {
+  conformity: PointsConformity;
+  decisions: PointDecision[];
+  pointsTotal: number;
+  pointsWithin: number;
+};
+
+function isWithin(decision: PointDecision): boolean {
+  return decision === "pass" || decision === "conditional_pass";
+}
+
+export function decidePoints(
+  kind: DecisionRuleKind,
+  margins: ReadonlyArray<unknown>,
+  expandedUncertainties: ReadonlyArray<unknown>,
+): PointsDecision {
+  const uncertaintyAt = (index: number) =>
+    expandedUncertainties.length === margins.length
+      ? (expandedUncertainties[index] ?? null)
+      : null;
+  const decisions = margins.map((margin, index) =>
+    decidePoint(kind, margin, uncertaintyAt(index)),
+  );
+  const pointsTotal = decisions.length;
+  const conformity: PointsConformity =
+    pointsTotal === 0
+      ? "UNKNOWN"
+      : decisions.some(isNonConformingDecision)
+        ? "NON_CONFORMING"
+        : decisions.some((decision) => decision === "undetermined")
+          ? "UNKNOWN"
+          : "CONFORMING";
+  return {
+    conformity,
+    decisions,
+    pointsTotal,
+    pointsWithin: decisions.filter(isWithin).length,
+  };
+}
+
+export function decisionRuleKindOf(
+  methodSnapshot: unknown,
+): DecisionRuleKind | null {
+  if (!isRecord(methodSnapshot)) return null;
+  const content = methodSnapshot.certificateContent;
+  if (!isRecord(content)) return null;
+  return isDecisionRuleKind(content.decisionRuleKind)
+    ? content.decisionRuleKind
+    : null;
 }

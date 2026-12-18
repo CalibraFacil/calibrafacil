@@ -1,0 +1,202 @@
+import {
+  canonicalTextOf,
+  roundsToWrittenFigure,
+} from "@calibra-facil/shared/decimal";
+import { isRecord } from "@calibra-facil/shared/record";
+import { describe, expect, it } from "vitest";
+
+import stored from "./independent-reference.json";
+import { listTemplates } from "./registry";
+import type { TemplateModule } from "./types";
+
+type Reference = Readonly<
+  Record<
+    string,
+    Readonly<
+      Record<
+        string,
+        {
+          inputs: Record<string, unknown>;
+          figures: Readonly<Record<string, string>>;
+        }
+      >
+    >
+  >
+>;
+
+function readReference(): Reference {
+  const parsed: unknown = stored;
+  if (!isRecord(parsed) || !isRecord(parsed.templates)) {
+    throw new Error("the independent reference has no templates");
+  }
+  const templates: Record<string, Record<string, unknown>> = {};
+  for (const [key, scenarios] of Object.entries(parsed.templates)) {
+    if (!isRecord(scenarios)) throw new Error(`${key}: no scenarios`);
+    templates[key] = scenarios;
+  }
+  const reference: Record<
+    string,
+    Record<
+      string,
+      { inputs: Record<string, unknown>; figures: Record<string, string> }
+    >
+  > = {};
+  for (const [key, scenarios] of Object.entries(templates)) {
+    reference[key] = {};
+    for (const [scenario, entry] of Object.entries(scenarios)) {
+      if (!isRecord(entry) || !isRecord(entry.inputs)) {
+        throw new Error(`${key}.${scenario}: unreadable`);
+      }
+      const figures: Record<string, string> = {};
+      for (const [name, value] of Object.entries(
+        isRecord(entry.figures) ? entry.figures : {},
+      )) {
+        if (typeof value !== "string") throw new Error(`${name}: not text`);
+        figures[name] = value;
+      }
+      const target = reference[key];
+      if (target) target[scenario] = { inputs: entry.inputs, figures };
+    }
+  }
+  return reference;
+}
+
+const REFERENCE = readReference();
+
+type Stated = { name: string; written: string; where: string };
+
+function writtenOf(value: unknown): string | null {
+  if (typeof value === "number") return String(value);
+  return typeof value === "string" ? value : null;
+}
+
+function statedFigures(template: TemplateModule, scenarioKey: string) {
+  const stated: Stated[] = [];
+  const scenario = template.previewScenarios.find(
+    (item) => item.key === scenarioKey,
+  );
+  for (const [name, values] of Object.entries(
+    scenario?.expected?.formulas ?? {},
+  )) {
+    for (const value of Array.isArray(values) ? values : [values]) {
+      const written = writtenOf(value);
+      if (written !== null) stated.push({ name, written, where: "preview" });
+    }
+  }
+  for (const [model, fields] of Object.entries(
+    scenario?.expected?.measurementModels ?? {},
+  )) {
+    for (const [field, values] of Object.entries(fields)) {
+      for (const value of Array.isArray(values) ? values : [values]) {
+        const written = writtenOf(value);
+        if (written !== null) {
+          stated.push({ name: `${model}.${field}`, written, where: "preview" });
+        }
+      }
+    }
+  }
+  const worked = template.governance?.workedExample;
+  if (worked?.scenarioKey === scenarioKey) {
+    for (const [name, written] of Object.entries(worked.expected)) {
+      stated.push({ name, written, where: "worked example" });
+    }
+  }
+  return stated;
+}
+
+function sameInputs(left: unknown, right: unknown): boolean {
+  if (Array.isArray(left) && Array.isArray(right)) {
+    return (
+      left.length === right.length &&
+      left.every((item, index) => sameInputs(item, right[index]))
+    );
+  }
+  if (isRecord(left) && isRecord(right)) {
+    const keys = new Set([...Object.keys(left), ...Object.keys(right)]);
+    return [...keys].every((key) => sameInputs(left[key], right[key]));
+  }
+  return canonicalTextOf(left) === canonicalTextOf(right);
+}
+
+function agrees(reference: string, written: string): boolean {
+  if (written === "Infinity" || reference === "Infinity") {
+    return written === reference;
+  }
+  return roundsToWrittenFigure(reference, written);
+}
+
+describe("every number a template states agrees with the independent reference to the digits stated", () => {
+  const stating = listTemplates().filter((template) =>
+    template.previewScenarios.some(
+      (scenario) =>
+        scenario.expected !== undefined ||
+        template.governance?.workedExample?.scenarioKey === scenario.key,
+    ),
+  );
+
+  it("covers every template that states numbers", () => {
+    expect(stating.map((template) => template.key).sort()).toEqual(
+      Object.keys(REFERENCE).sort(),
+    );
+  });
+
+  for (const template of stating) {
+    for (const scenario of template.previewScenarios) {
+      const stated = statedFigures(template, scenario.key);
+      if (stated.length === 0) continue;
+      it(`${template.key} / ${scenario.key}`, () => {
+        const reference = REFERENCE[template.key]?.[scenario.key];
+        expect(reference).toBeDefined();
+        if (!reference) return;
+        expect(sameInputs(reference.inputs, scenario.inputs)).toBe(true);
+        for (const figure of stated) {
+          const value = reference.figures[figure.name];
+          expect(
+            value !== undefined && agrees(value, figure.written),
+            `${figure.where} ${figure.name} = ${figure.written}; the reference computes ${value}`,
+          ).toBe(true);
+        }
+      });
+    }
+  }
+});
+
+describe("the worked examples say what their evidence is", () => {
+  for (const template of listTemplates()) {
+    const worked = template.governance?.workedExample;
+    if (!worked) continue;
+    it(template.key, () => {
+      expect(REFERENCE[template.key]?.[worked.scenarioKey]).toBeDefined();
+      expect(worked.source).toContain("independent-reference.py");
+    });
+  }
+});
+
+describe("the weighing example reproduces the digits EURAMET cg-18 v4.0 prints in Appendix H1/A, option 1, for 99,9999 g", () => {
+  const printed: Readonly<Record<string, string>> = {
+    erro: "0.0007",
+    u_repetibilidade: "0.000114",
+    u_res_zero: "0.000029",
+    u_excentricidade: "0.000058",
+    u_referencia: "0.000025",
+    u_combinada: "0.000900",
+    veff: "15538",
+    fator_k: "2.00",
+    u_expandida: "0.00180",
+  };
+  const figures =
+    REFERENCE["weighing-instrument"]?.["ponto_100g_h1"]?.figures ?? {};
+  for (const [name, written] of Object.entries(printed)) {
+    it(`${name} = ${written}`, () => {
+      const value = figures[name];
+      expect(value).toBeDefined();
+      if (value === undefined) return;
+      const truncated = name === "veff";
+      expect(
+        truncated
+          ? value.split(".")[0] === written
+          : roundsToWrittenFigure(value, written),
+      ).toBe(true);
+    });
+  }
+});

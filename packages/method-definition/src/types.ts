@@ -327,6 +327,8 @@ export const COVERAGE_PROBABILITY_NAME = "coverage_probability";
 
 export const COVERAGE_FACTOR_NAME = "coverage_factor";
 
+export const NORMAL_COVERAGE_FACTOR_NAME = "normal_coverage_factor";
+
 export type MethodDraft = {
   id: string;
   version: number;
