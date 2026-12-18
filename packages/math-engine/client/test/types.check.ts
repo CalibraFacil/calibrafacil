@@ -1,9 +1,10 @@
 // Type-level tests: requests the protocol refuses by construction do not
 // compile, and an exhaustive switch over the codes is checked by the compiler.
-// Nothing here runs; `pnpm --filter @calibra-facil/math-engine check-types`
+// Nothing here is called; `pnpm --filter @calibra-facil/math-engine check-types`
 // (tsrs, client/tsconfig.json) checks it: each `@ts-expect-error` must meet an
 // error, so a type that became too permissive fails the type check.
 
+import { loadMathEngine } from "../src/index.ts";
 import type {
   ClientErrorCode,
   DiagnosticCode,
@@ -18,6 +19,12 @@ import type {
   TypeBSource,
   UncertaintySource,
 } from "../src/index.ts";
+
+export function sourcesThatMustNotCompile(module: WebAssembly.Module): void {
+  // @ts-expect-error a compiled module has no bytes to verify: its digest must be stated
+  void loadMathEngine({ module });
+  void loadMathEngine({ module, sha256: "0".repeat(64) });
+}
 
 export function requestsThatMustNotCompile(engine: MathEngine): void {
   // @ts-expect-error two uncertainty kinds at once: a standard uncertainty with a half-width
@@ -94,7 +101,8 @@ export function requestsThatCompile(engine: MathEngine): void {
   const result = engine.evaluateModel(model, { monteCarlo: { ...run, coverageProbability: "0.95" }, secondOrder: false });
   const fixedRun: MonteCarloOption = { kind: "fixed", trials: 20_000, seed: "18446744073709551615", coverageProbability: 0.99 };
   const cap: string | undefined = engine.evaluateModel(model, { monteCarlo: fixedRun }).monteCarlo?.trialCap;
-  void cap;
+  const verified: boolean = result.build.moduleVerified;
+  void [cap, verified];
   const share: string | null = result.budget[0]?.share ?? null;
   const [first, second] = engine.batch([
     { op: "formula.evaluate", input: { formula: "1", values: {} } },

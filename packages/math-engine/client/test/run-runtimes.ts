@@ -16,7 +16,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const tests = ["decimal", "engine", "hostile", "protocol-doc", "sha256", "worker"].map((name) => `${name}.test.ts`);
+const tests = ["decimal", "engine", "hostile", "protocol-doc", "security", "sha256", "worker"].map((name) => `${name}.test.ts`);
 const skip = new Set(process.argv.flatMap((argument, index) => (argument === "--skip" ? [process.argv[index + 1] ?? ""] : [])));
 const oracle = !process.argv.includes("--no-oracle");
 

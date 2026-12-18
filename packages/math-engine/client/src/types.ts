@@ -224,8 +224,12 @@ export interface Provenance {
   readonly inputFingerprint: string;
   /** SHA-256 of the input fingerprint, the numbers of the result and the diagnostics (PROTOCOL 8.2). */
   readonly resultFingerprint: string;
-  /** The build that ran: the engine's version from the response, and the SHA-256 of the module the client loaded (SPEC 9). */
-  readonly build: { readonly engineVersion: string; readonly moduleSha256: string };
+  /**
+   * The build that ran (SPEC 9): the engine's version from the response; the SHA-256 of the module the client loaded;
+   * and whether this process computed that digest from the bytes it compiled (`true`) or the caller stated it with a
+   * compiled module (`false`). A record of a calculation should keep all three: it claims no more than was checked.
+   */
+  readonly build: { readonly engineVersion: string; readonly moduleSha256: string; readonly moduleVerified: boolean };
 }
 
 export interface InfoResult {

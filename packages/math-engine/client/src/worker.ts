@@ -11,6 +11,7 @@
 //   const engine = await createMathEngineWorker(await loadMathEngine(), new MathEngineWorker());
 
 import { MathEngineTrapError } from "./errors.ts";
+import { ownMember } from "./own.ts";
 import { runProgram } from "./wasi.ts";
 
 /** What the calling side sends. */
@@ -33,14 +34,14 @@ function isRun(data: unknown): data is { type: "run"; id: number; input: Uint8Ar
   return (
     typeof data === "object" &&
     data !== null &&
-    Reflect.get(data, "type") === "run" &&
-    typeof Reflect.get(data, "id") === "number" &&
-    Reflect.get(data, "input") instanceof Uint8Array
+    ownMember(data, "type") === "run" &&
+    typeof ownMember(data, "id") === "number" &&
+    ownMember(data, "input") instanceof Uint8Array
   );
 }
 
 function isModuleMessage(data: unknown): data is { type: "module"; module: WebAssembly.Module } {
-  return typeof data === "object" && data !== null && Reflect.get(data, "type") === "module" && Reflect.get(data, "module") instanceof WebAssembly.Module;
+  return typeof data === "object" && data !== null && ownMember(data, "type") === "module" && ownMember(data, "module") instanceof WebAssembly.Module;
 }
 
 /** Serves the runs of `scope`'s messages. */
