@@ -1,7 +1,11 @@
 // Sends every request of the conformance corpus through the WebAssembly module
 // and prints, as one line of JSON, what the runtime made of them: the SHA-256 of
 // the concatenated responses (each followed by a newline, which is exactly what
-// the native CLI writes), one digest per corpus file, the speed and the memory.
+// the native module program writes), one digest per corpus file, and the speed
+// two ways: one request per `call` (a fresh instance each) and each corpus file
+// as one `callMany` (one instance for the file). Both ways must give the same
+// responses, byte for byte, or the run fails. It also measures what one
+// instantiation costs.
 //
 // The same file runs under Node (`node cross-runtime.ts`), Bun and Deno:
 //
@@ -40,18 +44,24 @@ function runtimeName(): { name: string; version: string } {
 
 const args = process.argv.slice(2);
 let wasmPath = join(here, "calibra_math_engine.wasm");
+let explicitWasm = false;
 let responsesOut: string | undefined;
 const extraDirectories: string[] = [];
 for (let index = 0; index < args.length; index += 1) {
   const argument = args[index] ?? "";
-  if (argument === "--wasm") wasmPath = resolve(args[++index] ?? "");
+  if (argument === "--wasm") {
+    wasmPath = resolve(args[++index] ?? "");
+    explicitWasm = true;
+  }
   else if (argument === "--responses-out") responsesOut = resolve(args[++index] ?? "");
   else if (argument.startsWith("--")) throw new Error(`unknown option ${argument}`);
   else extraDirectories.push(resolve(argument));
 }
 
 const wasmBytes = readFileSync(wasmPath);
-const engine = instantiate(new Uint8Array(wasmBytes.buffer, wasmBytes.byteOffset, wasmBytes.byteLength));
+const bytesOfModule = new Uint8Array(wasmBytes.buffer, wasmBytes.byteOffset, wasmBytes.byteLength);
+const engine = instantiate(bytesOfModule, { verify: !explicitWasm });
+const compiled = new WebAssembly.Module(bytesOfModule);
 
 const roots = [vectorsRoot, ...extraDirectories];
 const inputs: Array<{ label: string; requests: string[] }> = [];
@@ -75,10 +85,11 @@ const emit = (text: string): void => {
 const total = createHash("sha256");
 const files: Record<string, string> = {};
 let cases = 0;
-let elapsed = 0;
+let callElapsed = 0;
+let manyElapsed = 0;
 for (const input of inputs) {
   const digest = createHash("sha256");
-  const started = performance.now();
+  let started = performance.now();
   const responses: string[] = [];
   for (const request of input.requests) {
     try {
@@ -88,7 +99,22 @@ for (const input of inputs) {
       process.exit(1);
     }
   }
-  elapsed += performance.now() - started;
+  callElapsed += performance.now() - started;
+
+  started = performance.now();
+  let batched: string[];
+  try {
+    batched = engine.callMany(input.requests);
+  } catch (error) {
+    console.error(`${input.label}: callMany failed: ${error instanceof Error ? `${error.name}: ${error.message}` : String(error)}`);
+    process.exit(1);
+  }
+  manyElapsed += performance.now() - started;
+  if (batched.length !== responses.length || batched.some((response, index) => response !== responses[index])) {
+    console.error(`${input.label}: callMany and call answered differently`);
+    process.exit(1);
+  }
+
   for (const response of responses) {
     const line = `${response}\n`;
     digest.update(line);
@@ -103,6 +129,28 @@ if (out !== undefined) {
   closeSync(out);
 }
 
+function median(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)] ?? 0;
+}
+
+const stubImports = { wasi_snapshot_preview1: { environ_get: () => 0, environ_sizes_get: () => 0, fd_read: () => 0, fd_write: () => 0, proc_exit: () => 0 } };
+const smallest = '{"op":"mean","args":[[1,2]]}';
+for (let warm = 0; warm < 300; warm += 1) {
+  engine.call(smallest);
+  void new WebAssembly.Instance(compiled, stubImports);
+}
+const instantiateMicros: number[] = [];
+const smallestMicros: number[] = [];
+for (let round = 0; round < 40; round += 1) {
+  let started = performance.now();
+  for (let index = 0; index < 100; index += 1) void new WebAssembly.Instance(compiled, stubImports);
+  instantiateMicros.push(((performance.now() - started) / 100) * 1000);
+  started = performance.now();
+  for (let index = 0; index < 100; index += 1) engine.call(smallest);
+  smallestMicros.push(((performance.now() - started) / 100) * 1000);
+}
+
 const runtime = runtimeName();
 console.log(
   JSON.stringify({
@@ -111,9 +159,11 @@ console.log(
     engine: engine.info(),
     wasmSha256: createHash("sha256").update(wasmBytes).digest("hex"),
     cases,
-    seconds: elapsed / 1000,
-    casesPerSecond: Math.round(cases / (elapsed / 1000)),
-    memoryBytes: engine.memoryBytes(),
+    seconds: callElapsed / 1000,
+    casesPerSecond: Math.round(cases / (callElapsed / 1000)),
+    manyCasesPerSecond: Math.round(cases / (manyElapsed / 1000)),
+    instantiateMicros: Math.round(median(instantiateMicros) * 10) / 10,
+    smallestCallMicros: Math.round(median(smallestMicros) * 10) / 10,
     total: total.digest("hex"),
     files,
   }),

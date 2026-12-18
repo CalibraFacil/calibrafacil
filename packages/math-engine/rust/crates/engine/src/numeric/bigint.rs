@@ -1,256 +1,110 @@
 //! The big integers of the engine: the JavaScript `BigInt` that
 //! `src/numeric/decimal.ts` computes with.
 //!
-//! This is the one module that names the big-integer crate (`dashu-int`).
-//! Everything else uses [`BigInt`] and its methods, so the crate can be
-//! swapped by editing this file alone. The differential test beside it checks
-//! every method against an independent implementation (`num-bigint`).
+//! Written here, in safe Rust on the standard library alone: the engine's
+//! exact arithmetic depends on no third-party code. Everything outside this
+//! module uses [`BigInt`] and its methods.
 //!
-//! # Why dashu
+//! # Layout
 //!
-//! Every exact value the engine builds is reduced by a gcd (`new
-//! DeterministicDecimal(n, d)`), so the gcd is the hot path. Measured on this
-//! machine (x86-64, release profile; wasm32 under Node 26.13.1), ns per
-//! operation on random operands of the given size (divrem: a 2n-bit dividend
-//! by an n-bit divisor), dashu-int 0.6.3 against num-bigint 0.4.8:
+//! - `limb`: the digit (`u64`, base 2^64) and the one function every limb
+//!   product goes through.
+//! - `natural`: magnitudes as normalised little-endian limb vectors:
+//!   comparison, addition, subtraction, multiplication (schoolbook, then
+//!   Karatsuba from 40 limbs), shifts, division (Knuth's algorithm D, with
+//!   Möller and Granlund's reciprocal for each quotient digit), powers by
+//!   squaring, the floor of the square root (Newton from above).
+//! - `recursive_division`: Burnikel and Ziegler's division, for a divisor
+//!   and a quotient of 40 limbs or more.
+//! - `gcd`: Lehmer's gcd on the top limb with Jebelean's condition (the hot
+//!   path: every exact value is reduced as it is built), and Stein's binary
+//!   gcd once both fit in two limbs.
+//! - `radix`: decimal text both ways, 19 digits per chunk, splitting around
+//!   `10^(19·2^k)` above 200 chunks (reading) or 30 limbs (writing).
+//! - `magnitude`: up to two limbs held in place, more on the heap: most
+//!   values are small, and those cost no allocation.
+//! - `integer`: [`BigInt`], a sign and a magnitude, with direct paths for
+//!   operands of at most two limbs.
 //!
-//! | op        | bits  | dashu  | num-bigint | ratio | dashu wasm | num-bigint wasm | ratio |
-//! | --------- | ----- | ------ | ---------- | ----- | ---------- | --------------- | ----- |
-//! | gcd       | 64    | 65     | 1 160      | 17.9  | 110        | 3 487           | 31.6  |
-//! | gcd       | 256   | 835    | 4 575      | 5.5   | 1 535      | 16 522          | 10.8  |
-//! | gcd       | 1024  | 4 587  | 37 735     | 8.2   | 10 415     | 104 544         | 10.0  |
-//! | gcd       | 4096  | 37 893 | 268 074    | 7.1   | 97 056     | 940 811         | 9.7   |
-//! | gcd       | 16384 | 371 531| 2 986 826  | 8.0   | 803 690    | 12 091 415      | 15.0  |
-//! | gcd       | 32768 | 1.08 ms| 10.8 ms    | 10.0  | 2.41 ms    | 46.9 ms         | 19.4  |
-//! | mul       | 1024  | 433    | 497        | 1.15  | 2 161      | 1 810           | 0.84  |
-//! | mul       | 16384 | 45 783 | 50 448     | 1.10  | 203 917    | 230 954         | 1.13  |
-//! | divrem    | 1024  | 957    | 935        | 0.98  | 2 533      | 2 697           | 1.06  |
-//! | divrem    | 16384 | 88 249 | 106 491    | 1.21  | 335 239    | 394 588         | 1.18  |
-//! | to_string | 1024  | 3 487  | 2 867      | 0.82  | 8 129      | 12 122          | 1.49  |
-//! | to_string | 16384 | 129 451| 146 165    | 1.13  | 419 011    | 465 538         | 1.11  |
-//! | parse     | 1024  | 719    | 1 178      | 1.64  | 1 503      | 2 287           | 1.52  |
-//! | parse     | 16384 | 63 643 | 60 772     | 0.95  | 247 662    | 178 889         | 0.72  |
+//! # Limb width
 //!
-//! The other operations are within a factor of two either way; the gcd is 5
-//! to 31 times faster. (The reference's own Euclid on V8 BigInts takes 44 ms
-//! for a 16384-bit gcd.) num-bigint is the more mature crate, but a gap of an
-//! order of magnitude on the one operation every construction pays decided
-//! it, with num-bigint kept as the oracle of the differential test.
+//! WebAssembly has 64-bit multiplication but no 64×64→128 product, so 32-bit
+//! limbs (whose products are native there) were measured against 64-bit
+//! ones. Natively 64-bit limbs are 2.5 to 4 times faster (gcd 16384 bits:
+//! 0.36 against 1.01 ms; mul 16384: 40 against 97 µs; divrem 16384: 79
+//! against 273 µs). In WebAssembly, once each 64-bit product is built from
+//! four native 32-bit ones instead of the compiler's `__multi3` call,
+//! 64-bit limbs are also ahead (gcd 16384: 1.21 against 1.67 ms; mul 4096:
+//! 11.7 against 15.2 µs; divrem 16384: 207 against 422 µs).
+//!
+//! # Speed
+//!
+//! ns per operation on random operands of the given size (divrem: a 2n-bit
+//! dividend by an n-bit divisor; print and parse: decimal text), the
+//! release profile (overflow checks on), x86-64 and wasm32-wasip1 under
+//! Node 26.13.1, against dashu-int 0.6.3 and num-bigint 0.4.8 built the same
+//! way (both use 32-bit words on wasm32). Measured on a loaded machine, the
+//! three interleaved: compare within a row.
+//!
+//! | op     | bits  | ours    | dashu   | num     | ours wasm | dashu wasm | num wasm |
+//! | ------ | ----- | ------- | ------- | ------- | --------- | ---------- | -------- |
+//! | gcd    | 64    | 91      | 68      | 1 189   | 104       | 85         | 2 050    |
+//! | gcd    | 256   | 1 079   | 977     | 4 620   | 2 651     | 3 492      | 9 221    |
+//! | gcd    | 1024  | 5 159   | 5 327   | 33 344  | 14 281    | 36 523     | 61 317   |
+//! | gcd    | 4096  | 56 830  | 36 277  | 143 857 | 115 397   | 496 620    | 593 529  |
+//! | gcd    | 16384 | 0.55 ms | 0.64 ms | 4.95 ms | 1.29 ms   | 4.81 ms    | 7.47 ms  |
+//! | gcd    | 32768 | 1.33 ms | 1.08 ms | 6.75 ms | 4.74 ms   | 15.1 ms    | 29.4 ms  |
+//! | mul    | 64    | 10      | 14      | 23      | 15        | 65         | 125      |
+//! | mul    | 1024  | 464     | 471     | 348     | 1 130     | 1 422      | 1 230    |
+//! | mul    | 4096  | 3 723   | 3 340   | 5 853   | 13 245    | 14 180     | 14 605   |
+//! | mul    | 16384 | 45 615  | 33 948  | 38 397  | 123 845   | 127 556    | 145 058  |
+//! | mul    | 32768 | 119 332 | 183 873 | 110 440 | 383 305   | 330 661    | 405 891  |
+//! | divrem | 1024  | 681     | 992     | 1 034   | 1 680     | 2 827      | 2 249    |
+//! | divrem | 16384 | 74 543  | 94 497  | 114 960 | 243 914   | 257 680    | 273 932  |
+//! | divrem | 32768 | 229 419 | 200 239 | 373 654 | 724 734   | 717 377    | 833 020  |
+//! | print  | 1024  | 2 003   | 3 873   | 4 726   | 6 141     | 8 292      | 12 329   |
+//! | print  | 32768 | 418 225 | 670 811 | 446 133 | 804 303   | 867 923    | 936 431  |
+//! | parse  | 1024  | 1 288   | 2 297   | 1 529   | 2 095     | 2 071      | 2 624    |
+//! | parse  | 32768 | 212 145 | 146 616 | 149 856 | 531 729   | 572 261    | 509 542  |
+//!
+//! End to end, the conformance corpus through the CLI and its heavy exact
+//! cases (`generated/budget`) take the same time as with dashu, within the
+//! noise of the measurement.
 //!
 //! # Panics
 //!
-//! dashu panics on a division by zero, a negative square root and a shift or
-//! power too large to allocate. [`BigInt::div_rem`] and [`BigInt::sqrt_floor`]
-//! refuse the first two (they return `None`); the sizes passed to
-//! [`BigInt::shl`] and [`BigInt::pow`] are bounded by their callers.
+//! None, on any input. No limb is indexed and no integer operator can
+//! overflow: positions go through slice patterns, `get` and iterators,
+//! carries through `carrying_*`/`borrowing_*`/`overflowing_*`, counts
+//! through `saturating_*`, and a `wrapping_*` only where the invariant
+//! written beside it keeps the exact value in range. Division by zero and
+//! the square root of a negative value are refused with `None`. No
+//! recursion is unbounded: Karatsuba's, the recursive division's and the
+//! decimal conversions' halve the length at each level. The sizes passed to
+//! [`BigInt::shl`] and [`BigInt::pow`] are bounded by their callers: the
+//! result is allocated.
+//!
+//! # Tests
+//!
+//! `differential` checks every method against dashu-int and num-bigint
+//! (dev-dependencies) on shapes built to break big-integer code, and
+//! `properties` checks the algebra without an oracle. The full runs:
+//!
+//! ```text
+//! cargo test --release -p calibra-math-engine --lib numeric::bigint -- --ignored
+//! ```
 
-#![allow(
-    clippy::arithmetic_side_effects,
-    reason = "big-integer arithmetic cannot overflow; division by zero and negative roots are refused before dashu is called"
-)]
-
-use std::cmp::Ordering;
-
-use dashu_int::ops::{BitTest, DivRem, Gcd, SquareRoot, UnsignedAbs};
-use dashu_int::{IBig, Sign, UBig};
-
-/// An integer of any size: JavaScript's `BigInt`.
-#[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct BigInt(IBig);
-
-impl BigInt {
-    /// `0n`.
-    #[must_use]
-    pub fn zero() -> BigInt {
-        BigInt(IBig::ZERO)
-    }
-
-    /// `1n`.
-    #[must_use]
-    pub fn one() -> BigInt {
-        BigInt(IBig::ONE)
-    }
-
-    /// `BigInt(n)` of an integer.
-    #[must_use]
-    pub fn from_i64(n: i64) -> BigInt {
-        BigInt(IBig::from(n))
-    }
-
-    /// `BigInt(n)` of a non-negative integer.
-    #[must_use]
-    pub fn from_u64(n: u64) -> BigInt {
-        BigInt(IBig::from(n))
-    }
-
-    /// `BigInt(text)` for a text of the form `-?[0-9]+` (ASCII digits, an
-    /// optional minus sign, nothing else); `None` for any other text. `"-0"`
-    /// is zero and leading zeros are allowed, as in `BigInt("-007")`.
-    #[must_use]
-    pub fn parse_decimal(text: &str) -> Option<BigInt> {
-        let (negative, digits) = match text.strip_prefix('-') {
-            Some(rest) => (true, rest),
-            None => (false, text),
-        };
-        // dashu's reader also takes `+` and `_` separators: the grammar is
-        // checked here, so that only digits reach it.
-        if digits.is_empty() || !digits.bytes().all(|byte| byte.is_ascii_digit()) {
-            return None;
-        }
-        let magnitude = UBig::from_str_radix(digits, 10).ok()?;
-        let sign = if negative {
-            Sign::Negative
-        } else {
-            Sign::Positive
-        };
-        Some(BigInt(IBig::from_parts(sign, magnitude)))
-    }
-
-    /// `value.toString()`: decimal digits, a minus sign when negative.
-    #[must_use]
-    pub fn to_decimal_string(&self) -> String {
-        self.0.to_string()
-    }
-
-    /// `value === 0n`.
-    #[must_use]
-    pub fn is_zero(&self) -> bool {
-        self.0.is_zero()
-    }
-
-    /// `value === 1n`.
-    #[must_use]
-    pub fn is_one(&self) -> bool {
-        self.0.is_one()
-    }
-
-    /// `value < 0n`.
-    #[must_use]
-    pub fn is_negative(&self) -> bool {
-        self.0.sign() == Sign::Negative && !self.0.is_zero()
-    }
-
-    /// `value > 0n`.
-    #[must_use]
-    pub fn is_positive(&self) -> bool {
-        self.0.sign() == Sign::Positive && !self.0.is_zero()
-    }
-
-    /// `(value & 1n) === 1n` on the magnitude: whether `value` is odd.
-    #[must_use]
-    pub fn is_odd(&self) -> bool {
-        (&self.0).unsigned_abs().bit(0)
-    }
-
-    /// `value < 0n ? -value : value`.
-    #[must_use]
-    pub fn abs(&self) -> BigInt {
-        BigInt(IBig::from((&self.0).unsigned_abs()))
-    }
-
-    /// `-value`.
-    #[must_use]
-    pub fn negated(&self) -> BigInt {
-        BigInt(-&self.0)
-    }
-
-    /// `a + b`.
-    #[must_use]
-    pub fn add(&self, other: &BigInt) -> BigInt {
-        BigInt(&self.0 + &other.0)
-    }
-
-    /// `a - b`.
-    #[must_use]
-    pub fn sub(&self, other: &BigInt) -> BigInt {
-        BigInt(&self.0 - &other.0)
-    }
-
-    /// `a * b`.
-    #[must_use]
-    pub fn mul(&self, other: &BigInt) -> BigInt {
-        BigInt(&self.0 * &other.0)
-    }
-
-    /// `[a / b, a % b]`: the quotient truncated toward zero and the remainder
-    /// with the sign of the dividend. `None` when `b` is zero (where
-    /// JavaScript throws a `RangeError`).
-    #[must_use]
-    pub fn div_rem(&self, divisor: &BigInt) -> Option<(BigInt, BigInt)> {
-        if divisor.is_zero() {
-            return None;
-        }
-        let (quotient, remainder) = (&self.0).div_rem(&divisor.0);
-        Some((BigInt(quotient), BigInt(remainder)))
-    }
-
-    /// The greatest common divisor of the magnitudes, non-negative; zero only
-    /// when both are zero.
-    #[must_use]
-    pub fn gcd(&self, other: &BigInt) -> BigInt {
-        if self.is_zero() {
-            return other.abs();
-        }
-        if other.is_zero() {
-            return self.abs();
-        }
-        BigInt(IBig::from((&self.0).gcd(&other.0)))
-    }
-
-    /// `value ** BigInt(exponent)`. The caller bounds the exponent: the
-    /// result takes about `exponent` times the bits of `value`.
-    #[must_use]
-    pub fn pow(&self, exponent: usize) -> BigInt {
-        BigInt(self.0.pow(exponent))
-    }
-
-    /// `value << BigInt(bits)`. The caller bounds `bits`.
-    #[must_use]
-    pub fn shl(&self, bits: usize) -> BigInt {
-        BigInt(&self.0 << bits)
-    }
-
-    /// `value >> BigInt(bits)`, rounding toward negative infinity as
-    /// JavaScript does for a negative value.
-    #[must_use]
-    pub fn shr(&self, bits: usize) -> BigInt {
-        BigInt(&self.0 >> bits)
-    }
-
-    /// The number of bits of the magnitude (`bitLength` of `decimal.ts`): 0
-    /// for zero, `n` for `2^(n-1) <= |value| < 2^n`.
-    #[must_use]
-    pub fn bit_length(&self) -> usize {
-        (&self.0).unsigned_abs().bit_len()
-    }
-
-    /// The number of trailing zero bits of the magnitude; `None` for zero.
-    #[must_use]
-    pub fn trailing_zeros(&self) -> Option<usize> {
-        self.0.trailing_zeros()
-    }
-
-    /// `floor(sqrt(value))` for a non-negative value; `None` for a negative one.
-    #[must_use]
-    pub fn sqrt_floor(&self) -> Option<BigInt> {
-        if self.is_negative() {
-            return None;
-        }
-        Some(BigInt(IBig::from((&self.0).unsigned_abs().sqrt())))
-    }
-
-    /// The value as a `u64`, when it is one.
-    #[must_use]
-    pub fn to_u64(&self) -> Option<u64> {
-        u64::try_from(&self.0).ok()
-    }
-
-    /// The ordering of `a` and `b` (`a < b`, `a === b`, `a > b`).
-    #[must_use]
-    pub fn compare(&self, other: &BigInt) -> Ordering {
-        self.0.cmp(&other.0)
-    }
-}
+mod gcd;
+mod integer;
+mod limb;
+mod magnitude;
+mod natural;
+mod radix;
+mod recursive_division;
 
 #[cfg(test)]
-mod tests;
+mod differential;
+#[cfg(test)]
+mod properties;
+
+pub use integer::BigInt;

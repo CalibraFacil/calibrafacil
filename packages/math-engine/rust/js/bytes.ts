@@ -8,11 +8,11 @@
 //
 // bytes.generated.ts is derived from the sources, ignored by git and made by
 // `pnpm wasm:build`; a host with a file system reads calibra_math_engine.wasm.
+// `instantiate` checks these bytes against the digest in digest.generated.ts,
+// which is committed with the pin, so a stale or altered bytes.generated.ts is
+// refused rather than run.
 
-import { WASM_BASE64, WASM_SHA256 } from "./bytes.generated.ts";
-
-/** SHA-256 of the module, as `calibra_math_engine.wasm.sha256` pins it. */
-export const MODULE_SHA256: string = WASM_SHA256;
+import { WASM_BASE64 } from "./bytes.generated.ts";
 
 /** The module's bytes: a new array on every call, so a caller cannot alter the next one's. */
 export function moduleBytes(): Uint8Array {

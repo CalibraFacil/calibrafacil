@@ -1,0 +1,319 @@
+//! The math engine as a program: JSON Lines on standard input, one response
+//! line each on standard output.
+//!
+//! Built for `wasm32-wasip1` this is the shipped WebAssembly module, a WASI
+//! command that a host runs once per batch of requests in a fresh instance;
+//! built natively it is the same program, the driver the conformance proofs
+//! compare the module with. The program has no `unsafe`, no `extern` and no
+//! exported symbol of its own: the standard library makes the host calls, and
+//! a module that needs anything beyond `fd_read`, `fd_write`, `environ_get`,
+//! `environ_sizes_get` and `proc_exit` does not pass the build
+//! (`rust/build-wasm.mjs`). It reads no file, no argument, no variable of the
+//! environment, no clock and no randomness.
+//!
+//! # The protocol
+//!
+//! Standard input is a sequence of lines, each separated from the next by
+//! `\n`. Every line is one request (README, "Wire protocol"), and standard
+//! output gets exactly one line per request, in the same order, each ending in
+//! `\n`: line `n` of the output answers line `n` of the input.
+//!
+//! - **An empty line is a request** like any other, and is answered with a
+//!   protocol error (it is not JSON). Nothing is skipped, so a host that sent
+//!   `n` lines gets `n` lines back.
+//! - **An empty input** has no lines and writes nothing.
+//! - **A last line without its `\n`** is a request too, answered the same way.
+//!   `a\nb` and `a\nb\n` are the same two requests; `a\n\n` is two, the second
+//!   empty.
+//! - **A line that is not UTF-8** is answered with
+//!   `{"protocolError":"the request is not UTF-8"}`. The lines around it are
+//!   unaffected: `\n` never occurs inside a multi-byte UTF-8 sequence, so the
+//!   split does not depend on the text being valid.
+//! - **A line longer than [`MAX_REQUEST_BYTES`]** (the line without its `\n`)
+//!   is not read into memory beyond that, is not parsed, and is answered with a
+//!   protocol error that names the limit. Its remaining bytes are skipped up
+//!   to the next `\n`, so the following requests are answered normally.
+//! - **Output is buffered** in chunks of [`WRITE_BUFFER_BYTES`] and flushed at
+//!   the end, so a batch of many small responses costs a few host calls, not
+//!   one each, and a response larger than the buffer is written at once. The
+//!   memory the program holds is bounded by one request, one response and two
+//!   buffers; it does not grow with the number of requests.
+//! - **The exit code** is 0 when every line was read and answered, and 2 when
+//!   standard input or output failed (a closed pipe). A host treats any other
+//!   code, and a trap (a failed allocation under the module's memory ceiling,
+//!   a stack overflow), as the whole batch having failed: a partial output is
+//!   never a result.
+//!
+//! The engine recurses on the depth of its input. Natively the work runs on a
+//! thread with [`api::DEEPEST_REQUEST_STACK`] bytes of stack; in WebAssembly
+//! there are no threads and the module's own stack, linked at 1 MiB, holds the
+//! deepest request (`rust/js/stack-probe.ts` measures it).
+
+#![forbid(unsafe_code)]
+
+use std::io::{self, BufRead, BufReader, BufWriter, Write};
+use std::process::ExitCode;
+
+use calibra_math_engine::api;
+
+/// The longest request, in bytes of UTF-8 and without its line end, that the
+/// program reads. The engine's working memory is up to about 95 times the size
+/// of a request made of many small nested values (rust/js/README.md has the
+/// measurements), so 4 MiB needs at most about 400 MiB, and this is what the
+/// module's memory ceiling (1 GiB, rust/.cargo/config.toml) is sized for. The
+/// largest request of the conformance corpus is 210 KB.
+pub const MAX_REQUEST_BYTES: usize = 4 * 1024 * 1024;
+
+/// The size of the buffer standard input is read through.
+pub const READ_BUFFER_BYTES: usize = 64 * 1024;
+
+/// The size of the buffer standard output is written through.
+pub const WRITE_BUFFER_BYTES: usize = 64 * 1024;
+
+const NOT_UTF8: &str = r#"{"protocolError":"the request is not UTF-8"}"#;
+
+/// What reading one line gave.
+#[derive(Debug, PartialEq, Eq)]
+enum Line {
+    /// No more input, and no byte of a line pending.
+    End,
+    /// A line, in the buffer, without its `\n`.
+    Complete,
+    /// A line longer than the limit: its bytes were skipped, the buffer is empty.
+    TooLong,
+}
+
+/// Reads the next line into `buffer` (cleared first), keeping at most `limit`
+/// bytes of it: a longer line is consumed to its end and reported as
+/// [`Line::TooLong`], never held in memory.
+fn read_line(reader: &mut impl BufRead, limit: usize, buffer: &mut Vec<u8>) -> io::Result<Line> {
+    buffer.clear();
+    let mut too_long = false;
+    let mut started = false;
+    loop {
+        let available = reader.fill_buf()?;
+        if available.is_empty() {
+            return Ok(match (started, too_long) {
+                (false, _) => Line::End,
+                (true, true) => Line::TooLong,
+                (true, false) => Line::Complete,
+            });
+        }
+        started = true;
+        let newline = available.iter().position(|&byte| byte == b'\n');
+        let take = newline.unwrap_or(available.len());
+        if !too_long {
+            if buffer.len().saturating_add(take) > limit {
+                too_long = true;
+                buffer.clear();
+                buffer.shrink_to_fit();
+            } else if let Some(part) = available.get(..take) {
+                buffer.extend_from_slice(part);
+            }
+        }
+        let consumed = match newline {
+            Some(_) => take.saturating_add(1),
+            None => take,
+        };
+        reader.consume(consumed);
+        if newline.is_some() {
+            return Ok(if too_long {
+                Line::TooLong
+            } else {
+                Line::Complete
+            });
+        }
+    }
+}
+
+/// The response to one line of input.
+fn answer(line: &[u8]) -> String {
+    match std::str::from_utf8(line) {
+        Ok(text) => api::call(text),
+        Err(_) => NOT_UTF8.to_owned(),
+    }
+}
+
+fn too_long_answer(limit: usize) -> String {
+    format!(r#"{{"protocolError":"the request is longer than {limit} bytes"}}"#)
+}
+
+/// Answers every line of `reader` on `writer` (the protocol above).
+fn serve(reader: &mut impl BufRead, writer: &mut impl Write, limit: usize) -> io::Result<()> {
+    let mut line = Vec::new();
+    loop {
+        let response = match read_line(reader, limit, &mut line)? {
+            Line::End => return Ok(()),
+            Line::Complete => answer(&line),
+            Line::TooLong => too_long_answer(limit),
+        };
+        writer.write_all(response.as_bytes())?;
+        writer.write_all(b"\n")?;
+    }
+}
+
+fn run() -> ExitCode {
+    let mut reader = BufReader::with_capacity(READ_BUFFER_BYTES, io::stdin().lock());
+    let mut writer = BufWriter::with_capacity(WRITE_BUFFER_BYTES, io::stdout().lock());
+    let served = serve(&mut reader, &mut writer, MAX_REQUEST_BYTES);
+    if served.and_then(|()| writer.flush()).is_ok() {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::from(2)
+    }
+}
+
+#[cfg(target_os = "wasi")]
+fn main() -> ExitCode {
+    run()
+}
+
+#[cfg(not(target_os = "wasi"))]
+fn main() -> ExitCode {
+    let worker = std::thread::Builder::new()
+        .stack_size(api::DEEPEST_REQUEST_STACK)
+        .spawn(run);
+    match worker.map(std::thread::JoinHandle::join) {
+        Ok(Ok(code)) => code,
+        _ => ExitCode::from(3),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn lines(input: &[u8], limit: usize) -> Vec<String> {
+        let mut output = Vec::new();
+        serve(&mut io::Cursor::new(input), &mut output, limit).unwrap();
+        let text = String::from_utf8(output).unwrap();
+        assert!(text.is_empty() || text.ends_with('\n'));
+        text.lines().map(str::to_owned).collect()
+    }
+
+    const HASH_ABC: &str =
+        r#"{"ok":true,"value":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"}"#;
+    const ABC: &str = r#"{"op":"stableHash","args":["abc"]}"#;
+
+    #[test]
+    fn an_empty_input_has_no_lines_and_writes_nothing() {
+        assert!(lines(b"", 100).is_empty());
+    }
+
+    #[test]
+    fn a_last_line_without_a_newline_is_a_request() {
+        let with = lines(format!("{ABC}\n{ABC}\n").as_bytes(), 1000);
+        let without = lines(format!("{ABC}\n{ABC}").as_bytes(), 1000);
+        assert_eq!(with, [HASH_ABC, HASH_ABC]);
+        assert_eq!(without, with);
+    }
+
+    #[test]
+    fn an_empty_line_is_a_request_answered_with_a_protocol_error() {
+        let out = lines(format!("\n{ABC}\n\n").as_bytes(), 1000);
+        assert_eq!(out.len(), 3);
+        assert!(out[0].starts_with(r#"{"protocolError":"#));
+        assert_eq!(out[1], HASH_ABC);
+        assert_eq!(out[0], out[2]);
+        assert_eq!(lines(b"\n", 10).len(), 1);
+    }
+
+    #[test]
+    fn a_line_that_is_not_utf8_is_answered_and_its_neighbours_are_not_affected() {
+        let mut input = Vec::new();
+        input.extend_from_slice(ABC.as_bytes());
+        input.extend_from_slice(b"\n\xff\xfe{\n");
+        input.extend_from_slice(b"{\"op\":\"\xc0\xaf\"}\n");
+        input.extend_from_slice(b"\xed\xa0\x80\n");
+        input.extend_from_slice(b"{\"op\":\"\xe2\x82");
+        input.extend_from_slice(b"\n");
+        input.extend_from_slice(ABC.as_bytes());
+        let out = lines(&input, 1000);
+        assert_eq!(out.len(), 6);
+        assert_eq!(out[0], HASH_ABC);
+        for refused in &out[1..5] {
+            assert_eq!(refused, NOT_UTF8);
+        }
+        assert_eq!(out[5], HASH_ABC);
+    }
+
+    #[test]
+    fn a_line_over_the_limit_is_refused_unread_and_the_next_line_is_answered() {
+        let long = format!(r#"{{"op":"stableHash","args":["{}"]}}"#, "x".repeat(200));
+        let input = format!("{ABC}\n{long}\n{ABC}\n{long}");
+        let out = lines(input.as_bytes(), 100);
+        assert_eq!(out.len(), 4);
+        assert_eq!(out[0], HASH_ABC);
+        assert_eq!(out[1], too_long_answer(100));
+        assert_eq!(out[2], HASH_ABC);
+        assert_eq!(out[3], too_long_answer(100));
+        assert_eq!(
+            out[1],
+            r#"{"protocolError":"the request is longer than 100 bytes"}"#
+        );
+    }
+
+    #[test]
+    fn the_limit_is_exact_and_counts_bytes_not_characters() {
+        let exact = format!(r#"{{"op":"stableHash","args":["{}"]}}"#, "€".repeat(10));
+        let limit = exact.len();
+        assert!(lines(exact.as_bytes(), limit)[0].starts_with(r#"{"ok":true,"value":""#));
+        assert_eq!(
+            lines(exact.as_bytes(), limit - 1),
+            [too_long_answer(limit - 1)]
+        );
+    }
+
+    #[test]
+    fn a_line_longer_than_the_read_buffer_is_read_whole() {
+        let mut reader = BufReader::with_capacity(7, io::Cursor::new(format!("{ABC}\n{ABC}")));
+        let mut output = Vec::new();
+        serve(&mut reader, &mut output, 1000).unwrap();
+        assert_eq!(
+            String::from_utf8(output).unwrap(),
+            format!("{HASH_ABC}\n{HASH_ABC}\n")
+        );
+    }
+
+    #[test]
+    fn a_carriage_return_is_whitespace_of_the_request_not_a_line_end() {
+        assert_eq!(lines(format!("{ABC}\r\n").as_bytes(), 1000), [HASH_ABC]);
+    }
+
+    #[test]
+    fn read_line_reports_what_it_read() {
+        let mut buffer = Vec::new();
+        let mut reader = io::Cursor::new(&b"ab\n\ncd"[..]);
+        assert_eq!(
+            read_line(&mut reader, 10, &mut buffer).unwrap(),
+            Line::Complete
+        );
+        assert_eq!(buffer, b"ab");
+        assert_eq!(
+            read_line(&mut reader, 10, &mut buffer).unwrap(),
+            Line::Complete
+        );
+        assert!(buffer.is_empty());
+        assert_eq!(
+            read_line(&mut reader, 10, &mut buffer).unwrap(),
+            Line::Complete
+        );
+        assert_eq!(buffer, b"cd");
+        assert_eq!(read_line(&mut reader, 10, &mut buffer).unwrap(), Line::End);
+    }
+
+    #[test]
+    fn a_failed_write_is_an_error_not_a_panic() {
+        struct Closed;
+        impl Write for Closed {
+            fn write(&mut self, _: &[u8]) -> io::Result<usize> {
+                Err(io::ErrorKind::BrokenPipe.into())
+            }
+            fn flush(&mut self) -> io::Result<()> {
+                Ok(())
+            }
+        }
+        let mut input = io::Cursor::new(format!("{ABC}\n").into_bytes());
+        assert!(serve(&mut input, &mut Closed, 1000).is_err());
+    }
+}

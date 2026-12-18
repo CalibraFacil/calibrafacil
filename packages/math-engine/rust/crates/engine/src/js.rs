@@ -121,11 +121,12 @@ pub fn math_sign(x: f64) -> f64 {
 }
 
 /// The `%` operator on numbers: the remainder truncated toward zero, with the
-/// sign of the dividend. `fmod` is exact, so every correct one agrees; this
-/// one is libm's pure-Rust port, the same on every target.
+/// sign of the dividend. `fmod` is exact (the result is always representable),
+/// so every correct implementation agrees to the bit, and Rust's `%` on a
+/// double is one on every target.
 #[must_use]
 pub fn remainder(dividend: f64, divisor: f64) -> f64 {
-    libm::fmod(dividend, divisor)
+    dividend % divisor
 }
 
 /// `Number.isFinite`.
@@ -167,7 +168,7 @@ pub fn to_uint32(x: f64) -> u32 {
     if !x.is_finite() || x == 0.0 {
         return 0;
     }
-    let mut modulo = libm::fmod(x.trunc(), TWO_32);
+    let mut modulo = x.trunc() % TWO_32;
     if modulo < 0.0 {
         modulo += TWO_32;
     }
@@ -223,6 +224,14 @@ pub fn f64_to_u32_exact(x: f64) -> Option<u32> {
 #[must_use]
 pub fn f64_to_i32_exact(x: f64) -> Option<i32> {
     f64_to_i64_exact(x).and_then(|value| i32::try_from(value).ok())
+}
+
+/// Rust's `x as i32`, which is what a C cast to `int` is where the C source
+/// the engine ports leaves the range open: the integer part of `x`, saturating
+/// at `i32::MIN` and `i32::MAX`, and 0 for NaN. Not `ToInt32`, which wraps.
+#[must_use]
+pub fn f64_to_i32_saturating(x: f64) -> i32 {
+    x as i32
 }
 
 /// A count as a number. Exact below 2^53, which every length and index in the
@@ -578,6 +587,23 @@ mod tests {
         assert!(remainder(1.0, 0.0).is_nan());
         assert_eq!(remainder(1.0, f64::INFINITY), 1.0);
         assert_eq!(bits(remainder(0.3, 0.1)), bits(0.09999999999999998));
+    }
+
+    #[test]
+    fn saturating_conversion_is_the_rust_cast() {
+        assert_eq!(f64_to_i32_saturating(0.0), 0);
+        assert_eq!(f64_to_i32_saturating(-0.0), 0);
+        assert_eq!(f64_to_i32_saturating(2.9), 2);
+        assert_eq!(f64_to_i32_saturating(-2.9), -2);
+        assert_eq!(f64_to_i32_saturating(16777215.0), 16777215);
+        assert_eq!(f64_to_i32_saturating(2147483647.0), i32::MAX);
+        assert_eq!(f64_to_i32_saturating(2147483648.0), i32::MAX);
+        assert_eq!(f64_to_i32_saturating(-2147483648.0), i32::MIN);
+        assert_eq!(f64_to_i32_saturating(-2147483649.0), i32::MIN);
+        assert_eq!(f64_to_i32_saturating(1e300), i32::MAX);
+        assert_eq!(f64_to_i32_saturating(f64::NEG_INFINITY), i32::MIN);
+        assert_eq!(f64_to_i32_saturating(f64::INFINITY), i32::MAX);
+        assert_eq!(f64_to_i32_saturating(f64::NAN), 0);
     }
 
     #[test]

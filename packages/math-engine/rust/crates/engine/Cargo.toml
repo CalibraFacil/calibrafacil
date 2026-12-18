@@ -22,13 +22,34 @@ default = ["wave-formula", "wave-uncertainty", "wave-model"]
 wave-formula = []
 wave-uncertainty = []
 wave-model = ["wave-formula", "wave-uncertainty"]
+# The 1.0 engine (SPEC.md), written beside the code that reproduces 0.7.0 and
+# replacing it when complete. Each area is compiled only under its feature and
+# none is on by default, so an area in progress cannot break another's build.
+#   v1-real      v1/real: exact values, RN34, the correctly rounded functions
+#   v1-mc        v1/mc: Monte Carlo in binary64 (JCGM 101)
+#   v1-protocol  v1/protocol: typed requests, errors, canonical JSON, fingerprints
+#   v1-stats    v1/stats: the normal and Student's t quantiles, RN34
+#   v1-formula  v1/formula: the formula, its exact evaluation and its sensitivities
+#   v1-gum      v1/gum: variances, relationships, u_c, the degrees of freedom, the budget
+#   v1-second-order  v1/second_order: the binary64 assessment of SPEC section 6
+v1-real = []
+v1-mc = []
+v1-protocol = []
+v1-stats = ["v1-real"]
+v1-formula = ["v1-real"]
+v1-gum = ["v1-real"]
+v1-second-order = ["v1-mc"]
 
+# None: the engine is its own safe Rust and the standard library (SPEC.md,
+# principle 4). `tests/no_dependencies.rs` reads this file and fails when a
+# line appears under `[dependencies]`.
 [dependencies]
+
+# The oracles of the differential tests, and nothing else.
+[dev-dependencies]
 sha2.workspace = true
 libm.workspace = true
 dashu-int.workspace = true
-
-[dev-dependencies]
 num-bigint.workspace = true
 num-integer.workspace = true
 

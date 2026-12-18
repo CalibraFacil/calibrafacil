@@ -2,3 +2,4 @@
 
 pub mod canonical_json;
 pub mod fingerprint;
+pub mod sha256;

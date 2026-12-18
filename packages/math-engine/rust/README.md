@@ -13,8 +13,12 @@ rust/
   clippy.toml             the rules below, as lints
   crates/
     engine/               the engine: no unsafe, no I/O, no clock, no randomness
-    cli/                  JSON Lines in, JSON Lines out: the conformance and differential-fuzz driver
-    wasm/                 the WebAssembly module: three exports, the only unsafe code
+    module/               the program: JSON Lines on stdin, one response line each on stdout. Built for
+                          wasm32-wasip1 it is the shipped WebAssembly module; built natively it is the driver
+    cli/                  the conformance judge (`check`, `check-responses`): the tooling that needs files
+  build-wasm.mjs          builds the module, refusing to drift (js/README.md, "The build")
+  build-pins.json         the toolchain identity and the module's interface, which the build checks
+  js/                     the loader, the proofs and the hostile-input tests
   conformance/
     vectors/              recorded from the reference (JSON Lines), committed
     *.ts                  the recorder, the generators and the reference dispatcher
@@ -36,12 +40,12 @@ These are what makes the port worth doing. Each is enforced by a lint, a test or
 8. **Validation runs in the reference's order.** Which error a malformed input gets depends on which check runs first. Keep the order of checks, and of iteration over keys, of the reference function you are porting.
 9. **Exact values are built where the reference builds them.** The work budget charges every exact value as it is constructed, `zero()` and `one()` included. A calculation is accepted or refused by that count, so the count is part of the engine's behaviour: one construction in the reference is one construction here.
 10. **Dependencies are few, pinned exactly (`=x.y.z`) and permissively licensed** (MIT, Apache-2.0, BSD). Each is justified in `Cargo.toml`. No build scripts, no procedural macros in the engine crate.
-11. **`#![forbid(unsafe_code)]`** in `engine` and `cli`. The `wasm` crate has the memory exports and nothing else.
+11. **No `unsafe` anywhere in the project.** `unsafe_code = "forbid"` in `[workspace.lints.rust]`, `#![forbid(unsafe_code)]` at the root of every crate, and `crates/module/tests/no_unsafe.rs`, which reads every `.rs` file of the workspace and fails on the keyword in code (a comment or a string that says the word does not count; a file behind a `cfg` no build here selects does). The module needs none: it is an ordinary program that reads standard input and writes standard output, so the standard library makes the host calls, and it has no `extern` and no exported symbol of its own.
 12. **Comments say why**, cite the reference function being ported, and keep the licence notice of any code they derive from.
 
 ## Wire protocol
 
-One call: a request in, a response out, both JSON text. It is what the WebAssembly module exports, what the CLI speaks one line at a time, and the format of the conformance corpus.
+One call: a request in, a response out, both JSON text. It is what the program in `crates/module` speaks one line at a time (below), and the format of the conformance corpus.
 
 ```json
 { "op": "engine.evaluateFormula", "engine": { "numericMode": "decimal" }, "args": ["a + b", { "a": "0.1", "b": "0.2" }] }
@@ -57,6 +61,16 @@ One call: a request in, a response out, both JSON text. It is what the WebAssemb
 - A response has `value` when the reference returned, and `error` when it threw a `CalculationEngineError`: its `code`, `message` and `details` (`details` absent when the error had none).
 - A request may carry an `id`; the response repeats it.
 - Three answers are not results of the reference. `{"pending":true,"op":…}`: the op exists and this build does not implement it. `{"protocolError":"…"}`: the request is not one (not JSON, no `op`, an unknown op, a malformed tag). `{"unmodelled":"…"}`: the reference's behaviour here is to run the caller's code or to throw something that is not a `CalculationEngineError`, and the engine declines instead; each such case is a row of `DIVERGENCES.md`.
+
+### The program
+
+`crates/module` is the only thing a host runs. It reads all of standard input as lines, answers each through `api::call` and writes one response line each to standard output: line `n` out answers line `n` in. Compiled for `wasm32-wasip1` it is a WASI command that imports exactly `fd_read`, `fd_write`, `environ_get`, `environ_sizes_get` and `proc_exit` (the build fails on anything else) and exports `memory`, `_start` and rustc's own `__main_void`; a host runs it in a **fresh instance for every call or batch**, so nothing survives from one calculation to the next.
+
+- An **empty input** has no requests and writes nothing; a **last line without its line end** is a request like any other; an **empty line** is a request, answered with a protocol error (nothing is skipped, so `n` lines in are `n` lines out).
+- A line that is **not UTF-8** is answered with `{"protocolError":"the request is not UTF-8"}` and the lines around it are unaffected.
+- A line **longer than 4 MiB** (`MAX_REQUEST_BYTES`) is not read past that, is not parsed, and is answered with a protocol error that names the limit.
+- A request is **one line**: a JSON text with a raw line feed in it is two lines to the program. The loader refuses one (`JSON.stringify` never writes one).
+- Output is written in chunks of 64 KiB and flushed at the end; the exit code is 0, or 2 when standard input or output failed. A trap is the host's to report: the whole batch failed and nothing it wrote is a result.
 
 ### Values (TJSON)
 
@@ -86,6 +100,7 @@ Public, by the reference's export name:
 
 | `op`                                        | `args`                                   |
 | ------------------------------------------- | ---------------------------------------- |
+| `info` (not the reference's: the build's own) | none → `{ "engine", "reference", "protocol", "ops" }`: this crate's version, the reference version it reproduces, the wire protocol's version, and the ops this build answers |
 | `normalizeEngineOptions`                    | `[options?]`                             |
 | `engine.compileFormula`                     | `[expression, compileOptions?]` → `{ "metadata": …, "ast": … }` |
 | `engine.evaluateFormula`                    | `[expression, inputs, options?]`         |
@@ -143,8 +158,19 @@ The toolchain is not the system's. On this machine it lives in `~/.cache/calibra
 export RUSTUP_HOME=$HOME/.cache/calibra-rust/rustup CARGO_HOME=$HOME/.cache/calibra-rust/cargo
 export PATH=$CARGO_HOME/bin:$PATH
 cd packages/math-engine/rust
-cargo test                                              # unit tests and the conformance corpus
-cargo clippy --all-targets -- -D warnings
+cargo test                                              # unit tests, the conformance corpus and the no-unsafe scan
+cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --check
-cargo build -p calibra-math-engine-wasm --target wasm32-unknown-unknown --release
+node build-wasm.mjs                                     # the WebAssembly module (js/README.md)
+printf '{"op":"info"}\n' | cargo run -q --release -p calibra-math-engine-module   # the same program, natively
+```
+
+The engine has no dependency: `[dependencies]` of `crates/engine` is empty, and `tests/no_dependencies.rs` fails when it is not. `sha2`, `libm`, `dashu-int` and `num-bigint` are test oracles: `audit/sha256.rs` is held to `sha2` and to the FIPS 180-4 answers; the ports of `sin`, `cos`, `tan`, `asin`, `acos`, `atan` and `pow` (`numeric/elementary/`) to `libm =0.2.16`, bit for bit, on every argument tried; the big integers (`numeric/bigint/`) to `dashu-int` and `num-bigint` together, operation by operation. The long runs are `#[ignore]`d:
+
+```bash
+cargo test --release -p calibra-math-engine --lib elementary::differential -- --ignored   # 20 million arguments per function
+cargo test --release -p calibra-math-engine --lib sha256 -- --ignored                     # inputs up to 1 MiB, and 40 MiB
+cargo test --release -p calibra-math-engine --lib numeric::bigint -- --ignored            # 2.45 million operations against both oracles
+CALIBRA_ELEMENTARY_DUMP=<dir> cargo test --release -p calibra-math-engine --lib dump_accuracy_inputs -- --ignored
+                                                         # the tables a high-precision (mpmath) check reads
 ```

@@ -1,0 +1,12 @@
+{
+  "toolchain": {
+    "release": "1.99.1",
+    "commit-hash": "58cf8f9c35b355199727627d07ae34a4e2846d67",
+    "llvm-version": "23.1.1",
+    "host": "x86_64-unknown-linux-gnu"
+  },
+  "targetLibraries": "d085c49e0ca83143210fa613531084e58eb16c9119f10d0c6895d34fe5cde8f3",
+  "importModule": "wasi_snapshot_preview1",
+  "imports": ["environ_get", "environ_sizes_get", "fd_read", "fd_write", "proc_exit"],
+  "exports": ["__main_void", "_start", "memory"]
+}

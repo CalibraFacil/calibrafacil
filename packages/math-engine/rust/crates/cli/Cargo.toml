@@ -1,6 +1,6 @@
 [package]
 name = "calibra-math-engine-cli"
-description = "JSON Lines driver of the math engine: the differential fuzzer's peer and the conformance checker."
+description = "The conformance checker of the math engine: judges a directory of cases, or responses made elsewhere."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

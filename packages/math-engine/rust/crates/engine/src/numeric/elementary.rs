@@ -13,11 +13,13 @@
 //! JavaScript wraps.
 //!
 //! The functions the reference takes from the runtime's `Math` (`sin`, `cos`,
-//! `tan`, `asin`, `acos`, `atan` and `**` with a non-integer exponent) are
-//! below as thin wrappers over the `libm` crate, pinned exactly: the reference
-//! itself differs between runtimes in their last bit, so there is no double to
-//! match; what matters here is that this engine gives the same one on every
-//! target.
+//! `tan`, `asin`, `acos`, `atan` and `**` with a non-integer exponent) are the
+//! submodules `trig`, `inverse` and `power`: line-for-line ports of the `libm`
+//! crate 0.2.16 (itself a port of msun), so that this engine gives the same
+//! double on every target. The reference itself differs between runtimes in
+//! the last bit, so there is no double to match; the differential tests hold
+//! each of the seven to the same 64 bits as `libm =0.2.16` on every argument
+//! tried (`differential.rs`), and `accuracy.rs` against mpmath.
 //!
 //! The algorithms and constants are those of FreeBSD's msun (fdlibm 5.3):
 //!
@@ -37,6 +39,13 @@
 )]
 
 use crate::js;
+
+mod bits;
+mod inverse;
+mod power;
+mod rem_pio2;
+mod scalbn;
+mod trig;
 
 /// The high 32 bits of a double (sign, exponent, top of the fraction), as a signed integer.
 fn high_word(x: f64) -> i32 {
@@ -348,45 +357,11 @@ pub fn log10(x: f64) -> f64 {
     z + times(y, LOG10_2_HI)
 }
 
-/// `Math.sin`, from the pinned `libm` crate (see the module notes).
-#[must_use]
-pub fn sin(x: f64) -> f64 {
-    libm::sin(x)
-}
+pub use inverse::{acos, asin, atan};
+pub use trig::{cos, sin, tan};
 
-/// `Math.cos`, from the pinned `libm` crate.
-#[must_use]
-pub fn cos(x: f64) -> f64 {
-    libm::cos(x)
-}
-
-/// `Math.tan`, from the pinned `libm` crate.
-#[must_use]
-pub fn tan(x: f64) -> f64 {
-    libm::tan(x)
-}
-
-/// `Math.asin`, from the pinned `libm` crate.
-#[must_use]
-pub fn asin(x: f64) -> f64 {
-    libm::asin(x)
-}
-
-/// `Math.acos`, from the pinned `libm` crate.
-#[must_use]
-pub fn acos(x: f64) -> f64 {
-    libm::acos(x)
-}
-
-/// `Math.atan`, from the pinned `libm` crate.
-#[must_use]
-pub fn atan(x: f64) -> f64 {
-    libm::atan(x)
-}
-
-/// `x ** y` (`Math.pow`), from the pinned `libm` crate. ECMAScript differs
-/// from C's `pow` in one place: `(±1) ** ±Infinity` and `1 ** NaN` are NaN
-/// in JavaScript, 1 in C.
+/// `x ** y` (`Math.pow`). ECMAScript differs from C's `pow` in one place:
+/// `(±1) ** ±Infinity` and `1 ** NaN` are NaN in JavaScript, 1 in C.
 #[must_use]
 pub fn pow(x: f64, y: f64) -> f64 {
     if y.is_nan() {
@@ -395,8 +370,16 @@ pub fn pow(x: f64, y: f64) -> f64 {
     if y.is_infinite() && x.abs() == 1.0 {
         return f64::NAN;
     }
-    libm::pow(x, y)
+    power::pow(x, y)
 }
 
+#[cfg(test)]
+mod accuracy;
+#[cfg(test)]
+mod differential;
+#[cfg(test)]
+mod special;
+#[cfg(test)]
+mod sweep;
 #[cfg(test)]
 mod tests;
