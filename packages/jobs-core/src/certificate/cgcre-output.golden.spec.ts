@@ -197,11 +197,11 @@ const GOLDEN = {
   inputSha256Layout140:
     "533b408b7c33ff87382261ed5d01f06c03af5b98c6316a7501b55c17c5d94cb2",
   inputSha256Layout150:
-    "TO_BE_COMPUTED_150",
+    "038b57f402dea08d1ff95ea04cc423574c08c160159caa990f1f77117a8dc5e6",
   inputSha256Layout160:
-    "TO_BE_COMPUTED_160",
+    "bd92b8e05d788c7ff37c2b75a10aec653a9d761d38423393472ba49853ec64f0",
   inputSha256:
-    "TO_BE_COMPUTED_CURRENT",
+    "04c18eda2dd7a0f4e598fb98927d1cc434932ddc2b1269b006cc4ff05aff0f14",
   accreditedHtml:
     "6815176c25675ac4def4c6d87e6b8f674af5846e824a2792370a8d70d2c67978",
   accreditedHeader:
