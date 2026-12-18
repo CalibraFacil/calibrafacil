@@ -17,14 +17,14 @@ partir de modelo** tem três etapas: **Modelo**, **Contexto** e **Confirmação*
 
 Só entram no catálogo os modelos com o contexto metrológico completo. Hoje são seis:
 
-| Modelo (nome em português)                                                     | Grandeza             | Como calcula                    | Fontes citadas                                          | Exemplo                                    |
-| :----------------------------------------------------------------------------- | :------------------- | :------------------------------ | :------------------------------------------------------ | :----------------------------------------- |
-| Calibração de Instrumento de Pesagem Não-Automático (NAWI) por Erro de Indicação | **Massa**            | Fórmulas explícitas             | EURAMET cg-18 v4.0, EA-4/02 M:2022, UKAS LAB 14         | Reproduz o guia (cg-18, Apêndice H1, 100 g) |
-| Calibração de Força por Erro de Indicação                                      | **Força**            | Fórmulas explícitas             | EURAMET cg-04 v3.0, EA-4/02 M:2022                      | Verificação interna do motor               |
-| Calibração de Multímetro (Tensão DC) por Erro de Indicação                     | **Tensão (DC)**      | Fórmulas explícitas             | EURAMET cg-15 v2.0, EA-4/02 M:2022 (Suplemento 2, S9)   | Verificação interna do motor               |
-| Calibração de Tacômetro por Erro de Indicação                                  | **Frequência / RPM** | Fórmulas explícitas             | EA-4/02 M:2022 (não há guia EURAMET da disciplina)      | Verificação interna do motor               |
-| Calibração Gravimétrica de Volume (vidraria)                                   | **Volume**           | Modelo GUM (motor)              | EURAMET cg-19 v4.1, ISO 4787:2010, EA-4/02 M:2022       | Verificação interna do motor               |
-| Calibração de Termohigrômetro (UR) por Erro de Indicação                       | **Umidade**          | Modelo GUM (motor)              | WMO No. 8 (Anexo 4.B), Alduchov e Eskridge (1996), EA-4/02 M:2022 | Verificação interna do motor     |
+| Modelo (nome em português)                                                       | Grandeza             | Como calcula        | Fontes citadas                                                    | Exemplo                                     |
+| :------------------------------------------------------------------------------- | :------------------- | :------------------ | :---------------------------------------------------------------- | :------------------------------------------ |
+| Calibração de Instrumento de Pesagem Não-Automático (NAWI) por Erro de Indicação | **Massa**            | Fórmulas explícitas | EURAMET cg-18 v4.0, EA-4/02 M:2022, UKAS LAB 14                   | Reproduz o guia (cg-18, Apêndice H1, 100 g) |
+| Calibração de Força por Erro de Indicação                                        | **Força**            | Fórmulas explícitas | EURAMET cg-04 v3.0, EA-4/02 M:2022                                | Recalculado de forma independente           |
+| Calibração de Multímetro (Tensão DC) por Erro de Indicação                       | **Tensão (DC)**      | Fórmulas explícitas | EURAMET cg-15 v2.0, EA-4/02 M:2022 (Suplemento 2, S9)             | Recalculado de forma independente           |
+| Calibração de Tacômetro por Erro de Indicação                                    | **Frequência / RPM** | Fórmulas explícitas | EA-4/02 M:2022 (não há guia EURAMET da disciplina)                | Recalculado de forma independente           |
+| Calibração Gravimétrica de Volume (vidraria)                                     | **Volume**           | Modelo GUM (motor)  | EURAMET cg-19 v4.1, ISO 4787:2010, EA-4/02 M:2022                 | Recalculado de forma independente           |
+| Calibração de Termohigrômetro (UR) por Erro de Indicação                         | **Umidade**          | Modelo GUM (motor)  | WMO No. 8 (Anexo 4.B), Alduchov e Eskridge (1996), EA-4/02 M:2022 | Recalculado de forma independente           |
 
 O fator de abrangência também vem do guia de cada modelo. Nos modelos de massa, força e
 tacômetro, $k$ sai dos graus de liberdade efetivos (Welch-Satterthwaite) e da distribuição t
@@ -79,7 +79,7 @@ não o nome nem o conteúdo do método.
 Em **Revisar contexto**, a etapa **Contexto** mostra o modelo por inteiro:
 
 - os totais **A verificar**, **Situacionais**, **Fontes** e **Exemplo** (**Guia** quando o
-  exemplo reproduz um valor publicado, **Motor** quando é uma verificação interna);
+  exemplo reproduz um valor publicado, **Referência** quando foi recalculado de forma independente);
 - se o resultado vem de **Fórmulas explícitas** ou de um **Modelo GUM (motor)**;
 - **A verificar antes do uso**: os itens a verificar, marcados **Verificar antes do uso**
   (o laboratório precisa agir, por exemplo ler o $k$ real do certificado do padrão) ou
@@ -89,9 +89,10 @@ Em **Revisar contexto**, a etapa **Contexto** mostra o modelo por inteiro:
 - **Fontes**: cada guia com título, edição, seção e link para o PDF;
 - **Notas de conformidade**: a que cláusulas dos guias cada decisão do modelo se prende;
 - **Exemplo verificado**, com a proveniência: **Reproduz o guia** só quando o resultado
-  reproduz um valor publicado no próprio guia; **Verificação interna do motor** quando o valor
-  foi recalculado pelo motor, e aí ele confere o cálculo, não o processo de medição do seu
-  laboratório;
+  reproduz um valor publicado no próprio guia; **Recalculado de forma independente** quando o
+  valor foi recalculado por uma referência independente (um programa que refaz a conta com frações
+  exatas a partir das fórmulas e das entradas, sem usar o código do produto), e aí ele confere o
+  cálculo, não o processo de medição do seu laboratório;
 - a especificação do método: campos, fórmulas, orçamento de incerteza e conteúdo do
   certificado.
 
