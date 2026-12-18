@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { UnencodableValueError, WireFormatError, decode, encode } from "../tjson.js";
+import { UnencodableValueError, WireFormatError, decode, encode, hasLoneSurrogateEscape } from "../tjson.js";
 
 function wire(value: unknown): unknown {
   return JSON.parse(JSON.stringify(encode(value)));
@@ -505,5 +505,22 @@ describe("decode(encode(x))", () => {
     expect(() => decode({ $js: "record", entries: [[1, 2]] })).toThrow(WireFormatError);
     expect(() => decode({ $js: "hole" })).toThrow(WireFormatError);
     expect(() => decode({ $js: "accessor" })).toThrow(WireFormatError);
+  });
+});
+
+describe("hasLoneSurrogateEscape", () => {
+  it("finds what JSON.stringify writes for a lone surrogate, wherever it is", () => {
+    for (const text of ["\ud800", "\udc00", "a\ud83d", "\ude00b", "\ude00\ud83d", "\ud83d\ud83d\ude00", "\ud83d\ude00\ude00", "\ud83dx\ude00"]) {
+      expect(hasLoneSurrogateEscape(JSON.stringify({ k: text })), JSON.stringify(text)).toBe(true);
+      expect(hasLoneSurrogateEscape(JSON.stringify({ [text]: 1 })), JSON.stringify(text)).toBe(true);
+    }
+  });
+
+  it("leaves a pair, other escapes and the text of an escape alone", () => {
+    for (const text of ["\ud83d\ude00", "😀", "a\u0001b\n\\", "\\ud800", "\\\\ud800", "\\u d800", "ud800", "\ud83d\ude00\ud83d\ude00"]) {
+      expect(hasLoneSurrogateEscape(JSON.stringify({ k: text })), JSON.stringify(text)).toBe(false);
+    }
+    expect(hasLoneSurrogateEscape('{"k":"\\\\ud800"}')).toBe(false);
+    expect(hasLoneSurrogateEscape('{"k":"\\\\\\ud800"}')).toBe(true);
   });
 });
