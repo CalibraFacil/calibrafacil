@@ -68,6 +68,17 @@ function issuableMethodSnapshot(methodId: number): MethodSnapshot {
           group: "uncertainty_budget",
         },
       },
+      {
+        outputKey: "veff",
+        label: "Graus de liberdade efetivos",
+        expression: "1000000000",
+        scope: { kind: "table_row", tableKey: POINTS_TABLE_KEY },
+        reporting: {
+          includeInCertificate: true,
+          role: "effective_degrees_of_freedom",
+          group: "uncertainty_budget",
+        },
+      },
     ],
     measurementModels: [],
     validations: [],
@@ -82,6 +93,7 @@ const ISSUABLE_RESULTS = {
   erro: ["-0.52", "-1.04"],
   u_expandida: ["0.12", "0.13"],
   fator_k: ["2", "2"],
+  veff: ["Infinity", "Infinity"],
   __compiledExecution: {
     engine: {
       engineVersion: "1.0.0-test",
