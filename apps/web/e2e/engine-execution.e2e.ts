@@ -6,7 +6,7 @@ import {
   buildStandardsList,
   fixturePublicId,
 } from '@calibra-facil/contracts/fixtures'
-import { loadMathEngine } from '@calibra-facil/math-engine/client'
+import { loadMathEngine } from '@calibra-facil/math-engine'
 import {
   compileMethodDraft,
   type MethodDraft,

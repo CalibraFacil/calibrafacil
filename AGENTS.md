@@ -108,13 +108,13 @@ covers the big-picture architecture; `CONTRIBUTING.md` covers the contribution f
   (`DATABASE_OWNER_URL`). A new statement runs in `orgDb(lab).transaction(...)` or is a reviewed
   system-path entry; the tables are deliberately not `FORCE`d.
 - Preserve Better Auth patterns and RBAC permission boundaries.
-- The math engine (`packages/math-engine`) is versioned: any change to a numeric result needs
-  a new `ENGINE_VERSION` and a new dossier directory under `validation/math-engine/`. Never
-  reformat it as part of a sweep. A SHA-256 pin of the engine source and five golden
-  propagation results, recorded in the current dossier's `manifest.json`, enforces this: any
-  byte change under `packages/math-engine/src` (a comment included) fails the gate until the
-  version is bumped, the new dossier directory exists and
-  `pnpm --filter @calibra-facil/math-engine run engine:pin` has recorded it.
+- The math engine (`packages/math-engine`) is one WebAssembly module built reproducibly from
+  `packages/math-engine/rust` and pinned by its SHA-256 in the package (`wasm/`,
+  `src/module-digest.generated.ts`); the client refuses any other bytes. Any change to a numeric
+  result needs a new version (`rust/Cargo.toml` and `package.json` together) and its dossier under
+  `validation/math-engine/`; a change to the crates is rebuilt with
+  `pnpm --filter @calibra-facil/math-engine wasm:build`, and `wasm:check` and `wasm:reproduce`
+  must pass. Never reformat it as part of a sweep.
 - Approved calibrations and issued certificates are immutable records; changes go through the
   amendment flow, never through in-place edits.
 - Keep changes scoped; avoid broad rewrites mixed with feature work.

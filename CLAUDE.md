@@ -204,14 +204,20 @@ See `docs/architecture/portal-frontend.md`. `apps/portal` is the cloud-only clie
   derived state, event handlers, data hooks, keyed remounts, or the `@calibra-facil/ui/use-mount-effect` wrapper.
   Only `packages/ui/src/hooks/use-mount-effect.ts` may import raw `useEffect` (allowed via an
   `overrides` entry in `.oxlintrc.json`).
-- **The math engine is source-pinned.** `packages/math-engine/src/audit/engine-source-pin.spec.ts`
-  compares a SHA-256 of the engine sources (and five golden GUM results) with the current
-  dossier's `validation/math-engine/v<version>/manifest.json`. Any byte change to engine code,
-  comments and formatting included, fails it. A deliberate release bumps `ENGINE_VERSION` and
-  the package version, adds the new dossier directory, then runs
-  `pnpm --filter @calibra-facil/math-engine run engine:pin`. The engine is exact for formula
-  evaluation, sensitivities and Type A sums, but propagation (`u_c`, `ν_eff`, `k`, `U`) runs in
-  float64; see `packages/math-engine/README.md`.
+- **The math engine is one pinned WebAssembly module.** `packages/math-engine` is the engine, Rust
+  in `packages/math-engine/rust` built reproducibly into one WebAssembly module, and its typed
+  TypeScript client, the package's only entry (`@calibra-facil/math-engine`, plus `/worker` and
+  `/wasm`). The module is pinned by its SHA-256 in the package (`wasm/calibra_math_engine.wasm.sha256`
+  and `src/module-digest.generated.ts`, which the client verifies before it compiles the module):
+  `pnpm --filter @calibra-facil/math-engine wasm:check` rebuilds it and compares, `wasm:reproduce`
+  rebuilds it from another path, other homes and a hostile environment. Both need the pinned Rust
+  toolchain; CI has none, so the committed module is what ships. Every result is exact or correctly
+  rounded to 34 significant digits; the second-order assessment (GUM Amendment 1) and Monte Carlo
+  (JCGM 101) are the two results computed in binary64, deterministic and labelled as such. A release
+  that changes the module changes the crates, bumps the version in `rust/Cargo.toml` and
+  `package.json` together when a numeric result changes (with its validation dossier under
+  `validation/math-engine/v<version>/`), runs `wasm:build` and commits `wasm/` with the digest
+  constant. See `packages/math-engine/rust/README.md`.
 - **Every lifecycle is a state machine.** Status columns are owned by machines in
   `packages/schemas/src/machines/` (`defineStateMachine`); writers name a command and compare-and-set
   the status; Postgres triggers generated from the machines (`packages/db/src/status-machines.ts`,
@@ -238,7 +244,7 @@ See `docs/architecture/portal-frontend.md`. `apps/portal` is the cloud-only clie
 
 `db` (Drizzle schema + migrations + seeds), `schemas` (Zod), `contracts` (client-facing DTOs +
 endpoint definitions), `client-runtime` (frontend SDK + transport), `auth` (Better-Auth), `math-engine` (GUM
-uncertainty engine, versioned with dossiers in `validation/`), `method-definition` (method
+uncertainty engine: a pinned WebAssembly module built from Rust, and its typed client; versioned with dossiers in `validation/`), `method-definition` (method
 compiler), `method-templates` (catalog of calibration methods), `certificate-data` +
 `documents` (certificate/label data and templates), `signing` (PAdES / ICP-Brasil),
 `nfse` (the laboratory's own NFS-e: DPS builder and XMLDSig signer, the national-system client behind `NfseProvider`, DANFSe fields; see `docs/integrations/nfse.md`),

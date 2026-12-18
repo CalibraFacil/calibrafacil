@@ -3,7 +3,7 @@ import {
   decimalTextFault,
   isDecimalText,
   type DecimalText,
-} from "@calibra-facil/math-engine/client";
+} from "@calibra-facil/math-engine";
 
 export type DecimalRefusalReason =
   | "not_a_number"

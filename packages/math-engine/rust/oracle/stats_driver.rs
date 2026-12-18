@@ -1,19 +1,19 @@
-//! A stdin → stdout driver of `v1::stats`, for the timings and the work
+//! A stdin → stdout driver of `stats`, for the timings and the work
 //! units (natively and in WebAssembly). Not part of the engine crate (it
 //! reads a clock); built from a throwaway manifest kept outside the
 //! repository, `$DIR/Cargo.toml`:
 //!
 //! ```toml
 //! [package]
-//! name = "v1-stats-driver"
+//! name = "stats-driver"
 //! version = "0.0.0"
 //! edition = "2024"
 //! publish = false
 //! [[bin]]
-//! name = "v1-stats-driver"
+//! name = "stats-driver"
 //! path = "<rust>/oracle/stats_driver.rs"
 //! [dependencies]
-//! calibra-math-engine = { path = "<rust>/crates/engine", default-features = false, features = ["v1-stats"] }
+//! calibra-math-engine = { path = "<rust>/crates/engine" }
 //! [profile.release]
 //! opt-level = 3
 //! codegen-units = 1
@@ -40,9 +40,9 @@
 use std::io::{BufRead, Write};
 use std::time::Instant;
 
-use calibra_math_engine::numeric::bigint::BigInt;
-use calibra_math_engine::v1::real::{self, Evaluation, Exact, NumberLimits, RealError, Work};
-use calibra_math_engine::v1::stats;
+use calibra_math_engine::bigint::BigInt;
+use calibra_math_engine::real::{self, Evaluation, Exact, NumberLimits, RealError, Work};
+use calibra_math_engine::stats;
 
 const WIDE: NumberLimits = NumberLimits {
     max_length: 100_000,

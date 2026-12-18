@@ -64,7 +64,7 @@ Most of these fail `pnpm lint` or a test, so you find out early:
   what schema.ts cannot express (extensions, partial indexes, CHECKs) in
   `packages/db/sql/schema-extras.sql`. Migrations are forward-only.
 - **Regulated records are immutable.** Approved calibrations and issued certificates change only
-  through an amendment; the GUM engine changes only with a new `ENGINE_VERSION` and dossier.
+  through an amendment; the GUM engine changes a result only with a new version and dossier.
 
 ## 4. Check before you push
 
@@ -112,8 +112,10 @@ are small and self-contained.
 
 Calibra Fácil produces regulated records. Changes here get a stricter review:
 
-- **Math engine** (`packages/math-engine`): any byte change fails the source pin until a release
-  bumps `ENGINE_VERSION` and adds a dossier under [`validation/math-engine/`](./validation/math-engine/).
+- **Math engine** (`packages/math-engine`): the client runs only the module whose SHA-256 is pinned
+  in the package; a change to the Rust crates is rebuilt and re-pinned (`wasm:build`, then
+  `wasm:check` and `wasm:reproduce`), and a change to a numeric result is a new engine version with
+  a dossier under [`validation/math-engine/`](./validation/math-engine/) (`packages/math-engine/rust/README.md`).
 - **Calibration methods** (`packages/method-templates`): cite the guide or standard each model and
   uncertainty component comes from.
 - **Approval, signing and certificates**: approved records are immutable; corrections go through

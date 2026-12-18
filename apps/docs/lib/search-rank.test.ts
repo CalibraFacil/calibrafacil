@@ -204,7 +204,10 @@ const CLAIMS: Claim[] = [
   { query: "rls", first: "Isolamento por laboratório (RLS)" },
   { query: "isolamento", first: "Isolamento por laboratório (RLS)" },
   { query: "máquina de estado", first: "Máquinas de estado" },
-  { query: "motor matemático", first: "Motor matemático: versões e dossiês" },
+  {
+    query: "motor matemático",
+    first: "Motor matemático: o módulo, a fixação e as versões",
+  },
   {
     query: "ambiente de desenvolvimento",
     first: "Ambiente de desenvolvimento",

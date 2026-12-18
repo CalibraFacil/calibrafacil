@@ -77,8 +77,10 @@ certificates, German customers with VAT ids, and an invoice with its Rechnungsko
 
 - **Calibration workflow**: request → execution → technical review → approval, with distinct
   roles, an immutable approved record and amendments that keep the history.
-- **GUM uncertainty** ([`packages/math-engine`](./packages/math-engine)): exact decimal formula
-  evaluation, Type A/B, correlated inputs, Welch–Satterthwaite with Student-t coverage,
+- **GUM uncertainty** ([`packages/math-engine`](./packages/math-engine)): one WebAssembly module
+  built reproducibly from Rust, the same bytes on every runtime: exact formula evaluation and
+  derivatives, results exact or correctly rounded to 34 digits, Type A/B, correlated inputs,
+  Welch–Satterthwaite with Student-t coverage, the GUM second-order terms and Monte Carlo,
   reproducible calculation fingerprints and versioned [validation dossiers](./validation/math-engine).
 - **Methods**: a catalog of method templates (weighing, force, frequency, electrical, volume,
   humidity…) compiled from declarative definitions with dimensional checks; each one enters a lab

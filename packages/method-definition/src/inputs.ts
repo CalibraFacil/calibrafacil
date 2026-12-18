@@ -1,5 +1,5 @@
 import type { MethodDiagnosticCode } from "./diagnostic-codes";
-import type { DecimalText } from "@calibra-facil/math-engine/client";
+import type { DecimalText } from "@calibra-facil/math-engine";
 import { isRecord, toRecord } from "@calibra-facil/shared/record";
 import {
   compareDecimalText,

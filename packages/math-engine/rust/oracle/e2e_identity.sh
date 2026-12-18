@@ -13,7 +13,7 @@ set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 native="$1"
 module="$2"
-out="${3:-$HOME/.cache/calibra-rust/scratch/v1-calc/identity}"
+out="${3:-$HOME/.cache/calibra-rust/scratch/engine/identity}"
 mkdir -p "$out"
 all="$out/all-requests.jsonl"
 : > "$all"

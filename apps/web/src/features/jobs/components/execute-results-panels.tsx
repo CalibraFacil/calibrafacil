@@ -8,7 +8,7 @@ import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { cn } from '@calibra-facil/ui/utils'
 import { ExecuteSection } from './execute-section'
 import type { CompiledMethodExecutionResult } from '@calibra-facil/method-definition'
-import type { MathEngineIdentity } from '@calibra-facil/math-engine/client'
+import type { MathEngineIdentity } from '@calibra-facil/math-engine'
 import type {
   FormulaResult,
   MethodFormula,

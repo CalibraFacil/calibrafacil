@@ -3,7 +3,7 @@ import {
   type DecimalText,
   type FormulaEvaluateStepsResult,
   type Outcome,
-} from "@calibra-facil/math-engine/client";
+} from "@calibra-facil/math-engine";
 import {
   engineFailureOf,
   EVALUATION_FORMULA_LIMITS,

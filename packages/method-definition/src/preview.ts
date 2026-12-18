@@ -1,7 +1,4 @@
-import type {
-  DecimalText,
-  ModelResult,
-} from "@calibra-facil/math-engine/client";
+import type { DecimalText, ModelResult } from "@calibra-facil/math-engine";
 import { criterionHolds } from "./criteria";
 import { roundsToWrittenFigure } from "@calibra-facil/shared/decimal";
 import { writtenFigureOf } from "./decimal";

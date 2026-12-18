@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   compileMethodDraft,
   executeCompiledMethod,
-  loadMethodEngine,
   type MethodEngine,
 } from "@calibra-facil/method-definition";
+import { loadMathEngine } from "@calibra-facil/math-engine";
 
 import { buildDraft } from "./templates/mass-balance";
 
@@ -84,7 +84,7 @@ function inputs(points: number) {
   };
 }
 
-const loaded = await loadMethodEngine();
+const loaded = await loadMathEngine();
 
 function counting(engine: MethodEngine) {
   const counter = { calls: 0 };

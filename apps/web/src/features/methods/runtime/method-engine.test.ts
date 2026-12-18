@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { MathEngineLoadError } from '@calibra-facil/math-engine/client'
+import { MathEngineLoadError } from '@calibra-facil/math-engine'
 
 import { isRefusedByContentSecurityPolicy } from './method-engine'
 

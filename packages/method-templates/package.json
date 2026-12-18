@@ -21,6 +21,7 @@
     "@calibra-facil/schemas": "workspace:^"
   },
   "devDependencies": {
+    "@calibra-facil/math-engine": "workspace:^",
     "@calibra-facil/shared": "workspace:^",
     "@repo/typescript-config": "workspace:^",
     "vitest": "^4.1.12"

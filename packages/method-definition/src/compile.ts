@@ -3,7 +3,7 @@ import type {
   FormulaCheckResult,
   Outcome,
   SyntaxNode,
-} from "@calibra-facil/math-engine/client";
+} from "@calibra-facil/math-engine";
 import { coverageBindings, validateCoverage } from "./coverage";
 import { splitComparison } from "./criteria";
 import {

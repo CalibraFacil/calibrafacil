@@ -136,7 +136,7 @@ function validateRendererEngineModule() {
     .readFileSync(
       path.join(
         root,
-        "packages/math-engine/client/wasm/calibra_math_engine.wasm.sha256",
+        "packages/math-engine/wasm/calibra_math_engine.wasm.sha256",
       ),
       "utf8",
     )

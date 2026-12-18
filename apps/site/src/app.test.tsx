@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { loadMathEngine } from "@calibra-facil/math-engine/client";
+import { loadMathEngine } from "@calibra-facil/math-engine";
 import {
   compileMethodDraft,
   executeCompiledMethod,
@@ -497,9 +497,7 @@ describe.skipIf(!DOSSIER_EXISTS)("the dossier of this engine version", () => {
 
 describe("the engine against GUM Table G.2", () => {
   it("names the version of the engine it was checked against", () => {
-    expect(engine.identity.engineVersion.replace(/-dev$/, "")).toBe(
-      ENGINE_VERSION,
-    );
+    expect(engine.identity.engineVersion).toBe(ENGINE_VERSION);
   });
 
   it("is what the engine computes for k at p = 95,45 %, rounded exactly", () => {
@@ -562,9 +560,7 @@ describe("the example calibration", () => {
     );
 
     expect(result.ok).toBe(true);
-    expect(result.engine.engineVersion.replace(/-dev$/, "")).toBe(
-      ENGINE_VERSION,
-    );
+    expect(result.engine.engineVersion).toBe(ENGINE_VERSION);
 
     const perPoint = (key: string, scale = 1000): number[] => {
       const value = result.outputs[key];

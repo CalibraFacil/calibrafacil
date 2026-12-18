@@ -32,46 +32,46 @@ browser ──▶ │  apps/web     │   │  apps/portal  │   │  apps/desk
 
 ## The apps
 
-| App                 | Role                                                                                  |
-| :------------------ | :------------------------------------------------------------------------------------ |
-| `apps/api`          | Hono API: REST routes, authentication (Better Auth), cron routes; runs on Bun          |
-| `apps/worker`       | background-job runner: reads the database queue and calls `packages/jobs-core`        |
-| `apps/web`          | the lab app (React 19, Vite, TanStack Router and Query, Tailwind 4)                   |
-| `apps/portal`       | the customer portal, cloud only                                                       |
-| `apps/desktop`      | Electron shell around the lab app                                                     |
-| `apps/local-server` | the desktop's local API, backed by SQLite                                             |
-| `apps/docs`         | these docs (Fumadocs on Next.js)                                                      |
-| `apps/site`         | the project website (static Vite build), which publishes the docs with it             |
+| App                 | Role                                                                           |
+| :------------------ | :----------------------------------------------------------------------------- |
+| `apps/api`          | Hono API: REST routes, authentication (Better Auth), cron routes; runs on Bun  |
+| `apps/worker`       | background-job runner: reads the database queue and calls `packages/jobs-core` |
+| `apps/web`          | the lab app (React 19, Vite, TanStack Router and Query, Tailwind 4)            |
+| `apps/portal`       | the customer portal, cloud only                                                |
+| `apps/desktop`      | Electron shell around the lab app                                              |
+| `apps/local-server` | the desktop's local API, backed by SQLite                                      |
+| `apps/docs`         | these docs (Fumadocs on Next.js)                                               |
+| `apps/site`         | the project website (static Vite build), which publishes the docs with it      |
 
 ## The packages
 
-| Package                 | Role                                                                               |
-| :---------------------- | :--------------------------------------------------------------------------------- |
-| `db`                    | Drizzle schema, SQL migrations, seeds, `forOrg`, status guards and RLS policies     |
-| `schemas`               | Zod schemas and the state machines (`src/machines`)                                 |
-| `contracts`             | client-facing DTOs, endpoint definitions (`ENDPOINT_GROUPS`) and error codes        |
-| `client-runtime`        | the frontends' SDK: transport, cloud/desktop switch, data-policy registry           |
-| `auth`                  | Better Auth, roles and permissions                                                  |
-| `config`                | every runtime's environment variables, validated and typed                          |
-| `math-engine`           | the GUM uncertainty engine, versioned with dossiers in `validation/`                |
-| `method-definition`     | the calibration-method compiler                                                     |
-| `method-templates`      | the catalog of method templates                                                     |
-| `certificate-data`      | certificate and label data                                                          |
-| `documents`             | document templates (the PDF certificate and others)                                 |
-| `signing`               | PAdES signing with an ICP-Brasil certificate                                        |
-| `jobs-core`             | the background-job dispatcher and handlers, shared by the API and the worker        |
-| `label-rendering`       | thermal labels (ZPL, TSPL)                                                          |
-| `interval-analysis`     | calibration-interval analysis                                                       |
-| `notifications`         | in-app and email notifications                                                      |
-| `email`                 | email templates (React Email)                                                       |
-| `email-sender`          | email transport (SMTP or Resend), no database                                       |
-| `lab-email-domain`      | a lab's own sending domain                                                          |
-| `accreditation-seal`    | the accreditation mark artwork                                                      |
-| `local-db`              | the desktop's SQLite store, with the outbox and conflict records                    |
-| `ui`                    | shared components (coss/ui on Base UI) and the status vocabulary                    |
-| `i18n`                  | languages, language resolution and translation catalogs                             |
-| `shared`                | domain vocabularies, units, formatting, public URLs                                 |
-| `oxlint-plugin-calibra` | the architecture lint rules                                                         |
+| Package                 | Role                                                                            |
+| :---------------------- | :------------------------------------------------------------------------------ |
+| `db`                    | Drizzle schema, SQL migrations, seeds, `forOrg`, status guards and RLS policies |
+| `schemas`               | Zod schemas and the state machines (`src/machines`)                             |
+| `contracts`             | client-facing DTOs, endpoint definitions (`ENDPOINT_GROUPS`) and error codes    |
+| `client-runtime`        | the frontends' SDK: transport, cloud/desktop switch, data-policy registry       |
+| `auth`                  | Better Auth, roles and permissions                                              |
+| `config`                | every runtime's environment variables, validated and typed                      |
+| `math-engine`           | the GUM uncertainty engine, versioned with dossiers in `validation/`            |
+| `method-definition`     | the calibration-method compiler                                                 |
+| `method-templates`      | the catalog of method templates                                                 |
+| `certificate-data`      | certificate and label data                                                      |
+| `documents`             | document templates (the PDF certificate and others)                             |
+| `signing`               | PAdES signing with an ICP-Brasil certificate                                    |
+| `jobs-core`             | the background-job dispatcher and handlers, shared by the API and the worker    |
+| `label-rendering`       | thermal labels (ZPL, TSPL)                                                      |
+| `interval-analysis`     | calibration-interval analysis                                                   |
+| `notifications`         | in-app and email notifications                                                  |
+| `email`                 | email templates (React Email)                                                   |
+| `email-sender`          | email transport (SMTP or Resend), no database                                   |
+| `lab-email-domain`      | a lab's own sending domain                                                      |
+| `accreditation-seal`    | the accreditation mark artwork                                                  |
+| `local-db`              | the desktop's SQLite store, with the outbox and conflict records                |
+| `ui`                    | shared components (coss/ui on Base UI) and the status vocabulary                |
+| `i18n`                  | languages, language resolution and translation catalogs                         |
+| `shared`                | domain vocabularies, units, formatting, public URLs                             |
+| `oxlint-plugin-calibra` | the architecture lint rules                                                     |
 
 ## The cloud path
 
@@ -176,5 +176,5 @@ the package already has
 - [The API/client contract](./contrato-api-cliente.mdx)
 - [State machines](./maquinas-de-estado.mdx)
 - [Per-laboratory isolation (RLS)](./isolamento-por-laboratorio.mdx)
-- [Math engine: versions and dossiers](./motor-matematico.mdx)
+- [Math engine: the module, its pin and its versions](./motor-matematico.mdx)
 - [Translating](./traduzindo.mdx)
