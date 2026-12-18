@@ -144,5 +144,5 @@ export const pl: TemplateTranslation = {
   "governance.omitted.7.component":
     "Oddziaływania elektromagnetyczne (EMC) — mogą istotnie wpływać na pomiar",
   "governance.workedExample.source":
-    "Silnik obliczeniowy 1.0 (dokładna arytmetyka dziesiętna)",
+    "Przeliczone niezależnie: packages/method-templates/reference/independent-reference.py (dokładne ułamki i mpmath, bez kodu produktu) na podstawie wzorów i danych wejściowych przykładu; test porównuje z nim każdą podaną liczbę",
 };

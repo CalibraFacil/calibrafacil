@@ -119,5 +119,6 @@ export const it: TemplateTranslation = {
   "governance.omitted.2.ref": "EA-4/02 M:2022 (stroboscopio)",
   "governance.omitted.2.component":
     "Quantizzazione dello stroboscopio: passo di scansione in frequenza nel rilevamento ottico con stroboscopio",
-  "governance.workedExample.source": "Motore di calcolo 1.0 (decimale esatto)",
+  "governance.workedExample.source":
+    "Ricalcolato in modo indipendente: packages/method-templates/reference/independent-reference.py (frazioni esatte e mpmath, senza codice del prodotto) a partire dalle formule e dagli input dell’esempio; il test confronta con esso ogni numero dichiarato",
 };

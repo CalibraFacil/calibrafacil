@@ -116,5 +116,6 @@ export const it: TemplateTranslation = {
   "governance.omitted.1.ref": "WMO No. 8 Allegato 4.B",
   "governance.omitted.1.component":
     "Termine di gradiente di temperatura (ipotesi t_d ≈ t_acqua)",
-  "governance.workedExample.source": "Motore di calcolo 1.0 (decimale esatto)",
+  "governance.workedExample.source":
+    "Ricalcolato in modo indipendente: packages/method-templates/reference/independent-reference.py (frazioni esatte e mpmath, senza codice del prodotto) a partire dalle formule e dagli input dell’esempio; il test confronta con esso ogni numero dichiarato",
 };

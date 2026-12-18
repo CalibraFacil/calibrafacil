@@ -114,5 +114,5 @@ export const nl: TemplateTranslation = {
   "governance.omitted.1.component":
     "Term voor de temperatuurgradiënt (aanname t_d ≈ t_água)",
   "governance.workedExample.source":
-    "Rekenmotor 1.0 (exacte decimale rekenkunde)",
+    "Onafhankelijk herberekend: packages/method-templates/reference/independent-reference.py (exacte breuken en mpmath, zonder code van het product) uit de formules en de invoer van het voorbeeld; de test toetst elk opgegeven getal eraan",
 };

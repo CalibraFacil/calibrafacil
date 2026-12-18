@@ -138,5 +138,5 @@ export const pl: TemplateTranslation = {
   "governance.omitted.6.component":
     "Napięcie/prąd AC, reaktancja i faza — metoda tylko dla DC; AC odłożone do v1.",
   "governance.workedExample.source":
-    "Silnik obliczeniowy 1.0 (dokładna arytmetyka dziesiętna)",
+    "Przeliczone niezależnie: packages/method-templates/reference/independent-reference.py (dokładne ułamki i mpmath, bez kodu produktu) na podstawie wzorów i danych wejściowych przykładu; test porównuje z nim każdą podaną liczbę",
 };
