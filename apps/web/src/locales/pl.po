@@ -1866,9 +1866,45 @@ msgstr "Powiadomienie otrzyma: {name}."
 msgid "{name}, há pendências"
 msgstr "{name}: są oczekujące pozycje"
 
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: correção do canal {channelKey}"
+msgstr "{name}: poprawka kanału {channelKey}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: deriva"
+msgstr "{name}: dryft"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: fator de abrangência"
+msgstr "{name}: współczynnik rozszerzenia"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: fator de abrangência do canal {channelKey}"
+msgstr "{name}: współczynnik rozszerzenia kanału {channelKey}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: incerteza do canal {channelKey}"
+msgstr "{name}: niepewność kanału {channelKey}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: incerteza do valor certificado de {nominal}"
+msgstr "{name}: niepewność wartości wzorcowanej dla {nominal}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: incerteza expandida"
+msgstr "{name}: niepewność rozszerzona"
+
 #: apps/web/src/features/onboarding/country-step.tsx
 msgid "{name}: padrões regionais"
 msgstr "{name}: ustawienia regionalne"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: valor certificado de {nominal}"
+msgstr "{name}: wartość wzorcowana dla {nominal}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: valor do canal {channelKey}"
+msgstr "{name}: wartość kanału {channelKey}"
 
 #: apps/web/src/features/visits/forms.ts
 msgid "{names} serão avisados."

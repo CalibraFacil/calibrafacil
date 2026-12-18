@@ -1866,9 +1866,45 @@ msgstr "{name} wordt op de hoogte gebracht."
 msgid "{name}, há pendências"
 msgstr "{name}, openstaande items"
 
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: correção do canal {channelKey}"
+msgstr "{name}: correctie van kanaal {channelKey}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: deriva"
+msgstr "{name}: drift"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: fator de abrangência"
+msgstr "{name}: uitbreidingsfactor"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: fator de abrangência do canal {channelKey}"
+msgstr "{name}: uitbreidingsfactor van kanaal {channelKey}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: incerteza do canal {channelKey}"
+msgstr "{name}: onzekerheid van kanaal {channelKey}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: incerteza do valor certificado de {nominal}"
+msgstr "{name}: onzekerheid van de gecertificeerde waarde van {nominal}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: incerteza expandida"
+msgstr "{name}: uitgebreide onzekerheid"
+
 #: apps/web/src/features/onboarding/country-step.tsx
 msgid "{name}: padrões regionais"
 msgstr "{name}: regionale standaardwaarden"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: valor certificado de {nominal}"
+msgstr "{name}: gecertificeerde waarde van {nominal}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: valor do canal {channelKey}"
+msgstr "{name}: waarde van kanaal {channelKey}"
 
 #: apps/web/src/features/visits/forms.ts
 msgid "{names} serão avisados."

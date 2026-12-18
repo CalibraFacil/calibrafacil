@@ -1024,6 +1024,7 @@ export function ExecuteJobForm({
                 glossary={methodVariableGlossary({
                   dataFields: manualFields,
                   formulas: activeCalculationFormulas,
+                  standards: standardsData,
                 })}
               />
             </ExecuteSectionAs>

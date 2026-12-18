@@ -5,6 +5,7 @@ import { cn } from '@calibra-facil/ui/utils'
 import {
   expressionParts,
   expressionSymbols,
+  textParts,
   type MethodVariable,
   type MethodVariableGlossary,
 } from '@/features/methods/variable-glossary'
@@ -91,6 +92,36 @@ export function FormulaExpression({
         </dl>
       ) : null}
     </div>
+  )
+}
+
+export function GlossaryText({
+  text,
+  glossary,
+}: {
+  text: string
+  glossary: MethodVariableGlossary
+}) {
+  return (
+    <>
+      {textParts(text, glossary).map((part, index) =>
+        part.kind === 'text' ? (
+          <Fragment key={`text-${index}`}>{part.text}</Fragment>
+        ) : part.variable.symbol ? (
+          <span
+            key={`var-${index}`}
+            title={part.variable.label}
+            className="font-serif"
+          >
+            <SymbolText symbol={part.variable.symbol} />
+          </span>
+        ) : (
+          <span key={`var-${index}`} className="font-medium">
+            {part.variable.label}
+          </span>
+        ),
+      )}
+    </>
   )
 }
 

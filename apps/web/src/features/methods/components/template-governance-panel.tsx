@@ -7,6 +7,8 @@ import { Badge } from '@calibra-facil/ui/badge'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { Panel, PanelHeader } from '@calibra-facil/ui/instrument-panel'
 import { VerifyMarkerText } from '@/shared/verify-marker-text'
+import { GlossaryText } from '@/features/methods/components/formula-expression'
+import type { MethodVariableGlossary } from '@/features/methods/variable-glossary'
 
 type VerificarSeverity = MethodGovernance['verificarItems'][number]['severity']
 
@@ -30,9 +32,14 @@ function openPdfLabel(title: string): string {
 
 export function TemplateGovernancePanel({
   governance,
+  glossary,
 }: {
   governance: MethodGovernance
+  glossary: MethodVariableGlossary
 }) {
+  const withLabels = (text: string) => (
+    <GlossaryText text={text} glossary={glossary} />
+  )
   const modelLabel =
     governance.model === 'gum_measurement_model'
       ? t`Modelo GUM (motor)`
@@ -48,7 +55,7 @@ export function TemplateGovernancePanel({
       <section className="p-4 sm:p-5">
         <PanelHeader title={governance.measurand} />
         <p className="mt-2 text-pretty text-sm text-muted-foreground">
-          {governance.summary}
+          {withLabels(governance.summary)}
         </p>
         <Badge variant="outline" className="mt-2">
           {modelLabel}
@@ -73,7 +80,7 @@ export function TemplateGovernancePanel({
                   ) : null}
                 </div>
                 <p className="text-pretty text-sm">
-                  <VerifyMarkerText text={item.item} />
+                  <VerifyMarkerText text={item.item} renderText={withLabels} />
                 </p>
               </li>
             )
@@ -89,7 +96,9 @@ export function TemplateGovernancePanel({
                 <span className="font-mono text-xs tabular-nums text-muted-foreground">
                   {omitted.ref}
                 </span>{' '}
-                <span className="text-pretty">{omitted.component}</span>
+                <span className="text-pretty">
+                  {withLabels(omitted.component)}
+                </span>
                 {omitted.appliesWhen ? (
                   <span className="text-muted-foreground">
                     {' '}
@@ -149,7 +158,7 @@ export function TemplateGovernancePanel({
                   {note.ref}
                 </span>{' '}
                 <span className="text-pretty text-muted-foreground">
-                  {note.note}
+                  {withLabels(note.note)}
                 </span>
               </li>
             ))}

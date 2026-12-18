@@ -28,14 +28,64 @@ export type GlossarySource = {
     key: string
     label?: string | null
   }> | null
+  standards?: ReadonlyArray<GlossaryStandard> | null
+}
+
+export type GlossaryStandard = {
+  id: number
+  name: string
+  certifiedValues?: ReadonlyArray<{ nominal: string }> | null
+  metrologyData?: {
+    channels?: ReadonlyArray<{ key: string }> | null
+  } | null
+}
+
+function addStandardVariables(
+  add: (key: string, variable: MethodVariable) => void,
+  standard: GlossaryStandard,
+) {
+  const name = standard.name
+  const prefix = `std_${standard.id}`
+  const plain = (label: string): MethodVariable => ({ label, symbol: null })
+  add(`${prefix}_uncertainty`, plain(t`${name}: incerteza expandida`))
+  add(`${prefix}_k`, plain(t`${name}: fator de abrangência`))
+  add(`${prefix}_coverageFactor`, plain(t`${name}: fator de abrangência`))
+  add(`${prefix}_drift`, plain(t`${name}: deriva`))
+  for (const certified of standard.certifiedValues ?? []) {
+    const nominal = certified.nominal
+    const key = `${prefix}_${nominal.replace(/\s+/g, '')}`
+    add(key, plain(t`${name}: valor certificado de ${nominal}`))
+    add(
+      `${key}_u`,
+      plain(t`${name}: incerteza do valor certificado de ${nominal}`),
+    )
+  }
+  for (const channel of standard.metrologyData?.channels ?? []) {
+    const channelKey = channel.key
+    const key = `${prefix}_${channelKey}`
+    add(key, plain(t`${name}: valor do canal ${channelKey}`))
+    add(`${key}_correction`, plain(t`${name}: correção do canal ${channelKey}`))
+    add(`${key}_u`, plain(t`${name}: incerteza do canal ${channelKey}`))
+    add(
+      `${key}_k`,
+      plain(t`${name}: fator de abrangência do canal ${channelKey}`),
+    )
+  }
 }
 
 const SYMBOL_IN_LABEL =
   /^(.*\S)\s+\(([\p{L}][\p{L}\p{N}_'′]*(?:\([\p{L}\p{N}_,]*\))?)\)$/u
 
+function looksLikeSymbol(text: string): boolean {
+  return text.length <= 3 || /[_\p{N}\u0370-\u03ff]/u.test(text)
+}
+
 export function methodVariable(label: string): MethodVariable {
   const match = SYMBOL_IN_LABEL.exec(label.trim())
-  if (match?.[1] && match[2]) return { label: match[1], symbol: match[2] }
+  const symbol = match?.[2]
+  if (match?.[1] && symbol && looksLikeSymbol(symbol)) {
+    return { label: match[1], symbol }
+  }
   return { label: label.trim(), symbol: null }
 }
 
@@ -152,6 +202,10 @@ export function methodVariableGlossary(
     else if (binding.label) add(binding.key, methodVariable(binding.label))
   }
 
+  for (const standard of source.standards ?? []) {
+    addStandardVariables(add, standard)
+  }
+
   for (const key of ['env_temperature', 'env_humidity', 'env_pressure']) {
     const label = environmentLabel(key)
     if (label) add(key, { label, symbol: null })
@@ -203,6 +257,26 @@ export function expressionParts(
   }
   text += prettyOperators(expression.slice(last))
   if (text) parts.push({ kind: 'text', text })
+  return parts
+}
+
+export function textParts(
+  text: string,
+  glossary: MethodVariableGlossary,
+): ExpressionPart[] {
+  const parts: ExpressionPart[] = []
+  let last = 0
+  for (const match of text.matchAll(IDENTIFIER)) {
+    const name = match[0]
+    const variable = glossary.get(name)
+    if (!variable || (name.length < 4 && !name.includes('_'))) continue
+    const start = match.index ?? 0
+    if (start > last)
+      parts.push({ kind: 'text', text: text.slice(last, start) })
+    parts.push({ kind: 'variable', key: name, variable })
+    last = start + name.length
+  }
+  if (last < text.length) parts.push({ kind: 'text', text: text.slice(last) })
   return parts
 }
 
