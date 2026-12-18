@@ -1,0 +1,48 @@
+{
+  "module": "calibra_math_engine.wasm",
+  "sha256": "5b9ebf9bc72dfbd6a913aff93b4131352ade46c990f47309ccd8cc1c4b7c90e0",
+  "bytes": 1506393,
+  "target": "wasm32-wasip1",
+  "package": "calibra-math-engine-module",
+  "toolchain": {
+    "release": "1.99.1",
+    "commit-hash": "58cf8f9c35b355199727627d07ae34a4e2846d67",
+    "llvm-version": "23.1.1",
+    "host": "x86_64-unknown-linux-gnu",
+    "targetLibraries": "d085c49e0ca83143210fa613531084e58eb16c9119f10d0c6895d34fe5cde8f3"
+  },
+  "rustflags": [
+    "-C",
+    "link-arg=-zstack-size=1048576",
+    "-C",
+    "link-arg=--max-memory=1073741824",
+    "--remap-path-prefix=$CARGO_HOME=/build/cargo",
+    "--remap-path-prefix=$CHECKOUT=/build/rust",
+    "--remap-path-prefix=$CARGO_TARGET_DIR=/build/target",
+    "--remap-path-prefix=$SYSROOT=/build/sysroot"
+  ],
+  "features": {
+    "default": true,
+    "list": [
+      "v1"
+    ]
+  },
+  "cargoLock": "0df4aabf661fec19f6f448f0faf66cf320f7d06ea94fc172115e38a7a1b7e160",
+  "imports": [
+    "wasi_snapshot_preview1.environ_get",
+    "wasi_snapshot_preview1.environ_sizes_get",
+    "wasi_snapshot_preview1.fd_read",
+    "wasi_snapshot_preview1.fd_write",
+    "wasi_snapshot_preview1.proc_exit"
+  ],
+  "exports": [
+    "__main_void",
+    "_start",
+    "memory"
+  ],
+  "memory": {
+    "initialPages": 18,
+    "maximumPages": 16384
+  },
+  "stackBytes": 1048576
+}
