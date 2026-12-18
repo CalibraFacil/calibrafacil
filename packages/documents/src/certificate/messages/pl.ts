@@ -93,21 +93,21 @@ export const pl: CertificateMessages = {
   coverageProbabilityPerPoint:
     "prawdopodobieństwu rozszerzenia zapisanemu w obliczeniach dla każdego punktu",
   coverageNoFactor:
-    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie złożonej niepewności standardowej przez współczynnik rozszerzenia k podany dla każdego punktu w tabeli wyników, co odpowiada {probability}.",
+    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k podany dla każdego punktu w tabeli wyników, co odpowiada {probability}.",
   coveragePerPointStudent:
-    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie złożonej niepewności standardowej przez współczynnik rozszerzenia k podany dla każdego punktu w tabeli wyników, który dla rozkładu t z efektywną liczbą stopni swobody ν(eff) podaną w tabeli wyników odpowiada {probability}.",
+    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k podany dla każdego punktu w tabeli wyników, który dla rozkładu t z efektywną liczbą stopni swobody ν(eff) podaną w tabeli wyników odpowiada {probability}.",
   coveragePerPointNormal:
-    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie złożonej niepewności standardowej przez współczynnik rozszerzenia k podany dla każdego punktu w tabeli wyników, który odpowiada {probability}.",
+    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k podany dla każdego punktu w tabeli wyników, który odpowiada {probability}.",
   coverageNormal:
-    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie złożonej niepewności standardowej przez współczynnik rozszerzenia k = {k}, który dla rozkładu normalnego odpowiada {probability}.",
+    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k = {k}, który dla rozkładu normalnego odpowiada {probability}.",
   coverageStudent:
-    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie złożonej niepewności standardowej przez współczynnik rozszerzenia k = {k}, który dla rozkładu t odpowiada {probability}.",
+    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k = {k}, który dla rozkładu t odpowiada {probability}.",
   coverageInfiniteDof:
-    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie złożonej niepewności standardowej przez współczynnik rozszerzenia k = {k} przy efektywnej liczbie stopni swobody ν(eff) = ∞, który dla rozkładu normalnego odpowiada {probability}.",
+    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k = {k} przy efektywnej liczbie stopni swobody ν(eff) = ∞, który dla rozkładu normalnego odpowiada {probability}.",
   coverageStudentDof:
-    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie złożonej niepewności standardowej przez współczynnik rozszerzenia k = {k}, który dla rozkładu t z efektywną liczbą stopni swobody ν(eff) = {dof} odpowiada {probability}.",
+    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k = {k}, który dla rozkładu t z efektywną liczbą stopni swobody ν(eff) = {dof} odpowiada {probability}.",
   coverageStudentPerPointDof:
-    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie złożonej niepewności standardowej przez współczynnik rozszerzenia k = {k}, który dla rozkładu t z efektywną liczbą stopni swobody ν(eff) podaną dla każdego punktu w tabeli wyników odpowiada {probability}.",
+    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k = {k}, który dla rozkładu t z efektywną liczbą stopni swobody ν(eff) podaną dla każdego punktu w tabeli wyników odpowiada {probability}.",
 
   sectionMethodDeviations: "Odstępstwa od metody",
   sectionConformity: "Stwierdzenie zgodności",

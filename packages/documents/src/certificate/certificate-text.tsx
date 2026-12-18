@@ -11,6 +11,7 @@ import {
   secondaryCertificateMessages,
   type CertificateMessageKey,
   type CertificateMessages,
+  type CertificateTextRevision,
 } from "./messages/index.js";
 
 type SecondLanguagePlacement = "block" | "inline";
@@ -33,11 +34,12 @@ export type CertificateText = {
 
 export function certificateText(
   language: CertificateLanguage | null | undefined,
+  revision: CertificateTextRevision = "current",
 ): CertificateText {
   const resolved = language ?? DEFAULT_CERTIFICATE_LANGUAGE;
   const parts = certificateLanguageParts(resolved);
-  const m = certificateMessages(resolved);
-  const m2 = secondaryCertificateMessages(resolved);
+  const m = certificateMessages(resolved, revision);
+  const m2 = secondaryCertificateMessages(resolved, revision);
   const lang2 = parts.secondary;
 
   const both: CertificateText["both"] = (first, second, placement = "block") =>

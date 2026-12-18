@@ -22,6 +22,7 @@ export {
   certificateLanguageAllowedIn,
   certificateMarkRulesFor,
   certificateTypographyFor,
+  certificateTextRevisionFor,
   renderedLayoutVersionFor,
   certificateInputSha256,
   imageDataUrl,
@@ -36,6 +37,7 @@ export {
   type CertificateContentRules,
   type CertificateMarkRules,
   type CertificateTypography,
+  type CertificateTextRevision,
   type CertificateInput,
   type CertificateJobSource,
 } from "./certificate-input.js";

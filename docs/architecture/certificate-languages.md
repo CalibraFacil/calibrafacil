@@ -270,7 +270,7 @@ input differs).
     effectieve vrijheidsgraden, herleidbaarheid, justering, accreditatiescope. Never "ijking": the
     legal-metrology sentence names the keuring, the act of the Metrologiewet since 2006.
   - Polish (PCA, Główny Urząd Miar): świadectwo wzorcowania, przedmiot wzorcowania, zleceniodawca,
-    wzorzec, niepewność rozszerzona, złożona niepewność standardowa, współczynnik rozszerzenia,
+    wzorzec, niepewność rozszerzona, niepewność standardowa złożona (1.7.0; 1.6.0 printed złożona niepewność standardowa), współczynnik rozszerzenia,
     prawdopodobieństwo rozszerzenia, efektywna liczba stopni swobody, spójność pomiarowa, adiustacja,
     zakres akredytacji. Never "kalibracja", "sprawdzenie" or "legalizacja" for the calibration: the
     only "legalizacja" is the sentence that says the certificate does not replace one. The coverage
@@ -299,6 +299,31 @@ input differs).
   mark on `nl+en`, a PCA mark on `pl` and an IPAC mark on `pt-PT+en`.
 - **Native review**: the Italian, Dutch, Polish and European Portuguese wording is listed for a
   metrologist of each country before release.
+
+## One term per language (layout 1.7.0)
+
+Layout 1.7.0 changes no layout: it aligns a few certificate words with the term the same language uses
+everywhere else (the app, the instrument types, the method templates and the service-order documents),
+so a concept reads the same on the screen and on the certificate.
+
+| Language        | Before (1.6.0 and earlier)        | From 1.7.0                                       | Source                                                                                                                                         |
+| --------------- | --------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| es, es-MX       | incertidumbre típica combinada    | incertidumbre estándar combinada                 | CENAM's GUM guide (_Guía para estimar la incertidumbre de la medición_, Schmid and Lazos) and the EMA; the product's Spanish is Latin American |
+| es, es-MX       | Capacidad                         | Alcance máximo                                   | OIML R 76 in Spanish and Mexico's NOM-010-SCFI, as the balance's instrument type                                                               |
+| pl, pl+en       | złożonej niepewności standardowej | niepewności standardowej złożonej                | the Polish GUM of the Główny Urząd Miar (JCGM 100, 5.1.1: "niepewność standardowa złożona")                                                    |
+| fr-CA, fr-CA+en | Capacité                          | Portée maximale                                  | OIML R 76 in French, as fr-FR and the instrument type                                                                                          |
+| nl, nl+en       | Capaciteit / Schaalwaarde         | Maximaal weegvermogen / Werkelijke afleeseenheid | Directive 2014/31/EU in Dutch and the Belgian royal decree of 12 April 2016 on non-automatic weighing instruments, as the instrument type      |
+| pt-PT, pt-PT+en | Alcance máximo                    | Capacidade máxima                                | Directive 2014/31/EU in Portuguese, as the instrument type                                                                                     |
+
+- **Issued certificates keep their words.** The words depend on the frozen layout version
+  (`certificateTextRevisionFor`): an input frozen before 1.7.0 re-renders with the earlier strings
+  (`messages/before-layout-1-7.ts`), and its layout data carries `textRevision: "before-1.7"` only in a
+  language whose words changed, so the template reads the same catalog. Every other language prints the
+  same bytes under 1.7.0, and the 1.3.0, 1.5.0 and 1.6.0 goldens still match.
+- **Golden files**: `__golden__/<language>@1.7.0/` for es, es-MX, pl and pl+en (the coverage sentence);
+  a test requires each to be the earlier certificate with only the term replaced. The capacity and scale
+  interval labels print only when the item has a capacity and a scale interval, which the golden scenarios do not
+  carry; `messages.spec.ts` pins them.
 
 ## Code
 

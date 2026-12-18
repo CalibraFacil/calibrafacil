@@ -137,6 +137,7 @@ type CertificateSignatory = {
 
 export type CalibrationCertificateData = {
   language?: CertificateLanguage;
+  textRevision?: "before-1.7";
   paper?: PaperSize;
   secondary?: {
     resultTableTitles: string[];

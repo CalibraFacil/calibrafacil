@@ -1,6 +1,7 @@
 import type {
   CertificateContentRules,
   CertificateJobData,
+  CertificateTextRevision,
   CertificateTypography,
 } from "@calibra-facil/certificate-data";
 import {
@@ -426,12 +427,14 @@ function renderGolden(
   scenario: Scenario,
   language?: CertificateLanguage,
   typography: CertificateTypography = "si",
+  textRevision: CertificateTextRevision = "before-1.7",
 ): string {
   const layout = buildCertificateLayoutData(scenario.job, {
     contentRules: scenario.contentRules,
     firstIssuance: scenario.firstIssuance,
     accredited: scenario.accredited,
     typography,
+    textRevision,
     qrCodeDataUrl: QR,
     verificationUrl: "https://verify.example.com/v/tok-golden",
     ...(language ? { language } : {}),
@@ -718,10 +721,12 @@ const SCOPE_SCENARIOS: ScopeScenario[] = [
 function renderScope(
   scenario: ScopeScenario,
   language: CertificateLanguage,
+  textRevision: CertificateTextRevision = "before-1.7",
 ): string {
   const layout = buildCertificateLayoutData(scenario.job, {
     contentRules: "current",
     accreditationRules: "scope",
+    textRevision,
     seal: scenario.seal,
     firstIssuance: true,
     accredited: scenario.accredited,
@@ -1252,4 +1257,89 @@ describe("layout 1.6.0 changes no certificate in a language 1.5.0 already had", 
       }
     });
   }
+});
+
+const LAYOUT_1_7_LANGUAGES = [
+  "es",
+  "es-MX",
+  "pl",
+  "pl+en",
+] satisfies CertificateLanguage[];
+
+const LAYOUT_1_7_TERMS: Partial<
+  Record<CertificateLanguage, ReadonlyArray<readonly [string, string]>>
+> = {
+  es: [["incertidumbre típica combinada", "incertidumbre estándar combinada"]],
+  "es-MX": [
+    ["incertidumbre típica combinada", "incertidumbre estándar combinada"],
+  ],
+  pl: [
+    ["złożonej niepewności standardowej", "niepewności standardowej złożonej"],
+  ],
+  "pl+en": [
+    ["złożonej niepewności standardowej", "niepewności standardowej złożonej"],
+  ],
+};
+
+describe.each(LAYOUT_1_7_LANGUAGES)(
+  "layout 1.7.0: golden %s certificates",
+  (language) => {
+    for (const scenario of SCENARIOS) {
+      if (scenario.contentRules === "legacy") continue;
+      it(scenario.name, async () => {
+        await expect(
+          renderGolden(scenario, language, "si", "current"),
+        ).toMatchFileSnapshot(
+          `./__golden__/${language}@1.7.0/${scenario.name}.html`,
+        );
+      });
+    }
+    for (const scenario of SCOPE_SCENARIOS) {
+      it(scenario.name, async () => {
+        await expect(
+          renderScope(scenario, language, "current"),
+        ).toMatchFileSnapshot(
+          `./__golden__/${language}@1.7.0/${scenario.name}.html`,
+        );
+      });
+    }
+  },
+);
+
+describe("layout 1.7.0 changes only the combined standard uncertainty's words", () => {
+  for (const language of LAYOUT_1_7_LANGUAGES) {
+    it(`${language}: the earlier certificate with the term replaced`, () => {
+      const terms = LAYOUT_1_7_TERMS[language] ?? [];
+      expect(terms.length).toBeGreaterThan(0);
+      for (const scenario of SCENARIOS) {
+        if (scenario.contentRules === "legacy") continue;
+        const earlier = renderGolden(scenario, language);
+        const today = renderGolden(scenario, language, "si", "current");
+        expect(today).not.toBe(earlier);
+        expect(today).toBe(
+          terms.reduce(
+            (html, [before, after]) => html.replaceAll(before, after),
+            earlier,
+          ),
+        );
+      }
+    });
+  }
+
+  it("a language whose words did not change prints the same certificate", () => {
+    for (const language of [
+      "pt-BR",
+      "en",
+      "de",
+      "fr-FR",
+      "it",
+    ] satisfies CertificateLanguage[]) {
+      for (const scenario of SCENARIOS) {
+        if (scenario.contentRules === "legacy") continue;
+        expect(renderGolden(scenario, language, "si", "current")).toBe(
+          renderGolden(scenario, language),
+        );
+      }
+    }
+  });
 });

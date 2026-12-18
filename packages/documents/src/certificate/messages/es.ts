@@ -23,7 +23,7 @@ export const es: CertificateMessages = {
   fieldModel: "Modelo",
   fieldSerialNumber: "N.º de serie",
   fieldTag: "Identificación",
-  fieldCapacity: "Capacidad",
+  fieldCapacity: "Alcance máximo",
   fieldDivision: "División de escala",
   fieldInmetroRegistration: "Registro Inmetro",
   fieldConditionOnReceipt: "Estado a la recepción",
@@ -93,21 +93,21 @@ export const es: CertificateMessages = {
   coverageProbabilityPerPoint:
     "una probabilidad de cobertura registrada para cada punto en el cálculo",
   coverageNoFactor:
-    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre típica combinada por el factor de cobertura k, indicado para cada punto en la tabla de resultados, correspondiente a {probability}.",
+    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre estándar combinada por el factor de cobertura k, indicado para cada punto en la tabla de resultados, correspondiente a {probability}.",
   coveragePerPointStudent:
-    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre típica combinada por el factor de cobertura k, indicado para cada punto en la tabla de resultados, que para una distribución t con los grados de libertad efectivos ν(eff) indicados en la tabla de resultados corresponde a {probability}.",
+    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre estándar combinada por el factor de cobertura k, indicado para cada punto en la tabla de resultados, que para una distribución t con los grados de libertad efectivos ν(eff) indicados en la tabla de resultados corresponde a {probability}.",
   coveragePerPointNormal:
-    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre típica combinada por el factor de cobertura k, indicado para cada punto en la tabla de resultados, que corresponde a {probability}.",
+    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre estándar combinada por el factor de cobertura k, indicado para cada punto en la tabla de resultados, que corresponde a {probability}.",
   coverageNormal:
-    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre típica combinada por el factor de cobertura k = {k}, que para una distribución normal corresponde a {probability}.",
+    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre estándar combinada por el factor de cobertura k = {k}, que para una distribución normal corresponde a {probability}.",
   coverageStudent:
-    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre típica combinada por el factor de cobertura k = {k}, que para una distribución t corresponde a {probability}.",
+    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre estándar combinada por el factor de cobertura k = {k}, que para una distribución t corresponde a {probability}.",
   coverageInfiniteDof:
-    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre típica combinada por el factor de cobertura k = {k}, con ν(eff) = ∞ grados de libertad efectivos, que para una distribución normal corresponde a {probability}.",
+    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre estándar combinada por el factor de cobertura k = {k}, con ν(eff) = ∞ grados de libertad efectivos, que para una distribución normal corresponde a {probability}.",
   coverageStudentDof:
-    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre típica combinada por el factor de cobertura k = {k}, que para una distribución t con ν(eff) = {dof} grados de libertad efectivos corresponde a {probability}.",
+    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre estándar combinada por el factor de cobertura k = {k}, que para una distribución t con ν(eff) = {dof} grados de libertad efectivos corresponde a {probability}.",
   coverageStudentPerPointDof:
-    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre típica combinada por el factor de cobertura k = {k}, que para una distribución t con los grados de libertad efectivos ν(eff) indicados para cada punto en la tabla de resultados corresponde a {probability}.",
+    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre estándar combinada por el factor de cobertura k = {k}, que para una distribución t con los grados de libertad efectivos ν(eff) indicados para cada punto en la tabla de resultados corresponde a {probability}.",
 
   sectionMethodDeviations: "Desviaciones respecto al método",
   sectionConformity: "Declaración de conformidad",
