@@ -187,16 +187,15 @@ const DC_POINTS: ReadonlyArray<readonly [number, number]> = [
   [100, 3.2e-4],
 ];
 
+export function displayDigitsResolution(displayDigits: unknown): number {
+  const wholeDigits =
+    typeof displayDigits === "string" ? Number.parseInt(displayDigits, 10) : 4;
+  if (!Number.isInteger(wholeDigits)) return 1e-4;
+  return 10 ** -Math.min(Math.max(wholeDigits, 3), 6);
+}
+
 function buildElectrical(specs: Specs, rng: Rng): ExecutionData {
-  const digits =
-    typeof specs.displayDigits === "string" ? specs.displayDigits : "4½";
-  const base = digits.startsWith("6")
-    ? 1e-6
-    : digits.startsWith("5")
-      ? 1e-5
-      : digits.startsWith("4")
-        ? 1e-4
-        : 1e-3;
+  const base = displayDigitsResolution(specs.displayDigits);
   const bias = rng.normal(0, 1.5) * base;
   const rows = DC_POINTS.map(([reference, uncertainty]) => {
     const resolution = Math.max(base * Math.max(reference, 1), base);
