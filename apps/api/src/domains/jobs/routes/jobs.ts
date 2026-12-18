@@ -91,9 +91,17 @@ import {
   frozenSealOf,
 } from "../certificates/frozen-seal";
 import {
+  CERTIFICATE_FORMAT_LOCALES,
   certificateLanguageOrDefault,
+  resolveCertificateLanguage,
   resolveCertificateLanguageWithSource,
 } from "@calibra-facil/shared/certificate-language";
+import { documentLanguageOfCertificate } from "@calibra-facil/shared/document-language";
+import {
+  formatCalendarDate,
+  withFormatLocale,
+} from "@calibra-facil/shared/format";
+import { serviceOrderDocumentMessages } from "@calibra-facil/documents";
 import { alias } from "drizzle-orm/pg-core";
 import { classifyJobScopeCompliance } from "../../quality";
 import { buildUnitScopeCondition } from "../../../lib/units";
@@ -1203,11 +1211,18 @@ jobsRouter.get(
           performedAt: calibrationJob.performedAt,
           verificationToken: calibrationJob.verificationToken,
           labName: organization.name,
+          labTimeZone: organization.timeZone,
+          labCertificateLanguage: organization.certificateLanguage,
+          customerCertificateLanguage: customer.certificateLanguage,
+          jobCertificateLanguage: calibrationJob.certificateLanguage,
           assetTag: asset.tag,
+          frozenInputId: certificateInput.id,
+          frozenLanguage: certificateInput.language,
           frozenInput: certificateInput.input,
         })
         .from(calibrationJob)
         .leftJoin(asset, eq(calibrationJob.assetId, asset.id))
+        .leftJoin(customer, eq(calibrationJob.customerId, customer.id))
         .leftJoin(
           organization,
           eq(calibrationJob.organizationId, organization.id),
@@ -1229,15 +1244,39 @@ jobsRouter.get(
 
     const dpi = c.req.query("dpi") === "300" ? 300 : 203;
     const language = c.req.query("lang") === "tspl" ? "tspl" : "zpl";
+    const certificateLanguage =
+      job.frozenInputId !== null
+        ? certificateLanguageOrDefault(job.frozenLanguage)
+        : resolveCertificateLanguage({
+            job: job.jobCertificateLanguage,
+            customer: job.customerCertificateLanguage,
+            laboratory: job.labCertificateLanguage,
+          });
+    const words = serviceOrderDocumentMessages(
+      documentLanguageOfCertificate(certificateLanguage),
+    ).label;
+    const calibrationDateText = withFormatLocale(
+      CERTIFICATE_FORMAT_LOCALES[certificateLanguage],
+      () =>
+        formatCalendarDate(job.performedAt, "date", {
+          empty: "-",
+          ...(job.labTimeZone ? { timeZone: job.labTimeZone } : {}),
+        }),
+    );
     const commands = renderLabel(
       {
         certNumber: job.jobId,
-        labName: job.labName ?? "Laboratório",
+        labName: job.labName ?? "",
         assetTag: job.assetTag ?? "-",
-        calibrationDate: job.performedAt,
+        calibrationDateText,
         verifyUrl: certificateVerificationUrl(job.verificationToken),
         accreditationText:
           labelAccreditationMark(job.frozenInput)?.text ?? null,
+        text: {
+          calibrated: words.calibrated,
+          tag: words.tag,
+          date: words.date,
+        },
       },
       defaultRenderOptions(language, dpi),
     );
