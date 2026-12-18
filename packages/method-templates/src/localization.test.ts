@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   compileMethodDraft,
-  createMethodExecutionEngine,
-  methodEngineMetadata,
   type MethodDraft,
   type MethodPreviewScenario,
 } from "@calibra-facil/method-definition";
+import { loadMathEngine } from "@calibra-facil/math-engine";
 import { LOCALES } from "@calibra-facil/i18n/locales";
 import { VERIFY_MARKER_TOKEN } from "@calibra-facil/shared/verify-marker";
 import { METHOD_TEMPLATE_LANGUAGES } from "@calibra-facil/schemas";
@@ -19,6 +18,8 @@ import {
 import { TEMPLATE_REGISTRY, listTemplates } from "./registry";
 import * as massBalance from "./templates/mass-balance";
 import type { TemplateLocalization, TranslatedLanguage } from "./types";
+
+const engine = await loadMathEngine();
 
 const TRANSLATED_LANGUAGES = METHOD_TEMPLATE_LANGUAGES.filter(
   (language): language is TranslatedLanguage => language !== "pt-BR",
@@ -148,8 +149,7 @@ function compiledResults(
   previewScenarios: readonly MethodPreviewScenario[],
 ) {
   const result = compileMethodDraft(draft, {
-    engine: createMethodExecutionEngine(),
-    engineMetadata: methodEngineMetadata(),
+    engine,
     previewScenarios: [...previewScenarios],
     requirePublishable: previewScenarios.length > 0,
     includePreviewScenariosInFingerprint: false,
