@@ -78,24 +78,33 @@ async function readFile(location: string | URL): Promise<Bytes> {
   try {
     fs = await import(/* @vite-ignore */ specifier);
   } catch (error) {
-    throw new MathEngineLoadError(`this host cannot read a file (no ${specifier}): give the module's bytes, a Response or a URL`, { cause: error });
+    throw new MathEngineLoadError("fetch", `this host cannot read a file (no ${specifier}): give the module's bytes, a Response or a URL`, { cause: error });
   }
   const read: unknown = typeof fs === "object" && fs !== null ? Reflect.get(fs, "readFile") : undefined;
-  if (typeof read !== "function") throw new MathEngineLoadError(`${specifier} has no readFile`);
+  if (typeof read !== "function") throw new MathEngineLoadError("fetch", `${specifier} has no readFile`);
   try {
     const contents: unknown = await Reflect.apply(read, fs, [location]);
-    if (!(contents instanceof Uint8Array)) throw new MathEngineLoadError(`reading ${String(location)} gave no bytes`);
+    if (!(contents instanceof Uint8Array)) throw new MathEngineLoadError("fetch", `reading ${String(location)} gave no bytes`);
     return copy(contents);
   } catch (error) {
     if (error instanceof MathEngineLoadError) throw error;
-    throw new MathEngineLoadError(`the module cannot be read from ${String(location)}`, { cause: error });
+    throw new MathEngineLoadError("fetch", `the module cannot be read from ${String(location)}`, { cause: error });
   }
 }
 
 async function fromResponse(pending: Response | PromiseLike<Response>): Promise<Bytes> {
-  const response = await pending;
-  if (!response.ok) throw new MathEngineLoadError(`the module could not be fetched from ${response.url || "its URL"}: HTTP ${response.status}`);
-  return new Uint8Array(await response.arrayBuffer());
+  let response: Response;
+  try {
+    response = await pending;
+  } catch (error) {
+    throw new MathEngineLoadError("fetch", `the module could not be fetched: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+  }
+  if (!response.ok) throw new MathEngineLoadError("fetch", `the module could not be fetched from ${response.url || "its URL"}: HTTP ${response.status}`);
+  try {
+    return new Uint8Array(await response.arrayBuffer());
+  } catch (error) {
+    throw new MathEngineLoadError("fetch", `the module's bytes could not be read from ${response.url || "its response"}`, { cause: error });
+  }
 }
 
 function pageUrl(): string | undefined {
@@ -109,14 +118,14 @@ async function fromUrl(url: string | URL): Promise<Bytes> {
   try {
     location = typeof url === "string" ? new URL(url, pageUrl()) : url;
   } catch (error) {
-    throw new MathEngineLoadError(`${String(url)} is not a URL`, { cause: error });
+    throw new MathEngineLoadError("source", `${String(url)} is not a URL`, { cause: error });
   }
   if (location.protocol === "file:") return readFile(location);
   try {
     return await fromResponse(fetch(location));
   } catch (error) {
     if (error instanceof MathEngineLoadError) throw error;
-    throw new MathEngineLoadError(`the module could not be fetched from ${location.href}`, { cause: error });
+    throw new MathEngineLoadError("fetch", `the module could not be fetched from ${location.href}`, { cause: error });
   }
 }
 
@@ -137,12 +146,38 @@ async function digestOf(bytes: Bytes): Promise<string> {
   return sha256Hex(bytes);
 }
 
+/**
+ * Whether `error`, thrown by `WebAssembly.compile`, is the host refusing to compile WebAssembly at all rather than these
+ * bytes: a Content-Security-Policy whose `script-src` lacks `'wasm-unsafe-eval'`. What each engine throws:
+ *
+ * - Chromium (Chrome, Edge, Electron): a `WebAssembly.CompileError`, "WebAssembly.compile(): Refused to compile or
+ *   instantiate WebAssembly module because 'unsafe-eval' is not an allowed source of script in the following Content
+ *   Security Policy directive: …" (newer builds name `'wasm-unsafe-eval'`);
+ * - WebKit (Safari): an `EvalError`, "Refused to create a WebAssembly object because 'unsafe-eval' or
+ *   'wasm-unsafe-eval' is not an allowed source of script …";
+ * - Gecko (Firefox): a `WebAssembly.CompileError`, "call to WebAssembly.compile() blocked by CSP".
+ *
+ * - V8 under an embedder that forbids code generation without naming a policy: "Wasm code generation disallowed by
+ *   embedder".
+ *
+ * A module that is not WebAssembly is a `CompileError` with none of these words. An `EvalError` is never a fault of the
+ * bytes, so it is the policy whatever its text.
+ */
+export function isPolicyRefusal(error: unknown): boolean {
+  if (error instanceof EvalError) return true;
+  if (!(error instanceof Error)) return false;
+  return /Content[- ]Security[- ]Policy|\bCSP\b|unsafe-eval|code generation disallowed/i.test(error.message);
+}
+
 async function compile(bytes: Bytes): Promise<WebAssembly.Module> {
   try {
     return await WebAssembly.compile(bytes);
   } catch (error) {
-    const hint = error instanceof Error && /Content Security Policy|CSP|unsafe-eval/i.test(error.message) ? " (the page's Content-Security-Policy needs 'wasm-unsafe-eval' in script-src)" : "";
-    throw new MathEngineLoadError(`the module cannot be compiled${hint}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+    const detail = error instanceof Error ? error.message : String(error);
+    if (isPolicyRefusal(error)) {
+      throw new MathEngineLoadError("policy", `the host refused to compile WebAssembly (the page's Content-Security-Policy needs 'wasm-unsafe-eval' in script-src): ${detail}`, { cause: error });
+    }
+    throw new MathEngineLoadError("compile", `the module cannot be compiled: ${detail}`, { cause: error });
   }
 }
 
@@ -164,7 +199,7 @@ export function checkInfo(info: InfoResult): void {
     const foundCeiling: unknown = Reflect.get(info.formulaLimits.ceiling, name);
     if (foundDefault !== String(limit.default) || foundCeiling !== String(limit.ceiling)) problems.push(`formula limit ${name} is ${String(foundDefault)}/${String(foundCeiling)}, not ${limit.default}/${limit.ceiling}`);
   }
-  if (problems.length > 0) throw new MathEngineLoadError(`the module does not speak the protocol this client was written for: ${problems.join("; ")}`);
+  if (problems.length > 0) throw new MathEngineLoadError("protocol", `the module does not speak the protocol this client was written for: ${problems.join("; ")}`);
 }
 
 const compiled = new WeakMap<MathEngine, WebAssembly.Module>();
@@ -174,15 +209,31 @@ export function compiledModuleOf(engine: MathEngine): WebAssembly.Module | undef
   return compiled.get(engine);
 }
 
+/** The module's answer to `info`; a module that traps, answers nothing, refuses or answers what does not decode is not this client's engine. */
+function askInfo(run: ReturnType<typeof moduleRunner>): InfoResult {
+  let line: string | undefined;
+  try {
+    line = run([new TextEncoder().encode('{"op":"info"}')])[0];
+  } catch (error) {
+    if (error instanceof MathEngineLoadError) throw error;
+    throw new MathEngineLoadError("protocol", `the module did not answer info: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+  }
+  if (line === undefined) throw new MathEngineLoadError("protocol", "the module did not answer info");
+  try {
+    const envelope = decodeEnvelope(line);
+    if (!envelope.ok) throw new MathEngineLoadError("protocol", `the module refused info: ${envelope.error.code}`);
+    return decodeInfo(envelope.result, envelope.at);
+  } catch (error) {
+    if (error instanceof MathEngineLoadError) throw error;
+    throw new MathEngineLoadError("protocol", `the module's answer to info is not this protocol: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+  }
+}
+
 /** Builds the engine over a compiled module: its interface, then its `info`. */
 export function engineFromModule(module: WebAssembly.Module, moduleSha256: string, verified: boolean): MathEngine {
   checkInterface(module);
   const run = moduleRunner(module);
-  const line = run([new TextEncoder().encode('{"op":"info"}')])[0];
-  if (line === undefined) throw new MathEngineLoadError("the module did not answer info");
-  const envelope = decodeEnvelope(line);
-  if (!envelope.ok) throw new MathEngineLoadError(`the module refused info: ${envelope.error.code}`);
-  const info = decodeInfo(envelope.result, envelope.at);
+  const info = askInfo(run);
   checkInfo(info);
   const identity: MathEngineIdentity = Object.freeze({ engineVersion: info.engineVersion, contractVersion: info.contractVersion, moduleSha256, verified });
   const engine = createEngine(run, identity, info);
@@ -201,9 +252,9 @@ export async function moduleBytes(source: Exclude<MathEngineSource, { readonly m
 /** Checks `bytes` against the expected digest and compiles them. */
 export async function verifyAndCompile(bytes: Bytes, options: LoadOptions = {}): Promise<{ module: WebAssembly.Module; sha256: string }> {
   const expected = options.expectedSha256 ?? MODULE_SHA256;
-  if (!HEX_DIGEST.test(expected)) throw new MathEngineLoadError("expectedSha256 is 64 lowercase hexadecimal digits");
+  if (!HEX_DIGEST.test(expected)) throw new MathEngineLoadError("source", "expectedSha256 is 64 lowercase hexadecimal digits");
   const actual = await digestOf(bytes);
-  if (actual !== expected) throw new MathEngineLoadError(`the module's SHA-256 is ${actual}, not the ${expected} that was pinned: it is not the module that was built`);
+  if (actual !== expected) throw new MathEngineLoadError("digest", `the module's SHA-256 is ${actual}, not the ${expected} that was pinned: it is not the module that was built`);
   return { module: await compile(bytes), sha256: actual };
 }
 
@@ -213,11 +264,11 @@ export async function verifyAndCompile(bytes: Bytes, options: LoadOptions = {}):
  */
 export async function loadMathEngine(source?: MathEngineSource, options: LoadOptions = {}): Promise<MathEngine> {
   if (source !== undefined && "module" in source) {
-    if (!(source.module instanceof WebAssembly.Module)) throw new MathEngineLoadError("source.module is not a WebAssembly.Module");
+    if (!(source.module instanceof WebAssembly.Module)) throw new MathEngineLoadError("source", "source.module is not a WebAssembly.Module");
     const sha256: unknown = Reflect.get(source, "sha256");
-    if (typeof sha256 !== "string") throw new MathEngineLoadError("a compiled module has no bytes to verify: state the SHA-256 of the module you compiled as source.sha256");
-    if (!HEX_DIGEST.test(sha256)) throw new MathEngineLoadError("source.sha256 is 64 lowercase hexadecimal digits");
-    if (options.expectedSha256 !== undefined && options.expectedSha256 !== sha256) throw new MathEngineLoadError(`source.sha256 is ${sha256}, the caller expects ${options.expectedSha256}`);
+    if (typeof sha256 !== "string") throw new MathEngineLoadError("source", "a compiled module has no bytes to verify: state the SHA-256 of the module you compiled as source.sha256");
+    if (!HEX_DIGEST.test(sha256)) throw new MathEngineLoadError("source", "source.sha256 is 64 lowercase hexadecimal digits");
+    if (options.expectedSha256 !== undefined && options.expectedSha256 !== sha256) throw new MathEngineLoadError("digest", `source.sha256 is ${sha256}, the caller expects ${options.expectedSha256}`);
     return engineFromModule(source.module, sha256, false);
   }
   const bytes = await moduleBytes(source ?? { url: defaultModuleUrl() });

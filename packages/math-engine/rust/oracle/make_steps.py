@@ -114,6 +114,7 @@ def edge():
     st = lambda *pairs: [{"name": n, "formula": f} for n, f in pairs]
     add("edge-readme-example", {"op": "formula.evaluateSteps", "input": {"values": {"m": "2.50", "g": 9.81}, "steps": st(("w", "m*g"), ("half", "w/2"), ("bad", "w +"), ("after", "bad*2"))}})
     add("edge-unknown-before-dependency", {"op": "formula.evaluateSteps", "input": {"values": {}, "steps": st(("p", "1/0"), ("q", "p + zz"))}})
+    add("edge-unknown-several-beside-failed", {"op": "formula.evaluateSteps", "input": {"values": {"x": "1"}, "steps": st(("p", "1/0"), ("q", "p + zz + later + Aa + x + zz"), ("later", "2"))}})
     add("edge-unknown-names-utf16-order", {"op": "formula.evaluateSteps", "input": {"values": {}, "steps": st(("a", "zeta + alpha + mid"))}})
     add("edge-dependency-names-utf16-order", {"op": "formula.evaluateSteps", "input": {"values": {}, "steps": st(("p", "1/0"), ("b", "sqrt(-1)"), ("c", "p + b"))}})
     add("edge-dependency-names-utf16-order-upper", {"op": "formula.evaluateSteps", "input": {"values": {}, "steps": st(("a", "1/0"), ("B", "sqrt(-1)"), ("c", "a + B"))}})
@@ -139,12 +140,76 @@ def edge():
     return rows
 
 
+def large(index, size, values_count, fault_every):
+    """A worksheet of `size` steps over `values_count` values with real dependency chains: each step names one to three
+    of the steps before it (mostly the last few, sometimes far back) and a value or two. Every `fault_every`-th step
+    fails on its own (a division by zero, an unknown name, a domain error), and a step names a failed one only now and
+    then, so that the failures propagate as `ERR_DEPENDENCY_FAILED` without taking the rest of the worksheet with them.
+    The formulas are cheap (rational, with an occasional square root) and keep their values small, so that the
+    engine's work budget for the request is far away and the exact values stay short."""
+    rng = random.Random(f"{SEED}-large-steps-{index}")
+    values = {f"v{i}": number(rng) for i in range(values_count)}
+    value_names = list(values) or ["1"]
+    ok, failed, steps = [], [], []
+
+    def pick_step(recent=True):
+        if failed and rng.random() < 0.02:
+            return rng.choice(failed)
+        if not ok:
+            return rng.choice(value_names)
+        if recent and rng.random() < 0.8:
+            return rng.choice(ok[-8:])
+        return rng.choice(ok)
+
+    for i in range(size):
+        name = f"s{i}"
+        v = rng.choice(value_names)
+        if i > 0 and fault_every and i % fault_every == 0:
+            kind = rng.choice(["div", "unknown", "domain"])
+            a = pick_step()
+            formula = {"div": f"{a} / ({a} - {a})", "unknown": f"{a} + undefined_{i}", "domain": f"sqrt(-1 - {a}*{a})"}[kind]
+            failed.append(name)
+        else:
+            a, b, c = pick_step(), pick_step(False), pick_step()
+            k = rng.randrange(8)
+            formula = [
+                f"round(({a} + {b}) * 500) / 1000",
+                f"{a} - {b} + {v}",
+                f"max({a}, {b}) - min({c}, {v})",
+                f"if_zero({a} - {a}, {b}, 1) + {v} / 4",
+                f"round(sqrt(abs({a}) + 1) * 1000) / 1000",
+                f"floor({a} * 7) / 7 - {c}",
+                f"abs({a}) / 2 + {v}",
+                f"round({a} * {v} * 100) / 100",
+            ][k]
+            if a in failed or b in failed or c in failed:
+                failed.append(name)
+            else:
+                ok.append(name)
+        steps.append({"name": name, "formula": formula})
+    return {"op": "formula.evaluateSteps", "input": {"values": values, "steps": steps}}
+
+
+def large_rows():
+    rows = [
+        ("large-300-steps", large(0, 300, 20, 37)),
+        ("large-1000-steps", large(1, 1000, 100, 97)),
+        ("large-4096-steps", large(2, 4096, 400, 211)),
+        ("large-4096-steps-16384-values", large(3, 4096, 16384, 0)),
+    ]
+    over = large(4, 4097, 10, 0)
+    rows.append(("large-4097-steps-refused", over))
+    many = large(5, 3, 16385, 0)
+    rows.append(("large-16385-values-refused", many))
+    return [(name, json.dumps(req, separators=(",", ":"))) for name, req in rows]
+
+
 def main():
     t0 = time.time()
     with multiprocessing.Pool(14) as pool:
         results = pool.map(settle, range(COUNT), chunksize=10)
     rows = [(f"steps-{i:05d}", l, o) for i, (l, o) in enumerate(results)]
-    for name, line in edge():
+    for name, line in edge() + large_rows():
         rows.append((name, line, wire.handle_text(line)))
     (HERE / "cases").mkdir(exist_ok=True)
     codes = {}

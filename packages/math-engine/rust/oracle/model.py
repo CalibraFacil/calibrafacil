@@ -106,9 +106,10 @@ def read_quantity(symbol, spec, path):
             raise OracleError("ERR_LIMIT", f"{sp}.observations")
         xs = [number(v, f"{sp}.observations[{i}]") for i, v in enumerate(obs)]
         n = len(xs)
-        mean = sum(xs) / n
-        s2 = sum((x - mean) ** 2 for x in xs) / (n - 1)
-        q.variance = s2 / n
+        series = f"{path}.uncertainty.observations"
+        mean = rn34.check_size(sum(xs) / n, series)
+        s2 = rn34.check_size(sum((x - mean) ** 2 for x in xs) / (n - 1), series)
+        q.variance = rn34.check_size(s2 / n, series)
         dof = Fraction(n - 1)
         if estimate is None:
             estimate = mean
@@ -642,9 +643,9 @@ def evaluate_staged(case, stage):
             raise OracleError("ERR_IDENTIFIER", f"input.quantities.{nm}")
     quantities = {nm: read_quantity(nm, raw[nm], f"input.quantities.{nm}") for nm in names}
     ast = F.parse(case["formula"], case.get("_limits"))
-    for v in sorted(F.variables(ast), key=utf16_key):
-        if v not in quantities:
-            raise OracleError("ERR_MISSING_QUANTITY", "input.formula", symbol=v)
+    unknown = sorted({v for v in F.variables(ast) if v not in quantities}, key=utf16_key)
+    if unknown:
+        raise OracleError("ERR_MISSING_QUANTITY", "input.formula", symbol=unknown[0], identifier=unknown[0], identifiers=unknown)
     used = set(F.variables(ast))
     for nm in names:
         if nm not in used and quantities[nm].sensitivity is None:
