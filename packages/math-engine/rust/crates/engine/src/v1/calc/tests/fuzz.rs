@@ -30,7 +30,7 @@ use std::time::Instant;
 
 use crate::v1::calc::{BUILD, Engine};
 use crate::v1::protocol::tests::fuzz::generate;
-use crate::v1::protocol::tests::support::{J, check_response};
+use crate::v1::protocol::tests::support::{J, Rng, check_response};
 use crate::v1::protocol::{ErrorCode, Layer, decode_request, handle};
 
 #[derive(Default, Debug)]
@@ -116,6 +116,163 @@ fn one(engine: &Engine, bytes: &[u8], tally: &mut Tally) -> String {
     response
 }
 
+/// Numbers at the edges of binary64 and of the engine: beyond binary64's
+/// range on both sides (a literal of `1e400` or `1e-400` has no double, or
+/// rounds to zero), at the engine's own limits (`9.99e4931`, `1e-4932`), at
+/// binary64's (`1.7976931348623157e308`, `5e-324`, `2.2250738585072014e-308`)
+/// and ordinary ones. Finding H3 of the review of 2026-12-18 was a literal
+/// beyond binary64 that the second-order layer refused as a malformed
+/// formula, `ERR_INTERNAL`.
+const EXTREMES: [&str; 18] = [
+    "1e400",
+    "1e-400",
+    "1e4800",
+    "1e-4800",
+    "9.99e4931",
+    "1e-4931",
+    "1.7976931348623157e308",
+    "1.8e308",
+    "5e-324",
+    "2e-324",
+    "2.2250738585072014e-308",
+    "1e300",
+    "1e-300",
+    "1e22",
+    "0",
+    "1",
+    "0.5",
+    "123.456",
+];
+
+/// A function the formula layer knows, with its arity.
+const CALLS: [(&str, usize); 18] = [
+    ("sqrt", 1),
+    ("abs", 1),
+    ("sin", 1),
+    ("cos", 1),
+    ("tan", 1),
+    ("asin", 1),
+    ("acos", 1),
+    ("atan", 1),
+    ("log", 1),
+    ("log10", 1),
+    ("exp", 1),
+    ("floor", 1),
+    ("ceil", 1),
+    ("round", 1),
+    ("min", 2),
+    ("max", 3),
+    ("if_zero", 3),
+    ("student_t_inverse_2t", 2),
+];
+
+fn extreme(rng: &mut Rng) -> &'static str {
+    EXTREMES
+        .get(rng.below(EXTREMES.len()))
+        .copied()
+        .unwrap_or("1")
+}
+
+/// A random formula over `x0 … x{n-1}` with extreme literals, at most
+/// `depth` levels.
+fn formula(rng: &mut Rng, symbols: usize, depth: usize) -> String {
+    if depth == 0 || rng.chance(3) {
+        return if rng.chance(2) {
+            format!("x{}", rng.below(symbols))
+        } else {
+            extreme(rng).to_owned()
+        };
+    }
+    match rng.below(3) {
+        0 => {
+            let op = ["+", "-", "*", "/", "^"][rng.below(5)];
+            format!(
+                "({}{op}{})",
+                formula(rng, symbols, depth - 1),
+                formula(rng, symbols, depth - 1)
+            )
+        }
+        1 => format!("-{}", formula(rng, symbols, depth - 1)),
+        _ => {
+            let (name, arity) = CALLS[rng.below(CALLS.len())];
+            let arguments: Vec<String> = (0..arity)
+                .map(|_| formula(rng, symbols, depth - 1))
+                .collect();
+            format!("{name}({})", arguments.join(","))
+        }
+    }
+}
+
+/// A model whose formula and numbers sit at the edges of binary64 and of the
+/// engine, with or without explicit sensitivities, correlations, the
+/// second-order assessment and a Monte Carlo run, the formula limits at
+/// their ceilings.
+pub fn model_with_extremes(rng: &mut Rng) -> Vec<u8> {
+    let symbols = 1 + rng.below(3);
+    let text = formula(rng, symbols, 4);
+    let mut quantities = Vec::new();
+    for index in 0..symbols {
+        let estimate = if rng.chance(2) { extreme(rng) } else { "1.5" };
+        let uncertainty = if rng.chance(2) { extreme(rng) } else { "0.1" };
+        let source = match rng.below(4) {
+            0 => format!(r#"{{"kind":"rectangular","halfWidth":"{uncertainty}"}}"#),
+            1 => format!(
+                r#"{{"kind":"typeA","observations":["{estimate}","{}","{uncertainty}"]}}"#,
+                extreme(rng)
+            ),
+            2 => format!(
+                r#"{{"kind":"normal","expandedUncertainty":"{uncertainty}","coverageFactor":2}}"#
+            ),
+            _ => format!(r#"{{"kind":"standard","standardUncertainty":"{uncertainty}"}}"#),
+        };
+        let estimate_member = if source.contains("typeA") && rng.chance(2) {
+            String::new()
+        } else {
+            format!(r#""estimate":"{estimate}","#)
+        };
+        // A quantity the formula does not use, or uses inside a function
+        // without a derivative, needs an explicit sensitivity: give it one
+        // (most of the time), so that most models reach the calculation.
+        let unused = !text.contains(&format!("x{index}"));
+        let non_smooth = [
+            "abs", "floor", "ceil", "round", "min", "max", "if_zero", "student",
+        ]
+        .iter()
+        .any(|name| text.contains(name));
+        let sensitivity = if (unused || non_smooth) && !rng.chance(8) || rng.chance(4) {
+            format!(r#","sensitivity":"{}""#, extreme(rng))
+        } else {
+            String::new()
+        };
+        let degrees = if rng.chance(4) {
+            format!(r#","degreesOfFreedom":"{}""#, 1 + rng.below(8))
+        } else {
+            String::new()
+        };
+        quantities.push(format!(
+            r#""x{index}":{{{estimate_member}"uncertainty":{source}{sensitivity}{degrees}}}"#
+        ));
+    }
+    let relationships = if symbols > 1 && rng.chance(4) {
+        r#","relationships":[{"kind":"correlation","between":["x0","x1"],"value":"0.5"}]"#
+    } else {
+        ""
+    };
+    let second = if rng.chance(3) { "false" } else { "true" };
+    let run = match rng.below(4) {
+        0 => r#","monteCarlo":{"kind":"fixed","trials":1000,"seed":1}"#,
+        1 => {
+            r#","monteCarlo":{"kind":"adaptive","significantDigits":1,"maxTrials":100000,"seed":2}"#
+        }
+        _ => "",
+    };
+    format!(
+        r#"{{"op":"model.evaluate","options":{{"formulaLimits":{{"maxExponentMagnitude":4931,"maxSignificantDigits":512,"maxNumberLiteralLength":512}},"secondOrder":{second}{run}}},"input":{{"formula":"{text}","quantities":{{{}}}{relationships},"coverageProbability":"0.95"}}}}"#,
+        quantities.join(",")
+    )
+    .into_bytes()
+}
+
 fn run(iterations: u64, seed: u64, write: Option<&str>) -> Tally {
     let engine = Engine::new();
     let mut tally = Tally::default();
@@ -126,7 +283,8 @@ fn run(iterations: u64, seed: u64, write: Option<&str>) -> Tally {
             std::fs::File::create(format!("{dir}/native-{seed}.jsonl")).unwrap(),
         )
     });
-    generate(iterations, seed, |bytes| {
+    let mut extremes = Rng(seed ^ 0x00E5_7E3E);
+    let mut each = |bytes: &[u8]| {
         let line: Vec<u8> = if files.is_some() {
             bytes
                 .iter()
@@ -141,6 +299,16 @@ fn run(iterations: u64, seed: u64, write: Option<&str>) -> Tally {
             requests.write_all(b"\n").unwrap();
             answers.write_all(response.as_bytes()).unwrap();
             answers.write_all(b"\n").unwrap();
+        }
+    };
+    // One request in four is a model at the edges of binary64 (H3); the
+    // rest are the request layer's fuzzer's.
+    generate(iterations, seed, |bytes| {
+        if extremes.chance(4) {
+            let model = model_with_extremes(&mut extremes);
+            each(&model);
+        } else {
+            each(bytes);
         }
     });
     tally

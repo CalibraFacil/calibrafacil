@@ -17,24 +17,29 @@ use super::convert;
 use super::errors::{eval_error, formula_error, real_error};
 use super::quantiles::Statistics;
 
-/// Reads the formula at `path`.
-pub fn parse(text: &str, request: &FormulaLimits, path: &str) -> Outcome<Formula> {
-    Formula::parse(text, request).map_err(|error| formula_error(&error, path))
+/// Reads the formula at `path`, its literals on the request's budget.
+pub fn parse(text: &str, request: &FormulaLimits, path: &str, work: &mut Work) -> Outcome<Formula> {
+    Formula::parse_within(text, request, work).map_err(|error| formula_error(&error, path))
 }
 
-/// The first of the formula's names, in UTF-16 order, that `known` does not
-/// know: `ERR_UNKNOWN_IDENTIFIER` at `path`. The names are ASCII, for which
-/// UTF-16 order is byte order, the order the formula lists them in.
+/// The formula's names that `known` does not know: `ERR_UNKNOWN_IDENTIFIER`
+/// at `path`, with every one of them in UTF-16 order (`identifiers`) and
+/// the first (`identifier`). The names are ASCII, for which UTF-16 order is
+/// byte order, the order the formula lists them in; a formula has at most
+/// 10 000 nodes, so the list is bounded.
 pub fn unknown_identifier(
     formula: &Formula,
     known: &dyn Fn(&str) -> bool,
     path: &str,
 ) -> Outcome<()> {
-    match formula.variables().find(|name| !known(name)) {
-        Some(name) => Err(ProtocolError::new(
+    let unknown: Vec<&str> = formula.variables().filter(|name| !known(name)).collect();
+    match unknown.first() {
+        Some(first) => Err(ProtocolError::new(
             ErrorCode::UnknownIdentifier,
             path,
-            Params::new().text("identifier", name),
+            Params::new()
+                .text("identifier", *first)
+                .list("identifiers", unknown.iter().copied()),
         )),
         None => Ok(()),
     }
@@ -96,8 +101,8 @@ pub fn syntax_tree(formula: &Formula) -> Outcome<SyntaxTree> {
 }
 
 /// `formula.check`.
-pub fn check(request: &FormulaCheckRequest) -> Outcome<Evaluated> {
-    let formula = parse(&request.formula, &request.limits, "input.formula")?;
+pub fn check(request: &FormulaCheckRequest, work: &mut Work) -> Outcome<Evaluated> {
+    let formula = parse(&request.formula, &request.limits, "input.formula", work)?;
     if let Some(variables) = &request.variables {
         let listed: BTreeSet<&str> = variables.iter().map(String::as_str).collect();
         unknown_identifier(&formula, &|name| listed.contains(name), "input.formula")?;
@@ -110,7 +115,11 @@ pub fn check(request: &FormulaCheckRequest) -> Outcome<Evaluated> {
             variables: formula.variables().map(str::to_owned).collect(),
             node_count: count(formula.node_count())?,
             depth: count(formula.depth())?,
-            tree: syntax_tree(&formula)?,
+            tree: if request.tree {
+                Some(syntax_tree(&formula)?)
+            } else {
+                None
+            },
         }),
     })
 }
@@ -119,7 +128,7 @@ pub fn check(request: &FormulaCheckRequest) -> Outcome<Evaluated> {
 /// formula does not use, each the first in UTF-16 order), then the value.
 pub fn evaluate(request: &FormulaEvaluateRequest, work: &mut Work) -> Outcome<Evaluated> {
     let path = "input.formula";
-    let formula = parse(&request.formula, &request.limits, path)?;
+    let formula = parse(&request.formula, &request.limits, path, work)?;
     unknown_identifier(&formula, &|name| request.values.contains_key(name), path)?;
     let used: BTreeSet<&str> = formula.variables().collect();
     if let Some(unused) = request
@@ -219,27 +228,30 @@ pub fn evaluate_steps(
     let mut outcomes = Vec::with_capacity(request.steps.len());
     for (position, step) in request.steps.iter().enumerate() {
         let path = field_path(&index_path("input.steps", position), "formula");
-        let parsed = parse(&step.formula, &request.limits, &path);
-        let normal_form = parsed
-            .as_ref()
-            .ok()
-            .map(|formula| formula.normal_form().to_owned());
-        let outcome = if spent {
+        // Once the budget is spent a step is not read at all: it fails with
+        // `ERR_WORK_EXCEEDED` and enters the input fingerprint with its text
+        // (PROTOCOL 8.1), so the rest of a worksheet costs nothing.
+        let parsed = if spent {
             Err(ProtocolError::new(
                 ErrorCode::WorkExceeded,
                 &path,
                 Params::new(),
             ))
         } else {
-            match &parsed {
-                Err(error) => Err(error.clone()),
-                Ok(formula) => {
-                    let scope = Scope {
-                        values: &values,
-                        steps: &done,
-                    };
-                    run_step(formula, &scope, &failed, &path, work)
-                }
+            parse(&step.formula, &request.limits, &path, work)
+        };
+        let normal_form = parsed
+            .as_ref()
+            .ok()
+            .map(|formula| formula.normal_form().to_owned());
+        let outcome = match &parsed {
+            Err(error) => Err(error.clone()),
+            Ok(formula) => {
+                let scope = Scope {
+                    values: &values,
+                    steps: &done,
+                };
+                run_step(formula, &scope, &failed, &path, work)
             }
         };
         let outcome = match outcome {

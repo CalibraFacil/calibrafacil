@@ -34,6 +34,9 @@ pub enum FormulaError {
     /// needs a numerator or denominator of `2^16384` or more (possible only
     /// with limits raised towards their ceilings: `1e-4931` with 512 digits).
     LiteralRange { position: usize },
+    /// `ERR_WORK_EXCEEDED`: the calculation's work budget ran out while the
+    /// literal at `position` was read (SPEC 10: reading a literal is charged).
+    WorkExceeded { position: usize },
     /// `ERR_INTERNAL`: a check this module's own code should make impossible
     /// failed. Never expected; returned instead of a panic.
     Internal { site: &'static str },
@@ -49,6 +52,7 @@ impl FormulaError {
             FormulaError::UnknownFunction { .. } => "ERR_UNKNOWN_FUNCTION",
             FormulaError::WrongArity { .. } => "ERR_WRONG_ARITY",
             FormulaError::LiteralRange { .. } => "ERR_RESULT_RANGE",
+            FormulaError::WorkExceeded { .. } => "ERR_WORK_EXCEEDED",
             FormulaError::Internal { .. } => "ERR_INTERNAL",
         }
     }
@@ -83,7 +87,7 @@ impl FormulaError {
                 params.push(("found", found.to_string()));
                 params
             }
-            FormulaError::LiteralRange { .. } => Vec::new(),
+            FormulaError::LiteralRange { .. } | FormulaError::WorkExceeded { .. } => Vec::new(),
             FormulaError::Internal { site } => vec![("site", (*site).to_owned())],
         }
     }

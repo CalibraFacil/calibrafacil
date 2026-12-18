@@ -878,6 +878,151 @@ fn run<T: FormulaTree + ?Sized>(
     }
 }
 
+/// The value of a model at the estimates and its first-order terms, in
+/// binary64: what a caller that holds the exact result compares with it
+/// before it believes a binary64 computation of the model (the Monte Carlo
+/// run, SPEC 7).
+#[derive(Clone, Debug, PartialEq)]
+pub struct FirstOrder {
+    /// The value of the program at the estimates, or why it has none.
+    pub value: Result<f64, Reason>,
+    /// `c10 = f_i u_i` of every included input with a standard uncertainty
+    /// above zero that the formula reads, by symbol, in input order; or why
+    /// a pass could not be made. A pass carries the jets of degree three, so
+    /// a function whose third derivative leaves binary64 at the estimates
+    /// (`sqrt` below about `1e-123`) makes it `Overflow` even where its first
+    /// derivative is finite.
+    pub terms: Result<Vec<(String, f64)>, Reason>,
+    /// The work it took, in the units of the module documentation.
+    pub work: u64,
+}
+
+/// The work of [`first_order`] for a program of `nodes` nodes with `active`
+/// active inputs: one scalar pass and one pass on jets per active input,
+/// `nodes * (1 + JET_PASS_UNITS * active)`.
+///
+/// # Errors
+/// Only if the count does not fit in 64 bits (never in practice).
+pub fn first_order_work(nodes: usize, active: usize) -> Result<u64, SecondOrderError> {
+    let overflow = SecondOrderError::Internal {
+        what: "the work does not fit in 64 bits",
+    };
+    units(active)?
+        .checked_mul(JET_PASS_UNITS)
+        .and_then(|jets| jets.checked_add(1))
+        .and_then(|passes| units(nodes).ok()?.checked_mul(passes))
+        .ok_or(overflow)
+}
+
+/// The value of `tree` at the estimates of `inputs` and its first-order
+/// terms, in binary64 (see [`FirstOrder`]). The kurtoses of `inputs` are not
+/// read; their bounds are, as in [`assess`].
+///
+/// # Errors
+/// As [`assess`]: a request the module cannot carry out (a literal beyond
+/// binary64 is [`SecondOrderError::LiteralOverflow`]), or more work than
+/// `work_limit`.
+pub fn first_order<T: FormulaTree + ?Sized>(
+    tree: &T,
+    inputs: &[Input],
+    work_limit: u64,
+) -> Result<FirstOrder, SecondOrderError> {
+    validate(inputs, &Options::default())?;
+    let symbols: Vec<&str> = inputs.iter().map(|input| input.symbol.as_str()).collect();
+    let candidate: Vec<bool> = inputs
+        .iter()
+        .map(|input| input.included && input.standard_uncertainty > 0.0)
+        .collect();
+    let program = Program::compile(tree, &symbols, &candidate)?;
+    let active: Vec<usize> = candidate
+        .iter()
+        .zip(&program.referenced)
+        .enumerate()
+        .filter(|(_, (candidate, referenced))| **candidate && **referenced)
+        .map(|(position, _)| position)
+        .collect();
+    let work = first_order_work(program.ops.len(), active.len())?;
+    if work > work_limit {
+        return Err(SecondOrderError::WorkExceeded {
+            needed: work,
+            limit: work_limit,
+        });
+    }
+    let estimates: Vec<f64> = inputs.iter().map(|input| input.estimate).collect();
+    let estimate_bounds: Vec<f64> = inputs
+        .iter()
+        .map(|input| {
+            input
+                .estimate_bound
+                .unwrap_or_else(|| bounded::rounding(input.estimate))
+        })
+        .collect();
+    let mut values = Vec::new();
+    let mut bounds = Vec::new();
+    let unavailable = |reason| FirstOrder {
+        value: Err(reason),
+        terms: Err(reason),
+        work,
+    };
+    let value = match program.run_bounded(&estimates, &estimate_bounds, &mut values, &mut bounds) {
+        Ok(value) => value,
+        Err(Fail::Unavailable(reason)) => return Ok(unavailable(reason)),
+        Err(Fail::Internal(what)) => return Err(SecondOrderError::Internal { what }),
+    };
+    let fail = |error: Fail| match error {
+        Fail::Unavailable(reason) => Ok(FirstOrder {
+            value: Ok(value),
+            terms: Err(reason),
+            work,
+        }),
+        Fail::Internal(what) => Err(SecondOrderError::Internal { what }),
+    };
+    let tables = match build_tables(&program, &values, &bounds) {
+        Ok(tables) => tables,
+        Err(error) => return fail(error),
+    };
+    let scales: Vec<Bounded> = inputs
+        .iter()
+        .map(|input| Bounded {
+            value: input.standard_uncertainty,
+            bound: input
+                .uncertainty_bound
+                .unwrap_or_else(|| bounded::rounding(input.standard_uncertainty)),
+        })
+        .collect();
+    let bounded_estimates: Vec<Bounded> = estimates
+        .iter()
+        .zip(&estimate_bounds)
+        .map(|(&value, &bound)| Bounded { value, bound })
+        .collect();
+    let passes = Passes {
+        program: &program,
+        values: &values,
+        bounds: &bounds,
+        tables: &tables,
+        estimates: &bounded_estimates,
+        scales: &scales,
+    };
+    let terms = match passes.first_order(&active) {
+        Ok(terms) => terms,
+        Err(error) => return fail(error),
+    };
+    let named = active
+        .iter()
+        .zip(&terms)
+        .filter_map(|(&position, term)| {
+            inputs
+                .get(position)
+                .map(|input| (input.symbol.clone(), term.value))
+        })
+        .collect();
+    Ok(FirstOrder {
+        value: Ok(value),
+        terms: Ok(named),
+        work,
+    })
+}
+
 /// The second-order assessment of `tree` at `inputs`.
 ///
 /// # Errors

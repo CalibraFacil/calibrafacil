@@ -23,12 +23,10 @@ use super::decimal::{Decimal, DecimalFault, NumberParts, Spelling, scan_number};
 use super::error::{ErrorCode, Outcome, Params, ProtocolError};
 use super::limits::{
     MAX_ANY_STRING_BYTES, MAX_DECIMAL_EXPONENT, MAX_KEY_BYTES, MAX_NESTING_DEPTH,
-    MAX_NUMBER_TOKEN_BYTES, MAX_TEXT_BYTES, MIN_LAST_DIGIT_EXPONENT,
+    MAX_NUMBER_TOKEN_BYTES, MAX_TAG_BYTES, MAX_TEXT_BYTES, MIN_LAST_DIGIT_EXPONENT,
 };
 use super::path::{Seg, field_path, render};
 use super::request::MetaValue;
-
-const MAX_TAG_BYTES: usize = 64;
 
 /// What a string that is too long was being read as.
 #[derive(Clone, Copy)]
@@ -405,23 +403,17 @@ impl<'a> Reader<'a> {
         }
     }
 
-    /// A value of the free metadata of a quantity: a string, a number (kept as
-    /// its token), a boolean or `null`.
+    /// A value of the free metadata of a quantity: a string, a boolean or
+    /// `null`. A number is `ERR_WRONG_TYPE` (`found` `number`): a token such
+    /// as `1e400` or `12345678901234567890123` cannot be read back by every
+    /// client as it was written, and no response holds a JSON number
+    /// (PROTOCOL 1); a number meant as metadata is written as a string.
     pub(super) fn meta_value(&mut self) -> Outcome<MetaValue> {
         self.ws();
-        let bytes: &'a [u8] = self.bytes;
         match self.peek() {
             Some(b'"') => Ok(MetaValue::Text(
                 self.string_cow(MAX_TEXT_BYTES, Kind::Value)?.into_owned(),
             )),
-            Some(b'-' | b'0'..=b'9') => {
-                let start = self.pos;
-                self.number_token()?;
-                let token = bytes.get(start..self.pos).unwrap_or_default();
-                Ok(MetaValue::Number(
-                    std::str::from_utf8(token).unwrap_or_default().to_owned(),
-                ))
-            }
             Some(b't') => self.literal(b"true").map(|()| MetaValue::Bool(true)),
             Some(b'f') => self.literal(b"false").map(|()| MetaValue::Bool(false)),
             Some(b'n') => self.literal(b"null").map(|()| MetaValue::Null),

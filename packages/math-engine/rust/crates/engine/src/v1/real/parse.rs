@@ -218,7 +218,7 @@ fn parse(
     } else {
         magnitude
     };
-    let power = int::pow10(
+    let power = int::pow10_cached(
         usize::try_from(scale.unsigned_abs())
             .map_err(|_| RealError::internal("a scale beyond usize"))?,
         work,

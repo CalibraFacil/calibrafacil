@@ -197,8 +197,8 @@ fn the_limits_of_a_worksheet() {
         crate::v1::protocol::decode_request(
             worksheet(&format!(
                 r#""values":{{{}}},"steps":[{}]"#,
-                values_json(1024),
-                steps_json(256)
+                values_json(16_384),
+                steps_json(4096)
             ))
             .as_bytes()
         )
@@ -207,20 +207,20 @@ fn the_limits_of_a_worksheet() {
     expect(
         &format!(
             r#""values":{{{}}},"steps":[{}]"#,
-            values_json(1025),
+            values_json(16_385),
             steps_json(1)
         ),
         "ERR_COLLECTION_TOO_LARGE",
-        "input.values.v1024",
+        "input.values.v16384",
     );
     expect(
         &format!(
             r#""values":{{{}}},"steps":[{}]"#,
             values_json(1),
-            steps_json(257)
+            steps_json(4097)
         ),
         "ERR_COLLECTION_TOO_LARGE",
-        "input.steps[256]",
+        "input.steps[4096]",
     );
     let at_limit = "1".repeat(20_000);
     let over = "1".repeat(20_001);
@@ -244,15 +244,17 @@ fn the_limits_of_a_worksheet() {
         "ERR_INVALID_IDENTIFIER",
         "input.steps[0].name",
     );
-    let every_step_at_the_cap: Vec<String> = (0..256)
+    // Formulas at their cap fill the request before the steps reach theirs:
+    // 800 of 20 000 bytes are 16 MB, within the 16 MiB of a request.
+    let long_steps: Vec<String> = (0..800)
         .map(|index| format!(r#"{{"name":"s{index}","formula":"{at_limit}"}}"#))
         .collect();
     let text = worksheet(&format!(
         r#""values":{{}},"steps":[{}]"#,
-        every_step_at_the_cap.join(",")
+        long_steps.join(",")
     ));
-    assert!(text.len() > 5_000_000 && text.len() < 16_777_216);
-    assert_eq!(steps_of(&accepted(&text)).steps.len(), 256);
+    assert!(text.len() > 16_000_000 && text.len() < 16_777_216);
+    assert_eq!(steps_of(&accepted(&text)).steps.len(), 800);
 }
 
 #[test]

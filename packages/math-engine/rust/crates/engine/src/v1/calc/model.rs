@@ -142,7 +142,12 @@ fn evaluate_keeping(
     kept: &mut Option<SecondOrder>,
 ) -> Outcome<Evaluated> {
     let formula_path = "input.formula";
-    let formula = parse(&request.formula, &request.options.limits, formula_path)?;
+    let formula = parse(
+        &request.formula,
+        &request.options.limits,
+        formula_path,
+        work,
+    )?;
     unknown_identifier(
         &formula,
         &|name| request.quantities.contains_key(name),
@@ -197,8 +202,30 @@ fn evaluate_keeping(
         symbols: &symbols,
         fixed_factor,
     };
-    let prepared =
-        gum::prepare(&quantities, &relationships, work).map_err(|error| gum_error(&error, base))?;
+    // A number error of a quantity's source is at the quantity, except for a
+    // Type A source, whose only calculation is the summary of its series: at
+    // the series, `…uncertainty.observations` (PROTOCOL 6).
+    let prepared = gum::prepare(&quantities, &relationships, work).map_err(|error| {
+        if let gum::GumError::Real {
+            site: gum::Site::Quantity(index),
+            error: inner,
+        } = &error
+            && let Some(symbol) = symbols.get(*index)
+            && request
+                .quantities
+                .get(symbol)
+                .is_some_and(|given| matches!(given.uncertainty, Uncertainty::TypeA { .. }))
+        {
+            return real_error(
+                inner,
+                &field_path(
+                    &field_path(&quantity_path(symbol), "uncertainty"),
+                    "observations",
+                ),
+            );
+        }
+        gum_error(&error, base)
+    })?;
     let estimates = prepared.estimates();
     let values: BTreeMap<&str, Exact> = symbols
         .iter()
@@ -295,14 +322,14 @@ fn evaluate_keeping(
         None => (None, None),
     };
     let monte_carlo = match &request.options.monte_carlo {
-        Some(run) => Some(monte_carlo::run(
+        Some(run) => monte_carlo::run(
             &solved,
             whole,
             run,
             second_order_numbers.as_ref(),
             work,
             &mut diagnostics,
-        )?),
+        )?,
         None => None,
     };
     let combined = &solved.gum.combined;

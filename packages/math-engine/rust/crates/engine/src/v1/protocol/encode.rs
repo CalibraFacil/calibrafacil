@@ -1,10 +1,10 @@
 //! The responses as JSON text, and the one description of a result that the
 //! response and the result fingerprint share.
 //!
-//! A response is built as a [`Canon`] and written by [`to_json`]. No number of
-//! the engine is a JSON number: counts and every computed value are strings.
-//! The only JSON number a response can hold is a metadata number, written as
-//! its token came, which is in no fingerprint.
+//! A response is built as a [`Canon`] and written by [`to_json`]. No response
+//! holds a JSON number: counts and every computed value are strings, and a
+//! metadata value is a string, a boolean or null (the reader refuses a
+//! number there).
 
 use super::canon::{Canon, to_json};
 use super::diagnostic::Diagnostic;
@@ -87,7 +87,6 @@ fn meta_canon(meta: &QuantityMeta, members: &mut Vec<(String, Canon)>) {
                     .map(|(key, value)| {
                         let canon = match value {
                             MetaValue::Text(item) => Canon::Str(item.clone()),
-                            MetaValue::Number(token) => Canon::Number(token.clone()),
                             MetaValue::Bool(flag) => Canon::Bool(*flag),
                             MetaValue::Null => Canon::Null,
                         };
@@ -238,10 +237,12 @@ fn formula_check(
         if let Some(normal_form) = normal_form {
             members.push(member("normalForm", text(normal_form)));
         }
-        members.push(member(
-            "tree",
-            tree_json(&result.tree).map_or(Canon::Null, Canon::Raw),
-        ));
+        if let Some(tree) = &result.tree {
+            members.push(member(
+                "tree",
+                tree_json(tree).map_or(Canon::Null, Canon::Raw),
+            ));
+        }
     }
     members
 }

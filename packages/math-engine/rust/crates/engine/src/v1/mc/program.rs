@@ -9,9 +9,11 @@
 //!   `cos`, `tan`, `asin`, `acos`, `atan` are the engine's own deterministic
 //!   functions; `round(x)` is `floor(x + 1/2)` exactly (`js::math_round`);
 //!   `min` and `max` take any number of arguments; `pi()` is the nearest
-//!   double to pi; `student_t_inverse_2t(alpha, nu)` is the engine's Student t
-//!   quantile at `1 - alpha/2` with `nu` truncated towards zero to an integer
-//!   of at least 1, as a spreadsheet's `TINV` does (SPEC section 3);
+//!   double to pi; `student_t_inverse_2t(alpha, nu)` is the two-tailed
+//!   Student t inverse of `super::student`, which works on the tail
+//!   probability `alpha` itself (never `1 - alpha/2`, which cancels for a
+//!   small `alpha`), with `nu` truncated towards zero to an integer of at
+//!   least 1, as a spreadsheet's `TINV` does (SPEC section 3);
 //!   `if_zero(test, then, else)` runs only the branch taken, on an exact test.
 //! * a step outside its domain does not produce a NaN that flows on: it stops
 //!   the trial with a [`TrialFailure`] saying what and where (division by
@@ -32,7 +34,6 @@
 
 use std::f64::consts::PI;
 
-use crate::gum::statistics::student_t_quantile;
 use crate::js;
 use crate::numeric::elementary;
 use crate::parser::ast::{BinaryOperator, FormulaAstNode, SafeFunction, UnaryOperator};
@@ -173,8 +174,24 @@ fn finite(value: f64, site: &'static str) -> Result<f64, TrialFailure> {
     }
 }
 
-pub(crate) fn apply_unary(function: UnaryFn, x: f64) -> Result<f64, TrialFailure> {
+/// Whether the argument reduction of `sin`, `cos` and `tan` at `x` takes the
+/// long path (`rem_pio2_large`, the reduction by the bits of 2/pi): from
+/// `|x| >= 2^20 pi/2`, the high word `0x413921fb` of `rem_pio2`. Below it the
+/// reduction is one to three rounds of a fixed number of operations; above
+/// it, a fixed number of 24-bit pieces whatever the exponent (its arrays have
+/// twenty entries), which costs [`super::cost::LARGE_REDUCTION`] units more.
+fn reduces_long(x: f64) -> bool {
+    let high = (x.to_bits() >> 32) & 0x7fff_ffff;
+    (0x4139_21fb..0x7ff0_0000).contains(&high)
+}
+
+/// `function` at `x`, adding to `spent` what it costs beyond its static weight
+/// (SPEC 7: the reduction of a huge argument of a periodic function).
+pub(crate) fn apply_unary(function: UnaryFn, x: f64, spent: &mut u64) -> Result<f64, TrialFailure> {
     let site = function.name();
+    if matches!(function, UnaryFn::Sin | UnaryFn::Cos | UnaryFn::Tan) && reduces_long(x) {
+        *spent = spent.saturating_add(super::cost::LARGE_REDUCTION);
+    }
     let domain = || failure(FailureKind::Domain, site);
     let value = match function {
         UnaryFn::Sqrt => {
@@ -220,7 +237,15 @@ pub(crate) fn apply_unary(function: UnaryFn, x: f64) -> Result<f64, TrialFailure
     finite(value, site)
 }
 
-pub(crate) fn apply_binary(function: BinaryFn, a: f64, b: f64) -> Result<f64, TrialFailure> {
+/// `function` at `(a, b)`, adding to `spent` what it costs beyond its static
+/// weight (the iterations of the Student t inverse beyond those the weight
+/// covers, [`super::cost::student_extra`]).
+pub(crate) fn apply_binary(
+    function: BinaryFn,
+    a: f64,
+    b: f64,
+    spent: &mut u64,
+) -> Result<f64, TrialFailure> {
     let site = function.name();
     let value = match function {
         BinaryFn::Min => js::math_min(a, b),
@@ -242,9 +267,15 @@ pub(crate) fn apply_binary(function: BinaryFn, a: f64, b: f64) -> Result<f64, Tr
             if degrees_of_freedom.is_nan() || degrees_of_freedom < 1.0 {
                 return Err(failure(FailureKind::Domain, site));
             }
-            match student_t_quantile(1.0 - a / 2.0, degrees_of_freedom) {
-                Ok(quantile) => quantile,
-                Err(_) => return Err(failure(FailureKind::Domain, site)),
+            // The tail probability itself, never 1 - a/2 (which cancels for
+            // a small `a`): `super::student`.
+            let mut work = super::student::Spent::default();
+            let quantile =
+                super::student::two_tailed_inverse_counted(a, degrees_of_freedom, &mut work);
+            *spent = spent.saturating_add(super::cost::student_extra(work));
+            match quantile {
+                Some(quantile) => quantile,
+                None => return Err(failure(FailureKind::Domain, site)),
             }
         }
     };
@@ -506,7 +537,7 @@ impl Builder {
     fn unary(&mut self, function: UnaryFn, operand: Operand) -> Operand {
         match operand {
             Operand::Constant(Constant::Value(value)) => {
-                Operand::Constant(match apply_unary(function, value) {
+                Operand::Constant(match apply_unary(function, value, &mut 0) {
                     Ok(result) => Constant::Value(result),
                     Err(failure) => Constant::Failed(failure),
                 })
@@ -528,7 +559,7 @@ impl Builder {
         self.combine(
             left,
             right,
-            |a, b| apply_binary(function, a, b),
+            |a, b| apply_binary(function, a, b, &mut 0),
             |destination, left, right| Op::Binary {
                 function,
                 destination,
@@ -658,9 +689,7 @@ impl Program {
                         NodeView::Number(number) => {
                             let value = number.to_f64();
                             if !value.is_finite() {
-                                return Err(McError::InvalidFormula {
-                                    reason: "a number literal is not a finite number",
-                                });
+                                return Err(McError::LiteralOverflow);
                             }
                             operands.push(Operand::Constant(Constant::Value(value)));
                         }
@@ -857,8 +886,9 @@ impl Program {
     }
 
     /// Runs the program on a register file whose first `input_count()`
-    /// registers hold the inputs.
-    pub fn run(&self, registers: &mut [f64]) -> Result<f64, Fault> {
+    /// registers hold the inputs, adding to `spent` the work it did beyond
+    /// [`Program::cost`] (the data-dependent paths of the functions, SPEC 7).
+    pub fn run(&self, registers: &mut [f64], spent: &mut u64) -> Result<f64, Fault> {
         let mut counter = 0usize;
         while let Some(&operation) = self.operations.get(counter) {
             counter = counter.saturating_add(1);
@@ -907,7 +937,7 @@ impl Program {
                     destination,
                     operand,
                 } => {
-                    let value = apply_unary(function, read(registers, operand)?)?;
+                    let value = apply_unary(function, read(registers, operand)?, spent)?;
                     write(registers, destination, value)?;
                 }
                 Op::Binary {
@@ -916,8 +946,12 @@ impl Program {
                     left,
                     right,
                 } => {
-                    let value =
-                        apply_binary(function, read(registers, left)?, read(registers, right)?)?;
+                    let value = apply_binary(
+                        function,
+                        read(registers, left)?,
+                        read(registers, right)?,
+                        spent,
+                    )?;
                     write(registers, destination, value)?;
                 }
                 Op::Move {
@@ -949,7 +983,7 @@ impl Program {
         for (slot, value) in registers.iter_mut().zip(inputs.iter()) {
             *slot = *value;
         }
-        self.run(&mut registers)
+        self.run(&mut registers, &mut 0)
     }
 }
 

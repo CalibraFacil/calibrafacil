@@ -246,6 +246,9 @@ pub struct AdaptiveOutcome {
     /// trials was reached: the numbers are the best the cap allows, and say
     /// less than the requested number of digits.
     pub stabilized: bool,
+    /// Whether the run ended because it spent its work limit
+    /// ([`McModel::run_within`]) rather than at its cap on trials.
+    pub work_exhausted: bool,
     pub ndig: u32,
     pub tolerance_divisor: f64,
     /// What delta of 7.9.2 was formed from: u(y), or, when the standard
@@ -301,12 +304,24 @@ pub struct McReport {
     /// skewness (<= 3) or the kurtosis (<= 4) not exist.
     pub heavy_tailed_inputs: Vec<(String, f64)>,
     pub validation: Option<ValidationReport>,
+    /// The work the run did, in the units of [`super::cost`]: the static
+    /// work of the trials evaluated and what they spent beyond it.
+    pub work: u64,
 }
 
 struct Collector {
     values: Vec<f64>,
     tally: FailureTally,
     evaluated: u64,
+    /// The static work of one trial ([`McModel::trial_cost`]).
+    trial_cost: u64,
+    /// The work limit of the run: the static work of the trials evaluated
+    /// plus what they spent beyond it may not exceed it.
+    work_limit: u64,
+    /// What the trials evaluated so far spent beyond their static work.
+    spent: u64,
+    /// Whether the run stopped because it spent its work limit.
+    exhausted: bool,
 }
 
 fn reserve_values(values: &mut Vec<f64>, additional: usize, ceiling: usize) -> Result<(), McError> {
@@ -330,11 +345,15 @@ fn reserve_values(values: &mut Vec<f64>, additional: usize, ceiling: usize) -> R
 }
 
 impl Collector {
-    fn new() -> Collector {
+    fn new(model: &McModel, work_limit: u64) -> Collector {
         Collector {
             values: Vec::new(),
             tally: FailureTally::default(),
             evaluated: 0,
+            trial_cost: model.trial_cost(),
+            work_limit,
+            spent: 0,
+            exhausted: false,
         }
     }
 
@@ -349,6 +368,7 @@ impl Collector {
             usize::try_from(count).map_err(|_| McError::OutOfMemory { trials: count })?;
         reserve_values(&mut self.values, additional, ceiling)?;
         let mut workspace = model.workspace();
+        workspace.spent = self.spent;
         let first = self.evaluated;
         let end = first
             .checked_add(count)
@@ -363,8 +383,23 @@ impl Collector {
                     });
                 }
             }
+            // The work so far: the static work of the trials evaluated and
+            // what they spent beyond it, a function of the draws alone
+            // (SPEC 7). Past the limit the run stops after this trial.
+            let done = trial.saturating_add(1);
+            let total = self
+                .trial_cost
+                .saturating_mul(done)
+                .saturating_add(workspace.spent);
+            if total > self.work_limit {
+                self.evaluated = done;
+                self.spent = workspace.spent;
+                self.exhausted = true;
+                return Ok(());
+            }
         }
         self.evaluated = end;
+        self.spent = workspace.spent;
         Ok(())
     }
 
@@ -405,22 +440,47 @@ fn too_few(valid: usize, coverage_count: u64) -> McError {
 }
 
 impl McModel {
-    /// Runs the procedure of `options` and summarises the sample.
+    /// Runs the procedure of `options` and summarises the sample, with no
+    /// limit on its work.
     pub fn run(&self, options: &McOptions) -> Result<McReport, McError> {
+        self.run_within(options, u64::MAX)
+    }
+
+    /// Runs the procedure of `options` within `work_limit` units of work
+    /// (SPEC 7): the static work of the trials evaluated ([`McModel::
+    /// trial_cost`] each) plus what they spent beyond it, counted trial by
+    /// trial as it is spent. A fixed run that would pass the limit stops at
+    /// the trial that passes it with [`McError::WorkExceeded`]; an adaptive
+    /// one ends there, not stabilized, with the trials it has (and
+    /// [`McError::WorkExceeded`] when they are too few for its coverage
+    /// interval, or when the limit is spent before its first batch is
+    /// complete). The caller checks the static work against the limit before
+    /// the run; this is the part only the draws decide.
+    pub fn run_within(&self, options: &McOptions, work_limit: u64) -> Result<McReport, McError> {
         match options.procedure {
-            Procedure::Fixed { trials } => self.run_fixed(options, trials),
-            Procedure::Adaptive(adaptive) => self.run_adaptive(options, &adaptive),
+            Procedure::Fixed { trials } => self.run_fixed(options, trials, work_limit),
+            Procedure::Adaptive(adaptive) => self.run_adaptive(options, &adaptive, work_limit),
         }
     }
 
-    fn run_fixed(&self, options: &McOptions, trials: u64) -> Result<McReport, McError> {
+    fn run_fixed(
+        &self,
+        options: &McOptions,
+        trials: u64,
+        work_limit: u64,
+    ) -> Result<McReport, McError> {
         if trials == 0 || trials > MAX_TRIALS {
             return Err(McError::InvalidOptions {
                 reason: "the number of trials must be between 1 and 2^25",
             });
         }
-        let mut collector = Collector::new();
+        let mut collector = Collector::new(self, work_limit);
         collector.evaluate(self, options.seed, trials, usize_of(trials))?;
+        if collector.exhausted {
+            return Err(McError::WorkExceeded {
+                evaluated: collector.evaluated,
+            });
+        }
         collector.check_policy(options.domain_policy)?;
         self.finish(options, collector, ProcedureOutcome::Fixed)
     }
@@ -429,6 +489,7 @@ impl McModel {
         &self,
         options: &McOptions,
         adaptive: &AdaptiveOptions,
+        work_limit: u64,
     ) -> Result<McReport, McError> {
         if !(1..=15).contains(&adaptive.ndig) {
             return Err(McError::InvalidOptions {
@@ -474,7 +535,7 @@ impl McModel {
             });
         }
         let cap = usize_of(adaptive.max_trials);
-        let mut collector = Collector::new();
+        let mut collector = Collector::new(self, work_limit);
         let mut estimates = BatchEstimates::default();
         let mut running = Running::empty();
         let mut batches = 0u64;
@@ -483,6 +544,18 @@ impl McModel {
             let start = collector.values.len();
             collector.evaluate(self, options.seed, batch_trials, cap)?;
             collector.check_policy(options.domain_policy)?;
+            if collector.exhausted {
+                // The batch the limit cut short is not a batch: its trials
+                // are in the sample, not in the test of 7.9.4. A run cut
+                // before its first batch is complete has no batch at all
+                // (and fewer trials than any fixed run may have): refused.
+                if batches == 0 {
+                    return Err(McError::WorkExceeded {
+                        evaluated: collector.evaluated,
+                    });
+                }
+                break;
+            }
             batches = batches.saturating_add(1);
             let batch = collector.values.get_mut(start..).ok_or(McError::Internal {
                 what: "a batch is out of range",
@@ -524,13 +597,16 @@ impl McModel {
             }
         }
         let errors = standard_errors(&estimates);
-        self.finish(
+        let exhausted = collector.exhausted;
+        let evaluated = collector.evaluated;
+        let report = self.finish(
             options,
             collector,
             ProcedureOutcome::Adaptive(AdaptiveOutcome {
                 batch_trials,
                 batches,
                 stabilized,
+                work_exhausted: exhausted,
                 ndig: adaptive.ndig,
                 tolerance_divisor: adaptive.tolerance_divisor,
                 tolerance_basis: if moments_exist {
@@ -542,7 +618,13 @@ impl McModel {
                 test_tolerance: None,
                 standard_errors: errors,
             }),
-        )
+        );
+        match report {
+            Err(McError::TooFewTrials { .. }) if exhausted => {
+                Err(McError::WorkExceeded { evaluated })
+            }
+            other => other,
+        }
     }
 
     fn finish(
@@ -555,7 +637,11 @@ impl McModel {
             mut values,
             tally,
             evaluated,
+            trial_cost,
+            spent,
+            ..
         } = collector;
+        let work = trial_cost.saturating_mul(evaluated).saturating_add(spent);
         if values.is_empty() {
             return Err(McError::NoValidTrials { evaluated });
         }
@@ -647,6 +733,7 @@ impl McModel {
             coverage_count: summary.coverage_count,
             heavy_tailed_inputs,
             validation,
+            work,
         })
     }
 }

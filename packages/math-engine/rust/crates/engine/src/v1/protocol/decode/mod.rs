@@ -33,10 +33,12 @@ use crate::v1::protocol::request::{
 
 use common::{check_symbol, required, symbol, variant};
 
-const TAG_LENGTH: usize = 64;
+use crate::v1::protocol::limits::MAX_TAG_BYTES as TAG_LENGTH;
 
 enum Options {
     Limits(FormulaLimits),
+    /// `formula.check`: the limits and whether the tree is written.
+    Check(FormulaLimits, bool),
     Model(ModelOptions),
 }
 
@@ -109,7 +111,10 @@ fn root(reader: &mut Reader<'_>) -> Outcome<Request> {
         required(reader, input, "input")?
     };
     match (&mut request, options) {
-        (Request::FormulaCheck(check), Some(Options::Limits(limits))) => check.limits = limits,
+        (Request::FormulaCheck(check), Some(Options::Check(limits, tree))) => {
+            check.limits = limits;
+            check.tree = tree;
+        }
         (Request::FormulaEvaluate(evaluate), Some(Options::Limits(limits))) => {
             evaluate.limits = limits;
         }
@@ -127,7 +132,20 @@ fn root(reader: &mut Reader<'_>) -> Outcome<Request> {
 
 fn options_of(reader: &mut Reader<'_>, operation: Operation) -> Outcome<Options> {
     match operation {
-        Operation::FormulaCheck | Operation::FormulaEvaluate | Operation::FormulaEvaluateSteps => {
+        Operation::FormulaCheck => {
+            let mut limits = FormulaLimits::DEFAULT;
+            let mut tree = true;
+            reader.object(&["formulaLimits", "tree"], |reader, name| {
+                match name {
+                    "formulaLimits" => limits = model::formula_limits(reader)?,
+                    "tree" => tree = reader.boolean()?,
+                    _ => return Err(reader.internal("decode.options")),
+                }
+                Ok(())
+            })?;
+            Ok(Options::Check(limits, tree))
+        }
+        Operation::FormulaEvaluate | Operation::FormulaEvaluateSteps => {
             let mut limits = FormulaLimits::DEFAULT;
             reader.object(&["formulaLimits"], |reader, name| {
                 match name {
@@ -256,6 +274,7 @@ fn formula_check(reader: &mut Reader<'_>) -> Outcome<Request> {
         limits: FormulaLimits::DEFAULT,
         formula: required(reader, formula, "formula")?,
         variables,
+        tree: true,
     }))
 }
 

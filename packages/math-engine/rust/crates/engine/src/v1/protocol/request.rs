@@ -86,8 +86,6 @@ impl Operation {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum MetaValue {
     Text(String),
-    /// A JSON number, as its token was written; never interpreted.
-    Number(String),
     Bool(bool),
     Null,
 }
@@ -385,6 +383,9 @@ pub struct FormulaCheckRequest {
     pub formula: String,
     /// The names the formula may use; `None` when the request does not say.
     pub variables: Option<Vec<String>>,
+    /// Whether the result holds the tree (`options.tree`, default `true`).
+    /// In no fingerprint: it changes what is written, not a number.
+    pub tree: bool,
 }
 
 /// `formula.evaluate`.
@@ -417,7 +418,7 @@ pub struct FormulaEvaluateStepsRequest {
     /// Apply to each formula.
     pub limits: FormulaLimits,
     pub values: BTreeMap<String, Decimal>,
-    /// One to 256 steps, in the order of the request.
+    /// One to 4 096 steps (`limits::MAX_STEPS`), in the order of the request.
     pub steps: Vec<Step>,
 }
 

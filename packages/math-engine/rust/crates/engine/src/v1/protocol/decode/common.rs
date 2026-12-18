@@ -176,7 +176,7 @@ pub(super) fn relationships(
         reader.object(fields, |reader, name| {
             match name {
                 "kind" => {
-                    let text = reader.string(64)?;
+                    let text = reader.string(crate::v1::protocol::limits::MAX_TAG_BYTES)?;
                     let allowed = kinds.unwrap_or_default();
                     match allowed.iter().find(|candidate| **candidate == text) {
                         Some(found) => kind = Some(found),

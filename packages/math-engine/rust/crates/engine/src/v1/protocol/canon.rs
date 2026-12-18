@@ -1,10 +1,11 @@
 //! A small JSON value with no numbers of its own, its writer, and canonical
 //! JSON by RFC 8785 (the JSON Canonicalization Scheme).
 //!
-//! The values the engine fingerprints hold strings, booleans, null, arrays and
-//! objects only: every number is decimal text inside a string. A value that
-//! carries a JSON number ([`Canon::Number`], used to echo a metadata number
-//! the way it came) cannot be canonicalized: [`canonical_json`] refuses it.
+//! The values the engine writes hold strings, booleans, null, arrays and
+//! objects only: every number is decimal text inside a string, and no
+//! response holds a JSON number. A value that carries text written by a
+//! writer of its own ([`Canon::Raw`]) cannot be canonicalized:
+//! [`canonical_json`] refuses it.
 //!
 //! Both writers walk the value with a stack of their own, so the depth of a
 //! value is a cost in heap and never in call frames.
@@ -17,8 +18,6 @@ pub enum Canon {
     Null,
     Bool(bool),
     Str(String),
-    /// A JSON number token, written as it came. Not canonicalizable.
-    Number(String),
     /// JSON text written by a writer of its own (the tree of `formula.check`,
     /// written without a recursion), placed as it is. Not canonicalizable.
     Raw(String),
@@ -138,7 +137,7 @@ fn open<'a>(
         Canon::Null => out.push_str("null"),
         Canon::Bool(flag) => out.push_str(if *flag { "true" } else { "false" }),
         Canon::Str(text) => write_json_string(text, out),
-        Canon::Number(token) | Canon::Raw(token) => {
+        Canon::Raw(token) => {
             if sorted {
                 return Err(CanonError::Number);
             }
