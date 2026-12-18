@@ -1100,7 +1100,7 @@ describe("layout 1.6.0: the Italian certificate", () => {
       "fattore di copertura k, indicato per ciascun punto",
     );
     expect(html).toContain('<td class="num">2,20</td>');
-    expect(html).toContain("probabilità di copertura di circa il 95 %");
+    expect(html).toContain("probabilità di copertura di circa il 95,45 %");
     expect(html).not.toMatch(/calibrazion|tracciabilit/);
     expect(html.match(/verificazion/g)).toEqual(["verificazion"]);
     expect(html).toContain("non sostituisce la verificazione periodica");
@@ -1136,7 +1136,7 @@ describe("layout 1.6.0: the Dutch certificate", () => {
     expect(html).toContain("uitgebreide meetonzekerheid");
     expect(html).toContain("dekkingsfactor k die voor elk meetpunt");
     expect(html).toContain('<td class="num">2,20</td>');
-    expect(html).toContain("dekkingswaarschijnlijkheid van ongeveer 95 %");
+    expect(html).toContain("dekkingswaarschijnlijkheid van ongeveer 95,45 %");
     expect(html).not.toMatch(/\b(?:ge)?ijk/);
     expect(html.match(/keuring/g)).toEqual(["keuring"]);
   });
@@ -1171,7 +1171,7 @@ describe("layout 1.6.0: the Polish certificate", () => {
     );
     expect(html).toContain('<td class="num">2,20</td>');
     expect(html).toContain(
-      "prawdopodobieństwu rozszerzenia wynoszącemu około 95 %",
+      "prawdopodobieństwu rozszerzenia wynoszącemu około 95,45 %",
     );
     expect(html).not.toMatch(/sprawdzeni|kalibrac/);
     expect(html.match(/legalizac/g)).toEqual(["legalizac"]);
@@ -1204,7 +1204,7 @@ describe("layout 1.6.0: the European Portuguese certificate", () => {
     expect(html).toContain("incerteza expandida");
     expect(html).toContain("fator de expansão k, indicado para cada ponto");
     expect(html).toContain('<td class="num">2,20</td>');
-    expect(html).toContain("probabilidade de expansão de aproximadamente 95 %");
+    expect(html).toContain("probabilidade de expansão de aproximadamente 95,45 %");
     expect(html).toContain("Humidade relativa");
     expect(html).not.toContain("abrangência");
   });
