@@ -4,8 +4,10 @@ import { formatNumber } from '@calibra-facil/shared/format'
 import {
   isSeparatorRefusal,
   numberConvention,
+  readDecimalInput,
   readNumberInput,
   usesDecimalComma,
+  type DecimalInputResult,
   type NumberInputOptions,
   type NumberInputRefusal,
   type NumberInputResult,
@@ -13,7 +15,7 @@ import {
 
 export function numberRefusalMessage(
   text: string,
-  result: NumberInputResult,
+  result: NumberInputResult | DecimalInputResult,
   options: Pick<NumberInputOptions, 'grouping' | 'locale'> = {},
 ): string | null {
   if (result.ok) return null
@@ -91,5 +93,12 @@ export function numberFieldRefusal(
   const result = readNumberInput(text, options)
   return isSeparatorRefusal(result)
     ? numberRefusalMessage(text, result, options)
+    : null
+}
+
+export function decimalFieldRefusal(text: string): string | null {
+  const result = readDecimalInput(text)
+  return isSeparatorRefusal(result)
+    ? numberRefusalMessage(text, result, { grouping: true })
     : null
 }

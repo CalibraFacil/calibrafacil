@@ -89,16 +89,16 @@ export function CompilePreviewPanel({
           <DiagnosticsList diagnostics={diagnostics} />
           <div className="space-y-2">
             <Label className={EYEBROW}>{t`Fórmulas normalizadas`}</Label>
-            {compileResult?.normalizedFormulas.length ? (
+            {compileResult?.normalForms.length ? (
               <div className="space-y-2">
-                {compileResult.normalizedFormulas.map((formula) => (
+                {compileResult.normalForms.map((formula) => (
                   <div key={formula.outputKey} className="text-xs">
                     <div className="font-semibold">
                       {variableDisplayName(formula.outputKey, glossary)}
                     </div>
                     <FormulaExpression
                       className="mt-0.5"
-                      expression={formula.normalizedExpression}
+                      expression={formula.normalForm}
                       glossary={glossary}
                       legend={false}
                     />

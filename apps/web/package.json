@@ -31,6 +31,7 @@
     "@calibra-facil/instrument-catalog": "workspace:^",
     "@calibra-facil/label-rendering": "workspace:^",
     "@calibra-facil/math-engine": "workspace:^",
+    "@calibra-facil/method-definition": "workspace:^",
     "@calibra-facil/schemas": "workspace:^",
     "@calibra-facil/shared": "workspace:^",
     "@calibra-facil/ui": "workspace:^",
@@ -64,7 +65,7 @@
     "zod": "^4.6.6"
   },
   "devDependencies": {
-    "@calibra-facil/method-definition": "workspace:^",
+    "@calibra-facil/method-templates": "workspace:^",
     "@lingui/vite-plugin": "6.12.0",
     "@playwright/test": "1.65.1",
     "@testing-library/dom": "^10.4.0",

@@ -1,0 +1,429 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
+import {
+  METHOD_QUANTITY_RELATIONSHIP_KINDS,
+  METHOD_UNCERTAINTY_KINDS,
+} from '@calibra-facil/shared'
+import {
+  formatDecimalInput,
+  readDecimalInput,
+} from '@calibra-facil/shared/number-input'
+
+import type {
+  MethodDraftMeasurementModel,
+  MethodDraftMeasurementModelQuantity,
+  MethodDraftMeasurementModelSource,
+  MethodDraftRelationship,
+  MethodDraftUncertainty,
+  MethodDraftValue,
+} from './types'
+
+export type UncertaintyKind = (typeof METHOD_UNCERTAINTY_KINDS)[number]
+export type RelationshipKind =
+  (typeof METHOD_QUANTITY_RELATIONSHIP_KINDS)[number]
+export type CoverageMode = 'probability' | 'factor'
+export type BoundMode = 'halfWidth' | 'limits'
+export type TypeAMode = 'series' | 'values'
+
+export const UNCERTAINTY_KINDS: readonly UncertaintyKind[] =
+  METHOD_UNCERTAINTY_KINDS
+export const RELATIONSHIP_KINDS: readonly RelationshipKind[] =
+  METHOD_QUANTITY_RELATIONSHIP_KINDS
+export const COVERAGE_MODES: readonly CoverageMode[] = ['probability', 'factor']
+export const BOUND_MODES: readonly BoundMode[] = ['halfWidth', 'limits']
+export const TYPE_A_MODES: readonly TypeAMode[] = ['series', 'values']
+
+export const DEFAULT_COVERAGE_PROBABILITY = '0.9545'
+const DEFAULT_COVERAGE_FACTOR = '2'
+
+const UNCERTAINTY_KIND_LABELS = {
+  standard: msg`Incerteza-padrão informada`,
+  typeA: msg`Tipo A (observações)`,
+  normal: msg`Normal (incerteza expandida e k)`,
+  rectangular: msg`Retangular`,
+  triangular: msg`Triangular`,
+  uShaped: msg`Em U`,
+  custom: msg`Divisor informado`,
+} as const satisfies Record<UncertaintyKind, MessageDescriptor>
+
+const RELATIONSHIP_KIND_LABELS = {
+  correlation: msg`Correlação`,
+  covariance: msg`Covariância`,
+} as const satisfies Record<RelationshipKind, MessageDescriptor>
+
+const COVERAGE_MODE_LABELS = {
+  probability: msg`Probabilidade de abrangência`,
+  factor: msg`Fator de abrangência fixo`,
+} as const satisfies Record<CoverageMode, MessageDescriptor>
+
+const BOUND_MODE_LABELS = {
+  halfWidth: msg`Semiamplitude`,
+  limits: msg`Limites inferior e superior`,
+} as const satisfies Record<BoundMode, MessageDescriptor>
+
+const TYPE_A_MODE_LABELS = {
+  series: msg`Série de um campo repetido`,
+  values: msg`Valores de várias fontes`,
+} as const satisfies Record<TypeAMode, MessageDescriptor>
+
+export function uncertaintyKindLabel(kind: UncertaintyKind): string {
+  return i18n._(UNCERTAINTY_KIND_LABELS[kind])
+}
+
+export function relationshipKindLabel(kind: RelationshipKind): string {
+  return i18n._(RELATIONSHIP_KIND_LABELS[kind])
+}
+
+export function coverageModeLabel(mode: CoverageMode): string {
+  return i18n._(COVERAGE_MODE_LABELS[mode])
+}
+
+export function boundModeLabel(mode: BoundMode): string {
+  return i18n._(BOUND_MODE_LABELS[mode])
+}
+
+export function typeAModeLabel(mode: TypeAMode): string {
+  return i18n._(TYPE_A_MODE_LABELS[mode])
+}
+
+function pick<T extends string>(
+  options: readonly T[],
+  value: string | null,
+): T | null {
+  return options.find((option) => option === value) ?? null
+}
+
+export function parseUncertaintyKind(value: string | null): UncertaintyKind | null {
+  return pick(UNCERTAINTY_KINDS, value)
+}
+
+export function parseRelationshipKind(
+  value: string | null,
+): RelationshipKind | null {
+  return pick(RELATIONSHIP_KINDS, value)
+}
+
+export function parseCoverageMode(value: string | null): CoverageMode | null {
+  return pick(COVERAGE_MODES, value)
+}
+
+export function parseBoundMode(value: string | null): BoundMode | null {
+  return pick(BOUND_MODES, value)
+}
+
+export function parseTypeAMode(value: string | null): TypeAMode | null {
+  return pick(TYPE_A_MODES, value)
+}
+
+export function coverageOf(model: MethodDraftMeasurementModel): {
+  mode: CoverageMode
+  value: MethodDraftValue
+} {
+  return model.coverageFactor !== undefined
+    ? { mode: 'factor', value: model.coverageFactor }
+    : { mode: 'probability', value: model.coverageProbability ?? '' }
+}
+
+export function withCoverage(
+  model: MethodDraftMeasurementModel,
+  mode: CoverageMode,
+  value: MethodDraftValue,
+): MethodDraftMeasurementModel {
+  const {
+    coverageProbability: _probability,
+    coverageFactor: _factor,
+    ...rest
+  } = model
+  return mode === 'factor'
+    ? { ...rest, coverageFactor: value }
+    : { ...rest, coverageProbability: value }
+}
+
+export function switchCoverageMode(
+  model: MethodDraftMeasurementModel,
+  mode: CoverageMode,
+): MethodDraftMeasurementModel {
+  const current = coverageOf(model)
+  if (current.mode === mode) return model
+  return withCoverage(
+    model,
+    mode,
+    localized(
+      mode === 'factor' ? DEFAULT_COVERAGE_FACTOR : DEFAULT_COVERAGE_PROBABILITY,
+    ),
+  )
+}
+
+export function boundModeOf(uncertainty: MethodDraftUncertainty): BoundMode {
+  return 'limits' in uncertainty && uncertainty.limits !== undefined
+    ? 'limits'
+    : 'halfWidth'
+}
+
+function valueIn(
+  uncertainty: MethodDraftUncertainty | undefined,
+  key: 'standardUncertainty' | 'expandedUncertainty' | 'halfWidth',
+): MethodDraftValue {
+  if (!uncertainty) return '0'
+  if (key === 'standardUncertainty' && uncertainty.kind === 'standard') {
+    return uncertainty.standardUncertainty
+  }
+  if (key === 'expandedUncertainty' && uncertainty.kind === 'normal') {
+    return uncertainty.expandedUncertainty
+  }
+  if (
+    key === 'halfWidth' &&
+    uncertainty.kind !== 'standard' &&
+    uncertainty.kind !== 'typeA' &&
+    uncertainty.kind !== 'normal' &&
+    uncertainty.halfWidth !== undefined
+  ) {
+    return uncertainty.halfWidth
+  }
+  return '0'
+}
+
+export function uncertaintyForKind(
+  kind: UncertaintyKind,
+  previous: MethodDraftUncertainty | undefined,
+  defaultSource: MethodDraftMeasurementModelSource,
+): MethodDraftUncertainty {
+  switch (kind) {
+    case 'standard':
+      return {
+        kind,
+        standardUncertainty: valueIn(previous, 'standardUncertainty'),
+      }
+    case 'typeA':
+      return {
+        kind,
+        observations: { kind: 'values', sources: [defaultSource, defaultSource] },
+      }
+    case 'normal':
+      return {
+        kind,
+        expandedUncertainty: valueIn(previous, 'expandedUncertainty'),
+        coverageFactor: localized(DEFAULT_COVERAGE_FACTOR),
+      }
+    case 'rectangular':
+    case 'triangular':
+    case 'uShaped':
+      return { kind, halfWidth: valueIn(previous, 'halfWidth') }
+    case 'custom':
+      return {
+        kind,
+        divisor: localized('1'),
+        halfWidth: valueIn(previous, 'halfWidth'),
+      }
+    default: {
+      const unhandled: never = kind
+      return unhandled
+    }
+  }
+}
+
+export function withBoundMode(
+  uncertainty: MethodDraftUncertainty,
+  mode: BoundMode,
+): MethodDraftUncertainty {
+  if (
+    uncertainty.kind === 'standard' ||
+    uncertainty.kind === 'typeA' ||
+    uncertainty.kind === 'normal' ||
+    boundModeOf(uncertainty) === mode
+  ) {
+    return uncertainty
+  }
+  const half = valueIn(uncertainty, 'halfWidth')
+  if (uncertainty.kind === 'custom') {
+    return mode === 'limits'
+      ? {
+          kind: 'custom',
+          divisor: uncertainty.divisor,
+          limits: { lower: '0', upper: half },
+        }
+      : { kind: 'custom', divisor: uncertainty.divisor, halfWidth: half }
+  }
+  return mode === 'limits'
+    ? { kind: uncertainty.kind, limits: { lower: '0', upper: half } }
+    : { kind: uncertainty.kind, halfWidth: half }
+}
+
+export function withTypeAMode(
+  uncertainty: MethodDraftUncertainty,
+  mode: TypeAMode,
+  defaultSource: MethodDraftMeasurementModelSource,
+  defaultSeries: string,
+): MethodDraftUncertainty {
+  if (uncertainty.kind !== 'typeA' || uncertainty.observations.kind === mode) {
+    return uncertainty
+  }
+  return mode === 'series'
+    ? { kind: 'typeA', observations: { kind: 'series', inputKey: defaultSeries } }
+    : {
+        kind: 'typeA',
+        observations: {
+          kind: 'values',
+          sources: [defaultSource, defaultSource],
+        },
+      }
+}
+
+export function newRelationship(
+  quantities: readonly MethodDraftMeasurementModelQuantity[],
+): MethodDraftRelationship {
+  const first = quantities[0]?.symbol ?? 'x1'
+  const second = quantities[1]?.symbol ?? 'x2'
+  return { kind: 'correlation', between: [first, second], value: '0' }
+}
+
+function localized(canonical: string): string {
+  return formatDecimalInput(canonical)
+}
+
+function localizedValue(value: MethodDraftValue): MethodDraftValue {
+  const text = typeof value === 'number' ? String(value) : value
+  const shown = formatDecimalInput(text)
+  return shown === '' ? text : shown
+}
+
+function canonicalValue(value: MethodDraftValue): MethodDraftValue {
+  if (typeof value === 'number') return String(value)
+  const trimmed = value.trim()
+  if (trimmed === 'Infinity') return trimmed
+  const reading = readDecimalInput(trimmed)
+  return reading.ok ? reading.text : trimmed
+}
+
+type ValueMap = (value: MethodDraftValue) => MethodDraftValue
+
+function mapSource(
+  source: MethodDraftMeasurementModelSource,
+  map: ValueMap,
+): MethodDraftMeasurementModelSource {
+  return source.kind === 'constant'
+    ? { kind: 'constant', value: map(source.value) }
+    : source
+}
+
+function mapUncertainty(
+  uncertainty: MethodDraftUncertainty,
+  map: ValueMap,
+): MethodDraftUncertainty {
+  switch (uncertainty.kind) {
+    case 'standard':
+      return {
+        kind: 'standard',
+        standardUncertainty: map(uncertainty.standardUncertainty),
+      }
+    case 'typeA':
+      return uncertainty.observations.kind === 'series'
+        ? uncertainty
+        : {
+            kind: 'typeA',
+            observations: {
+              kind: 'values',
+              sources: uncertainty.observations.sources.map((source) =>
+                mapSource(source, map),
+              ),
+            },
+          }
+    case 'normal':
+      return {
+        kind: 'normal',
+        expandedUncertainty: map(uncertainty.expandedUncertainty),
+        coverageFactor: map(uncertainty.coverageFactor),
+      }
+    case 'rectangular':
+    case 'triangular':
+    case 'uShaped':
+      return uncertainty.limits !== undefined
+        ? {
+            kind: uncertainty.kind,
+            limits: {
+              lower: map(uncertainty.limits.lower),
+              upper: map(uncertainty.limits.upper),
+            },
+          }
+        : { kind: uncertainty.kind, halfWidth: map(uncertainty.halfWidth) }
+    case 'custom':
+      return uncertainty.limits !== undefined
+        ? {
+            kind: 'custom',
+            divisor: map(uncertainty.divisor),
+            limits: {
+              lower: map(uncertainty.limits.lower),
+              upper: map(uncertainty.limits.upper),
+            },
+          }
+        : {
+            kind: 'custom',
+            divisor: map(uncertainty.divisor),
+            halfWidth: map(uncertainty.halfWidth),
+          }
+    default: {
+      const unhandled: never = uncertainty
+      return unhandled
+    }
+  }
+}
+
+function mapQuantity(
+  quantity: MethodDraftMeasurementModelQuantity,
+  map: ValueMap,
+): MethodDraftMeasurementModelQuantity {
+  return {
+    ...quantity,
+    ...(quantity.source ? { source: mapSource(quantity.source, map) } : {}),
+    uncertainty: mapUncertainty(quantity.uncertainty, map),
+    ...(quantity.degreesOfFreedom !== undefined
+      ? { degreesOfFreedom: map(quantity.degreesOfFreedom) }
+      : {}),
+    ...(quantity.sensitivity !== undefined
+      ? { sensitivity: map(quantity.sensitivity) }
+      : {}),
+  }
+}
+
+function mapModel(
+  model: MethodDraftMeasurementModel,
+  map: ValueMap,
+): MethodDraftMeasurementModel {
+  const coverage = coverageOf(model)
+  return withCoverage(
+    {
+      ...model,
+      quantities: model.quantities.map((quantity) =>
+        mapQuantity(quantity, map),
+      ),
+      ...(model.relationships
+        ? {
+            relationships: model.relationships.map((relationship) => ({
+              ...relationship,
+              value: map(relationship.value),
+            })),
+          }
+        : {}),
+    },
+    coverage.mode,
+    map(coverage.value),
+  )
+}
+
+export function measurementModelForEditing(
+  model: MethodDraftMeasurementModel,
+): MethodDraftMeasurementModel {
+  return mapModel(model, localizedValue)
+}
+
+export function measurementModelForSaving(
+  model: MethodDraftMeasurementModel,
+): MethodDraftMeasurementModel {
+  return mapModel(model, canonicalValue)
+}
+
+export function optionalValueFromText(
+  text: string,
+): MethodDraftValue | undefined {
+  return text.trim() === '' ? undefined : text
+}

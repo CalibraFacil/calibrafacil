@@ -118,7 +118,7 @@ describe('TableInputRenderer standard_value branch', () => {
     )
 
     const input = screen.getAllByRole('textbox')[1]
-    expect(input).toHaveProperty('value', '100,123456789')
+    expect(input).toHaveProperty('value', '100,123456789012')
     fireEvent.focus(input)
     fireEvent.blur(input)
     expect(calls).toEqual([])
@@ -134,7 +134,7 @@ describe('TableInputRenderer standard_value branch', () => {
 
     const inputs = screen.getAllByRole('textbox')
     fireEvent.change(inputs[1], { target: { value: '42' } })
-    expect(calls.at(-1)?.[0]?.valor_padrao).toBe(42)
+    expect(calls.at(-1)?.[0]?.valor_padrao).toBe('42')
   })
 })
 
@@ -181,10 +181,10 @@ describe('StandardValueCell never stores the shown text over the precise value',
     render(<StoredStandardCell initial={PRECISE} onStore={stored.set} />)
     const input = screen.getAllByRole('textbox')[0]
     if (!(input instanceof HTMLInputElement)) throw new Error('no input')
-    expect(input.value).toBe('0,123456789012')
+    expect(input.value).toBe('0,123456789012345')
     fireEvent.focus(input)
-    fireEvent.change(input, { target: { value: '0,12345678901' } })
-    fireEvent.change(input, { target: { value: '0,123456789012' } })
+    fireEvent.change(input, { target: { value: '0,12345678901234' } })
+    fireEvent.change(input, { target: { value: '0,123456789012345' } })
     expect(stored.value).toBe(PRECISE)
     fireEvent.blur(input)
     expect(stored.value).toBe(PRECISE)
@@ -196,8 +196,8 @@ describe('StandardValueCell never stores the shown text over the precise value',
     const input = screen.getAllByRole('textbox')[0]
     if (!(input instanceof HTMLInputElement)) throw new Error('no input')
     fireEvent.focus(input)
-    fireEvent.change(input, { target: { value: '0,12345678901' } })
-    fireEvent.change(input, { target: { value: '0,123456789012' } })
+    fireEvent.change(input, { target: { value: '0,12345678901234' } })
+    fireEvent.change(input, { target: { value: '0,123456789012345' } })
     fireEvent.keyDown(input, { key: 'Escape' })
     expect(stored.value).toBe(PRECISE)
   })

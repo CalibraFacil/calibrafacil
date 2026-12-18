@@ -101,18 +101,20 @@ export function buildInitialSampleData(
 
   for (const model of draft.measurementModels) {
     for (const quantity of model.quantities) {
-      addMeasurementSourceSample(sample, quantity.source)
-      if (quantity.uncertainty.kind === 'type_a') {
-        for (const source of quantity.uncertainty.observations ?? []) {
+      if (quantity.source) addMeasurementSourceSample(sample, quantity.source)
+      if (quantity.uncertainty.kind !== 'typeA') continue
+      const observations = quantity.uncertainty.observations
+      if (observations.kind === 'values') {
+        for (const source of observations.sources) {
           addMeasurementSourceSample(sample, source)
         }
-        const observationsInputKey = quantity.uncertainty.observationsInputKey
-        if (observationsInputKey) {
-          sample[observationsInputKey] = sample[observationsInputKey] ?? [
-            sampleRowNumber(0),
-            sampleRowNumber(1),
-          ]
-        }
+        continue
+      }
+      if (observations.inputKey) {
+        sample[observations.inputKey] = sample[observations.inputKey] ?? [
+          sampleRowNumber(0),
+          sampleRowNumber(1),
+        ]
       }
     }
   }

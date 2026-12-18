@@ -3,10 +3,9 @@ import { type KeyboardEvent, useRef, useState } from 'react'
 import { ChevronDownIcon } from 'lucide-react'
 
 import {
-  isPartialNumberInput,
-  parseNumberInput,
+  isPartialDecimalInput,
+  parseDecimalInput,
 } from '@calibra-facil/shared/number-input'
-import { convertUnitValue } from '@calibra-facil/shared/units'
 
 import { Button } from '@calibra-facil/ui/button'
 import { Input } from '@calibra-facil/ui/input'
@@ -18,16 +17,17 @@ import {
 } from '@calibra-facil/ui/popover'
 import type { StandardCertifiedValueOption } from './standard-value-utils'
 import {
-  displayConversionActive,
+  canonicalDecimal,
+  displayToColumn,
   measurementDisplayText,
-  parseCanonical,
-  shownNumber,
+  sameDecimal,
+  shownDecimal,
 } from './measurement-display'
-import { numberFieldRefusal } from '@/lib/number-input'
+import { decimalFieldRefusal } from '@/lib/number-input'
 
 interface StandardValueCellProps {
   value: unknown
-  onCommit: (value: number | null) => void
+  onCommit: (value: string | null) => void
   onPick: (option: StandardCertifiedValueOption) => void
   options: StandardCertifiedValueOption[]
   columnUnit?: string | null
@@ -59,52 +59,46 @@ export function StandardValueCell({
   const [focusSeed, setFocusSeed] = useState('')
   const [open, setOpen] = useState(false)
   const focusValue = useRef<unknown>(undefined)
-  const focusShown = useRef<number | null>(null)
+  const focusShown = useRef<string | null>(null)
   const [refusedText, setRefusedText] = useState<string | null>(null)
 
   const units = { columnUnit, displayUnit }
-  const conversionActive = displayConversionActive(units)
 
-  const toCanonical = (display: number): number => {
-    if (!conversionActive) return display
-    const converted = convertUnitValue(display, displayUnit, columnUnit)
-    if (converted == null) return display
-    return Number(converted.toPrecision(12))
-  }
+  const toColumn = (display: string): string => displayToColumn(display, units)
 
   const restingText =
-    refusedText !== null && parseCanonical(value) === null
+    refusedText !== null && canonicalDecimal(value) === null
       ? refusedText
       : measurementDisplayText({ value, ...units })
   const inputValue = focused ? draft : restingText
-  const refusal = numberFieldRefusal(inputValue)
+  const refusal = decimalFieldRefusal(inputValue)
 
   const restoreFocusValue = () => {
     if (onRestore) onRestore(focusValue.current)
-    else onCommit(parseCanonical(focusValue.current))
+    else onCommit(canonicalDecimal(focusValue.current))
   }
 
-  const isShownNumber = (parsed: number | null) =>
-    parsed !== null && parsed === focusShown.current
+  const isShownValue = (parsed: string | null) =>
+    parsed !== null && sameDecimal(parsed, focusShown.current)
 
   const handleChange = (raw: string) => {
-    if (raw !== '' && !isPartialNumberInput(raw)) return
+    if (raw !== '' && !isPartialDecimalInput(raw)) return
     setDraft(raw)
-    const parsed = parseNumberInput(raw)
-    if (isShownNumber(parsed)) {
+    const parsed = parseDecimalInput(raw)
+    if (isShownValue(parsed)) {
       restoreFocusValue()
       return
     }
-    onCommit(parsed === null ? null : toCanonical(parsed))
+    onCommit(parsed === null ? null : toColumn(parsed))
   }
 
   const handleBlur = () => {
     setFocused(false)
-    setRefusedText(numberFieldRefusal(draft) ? draft : null)
+    setRefusedText(decimalFieldRefusal(draft) ? draft : null)
     if (draft === focusSeed) return
-    const parsed = parseNumberInput(draft)
-    if (isShownNumber(parsed)) return
-    onCommit(parsed === null ? null : toCanonical(parsed))
+    const parsed = parseDecimalInput(draft)
+    if (isShownValue(parsed)) return
+    onCommit(parsed === null ? null : toColumn(parsed))
   }
 
   const handlePick = (option: StandardCertifiedValueOption) => {
@@ -116,7 +110,7 @@ export function StandardValueCell({
     if (event.key !== 'Escape' || !focused) return
     if (
       draft === focusSeed &&
-      parseCanonical(value) === parseCanonical(focusValue.current)
+      sameDecimal(canonicalDecimal(value), canonicalDecimal(focusValue.current))
     ) {
       return
     }
@@ -133,13 +127,13 @@ export function StandardValueCell({
       value={inputValue}
       onFocus={() => {
         const seed = restingText
-        const canonical = parseCanonical(value)
+        const canonical = canonicalDecimal(value)
         setDraft(seed)
         setFocusSeed(seed)
         setFocused(true)
         focusValue.current = value
         focusShown.current =
-          canonical == null ? null : shownNumber(canonical, units)
+          canonical == null ? null : shownDecimal(canonical, units)
       }}
       onChange={(event) => handleChange(event.target.value)}
       onBlur={handleBlur}

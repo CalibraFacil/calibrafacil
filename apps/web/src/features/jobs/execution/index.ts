@@ -12,17 +12,21 @@ export {
   resolveSelectedIndicatorPosition,
 } from './eccentricity'
 export {
-  buildExecutionFormulaContext,
-  evaluateExecutionFormulaResults,
-  evaluateExecutionValidationResults,
+  buildExecutionSources,
+  criteriaResultsOf,
   filterActiveCalculationItems,
+  formulaResultsOf,
+  getCalculationCriteria,
   getCalculationFormulas,
-  getCalculationValidations,
   executionResultsSource,
   getDisplayedFormulaResults,
+  type CalculationCriterion,
   type ExecutionResultsSource,
 } from './formulas'
-export { getOfficialCompiledExecution } from './official-execution'
+export {
+  getOfficialCompiledExecution,
+  readCompiledMethodSnapshot,
+} from './official-execution'
 export {
   applyPastedReadings,
   parsePastedReadings,

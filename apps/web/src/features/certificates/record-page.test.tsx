@@ -21,10 +21,6 @@ const queryMocks = vi.hoisted(() => ({
   useJobDetailData: vi.fn(),
 }))
 
-vi.mock('@/features/methods/runtime/math-runtime', () => ({
-  normalizeMethodValidations: (validations: unknown) =>
-    Array.isArray(validations) ? validations : [],
-}))
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({

@@ -1,33 +1,23 @@
+import { t } from '@lingui/core/macro'
+import { isMassMeasurementUnit } from '@calibra-facil/shared'
+import type { MeasurementUnit } from '@calibra-facil/shared/units'
 import {
-  formatCalibrationValue,
-  isMassMeasurementUnit,
-} from '@calibra-facil/shared'
-import {
-  canonicalUnitFor,
-  convertUnitDelta,
-  convertUnitValue,
-  denormalizeMethodResultsForDisplay,
-  resolveDisplayUnit,
-  unitKind,
-  type MeasurementUnit,
-} from '@calibra-facil/shared/units'
+  rootCauseOf,
+  type CompiledMethodExecutionResult,
+  type MethodDiagnostic,
+} from '@calibra-facil/method-definition'
 import type {
   FormulaResult,
   MethodFormula,
-  MethodValidation,
   ValidationResult,
 } from '@/features/methods/runtime/types'
+import type { MethodExecutionSources } from '@/features/methods/runtime/method-evaluator'
 import {
-  buildFormulaContext,
-  effectiveVariableBindings,
-  evaluateFormulaRows,
-  evaluateFormulaScalar,
-  evaluateStructuredValidation,
-  normalizeMethodValidations,
-  type FormulaContext,
-  type FormulaScalar,
-  type createMethodCalculationEngine,
-} from '@/features/methods/runtime/math-runtime'
+  isAwaitingDiagnostic,
+  methodDiagnosticText,
+} from '@/features/methods/runtime/method-diagnostic-messages'
+import { formatDecimalValue, isDecimalValue } from '@/lib/exact-decimal'
+import { exactDisplayUnit, methodResultsForDisplay } from '@/lib/decimal-units'
 import {
   type CalibrationPhaseSnapshot,
   type EnvironmentalFormData,
@@ -38,157 +28,83 @@ import {
   getOfficialCompiledExecution,
   readCompiledMethodSnapshot,
 } from './official-execution'
-import {
-  classifyMissingIdentifier,
-  mutedPreviewKind,
-  type MutedPreviewKind,
-} from './awaiting-input'
+import { AWAITING_INPUT_ERROR_CODE } from './awaiting-input'
+import { buildEnvironmentPayload, buildSelectedStandardPayload } from './payload'
 import { isPhaseActive } from './phases'
 
 export function resolvePointDisplayUnit(
   baseMeasurementUnit: MeasurementUnit | null | undefined,
   pointUnit: MeasurementUnit | undefined,
 ): MeasurementUnit | undefined {
-  const displayUnit = resolveDisplayUnit(baseMeasurementUnit, pointUnit)
+  const displayUnit = exactDisplayUnit(baseMeasurementUnit, pointUnit)
   return isMassMeasurementUnit(displayUnit) ? displayUnit : pointUnit
 }
 
-export function buildExecutionFormulaContext({
+export function buildExecutionSources({
   job,
   normalizedFormData,
   standardsData,
   selectedStandardIds,
   environment,
+  calibrationPhases,
 }: {
   job: JobData
   normalizedFormData: Record<string, unknown>
-  standardsData: ReferenceStandard[]
-  selectedStandardIds: number[]
+  standardsData: readonly ReferenceStandard[]
+  selectedStandardIds: readonly number[]
   environment: EnvironmentalFormData
-}): FormulaContext {
-  const sourceData: Record<string, unknown> = {}
-
-  for (const field of job.methodSnapshot.dataFields) {
-    if (field.source === 'asset_spec') {
-      const key = field.assetSpecKey
-      const value = key ? job.assetSnapshot?.specifications?.[key] : undefined
-      if (value !== undefined && value !== null && value !== '') {
-        sourceData[field.key] = value
-      }
-      continue
-    }
-
-    const value = normalizedFormData[field.key]
-    if (value !== undefined && value !== '') {
-      sourceData[field.key] = value
-    }
-  }
-
-  const assetBaseMeasurementUnit =
-    job.assetSnapshot?.baseMeasurementUnit ?? null
-  const assetKind = unitKind(assetBaseMeasurementUnit)
-  const canonicalUnit = assetKind ? canonicalUnitFor(assetKind) : null
-  const sameKindAsAsset = (unit: unknown) =>
-    assetKind != null && unitKind(unit) === assetKind
-
+  calibrationPhases: CalibrationPhaseSnapshot
+}): MethodExecutionSources {
   const standardsById = new Map(
     standardsData.map((standard) => [standard.id, standard]),
   )
-  const selectedStandards = selectedStandardIds
-    .map((standardId) => standardsById.get(standardId))
-    .filter((standard): standard is ReferenceStandard => Boolean(standard))
-    .map((standard) => ({
-      id: standard.id,
-      metrologyData: standard.metrologyData ?? null,
-      uncertainty:
-        standard.uncertainty != null &&
-        canonicalUnit &&
-        sameKindAsAsset(standard.uncertaintyUnit)
-          ? convertUnitDelta(
-              standard.uncertainty,
-              standard.uncertaintyUnit,
-              canonicalUnit,
-            )
-          : standard.uncertainty,
-      coverageFactor: standard.coverageFactor,
-      drift:
-        standard.drift != null &&
-        canonicalUnit &&
-        sameKindAsAsset(standard.certifiedValues?.[0]?.unit)
-          ? (convertUnitDelta(
-              standard.drift,
-              standard.certifiedValues?.[0]?.unit,
-              canonicalUnit,
-            ) ?? standard.drift)
-          : standard.drift,
-      certifiedValues:
-        standard.certifiedValues?.map((certifiedValue) => ({
-          nominal: certifiedValue.nominal,
-          authentication: certifiedValue.authentication,
-          value:
-            canonicalUnit && sameKindAsAsset(certifiedValue.unit)
-              ? (convertUnitValue(
-                  certifiedValue.value,
-                  certifiedValue.unit,
-                  canonicalUnit,
-                ) ?? certifiedValue.value)
-              : certifiedValue.value,
-          uncertainty:
-            canonicalUnit && sameKindAsAsset(certifiedValue.unit)
-              ? (convertUnitDelta(
-                  certifiedValue.uncertainty,
-                  certifiedValue.unit,
-                  canonicalUnit,
-                ) ?? certifiedValue.uncertainty)
-              : certifiedValue.uncertainty,
-        })) ?? null,
-    }))
-
-  return buildFormulaContext(job.methodSnapshot, {
-    data: sourceData,
-    environment,
-    standards: selectedStandards,
+  const standards = buildSelectedStandardPayload(
+    [...selectedStandardIds],
+    normalizedFormData,
+  ).flatMap((standardId) => {
+    const standard = standardsById.get(standardId)
+    return standard ? [standard] : []
   })
+  return {
+    data: normalizedFormData,
+    dataFields: job.methodSnapshot.dataFields,
+    assetSpecifications: job.assetSnapshot?.specifications ?? null,
+    environmental: buildEnvironmentPayload(environment),
+    standards,
+    calibrationPhases,
+  }
 }
 
 export function getCalculationFormulas(job: JobData): MethodFormula[] {
-  const compiledFormulas = readCompiledMethodSnapshot(
-    job.methodSnapshot.compiledMethod,
-  )?.formulas
-  if (compiledFormulas?.length) {
-    return compiledFormulas.map((formula) => ({
-      outputKey: formula.key,
-      expression: formula.expression,
-      scope: formula.scope,
-      label: formula.label,
-      unit: formula.outputUnit,
-      reporting: formula.reporting,
-      metadata: formula.metadata,
-    }))
-  }
-  return job.methodSnapshot.formulas
+  const compiled = readCompiledMethodSnapshot(job.methodSnapshot.compiledMethod)
+  return (compiled?.formulas ?? []).map((formula) => ({
+    outputKey: formula.key,
+    expression: formula.expression,
+    scope: formula.scope,
+    label: formula.label,
+    unit: formula.outputUnit,
+    reporting: formula.reporting,
+    metadata: formula.metadata,
+  }))
 }
 
-export function getCalculationValidations(job: JobData): MethodValidation[] {
-  const compiledCriteria = readCompiledMethodSnapshot(
-    job.methodSnapshot.compiledMethod,
-  )?.acceptanceCriteria
-  if (compiledCriteria?.length) {
-    return compiledCriteria.map((criterion) => ({
-      ...normalizeMethodValidations([
-        {
-          expression: criterion.expression,
-          message: criterion.message,
-          severity: criterion.severity === 'blocking' ? 'error' : 'warning',
-          metadata: criterion.metadata,
-        },
-      ])[0],
-      message: criterion.message,
-      severity: criterion.severity === 'blocking' ? 'error' : 'warning',
-      metadata: criterion.metadata,
-    }))
-  }
-  return normalizeMethodValidations(job.methodSnapshot.validations)
+export type CalculationCriterion = {
+  key: string
+  expression: string
+  message: string
+  severity: ValidationResult['severity']
+  metadata?: Record<string, unknown>
+}
+
+export function getCalculationCriteria(job: JobData): CalculationCriterion[] {
+  const compiled = readCompiledMethodSnapshot(job.methodSnapshot.compiledMethod)
+  return (compiled?.acceptanceCriteria ?? []).map((criterion) => ({
+    key: criterion.key,
+    expression: criterion.expression,
+    message: criterion.message,
+    severity: criterion.severity === 'blocking' ? 'error' : 'warning',
+    metadata: criterion.metadata,
+  }))
 }
 
 export function filterActiveCalculationItems<
@@ -197,109 +113,139 @@ export function filterActiveCalculationItems<
   return items.filter((item) => isPhaseActive(item.metadata, calibrationPhases))
 }
 
-export function evaluateExecutionFormulaResults({
-  engine,
-  job,
-  context,
-  normalizedFormData,
-  activeCalculationFormulas,
+const FORMULA_PATH = /^formulas\.([^.]+)(?:\.\d+)?$/
+const CRITERION_PATH = /^acceptanceCriteria\.([^.]+)$/
+const TABLE_PATH = /^inputs\.([^.]+)$/
+
+function groupBy(
+  diagnostics: readonly MethodDiagnostic[],
+  pattern: RegExp,
+): Map<string, MethodDiagnostic[]> {
+  const groups = new Map<string, MethodDiagnostic[]>()
+  for (const diagnostic of diagnostics) {
+    const key = pattern.exec(diagnostic.path ?? '')?.[1]
+    if (!key) continue
+    groups.set(key, [...(groups.get(key) ?? []), diagnostic])
+  }
+  return groups
+}
+
+function displayed(value: unknown): Pick<FormulaResult, 'displayValue' | 'displayValues'> {
+  return {
+    displayValue: formatDecimalValue(value, { wrapArrays: true }),
+    ...(Array.isArray(value)
+      ? { displayValues: value.map((item) => formatDecimalValue(item)) }
+      : {}),
+  }
+}
+
+function awaitingResult(diagnostics: readonly MethodDiagnostic[]): FormulaResult {
+  const [first] = diagnostics
+  return {
+    error: first
+      ? methodDiagnosticText(first, 'operator')
+      : t`Aguardando leituras.`,
+    errorCode: AWAITING_INPUT_ERROR_CODE,
+  }
+}
+
+function rootCode(diagnostic: MethodDiagnostic): string {
+  const root = rootCauseOf(diagnostic)
+  if (!root) return diagnostic.code
+  return root.kind === 'engine' ? root.error.code : AWAITING_INPUT_ERROR_CODE
+}
+
+function failureResult(diagnostics: readonly MethodDiagnostic[]): FormulaResult {
+  const blocking = diagnostics.find((item) => !isAwaitingDiagnostic(item))
+  if (!blocking) return awaitingResult(diagnostics)
+  return {
+    error: methodDiagnosticText(blocking, 'operator'),
+    errorCode: rootCode(blocking),
+  }
+}
+
+export function formulaResultsOf({
+  execution,
+  formulas,
   assetBaseMeasurementUnit,
 }: {
-  engine: ReturnType<typeof createMethodCalculationEngine>
-  job: JobData
-  context: FormulaContext
-  normalizedFormData: Record<string, unknown>
-  activeCalculationFormulas: MethodFormula[]
+  execution: Pick<CompiledMethodExecutionResult, 'outputs' | 'diagnostics'>
+  formulas: MethodFormula[]
   assetBaseMeasurementUnit: MeasurementUnit | null | undefined
-}) {
+}): Record<string, FormulaResult> {
+  const byFormula = groupBy(execution.diagnostics, FORMULA_PATH)
+  const missingTables = new Set(
+    execution.diagnostics
+      .filter((item) => item.code === 'ROW_FORMULA_TABLE_INPUT_MISSING')
+      .flatMap((item) => TABLE_PATH.exec(item.path ?? '')?.[1] ?? []),
+  )
+  const display = methodResultsForDisplay(
+    execution.outputs,
+    formulas,
+    assetBaseMeasurementUnit,
+  )
   const results: Record<string, FormulaResult> = {}
-  const runningContext: FormulaContext = { ...context }
-  const rawResultValues: Record<string, FormulaScalar | FormulaScalar[]> = {}
-  const arraySourceTables = new Map<string, string>()
-  const benchInputKeys = new Set<string>()
-  const mutedOutputs = new Map<string, MutedPreviewKind>()
-  const tableColumns = new Map<string, Set<string>>()
-  for (const field of job.methodSnapshot.dataFields) {
-    if (field.type === 'table') {
-      tableColumns.set(
-        field.key,
-        new Set((field.columns ?? []).map((column) => column.key)),
-      )
-    }
-  }
-
-  for (const binding of effectiveVariableBindings(job.methodSnapshot)) {
-    benchInputKeys.add(binding.key)
-    if (binding.source === 'table_column') {
-      arraySourceTables.set(binding.key, binding.fieldKey)
-    }
-  }
-
-  for (const formula of activeCalculationFormulas) {
-    const tableKey =
-      formula.scope?.kind === 'table_row' ? formula.scope.tableKey : null
-    const rows = tableKey ? normalizedFormData[tableKey] : null
-    const result =
-      tableKey && Array.isArray(rows)
-        ? evaluateFormulaRows(
-            engine,
-            formula.expression,
-            runningContext,
-            rows.length,
-            tableKey,
-            arraySourceTables,
-          )
-        : evaluateFormulaScalar(engine, formula.expression, runningContext)
-
-    if (result.success) {
-      const rawValue = 'values' in result ? result.values : result.value
-      rawResultValues[formula.outputKey] = rawValue
-      runningContext[formula.outputKey] = rawValue
-      if (tableKey) {
-        arraySourceTables.set(formula.outputKey, tableKey)
+  for (const formula of formulas) {
+    const value = execution.outputs[formula.outputKey]
+    if (value !== undefined) {
+      results[formula.outputKey] = {
+        value,
+        ...displayed(display[formula.outputKey] ?? value),
       }
-    } else {
-      const classified = classifyMissingIdentifier({
-        result,
-        expression: formula.expression,
-        context: runningContext,
-        rowCount: tableKey && Array.isArray(rows) ? rows.length : null,
-        benchInputKeys,
-        mutedOutputs,
-        scopeTable:
-          tableKey && Array.isArray(rows)
-            ? { rows, columns: tableColumns.get(tableKey) ?? new Set() }
-            : null,
-      })
-      const muted = mutedPreviewKind(classified)
-      if (muted) mutedOutputs.set(formula.outputKey, muted)
-      results[formula.outputKey] = classified
-    }
-  }
-
-  const displayResultValues =
-    denormalizeMethodResultsForDisplay(
-      rawResultValues,
-      activeCalculationFormulas,
-      assetBaseMeasurementUnit,
-    ) ?? rawResultValues
-
-  for (const formula of activeCalculationFormulas) {
-    const rawValue = rawResultValues[formula.outputKey]
-    if (rawValue === undefined) {
       continue
     }
-
-    results[formula.outputKey] = {
-      value: rawValue,
-      displayValue: formatCalibrationValue(
-        displayResultValues[formula.outputKey] ?? rawValue,
-        { wrapArrays: true },
-      ),
+    const diagnostics = byFormula.get(formula.outputKey) ?? []
+    const table =
+      formula.scope?.kind === 'table_row' ? formula.scope.tableKey : null
+    if (diagnostics.length === 0 || (table && missingTables.has(table))) {
+      results[formula.outputKey] = failureResult([])
+      continue
     }
+    results[formula.outputKey] = failureResult(diagnostics)
   }
-
   return results
+}
+
+export function criteriaResultsOf({
+  execution,
+  criteria,
+}: {
+  execution: Pick<
+    CompiledMethodExecutionResult,
+    'acceptanceCriteriaResults' | 'diagnostics'
+  >
+  criteria: CalculationCriterion[]
+}): ValidationResult[] {
+  const outcomes = new Map(
+    execution.acceptanceCriteriaResults.map((item) => [item.key, item]),
+  )
+  const failures = groupBy(
+    execution.diagnostics.filter(
+      (item) => item.code === 'ACCEPTANCE_CRITERION_PREVIEW_FAILED',
+    ),
+    CRITERION_PATH,
+  )
+  return criteria.flatMap((criterion): ValidationResult[] => {
+    const base = {
+      key: criterion.key,
+      expression: criterion.expression,
+      message: criterion.message,
+      severity: criterion.severity,
+    }
+    const outcome = outcomes.get(criterion.key)
+    if (outcome) return [{ ...base, passed: outcome.passed }]
+    const [failure] = failures.get(criterion.key) ?? []
+    if (!failure || isAwaitingDiagnostic(failure)) {
+      return [{ ...base, awaiting: true }]
+    }
+    return [
+      {
+        ...base,
+        error: methodDiagnosticText(failure, 'operator'),
+        errorCode: rootCode(failure),
+      },
+    ]
+  })
 }
 
 export type ExecutionResultsSource = 'official' | 'unsaved_preview' | 'preview'
@@ -315,6 +261,14 @@ export function executionResultsSource({
   return unsavedEdits ? 'unsaved_preview' : 'official'
 }
 
+function isResultValue(value: unknown): value is string | string[] {
+  return (
+    (typeof value === 'string' && isDecimalValue(value)) ||
+    (Array.isArray(value) &&
+      value.every((item) => typeof item === 'string' && isDecimalValue(item)))
+  )
+}
+
 export function getDisplayedFormulaResults({
   activeCalculationFormulas,
   assetBaseMeasurementUnit,
@@ -327,7 +281,7 @@ export function getDisplayedFormulaResults({
   formulaResults: Record<string, FormulaResult>
   jobResults: Record<string, unknown> | null
   unsavedEdits?: boolean
-}) {
+}): Record<string, FormulaResult> {
   if (
     executionResultsSource({ jobResults, unsavedEdits }) !== 'official' ||
     !jobResults
@@ -335,74 +289,24 @@ export function getDisplayedFormulaResults({
     return formulaResults
   }
 
-  const officialRawResults: Record<string, FormulaScalar | FormulaScalar[]> = {}
+  const official: Record<string, string | string[]> = {}
   for (const formula of activeCalculationFormulas) {
     const value = jobResults[formula.outputKey]
-    if (
-      typeof value === 'number' ||
-      typeof value === 'string' ||
-      (Array.isArray(value) &&
-        value.every(
-          (item) => typeof item === 'number' || typeof item === 'string',
-        ))
-    ) {
-      officialRawResults[formula.outputKey] = value
-    }
+    if (isResultValue(value)) official[formula.outputKey] = value
   }
-
-  const officialDisplayResults =
-    denormalizeMethodResultsForDisplay(
-      officialRawResults,
-      activeCalculationFormulas,
-      assetBaseMeasurementUnit,
-    ) ?? officialRawResults
-
+  const display = methodResultsForDisplay(
+    official,
+    activeCalculationFormulas,
+    assetBaseMeasurementUnit,
+  )
   const results: Record<string, FormulaResult> = {}
   for (const formula of activeCalculationFormulas) {
-    const rawValue = officialRawResults[formula.outputKey]
-    if (rawValue === undefined) continue
-
+    const value = official[formula.outputKey]
+    if (value === undefined) continue
     results[formula.outputKey] = {
-      value: rawValue,
-      displayValue: formatCalibrationValue(
-        officialDisplayResults[formula.outputKey] ?? rawValue,
-        { wrapArrays: true },
-      ),
+      value,
+      ...displayed(display[formula.outputKey] ?? value),
     }
   }
-
   return results
-}
-
-export function evaluateExecutionValidationResults({
-  engine,
-  context,
-  formulaResults,
-  activeCalculationValidations,
-}: {
-  engine: ReturnType<typeof createMethodCalculationEngine>
-  context: FormulaContext
-  formulaResults: Record<string, FormulaResult>
-  activeCalculationValidations: MethodValidation[]
-}): ValidationResult[] {
-  const fullContext = { ...context }
-  for (const [key, result] of Object.entries(formulaResults)) {
-    if (result.value !== undefined) {
-      fullContext[key] = result.value
-    }
-  }
-
-  return activeCalculationValidations.map((validation) => {
-    const result = evaluateStructuredValidation(engine, validation, fullContext)
-    return {
-      leftExpression: validation.leftExpression,
-      operator: validation.operator,
-      rightExpression: validation.rightExpression,
-      message: validation.message,
-      severity: validation.severity,
-      passed: result.passed,
-      error: result.error,
-      errorCode: result.errorCode,
-    }
-  })
 }

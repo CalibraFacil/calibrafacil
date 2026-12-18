@@ -2,7 +2,7 @@ import { i18n, type MessageDescriptor } from '@lingui/core'
 import { msg, plural, t } from '@lingui/core/macro'
 
 import { formatAddressLine } from '@calibra-facil/shared/address'
-import { denormalizeMethodDataForDisplay } from '@calibra-facil/shared/units'
+import { methodDataForDisplay } from '@/lib/decimal-units'
 import { type DatePickerPreset } from '@calibra-facil/ui/date-picker'
 import {
   CALIBRATION_LOCATION_TYPES,
@@ -12,13 +12,13 @@ import {
 } from '@calibra-facil/shared'
 import { validateCalibrationLocationForSubmit } from '@calibra-facil/schemas'
 import type {
+  FormulaResult,
   MethodInputField,
   ValidationResult,
 } from '@/features/methods/runtime/types'
 import {
   canSubmitExecution,
   defaultCalibrationPhases,
-  evaluateExecutionFormulaResults,
   DEFAULT_PHASE_MODE,
   formatLabAddress,
   phaseBlockKey,
@@ -135,12 +135,11 @@ export function buildInitialCalibrationLocation(
 
 export function executionInitialValues(job: JobData): ExecutionFormValues {
   return {
-    formData:
-      denormalizeMethodDataForDisplay(
-        job.data ?? {},
-        job.methodSnapshot.dataFields,
-        job.assetSnapshot?.baseMeasurementUnit ?? null,
-      ) ?? {},
+    formData: methodDataForDisplay(
+      job.data ?? {},
+      job.methodSnapshot.dataFields,
+      job.assetSnapshot?.baseMeasurementUnit ?? null,
+    ),
     selectedStandardIds:
       job.standardsSnapshot && job.standardsSnapshot.length > 0
         ? job.standardsSnapshot
@@ -280,7 +279,7 @@ export function countExecutionIssues({
   envWarningCount,
   missingNotPerformedPhaseReasonCount,
 }: {
-  formulaResults: ReturnType<typeof evaluateExecutionFormulaResults>
+  formulaResults: Record<string, FormulaResult>
   validationResults: ValidationResult[]
   envWarningCount: number
   missingNotPerformedPhaseReasonCount: number
