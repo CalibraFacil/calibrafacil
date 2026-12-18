@@ -142,7 +142,7 @@ test("a getter that throws, a proxy that throws, a cycle, deep nesting and value
   assert.deepEqual(refusal(() => untyped(engine, { x: holes })), {
     code: "CLIENT_UNSUPPORTED_VALUE",
     path: "input.values.x[1]",
-    params: { type: "undefined" },
+    params: { type: "hole" },
   });
   const withUndefined = untyped(engine, { x: 1, y: undefined });
   assert.ok(typeof withUndefined === "object" && withUndefined !== null && Reflect.get(withUndefined, "value") === "1", "an undefined member is absent");

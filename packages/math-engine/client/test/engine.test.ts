@@ -65,7 +65,9 @@ test("every operation through its method", async () => {
   const model = engine.evaluateModel(MODEL);
   assert.equal(model.budget.length, 3);
   assert.equal(model.budget.find((entry) => entry.symbol === "m")?.unit, "kg");
-  assert.deepEqual(model.budget.find((entry) => entry.symbol === "m")?.metadata, { certificate: "C-1", page: 3, checked: true, note: null });
+  const metadata = model.budget.find((entry) => entry.symbol === "m")?.metadata;
+  assert.deepEqual({ ...metadata }, { certificate: "C-1", page: 3, checked: true, note: null });
+  assert.equal(Object.getPrototypeOf(metadata), null);
   assert.equal(model.coverageProbability, "0.9545");
   assert.ok(model.diagnostics.some((diagnostic) => diagnostic.code === "DIAG_TYPE_A_ESTIMATE_GIVEN") === false);
   assert.equal(engine.typeA({ observations: [1, 2, 3n, "4"] }).mean, "2.5");

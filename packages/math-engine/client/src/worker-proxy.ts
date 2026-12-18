@@ -13,10 +13,12 @@
 //   const remote = createMathEngineWorker(engine, new MathEngineWorker());
 //   const result = await remote.evaluateModel(model, { monteCarlo: { kind: "adaptive", significantDigits: 2, maxTrials: 1_000_000 } });
 
+import type { ModuleRecord } from "./decode.ts";
 import { finish, finishBatch, prepareBatch, prepareCall, preparedLines } from "./engine.ts";
 import type { BatchOutcomes, EngineMethods, MathEngine, MathEngineIdentity, Outcome } from "./engine.ts";
 import { MathEngineLoadError, MathEngineTrapError } from "./errors.ts";
 import { compiledModuleOf } from "./load.ts";
+import { ownMember } from "./own.ts";
 import type { Operation } from "./protocol.ts";
 import { sha256Text } from "./sha256.ts";
 import type { InfoResult, MathEngineRequest, OperationTypes } from "./types.ts";
@@ -47,16 +49,16 @@ interface Pending {
 }
 
 function isResponse(data: unknown): data is { id: number; ok: true; output: Uint8Array } | { id: number; ok: false; trap: string } {
-  if (typeof data !== "object" || data === null || typeof Reflect.get(data, "id") !== "number") return false;
-  const ok: unknown = Reflect.get(data, "ok");
-  return (ok === true && Reflect.get(data, "output") instanceof Uint8Array) || (ok === false && typeof Reflect.get(data, "trap") === "string");
+  if (typeof data !== "object" || data === null || typeof ownMember(data, "id") !== "number") return false;
+  const ok: unknown = ownMember(data, "ok");
+  return (ok === true && ownMember(data, "output") instanceof Uint8Array) || (ok === false && typeof ownMember(data, "trap") === "string");
 }
 
 /** The engine's methods, run by `worker` on the module `engine` was loaded with. */
 export function createMathEngineWorker(engine: MathEngine, worker: WorkerLike): MathEngineAsync {
   const module = compiledModuleOf(engine);
   if (module === undefined) throw new MathEngineLoadError("this engine was not made by loadMathEngine: there is no compiled module to give a worker");
-  const sha = engine.identity.moduleSha256;
+  const sha: ModuleRecord = { sha256: engine.identity.moduleSha256, verified: engine.identity.verified };
   const pending = new Map<number, Pending>();
   let nextId = 0;
   let stopped: Error | undefined;

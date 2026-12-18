@@ -13,6 +13,7 @@
 import { isCanonicalDecimalText } from "./decimal.ts";
 import type { DecimalText, DegreesOfFreedomText } from "./decimal.ts";
 import { MathEngineDecodeError } from "./errors.ts";
+import { ownMember } from "./own.ts";
 import type { Diagnostic, EngineErrorDetail, StepError } from "./errors.ts";
 import {
   BOUNDARY_LIMITS,
@@ -51,6 +52,15 @@ import type {
   TypeBResult,
   WelchSatterthwaiteResult,
 } from "./types.ts";
+
+/**
+ * The module a result came from, as the host knows it (SPEC 9, PROTOCOL 8.2): its SHA-256, and whether this process
+ * computed that digest from the bytes it compiled (`verified`) or was told it by the caller (a compiled module).
+ */
+export interface ModuleRecord {
+  readonly sha256: string;
+  readonly verified: boolean;
+}
 
 /** A place in the response, built only into text when a decoder fails. */
 export type Path = { readonly parent: Path; readonly key: string | number } | undefined;
@@ -315,13 +325,13 @@ export function decodeEnvelope(line: string): Envelope {
 
 // ---------------------------------------------------------------- results
 
-function provenance(members: Members, path: Path, moduleSha256: string): Provenance {
+function provenance(members: Members, path: Path, module: ModuleRecord): Provenance {
   const build = shaped(members.build, child(path, "build"), MEMBERS.build);
   return {
     diagnostics: array(members.diagnostics, child(path, "diagnostics")).map((item, index) => decodeDiagnostic(item, child(child(path, "diagnostics"), index))),
     inputFingerprint: digest(members.inputFingerprint, child(path, "inputFingerprint")),
     resultFingerprint: digest(members.resultFingerprint, child(path, "resultFingerprint")),
-    build: { engineVersion: text(build.engineVersion, child(child(path, "build"), "engineVersion")), moduleSha256 },
+    build: { engineVersion: text(build.engineVersion, child(child(path, "build"), "engineVersion")), moduleSha256: module.sha256, moduleVerified: module.verified },
   };
 }
 
@@ -402,7 +412,7 @@ function syntaxNode(value: unknown, path: Path): SyntaxNode {
   }
 }
 
-function decodeFormulaCheck(members: Members, path: Path, moduleSha256: string): FormulaCheckResult {
+function decodeFormulaCheck(members: Members, path: Path, module: ModuleRecord): FormulaCheckResult {
   result(members, path, MEMBERS.formulaCheck);
   return {
     variables: texts(members.variables, child(path, "variables")),
@@ -410,13 +420,13 @@ function decodeFormulaCheck(members: Members, path: Path, moduleSha256: string):
     depth: decimal(members.depth, child(path, "depth")),
     normalForm: text(members.normalForm, child(path, "normalForm")),
     tree: syntaxNode(members.tree, child(path, "tree")),
-    ...provenance(members, path, moduleSha256),
+    ...provenance(members, path, module),
   };
 }
 
-function decodeFormulaEvaluate(members: Members, path: Path, moduleSha256: string): FormulaEvaluateResult {
+function decodeFormulaEvaluate(members: Members, path: Path, module: ModuleRecord): FormulaEvaluateResult {
   result(members, path, MEMBERS.formulaEvaluate);
-  return { value: decimal(members.value, child(path, "value")), ...provenance(members, path, moduleSha256) };
+  return { value: decimal(members.value, child(path, "value")), ...provenance(members, path, module) };
 }
 
 function stepOutcome(value: unknown, path: Path): StepOutcome {
@@ -428,10 +438,10 @@ function stepOutcome(value: unknown, path: Path): StepOutcome {
   return { name: text(members.name, child(path, "name")), value: decimal(members.value, child(path, "value")) };
 }
 
-function decodeSteps(members: Members, path: Path, moduleSha256: string): FormulaEvaluateStepsResult {
+function decodeSteps(members: Members, path: Path, module: ModuleRecord): FormulaEvaluateStepsResult {
   result(members, path, MEMBERS.formulaEvaluateSteps);
   const stepsPath = child(path, "steps");
-  return { steps: array(members.steps, stepsPath).map((item, index) => stepOutcome(item, child(stepsPath, index))), ...provenance(members, path, moduleSha256) };
+  return { steps: array(members.steps, stepsPath).map((item, index) => stepOutcome(item, child(stepsPath, index))), ...provenance(members, path, module) };
 }
 
 function metadataValue(value: unknown, path: Path): MetadataValue {
@@ -440,13 +450,19 @@ function metadataValue(value: unknown, path: Path): MetadataValue {
   return fail(path, `expected a metadata value, found ${describe(value)}`);
 }
 
+/** A null-prototype record of the names the request gave: `__proto__`, `constructor` or `toString` is an entry like any other, and a name that is not one reads `undefined`, never an inherited function. */
+function nullPrototypeRecord<T>(): Record<string, T> {
+  const record: Record<string, T> = Object.create(null);
+  return record;
+}
+
 function metadata(value: unknown, path: Path): Readonly<Record<string, MetadataValue>> {
   if (!isMembers(value)) fail(path, `expected an object, found ${describe(value)}`);
-  const entries: Record<string, MetadataValue> = {};
+  const entries = nullPrototypeRecord<MetadataValue>();
   for (const name of Object.keys(value)) {
-    Object.defineProperty(entries, name, { value: metadataValue(value[name], child(path, name)), enumerable: true, writable: true, configurable: true });
+    Object.defineProperty(entries, name, { value: metadataValue(ownMember(value, name), child(path, name)), enumerable: true, writable: false, configurable: false });
   }
-  return entries;
+  return Object.freeze(entries);
 }
 
 function budgetEntry(value: unknown, path: Path): BudgetEntry {
@@ -516,7 +532,7 @@ function monteCarlo(value: unknown, path: Path): MonteCarloResult {
   };
 }
 
-function decodeModel(members: Members, path: Path, moduleSha256: string): ModelResult {
+function decodeModel(members: Members, path: Path, module: ModuleRecord): ModelResult {
   result(members, path, MEMBERS.model);
   const budgetPath = child(path, "budget");
   return {
@@ -530,11 +546,11 @@ function decodeModel(members: Members, path: Path, moduleSha256: string): ModelR
     budget: array(members.budget, budgetPath).map((item, index) => budgetEntry(item, child(budgetPath, index))),
     ...optional(members, "secondOrder", path, secondOrder),
     ...optional(members, "monteCarlo", path, monteCarlo),
-    ...provenance(members, path, moduleSha256),
+    ...provenance(members, path, module),
   };
 }
 
-function decodeTypeA(members: Members, path: Path, moduleSha256: string): TypeAResult {
+function decodeTypeA(members: Members, path: Path, module: ModuleRecord): TypeAResult {
   result(members, path, MEMBERS.typeA);
   return {
     count: decimal(members.count, child(path, "count")),
@@ -544,45 +560,45 @@ function decodeTypeA(members: Members, path: Path, moduleSha256: string): TypeAR
     varianceOfMean: decimal(members.varianceOfMean, child(path, "varianceOfMean")),
     standardUncertainty: decimal(members.standardUncertainty, child(path, "standardUncertainty")),
     degreesOfFreedom: degreesOfFreedom(members.degreesOfFreedom, child(path, "degreesOfFreedom")),
-    ...provenance(members, path, moduleSha256),
+    ...provenance(members, path, module),
   };
 }
 
-function decodeTypeB(members: Members, path: Path, moduleSha256: string): TypeBResult {
+function decodeTypeB(members: Members, path: Path, module: ModuleRecord): TypeBResult {
   result(members, path, MEMBERS.typeB);
   return {
     ...optional(members, "halfWidth", path, decimal),
     variance: decimal(members.variance, child(path, "variance")),
     standardUncertainty: decimal(members.standardUncertainty, child(path, "standardUncertainty")),
-    ...provenance(members, path, moduleSha256),
+    ...provenance(members, path, module),
   };
 }
 
-function decodeCoverageFactor(members: Members, path: Path, moduleSha256: string): CoverageFactorResult {
+function decodeCoverageFactor(members: Members, path: Path, module: ModuleRecord): CoverageFactorResult {
   result(members, path, MEMBERS.coverageFactor);
-  return { coverageFactor: decimal(members.coverageFactor, child(path, "coverageFactor")), ...provenance(members, path, moduleSha256) };
+  return { coverageFactor: decimal(members.coverageFactor, child(path, "coverageFactor")), ...provenance(members, path, module) };
 }
 
-function decodeQuantile(members: Members, path: Path, moduleSha256: string): QuantileResult {
+function decodeQuantile(members: Members, path: Path, module: ModuleRecord): QuantileResult {
   result(members, path, MEMBERS.quantile);
-  return { quantile: decimal(members.quantile, child(path, "quantile")), ...provenance(members, path, moduleSha256) };
+  return { quantile: decimal(members.quantile, child(path, "quantile")), ...provenance(members, path, module) };
 }
 
-function decodeCdf(members: Members, path: Path, moduleSha256: string): CdfResult {
+function decodeCdf(members: Members, path: Path, module: ModuleRecord): CdfResult {
   result(members, path, MEMBERS.cdf);
-  return { cdf: decimal(members.cdf, child(path, "cdf")), ...provenance(members, path, moduleSha256) };
+  return { cdf: decimal(members.cdf, child(path, "cdf")), ...provenance(members, path, module) };
 }
 
-function decodeWelchSatterthwaite(members: Members, path: Path, moduleSha256: string): WelchSatterthwaiteResult {
+function decodeWelchSatterthwaite(members: Members, path: Path, module: ModuleRecord): WelchSatterthwaiteResult {
   result(members, path, MEMBERS.welchSatterthwaite);
   return {
     combinedVariance: decimal(members.combinedVariance, child(path, "combinedVariance")),
     effectiveDegreesOfFreedom: degreesOfFreedom(members.effectiveDegreesOfFreedom, child(path, "effectiveDegreesOfFreedom")),
-    ...provenance(members, path, moduleSha256),
+    ...provenance(members, path, module),
   };
 }
 
-type ResultDecoder<O extends Operation> = (members: Members, path: Path, moduleSha256: string) => OperationTypes[O]["result"];
+type ResultDecoder<O extends Operation> = (members: Members, path: Path, module: ModuleRecord) => OperationTypes[O]["result"];
 
 /** The decoder of each operation's result: one entry per row of PROTOCOL 5. */
 export const RESULT_DECODERS: { readonly [O in Operation]: ResultDecoder<O> } = {
@@ -604,9 +620,9 @@ export const RESULT_DECODERS: { readonly [O in Operation]: ResultDecoder<O> } = 
 export const DECODED_OPERATIONS: readonly Operation[] = Object.keys(OPERATIONS).filter(isOperation);
 
 /** Decodes a result of a known operation (`decodeEnvelope` first). */
-export function decodeResult<O extends Operation>(op: O, members: Members, path: Path, moduleSha256: string): OperationTypes[O]["result"] {
+export function decodeResult<O extends Operation>(op: O, members: Members, path: Path, module: ModuleRecord): OperationTypes[O]["result"] {
   const decoder: ResultDecoder<O> = RESULT_DECODERS[op];
-  return decoder(members, path, moduleSha256);
+  return decoder(members, path, module);
 }
 
 /** A JSON value as `JSON.parse` gives it, for `engine.raw`, whose operation the client does not read. */

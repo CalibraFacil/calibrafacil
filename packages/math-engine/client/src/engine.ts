@@ -15,7 +15,7 @@
 // reading, and with them every type, on the calling side.
 
 import { decodeEnvelope, decodeResult } from "./decode.ts";
-import type { Path } from "./decode.ts";
+import type { ModuleRecord, Path } from "./decode.ts";
 import { loneSurrogateIndex, readMember, writeRequest } from "./encode.ts";
 import { clientError, MathEngineDecodeError, MathEngineError } from "./errors.ts";
 import { isOperation } from "./protocol.ts";
@@ -71,7 +71,10 @@ export interface MathEngineIdentity {
   readonly contractVersion: string;
   /** The SHA-256 of the module: of the bytes that were compiled, or the one the caller vouched for with a compiled module. */
   readonly moduleSha256: string;
-  /** Whether `moduleSha256` was computed from the bytes before they were compiled (false only for a compiled `WebAssembly.Module` source). */
+  /**
+   * Whether this process computed `moduleSha256` from the bytes it compiled. False for a compiled `WebAssembly.Module`
+   * source, whose digest is the one the caller stated. Every result repeats it as `build.moduleVerified`.
+   */
   readonly verified: boolean;
 }
 
@@ -115,18 +118,18 @@ export function prepareCall(op: Operation, input: unknown, options: unknown): Ui
 }
 
 /** Reads the response to a request of operation `op`: the typed result, or the refusal thrown. */
-export function finish<O extends Operation>(op: O, line: string, moduleSha256: string): OperationTypes[O]["result"] {
+export function finish<O extends Operation>(op: O, line: string, module: ModuleRecord): OperationTypes[O]["result"] {
   const envelope = decodeEnvelope(line);
   if (!envelope.ok) throw new MathEngineError(envelope.error, envelope.error.message);
-  return decodeResult(op, envelope.result, envelope.at, moduleSha256);
+  return decodeResult(op, envelope.result, envelope.at, module);
 }
 
 /** Reads the response to a request of a batch, whose `op` is whatever the caller wrote. */
-export function finishOutcome(op: unknown, line: string, moduleSha256: string): Outcome<OperationTypes[Operation]["result"]> {
+export function finishOutcome(op: unknown, line: string, module: ModuleRecord): Outcome<OperationTypes[Operation]["result"]> {
   const envelope = decodeEnvelope(line);
   if (!envelope.ok) return { ok: false, error: new MathEngineError(envelope.error, envelope.error.message) };
   if (typeof op !== "string" || !isOperation(op)) throw new MathEngineDecodeError("result", `the module accepted a request whose op is ${JSON.stringify(op)}`);
-  return { ok: true, result: decodeResult(op, envelope.result, envelope.at, moduleSha256) };
+  return { ok: true, result: decodeResult(op, envelope.result, envelope.at, module) };
 }
 
 function indexText(index: number): DecimalText {
@@ -170,14 +173,14 @@ export function prepareBatch(requests: readonly unknown[]): (Prepared | MathEngi
   });
 }
 
-export function finishBatch(prepared: readonly (Prepared | MathEngineError)[], responses: readonly string[], moduleSha256: string): Outcome<OperationTypes[Operation]["result"]>[] {
+export function finishBatch(prepared: readonly (Prepared | MathEngineError)[], responses: readonly string[], module: ModuleRecord): Outcome<OperationTypes[Operation]["result"]>[] {
   let next = 0;
   return prepared.map((entry) => {
     if (entry instanceof MathEngineError) return { ok: false, error: entry };
     const line = responses[next];
     next += 1;
     if (line === undefined) throw new MathEngineDecodeError("", "fewer responses than requests");
-    return finishOutcome(entry.op, line, moduleSha256);
+    return finishOutcome(entry.op, line, module);
   });
 }
 
@@ -200,7 +203,7 @@ function single(run: Runner, line: Uint8Array): string {
 
 /** The engine over `run`. `info` is the module's answer read when it was loaded. */
 export function createEngine(run: Runner, identity: MathEngineIdentity, info: InfoResult): MathEngine {
-  const sha = identity.moduleSha256;
+  const sha: ModuleRecord = { sha256: identity.moduleSha256, verified: identity.verified };
   const call = <O extends Exclude<Operation, "info">>(op: O, input: unknown, options?: unknown): OperationTypes[O]["result"] =>
     finish(op, single(run, prepareCall(op, input, options)), sha);
 

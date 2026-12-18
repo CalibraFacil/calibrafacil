@@ -45,17 +45,27 @@ interface Parsed {
   readonly exponent: number;
 }
 
+/**
+ * The longest text `canonicalDecimalText` and `isCanonicalDecimalText` read: far above any number a request may carry
+ * (`numberTokenBytes`) or a response writes (34 digits and an exponent, or a literal's canonical text), and a bound on
+ * the work of a caller's input. Longer text is not canonical decimal text.
+ */
+export const MAX_DECIMAL_TEXT_LENGTH = 4096;
+
 function parse(text: string): Parsed | undefined {
+  if (text.length > MAX_DECIMAL_TEXT_LENGTH) return undefined;
   const match = GRAMMAR.exec(text);
   if (match === null) return undefined;
   const whole = match[1] ?? "";
   const fraction = (match[2] ?? "").slice(1);
   const written = match[3] === undefined ? 0 : Number(match[3].slice(1));
-  let digits = (whole + fraction).replace(/^0+/, "");
-  let exponent = written - fraction.length;
-  const trimmed = digits.replace(/0+$/, "");
-  exponent += digits.length - trimmed.length;
-  digits = trimmed;
+  const all = whole + fraction;
+  let first = 0;
+  while (first < all.length && all.charCodeAt(first) === 0x30) first += 1;
+  let end = all.length;
+  while (end > first && all.charCodeAt(end - 1) === 0x30) end -= 1;
+  const digits = all.slice(first, end);
+  const exponent = written - fraction.length + (all.length - end);
   return { negative: text.startsWith("-"), digits, exponent: digits === "" ? 0 : exponent };
 }
 

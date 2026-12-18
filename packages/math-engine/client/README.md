@@ -21,7 +21,7 @@ const result = engine.evaluateModel({
   coverageProbability: "0.9545",
 });
 result.expandedUncertainty;                      // DecimalText: "0.000…", never a JavaScript number
-result.inputFingerprint; result.build.moduleSha256;
+result.inputFingerprint; result.build.moduleSha256; result.build.moduleVerified;
 
 try {
   engine.evaluateFormula({ formula: "asin(x)", values: { x: 2 } });
@@ -34,7 +34,7 @@ try {
 
 | export | what |
 | --- | --- |
-| `loadMathEngine(source?, { expectedSha256? })` | `Promise<MathEngine>`. Sources: `{ bytes }`, `{ response }`, `{ url }`, `{ path }`, `{ module, sha256? }`; none: the module shipped in `wasm/` |
+| `loadMathEngine(source?, { expectedSha256? })` | `Promise<MathEngine>`. Sources: `{ bytes }`, `{ response }`, `{ url }`, `{ path }`, `{ module, sha256 }` (the digest is required: a compiled module has no bytes to verify); none: the module shipped in `wasm/` |
 | `MathEngine` | `info()`, `checkFormula`, `evaluateFormula`, `evaluateSteps`, `evaluateModel`, `typeA`, `typeB`, `coverageFactor`, `studentTQuantile`, `studentTCdf`, `normalQuantile`, `welchSatterthwaite` (each `(input, options?) => result`, throws `MathEngineError`); `batch(requests)` (one instance, one `Outcome` per request, never throws for a request's own refusal); `raw(text \| bytes)`, `rawBatch` (tests: what no typed request can be); `sha256(text)`; `identity` (`engineVersion`, `contractVersion`, `moduleSha256`, `verified`) |
 | `createMathEngineWorker(engine, worker)` | the same methods returning promises, run by a worker (`./client/worker`); `terminate()` |
 | types | every request and result of PROTOCOL 4 and 5 (`ModelInput`, `UncertaintySource`, `MonteCarloOption`, `ModelResult`, `BudgetEntry`, `MonteCarloResult`, `StepOutcome`, `SyntaxNode`, …), `MathEngineRequest` (a batch entry), `Outcome<R>`, `BatchOutcomes<R>` (typed per entry) |
@@ -62,9 +62,22 @@ try {
   untyped caller reaches the engine, which names it (`ERR_WRONG_TYPE` at its path). The client's own refusals, before
   any instance exists, are `CLIENT_*` codes with a path: a number that is not finite, a lone surrogate (in a value or
   a member name), `undefined` in an array, a function, a symbol, a non-plain object, a cycle, nesting beyond 64, a
-  member whose getter or proxy throws (`cause` is what it threw). Each member is read once; only own enumerable
-  members are written (a polluted prototype adds nothing; an own `__proto__` member is written as a member); an
-  `undefined` member is absent.
+  member whose getter or proxy throws (`cause` is what it threw), a hole in an array (`CLIENT_UNSUPPORTED_VALUE`,
+  `type: "hole"`). Only own members are ever read, each once: an object's own enumerable members, an array's own
+  elements, a batch entry's own `op`, `input` and `options` (`src/own.ts`); so a polluted `Object.prototype` or
+  `Array.prototype` changes neither the request text nor its fingerprint, and an own `__proto__` member is written as
+  a member. An `undefined` member is absent.
+- **Names a request chooses are data.** A quantity symbol, a value or step name, a term or a metadata key may be
+  `__proto__`, `constructor` or `toString` (they match the identifier grammar): the writer writes them as members, the
+  results hold symbols and step names as values in arrays, and a budget entry's `metadata` is a frozen
+  null-prototype record, so a name the request did not give reads `undefined`, never an inherited function.
+- **Linear time on any input.** No regular expression of the client backtracks super-linearly; zeros are stripped by
+  loops, and `canonicalDecimalText`/`isCanonicalDecimalText` read at most `MAX_DECIMAL_TEXT_LENGTH` (4 096)
+  characters. `test/security.test.ts` times each on 10^5 and 10^6 adversarial characters.
+- **The module is not trusted with the host's memory either.** Every pointer and length the module passes to
+  `fd_read`, `fd_write` and `environ_sizes_get` is read as unsigned and checked against its memory before use; a
+  region that does not fit is a `MathEngineTrapError`, never clamped or counted from the end (a hostile module can
+  only reach this past the digest check, and the tests build one by hand).
 - **Numbers.** A finite JavaScript number is written as its shortest round-trip text (`0.1` → `0.1`, `-0` → `0`), a
   bigint as its digits, a string as written: the engine reads each as the decimal written. `toDecimalText` judges a
   string exactly as the engine does (grammar, 512 bytes, leading digit ≤ 10^4931, last digit ≥ 10^−4932; checked
@@ -76,9 +89,13 @@ try {
 - **No sentences of the client's.** `message` is the engine's English (or, for a client refusal, the code and path);
   applications render from `code` and `params`. `describeRefusal` in `test/types.check.ts` is the shape of such a
   renderer, checked exhaustive by the compiler.
-- **The module's digest.** The response carries `build.engineVersion`; SPEC 9 has the host record the module's
-  SHA-256, so every result carries `build.moduleSha256` too, the digest of the bytes that were verified and compiled
-  (or the one the caller vouched for with a compiled module; `identity.verified` says which).
+- **The module's digest, and what was checked.** The response carries `build.engineVersion`; SPEC 9 has the host
+  record the module's SHA-256, so every result carries `build.moduleSha256`, and `build.moduleVerified` beside it.
+  Where there are bytes, the digest is computed from them before they are compiled (and must match the pinned or
+  expected one): `moduleVerified: true`. A compiled `WebAssembly.Module` has no bytes: the caller must state its
+  digest (`{ module, sha256 }`, a type error and a `MathEngineLoadError` without it), and every result says
+  `moduleVerified: false`, so that a calculation record never claims a check that was not made.
+  `identity.verified` is the same fact for the engine.
 - **The loader is a fork.** `src/wasi.ts` is the transport of `../rust/js/engine.ts` (five WASI imports, a fresh
   instance per call, strict output framing); the rest of that loader (string requests, an `info` check pinned to the
   old wire's `protocol: 1`) belongs to the old module, which keeps it for its own tests until it is deleted with the
@@ -96,7 +113,7 @@ bytes-in-JavaScript copy: every host below can fetch a URL, read a file, or impo
 | apps/api, apps/worker (Bun) | `const engine = await loadMathEngine();` (reads `client/wasm/` by its `file:` URL), or `await loadMathEngine({ path: "/app/…/calibra_math_engine.wasm" })` where a bundler moved the file. single calls in a loop are 2.5 times slower on Bun than on Node (its collector reclaims the instances late), so batch where calls come in groups |
 | apps/local-server, tests (Node) | `const engine = await loadMathEngine();` |
 | Deno | `const engine = await loadMathEngine();` (`--allow-read` for the file) |
-| a Cloudflare Worker | `import wasm from "@calibra-facil/math-engine/client/wasm"; const engine = await loadMathEngine({ module: wasm, sha256: PINNED_MODULE_SHA256 });` Workers forbid compiling bytes at run time; the import is a compiled `WebAssembly.Module` (no bytes to hash, so `identity.verified` is false) |
+| a Cloudflare Worker | `import wasm from "@calibra-facil/math-engine/client/wasm"; const engine = await loadMathEngine({ module: wasm, sha256: PINNED_MODULE_SHA256 });` Workers forbid compiling bytes at run time; the import is a compiled `WebAssembly.Module` (no bytes to hash, so `identity.verified` and every result's `build.moduleVerified` are false: the digest is the one stated) |
 | a browser worker | `import MathEngineWorker from "@calibra-facil/math-engine/client/worker?worker"; const remote = createMathEngineWorker(engine, new MathEngineWorker());` (below) |
 
 ### Content-Security-Policy
@@ -174,5 +191,6 @@ pnpm --dir packages/math-engine client:bench
 | `test/decimal.test.ts` | `toDecimalText` and the canonical text, and the client's verdict against the engine's on 4 000 strings |
 | `test/engine.test.ts` | every method, refusals, batches, raw, PROTOCOL 8.1's pinned fingerprints, Monte Carlo, every load source, a wrong or truncated module, a module with another interface |
 | `test/hostile.test.ts` | the size limit, lone surrogates, `NaN`/`Infinity`/`-0`, a polluted prototype, throwing getters and proxies, cycles, deep nesting, 10 000 calls in a loop and 10 000 in one batch (memory watched), a module that runs out of memory (`MATH_ENGINE_SMALL_WASM`) |
+| `test/security.test.ts` | the security review's findings: a compiled module's stated digest and `moduleVerified`; every regular expression timed on 10^5 and 10^6 adversarial characters; `Object.prototype` and `Array.prototype` polluted with every member name of the protocol and with indices, the request text and fingerprint unchanged, holes refused; the WASI shim against ten hand-built hostile modules; `__proto__`, `constructor`, `toString`, `hasOwnProperty` and `valueOf` as symbols, values, steps, terms, variables and metadata keys |
 | `test/worker.test.ts` | the worker proxy |
 | `test/types.check.ts` | requests that must not compile (`@ts-expect-error`), and an exhaustive `switch` over every code; checked by `check-types` |

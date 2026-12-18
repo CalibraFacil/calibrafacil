@@ -72,7 +72,7 @@ const results = {
 
 function decodeShare(op: Operation, input: unknown, options?: unknown): { callUs: number; writeUs: number; readUs: number } {
   const line = new TextDecoder().decode(runProgram(module ?? new WebAssembly.Module(new Uint8Array()), new Uint8Array([...prepareCall(op, input, options), 0x0a]))).trimEnd();
-  const sha = engine.identity.moduleSha256;
+  const sha = { sha256: engine.identity.moduleSha256, verified: engine.identity.verified };
   return {
     callUs: measure(100, () => runProgram(module ?? new WebAssembly.Module(new Uint8Array()), new Uint8Array([...prepareCall(op, input, options), 0x0a]))),
     writeUs: Math.round(measure(2000, () => prepareCall(op, input, options)) * 100) / 100,
