@@ -144,5 +144,6 @@ export const en: TemplateTranslation = {
   "governance.omitted.7.ref": "cg-04 v3.0 (electromagnetic effects)",
   "governance.omitted.7.component":
     "Electromagnetic effects (EMC) — can significantly affect the measurement",
-  "governance.workedExample.source": "Calculation engine 1.0 (exact decimal)",
+  "governance.workedExample.source":
+    "Recomputed independently: packages/method-templates/reference/independent-reference.py (exact fractions and mpmath, no product code) from the example's formulas and inputs; the test checks every stated number against it",
 };

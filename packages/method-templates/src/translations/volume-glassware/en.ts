@@ -5,6 +5,8 @@ export const en: TemplateTranslation = {
   description:
     "Gravimetric calibration of volumetric glassware (flasks, pipettes, burettes) at 20 °C: the vessel is weighed empty and filled with water; the mass of water is converted to volume with the ISO 4787 / EURAMET cg-19 equation Eq. (1), with the water density from the Tanaka formula (Eq. 2). The uncertainty is propagated by the GUM engine from the input uncertainties (EA-4/02 / cg-19). Draft pending metrological review.",
   "field.determinacoes.label": "Gravimetric determinations",
+  "field.determinacoes.column.volume_nominal.label":
+    "Nominal volume of the glassware",
   "field.determinacoes.column.I_L.label": "Weighing of the filled vessel (I_L)",
   "field.determinacoes.column.I_E.label": "Weighing of the empty vessel (I_E)",
   "field.determinacoes.column.t_w.label": "Water temperature (t_w)",
@@ -104,5 +106,5 @@ export const en: TemplateTranslation = {
   "governance.omitted.1.ref": "cg-19 (evaporation)",
   "governance.omitted.1.component": "evaporation",
   "governance.workedExample.source":
-    "Calculation engine 1.0 (exact decimal); k from Student's t-distribution at 95 % with ν_eff from Welch–Satterthwaite",
+    "Recomputed independently: packages/method-templates/reference/independent-reference.py (exact fractions and mpmath, no product code) from the example's formulas and inputs; the test checks every stated number against it; k from Student's t-distribution at 95 % with the actual ν_eff from Welch–Satterthwaite",
 };

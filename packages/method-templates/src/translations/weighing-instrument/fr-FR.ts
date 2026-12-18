@@ -5,6 +5,7 @@ export const frFR: TemplateTranslation = {
   description:
     "Étalonnage des instruments de pesage à fonctionnement non automatique (balances électroniques) par erreur d’indication E = indication − m_ref (masse conventionnelle des étalons), selon l’EURAMET cg-18. Incertitude-type composée par somme quadratique de la répétabilité (type A), de l’arrondi au zéro et en charge, de l’excentration, de l’incertitude des étalons, de la poussée de l’air et de la dérive ; facteur d’élargissement k par Welch–Satterthwaite + loi de Student à 95,45 % (annexe B3). Convection reportée ({{verify}}). Brouillon en attente de revue métrologique.",
   "field.pontos_pesagem.label": "Points d’étalonnage en pesage",
+  "field.pontos_pesagem.column.carga_nominal.label": "Charge nominale du point",
   "field.pontos_pesagem.column.m_ref.label":
     "Masse conventionnelle des étalons (m_ref)",
   "field.pontos_pesagem.column.indicacao.label":
@@ -115,5 +116,6 @@ export const frFR: TemplateTranslation = {
   "governance.omitted.1.ref": "cg-18 (échelon)",
   "governance.omitted.1.component":
     "Échelon unique : le modèle utilise un seul d (colonne resolucao) aussi bien au zéro (d₀) qu’en charge (d_L), c’est-à-dire qu’il suppose d₀ = d_L. Pour un instrument à échelons multiples, d_I varie avec la charge (note de la cg-18 sur les instruments à échelons multiples) — indiquez le d de l’étendue de chaque point.",
-  "governance.workedExample.source": "EURAMET cg-18 annexe H1 (100 g)",
+  "governance.workedExample.source":
+    "EURAMET cg-18 v4.0, annexe H1/A, option 1, charge de 99,9999 g ; les chiffres que le guide imprime (erreur, contributions, u(E), ν(eff), k et U(E)) et les autres nombres déclarés sont vérifiés par rapport à la référence indépendante packages/method-templates/reference/independent-reference.py",
 };

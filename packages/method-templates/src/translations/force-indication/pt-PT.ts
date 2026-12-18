@@ -143,5 +143,6 @@ export const ptPT: TemplateTranslation = {
   "governance.omitted.7.ref": "cg-04 v3.0 (efeitos eletromagnéticos)",
   "governance.omitted.7.component":
     "Efeitos eletromagnéticos (CEM) — podem afetar significativamente a medição",
-  "governance.workedExample.source": "Motor de cálculo 1.0 (decimal exato)",
+  "governance.workedExample.source":
+    "Recalculado de forma independente: packages/method-templates/reference/independent-reference.py (frações exatas e mpmath, sem código do produto) a partir das fórmulas e das entradas do exemplo; o teste confere cada número declarado com ele",
 };

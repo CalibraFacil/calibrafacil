@@ -5,6 +5,7 @@ export const ptPT: TemplateTranslation = {
   description:
     "Calibração de instrumentos de pesagem de funcionamento não automático (balanças eletrónicas) por erro de indicação E = indicação − m_ref (massa convencional dos padrões), segundo a EURAMET cg-18. Incerteza que combina, por soma quadrática, a repetibilidade (Tipo A), o arredondamento no zero e na carga, a excentricidade, a incerteza dos padrões, a impulsão do ar e a deriva; fator de expansão k por Welch–Satterthwaite + t de Student a 95,45 % (Apêndice B3). Convecção adiada ({{verify}}). Rascunho pendente de revisão metrológica.",
   "field.pontos_pesagem.label": "Pontos de calibração de pesagem",
+  "field.pontos_pesagem.column.carga_nominal.label": "Carga nominal do ponto",
   "field.pontos_pesagem.column.m_ref.label":
     "Massa convencional dos padrões (m_ref)",
   "field.pontos_pesagem.column.indicacao.label":
@@ -112,5 +113,6 @@ export const ptPT: TemplateTranslation = {
   "governance.omitted.1.ref": "cg-18 (divisão real)",
   "governance.omitted.1.component":
     "Divisão real única: o modelo usa um só d (coluna resolucao) tanto no zero (d₀) como na carga (d_L), ou seja, pressupõe d₀ = d_L. Num instrumento de intervalos múltiplos, d_I varia com a carga (nota da cg-18 sobre instrumentos de intervalos múltiplos) — indique o d do intervalo de cada ponto.",
-  "governance.workedExample.source": "EURAMET cg-18 Apêndice H1 (100 g)",
+  "governance.workedExample.source":
+    "EURAMET cg-18 v4.0, Apêndice H1/A, opção 1, carga de 99,9999 g; os dígitos que o guia imprime (erro, contribuições, u(E), ν(eff), k e U(E)) e os restantes números declarados são verificados face à referência independente packages/method-templates/reference/independent-reference.py",
 };

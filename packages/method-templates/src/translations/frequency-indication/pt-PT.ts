@@ -120,5 +120,6 @@ export const ptPT: TemplateTranslation = {
   "governance.omitted.2.ref": "EA-4/02 M:2022 (estroboscópio)",
   "governance.omitted.2.component":
     "Quantização do estroboscópio — passo de varrimento de frequência na captação ótica por estroboscópio",
-  "governance.workedExample.source": "Motor de cálculo 1.0 (decimal exato)",
+  "governance.workedExample.source":
+    "Recalculado de forma independente: packages/method-templates/reference/independent-reference.py (frações exatas e mpmath, sem código do produto) a partir das fórmulas e das entradas do exemplo; o teste confere cada número declarado com ele",
 };

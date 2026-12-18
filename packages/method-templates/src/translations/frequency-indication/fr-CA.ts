@@ -121,5 +121,6 @@ export const frCA: TemplateTranslation = {
   "governance.omitted.2.ref": "EA-4/02 M:2022 (stroboscope)",
   "governance.omitted.2.component":
     "Quantification du stroboscope — pas de balayage en fréquence du captage optique par stroboscope",
-  "governance.workedExample.source": "Moteur de calcul 1.0 (décimal exact)",
+  "governance.workedExample.source":
+    "Recalculé de façon indépendante : packages/method-templates/reference/independent-reference.py (fractions exactes et mpmath, sans code du produit) à partir des formules et des entrées de l’exemple; le test vérifie chaque nombre déclaré par rapport à lui",
 };

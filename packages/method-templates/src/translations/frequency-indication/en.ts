@@ -120,5 +120,6 @@ export const en: TemplateTranslation = {
   "governance.omitted.2.ref": "EA-4/02 M:2022 (stroboscope)",
   "governance.omitted.2.component":
     "Stroboscope quantization — frequency sweep step in optical pickup by stroboscope",
-  "governance.workedExample.source": "Calculation engine 1.0 (exact decimal)",
+  "governance.workedExample.source":
+    "Recomputed independently: packages/method-templates/reference/independent-reference.py (exact fractions and mpmath, no product code) from the example's formulas and inputs; the test checks every stated number against it",
 };

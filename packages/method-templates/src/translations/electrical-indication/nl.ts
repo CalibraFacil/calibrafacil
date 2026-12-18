@@ -140,5 +140,5 @@ export const nl: TemplateTranslation = {
   "governance.omitted.6.component":
     "Wisselspanning/-stroom, reactantie en fase — methode alleen voor DC; AC uitgesteld naar v1.",
   "governance.workedExample.source":
-    "Rekenmotor 1.0 (exacte decimale rekenkunde)",
+    "Onafhankelijk herberekend: packages/method-templates/reference/independent-reference.py (exacte breuken en mpmath, zonder code van het product) uit de formules en de invoer van het voorbeeld; de test toetst elk opgegeven getal eraan",
 };

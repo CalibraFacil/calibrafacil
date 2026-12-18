@@ -117,5 +117,5 @@ export const pl: TemplateTranslation = {
   "governance.omitted.1.component":
     "Składnik gradientu temperatury (założenie t_d ≈ t_wody)",
   "governance.workedExample.source":
-    "Silnik obliczeniowy 1.0 (dokładna arytmetyka dziesiętna)",
+    "Przeliczone niezależnie: packages/method-templates/reference/independent-reference.py (dokładne ułamki i mpmath, bez kodu produktu) na podstawie wzorów i danych wejściowych przykładu; test porównuje z nim każdą podaną liczbę",
 };

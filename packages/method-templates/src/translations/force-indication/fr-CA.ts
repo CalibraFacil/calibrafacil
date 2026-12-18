@@ -146,5 +146,6 @@ export const frCA: TemplateTranslation = {
   "governance.omitted.7.ref": "cg-04 v3.0 (effets électromagnétiques)",
   "governance.omitted.7.component":
     "Effets électromagnétiques (CEM) — peuvent influer de façon importante sur la mesure",
-  "governance.workedExample.source": "Moteur de calcul 1.0 (décimal exact)",
+  "governance.workedExample.source":
+    "Recalculé de façon indépendante : packages/method-templates/reference/independent-reference.py (fractions exactes et mpmath, sans code du produit) à partir des formules et des entrées de l’exemple; le test vérifie chaque nombre déclaré par rapport à lui",
 };

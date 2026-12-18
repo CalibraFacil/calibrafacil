@@ -119,5 +119,5 @@ export const pl: TemplateTranslation = {
   "governance.omitted.2.component":
     "Kwantyzacja stroboskopu — krok przestrajania częstotliwości przy odczycie optycznym stroboskopem",
   "governance.workedExample.source":
-    "Silnik obliczeniowy 1.0 (dokładna arytmetyka dziesiętna)",
+    "Przeliczone niezależnie: packages/method-templates/reference/independent-reference.py (dokładne ułamki i mpmath, bez kodu produktu) na podstawie wzorów i danych wejściowych przykładu; test porównuje z nim każdą podaną liczbę",
 };
