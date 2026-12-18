@@ -395,7 +395,7 @@ export function CalibrationCertificateHtml({
   const accreditationText = accreditationNumberText(data.lab);
   const showSeal = data.accredited && Boolean(accreditationText);
   const language = data.language ?? DEFAULT_CERTIFICATE_LANGUAGE;
-  const t = certificateText(language);
+  const t = certificateText(language, data.textRevision ?? "current");
   const { m, m2 } = t;
   const second = data.secondary ?? null;
   const pt = certificateMessages(DEFAULT_CERTIFICATE_LANGUAGE);

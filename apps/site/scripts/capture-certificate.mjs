@@ -79,6 +79,7 @@ async function render(input, language, documents, certificateData) {
     contentRules: certificateData.certificateContentRulesFor(version),
     firstIssuance: true,
     typography: certificateData.certificateTypographyFor(version),
+    textRevision: certificateData.certificateTextRevisionFor(version),
     language,
     qrCodeDataUrl: await QRCode.toDataURL(verificationUrl, {
       margin: 0,

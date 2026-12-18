@@ -1,6 +1,7 @@
 import {
   certificateAccreditationRulesFor,
   certificateMarkRulesFor,
+  certificateTextRevisionFor,
   type CertificateJobData,
   type FrozenAccreditation,
 } from "@calibra-facil/certificate-data";
@@ -134,6 +135,7 @@ function render(
     contentRules: "current",
     accreditationRules: certificateAccreditationRulesFor(options.layoutVersion),
     markRules: certificateMarkRulesFor(options.layoutVersion),
+    textRevision: certificateTextRevisionFor(options.layoutVersion),
     firstIssuance: true,
     accredited: true,
     seal: { verdict: "inside", outsidePointsMarked: false },

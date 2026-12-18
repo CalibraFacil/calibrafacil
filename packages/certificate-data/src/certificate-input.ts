@@ -34,7 +34,7 @@ import type {
 import { isRecord } from "@calibra-facil/shared/record";
 
 export const CERTIFICATE_LAYOUT_KEY = "calibration-certificate-fixed";
-export const CERTIFICATE_LAYOUT_VERSION = "1.6.0";
+export const CERTIFICATE_LAYOUT_VERSION = "1.7.0";
 
 function layoutRevision(
   layoutVersion: string | null | undefined,
@@ -61,13 +61,22 @@ export function certificateTypographyFor(
   return revisionAtLeast(layoutVersion, 1, 2) ? "si" : "legacy";
 }
 
+export type CertificateTextRevision = "before-1.7" | "current";
+
+export function certificateTextRevisionFor(
+  layoutVersion: string | null | undefined,
+): CertificateTextRevision {
+  return revisionAtLeast(layoutVersion, 1, 7) ? "current" : "before-1.7";
+}
+
 export function renderedLayoutVersionFor(params: {
   frozenLayoutVersion: string | null | undefined;
   firstIssuance: boolean;
 }): string {
-  if (revisionAtLeast(params.frozenLayoutVersion, 1, 6)) {
+  if (revisionAtLeast(params.frozenLayoutVersion, 1, 7)) {
     return CERTIFICATE_LAYOUT_VERSION;
   }
+  if (revisionAtLeast(params.frozenLayoutVersion, 1, 6)) return "1.6.0";
   if (revisionAtLeast(params.frozenLayoutVersion, 1, 5)) return "1.5.0";
   if (revisionAtLeast(params.frozenLayoutVersion, 1, 4)) return "1.4.0";
   if (revisionAtLeast(params.frozenLayoutVersion, 1, 3)) return "1.3.0";

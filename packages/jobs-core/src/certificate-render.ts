@@ -21,6 +21,7 @@ import {
   certificateContentRulesFor,
   certificateMarkRulesFor,
   certificateTypographyFor,
+  certificateTextRevisionFor,
   renderedLayoutVersionFor,
   type CertificateJobData,
 } from "@calibra-facil/certificate-data";
@@ -302,6 +303,7 @@ export async function processJob(
       accreditationRules: certificateAccreditationRulesFor(frozenLayoutVersion),
       firstIssuance,
       typography: certificateTypographyFor(frozenLayoutVersion),
+      textRevision: certificateTextRevisionFor(frozenLayoutVersion),
       markRules: certificateMarkRulesFor(frozenLayoutVersion),
       ...(source.status === "ok" && source.input.paper
         ? { paper: source.input.paper }

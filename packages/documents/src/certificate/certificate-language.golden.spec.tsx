@@ -34,3 +34,43 @@ describe("golden pt-BR certificate layout", () => {
     ).toMatchFileSnapshot("./__golden__/pt-BR/every-block-unaccredited.html");
   });
 });
+
+describe("layout 1.7.0: the capacity and scale interval labels", () => {
+  function labels(data: CalibrationCertificateData): string {
+    return renderToStaticMarkup(<CalibrationCertificateHtml data={data} />);
+  }
+
+  it("print the instrument type's terms on a certificate frozen under 1.7.0", () => {
+    const nl = labels({ ...massCertificateFixture(), language: "nl" });
+    expect(nl).toContain("Maximaal weegvermogen");
+    expect(nl).toContain("Werkelijke afleeseenheid");
+    expect(nl).not.toContain("Schaalwaarde");
+    expect(
+      labels({ ...massCertificateFixture(), language: "es-MX" }),
+    ).toContain("Alcance máximo");
+    expect(
+      labels({ ...massCertificateFixture(), language: "pt-PT+en" }),
+    ).toContain("Capacidade máxima");
+    expect(
+      labels({ ...massCertificateFixture(), language: "fr-CA+en" }),
+    ).toContain("Portée maximale");
+  });
+
+  it("keep the earlier words on a certificate frozen before 1.7.0", () => {
+    const nl = labels({
+      ...massCertificateFixture(),
+      language: "nl+en",
+      textRevision: "before-1.7",
+    });
+    expect(nl).toContain("Capaciteit");
+    expect(nl).toContain("Schaalwaarde");
+    expect(nl).not.toContain("Maximaal weegvermogen");
+    expect(
+      labels({
+        ...massCertificateFixture(),
+        language: "es",
+        textRevision: "before-1.7",
+      }),
+    ).toContain(">Capacidad<");
+  });
+});

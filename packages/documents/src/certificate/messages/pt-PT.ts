@@ -23,7 +23,7 @@ export const ptPT: CertificateMessages = {
   fieldModel: "Modelo",
   fieldSerialNumber: "N.º de série",
   fieldTag: "Identificação",
-  fieldCapacity: "Alcance máximo",
+  fieldCapacity: "Capacidade máxima",
   fieldDivision: "Divisão",
   fieldInmetroRegistration: "Registo Inmetro",
   fieldConditionOnReceipt: "Estado na receção",

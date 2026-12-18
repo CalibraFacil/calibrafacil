@@ -8,11 +8,13 @@ import { describe, expect, it } from "vitest";
 import {
   CERTIFICATE_MESSAGES,
   certificateMessages,
+  certificateTextChangedSince,
   fillMessage,
   secondaryCertificateMessages,
   messagePlaceholders,
 } from "./index.js";
 import { ptBR } from "./pt-BR.js";
+import { TEXT_BEFORE_LAYOUT_1_7 } from "./before-layout-1-7.js";
 
 const SOURCE_KEYS = Object.keys(ptBR).sort();
 
@@ -278,5 +280,73 @@ describe("certificate catalogs", () => {
       fillMessage("{name} (acreditação {number})", { name: "A", number: 1 }),
     ).toBe("A (acreditação 1)");
     expect(() => fillMessage("k = {k}", {})).toThrow("{k}");
+  });
+});
+
+describe("the words of certificates frozen before layout 1.7.0", () => {
+  it("keep each earlier string, with its placeholders, where 1.7.0 changed it", () => {
+    for (const [language, earlier] of Object.entries(TEXT_BEFORE_LAYOUT_1_7)) {
+      const current = certificateMessages(
+        CERTIFICATE_LANGUAGES.find((candidate) => candidate === language),
+      );
+      for (const [key, text] of Object.entries(earlier ?? {})) {
+        const now = Object.getOwnPropertyDescriptor(current, key)?.value;
+        expect(typeof now).toBe("string");
+        expect(text).not.toBe(now);
+        expect(sorted(messagePlaceholders(text))).toEqual(
+          sorted(messagePlaceholders(String(now))),
+        );
+      }
+    }
+  });
+
+  it("print the 1.7.0 terms only on a certificate frozen under 1.7.0", () => {
+    expect(certificateMessages("es", "before-1.7").coverageNormal).toContain(
+      "incertidumbre típica combinada",
+    );
+    expect(certificateMessages("es").coverageNormal).toContain(
+      "incertidumbre estándar combinada",
+    );
+    expect(certificateMessages("es-MX", "before-1.7").fieldCapacity).toBe(
+      "Capacidad",
+    );
+    expect(certificateMessages("es-MX").fieldCapacity).toBe("Alcance máximo");
+    expect(certificateMessages("pl+en").coverageNormal).toContain(
+      "niepewności standardowej złożonej",
+    );
+    expect(certificateMessages("fr-CA+en").fieldCapacity).toBe(
+      "Portée maximale",
+    );
+    expect(certificateMessages("nl", "before-1.7").fieldDivision).toBe(
+      "Schaalwaarde",
+    );
+    expect(certificateMessages("nl").fieldDivision).toBe(
+      "Werkelijke afleeseenheid",
+    );
+    expect(certificateMessages("nl").fieldCapacity).toBe(
+      "Maximaal weegvermogen",
+    );
+    expect(certificateMessages("pt-PT").fieldCapacity).toBe(
+      "Capacidade máxima",
+    );
+    expect(secondaryCertificateMessages("nl+en", "before-1.7")).toBe(
+      secondaryCertificateMessages("nl+en"),
+    );
+  });
+
+  it("mark a certificate as earlier only in a language whose words changed", () => {
+    expect(certificateTextChangedSince("es-MX", "before-1.7")).toBe(true);
+    expect(certificateTextChangedSince("nl+en", "before-1.7")).toBe(true);
+    expect(certificateTextChangedSince("es", "current")).toBe(false);
+    for (const language of [
+      "pt-BR",
+      "en",
+      "de",
+      "de+en",
+      "fr-FR",
+      "it",
+    ] as const) {
+      expect(certificateTextChangedSince(language, "before-1.7")).toBe(false);
+    }
   });
 });
