@@ -14,7 +14,7 @@
 
 use std::cmp::Ordering;
 
-use super::limits::{MAX_DECIMAL_EXPONENT, MAX_NUMBER_TOKEN_BYTES};
+use super::limits::{MAX_DECIMAL_EXPONENT, MAX_NUMBER_TOKEN_BYTES, MIN_LAST_DIGIT_EXPONENT};
 
 /// How a number was written in the request.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -32,8 +32,13 @@ pub enum DecimalFault {
     Syntax,
     /// The text is longer than [`MAX_NUMBER_TOKEN_BYTES`].
     TooLong,
-    /// The decimal exponent of the leading digit is beyond the range the engine represents.
+    /// The decimal exponent of the leading digit is above
+    /// [`MAX_DECIMAL_EXPONENT`]: the value is too large to be held exactly.
     Exponent,
+    /// The decimal exponent of the last non-zero digit is below
+    /// [`MIN_LAST_DIGIT_EXPONENT`]: the value's denominator is too large to be
+    /// held exactly.
+    LastDigitExponent,
 }
 
 /// The parts of a number token, as slices of the text it was scanned from.
@@ -216,8 +221,14 @@ impl Decimal {
             .saturating_sub(fraction_len)
             .saturating_add(trailing);
         let leading = exponent.saturating_add(kept).saturating_sub(1);
-        if leading.unsigned_abs() > MAX_DECIMAL_EXPONENT.unsigned_abs() {
+        if leading > MAX_DECIMAL_EXPONENT {
             return Err(DecimalFault::Exponent);
+        }
+        // `exponent` is the exponent of the last non-zero digit (the trailing
+        // zeros are stripped): the denominator of the exact value is at most
+        // 10^-exponent.
+        if exponent < MIN_LAST_DIGIT_EXPONENT {
+            return Err(DecimalFault::LastDigitExponent);
         }
         Ok(Decimal {
             negative: parts.negative,
@@ -365,6 +376,69 @@ impl Decimal {
         Some(value)
     }
 
+    /// `(upper − lower) / 2`, exactly: the half-width that two limits give
+    /// (SPEC.md, sections 4.1 and 9). The digits are aligned at the smaller
+    /// exponent, added or subtracted digit by digit, and halved as `5x / 10`,
+    /// so nothing is rounded however far apart the exponents are; the result
+    /// has at most two digits more than the span of the two exponents and
+    /// their digits.
+    #[must_use]
+    pub fn half_difference(upper: &Decimal, lower: &Decimal) -> Decimal {
+        let difference = signed_sum(upper, lower, true);
+        let negative = difference.negative;
+        let exponent = difference.exponent.saturating_sub(1);
+        let mut digits = difference.digits;
+        let mut carry = 0u8;
+        for digit in digits.iter_mut().rev() {
+            let product = digit.saturating_mul(5).saturating_add(carry);
+            *digit = product % 10;
+            carry = product / 10;
+        }
+        if carry > 0 {
+            digits.insert(0, carry);
+        }
+        Decimal::from_digit_values(negative, &digits, exponent, upper.spelling)
+    }
+
+    /// `±digits × 10^exponent` from digit values (0 to 9, most significant
+    /// first), stripped of leading and trailing zeros.
+    fn from_digit_values(
+        negative: bool,
+        values: &[u8],
+        exponent: i64,
+        spelling: Spelling,
+    ) -> Decimal {
+        let Some(first) = values.iter().position(|digit| *digit != 0) else {
+            return Decimal::zero(spelling);
+        };
+        let trailing = values
+            .iter()
+            .rev()
+            .position(|digit| *digit != 0)
+            .unwrap_or(0);
+        let kept = values.len().saturating_sub(first).saturating_sub(trailing);
+        let digits = Digits::from_ascii(
+            values
+                .iter()
+                .skip(first)
+                .take(kept)
+                .map(|digit| digit.saturating_add(b'0')),
+            kept,
+        );
+        let trailing = i64::try_from(trailing).unwrap_or(i64::MAX);
+        let exponent = exponent.saturating_add(trailing);
+        Decimal {
+            negative,
+            spelling,
+            exponent: i32::try_from(exponent).unwrap_or(if exponent < 0 {
+                i32::MIN
+            } else {
+                i32::MAX
+            }),
+            digits,
+        }
+    }
+
     /// The canonical text of the value, by SPEC.md section 2.3 without the
     /// rounding: an integer of at most 34 digits in full, else the General
     /// Decimal Arithmetic to-scientific-string of `c × 10^e` with `c` not
@@ -425,4 +499,89 @@ pub fn scientific_string(negative: bool, digits: &str, exponent: i64) -> String 
         out.push_str(&leading.unsigned_abs().to_string());
     }
     out
+}
+
+/// A signed sum in digit values (0 to 9, most significant first), before it
+/// is stripped of zeros.
+struct DigitSum {
+    negative: bool,
+    digits: Vec<u8>,
+    exponent: i64,
+}
+
+/// The digit values of `value` scaled to `exponent` (at most its own): its
+/// digits followed by as many zeros as the exponents differ by.
+fn aligned(value: &Decimal, exponent: i64, width: usize) -> Vec<u8> {
+    let mut digits: Vec<u8> = Vec::with_capacity(width);
+    let shift = i64::from(value.exponent).saturating_sub(exponent);
+    let leading = width
+        .saturating_sub(value.digits().len())
+        .saturating_sub(usize::try_from(shift).unwrap_or(0));
+    digits.resize(leading, 0);
+    digits.extend(value.digits().bytes().map(|byte| byte.wrapping_sub(b'0')));
+    digits.resize(width, 0);
+    digits
+}
+
+/// `left + right`, or `left − right` when `subtract` is set, exactly.
+fn signed_sum(left: &Decimal, right: &Decimal, subtract: bool) -> DigitSum {
+    let right_negative = right.negative != subtract && !right.is_zero();
+    let left_negative = left.negative && !left.is_zero();
+    let exponent = if left.is_zero() {
+        i64::from(right.exponent)
+    } else if right.is_zero() {
+        i64::from(left.exponent)
+    } else {
+        i64::from(left.exponent.min(right.exponent))
+    };
+    let span = |value: &Decimal| {
+        if value.is_zero() {
+            0
+        } else {
+            let shift = i64::from(value.exponent).saturating_sub(exponent);
+            value
+                .digits()
+                .len()
+                .saturating_add(usize::try_from(shift).unwrap_or(0))
+        }
+    };
+    let width = span(left).max(span(right)).saturating_add(1);
+    let a = aligned(left, exponent, width);
+    let b = aligned(right, exponent, width);
+    if left_negative == right_negative {
+        let mut digits = vec![0u8; width];
+        let mut carry = 0u8;
+        for ((slot, x), y) in digits.iter_mut().zip(&a).zip(&b).rev() {
+            let sum = x.saturating_add(*y).saturating_add(carry);
+            *slot = sum % 10;
+            carry = sum / 10;
+        }
+        return DigitSum {
+            negative: left_negative,
+            digits,
+            exponent,
+        };
+    }
+    let (larger, smaller, negative) = if a >= b {
+        (&a, &b, left_negative)
+    } else {
+        (&b, &a, right_negative)
+    };
+    let mut digits = vec![0u8; width];
+    let mut borrow = 0u8;
+    for ((slot, x), y) in digits.iter_mut().zip(larger).zip(smaller).rev() {
+        let take = y.saturating_add(borrow);
+        if *x >= take {
+            *slot = x.saturating_sub(take);
+            borrow = 0;
+        } else {
+            *slot = x.saturating_add(10).saturating_sub(take);
+            borrow = 1;
+        }
+    }
+    DigitSum {
+        negative,
+        digits,
+        exponent,
+    }
 }

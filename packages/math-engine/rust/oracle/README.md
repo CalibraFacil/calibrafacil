@@ -13,21 +13,23 @@ Run everything with `uv run --with mpmath --with sympy python …` (the system `
 | `model.py` | sources, covariances, the GUM result, the second-order pair |
 | `wire.py` | the PROTOCOL.md request reader (strict subset), the operations, the response writer |
 | `oracle.py` | the command line: a request per line in, a response per line out |
-| `make_functions.py`, `make_statistics.py`, `make_generated.py`, `build_published.py` | write `cases/` and `expected/` |
+| `make_functions.py`, `make_statistics.py`, `make_generated.py`, `make_formula_check.py`, `make_steps.py`, `build_published.py` | write `cases/` and `expected/` |
 | `selfcheck.py` | the self-checks; writes `expected/selfcheck.json` |
-| `regenerate.sh` | all of the above, about 5.5 minutes on 16 cores |
-| `cases/functions/*.jsonl`, `expected/functions/*.jsonl` | function tables as `formula.evaluate` requests (27 466 rows; `coverageFactor` as `statistics.coverageFactor`) |
+| `regenerate.sh` | all of the above, about 3 minutes on 16 cores |
+| `cases/functions/*.jsonl`, `expected/functions/*.jsonl` | function tables as `formula.evaluate` requests (27 474 rows; `coverageFactor` as `statistics.coverageFactor`) |
 | `cases/statistics/*.jsonl`, `expected/statistics/*.jsonl` | `studentTQuantile`, `studentTCdf`, `normalQuantile`, `welchSatterthwaite`, `typeA`, `typeB` (2 200 rows) |
-| `cases/generated.jsonl`, `expected/generated.jsonl` | 3 000 generated `model.evaluate` requests, 105 edge cases (75 model, 30 raw) |
+| `cases/generated.jsonl`, `expected/generated.jsonl` | 3 000 generated `model.evaluate` requests, 117 edge cases (86 model, 31 raw) |
 | `cases/published.jsonl`, `expected/published.jsonl` | 54 published worked examples as `model.evaluate` requests |
 | `cases/published-tables.jsonl`, `expected/published-tables.jsonl` | GUM Table G.2 and EA-4/02 Table E.1 (195 cells) as `statistics.coverageFactor` |
+| `cases/formula-check.jsonl`, `expected/formula-check.jsonl` | 2 882 `formula.check` requests (2 843 accepted); the result body has `variables`, `nodeCount`, `depth`, `normalForm` and the nested `tree` |
+| `cases/steps.jsonl`, `expected/steps.jsonl` | 619 `formula.evaluateSteps` worksheets (600 generated of 1 to 40 steps, 19 edge cases) |
 | `expected/published-checks.json` | the published number beside the oracle's, per check, with every explanation |
 
 Every line of `cases/` is a complete version-1 request (PROTOCOL.md) that can be sent to the engine unchanged. The matching line of `expected/` is `{"id", ["class", "hardness"], "ok", "result" | "error"}`: `result` is the response body in the protocol's field names with numbers as text, without fingerprints and diagnostics; `error` is `{code, path, params}`. About one number in six is written as a bare JSON number rather than text.
 
 ## Command line
 
-`uv run --with mpmath --with sympy python oracle.py < cases/x.jsonl` answers each request line with `{"ok": true, "result": …}` or `{"ok": false, "error": {code, path, params}}`. The reader is a strict subset of PROTOCOL.md (no `allowNonSmoothWithExplicitSensitivities`: it is an unknown field): the number grammar of RFC 8259, unknown and repeated members, wrong types, ranges, symbols, relationships; it does not claim the exact "first error in document order" ranking for requests with several faults, and it implements `formula.evaluate`, `model.evaluate`, `uncertainty.typeA`, `uncertainty.typeB` and the five `statistics.*` operations (not `info`, `formula.check`, Monte Carlo or `options.formulaLimits` lowering).
+`uv run --with mpmath --with sympy python oracle.py < cases/x.jsonl` answers each request line with `{"ok": true, "result": …}` or `{"ok": false, "error": {code, path, params}}`. The reader is a strict subset of PROTOCOL.md (no `allowNonSmoothWithExplicitSensitivities`: it is an unknown field): the number grammar of RFC 8259, unknown and repeated members, wrong types, ranges, symbols, relationships; it does not claim the exact "first error in document order" ranking for requests with several faults, and it implements `formula.check`, `formula.evaluate`, `formula.evaluateSteps`, `model.evaluate`, `uncertainty.typeA`, `uncertainty.typeB` and the five `statistics.*` operations (not `info` or Monte Carlo); `options.formulaLimits` is implemented (lowering accepted, raising or going below the minimum is `ERR_OUT_OF_RANGE`).
 
 A model result carries `value`, `combinedVariance` (exact u_c², SPEC 2.3 text rule), `combinedStandardUncertainty`, `effectiveDegreesOfFreedom` (`Infinity` when infinite), `coverageFactor`, `coverageProbability` (absent when k is fixed), `expandedUncertainty`, `budget` (symbol order; `symbol`, `kind`, `estimate`, `variance`, `standardUncertainty`, `degreesOfFreedom` (`Infinity` when infinite), `sensitivity`, `contribution`, `share` (`null` for a zero u_c²)) and, for a model with no declared relationship and no non-smooth function, `secondOrder` `{estimateShift, variance, standardUncertainty, relativeIncrease}` to **15** significant digits (the engine reports 6; round before comparing; a `relativeIncrease` or `variance` below about 1e-20 relative to u_c² is rounding noise of the 34-digit coefficients, 313 of the 1 977 cases, and should be compared with an absolute tolerance, not digit by digit), the last two `null` when u₂² < 0 (and `relativeIncrease` when u_c = 0). Infinite degrees of freedom are the text `Infinity` in requests as well (any quantity, any term of `welchSatterthwaite`, and `statistics.coverageFactor`, `studentTQuantile`, `studentTCdf`, where it means the normal distribution). Texts follow SPEC 2.3 (integers of up to 34 digits in full).
 
@@ -38,6 +40,10 @@ A model result carries `value`, `combinedVariance` (exact u_c², SPEC 2.3 text r
 `rn34.py` evaluates each function with mpmath, twice (at p and p + 96 bits), and accepts a result only when the interval `value ± 4096 · max(|a − b|, 2^-p |value|)` rounds to one 34-digit decimal; otherwise p doubles (cap 65 536 bits, then `ERR_ROUNDING_UNDECIDED`). The argument is converted at a precision raised by its size. Near 1, `log` uses `log1p` of the exact difference; `asin` and `acos` near ±1 use the half-angle identity on the exact `1 − |x|`. The coverage factor solves `P(|T| > k) = 1 − p` by Newton iteration on `ln` of the tail (`betainc`, or for ν ≥ 2000 a hand-written series for k² < ν/2) and then certifies the 34th digit by a bracket test: the tail at the two half-ulp neighbours of the candidate must lie on the right sides of `1 − p` by more than 64 times the numerical noise measured between two precisions. The normal quantile is the same with `erfc`.
 
 Exact cases are detected before any approximation (square roots of perfect rational squares, `x^(p/q)` for perfect q-th powers by integer roots, `log10(10^n)`, the zero/one values listed in SPEC 2.2).
+
+## Size limits
+
+An exact value has numerator and denominator below 2^16384, checked after every operation including integer powers (decided from the bit lengths before the power is computed). A rounded result has its leading digit between 10^-4800 and 10^4800, else `ERR_RESULT_RANGE` (`exp(13218)` is refused, `exp(11000)` is not); sin, cos and tan have no argument limit (`sin(1e4000)` is computed). Exact cases that are rational (`sqrt(1/9)`) are subject to the size limit only. The range of `x ^ y` is decided from the result's decimal exponent (computed with `log1p` at a precision raised by the operands; only a result certainly beyond ±4802 digits is refused without computing it); `exp` uses the rigorous bound |x|·0.4343 > 4900. A coverage factor or CDF value outside the range is `ERR_RESULT_RANGE` too. A half-width from limits, or a variance, that cannot be held as an exact value is `ERR_RESULT_RANGE`. An exact rational result of `x ^ (p/q)` (a perfect q-th power) is subject to the size limit only: `1e100 ^ 48.1` is `1E+4810`.
 
 ## Derivatives: which quantity is rounded
 
@@ -64,7 +70,7 @@ Where the specification does not determine the digits: `tan` (`1 + tan²` or `1 
 
 At 130 digits instead of 34 (`rn34.configure(130)`) the derivative trees agree with sympy's symbolic derivatives to 3.3e-97 on 800 generated models, so the rules are mathematically right; at 34 digits the two differ on ill-conditioned chains (for instance `sin(acos(·))` near 1, where the sensitivity is 1e-101), because the rounded intermediate values are what the specification asks for.
 
-The table is the normative one of SPEC 4.2 (checked row by row). A term whose factor u′ is exactly zero at run time is not evaluated (`acos(0*x+1)`, `log(0*y+2)`, `(0*x)^0.5` are fine); `u ^ v` at u = 0 gives 0 for a constant v above 1 and `ERR_DOMAIN` otherwise.
+The table is the normative one of SPEC 4.2, groupings included: product u′v + uv′; quotient (u′ − q·v′)/v with q the quotient; `n·u^(n−1)·u′`; for `u ^ v` with v an integer and v′ ≠ 0, `n·u^(n−1)·u′ + u^n·RN34(ln u)·v′` (u > 0 needed); for non-integer v, `RN34(u^v)·(v·u′/u + RN34(ln u)·v′)`. Every operation of the derivative is checked against the 2^16384 size limit, so a grouping that overflows refuses the model like the engine does. A term whose factor u′ is exactly zero at run time is not evaluated (`acos(0*x+1)`, `log(0*y+2)`, `(0*x)^0.5` are fine). `u ^ v` with v an integer at the estimate, v′ ≠ 0 and u ≤ 0 is `ERR_DERIVATIVE_UNDEFINED` (function `pow`) for the quantities of v only; the others keep their term. A rule that divides by zero (`sqrt` at 0, `asin`/`acos` at ±1, a power at a zero base other than the "0 for a constant v above 1" case) is `ERR_DERIVATIVE_UNDEFINED` with the function and the quantity, quantities taken in budget (UTF-16) order; a value error always comes first.
 
 Explicit sensitivities (SPEC 4.2): one on any quantity replaces the computed coefficient; a quantity whose symbol appears anywhere inside the arguments of `abs`, `floor`, `ceil`, `round`, `min`, `max`, `if_zero` (all three arguments, taken or not) or `student_t_inverse_2t` and has none is `ERR_NON_DIFFERENTIABLE_MODEL`; a quantity the formula does not use and has none is `ERR_UNUSED_QUANTITY`.
 
@@ -74,12 +80,13 @@ u_c² = Σ c_i c_j V_ij exact; u_c = RN34(√u_c²); ν_eff = (u_c²)² / D with
 
 ## Second order
 
-Derivatives come from sympy, evaluated at 80 and at 120 digits; the two must agree to 25 digits or the assessment is dropped as `unstable`. It is made for a model with no declared relationship and no non-smooth function; quantities with a zero variance or an explicit sensitivity are left out of both sums (u_c² still contains them). It reports `estimateShift` (y₂ − y), `variance` (u₂²), `standardUncertainty` (u₂, absent when u₂² < 0) and `relativeIncrease` (u₂/u_c − 1, absent when u_c = 0). The oracle computes it for every such model, normal inputs or not.
+Derivatives come from sympy, evaluated at 80 and at 120 digits; the two must agree to 25 digits or the assessment is dropped as `unstable`. It is made for a model with no declared relationship. Quantities with an explicit sensitivity and quantities inside the arguments of a non-smooth function are constants of the assessment (replaced by their estimates, non-smooth calls evaluated exactly) and enter u_c² with their first-order variance only; so do quantities of zero variance. The diagonal term uses each input's kurtosis κ: `¼(κ−1) f_ii² + (κ/3) f_i f_iii` times u⁴, which is SPEC 6's line at κ = 3; κ is 3 for a standard or normal source, 9/5 rectangular, 12/5 triangular, 3/2 U-shaped, 3 + 6/(ν − 4) for a standard, normal or Type A source with finite ν above 4 (a bounded source keeps its own κ whatever ν it states), 3 for a custom divisor and for a standard, normal or Type A source with ν ≤ 4. The report is `estimateShift` (y₂ − y), `variance` (u₂²), `standardUncertainty` (u₂, `null` when u₂² < 0) and `relativeIncrease` (u₂/u_c − 1, `null` when u_c = 0 or u₂² < 0). It is computed for every such model, normal inputs or not.
 
 ## Self-checks (`expected/selfcheck.json`)
 
 - `sqrt`, `exp`, `ln`, `log10`: 100 002 arguments each (text compared after the integer rule of SPEC 2.3) (1 to 34 digits, magnitudes 1e-60 to 1e60 and arguments within 1e-40 of 1) against Python `decimal`: **0 disagreements** on every function. No disagreement between mpmath and `decimal` was found.
 - Coverage factor: GUM Table G.2, 168 cells, 167 reproduced to the printed digits (the 99.73 % column at ν = 1 needs p = erf(3/√2), see below); the closed forms at ν = 1 (`tan(πp/2)`) and ν = 2 (`p √(2/(1−p²))`) on 300 random p each agree to 33 digits; EA-4/02 Table E.1, 27 cells, all reproduced; the Student t CDF agrees with its closed forms at ν = 1 and 2 (400 values) and with the quantile (round trip to 1e-30, 100 values); the series and `betainc` routes agree to 1e-85 for 2000 ≤ ν ≤ 400 000.
+- The two forms of ν_eff (SPEC 4.3: the four-sum form and Σ g_i²/ν_i + ½ Σ w_ij²/(ν_i ν_j)) are computed for every generated model and are equal on all 3 001 (exact fractions).
 - Five small rational models, `u_c²` and `ν_eff` exact fractions equal to a hand-written textbook formula (G.2b; for the correlated case Castrup's expanded form with ρ):
 
 | Model | Inputs | u_c² | ν_eff |
@@ -109,7 +116,7 @@ Table G.2: the columns marked a) (68,27, 95,45, 99,73 %) are the coverages of k 
 
 ## Generated cases
 
-3 000 `model.evaluate` requests from a seeded generator (`SEED = 20261217`, case i uses `Random("SEED-i")`), all accepted, plus 105 edge cases (55 results, 50 refusals; 75 model requests and 30 raw lines):
+3 000 `model.evaluate` requests from a seeded generator (`SEED = 20261217`, case i uses `Random("SEED-i")`), all accepted, plus 117 edge cases (59 results, 58 refusals; 86 model requests and 31 raw lines):
 
 - 1 to 8 quantities (284, 616, 575, 492, 263, 246, 275, 249 models for N = 1 … 8);
 - source kinds over 11 917 quantities: Type A 2 468, standard 2 336, U-shaped 1 581, rectangular 1 575 (some from limits), triangular 1 520, normal 1 255, custom 1 182;
@@ -127,11 +134,14 @@ Per function (`sqrt exp log log10 sin cos tan asin acos atan pow`): about 2 000 
 
 ## What remains open
 
-SPEC.md and PROTOCOL.md now agree on every shape the oracle writes, and the oracle follows them. Decisions taken from the amended SPEC:
+SPEC.md and PROTOCOL.md agree on every shape the oracle writes, and the oracle follows them. Decisions the spec leaves to the implementation, taken here:
 
-- Literals: a point is followed by a digit (`1.`, `1.e5` are `ERR_FORMULA_SYNTAX`, `.5` is accepted); the exponent limit applies to the exponent as written (`1e13` is `ERR_FORMULA_LIMIT` at the default 12, `10000000000000` is accepted). Node, depth, length and identifier limits are PROTOCOL 9's defaults.
-- Matrix of correlations: over the quantities (or terms) with a non-zero variance; an entry is the coefficient as given, or RN34(cov/√(u_i² u_j²)) (one rounding) for a covariance; accepted when no eigenvalue is below −1e-30, decided with mpmath at 80 digits. A covariance beyond its bound, or non-zero with a zero variance, is `ERR_INVALID_COVARIANCE` at its relationship.
-- `halfWidth` and `limits` are one input; the oracle never treats them as different cases.
-- A u_c² that the rounding of the covariances would make negative is refused as `ERR_COVARIANCE_NOT_PSD`; no generated case reaches it.
-- Not implemented: `info`, `formula.check`, Monte Carlo, lowering `formulaLimits`, the ranking of several faults, diagnostics and fingerprints.
-- SPEC 6's "understates u_c by more than 5 %" is not an oracle output (no diagnostics).
+- Formula limits: a formula is read lazily, token by token; the first problem in reading order is the error. Node count and depth are checked when a node is built (post-order), node count first. The expression length is checked before anything else. `found` of an unexpected end is the empty string; an unexpected character is itself, an unexpected token its text.
+- The refused edge cases carry one fault, except the cases named `limit-reading-order*` in `formula-check.jsonl`, which exist to pin the reading order.
+- `student_t_inverse_2t`: the argument named in a domain error is alpha when alpha is outside (0, 1), else ν.
+- `ERR_COVARIANCE_NOT_PSD` names, for a leading block that fails, the quantity of the smallest such index in UTF-16 symbol order over the quantities (terms) of non-zero variance; the path is `input.relationships` (`input.correlations` for `welchSatterthwaite`).
+- `ERR_DERIVATIVE_UNDEFINED` has the path of the quantity.
+- A formula literal of more than `maxSignificantDigits` digits counts digits without leading zeros and with trailing ones.
+- `halfWidth` and `limits` are one input; a u_c² that the rounding of the covariances makes negative is refused like an indefinite matrix.
+- `formula.evaluateSteps`: the steps run in order over one context of exact values. The work budget is left out (the oracle has none), so no step is ever `ERR_WORK_EXCEEDED`. A formula is read first (its own error wins), then a name of a failed step gives `ERR_DEPENDENCY_FAILED` (first such name in the text), then an unknown name gives `ERR_UNKNOWN_IDENTIFIER`: a step that names both is not specified, and no generated step does. The error path is `input.steps[i].formula`; the result carries `code`, `path` and `params` (no message).
+- Not implemented: `info`, Monte Carlo, diagnostics, fingerprints, the work budget, the ranking of several faults.

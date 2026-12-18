@@ -1,18 +1,31 @@
 import math
 import re
+import sys
 from decimal import Decimal
 from fractions import Fraction
 
 import rn34
 from rn34 import OracleError
 
-MAX_EXPRESSION_LENGTH = 2000
-MAX_DEPTH = 256
-MAX_NODES = 512
-MAX_IDENTIFIER_LENGTH = 96
-MAX_LITERAL_LENGTH = 128
-MAX_LITERAL_DIGITS = 128
-MAX_LITERAL_EXPONENT = 12
+DEFAULT_LIMITS = {
+    "maxExpressionLength": 2000,
+    "maxAstDepth": 256,
+    "maxAstNodes": 512,
+    "maxIdentifierLength": 96,
+    "maxNumberLiteralLength": 128,
+    "maxSignificantDigits": 128,
+    "maxExponentMagnitude": 12,
+}
+LIMIT_BOUNDS = {
+    "maxExpressionLength": (1, 20000),
+    "maxAstDepth": (1, 512),
+    "maxAstNodes": (1, 10000),
+    "maxIdentifierLength": (1, 256),
+    "maxNumberLiteralLength": (1, 512),
+    "maxSignificantDigits": (1, 512),
+    "maxExponentMagnitude": (0, 4931),
+}
+sys.setrecursionlimit(50000)
 
 ARITY = {
     "sqrt": (1, 1),
@@ -45,162 +58,237 @@ ZERO = ("num", Fraction(0))
 ONE = ("num", Fraction(1))
 
 
-def tokenize(src):
-    if len(src) > MAX_EXPRESSION_LENGTH:
-        raise OracleError("ERR_LIMIT", "formula", limit="expression length")
-    tokens = []
-    i = 0
-    while i < len(src):
+def utf16(src, index):
+    return len(src[:index].encode("utf-16-le")) // 2
+
+
+def limit_error(name, limits):
+    return OracleError("ERR_LIMIT", "formula", limit=name, maximum=limits[name])
+
+
+class Lexer:
+    def __init__(self, src, limits):
+        self.src = src
+        self.limits = limits
+        self.i = 0
+
+    def syntax(self, index, found):
+        return OracleError("ERR_PARSE", "formula", position=utf16(self.src, index), found=found)
+
+    def next(self):
+        src, lim = self.src, self.limits
+        while self.i < len(src) and src[self.i] in " \t\r\n":
+            self.i += 1
+        i = self.i
+        if i >= len(src):
+            return ("eof", "", len(src))
         c = src[i]
-        if c in " \t\r\n":
-            i += 1
-            continue
-        if c.isdigit() or (c == "." and i + 1 < len(src) and src[i + 1].isdigit()):
+        if c.isascii() and (c.isdigit() or (c == "." and i + 1 < len(src) and src[i + 1].isdigit())):
             m = NUMBER.match(src, i)
             lit = m.group(0)
-            if len(lit) > MAX_LITERAL_LENGTH:
-                raise OracleError("ERR_LIMIT", "formula", limit="literal length")
-            tokens.append(("num", lit, i))
-            i = m.end()
-            if i < len(src) and (src[i].isalpha() or src[i] == "_"):
-                raise OracleError("ERR_PARSE", "formula", position=i)
-            continue
+            self.i = m.end()
+            if len(lit) > lim["maxNumberLiteralLength"]:
+                raise limit_error("maxNumberLiteralLength", lim)
+            if len(Decimal(lit).as_tuple().digits) > lim["maxSignificantDigits"]:
+                raise limit_error("maxSignificantDigits", lim)
+            written = re.search(r"[eE]([+-]?\d+)$", lit)
+            if written and abs(int(written.group(1))) > lim["maxExponentMagnitude"]:
+                raise limit_error("maxExponentMagnitude", lim)
+            return ("num", lit, i)
         if c.isascii() and (c.isalpha() or c == "_"):
             m = IDENT.match(src, i)
-            if len(m.group(0)) > MAX_IDENTIFIER_LENGTH:
-                raise OracleError("ERR_LIMIT", "formula", limit="identifier length")
-            tokens.append(("id", m.group(0), i))
-            i = m.end()
-            continue
+            self.i = m.end()
+            if len(m.group(0)) > lim["maxIdentifierLength"]:
+                raise limit_error("maxIdentifierLength", lim)
+            return ("id", m.group(0), i)
         if c in "+-*/^(),":
-            tokens.append(("op", c, i))
-            i += 1
-            continue
-        raise OracleError("ERR_PARSE", "formula", position=i, token=c)
-    tokens.append(("eof", "", len(src)))
-    return tokens
+            self.i = i + 1
+            return ("op", c, i)
+        raise self.syntax(i, c)
 
 
 class Parser:
-    def __init__(self, tokens):
-        self.t = tokens
-        self.i = 0
-        self.depth = 0
+    def __init__(self, src, limits):
+        self.src = src
+        self.limits = limits
+        self.lexer = Lexer(src, limits)
+        self.tok = self.lexer.next()
         self.nodes = 0
 
-    def cur(self):
-        return self.t[self.i]
-
     def eat(self):
-        tok = self.t[self.i]
-        self.i += 1
-        return tok
+        t = self.tok
+        self.tok = self.lexer.next()
+        return t
+
+    def fail_at(self, tok):
+        return OracleError("ERR_PARSE", "formula", position=utf16(self.src, tok[2]), found=tok[1])
 
     def expect(self, v):
-        tok = self.cur()
-        if tok[0] != "op" or tok[1] != v:
-            raise OracleError("ERR_PARSE", "formula", position=tok[2], expected=v)
+        if self.tok[0] != "op" or self.tok[1] != v:
+            raise self.fail_at(self.tok)
         return self.eat()
 
-    def node(self, n):
+    def make(self, node, depth):
         self.nodes += 1
-        if self.nodes > MAX_NODES:
-            raise OracleError("ERR_LIMIT", "formula", limit="node count")
-        return n
-
-    def nested(self, fn):
-        self.depth += 1
-        if self.depth > MAX_DEPTH:
-            raise OracleError("ERR_LIMIT", "formula", limit="depth")
-        try:
-            return fn()
-        finally:
-            self.depth -= 1
+        if self.nodes > self.limits["maxAstNodes"]:
+            raise limit_error("maxAstNodes", self.limits)
+        if depth > self.limits["maxAstDepth"]:
+            raise limit_error("maxAstDepth", self.limits)
+        return node, depth
 
     def parse(self):
-        e = self.additive()
-        if self.cur()[0] != "eof":
-            raise OracleError("ERR_PARSE", "formula", position=self.cur()[2])
+        e, _ = self.additive()
+        if self.tok[0] != "eof":
+            raise self.fail_at(self.tok)
         return e
 
     def additive(self):
-        n = self.multiplicative()
-        while self.cur()[0] == "op" and self.cur()[1] in "+-":
+        n, d = self.multiplicative()
+        while self.tok[0] == "op" and self.tok[1] in "+-":
             op = self.eat()[1]
-            r = self.multiplicative()
-            n = self.node(("bin", op, n, r))
-        return n
+            r, rd = self.multiplicative()
+            n, d = self.make(("bin", op, n, r), 1 + max(d, rd))
+        return n, d
 
     def multiplicative(self):
-        n = self.unary()
-        while self.cur()[0] == "op" and self.cur()[1] in "*/":
+        n, d = self.unary()
+        while self.tok[0] == "op" and self.tok[1] in "*/":
             op = self.eat()[1]
-            r = self.unary()
-            n = self.node(("bin", op, n, r))
-        return n
+            r, rd = self.unary()
+            n, d = self.make(("bin", op, n, r), 1 + max(d, rd))
+        return n, d
 
     def unary(self):
-        tok = self.cur()
-        if tok[0] == "op" and tok[1] in "+-":
-            self.eat()
-            a = self.nested(self.unary)
-            return self.node(("neg", a)) if tok[1] == "-" else a
+        if self.tok[0] == "op" and self.tok[1] in "+-":
+            sign = self.eat()[1]
+            a, d = self.unary()
+            if sign == "-":
+                return self.make(("neg", a), d + 1)
+            return a, d
         return self.power()
 
     def power(self):
-        base = self.primary()
-        if self.cur()[0] == "op" and self.cur()[1] == "^":
+        base, bd = self.primary()
+        if self.tok[0] == "op" and self.tok[1] == "^":
             self.eat()
-            e = self.nested(self.unary)
-            return self.node(("bin", "^", base, e))
-        return base
+            e, ed = self.unary()
+            return self.make(("bin", "^", base, e), 1 + max(bd, ed))
+        return base, bd
 
     def primary(self):
-        tok = self.cur()
+        tok = self.tok
         if tok[0] == "num":
             self.eat()
-            d = Decimal(tok[1])
-            if len(d.as_tuple().digits) > MAX_LITERAL_DIGITS:
-                raise OracleError("ERR_LIMIT", "formula", limit="literal digits")
-            written = re.search(r"[eE]([+-]?\d+)$", tok[1])
-            if written and abs(int(written.group(1))) > MAX_LITERAL_EXPONENT:
-                raise OracleError("ERR_LIMIT", "formula", limit="exponent magnitude")
-            return self.node(("num", Fraction(d)))
+            return self.make(("num", Fraction(Decimal(tok[1]))), 1)
         if tok[0] == "id":
             self.eat()
-            nxt = self.cur()
-            if nxt[0] == "op" and nxt[1] == "(":
-                name = tok[1]
-                if name not in ARITY:
-                    raise OracleError("ERR_UNKNOWN_FUNCTION", "formula", function=name, position=tok[2])
-                return self.call(name)
-            return self.node(("var", tok[1]))
+            if self.tok[0] == "op" and self.tok[1] == "(":
+                if tok[1] not in ARITY:
+                    raise OracleError("ERR_UNKNOWN_FUNCTION", "formula", function=tok[1], position=utf16(self.src, tok[2]))
+                return self.call(tok[1])
+            return self.make(("var", tok[1]), 1)
         if tok[0] == "op" and tok[1] == "(":
             self.eat()
-            e = self.nested(self.additive)
+            e = self.additive()
             self.expect(")")
             return e
-        raise OracleError("ERR_PARSE", "formula", position=tok[2], token=tok[1])
+        raise self.fail_at(tok)
 
     def call(self, name):
         self.expect("(")
-        args = []
-        if not (self.cur()[0] == "op" and self.cur()[1] == ")"):
+        args, depth = [], 0
+        if not (self.tok[0] == "op" and self.tok[1] == ")"):
             while True:
-                args.append(self.nested(self.additive))
-                if self.cur()[0] == "op" and self.cur()[1] == ",":
+                a, d = self.additive()
+                args.append(a)
+                depth = max(depth, d)
+                if self.tok[0] == "op" and self.tok[1] == ",":
                     self.eat()
                     continue
                 break
         self.expect(")")
         lo, hi = ARITY[name]
         if len(args) < lo or (hi is not None and len(args) > hi):
-            raise OracleError("ERR_ARITY", "formula", function=name, actual=len(args))
-        return self.node(("call", name, tuple(args)))
+            raise OracleError("ERR_ARITY", "formula", function=name, expected=f"{lo}..{hi if hi is not None else 'n'}", found=len(args))
+        return self.make(("call", name, tuple(args)), 1 + depth)
 
 
-def parse(src):
-    return Parser(tokenize(src)).parse()
+def parse(src, limits=None):
+    limits = dict(DEFAULT_LIMITS, **(limits or {}))
+    if len(src.encode("utf-16-le")) // 2 > limits["maxExpressionLength"]:
+        raise limit_error("maxExpressionLength", limits)
+    return Parser(src, limits).parse()
+
+
+def tree_stats(node):
+    k = node[0]
+    if k in ("num", "var"):
+        return 1, 1
+    if k == "neg":
+        n, d = tree_stats(node[1])
+        return n + 1, d + 1
+    if k == "bin":
+        n1, d1 = tree_stats(node[2])
+        n2, d2 = tree_stats(node[3])
+        return n1 + n2 + 1, 1 + max(d1, d2)
+    n, d = 1, 0
+    for a in node[2]:
+        an, ad = tree_stats(a)
+        n += an
+        d = max(d, ad)
+    return n, d + 1
+
+
+LEVEL_CALL = 5
+
+
+def node_level(node):
+    k = node[0]
+    if k == "bin":
+        return {"+": 1, "-": 1, "*": 2, "/": 2, "^": 4}[node[1]]
+    if k == "neg":
+        return 3
+    return 5
+
+
+def tree_json(node):
+    k = node[0]
+    if k == "num":
+        return {"kind": "literal", "value": literal_text(node[1])}
+    if k == "var":
+        return {"kind": "variable", "name": node[1]}
+    if k == "neg":
+        return {"kind": "negate", "operand": tree_json(node[1])}
+    if k == "bin":
+        return {"kind": "binary", "operator": node[1], "left": tree_json(node[2]), "right": tree_json(node[3])}
+    return {"kind": "call", "function": node[1], "arguments": [tree_json(a) for a in node[2]]}
+
+
+def literal_text(q):
+    d = Decimal(q.numerator) / Decimal(q.denominator) if q.denominator != 1 else Decimal(q.numerator)
+    return rn34.decimal_text(d, EXACT_CTX)
+
+
+EXACT_CTX = rn34.decimal.Context(prec=5000, rounding=rn34.decimal.ROUND_HALF_EVEN, Emin=rn34.decimal.MIN_EMIN, Emax=rn34.decimal.MAX_EMAX)
+
+
+def normal_form(node):
+    def operand(child, minimum):
+        t = normal_form(child)
+        return f"({t})" if node_level(child) < minimum else t
+
+    k = node[0]
+    if k == "num":
+        return literal_text(node[1])
+    if k == "var":
+        return node[1]
+    if k == "neg":
+        return "-" + operand(node[1], 3)
+    if k == "bin":
+        op = node[1]
+        left, right = {"+": (1, 2), "-": (1, 2), "*": (2, 3), "/": (2, 3), "^": (5, 3)}[op]
+        return operand(node[2], left) + op + operand(node[3], right)
+    return node[1] + "(" + ",".join(normal_form(a) for a in node[2]) + ")"
 
 
 def variables(node, acc=None):
@@ -219,19 +307,6 @@ def variables(node, acc=None):
         for a in node[2]:
             variables(a, acc)
     return acc
-
-
-def normal_form(node):
-    k = node[0]
-    if k == "num":
-        return rn34.text(node[1])
-    if k == "var":
-        return node[1]
-    if k == "neg":
-        return "(-" + normal_form(node[1]) + ")"
-    if k == "bin":
-        return "(" + normal_form(node[2]) + node[1] + normal_form(node[3]) + ")"
-    return node[1] + "(" + ",".join(normal_form(a) for a in node[2]) + ")"
 
 
 def is_zero_node(n):
@@ -311,7 +386,7 @@ def diff(node, var):
             da, db = diff(a, var), diff(b, var)
             if is_zero_node(da) and is_zero_node(db):
                 return ZERO
-            return b_div(b_sub(b_mul(da, b), b_mul(a, db)), b_mul(b, b))
+            return ("dquot", node, b, da, db)
         da, db = diff(a, var), diff(b, var)
         if is_zero_node(da) and is_zero_node(db):
             return ZERO
@@ -333,10 +408,19 @@ def diff(node, var):
     return ("chain", name, u, du, node)
 
 
+class DerivUndefined(Exception):
+    def __init__(self, function):
+        super().__init__(function)
+        self.function = function
+
+
 class NeedExplicit(Exception):
     def __init__(self, var):
         super().__init__(var)
         self.var = var
+
+
+ck = rn34.check_size
 
 
 def divide(a, b):
@@ -409,6 +493,11 @@ def ev(node, env):
         if name == "student_t_inverse_2t":
             return rn34.f_student_t_inverse_2t(vals[0], vals[1])
         raise AssertionError(name)
+    if k == "dquot":
+        _, selfn, b, da, db = node
+        q = ev(selfn, env)
+        num = ck(ev(da, env) - ck(q * ev(db, env)))
+        return ck(num / ev(b, env))
     if k == "chain":
         _, name, u, du, selfn = node
         d = ev(du, env)
@@ -416,26 +505,36 @@ def ev(node, env):
             return Fraction(0)
         uv = ev(u, env)
         if name == "sqrt":
-            return divide(d, 2 * ev(selfn, env))
+            den = ck(2 * ev(selfn, env))
+            if den == 0:
+                raise DerivUndefined("sqrt")
+            return ck(d / den)
         if name == "exp":
-            return ev(selfn, env) * d
+            return ck(ev(selfn, env) * d)
         if name == "log":
-            return divide(d, uv)
+            if uv == 0:
+                raise DerivUndefined("log")
+            return ck(d / uv)
         if name == "log10":
-            return divide(d, uv * rn34.f_ln10())
+            den = ck(uv * rn34.f_ln10())
+            if den == 0:
+                raise DerivUndefined("log10")
+            return ck(d / den)
         if name == "sin":
-            return rn34.f_cos(uv) * d
+            return ck(rn34.f_cos(uv) * d)
         if name == "cos":
-            return -rn34.f_sin(uv) * d
+            return ck(-rn34.f_sin(uv) * d)
         if name == "tan":
             t = ev(selfn, env)
-            return (1 + t * t) * d
-        if name == "asin":
-            return divide(d, rn34.f_sqrt(1 - uv * uv))
-        if name == "acos":
-            return -divide(d, rn34.f_sqrt(1 - uv * uv))
+            return ck(ck(1 + ck(t * t)) * d)
+        if name in ("asin", "acos"):
+            w = rn34.f_sqrt(ck(1 - ck(uv * uv)))
+            if w == 0:
+                raise DerivUndefined(name)
+            r = ck(d / w)
+            return r if name == "asin" else -r
         if name == "atan":
-            return divide(d, 1 + uv * uv)
+            return ck(d / ck(1 + ck(uv * uv)))
         raise AssertionError(name)
     if k == "dpow":
         _, a, b, da, db = node
@@ -443,28 +542,30 @@ def ev(node, env):
         y = ev(b, env)
         dau = ev(da, env)
         dbv = ev(db, env)
-        total = Fraction(0)
         if y.denominator == 1:
             n = y.numerator
+            if dbv != 0 and x <= 0:
+                raise DerivUndefined("pow")
+            total = Fraction(0)
             if dau != 0 and n != 0:
-                total += n * rn34.int_power(x, n - 1) * dau
+                total = ck(ck(n * rn34.int_power(x, n - 1)) * dau)
             if dbv != 0:
-                if x <= 0:
-                    raise OracleError("ERR_DOMAIN", "formula", function="log", argument=rn34.text(x))
-                total += rn34.int_power(x, n) * rn34.f_log(x) * dbv
-        else:
-            v = rn34.f_power(x, y)
-            if dau != 0:
-                if x == 0:
-                    if not (y > 1 and dbv == 0):
-                        raise OracleError("ERR_DOMAIN", "formula", function="pow", argument="0")
-                else:
-                    total += y * v / x * dau
-            if dbv != 0:
-                if x <= 0:
-                    raise OracleError("ERR_DOMAIN", "formula", function="log", argument=rn34.text(x))
-                total += v * rn34.f_log(x) * dbv
-        return total
+                term = ck(ck(rn34.int_power(x, n) * rn34.f_log(x)) * dbv)
+                total = ck(total + term)
+            return total
+        pw = rn34.f_power(x, y)
+        if x == 0:
+            if dau == 0 and dbv == 0:
+                return Fraction(0)
+            if dbv == 0 and y > 1:
+                return Fraction(0)
+            raise DerivUndefined("pow")
+        inner = Fraction(0)
+        if dau != 0:
+            inner = ck(ck(y * dau) / x)
+        if dbv != 0:
+            inner = ck(inner + ck(rn34.f_log(x) * dbv))
+        return ck(pw * inner)
     if k == "need":
         raise NeedExplicit(node[2])
     if k == "need_if_zero":
@@ -499,7 +600,7 @@ def explicit_requirements(node, acc=None):
 def evaluate_with_sensitivities(ast, env, names, explicit):
     y = ev(ast, env)
     coefficients = {}
-    for v in names:
+    for v in sorted(names, key=lambda n: n.encode("utf-16-be")):
         if v in explicit:
             coefficients[v] = explicit[v]
             continue
@@ -507,29 +608,39 @@ def evaluate_with_sensitivities(ast, env, names, explicit):
             coefficients[v] = ev(diff(ast, v), env)
         except NeedExplicit:
             raise OracleError("ERR_NONSMOOTH", f"input.quantities.{v}.sensitivity", quantity=v)
+        except DerivUndefined as e:
+            raise OracleError("ERR_DERIVATIVE_UNDEFINED", f"input.quantities.{v}", function=e.function, quantity=v)
     return y, coefficients
 
 
-def to_sympy(node, symbols):
+def to_sympy(node, symbols, constants=None, env=None):
     import sympy
+
+    constants = constants or set()
 
     k = node[0]
     if k == "num":
         return sympy.Rational(node[1].numerator, node[1].denominator)
     if k == "var":
+        if node[1] in constants:
+            q = env[node[1]]
+            return sympy.Rational(q.numerator, q.denominator)
         return symbols[node[1]]
     if k == "neg":
-        return -to_sympy(node[1], symbols)
+        return -to_sympy(node[1], symbols, constants, env)
     if k == "bin":
-        a = to_sympy(node[2], symbols)
-        b = to_sympy(node[3], symbols)
+        a = to_sympy(node[2], symbols, constants, env)
+        b = to_sympy(node[3], symbols, constants, env)
         return {"+": lambda: a + b, "-": lambda: a - b, "*": lambda: a * b, "/": lambda: a / b, "^": lambda: a**b}[node[1]]()
     name, args = node[1], node[2]
     if name in NONSMOOTH:
-        raise ValueError("nonsmooth")
+        if env is None:
+            raise ValueError("nonsmooth")
+        q = ev(node, env)
+        return sympy.Rational(q.numerator, q.denominator)
     if name == "pi":
         return sympy.pi
-    a = [to_sympy(x, symbols) for x in args]
+    a = [to_sympy(x, symbols, constants, env) for x in args]
     if name == "log10":
         return sympy.log(a[0]) / sympy.log(10)
     return {

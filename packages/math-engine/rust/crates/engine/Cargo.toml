@@ -39,6 +39,10 @@ v1-stats = ["v1-real"]
 v1-formula = ["v1-real"]
 v1-gum = ["v1-real"]
 v1-second-order = ["v1-mc"]
+#   v1-calc    v1/calc: every layer behind the protocol's `Calculator`
+#   v1         the whole 1.0 engine
+v1-calc = ["v1-real", "v1-mc", "v1-protocol", "v1-stats", "v1-formula", "v1-gum", "v1-second-order"]
+v1 = ["v1-calc"]
 
 # None: the engine is its own safe Rust and the standard library (SPEC.md,
 # principle 4). `tests/no_dependencies.rs` reads this file and fails when a

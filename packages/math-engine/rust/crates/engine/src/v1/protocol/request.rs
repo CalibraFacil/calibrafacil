@@ -13,6 +13,7 @@ pub enum Operation {
     Info,
     FormulaCheck,
     FormulaEvaluate,
+    FormulaEvaluateSteps,
     ModelEvaluate,
     UncertaintyTypeA,
     UncertaintyTypeB,
@@ -25,10 +26,11 @@ pub enum Operation {
 
 impl Operation {
     /// Every operation, in the order of SPEC.md, section 8.
-    pub const ALL: [Operation; 11] = [
+    pub const ALL: [Operation; 12] = [
         Operation::Info,
         Operation::FormulaCheck,
         Operation::FormulaEvaluate,
+        Operation::FormulaEvaluateSteps,
         Operation::ModelEvaluate,
         Operation::UncertaintyTypeA,
         Operation::UncertaintyTypeB,
@@ -46,6 +48,7 @@ impl Operation {
             Operation::Info => "info",
             Operation::FormulaCheck => "formula.check",
             Operation::FormulaEvaluate => "formula.evaluate",
+            Operation::FormulaEvaluateSteps => "formula.evaluateSteps",
             Operation::ModelEvaluate => "model.evaluate",
             Operation::UncertaintyTypeA => "uncertainty.typeA",
             Operation::UncertaintyTypeB => "uncertainty.typeB",
@@ -66,7 +69,10 @@ impl Operation {
             .find(|operation| operation.name() == name)
     }
 
-    /// Whether the operation reads a formula, so that its fingerprints carry the normal form.
+    /// Whether the operation reads one formula, so that its input fingerprint
+    /// carries the normal form in the member `formula`. A worksheet
+    /// (`formula.evaluateSteps`) reads one formula per step, and its normal
+    /// forms are in its steps.
     #[must_use]
     pub const fn has_formula(self) -> bool {
         matches!(
@@ -99,10 +105,26 @@ pub struct QuantityMeta {
 }
 
 /// A half-width, or the limits it is made from (SPEC.md, section 4.1).
+///
+/// The two are one input (SPEC.md, section 9): the input fingerprint holds
+/// [`Bound::half_width`] whichever was given, so a calculation must read the
+/// bound through that method and nothing else, or two requests with one
+/// fingerprint could compute different numbers.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Bound {
     HalfWidth(Decimal),
     Limits { lower: Decimal, upper: Decimal },
+}
+
+impl Bound {
+    /// The half-width: as given, or exactly `(upper − lower)/2`.
+    #[must_use]
+    pub fn half_width(&self) -> Decimal {
+        match self {
+            Bound::HalfWidth(half) => half.clone(),
+            Bound::Limits { lower, upper } => Decimal::half_difference(upper, lower),
+        }
+    }
 }
 
 /// The kinds of uncertainty source of a quantity.
@@ -324,6 +346,32 @@ pub struct FormulaEvaluateRequest {
     pub values: BTreeMap<String, Decimal>,
 }
 
+/// One step of a worksheet: a name, and the formula whose value it names.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Step {
+    pub name: String,
+    /// The formula as the request wrote it (escapes decoded), not yet parsed.
+    pub formula: String,
+}
+
+/// `formula.evaluateSteps`: a worksheet in one call.
+///
+/// The steps run in order. A step sees the values and the results of the
+/// earlier steps that succeeded; a value no step uses is not an error. A step
+/// fails on its own and the later steps still run; a step that uses the name
+/// of an earlier step that failed fails with `ERR_DEPENDENCY_FAILED`. The
+/// work budget is one for the request: the step that spends it and every
+/// later step fail with `ERR_WORK_EXCEEDED`. Read here: no step name is a
+/// value name or the name of an earlier step.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FormulaEvaluateStepsRequest {
+    /// Apply to each formula.
+    pub limits: FormulaLimits,
+    pub values: BTreeMap<String, Decimal>,
+    /// One to 256 steps, in the order of the request.
+    pub steps: Vec<Step>,
+}
+
 /// `model.evaluate`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ModelRequest {
@@ -399,6 +447,7 @@ pub enum Request {
     Info,
     FormulaCheck(FormulaCheckRequest),
     FormulaEvaluate(FormulaEvaluateRequest),
+    FormulaEvaluateSteps(FormulaEvaluateStepsRequest),
     ModelEvaluate(Box<ModelRequest>),
     UncertaintyTypeA(TypeARequest),
     UncertaintyTypeB(TypeBRequest),
@@ -417,6 +466,7 @@ impl Request {
             Request::Info => Operation::Info,
             Request::FormulaCheck(_) => Operation::FormulaCheck,
             Request::FormulaEvaluate(_) => Operation::FormulaEvaluate,
+            Request::FormulaEvaluateSteps(_) => Operation::FormulaEvaluateSteps,
             Request::ModelEvaluate(_) => Operation::ModelEvaluate,
             Request::UncertaintyTypeA(_) => Operation::UncertaintyTypeA,
             Request::UncertaintyTypeB(_) => Operation::UncertaintyTypeB,

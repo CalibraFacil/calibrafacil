@@ -38,7 +38,11 @@ fn every_operation_is_answered_with_a_well_formed_success() {
             let J::Arr(operations) = result.get("operations").unwrap() else {
                 panic!()
             };
-            assert_eq!(operations.len(), 11);
+            assert_eq!(operations.len(), 12);
+            assert!(operations.contains(&J::Str("formula.evaluateSteps".into())));
+            let limits = result.get("limits").unwrap();
+            assert_eq!(limits.get("steps").and_then(J::str), Some("256"));
+            assert_eq!(limits.get("stepValues").and_then(J::str), Some("1024"));
             assert!(result.get("limits").is_some());
             assert!(
                 result

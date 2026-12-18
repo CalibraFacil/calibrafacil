@@ -1,0 +1,15 @@
+models 0 60
+models 60 60
+models 120 60
+models 180 60
+scenario typical
+scenario default
+scenario ceiling
+scenario gauge
+scenario squares
+scenario undefined
+scenario overflow
+scenario edge
+scenario leftout
+scenario dense-default
+scenario dense-compose

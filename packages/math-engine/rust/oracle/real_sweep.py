@@ -42,7 +42,6 @@ import mpmath as mp
 CTX = Context(prec=34, rounding=ROUND_HALF_EVEN, Emax=999999999, Emin=-999999999)
 EXP_MAX = 4800
 EXP_MIN = -4800
-TRIG_LIMIT = Fraction(10) ** 300
 FUNCTIONS = ["sqrt", "exp", "ln", "log10", "sin", "cos", "tan", "asin", "acos", "atan", "pow"]
 
 
@@ -68,7 +67,11 @@ def rn34_fraction(q):
 
 
 def text_of(d):
-    return str(d.normalize(CTX))
+    # SPEC 2.3: to-scientific-string, but an integer of at most 34 digits in full.
+    d = d.normalize(CTX)
+    if d.as_tuple().exponent > 0 and d.adjusted() < 34:
+        d = d.quantize(Decimal(1), context=CTX)
+    return str(d)
 
 
 def adjusted(d):
@@ -169,9 +172,21 @@ def check_magnitude(v):
         raise OutOfRange()
 
 
+def start_digits(fn, args):
+    """Trigonometric functions of a huge argument need the argument's own
+    digits before any digit of the result: start there."""
+    if fn not in ("sin", "cos", "tan"):
+        return 60
+    q = frac_of(args[0])
+    if q == 0:
+        return 60
+    magnitude = len(str(abs(q.numerator) // q.denominator))
+    return 60 + magnitude
+
+
 def mp_reference(fn, args):
-    dps = 60
-    while dps <= 40000:
+    dps = start_digits(fn, args)
+    while dps <= 80000:
         raw = mp_eval(fn, args, dps)
         check_magnitude(raw)
         v1 = mpf_fraction(raw)
@@ -241,8 +256,6 @@ def exact_case(fn, args):
     if fn in ("sin", "cos", "tan"):
         if x == 0:
             return (Fraction(1 if fn == "cos" else 0), True)
-        if abs(x) >= TRIG_LIMIT:
-            return ("ERR_ARGUMENT_RANGE", False)
         return None
     if fn in ("asin", "acos"):
         if abs(x) > 1:
@@ -286,14 +299,14 @@ def reference(fn, args):
     for a in args:
         q = frac_of(a)
         if max(abs(q.numerator), q.denominator).bit_length() > 16384:
-            return "ERR_VALUE_SIZE", 0, 0
+            return "ERR_RESULT_RANGE", 0, 0
     special = exact_case(fn, args)
     if special is not None:
         value, exact = special
         if isinstance(value, str):
             return value, 0, 0
         if max(abs(value.numerator), value.denominator).bit_length() > 16384:
-            return "ERR_VALUE_SIZE", 0, 0
+            return "ERR_RESULT_RANGE", 0, 0
         return text_of(rn34_fraction(value)), 1, 0
     try:
         d, v = mp_reference(fn, args)
@@ -356,6 +369,35 @@ def constructed(rng, fn, inverse, ylo, yhi, midpoint=True, extra=None):
         return None
     digits = rng.choice([rng.randint(36, 70), rng.randint(70, 120)]) if extra is None else extra
     return as_text(x, digits)
+
+
+def reduction_hard(rng, exponent, digits):
+    """A decimal of at most `digits` digits with its leading digit near
+    10^exponent that lies close to a multiple of π/2: x = m·10^s with m/k a
+    convergent of (π/2)·10^−s, so that |x − k·π/2| = 10^s·|m − k·(π/2)·10^−s|
+    is about 10^s/k' (k' the next convergent's denominator) — the classic
+    worst cases of argument reduction, at every size."""
+    s = exponent - digits + 1
+    mp.mp.dps = abs(s) + 3 * digits + 60
+    c = mp.pi / 2 * mp.mpf(10) ** (-s)
+    limit = 10**digits
+    p0, q0, p1, q1 = 1, 0, int(mp.floor(c)), 1
+    x = c - mp.floor(c)
+    best = (p1, q1)
+    for _ in range(400):
+        if x == 0:
+            break
+        x = 1 / x
+        a = int(mp.floor(x))
+        x -= a
+        p0, q0, p1, q1 = p1, q1, a * p1 + p0, a * q1 + q0
+        if p1 >= limit:
+            break
+        best = (p1, q1)
+    m, _ = best
+    if m <= 0:
+        return None
+    return f"{m}e{s}"
 
 
 def cases(fn, count, seed):
@@ -442,7 +484,11 @@ def cases(fn, count, seed):
                 digits = rng.randint(3, 60) + len(str(k))
                 add("near-half-pi", as_text(-v if neg else v, digits))
             elif r < 0.75:
-                add("argument-range", rdec(rng, d, rng.randint(300, 400), neg))
+                add("huge", rdec(rng, d, rng.randint(300, 4800), neg))
+            elif r < 0.78:
+                a = reduction_hard(rng, rng.randint(20, 4800), rng.randint(1, 40))
+                if a:
+                    add("reduction-hard", ("-" + a) if neg else a)
             elif r < 0.82:
                 add("rational", f"{rng.randint(-10**15, 10**15)}/{rng.randint(1, 10**rng.randint(1, 15))}")
             else:
@@ -607,19 +653,23 @@ def rn34_cases(count, seed):
 
 def ref_job(item):
     fn, (kind, args) = item
-    text, exact, hard = reference(fn, args)
+    try:
+        text, exact, hard = reference(fn, args)
+    except Exception as error:
+        text, exact, hard = f"DISAGREE:oracle failed: {error!r}", 0, 0
     return f"{fn}\t{' '.join(args)}\t{text}\t{exact}\t{kind}\t{hard}"
 
 
 def constants():
-    """The stored limbs of `consts.rs`: floor(C · 2^(64·34 − 8)), 64 bits each."""
-    mp.mp.dps = 900
-    n = 34
-    shift = 64 * n - 8
-    for name, v in (("PI", mp.pi), ("LN2", mp.log(2)), ("LN10", mp.log(10))):
+    """The stored limbs of `consts.rs`: floor(C · 2^(64·n − 8)), 64 bits each,
+    with n = 280 for π (the reduction of the largest arguments) and 34 for
+    ln 2 and ln 10."""
+    mp.mp.dps = 6000
+    for name, v, n, kind in (("PI", mp.pi, 280, "PI_STORED_LIMBS"), ("LN2", mp.log(2), 34, "STORED_LIMBS"), ("LN10", mp.log(10), 34, "STORED_LIMBS")):
+        shift = 64 * n - 8
         t = int(mp.floor(v * mp.mpf(2) ** shift))
         limbs = [(t >> (64 * (n - 1 - i))) & ((1 << 64) - 1) for i in range(n)]
-        print(f"const {name}_LIMBS: [u64; STORED_LIMBS] = [")
+        print(f"const {name}_LIMBS: [u64; {kind}] = [")
         for i in range(0, n, 3):
             print("    " + ", ".join(f"0x{l:016x}" for l in limbs[i : i + 3]) + ",")
         print("];")

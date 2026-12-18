@@ -6,26 +6,32 @@
 //! exact value (comparisons and reductions included) or inside a ball of the
 //! rounded functions, is charged before it runs, by a function of the sizes
 //! of its operands alone: never of their digits, of the result, or of how
-//! long the operation happened to take. The charge is in *units*, one unit
-//! being about one product of two 64-bit limbs (a limb is 64 bits whatever
-//! the big-integer implementation uses inside). With `L(x) = bits(x) / 64 + 1`:
+//! long the operation happened to take. The charge is in *units*, calibrated
+//! so that a unit is at most about a nanosecond of native time. With
+//! `L(x) = bits(x)/64 + 1` limbs, `lin = OP_BASE + LINEAR_WEIGHT·(L(a) + L(b))`
+//! and `P(a, b)` the limb products of `numeric/bigint`'s multiplication
+//! (schoolbook below `KARATSUBA_LIMBS` for the shorter operand, else the
+//! longer cut into pieces of the shorter's length, each a Karatsuba product
+//! `K(n) = 3·K(n/2) + KARATSUBA_LINEAR·n`):
 //!
-//! | operation             | units                                            |
-//! | --------------------- | ------------------------------------------------ |
-//! | add, sub, compare, copy, shift by s bits | `L(a) + L(b) + s / 64`        |
-//! | multiply              | `L(a) · L(b) + L(a) + L(b)`                      |
-//! | divide                | `DIV_WEIGHT · (L(a) − L(b) + 1) · L(b) + L(a) + L(b)` |
-//! | gcd                   | `GCD_WEIGHT · max(L(a), L(b))²`                  |
-//! | integer square root   | `SQRT_WEIGHT · L(a)²`                            |
-//! | power `a^n`           | `R² + R · L(a) · (bits(n) + 1)`, `R = L(n · bits(a))` |
-//! | decimal text ↔ integer of D digits | `RADIX_WEIGHT · (D / 19 + 1)²`      |
+//! | operation | units |
+//! | --- | --- |
+//! | add, sub, compare, copy, shift | `lin` (a shift by `s` bits counts `s/64` limbs) |
+//! | multiply | `lin + MUL_WEIGHT · P(L(a), L(b))` |
+//! | divide, `q = L(a) − L(b) + 1` | `lin + DIV_BASE + DIV_WEIGHT · q · (L(b) + 1)` by algorithm D; `RECURSIVE_DIVISION_WEIGHT · P(q, L(b))` when both are long; `lin + DIV_BASE` when `a < b` |
+//! | gcd, `s` the shorter, `l` the longer | divide `l` by `s`, then `GCD_WEIGHT · L(s)² + GCD_LINEAR · L(s)` |
+//! | integer square root | `(bits(bits(a)) + 4)` divisions of `a` by half its size |
+//! | power `a^n` | `MUL_WEIGHT · (P(R, R) + R · L(a) · s) + 2 · OP_BASE · s`, `R = L(n · bits(a))`, `s = bits(n) + 1` |
+//! | decimal text ↔ integer, `c = D/19 + 1` chunks | `OP_BASE + RADIX_WEIGHT · c² + RADIX_LINEAR · c` |
 //!
-//! Each is an upper bound of the operation's cost with the algorithms of
-//! `numeric/bigint` (schoolbook or Karatsuba products, Knuth's division,
-//! Lehmer's gcd, Newton's square root, divide-and-conquer radix conversion),
-//! so the units spent bound the time taken. A composite operation (adding two
-//! fractions, rounding to 34 digits, one step of a series) is charged the sum
-//! of its parts' bounds, computed from its operands' sizes before it starts.
+//! Each follows the algorithm `numeric/bigint` runs, so the charge tracks
+//! the time across shapes as well as sizes: a product, quotient or gcd of a
+//! huge and a tiny number is charged linearly in the huge one, as it costs.
+//! A composite operation (adding two fractions, rounding to 34 digits, one
+//! step of a series) is charged the sum of its parts, computed from its
+//! operands' sizes before it starts; the reduction of a fraction by its gcd
+//! is bounded by the gcd's size, at most the smaller part's
+//! ([`cost_div_at_most`]).
 //!
 //! One calculation gets one [`Work`], passed by `&mut` to every operation. It
 //! is a value, not a thread-local or a global: two calculations never share
@@ -36,31 +42,41 @@
 //! # Calibration
 //!
 //! The weights were fitted to `echo calib | v1-real-driver` (`oracle/driver.rs`):
-//! every charged primitive and exact operation, timed at operand sizes of 64
-//! to 131 072 bits (x86-64, release build, the engine's own big integers,
-//! 2026-12-17, with other jobs running). The fit keeps the time per unit at
-//! or below about one nanosecond everywhere:
+//! every charged primitive and exact operation over a grid of operand-size
+//! pairs, each of 64, 256, 1 024, 4 096, 16 384 and 65 536 bits (exact values
+//! to 16 384), so tiny × huge, balanced and huge ÷ tiny alike (x86-64,
+//! release build, the engine's own big integers, 2026-12-18). Nanoseconds
+//! per unit, minimum, median and maximum over the grid:
 //!
-//! | operation       | ns per unit, 64 → 131 072 bits |
-//! | --------------- | ------------------------------ |
-//! | add, compare, shift | 0.01 – 0.6                 |
-//! | multiply        | 0.3 – 1.2 (Karatsuba makes large products cheaper than charged) |
-//! | divide          | 0.3 – 1.6 (the worst at 2 to 5 limbs) |
-//! | gcd             | 0.9 – 1.5                      |
-//! | square root     | 0.4 – 1.3                      |
-//! | radix conversion| 0.2 – 1.2                      |
-//! | exact `+ × ÷ compare` | 0.7 – 1.3                |
-//! | a whole rounded function | 0.43 – 0.75 natively, 1.2 – 1.6 in WebAssembly (Node 26) |
+//! | operation | min | median | max |
+//! | --- | --- | --- | --- |
+//! | add | 0.18 | 0.34 | 0.52 |
+//! | compare | 0.004 | 0.02 | 0.18 |
+//! | multiply | 0.26 | 0.83 | 1.14 |
+//! | divide | 0.05 | 0.36 | 1.02 |
+//! | gcd | 0.18 | 0.65 | 1.09 |
+//! | exact `+` | 0.56 | 0.76 | 0.99 |
+//! | exact `×` | 0.20 | 0.62 | 1.01 |
+//! | exact `÷` | 0.19 | 0.61 | 1.01 |
+//! | exact compare | 0.24 | 0.64 | 1.05 |
+//! | reduction of a fraction | 0.33 | 0.74 | 1.02 |
+//! | square root | 0.32 | 0.57 | 0.76 |
+//! | radix conversion | 0.11 | 0.19 – 0.46 | 0.82 |
 //!
-//! [`DEFAULT_WORK_LIMIT`] is `2^30 ≈ 1.07·10^9` units: at most about 1.6 s of
-//! native time in the worst mix of operations, 0.5 to 0.8 s for the usual
-//! one. The heaviest legitimate work measured passes with room: a rounded
-//! function takes 5 000 to 30 000 units (0.0005 % to 0.003 % of the limit);
-//! the most expensive of the 1.2 million oracle cases, `atan` of a
-//! 34-digit argument near `10^−3981` decided at 44 000 bits, takes 1.4·10^8
-//! units (13 %, 59 ms); a multiply-add of two 34-digit decimals into an exact
-//! sum takes about 4 000 units (3 µs), so the 65 536 terms of `u_c²` for 256
-//! correlated quantities take 2.6·10^8 (25 %, 0.2 s).
+//! The low minima are bounds that the operation beats when it can stop
+//! early (a comparison of numbers of different lengths, a quotient of zero).
+//! A whole rounded function runs at 0.6 to 0.8 ns per unit natively.
+//!
+//! [`DEFAULT_WORK_LIMIT`] is `2^30 ≈ 1.07·10^9` units: about a second of
+//! native time at most. The heaviest legitimate work measured passes with
+//! room: a rounded function takes 6 000 to 30 000 units; the most expensive
+//! of the 1.2 million oracle cases, `atan` of a 34-digit argument near
+//! `10^−3981` decided at 44 000 bits, takes 9·10^7 (8 %, 30 to 60 ms); `sin`
+//! of `10^4800` takes 8.6·10^5; a multiply-add of two 34-digit decimals into
+//! an exact sum takes about 4 300, so the 65 536 terms of `u_c²` for 256
+//! correlated quantities take 2.8·10^8 (26 %, 0.2 s); and the worst formula
+//! of the formula layer's default limits (a product or quotient chain over
+//! 256 symbols, every one differentiated) takes 15 % (0.11 s).
 //!
 //! # Sizes
 //!
@@ -87,19 +103,27 @@ pub const OP_BASE: u64 = 40;
 pub const LINEAR_WEIGHT: u64 = 1;
 /// A limb product of a multiplication.
 pub const MUL_WEIGHT: u64 = 1;
-/// A row of Knuth's division, per divisor limb plus one (a division by one
-/// limb still costs a 2-by-1 division per row).
+/// The shorter operand's length from which `numeric/bigint` multiplies by
+/// Karatsuba's method (its `KARATSUBA_THRESHOLD`).
+pub const KARATSUBA_LIMBS: u64 = 40;
+/// The linear passes (additions, subtractions) of one Karatsuba level, per
+/// limb.
+pub const KARATSUBA_LINEAR: u64 = 6;
+/// A row of algorithm D, per divisor limb plus one (a division by one limb
+/// still costs a 2-by-1 division per row).
 pub const DIV_WEIGHT: u64 = 3;
+/// The divisor and quotient length from which `numeric/bigint` divides by
+/// Burnikel and Ziegler's recursion (its `RECURSIVE_DIVISION_THRESHOLD`).
+pub const RECURSIVE_DIVISION_LIMBS: u64 = 40;
+/// The recursive division of a `q`-limb quotient by an `m`-limb divisor, in
+/// products of that shape.
+pub const RECURSIVE_DIVISION_WEIGHT: u64 = 4;
 /// The set-up of a division (normalising both operands), beyond `OP_BASE`.
 pub const DIV_BASE: u64 = 100;
-/// A limb² of Lehmer's gcd.
+/// A limb² of Lehmer's gcd, on the shorter operand.
 pub const GCD_WEIGHT: u64 = 8;
 /// A limb of Lehmer's gcd: each step's matrix and its application.
 pub const GCD_LINEAR: u64 = 150;
-/// A limb² of Newton's integer square root.
-pub const SQRT_WEIGHT: u64 = 6;
-/// A limb of the square root: each Newton step is a division.
-pub const SQRT_LINEAR: u64 = 250;
 /// A (19-digit chunk)² of a radix conversion.
 pub const RADIX_WEIGHT: u64 = 4;
 /// A 19-digit chunk of a radix conversion.
@@ -169,47 +193,119 @@ pub fn cost_linear(a_bits: usize, b_bits: usize) -> u64 {
         .saturating_add(OP_BASE)
 }
 
+/// Limb products of a balanced `n`-by-`n` product by Karatsuba's method:
+/// `K(n) = n²` below [`KARATSUBA_LIMBS`], else `3·K(⌈n/2⌉) + KARATSUBA_LINEAR·n`.
+/// The recursion is unrolled: one pass per halving, at most 64.
+fn balanced_products(n: u64) -> u64 {
+    let mut size = n;
+    let mut copies: u64 = 1;
+    let mut linear: u64 = 0;
+    for _ in 0..64 {
+        if size < KARATSUBA_LIMBS {
+            break;
+        }
+        linear =
+            linear.saturating_add(copies.saturating_mul(KARATSUBA_LINEAR).saturating_mul(size));
+        copies = copies.saturating_mul(3);
+        size = size.div_ceil(2);
+    }
+    linear.saturating_add(copies.saturating_mul(size).saturating_mul(size))
+}
+
+/// Limb products of an `a`-by-`b`-limb product as `numeric/bigint` does it:
+/// schoolbook when the shorter has fewer than [`KARATSUBA_LIMBS`] limbs,
+/// else the longer cut into pieces as long as the shorter, each a balanced
+/// Karatsuba product.
+#[must_use]
+pub fn product_units(a: u64, b: u64) -> u64 {
+    let (short, long) = if a <= b { (a, b) } else { (b, a) };
+    if short < KARATSUBA_LIMBS {
+        return short.saturating_mul(long);
+    }
+    long.div_ceil(short.max(1))
+        .saturating_mul(balanced_products(short))
+}
+
 /// A product.
 #[must_use]
 pub fn cost_mul(a_bits: usize, b_bits: usize) -> u64 {
-    let (a, b) = (limbs(a_bits), limbs(b_bits));
     MUL_WEIGHT
-        .saturating_mul(a.saturating_mul(b))
+        .saturating_mul(product_units(limbs(a_bits), limbs(b_bits)))
         .saturating_add(cost_linear(a_bits, b_bits))
 }
 
-/// A division of an `a_bits` dividend by a `b_bits` divisor.
+/// A division of an `a_bits` dividend by a `b_bits` divisor: `q = L(a) −
+/// L(b) + 1` quotient limbs; algorithm D costs `q` rows of `L(b) + 1`, the
+/// recursive division (divisor and quotient both long) a few products of
+/// the quotient's shape.
 #[must_use]
 pub fn cost_div(a_bits: usize, b_bits: usize) -> u64 {
+    if a_bits < b_bits {
+        // The quotient is zero: a comparison and a copy of the dividend.
+        return cost_linear(a_bits, 0).saturating_add(DIV_BASE);
+    }
     let (a, b) = (limbs(a_bits), limbs(b_bits));
     let rows = a.saturating_sub(b).saturating_add(1);
-    DIV_WEIGHT
-        .saturating_mul(rows)
-        .saturating_mul(b.saturating_add(1))
-        .saturating_add(DIV_BASE)
+    let body = if b >= RECURSIVE_DIVISION_LIMBS && rows > RECURSIVE_DIVISION_LIMBS {
+        RECURSIVE_DIVISION_WEIGHT.saturating_mul(product_units(rows, b))
+    } else {
+        DIV_WEIGHT
+            .saturating_mul(rows)
+            .saturating_mul(b.saturating_add(1))
+    };
+    body.saturating_add(DIV_BASE)
         .saturating_add(cost_linear(a_bits, b_bits))
 }
 
-/// A gcd.
+/// A division of an `a_bits` dividend by a divisor of at most `b_bits`
+/// bits whose exact size is not known yet (the quotient of a reduction by
+/// a gcd): the largest of [`cost_div`] at the divisor sizes where it can
+/// peak, every one at most `b_bits` (the full size, half the dividend, and
+/// just below the recursive division's threshold).
+#[must_use]
+pub fn cost_div_at_most(a_bits: usize, b_bits: usize) -> u64 {
+    let ceiling = b_bits.min(a_bits);
+    let below_recursion = usize::try_from(RECURSIVE_DIVISION_LIMBS.saturating_sub(1))
+        .unwrap_or(usize::MAX)
+        .saturating_mul(64);
+    [ceiling, a_bits / 2, below_recursion]
+        .into_iter()
+        .map(|k| cost_div(a_bits, k.min(ceiling)))
+        .max()
+        .unwrap_or(0)
+}
+
+/// A gcd. Lehmer's algorithm first divides the longer operand by the
+/// shorter (its top limbs cannot decide a quotient that large), then works
+/// on two numbers of the shorter's length, quadratically: the charge is
+/// that division plus a quadratic in the shorter operand alone, so a gcd of
+/// a huge and a tiny number is linear in the huge one.
 #[must_use]
 pub fn cost_gcd(a_bits: usize, b_bits: usize) -> u64 {
-    let n = limbs(a_bits.max(b_bits));
+    let (short_bits, long_bits) = if a_bits <= b_bits {
+        (a_bits, b_bits)
+    } else {
+        (b_bits, a_bits)
+    };
+    let n = limbs(short_bits);
     GCD_WEIGHT
         .saturating_mul(n)
         .saturating_mul(n)
         .saturating_add(GCD_LINEAR.saturating_mul(n))
-        .saturating_add(cost_linear(a_bits, b_bits))
+        .saturating_add(cost_div(long_bits, short_bits))
 }
 
-/// An integer square root.
+/// An integer square root by Newton's method from `2^⌈bits/2⌉`: at most
+/// `bits(bits) + 4` steps, each a division of the number by one of half
+/// its size; up to two limbs, one machine instruction.
 #[must_use]
 pub fn cost_sqrt(bits: usize) -> u64 {
-    let n = limbs(bits);
-    SQRT_WEIGHT
-        .saturating_mul(n)
-        .saturating_mul(n)
-        .saturating_add(SQRT_LINEAR.saturating_mul(n))
-        .saturating_add(cost_linear(bits, 0))
+    if bits <= 128 {
+        // Two limbs or fewer: the machine's own integer square root.
+        return cost_linear(bits, 0);
+    }
+    let steps = u64::from(usize::BITS.saturating_sub(bits.leading_zeros())).saturating_add(4);
+    steps.saturating_mul(cost_div(bits, bits / 2))
 }
 
 /// `a^n` by repeated squaring: the result has at most `n·bits(a)` bits
@@ -220,7 +316,7 @@ pub fn cost_sqrt(bits: usize) -> u64 {
 pub fn cost_pow(base_bits: usize, exponent: usize) -> u64 {
     let result = limbs(base_bits.saturating_mul(exponent));
     let steps = u64::from(usize::BITS.saturating_sub(exponent.leading_zeros())).saturating_add(1);
-    let products = result.saturating_mul(result).saturating_add(
+    let products = product_units(result, result).saturating_add(
         result
             .saturating_mul(limbs(base_bits))
             .saturating_mul(steps),

@@ -184,49 +184,78 @@ fn time_op(mut op: impl FnMut(&mut Work)) -> (f64, f64) {
     }
 }
 
-/// The calibration table: every charged primitive and exact operation at
-/// sizes from 1 to 2048 limbs (`calib`).
+/// The calibration grid: every charged primitive and exact operation over
+/// operand-size pairs from 64 to 65 536 bits (exact values to 16 384), as
+/// rows `op a_bits b_bits ns units ns/unit`, then for each operation the
+/// minimum, median and maximum of ns/unit (`calib`).
 fn calibrate() -> String {
     use calibra_math_engine::v1::real::int;
-    let mut out = String::from("op\tbits\tns\tunits\tns/unit\n");
+    let mut rows: Vec<(String, usize, usize, f64, f64)> = Vec::new();
     let mut rng = Rng(0x9E37_79B9_7F4A_7C15);
-    let mut row = |name: &str, bits: usize, (ns, units): (f64, f64)| {
-        out.push_str(&format!("{name}\t{bits}\t{ns:.0}\t{units:.0}\t{:.3}\n", ns / units));
-    };
-    for &bits in &[64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072] {
-        let a = rng.big(bits);
-        let b = rng.big(bits);
-        let small = rng.big(60);
-        let half = rng.big(bits / 2 + 1);
-        let product = a.mul(&b);
-        row("add", bits, time_op(|w| { let _ = std::hint::black_box(int::add(&a, &b, w)); }));
-        row("compare", bits, time_op(|w| { let _ = std::hint::black_box(int::compare(&a, &b, w)); }));
-        row("shl", bits, time_op(|w| { let _ = std::hint::black_box(int::shl(&a, 64, w)); }));
-        row("mul", bits, time_op(|w| { let _ = std::hint::black_box(int::mul(&a, &b, w)); }));
-        row("mul_small", bits, time_op(|w| { let _ = std::hint::black_box(int::mul(&a, &small, w)); }));
-        row("div_2n_n", bits, time_op(|w| { let _ = std::hint::black_box(int::div_rem(&product, &b, w)); }));
-        row("div_n_half", bits, time_op(|w| { let _ = std::hint::black_box(int::div_rem(&a, &half, w)); }));
-        row("div_n_1", bits, time_op(|w| { let _ = std::hint::black_box(int::div_rem(&a, &small, w)); }));
-        row("gcd", bits, time_op(|w| { let _ = std::hint::black_box(int::gcd(&a, &b, w)); }));
-        row("sqrt", bits, time_op(|w| { let _ = std::hint::black_box(int::sqrt_floor(&a, w)); }));
-        let n = bits * 3 / 10;
-        row("pow10", bits, time_op(|w| { let _ = std::hint::black_box(int::pow10(n, w)); }));
-        if bits <= 32768 {
-            let digits = a.to_decimal_string();
-            row("to_text", bits, time_op(|w| { let _ = std::hint::black_box(int::digits(&a, w)); }));
-            row("parse", bits, time_op(|w| { let _ = std::hint::black_box(int::parse_digits(&digits, w)); }));
+    let sizes = [64, 256, 1024, 4096, 16384, 65536];
+    for &a_bits in &sizes {
+        for &b_bits in &sizes {
+            let a = rng.big(a_bits);
+            let b = rng.big(b_bits);
+            let mut push = |name: &str, (ns, units): (f64, f64)| {
+                rows.push((name.to_owned(), a_bits, b_bits, ns, units));
+            };
+            push("add", time_op(|w| { let _ = std::hint::black_box(int::add(&a, &b, w)); }));
+            push("compare", time_op(|w| { let _ = std::hint::black_box(int::compare(&a, &b, w)); }));
+            push("mul", time_op(|w| { let _ = std::hint::black_box(int::mul(&a, &b, w)); }));
+            push("div", time_op(|w| { let _ = std::hint::black_box(int::div_rem(&a, &b, w)); }));
+            push("gcd", time_op(|w| { let _ = std::hint::black_box(int::gcd(&a, &b, w)); }));
+            if a_bits == b_bits {
+                push("sqrt", time_op(|w| { let _ = std::hint::black_box(int::sqrt_floor(&a, w)); }));
+                let digits = a.to_decimal_string();
+                push("to_text", time_op(|w| { let _ = std::hint::black_box(int::digits(&a, w)); }));
+                push("parse", time_op(|w| { let _ = std::hint::black_box(int::parse_digits(&digits, w)); }));
+                let n = a_bits * 3 / 10;
+                push("pow10", time_op(|w| { let _ = std::hint::black_box(int::pow10(n, w)); }));
+            }
+            if a_bits <= 16384 && b_bits <= 16384 {
+                let mut setup = Work::new(u64::MAX);
+                // x has parts of a_bits, y of b_bits; a common factor makes
+                // the reduction do work.
+                let shared = rng.big(64);
+                let x = Exact::ratio(rng.big(a_bits), rng.big(a_bits), &mut setup).unwrap();
+                let y = Exact::ratio(rng.big(b_bits), rng.big(b_bits), &mut setup).unwrap();
+                let (xn, yd) = (x.numerator().mul(&shared), y.denominator().mul(&shared));
+                let half_cap = |e: &Exact| e.bits() * 2 <= 16384;
+                if half_cap(&x) && half_cap(&y) {
+                    push("exact_add", time_op(|w| { let _ = std::hint::black_box(x.add(&y, w)); }));
+                }
+                push("exact_mul", time_op(|w| { let _ = std::hint::black_box(x.mul(&y, w)); }));
+                push("exact_div", time_op(|w| { let _ = std::hint::black_box(x.div(&y, w)); }));
+                push("exact_compare", time_op(|w| { let _ = std::hint::black_box(x.compare(&y, w)); }));
+                push("exact_reduce", time_op(|w| { let _ = std::hint::black_box(Exact::ratio(xn.clone(), yd.clone(), w)); }));
+                if a_bits == b_bits {
+                    push("rn34", time_op(|w| { let _ = std::hint::black_box(real::round_exact(&x, w)); }));
+                }
+            }
         }
-        if bits <= 16384 {
-            let mut setup = Work::new(u64::MAX);
-            let x = Exact::ratio(rng.big(bits / 2), rng.big(bits / 2), &mut setup).unwrap();
-            let y = Exact::ratio(rng.big(bits / 2), rng.big(bits / 2), &mut setup).unwrap();
-            row("exact_add", bits, time_op(|w| { let _ = std::hint::black_box(x.add(&y, w)); }));
-            row("exact_mul", bits, time_op(|w| { let _ = std::hint::black_box(x.mul(&y, w)); }));
-            row("exact_div", bits, time_op(|w| { let _ = std::hint::black_box(x.div(&y, w)); }));
-            row("exact_compare", bits, time_op(|w| { let _ = std::hint::black_box(x.compare(&y, w)); }));
-            row("exact_floor", bits, time_op(|w| { let _ = std::hint::black_box(x.floor(w)); }));
-            row("rn34", bits, time_op(|w| { let _ = std::hint::black_box(real::round_exact(&x, w)); }));
-        }
+    }
+    let mut out = String::from("op\ta_bits\tb_bits\tns\tunits\tns/unit\n");
+    for (name, a, b, ns, units) in &rows {
+        out.push_str(&format!("{name}\t{a}\t{b}\t{ns:.0}\t{units:.0}\t{:.3}\n", ns / units));
+    }
+    out.push_str("\nop\tmin\tmedian\tmax\tworst cell\n");
+    let mut names: Vec<&String> = rows.iter().map(|r| &r.0).collect();
+    names.dedup();
+    names.sort();
+    names.dedup();
+    for name in names {
+        let mut cells: Vec<(f64, usize, usize)> = rows
+            .iter()
+            .filter(|r| &r.0 == name)
+            .map(|r| (r.3 / r.4, r.1, r.2))
+            .collect();
+        cells.sort_by(|p, q| p.0.total_cmp(&q.0));
+        let (min, med, max) = (cells[0], cells[cells.len() / 2], cells[cells.len() - 1]);
+        out.push_str(&format!(
+            "{name}\t{:.3}\t{:.3}\t{:.3}\t{}x{}\n",
+            min.0, med.0, max.0, max.1, max.2
+        ));
     }
     out
 }

@@ -36,8 +36,8 @@ fn rn34_text_edges() {
         ("-0", "1", "0"),
         ("3", "10", "0.3"),
         ("-25", "2", "-12.5"),
-        ("10", "1", "1E+1"),
-        ("100", "1", "1E+2"),
+        ("10", "1", "10"),
+        ("100", "1", "100"),
         ("123", "1", "123"),
         ("1", "1000000", "0.000001"),
         ("1", "10000000", "1E-7"),
@@ -75,16 +75,16 @@ fn rn34_text_edges() {
             "10000",
             "1.234567890123456789012345678901234E+34",
         ),
-        // A carry that adds a digit: 9.99…9 (35 nines) → 1E+1.
+        // A carry that adds a digit: 9.99…9 (35 nines) → 10.
         (
             "99999999999999999999999999999999999",
             "10000000000000000000000000000000000",
-            "1E+1",
+            "10",
         ),
         (
             "-99999999999999999999999999999999995",
             "10000000000000000000000000000000000",
-            "-1E+1",
+            "-10",
         ),
         (
             "99999999999999999999999999999999994",
@@ -94,8 +94,18 @@ fn rn34_text_edges() {
         // The notation switch at an adjusted exponent of −6 and −7.
         ("1234", "1000000000", "0.000001234"),
         ("1234", "10000000000", "1.234E-7"),
-        ("1000000", "1", "1E+6"),
+        ("1000000", "1", "1000000"),
         ("1000001", "1", "1000001"),
+        // An integer of at most 34 digits is written in full; 35 are not.
+        ("12300", "1", "12300"),
+        ("-20", "1", "-20"),
+        (
+            "1000000000000000000000000000000000",
+            "1",
+            "1000000000000000000000000000000000",
+        ),
+        ("10000000000000000000000000000000000", "1", "1E+34"),
+        ("10000000000000000000000000000000000000000", "1", "1E+40"),
     ];
     for (n, d, expected) in cases {
         assert_eq!(text(&ratio(n, d)), *expected, "{n}/{d}");
@@ -115,7 +125,7 @@ fn rn34_at_the_size_cap() {
     .unwrap();
     assert_eq!(text(&small), "8.405257857780233765656694543304382E-4933");
     let too_big = Exact::integer(BigInt::one().shl(MAX_EXACT_BITS));
-    assert_eq!(too_big.unwrap_err().code(), "ERR_VALUE_SIZE");
+    assert_eq!(too_big.unwrap_err().code(), "ERR_RESULT_RANGE");
 }
 
 #[test]
@@ -169,7 +179,7 @@ fn grammars() {
         "Infinity", "1_000", "١",
     ] {
         let error = real::parse_decimal(bad, &limits, &mut w()).unwrap_err();
-        assert_eq!(error.code(), "ERR_NUMBER_SYNTAX", "{bad:?}");
+        assert_eq!(error.code(), "ERR_INVALID_NUMBER", "{bad:?}");
     }
     assert_eq!(json("007").unwrap_err(), RealError::NumberSyntax { at: 1 });
     assert_eq!(json("-01").unwrap_err(), RealError::NumberSyntax { at: 2 });
@@ -229,13 +239,13 @@ fn number_limits() {
         real::parse_decimal("1e5000", &wide, &mut w())
             .unwrap_err()
             .code(),
-        "ERR_VALUE_SIZE"
+        "ERR_RESULT_RANGE"
     );
     assert_eq!(
         real::parse_decimal("1e-5000", &wide, &mut w())
             .unwrap_err()
             .code(),
-        "ERR_VALUE_SIZE"
+        "ERR_RESULT_RANGE"
     );
     assert!(real::parse_decimal("1e4900", &wide, &mut w()).is_ok());
 }
@@ -294,7 +304,7 @@ fn exact_arithmetic() {
             .pow_integer(&n(16384), &mut work)
             .unwrap_err()
             .code(),
-        "ERR_VALUE_SIZE"
+        "ERR_RESULT_RANGE"
     );
     assert!(ratio("2", "1").pow_integer(&n(16383), &mut work).is_ok());
     assert_eq!(
@@ -302,7 +312,7 @@ fn exact_arithmetic() {
             .pow_integer(&BigInt::one().shl(100), &mut work)
             .unwrap_err()
             .code(),
-        "ERR_VALUE_SIZE"
+        "ERR_RESULT_RANGE"
     );
 }
 

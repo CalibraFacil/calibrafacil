@@ -8,7 +8,7 @@
 use super::distribution::{Distribution, InputSpec, JointSampler, Sampler};
 use super::error::{FailureKind, McError, TrialFailure};
 use super::philox::Stream;
-use super::program::{Fault, FormulaNode, Program};
+use super::program::{Fault, FormulaTree, Program};
 
 #[derive(Clone, Debug)]
 enum Source {
@@ -49,7 +49,10 @@ impl McModel {
     /// Compiles `formula` and prepares the inputs. The position of an entry
     /// of `inputs` is its stream index `j`; the symbols of all the entries,
     /// in order, are the variables of the formula.
-    pub fn new<N: FormulaNode>(formula: &N, inputs: &[InputSpec]) -> Result<McModel, McError> {
+    pub fn new<T: FormulaTree + ?Sized>(
+        formula: &T,
+        inputs: &[InputSpec],
+    ) -> Result<McModel, McError> {
         let mut symbols: Vec<String> = Vec::new();
         for input in inputs {
             for symbol in input.symbols() {

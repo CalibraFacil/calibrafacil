@@ -29,6 +29,7 @@ OPS = [
     "info",
     "formula.check",
     "formula.evaluate",
+    "formula.evaluateSteps",
     "model.evaluate",
     "uncertainty.typeA",
     "uncertainty.typeB",
@@ -38,7 +39,7 @@ OPS = [
     "statistics.normalQuantile",
     "statistics.welchSatterthwaite",
 ]
-OPTIONS_ALLOWED = {"formula.check": {"formulaLimits"}, "formula.evaluate": {"formulaLimits"}, "model.evaluate": {"formulaLimits", "secondOrder", "monteCarlo"}}
+OPTIONS_ALLOWED = {"formula.check": {"formulaLimits"}, "formula.evaluate": {"formulaLimits"}, "formula.evaluateSteps": {"formulaLimits"}, "model.evaluate": {"formulaLimits", "secondOrder", "monteCarlo"}}
 FORMULA_LIMITS = {"maxExpressionLength", "maxAstDepth", "maxAstNodes", "maxIdentifierLength", "maxNumberLiteralLength", "maxSignificantDigits", "maxExponentMagnitude"}
 
 
@@ -144,6 +145,11 @@ def read_bound(src, path, kind):
     hi_t, hi = decimal_value(lim["upper"], f"{path}.limits.upper")
     if hi < lo:
         fail("ERR_INVALID_LIMITS", f"{path}.limits.upper")
+    try:
+        rn34.check_size(hi - lo)
+        rn34.check_size((hi - lo) / 2)
+    except OracleError:
+        fail("ERR_RESULT_RANGE", f"{path}.limits")
     if kind == "custom":
         return {"halfWidth": exact_text((hi - lo) / 2)}
     return {"lower": lo_t, "upper": hi_t}
@@ -338,11 +344,23 @@ def check_options(op, options):
     if "formulaLimits" in options:
         fl = obj(options["formulaLimits"], "options.formulaLimits")
         fields(fl, FORMULA_LIMITS, "options.formulaLimits")
+        limits = {}
+        for name, v in fl.items():
+            p = f"options.formulaLimits.{name}"
+            text, q = decimal_value(v, p)
+            if q.denominator != 1:
+                fail("ERR_NOT_AN_INTEGER", p)
+            lo, hi = F.LIMIT_BOUNDS[name]
+            if not (lo <= q <= hi):
+                fail("ERR_OUT_OF_RANGE", p, min=str(lo), max=str(hi))
+            limits[name] = int(q)
+        options = dict(options, _limits=limits)
     return options
 
 
 def op_model(inp, options):
     case = read_model(inp)
+    case["_limits"] = options.get("_limits", {})
     r = model.evaluate_case(case)
     return wire_model_result(r, options.get("secondOrder", True))
 
@@ -359,7 +377,7 @@ def op_formula_evaluate(inp, options):
     for s, v in vals.items():
         symbol(s, f"input.values[{s!r}]")
         env[s] = decimal_value(v, f"input.values.{s}")[1]
-    ast = F.parse(inp["formula"])
+    ast = F.parse(inp["formula"], options.get("_limits"))
     used = F.variables(ast)
     for v in used:
         if v not in env:
@@ -368,6 +386,108 @@ def op_formula_evaluate(inp, options):
         if s not in used:
             fail("ERR_UNUSED_QUANTITY", f"input.values.{s}", symbol=s)
     return {"value": rn34.text(F.ev(ast, env))}
+
+
+SIDE = {}
+
+
+def op_formula_check(inp, options):
+    fields(inp, {"formula", "variables"}, "input")
+    required(inp, "formula", "input")
+    text_value(inp["formula"], "input.formula")
+    allowed = None
+    if "variables" in inp:
+        vs = inp["variables"]
+        if not isinstance(vs, list):
+            fail("ERR_WRONG_TYPE", "input.variables", expected="array")
+        if len(vs) > 256:
+            fail("ERR_COLLECTION_TOO_LARGE", "input.variables[256]", limit="256", scope="array")
+        allowed = set()
+        for i, v in enumerate(vs):
+            symbol(v, f"input.variables[{i}]")
+            if v in allowed:
+                fail("ERR_DUPLICATE_ITEM", f"input.variables[{i}]", item=v)
+            allowed.add(v)
+    ast = F.parse(inp["formula"], options.get("_limits"))
+    used = F.variables(ast)
+    if allowed is not None:
+        for v in used:
+            if v not in allowed:
+                fail("ERR_UNKNOWN_IDENTIFIER", "input.formula", identifier=v)
+    nodes, depth = F.tree_stats(ast)
+    return {
+        "variables": sorted(used, key=lambda s: s.encode("utf-16-be")),
+        "nodeCount": str(nodes),
+        "depth": str(depth),
+        "normalForm": F.normal_form(ast),
+        "tree": F.tree_json(ast),
+    }
+
+
+def step_error(e, index):
+    err = translate(e)
+    err["path"] = f"input.steps[{index}].formula"
+    return err
+
+
+def op_evaluate_steps(inp, options):
+    fields(inp, {"values", "steps"}, "input")
+    required(inp, "values", "input")
+    required(inp, "steps", "input")
+    seen = set()
+    env = {}
+    steps = []
+    for key in inp:
+        if key == "values":
+            vals = obj(inp["values"], "input.values")
+            if len(vals) > 1024:
+                fail("ERR_COLLECTION_TOO_LARGE", "input.values", limit="1024", scope="object")
+            for s, v in vals.items():
+                symbol(s, f"input.values[{s!r}]")
+                if s in seen:
+                    fail("ERR_DUPLICATE_ITEM", f"input.values.{s}", item=s)
+                seen.add(s)
+                env[s] = decimal_value(v, f"input.values.{s}")[1]
+        else:
+            raw = inp["steps"]
+            if not isinstance(raw, list):
+                fail("ERR_WRONG_TYPE", "input.steps", expected="array")
+            if len(raw) > 256:
+                fail("ERR_COLLECTION_TOO_LARGE", "input.steps[256]", limit="256", scope="array")
+            for i, st in enumerate(raw):
+                p = f"input.steps[{i}]"
+                fields(st, {"name", "formula"}, p)
+                required(st, "name", p)
+                required(st, "formula", p)
+                name = symbol(st["name"], f"{p}.name")
+                if name in seen:
+                    fail("ERR_DUPLICATE_ITEM", f"{p}.name", item=name)
+                seen.add(name)
+                text_value(st["formula"], f"{p}.formula")
+                steps.append((name, st["formula"]))
+            if not raw:
+                fail("ERR_TOO_FEW_ITEMS", "input.steps", min="1")
+    limits = options.get("_limits")
+    ctx = dict(env)
+    failed = set()
+    out = []
+    for i, (name, text) in enumerate(steps):
+        try:
+            ast = F.parse(text, limits)
+            names = F.variables(ast)
+            for v in names:
+                if v in failed:
+                    raise OracleError("ERR_DEPENDENCY_FAILED", None, step=v)
+            for v in names:
+                if v not in ctx:
+                    raise OracleError("ERR_MISSING_QUANTITY", "formula", symbol=v)
+            value = F.ev(ast, ctx)
+            ctx[name] = value
+            out.append({"name": name, "value": rn34.text(value)})
+        except OracleError as e:
+            failed.add(name)
+            out.append({"name": name, "error": step_error(e, i)})
+    return {"steps": out}
 
 
 def op_type_a(inp, options):
@@ -482,16 +602,16 @@ def op_welch(inp, options):
         if key in rho:
             fail("ERR_DUPLICATE_RELATIONSHIP", ip, first=min(a, c), second=max(a, c))
         rho[key] = (a, c, r)
-    active = [s for s in names if b[idx[s]] != 0]
+    active = sorted((s for s in names if b[idx[s]] != 0), key=model.utf16_key)
+    entries = {}
     pos = {s: i for i, s in enumerate(active)}
+    for a, c, r in rho.values():
+        if a in pos and c in pos:
+            entries[(pos[a], pos[c])] = r
     if len(active) > 1:
-        with mp.workdps(80):
-            R = mp.eye(len(active))
-            for a, c, r in rho.values():
-                if a in pos and c in pos:
-                    R[pos[a], pos[c]] = R[pos[c], pos[a]] = mpf(r.numerator) / r.denominator
-            if min(mp.eigsy(R, eigvals_only=True)) < -model.PSD_TOLERANCE:
-                fail("ERR_COVARIANCE_NOT_PSD", "input.correlations", symbol=names[0])
+        failing, _ = model.leading_failure(active, entries)
+        if failing is not None:
+            fail("ERR_COVARIANCE_NOT_PSD", "input.correlations", symbol=failing)
     V = [[Fraction(0)] * n for _ in range(n)]
     for i in range(n):
         V[i][i] = b[i] * b[i]
@@ -499,6 +619,10 @@ def op_welch(inp, options):
         V[idx[a]][idx[c]] = V[idx[c]][idx[a]] = r * b[idx[a]] * b[idx[c]]
     ones = [Fraction(1)] * n
     uc2 = sum(V[i][j] for i in range(n) for j in range(n))
+    if uc2 < 0:
+        for i in sorted(range(n), key=lambda k: model.utf16_key(names[k])):
+            if sum(V[i][j] for j in range(n)) < 0:
+                fail("ERR_COVARIANCE_NOT_PSD", "input.correlations", symbol=names[i])
     if uc2 == 0:
         nu_eff = None
     else:
@@ -508,8 +632,10 @@ def op_welch(inp, options):
 
 
 HANDLERS = {
+    "formula.check": op_formula_check,
     "model.evaluate": op_model,
     "formula.evaluate": op_formula_evaluate,
+    "formula.evaluateSteps": op_evaluate_steps,
     "uncertainty.typeA": op_type_a,
     "uncertainty.typeB": op_type_b,
     "statistics.coverageFactor": op_coverage_factor,
@@ -534,12 +660,8 @@ def translate(e):
     path = e.path
     params = dict(e.params)
     if e.code == "ERR_LIMIT":
-        if path == "formula":
-            code = "ERR_FORMULA_LIMIT"
-            path = "input.formula"
-        else:
-            code = "ERR_RESULT_RANGE"
-            params = {}
+        code = "ERR_FORMULA_LIMIT"
+        path = "input.formula"
     if path in (None, "formula"):
         path = "input.formula"
     if e.code == "ERR_MISSING_QUANTITY":
@@ -581,6 +703,7 @@ def handle_text(text):
         options = check_options(op, req.get("options")) if "options" in req else {}
         if "input" not in req:
             fail("ERR_MISSING_FIELD", "input", field="input")
+        SIDE.clear()
         return {"ok": True, "result": HANDLERS[op](req["input"], options)}
     except OracleError as e:
         return {"ok": False, "error": translate(e)}

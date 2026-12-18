@@ -23,7 +23,7 @@ CTX = decimal.Context(
 )
 
 LIMIT_BITS = 16384
-LIMIT_EXPONENT = 200000
+RANGE_DIGITS = 4800
 
 
 CACHED = []
@@ -84,8 +84,14 @@ def decimal_text_to_fraction(s):
 
 def check_size(q, where=None):
     if q.numerator.bit_length() > LIMIT_BITS or q.denominator.bit_length() > LIMIT_BITS:
-        raise OracleError("ERR_LIMIT", where, limit="2^16384")
+        raise OracleError("ERR_RESULT_RANGE", where)
     return q
+
+
+def check_decimal_range(d):
+    if d != 0 and not (-RANGE_DIGITS <= d.adjusted() <= RANGE_DIGITS):
+        raise OracleError("ERR_RESULT_RANGE", None)
+    return d
 
 
 def mpf_to_fraction(x):
@@ -128,7 +134,7 @@ def certified(fn, extra_bits=0, start=160):
             lo = dec_round(fb - tol)
             hi = dec_round(fb + tol)
             if lo == hi:
-                return Fraction(lo)
+                return Fraction(check_decimal_range(lo))
         p *= 2
     raise OracleError("ERR_ROUNDING_UNDECIDED", None)
 
@@ -196,8 +202,8 @@ def log1p_or_log(x):
 def f_exp(x):
     if x == 0:
         return Fraction(1)
-    if abs(x) > LIMIT_EXPONENT:
-        raise OracleError("ERR_LIMIT", None, function="exp", argument=text(x))
+    if abs(x) * Fraction(4343, 10000) > RANGE_DIGITS + 100:
+        raise OracleError("ERR_RESULT_RANGE", None)
     return certified(lambda: mp.exp(to_mpf(x)), size_bits(x))
 
 
@@ -323,9 +329,11 @@ def f_power(x, y):
         return check_size(int_power(root, y.numerator))
     if x == 1:
         return Fraction(1)
-    est = abs(y) * (abs(float(mpmath.log(to_mpf(x)))) + 1)
-    if est > LIMIT_EXPONENT:
-        raise OracleError("ERR_LIMIT", None, function="pow", argument=text(x), exponent=text(y))
+    with mp.workprec(256 + size_bits(x, y)):
+        exponent10 = to_mpf(y) * log1p_or_log(x) / mp.log(10)
+        outside = abs(exponent10) > RANGE_DIGITS + 2
+    if outside:
+        raise OracleError("ERR_RESULT_RANGE", None)
     return certified(lambda: mp.exp(to_mpf(y) * log1p_or_log(x)), size_bits(x, y))
 
 
@@ -343,16 +351,18 @@ def int_power(x, n):
         return Fraction(1)
     if x == -1:
         return Fraction(-1 if n % 2 else 1)
-    if n >= 0:
-        if x != 0 and n * max(x.numerator.bit_length(), x.denominator.bit_length()) > LIMIT_BITS * 2:
-            raise OracleError("ERR_LIMIT", None, function="pow")
-        return Fraction(x.numerator**n, x.denominator**n)
     if x == 0:
-        raise OracleError("ERR_DIVISION_BY_ZERO", None, function="pow")
-    m = -n
-    if m * max(x.numerator.bit_length(), x.denominator.bit_length()) > LIMIT_BITS * 2:
-        raise OracleError("ERR_LIMIT", None, function="pow")
-    return Fraction(x.denominator**m, x.numerator**m)
+        if n == 0:
+            return Fraction(1)
+        if n < 0:
+            raise OracleError("ERR_DIVISION_BY_ZERO", None, function="pow")
+        return Fraction(0)
+    m = abs(n)
+    num, den = (x.numerator, x.denominator) if n >= 0 else (x.denominator, x.numerator)
+    for part in (num, den):
+        if m * (abs(part).bit_length() - 1) + 1 > LIMIT_BITS:
+            raise OracleError("ERR_RESULT_RANGE", None)
+    return check_size(Fraction(num**m, den**m))
 
 
 class NeedMorePrecision(Exception):
@@ -369,8 +379,8 @@ def newton_quantile(tail, density, alpha, prec):
         hi = mpf(1)
         while tail(hi) > a:
             hi *= 2
-            if hi > mpf(2) ** 4000:
-                raise OracleError("ERR_LIMIT", None, function="coverageFactor", reason="quantile above 2^4000")
+            if hi > mpf(2) ** 16000:
+                raise OracleError("ERR_RESULT_RANGE", None)
         lo = mpf(0)
         for _ in range(70):
             mid = (lo + hi) / 2
@@ -506,6 +516,7 @@ def quantile_rn34(p, nu):
         c = Fraction(dec_round(mpf_to_fraction(root)))
         lo_k, hi_k = rounding_interval(c)
         if certify_bracket(tail, lo_k, hi_k, alpha, start=prec):
+            check_decimal_range(dec_round(c))
             return c
         prec *= 2
     raise OracleError("ERR_ROUNDING_UNDECIDED", None)
@@ -514,7 +525,9 @@ def quantile_rn34(p, nu):
 def f_student_t_inverse_2t(alpha, nu):
     if not (0 < alpha < 1):
         raise OracleError("ERR_DOMAIN", None, function="student_t_inverse_2t", argument=text(alpha))
-    n = max(1, int(nu))
+    n = int(nu)
+    if n < 1:
+        raise OracleError("ERR_DOMAIN", None, function="student_t_inverse_2t", argument=text(nu))
     return quantile_rn34(1 - alpha, Fraction(n))
 
 
@@ -533,6 +546,8 @@ def student_t_cdf(t, nu):
         return Fraction(1, 2)
     tail, density = (make_normal_functions() if nu is None else make_t_functions(nu)[:2])
     ta = abs(t)
+    if nu is None and t < 0 and ta * ta * Fraction(2171, 10000) > RANGE_DIGITS + 100:
+        raise OracleError("ERR_RESULT_RANGE", None)
 
     def value():
         k = to_mpf(ta)
@@ -542,8 +557,8 @@ def student_t_cdf(t, nu):
         return 1 - g / 2
 
     extra = 0
-    if ta * ta > 1:
-        extra = int(float(ta * ta) * 0.75) + 64 if ta < 10**6 else 10**6
+    if nu is not None and nu >= HYP_THRESHOLD:
+        extra = int(0.75 * min(float(ta * ta), float(nu) / 2)) + 64
     return certified(value, extra + size_bits(t))
 
 

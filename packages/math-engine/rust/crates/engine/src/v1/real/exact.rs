@@ -29,7 +29,7 @@ use std::cmp::Ordering;
 use crate::numeric::bigint::BigInt;
 
 use super::error::{Function, RealError};
-use super::work::{Work, cost_div, cost_gcd, cost_linear, cost_mul, cost_pow};
+use super::work::{Work, cost_div, cost_div_at_most, cost_gcd, cost_linear, cost_mul, cost_pow};
 
 /// A numerator or denominator has at most this many bits: it is below
 /// `2^16384`.
@@ -42,11 +42,15 @@ pub struct Exact {
     den: BigInt,
 }
 
-/// The bound of a division by a divisor of unknown size: Knuth's division of
-/// an n-limb dividend costs most, `(n/2 + 1) · n/2` rows, for a divisor of
-/// half its size.
-fn cost_div_any(bits: usize) -> u64 {
-    cost_div(bits, bits / 2)
+/// The bound of reducing a fraction of parts of `n` and `d` bits: their
+/// gcd, then each part divided by it. The gcd has at most `min(n, d)` bits,
+/// so each division is bounded by [`cost_div_at_most`] with that divisor
+/// size: a reduction of a huge part by a tiny one is linear in the huge one.
+fn cost_reduce(n: usize, d: usize) -> u64 {
+    let g = n.min(d);
+    cost_gcd(n, d)
+        .saturating_add(cost_div_at_most(n, g))
+        .saturating_add(cost_div_at_most(d, g))
 }
 
 fn check_size(num: &BigInt, den: &BigInt) -> Result<(), RealError> {
@@ -125,11 +129,7 @@ impl Exact {
             });
         }
         let (n, d) = (num.bit_length(), den.bit_length());
-        work.charge(
-            cost_gcd(n, d)
-                .saturating_add(cost_div_any(n))
-                .saturating_add(cost_div_any(d)),
-        )?;
+        work.charge(cost_reduce(n, d))?;
         let (num, den) = reduce(num, den)?;
         check_size(&num, &den)?;
         Ok(Exact { num, den })
@@ -228,9 +228,7 @@ impl Exact {
             .saturating_add(cost_mul(c, b))
             .saturating_add(cost_mul(b, d))
             .saturating_add(cost_linear(num_bits, den_bits))
-            .saturating_add(cost_gcd(num_bits, den_bits))
-            .saturating_add(cost_div_any(num_bits))
-            .saturating_add(cost_div_any(den_bits))
+            .saturating_add(cost_reduce(num_bits, den_bits))
     }
 
     fn add_or_sub(
@@ -280,12 +278,8 @@ impl Exact {
             d.bit_length(),
         );
         work.charge(
-            cost_gcd(ab, db)
-                .saturating_add(cost_gcd(cb, bb))
-                .saturating_add(cost_div_any(ab))
-                .saturating_add(cost_div_any(bb))
-                .saturating_add(cost_div_any(cb))
-                .saturating_add(cost_div_any(db))
+            cost_reduce(ab, db)
+                .saturating_add(cost_reduce(cb, bb))
                 .saturating_add(cost_mul(ab, cb))
                 .saturating_add(cost_mul(bb, db)),
         )?;

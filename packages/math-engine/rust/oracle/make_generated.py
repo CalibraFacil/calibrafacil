@@ -397,7 +397,9 @@ def edge_cases():
     add("explicit-sensitivity-unused-quantity", formula="x", quantities={"x": q("1", "0.1"), "y": q("2", "5", sensitivity="0.5")})
     add("unused-quantity", formula="x", quantities={"x": q("1", "0.1"), "y": q("2", "5")})
     add("student-t-constant", formula="x*student_t_inverse_2t(0.05, 10)", quantities={"x": q("2", "0.1")})
-    add("student-t-truncated-nu", formula="student_t_inverse_2t(0.05, 10.9)+student_t_inverse_2t(0.05, 0.3)+x", quantities={"x": q("2", "0.1")})
+    add("student-t-truncated-nu", formula="student_t_inverse_2t(0.05, 10.9)+student_t_inverse_2t(0.05, 1.9)+x", quantities={"x": q("2", "0.1")})
+    add("student-t-nu-below-one", formula="student_t_inverse_2t(0.05, 0.9)+x", quantities={"x": q("2", "0.1")})
+    add("student-t-alpha-zero", formula="student_t_inverse_2t(0, 5)+x", quantities={"x": q("2", "0.1")})
     add("student-t-dependent", formula="student_t_inverse_2t(x, 10)", quantities={"x": q("0.05", "0.001", sensitivity="-30")})
     add("pi-use", formula="pi()*x^2", quantities={"x": q("2", "0.01")})
     add("pi-as-quantity", formula="pi*x", quantities={"pi": q("3", "0.01"), "x": q("2", "0.01")})
@@ -420,6 +422,17 @@ def edge_cases():
     add("literal-trailing-point", formula="1.+x", quantities={"x": q("1", "0.1")})
     add("literal-too-many-exponent", formula="1e13+x", quantities={"x": q("1", "0.1")})
     add("literal-long-integer-accepted", formula="10000000000000+x", quantities={"x": q("1", "0.1")})
+    add("size-limit-integer-power", formula="x^6000+0*y", quantities={"x": q("10", "0.1"), "y": q("1", "0.1")})
+    add("size-limit-exp-range", formula="exp(x)", quantities={"x": q("13218", "0.1")})
+    add("size-limit-exp-inside", formula="exp(x)", quantities={"x": q("11000", "0.001")})
+    add("derivative-sqrt-at-zero", formula="sqrt(x)", quantities={"x": q("0", "0.1")})
+    add("derivative-asin-at-one", formula="asin(x)", quantities={"x": q("1", "0.1")})
+    add("derivative-power-two-quantities", formula="x^y", quantities={"x": q("-2", "0.1"), "y": q("3", "0.1")})
+    add("derivative-integer-power-quantity-exponent-only", formula="x^y", quantities={"x": q("-2", "0.1"), "y": q("3", "0")})
+    add("quotient-derivative", formula="x/y", quantities={"x": q("3", "0.1"), "y": q("7", "0.2")})
+    add("second-order-kurtosis-sources", formula="a^4+b^4+c^4+d^4+e^4", quantities={"a": q("1", "0.1"), "b": {"estimate": "1", "source": {"kind": "rectangular", "halfWidth": "0.1"}}, "c": {"estimate": "1", "source": {"kind": "triangular", "halfWidth": "0.1"}}, "d": {"estimate": "1", "source": {"kind": "uShaped", "halfWidth": "0.1"}}, "e": q("1", "0.1", degreesOfFreedom="10")})
+    add("second-order-custom-and-low-nu", formula="a^4+b^4", quantities={"a": {"estimate": "1", "source": {"kind": "custom", "halfWidth": "0.1", "divisor": "2"}}, "b": q("1", "0.1", degreesOfFreedom="4")})
+    add("second-order-nonsmooth-constants", formula="x^3+abs(y)*z", quantities={"x": q("2", "0.1"), "y": q("-1", "0.1", sensitivity="-1"), "z": q("2", "0.1")})
     add("literal-point-then-exponent", formula="1.e5+x", quantities={"x": q("1", "0.1")})
     add("typea-infinite-dof", formula="x", quantities={"x": {"source": {"kind": "typeA", "observations": ["1.1", "0.9", "1.2", "1.0"]}, "degreesOfFreedom": "Infinity"}})
     add("typea-default-dof", formula="x", quantities={"x": {"source": {"kind": "typeA", "observations": ["1.1", "0.9", "1.2", "1.0"]}}})
@@ -443,6 +456,8 @@ RAW_EDGE_LINES = [
     ("edge-raw-asin-domain", '{"op":"formula.evaluate","input":{"formula":"asin(2)","values":{}}}'),
     ("edge-raw-student-t-domain", '{"op":"formula.evaluate","input":{"formula":"student_t_inverse_2t(1, 5)","values":{}}}'),
     ("edge-raw-exponent-beyond", '{"op":"formula.evaluate","input":{"formula":"x","values":{"x":"1e5000"}}}'),
+    ("edge-raw-limits-half-width-too-large", '{"op":"uncertainty.typeB","input":{"kind":"rectangular","limits":{"lower":"-1e4900","upper":"1e-4900"}}}'),
+    ("edge-raw-variance-too-large", '{"op":"uncertainty.typeB","input":{"kind":"standard","standardUncertainty":"1e4900"}}'),
     ("edge-raw-negative-uncertainty", '{"op":"uncertainty.typeB","input":{"kind":"standard","standardUncertainty":"-1"}}'),
     ("edge-raw-halfwidth-and-limits", '{"op":"uncertainty.typeB","input":{"kind":"rectangular","halfWidth":"1","limits":{"lower":"0","upper":"1"}}}'),
     ("edge-raw-limits-reversed", '{"op":"uncertainty.typeB","input":{"kind":"rectangular","limits":{"lower":"2","upper":"1"}}}'),

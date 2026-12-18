@@ -221,6 +221,22 @@ impl BigInt {
         ))
     }
 
+    /// `[a / d, |a % d|]` for a machine word `d`: the quotient truncated
+    /// toward zero, as [`BigInt::div_rem`] gives it, and the magnitude of the
+    /// remainder as a word. `None` when `d` is zero. One pass of 2-by-1
+    /// divisions, and no integer built for the divisor or the remainder.
+    #[must_use]
+    pub fn div_rem_u64(&self, divisor: u64) -> Option<(BigInt, u64)> {
+        let d = NonZero::new(divisor)?;
+        if let Some(a) = self.magnitude.to_wide() {
+            let wide = NonZero::new(Wide::from(d.get()))?;
+            let remainder = Limb::try_from(a % wide).ok()?;
+            return Some((BigInt::from_wide(self.negative, a / wide), remainder));
+        }
+        let (quotient, remainder) = natural::div_rem_limb(self.limbs(), d.get())?;
+        Some((BigInt::from_parts(self.negative, quotient), remainder))
+    }
+
     /// The greatest common divisor of the magnitudes, non-negative; zero only
     /// when both are zero.
     #[must_use]

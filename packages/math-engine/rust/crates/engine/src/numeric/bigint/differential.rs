@@ -324,6 +324,13 @@ pub(super) fn run_one(rng: &mut Rng, operation: u64, max_bits: usize) {
                 a.clone()
             };
             check_div_rem(&dividend, &b);
+            let word = match rng.below(5) {
+                0 => 1,
+                1 => u64::MAX,
+                2 => 1 << rng.below(64),
+                _ => rng.next() >> rng.below(64),
+            };
+            check_div_rem_u64(&dividend, word);
         }
         5 => {
             check_div_rem(&a, &b);
@@ -518,6 +525,26 @@ fn check_div_rem(a: &Triple, b: &Triple) {
             let (nq, nr) = (&a.num / &b.num, &a.num % &b.num);
             agree("div", &[a, b], &q, &dq, &nq);
             agree("rem", &[a, b], &r, &dr, &nr);
+        }
+    }
+}
+
+/// `div_rem_u64` against both oracles' division by the word: the quotient
+/// truncated toward zero, the remainder's magnitude.
+fn check_div_rem_u64(a: &Triple, d: u64) {
+    match a.ours.div_rem_u64(d) {
+        None => assert_eq!(d, 0, "div_rem_u64 refused a non-zero divisor"),
+        Some((q, r)) => {
+            let (dq, dr) = (&a.dashu).div_rem(&IBig::from(d));
+            let (nq, nr) = (&a.num / NumInt::from(d), &a.num % NumInt::from(d));
+            agree("div_rem_u64 quotient", &[a], &q, &dq, &nq);
+            agree_eq(
+                "div_rem_u64 remainder",
+                &[a],
+                Some(r),
+                u64::try_from(dr.unsigned_abs()).ok(),
+                u64::try_from(nr.magnitude().clone()).ok(),
+            );
         }
     }
 }
