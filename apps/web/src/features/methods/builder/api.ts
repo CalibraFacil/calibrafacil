@@ -1,12 +1,17 @@
 import { t } from '@lingui/core/macro'
 import { calibraApi } from '@/utils/api'
+import {
+  methodDiagnosticText,
+  readMethodDiagnostic,
+} from '@/features/methods/runtime/method-diagnostic-messages'
+import { measurementModelForSaving } from './measurement-model-forms'
 
 import type {
   MethodCompileResult,
   MethodDiagnostic,
   MethodDiagnosticSeverity,
   MethodDraft,
-  MethodNormalizedFormula,
+  MethodNormalForm,
   MethodPreviewResult,
 } from './types'
 
@@ -28,7 +33,7 @@ function optionalString(value: unknown) {
 
 function normalizeFormulaScope(
   value: unknown,
-): MethodNormalizedFormula['scope'] {
+): MethodNormalForm['scope'] {
   if (!value || typeof value !== 'object' || Array.isArray(value))
     return undefined
   const record = Object.fromEntries(Object.entries(value))
@@ -51,17 +56,23 @@ function normalizeDiagnostics(value: unknown): Array<MethodDiagnostic> {
       item && typeof item === 'object' && !Array.isArray(item)
         ? Object.fromEntries(Object.entries(item))
         : {}
+    const read = readMethodDiagnostic(item)
+    const explanation =
+      read && (read.engine || read.cause)
+        ? methodDiagnosticText(read, 'author')
+        : undefined
     return {
       code: optionalString(diagnostic.code),
       severity: normalizeDiagnosticSeverity(diagnostic.severity),
       message:
         optionalString(diagnostic.message) ?? t`Diagnóstico sem mensagem`,
       path: optionalString(diagnostic.path),
+      ...(explanation ? { explanation } : {}),
     }
   })
 }
 
-function normalizeFormulaList(value: unknown): Array<MethodNormalizedFormula> {
+function normalizeFormulaList(value: unknown): Array<MethodNormalForm> {
   if (Array.isArray(value)) {
     return value.map((formula) => {
       const item =
@@ -71,8 +82,8 @@ function normalizeFormulaList(value: unknown): Array<MethodNormalizedFormula> {
       return {
         outputKey: optionalString(item.outputKey) ?? '',
         expression: optionalString(item.expression) ?? '',
-        normalizedExpression:
-          optionalString(item.normalizedExpression) ??
+        normalForm:
+          optionalString(item.normalForm) ??
           optionalString(item.expression) ??
           '',
         scope: normalizeFormulaScope(item.scope),
@@ -84,22 +95,31 @@ function normalizeFormulaList(value: unknown): Array<MethodNormalizedFormula> {
     return Object.entries(value).map(([outputKey, expression]) => ({
       outputKey,
       expression: String(expression),
-      normalizedExpression: String(expression),
+      normalForm: String(expression),
     }))
   }
 
   return []
 }
 
+function draftForServer(draft: MethodDraft): MethodDraft {
+  return {
+    ...draft,
+    measurementModels: draft.measurementModels.map(measurementModelForSaving),
+  }
+}
+
 export async function compileMethodDraft(
   draft: MethodDraft,
 ): Promise<MethodCompileResult> {
-  const result = await calibraApi.methods.compileDraft({ body: { draft } })
+  const result = await calibraApi.methods.compileDraft({
+    body: { draft: draftForServer(draft) },
+  })
 
   return {
     diagnostics: normalizeDiagnostics(result.diagnostics),
     fingerprint: result.fingerprint ?? undefined,
-    normalizedFormulas: normalizeFormulaList(result.normalizedFormulas),
+    normalForms: normalizeFormulaList(result.normalForms),
     compiledMethod: result.compiledMethod,
   }
 }
@@ -108,7 +128,9 @@ export async function previewMethodDraft(params: {
   draft: MethodDraft
   sampleData: Record<string, unknown>
 }): Promise<MethodPreviewResult> {
-  const result = await calibraApi.methods.previewDraft({ body: params })
+  const result = await calibraApi.methods.previewDraft({
+    body: { ...params, draft: draftForServer(params.draft) },
+  })
 
   return {
     diagnostics: normalizeDiagnostics(result.diagnostics),

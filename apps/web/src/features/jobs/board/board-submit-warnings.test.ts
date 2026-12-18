@@ -19,25 +19,22 @@ describe('benchWorksheetWarnings (the bench alerts, as lines)', () => {
       envWarnings: ['Temperatura fora da faixa (18 – 22 °C)'],
       validationResults: [
         {
-          leftExpression: 'E',
-          operator: '<=',
-          rightExpression: 'EMA',
+          key: 'E',
+          expression: 'E <= EMA',
           message: 'Erro dentro do EMA',
           severity: 'error',
           passed: false,
         },
         {
-          leftExpression: 'U',
-          operator: '<=',
-          rightExpression: 'EMA/3',
+          key: 'U',
+          expression: 'U <= EMA/3',
           message: 'Incerteza até um terço do EMA',
           severity: 'warning',
           passed: true,
         },
         {
-          leftExpression: 'x',
-          operator: '<=',
-          rightExpression: 'y',
+          key: 'x',
+          expression: 'x <= y',
           message: 'Critério com erro',
           severity: 'error',
           error: 'variável ausente',
@@ -45,7 +42,7 @@ describe('benchWorksheetWarnings (the bench alerts, as lines)', () => {
       ],
       formulaResults: {
         mean: { error: 'divisão por zero' },
-        ok: { value: 1 },
+        ok: { value: '1' },
       },
       formulas: [{ outputKey: 'mean', label: 'Média' }],
     })
@@ -322,7 +319,7 @@ describe('formulaProgress', () => {
           { outputKey: 'd' },
         ],
         formulaResults: {
-          a: { value: 1 },
+          a: { value: '1' },
           b: { error: 'divisão por zero' },
           c: { error: 'aguardando', errorCode: AWAITING_INPUT_ERROR_CODE },
         },

@@ -3310,6 +3310,10 @@ msgid "Informe a frequência em meses"
 msgstr "Geben Sie die Häufigkeit in Monaten an"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Informe a probabilidade de abrangência ou o fator de abrangência, um dos dois"
+msgstr "Geben Sie die Überdeckungswahrscheinlichkeit oder den Erweiterungsfaktor an, eines von beiden"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Informe a quantidade"
 msgstr "Geben Sie die Menge an"
 
@@ -4239,6 +4243,10 @@ msgstr "Druck"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Prestação de contas"
 msgstr "Meldung an die Behörde"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Probabilidade de abrangência deve ser um decimal entre 0 e 1"
+msgstr "Die Überdeckungswahrscheinlichkeit muss eine Dezimalzahl zwischen 0 und 1 sein"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Produção"

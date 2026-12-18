@@ -3310,6 +3310,10 @@ msgid "Informe a frequência em meses"
 msgstr "Geef de frequentie in maanden op"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Informe a probabilidade de abrangência ou o fator de abrangência, um dos dois"
+msgstr "Geef de dekkingswaarschijnlijkheid of de dekkingsfactor op, een van beide"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Informe a quantidade"
 msgstr "Geef de hoeveelheid op"
 
@@ -4239,6 +4243,10 @@ msgstr "Druk"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Prestação de contas"
 msgstr "Melding aan de instantie"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Probabilidade de abrangência deve ser um decimal entre 0 e 1"
+msgstr "De dekkingswaarschijnlijkheid moet een decimaal getal tussen 0 en 1 zijn"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Produção"

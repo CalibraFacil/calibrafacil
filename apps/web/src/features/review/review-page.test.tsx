@@ -74,10 +74,6 @@ vi.mock('@tanstack/react-router', () => ({
   }),
 }))
 
-vi.mock('@/features/methods/runtime/math-runtime', () => ({
-  normalizeMethodValidations: (validations: unknown) =>
-    Array.isArray(validations) ? validations : [],
-}))
 
 vi.mock('@calibra-facil/ui/toast-facade', () => ({ toast: toastMocks }))
 

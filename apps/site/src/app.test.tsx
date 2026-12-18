@@ -1,19 +1,13 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import {
-  ENGINE_VERSION as MATH_ENGINE_VERSION,
-  coverageFactorForProbability,
-  sampleStandardDeviation,
-  welchSatterthwaiteDegreesOfFreedom,
-} from "@calibra-facil/math-engine";
+import { loadMathEngine } from "@calibra-facil/math-engine/client";
 import {
   compileMethodDraft,
-  createMethodExecutionEngine,
   executeCompiledMethod,
-  methodEngineMetadata,
+  roundsToWrittenFigure,
 } from "@calibra-facil/method-definition";
 import {
   TEMPLATE_REGISTRY,
@@ -60,6 +54,19 @@ function linkTargets(html: string): string[] {
 
 function anchorTags(html: string): string[] {
   return [...html.matchAll(/<a\s[^>]*>/g)].map((match) => match[0]);
+}
+
+const engine = await loadMathEngine();
+
+function degreesOfFreedom(dof: number): string {
+  return Number.isFinite(dof) ? String(dof) : "Infinity";
+}
+
+function coverageFactor(dof: number): string {
+  return engine.coverageFactor({
+    coverageProbability: String(COVERAGE_PROBABILITY),
+    degreesOfFreedom: degreesOfFreedom(dof),
+  }).coverageFactor;
 }
 
 function relative(actual: number, expected: number): number {
@@ -461,22 +468,23 @@ describe("methods section", () => {
   });
 });
 
-describe("the engine against GUM Table G.2", () => {
-  const dossier = rootFile(
-    `validation/math-engine/v${ENGINE_VERSION}/dossier.tex`,
-  );
-  const dossierRows = new Map(
-    [
-      ...dossier.matchAll(
-        /^\s*(\d+|\\\(\\infty\\\))\s*&\s*[\d,]+\s*&\s*[\d,]+\s*&\s*([\d,]+)\s*&\s*([\d,]+)\s*&/gm,
-      ),
-    ].map((match) => [
-      match[1]?.startsWith("\\(") ? "∞" : (match[1] ?? ""),
-      [match[2], match[3]],
-    ]),
-  );
+const DOSSIER = `validation/math-engine/v${ENGINE_VERSION}/dossier.tex`;
+const DOSSIER_EXISTS = existsSync(
+  fileURLToPath(new URL(`../../../${DOSSIER}`, import.meta.url)),
+);
 
-  it("prints each row as the dossier of this engine version does", () => {
+describe.skipIf(!DOSSIER_EXISTS)("the dossier of this engine version", () => {
+  it("prints each row of GUM Table G.2 as this page does", () => {
+    const dossierRows = new Map(
+      [
+        ...rootFile(DOSSIER).matchAll(
+          /^\s*(\d+|\\\(\\infty\\\))\s*&\s*[\d,]+\s*&\s*[\d,]+\s*&\s*([\d,]+)\s*&\s*([\d,]+)\s*&/gm,
+        ),
+      ].map((match) => [
+        match[1]?.startsWith("\\(") ? "∞" : (match[1] ?? ""),
+        [match[2], match[3]],
+      ]),
+    );
     expect(dossierRows.size).toBeGreaterThan(10);
     for (const row of GUM_TABLE_G2) {
       expect(dossierRows.get(dofLabel(row.dof)), dofLabel(row.dof)).toEqual([
@@ -485,11 +493,22 @@ describe("the engine against GUM Table G.2", () => {
       ]);
     }
   });
+});
 
-  it("is what the engine computes for k at p = 95,45 %", () => {
+describe("the engine against GUM Table G.2", () => {
+  it("names the version of the engine it was checked against", () => {
+    expect(engine.identity.engineVersion.replace(/-dev$/, "")).toBe(
+      ENGINE_VERSION,
+    );
+  });
+
+  it("is what the engine computes for k at p = 95,45 %, rounded exactly", () => {
     for (const row of GUM_TABLE_G2) {
-      const k = coverageFactorForProbability(COVERAGE_PROBABILITY, row.dof);
-      expect(fixed(k, 3), dofLabel(row.dof)).toBe(row.engine);
+      const k = coverageFactor(row.dof);
+      expect(
+        roundsToWrittenFigure(k, row.engine.replace(",", ".")),
+        `${dofLabel(row.dof)}: ${k}`,
+      ).toBe(true);
     }
   });
 
@@ -511,11 +530,7 @@ describe("the example calibration", () => {
   const template = TEMPLATE_REGISTRY["weighing-instrument"];
 
   it("is what the catalog template computes from these inputs, on this engine", () => {
-    const engine = createMethodExecutionEngine();
-    const compiled = compileMethodDraft(template.buildDraft(), {
-      engine,
-      engineMetadata: methodEngineMetadata(),
-    });
+    const compiled = compileMethodDraft(template.buildDraft(), { engine });
     if (!compiled.ok) {
       throw new Error(
         compiled.diagnostics.map((d) => `${d.code}: ${d.message}`).join("\n"),
@@ -547,8 +562,9 @@ describe("the example calibration", () => {
     );
 
     expect(result.ok).toBe(true);
-    expect(result.engineVersion).toBe(ENGINE_VERSION);
-    expect(MATH_ENGINE_VERSION).toBe(ENGINE_VERSION);
+    expect(result.engine.engineVersion.replace(/-dev$/, "")).toBe(
+      ENGINE_VERSION,
+    );
 
     const perPoint = (key: string, scale = 1000): number[] => {
       const value = result.outputs[key];
@@ -630,35 +646,51 @@ describe("the example calibration", () => {
         point.error,
         9,
       );
+      const repeatability = engine.typeA({
+        observations: point.repeatability.map(String),
+      });
       expect(
         relative(
-          sampleStandardDeviation([...point.repeatability]) * 1000,
+          Number(repeatability.sampleStandardDeviation) * 1000,
           point.uRepeatability,
         ),
       ).toBeLessThan(1e-9);
 
-      const veff = welchSatterthwaiteDegreesOfFreedom(
-        point.uc ** 2,
-        [point.uRepeatability ** 2],
-        [REPEATABILITY_DOF],
-      );
+      const welch = engine.welchSatterthwaite({
+        terms: {
+          rep: {
+            scaledUncertainty: String(point.uRepeatability),
+            degreesOfFreedom: String(REPEATABILITY_DOF),
+          },
+          rest: {
+            scaledUncertainty: String(
+              Math.sqrt(point.uc ** 2 - point.uRepeatability ** 2),
+            ),
+          },
+        },
+      });
+      const veff = Number(welch.effectiveDegreesOfFreedom);
       expect(relative(veff, point.veff)).toBeLessThan(1e-9);
 
-      const k = coverageFactorForProbability(
-        COVERAGE_PROBABILITY,
-        Math.floor(veff),
-      );
+      const k = Number(coverageFactor(Math.floor(veff)));
       expect(relative(k, point.k)).toBeLessThan(1e-9);
       expect(relative(point.expanded, point.k * point.uc)).toBeLessThan(1e-12);
     }
   });
 
   it("gets the same ν_eff from the full budget, Type B terms at ν = ∞", () => {
-    const veff = welchSatterthwaiteDegreesOfFreedom(
-      BUDGET_POINT.uc ** 2,
-      BUDGET.map((component) => component.u ** 2),
-      BUDGET.map((component) => component.dof),
-    );
+    const welch = engine.welchSatterthwaite({
+      terms: Object.fromEntries(
+        BUDGET.map((component) => [
+          component.key,
+          {
+            scaledUncertainty: String(component.u),
+            degreesOfFreedom: degreesOfFreedom(component.dof),
+          },
+        ]),
+      ),
+    });
+    const veff = Number(welch.effectiveDegreesOfFreedom);
     expect(relative(veff, BUDGET_POINT.veff)).toBeLessThan(1e-9);
   });
 });

@@ -219,7 +219,7 @@ export function MethodBuilder({
             message: t`Endpoint de compilação ainda não respondeu: ${reason}`,
           },
         ],
-        normalizedFormulas: [],
+        normalForms: [],
       })
     },
   })
@@ -355,9 +355,9 @@ export function MethodBuilder({
 
   function updateMeasurementModel(
     index: number,
-    patch: Partial<MethodDraftMeasurementModel>,
+    next: MethodDraftMeasurementModel,
   ) {
-    replaceDraft(updateDraftMeasurementModel(draft, index, patch))
+    replaceDraft(updateDraftMeasurementModel(draft, index, next))
   }
 
   function addValidation() {
@@ -705,7 +705,7 @@ export function MethodBuilder({
                   model={model}
                   inputs={draft.inputs}
                   formulas={draft.formulas}
-                  onChange={(patch) => updateMeasurementModel(index, patch)}
+                  onChange={(next) => updateMeasurementModel(index, next)}
                   onRemove={() =>
                     updateDraft({
                       measurementModels: draft.measurementModels.filter(

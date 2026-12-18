@@ -29,24 +29,29 @@ const queryMocks = vi.hoisted(() => ({
   useJobDetailData: vi.fn(),
 }))
 
-vi.mock('@/features/methods/runtime/math-runtime', () => ({
-  buildFormulaContext: (
-    _method: unknown,
-    source: { data?: Record<string, unknown> },
-  ) => source.data ?? {},
-  createMethodCalculationEngine: () => ({}),
-  effectiveVariableBindings: () => [],
-  evaluateFormulaRows: () => ({
-    success: false,
-    error: 'math engine is not used by the unsaved-guard tests',
+vi.mock('@/features/methods/runtime/method-engine', async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import('@/features/methods/runtime/method-engine')
+  >()),
+  useMethodEvaluator: () => ({
+    data: {
+      identity: {
+        engineVersion: '1.0.0',
+        contractVersion: '1.0',
+        moduleSha256: 'test',
+        verified: true,
+      },
+      readCompiledMethod: () => null,
+      execute: () => {
+        throw new Error('these tests run no compiled method')
+      },
+    },
+    isPending: false,
+    isError: false,
+    isFetching: false,
+    error: null,
+    refetch: async () => undefined,
   }),
-  evaluateFormulaScalar: () => ({
-    success: false,
-    error: 'math engine is not used by the unsaved-guard tests',
-  }),
-  evaluateStructuredValidation: () => ({ passed: true }),
-  normalizeMethodValidations: (validations: unknown) =>
-    Array.isArray(validations) ? validations : [],
 }))
 
 vi.mock('@tanstack/react-router', () => ({
@@ -158,7 +163,7 @@ function seedDraft(
   writeExecutionDraft({
     scope: draftOwner,
     values: {
-      formData: { load: 12.5 },
+      formData: { load: '12.5' },
       selectedStandardIds: [],
       environment: { temperature: null, humidity: null, pressure: null },
       calibrationLocation: { type: 'lab', addressText: 'Rua Laboratorio' },
@@ -355,7 +360,7 @@ describe('ExecuteJobPage unsaved-changes guard', () => {
       expect(blockerProceed).toHaveBeenCalledTimes(1)
       expect(blockerReset).not.toHaveBeenCalled()
       expect(readExecutionDraft(scope)?.values.formData).toEqual({
-        load: 12.75,
+        load: '12.75',
       })
     })
 
@@ -392,7 +397,7 @@ describe('ExecuteJobPage unsaved-changes guard', () => {
         vi.advanceTimersByTime(2)
       })
       expect(readExecutionDraft(scope)?.values.formData).toEqual({
-        load: 12.5,
+        load: '12.5',
       })
     })
 
@@ -413,7 +418,7 @@ describe('ExecuteJobPage unsaved-changes guard', () => {
         vi.advanceTimersByTime(200)
       })
       expect(readExecutionDraft(scope)?.values.formData).toEqual({
-        load: 11.5,
+        load: '11.5',
       })
     })
 
@@ -467,7 +472,7 @@ describe('ExecuteJobPage unsaved-changes guard', () => {
       })
 
       expect(wouldBlock()).toBe(true)
-      expect(readExecutionDraft(scope)?.values.formData).toEqual({ load: 14 })
+      expect(readExecutionDraft(scope)?.values.formData).toEqual({ load: '14' })
     })
 
     it('REQ-P07-3: the draft is cleared after a successful submit', async () => {
@@ -550,7 +555,7 @@ describe('ExecuteJobPage unsaved-changes guard', () => {
       writeExecutionDraft({
         scope,
         values: {
-          formData: { load: 12.5 },
+          formData: { load: '12.5' },
           selectedStandardIds: [],
           environment: { temperature: null, humidity: null, pressure: null },
           calibrationLocation: { type: 'lab', addressText: 'Rua Laboratorio' },

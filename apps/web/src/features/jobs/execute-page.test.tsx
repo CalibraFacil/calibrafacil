@@ -32,24 +32,29 @@ const toastMocks = vi.hoisted(() => ({
   success: vi.fn(),
 }))
 
-vi.mock('@/features/methods/runtime/math-runtime', () => ({
-  buildFormulaContext: (
-    _method: unknown,
-    source: { data?: Record<string, unknown> },
-  ) => source.data ?? {},
-  createMethodCalculationEngine: () => ({}),
-  effectiveVariableBindings: () => [],
-  evaluateFormulaRows: () => ({
-    success: false,
-    error: 'math engine is not used by execute page workflow tests',
+vi.mock('@/features/methods/runtime/method-engine', async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import('@/features/methods/runtime/method-engine')
+  >()),
+  useMethodEvaluator: () => ({
+    data: {
+      identity: {
+        engineVersion: '1.0.0',
+        contractVersion: '1.0',
+        moduleSha256: 'test',
+        verified: true,
+      },
+      readCompiledMethod: () => null,
+      execute: () => {
+        throw new Error('these tests run no compiled method')
+      },
+    },
+    isPending: false,
+    isError: false,
+    isFetching: false,
+    error: null,
+    refetch: async () => undefined,
   }),
-  evaluateFormulaScalar: () => ({
-    success: false,
-    error: 'math engine is not used by execute page workflow tests',
-  }),
-  evaluateStructuredValidation: () => ({ passed: true }),
-  normalizeMethodValidations: (validations: unknown) =>
-    Array.isArray(validations) ? validations : [],
 }))
 
 vi.mock('@tanstack/react-router', () => ({

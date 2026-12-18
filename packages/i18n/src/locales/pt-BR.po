@@ -3310,6 +3310,10 @@ msgid "Informe a frequência em meses"
 msgstr "Informe a frequência em meses"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Informe a probabilidade de abrangência ou o fator de abrangência, um dos dois"
+msgstr "Informe a probabilidade de abrangência ou o fator de abrangência, um dos dois"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Informe a quantidade"
 msgstr "Informe a quantidade"
 
@@ -4239,6 +4243,10 @@ msgstr "Pressão"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Prestação de contas"
 msgstr "Prestação de contas"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Probabilidade de abrangência deve ser um decimal entre 0 e 1"
+msgstr "Probabilidade de abrangência deve ser um decimal entre 0 e 1"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Produção"

@@ -221,7 +221,8 @@ export interface JobData {
     compiledMethod?: unknown
     methodFingerprint?: string | null
     engineVersion?: string | null
-    engineOptionsFingerprint?: string | null
+    engineContractVersion?: string | null
+    engineModuleSha256?: string | null
     normalizedMethodJson?: string | null
     publicationEvidence?: unknown
     dataFields: MethodInputField[]
@@ -242,10 +243,11 @@ export interface JobData {
 
 export interface OfficialCompiledExecution {
   methodFingerprint?: string
-  engineVersion?: string
-  engineOptionsFingerprint?: string
   inputFingerprint?: string
-  calculationFingerprint?: string
   resultFingerprint?: string
+  engineVersion?: string
+  contractVersion?: string
+  moduleSha256?: string
+  calls?: number
   diagnostics?: Array<unknown>
 }

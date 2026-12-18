@@ -12,27 +12,45 @@ import {
 } from '@calibra-facil/ui/select'
 import { Field } from '@calibra-facil/ui/field'
 
-import { GUM_TYPE_B_DISTRIBUTIONS } from '@calibra-facil/shared'
-
 import { firstNumericSource } from './draft-operations'
-import { pickOption } from './vocabulary'
+import {
+  BOUND_MODES,
+  COVERAGE_MODES,
+  RELATIONSHIP_KINDS,
+  TYPE_A_MODES,
+  UNCERTAINTY_KINDS,
+  boundModeLabel,
+  boundModeOf,
+  coverageModeLabel,
+  coverageOf,
+  newRelationship,
+  optionalValueFromText,
+  parseBoundMode,
+  parseCoverageMode,
+  parseRelationshipKind,
+  parseTypeAMode,
+  parseUncertaintyKind,
+  relationshipKindLabel,
+  switchCoverageMode,
+  typeAModeLabel,
+  uncertaintyForKind,
+  uncertaintyKindLabel,
+  withBoundMode,
+  withCoverage,
+  withTypeAMode,
+} from './measurement-model-forms'
 import type {
   MethodDraftFormula,
   MethodDraftInput,
   MethodDraftMeasurementModel,
   MethodDraftMeasurementModelQuantity,
   MethodDraftMeasurementModelSource,
+  MethodDraftRelationship,
+  MethodDraftUncertainty,
+  MethodDraftValue,
 } from './types'
 
 const measurementModelScopes = ['scalar', 'table_row'] as const
-
-const gumUncertaintyKinds = [
-  'type_a',
-  'type_b',
-  'direct_standard_uncertainty',
-] as const
-
-const gumDistributions = GUM_TYPE_B_DISTRIBUTIONS
 
 function parseMeasurementModelScope(
   value: string | null,
@@ -40,22 +58,8 @@ function parseMeasurementModelScope(
   return value === 'table_row' ? 'table_row' : 'scalar'
 }
 
-function parseGumUncertaintyKind(
-  value: string | null,
-): (typeof gumUncertaintyKinds)[number] {
-  switch (value) {
-    case 'type_a':
-    case 'type_b':
-      return value
-    default:
-      return 'direct_standard_uncertainty'
-  }
-}
-
-function parseGumDistribution(
-  value: string | null,
-): (typeof gumDistributions)[number] {
-  return pickOption(gumDistributions, value, 'normal')
+function valueText(value: MethodDraftValue | undefined): string {
+  return value === undefined ? '' : String(value)
 }
 
 export function MeasurementModelEditor({
@@ -68,7 +72,7 @@ export function MeasurementModelEditor({
   model: MethodDraftMeasurementModel
   inputs: Array<MethodDraftInput>
   formulas: Array<MethodDraftFormula>
-  onChange: (patch: Partial<MethodDraftMeasurementModel>) => void
+  onChange: (model: MethodDraftMeasurementModel) => void
   onRemove: () => void
 }) {
   const tableInputs = inputs.filter((input) => input.type === 'table')
@@ -77,90 +81,117 @@ export function MeasurementModelEditor({
     model.scope?.kind === 'table_row'
       ? model.scope.tableKey
       : (tableInputs[0]?.key ?? '')
+  const coverage = coverageOf(model)
+  const relationships = model.relationships ?? []
+
+  function update(patch: {
+    key?: string
+    label?: string
+    measurand?: string
+    expression?: string
+    scope?: MethodDraftMeasurementModel['scope']
+    quantities?: MethodDraftMeasurementModelQuantity[]
+    relationships?: MethodDraftRelationship[]
+  }) {
+    onChange({ ...model, ...patch })
+  }
 
   function updateQuantity(
     index: number,
-    patch: Partial<MethodDraftMeasurementModelQuantity>,
+    next: MethodDraftMeasurementModelQuantity,
   ) {
-    onChange({
+    update({
       quantities: model.quantities.map((quantity, itemIndex) =>
-        itemIndex === index ? { ...quantity, ...patch } : quantity,
+        itemIndex === index ? next : quantity,
       ),
     })
   }
 
   function addQuantity() {
     const nextIndex = model.quantities.length + 1
-    onChange({
+    update({
       quantities: [
         ...model.quantities,
         {
           symbol: `x${nextIndex}`,
           source: firstNumericSource(inputs, formulas, selectedTableKey),
-          uncertainty: {
-            kind: 'direct_standard_uncertainty',
-            standardUncertainty: 0,
-            degreesOfFreedom: 'Infinity',
-          },
+          uncertainty: { kind: 'standard', standardUncertainty: '0' },
         },
       ],
     })
   }
 
-  function updateCorrelation(
-    index: number,
-    patch: NonNullable<MethodDraftMeasurementModel['correlations']>[number],
-  ) {
-    const correlations = [...(model.correlations ?? [])]
-    correlations[index] = patch
-    onChange({ correlations })
-  }
-
-  function updateCovariance(
-    index: number,
-    patch: NonNullable<MethodDraftMeasurementModel['covariances']>[number],
-  ) {
-    const covariances = [...(model.covariances ?? [])]
-    covariances[index] = patch
-    onChange({ covariances })
+  function updateRelationship(index: number, next: MethodDraftRelationship) {
+    update({
+      relationships: relationships.map((relationship, itemIndex) =>
+        itemIndex === index ? next : relationship,
+      ),
+    })
   }
 
   function changeScope(kind: (typeof measurementModelScopes)[number]) {
     if (kind === 'table_row') {
-      onChange({ scope: { kind: 'table_row', tableKey: selectedTableKey } })
+      update({ scope: { kind: 'table_row', tableKey: selectedTableKey } })
       return
     }
-    onChange({ scope: { kind: 'scalar' } })
+    update({ scope: { kind: 'scalar' } })
   }
 
   return (
     <div className="space-y-3 rounded-md border p-3">
-      <div className="grid gap-3 md:grid-cols-[1fr_1fr_120px_auto]">
+      <div className="grid gap-3 md:grid-cols-[1fr_1fr_auto]">
         <Field label={t`Chave`}>
           <Input
             value={model.key}
-            onChange={(event) => onChange({ key: event.target.value })}
+            onChange={(event) => update({ key: event.target.value })}
           />
         </Field>
         <Field label={t`Rótulo`}>
           <Input
             value={model.label}
-            onChange={(event) => onChange({ label: event.target.value })}
-          />
-        </Field>
-        <Field label={t`Prob. de abrangência`}>
-          <Input
-            type="number"
-            step="0.0001"
-            value={model.coverageProbability ?? 0.9545}
-            onChange={(event) =>
-              onChange({ coverageProbability: Number(event.target.value) })
-            }
+            onChange={(event) => update({ label: event.target.value })}
           />
         </Field>
         <div className="flex items-end justify-end">
           <RemoveButton label={t`Remover modelo`} onClick={onRemove} />
         </div>
+      </div>
+      <div className="grid gap-3 md:grid-cols-[1fr_160px]">
+        <Field label={t`Abrangência`}>
+          <Select
+            value={coverage.mode}
+            onValueChange={(value) => {
+              const mode = parseCoverageMode(value)
+              if (mode) onChange(switchCoverageMode(model, mode))
+            }}
+          >
+            <SelectTrigger>
+              <span>{coverageModeLabel(coverage.mode)}</span>
+            </SelectTrigger>
+            <SelectContent>
+              {COVERAGE_MODES.map((mode) => (
+                <SelectItem key={mode} value={mode}>
+                  {coverageModeLabel(mode)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field
+          label={
+            coverage.mode === 'factor'
+              ? t`Fator de abrangência (k)`
+              : t`Probabilidade (p)`
+          }
+        >
+          <Input
+            inputMode="decimal"
+            value={valueText(coverage.value)}
+            onChange={(event) =>
+              onChange(withCoverage(model, coverage.mode, event.target.value))
+            }
+          />
+        </Field>
       </div>
       <div className="grid gap-3 md:grid-cols-3">
         <Field label={t`Escopo`}>
@@ -188,7 +219,7 @@ export function MeasurementModelEditor({
               value={selectedTableKey}
               onValueChange={(tableKey) => {
                 if (tableKey) {
-                  onChange({ scope: { kind: 'table_row', tableKey } })
+                  update({ scope: { kind: 'table_row', tableKey } })
                 }
               }}
             >
@@ -208,14 +239,14 @@ export function MeasurementModelEditor({
         <Field label={t`Mensurando`}>
           <Input
             value={model.measurand}
-            onChange={(event) => onChange({ measurand: event.target.value })}
+            onChange={(event) => update({ measurand: event.target.value })}
           />
         </Field>
       </div>
       <Field label={t`Expressão do modelo`}>
         <Input
           value={model.expression}
-          onChange={(event) => onChange({ expression: event.target.value })}
+          onChange={(event) => update({ expression: event.target.value })}
         />
       </Field>
       <div className="space-y-2">
@@ -238,9 +269,9 @@ export function MeasurementModelEditor({
             inputs={inputs}
             formulas={formulas}
             tableKey={selectedTableKey}
-            onChange={(patch) => updateQuantity(index, patch)}
+            onChange={(next) => updateQuantity(index, next)}
             onRemove={() =>
-              onChange({
+              update({
                 quantities: model.quantities.filter(
                   (_, itemIndex) => itemIndex !== index,
                 ),
@@ -251,16 +282,16 @@ export function MeasurementModelEditor({
       </div>
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label>{t`Correlações`}</Label>
+          <Label>{t`Correlações e covariâncias`}</Label>
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={() =>
-              onChange({
-                correlations: [
-                  ...(model.correlations ?? []),
-                  { symbols: ['x1', 'x2'], coefficient: 0 },
+              update({
+                relationships: [
+                  ...relationships,
+                  newRelationship(model.quantities),
                 ],
               })
             }
@@ -269,123 +300,77 @@ export function MeasurementModelEditor({
             {t`Adicionar`}
           </Button>
         </div>
-        {(model.correlations ?? []).map((correlation, index) => (
+        {relationships.map((relationship, index) => (
           <div
-            key={`correlation-${index}`}
-            className="grid gap-3 rounded-md border p-3 md:grid-cols-[1fr_1fr_140px_auto]"
+            key={`relationship-${index}`}
+            className="grid gap-3 rounded-md border p-3 md:grid-cols-[160px_1fr_1fr_140px_auto]"
           >
+            <Field label={t`Tipo`}>
+              <Select
+                value={relationship.kind}
+                onValueChange={(value) => {
+                  const kind = parseRelationshipKind(value)
+                  if (kind) updateRelationship(index, { ...relationship, kind })
+                }}
+              >
+                <SelectTrigger>
+                  <span>{relationshipKindLabel(relationship.kind)}</span>
+                </SelectTrigger>
+                <SelectContent>
+                  {RELATIONSHIP_KINDS.map((kind) => (
+                    <SelectItem key={kind} value={kind}>
+                      {relationshipKindLabel(kind)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
             <Field label={t`Símbolo A`}>
               <Input
-                value={correlation.symbols[0]}
+                value={relationship.between[0]}
                 onChange={(event) =>
-                  updateCorrelation(index, {
-                    ...correlation,
-                    symbols: [event.target.value, correlation.symbols[1]],
+                  updateRelationship(index, {
+                    ...relationship,
+                    between: [event.target.value, relationship.between[1]],
                   })
                 }
               />
             </Field>
             <Field label={t`Símbolo B`}>
               <Input
-                value={correlation.symbols[1]}
+                value={relationship.between[1]}
                 onChange={(event) =>
-                  updateCorrelation(index, {
-                    ...correlation,
-                    symbols: [correlation.symbols[0], event.target.value],
+                  updateRelationship(index, {
+                    ...relationship,
+                    between: [relationship.between[0], event.target.value],
                   })
                 }
               />
             </Field>
-            <Field label={t`Coeficiente`}>
+            <Field
+              label={
+                relationship.kind === 'covariance'
+                  ? t`Covariância`
+                  : t`Coeficiente`
+              }
+            >
               <Input
-                value={correlation.coefficient}
+                inputMode="decimal"
+                value={valueText(relationship.value)}
                 onChange={(event) =>
-                  updateCorrelation(index, {
-                    ...correlation,
-                    coefficient: event.target.value,
+                  updateRelationship(index, {
+                    ...relationship,
+                    value: event.target.value,
                   })
                 }
               />
             </Field>
             <div className="flex items-end justify-end">
               <RemoveButton
-                label={t`Remover correlação`}
+                label={t`Remover relação`}
                 onClick={() =>
-                  onChange({
-                    correlations: (model.correlations ?? []).filter(
-                      (_, itemIndex) => itemIndex !== index,
-                    ),
-                  })
-                }
-              />
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <Label>{t`Covariâncias`}</Label>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() =>
-              onChange({
-                covariances: [
-                  ...(model.covariances ?? []),
-                  { symbols: ['x1', 'x2'], covariance: 0 },
-                ],
-              })
-            }
-          >
-            <PlusIcon size={14} />
-            {t`Adicionar`}
-          </Button>
-        </div>
-        {(model.covariances ?? []).map((covariance, index) => (
-          <div
-            key={`covariance-${index}`}
-            className="grid gap-3 rounded-md border p-3 md:grid-cols-[1fr_1fr_140px_auto]"
-          >
-            <Field label={t`Símbolo A`}>
-              <Input
-                value={covariance.symbols[0]}
-                onChange={(event) =>
-                  updateCovariance(index, {
-                    ...covariance,
-                    symbols: [event.target.value, covariance.symbols[1]],
-                  })
-                }
-              />
-            </Field>
-            <Field label={t`Símbolo B`}>
-              <Input
-                value={covariance.symbols[1]}
-                onChange={(event) =>
-                  updateCovariance(index, {
-                    ...covariance,
-                    symbols: [covariance.symbols[0], event.target.value],
-                  })
-                }
-              />
-            </Field>
-            <Field label={t`Covariância`}>
-              <Input
-                value={covariance.covariance}
-                onChange={(event) =>
-                  updateCovariance(index, {
-                    ...covariance,
-                    covariance: event.target.value,
-                  })
-                }
-              />
-            </Field>
-            <div className="flex items-end justify-end">
-              <RemoveButton
-                label={t`Remover covariância`}
-                onClick={() =>
-                  onChange({
-                    covariances: (model.covariances ?? []).filter(
+                  update({
+                    relationships: relationships.filter(
                       (_, itemIndex) => itemIndex !== index,
                     ),
                   })
@@ -397,6 +382,254 @@ export function MeasurementModelEditor({
       </div>
     </div>
   )
+}
+
+function ValueField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string
+  value: MethodDraftValue | undefined
+  onChange: (value: string) => void
+}) {
+  return (
+    <Field label={label}>
+      <Input
+        inputMode="decimal"
+        value={valueText(value)}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </Field>
+  )
+}
+
+function UncertaintyFields({
+  uncertainty,
+  inputs,
+  formulas,
+  tableKey,
+  onChange,
+}: {
+  uncertainty: MethodDraftUncertainty
+  inputs: Array<MethodDraftInput>
+  formulas: Array<MethodDraftFormula>
+  tableKey: string
+  onChange: (uncertainty: MethodDraftUncertainty) => void
+}) {
+  const defaultSource = firstNumericSource(inputs, formulas, tableKey)
+  switch (uncertainty.kind) {
+    case 'standard':
+      return (
+        <div className="grid gap-3 md:grid-cols-3">
+          <ValueField
+            label={t`Incerteza-padrão`}
+            value={uncertainty.standardUncertainty}
+            onChange={(standardUncertainty) =>
+              onChange({ kind: 'standard', standardUncertainty })
+            }
+          />
+        </div>
+      )
+    case 'typeA': {
+      const observations = uncertainty.observations
+      return (
+        <div className="space-y-2">
+          <Field label={t`Observações`}>
+            <Select
+              value={observations.kind}
+              onValueChange={(value) => {
+                const mode = parseTypeAMode(value)
+                if (mode) {
+                  onChange(
+                    withTypeAMode(
+                      uncertainty,
+                      mode,
+                      defaultSource,
+                      inputs[0]?.key ?? '',
+                    ),
+                  )
+                }
+              }}
+            >
+              <SelectTrigger>
+                <span>{typeAModeLabel(observations.kind)}</span>
+              </SelectTrigger>
+              <SelectContent>
+                {TYPE_A_MODES.map((mode) => (
+                  <SelectItem key={mode} value={mode}>
+                    {typeAModeLabel(mode)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+          {observations.kind === 'series' ? (
+            <Field label={t`Campo repetido`}>
+              <Input
+                value={observations.inputKey}
+                onChange={(event) =>
+                  onChange({
+                    kind: 'typeA',
+                    observations: {
+                      kind: 'series',
+                      inputKey: event.target.value,
+                    },
+                  })
+                }
+              />
+            </Field>
+          ) : (
+            <>
+              <Label>{t`Fontes das observações`}</Label>
+              {observations.sources.map((source, index) => (
+                <QuantitySourceSelect
+                  key={index}
+                  source={source}
+                  inputs={inputs}
+                  formulas={formulas}
+                  tableKey={tableKey}
+                  onChange={(nextSource) =>
+                    onChange({
+                      kind: 'typeA',
+                      observations: {
+                        kind: 'values',
+                        sources: observations.sources.map(
+                          (item, itemIndex) =>
+                            itemIndex === index ? nextSource : item,
+                        ),
+                      },
+                    })
+                  }
+                />
+              ))}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  onChange({
+                    kind: 'typeA',
+                    observations: {
+                      kind: 'values',
+                      sources: [...observations.sources, defaultSource],
+                    },
+                  })
+                }
+              >
+                <PlusIcon size={14} />
+                {t`Observação`}
+              </Button>
+            </>
+          )}
+        </div>
+      )
+    }
+    case 'normal':
+      return (
+        <div className="grid gap-3 md:grid-cols-3">
+          <ValueField
+            label={t`Incerteza expandida`}
+            value={uncertainty.expandedUncertainty}
+            onChange={(expandedUncertainty) =>
+              onChange({ ...uncertainty, expandedUncertainty })
+            }
+          />
+          <ValueField
+            label={t`k do certificado`}
+            value={uncertainty.coverageFactor}
+            onChange={(coverageFactor) =>
+              onChange({ ...uncertainty, coverageFactor })
+            }
+          />
+        </div>
+      )
+    case 'rectangular':
+    case 'triangular':
+    case 'uShaped':
+    case 'custom': {
+      const mode = boundModeOf(uncertainty)
+      const setBound = (
+        bound:
+          | { halfWidth: MethodDraftValue }
+          | { limits: { lower: MethodDraftValue; upper: MethodDraftValue } },
+      ) =>
+        onChange(
+          uncertainty.kind === 'custom'
+            ? { kind: 'custom', divisor: uncertainty.divisor, ...bound }
+            : { kind: uncertainty.kind, ...bound },
+        )
+      return (
+        <div className="grid gap-3 md:grid-cols-4">
+          {uncertainty.kind === 'custom' ? (
+            <ValueField
+              label={t`Divisor`}
+              value={uncertainty.divisor}
+              onChange={(divisor) => onChange({ ...uncertainty, divisor })}
+            />
+          ) : null}
+          <Field label={t`Limites`}>
+            <Select
+              value={mode}
+              onValueChange={(value) => {
+                const next = parseBoundMode(value)
+                if (next) onChange(withBoundMode(uncertainty, next))
+              }}
+            >
+              <SelectTrigger>
+                <span>{boundModeLabel(mode)}</span>
+              </SelectTrigger>
+              <SelectContent>
+                {BOUND_MODES.map((item) => (
+                  <SelectItem key={item} value={item}>
+                    {boundModeLabel(item)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+          {uncertainty.limits !== undefined ? (
+            <>
+              <ValueField
+                label={t`Limite inferior`}
+                value={uncertainty.limits.lower}
+                onChange={(lower) =>
+                  setBound({
+                    limits: {
+                      lower,
+                      upper: uncertainty.limits?.upper ?? '',
+                    },
+                  })
+                }
+              />
+              <ValueField
+                label={t`Limite superior`}
+                value={uncertainty.limits.upper}
+                onChange={(upper) =>
+                  setBound({
+                    limits: {
+                      lower: uncertainty.limits?.lower ?? '',
+                      upper,
+                    },
+                  })
+                }
+              />
+            </>
+          ) : (
+            <ValueField
+              label={t`Semiamplitude`}
+              value={uncertainty.halfWidth}
+              onChange={(halfWidth) => setBound({ halfWidth })}
+            />
+          )}
+        </div>
+      )
+    }
+    default: {
+      const unhandled: never = uncertainty
+      return unhandled
+    }
+  }
 }
 
 function MeasurementQuantityEditor({
@@ -411,51 +644,22 @@ function MeasurementQuantityEditor({
   inputs: Array<MethodDraftInput>
   formulas: Array<MethodDraftFormula>
   tableKey: string
-  onChange: (patch: Partial<MethodDraftMeasurementModelQuantity>) => void
+  onChange: (quantity: MethodDraftMeasurementModelQuantity) => void
   onRemove: () => void
 }) {
   const uncertainty = quantity.uncertainty
-
-  function changeUncertainty(kind: (typeof gumUncertaintyKinds)[number]) {
-    if (kind === 'type_a') {
-      onChange({
-        uncertainty: {
-          kind: 'type_a',
-          observations: [
-            firstNumericSource(inputs, formulas, tableKey),
-            firstNumericSource(inputs, formulas, tableKey),
-          ],
-        },
-      })
-      return
-    }
-    if (kind === 'type_b') {
-      onChange({
-        uncertainty: {
-          kind: 'type_b',
-          distribution: 'rectangular',
-          halfWidth: 0,
-          degreesOfFreedom: 50,
-        },
-      })
-      return
-    }
-    onChange({
-      uncertainty: {
-        kind: 'direct_standard_uncertainty',
-        standardUncertainty: 0,
-        degreesOfFreedom: 'Infinity',
-      },
-    })
-  }
+  const { degreesOfFreedom: _dof, sensitivity: _sensitivity, ...required } =
+    quantity
 
   return (
     <div className="space-y-3 rounded-md border bg-muted/20 p-3">
-      <div className="grid gap-3 md:grid-cols-[120px_1fr_160px_auto]">
+      <div className="grid gap-3 md:grid-cols-[120px_1fr_200px_auto]">
         <Field label={t`Símbolo`}>
           <Input
             value={quantity.symbol}
-            onChange={(event) => onChange({ symbol: event.target.value })}
+            onChange={(event) =>
+              onChange({ ...quantity, symbol: event.target.value })
+            }
           />
         </Field>
         <Field label={t`Fonte`}>
@@ -464,23 +668,33 @@ function MeasurementQuantityEditor({
             inputs={inputs}
             formulas={formulas}
             tableKey={tableKey}
-            onChange={(source) => onChange({ source })}
+            onChange={(source) => onChange({ ...quantity, source })}
           />
         </Field>
         <Field label={t`Incerteza`}>
           <Select
             value={uncertainty.kind}
-            onValueChange={(value) =>
-              changeUncertainty(parseGumUncertaintyKind(value))
-            }
+            onValueChange={(value) => {
+              const kind = parseUncertaintyKind(value)
+              if (kind) {
+                onChange({
+                  ...quantity,
+                  uncertainty: uncertaintyForKind(
+                    kind,
+                    uncertainty,
+                    firstNumericSource(inputs, formulas, tableKey),
+                  ),
+                })
+              }
+            }}
           >
             <SelectTrigger>
-              <span>{uncertainty.kind}</span>
+              <span>{uncertaintyKindLabel(uncertainty.kind)}</span>
             </SelectTrigger>
             <SelectContent>
-              {gumUncertaintyKinds.map((kind) => (
+              {UNCERTAINTY_KINDS.map((kind) => (
                 <SelectItem key={kind} value={kind}>
-                  {kind}
+                  {uncertaintyKindLabel(kind)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -494,271 +708,65 @@ function MeasurementQuantityEditor({
         <Field label={t({ message: 'Unidade', context: 'unit of measure' })}>
           <Input
             value={quantity.unit ?? ''}
-            onChange={(event) => onChange({ unit: event.target.value })}
+            onChange={(event) =>
+              onChange({ ...quantity, unit: event.target.value })
+            }
           />
         </Field>
         <Field label={t`Sensibilidade`}>
           <Input
-            value={quantity.sensitivity ?? ''}
-            onChange={(event) => onChange({ sensitivity: event.target.value })}
+            inputMode="decimal"
+            value={valueText(quantity.sensitivity)}
+            onChange={(event) => {
+              const sensitivity = optionalValueFromText(event.target.value)
+              onChange(
+                sensitivity === undefined
+                  ? { ...required, ...dofOf(quantity) }
+                  : { ...quantity, sensitivity },
+              )
+            }}
           />
         </Field>
         <Field label={t`Graus de liberdade`}>
           <Input
-            value={quantity.degreesOfFreedom ?? ''}
-            onChange={(event) =>
-              onChange({
-                degreesOfFreedom: parseOptionalNumericOrInfinity(
-                  event.target.value,
-                ),
-              })
-            }
+            value={valueText(quantity.degreesOfFreedom)}
+            placeholder={t`vazio: infinitos`}
+            onChange={(event) => {
+              const degreesOfFreedom = optionalValueFromText(event.target.value)
+              onChange(
+                degreesOfFreedom === undefined
+                  ? { ...required, ...sensitivityOf(quantity) }
+                  : { ...quantity, degreesOfFreedom },
+              )
+            }}
           />
         </Field>
       </div>
-      {uncertainty.kind === 'type_a' && (
-        <div className="space-y-2">
-          <div className="grid gap-3 md:grid-cols-[1fr_160px]">
-            <Field label={t`Input repetido`}>
-              <Input
-                value={uncertainty.observationsInputKey ?? ''}
-                onChange={(event) =>
-                  onChange({
-                    uncertainty: {
-                      ...uncertainty,
-                      observationsInputKey: event.target.value || undefined,
-                    },
-                  })
-                }
-              />
-            </Field>
-            <Field label={t`GL mínimo`}>
-              <Input
-                type="number"
-                value={uncertainty.minDegreesOfFreedom ?? ''}
-                onChange={(event) =>
-                  onChange({
-                    uncertainty: {
-                      ...uncertainty,
-                      minDegreesOfFreedom:
-                        event.target.value === ''
-                          ? undefined
-                          : Number(event.target.value),
-                    },
-                  })
-                }
-              />
-            </Field>
-          </div>
-          <Label>{t`Observações Type A por fonte`}</Label>
-          {(uncertainty.observations ?? []).map((source, index) => (
-            <QuantitySourceSelect
-              key={index}
-              source={source}
-              inputs={inputs}
-              formulas={formulas}
-              tableKey={tableKey}
-              onChange={(nextSource) => {
-                const observations = [...(uncertainty.observations ?? [])]
-                observations[index] = nextSource
-                onChange({ uncertainty: { ...uncertainty, observations } })
-              }}
-            />
-          ))}
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() =>
-              onChange({
-                uncertainty: {
-                  ...uncertainty,
-                  observations: [
-                    ...(uncertainty.observations ?? []),
-                    firstNumericSource(inputs, formulas, tableKey),
-                  ],
-                },
-              })
-            }
-          >
-            <PlusIcon size={14} />
-            {t`Observação`}
-          </Button>
-        </div>
-      )}
-      {uncertainty.kind === 'type_b' && (
-        <div className="grid gap-3 md:grid-cols-4">
-          <Field label={t`Distribuição`}>
-            <Select
-              value={uncertainty.distribution}
-              onValueChange={(distribution) =>
-                onChange({
-                  uncertainty: {
-                    ...uncertainty,
-                    distribution: parseGumDistribution(distribution),
-                  },
-                })
-              }
-            >
-              <SelectTrigger>
-                <span>{uncertainty.distribution}</span>
-              </SelectTrigger>
-              <SelectContent>
-                {gumDistributions.map((distribution) => (
-                  <SelectItem key={distribution} value={distribution}>
-                    {distribution}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field label={t`Incerteza padrão`}>
-            <Input
-              value={uncertainty.standardUncertainty ?? ''}
-              onChange={(event) =>
-                onChange({
-                  uncertainty: {
-                    ...uncertainty,
-                    standardUncertainty: event.target.value,
-                  },
-                })
-              }
-            />
-          </Field>
-          <Field label={t`Semi-amplitude`}>
-            <Input
-              value={uncertainty.halfWidth ?? ''}
-              onChange={(event) =>
-                onChange({
-                  uncertainty: {
-                    ...uncertainty,
-                    halfWidth: event.target.value,
-                  },
-                })
-              }
-            />
-          </Field>
-          <Field label={t`Incerteza expandida`}>
-            <Input
-              value={uncertainty.expandedUncertainty ?? ''}
-              onChange={(event) =>
-                onChange({
-                  uncertainty: {
-                    ...uncertainty,
-                    expandedUncertainty: event.target.value,
-                  },
-                })
-              }
-            />
-          </Field>
-          <Field label={t`k do certificado`}>
-            <Input
-              value={uncertainty.coverageFactor ?? ''}
-              onChange={(event) =>
-                onChange({
-                  uncertainty: {
-                    ...uncertainty,
-                    coverageFactor: event.target.value,
-                  },
-                })
-              }
-            />
-          </Field>
-          <Field label={t`Divisor`}>
-            <Input
-              value={uncertainty.divisor ?? ''}
-              onChange={(event) =>
-                onChange({
-                  uncertainty: { ...uncertainty, divisor: event.target.value },
-                })
-              }
-            />
-          </Field>
-          <Field label={t`Limite inferior`}>
-            <Input
-              value={uncertainty.limits?.lower ?? ''}
-              onChange={(event) =>
-                onChange({
-                  uncertainty: {
-                    ...uncertainty,
-                    limits: {
-                      lower: event.target.value,
-                      upper: uncertainty.limits?.upper ?? '',
-                    },
-                  },
-                })
-              }
-            />
-          </Field>
-          <Field label={t`Limite superior`}>
-            <Input
-              value={uncertainty.limits?.upper ?? ''}
-              onChange={(event) =>
-                onChange({
-                  uncertainty: {
-                    ...uncertainty,
-                    limits: {
-                      lower: uncertainty.limits?.lower ?? '',
-                      upper: event.target.value,
-                    },
-                  },
-                })
-              }
-            />
-          </Field>
-          <Field label={t`Graus de liberdade`}>
-            <Input
-              type="number"
-              value={uncertainty.degreesOfFreedom ?? ''}
-              onChange={(event) =>
-                onChange({
-                  uncertainty: {
-                    ...uncertainty,
-                    degreesOfFreedom:
-                      event.target.value === ''
-                        ? undefined
-                        : Number(event.target.value),
-                  },
-                })
-              }
-            />
-          </Field>
-        </div>
-      )}
-      {uncertainty.kind === 'direct_standard_uncertainty' && (
-        <div className="grid gap-3 md:grid-cols-2">
-          <Field label={t`Incerteza padrão`}>
-            <Input
-              value={uncertainty.standardUncertainty}
-              onChange={(event) =>
-                onChange({
-                  uncertainty: {
-                    ...uncertainty,
-                    standardUncertainty: event.target.value,
-                  },
-                })
-              }
-            />
-          </Field>
-          <Field label={t`Graus de liberdade`}>
-            <Input
-              value={uncertainty.degreesOfFreedom ?? ''}
-              onChange={(event) =>
-                onChange({
-                  uncertainty: {
-                    ...uncertainty,
-                    degreesOfFreedom: parseOptionalNumericOrInfinity(
-                      event.target.value,
-                    ),
-                  },
-                })
-              }
-            />
-          </Field>
-        </div>
-      )}
+      <UncertaintyFields
+        uncertainty={uncertainty}
+        inputs={inputs}
+        formulas={formulas}
+        tableKey={tableKey}
+        onChange={(next) => onChange({ ...quantity, uncertainty: next })}
+      />
     </div>
   )
+}
+
+function dofOf(
+  quantity: MethodDraftMeasurementModelQuantity,
+): Pick<MethodDraftMeasurementModelQuantity, 'degreesOfFreedom'> {
+  return quantity.degreesOfFreedom === undefined
+    ? {}
+    : { degreesOfFreedom: quantity.degreesOfFreedom }
+}
+
+function sensitivityOf(
+  quantity: MethodDraftMeasurementModelQuantity,
+): Pick<MethodDraftMeasurementModelQuantity, 'sensitivity'> {
+  return quantity.sensitivity === undefined
+    ? {}
+    : { sensitivity: quantity.sensitivity }
 }
 
 function QuantitySourceSelect({
@@ -768,23 +776,24 @@ function QuantitySourceSelect({
   tableKey,
   onChange,
 }: {
-  source: MethodDraftMeasurementModelSource
+  source: MethodDraftMeasurementModelSource | undefined
   inputs: Array<MethodDraftInput>
   formulas: Array<MethodDraftFormula>
   tableKey: string
   onChange: (source: MethodDraftMeasurementModelSource) => void
 }) {
   const baseOptions = numericSourceOptions(inputs, formulas, tableKey)
-  const value = sourceToOptionValue(source)
-  const options = baseOptions.some((option) => option.value === value)
-    ? baseOptions
-    : [
-        {
-          value,
-          label: sourceLabel(source, inputs, formulas),
-        },
-        ...baseOptions,
-      ]
+  const value = source ? sourceToOptionValue(source) : ''
+  const options =
+    !source || baseOptions.some((option) => option.value === value)
+      ? baseOptions
+      : [
+          {
+            value,
+            label: sourceLabel(source, inputs, formulas),
+          },
+          ...baseOptions,
+        ]
   return (
     <Select
       value={value}
@@ -795,7 +804,11 @@ function QuantitySourceSelect({
       }}
     >
       <SelectTrigger>
-        <span>{sourceLabel(source, inputs, formulas)}</span>
+        <span>
+          {source
+            ? sourceLabel(source, inputs, formulas)
+            : t`Média das observações`}
+        </span>
       </SelectTrigger>
       <SelectContent>
         {options.map((option) => (
@@ -884,7 +897,7 @@ function optionValueToSource(
   if (kind === 'input' && first) return { kind: 'input', key: first }
   if (kind === 'constant') {
     const rawValue = value.slice('constant:'.length)
-    return { kind: 'constant', value: rawValue || 0 }
+    return { kind: 'constant', value: rawValue || '0' }
   }
   return firstNumericSource(inputs, formulas, tableKey)
 }
@@ -913,16 +926,6 @@ function sourceLabel(
   const input = inputs.find((item) => item.key === source.key)
   const field = input?.label || source.key
   return t`Campo: ${field}`
-}
-
-function parseOptionalNumericOrInfinity(
-  value: string,
-): number | 'Infinity' | undefined {
-  const trimmed = value.trim()
-  if (!trimmed) return undefined
-  if (trimmed === 'Infinity') return 'Infinity'
-  const numeric = Number(trimmed)
-  return Number.isFinite(numeric) ? numeric : undefined
 }
 
 function RemoveButton({

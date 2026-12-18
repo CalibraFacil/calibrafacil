@@ -2,8 +2,7 @@ import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { toRecordArray } from '@calibra-facil/shared/record'
 import { Input } from '@calibra-facil/ui/input'
-import { parseNumericValue } from '@calibra-facil/shared/units'
-import { DecimalInput } from '@/components/decimal-input'
+import { MeasurementNumberCell } from '@/features/methods/runtime/measurement-number-cell'
 import { Field, FieldLabel } from '@calibra-facil/ui/field'
 import {
   Select,
@@ -237,10 +236,14 @@ export function renderExecuteMethodField(
           {field.required && <RequiredMark />}
         </FieldLabel>
         <div className="flex">
-          <DecimalInput
-            value={parseNumericValue(value)}
-            onValueChange={(next) => updateField(field.key, next)}
-            className={field.unit ? 'rounded-r-none' : ''}
+          <MeasurementNumberCell
+            value={value}
+            onCommit={(next) => updateField(field.key, next)}
+            columnUnit={field.unit}
+            displayUnit={field.unit}
+            presentation="field"
+            aria-label={field.label}
+            className={field.unit ? 'h-9 w-full rounded-r-none' : 'h-9 w-full'}
           />
           {field.unit && (
             <span className="inline-flex items-center px-3 text-sm text-muted-foreground bg-muted border border-l-0 border-input rounded-r-md">

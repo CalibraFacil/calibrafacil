@@ -37,9 +37,9 @@ describe('REQ-DOM-INP-001 parsePastedReadings fills rows and columns', () => {
 
     const ok = expectOk(result)
     expect(ok.rows).toEqual([
-      { nominal: 10, leitura: 20 },
-      { nominal: 11, leitura: 21 },
-      { nominal: 12, leitura: 22 },
+      { nominal: '10', leitura: '20' },
+      { nominal: '11', leitura: '21' },
+      { nominal: '12', leitura: '22' },
     ])
     expect(ok.rowCount).toBe(3)
     expect(ok.columnCount).toBe(2)
@@ -53,8 +53,8 @@ describe('REQ-DOM-INP-001 parsePastedReadings fills rows and columns', () => {
 
     const ok = expectOk(result)
     expect(ok.rows).toEqual([
-      { nominal: 10.5, leitura: 20.25 },
-      { nominal: -3.75, leitura: 0.001 },
+      { nominal: '10.5', leitura: '20.25' },
+      { nominal: '-3.75', leitura: '0.001' },
     ])
   })
 
@@ -65,7 +65,7 @@ describe('REQ-DOM-INP-001 parsePastedReadings fills rows and columns', () => {
     })
 
     const ok = expectOk(result)
-    expect(ok.rows).toEqual([{ leitura: 1 }, { leitura: 2 }, { leitura: 3 }])
+    expect(ok.rows).toEqual([{ leitura: '1' }, { leitura: '2' }, { leitura: '3' }])
     expect(ok.columnCount).toBe(1)
   })
 
@@ -84,8 +84,8 @@ describe('REQ-DOM-INP-001 parsePastedReadings fills rows and columns', () => {
 
     const ok = expectOk(result)
     expect(ok.rows).toEqual([
-      { antes: 10, apos: 11 },
-      { antes: 20, apos: 21 },
+      { antes: '10', apos: '11' },
+      { antes: '20', apos: '21' },
     ])
     expect(ok.rows[0]).not.toHaveProperty('ponto')
   })
@@ -103,8 +103,8 @@ describe('REQ-DOM-INP-001 parsePastedReadings fills rows and columns', () => {
 
     const ok = expectOk(result)
     expect(ok.rows).toEqual([
-      { posicao: 'A', valor: 12.5 },
-      { posicao: 'B', valor: 13 },
+      { posicao: 'A', valor: '12.5' },
+      { posicao: 'B', valor: '13.0' },
     ])
   })
 
@@ -116,8 +116,8 @@ describe('REQ-DOM-INP-001 parsePastedReadings fills rows and columns', () => {
 
     const ok = expectOk(result)
     expect(ok.rows).toEqual([
-      { nominal: 10, leitura: 20 },
-      { nominal: 11, leitura: 21 },
+      { nominal: '10', leitura: '20' },
+      { nominal: '11', leitura: '21' },
     ])
   })
 
@@ -129,8 +129,8 @@ describe('REQ-DOM-INP-001 parsePastedReadings fills rows and columns', () => {
 
     const ok = expectOk(result)
     expect(ok.rows).toEqual([
-      { nominal: 10, leitura: null },
-      { nominal: null, leitura: 20 },
+      { nominal: '10', leitura: null },
+      { nominal: null, leitura: '20' },
     ])
   })
 
@@ -142,8 +142,8 @@ describe('REQ-DOM-INP-001 parsePastedReadings fills rows and columns', () => {
 
     const ok = expectOk(result)
     expect(ok.rows).toEqual([
-      { nominal: 10, leitura: 20 },
-      { nominal: 11, leitura: 21 },
+      { nominal: '10', leitura: '20' },
+      { nominal: '11', leitura: '21' },
     ])
   })
 })
@@ -251,16 +251,16 @@ describe('REQ-DOM-INP-002 applyPastedReadings preserves existing readings', () =
     const merged = applyPastedReadings({
       existingRows: existing,
       parsedRows: [
-        { antes: 10, apos: 20 },
-        { antes: 30, apos: 40 },
+        { antes: '10', apos: '20' },
+        { antes: '30', apos: '40' },
       ],
       startRowIndex: 0,
       columns,
     })
 
     expect(merged).toEqual([
-      { ponto: 'A', antes: 10, apos: 20 },
-      { ponto: 'B', antes: 30, apos: 40 },
+      { ponto: 'A', antes: '10', apos: '20' },
+      { ponto: 'B', antes: '30', apos: '40' },
     ])
   })
 
@@ -270,7 +270,7 @@ describe('REQ-DOM-INP-002 applyPastedReadings preserves existing readings', () =
 
     applyPastedReadings({
       existingRows: existing,
-      parsedRows: [{ nominal: 9, leitura: 9 }],
+      parsedRows: [{ nominal: '9', leitura: '9' }],
       startRowIndex: 0,
       columns: NUMBER_PAIR,
     })
@@ -282,18 +282,18 @@ describe('REQ-DOM-INP-002 applyPastedReadings preserves existing readings', () =
     const merged = applyPastedReadings({
       existingRows: [{ nominal: 1, leitura: 2 }],
       parsedRows: [
-        { nominal: 10, leitura: 20 },
-        { nominal: 11, leitura: 21 },
-        { nominal: 12, leitura: 22 },
+        { nominal: '10', leitura: '20' },
+        { nominal: '11', leitura: '21' },
+        { nominal: '12', leitura: '22' },
       ],
       startRowIndex: 0,
       columns: NUMBER_PAIR,
     })
 
     expect(merged).toEqual([
-      { nominal: 10, leitura: 20 },
-      { nominal: 11, leitura: 21 },
-      { nominal: 12, leitura: 22 },
+      { nominal: '10', leitura: '20' },
+      { nominal: '11', leitura: '21' },
+      { nominal: '12', leitura: '22' },
     ])
   })
 
@@ -305,15 +305,15 @@ describe('REQ-DOM-INP-002 applyPastedReadings preserves existing readings', () =
 
     const merged = applyPastedReadings({
       existingRows: [{ ponto: 'A', leitura: 1 }],
-      parsedRows: [{ leitura: 50 }, { leitura: 60 }],
+      parsedRows: [{ leitura: '50' }, { leitura: '60' }],
       startRowIndex: 1,
       columns,
     })
 
     expect(merged).toEqual([
       { ponto: 'A', leitura: 1 },
-      { ponto: '', leitura: 50 },
-      { ponto: '', leitura: 60 },
+      { ponto: '', leitura: '50' },
+      { ponto: '', leitura: '60' },
     ])
   })
 
@@ -321,16 +321,16 @@ describe('REQ-DOM-INP-002 applyPastedReadings preserves existing readings', () =
     const merged = applyPastedReadings({
       existingRows: [],
       parsedRows: [
-        { nominal: 10, leitura: 20 },
-        { nominal: 11, leitura: 21 },
+        { nominal: '10', leitura: '20' },
+        { nominal: '11', leitura: '21' },
       ],
       startRowIndex: 0,
       columns: NUMBER_PAIR,
     })
 
     expect(merged).toEqual([
-      { nominal: 10, leitura: 20 },
-      { nominal: 11, leitura: 21 },
+      { nominal: '10', leitura: '20' },
+      { nominal: '11', leitura: '21' },
     ])
   })
 })

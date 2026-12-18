@@ -242,9 +242,8 @@ describe('REQ-SPLIT-2 execute-page helpers moved out of the page', () => {
       overrides: Partial<ValidationResult>,
     ): ValidationResult {
       return {
-        leftExpression: 'a',
-        operator: '<=',
-        rightExpression: 'b',
+        key: 'a',
+        expression: 'a <= b',
         message: 'm',
         severity: 'warning',
         ...overrides,
@@ -259,7 +258,7 @@ describe('REQ-SPLIT-2 execute-page helpers moved out of the page', () => {
       expect(
         countExecutionIssues({
           formulaResults: {
-            ok: { value: 1 },
+            ok: { value: '1' },
             bad: { error: 'division by zero' },
             worse: { error: 'unknown variable' },
             waiting: { error: 'x', errorCode: 'AWAITING_INPUT' },

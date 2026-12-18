@@ -1,3 +1,5 @@
+import { formatDecimalInput } from '@calibra-facil/shared/number-input'
+import { DEFAULT_COVERAGE_PROBABILITY } from './measurement-model-forms'
 import { t } from '@lingui/core/macro'
 import type {
   MethodDraft,
@@ -136,13 +138,12 @@ export function addDraftMeasurementModel(draft: MethodDraft): MethodDraft {
               firstTable?.key,
             ),
             uncertainty: {
-              kind: 'direct_standard_uncertainty',
-              standardUncertainty: 0,
-              degreesOfFreedom: 'Infinity',
+              kind: 'standard',
+              standardUncertainty: '0',
             },
           },
         ],
-        coverageProbability: 0.9545,
+        coverageProbability: formatDecimalInput(DEFAULT_COVERAGE_PROBABILITY),
       },
     ],
   })
@@ -151,11 +152,11 @@ export function addDraftMeasurementModel(draft: MethodDraft): MethodDraft {
 export function updateDraftMeasurementModel(
   draft: MethodDraft,
   index: number,
-  patch: Partial<MethodDraftMeasurementModel>,
+  next: MethodDraftMeasurementModel,
 ): MethodDraft {
   return applyDraftPatch(draft, {
     measurementModels: draft.measurementModels.map((model, itemIndex) =>
-      itemIndex === index ? { ...model, ...patch } : model,
+      itemIndex === index ? next : model,
     ),
   })
 }

@@ -1,12 +1,8 @@
 import { t } from '@lingui/core/macro'
-import { readNumberInput } from '@calibra-facil/shared/number-input'
+import { readDecimalInput } from '@calibra-facil/shared/number-input'
 import type { MethodTableColumn } from './types'
 import { parseClipboardMatrix } from '@/lib/clipboard-table'
 import { numberRefusalMessage } from '@/lib/number-input'
-
-export function isNumericString(value: string) {
-  return /^-?\d*\.?\d+$/.test(value)
-}
 
 function isBulkPasteBlockedColumn(column: MethodTableColumn): boolean {
   return (
@@ -89,10 +85,12 @@ function readMatrix(
           row[column.key] = null
           continue
         }
-        const parsed = readNumberInput(trimmed)
+        const parsed = readDecimalInput(trimmed)
         if (!parsed.ok) {
           const columnLabel = column.label
-          const refusal = numberRefusalMessage(trimmed, parsed)
+          const refusal = numberRefusalMessage(trimmed, parsed, {
+            grouping: true,
+          })
           return {
             ok: false,
             error: refusal
@@ -100,7 +98,7 @@ function readMatrix(
               : t`Valor não numérico na coluna "${columnLabel}": "${trimmed}".`,
           }
         }
-        row[column.key] = parsed.value
+        row[column.key] = parsed.text
         continue
       }
 

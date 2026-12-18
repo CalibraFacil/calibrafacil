@@ -7,28 +7,37 @@ import { Badge } from '@calibra-facil/ui/badge'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { cn } from '@calibra-facil/ui/utils'
 import { ExecuteSection } from './execute-section'
+import type { CompiledMethodExecutionResult } from '@calibra-facil/method-definition'
+import type { MathEngineIdentity } from '@calibra-facil/math-engine/client'
 import type {
+  FormulaResult,
   MethodFormula,
   ValidationResult,
 } from '@/features/methods/runtime/types'
 import {
-  buildExecutionFormulaContext,
+  isModelDiagnostic,
+  modelDiagnosticText,
+} from '@/features/methods/runtime/engine-messages'
+import {
+  isAwaitingDiagnostic,
+  methodDiagnosticText,
+} from '@/features/methods/runtime/method-diagnostic-messages'
+import {
   getDisplayedFormulaResults,
   getOfficialCompiledExecution,
   isAwaitingInputResult,
   previewFormulaErrorMessage,
   type ExecutionResultsSource,
 } from '@/features/jobs/execution'
-import { formatContextValue } from '../execute-page-helpers'
 import type { useAssetUnitConversion } from '../use-asset-unit-conversion'
 
 const FINGERPRINT_LABELS = [
   [msg`Método`, 'methodFingerprint'],
   [msg`Entradas`, 'inputFingerprint'],
-  [msg`Cálculo`, 'calculationFingerprint'],
   [msg`Resultado`, 'resultFingerprint'],
   [msg`Versão do motor`, 'engineVersion'],
-  [msg`Opções do motor`, 'engineOptionsFingerprint'],
+  [msg`Contrato do motor`, 'contractVersion'],
+  [msg`Módulo do motor (SHA-256)`, 'moduleSha256'],
 ] as const
 
 export function ExecuteOfficialExecutionCard({
@@ -41,6 +50,7 @@ export function ExecuteOfficialExecutionCard({
   officialDiagnosticCount: number
 }) {
   const [open, setOpen] = useState(false)
+  const recordedCalls = officialExecution.calls
   return (
     <ExecuteSection
       open={open}
@@ -73,29 +83,32 @@ export function ExecuteOfficialExecutionCard({
           </span>
         </div>
       ))}
+      {recordedCalls !== undefined ? (
+        <p className="px-2 text-muted-foreground">
+          {plural(recordedCalls, {
+            0: 'Nenhuma chamada ao motor registrada.',
+            one: '# chamada ao motor registrada, recalculável a partir das impressões digitais.',
+            other:
+              '# chamadas ao motor registradas, recalculáveis a partir das impressões digitais.',
+          })}
+        </p>
+      ) : null}
     </ExecuteSection>
   )
 }
 
-function perPointValues(displayValue: string): string[] | null {
-  const trimmed = displayValue.trim()
-  if (!trimmed.startsWith('[') || !trimmed.endsWith(']')) return null
-  const values = trimmed
-    .slice(1, -1)
-    .split(';')
-    .map((value) => value.trim())
-    .filter(Boolean)
-  return values.length > 1 ? values : null
-}
-
 function FormulaResultValue({
-  displayValue,
+  result,
   unit,
 }: {
-  displayValue: string
+  result: FormulaResult
   unit: string | null | undefined
 }) {
-  const points = perPointValues(displayValue)
+  const points =
+    result.displayValues && result.displayValues.length > 1
+      ? result.displayValues
+      : null
+  const displayValue = result.displayValue ?? '-'
   if (!points) {
     return (
       <span className="block max-w-full overflow-hidden rounded-lg bg-background/80 px-2 py-1 font-mono text-sm leading-relaxed tabular-nums [overflow-wrap:anywhere]">
@@ -143,6 +156,8 @@ export function ExecuteResultsCard({
   resultsSource,
   displayedFormulaResults,
   displayUnitFor,
+  compiledMethodMissing = false,
+  calculating = false,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -150,6 +165,8 @@ export function ExecuteResultsCard({
   resultsSource: ExecutionResultsSource
   displayedFormulaResults: ReturnType<typeof getDisplayedFormulaResults>
   displayUnitFor: ReturnType<typeof useAssetUnitConversion>['displayUnitFor']
+  compiledMethodMissing?: boolean
+  calculating?: boolean
 }) {
   const awaitingCount = activeCalculationFormulas.filter((formula) => {
     const result = displayedFormulaResults[formula.outputKey]
@@ -173,12 +190,19 @@ export function ExecuteResultsCard({
         </>
       }
       description={
-        awaitingCount > 0
-          ? t`${awaitingCount} aguardando leituras; os valores aparecem conforme você preenche.`
-          : t`Calculados a partir das leituras e dos padrões selecionados.`
+        compiledMethodMissing
+          ? t`Este serviço não tem um método compilado: os resultados não podem ser calculados. Publique o método e reabra a execução.`
+          : awaitingCount > 0
+            ? t`${awaitingCount} aguardando leituras; os valores aparecem conforme você preenche.`
+            : t`Calculados a partir das leituras e dos padrões selecionados.`
       }
       contentClassName="max-h-[560px] gap-2 overflow-auto"
     >
+      {calculating ? (
+        <p role="status" className="sr-only">
+          <Trans>Recalculando…</Trans>
+        </p>
+      ) : null}
       {activeCalculationFormulas.map((formula) => {
         const result = displayedFormulaResults[formula.outputKey]
         const awaiting = result ? isAwaitingInputResult(result) : false
@@ -218,7 +242,7 @@ export function ExecuteResultsCard({
                 </p>
               ) : result?.value !== undefined ? (
                 <FormulaResultValue
-                  displayValue={String(result.displayValue)}
+                  result={result}
                   unit={displayUnitFor(formula.unit)}
                 />
               ) : (
@@ -258,14 +282,16 @@ export function ExecuteValidationsCard({
       }
       contentClassName="gap-2"
     >
-      {validationResults.map((result, idx) => (
+      {validationResults.map((result) => (
         <div
-          key={idx}
+          key={result.key}
           className={cn(
             'rounded-lg border px-3 py-2.5',
             STATUS_TONE[
-              result.error
-                ? 'warning'
+              result.error || result.awaiting
+                ? result.awaiting
+                  ? 'neutral'
+                  : 'warning'
                 : result.passed
                   ? 'ok'
                   : result.severity === 'error'
@@ -275,7 +301,9 @@ export function ExecuteValidationsCard({
           )}
         >
           <div className="flex items-center gap-2">
-            {result.error ? (
+            {result.awaiting ? (
+              <ClockIcon aria-hidden className="size-4 shrink-0" />
+            ) : result.error ? (
               <Badge variant="outline">
                 <Trans>Erro</Trans>
               </Badge>
@@ -295,70 +323,116 @@ export function ExecuteValidationsCard({
             )}
             <span className="text-pretty text-sm">{result.message}</span>
           </div>
+          {result.error ? (
+            <p className="mt-1 text-pretty text-muted-foreground text-xs">
+              {result.error}
+            </p>
+          ) : null}
         </div>
       ))}
     </ExecuteSection>
   )
 }
 
-export function ExecuteCalculationContextCard({
+type DetailLine = { key: string; text: string; tone: 'warning' | 'info' }
+
+function modelDiagnosticLines(
+  execution: CompiledMethodExecutionResult,
+): DetailLine[] {
+  return execution.measurementModelResults.flatMap((model) => {
+    const results = Array.isArray(model.result) ? model.result : [model.result]
+    return results.flatMap((result, row) =>
+      result.diagnostics.filter(isModelDiagnostic).map((diagnostic, index) => {
+        const modelKey = model.key
+        const point = row + 1
+        const where =
+          results.length > 1 ? t`${modelKey}, ponto ${point}` : modelKey
+        const text = modelDiagnosticText(diagnostic)
+        return {
+          key: `${model.key}:${row}:${index}`,
+          text: `${where}: ${text}`,
+          tone: diagnostic.severity === 'warning' ? 'warning' : 'info',
+        }
+      }),
+    )
+  })
+}
+
+function methodLines(execution: CompiledMethodExecutionResult): DetailLine[] {
+  return execution.diagnostics
+    .filter(
+      (diagnostic) =>
+        !isAwaitingDiagnostic(diagnostic) &&
+        !/^(formulas|acceptanceCriteria)\./.test(diagnostic.path ?? ''),
+    )
+    .map((diagnostic, index) => ({
+      key: `method:${index}`,
+      text: methodDiagnosticText(diagnostic, 'operator'),
+      tone: diagnostic.severity === 'error' ? 'warning' : 'info',
+    }))
+}
+
+export function ExecuteCalculationDetailsCard({
   open,
   onOpenChange,
-  context,
+  execution,
+  identity,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  context: ReturnType<typeof buildExecutionFormulaContext>
+  execution: CompiledMethodExecutionResult | null
+  identity: MathEngineIdentity
 }) {
+  const lines = execution
+    ? [...methodLines(execution), ...modelDiagnosticLines(execution)]
+    : []
+  const observationCount = lines.length
+  const version = identity.engineVersion
+  const contract = identity.contractVersion
+  const calls = execution?.calls.length ?? 0
   return (
     <ExecuteSection
       open={open}
       onOpenChange={onOpenChange}
-      title={t`Contexto de cálculo`}
+      title={t`Detalhes do cálculo`}
       status={
-        <span className="text-muted-foreground text-sm tabular-nums">
-          {plural(
-            { count: Object.keys(context).length },
-            {
-              0: '0 variáveis',
-              one: '# variável',
-              other: '# variáveis',
-            },
-          )}
-        </span>
+        lines.length > 0 ? (
+          <Badge variant="outline">
+            {plural(observationCount, {
+              0: '0 observações',
+              one: '# observação',
+              other: '# observações',
+            })}
+          </Badge>
+        ) : null
       }
-      description={t`Variáveis e valores que entram nos cálculos do método.`}
+      description={t`Motor ${version} (contrato ${contract}). Observações do motor sobre a propagação da incerteza e sobre os dados.`}
+      contentClassName="gap-2 text-xs"
     >
-      {Object.keys(context).length > 0 ? (
-        <div className="max-h-72 overflow-auto rounded-lg border">
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-3 border-b bg-muted/40 px-3 py-2 font-medium text-muted-foreground text-xs">
-            <span>
-              <Trans>Variável</Trans>
-            </span>
-            <span>{t({ message: 'Valor', context: 'measured value' })}</span>
-          </div>
-          <div className="divide-y">
-            {Object.entries(context).map(([key, value]) => (
-              <div
-                key={key}
-                className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-3 px-3 py-2 text-xs"
-              >
-                <span
-                  className="truncate font-mono text-muted-foreground"
-                  title={key}
-                >
-                  {key}
-                </span>
-                <span className="min-w-0 font-mono tabular-nums [overflow-wrap:anywhere]">
-                  {formatContextValue(value)}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
+      <p className="text-muted-foreground">
+        {plural(calls, {
+          0: 'Nenhuma chamada ao motor nesta prévia.',
+          one: '# chamada ao motor nesta prévia.',
+          other: '# chamadas ao motor nesta prévia.',
+        })}
+      </p>
+      {lines.length > 0 ? (
+        <ul className="grid gap-1.5">
+          {lines.map((line) => (
+            <li
+              key={line.key}
+              className={cn(
+                'rounded-md border px-2 py-1.5 text-pretty',
+                STATUS_TONE[line.tone].alert,
+              )}
+            >
+              {line.text}
+            </li>
+          ))}
+        </ul>
       ) : (
         <p className="text-sm text-muted-foreground">
-          <Trans>Nenhuma variável de contexto disponível ainda.</Trans>
+          <Trans>Nenhuma observação do motor.</Trans>
         </p>
       )}
     </ExecuteSection>

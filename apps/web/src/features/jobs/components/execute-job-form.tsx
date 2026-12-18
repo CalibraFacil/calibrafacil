@@ -21,7 +21,7 @@ import {
   SheetPopup,
   SheetTitle,
 } from '@calibra-facil/ui/sheet'
-import { createMethodCalculationEngine } from '@/features/methods/runtime/math-runtime'
+import type { MethodEvaluator } from '@/features/methods/runtime/method-engine'
 import { type SyncConflictReturnSearch } from '@/runtime/sync-conflict-return-search'
 import { SyncConflictReturnNotice } from '@/runtime/sync-conflict-return'
 import {
@@ -72,7 +72,7 @@ import {
   ExecuteOfficialExecutionCard,
   ExecuteResultsCard,
   ExecuteValidationsCard,
-  ExecuteCalculationContextCard,
+  ExecuteCalculationDetailsCard,
 } from './execute-results-panels'
 import {
   executionInitialValues,
@@ -129,7 +129,7 @@ export function ExecuteJobForm({
   job,
   standardsData,
   envLimits,
-  engine,
+  evaluator,
   jobId,
   conflictReturn,
   draftScope,
@@ -138,7 +138,7 @@ export function ExecuteJobForm({
   job: JobData
   standardsData: Array<ReferenceStandard>
   envLimits: EffectiveLimits | null
-  engine: ReturnType<typeof createMethodCalculationEngine>
+  evaluator: MethodEvaluator
   jobId: string
   conflictReturn: SyncConflictReturnSearch
   draftScope: ExecutionDraftOwner | null
@@ -303,7 +303,9 @@ export function ExecuteJobForm({
     parsedFormData,
     missingAssetSpecFields,
     selectedStandardsMissingCertificatePdf,
-    context,
+    compiledMethodMissing,
+    execution,
+    calculating,
     officialExecution,
     officialDiagnosticCount,
     resultsSource,
@@ -316,7 +318,7 @@ export function ExecuteJobForm({
     standardCertifiedValueOptions,
   } = useExecutionCalculation({
     job,
-    engine,
+    evaluator,
     standardsData,
     formData,
     selectedStandardIds,
@@ -1004,6 +1006,8 @@ export function ExecuteJobForm({
                 resultsSource={resultsSource}
                 displayedFormulaResults={displayedFormulaResults}
                 displayUnitFor={displayUnitFor}
+                compiledMethodMissing={compiledMethodMissing}
+                calculating={calculating}
               />
               <ExecuteValidationsCard
                 open={sectionsOpen.validations}
@@ -1016,10 +1020,11 @@ export function ExecuteJobForm({
                   officialDiagnosticCount={officialDiagnosticCount}
                 />
               ) : null}
-              <ExecuteCalculationContextCard
+              <ExecuteCalculationDetailsCard
                 open={sectionsOpen.debug}
                 onOpenChange={setSectionOpen('debug')}
-                context={context}
+                execution={execution}
+                identity={evaluator.identity}
               />
             </ExecuteSectionAs>
           </div>

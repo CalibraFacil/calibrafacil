@@ -27,13 +27,13 @@ describe('planGridPaste: the worksheet grid shows points across', () => {
     if (!result.ok) throw new Error(result.error)
     expect(result.reading.orientation).toBe('pointRows')
     expect(result.reading.rows).toEqual([
-      { carga: 10, l1: 11 },
-      { carga: 20, l1: 21 },
+      { carga: '10', l1: '11' },
+      { carga: '20', l1: '21' },
     ])
     expect(result.alternative?.orientation).toBe('pointColumns')
     expect(result.alternative?.rows).toEqual([
-      { carga: 10, l1: 20 },
-      { carga: 11, l1: 21 },
+      { carga: '10', l1: '20' },
+      { carga: '11', l1: '21' },
     ])
   })
 
@@ -55,10 +55,10 @@ describe('planGridPaste: the worksheet grid shows points across', () => {
     expect(result.reading.orientation).toBe('pointColumns')
     expect(result.reading.pointCount).toBe(6)
     expect(result.reading.rows[5]).toEqual({
-      carga: 600,
-      l1: 6,
-      l2: 6.1,
-      l3: 6.2,
+      carga: '600',
+      l1: '6',
+      l2: '6.1',
+      l3: '6.2',
     })
     expect(result.alternative).toBeNull()
   })
@@ -86,7 +86,7 @@ describe('planGridPaste: the worksheet grid shows points across', () => {
     })
     if (!result.ok) throw new Error(result.error)
     expect(result.alternative).toBeNull()
-    expect(result.reading.rows).toEqual([{ l1: 5 }])
+    expect(result.reading.rows).toEqual([{ l1: '5' }])
   })
 
   it('a paste that fits neither way is refused', () => {
@@ -120,7 +120,7 @@ describe('parsePastedReadings follows the UI language', () => {
   it('pt-BR reads the comma (and the point) as it always did', () => {
     const result = parsePastedReadings({ text: '1,5\t2.25', columns })
     if (!result.ok) throw new Error(result.error)
-    expect(result.rows).toEqual([{ carga: 1.5, leitura: 2.25 }])
+    expect(result.rows).toEqual([{ carga: '1.5', leitura: '2.25' }])
   })
 
   it('en reads the point and refuses a comma instead of guessing', () => {
@@ -128,13 +128,13 @@ describe('parsePastedReadings follows the UI language', () => {
     try {
       const read = parsePastedReadings({ text: '1.5\t2.25', columns })
       if (!read.ok) throw new Error(read.error)
-      expect(read.rows).toEqual([{ carga: 1.5, leitura: 2.25 }])
+      expect(read.rows).toEqual([{ carga: '1.5', leitura: '2.25' }])
 
       const refused = parsePastedReadings({ text: '1.5\t1,5', columns })
       expect(refused).toEqual({
         ok: false,
         error:
-          'Valor não lido na coluna "leitura": “1,5”: use o ponto como separador decimal, sem separador de milhar.',
+          'Valor não lido na coluna "leitura": “1,5”: use o ponto como separador decimal e a vírgula só para milhares.',
       })
       expect(parsePastedReadings({ text: 'abc\t1', columns })).toEqual({
         ok: false,

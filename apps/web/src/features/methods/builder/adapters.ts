@@ -1,4 +1,8 @@
 import {
+  measurementModelForEditing,
+  measurementModelForSaving,
+} from './measurement-model-forms'
+import {
   emptyMethodDraft,
   type MethodRecordData,
   type MethodDraft,
@@ -22,7 +26,9 @@ export function methodDataToDraft(
     inputs: method.dataFields ?? [],
     variables: method.variableBindings ?? [],
     formulas: method.formulas ?? [],
-    measurementModels: method.measurementModels ?? [],
+    measurementModels: (method.measurementModels ?? []).map(
+      measurementModelForEditing,
+    ),
     validations: method.validations ?? [],
     uncertainty: method.uncertaintyParams ?? [],
     certificate: method.certificateContent ?? {
@@ -42,7 +48,7 @@ export function draftToMethodSavePayload(
     dataFields: draft.inputs,
     variableBindings: draft.variables,
     formulas: draft.formulas,
-    measurementModels: draft.measurementModels,
+    measurementModels: draft.measurementModels.map(measurementModelForSaving),
     validations: draft.validations,
     uncertaintyParams: draft.uncertainty,
     certificateContent: draft.certificate,

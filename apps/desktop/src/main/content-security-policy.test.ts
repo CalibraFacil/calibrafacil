@@ -23,8 +23,8 @@ describe("buildContentSecurityPolicy", () => {
   });
   const parsed = directives(policy);
 
-  it("allows scripts only from the app itself", () => {
-    expect(parsed.get("script-src")).toEqual(["'self'"]);
+  it("allows scripts only from the app itself, and the WebAssembly the engine compiles", () => {
+    expect(parsed.get("script-src")).toEqual(["'self'", "'wasm-unsafe-eval'"]);
     expect(policy).not.toContain("'unsafe-eval'");
     expect(parsed.get("default-src")).toEqual(["'self'"]);
   });
@@ -78,7 +78,10 @@ describe("buildContentSecurityPolicy", () => {
       cloudApiUrls: ["javascript:alert(1)", "not a url", undefined, "ftp://h/"],
     });
 
-    expect(directives(hostile).get("script-src")).toEqual(["'self'"]);
+    expect(directives(hostile).get("script-src")).toEqual([
+      "'self'",
+      "'wasm-unsafe-eval'",
+    ]);
     expect(directives(hostile).get("connect-src")).toEqual([
       "'self'",
       "http://127.0.0.1:*",

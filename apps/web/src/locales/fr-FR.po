@@ -598,6 +598,10 @@ msgstr "{bucketLabel} : {confirmedAmount} confirmé, {projectedAmount} projeté
 msgid "{busiestTotal, plural, =0 {0 calibrações} one {# calibração} other {# calibrações}}"
 msgstr "{busiestTotal, plural, =0 {0 étalonnage} one {# étalonnage} other {# étalonnages}}"
 
+#: apps/web/src/features/jobs/components/execute-results-panels.tsx
+msgid "{calls, plural, =0 {Nenhuma chamada ao motor nesta prévia.} one {# chamada ao motor nesta prévia.} other {# chamadas ao motor nesta prévia.}}"
+msgstr "{calls, plural, =0 {Aucun appel au moteur dans cet aperçu.} one {# appel au moteur dans cet aperçu.} other {# appels au moteur dans cet aperçu.}}"
+
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "{cancelNotice} A visita some da agenda e não pode ser reativada."
 msgstr "{cancelNotice} La visite disparaît de l’agenda et ne peut pas être réactivée."
@@ -920,10 +924,6 @@ msgstr "{count, plural, =0 {0 service dont le rapport est en retard} one {# serv
 #: apps/web/src/features/marks/pending-page.tsx
 msgid "{count, plural, =0 {0 serviços vencem nos próximos 5 dias} one {# serviço vence nos próximos 5 dias} other {# serviços vencem nos próximos 5 dias}}"
 msgstr "{count, plural, =0 {0 service dû dans les 5 prochains jours} one {# service dû dans les 5 prochains jours} other {# services dus dans les 5 prochains jours}}"
-
-#: apps/web/src/features/jobs/components/execute-results-panels.tsx
-msgid "{count, plural, =0 {0 variáveis} one {# variável} other {# variáveis}}"
-msgstr "{count, plural, =0 {0 variable} one {# variable} other {# variables}}"
 
 #: apps/web/src/features/jobs/components/review-evidence-aside.tsx
 msgid "{count, plural, =0 {0 vinculados} one {# vinculado} other {# vinculados}}"
@@ -1357,6 +1357,22 @@ msgstr "{failed} en échec d’émission"
 msgid "{failures, plural, =0 {0 falhas seguidas} one {# falha seguida} other {# falhas seguidas}}"
 msgstr "{failures, plural, =0 {0 échec consécutif} one {# échec consécutif} other {# échecs consécutifs}}"
 
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} tem mais leituras do que o método aceita."
+msgstr "{field} contient plus de lectures que la méthode n’en accepte."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} tem mais linhas do que o método aceita."
+msgstr "{field} contient plus de lignes que la méthode n’en accepte."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} tem menos leituras do que o método pede."
+msgstr "{field} contient moins de lectures que la méthode n’en demande."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} tem menos linhas do que o método pede."
+msgstr "{field} contient moins de lignes que la méthode n’en demande."
+
 #: apps/web/src/features/methods/components/columns.tsx
 msgid "{fieldCount} · {formulaCount}"
 msgstr "{fieldCount} · {formulaCount}"
@@ -1416,6 +1432,10 @@ msgstr "{first} à {last}"
 #: apps/web/src/features/marks/display.ts
 msgid "{first} a {last} ({count})"
 msgstr "{first} à {last} ({count})"
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "{fn} não é derivável em relação a {quantity}: informe um coeficiente de sensibilidade explícito para essa grandeza."
+msgstr "{fn} n’est pas dérivable par rapport à {quantity} : indiquez un coefficient de sensibilité explicite pour cette grandeur."
 
 #: apps/web/src/features/methods/components/columns.tsx
 msgid "{formulas, plural, =0 {# fórmulas} one {# fórmula} other {# fórmulas}}"
@@ -1774,6 +1794,10 @@ msgstr "{missingCount, plural, =0 {0 champ obligatoire manquant} one {# champ ob
 msgid "{missingReadings, plural, =0 {preencha as 0 leituras obrigatórias que faltam.} one {preencha a leitura obrigatória que falta.} other {preencha as # leituras obrigatórias que faltam.}}"
 msgstr "{missingReadings, plural, =0 {remplissez les 0 lecture obligatoire manquante.} one {remplissez la lecture obligatoire manquante.} other {remplissez les # lectures obligatoires manquantes.}}"
 
+#: apps/web/src/features/jobs/components/execute-results-panels.tsx
+msgid "{modelKey}, ponto {point}"
+msgstr "{modelKey}, point {point}"
+
 #: apps/web/src/features/settings/instrument-catalog-page.tsx
 msgid "{models} modelos no cadastro"
 msgstr "{models} modèles proposés"
@@ -1881,6 +1905,10 @@ msgstr "{nextDate} · {validityLabel}"
 #: apps/web/src/features/marks/pending-page.tsx
 msgid "{number} · a declaração está pronta para imprimir"
 msgstr "{number} · la déclaration est prête à imprimer"
+
+#: apps/web/src/features/jobs/components/execute-results-panels.tsx
+msgid "{observationCount, plural, =0 {0 observações} one {# observação} other {# observações}}"
+msgstr "{observationCount, plural, =0 {0 remarque} one {# remarque} other {# remarques}}"
 
 #: apps/web/src/features/jobs/components/execute-results-panels.tsx
 msgid "{officialDiagnosticCount, plural, =0 {0 diagnósticos} one {# diagnóstico} other {# diagnósticos}}"
@@ -2145,6 +2173,18 @@ msgstr "{provider} demande votre attention."
 msgid "{providerLabel} · última verificação {checkedLabel} · última sincronização {syncedLabel}"
 msgstr "{providerLabel} · dernière vérification {checkedLabel} · dernière synchronisation {syncedLabel}"
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "{quantity} (distribuição t com {nu} graus de liberdade) não tem todos os momentos definidos."
+msgstr "{quantity} (loi de Student à {nu} degrés de liberté) n’a pas tous ses moments définis."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "{quantity} usa a estimativa informada, não a média das observações."
+msgstr "{quantity} utilise l’estimation indiquée, et non la moyenne des observations."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "{quantity} usa o coeficiente de sensibilidade informado no método, não a derivada."
+msgstr "{quantity} utilise le coefficient de sensibilité indiqué dans la méthode, et non la dérivée."
+
 #: apps/web/src/app/shell/module-rail.tsx
 msgid "{railLabel} ({label})"
 msgstr "{railLabel} ({label})"
@@ -2173,6 +2213,10 @@ msgstr "{reasonLength}/10 caractères minimum"
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
 msgid "{recordCount, plural, =0 {Prévia · # registros} one {Prévia · # registro} other {Prévia · # registros}}"
 msgstr "{recordCount, plural, =0 {Aperçu · # enregistrement} one {Aperçu · # enregistrement} other {Aperçu · # enregistrements}}"
+
+#: apps/web/src/features/jobs/components/execute-results-panels.tsx
+msgid "{recordedCalls, plural, =0 {Nenhuma chamada ao motor registrada.} one {# chamada ao motor registrada, recalculável a partir das impressões digitais.} other {# chamadas ao motor registradas, recalculáveis a partir das impressões digitais.}}"
+msgstr "{recordedCalls, plural, =0 {Aucun appel au moteur consigné.} one {# appel au moteur consigné, recalculable à partir des empreintes numériques.} other {# appels au moteur consignés, recalculables à partir des empreintes numériques.}}"
 
 #: apps/web/src/features/finance/erp-page.tsx
 msgid "{refused, plural, =0 {Não foi possível enviar 0 documentos.} one {Não foi possível enviar # documento.} other {Não foi possível enviar # documentos.}}"
@@ -3018,6 +3062,26 @@ msgstr "L’autorisation n’a renvoyé aucune entreprise. Connectez-vous de nou
 msgid "A autorização venceu e ainda há marcas em estoque"
 msgstr "L’autorisation est échue et il reste des marques en stock"
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A avaliação de segunda ordem deixou de fora {list}."
+msgstr "L’évaluation du second ordre a laissé de côté {list}."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A avaliação de segunda ordem excedeu a faixa numérica e não foi feita."
+msgstr "L’évaluation du second ordre a dépassé la plage numérique et n’a pas été faite."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A avaliação de segunda ordem não alcançou a precisão necessária e não foi feita."
+msgstr "L’évaluation du second ordre n’a pas atteint la précision nécessaire et n’a pas été faite."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A avaliação de segunda ordem não pôde ser feita: o modelo não está definido nas estimativas."
+msgstr "L’évaluation du second ordre n’a pas pu être faite : le modèle n’est pas défini aux estimations."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A avaliação de segunda ordem supôs a curtose da distribuição normal para {list}."
+msgstr "L’évaluation du second ordre a supposé le kurtosis de la loi normale pour {list}."
+
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "A avaliação não exigiu orçamento: a OS seguiu direto para a próxima etapa."
 msgstr "L’évaluation n’a pas exigé de devis : l’OT est passé directement à l’étape suivante."
@@ -3248,6 +3312,10 @@ msgstr "La correction apportée est obligatoire."
 msgid "A correção tomada fecha a NC; depois dela o registro não aceita alterações."
 msgstr "La correction apportée ferme la NC ; ensuite, le registre n’accepte plus de modifications."
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A covariância entre {first} e {second} é maior do que suas incertezas permitem."
+msgstr "La covariance entre {first} et {second} est plus grande que ne le permettent leurs incertitudes."
+
 #: apps/web/src/features/nfse/blocker-text.ts
 msgid "A data de competência é inválida."
 msgstr "La date de compétence est invalide."
@@ -3308,6 +3376,14 @@ msgstr "La déclaration reçoit le prochain numéro de la série."
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "A definir"
 msgstr "À définir"
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A derivada de {fn} em relação a {quantity} não existe nos valores do cenário."
+msgstr "La dérivée de {fn} par rapport à {quantity} n’existe pas aux valeurs du scénario."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A derivada de {fn} em relação a {quantity} não existe nos valores informados."
+msgstr "La dérivée de {fn} par rapport à {quantity} n’existe pas aux valeurs saisies."
 
 #: apps/web/src/features/nfse/blocker-text.ts
 msgid "A descrição do serviço está em branco."
@@ -3383,6 +3459,26 @@ msgstr "L’explication a au plus 255 caractères"
 msgid "A explicação tem no máximo 500 caracteres"
 msgstr "L’explication compte au plus 500 caractères"
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A expressão é longa demais para o motor (máximo de {maximum} caracteres)."
+msgstr "L’expression est trop longue pour le moteur ({maximum} caractères au plus)."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A expressão tem aninhamento demais para o motor (máximo de {maximum} níveis)."
+msgstr "L’expression est trop imbriquée pour le moteur ({maximum} niveaux au plus)."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A expressão tem termos demais para o motor (máximo de {maximum})."
+msgstr "L’expression a trop de termes pour le moteur ({maximum} au plus)."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A expressão termina antes do esperado (posição {position})."
+msgstr "L’expression se termine plus tôt que prévu (position {position})."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A expressão usa {name}, que não é uma entrada, uma variável nem um resultado anterior do método."
+msgstr "L’expression utilise {name}, qui n’est ni une entrée, ni une variable, ni un résultat antérieur de la méthode."
+
 #: apps/web/src/features/marks/display.ts
 msgid "A faixa não tem a quantidade informada"
 msgstr "La plage ne contient pas la quantité indiquée"
@@ -3415,17 +3511,13 @@ msgstr "à facturer dans les {eligibleLimit} approbations les plus récentes"
 msgid "a fila lê as {queueLimit} ordens atualizadas mais recentemente"
 msgstr "la file lit les {queueLimit} ordres de travail mis à jour le plus récemment"
 
-#: apps/web/src/features/jobs/execution/awaiting-input.ts
-msgid "A fórmula usa {names}, que não vem de nenhuma entrada nem de um resultado anterior do método."
-msgstr "La formule utilise {names}, qui ne provient d’aucune entrée ni d’aucun résultat antérieur de la méthode."
-
-#: apps/web/src/features/jobs/execution/awaiting-input.ts
-msgid "A fórmula usa um valor que o método não fornece."
-msgstr "La formule utilise une valeur que la méthode ne fournit pas."
-
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "A frase de rastreabilidade ao SI só é impressa no certificado quando todos os padrões usados têm o laboratório acreditado informado aqui e certificado válido na data da calibração."
 msgstr "L’énoncé de traçabilité au SI n’est imprimé sur le certificat que lorsque tous les étalons utilisés ont le laboratoire accrédité indiqué ici et un certificat valide à la date de l’étalonnage."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A função {fn} não existe no motor de cálculo."
+msgstr "La fonction {fn} n’existe pas dans le moteur de calcul."
 
 #: apps/web/src/features/jobs/components/approved-record-label-polling.tsx
 msgid "A geração está demorando mais que o esperado..."
@@ -3438,6 +3530,10 @@ msgstr "La génération s’est interrompue de façon inattendue à la dernière
 #: apps/web/src/features/jobs/render-failure-text.ts
 msgid "A geração não foi concluída em {minutes} min e não havia trabalho de geração pendente na fila. Tente emitir de novo."
 msgstr "La génération ne s’est pas terminée en {minutes} min et aucune tâche de génération n’était en attente dans la file. Réessayez l’émission."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A grandeza {symbol} não aparece na expressão do modelo; remova-a ou informe um coeficiente de sensibilidade explícito."
+msgstr "La grandeur {symbol} n’apparaît pas dans l’expression du modèle ; retirez-la ou indiquez un coefficient de sensibilité explicite."
 
 #: apps/web/src/shared/country/module-labels.ts
 msgid "A ICP-Brasil é a cadeia de certificados digitais do Brasil; fora dele vale o certificado de assinatura do seu país."
@@ -3458,6 +3554,10 @@ msgstr "L’image fournie par l’organisme. Sans elle, le certificat indique le
 #: apps/web/src/features/printing/web-usb.ts
 msgid "A impressora USB não expôs um endpoint de saída."
 msgstr "L’imprimante USB n’a pas exposé de point de terminaison de sortie."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A incerteza combinada é zero: nenhuma grandeza contribui com incerteza."
+msgstr "L’incertitude composée est nulle : aucune grandeur n’apporte d’incertitude."
 
 #: apps/web/src/features/standards/warnings.ts
 msgid "A incerteza está em {declaredUnit} e os valores certificados em {valueUnitList}. Confira as unidades."
@@ -3731,6 +3831,10 @@ msgstr "La périodicité est définie par le client dans le portail ; le labor
 msgid "A pessoa recebe um link por email para entrar no laboratório com a função escolhida."
 msgstr "La personne reçoit un lien par e-mail pour rejoindre le laboratoire avec le rôle choisi."
 
+#: apps/web/src/features/methods/runtime/method-engine.tsx
+msgid "A política de segurança deste servidor impede o navegador de executar o motor de cálculo. Peça ao administrador para permitir WebAssembly ('wasm-unsafe-eval') na política de conteúdo."
+msgstr "La politique de sécurité de ce serveur empêche le navigateur d’exécuter le moteur de calcul. Demandez à l’administrateur d’autoriser WebAssembly ('wasm-unsafe-eval') dans la politique de contenu."
+
 #: apps/web/src/features/printing/web-serial.ts
 msgid "A porta serial não está disponível para escrita."
 msgstr "Le port série n’est pas disponible en écriture."
@@ -3760,6 +3864,10 @@ msgstr "La qualification s’arrête et la compétence reste dans l’historique
 msgid "A quantidade passa do que ainda resta na linha."
 msgstr "La quantité dépasse ce qui reste sur la ligne."
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A razão entre as avaliações de segunda e de primeira ordem não está definida."
+msgstr "Le rapport entre les évaluations du second et du premier ordre n’est pas défini."
+
 #: apps/web/src/features/nfse/blocker-text.ts
 msgid "A razão social (ou o nome) do cliente está em branco."
 msgstr "La raison sociale (ou le nom) du client est vide."
@@ -3787,6 +3895,10 @@ msgstr "La référence technique interactive de l’API est accessible à quicon
 #: apps/web/src/features/jobs/bench/bench-model.ts
 msgid "A regra usa banda de guarda e o ponto ainda não tem U."
 msgstr "La règle utilise une bande de garde et le point n’a pas encore de U."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A relação cita {symbol}, que não é uma grandeza do modelo."
+msgstr "La relation cite {symbol}, qui n’est pas une grandeur du modèle."
 
 #: apps/web/src/features/methods/detail-page.tsx
 msgid "A revisão fica registrada com o seu nome e a data. Depois dela, só o proprietário da conta, em outro usuário, pode aprovar a qualidade e publicar a revisão."
@@ -3955,6 +4067,10 @@ msgstr "La validité enregistrée {validityHint}. Requalifiez le client et mette
 #: apps/web/src/features/personnel/detail-page.tsx
 msgid "A validade terminou. Renove a competência para voltar a qualificar o técnico neste escopo."
 msgstr "La validité a pris fin. Renouvelez la compétence pour qualifier de nouveau le technicien pour cette portée."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A variância de segunda ordem resultou negativa ({variance}) e foi descartada."
+msgstr "La variance du second ordre est négative ({variance}) et a été écartée."
 
 #: apps/web/src/features/customer-groups/overview-page.tsx
 #: apps/web/src/features/standards/list-page.tsx
@@ -4148,6 +4264,7 @@ msgid "Abra uma OS no recebimento do instrumento para acompanhar avaliação, or
 msgstr "Ouvrez un OT à la réception de l’instrument pour suivre l’évaluation, le devis, l’exécution et la livraison."
 
 #: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Abrangência"
 msgstr "Portée"
 
@@ -5161,9 +5278,22 @@ msgstr "En attente de début"
 msgid "Aguardando leituras"
 msgstr "En attente des lectures"
 
+#: apps/web/src/features/jobs/execution/formulas.ts
+msgid "Aguardando leituras."
+msgstr "En attente des lectures."
+
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Aguardando o cliente decidir o orçamento"
 msgstr "En attente de la décision du client sur le devis"
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "Aguardando o preenchimento de {field}."
+msgstr "En attente de la saisie de {field}."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "Aguardando o valor de {name}."
+msgstr "En attente de la valeur de {name}."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "Aguardando outra alteração: {blockerOperation} ({blockerEntity}) {blockerStatus}. Esta alteração será enviada assim que ela for resolvida."
@@ -6491,6 +6621,10 @@ msgstr "les paramètres de confidentialité"
 #: apps/web/src/features/nfse/blocker-text.ts
 msgid "As configurações fiscais da NFS-e ainda não foram preenchidas para esta unidade."
 msgstr "Les paramètres fiscaux de la NFS-e ne sont pas encore remplis pour ce site."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "As correlações informadas para {symbol} são incompatíveis entre si."
+msgstr "Les corrélations indiquées pour {symbol} sont incompatibles entre elles."
 
 #: apps/web/src/features/jobs/render-failure-text.ts
 msgid "As datas de calibração ou de emissão são inválidas."
@@ -8310,10 +8444,6 @@ msgstr "Calculés à partir des lectures et des étalons sélectionnés."
 msgid "Calculados pelo sistema nacional na autorização"
 msgstr "Calculées par le système national à l’autorisation"
 
-#: apps/web/src/features/jobs/components/execute-results-panels.tsx
-msgid "Cálculo"
-msgstr "Calcul"
-
 #: apps/web/src/features/methods/components/method-spec-preview.tsx
 msgid "Cálculo do resultado, em ordem de avaliação."
 msgstr "Calcul du résultat, dans l’ordre d’évaluation."
@@ -8699,6 +8829,10 @@ msgstr "Champ CalibraFácil"
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
 msgid "Campo fonte"
 msgstr "Champ source"
+
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+msgid "Campo repetido"
+msgstr "Champ répété"
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Campo: {field}"
@@ -10613,6 +10747,10 @@ msgstr "Avec écarts par rapport à la méthode"
 msgid "Com e-mail informado, o convite do portal é enviado automaticamente."
 msgstr "Si une adresse e-mail est indiquée, l’invitation au portail est envoyée automatiquement."
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Com estes valores, a incerteza não pode ser propagada por {fn} em relação a {quantity} (função sem derivada neste ponto)."
+msgstr "Avec ces valeurs, l’incertitude ne peut pas être propagée par {fn} par rapport à {quantity} (fonction sans dérivée en ce point)."
+
 #: apps/web/src/features/finance/erp-page.tsx
 msgid "Com falha"
 msgstr "En échec"
@@ -11970,10 +12108,6 @@ msgstr "Contenu conservé dans le brouillon pour l’émission."
 msgid "Contexto"
 msgstr "Contexte"
 
-#: apps/web/src/features/jobs/components/execute-results-panels.tsx
-msgid "Contexto de cálculo"
-msgstr "Contexte de calcul"
-
 #: apps/web/src/features/methods/from-template-page.tsx
 msgid "Contexto do modelo"
 msgstr "Contexte du modèle"
@@ -12051,6 +12185,10 @@ msgstr "Accord commercial"
 #: apps/web/src/features/finance/new-contract-page.tsx
 msgid "Contrato comercial criado"
 msgstr "Contrat commercial créé"
+
+#: apps/web/src/features/jobs/components/execute-results-panels.tsx
+msgid "Contrato do motor"
+msgstr "Contrat du moteur"
 
 #: apps/web/src/features/customers/compliance-page.tsx
 msgid "Contrato e acordos"
@@ -12393,9 +12531,13 @@ msgstr "Correction"
 msgid "Correção tomada"
 msgstr "Correction apportée"
 
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Correlação"
+msgstr "Corrélation"
+
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
-msgid "Correlações"
-msgstr "Corrélations"
+msgid "Correlações e covariâncias"
+msgstr "Corrélations et covariances"
 
 #: apps/web/src/features/methods/template-spec.ts
 msgid "Corrente"
@@ -12452,12 +12594,9 @@ msgid "Corrija os identificadores marcados antes de salvar."
 msgstr "Corrigez les identifiants signalés avant d’enregistrer."
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
 msgid "Covariância"
 msgstr "Covariance"
-
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
-msgid "Covariâncias"
-msgstr "Covariances"
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "CPF, RG ou documento interno"
@@ -12741,7 +12880,7 @@ msgstr "a créé l’étalonnage"
 msgid "Critério"
 msgstr "Critère"
 
-#: apps/web/src/features/methods/runtime/math-runtime.ts
+#: apps/web/src/features/methods/runtime/method-validations.ts
 msgid "Critério de aceitação"
 msgstr "Critère d’acceptation"
 
@@ -12760,10 +12899,6 @@ msgstr "Critère non satisfait : {criterion}"
 #: apps/web/src/features/jobs/board/board-submit-warnings.ts
 msgid "Critério não avaliado: {criterion}"
 msgstr "Critère non évalué : {criterion}"
-
-#: apps/web/src/features/methods/runtime/math-runtime.ts
-msgid "Critério produziu valor não finito"
-msgstr "Le critère a produit une valeur non finie"
 
 #: apps/web/src/features/jobs/components/verdict-evidence.tsx
 msgid "Critérios atendidos"
@@ -13547,6 +13682,10 @@ msgstr "dans la portée d’accréditation, avec le symbole"
 msgid "Dentro dos limites"
 msgstr "Dans les limites"
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Depende de {step}, que não pôde ser calculado."
+msgstr "Dépend de {step}, qui n’a pas pu être calculé."
+
 #: apps/web/src/features/settings/integrations-model.ts
 msgid "Depende de cliente remoto; na Conta Azul exporta venda ou orçamento."
 msgstr "Dépend d’un client distant ; dans Conta Azul, exporte une vente ou un devis."
@@ -14047,6 +14186,10 @@ msgstr "Détails de la compétence"
 msgid "Detalhes da NC"
 msgstr "Détails de la NC"
 
+#: apps/web/src/features/jobs/components/execute-results-panels.tsx
+msgid "Detalhes do cálculo"
+msgstr "Détails du calcul"
+
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Detalhes do certificado"
 msgstr "Détails du certificat"
@@ -14476,7 +14619,6 @@ msgstr "Appareil inconnu"
 msgid "dispositivos"
 msgstr "appareils"
 
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 #: apps/web/src/features/methods/builder/method-builder.tsx
 #: apps/web/src/features/methods/components/method-spec-preview.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
@@ -14544,6 +14686,10 @@ msgstr "Échelon réel (d)"
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Divisor"
 msgstr "Diviseur"
+
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Divisor informado"
+msgstr "Diviseur indiqué"
 
 #: apps/web/src/features/onboarding/interface-tour.ts
 msgid "Do pedido do cliente à devolução do instrumento: recebimento, orçamento e entrega."
@@ -15370,6 +15516,10 @@ msgstr "En service"
 msgid "em tendência"
 msgstr "en tendance"
 
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Em U"
+msgstr "En U"
+
 #: apps/web/src/features/assets/components/catalog-suggestions.tsx
 #: apps/web/src/features/settings/signing-profile-section.tsx
 msgid "Em uso"
@@ -15984,6 +16134,10 @@ msgstr "Essais d’aptitude"
 #: apps/web/src/features/proficiency-tests/list-page.tsx
 msgid "Ensaios de proficiência indisponíveis offline"
 msgstr "Essais d’aptitude indisponibles hors ligne"
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Ensaios do Monte Carlo com valor indefinido: {count} de {trials}."
+msgstr "Tirages Monte-Carlo à valeur indéfinie : {count} sur {trials}."
 
 #: apps/web/src/features/settings/nfse/code-suggestions.ts
 msgid "Ensaios, medições e laudos técnicos"
@@ -16861,6 +17015,10 @@ msgstr "Erreur lors de l’enregistrement du devis"
 msgid "Erro após"
 msgstr "Erreur après"
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Erro de sintaxe na posição {position}: {found} não era esperado."
+msgstr "Erreur de syntaxe à la position {position} : {found} n’était pas attendu."
+
 #: apps/web/src/features/jobs/detail-model/point-results.ts
 msgid "Erro E"
 msgstr "Erreur E"
@@ -17101,6 +17259,10 @@ msgstr "Choisissez un service pour chaque instrument afin de permettre la conver
 #: apps/web/src/features/settings/integrations/accounting-section.tsx
 msgid "Escolha uma conta"
 msgstr "Choisissez un compte"
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "Escolha uma das opções do método em {field}."
+msgstr "Choisissez l’une des options de la méthode dans {field}."
 
 #: apps/web/src/features/jobs/bench/bench-result-rail.tsx
 msgid "Escolha uma linha de leituras para ver o resultado do ponto."
@@ -17690,6 +17852,10 @@ msgstr "Cet enregistrement n’est pas à l’étape affichée par la liste."
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Este segredo é exibido só uma vez. Depois de fechar, não dá para vê-lo de novo."
 msgstr "Ce secret n’est affiché qu’une seule fois. Après la fermeture, vous ne pourrez plus le voir."
+
+#: apps/web/src/features/jobs/components/execute-results-panels.tsx
+msgid "Este serviço não tem um método compilado: os resultados não podem ser calculados. Publique o método e reabra a execução."
+msgstr "Ce service n’a pas de méthode compilée : les résultats ne peuvent pas être calculés. Publiez la méthode et rouvrez l’exécution."
 
 #: apps/web/src/features/settings/integrations/accounting-section.tsx
 msgid "Este servidor ainda não tem o aplicativo do {name} configurado. Quem administra o servidor registra o aplicativo e informa o endereço de retorno abaixo."
@@ -19363,6 +19529,7 @@ msgstr "phases"
 msgid "Fator de abrangência"
 msgstr "Facteur d’élargissement"
 
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 #: apps/web/src/features/methods/reporting-roles.ts
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/composition-profiles-page.tsx
@@ -19373,6 +19540,10 @@ msgstr "Facteur d’élargissement (k)"
 #: apps/web/src/features/standards/warnings.ts
 msgid "Fator de abrangência 2 com distribuição retangular. Confira o que o certificado do padrão declara."
 msgstr "Facteur d’élargissement 2 avec une loi rectangulaire. Vérifiez ce que déclare le certificat de l’étalon."
+
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Fator de abrangência fixo"
+msgstr "Facteur d’élargissement fixe"
 
 #: apps/web/src/features/finance/einvoice-delivery/display.ts
 msgid "Fatura de programa certificado pela AT"
@@ -19856,6 +20027,10 @@ msgstr "Source :"
 msgid "Fontes"
 msgstr "Sources"
 
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+msgid "Fontes das observações"
+msgstr "Sources des observations"
+
 #: apps/web/src/features/methods/components/method-spec-preview.tsx
 msgid "Fontes de incerteza combinadas no resultado (GUM)."
 msgstr "Sources d’incertitude composées dans le résultat (GUM)."
@@ -20125,10 +20300,6 @@ msgstr "Rôle mis à jour"
 msgid "Função de {name}"
 msgstr "Rôle de {name}"
 
-#: apps/web/src/features/jobs/execution/display.ts
-msgid "Função disponível apenas na execução oficial do método compilado."
-msgstr "Fonction disponible uniquement dans l’exécution officielle de la méthode compilée."
-
 #: apps/web/src/features/settings/organization/members-section.tsx
 msgid "Função do convidado"
 msgstr "Rôle de la personne invitée"
@@ -20342,10 +20513,6 @@ msgstr "Gestionnaires actifs"
 msgid "Gestores do grupo"
 msgstr "Gestionnaires du groupe"
 
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
-msgid "GL mínimo"
-msgstr "DL minimum"
-
 #: apps/web/src/features/settings/registry.ts
 msgid "governança"
 msgstr "gouvernance"
@@ -20531,6 +20698,10 @@ msgstr "Des critères ont échoué ou des points sont hors tolérance."
 msgid "Há fornecedores que ainda não foram enviados ao ERP."
 msgstr "Certains fournisseurs n’ont pas encore été envoyés à l’ERP."
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Há grandezas correlacionadas; a fórmula de Welch-Satterthwaite é aplicada assim mesmo."
+msgstr "Certaines grandeurs sont corrélées ; la formule de Welch-Satterthwaite est tout de même appliquée."
+
 #: apps/web/src/features/requests/detail-page.tsx
 msgid "Há instrumentos sem serviço compatível publicado. Ajuste os serviços cadastrados antes de converter."
 msgstr "Certains instruments n’ont aucun service compatible publié. Ajustez les services enregistrés avant de convertir."
@@ -20563,6 +20734,10 @@ msgstr "Des lectures ne sont pas enregistrées sur cet appareil"
 msgid "Há linhas sem códigos fiscais: o serviço delas não tem código de tributação nacional cadastrado e a unidade não definiu um serviço padrão. O sistema não escolhe um código fiscal: peça os códigos ao contador e cadastre-os em Configurações → NFS-e."
 msgstr "Des lignes n’ont pas de codes fiscaux : leur service n’a pas de code fiscal national enregistré et le site n’a pas défini de service par défaut. Le système ne choisit pas de code fiscal : demandez les codes à l’expert-comptable et renseignez-les dans Paramètres → NFS-e."
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Há mais itens do que o motor aceita num cálculo (máximo de {maximum})."
+msgstr "Il y a plus d’éléments que le moteur n’en accepte dans un calcul ({maximum} au plus)."
+
 #: apps/web/src/features/marks/pending-page.tsx
 msgid "Há marcas com quem já saiu do laboratório"
 msgstr "Des marques sont détenues par des personnes qui ont quitté le laboratoire"
@@ -20570,6 +20745,10 @@ msgstr "Des marques sont détenues par des personnes qui ont quitté le laborato
 #: apps/web/src/features/settings/integrations/failure-text.ts
 msgid "Há ordens de serviço que ainda não foram enviadas ao ERP."
 msgstr "Certains ordres de service n’ont pas encore été envoyés à l’ERP."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Há relações declaradas entre grandezas ({count}); a avaliação de segunda ordem não se aplica e não foi feita."
+msgstr "Des relations entre grandeurs sont déclarées ({count}) ; l’évaluation du second ordre ne s’applique pas et n’a pas été faite."
 
 #: apps/web/src/features/notifications/notification-text.ts
 msgid "há um registro que nunca foi encadeado"
@@ -21162,10 +21341,6 @@ msgstr "Incertitude élargie"
 msgid "Incerteza expandida, maior ponto"
 msgstr "Incertitude élargie, point le plus élevé"
 
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
-msgid "Incerteza padrão"
-msgstr "Incertitude-type"
-
 #: apps/web/src/features/jobs/detail-model/review-model.ts
 msgid "Incerteza reportada menor que a CMC: fora do escopo da acreditação."
 msgstr "Incertitude déclarée inférieure à la CMC : hors de la portée d’accréditation."
@@ -21183,6 +21358,14 @@ msgstr "Incertitude U"
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 msgid "Incerteza U (g)"
 msgstr "Incertitude U (g)"
+
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+msgid "Incerteza-padrão"
+msgstr "Incertitude-type"
+
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Incerteza-padrão informada"
+msgstr "Incertitude-type indiquée"
 
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 msgid "Incerteza:"
@@ -21743,10 +21926,6 @@ msgstr "Début de l’exercice (mois, 1 à 12)"
 #: apps/web/src/features/customers/compliance-page.tsx
 msgid "Início: {agreementStart}"
 msgstr "Début : {agreementStart}"
-
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
-msgid "Input repetido"
-msgstr "Entrée répétée"
 
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 msgid "Inscrição"
@@ -22761,6 +22940,7 @@ msgstr "Limite supérieure"
 msgid "limites"
 msgstr "limites"
 
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Limites"
 msgstr "Limites"
@@ -22784,6 +22964,10 @@ msgstr "Limites de contrôle"
 #: apps/web/src/features/settings/registry.ts
 msgid "Limites de temperatura, umidade e pressão"
 msgstr "Limites de température, d’humidité et de pression"
+
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Limites inferior e superior"
+msgstr "Limites inférieure et supérieure"
 
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Limites padrão"
@@ -23466,6 +23650,10 @@ msgstr "Maximum de l’étendue"
 msgid "Média"
 msgstr "Moyenne"
 
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+msgid "Média das observações"
+msgstr "Moyenne des observations"
+
 #: apps/web/src/features/spc/overview-page.tsx
 msgid "Média móvel ponderada. Sensível a mudanças graduais no processo."
 msgstr "Moyenne mobile pondérée. Sensible aux changements graduels du processus."
@@ -23953,6 +24141,10 @@ msgstr "Mode fiscal"
 msgid "Modo offline. Alterações locais serão sincronizadas quando a conexão voltar."
 msgstr "Mode hors ligne. Les modifications locales seront synchronisées au retour de la connexion."
 
+#: apps/web/src/features/jobs/components/execute-results-panels.tsx
+msgid "Módulo do motor (SHA-256)"
+msgstr "Module du moteur (SHA-256)"
+
 #: apps/web/src/features/settings/registry.ts
 msgid "módulos"
 msgstr "modules"
@@ -24270,6 +24462,10 @@ msgstr "Moteur {version} · empreinte {fingerprint}"
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Motor {version} · fingerprint {fingerprint} · avaliado em {evaluatedAt}"
 msgstr "Moteur {version} · empreinte {fingerprint} · évalué le {evaluatedAt}"
+
+#: apps/web/src/features/jobs/components/execute-results-panels.tsx
+msgid "Motor {version} (contrato {contract}). Observações do motor sobre a propagação da incerteza e sobre os dados."
+msgstr "Moteur {version} (contrat {contract}). Remarques du moteur sur la propagation de l’incertitude et sur les données."
 
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "motor de cálculo"
@@ -24834,6 +25030,10 @@ msgstr "Impossible de rechercher pour le moment."
 msgid "Não foi possível buscar em {failedNames}."
 msgstr "Impossible de rechercher dans {failedNames}."
 
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "Não foi possível calcular {field}."
+msgstr "Impossible de calculer {field}."
+
 #: apps/web/src/components/record/inline-load-error.tsx
 #: apps/web/src/features/settings/settings-page.tsx
 msgid "Não foi possível carregar {what}"
@@ -25030,6 +25230,10 @@ msgstr "Impossible de charger le matériel."
 #: apps/web/src/features/methods/edit-page.tsx
 msgid "Não foi possível carregar o método"
 msgstr "Impossible de charger la méthode"
+
+#: apps/web/src/features/methods/runtime/method-engine.tsx
+msgid "Não foi possível carregar o motor de cálculo"
+msgstr "Impossible de charger le moteur de calcul"
 
 #: apps/web/src/features/standards/detail-page.tsx
 #: apps/web/src/features/standards/edit-page.tsx
@@ -26504,6 +26708,10 @@ msgstr "Aucune notification enregistrée pour ce rappel."
 msgid "Nenhuma notificação selecionada"
 msgstr "Aucune notification sélectionnée"
 
+#: apps/web/src/features/jobs/components/execute-results-panels.tsx
+msgid "Nenhuma observação do motor."
+msgstr "Aucune remarque du moteur."
+
 #: apps/web/src/features/finance/revenue-leakage-page.tsx
 msgid "nenhuma ordem"
 msgstr "aucun ordre de travail"
@@ -26663,10 +26871,6 @@ msgstr "Aucun site dans ce groupe"
 #: apps/web/src/features/reports/page.tsx
 msgid "Nenhuma unidade para comparar"
 msgstr "Aucun site à comparer"
-
-#: apps/web/src/features/jobs/components/execute-results-panels.tsx
-msgid "Nenhuma variável de contexto disponível ainda."
-msgstr "Aucune variable de contexte disponible pour l’instant."
 
 #: apps/web/src/features/visits/list-page.tsx
 msgid "Nenhuma visita"
@@ -27057,6 +27261,10 @@ msgstr "Nominal en grammes"
 #: apps/web/src/features/standards/record-model.ts
 msgid "Normal"
 msgstr "Normale"
+
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Normal (incerteza expandida e k)"
+msgstr "Normale (incertitude élargie et k)"
 
 #: apps/web/src/features/methods/components/method-spec-preview.tsx
 msgid "Normas de referência"
@@ -27662,6 +27870,18 @@ msgstr "Numéro de l’unité légale"
 msgid "Número de acreditação"
 msgstr "Numéro d’accréditation"
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Número de argumentos de {fn}: {found}; a função aceita de {minimum} a {most}."
+msgstr "Nombre d’arguments de {fn} : {found} ; la fonction en accepte de {minimum} à {most}."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Número de argumentos de {fn}: {found}; a função pede ao menos {minimum}."
+msgstr "Nombre d’arguments de {fn} : {found} ; la fonction en demande au moins {minimum}."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Número de argumentos de {fn}: {found}; a função pede exatamente {minimum}."
+msgstr "Nombre d’arguments de {fn} : {found} ; la fonction en demande exactement {minimum}."
+
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número de cidadão"
 msgstr "Numéro de citoyen"
@@ -27921,6 +28141,10 @@ msgstr "Le fichier est supprimé du stockage et vos initiales réapparaissent da
 msgid "O arquivo enviado não confere com o anexo registrado neste computador. Reenvie o anexo."
 msgstr "Le fichier envoyé ne correspond pas à la pièce jointe enregistrée sur cet ordinateur. Renvoyez la pièce jointe."
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O arredondamento de {fn} não pôde ser decidido com a precisão do motor para estes valores."
+msgstr "L’arrondi de {fn} n’a pas pu être tranché à la précision du moteur pour ces valeurs."
+
 #: apps/web/src/features/finance/einvoice-delivery/display.ts
 #: apps/web/src/features/settings/integrations/legal-invoice-model.ts
 msgid "o artigo de serviço"
@@ -27937,6 +28161,10 @@ msgstr "Le cache local n’a pas encore été téléchargé. Synchronisez au moi
 #: apps/web/src/runtime/sync-status-model.ts
 msgid "O cache local ainda não tem bootstrap completo para fallback offline."
 msgstr "Le cache local n’a pas encore d’amorçage complet pour le repli hors ligne."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O cálculo excede o limite de trabalho do motor; reduza o número de leituras ou avise o responsável pelo método."
+msgstr "Le calcul dépasse la limite de travail du moteur ; réduisez le nombre de lectures ou avisez le responsable de la méthode."
 
 #: apps/web/src/features/finance/einvoice-delivery/delivery-section.tsx
 msgid "O CalibraFácil gera a fatura eletrônica, guarda o arquivo como foi enviado e acompanha a entrega e a resposta do cliente. Um documento enviado não se corrige: se houver erro, emita uma nota de crédito."
@@ -28560,6 +28788,14 @@ msgstr "La portée suit de nouveau la politique par défaut de l’organisation.
 msgid "O escopo volta a seguir a regra padrão da organização. A exceção fica no histórico como arquivada."
 msgstr "La portée suit de nouveau la règle par défaut de l’organisation. L’exception reste dans l’historique comme archivée."
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O expoente de um número do método está fora da faixa aceita."
+msgstr "L’exposant d’un nombre de la méthode est hors de la plage acceptée."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O fator de abrangência é fixo pelo método: k = {k}."
+msgstr "Le facteur d’élargissement est fixé par la méthode : k = {k}."
+
 #: apps/web/src/features/finance/forms.ts
 msgid "O fim da vigência não pode ser anterior ao início."
 msgstr "La fin de la période de validité ne peut pas précéder le début."
@@ -28756,6 +28992,10 @@ msgstr "Lexware Office n’accepte que les documents en euros."
 msgid "O limite de chamadas foi atingido. A próxima execução tenta de novo."
 msgstr "La limite d’appels a été atteinte. La prochaine exécution réessaie."
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O limite inferior informado é maior que o superior."
+msgstr "La limite inférieure indiquée est plus grande que la limite supérieure."
+
 #: apps/web/src/features/review/review-page.tsx
 msgid "O link aponta para um item que já foi decidido, saiu da fila ou não pertence a ela. Nenhum outro item foi aberto no lugar."
 msgstr "Le lien mène à un élément déjà décidé, sorti de la file ou qui n’en fait pas partie. Aucun autre élément n’a été ouvert à sa place."
@@ -28807,6 +29047,10 @@ msgstr "La méthode n’est plus proposée dans les nouveaux étalonnages. Les �
 #: apps/web/src/features/methods/list-page.tsx
 msgid "O método deixa de ser oferecido em novas calibrações. Calibrações e certificados já emitidos com ele não mudam, e uma nova versão pode ser criada a partir dele depois."
 msgstr "La méthode n’est plus proposée dans les nouveaux étalonnages. Les étalonnages et certificats déjà émis avec elle ne changent pas, et une nouvelle version pourra être créée à partir d’elle plus tard."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O método foi compilado para o contrato {compiled} do motor, mas este motor fala o contrato {running}. Recompile o método antes de executar."
+msgstr "La méthode a été compilée pour le contrat {compiled} du moteur, mais ce moteur parle le contrat {running}. Recompilez la méthode avant de l’exécuter."
 
 #: apps/web/src/features/jobs/bench/bench-model.ts
 msgid "O método informou “{verdict}”, um veredito que a prévia não interpreta."
@@ -28861,6 +29105,10 @@ msgstr "Le minimum légal est de {minimumYears} : la durée peut seulement êtr
 msgid "O mínimo não pode ser maior que o máximo."
 msgstr "Le minimum ne peut pas être supérieur au maximum."
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O modelo deixa de estar definido a menos de uma incerteza-padrão da estimativa de {quantity}."
+msgstr "Le modèle cesse d’être défini à moins d’une incertitude-type de l’estimation de {quantity}."
+
 #: apps/web/src/features/settings/privacy-page.tsx
 msgid "O modelo é um ponto de partida: revise com um advogado antes de publicar."
 msgstr "Le modèle est un point de départ : faites-le réviser par un avocat avant de le publier."
@@ -28873,9 +29121,25 @@ msgstr "Le modèle n’a pas d’approbation enregistrée ou l’instrument a pl
 msgid "O modelo tem aprovação e o instrumento tem até 10 anos."
 msgstr "Le modèle est approuvé et l’instrument a 10 ans au plus."
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O modelo usa funções não deriváveis ({list}); as sensibilidades vêm do método."
+msgstr "Le modèle utilise des fonctions non dérivables ({list}) ; les sensibilités viennent de la méthode."
+
 #: apps/web/src/features/finance/layout.tsx
 msgid "O módulo Financeiro é restrito a owners e admins. Técnicos recebem apenas contexto financeiro nas telas operacionais."
 msgstr "Le module Finances est réservé aux propriétaires et aux administrateurs. Les techniciens ne voient que le contexte financier dans les écrans opérationnels."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O Monte Carlo adaptativo atingiu o limite de {trials} ensaios sem estabilizar."
+msgstr "Le Monte-Carlo adaptatif a atteint sa limite de {trials} tirages sans se stabiliser."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O Monte Carlo não validou o intervalo da avaliação de segunda ordem (tolerância {delta})."
+msgstr "Le Monte-Carlo n’a pas validé l’intervalle de l’évaluation du second ordre (tolérance {delta})."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O Monte Carlo não validou o intervalo da propagação de primeira ordem (tolerância {delta})."
+msgstr "Le Monte-Carlo n’a pas validé l’intervalle de la propagation du premier ordre (tolérance {delta})."
 
 #: apps/web/src/features/jobs/use-approved-record-actions.ts
 msgid "O motivo da retificação deve ter pelo menos 10 caracteres"
@@ -28897,6 +29161,10 @@ msgstr "Le motif a été consigné dans l’historique de l’étalonnage."
 msgid "O motivo pode ter no máximo 2000 caracteres."
 msgstr "Le motif peut contenir au plus 2000 caractères."
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O motor de cálculo encontrou uma falha interna. Salve as leituras e avise o suporte."
+msgstr "Le moteur de calcul a rencontré une erreur interne. Enregistrez les lectures et avisez le soutien technique."
+
 #: apps/web/src/features/nfse/blocker-text.ts
 msgid "O município do cliente não foi reconhecido: confira a cidade e a UF no cadastro do cliente, que precisam ser as da tabela do IBGE."
 msgstr "La commune du client n’a pas été reconnue : vérifiez la ville et l’État dans la fiche du client, qui doivent être ceux de la table de l’IBGE."
@@ -28912,6 +29180,10 @@ msgstr "Le navigateur a bloqué le nouvel onglet du bon"
 #: apps/web/src/features/settings/integrations/einvoice-model.ts
 msgid "O NIP tem 10 algarismos."
 msgstr "Le NIP a 10 chiffres."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O nome {item} aparece mais de uma vez."
+msgstr "Le nom {item} apparaît plus d’une fois."
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "O nome aparece no cabeçalho dos certificados, no portal e nos emails."
@@ -29062,6 +29334,10 @@ msgstr "Le pays du laboratoire n’utilise pas la facture électronique europée
 #: apps/web/src/features/settings/organization-model.ts
 msgid "O papel global do membro foi ajustado."
 msgstr "Le rôle global du membre a été ajusté."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O par {first} e {second} tem mais de uma relação."
+msgstr "La paire {first} et {second} a plus d’une relation."
 
 #: apps/web/src/features/settings/integrations/einvoice-model.ts
 msgid "O Party ID do Billit tem só algarismos."
@@ -29405,6 +29681,10 @@ msgstr "L’expéditeur des e-mails aux clients"
 msgid "O responsável pela privacidade, o aviso que os clientes leem no portal e os modelos de acordo de tratamento com os suboperadores desta instalação."
 msgstr "La personne responsable de la confidentialité, l’avis que les clients lisent dans le portail et les modèles d’entente de traitement avec les sous-traitants de cette installation."
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O resultado é grande ou pequeno demais para ser calculado com exatidão; confira as leituras."
+msgstr "Le résultat est trop grand ou trop petit pour être calculé exactement ; vérifiez les lectures."
+
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
 msgid "O resultado não está inteiramente dentro do escopo da acreditação: o certificado sai sem o símbolo de acreditação."
 msgstr "Le résultat n’est pas entièrement dans la portée d’accréditation : le certificat est émis sans le symbole d’accréditation."
@@ -29593,6 +29873,26 @@ msgstr "Le dernier certificat de signature de l’unité a été révoqué et l�
 msgid "O último número vem antes do primeiro"
 msgstr "Le dernier numéro vient avant le premier"
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O valor {argument} está fora do domínio de {fn}; confira as leituras."
+msgstr "La valeur {argument} est hors du domaine de {fn} ; vérifiez les lectures."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O valor de {field} está abaixo do mínimo do método."
+msgstr "La valeur de {field} est sous le minimum de la méthode."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O valor de {field} está acima do máximo do método."
+msgstr "La valeur de {field} dépasse le maximum de la méthode."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O valor de {field} não é um número decimal que o motor aceite."
+msgstr "La valeur de {field} n’est pas un nombre décimal que le moteur accepte."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O valor de {field} precisa ser um número inteiro."
+msgstr "La valeur de {field} doit être un nombre entier."
+
 #: apps/web/src/features/settings/domain-setup.tsx
 msgid "o valor do registro {recordType} ({recordName})"
 msgstr "la valeur de l’enregistrement {recordType} ({recordName})"
@@ -29703,6 +30003,7 @@ msgstr "Remarque visible par le client"
 #: apps/web/src/features/finance/new-contract-page.tsx
 #: apps/web/src/features/finance/new-document-page.tsx
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 #: apps/web/src/features/personnel/detail-page.tsx
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 #: apps/web/src/features/proficiency-tests/new-page.tsx
@@ -29759,10 +30060,6 @@ msgstr "Remarques sur l’évaluation"
 #: apps/web/src/features/materials/new-page.tsx
 msgid "Observações técnicas ou comerciais…"
 msgstr "Remarques techniques ou commerciales…"
-
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
-msgid "Observações Type A por fonte"
-msgstr "Observations de type A par source"
 
 #: apps/web/src/components/record/next-action-card.tsx
 #: apps/web/src/features/methods/builder/certificate-content-section.tsx
@@ -29975,10 +30272,6 @@ msgstr "Options"
 #: apps/web/src/components/list/saved-view-tabs.tsx
 msgid "Opções da visão “{name}”"
 msgstr "Options de la vue « {name} »"
-
-#: apps/web/src/features/jobs/components/execute-results-panels.tsx
-msgid "Opções do motor"
-msgstr "Options du moteur"
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "openid, email, profile"
@@ -30448,6 +30741,10 @@ msgstr "Les données figées à l’approbation ne correspondent pas à leur emp
 msgid "Os dados da calibração não foram encontrados para gerar o certificado. Avise quem administra o servidor."
 msgstr "Les données de l’étalonnage sont introuvables pour générer le certificat. Prévenez la personne qui administre le serveur."
 
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "Os dados de {field} estão num formato que o método não lê."
+msgstr "Les données de {field} sont dans un format que la méthode ne lit pas."
+
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "Os dados desta alteração estão incompletos ou inválidos para a nuvem."
 msgstr "Les données de cette modification sont incomplètes ou invalides pour le cloud."
@@ -30527,6 +30824,10 @@ msgstr "les événements"
 #: apps/web/src/features/finance/components/einvoice-dialog.tsx
 msgid "Os formatos aceitos no país do laboratório para {title}. O arquivo é gerado dos dados congelados na emissão; o envio ao cliente ou à plataforma continua por sua conta."
 msgstr "Les formats acceptés dans le pays du laboratoire pour {title}. Le fichier est généré à partir des données figées à l’émission ; l’envoi au client ou à la plateforme reste à votre charge."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Os graus de liberdade efetivos ({nu}) ficaram abaixo de 1."
+msgstr "Les degrés de liberté effectifs ({nu}) sont inférieurs à 1."
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "os impostos"
@@ -30648,6 +30949,10 @@ msgstr "Les enregistrements que vous ouvrez ou épinglez apparaissent ici."
 msgid "Os registros regulados são mantidos durante o período de retenção (10 anos por padrão, nunca menos de 5) e só podem ser removidos depois dele. A organização será bloqueada e esta sessão será encerrada."
 msgstr "Les enregistrements réglementés sont conservés pendant la période de conservation (10 ans par défaut, jamais moins de 5) et ne peuvent être supprimés qu’après celle-ci. L’organisation sera bloquée et cette session sera fermée."
 
+#: apps/web/src/features/methods/runtime/method-engine.tsx
+msgid "Os resultados não podem ser calculados nesta tela até o motor carregar. Verifique a conexão e tente de novo."
+msgstr "Les résultats ne peuvent pas être calculés à cet écran tant que le moteur n’est pas chargé. Vérifiez la connexion et réessayez."
+
 #: apps/web/src/features/services/list-page.tsx
 msgid "Os serviços de calibração que o laboratório oferece, com método, preço e prazo."
 msgstr "Les services d’étalonnage offerts par le laboratoire, avec méthode, prix et délai."
@@ -30655,6 +30960,10 @@ msgstr "Les services d’étalonnage offerts par le laboratoire, avec méthode, 
 #: apps/web/src/features/settings/privacy-page.tsx
 msgid "Os serviços que tratam dados nesta instalação e os modelos do acordo de tratamento, em português, inglês e no idioma do laboratório."
 msgstr "Les services qui traitent des données dans cette installation et les modèles d’entente de traitement, en portugais, en anglais et dans la langue du laboratoire."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Os termos de segunda ordem aumentariam a incerteza combinada em {increase} (relativo); a aproximação de primeira ordem pode não bastar."
+msgstr "Les termes du second ordre augmenteraient l’incertitude composée de {increase} (en relatif) ; l’approximation du premier ordre peut ne pas suffire."
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Os textos que o país exige no documento. Em branco, vale o texto padrão mostrado; o texto fica congelado em cada documento emitido."
@@ -30667,6 +30976,10 @@ msgstr "Les totaux du document ne correspondent pas aux lignes."
 #: apps/web/src/features/personnel/training-page.tsx
 msgid "Os treinamentos atribuídos a esta competência aparecem aqui."
 msgstr "Les formations attribuées à cette compétence apparaissent ici."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Os valores informados levam a uma divisão por zero; confira as leituras."
+msgstr "Les valeurs saisies mènent à une division par zéro ; vérifiez les lectures."
 
 #: apps/web/src/components/sign-in-form.tsx
 msgid "ou"
@@ -32815,10 +33128,6 @@ msgstr "pression"
 msgid "Pressão"
 msgstr "Pression"
 
-#: apps/web/src/features/methods/runtime/math-runtime.ts
-msgid "Pressão ambiente"
-msgstr "Pression ambiante"
-
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Pressão atmosférica (hPa)"
 msgstr "Pression atmosphérique (hPa)"
@@ -32943,8 +33252,12 @@ msgid "Privacidade"
 msgstr "Confidentialité"
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
-msgid "Prob. de abrangência"
-msgstr "Prob. de couverture"
+msgid "Probabilidade (p)"
+msgstr "Probabilité (p)"
+
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Probabilidade de abrangência"
+msgstr "Probabilité de couverture"
 
 #: apps/web/src/features/quality/capa-detail-page.tsx
 msgid "Problema detectado em <0>{detectedOn}</0>."
@@ -34031,6 +34344,10 @@ msgstr "Réaffecter le technicien"
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
 msgid "Reavaliar medição"
 msgstr "Réévaluer la mesure"
+
+#: apps/web/src/features/jobs/components/execute-results-panels.tsx
+msgid "Recalculando…"
+msgstr "Recalcul en cours…"
 
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Recalcular"
@@ -35383,14 +35700,6 @@ msgstr "Supprimer la configuration"
 msgid "Remover contato"
 msgstr "Supprimer le contact"
 
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
-msgid "Remover correlação"
-msgstr "Retirer la corrélation"
-
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
-msgid "Remover covariância"
-msgstr "Retirer la covariance"
-
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
 msgid "Remover do plano"
 msgstr "Retirer du plan"
@@ -35545,6 +35854,10 @@ msgstr "Retirer la grandeur"
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Remover registro"
 msgstr "Supprimer l’immatriculation"
+
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+msgid "Remover relação"
+msgstr "Retirer la relation"
 
 #: apps/web/src/features/methods/builder/certificate-content-section.tsx
 msgid "Remover seção"
@@ -35992,6 +36305,7 @@ msgstr "Résumé financier : {scopeLabel}."
 msgid "Resumo objetivo que pode aparecer na comunicação com o cliente."
 msgstr "Résumé objectif qui peut figurer dans les communications avec le client."
 
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/detail-page.tsx
 #: apps/web/src/features/standards/record-model.ts
@@ -36795,6 +37109,14 @@ msgstr "Enregistré sur l’appareil · synchronisé à la connexion"
 #: apps/web/src/features/jobs/bench/bench-header.tsx
 msgid "Salvo no dispositivo <0>{savedAt}</0>"
 msgstr "Enregistré sur l’appareil <0>{savedAt}</0>"
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "São necessárias ao menos {minimum} leituras para este cálculo."
+msgstr "Ce calcul demande au moins {minimum} lectures."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "São necessários ao menos {minimum} itens aqui."
+msgstr "Il faut au moins {minimum} éléments ici."
 
 #: apps/web/src/features/settings/nfse/service-codes-section.tsx
 msgid "São os enquadramentos mais comuns, com a fonte de cada um. Usar uma sugestão só preenche o código nacional, o NBS e os campos de IBS e CBS neste formulário: confira com o contador e com o município antes de salvar. Não é orientação tributária."
@@ -37758,10 +38080,6 @@ msgstr "Sans échéance en attente"
 msgid "Sem preço"
 msgstr "Sans prix"
 
-#: apps/web/src/features/jobs/execution/display.ts
-msgid "Sem prévia nesta tela: calculado ao salvar as leituras."
-msgstr "Aucun aperçu sur cet écran : calculé à l’enregistrement des lectures."
-
 #: apps/web/src/features/assets/list-page.tsx
 msgid "Sem próxima calibração"
 msgstr "Aucun prochain étalonnage"
@@ -37966,7 +38284,8 @@ msgid "Semanal"
 msgstr "Hebdomadaire"
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
-msgid "Semi-amplitude"
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Semiamplitude"
 msgstr "Demi-étendue"
 
 #: apps/web/src/features/customers/components/customer-tax-fields.tsx
@@ -38080,6 +38399,10 @@ msgstr "Série des avoirs"
 #: apps/web/src/features/settings/integrations/legal-invoice-section.tsx
 msgid "Série das retificativas"
 msgstr "Série des factures rectificatives"
+
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Série de um campo repetido"
+msgstr "Série d’un champ répété"
 
 #: apps/web/src/features/finance/einvoice-delivery/display.ts
 msgid "Série fora do VERI*FACTU no Holded"
@@ -39631,10 +39954,6 @@ msgstr "Température"
 msgid "Temperatura (°C)"
 msgstr "Température (°C)"
 
-#: apps/web/src/features/methods/runtime/math-runtime.ts
-msgid "Temperatura ambiente"
-msgstr "Température ambiante"
-
 #: apps/web/src/features/standards/metrology-kinds.ts
 msgid "Temperatura e Umidade"
 msgstr "Température et humidité"
@@ -39737,6 +40056,7 @@ msgstr "Réessayer l’émission"
 #: apps/web/src/features/finance/new-document-page.tsx
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 #: apps/web/src/features/intake/components/detail-parts.tsx
+#: apps/web/src/features/methods/runtime/method-engine.tsx
 #: apps/web/src/features/notifications/inbox-page.tsx
 #: apps/web/src/features/notifications/notification-center.tsx
 #: apps/web/src/features/personnel/detail-layout.tsx
@@ -39833,6 +40153,10 @@ msgstr "Thermohygromètre"
 msgid "Termômetro"
 msgstr "Thermomètre"
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Termos de covariância na incerteza combinada: {count}."
+msgstr "Termes de covariance dans l’incertitude composée : {count}."
+
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 #: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "Testar conexão"
@@ -39890,6 +40214,7 @@ msgstr "Timbrez d’abord le bon CFDI ; le motif 01 le relie à celui-ci."
 #: apps/web/src/features/jobs/components/execute-location-card.tsx
 #: apps/web/src/features/methods/builder/certificate-content-section.tsx
 #: apps/web/src/features/methods/builder/inputs-section.tsx
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 #: apps/web/src/features/methods/components/method-spec-preview.tsx
 #: apps/web/src/features/personnel/components/assign-training-dialog.tsx
 #: apps/web/src/features/personnel/training-page.tsx
@@ -39908,6 +40233,10 @@ msgstr "Timbrez d’abord le bon CFDI ; le motif 01 le relie à celui-ci."
 #: apps/web/src/runtime/sync-conflict-actions.ts
 msgid "Tipo"
 msgstr "Type"
+
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Tipo A (observações)"
+msgstr "Type A (observations)"
 
 #: apps/web/src/features/quality/capa-new-page.tsx
 msgid "Tipo da CAPA"
@@ -40449,6 +40778,10 @@ msgstr "Formations du technicien"
 msgid "Triagem"
 msgstr "Tri"
 
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Triangular"
+msgstr "Triangulaire"
+
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Triar"
 msgstr "Trier"
@@ -40725,6 +41058,10 @@ msgstr "Un client ne peut appartenir qu’à un seul groupe à la fois."
 msgid "Um código (CAL-2026-0125), um número de série, o nome de um cliente ou de um instrumento."
 msgstr "Un code (CAL-2026-0125), un numéro de série, le nom d’un client ou d’un instrument."
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Um coeficiente de correlação está fora do intervalo de −1 a 1."
+msgstr "Un coefficient de corrélation est hors de l’intervalle de −1 à 1."
+
 #: apps/web/src/features/finance/contract-detail-page.tsx
 msgid "Um contrato ativo alimenta o cadastro de conformidade do cliente: qualificação, requisitos e datas de reconhecimento."
 msgstr "Un contrat actif alimente la fiche de conformité du client : qualification, exigences et dates de reconnaissance."
@@ -40757,13 +41094,41 @@ msgstr "Un lien d’invitation a été généré pour que le client accède au p
 msgid "Um link mais recente foi enviado para este email. Use o link do email mais recente."
 msgstr "Un lien plus récent a été envoyé à cette adresse e-mail. Utilisez le lien de l’e-mail le plus récent."
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Um nome da expressão é longo demais para o motor (máximo de {maximum} caracteres)."
+msgstr "Un nom de l’expression est trop long pour le moteur ({maximum} caractères au plus)."
+
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Um nome para identificar este certificado"
 msgstr "Un nom pour identifier ce certificat"
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Um nome usa caracteres que o motor não aceita: comece por uma letra e use letras, algarismos ou sublinhado."
+msgstr "Un nom utilise des caractères que le moteur n’accepte pas : commencez par une lettre et utilisez des lettres, des chiffres ou le trait de soulignement."
+
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 msgid "Um novo Client Secret do mesmo aplicativo mantém a conexão; outro Client ID exige conectar de novo."
 msgstr "Un nouveau Client Secret de la même application conserve la connexion ; un autre Client ID exige de se connecter de nouveau."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Um número da expressão é longo demais para o motor (máximo de {maximum} caracteres)."
+msgstr "Un nombre de l’expression est trop long pour le moteur ({maximum} caractères au plus)."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Um número da expressão tem algarismos significativos demais (máximo de {maximum})."
+msgstr "Un nombre de l’expression a trop de chiffres significatifs ({maximum} au plus)."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Um número da expressão tem expoente grande demais (máximo de {maximum})."
+msgstr "Un nombre de l’expression a un exposant trop grand ({maximum} au plus)."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Um número do método é longo demais para o motor."
+msgstr "Un nombre de la méthode est trop long pour le moteur."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Um número do método não está escrito como decimal (algarismos, ponto decimal e expoente opcional)."
+msgstr "Un nombre de la méthode n’est pas écrit en décimal (chiffres, point décimal et exposant facultatif)."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "Um padrão usado nesta calibração está com o certificado vencido."
@@ -40829,6 +41194,10 @@ msgstr "Quelqu’un"
 msgid "Um valor aparece assim: {sample}. Os separadores seguem o idioma de quem lê."
 msgstr "Un montant s’affiche ainsi : {sample}. Les séparateurs suivent la langue du lecteur."
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Um valor que precisa ser maior que zero (incerteza, fator de abrangência ou divisor) é zero ou negativo; confira os valores do padrão."
+msgstr "Une valeur qui doit être supérieure à zéro (incertitude, facteur d’élargissement ou diviseur) est nulle ou négative ; vérifiez les valeurs de l’étalon."
+
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Uma acreditação de um só endereço vale só para a unidade daquele endereço."
 msgstr "Une accréditation limitée à une seule adresse ne vaut que pour le site situé à cette adresse."
@@ -40869,6 +41238,10 @@ msgstr "Un compte collectif de débiteurs ; le cabinet comptable le ventile s�
 msgid "Uma faixa tem no máximo 5.000 números"
 msgstr "Une plage contient au plus 5 000 numéros"
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Uma incerteza informada é negativa; confira os valores do padrão."
+msgstr "Une incertitude indiquée est négative ; vérifiez les valeurs de l’étalon."
+
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Uma janela: de 1º de janeiro a 31 de maio"
 msgstr "Une période : du 1er janvier au 31 mai"
@@ -40905,6 +41278,10 @@ msgstr "Un ordre de travail est facturé en entier, par l’OT, avec les étalon
 msgid "Uma pessoa do cliente. Os e-mails de serviço (ordem recebida, certificado pronto, vencimento) não dependem do consentimento para comunicações comerciais."
 msgstr "Une personne du client. Les e-mails de service (ordre de travail reçu, certificat prêt, échéance) ne dépendent pas du consentement aux messages commerciaux."
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Uma relação liga {symbol} a ela mesma."
+msgstr "Une relation lie {symbol} à elle-même."
+
 #: apps/web/src/features/settings/retention-page.tsx
 msgid "Uma retenção legal impede a eliminação e a anonimização do registro, com o motivo registrado na trilha de auditoria."
 msgstr "Un gel juridique empêche l’effacement et l’anonymisation du dossier, avec le motif inscrit dans la piste d’audit."
@@ -40932,10 +41309,6 @@ msgstr "humidité"
 #: apps/web/src/features/standards/metrology-kinds.ts
 msgid "Umidade"
 msgstr "Humidité"
-
-#: apps/web/src/features/methods/runtime/math-runtime.ts
-msgid "Umidade ambiente"
-msgstr "Humidité ambiante"
 
 #: apps/web/src/features/jobs/execution/payload.ts
 msgid "Umidade fora da faixa ({min} – {max} %RH)"
@@ -41590,7 +41963,6 @@ msgctxt "DNS record value"
 msgid "Valor"
 msgstr "Valeur"
 
-#: apps/web/src/features/jobs/components/execute-results-panels.tsx
 #: apps/web/src/features/methods/builder/draft-operations.ts
 #: apps/web/src/features/methods/builder/method-builder.tsx
 #: apps/web/src/features/methods/components/method-spec-preview.tsx
@@ -41750,6 +42122,10 @@ msgstr "Valeurs de l’acte d’approbation, pas de la plaque: vérifiez-les et 
 msgid "Valores de referência usados ao montar orçamentos e ordens de serviço."
 msgstr "Valeurs de référence utilisées lors de la préparation des devis et des ordres de travail."
 
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Valores de várias fontes"
+msgstr "Valeurs de plusieurs sources"
+
 #: apps/web/src/features/standards/detail-page.tsx
 msgid "Valores do certificado"
 msgstr "Valeurs du certificat"
@@ -41782,11 +42158,6 @@ msgstr "Vente au détail de carburants : 2 ans"
 msgid "Variáveis"
 msgstr "Variables"
 
-#: apps/web/src/features/jobs/components/execute-results-panels.tsx
-msgid "Variáveis e valores que entram nos cálculos do método."
-msgstr "Variables et valeurs qui entrent dans les calculs de la méthode."
-
-#: apps/web/src/features/jobs/components/execute-results-panels.tsx
 #: apps/web/src/features/methods/builder/draft-operations.ts
 msgid "Variável"
 msgstr "Variable"
@@ -41810,6 +42181,10 @@ msgstr "Vide : le taux par défaut du pays ou de la province s’applique."
 #: apps/web/src/features/finance/new-document-page.tsx
 msgid "Vazio usa o prazo do contrato ou do serviço."
 msgstr "Vide = délai du contrat ou du service."
+
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+msgid "vazio: infinitos"
+msgstr "vide : infinis"
 
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 msgid "Veja abaixo o que o sistema nacional respondeu e o que fazer."

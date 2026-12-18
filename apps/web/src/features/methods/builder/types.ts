@@ -7,7 +7,6 @@ import {
   type ENVIRONMENT_FIELDS,
   type FORMULA_REPORTING_GROUPS,
   type FORMULA_REPORTING_ROLES,
-  type GUM_TYPE_B_DISTRIBUTIONS,
   type MASS_COMPOSITION_OPTION_SOURCES,
   type MASS_COMPOSITION_QUANTITY_MODES,
   type MASS_COMPOSITION_UNCERTAINTY_MODES,
@@ -22,6 +21,14 @@ import {
   type TABLE_STATISTICS,
   type UNCERTAINTY_DISTRIBUTIONS,
 } from '@calibra-facil/shared'
+import type {
+  MethodMeasurementModel,
+  MethodQuantity,
+  MethodQuantityRelationship,
+  MethodUncertainty,
+  MethodValue,
+  QuantitySource,
+} from '@calibra-facil/method-definition'
 type MethodDraftStatus = MethodStatus
 
 export type MethodDraftInputType = (typeof METHOD_INPUT_FIELD_TYPES)[number]
@@ -168,66 +175,17 @@ export type MethodDraftUncertaintyComponent = {
   degreesOfFreedom?: number
 }
 
-export type MethodDraftMeasurementModelSource =
-  | { kind: 'input'; key: string }
-  | { kind: 'formula'; key: string }
-  | { kind: 'table_column'; tableKey: string; columnKey: string }
-  | { kind: 'constant'; value: string | number }
+export type MethodDraftValue = MethodValue
 
-export type MethodDraftMeasurementModelQuantity = {
-  symbol: string
-  label?: string
-  source: MethodDraftMeasurementModelSource
-  unit?: string
-  uncertainty:
-    | {
-        kind: 'type_a'
-        observationsInputKey?: string
-        observations?: Array<MethodDraftMeasurementModelSource>
-        minDegreesOfFreedom?: number
-      }
-    | {
-        kind: 'type_b'
-        distribution: (typeof GUM_TYPE_B_DISTRIBUTIONS)[number]
-        standardUncertainty?: string | number
-        halfWidth?: string | number
-        limits?: { lower: string | number; upper: string | number }
-        divisor?: string | number
-        coverageFactor?: string | number
-        expandedUncertainty?: string | number
-        degreesOfFreedom?: number
-      }
-    | {
-        kind: 'direct_standard_uncertainty'
-        standardUncertainty: string | number
-        degreesOfFreedom?: number | 'Infinity'
-      }
-  degreesOfFreedom?: number | 'Infinity'
-  sensitivity?: string | number
-}
+export type MethodDraftMeasurementModelSource = QuantitySource
 
-export type MethodDraftMeasurementModel = {
-  key: string
-  label: string
-  scope?: { kind: 'scalar' } | { kind: 'table_row'; tableKey: string }
-  measurand: string
-  expression: string
-  quantities: Array<MethodDraftMeasurementModelQuantity>
-  correlations?: Array<{
-    symbols: [string, string]
-    coefficient: string | number
-  }>
-  covariances?: Array<{
-    symbols: [string, string]
-    covariance: string | number
-  }>
-  coverageProbability?: number
-  coverageFactor?: string | number
-  outputUnit?: string
-  options?: {
-    allowNonSmoothWithExplicitSensitivities?: boolean
-  }
-}
+export type MethodDraftUncertainty = MethodUncertainty
+
+export type MethodDraftMeasurementModelQuantity = MethodQuantity
+
+export type MethodDraftRelationship = MethodQuantityRelationship
+
+export type MethodDraftMeasurementModel = MethodMeasurementModel
 
 export type MethodDraftCertificateContent = {
   procedureCode?: string
@@ -308,19 +266,20 @@ export interface MethodDiagnostic {
   severity: MethodDiagnosticSeverity
   message: string
   path?: string
+  explanation?: string
 }
 
-export interface MethodNormalizedFormula {
+export interface MethodNormalForm {
   outputKey: string
   expression: string
-  normalizedExpression: string
+  normalForm: string
   scope?: { kind: 'scalar' } | { kind: 'table_row'; tableKey: string }
 }
 
 export interface MethodCompileResult {
   diagnostics: Array<MethodDiagnostic>
   fingerprint?: string
-  normalizedFormulas: Array<MethodNormalizedFormula>
+  normalForms: Array<MethodNormalForm>
   compiledMethod?: unknown
 }
 

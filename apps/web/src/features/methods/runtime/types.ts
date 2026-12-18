@@ -234,33 +234,38 @@ export interface MethodData {
   certificateContent?: MethodCertificateContent | null
   compiledMethod?: unknown
   methodFingerprint?: string | null
-  methodEngine?: { version?: string; optionsFingerprint?: string } | null
+  methodEngine?: {
+    engineVersion?: string
+    contractVersion?: string
+    moduleSha256?: string
+  } | null
   methodCompiledAt?: string | null
   publicationEvidence?: {
     publicationFingerprint?: string
     previewResults?: Array<unknown>
     diagnostics?: Array<unknown>
     engineVersion?: string
-    engineOptionsFingerprint?: string
+    engineContractVersion?: string
+    engineModuleSha256?: string
     compiledAt?: string
   } | null
 }
 
 export interface FormulaResult {
-  value?: string | number | Array<string | number>
-  valueText?: string
+  value?: string | Array<string>
   displayValue?: string
+  displayValues?: string[]
   error?: string
   errorCode?: string
 }
 
 export interface ValidationResult {
-  leftExpression: string
-  operator: MethodValidation['operator']
-  rightExpression: string
+  key: string
+  expression: string
   message: string
   severity: 'error' | 'warning'
   passed?: boolean
+  awaiting?: boolean
   error?: string
   errorCode?: string
 }

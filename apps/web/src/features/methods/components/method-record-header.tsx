@@ -52,7 +52,8 @@ function when(value: string | null | undefined): string | null {
 
 export function MethodProperties({ method }: { method: MethodDetail }) {
   const engineVersion =
-    method.methodEngine?.version || method.publicationEvidence?.engineVersion
+    method.methodEngine?.engineVersion ||
+    method.publicationEvidence?.engineVersion
   return (
     <PropertiesList>
       <Property label={t`Criado por`} detail={when(method.createdAt)}>
