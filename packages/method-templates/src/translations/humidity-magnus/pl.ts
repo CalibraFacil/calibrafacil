@@ -116,5 +116,6 @@ export const pl: TemplateTranslation = {
   "governance.omitted.1.ref": "WMO No. 8 Załącznik 4.B",
   "governance.omitted.1.component":
     "Składnik gradientu temperatury (założenie t_d ≈ t_wody)",
-  "governance.workedExample.source": "Silnik obliczeniowy (tryb dziesiętny)",
+  "governance.workedExample.source":
+    "Silnik obliczeniowy 1.0 (dokładna arytmetyka dziesiętna)",
 };

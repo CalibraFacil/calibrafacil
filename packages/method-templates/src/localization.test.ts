@@ -177,6 +177,14 @@ function withoutText(value: unknown): unknown {
   return value;
 }
 
+function withoutFingerprints(models: ReadonlyArray<object>): unknown[] {
+  return models.map((model) =>
+    Object.fromEntries(
+      Object.entries(model).filter(([key]) => key !== "modelFingerprint"),
+    ),
+  );
+}
+
 describe.each(listTemplates().map((template) => [template.key, template]))(
   "%s compiled in every language",
   (_key, ptBr) => {
@@ -196,8 +204,10 @@ describe.each(listTemplates().map((template) => [template.key, template]))(
       expect(withoutText(localized.method.formulas)).toEqual(
         withoutText(reference.method.formulas),
       );
-      expect(withoutText(localized.method.measurementModels)).toEqual(
-        withoutText(reference.method.measurementModels),
+      expect(
+        withoutText(withoutFingerprints(localized.method.measurementModels)),
+      ).toEqual(
+        withoutText(withoutFingerprints(reference.method.measurementModels)),
       );
       expect(localized.previewResults.map((preview) => preview.passed)).toEqual(
         reference.previewResults.map((preview) => preview.passed),

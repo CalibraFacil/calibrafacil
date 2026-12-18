@@ -104,5 +104,5 @@ export const de: TemplateTranslation = {
   "governance.omitted.1.ref": "cg-19 (Verdunstung)",
   "governance.omitted.1.component": "Verdunstung",
   "governance.workedExample.source":
-    "Rechenkern (Dezimalmodus); k = 2,1059 abgeleitet aus ν_eff = 17,43 (Welch–Satterthwaite, Student-t 95 %)",
+    "Rechenkern 1.0 (exakte Dezimalarithmetik); k aus der Student-t-Verteilung für 95 % mit ν_eff nach Welch–Satterthwaite",
 };

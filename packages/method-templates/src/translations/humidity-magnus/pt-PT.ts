@@ -113,5 +113,5 @@ export const ptPT: TemplateTranslation = {
   "governance.omitted.1.ref": "WMO No. 8 Anexo 4.B",
   "governance.omitted.1.component":
     "Termo de gradiente de temperatura (pressuposto t_d ≈ t_água)",
-  "governance.workedExample.source": "Motor (modo decimal)",
+  "governance.workedExample.source": "Motor de cálculo 1.0 (decimal exato)",
 };

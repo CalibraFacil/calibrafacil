@@ -22,10 +22,12 @@ export const de: TemplateTranslation = {
   "formula.media.label": "Mittlere Anzeige",
   "formula.erro.label": "Messabweichung der Anzeige (E)",
   "formula.desvio_padrao.label": "Empirische Standardabweichung",
+  "formula.var_repetibilidade.label": "Varianz der Wiederholpräzision (Typ A)",
   "formula.u_repetibilidade.label":
     "Unsicherheit der Wiederholpräzision (Typ A)",
   "formula.u_resolucao.label": "Unsicherheit der Auflösung",
   "formula.u_referencia.label": "Unsicherheit des Bezugsnormals",
+  "formula.var_combinada.label": "Kombinierte Varianz",
   "formula.u_combinada.label": "Kombinierte Standardunsicherheit",
   "formula.veff.label": "Effektive Freiheitsgrade (Welch–Satterthwaite)",
   "formula.fator_k.label": "Erweiterungsfaktor (k)",
@@ -118,5 +120,6 @@ export const de: TemplateTranslation = {
   "governance.omitted.2.ref": "EA-4/02 M:2022 (Stroboskop)",
   "governance.omitted.2.component":
     "Quantisierung des Stroboskops – Schrittweite der Frequenzabstimmung bei optischer Abtastung mit Stroboskop",
-  "governance.workedExample.source": "Rechenkern (Dezimalmodus)",
+  "governance.workedExample.source":
+    "Rechenkern 1.0 (exakte Dezimalarithmetik)",
 };

@@ -113,5 +113,6 @@ export const nl: TemplateTranslation = {
   "governance.omitted.1.ref": "WMO No. 8 Bijlage 4.B",
   "governance.omitted.1.component":
     "Term voor de temperatuurgradiënt (aanname t_d ≈ t_água)",
-  "governance.workedExample.source": "Rekenmotor (decimale modus)",
+  "governance.workedExample.source":
+    "Rekenmotor 1.0 (exacte decimale rekenkunde)",
 };

@@ -13,8 +13,8 @@ export const nl: TemplateTranslation = {
   "field.pontos_indicacao.column.divisao.label": "Gebruikte afleeseenheid",
   "field.pontos_indicacao.column.erro_maximo_pesos.label":
     "Maximale fout van de gewichten",
-  "field.pontos_indicacao.column.incerteza_pesos.label":
-    "Onzekerheid van de gewichten",
+  "field.pontos_indicacao.column.incerteza_pesos_quadrados.label":
+    "Som van de kwadraten van de onzekerheden van de gewichten",
   "field.pontos_indicacao.column.efeito_empuxo.label":
     "Effect van de luchtopwaartse kracht",
   "field.pontos_indicacao.column.deriva_pesos.label": "Drift van de gewichten",
@@ -47,6 +47,8 @@ export const nl: TemplateTranslation = {
     "Gemiddelde per punt vóór de justering",
   "formula.erro_indicacao_antes.label": "Aanwijsfout vóór de justering",
   "formula.u_resolucao.label": "Onzekerheid door de resolutie",
+  "formula.var_repetibilidade_indicacao_antes.label":
+    "Variantie door herhaalbaarheid van de aanwijzing vóór de justering",
   "formula.u_repetibilidade_indicacao_antes.label":
     "Onzekerheid door herhaalbaarheid vóór de justering",
   "formula.u_erro_pesos.label":
@@ -56,6 +58,8 @@ export const nl: TemplateTranslation = {
   "formula.u_deriva.label": "Onzekerheid door drift van de gewichten",
   "formula.u_excentricidade_antes.label":
     "Onzekerheid door excentriciteit vóór de justering",
+  "formula.var_combinada_antes.label":
+    "Gecombineerde variantie vóór de justering",
   "formula.u_combinada_antes.label":
     "Gecombineerde standaardonzekerheid vóór de justering",
   "formula.veff_antes.label":
@@ -65,10 +69,13 @@ export const nl: TemplateTranslation = {
     "Uitgebreide meetonzekerheid vóór de justering",
   "formula.media_indicacao_apos.label": "Gemiddelde per punt na de justering",
   "formula.erro_indicacao_apos.label": "Aanwijsfout na de justering",
+  "formula.var_repetibilidade_indicacao_apos.label":
+    "Variantie door herhaalbaarheid van de aanwijzing na de justering",
   "formula.u_repetibilidade_indicacao_apos.label":
     "Onzekerheid door herhaalbaarheid na de justering",
   "formula.u_excentricidade_apos.label":
     "Onzekerheid door excentriciteit na de justering",
+  "formula.var_combinada_apos.label": "Gecombineerde variantie na de justering",
   "formula.u_combinada_apos.label":
     "Gecombineerde standaardonzekerheid na de justering",
   "formula.veff_apos.label": "Effectief aantal vrijheidsgraden na de justering",

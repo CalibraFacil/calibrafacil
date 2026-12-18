@@ -114,5 +114,5 @@ export const frCA: TemplateTranslation = {
   "governance.omitted.1.ref": "WMO No. 8 annexe 4.B",
   "governance.omitted.1.component":
     "Terme de gradient de température (hypothèse t_d ≈ t_eau)",
-  "governance.workedExample.source": "Moteur (mode décimal)",
+  "governance.workedExample.source": "Moteur de calcul 1.0 (décimal exact)",
 };
