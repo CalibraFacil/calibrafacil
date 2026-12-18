@@ -1,0 +1,10 @@
+run additive fixed 1 200000
+run six fixed 2 200000
+run mass fixed 3 200000
+run gauge37 fixed 4 200000
+run gauge36 fixed 5 200000
+run comparison fixed 6 200000
+run failing discard 7
+run additive adaptive 8
+run mass adaptive 9
+run six adaptive 10

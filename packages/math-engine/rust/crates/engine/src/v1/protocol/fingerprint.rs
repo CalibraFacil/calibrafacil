@@ -1,0 +1,397 @@
+//! The two fingerprints of SPEC.md, section 9, from typed data.
+//!
+//! Both are SHA-256 over RFC 8785 canonical JSON, written in lower-case hex.
+//! What enters each is listed field by field in `PROTOCOL.md`. In short:
+//!
+//! * `inputFingerprint`: the contract version, the operation, the formula's
+//!   normal form, the formula limits as they were resolved, every input as the
+//!   exact value read (a number as its canonical decimal text, so that `"0.50"`,
+//!   `0.5` and `"5e-1"` are one input), and the options that affect a number.
+//! * `resultFingerprint`: the input fingerprint, every number of the result,
+//!   and the code and parameters of each diagnostic.
+//!
+//! Neither holds a sentence, a unit or other metadata, the engine's build
+//! version, or the order in which the request wrote its members.
+
+use std::collections::BTreeMap;
+
+use super::canon::{Canon, canonical_json, cmp_utf16};
+use super::decimal::Decimal;
+use super::encode::{body_members, diagnostic_canon};
+use super::error::{ErrorCode, Outcome, Params, ProtocolError};
+use super::limits::CONTRACT_VERSION;
+use super::request::{
+    Bound, Coverage, Dof, MonteCarlo, Operation, Quantity, Relationship, Request, Uncertainty,
+};
+use super::response::{Evaluated, ResultBody};
+
+/// SHA-256 of the UTF-8 bytes of `text`, as 64 lower-case hex digits. The one
+/// place the module reaches the hash function.
+#[must_use]
+pub fn sha256_hex(text: &str) -> String {
+    crate::audit::fingerprint::stable_hash_text(text)
+}
+
+/// The two fingerprints of a request and its result.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Fingerprints {
+    pub input: String,
+    pub result: String,
+}
+
+fn number(value: &Decimal) -> Canon {
+    Canon::Str(value.to_canonical_text())
+}
+
+fn dof(value: &Dof) -> Canon {
+    Canon::Str(value.canonical_text())
+}
+
+fn whole(value: u64) -> Canon {
+    Canon::Str(value.to_string())
+}
+
+fn object(members: Vec<(&str, Canon)>) -> Canon {
+    Canon::object(members)
+}
+
+fn push_optional(
+    members: &mut Vec<(&'static str, Canon)>,
+    name: &'static str,
+    value: &Option<Decimal>,
+) {
+    if let Some(inner) = value {
+        members.push((name, number(inner)));
+    }
+}
+
+fn bound_members(members: &mut Vec<(&'static str, Canon)>, bound: &Bound) {
+    match bound {
+        Bound::HalfWidth(half) => members.push(("halfWidth", number(half))),
+        Bound::Limits { lower, upper } => members.push((
+            "limits",
+            object(vec![("lower", number(lower)), ("upper", number(upper))]),
+        )),
+    }
+}
+
+fn uncertainty_canon(uncertainty: &Uncertainty) -> Canon {
+    let mut members: Vec<(&'static str, Canon)> =
+        vec![("kind", Canon::str(uncertainty.kind().name()))];
+    match uncertainty {
+        Uncertainty::Standard {
+            standard_uncertainty,
+        } => {
+            members.push(("standardUncertainty", number(standard_uncertainty)));
+        }
+        Uncertainty::TypeA { observations } => members.push((
+            "observations",
+            Canon::Array(observations.iter().map(number).collect()),
+        )),
+        Uncertainty::Normal {
+            expanded_uncertainty,
+            coverage_factor,
+        } => {
+            members.push(("expandedUncertainty", number(expanded_uncertainty)));
+            members.push(("coverageFactor", number(coverage_factor)));
+        }
+        Uncertainty::Rectangular(bound)
+        | Uncertainty::Triangular(bound)
+        | Uncertainty::UShaped(bound) => bound_members(&mut members, bound),
+        Uncertainty::Custom { bound, divisor } => {
+            bound_members(&mut members, bound);
+            members.push(("divisor", number(divisor)));
+        }
+    }
+    object(members)
+}
+
+fn quantity_canon(quantity: &Quantity) -> Canon {
+    let mut members: Vec<(&'static str, Canon)> = Vec::new();
+    push_optional(&mut members, "estimate", &quantity.estimate);
+    members.push(("uncertainty", uncertainty_canon(&quantity.uncertainty)));
+    if let Some(degrees_of_freedom) = &quantity.degrees_of_freedom {
+        members.push(("degreesOfFreedom", dof(degrees_of_freedom)));
+    }
+    push_optional(&mut members, "sensitivity", &quantity.sensitivity);
+    object(members)
+}
+
+fn pair_canon(low: &str, high: &str) -> Canon {
+    Canon::strings([low, high])
+}
+
+fn relationship_key(first: (&str, &str), second: (&str, &str)) -> std::cmp::Ordering {
+    cmp_utf16(first.0, second.0).then_with(|| cmp_utf16(first.1, second.1))
+}
+
+fn relationships_canon(relationships: &[Relationship]) -> Canon {
+    let mut ordered: Vec<&Relationship> = relationships.iter().collect();
+    ordered.sort_by(|left, right| relationship_key(left.ordered_pair(), right.ordered_pair()));
+    Canon::Array(
+        ordered
+            .into_iter()
+            .map(|relationship| {
+                let (low, high) = relationship.ordered_pair();
+                object(vec![
+                    ("kind", Canon::str(relationship.kind.name())),
+                    ("between", pair_canon(low, high)),
+                    ("value", number(&relationship.value)),
+                ])
+            })
+            .collect(),
+    )
+}
+
+fn correlations_canon(correlations: &[Relationship]) -> Canon {
+    let mut ordered: Vec<&Relationship> = correlations.iter().collect();
+    ordered.sort_by(|left, right| relationship_key(left.ordered_pair(), right.ordered_pair()));
+    Canon::Array(
+        ordered
+            .into_iter()
+            .map(|correlation| {
+                let (low, high) = correlation.ordered_pair();
+                object(vec![
+                    ("between", pair_canon(low, high)),
+                    ("value", number(&correlation.value)),
+                ])
+            })
+            .collect(),
+    )
+}
+
+fn monte_carlo_canon(run: &MonteCarlo) -> Canon {
+    let mut members: Vec<(&'static str, Canon)> = Vec::new();
+    match run {
+        MonteCarlo::Fixed { trials, seed } => {
+            members.push(("kind", Canon::str("fixed")));
+            members.push(("trials", whole(*trials)));
+            if let Some(seed) = seed {
+                members.push(("seed", whole(*seed)));
+            }
+        }
+        MonteCarlo::Adaptive {
+            significant_digits,
+            max_trials,
+            seed,
+        } => {
+            members.push(("kind", Canon::str("adaptive")));
+            members.push(("significantDigits", whole(*significant_digits)));
+            members.push(("maxTrials", whole(*max_trials)));
+            if let Some(seed) = seed {
+                members.push(("seed", whole(*seed)));
+            }
+        }
+    }
+    object(members)
+}
+
+fn numbers_by_symbol(values: &BTreeMap<String, Decimal>) -> Canon {
+    Canon::Object(
+        values
+            .iter()
+            .map(|(symbol, value)| (symbol.clone(), number(value)))
+            .collect(),
+    )
+}
+
+fn input_members(request: &Request) -> Vec<(&'static str, Canon)> {
+    match request {
+        Request::Info => Vec::new(),
+        Request::FormulaCheck(check) => {
+            let mut members = Vec::new();
+            if let Some(variables) = &check.variables {
+                let mut sorted: Vec<&String> = variables.iter().collect();
+                sorted.sort_by(|left, right| cmp_utf16(left, right));
+                members.push(("variables", Canon::strings(sorted.into_iter().cloned())));
+            }
+            members
+        }
+        Request::FormulaEvaluate(evaluate) => vec![("values", numbers_by_symbol(&evaluate.values))],
+        Request::ModelEvaluate(model) => {
+            let mut members = vec![
+                (
+                    "quantities",
+                    Canon::Object(
+                        model
+                            .quantities
+                            .iter()
+                            .map(|(symbol, quantity)| (symbol.clone(), quantity_canon(quantity)))
+                            .collect(),
+                    ),
+                ),
+                ("relationships", relationships_canon(&model.relationships)),
+            ];
+            match &model.coverage {
+                Coverage::Probability(probability) => {
+                    members.push(("coverageProbability", number(probability)));
+                }
+                Coverage::Factor(factor) => members.push(("coverageFactor", number(factor))),
+            }
+            members
+        }
+        Request::UncertaintyTypeA(type_a) => vec![(
+            "observations",
+            Canon::Array(type_a.observations.iter().map(number).collect()),
+        )],
+        Request::UncertaintyTypeB(type_b) => {
+            vec![("uncertainty", uncertainty_canon(&type_b.uncertainty))]
+        }
+        Request::StatisticsCoverageFactor(coverage) => {
+            vec![
+                (
+                    "coverageProbability",
+                    number(&coverage.coverage_probability),
+                ),
+                ("degreesOfFreedom", dof(&coverage.degrees_of_freedom)),
+            ]
+        }
+        Request::StatisticsStudentTQuantile(quantile) => vec![
+            (
+                "cumulativeProbability",
+                number(&quantile.cumulative_probability),
+            ),
+            ("degreesOfFreedom", dof(&quantile.degrees_of_freedom)),
+        ],
+        Request::StatisticsStudentTCdf(cdf) => vec![
+            ("t", number(&cdf.t)),
+            ("degreesOfFreedom", dof(&cdf.degrees_of_freedom)),
+        ],
+        Request::StatisticsNormalQuantile(quantile) => vec![(
+            "cumulativeProbability",
+            number(&quantile.cumulative_probability),
+        )],
+        Request::StatisticsWelchSatterthwaite(welch) => vec![
+            (
+                "terms",
+                Canon::Object(
+                    welch
+                        .terms
+                        .iter()
+                        .map(|(symbol, term)| {
+                            let members = vec![
+                                ("scaledUncertainty", number(&term.scaled_uncertainty)),
+                                ("degreesOfFreedom", dof(&term.degrees_of_freedom)),
+                            ];
+                            (symbol.clone(), object(members))
+                        })
+                        .collect(),
+                ),
+            ),
+            ("correlations", correlations_canon(&welch.correlations)),
+        ],
+    }
+}
+
+fn input_document(request: &Request, normal_form: Option<&str>) -> Outcome<Canon> {
+    let operation = request.operation();
+    let mut members: Vec<(&'static str, Canon)> = vec![
+        ("contract", Canon::str(CONTRACT_VERSION)),
+        ("op", Canon::str(operation.name())),
+    ];
+    if operation.has_formula() {
+        let Some(normal_form) = normal_form else {
+            return Err(internal("fingerprint.normalForm"));
+        };
+        members.push(("formula", Canon::str(normal_form)));
+    }
+    if let Request::ModelEvaluate(model) = request {
+        let mut options: Vec<(&'static str, Canon)> =
+            vec![("secondOrder", Canon::Bool(model.options.second_order))];
+        if let Some(run) = &model.options.monte_carlo {
+            options.push(("monteCarlo", monte_carlo_canon(run)));
+        }
+        members.push(("options", object(options)));
+    }
+    members.push(("input", object(input_members(request))));
+    Ok(object(members))
+}
+
+fn internal(site: &'static str) -> ProtocolError {
+    ProtocolError::new(ErrorCode::Internal, "", Params::new().text("site", site))
+}
+
+fn text_of(value: &Canon, site: &'static str) -> Outcome<String> {
+    canonical_json(value).map_err(|_| internal(site))
+}
+
+/// The canonical JSON the input fingerprint is the SHA-256 of. `normal_form`
+/// is the formula's normal form, required for the operations that read a
+/// formula. `info` has no fingerprint.
+pub fn input_canonical_json(request: &Request, normal_form: Option<&str>) -> Outcome<String> {
+    if request.operation() == Operation::Info {
+        return Err(internal("fingerprint.info"));
+    }
+    text_of(&input_document(request, normal_form)?, "fingerprint.input")
+}
+
+/// The input fingerprint of `request`; see [`input_canonical_json`].
+pub fn input_fingerprint(request: &Request, normal_form: Option<&str>) -> Outcome<String> {
+    input_canonical_json(request, normal_form).map(|text| sha256_hex(&text))
+}
+
+fn body_matches(operation: Operation, body: &ResultBody) -> bool {
+    matches!(
+        (operation, body),
+        (Operation::FormulaCheck, ResultBody::FormulaCheck(_))
+            | (Operation::FormulaEvaluate, ResultBody::FormulaEvaluate(_))
+            | (Operation::ModelEvaluate, ResultBody::Model(_))
+            | (Operation::UncertaintyTypeA, ResultBody::TypeA(_))
+            | (Operation::UncertaintyTypeB, ResultBody::TypeB(_))
+            | (
+                Operation::StatisticsCoverageFactor,
+                ResultBody::CoverageFactor(_)
+            )
+            | (
+                Operation::StatisticsStudentTQuantile,
+                ResultBody::Quantile(_)
+            )
+            | (Operation::StatisticsNormalQuantile, ResultBody::Quantile(_))
+            | (Operation::StatisticsStudentTCdf, ResultBody::Cdf(_))
+            | (
+                Operation::StatisticsWelchSatterthwaite,
+                ResultBody::WelchSatterthwaite(_)
+            )
+    )
+}
+
+/// The canonical JSON the result fingerprint is the SHA-256 of: the input
+/// fingerprint, the numbers of the result, and the diagnostics' codes and
+/// parameters, sorted so that the order in which they were found does not
+/// matter.
+pub fn result_canonical_json(input_fingerprint: &str, evaluated: &Evaluated) -> Outcome<String> {
+    let mut diagnostics: Vec<(String, Canon)> = Vec::with_capacity(evaluated.diagnostics.len());
+    for diagnostic in &evaluated.diagnostics {
+        let canon = diagnostic_canon(diagnostic, false);
+        let key = canonical_json(&canon).map_err(|_| internal("fingerprint.diagnostic"))?;
+        diagnostics.push((key, canon));
+    }
+    diagnostics.sort_by(|left, right| cmp_utf16(&left.0, &right.0));
+    let document = Canon::object(vec![
+        ("inputFingerprint", Canon::str(input_fingerprint)),
+        (
+            "result",
+            Canon::Object(body_members(&evaluated.body, false)),
+        ),
+        (
+            "diagnostics",
+            Canon::Array(diagnostics.into_iter().map(|(_, canon)| canon).collect()),
+        ),
+    ]);
+    text_of(&document, "fingerprint.result")
+}
+
+/// The result fingerprint; see [`result_canonical_json`].
+pub fn result_fingerprint(input_fingerprint: &str, evaluated: &Evaluated) -> Outcome<String> {
+    result_canonical_json(input_fingerprint, evaluated).map(|text| sha256_hex(&text))
+}
+
+/// Both fingerprints of a request that has a result.
+pub fn seal(request: &Request, evaluated: &Evaluated) -> Outcome<Fingerprints> {
+    if !body_matches(request.operation(), &evaluated.body) {
+        return Err(internal("seal.mismatch"));
+    }
+    let input = input_fingerprint(request, evaluated.normal_form.as_deref())?;
+    let result = result_fingerprint(&input, evaluated)?;
+    Ok(Fingerprints { input, result })
+}
