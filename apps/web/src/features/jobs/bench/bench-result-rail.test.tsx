@@ -30,6 +30,7 @@ const pointResult = (
   waiting: false,
   value: { label: 'Erro', text: '+0,004', unit: 'g' },
   uncertainty: { value: '0,012', unit: 'g', k: '2,00' },
+  notes: [],
   budget: [],
   ...overrides,
 })

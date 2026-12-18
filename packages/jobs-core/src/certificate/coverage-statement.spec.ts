@@ -18,7 +18,7 @@ const P95 = {
 } satisfies CertificateCoverage;
 
 describe("REQ-C1-1: the coverage sentence (golden)", () => {
-  it("k = 2, ν_eff = ∞: the standard wording, normal distribution", () => {
+  it("k = 2, ν_eff = ∞: the normal distribution, with ν_eff stated", () => {
     expect(
       buildCoverageStatement({
         rows: [
@@ -28,21 +28,23 @@ describe("REQ-C1-1: the coverage sentence (golden)", () => {
         coverage: P95,
       }),
     ).toBe(
-      `${BASE} = 2,00, o qual para uma distribuição normal corresponde a ` +
-        "uma probabilidade de abrangência de aproximadamente 95 %.",
+      `${BASE} = 2,00, com ν(eff) = ∞ graus de liberdade efetivos, o qual ` +
+        "para uma distribuição normal corresponde a uma probabilidade de " +
+        "abrangência de aproximadamente 95 %.",
     );
   });
 
-  it("k = 2 with no ν_eff column at all: the same standard wording", () => {
-    expect(
-      buildCoverageStatement({
-        rows: [{ coverageFactor: "2,00", effectiveDegreesOfFreedom: null }],
-        coverage: P95,
-      }),
-    ).toBe(
-      `${BASE} = 2,00, o qual para uma distribuição normal corresponde a ` +
-        "uma probabilidade de abrangência de aproximadamente 95 %.",
+  it("k printed as 2,00 from a large but finite ν_eff: a t distribution, never the normal one", () => {
+    const text = buildCoverageStatement({
+      rows: [{ coverageFactor: "2,00", effectiveDegreesOfFreedom: ">100" }],
+      coverage: P95,
+    });
+    expect(text).toBe(
+      `${BASE} = 2,00, o qual para uma distribuição t com mais de 100 graus ` +
+        "de liberdade efetivos (ν(eff) > 100) corresponde a uma probabilidade " +
+        "de abrangência de aproximadamente 95 %.",
     );
+    expect(text).not.toContain("normal");
   });
 
   it("k ≠ 2 with a finite ν_eff: k and ν_eff are stated (A.6.2)", () => {
@@ -74,18 +76,6 @@ describe("REQ-C1-1: the coverage sentence (golden)", () => {
     );
   });
 
-  it("k ≠ 2 with no ν_eff recorded: k stated, t distribution, no invented ν_eff", () => {
-    expect(
-      buildCoverageStatement({
-        rows: [{ coverageFactor: "2,45", effectiveDegreesOfFreedom: null }],
-        coverage: P95,
-      }),
-    ).toBe(
-      `${BASE} = 2,45, o qual para uma distribuição t corresponde a uma ` +
-        "probabilidade de abrangência de aproximadamente 95 %.",
-    );
-  });
-
   it("k that differs by point: the sentence refers to the table, which carries k and ν_eff", () => {
     expect(
       buildCoverageStatement({
@@ -103,6 +93,22 @@ describe("REQ-C1-1: the coverage sentence (golden)", () => {
     );
   });
 
+  it("k that differs by point with every ν_eff infinite: no t distribution claimed", () => {
+    expect(
+      buildCoverageStatement({
+        rows: [
+          { coverageFactor: "1,96", effectiveDegreesOfFreedom: "∞" },
+          { coverageFactor: "2,58", effectiveDegreesOfFreedom: "∞" },
+        ],
+        coverage: { kind: "per_point" },
+      }),
+    ).toBe(
+      `${BASE}, indicado para cada ponto na tabela de resultados, o qual ` +
+        "corresponde a uma probabilidade de abrangência registrada para cada " +
+        "ponto no cálculo.",
+    );
+  });
+
   it("same k but different ν_eff per point: k stated, ν_eff by the table", () => {
     expect(
       buildCoverageStatement({
@@ -117,43 +123,6 @@ describe("REQ-C1-1: the coverage sentence (golden)", () => {
         "liberdade efetivos ν(eff) indicados para cada ponto na tabela de " +
         "resultados corresponde a uma probabilidade de abrangência de " +
         "aproximadamente 95 %.",
-    );
-  });
-
-  it("a row with no k among rows that share one does not make the shared k speak for all", () => {
-    const text = buildCoverageStatement({
-      rows: [
-        { coverageFactor: "2,00", effectiveDegreesOfFreedom: "∞" },
-        { coverageFactor: null, effectiveDegreesOfFreedom: null },
-      ],
-      coverage: P95,
-    });
-    expect(text).not.toContain("k = 2,00");
-    expect(text).toContain("indicado para cada ponto na tabela de resultados");
-  });
-
-  it("a row with no ν_eff among rows that share one does not make it speak for all", () => {
-    const text = buildCoverageStatement({
-      rows: [
-        { coverageFactor: "2,31", effectiveDegreesOfFreedom: "8" },
-        { coverageFactor: "2,31", effectiveDegreesOfFreedom: null },
-      ],
-      coverage: P95,
-    });
-    expect(text).toContain("k = 2,31");
-    expect(text).not.toContain("ν(eff) = 8 ");
-    expect(text).toContain("indicados para cada ponto na tabela de resultados");
-  });
-
-  it("no k in the results at all: per point in the table, nothing invented", () => {
-    expect(
-      buildCoverageStatement({
-        rows: [{ coverageFactor: null, effectiveDegreesOfFreedom: null }],
-        coverage: P95,
-      }),
-    ).toBe(
-      `${BASE}, indicado para cada ponto na tabela de resultados, ` +
-        "correspondendo a uma probabilidade de abrangência de aproximadamente 95 %.",
     );
   });
 });
@@ -179,7 +148,6 @@ describe("REQ-C1-1: the certificate states the coverage the calculation recorded
   it("prints the probability the model stated, exactly, with a decimal comma", () => {
     const coverage = certificateCoverage(
       envelope([{ key: "m", result: stated("0.9545") }]),
-      [ROW],
     );
     expect(coverage).toEqual({
       ok: true,
@@ -197,7 +165,6 @@ describe("REQ-C1-1: the certificate states the coverage the calculation recorded
         envelope([
           { key: "m", result: [stated("0.95"), stated("0.950", "1.96")] },
         ]),
-        [ROW, ROW],
       ),
     ).toEqual({
       ok: true,
@@ -208,7 +175,6 @@ describe("REQ-C1-1: the certificate states the coverage the calculation recorded
   it("states k and no probability when the model fixed k", () => {
     const coverage = certificateCoverage(
       envelope([{ key: "m", result: fixed("2") }]),
-      [ROW],
     );
     expect(coverage).toEqual({ ok: true, coverage: { kind: "factor" } });
     if (!coverage.ok) return;
@@ -238,7 +204,6 @@ describe("REQ-C1-1: the certificate states the coverage the calculation recorded
           { key: "a", result: stated("0.95") },
           { key: "b", result: fixed("2") },
         ]),
-        [ROW],
       ),
     ).toEqual({ ok: true, coverage: { kind: "factor" } });
   });
@@ -249,7 +214,6 @@ describe("REQ-C1-1: the certificate states the coverage the calculation recorded
         { key: "a", result: stated("0.95") },
         { key: "b", result: stated("0.99") },
       ]),
-      [ROW],
     );
     expect(coverage).toEqual({ ok: true, coverage: { kind: "per_point" } });
     if (!coverage.ok) return;
@@ -264,7 +228,6 @@ describe("REQ-C1-1: the certificate states the coverage the calculation recorded
   it("states the probability a method without models declared, exactly", () => {
     const coverage = certificateCoverage(
       envelope([], { kind: "probability", probability: "0.9545" }),
-      [ROW, ROW],
     );
     expect(coverage).toEqual({
       ok: true,
@@ -279,7 +242,6 @@ describe("REQ-C1-1: the certificate states the coverage the calculation recorded
   it("states the factor alone when a method without models fixed k, and no probability", () => {
     const coverage = certificateCoverage(
       envelope([], { kind: "factor", factor: "2" }),
-      [ROW, ROW],
     );
     expect(coverage).toEqual({ ok: true, coverage: { kind: "factor" } });
     if (!coverage.ok) return;
@@ -292,34 +254,31 @@ describe("REQ-C1-1: the certificate states the coverage the calculation recorded
   });
 
   it("refuses a method without models that declared nothing, even with k in every row", () => {
-    expect(certificateCoverage(envelope([]), [ROW, ROW])).toEqual({
+    expect(certificateCoverage(envelope([]))).toEqual({
       ok: false,
       code: "coverage_unrecorded",
     });
     expect(
       certificateCoverage(
         envelope([], { kind: "probability", probability: "95" }),
-        [ROW],
       ),
     ).toEqual({ ok: false, code: "coverage_unrecorded" });
   });
 
   it("refuses when nothing records the coverage: never a default", () => {
-    expect(certificateCoverage(envelope([]), [])).toEqual({
+    expect(certificateCoverage(envelope([]))).toEqual({
       ok: false,
       code: "coverage_unrecorded",
     });
-    expect(
-      certificateCoverage(envelope([]), [
-        ROW,
-        { coverageFactor: null, effectiveDegreesOfFreedom: null },
-      ]),
-    ).toEqual({ ok: false, code: "coverage_unrecorded" });
-    expect(certificateCoverage(null, [ROW])).toEqual({
+    expect(certificateCoverage(envelope([]))).toEqual({
       ok: false,
       code: "coverage_unrecorded",
     });
-    expect(certificateCoverage({ k: ["2"] }, [ROW])).toEqual({
+    expect(certificateCoverage(null)).toEqual({
+      ok: false,
+      code: "coverage_unrecorded",
+    });
+    expect(certificateCoverage({ k: ["2"] })).toEqual({
       ok: false,
       code: "coverage_unrecorded",
     });
@@ -335,7 +294,6 @@ describe("REQ-C1-1: the certificate states the coverage the calculation recorded
               result: { value: "1", coverageFactor: "2", coverageProbability },
             },
           ]),
-          [ROW],
         ),
         String(coverageProbability),
       ).toEqual({ ok: false, code: "coverage_unrecorded" });
@@ -344,15 +302,13 @@ describe("REQ-C1-1: the certificate states the coverage the calculation recorded
 
   it("refuses a model result without a coverage factor", () => {
     expect(
-      certificateCoverage(envelope([{ key: "m", result: { value: "1" } }]), [
-        ROW,
-      ]),
+      certificateCoverage(envelope([{ key: "m", result: { value: "1" } }])),
     ).toEqual({ ok: false, code: "coverage_unrecorded" });
   });
 });
 
 describe("the coverage sentence in the certificate's language", () => {
-  it("en: k = 2 is recognised as the table prints it there (2.00), not as pt-BR's 2,00", () => {
+  it("en: k = 2.00 with ν(eff) = ∞, written as the table prints it there", () => {
     const sentence = withFormatLocale("en-CA", () =>
       buildCoverageStatement({
         rows: [{ coverageFactor: "2.00", effectiveDegreesOfFreedom: "∞" }],
@@ -363,8 +319,9 @@ describe("the coverage sentence in the certificate's language", () => {
     expect(sentence).toBe(
       "The reported measurement uncertainty is the expanded uncertainty, " +
         "obtained by multiplying the combined standard uncertainty by the " +
-        "coverage factor k = 2.00, which for a normal distribution corresponds " +
-        "to a coverage probability of approximately 95.45 %.",
+        "coverage factor k = 2.00, with ν(eff) = ∞ effective degrees of " +
+        "freedom, which for a normal distribution corresponds to a coverage " +
+        "probability of approximately 95.45 %.",
     );
   });
 

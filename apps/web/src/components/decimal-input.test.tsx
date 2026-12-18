@@ -92,7 +92,11 @@ describe('DecimalInput in en (the execute form number field)', () => {
     expect(input).toHaveProperty('value', '1,5')
     expect(screen.getByTestId('state').textContent).toBe('null')
     expect(input.getAttribute('aria-invalid')).toBe('true')
-    expect(input.getAttribute('title')).toBe(
+    const notice = document.getElementById(
+      (input.getAttribute('aria-describedby') ?? '').split(' ').pop() ?? '',
+    )
+    expect(notice?.getAttribute('aria-live')).toBe('polite')
+    expect(notice?.textContent).toBe(
       '“1,5”: use o ponto como separador decimal, sem separador de milhar',
     )
 

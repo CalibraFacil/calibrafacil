@@ -96,6 +96,7 @@ import type {
   MethodPreviewResult,
 } from './types'
 import { VariableEditor } from './variable-editor'
+import { enumLabel } from './enum-labels'
 
 interface MethodBuilderProps {
   initialDraft: MethodDraft
@@ -686,13 +687,15 @@ export function MethodBuilder({
                         }
                       >
                         <SelectTrigger>
-                          <span>{validation.severity}</span>
+                          <span>{enumLabel(validation.severity)}</span>
                         </SelectTrigger>
                         <SelectContent>
-                          {/* oxlint-disable calibra/no-unlocalized-strings */}
-                          <SelectItem value="error">error</SelectItem>
-                          <SelectItem value="warning">warning</SelectItem>
-                          {/* oxlint-enable calibra/no-unlocalized-strings */}
+                          <SelectItem value="error">
+                            {enumLabel('error')}
+                          </SelectItem>
+                          <SelectItem value="warning">
+                            {enumLabel('warning')}
+                          </SelectItem>
                         </SelectContent>
                       </Select>
                     </Field>
@@ -805,12 +808,12 @@ export function MethodBuilder({
                       }
                     >
                       <SelectTrigger>
-                        <span>{component.distribution}</span>
+                        <span>{enumLabel(component.distribution)}</span>
                       </SelectTrigger>
                       <SelectContent>
                         {distributionOptions.map((distribution) => (
                           <SelectItem key={distribution} value={distribution}>
-                            {distribution}
+                            {enumLabel(distribution)}
                           </SelectItem>
                         ))}
                       </SelectContent>

@@ -67,15 +67,33 @@ export const STANDARD_CHANNEL_PROPERTIES = [
   "drift",
 ] as const;
 
+export const MEASUREMENT_MODEL_REPORTING_ROLES = [
+  "primary_result",
+  "measured_value",
+  "auxiliary",
+] as const;
+
 export const FORMULA_REPORTING_ROLES = [
   "primary_result",
+  "measured_value",
+  "mean_indication",
+  "reference_value",
   "expanded_uncertainty",
+  "combined_standard_uncertainty",
   "coverage_factor",
+  "effective_degrees_of_freedom",
   "conformity_margin",
   "conformity_verdict",
   "uncertainty_component",
   "auxiliary",
 ] as const;
+
+export type FormulaReportingRole = (typeof FORMULA_REPORTING_ROLES)[number];
+
+export type MeasurementModelReportingRole =
+  (typeof MEASUREMENT_MODEL_REPORTING_ROLES)[number];
+
+export const REPORTING_PHASES = ["before", "after"] as const;
 
 export const FORMULA_REPORTING_GROUPS = [
   "calibration_result",

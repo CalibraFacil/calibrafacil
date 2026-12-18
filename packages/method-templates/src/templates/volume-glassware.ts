@@ -57,7 +57,7 @@ const determinationColumns = [
     label: "Densidade dos pesos de referência (ρ_B)",
     type: "number",
     unit: "g/mL",
-    quantityKind: "reference",
+    quantityKind: "other",
   },
   {
     key: "gamma",
@@ -90,6 +90,7 @@ const measurementModels = [
     expression: V0_EXPRESSION,
     outputUnit: "mL",
     coverageProbability: 0.95,
+    reporting: { includeInCertificate: true, role: "measured_value" },
     quantities: [
       {
         symbol: "I_L",
@@ -299,6 +300,8 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
           estimate: [100.104665735215],
           standardUncertainty: [0.01651493136661448],
           expandedUncertainty: ["0.03477844990678307"],
+          coverageFactor: ["2.105879166842252"],
+          effectiveDegreesOfFreedom: ["17.42759502455371"],
         },
       },
     },
@@ -440,11 +443,13 @@ const governance: MetrologyGovernance = {
     scenarioKey: "balao_100mL_20C",
     provenance: "engine_characterization",
     source:
-      "Motor de cálculo 1.0 (decimal exato); k = 2.1059 derivado de ν_eff = 17.43 (Welch–Satterthwaite, Student-t 95 %)",
+      "Motor de cálculo 1.0 (decimal exato); k da distribuição t de Student a 95 % com ν_eff de Welch–Satterthwaite",
     expected: {
-      estimate: "100.104665735215",
-      standardUncertainty: "0.01651493136661448",
-      expandedUncertainty: "0.03477844990678307",
+      "volume_v0.estimate": "100.104665735215",
+      "volume_v0.standardUncertainty": "0.01651493136661448",
+      "volume_v0.effectiveDegreesOfFreedom": "17.42759502455371",
+      "volume_v0.coverageFactor": "2.105879166842252",
+      "volume_v0.expandedUncertainty": "0.03477844990678307",
     },
   },
   reviewStatus: "draft_pending_revalidation",

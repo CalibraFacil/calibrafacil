@@ -1,7 +1,7 @@
 import { recordedCoverage } from "@calibra-facil/certificate-data";
 import {
-  formatCoverageFactor,
   formatCoveragePercent,
+  REPORTED_DEGREES_OF_FREEDOM_CAP,
 } from "@calibra-facil/shared/decimal";
 import {
   certificateMessages,
@@ -9,7 +9,11 @@ import {
   type CertificateMessages,
 } from "@calibra-facil/documents";
 
-export const COVERAGE_UNRECORDED = "coverage_unrecorded";
+const COVERAGE_UNRECORDED = "coverage_unrecorded";
+
+const INFINITE_DOF = "∞";
+
+const ABOVE_CAP_PREFIX = ">";
 
 export type CoverageRowFacts = {
   coverageFactor?: string | null;
@@ -43,7 +47,6 @@ function hasFactor(row: CoverageRowFacts): boolean {
 
 export function certificateCoverage(
   results: Record<string, unknown> | null | undefined,
-  rows: readonly CoverageRowFacts[],
 ): CertificateCoverageResult {
   const recorded = recordedCoverage(results);
   switch (recorded.kind) {
@@ -91,39 +94,25 @@ export function buildCoverageStatement(params: {
   const dofs = uniqueNonNull(
     params.rows.map((row) => row.effectiveDegreesOfFreedom),
   );
+  const everyDofInfinite =
+    dofs.length > 0 && dofs.every((dof) => dof === INFINITE_DOF);
 
-  const someMissingFactor = !params.rows.every(hasFactor);
-  const someMissingDof = params.rows.some(
-    (row) =>
-      row.effectiveDegreesOfFreedom === null ||
-      row.effectiveDegreesOfFreedom === undefined,
-  );
-
-  if (factors.length === 0) {
-    return sentence(m.coverageNoFactor);
+  const [k] = factors;
+  if (factors.length !== 1 || k === undefined) {
+    return everyDofInfinite
+      ? sentence(m.coveragePerPointNormal)
+      : sentence(m.coveragePerPointStudent);
   }
-
-  if (factors.length > 1 || someMissingFactor) {
-    const finiteDof = dofs.some((dof) => dof !== "∞");
-    return finiteDof
-      ? sentence(m.coveragePerPointStudent)
-      : sentence(m.coveragePerPointNormal);
+  const [dof] = dofs;
+  if (dofs.length !== 1 || dof === undefined) {
+    return sentence(m.coverageStudentPerPointDof, { k });
   }
-
-  const [k = ""] = factors;
-  if (k === formatCoverageFactor("2")) {
-    return sentence(m.coverageNormal, { k });
+  if (dof === INFINITE_DOF) return sentence(m.coverageInfiniteDof, { k });
+  if (dof.startsWith(ABOVE_CAP_PREFIX)) {
+    return sentence(m.coverageStudentDofAbove, {
+      k,
+      cap: String(REPORTED_DEGREES_OF_FREEDOM_CAP),
+    });
   }
-
-  if (dofs.length === 0) {
-    return sentence(m.coverageStudent, { k });
-  }
-  const [dof = ""] = dofs;
-  if (dofs.length === 1 && !someMissingDof && dof === "∞") {
-    return sentence(m.coverageInfiniteDof, { k });
-  }
-  if (dofs.length === 1 && !someMissingDof) {
-    return sentence(m.coverageStudentDof, { k, dof });
-  }
-  return sentence(m.coverageStudentPerPointDof, { k });
+  return sentence(m.coverageStudentDof, { k, dof });
 }

@@ -1024,6 +1024,7 @@ export function ExecuteJobForm({
                 open={sectionsOpen.debug}
                 onOpenChange={setSectionOpen('debug')}
                 execution={execution}
+                formulas={activeCalculationFormulas}
                 identity={evaluator.identity}
               />
             </ExecuteSectionAs>

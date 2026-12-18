@@ -8,6 +8,7 @@ export { renderEccentricityIndicatorSvgMarkup } from "./eccentricity-indicator.j
 export {
   RECORDED_EXECUTION_KEY,
   recordedCoverage,
+  recordedDeclaredCoverageFactor,
   recordedExecutionEngine,
   recordedResultFingerprint,
   type RecordedCoverage,

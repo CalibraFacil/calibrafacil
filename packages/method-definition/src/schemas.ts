@@ -10,6 +10,7 @@ import {
   MASS_COMPOSITION_QUANTITY_MODES,
   MASS_COMPOSITION_UNCERTAINTY_MODES,
   MASS_UNITS,
+  MEASUREMENT_MODEL_REPORTING_ROLES,
   METHOD_COLUMN_PHASES,
   METHOD_QUANTITY_KINDS,
   METHOD_QUANTITY_RELATIONSHIP_KINDS,
@@ -216,6 +217,14 @@ const FormulaReportingSchema = z
   })
   .strict();
 
+const MeasurementModelReportingSchema = z
+  .object({
+    includeInCertificate: z.boolean().optional(),
+    role: z.enum(MEASUREMENT_MODEL_REPORTING_ROLES).optional(),
+    phase: z.enum(["before", "after"]).optional(),
+  })
+  .strict();
+
 const MethodFormulaSchema = z
   .object({
     key: SafeKeySchema,
@@ -361,6 +370,7 @@ const MeasurementModelBaseSchema = z.object({
   quantities: z.array(MethodQuantitySchema).min(1),
   relationships: z.array(MethodRelationshipSchema).optional(),
   outputUnit: z.string().trim().optional(),
+  reporting: MeasurementModelReportingSchema.optional(),
   metadata: SafeMetadataSchema.optional(),
 });
 
@@ -422,6 +432,8 @@ const MethodPreviewScenarioSchema = z
                 estimate: ExpectedFigureSchema.optional(),
                 standardUncertainty: ExpectedFigureSchema.optional(),
                 expandedUncertainty: ExpectedFigureSchema.optional(),
+                coverageFactor: ExpectedFigureSchema.optional(),
+                effectiveDegreesOfFreedom: ExpectedFigureSchema.optional(),
               })
               .strict(),
           )
@@ -750,6 +762,7 @@ const CompiledMeasurementModelSchema = z
         .strict(),
     ]),
     outputUnit: z.string().optional(),
+    reporting: MeasurementModelReportingSchema.optional(),
     metadata: z.record(z.string(), SafeMetadataValueSchema).optional(),
   })
   .strict();

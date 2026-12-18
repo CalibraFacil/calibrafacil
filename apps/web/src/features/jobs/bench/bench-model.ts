@@ -16,6 +16,7 @@ import {
   type ReportGrid,
 } from '@calibra-facil/shared/decimal'
 import { toRecordArray } from '@calibra-facil/shared/record'
+import { pointColumnKeyOf } from '@calibra-facil/shared/measurement-report'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import type { FocusStep } from '@calibra-facil/ui/focus-shell'
 
@@ -608,8 +609,11 @@ export function benchIncompletePoints(
 
 type FormulaRole =
   | 'primary_result'
+  | 'measured_value'
+  | 'mean_indication'
   | 'expanded_uncertainty'
   | 'coverage_factor'
+  | 'effective_degrees_of_freedom'
   | 'conformity_margin'
   | 'conformity_verdict'
 
@@ -618,11 +622,7 @@ function roleOf(formula: MethodFormula): string | undefined {
 }
 
 function phaseOf(formula: MethodFormula): 'before' | 'after' | null {
-  const reporting = formula.reporting
-  const phase =
-    reporting && 'phase' in reporting
-      ? reporting.phase
-      : formula.metadata?.phase
+  const phase = formula.reporting?.phase ?? formula.metadata?.phase
   return phase === 'before' || phase === 'after' ? phase : null
 }
 
@@ -853,18 +853,18 @@ export type BenchPointReadout = {
   title: string
   waiting: boolean
   value?: { label: string; text: string; unit?: string }
-  uncertainty?: { value: string; unit?: string; k?: string }
+  uncertainty?: {
+    value: string
+    unit?: string
+    k?: string
+    degreesOfFreedom?: string
+  }
   decision?: BenchDecision
+  notes: string[]
   budget: Array<{ key: string; label: string; text: string; unit?: string }>
 }
 
 type UnitFor = (unit?: string | null) => string | undefined
-
-const MARGIN_OUTPUT_KEYS = new Set([
-  'margem_conformidade',
-  'margem_conformidade_apos',
-  'margem_conformidade_antes',
-])
 
 export function benchPointReadout({
   point,
@@ -911,21 +911,19 @@ export function benchPointReadout({
         .filter((formula) => valueOf(formula) !== null),
     )
 
-  const primary = byRole('primary_result')
+  const primary =
+    byRole('primary_result') ??
+    byRole('measured_value') ??
+    byRole('mean_indication')
   const phase = primary ? phaseOf(primary) : undefined
   const pickSamePhase = (role: FormulaRole) =>
     (phase !== undefined ? byRole(role, phase) : undefined) ?? byRole(role)
 
   const expanded = pickSamePhase('expanded_uncertainty')
   const coverage = pickSamePhase('coverage_factor')
+  const degrees = pickSamePhase('effective_degrees_of_freedom')
   const verdictFormula = pickSamePhase('conformity_verdict')
-  const marginFormula =
-    pickSamePhase('conformity_margin') ??
-    best(
-      rowFormulas
-        .filter((formula) => MARGIN_OUTPUT_KEYS.has(formula.outputKey))
-        .filter((formula) => valueOf(formula) !== null),
-    )
+  const marginFormula = pickSamePhase('conformity_margin')
 
   const expandedText = expanded ? valueOf(expanded) : null
   const expandedUnit = expanded ? displayUnitFor(expanded.unit) : undefined
@@ -991,6 +989,10 @@ export function benchPointReadout({
   const primaryUnit = primary ? displayUnitFor(primary.unit) : undefined
   const valueGrid = primaryUnit === expandedUnit ? grid : null
   const coverageText = coverage ? valueOf(coverage) : null
+  const degreesText = degrees ? valueOf(degrees) : null
+  const notes = primary
+    ? [...(results[primary.outputKey]?.rowNotes?.[point.rowIndex] ?? [])]
+    : []
   return {
     title,
     waiting: primaryText === null && expandedText === null && !decision,
@@ -1014,9 +1016,11 @@ export function benchPointReadout({
                     coverageText,
                     coverage ? rawOf(coverage) : null,
                   ),
+            ...(degreesText === null ? {} : { degreesOfFreedom: degreesText }),
           }
         : undefined,
     decision,
+    notes,
     budget,
   }
 }
@@ -1033,11 +1037,8 @@ function nominalOf(
 ): string | null {
   if (!field || !row) return null
   const columns = field.columns ?? []
-  const column = columns.find(
-    (candidate) =>
-      candidate.role === 'standard_value' ||
-      /(^|_)(valor_padrao|nominal)$/.test(candidate.key),
-  )
+  const pointKey = pointColumnKeyOf(field)
+  const column = columns.find((candidate) => candidate.key === pointKey)
   const value = column ? row[column.key] : undefined
   if (!column || !hasValue(value)) return null
   const resolutionColumn = columns.find(

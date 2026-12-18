@@ -1,4 +1,14 @@
 import { uiText, uiTextOptions } from "./ui-text.js";
+import {
+  pointColumnKeyOf,
+  preferredResultSet,
+  recordedResultSource,
+  reportedResultSets,
+  reportedValues,
+  type ReportedMethodLike,
+  type ReportedResultSet,
+  type ReportedResultSource,
+} from "./measurement-report";
 import { isLabDayWithinBounds } from "./accreditation";
 import {
   convertDecimal,
@@ -344,47 +354,23 @@ export function evaluateScopeComplianceWithLines(input: ScopeComplianceInput): {
   };
 }
 
-export type ScopeFormulaLike = {
-  outputKey: string;
-  unit?: string | null;
-  scope?: { kind?: string; tableKey?: string } | null;
-  reporting?: { role?: string | null; group?: string | null } | null;
-};
-
 export type ScopeDataFieldLike = {
   key: string;
   type?: string;
   unit?: string | null;
   columns?:
-    | readonly { key: string; unit?: string | null; type?: string }[]
+    | readonly {
+        key: string;
+        unit?: string | null;
+        type?: string;
+        quantityKind?: string | null;
+      }[]
     | null;
   weighingRangeResolver?: {
     pointColumn?: string | null;
     pointUnit?: string | null;
   } | null;
 };
-
-function numericValues(value: unknown): number[] {
-  if (Array.isArray(value)) {
-    return value.flatMap((item) => numericValues(item));
-  }
-  const parsed = parseNumericValue(value);
-  return parsed === null ? [] : [parsed];
-}
-
-function numericSeries(value: unknown): (number | null)[] {
-  if (!Array.isArray(value)) {
-    const single = parseNumericValue(value);
-    return single === null ? [] : [single];
-  }
-  return value.map((item) => {
-    if (Array.isArray(item)) {
-      const flat = numericValues(item);
-      return flat.length === 1 ? (flat[0] ?? null) : null;
-    }
-    return parseNumericValue(item);
-  });
-}
 
 function storedUnitFor(
   declaredUnit: string | null | undefined,
@@ -400,85 +386,50 @@ function storedUnitFor(
   return declared;
 }
 
-const PREFERRED_POINT_COLUMNS = [
-  "valor_padrao",
-  "carga_nominal",
-  "valor_nominal",
-  "ponto_calibracao",
-  "ponto",
-];
-
-function tableKeyOf(formula: ScopeFormulaLike): string | null {
-  const scope = formula.scope;
-  if (scope && scope.kind === "table_row" && scope.tableKey) {
-    return scope.tableKey;
-  }
-  return null;
-}
-
-function isReportedExpandedUncertainty(formula: ScopeFormulaLike): boolean {
-  const reporting = formula.reporting;
-  if (reporting?.role === "expanded_uncertainty") {
-    return reporting.group == null || reporting.group === "calibration_result";
-  }
-  return false;
-}
-
-function suffixRank(outputKey: string): number {
-  if (outputKey.endsWith("_apos")) return 0;
-  if (outputKey.endsWith("_antes")) return 1;
-  return 2;
-}
-
 export function extractScopeEvaluationPoints(input: {
   data: Record<string, unknown> | null | undefined;
   results: Record<string, unknown> | null | undefined;
-  formulas: readonly ScopeFormulaLike[];
+  method: ReportedMethodLike;
   dataFields: readonly ScopeDataFieldLike[];
   fallbackUnit?: string | null;
 }): ScopeEvaluationPoint[] {
-  const results = input.results ?? {};
   const data = input.data ?? {};
-
-  let uFormulas = input.formulas.filter(isReportedExpandedUncertainty);
-  if (uFormulas.length === 0) {
-    uFormulas = input.formulas.filter((f) =>
-      /(^|_)incerteza_expandida(_|$)/.test(f.outputKey),
-    );
-  }
-
-  const seriesByTable = new Map<
-    string,
-    { formula: ScopeFormulaLike; values: (number | null)[] }
-  >();
-  const ranked = uFormulas
-    .map((formula) => ({
-      formula,
-      values: numericSeries(results[formula.outputKey]),
-    }))
-    .sort(
-      (a, b) =>
-        suffixRank(a.formula.outputKey) - suffixRank(b.formula.outputKey),
-    );
-  for (const withValues of [true, false]) {
-    for (const entry of ranked) {
-      const hasValues = entry.values.some((value) => value !== null);
-      if (hasValues !== withValues) continue;
-      const tableKey = tableKeyOf(entry.formula);
-      if (!tableKey || seriesByTable.has(tableKey)) continue;
-      seriesByTable.set(tableKey, entry);
-    }
-  }
+  const source = recordedResultSource(input.results);
+  const sets = reportedResultSets(input.method);
+  const tableKeys = [
+    ...new Set(
+      sets.flatMap((set) =>
+        set.tableKey !== null && set.outputs.expanded_uncertainty
+          ? [set.tableKey]
+          : [],
+      ),
+    ),
+  ];
 
   const points: ScopeEvaluationPoint[] = [];
-  for (const [tableKey, chosen] of seriesByTable) {
+  for (const tableKey of tableKeys) {
+    const order = ["after", null, "before"] as const;
+    const declaresU = (set: ReportedResultSet) =>
+      set.tableKey === tableKey &&
+      set.outputs.expanded_uncertainty !== undefined;
+    const chosen =
+      preferredResultSet(
+        sets,
+        order,
+        (set) =>
+          declaresU(set) &&
+          set.outputs.expanded_uncertainty !== undefined &&
+          reportedValues(set.outputs.expanded_uncertainty, source).some(
+            (value) => value !== null,
+          ),
+      ) ?? preferredResultSet(sets, order, declaresU);
+    if (!chosen) continue;
     points.push(
       ...extractPointsForTable({
         tableKey,
         chosen,
+        source,
         data,
-        results,
-        formulas: input.formulas,
         dataFields: input.dataFields,
         fallbackUnit: input.fallbackUnit ?? null,
       }),
@@ -487,32 +438,33 @@ export function extractScopeEvaluationPoints(input: {
   return points;
 }
 
+function numberAt(values: ReadonlyArray<string | null>, index: number) {
+  const value = values[index];
+  return value === undefined || value === null
+    ? null
+    : parseNumericValue(value);
+}
+
 function extractPointsForTable(params: {
   tableKey: string;
-  chosen: { formula: ScopeFormulaLike; values: (number | null)[] };
+  chosen: ReportedResultSet;
+  source: ReportedResultSource;
   data: Record<string, unknown>;
-  results: Record<string, unknown>;
-  formulas: readonly ScopeFormulaLike[];
   dataFields: readonly ScopeDataFieldLike[];
   fallbackUnit: string | null;
 }): ScopeEvaluationPoint[] {
-  const { tableKey, chosen, data, results, formulas, dataFields } = params;
+  const { tableKey, chosen, source, data, dataFields } = params;
+  const uncertainty = chosen.outputs.expanded_uncertainty;
+  if (!uncertainty) return [];
 
   const dataField = dataFields.find((field) => field.key === tableKey);
   const rowsRaw = data[tableKey];
   const rows = Array.isArray(rowsRaw) ? rowsRaw : [];
 
-  const columns = dataField?.columns ?? [];
-  const resolverColumn = dataField?.weighingRangeResolver?.pointColumn ?? null;
-  const pointColumnKey =
-    resolverColumn ??
-    PREFERRED_POINT_COLUMNS.find((key) =>
-      columns.some((column) => column.key === key),
-    ) ??
-    columns.find((column) => column.type === "number")?.key ??
-    null;
+  const pointColumnKey = pointColumnKeyOf(dataField);
   if (!pointColumnKey) return [];
 
+  const columns = dataField?.columns ?? [];
   const pointColumn = columns.find((column) => column.key === pointColumnKey);
   const declaredPointUnit =
     pointColumn?.unit ??
@@ -523,27 +475,12 @@ function extractPointsForTable(params: {
   if (!pointUnit) return [];
 
   const uncertaintyUnit =
-    storedUnitFor(
-      chosen.formula.unit ?? declaredPointUnit,
-      params.fallbackUnit,
-    ) ?? pointUnit;
+    storedUnitFor(uncertainty.unit ?? declaredPointUnit, params.fallbackUnit) ??
+    pointUnit;
 
-  const wantedRank = suffixRank(chosen.formula.outputKey);
-  let kFormulas = formulas.filter(
-    (f) =>
-      tableKeyOf(f) === tableKey && f.reporting?.role === "coverage_factor",
-  );
-  if (kFormulas.length === 0) {
-    kFormulas = formulas.filter(
-      (f) =>
-        tableKeyOf(f) === tableKey && /(^|_)fator_k(_|$)/.test(f.outputKey),
-    );
-  }
-  const kFormula =
-    kFormulas.find((f) => suffixRank(f.outputKey) === wantedRank) ??
-    kFormulas[0] ??
-    null;
-  const kValues = kFormula ? numericSeries(results[kFormula.outputKey]) : [];
+  const uValues = reportedValues(uncertainty, source);
+  const factor = chosen.outputs.coverage_factor;
+  const kValues = factor ? reportedValues(factor, source) : [];
 
   const points: ScopeEvaluationPoint[] = [];
   for (let i = 0; i < rows.length; i += 1) {
@@ -552,13 +489,12 @@ function extractPointsForTable(params: {
     const record: Record<string, unknown> = { ...row };
     const value = parseNumericValue(record[pointColumnKey]);
     if (value == null) continue;
-    const expandedUncertainty = chosen.values[i] ?? null;
     points.push({
       value,
       unit: pointUnit,
-      expandedUncertainty,
+      expandedUncertainty: numberAt(uValues, i),
       uncertaintyUnit,
-      coverageFactor: kValues[i] ?? null,
+      coverageFactor: numberAt(kValues, i),
       tableKey,
       rowIndex: i,
     });

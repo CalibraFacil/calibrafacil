@@ -155,7 +155,10 @@ const formulas = [
       "sqrt(u_repetibilidade ^ 2 + u_resolucao ^ 2 + u_referencia ^ 2)",
     scope: ROW_SCOPE,
     unit: "V",
-    reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
+    reporting: {
+      role: "combined_standard_uncertainty",
+      group: "uncertainty_budget",
+    },
   },
   {
     outputKey: "u_expandida",

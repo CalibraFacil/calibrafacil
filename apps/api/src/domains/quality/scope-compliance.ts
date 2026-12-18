@@ -109,7 +109,7 @@ export async function classifyJobScopeCompliance(
   const points = extractScopeEvaluationPoints({
     data: input.data,
     results: input.results,
-    formulas: input.methodSnapshot.formulas ?? [],
+    method: input.methodSnapshot,
     dataFields: input.methodSnapshot.dataFields ?? [],
     fallbackUnit: input.assetSnapshot?.baseMeasurementUnit ?? null,
   });

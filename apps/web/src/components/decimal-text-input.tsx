@@ -1,11 +1,12 @@
-import { useState, type ComponentProps } from 'react'
+import { useId, useState, type ComponentProps } from 'react'
 import { Input } from '@calibra-facil/ui/input'
 import {
   formatDecimalInput,
   isPartialDecimalInput,
   parseDecimalInput,
 } from '@calibra-facil/shared/decimal'
-import { decimalFieldRefusal } from '@/lib/number-input'
+import { decimalFieldRefusalDetail } from '@/lib/number-input'
+import { NumberRefusalNotice } from './number-refusal-notice'
 
 type DecimalTextInputProps = Omit<
   ComponentProps<typeof Input>,
@@ -26,29 +27,47 @@ export function DecimalTextInput({
   const [refused, setRefused] = useState<string | null>(null)
   const shown =
     draft ?? (value === null ? (refused ?? '') : formatDecimalInput(value))
-  const refusal = decimalFieldRefusal(shown)
+  const refusal = decimalFieldRefusalDetail(shown)
+  const generatedId = useId()
+  const noticeId = `${generatedId}-refusal`
 
   return (
-    <Input
-      {...props}
-      type="text"
-      inputMode="decimal"
-      value={shown}
-      aria-invalid={refusal ? true : props['aria-invalid']}
-      title={refusal ?? title}
-      onChange={(event) => {
-        const text = event.target.value
-        if (!isPartialDecimalInput(text)) return
-        setDraft(text)
-        setRefused(null)
-        onValueChange(parseDecimalInput(text))
-      }}
-      onBlur={(event) => {
-        const text = draft ?? refused
-        setRefused(text !== null && decimalFieldRefusal(text) ? text : null)
-        setDraft(null)
-        onBlur?.(event)
-      }}
-    />
+    <div className="flex min-w-0 flex-col gap-1">
+      <Input
+        {...props}
+        type="text"
+        inputMode="decimal"
+        value={shown}
+        aria-invalid={refusal ? true : props['aria-invalid']}
+        aria-describedby={[props['aria-describedby'], noticeId]
+          .filter(Boolean)
+          .join(' ')}
+        title={title}
+        onChange={(event) => {
+          const text = event.target.value
+          if (!isPartialDecimalInput(text)) return
+          setDraft(text)
+          setRefused(null)
+          onValueChange(parseDecimalInput(text))
+        }}
+        onBlur={(event) => {
+          const text = draft ?? refused
+          setRefused(
+            text !== null && decimalFieldRefusalDetail(text) ? text : null,
+          )
+          setDraft(null)
+          onBlur?.(event)
+        }}
+      />
+      <NumberRefusalNotice
+        id={noticeId}
+        refusal={refusal}
+        onUse={(suggestion) => {
+          setDraft(null)
+          setRefused(null)
+          onValueChange(parseDecimalInput(suggestion))
+        }}
+      />
+    </div>
   )
 }

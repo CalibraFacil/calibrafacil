@@ -46,6 +46,7 @@ const SURFACE = [
   'readCompiledMethodSnapshot',
   'resolveFieldForDisplay',
   'resolveSelectedIndicatorPosition',
+  'modelKeyOf',
 ]
 
 describe('execution index', () => {

@@ -569,6 +569,9 @@ function methodFormulaReportingToDefinitionReporting(reporting: unknown) {
       : {}),
     ...(isFormulaReportingRole(record.role) ? { role: record.role } : {}),
     ...(isFormulaReportingGroup(record.group) ? { group: record.group } : {}),
+    ...(record.phase === "before" || record.phase === "after"
+      ? { phase: record.phase }
+      : {}),
   };
   return Object.keys(normalized).length > 0 ? normalized : undefined;
 }

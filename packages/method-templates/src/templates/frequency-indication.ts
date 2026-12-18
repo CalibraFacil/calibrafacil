@@ -186,7 +186,10 @@ const formulas = [
     expression: "sqrt(var_combinada)",
     scope: ROW_SCOPE,
     unit: "rpm",
-    reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
+    reporting: {
+      role: "combined_standard_uncertainty",
+      group: "uncertainty_budget",
+    },
   },
   {
     outputKey: "veff",
@@ -194,7 +197,10 @@ const formulas = [
     expression:
       "if_zero(var_repetibilidade, 1000000000, (var_combinada ^ 2) / ((var_repetibilidade ^ 2) / 2))",
     scope: ROW_SCOPE,
-    reporting: { role: "auxiliary", group: "uncertainty_budget" },
+    reporting: {
+      role: "effective_degrees_of_freedom",
+      group: "uncertainty_budget",
+    },
   },
   {
     outputKey: "fator_k",
@@ -477,8 +483,9 @@ const governance = {
     expected: {
       erro: "2",
       u_combinada: "0.816496580927726",
-      fator_k: "2.428809082234241",
-      u_expandida: "1.983114311370466",
+      veff: "8",
+      fator_k: "2.366419499743068",
+      u_expandida: "1.932173430580915",
     },
   },
   reviewStatus: "draft_pending_revalidation",

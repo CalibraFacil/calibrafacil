@@ -112,6 +112,7 @@ describe("certificate catalogs", () => {
       "conditionFallback",
       "positionFallback",
       "columnIndication",
+      "columnMeasuredValue",
     ]);
     const others: CertificateLanguage[] = ["en", "fr-CA", "es", "de", "fr-FR"];
     for (const language of others) {
@@ -139,8 +140,8 @@ describe("certificate catalogs", () => {
   it("German says Kalibrierschein and never Eichung for the calibration itself", () => {
     const m = certificateMessages("de");
     expect(m.documentTitle).toBe("Kalibrierschein");
-    expect(m.coverageNormal).toContain("erweiterte Messunsicherheit");
-    expect(m.coverageNormal).toContain("Erweiterungsfaktor k = {k}");
+    expect(m.coverageStudentDof).toContain("erweiterte Messunsicherheit");
+    expect(m.coverageStudentDof).toContain("Erweiterungsfaktor k = {k}");
     expect(m.coverageProbabilityApproximate).toContain(
       "Überdeckungswahrscheinlichkeit",
     );

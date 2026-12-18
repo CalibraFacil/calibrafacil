@@ -442,7 +442,8 @@ const formulas: Record<string, unknown>[] = [
     expression: "sqrt(var_combinada_antes)",
     reporting: {
       includeInCertificate: true,
-      role: "expanded_uncertainty",
+      phase: "before",
+      role: "combined_standard_uncertainty",
       group: "uncertainty_budget",
     },
   },
@@ -457,7 +458,7 @@ const formulas: Record<string, unknown>[] = [
     reporting: {
       includeInCertificate: true,
       phase: "before",
-      role: "auxiliary",
+      role: "effective_degrees_of_freedom",
       group: "uncertainty_budget",
     },
   },
@@ -550,7 +551,8 @@ const formulas: Record<string, unknown>[] = [
     expression: "sqrt(var_combinada_apos)",
     reporting: {
       includeInCertificate: true,
-      role: "expanded_uncertainty",
+      phase: "after",
+      role: "combined_standard_uncertainty",
       group: "uncertainty_budget",
     },
   },
@@ -565,7 +567,7 @@ const formulas: Record<string, unknown>[] = [
     reporting: {
       includeInCertificate: true,
       phase: "after",
-      role: "auxiliary",
+      role: "effective_degrees_of_freedom",
       group: "uncertainty_budget",
     },
   },

@@ -86,6 +86,15 @@ function job(overrides: Partial<CertificateJobData> = {}): CertificateJobData {
             group: "uncertainty_budget",
           },
         },
+        {
+          outputKey: "veff",
+          expression: "x",
+          scope: { kind: "table_row", tableKey: "pontos" },
+          reporting: {
+            role: "effective_degrees_of_freedom",
+            group: "uncertainty_budget",
+          },
+        },
       ],
     },
     standardsSnapshot: null,
@@ -94,6 +103,7 @@ function job(overrides: Partial<CertificateJobData> = {}): CertificateJobData {
       erro: ["-0.52"],
       u: ["0.12"],
       k: ["2"],
+      veff: ["Infinity"],
       ...recordedExecution(),
     },
     ...overrides,

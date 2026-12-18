@@ -5,6 +5,8 @@ import {
   resolveAccreditationScheme,
   resolveLabTimeZone,
   type CalibrationPhaseMode,
+  type FormulaReportingRole,
+  type MeasurementModelReportingRole,
 } from "@calibra-facil/shared";
 import {
   convertMassValue,
@@ -205,18 +207,21 @@ type MethodInputField = {
 
 type MethodFormulaReporting = {
   includeInCertificate?: boolean;
-  role?:
-    | "primary_result"
-    | "mean_indication"
-    | "reference_value"
-    | "expanded_uncertainty"
-    | "coverage_factor"
-    | "conformity_margin"
-    | "conformity_verdict"
-    | "uncertainty_component"
-    | "auxiliary";
+  role?: FormulaReportingRole;
   group?: "calibration_result" | "uncertainty_budget" | "raw_calculation";
   phase?: "before" | "after";
+};
+
+type MethodMeasurementModelSnapshot = {
+  key: string;
+  label?: string;
+  outputUnit?: string;
+  scope?: MethodFormulaScope;
+  reporting?: {
+    includeInCertificate?: boolean;
+    role?: MeasurementModelReportingRole;
+    phase?: "before" | "after";
+  };
 };
 
 type MethodFormulaScope =
@@ -247,6 +252,7 @@ export type MethodSnapshot = {
   methodVersion: number;
   dataFields?: MethodInputField[];
   formulas?: MethodFormula[];
+  measurementModels?: MethodMeasurementModelSnapshot[];
   certificateContent?: MethodCertificateContent | null;
   accreditedScope?: boolean;
   engineVersion?: string | null;
@@ -400,10 +406,6 @@ function formatMethodValue(
   return formatDecimalText(value);
 }
 
-function isEffectiveDegreesOfFreedomKey(key: string): boolean {
-  return key === "veff" || key.startsWith("veff_");
-}
-
 function formatReportedDegreesOfFreedom(value: unknown): unknown {
   if (value === null || value === undefined || value === "") return "";
   if (Array.isArray(value)) {
@@ -502,6 +504,13 @@ function normalizeMethodResultsDisplay(job: CertificateJobData) {
       formula.unit,
     ]),
   );
+  const degreesOfFreedomKeys = new Set(
+    (job.methodSnapshot.formulas ?? [])
+      .filter(
+        (formula) => formula.reporting?.role === "effective_degrees_of_freedom",
+      )
+      .map((formula) => formula.outputKey),
+  );
 
   const formatResultValue = (value: unknown, unit: unknown): unknown => {
     if (Array.isArray(value)) {
@@ -516,7 +525,7 @@ function normalizeMethodResultsDisplay(job: CertificateJobData) {
       .filter(([key]) => !key.startsWith("__"))
       .map(([key, value]) => [
         key,
-        isEffectiveDegreesOfFreedomKey(key)
+        degreesOfFreedomKeys.has(key)
           ? formatReportedDegreesOfFreedom(value)
           : formatResultValue(value, formulaUnits.get(key)),
       ]),

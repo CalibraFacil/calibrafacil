@@ -63,11 +63,20 @@ junto com o $k$ e os graus de liberdade efetivos:
 > ν(eff) = 8 graus de liberdade efetivos corresponde a uma probabilidade de abrangência de
 > aproximadamente 95,45 %.
 
-A frase muda com o que os pontos têm em comum: com $k$ = 2,00 ela fala de "uma distribuição
-normal"; com $\nu_{\text{eff}} = \infty$, "com ν(eff) = ∞ graus de liberdade efetivos"; com $k$
-ou $\nu_{\text{eff}}$ diferentes por ponto, "indicado para cada ponto na tabela de resultados".
-Com probabilidades diferentes entre os modelos, a abrangência é "uma probabilidade de abrangência
-registrada para cada ponto no cálculo".
+A frase segue o que o cálculo registrou, nunca o valor de $k$: só com
+$\nu_{\text{eff}} = \infty$ ela fala de "uma distribuição normal" ("com ν(eff) = ∞ graus de
+liberdade efetivos"); um $k$ = 2,00 calculado com $\nu_{\text{eff}}$ grande mas finito fica com a
+distribuição t, escrita "com mais de 100 graus de liberdade efetivos (ν(eff) > 100)" quando
+$\nu_{\text{eff}}$ passa de 100; com $k$ ou $\nu_{\text{eff}}$ diferentes por ponto, "indicado para
+cada ponto na tabela de resultados". Com probabilidades diferentes entre os modelos, a abrangência
+é "uma probabilidade de abrangência registrada para cada ponto no cálculo".
+
+O $k$ e o $\nu_{\text{eff}}$ da tabela e da frase são as saídas que o método declara com esses papéis
+(veja [Fórmulas](../metodos/formulas.mdx)), ou os que o motor devolve com o resultado de um modelo
+de medição; o certificado não os adivinha pelo nome nem pela forma da fórmula. Quando o método
+declara uma probabilidade e a linha de resultado não declara o $k$ ou o $\nu_{\text{eff}}$, ou o
+cálculo não os registrou para um ponto, a emissão é recusada e o cartão da calibração diz qual
+papel falta e em que tabela.
 
 **Fator fixo.** O método fixou $k$; o certificado declara só o fator, sem nenhuma probabilidade:
 

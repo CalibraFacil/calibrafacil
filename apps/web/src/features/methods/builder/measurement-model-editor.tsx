@@ -12,6 +12,11 @@ import {
 } from '@calibra-facil/ui/select'
 import { Field } from '@calibra-facil/ui/field'
 
+import { MEASUREMENT_MODEL_REPORTING_ROLES } from '@calibra-facil/shared'
+import { modelReportingRoleLabel } from '@/features/methods/reporting-roles'
+import { useId } from 'react'
+import { decimalFieldRefusalDetail } from '@/lib/number-input'
+import { NumberRefusalNotice } from '@/components/number-refusal-notice'
 import { CoverageChoice } from './coverage-choice'
 import { firstNumericSource } from './draft-operations'
 import {
@@ -49,6 +54,20 @@ import type {
 } from './types'
 
 const measurementModelScopes = ['scalar', 'table_row'] as const
+
+function modelScopeLabel(scope: (typeof measurementModelScopes)[number]) {
+  return scope === 'table_row'
+    ? t`Uma vez por linha de uma tabela`
+    : t`Uma vez por calibração`
+}
+
+function modelPhaseLabel(phase: 'before' | 'after' | undefined) {
+  return phase === 'before'
+    ? t`Antes do ajuste`
+    : phase === 'after'
+      ? t`Após o ajuste`
+      : t`Sem fase (tabela única)`
+}
 
 function parseMeasurementModelScope(
   value: string | null,
@@ -88,6 +107,7 @@ export function MeasurementModelEditor({
     measurand?: string
     expression?: string
     scope?: MethodDraftMeasurementModel['scope']
+    reporting?: MethodDraftMeasurementModel['reporting']
     quantities?: MethodDraftMeasurementModelQuantity[]
     relationships?: MethodDraftRelationship[]
   }) {
@@ -173,12 +193,12 @@ export function MeasurementModelEditor({
             }
           >
             <SelectTrigger>
-              <span>{scopeKind}</span>
+              <span>{modelScopeLabel(scopeKind)}</span>
             </SelectTrigger>
             <SelectContent>
               {measurementModelScopes.map((scope) => (
                 <SelectItem key={scope} value={scope}>
-                  {scope}
+                  {modelScopeLabel(scope)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -195,7 +215,12 @@ export function MeasurementModelEditor({
               }}
             >
               <SelectTrigger>
-                <span>{selectedTableKey || t`Tabela`}</span>
+                <span>
+                  {tableInputs.find((input) => input.key === selectedTableKey)
+                    ?.label ||
+                    selectedTableKey ||
+                    t`Tabela`}
+                </span>
               </SelectTrigger>
               <SelectContent>
                 {tableInputs.map((input) => (
@@ -213,6 +238,65 @@ export function MeasurementModelEditor({
             onChange={(event) => update({ measurand: event.target.value })}
           />
         </Field>
+      </div>
+      <div className="grid gap-3 md:grid-cols-3">
+        <Field label={t`O resultado do modelo é`}>
+          <Select
+            value={model.reporting?.role ?? 'auxiliary'}
+            onValueChange={(value) => {
+              const role = MEASUREMENT_MODEL_REPORTING_ROLES.find(
+                (item) => item === value,
+              )
+              if (role) update({ reporting: { ...model.reporting, role } })
+            }}
+          >
+            <SelectTrigger>
+              <span>
+                {modelReportingRoleLabel(model.reporting?.role ?? 'auxiliary')}
+              </span>
+            </SelectTrigger>
+            <SelectContent>
+              {MEASUREMENT_MODEL_REPORTING_ROLES.map((role) => (
+                <SelectItem key={role} value={role}>
+                  {modelReportingRoleLabel(role)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        {scopeKind === 'table_row' && (
+          <Field label={t`Fase`}>
+            <Select
+              value={model.reporting?.phase ?? 'none'}
+              onValueChange={(value) =>
+                update({
+                  reporting: {
+                    ...model.reporting,
+                    phase:
+                      value === 'before' || value === 'after'
+                        ? value
+                        : undefined,
+                  },
+                })
+              }
+            >
+              <SelectTrigger>
+                <span>{modelPhaseLabel(model.reporting?.phase)}</span>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">
+                  {modelPhaseLabel(undefined)}
+                </SelectItem>
+                <SelectItem value="before">
+                  {modelPhaseLabel('before')}
+                </SelectItem>
+                <SelectItem value="after">
+                  {modelPhaseLabel('after')}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </Field>
+        )}
       </div>
       <Field label={t`Expressão do modelo`}>
         <Input
@@ -364,13 +448,19 @@ function ValueField({
   value: MethodDraftValue | undefined
   onChange: (value: string) => void
 }) {
+  const text = valueText(value)
+  const refusal = decimalFieldRefusalDetail(text)
+  const noticeId = useId()
   return (
     <Field label={label}>
       <Input
         inputMode="decimal"
-        value={valueText(value)}
+        value={text}
+        aria-invalid={refusal ? true : undefined}
+        aria-describedby={noticeId}
         onChange={(event) => onChange(event.target.value)}
       />
+      <NumberRefusalNotice id={noticeId} refusal={refusal} onUse={onChange} />
     </Field>
   )
 }
@@ -543,7 +633,7 @@ function UncertaintyFields({
               onChange={(divisor) => onChange({ ...uncertainty, divisor })}
             />
           ) : null}
-          <Field label={t`Limites`}>
+          <Field label={t`Como o intervalo é informado`}>
             <Select
               value={mode}
               onValueChange={(value) => {

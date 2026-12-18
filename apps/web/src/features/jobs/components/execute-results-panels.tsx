@@ -26,6 +26,7 @@ import {
   getDisplayedFormulaResults,
   getOfficialCompiledExecution,
   isAwaitingInputResult,
+  modelKeyOf,
   previewFormulaErrorMessage,
   type ExecutionResultsSource,
 } from '@/features/jobs/execution'
@@ -140,6 +141,32 @@ function FormulaResultValue({
   )
 }
 
+function ResultNotes({ rowNotes }: { rowNotes: FormulaResult['rowNotes'] }) {
+  const lines = (rowNotes ?? []).flatMap((notes, row) =>
+    notes.map((note) => ({
+      key: `${row}:${note}`,
+      text:
+        (rowNotes?.length ?? 0) > 1 ? `${pointLabel(row + 1)}: ${note}` : note,
+    })),
+  )
+  if (lines.length === 0) return null
+  return (
+    <ul className="grid gap-1">
+      {lines.map((line) => (
+        <li
+          key={line.key}
+          className={cn(
+            'rounded-md border px-2 py-1 text-pretty text-xs',
+            STATUS_TONE.info.alert,
+          )}
+        >
+          {line.text}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 const RESULTS_SOURCE_LABEL: Record<ExecutionResultsSource, MessageDescriptor> =
   {
     official: msg`Oficial`,
@@ -243,10 +270,13 @@ export function ExecuteResultsCard({
                   {previewFormulaErrorMessage(result)}
                 </p>
               ) : result?.value !== undefined ? (
-                <FormulaResultValue
-                  result={result}
-                  unit={displayUnitFor(formula.unit)}
-                />
+                <>
+                  <FormulaResultValue
+                    result={result}
+                    unit={displayUnitFor(formula.unit)}
+                  />
+                  <ResultNotes rowNotes={result.rowNotes} />
+                </>
               ) : (
                 <span className="text-sm text-muted-foreground">-</span>
               )}
@@ -340,15 +370,20 @@ type DetailLine = { key: string; text: string; tone: 'warning' | 'info' }
 
 function modelDiagnosticLines(
   execution: CompiledMethodExecutionResult,
+  formulas: ReadonlyArray<MethodFormula>,
 ): DetailLine[] {
+  const labelOf = (key: string) =>
+    formulas.find(
+      (formula) => formula.outputKey === key && modelKeyOf(formula) === key,
+    )?.label ?? key
   return execution.measurementModelResults.flatMap((model) => {
     const results = Array.isArray(model.result) ? model.result : [model.result]
+    const modelLabel = labelOf(model.key)
     return results.flatMap((result, row) =>
       result.diagnostics.filter(isModelDiagnostic).map((diagnostic, index) => {
-        const modelKey = model.key
         const point = row + 1
         const where =
-          results.length > 1 ? t`${modelKey}, ponto ${point}` : modelKey
+          results.length > 1 ? t`${modelLabel}, ponto ${point}` : modelLabel
         const text = modelDiagnosticText(diagnostic)
         return {
           key: `${model.key}:${row}:${index}`,
@@ -378,15 +413,17 @@ export function ExecuteCalculationDetailsCard({
   open,
   onOpenChange,
   execution,
+  formulas,
   identity,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   execution: CompiledMethodExecutionResult | null
+  formulas: ReadonlyArray<MethodFormula>
   identity: MathEngineIdentity
 }) {
   const lines = execution
-    ? [...methodLines(execution), ...modelDiagnosticLines(execution)]
+    ? [...methodLines(execution), ...modelDiagnosticLines(execution, formulas)]
     : []
   const observationCount = lines.length
   const version = identity.engineVersion

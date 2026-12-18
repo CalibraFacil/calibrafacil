@@ -16,16 +16,37 @@ do editor (**Adicionar fórmula**) e são compiladas e calculadas pelo motor mat
 | **Saída**                  | A chave do resultado, usada por outras fórmulas e pelos critérios. Mesmas regras de uma chave de campo        |
 | **Rótulo**                 | O nome do resultado na especificação e no registro                                                            |
 | **Unidade**                | A unidade do resultado, conferida pela verificação dimensional                                                |
-| **Escopo**                 | `scalar` (um valor para a calibração) ou `table_row` (um valor por ponto da **Tabela** escolhida)             |
-| **Expressão**              | O cálculo                                                                                                     |
-| **Incluir no certificado** | Se o resultado aparece no certificado; com ela, **Grupo no certificado**, **Papel** e **Fase no certificado** |
+| **Escopo**                     | **Uma vez por calibração** ou **Uma vez por linha de uma tabela** (um valor por ponto da **Tabela** escolhida) |
+| **Expressão**                  | O cálculo                                                                                                      |
+| **Papel**, **Grupo**, **Fase** | O que o número é, em que bloco aparece e de que fase (antes ou após o ajuste) é                                |
+| **Incluir no certificado**     | Se o resultado aparece no certificado                                                                          |
 
-O **Grupo no certificado** é `calibration_result`, `uncertainty_budget` ou `raw_calculation`.
-O **Papel** diz o que o número é: `primary_result` (o resultado principal, por exemplo o erro),
-`expanded_uncertainty`, `coverage_factor`, `conformity_margin`, `conformity_verdict`,
-`uncertainty_component` ou `auxiliary`. A **Fase no certificado** é **Antes do ajuste**,
-**Após o ajuste** ou **Sem fase (tabela única)**. O papel é o que permite ao certificado e ao
-registro escrever cada número pela regra certa (veja
+O **Papel** declara o que o número é, e é por ele, nunca pelo nome da saída nem pela forma da
+fórmula, que o certificado, o registro, o portal do cliente e a bancada sabem qual número é qual:
+
+| Papel                                                    | O número                                                               |
+| :------------------------------------------------------- | :--------------------------------------------------------------------- |
+| **Resultado principal (erro)**                           | O resultado de cada ponto, por exemplo o erro de indicação             |
+| **Valor medido**                                         | O valor do mensurando quando o resultado não é um erro (um volume)     |
+| **Indicação média**                                      | A média das leituras do instrumento                                    |
+| **Valor de referência**                                  | O valor convencional do ponto                                          |
+| **Incerteza expandida (U)**                              | A incerteza que o certificado relata                                   |
+| **Incerteza-padrão combinada (u_c)**                     | A incerteza antes de ser multiplicada por k                            |
+| **Fator de abrangência (k)**                             | O k que multiplica u_c                                                 |
+| **Graus de liberdade efetivos (ν_eff)**                  | Os graus de liberdade com que k foi calculado                          |
+| **Margem de conformidade**, **Veredito de conformidade** | A decisão de conformidade do ponto                                     |
+| **Componente de incerteza**, **Auxiliar**                | Números do orçamento e cálculos intermediários, sem papel no resultado |
+
+O compilador confere as declarações: cada papel tem uma só saída por linha de resultado (por
+tabela e fase); uma incerteza expandida pede o valor do resultado na mesma linha; quando o método
+declara uma probabilidade de abrangência, a linha declara também o fator de abrangência e os graus
+de liberdade efetivos; a fórmula declarada como fator de abrangência é a única que calcula o
+quantil t, e o quantil é calculado com os graus de liberdade declarados. Cada regra tem o seu
+diagnóstico (veja [Diagnósticos](./diagnosticos.mdx#os-papéis-dos-resultados)). Um modelo de
+medição declara o papel do seu resultado (**O resultado do modelo é**); o motor devolve com ele a
+incerteza expandida, a incerteza combinada, k e ν_eff, que o certificado usa diretamente.
+
+O papel também diz como escrever cada número (veja
 [Arredondamento dos resultados](../incerteza/motor-matematico.mdx#arredondamento-dos-resultados)).
 
 ## A linguagem

@@ -70,11 +70,20 @@ $k$ and the effective degrees of freedom:
 > ν(eff) = 8 effective degrees of freedom corresponds to a coverage probability of approximately
 > 95.45 %.
 
-The sentence changes with what the points have in common: with $k$ = 2.00 it speaks of "a normal
-distribution"; with $\nu_{\text{eff}} = \infty$, "with ν(eff) = ∞ effective degrees of freedom";
-with $k$ or $\nu_{\text{eff}}$ different per point, "stated for each point in the results table".
-With different probabilities across models, the coverage is "a coverage probability recorded for
-each point in the calculation".
+The sentence follows what the calculation recorded, never the value of $k$: only with
+$\nu_{\text{eff}} = \infty$ does it speak of "a normal distribution" ("with ν(eff) = ∞ effective
+degrees of freedom"); a $k$ = 2.00 computed with a large but finite $\nu_{\text{eff}}$ keeps the
+t-distribution, written "with more than 100 effective degrees of freedom (ν(eff) > 100)" when
+$\nu_{\text{eff}}$ exceeds 100; with $k$ or $\nu_{\text{eff}}$ different per point, "stated for
+each point in the results table". With different probabilities across models, the coverage is "a
+coverage probability recorded for each point in the calculation".
+
+The $k$ and $\nu_{\text{eff}}$ of the table and the sentence are the outputs the method declares
+with those roles (see [Formulas](../metodos/formulas.mdx)), or the ones the engine returns with a
+measurement model's result; the certificate does not guess them by name or by the shape of the
+formula. When the method states a probability and the result row does not declare $k$ or
+$\nu_{\text{eff}}$, or the calculation did not record them for a point, issuing is refused and
+the calibration's card says which role is missing and in which table.
 
 **A fixed factor.** The method fixed $k$; the certificate states the factor alone, with no
 probability:

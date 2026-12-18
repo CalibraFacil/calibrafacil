@@ -9,12 +9,9 @@ import {
 } from '@calibra-facil/shared/decimal'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import { decisionFromMargin } from '@/features/jobs/bench/bench-model'
-import {
-  type AcceptanceItem,
-  type AdjustmentSummaryRow,
-  type ReviewFormula,
-} from './types'
+import { type AcceptanceItem, type AdjustmentSummaryRow } from './types'
 import { decimalValues } from './job-values'
+import { reportedRowSet, type RecordResults } from './reported-results'
 
 export type JobVerdictLevel =
   | 'conforme'
@@ -50,61 +47,43 @@ export type JobVerdict = {
   coverageFactor: string | null
 }
 
-const UNCERTAINTY_KEYS = [
-  { u: 'incerteza_expandida_apos', k: 'fator_k_apos' },
-  { u: 'incerteza_expandida_antes', k: 'fator_k_antes' },
-  { u: 'u_expandida', k: 'fator_k' },
-] as const
-
 export function formatExpandedUncertainty(
-  displayResults: Record<string, unknown> | null | undefined,
-  formulas: ReviewFormula[],
+  record: RecordResults,
   displayUnitFor: (unit?: string | null) => string | undefined,
 ): string | null {
-  const formulasByOutputKey = new Map(
-    formulas.map((formula) => [formula.outputKey, formula]),
+  const output = reportedRowSet(record)?.outputs.expanded_uncertainty
+  if (!output) return null
+  const values = decimalValues(record.valuesOf(output)).map(absoluteDecimal)
+  const [first, ...rest] = values
+  if (first === undefined) return null
+  const max = rest.reduce(
+    (largest, value) => (compareDecimals(value, largest) > 0 ? value : largest),
+    first,
   )
-  for (const { u: key } of UNCERTAINTY_KEYS) {
-    const values = decimalValues(displayResults?.[key]).map(absoluteDecimal)
-    const [first, ...rest] = values
-    if (first === undefined) continue
-
-    const max = rest.reduce(
-      (largest, value) =>
-        compareDecimals(value, largest) > 0 ? value : largest,
-      first,
-    )
-    const unit = displayUnitFor(formulasByOutputKey.get(key)?.unit)
-    const text =
-      formatUncertaintyDigits(max) ??
-      formatCalibrationValue(plainDecimalText(max))
-    return `±${text}${unit ? ` ${unit}` : ''}`
-  }
-
-  return null
+  const unit = displayUnitFor(output.unit)
+  const text =
+    formatUncertaintyDigits(max) ??
+    formatCalibrationValue(plainDecimalText(max))
+  return `±${text}${unit ? ` ${unit}` : ''}`
 }
 
-export function formatCoverageFactor(
-  displayResults: Record<string, unknown> | null | undefined,
-): string | null {
-  for (const { u, k } of UNCERTAINTY_KEYS) {
-    if (decimalValues(displayResults?.[u]).length === 0) continue
-    const values = decimalValues(displayResults?.[k] ?? displayResults?.fator_k)
-    const [first, ...rest] = values
-    if (first === undefined) return null
-    const min = rest.reduce(
-      (low, value) => (compareDecimals(value, low) < 0 ? value : low),
-      first,
-    )
-    const max = rest.reduce(
-      (high, value) => (compareDecimals(value, high) > 0 ? value : high),
-      first,
-    )
-    const low = formatAtDecimalPlaces(min, 2) ?? ''
-    const high = formatAtDecimalPlaces(max, 2) ?? ''
-    return low === high ? `k = ${low}` : `k = ${low}–${high}`
-  }
-  return null
+export function formatCoverageFactor(record: RecordResults): string | null {
+  const output = reportedRowSet(record)?.outputs.coverage_factor
+  if (!output) return null
+  const values = decimalValues(record.valuesOf(output))
+  const [first, ...rest] = values
+  if (first === undefined) return null
+  const min = rest.reduce(
+    (low, value) => (compareDecimals(value, low) < 0 ? value : low),
+    first,
+  )
+  const max = rest.reduce(
+    (high, value) => (compareDecimals(value, high) > 0 ? value : high),
+    first,
+  )
+  const low = formatAtDecimalPlaces(min, 2) ?? ''
+  const high = formatAtDecimalPlaces(max, 2) ?? ''
+  return low === high ? `k = ${low}` : `k = ${low}–${high}`
 }
 
 export function decideJobPoints(

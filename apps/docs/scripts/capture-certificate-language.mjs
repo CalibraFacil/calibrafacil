@@ -169,7 +169,7 @@ function certificateJob(text) {
         formula("u", "expanded_uncertainty", "calibration_result", {
           unit: "g",
         }),
-        formula("veff", "auxiliary", "uncertainty_budget"),
+        formula("veff", "effective_degrees_of_freedom", "uncertainty_budget"),
         {
           ...formula("k", "coverage_factor", "uncertainty_budget"),
           expression: "student_t(veff)",

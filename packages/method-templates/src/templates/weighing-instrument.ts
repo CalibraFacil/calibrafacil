@@ -262,7 +262,10 @@ const formulas = [
     expression: "sqrt(var_combinada)",
     scope: ROW_SCOPE,
     unit: "g",
-    reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
+    reporting: {
+      role: "combined_standard_uncertainty",
+      group: "uncertainty_budget",
+    },
   },
   {
     outputKey: "veff",
@@ -270,7 +273,10 @@ const formulas = [
     expression:
       "if_zero(var_repetibilidade, 1000000000, (var_combinada ^ 2) / ((var_repetibilidade ^ 2) / 4))",
     scope: ROW_SCOPE,
-    reporting: { role: "auxiliary", group: "uncertainty_budget" },
+    reporting: {
+      role: "effective_degrees_of_freedom",
+      group: "uncertainty_budget",
+    },
   },
   {
     outputKey: "fator_k",

@@ -98,9 +98,31 @@ export function numberFieldRefusal(
     : null
 }
 
-export function decimalFieldRefusal(text: string): string | null {
+export type FieldRefusal = {
+  message: string
+  suggestions: readonly string[]
+}
+
+export function decimalFieldRefusalDetail(text: string): FieldRefusal | null {
   const result = readDecimalInput(text)
-  return isSeparatorRefusal(result)
-    ? numberRefusalMessage(text, result, { grouping: true })
-    : null
+  if (result.ok || !isSeparatorRefusal(result)) return null
+  const message = numberRefusalMessage(text, result, { grouping: true })
+  if (message === null) return null
+  return {
+    message,
+    suggestions:
+      result.reason === 'ambiguous' ? (result.suggestions ?? []) : [],
+  }
+}
+
+export function numberFieldRefusalDetail(text: string): FieldRefusal | null {
+  const result = readNumberInput(text)
+  if (result.ok || !isSeparatorRefusal(result)) return null
+  const message = numberRefusalMessage(text, result)
+  if (message === null) return null
+  return {
+    message,
+    suggestions:
+      result.reason === 'ambiguous' ? (result.suggestions ?? []) : [],
+  }
 }

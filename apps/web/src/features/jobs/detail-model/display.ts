@@ -8,10 +8,6 @@ import {
 import { isMassCompositionValue } from '@/features/methods/runtime/mass-composition-utils'
 import { formatInstant } from '@calibra-facil/shared/format'
 import {
-  combinedUncertaintyKeys,
-  effectiveDegreesOfFreedomKeys,
-} from '@calibra-facil/shared/measurement-report'
-import {
   formatCombinedUncertainty,
   formatEffectiveDegreesOfFreedom,
   formatExpandedUncertainty,
@@ -54,18 +50,35 @@ export const PRIORITY_REVIEW_FIELD_KEYS = [
   'repetibilidade',
 ]
 
-export const PRIORITY_REVIEW_FORMULA_KEYS = [
-  'erro_indicacao_antes',
-  'margem_conformidade_antes',
-  'erro_indicacao_apos',
-  'margem_conformidade_apos',
-  'incerteza_expandida_antes',
-  'incerteza_expandida_apos',
-  'maior_desvio_excentricidade_antes',
-  'maior_desvio_excentricidade_apos',
-  'maior_repetibilidade',
-  'repetibilidade_desvio_apos',
+const REVIEW_ROLE_ORDER: readonly string[] = [
+  'primary_result',
+  'measured_value',
+  'mean_indication',
+  'conformity_margin',
+  'conformity_verdict',
+  'expanded_uncertainty',
+  'coverage_factor',
+  'effective_degrees_of_freedom',
+  'combined_standard_uncertainty',
 ]
+
+function reviewRank(formula: ReviewFormula): number {
+  const role = formula.reporting?.role
+  const rank = role ? REVIEW_ROLE_ORDER.indexOf(role) : -1
+  return rank < 0 ? REVIEW_ROLE_ORDER.length : rank
+}
+
+export function orderByReportedRole<T extends ReviewFormula>(
+  formulas: ReadonlyArray<T>,
+): T[] {
+  return formulas
+    .map((formula, index) => ({ formula, index }))
+    .sort(
+      (a, b) =>
+        reviewRank(a.formula) - reviewRank(b.formula) || a.index - b.index,
+    )
+    .map(({ formula }) => formula)
+}
 
 export function formatDate(dateString: string | null | undefined): string {
   return formatInstant(dateString, 'date', { empty: '-' })
@@ -109,20 +122,20 @@ export type ReportedResultKind =
   | 'combined_uncertainty'
   | 'effective_dof'
 
+const REPORTED_KIND_OF_ROLE: Readonly<Record<string, ReportedResultKind>> = {
+  expanded_uncertainty: 'expanded_uncertainty',
+  combined_standard_uncertainty: 'combined_uncertainty',
+  effective_degrees_of_freedom: 'effective_dof',
+}
+
 export function reportedResultKinds(
   formulas: ReadonlyArray<ReviewFormula>,
 ): ReadonlyMap<string, ReportedResultKind> {
   const kinds = new Map<string, ReportedResultKind>()
   for (const formula of formulas) {
-    if (formula.reporting?.role === 'expanded_uncertainty') {
-      kinds.set(formula.outputKey, 'expanded_uncertainty')
-    }
-  }
-  for (const key of combinedUncertaintyKeys(formulas)) {
-    kinds.set(key, 'combined_uncertainty')
-  }
-  for (const key of effectiveDegreesOfFreedomKeys(formulas)) {
-    kinds.set(key, 'effective_dof')
+    const role = formula.reporting?.role
+    const kind = role ? REPORTED_KIND_OF_ROLE[role] : undefined
+    if (kind) kinds.set(formula.outputKey, kind)
   }
   return kinds
 }

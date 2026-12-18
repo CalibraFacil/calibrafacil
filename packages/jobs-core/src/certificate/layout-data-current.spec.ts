@@ -93,7 +93,10 @@ function job(overrides: Partial<CertificateJobData> = {}): CertificateJobData {
           outputKey: "veff",
           expression: "x",
           scope: { kind: "table_row", tableKey: "pontos" },
-          reporting: { role: "auxiliary", group: "uncertainty_budget" },
+          reporting: {
+            role: "effective_degrees_of_freedom",
+            group: "uncertainty_budget",
+          },
         },
         {
           outputKey: "k",
@@ -153,8 +156,9 @@ describe("REQ-C1-1: the coverage sentence on the certificate comes from the froz
     expect(renderCurrent(job()).uncertaintyStatement).toBe(
       "A incerteza de medição relatada é a incerteza expandida, obtida " +
         "multiplicando-se a incerteza padrão combinada pelo fator de " +
-        "abrangência k = 2,00, o qual para uma distribuição normal corresponde " +
-        "a uma probabilidade de abrangência de aproximadamente 95 %.",
+        "abrangência k = 2,00, com ν(eff) = ∞ graus de liberdade efetivos, o " +
+        "qual para uma distribuição normal corresponde a uma probabilidade de " +
+        "abrangência de aproximadamente 95 %.",
     );
   });
 
@@ -394,8 +398,9 @@ describe("existing certificates re-render byte-identically from their frozen inp
     expect(data.uncertaintyStatement).toBe(
       "A incerteza de medição relatada é a incerteza expandida, obtida " +
         "multiplicando-se a incerteza padrão combinada pelo fator de " +
-        "abrangência k = 2,00, o qual para uma distribuição normal corresponde " +
-        "a uma probabilidade de abrangência de aproximadamente 95 %.",
+        "abrangência k = 2,00, com ν(eff) = ∞ graus de liberdade efetivos, o " +
+        "qual para uma distribuição normal corresponde a uma probabilidade de " +
+        "abrangência de aproximadamente 95 %.",
     );
     expect(data.traceabilityStatementText).toBe(
       "As medições realizadas são metrologicamente rastreáveis ao Sistema " +

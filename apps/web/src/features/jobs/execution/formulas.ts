@@ -18,8 +18,17 @@ import {
 } from '@/features/methods/runtime/method-diagnostic-messages'
 import {
   formatDecimalValue,
+  formatEffectiveDegreesOfFreedom,
   isDecimalValue,
 } from '@calibra-facil/shared/decimal'
+import { recordedResultSource } from '@calibra-facil/shared/measurement-report'
+import {
+  INFINITY,
+  isModelResultList,
+  modelKeyOf,
+  modelResultFormulas,
+  modelResultValues,
+} from './model-results'
 import {
   denormalizeMethodResultsForDisplay,
   resolveDisplayUnit,
@@ -86,15 +95,18 @@ export function buildExecutionSources({
 
 export function getCalculationFormulas(job: JobData): MethodFormula[] {
   const compiled = readCompiledMethodSnapshot(job.methodSnapshot.compiledMethod)
-  return (compiled?.formulas ?? []).map((formula) => ({
-    outputKey: formula.key,
-    expression: formula.expression,
-    scope: formula.scope,
-    label: formula.label,
-    unit: formula.outputUnit,
-    reporting: formula.reporting,
-    metadata: formula.metadata,
-  }))
+  const formulas = (compiled?.formulas ?? []).map(
+    (formula): MethodFormula => ({
+      outputKey: formula.key,
+      expression: formula.expression,
+      scope: formula.scope,
+      label: formula.label,
+      unit: formula.outputUnit,
+      reporting: formula.reporting,
+      metadata: formula.metadata,
+    }),
+  )
+  return [...formulas, ...modelResultFormulas(compiled?.measurementModels)]
 }
 
 export type CalculationCriterion = {
@@ -123,6 +135,7 @@ export function filterActiveCalculationItems<
 }
 
 const FORMULA_PATH = /^formulas\.([^.]+)(?:\.\d+)?$/
+const MODEL_PATH = /^measurementModels\.([^.]+)(?:\.\d+)?$/
 const CRITERION_PATH = /^acceptanceCriteria\.([^.]+)$/
 const TABLE_PATH = /^inputs\.([^.]+)$/
 
@@ -139,14 +152,26 @@ function groupBy(
   return groups
 }
 
+function displayText(formula: MethodFormula, value: unknown): string {
+  if (formula.reporting?.role === 'effective_degrees_of_freedom') {
+    return formatEffectiveDegreesOfFreedom(value) ?? formatDecimalValue(value)
+  }
+  return formatDecimalValue(value)
+}
+
 function displayed(
+  formula: MethodFormula,
   value: unknown,
 ): Pick<FormulaResult, 'displayValue' | 'displayValues'> {
+  if (!Array.isArray(value))
+    return { displayValue: displayText(formula, value) }
+  const displayValues = value.map((item) => displayText(formula, item))
   return {
-    displayValue: formatDecimalValue(value, { wrapArrays: true }),
-    ...(Array.isArray(value)
-      ? { displayValues: value.map((item) => formatDecimalValue(item)) }
-      : {}),
+    displayValue:
+      formula.reporting?.role === 'effective_degrees_of_freedom'
+        ? `[${displayValues.join('; ')}]`
+        : formatDecimalValue(value, { wrapArrays: true }),
+    displayValues,
   }
 }
 
@@ -184,11 +209,17 @@ export function formulaResultsOf({
   formulas,
   assetBaseMeasurementUnit,
 }: {
-  execution: Pick<CompiledMethodExecutionResult, 'outputs' | 'diagnostics'>
+  execution: Pick<
+    CompiledMethodExecutionResult,
+    'outputs' | 'diagnostics' | 'measurementModelResults'
+  >
   formulas: MethodFormula[]
   assetBaseMeasurementUnit: MeasurementUnit | null | undefined
 }): Record<string, FormulaResult> {
   const byFormula = groupBy(execution.diagnostics, FORMULA_PATH)
+  const byModel = groupBy(execution.diagnostics, MODEL_PATH)
+  const modelValues = modelResultValues(execution.measurementModelResults)
+  const outputs = { ...execution.outputs, ...modelValues.outputs }
   const missingTables = new Set(
     execution.diagnostics
       .filter((item) => item.code === 'ROW_FORMULA_TABLE_INPUT_MISSING')
@@ -196,21 +227,27 @@ export function formulaResultsOf({
   )
   const display =
     denormalizeMethodResultsForDisplay(
-      execution.outputs,
+      outputs,
       formulas,
       assetBaseMeasurementUnit,
     ) ?? {}
   const results: Record<string, FormulaResult> = {}
   for (const formula of formulas) {
-    const value = execution.outputs[formula.outputKey]
+    const value = outputs[formula.outputKey]
     if (value !== undefined) {
+      const rowNotes = modelValues.notes.get(formula.outputKey)
       results[formula.outputKey] = {
         value,
-        ...displayed(display[formula.outputKey] ?? value),
+        ...displayed(formula, display[formula.outputKey] ?? value),
+        ...(rowNotes ? { rowNotes } : {}),
       }
       continue
     }
-    const diagnostics = byFormula.get(formula.outputKey) ?? []
+    const model = modelKeyOf(formula)
+    const diagnostics =
+      (model === null
+        ? byFormula.get(formula.outputKey)
+        : byModel.get(model)) ?? []
     const table =
       formula.scope?.kind === 'table_row' ? formula.scope.tableKey : null
     if (diagnostics.length === 0 || (table && missingTables.has(table))) {
@@ -277,11 +314,15 @@ export function executionResultsSource({
   return unsavedEdits ? 'unsaved_preview' : 'official'
 }
 
+function isResultText(value: unknown): value is string {
+  return (
+    typeof value === 'string' && (isDecimalValue(value) || value === INFINITY)
+  )
+}
+
 function isResultValue(value: unknown): value is string | string[] {
   return (
-    (typeof value === 'string' && isDecimalValue(value)) ||
-    (Array.isArray(value) &&
-      value.every((item) => typeof item === 'string' && isDecimalValue(item)))
+    isResultText(value) || (Array.isArray(value) && value.every(isResultText))
   )
 }
 
@@ -305,9 +346,17 @@ export function getDisplayedFormulaResults({
     return formulaResults
   }
 
+  const recorded = modelResultValues(
+    recordedResultSource(jobResults).models.flatMap((model) =>
+      isModelResultList(model.result)
+        ? [{ key: model.key, result: model.result }]
+        : [],
+    ),
+  )
   const official: Record<string, string | string[]> = {}
   for (const formula of activeCalculationFormulas) {
-    const value = jobResults[formula.outputKey]
+    const value =
+      recorded.outputs[formula.outputKey] ?? jobResults[formula.outputKey]
     if (isResultValue(value)) official[formula.outputKey] = value
   }
   const display =
@@ -320,9 +369,11 @@ export function getDisplayedFormulaResults({
   for (const formula of activeCalculationFormulas) {
     const value = official[formula.outputKey]
     if (value === undefined) continue
+    const rowNotes = recorded.notes.get(formula.outputKey)
     results[formula.outputKey] = {
       value,
-      ...displayed(display[formula.outputKey] ?? value),
+      ...displayed(formula, display[formula.outputKey] ?? value),
+      ...(rowNotes ? { rowNotes } : {}),
     }
   }
   return results
