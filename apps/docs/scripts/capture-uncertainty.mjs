@@ -549,6 +549,7 @@ async function openExecution(browser, locale, job, extraRoutes = []) {
 }
 
 const WEIGHING_EN = {
+  carga_nominal: "Nominal load of the point",
   m_ref: "Conventional mass of the weights (m_ref)",
   indicacao: "Indication in the error test (I)",
   incerteza_padrao: "Expanded uncertainty of the weights (U)",
@@ -717,7 +718,13 @@ const SHOTS = [
       );
       const { page } = opened;
       await openSection(page, TEXT[locale].results);
-      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.evaluate(() => {
+        window.scrollTo(0, 0);
+        for (const element of document.querySelectorAll("*")) {
+          if (element.scrollTop > 0) element.scrollTop = 0;
+        }
+      });
+      await page.setViewportSize({ width: WIDTH, height: HEIGHT + 60 });
       await sleep(500);
       return { ...opened, png: await page.screenshot() };
     },
@@ -929,7 +936,7 @@ async function paddedShot(locator, pad = 24) {
 }
 
 async function captureCertificates(browser) {
-  const { buildCertificateLayoutData } = await tsImport(
+  const { buildCheckedCertificateLayoutData } = await tsImport(
     `${root}packages/jobs-core/src/certificate/layout-data.ts`,
     import.meta.url,
   );
@@ -958,8 +965,9 @@ async function captureCertificates(browser) {
     for (const variant of variants) {
       if (ONLY && !ONLY.has(variant.name)) continue;
       const product = withCoverage(frequencyProduct(locale), variant.coverage);
-      const layout = buildCertificateLayoutData(
+      const layout = buildCheckedCertificateLayoutData(
         certificateJob(locale, product),
+        definition.engineCoverageFactorOf(engine),
         {
           contentRules: "current",
           firstIssuance: true,
