@@ -10,9 +10,8 @@ import { isAcceptanceAlert, isFormulaAlert } from './bench-alerts'
 
 function criterion(overrides: Partial<ValidationResult>): ValidationResult {
   return {
-    leftExpression: 'E',
-    operator: '<=',
-    rightExpression: 'EMA',
+    key: 'E',
+    expression: 'E <= EMA',
     message: 'Erro dentro do EMA',
     severity: 'error',
     ...overrides,
@@ -28,7 +27,7 @@ const criteria: ValidationResult[] = [
 ]
 
 const formulas: Record<string, FormulaResult> = {
-  ok: { value: 1 },
+  ok: { value: '1' },
   broken: { error: 'divisão por zero' },
   waiting: { error: 'x', errorCode: 'AWAITING_INPUT' },
 }

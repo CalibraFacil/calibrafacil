@@ -127,11 +127,6 @@ export default defineConfig({
               priority: 40,
             },
             {
-              name: 'vendor-math-engine',
-              test: /\/@calibra-facil\/math-engine\//,
-              priority: 40,
-            },
-            {
               name: 'vendor-charts',
               test: /\/recharts\/|\/d3-/,
               includeDependenciesRecursively: false,

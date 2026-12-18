@@ -2,9 +2,9 @@ import { useCallback } from 'react'
 import {
   canonicalUnitFor,
   convertUnitValue,
-  resolveDisplayUnit,
   unitKind,
 } from '@calibra-facil/shared/units'
+import { exactDisplayUnit } from '@/lib/decimal-units'
 import { type JobData } from '@/features/jobs/execution'
 
 export type AssetBaseMeasurementUnit =
@@ -16,7 +16,7 @@ export function useAssetUnitConversion(
 ) {
   const displayUnitFor = useCallback(
     (unit?: string | null) =>
-      resolveDisplayUnit(assetBaseMeasurementUnit, unit) ?? unit ?? undefined,
+      exactDisplayUnit(assetBaseMeasurementUnit, unit) ?? unit ?? undefined,
     [assetBaseMeasurementUnit],
   )
   const convertValueToDisplayUnit = useCallback(

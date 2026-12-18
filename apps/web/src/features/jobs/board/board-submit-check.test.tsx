@@ -26,18 +26,29 @@ const draftOwner = vi.hoisted(
   }),
 )
 
-vi.mock('@/features/methods/runtime/math-runtime', () => ({
-  buildFormulaContext: (
-    _method: unknown,
-    source: { data?: Record<string, unknown> },
-  ) => source.data ?? {},
-  createMethodCalculationEngine: () => ({}),
-  effectiveVariableBindings: () => [],
-  evaluateFormulaRows: () => ({ success: false, error: 'not used' }),
-  evaluateFormulaScalar: () => ({ success: false, error: 'not used' }),
-  evaluateStructuredValidation: () => ({ passed: true }),
-  normalizeMethodValidations: (validations: unknown) =>
-    Array.isArray(validations) ? validations : [],
+vi.mock('@/features/methods/runtime/method-engine', async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import('@/features/methods/runtime/method-engine')
+  >()),
+  useMethodEvaluator: () => ({
+    data: {
+      identity: {
+        engineVersion: '1.0.0',
+        contractVersion: '1.0',
+        moduleSha256: 'test',
+        verified: true,
+      },
+      readCompiledMethod: () => null,
+      execute: () => {
+        throw new Error('these tests run no compiled method')
+      },
+    },
+    isPending: false,
+    isError: false,
+    isFetching: false,
+    error: null,
+    refetch: async () => undefined,
+  }),
 }))
 vi.mock('@/features/jobs/queries', () => queryMocks)
 vi.mock('@/features/jobs/use-execution-draft-owner', () => ({

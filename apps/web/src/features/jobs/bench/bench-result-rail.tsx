@@ -282,7 +282,7 @@ export function BenchResultRail({
                 const status = criterionStatus(criterion)
                 return (
                   <li
-                    key={`${criterion.leftExpression} ${criterion.operator} ${criterion.rightExpression} ${criterion.message}`}
+                    key={criterion.key}
                     className="flex items-start justify-between gap-3"
                   >
                     <span className="min-w-0 text-pretty text-sm">

@@ -69,8 +69,11 @@ function readShapeIssues(message: string): ShapeIssue[] | null {
 }
 
 export function describeDiagnostic(
-  diagnostic: Pick<MethodDiagnostic, 'code' | 'message'>,
+  diagnostic: Pick<MethodDiagnostic, 'code' | 'message' | 'explanation'>,
 ): DiagnosticView {
+  if (diagnostic.explanation) {
+    return { message: diagnostic.explanation, detail: diagnostic.message }
+  }
   if (diagnostic.code !== 'METHOD_SHAPE_INVALID') {
     return { message: diagnostic.message }
   }

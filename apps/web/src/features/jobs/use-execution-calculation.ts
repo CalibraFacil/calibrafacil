@@ -1,25 +1,26 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback, useDeferredValue, useMemo } from 'react'
 import { type CertifiedValueOption } from '@/features/methods/runtime/table-input-renderer'
 import type { MassCompositionOption } from '@/features/methods/runtime/mass-composition-utils'
 import type { StandardCertifiedValueOption } from '@/features/methods/runtime/standard-value-utils'
-import { normalizeMethodDataForStorage } from '@calibra-facil/shared/units'
+import type { MethodEvaluator } from '@/features/methods/runtime/method-engine'
 import type {
-  MethodInputField,
+  FormulaResult,
   MethodFormula,
+  MethodInputField,
   ValidationResult,
 } from '@/features/methods/runtime/types'
-import { createMethodCalculationEngine } from '@/features/methods/runtime/math-runtime'
+import { methodDataForStorage } from '@/lib/decimal-units'
 import {
   buildCertifiedValueOptions,
-  buildExecutionFormulaContext,
+  buildExecutionSources,
   buildMassCompositionOptions,
   buildStandardCertifiedValueOptions,
-  evaluateExecutionFormulaResults,
-  evaluateExecutionValidationResults,
-  filterActiveCalculationItems,
-  getCalculationFormulas,
-  getCalculationValidations,
+  criteriaResultsOf,
   executionResultsSource,
+  filterActiveCalculationItems,
+  formulaResultsOf,
+  getCalculationCriteria,
+  getCalculationFormulas,
   getDisplayedFormulaResults,
   getOfficialCompiledExecution,
   normalizeExecutionFormData,
@@ -38,7 +39,7 @@ type UnitConversion = ReturnType<typeof useAssetUnitConversion>
 
 export function useExecutionCalculation({
   job,
-  engine,
+  evaluator,
   standardsData,
   formData,
   selectedStandardIds,
@@ -54,7 +55,7 @@ export function useExecutionCalculation({
   unsavedEdits,
 }: {
   job: JobData
-  engine: ReturnType<typeof createMethodCalculationEngine>
+  evaluator: MethodEvaluator
   standardsData: Array<ReferenceStandard>
   formData: Record<string, unknown>
   selectedStandardIds: number[]
@@ -87,15 +88,15 @@ export function useExecutionCalculation({
     [formData, normalizeFormData],
   )
 
-  const normalizedFormData = useMemo(() => {
-    return (
-      normalizeMethodDataForStorage(
+  const normalizedFormData = useMemo(
+    () =>
+      methodDataForStorage(
         parsedFormData,
         job.methodSnapshot.dataFields,
         assetBaseMeasurementUnit,
-      ).data ?? parsedFormData
-    )
-  }, [assetBaseMeasurementUnit, job.methodSnapshot.dataFields, parsedFormData])
+      ),
+    [assetBaseMeasurementUnit, job.methodSnapshot.dataFields, parsedFormData],
+  )
 
   const missingAssetSpecFields = useMemo(
     () =>
@@ -121,16 +122,37 @@ export function useExecutionCalculation({
       })
   }, [selectedStandardIds, standardsData])
 
-  const context = useMemo(
+  const compiledMethod = useMemo(
+    () => evaluator.readCompiledMethod(job.methodSnapshot.compiledMethod),
+    [evaluator, job.methodSnapshot.compiledMethod],
+  )
+
+  const sources = useMemo(
     () =>
-      buildExecutionFormulaContext({
+      buildExecutionSources({
         job,
         normalizedFormData,
         standardsData,
         selectedStandardIds,
         environment,
+        calibrationPhases,
       }),
-    [environment, job, normalizedFormData, selectedStandardIds, standardsData],
+    [
+      calibrationPhases,
+      environment,
+      job,
+      normalizedFormData,
+      selectedStandardIds,
+      standardsData,
+    ],
+  )
+  const deferredSources = useDeferredValue(sources)
+  const calculating = deferredSources !== sources
+
+  const execution = useMemo(
+    () =>
+      compiledMethod ? evaluator.execute(compiledMethod, deferredSources) : null,
+    [compiledMethod, deferredSources, evaluator],
   )
 
   const officialExecution = useMemo(
@@ -155,35 +177,23 @@ export function useExecutionCalculation({
     [calculationFormulas, calibrationPhases],
   )
 
-  const calculationValidations = useMemo(
-    () => getCalculationValidations(job),
-    [job],
-  )
+  const calculationCriteria = useMemo(() => getCalculationCriteria(job), [job])
 
-  const activeCalculationValidations = useMemo(
-    () =>
-      filterActiveCalculationItems(calculationValidations, calibrationPhases),
-    [calculationValidations, calibrationPhases],
+  const activeCalculationCriteria = useMemo(
+    () => filterActiveCalculationItems(calculationCriteria, calibrationPhases),
+    [calculationCriteria, calibrationPhases],
   )
 
   const formulaResults = useMemo(
-    () =>
-      evaluateExecutionFormulaResults({
-        engine,
-        job,
-        context,
-        normalizedFormData,
-        activeCalculationFormulas,
-        assetBaseMeasurementUnit,
-      }),
-    [
-      activeCalculationFormulas,
-      assetBaseMeasurementUnit,
-      context,
-      engine,
-      job,
-      normalizedFormData,
-    ],
+    (): Record<string, FormulaResult> =>
+      execution
+        ? formulaResultsOf({
+            execution,
+            formulas: activeCalculationFormulas,
+            assetBaseMeasurementUnit,
+          })
+        : {},
+    [activeCalculationFormulas, assetBaseMeasurementUnit, execution],
   )
 
   const displayedFormulaResults = useMemo(
@@ -206,13 +216,10 @@ export function useExecutionCalculation({
 
   const validationResults = useMemo(
     (): ValidationResult[] =>
-      evaluateExecutionValidationResults({
-        engine,
-        context,
-        formulaResults,
-        activeCalculationValidations,
-      }),
-    [activeCalculationValidations, context, engine, formulaResults],
+      execution
+        ? criteriaResultsOf({ execution, criteria: activeCalculationCriteria })
+        : [],
+    [activeCalculationCriteria, execution],
   )
 
   const certifiedValueOptions = useMemo(
@@ -250,7 +257,9 @@ export function useExecutionCalculation({
     normalizedFormData,
     missingAssetSpecFields,
     selectedStandardsMissingCertificatePdf,
-    context,
+    compiledMethodMissing: compiledMethod === null,
+    execution,
+    calculating,
     officialExecution,
     officialDiagnosticCount,
     hasOfficialResults,

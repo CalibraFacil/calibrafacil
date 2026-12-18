@@ -3,11 +3,11 @@ import { type KeyboardEvent, useRef, useState } from 'react'
 import { ChevronDownIcon } from 'lucide-react'
 
 import {
-  isPartialNumberInput,
-  parseNumberInput,
+  isPartialDecimalInput,
+  parseDecimalInput,
 } from '@calibra-facil/shared/number-input'
 import { formatNumber } from '@calibra-facil/shared/format'
-import { convertUnitValue, unitKind } from '@calibra-facil/shared/units'
+import { unitKind } from '@calibra-facil/shared/units'
 
 import { Button } from '@calibra-facil/ui/button'
 import { Input } from '@calibra-facil/ui/input'
@@ -19,11 +19,14 @@ import {
 } from '@calibra-facil/ui/popover'
 
 import {
+  canonicalDecimal,
+  displayToColumn,
   measurementDisplayText,
-  parseCanonical,
-  shownNumber,
+  roundedToDecimals,
+  sameDecimal,
+  shownDecimal,
 } from './measurement-display'
-import { numberFieldRefusal } from '@/lib/number-input'
+import { decimalFieldRefusal } from '@/lib/number-input'
 
 export interface MeasurementPickerOption {
   label: string
@@ -35,7 +38,7 @@ export interface MeasurementPickerOption {
 
 interface MeasurementNumberCellProps {
   value: unknown
-  onCommit: (value: number | null) => void
+  onCommit: (value: string | null) => void
   columnUnit?: string | null
   displayUnit?: string | null
   maxDecimals?: number | null
@@ -72,38 +75,33 @@ export function MeasurementNumberCell({
   const [focusSeed, setFocusSeed] = useState('')
   const [open, setOpen] = useState(false)
   const focusValue = useRef<unknown>(undefined)
-  const focusShown = useRef<number | null>(null)
+  const focusShown = useRef<string | null>(null)
   const [refusedText, setRefusedText] = useState<string | null>(null)
 
-  const toCanonical = (display: number, fromUnit?: string | null): number => {
+  const toColumn = (display: string, fromUnit?: string | null): string => {
     const sourceUnit = fromUnit ?? displayUnit
-    const sourceKind = unitKind(sourceUnit)
-    if (sourceKind == null || unitKind(columnUnit) !== sourceKind)
-      return display
-    if (sourceUnit === columnUnit) return display
-    const converted = convertUnitValue(display, sourceUnit, columnUnit)
-    if (converted == null) return display
-    return Number(converted.toPrecision(12))
+    if (unitKind(sourceUnit) == null) return display
+    return displayToColumn(display, { columnUnit, displayUnit: sourceUnit })
   }
 
   const units = { columnUnit, displayUnit, maxDecimals }
   const restingText =
-    refusedText !== null && parseCanonical(value) === null
+    refusedText !== null && canonicalDecimal(value) === null
       ? refusedText
       : measurementDisplayText({ value, ...units })
   const inputValue = focused ? draft : restingText
-  const refusal = numberFieldRefusal(inputValue)
+  const refusal = decimalFieldRefusal(inputValue)
 
   const restoreFocusValue = () => {
     if (onRestore) onRestore(focusValue.current)
-    else onCommit(parseCanonical(focusValue.current))
+    else onCommit(canonicalDecimal(focusValue.current))
   }
 
-  const isShownNumber = (parsed: number | null) =>
-    parsed !== null && parsed === focusShown.current
+  const isShownValue = (parsed: string | null) =>
+    parsed !== null && sameDecimal(parsed, focusShown.current)
 
   const handleChange = (raw: string) => {
-    if (raw !== '' && !isPartialNumberInput(raw)) return
+    if (raw !== '' && !isPartialDecimalInput(raw)) return
 
     if (maxDecimals != null && fractionalDigits(raw) > maxDecimals) {
       return
@@ -111,31 +109,30 @@ export function MeasurementNumberCell({
 
     setDraft(raw)
 
-    const parsed = parseNumberInput(raw)
-    if (isShownNumber(parsed)) {
+    const parsed = parseDecimalInput(raw)
+    if (isShownValue(parsed)) {
       restoreFocusValue()
       return
     }
-    onCommit(parsed === null ? null : toCanonical(parsed))
+    onCommit(parsed === null ? null : toColumn(parsed))
   }
 
   const handleBlur = () => {
     setFocused(false)
-    setRefusedText(numberFieldRefusal(draft) ? draft : null)
+    setRefusedText(decimalFieldRefusal(draft) ? draft : null)
     if (draft === focusSeed) return
-    const parsed = parseNumberInput(draft)
+    const parsed = parseDecimalInput(draft)
     if (parsed === null) {
       onCommit(null)
       return
     }
-    const display =
-      maxDecimals != null ? Number(parsed.toFixed(maxDecimals)) : parsed
-    if (isShownNumber(display)) return
-    onCommit(toCanonical(display))
+    const display = roundedToDecimals(parsed, maxDecimals)
+    if (isShownValue(display)) return
+    onCommit(toColumn(display))
   }
 
   const handlePick = (option: MeasurementPickerOption) => {
-    onCommit(toCanonical(option.value, option.unit))
+    onCommit(toColumn(String(option.value), option.unit))
     setOpen(false)
   }
 
@@ -143,7 +140,7 @@ export function MeasurementNumberCell({
     if (event.key !== 'Escape' || !focused) return
     if (
       draft === focusSeed &&
-      parseCanonical(value) === parseCanonical(focusValue.current)
+      sameDecimal(canonicalDecimal(value), canonicalDecimal(focusValue.current))
     ) {
       return
     }
@@ -160,13 +157,13 @@ export function MeasurementNumberCell({
       value={inputValue}
       onFocus={() => {
         const seed = restingText
-        const canonical = parseCanonical(value)
+        const canonical = canonicalDecimal(value)
         setDraft(seed)
         setFocusSeed(seed)
         setFocused(true)
         focusValue.current = value
         focusShown.current =
-          canonical == null ? null : shownNumber(canonical, units)
+          canonical == null ? null : shownDecimal(canonical, units)
       }}
       onChange={(event) => handleChange(event.target.value)}
       onBlur={handleBlur}

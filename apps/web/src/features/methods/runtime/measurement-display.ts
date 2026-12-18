@@ -1,13 +1,20 @@
-import { parseMeasurementInput } from '@calibra-facil/shared/calibration-format'
-import { formatNumberInput } from '@calibra-facil/shared/number-input'
-import { convertUnitValue, unitKind } from '@calibra-facil/shared/units'
+import { formatDecimalInput } from '@calibra-facil/shared/number-input'
+import { unitKind } from '@calibra-facil/shared/units'
 
-export function parseCanonical(value: unknown): number | null {
-  if (typeof value === 'number' && Number.isFinite(value)) return value
-  if (typeof value === 'string' && value.trim() !== '') {
-    return parseMeasurementInput(value)
-  }
-  return null
+import { convertDecimal, hasExactConversion } from '@/lib/decimal-units'
+import {
+  exactDecimalOf,
+  plainDecimalText,
+  roundToFractionDigits,
+} from '@/lib/exact-decimal'
+
+const PLAIN_DECIMAL = /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/
+
+export function canonicalDecimal(value: unknown): string | null {
+  if (typeof value === 'string' && PLAIN_DECIMAL.test(value)) return value
+  if (typeof value === 'string' && value.trim() === '') return null
+  const exact = exactDecimalOf(value)
+  return exact === null ? null : plainDecimalText(exact)
 }
 
 type DisplayUnits = {
@@ -15,33 +22,62 @@ type DisplayUnits = {
   displayUnit?: string | null
 }
 
-export function displayConversionActive({
+function displayConversionActive({
   columnUnit,
   displayUnit,
 }: DisplayUnits): boolean {
   return (
     unitKind(displayUnit) != null &&
     unitKind(columnUnit) === unitKind(displayUnit) &&
-    displayUnit !== columnUnit
+    displayUnit !== columnUnit &&
+    hasExactConversion(displayUnit) &&
+    hasExactConversion(columnUnit)
   )
 }
 
-function canonicalToDisplay(canonical: number, units: DisplayUnits): number {
+function canonicalToDisplay(canonical: string, units: DisplayUnits): string {
   if (!displayConversionActive(units)) return canonical
   return (
-    convertUnitValue(canonical, units.columnUnit, units.displayUnit) ??
-    canonical
+    convertDecimal(
+      canonical,
+      units.columnUnit,
+      units.displayUnit,
+      'absolute',
+    ) ?? canonical
   )
 }
 
-export function shownNumber(
-  canonical: number,
+export function displayToColumn(display: string, units: DisplayUnits): string {
+  if (!displayConversionActive(units)) return display
+  return (
+    convertDecimal(display, units.displayUnit, units.columnUnit, 'absolute') ??
+    display
+  )
+}
+
+export function roundedToDecimals(
+  text: string,
+  maxDecimals: number | null | undefined,
+): string {
+  if (maxDecimals == null) return text
+  const exact = exactDecimalOf(text)
+  if (exact === null || exact.exponent >= -maxDecimals) return text
+  return plainDecimalText(roundToFractionDigits(exact, maxDecimals))
+}
+
+export function shownDecimal(
+  canonical: string,
   units: DisplayUnits & { maxDecimals?: number | null },
-): number {
-  const display = canonicalToDisplay(canonical, units)
-  return units.maxDecimals != null
-    ? Number(display.toFixed(units.maxDecimals))
-    : Number(display.toPrecision(12))
+): string {
+  return roundedToDecimals(canonicalToDisplay(canonical, units), units.maxDecimals)
+}
+
+export function sameDecimal(left: string | null, right: string | null): boolean {
+  if (left === null || right === null) return left === right
+  const a = exactDecimalOf(left)
+  const b = exactDecimalOf(right)
+  if (a === null || b === null) return false
+  return plainDecimalText(a) === plainDecimalText(b)
 }
 
 export function measurementDisplayText({
@@ -51,7 +87,7 @@ export function measurementDisplayText({
   value: unknown
   maxDecimals?: number | null
 }): string {
-  const canonical = parseCanonical(value)
+  const canonical = canonicalDecimal(value)
   if (canonical == null) return ''
-  return formatNumberInput(shownNumber(canonical, units))
+  return formatDecimalInput(shownDecimal(canonical, units))
 }

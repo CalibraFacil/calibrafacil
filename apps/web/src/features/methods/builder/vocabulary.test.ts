@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  GUM_TYPE_B_DISTRIBUTIONS,
+  METHOD_UNCERTAINTY_KINDS,
   METHOD_VALIDATION_OPERATORS,
   TABLE_STATISTICS,
   UNCERTAINTY_DISTRIBUTIONS,
@@ -11,7 +11,7 @@ import { pickOption } from './vocabulary'
 describe('pickOption', () => {
   it.each([
     ['distribution', UNCERTAINTY_DISTRIBUTIONS],
-    ['GUM distribution', GUM_TYPE_B_DISTRIBUTIONS],
+    ['uncertainty kind', METHOD_UNCERTAINTY_KINDS],
     ['operator', METHOD_VALIDATION_OPERATORS],
     ['statistic', TABLE_STATISTICS],
   ])('accepts every shared %s value', (_name, options) => {

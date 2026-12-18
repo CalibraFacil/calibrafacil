@@ -15,7 +15,7 @@ export function buildContentSecurityPolicy(
 
   const directives: Array<[string, string[]]> = [
     ["default-src", ["'self'"]],
-    ["script-src", ["'self'"]],
+    ["script-src", ["'self'", "'wasm-unsafe-eval'"]],
     ["style-src", ["'self'", "'unsafe-inline'"]],
     ["img-src", ["'self'", "data:", "blob:", "https:", ...cloudOrigins]],
     ["font-src", ["'self'", "data:"]],

@@ -649,7 +649,11 @@ export function pointValueText(
   rowIndex: number,
 ): string | null {
   if (!result || result.error || isAwaitingInputResult(result)) return null
-  const display = result.displayValue ?? result.valueText
+  if (result.displayValues) {
+    const part = result.displayValues[rowIndex]
+    return part !== undefined && part !== '' && part !== '-' ? part : null
+  }
+  const display = result.displayValue
   if (display) {
     const parts = splitPerPoint(display)
     if (parts) {

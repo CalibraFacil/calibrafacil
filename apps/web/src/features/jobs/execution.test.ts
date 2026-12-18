@@ -1,33 +1,6 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 import { formatAddressLine } from '@calibra-facil/shared/address'
-
-vi.mock('@calibra-facil/math-engine', () => ({
-  METHOD_ENGINE_OPTIONS: {
-    numericMode: 'decimal',
-    rejectUnusedInputs: true,
-    maxExponentMagnitude: 12,
-    maxSignificantDigits: 24,
-  },
-  createCalculationEngine: () => ({
-    evaluateFormula: (expression: string, inputs: Record<string, number>) => {
-      if (expression === 'load * 2') {
-        return {
-          value: inputs.load * 2,
-          valueText: String(inputs.load * 2),
-        }
-      }
-      if (expression === 'double_load' || expression === 'capacity') {
-        return {
-          value: inputs[expression],
-          valueText: String(inputs[expression]),
-        }
-      }
-      throw new Error(`Unexpected expression: ${expression}`)
-    },
-  }),
-  isCalculationEngineError: () => false,
-}))
 
 import { convertUnitDelta, convertUnitValue } from '@calibra-facil/shared/units'
 
@@ -35,7 +8,6 @@ import type {
   MethodInputField,
   MethodTableColumn,
 } from '@/features/methods/runtime/types'
-import { createMethodCalculationEngine } from '@/features/methods/runtime/math-runtime'
 import { applyStandardValueOption } from '@/features/methods/runtime/standard-value-utils'
 
 import {
@@ -45,26 +17,19 @@ import {
   buildEnvironmentPayload,
   buildEnvironmentWarnings,
   buildExecutionMutationPayload,
-  buildExecutionFormulaContext,
   buildMassCompositionOptions,
   buildStandardCertifiedValueOptions,
   buildSelectedStandardPayload,
   canSubmitExecution,
   collectPhaseBlocks,
   defaultCalibrationPhases,
-  evaluateExecutionFormulaResults,
-  evaluateExecutionValidationResults,
-  filterActiveCalculationItems,
   findMissingNotPerformedPhaseReasons,
   formatLabAddress,
-  getCalculationFormulas,
-  getCalculationValidations,
   getAssetIndicatorPosition,
   getCircularEccentricityLoadPositions,
   getEccentricityIndicatorVariant,
   executionResultsSource,
   getDisplayedFormulaResults,
-  getOfficialCompiledExecution,
   isExecutionEditable,
   isPhaseActive,
   normalizeExecutionFormData,
@@ -166,23 +131,18 @@ describe('job execution feature model', () => {
     expect(
       previewFormulaErrorMessage({
         errorCode: 'AWAITING_INPUT',
-        error: 'Formula input is missing a required variable.',
+        error: 'Aguardando o valor de “load”.',
       }),
     ).toBe('Aguardando entrada ou resultado dependente.')
     expect(
       previewFormulaErrorMessage({
-        errorCode: 'ERR_MISSING_INPUT',
-        error: 'Formula input is missing a required variable.',
+        errorCode: 'ERR_DIVISION_BY_ZERO',
+        error: 'Os valores informados levam a uma divisão por zero; confira as leituras.',
       }),
-    ).toBe('Formula input is missing a required variable.')
-    expect(
-      previewFormulaErrorMessage({
-        error: 'allowed function whitelist rejected foo',
-      }),
-    ).toBe('Função disponível apenas na execução oficial do método compilado.')
-    expect(previewFormulaErrorMessage({ error: 'Erro original' })).toBe(
-      'Erro original',
+    ).toBe(
+      'Os valores informados levam a uma divisão por zero; confira as leituras.',
     )
+    expect(previewFormulaErrorMessage({})).toBe('')
   })
 
   it('resolves mass display units for fields, ranges and composition columns', () => {
@@ -291,8 +251,8 @@ describe('job execution feature model', () => {
     })
 
     expect(normalized).toEqual({
-      load: 10.5,
-      readings: [{ point: 'A', value: 1.25 }],
+      load: '10.5',
+      readings: [{ point: 'A', value: '1.25' }],
     })
     expect(
       buildSelectedStandardPayload([1], {
@@ -433,9 +393,9 @@ describe('job execution feature model', () => {
         selectedStandardIds: [1, 3],
         normalizedData,
         formulaResults: {
-          error: { value: 0.05 },
+          error: { value: '0.05' },
           pending: {},
-          margin: { value: [0.1, 0.2] },
+          margin: { value: ['0.1', '0.2'] },
         },
         environment: { temperature: 22, humidity: null, pressure: null },
         calibrationLocation: {
@@ -453,8 +413,8 @@ describe('job execution feature model', () => {
       selectedStandardIds: [1, 3, 4],
       data: normalizedData,
       results: {
-        error: 0.05,
-        margin: [0.1, 0.2],
+        error: '0.05',
+        margin: ['0.1', '0.2'],
       },
       environment: { temperature: 22, humidity: null, pressure: null },
       calibrationLocation: {
@@ -523,99 +483,10 @@ describe('job execution feature model', () => {
     expect(isExecutionEditable('APPROVED')).toBe(false)
   })
 
-  it('evaluates execution formulas and validations outside the route', () => {
-    const engine = createMethodCalculationEngine()
-    const job = {
-      ...jobData(),
-      assetSnapshot: {
-        assetId: 1,
-        assetTypeId: 1,
-        assetTypeName: 'Balança',
-        assetTypeSlug: 'scale',
-        name: 'Balança',
-        tag: 'BAL-1',
-        serialNumber: 'SN-1',
-        manufacturer: null,
-        model: null,
-        specifications: { capacity: 30 },
-        capturedAt: '2026-05-20T00:00:00.000Z',
-      },
-      methodSnapshot: {
-        ...jobData().methodSnapshot,
-        dataFields: [
-          inputField({ key: 'load' }),
-          inputField({
-            key: 'capacity',
-            source: 'asset_spec',
-            assetSpecKey: 'capacity',
-          }),
-        ],
-        formulas: [{ outputKey: 'double_load', expression: 'load * 2' }],
-        validations: [
-          {
-            leftExpression: 'double_load',
-            operator: '<=',
-            rightExpression: 'capacity',
-            message: 'Carga excedida',
-            severity: 'error',
-          },
-        ],
-      },
-      results: {
-        __compiledExecution: { diagnostics: ['stored'] },
-        double_load: 20,
-      },
-    } satisfies JobData
-
-    const context = buildExecutionFormulaContext({
-      job,
-      normalizedFormData: { load: 10 },
-      standardsData: [],
-      selectedStandardIds: [],
-      environment: { temperature: null, humidity: null, pressure: null },
-    })
-    const formulas = filterActiveCalculationItems(getCalculationFormulas(job), {
-      blocks: {},
-    })
-    const formulaResults = evaluateExecutionFormulaResults({
-      engine,
-      job,
-      context,
-      normalizedFormData: { load: 10 },
-      activeCalculationFormulas: formulas,
-      assetBaseMeasurementUnit: null,
-    })
-    const validationResults = evaluateExecutionValidationResults({
-      engine,
-      context,
-      formulaResults,
-      activeCalculationValidations: filterActiveCalculationItems(
-        getCalculationValidations(job),
-        { blocks: {} },
-      ),
-    })
-
-    expect(context.load).toBe(10)
-    expect(context.capacity).toBe(30)
-    expect(formulaResults.double_load?.value).toBe(20)
-    expect(validationResults[0]?.passed).toBe(true)
-    expect(getOfficialCompiledExecution(job.results)?.diagnostics).toEqual([
-      'stored',
-    ])
-    expect(
-      getDisplayedFormulaResults({
-        activeCalculationFormulas: formulas,
-        assetBaseMeasurementUnit: null,
-        formulaResults,
-        jobResults: job.results,
-      }).double_load?.value,
-    ).toBe(20)
-  })
-
   it('REQ-F1-4: with unsaved edits the screen shows the local preview, never the stale official result', () => {
     const results = {
       __compiledExecution: { diagnostics: [] },
-      double_load: 20,
+      double_load: '20',
     }
     const formulas = [
       { outputKey: 'double_load', expression: 'load * 2', label: 'Dobro' },
@@ -624,7 +495,7 @@ describe('job execution feature model', () => {
       expression: string
       label: string
     }>
-    const localPreview = { double_load: { value: 30, displayValue: '30' } }
+    const localPreview = { double_load: { value: '30', displayValue: '30' } }
     const input = {
       activeCalculationFormulas: formulas.map((formula) => ({ ...formula })),
       assetBaseMeasurementUnit: null,
@@ -632,11 +503,11 @@ describe('job execution feature model', () => {
       jobResults: results,
     }
 
-    expect(getDisplayedFormulaResults(input).double_load?.value).toBe(20)
+    expect(getDisplayedFormulaResults(input).double_load?.value).toBe('20')
     expect(
       getDisplayedFormulaResults({ ...input, unsavedEdits: true }).double_load
         ?.value,
-    ).toBe(30)
+    ).toBe('30')
     expect(
       executionResultsSource({ jobResults: results, unsavedEdits: false }),
     ).toBe('official')

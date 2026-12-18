@@ -75,11 +75,18 @@ import { FormulaEditor } from './formula-editor'
 import { InputsSection } from './inputs-section'
 import { MeasurementModelEditor } from './measurement-model-editor'
 import { buildInitialSampleData, parseJsonObject } from './sample-data'
+import { CoverageChoice } from './coverage-choice'
+import {
+  methodCoverageValue,
+  methodCoverageWithMode,
+  methodCoverageWithValue,
+} from './measurement-model-forms'
 import { SectionCard } from './section-card'
 import type {
   MethodCompileResult,
   MethodDraftCertificateContent,
   MethodDraft,
+  MethodDraftCoverage,
   MethodDraftFormula,
   MethodDraftInput,
   MethodDraftInputType,
@@ -90,6 +97,7 @@ import type {
   MethodPreviewResult,
 } from './types'
 import { VariableEditor } from './variable-editor'
+import { enumLabel } from './enum-labels'
 import { methodVariableGlossary } from '@/features/methods/variable-glossary'
 
 interface MethodBuilderProps {
@@ -226,7 +234,7 @@ export function MethodBuilder({
             message: t`Endpoint de compilação ainda não respondeu: ${reason}`,
           },
         ],
-        normalizedFormulas: [],
+        normalForms: [],
       })
     },
   })
@@ -332,6 +340,11 @@ export function MethodBuilder({
     setDraft(nextDraft)
   }
 
+  function setCoverage(coverage: MethodDraftCoverage | undefined) {
+    const { coverage: _previous, ...rest } = draft
+    replaceDraft(coverage ? { ...rest, coverage } : rest)
+  }
+
   function updateDraft(patch: Partial<MethodDraft>) {
     replaceDraft(applyDraftPatch(draft, patch))
   }
@@ -362,9 +375,9 @@ export function MethodBuilder({
 
   function updateMeasurementModel(
     index: number,
-    patch: Partial<MethodDraftMeasurementModel>,
+    next: MethodDraftMeasurementModel,
   ) {
-    replaceDraft(updateDraftMeasurementModel(draft, index, patch))
+    replaceDraft(updateDraftMeasurementModel(draft, index, next))
   }
 
   function addValidation() {
@@ -581,6 +594,26 @@ export function MethodBuilder({
               count={draft.formulas.length}
               emptyText={t`Nenhuma fórmula ainda. Adicione a primeira para calcular o resultado.`}
             >
+              <div className={INSET_ROW}>
+                <p className="mb-2 text-pretty text-muted-foreground text-xs">
+                  {t`A abrangência que as fórmulas leem como coverage_probability ou coverage_factor. O certificado declara esta mesma abrangência.`}
+                </p>
+                <CoverageChoice
+                  allowUndeclared
+                  mode={draft.coverage?.kind ?? null}
+                  value={
+                    draft.coverage ? methodCoverageValue(draft.coverage) : ''
+                  }
+                  onModeChange={(mode) =>
+                    setCoverage(methodCoverageWithMode(draft.coverage, mode))
+                  }
+                  onValueChange={(text) => {
+                    if (draft.coverage) {
+                      setCoverage(methodCoverageWithValue(draft.coverage, text))
+                    }
+                  }}
+                />
+              </div>
               {draft.formulas.map((formula, index) => (
                 <FormulaEditor
                   key={index}
@@ -662,13 +695,15 @@ export function MethodBuilder({
                         }
                       >
                         <SelectTrigger>
-                          <span>{validation.severity}</span>
+                          <span>{enumLabel(validation.severity)}</span>
                         </SelectTrigger>
                         <SelectContent>
-                          {/* oxlint-disable calibra/no-unlocalized-strings */}
-                          <SelectItem value="error">error</SelectItem>
-                          <SelectItem value="warning">warning</SelectItem>
-                          {/* oxlint-enable calibra/no-unlocalized-strings */}
+                          <SelectItem value="error">
+                            {enumLabel('error')}
+                          </SelectItem>
+                          <SelectItem value="warning">
+                            {enumLabel('warning')}
+                          </SelectItem>
                         </SelectContent>
                       </Select>
                     </Field>
@@ -714,7 +749,7 @@ export function MethodBuilder({
                   inputs={draft.inputs}
                   formulas={draft.formulas}
                   glossary={glossary}
-                  onChange={(patch) => updateMeasurementModel(index, patch)}
+                  onChange={(next) => updateMeasurementModel(index, next)}
                   onRemove={() =>
                     updateDraft({
                       measurementModels: draft.measurementModels.filter(
@@ -782,12 +817,12 @@ export function MethodBuilder({
                       }
                     >
                       <SelectTrigger>
-                        <span>{component.distribution}</span>
+                        <span>{enumLabel(component.distribution)}</span>
                       </SelectTrigger>
                       <SelectContent>
                         {distributionOptions.map((distribution) => (
                           <SelectItem key={distribution} value={distribution}>
-                            {distribution}
+                            {enumLabel(distribution)}
                           </SelectItem>
                         ))}
                       </SelectContent>

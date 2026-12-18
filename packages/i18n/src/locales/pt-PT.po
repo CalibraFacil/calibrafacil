@@ -3916,6 +3916,10 @@ msgid "Informe a frequência em meses"
 msgstr "Indique a frequência em meses"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Informe a probabilidade de abrangência ou o fator de abrangência, um dos dois"
+msgstr "Indique a probabilidade de expansão ou o fator de expansão, um dos dois"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Informe a quantidade"
 msgstr "Informe a quantidade"
 
@@ -5070,6 +5074,10 @@ msgstr "Prestação de contas"
 msgctxt "asset type hidrometro"
 msgid "Princípio de Medição"
 msgstr "Princípio de medição"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Probabilidade de abrangência deve ser um decimal entre 0 e 1"
+msgstr "A probabilidade de expansão tem de ser um decimal entre 0 e 1"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Produção"

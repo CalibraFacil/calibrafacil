@@ -225,7 +225,7 @@ describe('readings grid keyboard model (point table)', () => {
     fireEvent.keyDown(first, { key: 'Enter' })
     expect(focused()).toBe(cellInput(2, 1))
     expect(onRows).toHaveBeenLastCalledWith([
-      { carga: 100, l1: 100.002, l2: null, l3: null },
+      { carga: 100, l1: '100.002', l2: null, l3: null },
       { carga: 200, l1: null, l2: null, l3: null },
       { carga: 300, l1: null, l2: null, l3: null },
     ])
@@ -277,7 +277,7 @@ describe('readings grid keyboard model (point table)', () => {
     fireEvent.keyDown(input, { key: '5' })
     fireEvent.change(input, { target: { value: '5' } })
     expect(onRows).toHaveBeenLastCalledWith([
-      { carga: 100, l1: 5, l2: null, l3: null },
+      { carga: 100, l1: '5', l2: null, l3: null },
     ])
 
     fireEvent.keyDown(input, { key: 'Escape' })
@@ -392,9 +392,9 @@ describe('pasting a spreadsheet column (paste.ts) through the grid', () => {
       clipboardData: { getData: () => '100,001\n200,002\n300,003\n' },
     })
     expect(onRows).toHaveBeenLastCalledWith([
-      { carga: 100, l1: null, l2: 100.001, l3: null },
-      { carga: 200, l1: null, l2: 200.002, l3: null },
-      { carga: 300, l1: null, l2: 300.003, l3: null },
+      { carga: 100, l1: null, l2: '100.001', l3: null },
+      { carga: 200, l1: null, l2: '200.002', l3: null },
+      { carga: 300, l1: null, l2: '300.003', l3: null },
     ])
   })
 
@@ -408,8 +408,8 @@ describe('pasting a spreadsheet column (paste.ts) through the grid', () => {
     })
     const rows = onRows.mock.lastCall?.[0]
     expect(rows).toHaveLength(2)
-    expect(rows?.[0]).toMatchObject({ carga: 100, l1: 1.5 })
-    expect(rows?.[1]).toMatchObject({ l1: 2.5 })
+    expect(rows?.[0]).toMatchObject({ carga: 100, l1: '1.5' })
+    expect(rows?.[1]).toMatchObject({ l1: '2.5' })
   })
 
   it('a single value is left to the input (no matrix interception)', () => {
@@ -432,8 +432,8 @@ describe('pasting a spreadsheet column (paste.ts) through the grid', () => {
     })
     const rows = onRows.mock.lastCall?.[0]
     expect(rows?.[0]).toMatchObject({ l1: null })
-    expect(rows?.[1]).toMatchObject({ l1: 200.5 })
-    expect(rows?.[2]).toMatchObject({ l1: 300.5 })
+    expect(rows?.[1]).toMatchObject({ l1: '200.5' })
+    expect(rows?.[2]).toMatchObject({ l1: '300.5' })
   })
 })
 
@@ -575,9 +575,9 @@ describe('fit: never scroll sideways', () => {
       fireEvent.keyDown(input, { key: 'Enter' })
     }
     expect(onRows.mock.lastCall?.[0]).toEqual([
-      { carga: 100, l1: 1.1, l2: null, l3: null },
-      { carga: 200, l1: 2.1, l2: null, l3: null },
-      { carga: 300, l1: 3.1, l2: null, l3: null },
+      { carga: 100, l1: '1.1', l2: null, l3: null },
+      { carga: 200, l1: '2.1', l2: null, l3: null },
+      { carga: 300, l1: '3.1', l2: null, l3: null },
     ])
     expect(focused()).toBe(cellInput(0, 2))
   })
@@ -645,8 +645,8 @@ describe('the as-found / as-left view never hides where data goes', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Antes do ajuste' }))
     pasteInto(cellInput(3, 0), '7\t8')
     expect(onRows.mock.lastCall?.[0]?.[0]).toMatchObject({
-      antes_1: 7,
-      antes_2: 8,
+      antes_1: '7',
+      antes_2: '8',
       apos_1: null,
       apos_2: null,
     })
@@ -726,9 +726,9 @@ describe('pasting a sheet laid out like the grid (points across)', () => {
     useGridLayout()
     pasteInto(cellInput(1, 0), '1\t2\t3')
     expect(onRows.mock.lastCall?.[0]?.[0]).toMatchObject({
-      carga: 1,
-      l1: 2,
-      l2: 3,
+      carga: '1',
+      l1: '2',
+      l2: '3',
     })
     const notice = screen.getByRole('status')
     expect(notice.textContent).toContain(
@@ -738,7 +738,9 @@ describe('pasting a sheet laid out like the grid (points across)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Pontos em colunas' }))
     const across = onRows.mock.lastCall?.[0]
     expect(across?.map((row: Record<string, unknown>) => row.carga)).toEqual([
-      1, 2, 3,
+      '1',
+      '2',
+      '3',
     ])
     expect(across?.[0]).toMatchObject({ l1: null, l2: null })
     expect(screen.getByRole('status').textContent).toContain(
@@ -757,7 +759,14 @@ describe('pasting a sheet laid out like the grid (points across)', () => {
     pasteInto(cellInput(1, 0), '1\t2\t3\t4\t5\t6\t7\t8')
     const rows = onRows.mock.lastCall?.[0]
     expect(rows?.map((row: Record<string, unknown>) => row.carga)).toEqual([
-      1, 2, 3, 4, 5, 6, 7, 8,
+      '1',
+      '2',
+      '3',
+      '4',
+      '5',
+      '6',
+      '7',
+      '8',
     ])
     expect(rows?.[0]).toMatchObject({ l1: null })
     expect(screen.getByRole('status').textContent).toContain(
@@ -881,7 +890,7 @@ describe('readings are never cut', () => {
     stubWidth(722)
     const rows = pointRows(4).map((row, index) => ({
       ...row,
-      l1: index === 2 ? -123456.78901234 : row.l1,
+      l1: index === 2 ? -123456.789012 : row.l1,
     }))
     render(<Harness field={WORKSHEET} initial={rows} />)
     useGridLayout()

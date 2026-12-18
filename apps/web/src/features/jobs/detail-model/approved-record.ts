@@ -5,7 +5,7 @@ import {
   denormalizeSpecificationsForDisplay,
   resolveDisplayUnit,
 } from '@calibra-facil/shared/units'
-import { normalizeMethodValidations } from '@/features/methods/runtime/math-runtime'
+import { normalizeMethodValidations } from '@/features/methods/runtime/method-validations'
 import {
   formatWeighingRangeSpec,
   isWeighingRangeSpecArray,

@@ -17,13 +17,19 @@ export type NumberInputRefusal =
   | "ambiguous"
   | "separator";
 
-export type NumberInputResult =
-  | { ok: true; value: number }
-  | {
-      ok: false;
-      reason: NumberInputRefusal;
-      suggestions?: string[];
-    };
+type NumberInputRefused = {
+  ok: false;
+  reason: NumberInputRefusal;
+  suggestions?: string[];
+};
+
+export type NumberInputResult = { ok: true; value: number } | NumberInputRefused;
+
+export type DecimalInputResult = { ok: true; text: string } | NumberInputRefused;
+
+type Reading =
+  | { ok: true; sign: string; plain: string; exponent: string }
+  | NumberInputRefused;
 
 export function usesDecimalComma(locale: string = formatLocale()): boolean {
   return decimalSeparator(locale) === ",";
@@ -38,10 +44,10 @@ export function numberConvention(
   return groupSeparator(locale) === "." ? "comma-point" : "comma-space";
 }
 
-const INVALID: NumberInputResult = { ok: false, reason: "invalid" };
-const SEPARATOR: NumberInputResult = { ok: false, reason: "separator" };
+const INVALID: NumberInputRefused = { ok: false, reason: "invalid" };
+const SEPARATOR: NumberInputRefused = { ok: false, reason: "separator" };
 
-const PLAIN_POINT_NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+const PLAIN_POINT_NUMBER = /^([+-]?)(\d+(?:\.\d*)?|\.\d+)(e[+-]?\d+)?$/i;
 const LEADING_GROUP = /^[1-9]\d{0,2}$/;
 const TRAILING_GROUP = /^\d{3}$/;
 
@@ -59,21 +65,25 @@ function countOf(text: string, char: string): number {
   return text.split(char).length - 1;
 }
 
-function ambiguous(suggestions?: string[]): NumberInputResult {
+function ambiguous(suggestions?: string[]): NumberInputRefused {
   return suggestions
     ? { ok: false, reason: "ambiguous", suggestions }
     : { ok: false, reason: "ambiguous" };
 }
 
-function readPlainPoint(trimmed: string): NumberInputResult {
-  if (!PLAIN_POINT_NUMBER.test(trimmed)) {
-    return trimmed.includes(",") ? SEPARATOR : INVALID;
-  }
-  const value = Number(trimmed);
-  return Number.isFinite(value) ? { ok: true, value } : INVALID;
+function reading(sign: string, plain: string, exponent: string): Reading {
+  return { ok: true, sign, plain, exponent };
 }
 
-function readGroupedPoint(trimmed: string): NumberInputResult {
+function readPlainPoint(trimmed: string): Reading {
+  const match = PLAIN_POINT_NUMBER.exec(trimmed);
+  if (!match) {
+    return trimmed.includes(",") ? SEPARATOR : INVALID;
+  }
+  return reading(match[1] ?? "", match[2] ?? "", match[3] ?? "");
+}
+
+function readGroupedPoint(trimmed: string): Reading {
   const sign = trimmed.startsWith("-") ? "-" : "";
   let body =
     trimmed.startsWith("-") || trimmed.startsWith("+")
@@ -91,10 +101,7 @@ function readGroupedPoint(trimmed: string): NumberInputResult {
 
   if (!/^[\d.,]+$/.test(body) || !/\d/.test(body)) return INVALID;
 
-  const finish = (plain: string): NumberInputResult => {
-    const value = Number(`${sign}${plain}${exponent}`);
-    return Number.isFinite(value) ? { ok: true, value } : INVALID;
-  };
+  const finish = (plain: string): Reading => reading(sign, plain, exponent);
   const commas = countOf(body, ",");
   const points = countOf(body, ".");
 
@@ -151,7 +158,7 @@ function spaceReading(
   return `${sign}${fraction === undefined ? grouped : `${grouped},${fraction}`}${exponent}`;
 }
 
-function readGroupedSpace(trimmed: string): NumberInputResult {
+function readGroupedSpace(trimmed: string): Reading {
   const sign = trimmed.startsWith("-") ? "-" : "";
   let body =
     trimmed.startsWith("-") || trimmed.startsWith("+")
@@ -171,10 +178,7 @@ function readGroupedSpace(trimmed: string): NumberInputResult {
     return INVALID;
   }
 
-  const finish = (plain: string): NumberInputResult => {
-    const value = Number(`${sign}${plain}${exponent}`);
-    return Number.isFinite(value) ? { ok: true, value } : INVALID;
-  };
+  const finish = (plain: string): Reading => reading(sign, plain, exponent);
   const commas = countOf(body, ",");
   const points = countOf(body, ".");
   const spaced = SPACE_GROUP.test(body);
@@ -247,6 +251,129 @@ function readGroupedSpace(trimmed: string): NumberInputResult {
   return finish(fraction === undefined ? digits : `${digits}.${fraction}`);
 }
 
+function readGroupedComma(trimmed: string): Reading {
+  const sign = trimmed.startsWith("-") ? "-" : "";
+  let body =
+    trimmed.startsWith("-") || trimmed.startsWith("+")
+      ? trimmed.slice(1)
+      : trimmed;
+
+  let exponent = "";
+  const exponentAt = body.search(/e/i);
+  if (exponentAt >= 0) {
+    const digits = body.slice(exponentAt + 1);
+    if (!/^[+-]?\d+$/.test(digits)) return INVALID;
+    exponent = `e${digits}`;
+    body = body.slice(0, exponentAt);
+  }
+
+  if (!/^[\d.,]+$/.test(body) || !/\d/.test(body)) return INVALID;
+
+  const finish = (plain: string): Reading => reading(sign, plain, exponent);
+  const commas = countOf(body, ",");
+  const points = countOf(body, ".");
+  if (commas > 1) return INVALID;
+
+  if (commas === 1) {
+    if (points === 0) return finish(body.replace(",", "."));
+    if (body.indexOf(",") < body.lastIndexOf(".")) {
+      const thousandsFirst = /^[1-9]\d{0,2}(?:,\d{3})+\.\d*$/.test(body);
+      return thousandsFirst
+        ? ambiguous([
+            `${sign}${body.replaceAll(",", "").replace(".", ",")}${exponent}`,
+          ])
+        : ambiguous();
+    }
+    const [integer = "", fraction = ""] = body.split(",");
+    if (!isGrouped(integer.split("."))) return INVALID;
+    return finish(`${integer.replaceAll(".", "")}.${fraction}`);
+  }
+
+  if (points === 0) return finish(body);
+
+  const groups = body.split(".");
+  if (points === 1) {
+    const [integer = "", fraction = ""] = groups;
+    if (LEADING_GROUP.test(integer) && TRAILING_GROUP.test(fraction)) {
+      return ambiguous([
+        `${sign}${integer},${fraction}${exponent}`,
+        `${sign}${integer}${fraction}${exponent}`,
+      ]);
+    }
+    return finish(body);
+  }
+
+  return isGrouped(groups) ? finish(groups.join("")) : INVALID;
+}
+
+function numberOf(result: Reading): NumberInputResult {
+  if (!result.ok) return result;
+  const value = Number(`${result.sign}${result.plain}${result.exponent}`);
+  return Number.isFinite(value) ? { ok: true, value } : INVALID;
+}
+
+function decimalTextOf(result: Reading): DecimalInputResult {
+  if (!result.ok) return result;
+  const [whole = "", fraction = ""] = result.plain.split(".");
+  const integer = whole.replace(/^0+/, "") || "0";
+  const zero = /^0*$/.test(`${integer}${fraction}`);
+  const sign = result.sign === "-" && !zero ? "-" : "";
+  const point = fraction === "" ? "" : `.${fraction}`;
+  const exponentMatch = /^e([+-]?)0*(\d+)$/i.exec(result.exponent);
+  const exponentDigits = exponentMatch?.[2] ?? "0";
+  const exponent =
+    exponentDigits === "0"
+      ? ""
+      : `e${exponentMatch?.[1] === "-" ? "-" : ""}${exponentDigits}`;
+  return { ok: true, text: `${sign}${integer}${point}${exponent}` };
+}
+
+export function readDecimalInput(
+  text: string,
+  options: Pick<NumberInputOptions, "locale"> = {},
+): DecimalInputResult {
+  const trimmed = text.trim();
+  if (trimmed === "") return { ok: false, reason: "empty" };
+  switch (numberConvention(options.locale)) {
+    case "point-comma":
+      return decimalTextOf(readGroupedPoint(trimmed));
+    case "comma-point":
+      return decimalTextOf(readGroupedComma(trimmed));
+    case "comma-space":
+      return decimalTextOf(readGroupedSpace(trimmed));
+  }
+}
+
+export function parseDecimalInput(
+  text: string,
+  options: Pick<NumberInputOptions, "locale"> = {},
+): string | null {
+  const result = readDecimalInput(text, options);
+  return result.ok ? result.text : null;
+}
+
+export function isPartialDecimalInput(
+  text: string,
+  options: Pick<NumberInputOptions, "locale"> = {},
+): boolean {
+  return isPartialNumberInput(text, { locale: options.locale, grouping: true });
+}
+
+const DECIMAL_TEXT = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/;
+
+export function formatDecimalInput(
+  text: string | null | undefined,
+  locale: string = formatLocale(),
+): string {
+  if (typeof text !== "string") return "";
+  const match = DECIMAL_TEXT.exec(text);
+  if (!match) return "";
+  const [, sign = "", whole = "", fraction, exponent] = match;
+  const separator = usesDecimalComma(locale) ? "," : ".";
+  const point = fraction === undefined ? "" : `${separator}${fraction}`;
+  return `${sign}${whole}${point}${exponent === undefined ? "" : `e${exponent}`}`;
+}
+
 export function readNumberInput(
   text: string,
   options: NumberInputOptions = {},
@@ -257,7 +384,7 @@ export function readNumberInput(
   const convention = numberConvention(options.locale);
 
   if (convention === "comma-space" && grouping)
-    return readGroupedSpace(trimmed);
+    return numberOf(readGroupedSpace(trimmed));
   if (convention !== "point-comma") {
     if (grouping) {
       const parsed = parsePtBrMeasurement(trimmed);
@@ -274,7 +401,9 @@ export function readNumberInput(
     return value === null ? INVALID : { ok: true, value };
   }
 
-  return grouping ? readGroupedPoint(trimmed) : readPlainPoint(trimmed);
+  return numberOf(
+    grouping ? readGroupedPoint(trimmed) : readPlainPoint(trimmed),
+  );
 }
 
 export function parseNumberInput(
@@ -285,7 +414,9 @@ export function parseNumberInput(
   return result.ok ? result.value : null;
 }
 
-export function isSeparatorRefusal(result: NumberInputResult): boolean {
+export function isSeparatorRefusal(
+  result: NumberInputResult | DecimalInputResult,
+): boolean {
   return (
     !result.ok &&
     (result.reason === "ambiguous" || result.reason === "separator")

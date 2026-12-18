@@ -397,7 +397,7 @@ describe('benchPointReadout', () => {
   })
 
   it('reads values the engine returned as arrays', () => {
-    expect(pointValueText({ value: [1.5, 2] }, 1)).toBe('2')
+    expect(pointValueText({ value: ['1.5', '2'] }, 1)).toBe('2')
     expect(pointValueText({ displayValue: '[0,000024; -0,01; 0]' }, 1)).toBe(
       '-0,01',
     )

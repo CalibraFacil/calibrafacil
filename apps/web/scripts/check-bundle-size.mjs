@@ -30,6 +30,11 @@ const forbiddenInitialModules = [
   { name: '@tanstack/table-core', marker: 'debugHeaders' },
   { name: 'zod', marker: '$ZodObject' },
   { name: 'motion layout projection', marker: 'layoutRoot' },
+  { name: 'math engine module loader', marker: 'calibra_math_engine' },
+  {
+    name: 'method-definition evaluation',
+    marker: 'ROW_FORMULA_TABLE_INPUT_MISSING',
+  },
 ]
 
 function fail(message) {

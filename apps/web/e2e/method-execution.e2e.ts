@@ -69,7 +69,7 @@ test.describe('method execution', () => {
 
     await expectRequestPayload(submitRequests, {
       selectedStandardIds: [],
-      data: { load: 10 },
+      data: { load: '10' },
       results: {},
       calibrationLocation: {
         type: 'lab',
