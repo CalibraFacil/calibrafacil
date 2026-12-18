@@ -32,46 +32,46 @@ navegador ─▶│  apps/web     │   │  apps/portal  │   │  apps/deskto
 
 ## Os apps
 
-| App                 | Papel                                                                                       |
-| :------------------ | :------------------------------------------------------------------------------------------ |
-| `apps/api`          | API Hono: rotas REST, autenticação (Better Auth), rotas de cron; roda sob Bun               |
-| `apps/worker`       | executor dos trabalhos em segundo plano: lê a fila do banco e chama `packages/jobs-core`    |
-| `apps/web`          | app do laboratório (React 19, Vite, TanStack Router e Query, Tailwind 4)                    |
-| `apps/portal`       | portal do cliente, só na nuvem                                                              |
-| `apps/desktop`      | casca Electron do app do laboratório                                                        |
-| `apps/local-server` | API local do desktop, sobre SQLite                                                          |
-| `apps/docs`         | esta documentação (Fumadocs sobre Next.js)                                                  |
-| `apps/site`         | site do projeto (build estático com Vite), que publica a documentação junto                 |
+| App                 | Papel                                                                                    |
+| :------------------ | :--------------------------------------------------------------------------------------- |
+| `apps/api`          | API Hono: rotas REST, autenticação (Better Auth), rotas de cron; roda sob Bun            |
+| `apps/worker`       | executor dos trabalhos em segundo plano: lê a fila do banco e chama `packages/jobs-core` |
+| `apps/web`          | app do laboratório (React 19, Vite, TanStack Router e Query, Tailwind 4)                 |
+| `apps/portal`       | portal do cliente, só na nuvem                                                           |
+| `apps/desktop`      | casca Electron do app do laboratório                                                     |
+| `apps/local-server` | API local do desktop, sobre SQLite                                                       |
+| `apps/docs`         | esta documentação (Fumadocs sobre Next.js)                                               |
+| `apps/site`         | site do projeto (build estático com Vite), que publica a documentação junto              |
 
 ## Os pacotes
 
-| Pacote                  | Papel                                                                                      |
-| :---------------------- | :----------------------------------------------------------------------------------------- |
-| `db`                    | schema Drizzle, migrações SQL, seeds, `forOrg`, guardas de status e políticas de RLS      |
-| `schemas`               | schemas Zod e as máquinas de estado (`src/machines`)                                       |
-| `contracts`             | DTOs do cliente, definições de endpoint (`ENDPOINT_GROUPS`) e códigos de erro              |
-| `client-runtime`        | SDK dos frontends: transporte, troca nuvem/desktop, registro de políticas de dados         |
-| `auth`                  | Better Auth, papéis e permissões                                                           |
-| `config`                | as variáveis de ambiente de cada runtime, validadas e tipadas                              |
-| `math-engine`           | motor de incerteza do GUM, versionado com dossiês em `validation/`                         |
-| `method-definition`     | compilador de métodos de calibração                                                        |
-| `method-templates`      | catálogo de modelos de método                                                              |
-| `certificate-data`      | dados do certificado e da etiqueta                                                         |
-| `documents`             | modelos de documento (certificado em PDF e outros)                                         |
-| `signing`               | assinatura PAdES com certificado ICP-Brasil                                                |
-| `jobs-core`             | despachante e handlers dos trabalhos em segundo plano, usados pela API e pelo worker       |
-| `label-rendering`       | etiquetas térmicas (ZPL, TSPL)                                                             |
-| `interval-analysis`     | análise de intervalo de calibração                                                         |
-| `notifications`         | notificações no app e por e-mail                                                           |
-| `email`                 | modelos de e-mail (React Email)                                                            |
-| `email-sender`          | transporte de e-mail (SMTP ou Resend), sem banco                                           |
-| `lab-email-domain`      | o domínio de envio próprio de um laboratório                                               |
-| `accreditation-seal`    | a arte do selo de acreditação                                                              |
-| `local-db`              | banco SQLite do desktop, com outbox e registros de conflito                                |
-| `ui`                    | componentes compartilhados (coss/ui sobre Base UI) e o vocabulário de status               |
-| `i18n`                  | idiomas, escolha do idioma e catálogos de tradução                                         |
-| `shared`                | vocabulários do domínio, unidades, formatação, URLs públicas                               |
-| `oxlint-plugin-calibra` | as regras de arquitetura do lint                                                           |
+| Pacote                  | Papel                                                                                |
+| :---------------------- | :----------------------------------------------------------------------------------- |
+| `db`                    | schema Drizzle, migrações SQL, seeds, `forOrg`, guardas de status e políticas de RLS |
+| `schemas`               | schemas Zod e as máquinas de estado (`src/machines`)                                 |
+| `contracts`             | DTOs do cliente, definições de endpoint (`ENDPOINT_GROUPS`) e códigos de erro        |
+| `client-runtime`        | SDK dos frontends: transporte, troca nuvem/desktop, registro de políticas de dados   |
+| `auth`                  | Better Auth, papéis e permissões                                                     |
+| `config`                | as variáveis de ambiente de cada runtime, validadas e tipadas                        |
+| `math-engine`           | motor de incerteza do GUM, versionado com dossiês em `validation/`                   |
+| `method-definition`     | compilador de métodos de calibração                                                  |
+| `method-templates`      | catálogo de modelos de método                                                        |
+| `certificate-data`      | dados do certificado e da etiqueta                                                   |
+| `documents`             | modelos de documento (certificado em PDF e outros)                                   |
+| `signing`               | assinatura PAdES com certificado ICP-Brasil                                          |
+| `jobs-core`             | despachante e handlers dos trabalhos em segundo plano, usados pela API e pelo worker |
+| `label-rendering`       | etiquetas térmicas (ZPL, TSPL)                                                       |
+| `interval-analysis`     | análise de intervalo de calibração                                                   |
+| `notifications`         | notificações no app e por e-mail                                                     |
+| `email`                 | modelos de e-mail (React Email)                                                      |
+| `email-sender`          | transporte de e-mail (SMTP ou Resend), sem banco                                     |
+| `lab-email-domain`      | o domínio de envio próprio de um laboratório                                         |
+| `accreditation-seal`    | a arte do selo de acreditação                                                        |
+| `local-db`              | banco SQLite do desktop, com outbox e registros de conflito                          |
+| `ui`                    | componentes compartilhados (coss/ui sobre Base UI) e o vocabulário de status         |
+| `i18n`                  | idiomas, escolha do idioma e catálogos de tradução                                   |
+| `shared`                | vocabulários do domínio, unidades, formatação, URLs públicas                         |
+| `oxlint-plugin-calibra` | as regras de arquitetura do lint                                                     |
 
 ## O caminho da nuvem
 
@@ -178,5 +178,5 @@ que já existe no pacote
 - [Contrato entre API e clientes](./contrato-api-cliente.mdx)
 - [Máquinas de estado](./maquinas-de-estado.mdx)
 - [Isolamento por laboratório (RLS)](./isolamento-por-laboratorio.mdx)
-- [Motor matemático: versões e dossiês](./motor-matematico.mdx)
+- [Motor matemático: o módulo, a fixação e as versões](./motor-matematico.mdx)
 - [Tradução](./traduzindo.mdx)

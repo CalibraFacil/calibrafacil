@@ -1,19 +1,19 @@
-//! A stdin → stdout driver of `v1::real`, for the timings, the work-budget
+//! A stdin → stdout driver of `real`, for the timings, the work-budget
 //! calibration and the comparison of native and WebAssembly results. It is
 //! not part of the engine crate (it reads a clock); it is built from a
 //! throwaway manifest kept outside the repository, `$DIR/Cargo.toml`:
 //!
 //! ```toml
 //! [package]
-//! name = "v1-real-driver"
+//! name = "real-driver"
 //! version = "0.0.0"
 //! edition = "2024"
 //! publish = false
 //! [[bin]]
-//! name = "v1-real-driver"
+//! name = "real-driver"
 //! path = "<rust>/oracle/driver.rs"
 //! [dependencies]
-//! calibra-math-engine = { path = "<rust>/crates/engine", default-features = false, features = ["v1-real"] }
+//! calibra-math-engine = { path = "<rust>/crates/engine" }
 //! [profile.release]
 //! opt-level = 3
 //! codegen-units = 1
@@ -46,8 +46,8 @@
 use std::io::{BufRead, Write};
 use std::time::Instant;
 
-use calibra_math_engine::numeric::bigint::BigInt;
-use calibra_math_engine::v1::real::{self, Evaluation, Exact, NumberLimits, RealError, Work};
+use calibra_math_engine::bigint::BigInt;
+use calibra_math_engine::real::{self, Evaluation, Exact, NumberLimits, RealError, Work};
 
 const WIDE: NumberLimits = NumberLimits {
     max_length: 100_000,
@@ -87,7 +87,7 @@ fn evaluate(name: &str, args: &[Exact], work: &mut Work) -> Result<Evaluation, R
 
 /// Pieces of an evaluation, timed alone (`part <reps> <piece> <x>`).
 fn component(name: &str, args: &[Exact], work: &mut Work) -> Result<(), RealError> {
-    use calibra_math_engine::v1::real::{ball::Ball, consts, kernel, rn34};
+    use calibra_math_engine::real::{ball::Ball, consts, kernel, rn34};
     let x = args.first().ok_or(RealError::NumberSyntax { at: 0 })?;
     let imprecise = |_| RealError::NumberSyntax { at: 1 };
     match name {
@@ -189,7 +189,7 @@ fn time_op(mut op: impl FnMut(&mut Work)) -> (f64, f64) {
 /// rows `op a_bits b_bits ns units ns/unit`, then for each operation the
 /// minimum, median and maximum of ns/unit (`calib`).
 fn calibrate() -> String {
-    use calibra_math_engine::v1::real::int;
+    use calibra_math_engine::real::int;
     let mut rows: Vec<(String, usize, usize, f64, f64)> = Vec::new();
     let mut rng = Rng(0x9E37_79B9_7F4A_7C15);
     let sizes = [64, 256, 1024, 4096, 16384, 65536];
@@ -306,7 +306,7 @@ fn chain(n: usize) -> String {
 
 /// Units and time of each kernel at one precision (`kprof <bits>`).
 fn kernel_profile(prec: usize) -> String {
-    use calibra_math_engine::v1::real::{ball::Ball, kernel, rn34};
+    use calibra_math_engine::real::{ball::Ball, kernel, rn34};
     let mut out = String::new();
     let mut setup = Work::new(u64::MAX);
     let x = |t: &str, w: &mut Work| real::parse_decimal(t, &WIDE, w).unwrap();
@@ -318,8 +318,8 @@ fn kernel_profile(prec: usize) -> String {
         f(&mut work);
         out.push_str(&format!("{name:12} {:>12} units {:>10.2} ms\n", work.spent(), start.elapsed().as_nanos() as f64 / 1e6));
     };
-    measure("ln2", &mut |w| { let _ = calibra_math_engine::v1::real::consts::ln2(prec, w); });
-    measure("pi", &mut |w| { let _ = calibra_math_engine::v1::real::consts::pi(prec, w); });
+    measure("ln2", &mut |w| { let _ = calibra_math_engine::real::consts::ln2(prec, w); });
+    measure("pi", &mut |w| { let _ = calibra_math_engine::real::consts::pi(prec, w); });
     measure("exp_ball", &mut |w| { let b = Ball::exact(&a03, prec, w).unwrap(); let _ = kernel::exp_ball(&b, w); });
     measure("sin_cos", &mut |w| { let b = Ball::exact(&a07, prec, w).unwrap(); let _ = kernel::sin_cos(&b, w); });
     measure("sin_series", &mut |w| { let b = Ball::exact(&a07, prec, w).unwrap(); let _ = kernel::sin_cos_small(&b.with_prec(400, w).unwrap(), false, w); });

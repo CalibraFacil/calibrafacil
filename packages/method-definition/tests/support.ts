@@ -1,7 +1,10 @@
-import type { MathEngineRequest } from "@calibra-facil/math-engine/client";
-import { loadMethodEngine, type MethodDraft, type MethodEngine } from "../src";
+import {
+  loadMathEngine,
+  type MathEngineRequest,
+} from "@calibra-facil/math-engine";
+import type { MethodDraft, MethodEngine } from "../src";
 
-export const engine = await loadMethodEngine();
+export const engine = await loadMathEngine();
 
 export type RecordingEngine = {
   readonly engine: MethodEngine;

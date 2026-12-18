@@ -1,10 +1,10 @@
-"""Reference values for `v1::stats`: RN34 of the normal and Student's t
+"""Reference values for `stats`: RN34 of the normal and Student's t
 distribution functions and quantiles at exact arguments.
 
 Run with mpmath, which is not installed system-wide:
 
     uv run --with mpmath python oracle/stats_sweep.py sweep student_t_cdf 100000 1 /path/student_t_cdf.tsv
-    uv run --with mpmath python oracle/stats_sweep.py table $DIR/student_t_cdf.tsv ... > crates/engine/src/v1/stats/tables/student_t_cdf.tsv
+    uv run --with mpmath python oracle/stats_sweep.py table $DIR/student_t_cdf.tsv ... > crates/engine/src/stats/tables/student_t_cdf.tsv
     uv run --with mpmath python oracle/stats_sweep.py g2          # GUM Table G.2, printed
 
 Each output line is `function <TAB> arguments <TAB> expected <TAB> exact <TAB>

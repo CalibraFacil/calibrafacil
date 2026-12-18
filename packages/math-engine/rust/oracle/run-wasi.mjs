@@ -1,4 +1,4 @@
-// Runs the `v1::real` driver built for wasm32-wasip1 under Node's WASI, with
+// Runs the `real` driver built for wasm32-wasip1 under Node's WASI, with
 // stdin and stdout passed through: `node oracle/run-wasi.mjs driver.wasm < cases`.
 import { readFileSync } from "node:fs";
 import { WASI } from "node:wasi";

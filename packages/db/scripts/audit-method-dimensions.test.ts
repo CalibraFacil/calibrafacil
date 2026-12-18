@@ -1,9 +1,7 @@
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, test } from "vitest";
-import {
-  loadMethodEngine,
-  type MethodEngine,
-} from "@calibra-facil/method-definition";
+import { type MethodEngine } from "@calibra-facil/method-definition";
+import { loadMathEngine } from "@calibra-facil/math-engine";
 
 import {
   auditMethodRow,
@@ -45,7 +43,7 @@ const GOOD_METHOD = {
 let engine: MethodEngine;
 
 beforeAll(async () => {
-  engine = await loadMethodEngine();
+  engine = await loadMathEngine();
 });
 
 describe("REQ-DIM-203: audit-method-dimensions core", () => {

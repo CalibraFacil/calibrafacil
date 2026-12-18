@@ -1,7 +1,7 @@
 import {
   loadMathEngine,
   type MathEngineIdentity,
-} from '@calibra-facil/math-engine/client'
+} from '@calibra-facil/math-engine'
 import {
   parseCompiledMethod,
   runOfficialExecution,

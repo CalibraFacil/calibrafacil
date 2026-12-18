@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { loadMathEngine } from '@calibra-facil/math-engine/client'
+import { loadMathEngine } from '@calibra-facil/math-engine'
 import {
   compileMethodDraft,
   runOfficialExecution,

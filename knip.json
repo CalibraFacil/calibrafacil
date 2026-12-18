@@ -94,9 +94,8 @@
       }
     },
     "packages/math-engine": {
-      "entry": ["scripts/*.ts"],
-      "project": ["src/**/*.ts", "scripts/*.ts"],
-      "ignore": ["src/testing/index.ts"]
+      "entry": ["test/*.ts", "rust/*.mjs"],
+      "project": ["src/**/*.ts", "test/**/*.ts", "rust/*.mjs"]
     },
     "packages/oxlint-plugin-calibra": {
       "entry": ["scripts/*.ts"],

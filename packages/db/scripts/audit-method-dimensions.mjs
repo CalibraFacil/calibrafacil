@@ -3,8 +3,8 @@ import { pathToFileURL } from "node:url";
 import postgres from "postgres";
 import {
   checkMethodRecordDimensions,
-  loadMethodEngine,
 } from "@calibra-facil/method-definition";
+import { loadMathEngine } from "@calibra-facil/math-engine";
 
 export function auditMethodRow(row, engine) {
   const diagnostics = checkMethodRecordDimensions(
@@ -91,7 +91,7 @@ async function main() {
       order by status, id`;
     const report = buildMethodDimensionAuditReport(
       rows,
-      await loadMethodEngine(),
+      await loadMathEngine(),
     );
     console.log(formatMethodDimensionAuditReport(report));
     if (report.failCount > 0) {

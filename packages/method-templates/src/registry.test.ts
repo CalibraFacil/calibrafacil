@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
   compileMethodDraft,
-  loadMethodEngine,
   parseCompiledMethod,
 } from "@calibra-facil/method-definition";
+import { loadMathEngine } from "@calibra-facil/math-engine";
 
 import { VERIFY_MARKER_TEXT } from "@calibra-facil/shared/verify-marker";
 import { listTemplates } from "./registry";
 import type { TemplateModule } from "./types";
 
-const engine = await loadMethodEngine();
+const engine = await loadMathEngine();
 
 describe("method-templates registry — publishable oracle", () => {
   for (const template of listTemplates()) {

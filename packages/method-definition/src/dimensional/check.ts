@@ -1,4 +1,4 @@
-import type { SyntaxNode } from "@calibra-facil/math-engine/client";
+import type { SyntaxNode } from "@calibra-facil/math-engine";
 import {
   parseUnitExpression,
   rational,

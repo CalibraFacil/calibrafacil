@@ -1,5 +1,5 @@
 //! There is no `unsafe` anywhere in this workspace, and the build says so three
-//! ways (README rule 11):
+//! ways (README rule 6):
 //!
 //! - `unsafe_code = "forbid"` in `[workspace.lints.rust]`, inherited by every
 //!   crate through `[lints] workspace = true`;
@@ -292,7 +292,7 @@ fn every_crate_root_forbids_unsafe_code() {
             checked.push(file);
         }
     }
-    assert!(checked.len() >= 5, "checked only {checked:?}");
+    assert!(checked.len() >= 4, "checked only {checked:?}");
 }
 
 #[test]

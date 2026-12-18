@@ -19,7 +19,7 @@ dependencies = [
 
 [[package]]
 name = "calibra-math-engine"
-version = "0.7.0"
+version = "1.0.0"
 dependencies = [
  "dashu-int",
  "libm",
@@ -29,15 +29,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "calibra-math-engine-cli"
-version = "0.7.0"
-dependencies = [
- "calibra-math-engine",
-]
-
-[[package]]
 name = "calibra-math-engine-module"
-version = "0.7.0"
+version = "1.0.0"
 dependencies = [
  "calibra-math-engine",
 ]

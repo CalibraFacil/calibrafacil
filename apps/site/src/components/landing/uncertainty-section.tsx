@@ -311,7 +311,7 @@ export const GUM_TABLE_G2: readonly {
 
 const DOSSIER_URL = `${VALIDATION_URL}/v${ENGINE_VERSION}`;
 
-const ENGINE_PIN_URL = `${REPOSITORY_URL}/blob/main/packages/math-engine/src/audit/engine-source-pin.spec.ts`;
+const ENGINE_PIN_URL = `${REPOSITORY_URL}/blob/main/packages/math-engine/rust/reproduce-wasm.mjs`;
 
 const parse = (value: string) => Number(value.replace(",", "."));
 const CHART = {

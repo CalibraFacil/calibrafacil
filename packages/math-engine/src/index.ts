@@ -1,109 +1,46 @@
-export { createCalculationEngine } from "./engine/create.js";
-export type { CalculationEngine } from "./engine/create.js";
-export {
-  ENGINE_VERSION,
-  METHOD_ENGINE_OPTIONS,
-  normalizeEngineOptions,
-} from "./engine/options.js";
-export type {
-  AngleMode,
-  CalculationEngineOptions,
-  NormalizedCalculationEngineOptions,
-} from "./engine/options.js";
+// The TypeScript client of the math engine: the one typed, dependency-free
+// surface through which applications call the WebAssembly module.
+//
+//   const engine = await loadMathEngine();             // once: fetch or read, verify, compile
+//   const result = engine.evaluateModel(model);        // every call synchronous, a fresh instance each
+//
+// The package's README.md has the loading line for each host, the
+// Content-Security-Policy a page needs, batching, the worker, and the costs.
 
+export { loadMathEngine, defaultModuleUrl, PINNED_MODULE_SHA256 } from "./load.ts";
+export type { LoadOptions, MathEngineSource } from "./load.ts";
+export { METHODS } from "./engine.ts";
+export type { BatchOutcomes, CheckFormulaMethod, EngineMethods, MathEngine, MathEngineIdentity, MethodName, Outcome, RawOutcome } from "./engine.ts";
+export { createMathEngineWorker } from "./worker-proxy.ts";
+export type { MathEngineAsync, WorkerLike } from "./worker-proxy.ts";
+export { canonicalDecimalText, decimalTextFault, isCanonicalDecimalText, isDecimalText, toDecimalText } from "./decimal.ts";
+export type { DecimalInput, DecimalText, DegreesOfFreedomText } from "./decimal.ts";
+export { LOAD_FAILURE_REASONS, MathEngineDecodeError, MathEngineError, MathEngineLoadError, MathEngineTrapError } from "./errors.ts";
+export type {
+  ClientErrorDetail,
+  ClientErrorParams,
+  Diagnostic,
+  DiagnosticParams,
+  EngineErrorDetail,
+  ErrorParams,
+  LoadFailureReason,
+  MathEngineErrorDetail,
+  StepError,
+  WorkExceededParams,
+} from "./errors.ts";
 export {
-  CalculationEngineError,
+  BOUNDARY_LIMITS,
+  CLIENT_ERROR_CODES,
+  CONTRACT_VERSION,
+  DIAGNOSTIC_CODES,
   ERROR_CODES,
-  isCalculationEngineError,
-  makeError,
-} from "./errors/index.js";
-export type {
-  CalculationErrorCode,
-  CalculationErrorDetails,
-  StructuredCalculationError,
-} from "./errors/index.js";
-
-export type {
-  CompileFormulaOptions,
-  CompiledFormula,
-  CompiledFormulaMetadata,
-  FormulaEvaluationOptions,
-  FormulaEvaluationResult,
-} from "./formula/compiled.js";
-export type {
-  CalculationDiagnostic,
-  DiagnosticSeverity,
-} from "./formula/index.js";
-
-export type {
-  BinaryOperator,
-  CallExpressionNode,
-  FormulaAstNode,
-  FormulaLimits,
-  NumberLiteralNode,
-  SafeFunctionName,
-  Token,
-  TokenType,
-  UnaryExpressionNode,
-  UnaryOperator,
-  VariableNode,
-} from "./parser/index.js";
-
-export type {
-  NumericBackend,
-  NumericInput,
-  NumericMode,
-  NumericOutput,
-} from "./numeric/index.js";
-
-export type { CanonicalJsonValue } from "./audit/index.js";
-export {
-  canonicalJson,
-  fingerprintCanonical,
-  fingerprintText,
-  stableHash,
-} from "./audit/index.js";
-
-export {
-  coverageFactorForProbability,
-  erf,
-  logGamma,
-  mean,
-  normalQuantile,
-  regularizedIncompleteBeta,
-  sampleStandardDeviation,
-  standardUncertaintyOfMean,
-  studentTCdf,
-  studentTQuantile,
-  welchSatterthwaiteDegreesOfFreedom,
-  generalizedWelchSatterthwaiteDegreesOfFreedom,
-} from "./gum/index.js";
-export type {
-  AuditMetadataValue,
-  InputQuantity,
-  MeasurementModelInput,
-  CorrelatedDegreesOfFreedomPolicy,
-  MeasurementModelResult,
-  PairwiseCorrelation,
-  PairwiseCorrelationObject,
-  PairwiseCovariance,
-  PairwiseCovarianceObject,
-  PairwiseMatrixInput,
-  QuantityDegreesOfFreedom,
-  QuantityMetadata,
-  UncertaintyBudgetEntry,
-} from "./gum/index.js";
-
-export {
-  assertSupportedTypeBDistribution,
-  typeAFromRepeatedObservations,
-  typeBStandardUncertainty,
-} from "./uncertainty/index.js";
-export type {
-  TypeAUncertaintyResult,
-  TypeBDistribution,
-  TypeBStandardUncertaintyInput,
-  TypeBUncertaintyResult,
-} from "./uncertainty/index.js";
-
-export type { UnitLabel } from "./units/index.js";
+  FORMULA_LIMITS,
+  isClientErrorCode,
+  isDiagnosticCode,
+  isErrorCode,
+  OPERATIONS,
+  UNCERTAINTY_KINDS,
+} from "./protocol.ts";
+export type { BoundaryLimit, ClientErrorCode, DiagnosticCode, ErrorCode, FormulaLimit, Operation, UncertaintyKind } from "./protocol.ts";
+export { sha256Hex, sha256Text } from "./sha256.ts";
+export type * from "./types.ts";

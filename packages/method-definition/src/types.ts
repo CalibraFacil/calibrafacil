@@ -1,8 +1,5 @@
 import type { MethodDiagnosticCode } from "./diagnostic-codes";
-import type {
-  DecimalText,
-  ModelResult,
-} from "@calibra-facil/math-engine/client";
+import type { DecimalText, ModelResult } from "@calibra-facil/math-engine";
 import type { CalibrationPhaseMode } from "@calibra-facil/shared/calibration-record";
 import type {
   EngineFailure,
