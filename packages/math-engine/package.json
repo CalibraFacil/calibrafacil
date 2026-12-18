@@ -18,6 +18,7 @@
     "conformance:record": "tsx rust/conformance/record/run.ts",
     "conformance:generate": "tsx rust/conformance/generate.ts",
     "conformance:check": "tsx rust/conformance/check.ts",
+    "conformance:cross-host": "bun rust/conformance/cross-host.ts",
     "conformance:test": "vitest run --config rust/conformance/vitest.conformance.config.ts",
     "wasm:build": "node rust/build-wasm.mjs",
     "wasm:reproduce": "node rust/reproduce-wasm.mjs",

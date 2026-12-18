@@ -3,7 +3,9 @@
  * the recorder and the generators produce the same bytes for the same case.
  */
 
-import { requestUsesLibm } from "./libm.js";
+import { mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { classOfCase, type CaseClass } from "./libm.js";
 import type { WireRequest, WireResponse } from "./dispatch.js";
 
 export interface CorpusCase {
@@ -12,7 +14,7 @@ export interface CorpusCase {
   readonly engine?: unknown;
   readonly args: readonly unknown[];
   readonly expect: WireResponse;
-  readonly class?: "libm";
+  readonly class?: CaseClass;
 }
 
 export const CONFORMANCE_ROOT = new URL(".", import.meta.url).pathname;
@@ -51,23 +53,42 @@ export function toRequest(entry: CorpusCase): WireRequest {
   };
 }
 
-export function classOf(request: WireRequest): "libm" | undefined {
-  return requestUsesLibm(request.op, request.args) ? "libm" : undefined;
+export function classOf(request: WireRequest, expect: WireResponse): CaseClass | undefined {
+  return classOfCase(request, expect);
 }
 
 /** One line of a corpus file: id, op, engine, args, expect, class, in that order. */
 export function formatCase(id: string, request: WireRequest, expect: WireResponse): string {
-  const libm = classOf(request);
+  const caseClass = classOf(request, expect);
   return JSON.stringify({
     id,
     op: request.op,
     ...(hasEngine(request) ? { engine: request.engine } : {}),
     args: request.args,
     expect,
-    ...(libm === undefined ? {} : { class: libm }),
+    ...(caseClass === undefined ? {} : { class: caseClass }),
   });
 }
 
 export function padIndex(index: number, width = 6): string {
   return String(index).padStart(width, "0");
+}
+
+/**
+ * Makes a directory hold exactly these files, so that a reader of the corpus meets
+ * a whole file of the old tree or of the new one and never a half-written one: each
+ * file is written beside its place and renamed over it, then the files of the old
+ * tree that are not in the new one are removed.
+ */
+export function replaceFiles(directory: string, files: ReadonlyMap<string, string>): void {
+  mkdirSync(directory, { recursive: true });
+  for (const [name, text] of files) {
+    const target = join(directory, name);
+    const partial = `${target}.partial`;
+    writeFileSync(partial, text);
+    renameSync(partial, target);
+  }
+  for (const entry of readdirSync(directory)) {
+    if (!files.has(entry)) rmSync(join(directory, entry), { recursive: true, force: true });
+  }
 }
