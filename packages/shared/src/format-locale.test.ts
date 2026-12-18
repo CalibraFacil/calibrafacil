@@ -7,7 +7,7 @@ import {
   formatNumber,
   setFormatLocale,
 } from "./format.js";
-import { formatAtDecimalPlaces } from "./measurement-report.js";
+import { formatAtDecimalPlaces } from "./decimal/report.js";
 import {
   formatCalibrationNumber,
   formatCalibrationValue,

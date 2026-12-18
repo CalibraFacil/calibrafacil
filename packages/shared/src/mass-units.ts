@@ -1,12 +1,14 @@
 import { foldText } from "./text";
 import {
+  normalizedDecimal,
+  plainDecimalText,
+  shiftDecimal,
+  toExactDecimal,
+} from "./decimal";
+import {
   type SpecificationFieldLike,
-  type MethodInputFieldLike,
-  type UnitConversionTrace,
-  convertUnitValue,
+  convertDecimal,
   resolveDisplayUnit,
-  normalizeMethodDataForStorage as genNormalizeMethodDataForStorage,
-  denormalizeMethodDataForDisplay as genDenormalizeMethodDataForDisplay,
 } from "./units";
 
 export type MassUnit = "mg" | "g" | "kg";
@@ -14,8 +16,6 @@ export type MassUnit = "mg" | "g" | "kg";
 const CANONICAL_MASS_UNIT = "g" as const;
 
 export type AssetSpecificationFieldLike = SpecificationFieldLike;
-
-export type MassConversionTrace = UnitConversionTrace;
 
 export function isMassUnit(unit: unknown): unit is MassUnit {
   return unit === "mg" || unit === "g" || unit === "kg";
@@ -31,10 +31,10 @@ export function normalizeMassUnit(unit: unknown): MassUnit | null {
 }
 
 export function convertMassValue(
-  value: number,
+  value: unknown,
   fromUnit: unknown,
   toUnit: unknown,
-): number | null {
+): string | null {
   const normalizedFrom = normalizeMassUnit(fromUnit);
   const normalizedTo = normalizeMassUnit(toUnit);
 
@@ -42,7 +42,7 @@ export function convertMassValue(
     return null;
   }
 
-  return convertUnitValue(value, normalizedFrom, normalizedTo);
+  return convertDecimal(value, normalizedFrom, normalizedTo, "absolute");
 }
 
 export function isMassMeasurementUnit(unit: unknown): unit is MassUnit {
@@ -85,25 +85,6 @@ export function isWeighingScaleAssetType(assetType?: {
   return WEIGHING_SCALE_KEYWORDS.some((keyword) => text.includes(keyword));
 }
 
-export function normalizeMethodDataForStorage(
-  data: Record<string, unknown> | null | undefined,
-  fields: MethodInputFieldLike[] | null | undefined,
-  baseMeasurementUnit: MassUnit | null | undefined,
-): {
-  data: Record<string, unknown> | null | undefined;
-  conversions: MassConversionTrace[];
-} {
-  return genNormalizeMethodDataForStorage(data, fields, baseMeasurementUnit);
-}
-
-export function denormalizeMethodDataForDisplay(
-  data: Record<string, unknown> | null | undefined,
-  fields: MethodInputFieldLike[] | null | undefined,
-  baseMeasurementUnit: MassUnit | null | undefined,
-): Record<string, unknown> | null | undefined {
-  return genDenormalizeMethodDataForDisplay(data, fields, baseMeasurementUnit);
-}
-
 type StandardQuantity = number | string;
 
 type NormalizableCertifiedValue = {
@@ -128,39 +109,14 @@ const MASS_UNIT_POWER_OF_TEN_IN_GRAMS: Record<MassUnit, number> = {
   kg: 3,
 };
 
-const WRITTEN_DECIMAL = /^([+-]?)(\d+)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/;
-
 export function shiftDecimalText(
   value: StandardQuantity,
   powerOfTen: number,
 ): string | null {
-  let written: string;
-  if (typeof value === "number") {
-    if (!Number.isFinite(value)) return null;
-    written = String(value);
-  } else {
-    written = value.trim();
-  }
-  const match = WRITTEN_DECIMAL.exec(written);
-  if (!match) return null;
-  const sign = match[1] === "-" ? "-" : "";
-  const whole = match[2] ?? "";
-  const fraction = match[3] ?? "";
-  const exponent = Number(match[4] ?? "0");
-  if (!Number.isSafeInteger(exponent)) return null;
-  const digits = `${whole}${fraction}`.replace(/^0+(?=\d)/, "");
-  const point = digits.length - fraction.length + exponent + powerOfTen;
-  const padded =
-    point <= 0
-      ? `0.${"0".repeat(-point)}${digits}`
-      : point >= digits.length
-        ? `${digits}${"0".repeat(point - digits.length)}`
-        : `${digits.slice(0, point)}.${digits.slice(point)}`;
-  const trimmed = padded.includes(".")
-    ? padded.replace(/0+$/, "").replace(/\.$/, "")
-    : padded;
-  const unpadded = trimmed.replace(/^0+(?=\d)/, "");
-  return /^0(?:\.0*)?$/.test(unpadded) ? "0" : `${sign}${unpadded}`;
+  const exact = toExactDecimal(value);
+  return exact === null
+    ? null
+    : plainDecimalText(normalizedDecimal(shiftDecimal(exact, powerOfTen)));
 }
 
 function toGrams(

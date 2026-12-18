@@ -294,7 +294,7 @@ describe('BoardSubmitCheck (the bench gate, from a drop)', () => {
         performedAt: today(),
         unitId: 1,
         environmentalSnapshot: {
-          temperature: 30,
+          temperature: '30',
           humidity: null,
           pressure: null,
           recordedAt: '2026-12-08T15:00:00.000Z',

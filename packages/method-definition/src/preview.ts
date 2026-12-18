@@ -3,7 +3,8 @@ import type {
   ModelResult,
 } from "@calibra-facil/math-engine/client";
 import { criterionHolds } from "./criteria";
-import { roundsToWrittenFigure, writtenFigureOf } from "./decimal";
+import { roundsToWrittenFigure } from "@calibra-facil/shared/decimal";
+import { writtenFigureOf } from "./decimal";
 import { errorDiagnostic } from "./diagnostics";
 import type { MethodEngine } from "./engine";
 import {

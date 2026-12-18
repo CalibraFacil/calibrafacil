@@ -73,6 +73,7 @@ describe("compileMethodDraft", () => {
       engineVersion: engine.identity.engineVersion,
       contractVersion: "1.0",
       moduleSha256: engine.identity.moduleSha256,
+      moduleVerified: engine.identity.verified,
     });
     expect(result.previewResults[0]?.passed).toBe(true);
     expect(result.previewResults[0]?.formulaResults[0]?.value).toBe("0.02");
@@ -899,7 +900,7 @@ describe("compileMethodDraft", () => {
       kind: "engine",
       error: expect.objectContaining({
         code: "ERR_UNKNOWN_IDENTIFIER",
-        params: { identifier: "value" },
+        params: { identifier: "value", identifiers: ["value"] },
       }),
     });
     expect(failure && isAwaitingInput(failure)).toBe(true);

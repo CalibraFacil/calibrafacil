@@ -2,7 +2,7 @@ import {
   FORMULA_REPORTING_GROUPS,
   FORMULA_REPORTING_ROLES,
 } from "@calibra-facil/shared";
-import { toRecord } from "@calibra-facil/shared/record";
+import { isRecord, toRecord } from "@calibra-facil/shared/record";
 import { parseMethodDraft } from "./normalize";
 import type { MethodDraft } from "./types";
 
@@ -82,6 +82,7 @@ export function productFormatToMethodDraft(
         : String(candidate.assetTypeId),
     inputs: definitionInputs,
     formulas: rawFormulas.map(methodFormulaToDefinitionFormula),
+    ...(isRecord(candidate.coverage) ? { coverage: candidate.coverage } : {}),
     measurementModels: rawMeasurementModels,
     acceptanceCriteria: rawValidations
       .map(methodValidationToAcceptanceCriterion)
@@ -336,6 +337,9 @@ function methodMassCompositionTargetColumnsToDefinition(
       : {}),
     ...(typeof record.expandedUncertainty === "string"
       ? { expandedUncertainty: record.expandedUncertainty }
+      : {}),
+    ...(typeof record.expandedUncertaintySquares === "string"
+      ? { expandedUncertaintySquares: record.expandedUncertaintySquares }
       : {}),
     ...(typeof record.maxError === "string"
       ? { maxError: record.maxError }

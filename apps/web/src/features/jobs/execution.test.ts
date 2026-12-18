@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { formatAddressLine } from '@calibra-facil/shared/address'
 
-import { convertUnitDelta, convertUnitValue } from '@calibra-facil/shared/units'
+import { convertDecimal } from '@calibra-facil/shared/units'
 
 import type {
   MethodInputField,
@@ -137,7 +137,8 @@ describe('job execution feature model', () => {
     expect(
       previewFormulaErrorMessage({
         errorCode: 'ERR_DIVISION_BY_ZERO',
-        error: 'Os valores informados levam a uma divisão por zero; confira as leituras.',
+        error:
+          'Os valores informados levam a uma divisão por zero; confira as leituras.',
       }),
     ).toBe(
       'Os valores informados levam a uma divisão por zero; confira as leituras.',
@@ -309,11 +310,11 @@ describe('job execution feature model', () => {
     ).toBeUndefined()
     expect(
       buildEnvironmentPayload({
-        temperature: 24,
+        temperature: '24',
         humidity: null,
         pressure: null,
       }),
-    ).toEqual({ temperature: 24, humidity: null, pressure: null })
+    ).toEqual({ temperature: '24', humidity: null, pressure: null })
     expect(
       buildCalibrationLocationPayload({
         type: 'lab',
@@ -339,7 +340,7 @@ describe('job execution feature model', () => {
     ).toEqual([{ key: 'load', label: 'Carga' }])
     expect(
       buildEnvironmentWarnings({
-        environment: { temperature: 30, humidity: 20, pressure: 1000 },
+        environment: { temperature: '30', humidity: '20', pressure: '1000' },
         envLimits: {
           temperatureMin: 18,
           temperatureMax: 25,
@@ -397,7 +398,7 @@ describe('job execution feature model', () => {
           pending: {},
           margin: { value: ['0.1', '0.2'] },
         },
-        environment: { temperature: 22, humidity: null, pressure: null },
+        environment: { temperature: '22', humidity: null, pressure: null },
         calibrationLocation: {
           type: 'lab',
           addressText: 'Rua Lab',
@@ -416,7 +417,7 @@ describe('job execution feature model', () => {
         error: '0.05',
         margin: ['0.1', '0.2'],
       },
-      environment: { temperature: 22, humidity: null, pressure: null },
+      environment: { temperature: '22', humidity: null, pressure: null },
       calibrationLocation: {
         type: 'lab',
         addressText: 'Rua Lab',
@@ -557,7 +558,7 @@ describe('job execution feature model', () => {
         ],
       }),
     ]
-    const identity = (value: number) => value
+    const identity = (value: number) => String(value)
     const unit = (value?: string | null) => value ?? undefined
 
     expect(
@@ -569,8 +570,8 @@ describe('job execution feature model', () => {
     ).toEqual([
       {
         label: '1 g',
-        value: 1,
-        uncertainty: 0.01,
+        value: '1',
+        uncertainty: '0.01',
         unit: 'g',
         standardName: 'Peso 1',
       },
@@ -625,7 +626,7 @@ describe('job execution feature model', () => {
         ],
       }),
     ]
-    const identity = (value: number) => value
+    const identity = (value: number) => String(value)
     const unit = (value?: string | null) => value ?? undefined
 
     expect(
@@ -642,13 +643,13 @@ describe('job execution feature model', () => {
         certifiedValueIndex: 0,
         nominal: '1 g',
         authentication: undefined,
-        value: 1.00015,
-        uncertainty: 0.0001,
+        value: '1.00015',
+        uncertainty: '0.0001',
         unit: 'g',
         coverageFactor: 2,
-        maxError: 0.0005,
-        drift: 0.0002,
-        buoyancy: 0.00001,
+        maxError: '0.0005',
+        drift: '0.0002',
+        buoyancy: '0.00001',
         optionLabel: '1 g - Peso 1 (CERT-1)',
       },
     ])
@@ -682,7 +683,7 @@ describe('job execution feature model', () => {
         ],
       }),
     ]
-    const identity = (value: number) => value
+    const identity = (value: number) => String(value)
     const unit = (value?: string | null) => value ?? undefined
 
     expect(
@@ -698,10 +699,10 @@ describe('job execution feature model', () => {
         certificateNumber: 'CERT-FORCE-1',
         certifiedValueIndex: 0,
         nominal: '100 N',
-        value: 100.02,
-        uncertainty: 0.05,
+        value: '100.02',
+        uncertainty: '0.05',
         coverageFactor: 2.1,
-        drift: 0.01,
+        drift: '0.01',
         unit: 'N',
         optionLabel: '100 N - Célula de carga (CERT-FORCE-1)',
       },
@@ -728,7 +729,7 @@ describe('job execution feature model', () => {
         ],
       }),
     ]
-    const identity = (value: number) => value
+    const identity = (value: number) => String(value)
     const unit = (value?: string | null) => value ?? undefined
 
     const options = buildStandardCertifiedValueOptions({
@@ -787,7 +788,7 @@ describe('job execution feature model', () => {
           ],
         }),
       ],
-      convertValueToDisplayUnit: (value: number) => value,
+      convertValueToDisplayUnit: (value: number) => String(value),
       displayUnitFor: (value?: string | null) => value ?? undefined,
     })[0]
     expect(option).toBeDefined()
@@ -801,31 +802,40 @@ describe('job execution feature model', () => {
 
     expect(nextRow).toEqual({
       ponto: '100 N',
-      valor_padrao: 100.02,
-      incerteza_padrao: 0.05,
-      k_referencia: 2.1,
-      deriva: 0.01,
+      valor_padrao: '100.02',
+      incerteza_padrao: '0.05',
+      k_referencia: '2.1',
+      deriva: '0.01',
     })
   })
 
   describe('REQ-CVAL-001 value/uncertainty/k survive unit conversion', () => {
     const displayConverter =
       (toUnit: string) => (value: number, unit?: string | null) =>
-        convertUnitValue(value, unit, toUnit)
+        convertDecimal(value, unit, toUnit) ?? String(value)
     const displayUnitOf = (toUnit: string) => () => toUnit
 
     const cases = [
-      { fromUnit: 'g', toUnit: 'kg', factor: convertUnitDelta(1, 'g', 'kg')! },
-      { fromUnit: 'kN', toUnit: 'N', factor: convertUnitDelta(1, 'kN', 'N')! },
-      { fromUnit: 'mV', toUnit: 'V', factor: convertUnitDelta(1, 'mV', 'V')! },
+      {
+        fromUnit: 'g',
+        toUnit: 'kg',
+        expected: { value: '0.1005', uncertainty: '0.00004', drift: '0.00002' },
+      },
+      {
+        fromUnit: 'kN',
+        toUnit: 'N',
+        expected: { value: '100500', uncertainty: '40', drift: '20' },
+      },
+      {
+        fromUnit: 'mV',
+        toUnit: 'V',
+        expected: { value: '0.1005', uncertainty: '0.00004', drift: '0.00002' },
+      },
     ]
 
     it.each(cases)(
-      'buildStandardCertifiedValueOptions scales value+uncertainty by the same factor and keeps k ($fromUnit -> $toUnit)',
-      ({ fromUnit, toUnit, factor }) => {
-        const value = 100.5
-        const uncertainty = 0.04
-        const drift = 0.02
+      'buildStandardCertifiedValueOptions converts value, uncertainty and drift exactly and keeps k ($fromUnit -> $toUnit)',
+      ({ fromUnit, toUnit, expected }) => {
         const coverageFactor = 2.1
 
         const option = buildStandardCertifiedValueOptions({
@@ -837,12 +847,12 @@ describe('job execution feature model', () => {
               coverageFactor: 2,
               certifiedValues: [
                 {
-                  nominal: `${value} ${fromUnit}`,
-                  value,
-                  uncertainty,
+                  nominal: `100.5 ${fromUnit}`,
+                  value: 100.5,
+                  uncertainty: 0.04,
                   unit: fromUnit,
                   coverageFactor,
-                  drift,
+                  drift: 0.02,
                 },
               ],
             }),
@@ -852,24 +862,15 @@ describe('job execution feature model', () => {
         })[0]
 
         expect(option).toBeDefined()
-        expect(option!.value).toBeCloseTo(value * factor, 12)
-        expect(option!.uncertainty).toBeCloseTo(uncertainty * factor, 12)
-        expect(option!.drift).toBeCloseTo(drift * factor, 12)
-
-        expect(option!.uncertainty / option!.value).toBeCloseTo(
-          uncertainty / value,
-          12,
-        )
-
+        expect(option!.value).toBe(expected.value)
+        expect(option!.uncertainty).toBe(expected.uncertainty)
+        expect(option!.drift).toBe(expected.drift)
         expect(option!.coverageFactor).toBe(coverageFactor)
         expect(option!.unit).toBe(toUnit)
       },
     )
 
-    it('buildCertifiedValueOptions keeps the uncertainty/value ratio under conversion (g -> kg)', () => {
-      const value = 2500
-      const uncertainty = 0.5
-
+    it('buildCertifiedValueOptions converts g to kg on the written digits', () => {
       const option = buildCertifiedValueOptions({
         standardsData: [
           referenceStandard({
@@ -878,8 +879,8 @@ describe('job execution feature model', () => {
             certifiedValues: [
               {
                 nominal: '2.5 kg',
-                value,
-                uncertainty,
+                value: 2500,
+                uncertainty: 0.5,
                 unit: 'g',
                 compositionProfile: false,
               },
@@ -891,13 +892,8 @@ describe('job execution feature model', () => {
       })[0]
 
       expect(option).toBeDefined()
-      const factor = convertUnitDelta(1, 'g', 'kg')!
-      expect(option!.value).toBeCloseTo(value * factor, 12)
-      expect(option!.uncertainty).toBeCloseTo(uncertainty * factor, 12)
-      expect(option!.uncertainty / option!.value).toBeCloseTo(
-        uncertainty / value,
-        12,
-      )
+      expect(option!.value).toBe('2.5')
+      expect(option!.uncertainty).toBe('0.0005')
       expect(option!.unit).toBe('kg')
     })
   })

@@ -1358,6 +1358,18 @@ msgid "{failures, plural, =0 {0 falhas seguidas} one {# falha seguida} other {# 
 msgstr "{failures, plural, =0 {0 errori consecutivi} one {# errore consecutivo} other {# errori consecutivi}}"
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} mistura linhas de tabelas diferentes."
+msgstr "{field} mescola righe di tabelle diverse."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} não compila: confira a expressão."
+msgstr "{field} non compila: controlla l’espressione."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} se refere a uma tabela que o método não tem."
+msgstr "{field} si riferisce a una tabella che il metodo non ha."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "{field} tem mais leituras do que o método aceita."
 msgstr "{field} ha più letture di quante il metodo ne accetti."
 
@@ -1372,6 +1384,22 @@ msgstr "{field} ha meno letture di quante il metodo ne richieda."
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "{field} tem menos linhas do que o método pede."
 msgstr "{field} ha meno righe di quante il metodo ne richieda."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} trunca para inteiro ({fn}) um valor calculado com uma função arredondada: um inteiro exato pode chegar como um a menos. Escreva-o a partir de quadrados e produtos das entradas."
+msgstr "{field} tronca a intero ({fn}) un valore calcolato con una funzione arrotondata: un intero esatto può arrivare come uno in meno. Scrivilo a partire da quadrati e prodotti degli ingressi."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} usa um campo que não é numérico."
+msgstr "{field} usa un campo che non è numerico."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} usa um nome que o método não declara."
+msgstr "{field} usa un nome che il metodo non dichiara."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} usa uma coluna de tabela fora da linha: use média, desvio-padrão, mínimo ou máximo."
+msgstr "{field} usa una colonna di tabella fuori dalla sua riga: usa la media, la deviazione standard, il minimo o il massimo."
 
 #: apps/web/src/features/methods/components/columns.tsx
 msgid "{fieldCount} · {formulaCount}"
@@ -1853,6 +1881,10 @@ msgstr "{name} connesso. Scegli qui sotto come vi entrano i documenti."
 #: apps/web/src/features/settings/organization-model.ts
 msgid "{name} deixa de ser {fromLabel}: perde o acesso administrativo ao laboratório e passa a {toLabel}."
 msgstr "{name} non è più {fromLabel}: perde l’accesso amministrativo al laboratorio e diventa {toLabel}."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{name} é o nome pelo qual as fórmulas leem a abrangência declarada; renomeie a chave que o usa."
+msgstr "{name} è il nome con cui le formule leggono la copertura dichiarata; rinomina la chiave che lo usa."
 
 #: apps/web/src/features/finance/einvoice-delivery/display.ts
 msgid "{name} fora do campo de incidência"
@@ -2925,6 +2957,10 @@ msgstr "9 cifre (es.: 1.1404.42.00). Obbligatorio: la nota che dichiara IBS e CB
 msgid "90 dias"
 msgstr "90 giorni"
 
+#: apps/web/src/features/methods/builder/method-builder.tsx
+msgid "A abrangência que as fórmulas leem como coverage_probability ou coverage_factor. O certificado declara esta mesma abrangência."
+msgstr "La copertura che le formule leggono come coverage_probability o coverage_factor. Il certificato dichiara questa stessa copertura."
+
 #: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
 msgid "a abrir"
 msgstr "da aprire"
@@ -2936,6 +2972,10 @@ msgstr "L’azione è stata registrata nel cloud. I dati locali di questo comput
 #: apps/web/src/features/jobs/components/job-certificate-panel.tsx
 msgid "A acreditação do laboratório não está ativa nas configurações."
 msgstr "L’accreditamento del laboratorio non è attivo nelle impostazioni."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "A agregação em {field} é inválida ou tem valores de menos."
+msgstr "L’aggregazione in {field} non è valida o ha troppo pochi valori."
 
 #: apps/web/src/features/quality/capa-record-model.ts
 msgid "A análise está preenchida, mas ainda não registrada. Revise e registre a investigação; ela entra no registro com autor e data."
@@ -4264,7 +4304,7 @@ msgid "Abra uma OS no recebimento do instrumento para acompanhar avaliação, or
 msgstr "Apri un OdL al ricevimento dello strumento per seguire valutazione, preventivo, esecuzione e consegna."
 
 #: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+#: apps/web/src/features/methods/builder/coverage-choice.tsx
 msgid "Abrangência"
 msgstr "Portata"
 
@@ -6638,6 +6678,14 @@ msgstr "Le decisioni (approvare tarature, pubblicare metodi, definire la disposi
 msgid "As empresas que enviam instrumentos para calibração."
 msgstr "Le aziende che inviano strumenti per la taratura."
 
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "As fórmulas dependem umas das outras em ciclo, a partir de {field}."
+msgstr "Le formule dipendono l’una dall’altra in un ciclo, a partire da {field}."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "As fórmulas não leem a abrangência declarada: use student_t_inverse_2t(1 - coverage_probability, ν), ou coverage_factor quando o fator é fixo."
+msgstr "Le formule non leggono la copertura dichiarata: usa student_t_inverse_2t(1 - coverage_probability, ν), oppure coverage_factor quando il fattore è fisso."
+
 #: apps/web/src/features/settings/integrations-page.tsx
 msgid "as integrações"
 msgstr "le integrazioni"
@@ -6777,6 +6825,10 @@ msgstr "Le tabelle del metodo, come sono state acquisite."
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "as unidades"
 msgstr "le sedi"
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "As unidades de {field} não são coerentes."
+msgstr "Le unità di {field} non sono coerenti."
 
 #: apps/web/src/features/settings/integrations/unit-scope-model.ts
 msgid "As unidades desta integração têm CNPJs diferentes e este ERP não informa o CNPJ da conta conectada. Confira que todas as cobranças devem ir para a mesma empresa, ou limite a integração a uma unidade."
@@ -19529,7 +19581,7 @@ msgstr "fasi"
 msgid "Fator de abrangência"
 msgstr "Fattore di copertura"
 
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+#: apps/web/src/features/methods/builder/coverage-choice.tsx
 #: apps/web/src/features/methods/reporting-roles.ts
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/composition-profiles-page.tsx
@@ -20685,6 +20737,10 @@ msgstr "Ci sono modifiche locali da rivedere prima di sincronizzare in sicurezza
 #: apps/web/src/features/settings/integrations/failure-text.ts
 msgid "Há clientes que ainda não foram enviados ao ERP."
 msgstr "Alcuni clienti non sono ancora stati inviati all’ERP."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "Há componentes de incerteza Tipo B configurados, mas nenhum modelo de medição os usa."
+msgstr "Sono configurati componenti di incertezza di tipo B, ma nessun modello di misura li usa."
 
 #: apps/web/src/runtime/sync-status.tsx
 msgid "Há conflitos de sincronização pendentes."
@@ -24914,6 +24970,7 @@ msgid "Não controla"
 msgstr "Non gestita"
 
 #: apps/web/src/features/methods/builder/certificate-content-section.tsx
+#: apps/web/src/features/methods/builder/coverage-choice.tsx
 msgid "Não declarada"
 msgstr "Non dichiarata"
 
@@ -28166,6 +28223,10 @@ msgstr "La cache locale non ha ancora un bootstrap completo per il fallback offl
 msgid "O cálculo excede o limite de trabalho do motor; reduza o número de leituras ou avise o responsável pelo método."
 msgstr "Il calcolo supera il limite di lavoro del motore; riduca il numero di letture o avvisi il responsabile del metodo."
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "O cálculo não registrou a abrangência da incerteza: nem a probabilidade de abrangência nem um fator de abrangência fixo. Declare a abrangência no método e reexecute a calibração."
+msgstr "Il calcolo non ha registrato la copertura dell’incertezza: né una probabilità di copertura né un fattore di copertura fisso. Dichiara la copertura nel metodo ed esegui di nuovo la taratura."
+
 #: apps/web/src/features/finance/einvoice-delivery/delivery-section.tsx
 msgid "O CalibraFácil gera a fatura eletrônica, guarda o arquivo como foi enviado e acompanha a entrega e a resposta do cliente. Um documento enviado não se corrige: se houver erro, emita uma nota de crédito."
 msgstr "CalibraFácil genera la fattura elettronica, conserva il file così come è stato inviato e segue la consegna e la risposta del cliente. Un documento inviato non si corregge: se c’è un errore, emetti una nota di credito."
@@ -28221,6 +28282,10 @@ msgstr "Il catalogo indica {catalogName}"
 #: apps/web/src/features/settings/instrument-catalog-page.tsx
 msgid "O catálogo que o cadastro de instrumentos oferece, montado das aprovações de modelo do Inmetro. Modelos novos só aparecem no cadastro depois de aceitos aqui."
 msgstr "Il catalogo offerto dall’anagrafica degli strumenti, costruito dalle approvazioni di modello dell’Inmetro. I modelli nuovi compaiono in anagrafica solo dopo essere stati accettati qui."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O cenário de prévia {field} não passou."
+msgstr "Lo scenario di anteprima {field} non è stato superato."
 
 #: apps/web/src/features/notifications/notification-text.ts
 msgid "O certificado {jobCode} não foi emitido: a chave de assinatura da plataforma não está configurada. A emissão sem assinatura foi bloqueada."
@@ -29032,6 +29097,14 @@ msgstr "il membro"
 msgid "O mesmo padrão alemão na outra sintaxe (CII), para quem a pede."
 msgstr "Lo stesso standard tedesco nell’altra sintassi (CII), per chi la richiede."
 
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O método calcula uma incerteza expandida, mas não declara a abrangência: escolha uma probabilidade de abrangência ou um fator de abrangência fixo."
+msgstr "Il metodo calcola un’incertezza estesa ma non ne dichiara la copertura: scegli una probabilità di copertura o un fattore di copertura fisso."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O método congelado nesta calibração não confere com o registro do método; reexecute a calibração com o método atual."
+msgstr "Il metodo congelato in questa taratura non corrisponde alla scheda del metodo; esegui di nuovo la taratura con il metodo attuale."
+
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O método de calibração salvo com esta execução não é válido para a nuvem."
 msgstr "Il metodo di taratura salvato con questa esecuzione non è valido per il cloud."
@@ -29047,6 +29120,10 @@ msgstr "Il metodo non sarà più disponibile per le nuove tarature. Le tarature 
 #: apps/web/src/features/methods/list-page.tsx
 msgid "O método deixa de ser oferecido em novas calibrações. Calibrações e certificados já emitidos com ele não mudam, e uma nova versão pode ser criada a partir dele depois."
 msgstr "Il metodo non sarà più disponibile per le nuove tarature. Le tarature e i certificati già emessi con esso non cambiano, e in seguito se ne potrà creare una nuova versione."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O método está num formato que o compilador não lê."
+msgstr "Il metodo è in un formato che il compilatore non legge."
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "O método foi compilado para o contrato {compiled} do motor, mas este motor fala o contrato {running}. Recompile o método antes de executar."
@@ -29134,6 +29211,22 @@ msgid "O Monte Carlo adaptativo atingiu o limite de {trials} ensaios sem estabil
 msgstr "Il Monte Carlo adattivo ha raggiunto il limite di {trials} prove senza stabilizzarsi."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O Monte Carlo adaptativo esgotou o limite de trabalho do motor em {trials} ensaios, sem estabilizar."
+msgstr "Il Monte Carlo adattivo ha esaurito il limite di lavoro del motore dopo {trials} prove senza stabilizzarsi."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O Monte Carlo não foi feito: a precisão numérica da simulação não basta para este modelo; vale o resultado da propagação de primeira ordem."
+msgstr "Il Monte Carlo non è stato eseguito: la precisione numerica della simulazione non basta per questo modello; vale il risultato della propagazione del primo ordine."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O Monte Carlo não foi feito: o modelo fica indefinido em todos os ensaios, ou em quase todos; vale o resultado da propagação de primeira ordem."
+msgstr "Il Monte Carlo non è stato eseguito: il modello risulta indefinito in tutte le prove, o quasi; vale il risultato della propagazione del primo ordine."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O Monte Carlo não foi feito: os valores deste modelo excedem a faixa numérica da simulação; vale o resultado da propagação de primeira ordem."
+msgstr "Il Monte Carlo non è stato eseguito: i valori di questo modello superano l’intervallo numerico della simulazione; vale il risultato della propagazione del primo ordine."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "O Monte Carlo não validou o intervalo da avaliação de segunda ordem (tolerância {delta})."
 msgstr "Il Monte Carlo non ha convalidato l’intervallo della valutazione del secondo ordine (tolleranza {delta})."
 
@@ -29180,6 +29273,10 @@ msgstr "Il browser ha bloccato la nuova scheda della ricevuta"
 #: apps/web/src/features/settings/integrations/einvoice-model.ts
 msgid "O NIP tem 10 algarismos."
 msgstr "Il NIP ha 10 cifre."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O nome {field} é usado por mais de uma definição do método; use nomes distintos."
+msgstr "Il nome {field} è usato da più di una definizione del metodo; usa nomi distinti."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "O nome {item} aparece mais de uma vez."
@@ -29681,6 +29778,10 @@ msgstr "Il mittente delle e-mail ai clienti"
 msgid "O responsável pela privacidade, o aviso que os clientes leem no portal e os modelos de acordo de tratamento com os suboperadores desta instalação."
 msgstr "Il responsabile della privacy, l’informativa che i clienti leggono nel portale e i modelli di accordo sul trattamento con i sub-responsabili di questa installazione."
 
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O resultado de {field} não arredonda para o valor esperado escrito."
+msgstr "Il risultato di {field} non si arrotonda al valore atteso scritto."
+
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "O resultado é grande ou pequeno demais para ser calculado com exatidão; confira as leituras."
 msgstr "Il risultato è troppo grande o troppo piccolo per essere calcolato esattamente; controlli le letture."
@@ -29904,6 +30005,10 @@ msgstr "L’importo del servizio nella nota è diverso dal totale di questo docu
 #: apps/web/src/features/nfse/blocker-text.ts
 msgid "O valor dos serviços de uma das notas não é maior que zero."
 msgstr "L’importo dei servizi di una delle note non è maggiore di zero."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O valor esperado em {field} não é um número decimal."
+msgstr "Il valore atteso in {field} non è un numero decimale."
 
 #: apps/web/src/features/finance/credit-notes/credit-note-display.ts
 msgid "O valor inteiro já está numa nota de crédito, uma delas ainda em rascunho. Emita ou descarte o rascunho."
@@ -31620,6 +31725,10 @@ msgstr "Per il laboratorio"
 msgid "Para órgãos públicos alemães, a XRechnung segue pelo portal de faturas do órgão (ou pela rede Peppol). Baixe-a e envie por lá."
 msgstr "Per gli enti pubblici tedeschi la XRechnung passa dal portale fatture dell’ente (o dalla rete Peppol). Scaricala e inviala da lì."
 
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "Para publicar, o método precisa de ao menos um cenário de prévia que passe."
+msgstr "Per pubblicare, il metodo ha bisogno di almeno uno scenario di anteprima superato."
+
 #: apps/web/src/features/nfse/forms.ts
 msgid "Para serviços concluídos a partir de 01/01/2027, a NFS-e precisa declarar IBS e CBS, e faltam dados para isso: {missing}. Complete-os em Configurações → NFS-e, ou emita a nota pelo Emissor Nacional e depois use \"Vincular NFS-e\" neste documento."
 msgstr "Per i servizi conclusi a partire dal 01/01/2027, la NFS-e deve dichiarare IBS e CBS e mancano dati per farlo: {missing}. Completali in Impostazioni → NFS-e, oppure emetti la nota dall’Emissor Nacional e poi usa «Collega NFS-e» su questo documento."
@@ -33251,7 +33360,7 @@ msgstr "privacy"
 msgid "Privacidade"
 msgstr "Privacy"
 
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+#: apps/web/src/features/methods/builder/coverage-choice.tsx
 msgid "Probabilidade (p)"
 msgstr "Probabilità (p)"
 
@@ -39453,6 +39562,10 @@ msgstr "Aggiunge 2 € alle fatture senza IVA oltre 77,47 € per clienti in Ita
 msgid "Soma acumulada. Detecta desvios pequenos e persistentes da média."
 msgstr "Somma cumulata. Rileva scostamenti piccoli e persistenti dalla media."
 
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Soma dos quadrados das incertezas expandidas"
+msgstr "Somma dei quadrati delle incertezze estese"
+
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 msgid "Soma todas as filas de decisão do laboratório. Calibrações que você executou ou enviou para revisão entram na conta, mas precisam de outro aprovador."
 msgstr "Somma tutte le code decisionali del laboratorio. Le tarature che hai eseguito o inviato in riesame rientrano nel conteggio, ma richiedono un altro approvatore."
@@ -41237,6 +41350,14 @@ msgstr "Un conto collettivo dei debitori; lo studio contabile lo suddivide se vu
 #: apps/web/src/features/marks/display.ts
 msgid "Uma faixa tem no máximo 5.000 números"
 msgstr "Un intervallo contiene al massimo 5.000 numeri"
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "Uma grandeza do modelo {field} aparece numa função sem derivada: informe o coeficiente de sensibilidade."
+msgstr "Una grandezza del modello {field} compare in una funzione senza derivata: indica il coefficiente di sensibilità."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "Uma grandeza do modelo {field} não aparece na expressão."
+msgstr "Una grandezza del modello {field} non compare nell’espressione."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "Uma incerteza informada é negativa; confira os valores do padrão."

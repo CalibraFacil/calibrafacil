@@ -159,8 +159,14 @@ describe("REQ-C1-1: the coverage sentence (golden)", () => {
 });
 
 describe("REQ-C1-1: the certificate states the coverage the calculation recorded", () => {
-  const envelope = (measurementModelResults: unknown[]) => ({
-    __compiledExecution: { measurementModelResults },
+  const envelope = (
+    measurementModelResults: unknown[],
+    coverage?: unknown,
+  ) => ({
+    __compiledExecution: {
+      measurementModelResults,
+      ...(coverage === undefined ? {} : { coverage }),
+    },
   });
   const stated = (coverageProbability: string, coverageFactor = "2.0") => ({
     value: "1",
@@ -255,11 +261,47 @@ describe("REQ-C1-1: the certificate states the coverage the calculation recorded
     expect(text).not.toContain("95");
   });
 
-  it("states the k of a method without models, which computes k by formula, and no probability", () => {
-    expect(certificateCoverage(envelope([]), [ROW, ROW])).toEqual({
+  it("states the probability a method without models declared, exactly", () => {
+    const coverage = certificateCoverage(
+      envelope([], { kind: "probability", probability: "0.9545" }),
+      [ROW, ROW],
+    );
+    expect(coverage).toEqual({
       ok: true,
-      coverage: { kind: "factor" },
+      coverage: { kind: "probability", probability: "0.9545" },
     });
+    if (!coverage.ok) return;
+    expect(
+      buildCoverageStatement({ rows: [ROW, ROW], coverage: coverage.coverage }),
+    ).toContain("aproximadamente 95,45 %");
+  });
+
+  it("states the factor alone when a method without models fixed k, and no probability", () => {
+    const coverage = certificateCoverage(
+      envelope([], { kind: "factor", factor: "2" }),
+      [ROW, ROW],
+    );
+    expect(coverage).toEqual({ ok: true, coverage: { kind: "factor" } });
+    if (!coverage.ok) return;
+    const statement = buildCoverageStatement({
+      rows: [ROW, ROW],
+      coverage: coverage.coverage,
+    });
+    expect(statement).toContain("2,00");
+    expect(statement).not.toContain("%");
+  });
+
+  it("refuses a method without models that declared nothing, even with k in every row", () => {
+    expect(certificateCoverage(envelope([]), [ROW, ROW])).toEqual({
+      ok: false,
+      code: "coverage_unrecorded",
+    });
+    expect(
+      certificateCoverage(
+        envelope([], { kind: "probability", probability: "95" }),
+        [ROW],
+      ),
+    ).toEqual({ ok: false, code: "coverage_unrecorded" });
   });
 
   it("refuses when nothing records the coverage: never a default", () => {

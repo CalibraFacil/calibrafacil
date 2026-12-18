@@ -436,7 +436,7 @@ describe("local-server answers with the cloud's contract schemas (P2-15 REQ-TC-4
     const worksheet = {
       data: { indication: "10.03", reference: "10" },
       selectedStandardIds: [111],
-      environment: { temperature: 21, humidity: 50, pressure: 1013 },
+      environment: { temperature: "21", humidity: "50", pressure: "1013" },
       calibrationLocation: { type: "lab", addressText: "Laboratório" },
     };
 
@@ -739,7 +739,7 @@ describe("local-server answers with the cloud's contract schemas (P2-15 REQ-TC-4
     await post(app, "/api/jobs/12345/execute", {
       data: { indication: "10.03", reference: "10" },
       selectedStandardIds: [111],
-      environment: { temperature: 21, humidity: 50, pressure: 1013 },
+      environment: { temperature: "21", humidity: "50", pressure: "1013" },
       calibrationLocation: { type: "lab", addressText: "Laboratório" },
     });
     await post(app, "/api/service-orders", {

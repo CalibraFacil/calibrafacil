@@ -1,15 +1,16 @@
 import { t } from '@lingui/core/macro'
 import {
-  formatCoverageFactorValue,
+  formatCoverageFactor,
   formatExpandedUncertainty,
   formatNominalPoint,
   formatOnReportGrid,
   formatReading,
   reportGrid,
+  readReportValue,
   resolutionDecimalPlaces,
+  signOfDecimal,
   type ReportGrid,
-} from '@calibra-facil/shared/measurement-report'
-import { parseNumericValue } from '@calibra-facil/shared/units'
+} from '@calibra-facil/shared/decimal'
 
 import { alignDecimalColumn } from '@/components/record/decimal-align'
 import { formatPointLabel, formatReviewValue } from './display'
@@ -79,37 +80,34 @@ function listOf(value: unknown): unknown[] {
 }
 
 function formatCoverage(value: unknown): string {
-  return formatCoverageFactorValue(parseNumericValue(value)) ?? '-'
+  return formatCoverageFactor(value) ?? '-'
 }
 
 function formatUncertainty(value: unknown): string {
-  return (
-    formatExpandedUncertainty(parseNumericValue(value)) ??
-    formatReviewValue(value)
-  )
+  return formatExpandedUncertainty(value) ?? formatReviewValue(value)
 }
 
 function onGrid(value: unknown, grid: ReportGrid | null): string {
-  const parsed = parseNumericValue(value)
-  if (grid === null || parsed === null) return formatReviewValue(value)
-  return formatOnReportGrid(parsed, grid) ?? formatReviewValue(value)
+  if (grid === null) return formatReviewValue(value)
+  return formatOnReportGrid(value, grid) ?? formatReviewValue(value)
 }
 
 function reading(
   value: unknown,
-  resolution: number | null,
+  resolution: unknown,
   grid: ReportGrid | null,
 ): string {
-  const parsed = parseNumericValue(value)
-  if (parsed === null || (resolution === null && grid === null)) {
-    return formatReviewValue(value)
-  }
-  return formatReading(parsed, { resolution, grid }) ?? formatReviewValue(value)
+  if (resolution == null && grid === null) return formatReviewValue(value)
+  return formatReading(value, { resolution, grid }) ?? formatReviewValue(value)
 }
 
 function signed(formatted: string, value: unknown): string {
-  const parsed = parseNumericValue(value)
-  if (parsed == null || parsed <= 0 || /^[0,.]+$/.test(formatted)) {
+  const exact = readReportValue(value)
+  if (
+    exact == null ||
+    signOfDecimal(exact) <= 0 ||
+    /^[0,.]+$/.test(formatted)
+  ) {
     return formatted
   }
   return `+${formatted}`
@@ -205,7 +203,7 @@ function buildPointResultsRaw(
   )
   const resolutionOf = (row: Record<string, unknown>) => {
     if (!resolutionColumn) return null
-    const value = parseNumericValue(row[resolutionColumn.key])
+    const value = row[resolutionColumn.key]
     return resolutionDecimalPlaces(value) === null ? null : value
   }
   const formulaUnit = (key: string | undefined) =>
@@ -268,8 +266,8 @@ function buildPointResultsRaw(
       const uncertaintyValue = uncertainty
         ? listOf(results[uncertainty.u])[index]
         : undefined
-      const grid = reportGrid(parseNumericValue(uncertaintyValue))
-      const pointText = formatNominalPoint(parseNumericValue(pointValue), {
+      const grid = reportGrid(uncertaintyValue)
+      const pointText = formatNominalPoint(pointValue, {
         resolution: resolutionOf(row) ?? input.assetResolution,
         grid,
       })

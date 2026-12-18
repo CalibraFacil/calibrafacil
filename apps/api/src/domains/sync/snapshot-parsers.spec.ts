@@ -13,7 +13,7 @@ const recorded = {
 describe("the frozen calibration record a desktop pushes", () => {
   it("accepts an environmental snapshot with every field the cloud writes", () => {
     const snapshot = {
-      temperature: 21.5,
+      temperature: "21.5",
       humidity: null,
       pressure: null,
       ...recorded,
@@ -29,7 +29,7 @@ describe("the frozen calibration record a desktop pushes", () => {
   it("refuses an environmental snapshot the old check let through", () => {
     expect(
       getEnvironmentalSnapshotOrNull(
-        { s: { temperature: 21.5, ...recorded } },
+        { s: { temperature: "21.5", ...recorded } },
         "s",
       ),
     ).toBeNull();

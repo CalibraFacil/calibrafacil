@@ -11,10 +11,7 @@ import {
   compileMethodDraft,
   type MethodDraft,
 } from '@calibra-facil/method-definition'
-import {
-  TEMPLATE_REGISTRY,
-  massBalance,
-} from '@calibra-facil/method-templates'
+import { TEMPLATE_REGISTRY, massBalance } from '@calibra-facil/method-templates'
 
 import {
   labOrganization,
@@ -80,7 +77,7 @@ function massBalanceData(): Record<string, unknown> {
       composicao: `peso ${nominal} g`,
       divisao: '0.001',
       erro_maximo_pesos: '0.0003',
-      incerteza_pesos: '0.0002',
+      incerteza_pesos_quadrados: '0.00000004',
       efeito_empuxo: '0.00001',
       deriva_pesos: '0.00005',
       antes_leitura_1: `${nominal}.00${index % 3}`,
@@ -327,7 +324,10 @@ test.describe('the execution screen on the 1.0 engine, under the production CSP'
       },
     )
     console.log('chromium evaluation (ms):', JSON.stringify(timing))
-    console.log('keystroke responsiveness (ms):', JSON.stringify(responsiveness))
+    console.log(
+      'keystroke responsiveness (ms):',
+      JSON.stringify(responsiveness),
+    )
     expect(timing.ok).toBe(true)
     expect(timing.calls).toBe(1)
     expect(violations).toEqual([])

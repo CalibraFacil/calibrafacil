@@ -34,7 +34,6 @@ import {
 } from './standard-value-utils'
 import {
   decimalsForResolution,
-  parseNumericValue,
   resolveWeighingRange,
   type ResolvedWeighingRange,
   type WeighingRangeResolverTargetColumns,
@@ -47,11 +46,16 @@ import {
   type MassUnit,
 } from '@calibra-facil/shared'
 import {
-  convertUnitDelta,
-  convertUnitValue,
+  convertDecimal,
   resolveDisplayUnit,
   unitKind,
 } from '@calibra-facil/shared/units'
+import {
+  canonicalTextOf,
+  isDecimalValue,
+  sameDecimalValue,
+  toExactDecimal,
+} from '@calibra-facil/shared/decimal'
 import {
   TableBody,
   TableCell,
@@ -81,8 +85,8 @@ import {
 
 export interface CertifiedValueOption {
   label: string
-  value: number
-  uncertainty: number
+  value: string
+  uncertainty: string
   unit: string
   standardName: string
 }
@@ -229,6 +233,7 @@ const COMPOSITION_TOTAL_TARGETS: Array<
 > = [
   ['certifiedValue', 'certifiedValue'],
   ['expandedUncertainty', 'expandedUncertainty'],
+  ['expandedUncertaintySquares', 'expandedUncertaintySquares'],
   ['maxError', 'maxError'],
   ['drift', 'drift'],
   ['buoyancy', 'buoyancy'],
@@ -240,6 +245,7 @@ const PANEL_HIDDEN_COMPOSITION_TARGETS: Array<
   'certifiedValue',
   'compositionLabel',
   'expandedUncertainty',
+  'expandedUncertaintySquares',
   'maxError',
   'drift',
   'buoyancy',
@@ -348,14 +354,7 @@ function applyEccentricityLoadPoints(
 }
 
 function valuesMatch(current: unknown, expected: unknown): boolean {
-  if (typeof current === 'number' && typeof expected === 'number') {
-    return Math.abs(current - expected) < 1e-12
-  }
-  if (typeof current === 'string' && typeof expected === 'number') {
-    const parsed = Number(current)
-    return Number.isFinite(parsed) && Math.abs(parsed - expected) < 1e-12
-  }
-  return current === expected
+  return valuesAreEqual(current, expected)
 }
 
 function setRangeTargetValue(
@@ -370,12 +369,10 @@ function setRangeTargetValue(
   const targetKey = targetColumns[targetName]
   if (!targetKey) return
 
-  if (typeof value === 'number' && valueUnit) {
+  if (isDecimalValue(value) && valueUnit) {
     const targetColumn = columns?.find((col) => col.key === targetKey)
     const converted = targetColumn?.unit
-      ? mode === 'delta'
-        ? convertUnitDelta(value, valueUnit, targetColumn.unit)
-        : convertUnitValue(value, valueUnit, targetColumn.unit)
+      ? convertDecimal(value, valueUnit, targetColumn.unit, mode)
       : value
 
     if (converted != null) {
@@ -390,7 +387,7 @@ function setRangeTargetValue(
 function getAssetResolutionFallback(
   assetSpecifications: Record<string, unknown> | null | undefined,
 ): Pick<ResolvedWeighingRange, 'resolution' | 'resolutionUnit'> | null {
-  const resolution = parseNumericValue(assetSpecifications?.resolution)
+  const resolution = canonicalTextOf(assetSpecifications?.resolution)
   const resolutionUnit = assetSpecifications?.resolutionUnit ?? 'g'
 
   if (
@@ -408,10 +405,9 @@ function getAssetResolutionFallback(
 }
 
 function valuesAreEqual(left: unknown, right: unknown): boolean {
-  if (typeof left === 'number' && typeof right === 'number') {
-    return Math.abs(left - right) < 1e-12
-  }
-
+  const a = isDecimalValue(left) ? toExactDecimal(left) : null
+  const b = isDecimalValue(right) ? toExactDecimal(right) : null
+  if (a !== null && b !== null) return sameDecimalValue(a, b)
   return left === right
 }
 
@@ -482,19 +478,19 @@ function resolveRowWeighingRange(
 function resolveMassCompositionTarget(
   field: MethodInputField,
   row: Record<string, unknown>,
-): { value: number; unit: MassUnit } | null {
+): { value: string; unit: MassUnit } | null {
   const columns = field.columns || []
   const resolver = getWeighingRangeResolver(field)
   if (!resolver?.pointColumn) return null
 
-  const numeric = parseNumericValue(row[resolver.pointColumn])
-  if (numeric == null) return null
+  const point = canonicalTextOf(row[resolver.pointColumn])
+  if (point == null) return null
 
   const pointColumn = columns.find((col) => col.key === resolver.pointColumn)
   const unit = normalizeMassUnit(resolver.pointUnit ?? pointColumn?.unit)
   if (unit == null) return null
 
-  return { value: numeric, unit }
+  return { value: point, unit }
 }
 
 function resolveRowResolution(

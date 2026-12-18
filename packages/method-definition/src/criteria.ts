@@ -1,4 +1,4 @@
-import { compareDecimals } from "./decimal";
+import { compareDecimalText } from "@calibra-facil/shared/decimal";
 import type { CriterionOperator } from "./types";
 
 const COMPARATORS = ["<=", ">=", "==", "!=", "<", ">"] as const;
@@ -34,7 +34,7 @@ export function criterionHolds(
   operator: CriterionOperator,
   right: string,
 ): boolean {
-  const comparison = compareDecimals(left, right);
+  const comparison = compareDecimalText(left, right);
   switch (operator) {
     case "<":
       return comparison < 0;

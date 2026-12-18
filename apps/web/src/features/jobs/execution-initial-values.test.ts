@@ -39,8 +39,8 @@ describe('executionInitialValues', () => {
         performedAt: '2026-12-08T15:00:00.000Z',
         methodDeviations: 'Sem desvios',
         environmentalSnapshot: {
-          temperature: 21.5,
-          humidity: 48,
+          temperature: '21.5',
+          humidity: '48',
           pressure: null,
           recordedAt: '2026-12-08T15:00:00.000Z',
           recordedBy: 'user-1',
@@ -67,7 +67,7 @@ describe('executionInitialValues', () => {
     expect(values).toMatchObject({
       formData: { load: 10 },
       selectedStandardIds: [4],
-      environment: { temperature: 21.5, humidity: 48, pressure: null },
+      environment: { temperature: '21.5', humidity: '48', pressure: null },
       calibrationLocation: { type: 'lab', addressText: 'Rua A, 1' },
       performedAt: '2026-12-08',
       backdateReason: '',

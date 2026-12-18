@@ -12,21 +12,19 @@ import {
 } from '@calibra-facil/ui/select'
 import { Field } from '@calibra-facil/ui/field'
 
+import { CoverageChoice } from './coverage-choice'
 import { firstNumericSource } from './draft-operations'
 import {
   BOUND_MODES,
-  COVERAGE_MODES,
   RELATIONSHIP_KINDS,
   TYPE_A_MODES,
   UNCERTAINTY_KINDS,
   boundModeLabel,
   boundModeOf,
-  coverageModeLabel,
   coverageOf,
   newRelationship,
   optionalValueFromText,
   parseBoundMode,
-  parseCoverageMode,
   parseRelationshipKind,
   parseTypeAMode,
   parseUncertaintyKind,
@@ -156,43 +154,16 @@ export function MeasurementModelEditor({
           <RemoveButton label={t`Remover modelo`} onClick={onRemove} />
         </div>
       </div>
-      <div className="grid gap-3 md:grid-cols-[1fr_160px]">
-        <Field label={t`Abrangência`}>
-          <Select
-            value={coverage.mode}
-            onValueChange={(value) => {
-              const mode = parseCoverageMode(value)
-              if (mode) onChange(switchCoverageMode(model, mode))
-            }}
-          >
-            <SelectTrigger>
-              <span>{coverageModeLabel(coverage.mode)}</span>
-            </SelectTrigger>
-            <SelectContent>
-              {COVERAGE_MODES.map((mode) => (
-                <SelectItem key={mode} value={mode}>
-                  {coverageModeLabel(mode)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-        <Field
-          label={
-            coverage.mode === 'factor'
-              ? t`Fator de abrangência (k)`
-              : t`Probabilidade (p)`
-          }
-        >
-          <Input
-            inputMode="decimal"
-            value={valueText(coverage.value)}
-            onChange={(event) =>
-              onChange(withCoverage(model, coverage.mode, event.target.value))
-            }
-          />
-        </Field>
-      </div>
+      <CoverageChoice
+        mode={coverage.mode}
+        value={valueText(coverage.value)}
+        onModeChange={(mode) => {
+          if (mode) onChange(switchCoverageMode(model, mode))
+        }}
+        onValueChange={(text) =>
+          onChange(withCoverage(model, coverage.mode, text))
+        }
+      />
       <div className="grid gap-3 md:grid-cols-3">
         <Field label={t`Escopo`}>
           <Select
@@ -494,9 +465,8 @@ function UncertaintyFields({
                       kind: 'typeA',
                       observations: {
                         kind: 'values',
-                        sources: observations.sources.map(
-                          (item, itemIndex) =>
-                            itemIndex === index ? nextSource : item,
+                        sources: observations.sources.map((item, itemIndex) =>
+                          itemIndex === index ? nextSource : item,
                         ),
                       },
                     })
@@ -648,8 +618,11 @@ function MeasurementQuantityEditor({
   onRemove: () => void
 }) {
   const uncertainty = quantity.uncertainty
-  const { degreesOfFreedom: _dof, sensitivity: _sensitivity, ...required } =
-    quantity
+  const {
+    degreesOfFreedom: _dof,
+    sensitivity: _sensitivity,
+    ...required
+  } = quantity
 
   return (
     <div className="space-y-3 rounded-md border bg-muted/20 p-3">

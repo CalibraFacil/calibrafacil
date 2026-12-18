@@ -3,10 +3,10 @@ import { type KeyboardEvent, useRef, useState } from 'react'
 import { ChevronDownIcon } from 'lucide-react'
 
 import {
+  formatAtDecimalPlaces,
   isPartialDecimalInput,
   parseDecimalInput,
-} from '@calibra-facil/shared/number-input'
-import { formatNumber } from '@calibra-facil/shared/format'
+} from '@calibra-facil/shared/decimal'
 import { unitKind } from '@calibra-facil/shared/units'
 
 import { Button } from '@calibra-facil/ui/button'
@@ -30,8 +30,8 @@ import { decimalFieldRefusal } from '@/lib/number-input'
 
 export interface MeasurementPickerOption {
   label: string
-  value: number
-  uncertainty: number
+  value: string
+  uncertainty: string
   unit: string
   standardName: string
 }
@@ -229,11 +229,7 @@ export function MeasurementNumberCell({
                   >
                     <span>{option.label}</span>
                     <span className="font-mono text-xs text-muted-foreground">
-                      {formatNumber(option.value, {
-                        decimals: 5,
-                        grouping: false,
-                      })}{' '}
-                      {option.unit}
+                      {formatAtDecimalPlaces(option.value, 5)} {option.unit}
                     </span>
                   </button>
                 ))}

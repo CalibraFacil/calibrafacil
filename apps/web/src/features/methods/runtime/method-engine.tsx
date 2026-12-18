@@ -2,6 +2,7 @@ import { t } from '@lingui/core/macro'
 import { useQuery } from '@tanstack/react-query'
 import { TriangleAlertIcon } from 'lucide-react'
 
+import type { LoadFailureReason } from '@calibra-facil/math-engine/client'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 
@@ -29,14 +30,19 @@ export function useMethodEvaluator() {
 
 type EngineLoadFailureKind = 'policy' | 'unavailable'
 
+const POLICY_REFUSAL: LoadFailureReason = 'policy'
+
+export function isRefusedByContentSecurityPolicy(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    error.name === 'MathEngineLoadError' &&
+    'reason' in error &&
+    error.reason === POLICY_REFUSAL
+  )
+}
+
 function engineLoadFailureKind(error: unknown): EngineLoadFailureKind {
-  const text =
-    error instanceof Error
-      ? `${error.name} ${error.message} ${error.cause instanceof Error ? error.cause.message : ''}`
-      : String(error)
-  return /wasm-unsafe-eval|Content Security Policy|CSP/i.test(text)
-    ? 'policy'
-    : 'unavailable'
+  return isRefusedByContentSecurityPolicy(error) ? 'policy' : 'unavailable'
 }
 
 export function MethodEngineLoadFailure({

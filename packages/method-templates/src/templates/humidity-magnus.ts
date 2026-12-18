@@ -218,6 +218,7 @@ const humidityProductDefinition: TemplateProductDefinition = {
   formulas: MethodFormulaSchema.array().parse(formulas),
   measurementModels:
     MethodMeasurementModelSchema.array().parse(measurementModels),
+  coverage: null,
   validations: [],
   uncertaintyParams: [],
   certificateContent: MethodCertificateContentSchema.parse(certificateContent),

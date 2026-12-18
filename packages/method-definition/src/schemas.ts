@@ -1,3 +1,4 @@
+import { METHOD_DIAGNOSTIC_CODES } from "./diagnostic-codes";
 import {
   isDecimalText,
   type DecimalText,
@@ -7,6 +8,7 @@ import {
   FORMULA_REPORTING_GROUPS,
   FORMULA_REPORTING_ROLES,
   isDecimalStrictlyBetweenZeroAndOne,
+  isPositiveDecimal,
   MASS_COMPOSITION_OPTION_SOURCES,
   MASS_COMPOSITION_QUANTITY_MODES,
   MASS_COMPOSITION_UNCERTAINTY_MODES,
@@ -111,6 +113,7 @@ const TableColumnSchema = z
             certifiedValue: SafeKeySchema.optional(),
             compositionLabel: SafeKeySchema.optional(),
             expandedUncertainty: SafeKeySchema.optional(),
+            expandedUncertaintySquares: SafeKeySchema.optional(),
             maxError: SafeKeySchema.optional(),
             drift: SafeKeySchema.optional(),
             buoyancy: SafeKeySchema.optional(),
@@ -329,6 +332,29 @@ const ProbabilitySchema = z
     message: "coverageProbability must be a decimal strictly between 0 and 1",
   });
 
+const MethodCoverageSchema = z.discriminatedUnion("kind", [
+  z
+    .object({
+      kind: z.literal("probability"),
+      probability: z
+        .string()
+        .trim()
+        .refine(isDecimalStrictlyBetweenZeroAndOne, {
+          message:
+            "coverage.probability must be decimal text strictly between 0 and 1",
+        }),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("factor"),
+      factor: z.string().trim().refine(isPositiveDecimal, {
+        message: "coverage.factor must be positive decimal text",
+      }),
+    })
+    .strict(),
+]);
+
 const MeasurementModelBaseSchema = z.object({
   key: SafeKeySchema,
   label: z.string().trim().min(1),
@@ -429,6 +455,7 @@ export const MethodDraftSchema = z
     discipline: z.string().trim().optional(),
     inputs: z.array(MethodInputSchema).default([]),
     formulas: z.array(MethodFormulaSchema).default([]),
+    coverage: MethodCoverageSchema.optional(),
     measurementModels: z.array(MethodMeasurementModelSchema).default([]),
     acceptanceCriteria: z.array(MethodAcceptanceCriterionSchema).default([]),
     previewScenarios: z.array(MethodPreviewScenarioSchema).default([]),
@@ -442,7 +469,7 @@ const DecimalTextSchema = z.custom<DecimalText>(
 
 const MethodDiagnosticSchema = z
   .object({
-    code: z.string(),
+    code: z.enum(METHOD_DIAGNOSTIC_CODES),
     severity: z.enum(["info", "warning", "error"]),
     message: z.string(),
     path: z.string().optional(),
@@ -755,6 +782,7 @@ const CompiledMethodSchema = z
         engineVersion: z.string(),
         contractVersion: z.string(),
         moduleSha256: z.string().regex(/^[0-9a-f]{64}$/),
+        moduleVerified: z.boolean(),
       })
       .strict(),
     coreVersion: z.string(),
@@ -764,6 +792,7 @@ const CompiledMethodSchema = z
     formulas: z.array(CompiledFormulaSchema),
     measurementModels: z.array(CompiledMeasurementModelSchema),
     acceptanceCriteria: z.array(NormalizedAcceptanceCriterionSchema),
+    coverage: MethodCoverageSchema.optional(),
     plan: EvaluationPlanSchema,
     diagnostics: z.array(MethodDiagnosticSchema),
   })

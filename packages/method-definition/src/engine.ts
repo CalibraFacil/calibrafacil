@@ -25,6 +25,7 @@ export type MethodEngineIdentity = {
   engineVersion: string;
   contractVersion: string;
   moduleSha256: string;
+  moduleVerified: boolean;
 };
 
 export function methodEngineIdentity(
@@ -35,6 +36,7 @@ export function methodEngineIdentity(
     engineVersion: engine.identity.engineVersion,
     contractVersion: engine.identity.contractVersion,
     moduleSha256: engine.identity.moduleSha256,
+    moduleVerified: engine.identity.verified,
   };
 }
 

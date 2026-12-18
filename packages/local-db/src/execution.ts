@@ -1,3 +1,4 @@
+import { readingsWithinRanges } from "@calibra-facil/shared/environment-readings";
 import { SyncCommandOperation } from "@calibra-facil/contracts/sync-protocol";
 import { randomUUID } from "node:crypto";
 import {
@@ -43,9 +44,9 @@ export type SaveLocalExecutionInput = LocalJobCommandInput & {
   results?: JsonRecord | null;
   selectedStandardIds?: number[];
   environment?: {
-    temperature: number | null;
-    humidity: number | null;
-    pressure: number | null;
+    temperature: string | null;
+    humidity: string | null;
+    pressure: string | null;
   };
   calibrationLocationSnapshot?: JsonRecord | null;
   calibrationPhaseSnapshot?: JsonRecord | null;
@@ -907,21 +908,7 @@ function checkEnvironmentWithinLimits(
   environment: NonNullable<SaveLocalExecutionInput["environment"]>,
   limits: Record<string, { min: number; max: number }> | null,
 ) {
-  if (!limits) return true;
-
-  return (
-    isWithinRange(environment.temperature, limits.temperature) &&
-    isWithinRange(environment.humidity, limits.humidity) &&
-    isWithinRange(environment.pressure, limits.pressure)
-  );
-}
-
-function isWithinRange(
-  value: number | null,
-  range: { min: number; max: number } | undefined,
-) {
-  if (value == null || !range) return true;
-  return value >= range.min && value <= range.max;
+  return readingsWithinRanges(environment, limits);
 }
 
 function appendLocalAudit(

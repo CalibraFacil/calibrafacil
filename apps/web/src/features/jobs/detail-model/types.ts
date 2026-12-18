@@ -145,10 +145,10 @@ export type AdjustmentSummaryRow = {
   afterReadings: unknown[]
   beforeError: unknown
   afterError: unknown
-  beforeMargin: number | null
-  afterMargin: number | null
-  beforeUncertainty?: number | null
-  afterUncertainty?: number | null
+  beforeMargin: string | null
+  afterMargin: string | null
+  beforeUncertainty?: string | null
+  afterUncertainty?: string | null
 }
 
 export type AcceptanceItem = {

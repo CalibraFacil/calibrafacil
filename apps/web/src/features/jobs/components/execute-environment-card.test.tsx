@@ -34,7 +34,7 @@ function Harness() {
 describe('ExecuteEnvironmentCard', () => {
   afterEach(cleanup)
 
-  it('records a typed 0 as 0 on change, not as null', () => {
+  it('records a typed 0 as the decimal text 0 on change, not as null', () => {
     render(<Harness />)
 
     fireEvent.change(screen.getByPlaceholderText('Ex: 23,0'), {
@@ -42,7 +42,7 @@ describe('ExecuteEnvironmentCard', () => {
     })
 
     expect(screen.getByTestId('environment').textContent).toBe(
-      '{"temperature":0,"humidity":null,"pressure":null}',
+      '{"temperature":"0","humidity":null,"pressure":null}',
     )
   })
 
@@ -56,7 +56,7 @@ describe('ExecuteEnvironmentCard', () => {
     expect(humidity).toHaveProperty('value', '5,')
     fireEvent.change(humidity, { target: { value: '5,5' } })
     expect(screen.getByTestId('environment').textContent).toBe(
-      '{"temperature":null,"humidity":5.5,"pressure":null}',
+      '{"temperature":null,"humidity":"5.5","pressure":null}',
     )
   })
 })

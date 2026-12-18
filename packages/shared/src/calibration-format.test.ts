@@ -283,9 +283,11 @@ describe("readings shown as captured", () => {
     expect(formatCapturedValue("1.5e3")).toBe("1500");
   });
 
-  it("drops only the float noise of a unit conversion", () => {
-    expect(formatCapturedValue(0.0072 / 1000)).toBe("0,0000072");
-    expect(formatCapturedValue(0.1 + 0.2)).toBe("0,3");
+  it("shows a captured number as the digits it prints, nothing rounded away", () => {
+    expect(formatCapturedValue(0.0000072)).toBe("0,0000072");
+    expect(formatCapturedValue("0.30000000000000004")).toBe(
+      "0,30000000000000004",
+    );
   });
 
   it("joins a list and leaves text and empties alone", () => {

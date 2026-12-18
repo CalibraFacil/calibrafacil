@@ -15,10 +15,10 @@ const FORCE_OPTION: StandardCertifiedValueOption = {
   certificateNumber: 'CERT-FORCE-1',
   certifiedValueIndex: 0,
   nominal: '100 N',
-  value: 100.02,
-  uncertainty: 0.05,
+  value: '100.02',
+  uncertainty: '0.05',
   coverageFactor: 2.1,
-  drift: 0.01,
+  drift: '0.01',
   unit: 'N',
   optionLabel: '100 N - Célula de carga (CERT-FORCE-1)',
 }
@@ -100,10 +100,10 @@ describe('TableInputRenderer standard_value branch', () => {
     const lastRows = calls.at(-1)
     expect(lastRows?.[0]).toEqual({
       ponto: '100 N',
-      valor_padrao: 100.02,
-      incerteza_padrao: 0.05,
-      k_referencia: 2.1,
-      deriva: 0.01,
+      valor_padrao: '100.02',
+      incerteza_padrao: '0.05',
+      k_referencia: '2.1',
+      deriva: '0.01',
     })
   })
 

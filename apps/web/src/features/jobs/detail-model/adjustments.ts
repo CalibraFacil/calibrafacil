@@ -1,10 +1,15 @@
-import { parseNumericValue } from '@calibra-facil/shared/units'
+import {
+  canonicalTextOf,
+  compareDecimals,
+  readReportValue,
+  signOfDecimal,
+} from '@calibra-facil/shared/decimal'
 import {
   type AcceptanceItem,
   type AdjustmentSummaryRow,
   type ReviewValidation,
 } from './types'
-import { arrayValueAt, numericValues } from './job-values'
+import { arrayValueAt, decimalValues } from './job-values'
 
 export function buildAdjustmentSummaryRows({
   indicationRows,
@@ -17,16 +22,13 @@ export function buildAdjustmentSummaryRows({
 }): AdjustmentSummaryRow[] {
   const uncertaintyAt = (key: string, comparable: boolean, index: number) => {
     if (!comparable) return null
-    const value = parseNumericValue(
-      arrayValueAt(displayReviewResults?.[key], index),
-    )
-    return value == null || !Number.isFinite(value) ? null : value
+    return canonicalTextOf(arrayValueAt(displayReviewResults?.[key], index))
   }
   return indicationRows.map((row, index) => {
-    const beforeMargin = parseNumericValue(
+    const beforeMargin = canonicalTextOf(
       arrayValueAt(displayReviewResults?.margem_conformidade_antes, index),
     )
-    const afterMargin = parseNumericValue(
+    const afterMargin = canonicalTextOf(
       arrayValueAt(displayReviewResults?.margem_conformidade_apos, index),
     )
     return {
@@ -80,37 +82,39 @@ export function buildAcceptanceItems({
     let status: AcceptanceItem['status'] = 'unknown'
 
     if (expression.includes('margem_conformidade_antes')) {
-      const margins = numericValues(
+      const margins = decimalValues(
         displayReviewResults?.margem_conformidade_antes,
       )
       status =
         margins.length === 0
           ? 'unknown'
-          : margins.every((margin) => margin >= 0)
+          : margins.every((margin) => signOfDecimal(margin) >= 0)
             ? 'ok'
             : 'error'
     } else if (expression.includes('margem_conformidade_apos')) {
-      const margins = numericValues(
+      const margins = decimalValues(
         displayReviewResults?.margem_conformidade_apos,
       )
       status =
         margins.length === 0
           ? 'unknown'
-          : margins.every((margin) => margin >= 0)
+          : margins.every((margin) => signOfDecimal(margin) >= 0)
             ? 'ok'
             : 'error'
     } else if (
       expression.includes('maior_desvio_excentricidade_apos') &&
       expression.includes('tolerancia_maxima')
     ) {
-      const deviations = numericValues(
+      const deviations = decimalValues(
         displayReviewResults?.maior_desvio_excentricidade_apos,
       )
-      const tolerance = parseNumericValue(displayReviewData?.tolerancia_maxima)
+      const tolerance = readReportValue(displayReviewData?.tolerancia_maxima)
       status =
         deviations.length === 0 || tolerance == null
           ? 'unknown'
-          : deviations.every((deviation) => deviation <= tolerance)
+          : deviations.every(
+                (deviation) => compareDecimals(deviation, tolerance) <= 0,
+              )
             ? 'ok'
             : 'error'
     } else if (validation.severity === 'warning') {

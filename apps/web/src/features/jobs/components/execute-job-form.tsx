@@ -162,9 +162,9 @@ export function ExecuteJobForm({
     JobExecutionWarning[]
   >([])
   const [environment, setEnvironment] = useState<{
-    temperature: number | null
-    humidity: number | null
-    pressure: number | null
+    temperature: string | null
+    humidity: string | null
+    pressure: string | null
   }>(initialValues.environment)
   const [calibrationLocation, setCalibrationLocation] =
     useState<CalibrationLocationSnapshot>(initialValues.calibrationLocation)

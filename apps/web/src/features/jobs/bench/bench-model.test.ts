@@ -297,6 +297,15 @@ function formula(
 
 const unitFor = (unit?: string | null) => unit ?? undefined
 
+function shown(displayValue: string) {
+  const value = displayValue
+    .slice(1, -1)
+    .split(';')
+    .map((part) => part.trim())
+    .map((part) => (part === '-' ? '' : part.replace(',', '.')))
+  return { displayValue, value }
+}
+
 describe('benchPointReadout', () => {
   const formulas = [
     formula('erro_antes', 'primary_result', { phase: 'before' }),
@@ -317,12 +326,12 @@ describe('benchPointReadout', () => {
     }),
   ]
   const results = {
-    erro_antes: { displayValue: '[0,3; 0,4; -]' },
-    erro_apos: { displayValue: '[0,005; -0,002; -]' },
-    u_combinada_apos: { displayValue: '[0,006; 0,006; -]' },
-    incerteza_expandida_apos: { displayValue: '[0,012; 0,013; -]' },
-    fator_k_apos: { displayValue: '[2,00; 2,05; -]' },
-    margem_conformidade_apos: { displayValue: '[0,033; -0,004; -]' },
+    erro_antes: shown('[0,3; 0,4; -]'),
+    erro_apos: shown('[0,005; -0,002; -]'),
+    u_combinada_apos: shown('[0,006; 0,006; -]'),
+    incerteza_expandida_apos: shown('[0,012; 0,013; -]'),
+    fator_k_apos: shown('[2,00; 2,05; -]'),
+    margem_conformidade_apos: shown('[0,033; -0,004; -]'),
   }
 
   it('shows the point error after adjustment with its U and k, and a conforming margin', () => {
@@ -372,7 +381,7 @@ describe('benchPointReadout', () => {
       ],
       results: {
         ...results,
-        veredito: { displayValue: '[Zona de guarda; OK; -]' },
+        veredito: shown('[Zona de guarda; OK; -]'),
       },
       displayUnitFor: unitFor,
     })
@@ -398,12 +407,10 @@ describe('benchPointReadout', () => {
 
   it('reads values the engine returned as arrays', () => {
     expect(pointValueText({ value: ['1.5', '2'] }, 1)).toBe('2')
-    expect(pointValueText({ displayValue: '[0,000024; -0,01; 0]' }, 1)).toBe(
-      '-0,01',
+    expect(pointValueText(shown('[0,000024; -0,01; 0]'), 1)).toBe('-0,01')
+    expect(pointValueText(shown('[0.000024, -0.01, 1,234.5]'), 2)).toBe(
+      '1,234.5',
     )
-    expect(
-      pointValueText({ displayValue: '[0.000024, -0.01, 1,234.5]' }, 2),
-    ).toBe('1,234.5')
     expect(pointValueText({ error: 'x' }, 0)).toBeNull()
   })
 })
@@ -568,7 +575,7 @@ describe('the conformity preview on a point', () => {
       results: Object.fromEntries(
         Object.entries(displayValues).map(([key, value]) => [
           key,
-          { displayValue: value },
+          shown(value),
         ]),
       ),
       displayUnitFor: unitFor,
@@ -627,9 +634,9 @@ describe('the conformity preview on a point', () => {
           formula('veredito', 'conformity_verdict', { phase: 'after' }),
         ],
         results: {
-          erro_apos: { displayValue: '[0,04]' },
-          incerteza_expandida_apos: { displayValue: '[0,02]' },
-          margem_conformidade_apos: { displayValue: '[0,5]' },
+          erro_apos: shown('[0,04]'),
+          incerteza_expandida_apos: shown('[0,02]'),
+          margem_conformidade_apos: shown('[0,5]'),
           veredito: { displayValue: `[${text}]` },
         },
         displayUnitFor: unitFor,
@@ -649,7 +656,7 @@ describe('the conformity preview on a point', () => {
       field: table,
       rows,
       formulas: [formula('veredito', 'conformity_verdict')],
-      results: { veredito: { displayValue: '[Não conforme]' } },
+      results: { veredito: shown('[Não conforme]') },
       displayUnitFor: unitFor,
     })
     expect(readout.value).toBeUndefined()
@@ -673,10 +680,10 @@ describe('the conformity preview on a point', () => {
         }),
       ],
       results: {
-        erro_apos: { displayValue: '[0,0412345]' },
-        incerteza_expandida_apos: { displayValue: '[0,199444]' },
-        fator_k_apos: { displayValue: '[2,428809]' },
-        margem_conformidade_apos: { displayValue: '[0,51234]' },
+        erro_apos: shown('[0,0412345]'),
+        incerteza_expandida_apos: shown('[0,199444]'),
+        fator_k_apos: shown('[2,428809]'),
+        margem_conformidade_apos: shown('[0,51234]'),
       },
       displayUnitFor: unitFor,
     })

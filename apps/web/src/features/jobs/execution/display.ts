@@ -2,7 +2,7 @@ import { t } from '@lingui/core/macro'
 import { isMassMeasurementUnit } from '@calibra-facil/shared'
 import { formatAddressLine } from '@calibra-facil/shared/address'
 import { type MeasurementUnit } from '@calibra-facil/shared/units'
-import { exactDisplayUnit } from '@/lib/decimal-units'
+import { resolveDisplayUnit } from '@calibra-facil/shared/units'
 import type {
   FormulaResult,
   MethodInputField,
@@ -55,7 +55,7 @@ export function resolveFieldForDisplay(
 
   return {
     ...field,
-    unit: exactDisplayUnit(baseMeasurementUnit, field.unit),
+    unit: resolveDisplayUnit(baseMeasurementUnit, field.unit),
     weighingRangeResolver: field.weighingRangeResolver
       ? {
           ...field.weighingRangeResolver,
@@ -67,7 +67,7 @@ export function resolveFieldForDisplay(
       : field.weighingRangeResolver,
     columns: field.columns?.map((column) => ({
       ...column,
-      unit: exactDisplayUnit(baseMeasurementUnit, column.unit),
+      unit: resolveDisplayUnit(baseMeasurementUnit, column.unit),
       massComposition: column.massComposition
         ? {
             ...column.massComposition,

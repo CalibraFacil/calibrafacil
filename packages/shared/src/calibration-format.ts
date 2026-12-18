@@ -1,3 +1,4 @@
+import { formatDecimalValue } from "./decimal/display.js";
 import { decimalSeparator } from "./format.js";
 
 export interface CalibrationValueFormatOptions {
@@ -147,11 +148,6 @@ function isNumericValue(value: unknown): value is number | string {
   return typeof value === "string" && NUMERIC_STRING_PATTERN.test(value.trim());
 }
 
-function trimTrailingZeros(value: string): string {
-  if (!value.includes(".")) return value;
-  return value.replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "");
-}
-
 function separatorOf(options: CalibrationValueFormatOptions): "." | "," {
   return options.decimalSeparator ?? (decimalSeparator() === "." ? "." : ",");
 }
@@ -160,26 +156,7 @@ export function formatCalibrationNumber(
   value: number | string,
   options: CalibrationValueFormatOptions = {},
 ): string {
-  const numericValue = typeof value === "number" ? value : Number(value);
-  if (!Number.isFinite(numericValue)) return String(value);
-
-  const maxFractionDigits = options.maxFractionDigits ?? 6;
-  const significantDigits = options.significantDigits ?? 6;
-  const maxAdaptiveFractionDigits = options.maxAdaptiveFractionDigits ?? 12;
-  const abs = Math.abs(numericValue);
-
-  if (abs === 0) return "0";
-
-  let fractionDigits = maxFractionDigits;
-  if (abs < 10 ** -maxFractionDigits) {
-    fractionDigits = Math.min(
-      maxAdaptiveFractionDigits,
-      Math.ceil(-Math.log10(abs)) + significantDigits - 1,
-    );
-  }
-
-  const formatted = trimTrailingZeros(numericValue.toFixed(fractionDigits));
-  return separatorOf(options) === "," ? formatted.replace(".", ",") : formatted;
+  return formatDecimalValue(value, options);
 }
 
 export function formatCalibrationValue(
@@ -223,7 +200,7 @@ function capturedNumberText(value: number | string): string {
     const trimmed = value.trim().replace(/^\+/, "");
     return /e/i.test(trimmed) ? expandExponent(trimmed) : trimmed;
   }
-  return expandExponent(String(Number(value.toPrecision(15))));
+  return expandExponent(String(value));
 }
 
 export function formatCapturedValue(

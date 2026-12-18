@@ -199,9 +199,9 @@ function executeFrozenMethod(
     fallbackResults: Record<string, unknown> | undefined;
     environment:
       | {
-          temperature: number | null;
-          humidity: number | null;
-          pressure: number | null;
+          temperature: string | null;
+          humidity: string | null;
+          pressure: string | null;
         }
       | undefined;
     calibrationPhaseSnapshot: ReturnType<typeof buildCalibrationPhaseSnapshot>;

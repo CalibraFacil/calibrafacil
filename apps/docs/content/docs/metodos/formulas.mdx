@@ -11,13 +11,13 @@ do editor (**Adicionar fórmula**) e são compiladas e calculadas pelo motor mat
 
 ## Propriedades de uma fórmula
 
-| Propriedade              | O que é                                                                                                    |
-| :----------------------- | :--------------------------------------------------------------------------------------------------------- |
-| **Saída**                | A chave do resultado, usada por outras fórmulas e pelos critérios. Mesmas regras de uma chave de campo     |
-| **Rótulo**               | O nome do resultado na especificação e no registro                                                         |
-| **Unidade**              | A unidade do resultado, conferida pela verificação dimensional                                             |
-| **Escopo**               | `scalar` (um valor para a calibração) ou `table_row` (um valor por ponto da **Tabela** escolhida)          |
-| **Expressão**            | O cálculo                                                                                                  |
+| Propriedade                | O que é                                                                                                       |
+| :------------------------- | :------------------------------------------------------------------------------------------------------------ |
+| **Saída**                  | A chave do resultado, usada por outras fórmulas e pelos critérios. Mesmas regras de uma chave de campo        |
+| **Rótulo**                 | O nome do resultado na especificação e no registro                                                            |
+| **Unidade**                | A unidade do resultado, conferida pela verificação dimensional                                                |
+| **Escopo**                 | `scalar` (um valor para a calibração) ou `table_row` (um valor por ponto da **Tabela** escolhida)             |
+| **Expressão**              | O cálculo                                                                                                     |
 | **Incluir no certificado** | Se o resultado aparece no certificado; com ela, **Grupo no certificado**, **Papel** e **Fase no certificado** |
 
 O **Grupo no certificado** é `calibration_result`, `uncertainty_budget` ou `raw_calculation`.
@@ -43,27 +43,50 @@ matemática: `-2^2` vale `-4`, `(-2)^2` vale `4` e `2^-2` vale `0.25`.
 
 ### Funções
 
-| Função                          | O que faz                                                                                              |
-| :------------------------------ | :----------------------------------------------------------------------------------------------------- |
-| `sqrt(x)`                       | Raiz quadrada                                                                                          |
-| `abs(x)`                        | Valor absoluto                                                                                         |
-| `exp(x)`, `log(x)`, `log10(x)`  | Exponencial, logaritmo natural, logaritmo na base 10                                                   |
-| `sin`, `cos`, `tan`, `asin`, `acos`, `atan` | Trigonométricas, sempre em radianos                                                        |
-| `min(a, b, ...)`, `max(a, b, ...)` | Menor e maior de um ou mais valores                                                                 |
-| `floor(x)`, `ceil(x)`           | Arredonda para baixo e para cima                                                                       |
-| `round(x)`                      | Arredonda para o inteiro mais próximo; meio arredonda para cima (`round(2.5)` = 3, `round(-2.5)` = -2) |
-| `if_zero(t, a, b)`              | `a` quando `t` é exatamente zero, senão `b`. Só o ramo escolhido é calculado                           |
-| `student_t_inverse_2t(alpha, nu)` | Quantil bicaudal da distribuição t de Student: o $t$ com $P(\lvert T \rvert > t) = \alpha$. A parte fracionária de `nu` é descartada antes do cálculo, como faz a função `TINV` das planilhas |
+| Função                                      | O que faz                                                                                                                                                                                     |
+| :------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sqrt(x)`                                   | Raiz quadrada                                                                                                                                                                                 |
+| `abs(x)`                                    | Valor absoluto                                                                                                                                                                                |
+| `exp(x)`, `log(x)`, `log10(x)`              | Exponencial, logaritmo natural, logaritmo na base 10                                                                                                                                          |
+| `sin`, `cos`, `tan`, `asin`, `acos`, `atan` | Trigonométricas, sempre em radianos                                                                                                                                                           |
+| `min(a, b, ...)`, `max(a, b, ...)`          | Menor e maior de um ou mais valores                                                                                                                                                           |
+| `floor(x)`, `ceil(x)`                       | Arredonda para baixo e para cima                                                                                                                                                              |
+| `round(x)`                                  | Arredonda para o inteiro mais próximo; meio arredonda para cima (`round(2.5)` = 3, `round(-2.5)` = -2)                                                                                        |
+| `if_zero(t, a, b)`                          | `a` quando `t` é exatamente zero, senão `b`. Só o ramo escolhido é calculado                                                                                                                  |
+| `student_t_inverse_2t(alpha, nu)`           | Quantil bicaudal da distribuição t de Student: o $t$ com $P(\lvert T \rvert > t) = \alpha$. A parte fracionária de `nu` é descartada antes do cálculo, como faz a função `TINV` das planilhas |
 
-`student_t_inverse_2t(0.0455, veff)` dá o fator de abrangência para 95,45 % com $\nu$ graus de
-liberdade, e `if_zero` evita a divisão por zero quando não há componente Tipo A. É assim que os
-modelos de massa e de força calculam $k$:
+### A abrangência do método
+
+Um método que calcula uma incerteza expandida por fórmulas declara a sua abrangência uma vez,
+em **Fórmulas → Abrangência**: uma **probabilidade de abrangência** (o catálogo usa 0,9545) ou
+um **fator de abrangência fixo** (por exemplo $k = 2$ por política do laboratório). As fórmulas
+leem a declaração pelo nome: `coverage_probability` quando é uma probabilidade,
+`coverage_factor` quando é um fator. O número existe num só lugar, e o certificado declara
+exatamente a mesma abrangência: "95,45 %" para a probabilidade, só o $k$ para o fator fixo.
+
+O compilador recusa um método que produz uma incerteza expandida, ou que chama
+`student_t_inverse_2t`, sem declarar a abrangência; recusa também uma chamada que escreve a
+probabilidade como número em vez de `1 - coverage_probability`, e uma declaração que nenhuma
+fórmula lê.
+
+`student_t_inverse_2t(1 - coverage_probability, veff)` dá o fator de abrangência para a
+probabilidade declarada com $\nu$ graus de liberdade, e `if_zero` evita a divisão por zero
+quando não há componente Tipo A. É assim que os modelos de massa e de força calculam $k$:
 
 ```text title="Fator de abrangência num método por fórmulas"
-veff     = if_zero(u_repetibilidade, 1000000000, (u_combinada ^ 4) / ((u_repetibilidade ^ 4) / 4))
-fator_k  = if_zero(u_repetibilidade, 2, student_t_inverse_2t(0.0455, veff))
-U        = fator_k * u_combinada
+var_rep  = ((l1 - media) ^ 2 + (l2 - media) ^ 2 + (l3 - media) ^ 2) / 6
+var_c    = var_rep + (resolucao ^ 2) / 12 + (incerteza_referencia / k_referencia) ^ 2
+veff     = if_zero(var_rep, 1000000000, (var_c ^ 2) / ((var_rep ^ 2) / 2))
+fator_k  = if_zero(var_rep, 2, student_t_inverse_2t(1 - coverage_probability, veff))
+U        = fator_k * sqrt(var_c)
 ```
+
+Escreva $\nu_{\text{eff}}$ a partir das variâncias, não de $u_c^4$ e $u_i^4$: a fórmula de
+Welch–Satterthwaite é racional nas variâncias, e uma raiz seguida de uma quarta potência
+transforma um $\nu$ exatamente inteiro (8) num valor um nada abaixo (7,999…), que
+`student_t_inverse_2t` trunca para 7. O compilador avisa quando o $\nu$ de
+`student_t_inverse_2t` (ou o argumento de `floor`, `ceil` e `round`) passa por `sqrt`, `exp`,
+`log`, uma trigonométrica ou uma potência não inteira.
 
 ### Agregações
 
@@ -71,20 +94,20 @@ Além das funções do motor, o compilador do método aceita quatro agregações
 valores: `mean(x)` (média), `std(x)` (desvio padrão experimental, com $n - 1$), `min(x)` e
 `max(x)`. O argumento é uma coluna de tabela, a saída de uma fórmula com escopo de linha ou uma
 lista escrita entre colchetes (`mean([l1, l2, l3])`). `std(x, 0)` usa $n$ no denominador. O
-método calcula as agregações em ponto flutuante de dupla precisão e entrega o número ao motor.
+motor calcula as agregações como fórmulas, sobre o texto decimal digitado.
 
 ## Variáveis disponíveis
 
 Uma fórmula pode usar:
 
-| Variável                                   | De onde vem                                                                                   |
-| :----------------------------------------- | :-------------------------------------------------------------------------------------------- |
-| a chave de um campo numérico               | o valor informado ou lido do instrumento                                                      |
-| `tabela_coluna`                            | todos os valores de uma coluna numérica, para usar dentro de uma agregação                    |
-| `tabela_coluna_mean`, `_sample_stddev`, `_count`, `_min`, `_max` | a estatística da coluna, pronta                                         |
-| a chave de uma coluna (no escopo de linha) | o valor da coluna no ponto                                                                    |
-| `env_temperature`, `env_humidity`, `env_pressure` | as condições ambientais registradas na calibração (veja [Condições ambientais](../laboratorio/condicoes-ambientais.mdx)) |
-| a saída de outra fórmula                   | o resultado dela                                                                              |
+| Variável                                                         | De onde vem                                                                                                              |
+| :--------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- |
+| a chave de um campo numérico                                     | o valor informado ou lido do instrumento                                                                                 |
+| `tabela_coluna`                                                  | todos os valores de uma coluna numérica, para usar dentro de uma agregação                                               |
+| `tabela_coluna_mean`, `_sample_stddev`, `_count`, `_min`, `_max` | a estatística da coluna, pronta                                                                                          |
+| a chave de uma coluna (no escopo de linha)                       | o valor da coluna no ponto                                                                                               |
+| `env_temperature`, `env_humidity`, `env_pressure`                | as condições ambientais registradas na calibração (veja [Condições ambientais](../laboratorio/condicoes-ambientais.mdx)) |
+| a saída de outra fórmula                                         | o resultado dela                                                                                                         |
 
 `tabela_coluna` é a chave da tabela e a da coluna unidas por `_`, por exemplo
 `pontos_pesagem_indicacao_mean`. A seção **Variáveis** do editor cria outros nomes com
@@ -142,14 +165,14 @@ erro impede o envio para revisão.
 
 Os códigos mais comuns:
 
-| Código                                     | Causa                                                                         |
-| :----------------------------------------- | :---------------------------------------------------------------------------- |
-| `UNKNOWN_FORMULA_VARIABLE`                 | A fórmula usa um nome que não é campo, coluna, variável nem saída de fórmula  |
-| `FORMULA_COMPILE_FAILED`                   | Sintaxe inválida, função fora da lista ou número de argumentos errado          |
-| `NON_NUMERIC_FORMULA_VARIABLE`             | A fórmula usa um campo de texto ou de seleção                                 |
-| `DUPLICATE_METHOD_KEY`                     | A mesma chave é usada por dois campos ou por um campo e uma fórmula           |
-| `FORMULA_CYCLE`                            | Fórmulas que dependem umas das outras em círculo                              |
-| `TABLE_COLUMN_BINDING_REQUIRES_AGGREGATE`  | Coluna usada fora do escopo de linha sem agregação                            |
-| `MEASUREMENT_MODEL_COMPILE_FAILED`         | O modelo GUM não compila (veja [Critérios de aceitação e incerteza](./criterios-de-aceitacao.mdx)) |
-| `ACCEPTANCE_CRITERION_COMPILE_FAILED`      | Um critério de aceitação não compila                                          |
-| `UNCERTAINTY_PARAMS_NOT_GUM_MODELED`       | Há componentes Tipo B no formato antigo e nenhum modelo GUM                   |
+| Código                                    | Causa                                                                                              |
+| :---------------------------------------- | :------------------------------------------------------------------------------------------------- |
+| `UNKNOWN_FORMULA_VARIABLE`                | A fórmula usa um nome que não é campo, coluna, variável nem saída de fórmula                       |
+| `FORMULA_COMPILE_FAILED`                  | Sintaxe inválida, função fora da lista ou número de argumentos errado                              |
+| `NON_NUMERIC_FORMULA_VARIABLE`            | A fórmula usa um campo de texto ou de seleção                                                      |
+| `DUPLICATE_METHOD_KEY`                    | A mesma chave é usada por dois campos ou por um campo e uma fórmula                                |
+| `FORMULA_CYCLE`                           | Fórmulas que dependem umas das outras em círculo                                                   |
+| `TABLE_COLUMN_BINDING_REQUIRES_AGGREGATE` | Coluna usada fora do escopo de linha sem agregação                                                 |
+| `MEASUREMENT_MODEL_COMPILE_FAILED`        | O modelo GUM não compila (veja [Critérios de aceitação e incerteza](./criterios-de-aceitacao.mdx)) |
+| `ACCEPTANCE_CRITERION_COMPILE_FAILED`     | Um critério de aceitação não compila                                                               |
+| `UNCERTAINTY_PARAMS_NOT_GUM_MODELED`      | Há componentes Tipo B no formato antigo e nenhum modelo GUM                                        |

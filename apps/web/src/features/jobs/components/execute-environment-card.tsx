@@ -4,7 +4,7 @@ import { Trans } from '@lingui/react/macro'
 import { GaugeIcon, ThermometerIcon } from '@phosphor-icons/react'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Badge } from '@calibra-facil/ui/badge'
-import { DecimalInput } from '@/components/decimal-input'
+import { DecimalTextInput } from '@/components/decimal-text-input'
 import { Field, FieldLabel } from '@calibra-facil/ui/field'
 import { ExecuteSection } from './execute-section'
 import {
@@ -86,7 +86,7 @@ export function ExecuteEnvironmentCard({
             <Trans>Temperatura</Trans>
           </FieldLabel>
           <div className="flex">
-            <DecimalInput
+            <DecimalTextInput
               placeholder={
                 envLimits?.temperatureMin != null
                   ? limitsPlaceholder(
@@ -116,7 +116,7 @@ export function ExecuteEnvironmentCard({
             <Trans>Umidade</Trans>
           </FieldLabel>
           <div className="flex">
-            <DecimalInput
+            <DecimalTextInput
               placeholder={
                 envLimits?.humidityMin != null
                   ? limitsPlaceholder(
@@ -147,7 +147,7 @@ export function ExecuteEnvironmentCard({
             <Trans>Pressão</Trans>
           </FieldLabel>
           <div className="flex">
-            <DecimalInput
+            <DecimalTextInput
               placeholder={
                 envLimits?.pressureMin != null
                   ? limitsPlaceholder(

@@ -118,9 +118,9 @@ export interface ReferenceStandardCertificateDocument {
 }
 
 export interface EnvironmentalSnapshotData {
-  temperature: number | null
-  humidity: number | null
-  pressure: number | null
+  temperature: string | null
+  humidity: string | null
+  pressure: string | null
   recordedAt: string
   recordedBy: string
   limits: {
@@ -162,9 +162,9 @@ export type CalibrationPhaseBlock = {
 }
 
 export type EnvironmentalFormData = {
-  temperature: number | null
-  humidity: number | null
-  pressure: number | null
+  temperature: string | null
+  humidity: string | null
+  pressure: string | null
 }
 
 export type AddressData = AddressLike

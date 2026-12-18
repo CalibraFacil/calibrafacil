@@ -52,6 +52,7 @@ export type MethodDraftTableColumn = {
       certifiedValue?: string
       compositionLabel?: string
       expandedUncertainty?: string
+      expandedUncertaintySquares?: string
       maxError?: string
       drift?: string
       buoyancy?: string
@@ -187,6 +188,10 @@ export type MethodDraftRelationship = MethodQuantityRelationship
 
 export type MethodDraftMeasurementModel = MethodMeasurementModel
 
+export type MethodDraftCoverage =
+  | { kind: 'probability'; probability: string }
+  | { kind: 'factor'; factor: string }
+
 export type MethodDraftCertificateContent = {
   procedureCode?: string
   referenceStandards?: Array<string>
@@ -225,6 +230,7 @@ export interface MethodDraft {
   variables: Array<MethodDraftVariableBinding>
   formulas: Array<MethodDraftFormula>
   measurementModels: Array<MethodDraftMeasurementModel>
+  coverage?: MethodDraftCoverage
   validations: Array<MethodDraftValidation>
   uncertainty: Array<MethodDraftUncertaintyComponent>
   certificate: MethodDraftCertificateContent | null
@@ -241,6 +247,7 @@ export interface MethodRecordData {
   variableBindings?: Array<MethodDraftVariableBinding>
   formulas?: Array<MethodDraftFormula>
   measurementModels?: Array<MethodDraftMeasurementModel>
+  coverage?: MethodDraftCoverage | null
   validations?: Array<MethodDraftValidation>
   uncertaintyParams?: Array<MethodDraftUncertaintyComponent>
   certificateContent?: MethodDraftCertificateContent | null
@@ -254,6 +261,7 @@ export interface MethodDraftSavePayload {
   variableBindings: Array<MethodDraftVariableBinding>
   formulas: Array<MethodDraftFormula>
   measurementModels: Array<MethodDraftMeasurementModel>
+  coverage: MethodDraftCoverage | null
   validations: Array<MethodDraftValidation>
   uncertaintyParams: Array<MethodDraftUncertaintyComponent>
   certificateContent: MethodDraftCertificateContent | null

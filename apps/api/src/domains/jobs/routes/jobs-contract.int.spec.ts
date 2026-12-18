@@ -274,7 +274,7 @@ describe("jobs endpoints: real responses honor the contract schemas (REQ-TC-5)",
     const worksheet = {
       data: { indication: "10", reference: "9" },
       selectedStandardIds: [lab.standardId],
-      environment: { temperature: 22, humidity: 50, pressure: 1013 },
+      environment: { temperature: "22", humidity: "50", pressure: "1013" },
       calibrationLocation: { type: "lab", addressText: "Laboratório" },
       performedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
     };
@@ -353,7 +353,7 @@ describe("jobs endpoints: real responses honor the contract schemas (REQ-TC-5)",
     const worksheet = {
       data: { indication: "10", reference: "9" },
       selectedStandardIds: [lab.standardId],
-      environment: { temperature: 22, humidity: 50, pressure: 1013 },
+      environment: { temperature: "22", humidity: "50", pressure: "1013" },
       calibrationLocation: { type: "lab", addressText: "Laboratório" },
       performedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
     };

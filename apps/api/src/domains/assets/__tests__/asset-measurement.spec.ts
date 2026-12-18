@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   denormalizeMethodDataForDisplay,
   normalizeMethodDataForStorage,
-} from "@calibra-facil/shared";
+} from "@calibra-facil/shared/units";
 import {
   denormalizeAssetSpecificationsForResponse,
   normalizeAssetSpecificationsFromInput,
@@ -68,15 +68,15 @@ describe("asset measurement helpers", () => {
     });
 
     expect(normalized.specifications).toEqual({
-      capacity: 2000,
-      resolution: 1,
+      capacity: "2000",
+      resolution: "1",
       weighingRanges: [
         {
           label: "0 a 2 kg",
-          min: 0,
-          max: 2000,
+          min: "0",
+          max: "2000",
           rangeUnit: "g",
-          resolution: 1,
+          resolution: "1",
           resolutionUnit: "g",
         },
       ],
@@ -93,15 +93,15 @@ describe("asset measurement helpers", () => {
         baseMeasurementUnit: "kg",
       }),
     ).toEqual({
-      capacity: 2,
-      resolution: 0.001,
+      capacity: "2",
+      resolution: "0.001",
       weighingRanges: [
         {
           label: "0 a 2 kg",
-          min: 0,
-          max: 2,
+          min: "0",
+          max: "2",
           rangeUnit: "kg",
-          resolution: 0.001,
+          resolution: "0.001",
           resolutionUnit: "kg",
         },
       ],
@@ -135,8 +135,8 @@ describe("asset measurement helpers", () => {
     );
 
     expect(normalized.data).toEqual({
-      tolerancia_maxima: 500,
-      pontos: [{ valor_padrao: 2000, indicacao: 2001 }],
+      tolerancia_maxima: "500",
+      pontos: [{ valor_padrao: "2000", indicacao: "2001" }],
     });
     if (!normalized.data) {
       throw new Error("Expected normalized method data.");
@@ -145,8 +145,8 @@ describe("asset measurement helpers", () => {
     expect(
       denormalizeMethodDataForDisplay(normalized.data, fields, "kg"),
     ).toEqual({
-      tolerancia_maxima: 0.5,
-      pontos: [{ valor_padrao: 2, indicacao: 2.001 }],
+      tolerancia_maxima: "0.5",
+      pontos: [{ valor_padrao: "2", indicacao: "2.001" }],
     });
   });
 });

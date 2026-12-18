@@ -1,6 +1,9 @@
 import { sql } from "drizzle-orm";
 import type { MethodStatus } from "@calibra-facil/schemas/machines";
-import type { MethodMeasurementModel } from "@calibra-facil/schemas";
+import type {
+  MethodCoverage,
+  MethodMeasurementModel,
+} from "@calibra-facil/schemas";
 import type { UNCERTAINTY_DISTRIBUTIONS } from "@calibra-facil/shared";
 import {
   pgTable,
@@ -52,6 +55,7 @@ export type MassCompositionConfig = {
     certifiedValue?: string;
     compositionLabel?: string;
     expandedUncertainty?: string;
+    expandedUncertaintySquares?: string;
     maxError?: string;
     drift?: string;
     buoyancy?: string;
@@ -235,6 +239,7 @@ export const calibrationMethod = pgTable(
       .$type<MethodMeasurementModel[]>()
       .default([])
       .notNull(),
+    coverage: jsonb("coverage").$type<MethodCoverage>(),
     validations: jsonb("validations")
       .$type<MethodValidation[]>()
       .default([])

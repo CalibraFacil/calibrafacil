@@ -304,10 +304,10 @@ describe('results per point', () => {
         afterReadings: [100.01],
         beforeError: 0.2,
         afterError: 0.01,
-        beforeMargin: -0.1,
-        afterMargin: 0.09,
-        beforeUncertainty: 0.02,
-        afterUncertainty: 0.02,
+        beforeMargin: '-0.1',
+        afterMargin: '0.09',
+        beforeUncertainty: '0.02',
+        afterUncertainty: '0.02',
       },
     ]
     const table = buildPointResults({

@@ -5,26 +5,6 @@ export {
   type StandardSnapshot,
 } from "./certificate-data.js";
 export { renderEccentricityIndicatorSvgMarkup } from "./eccentricity-indicator.js";
-export { formatDecimalPtBr, fractionDigitsOf } from "./decimal-format.js";
-export {
-  compareReportDecimals,
-  decimalReportGrid,
-  formatDecimalAtPlaces,
-  formatDecimalCoverageFactor,
-  formatDecimalEffectiveDegreesOfFreedom,
-  formatDecimalExpandedUncertainty,
-  formatDecimalNominalPoint,
-  formatDecimalOnGrid,
-  formatDecimalPercent,
-  formatDecimalUpToPlaces,
-  isProbabilityText,
-  readReportDecimal,
-  roundMeasurementForReport,
-  sameDecimal,
-  type DecimalReportGrid,
-  type DecimalReportedMeasurement,
-  type ExactDecimal,
-} from "./decimal-report.js";
 export {
   RECORDED_EXECUTION_KEY,
   recordedCoverage,

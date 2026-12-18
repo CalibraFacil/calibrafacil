@@ -7,8 +7,8 @@ import { loadMathEngine } from "@calibra-facil/math-engine/client";
 import {
   compileMethodDraft,
   executeCompiledMethod,
-  roundsToWrittenFigure,
 } from "@calibra-facil/method-definition";
+import { roundsToWrittenFigure } from "@calibra-facil/shared/decimal";
 import {
   TEMPLATE_REGISTRY,
   listTemplates,
@@ -620,11 +620,11 @@ describe("the example calibration", () => {
 
   it("uses the components of the template's model, in its order", () => {
     const combined = template.productDefinition.formulas.find(
-      (formula) => formula.outputKey === "u_combinada",
+      (formula) => formula.outputKey === "var_combinada",
     );
-    const terms = [...(combined?.expression ?? "").matchAll(/(\w+) \^ 2/g)].map(
-      (match) => match[1],
-    );
+    const terms = (combined?.expression ?? "")
+      .split(" + ")
+      .map((term) => term.replace(/ \^ 2$/, "").replace(/^var_/, "u_"));
 
     expect(terms).toEqual(BUDGET.map((component) => component.key));
     expect(template.governance?.measurand).toContain("E = indicação − m_ref");

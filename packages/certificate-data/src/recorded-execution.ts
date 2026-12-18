@@ -1,6 +1,10 @@
 import { isRecord } from "@calibra-facil/shared/record";
 
-import { isProbabilityText, readReportDecimal } from "./decimal-report.js";
+import {
+  canonicalDecimalText,
+  isProbabilityText,
+  readReportValue,
+} from "@calibra-facil/shared/decimal";
 
 export const RECORDED_EXECUTION_KEY = "__compiledExecution";
 
@@ -58,7 +62,7 @@ type ModelCoverage =
 
 function modelCoverageOf(entry: unknown): ModelCoverage | null {
   if (!isRecord(entry)) return null;
-  if (readReportDecimal(entry.coverageFactor) === null) return null;
+  if (readReportValue(entry.coverageFactor) === null) return null;
   if (entry.coverageProbability === undefined) return { kind: "factor" };
   return isProbabilityText(entry.coverageProbability)
     ? { kind: "probability", probability: entry.coverageProbability }
@@ -84,7 +88,7 @@ export function recordedCoverage(
     }
   }
   const [first] = coverages;
-  if (first === undefined) return { kind: "no_model" };
+  if (first === undefined) return declaredCoverage(envelope.coverage);
   if (coverages.some((item) => item.kind === "factor")) {
     return { kind: "factor" };
   }
@@ -98,7 +102,22 @@ export function recordedCoverage(
     : { kind: "per_point" };
 }
 
+function declaredCoverage(declared: unknown): RecordedCoverage {
+  if (!isRecord(declared)) return { kind: "no_model" };
+  if (declared.kind === "probability") {
+    return isProbabilityText(declared.probability)
+      ? { kind: "probability", probability: declared.probability }
+      : { kind: "unreadable" };
+  }
+  if (declared.kind === "factor") {
+    return readReportValue(declared.factor) === null
+      ? { kind: "unreadable" }
+      : { kind: "factor" };
+  }
+  return { kind: "unreadable" };
+}
+
 function canonicalProbability(text: string): string {
-  const exact = readReportDecimal(text);
-  return exact === null ? "" : `${exact.digits}e${exact.exponent}`;
+  const exact = readReportValue(text);
+  return exact === null ? "" : canonicalDecimalText(exact);
 }

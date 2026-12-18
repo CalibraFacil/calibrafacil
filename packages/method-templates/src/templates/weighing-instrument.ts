@@ -182,26 +182,50 @@ const formulas = [
     reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
   },
   {
+    outputKey: "var_res_zero",
+    label: "Variância de arredondamento no zero",
+    expression: "(resolucao ^ 2) / 12",
+    scope: ROW_SCOPE,
+    unit: "g²",
+    reporting: { role: "auxiliary", group: "raw_calculation" },
+  },
+  {
     outputKey: "u_res_zero",
     label: "Incerteza de arredondamento no zero",
-    expression: "(resolucao / 2) / sqrt(3)",
+    expression: "sqrt(var_res_zero)",
     scope: ROW_SCOPE,
     unit: "g",
     reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
+  },
+  {
+    outputKey: "var_res_carga",
+    label: "Variância de arredondamento na carga",
+    expression: "(resolucao ^ 2) / 12",
+    scope: ROW_SCOPE,
+    unit: "g²",
+    reporting: { role: "auxiliary", group: "raw_calculation" },
   },
   {
     outputKey: "u_res_carga",
     label: "Incerteza de arredondamento na carga",
-    expression: "(resolucao / 2) / sqrt(3)",
+    expression: "sqrt(var_res_carga)",
     scope: ROW_SCOPE,
     unit: "g",
     reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
   },
   {
+    outputKey: "var_excentricidade",
+    label: "Variância de excentricidade",
+    expression:
+      "((indicacao * excentricidade_max / (2 * carga_excentricidade)) ^ 2) / 3",
+    scope: ROW_SCOPE,
+    unit: "g²",
+    reporting: { role: "auxiliary", group: "raw_calculation" },
+  },
+  {
     outputKey: "u_excentricidade",
     label: "Incerteza de excentricidade",
-    expression:
-      "indicacao * excentricidade_max / (2 * carga_excentricidade * sqrt(3))",
+    expression: "sqrt(var_excentricidade)",
     scope: ROW_SCOPE,
     unit: "g",
     reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
@@ -215,10 +239,27 @@ const formulas = [
     reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
   },
   {
+    outputKey: "var_repetibilidade",
+    label: "Variância de repetibilidade (Tipo A)",
+    expression:
+      "((rep_1 - media_repetibilidade) ^ 2 + (rep_2 - media_repetibilidade) ^ 2 + (rep_3 - media_repetibilidade) ^ 2 + (rep_4 - media_repetibilidade) ^ 2 + (rep_5 - media_repetibilidade) ^ 2) / 4",
+    scope: ROW_SCOPE,
+    unit: "g²",
+    reporting: { role: "auxiliary", group: "raw_calculation" },
+  },
+  {
+    outputKey: "var_combinada",
+    label: "Variância combinada",
+    expression:
+      "var_repetibilidade + var_res_zero + var_res_carga + var_excentricidade + u_referencia ^ 2 + u_empuxo ^ 2 + u_deriva ^ 2",
+    scope: ROW_SCOPE,
+    unit: "g²",
+    reporting: { role: "auxiliary", group: "raw_calculation" },
+  },
+  {
     outputKey: "u_combinada",
     label: "Incerteza-padrão combinada",
-    expression:
-      "sqrt(u_repetibilidade ^ 2 + u_res_zero ^ 2 + u_res_carga ^ 2 + u_excentricidade ^ 2 + u_referencia ^ 2 + u_empuxo ^ 2 + u_deriva ^ 2)",
+    expression: "sqrt(var_combinada)",
     scope: ROW_SCOPE,
     unit: "g",
     reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
@@ -227,7 +268,7 @@ const formulas = [
     outputKey: "veff",
     label: "Graus de liberdade efetivos (Welch–Satterthwaite)",
     expression:
-      "if_zero(u_repetibilidade, 1000000000, (u_combinada ^ 4) / ((u_repetibilidade ^ 4) / 4))",
+      "if_zero(var_repetibilidade, 1000000000, (var_combinada ^ 2) / ((var_repetibilidade ^ 2) / 4))",
     scope: ROW_SCOPE,
     reporting: { role: "auxiliary", group: "uncertainty_budget" },
   },
@@ -235,7 +276,7 @@ const formulas = [
     outputKey: "fator_k",
     label: "Fator de abrangência (k)",
     expression:
-      "if_zero(u_repetibilidade, 2, student_t_inverse_2t(0.0455, veff))",
+      "if_zero(var_repetibilidade, 2, student_t_inverse_2t(1 - coverage_probability, veff))",
     scope: ROW_SCOPE,
     reporting: {
       includeInCertificate: true,
@@ -314,6 +355,7 @@ const weighingProductDefinition: TemplateProductDefinition = {
   variableBindings: [],
   formulas: MethodFormulaSchema.array().parse(formulas),
   measurementModels: [],
+  coverage: { kind: "probability", probability: "0.9545" },
   validations: [],
   uncertaintyParams: [],
   certificateContent: MethodCertificateContentSchema.parse(certificateContent),
@@ -327,6 +369,7 @@ function buildDraft(args: BuildDraftArgs = {}): MethodDraft {
       assetTypeId: BALANCE_ASSET_TYPE_SLUG,
       dataFields,
       formulas,
+      coverage: { kind: "probability", probability: "0.9545" },
       validations: [],
       metadata: {
         validationStatus: "pending_revalidation",

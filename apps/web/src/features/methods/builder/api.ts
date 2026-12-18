@@ -4,7 +4,10 @@ import {
   methodDiagnosticText,
   readMethodDiagnostic,
 } from '@/features/methods/runtime/method-diagnostic-messages'
-import { measurementModelForSaving } from './measurement-model-forms'
+import {
+  measurementModelForSaving,
+  methodCoverageForSaving,
+} from './measurement-model-forms'
 
 import type {
   MethodCompileResult,
@@ -31,9 +34,7 @@ function optionalString(value: unknown) {
   return typeof value === 'string' ? value : undefined
 }
 
-function normalizeFormulaScope(
-  value: unknown,
-): MethodNormalForm['scope'] {
+function normalizeFormulaScope(value: unknown): MethodNormalForm['scope'] {
   if (!value || typeof value !== 'object' || Array.isArray(value))
     return undefined
   const record = Object.fromEntries(Object.entries(value))
@@ -106,6 +107,9 @@ function draftForServer(draft: MethodDraft): MethodDraft {
   return {
     ...draft,
     measurementModels: draft.measurementModels.map(measurementModelForSaving),
+    ...(draft.coverage
+      ? { coverage: methodCoverageForSaving(draft.coverage) }
+      : {}),
   }
 }
 

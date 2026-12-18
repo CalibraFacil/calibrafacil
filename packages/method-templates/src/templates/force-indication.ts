@@ -162,10 +162,27 @@ const formulas = [
     reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
   },
   {
+    outputKey: "var_repetibilidade",
+    label: "Variância de repetibilidade (Tipo A)",
+    expression:
+      "((leitura_1 - media) ^ 2 + (leitura_2 - media) ^ 2 + (leitura_3 - media) ^ 2) / 6",
+    scope: ROW_SCOPE,
+    unit: "N²",
+    reporting: { role: "auxiliary", group: "raw_calculation" },
+  },
+  {
+    outputKey: "var_combinada",
+    label: "Variância combinada",
+    expression:
+      "var_repetibilidade + (resolucao ^ 2) / 6 + (incerteza_referencia / k_referencia) ^ 2 + u_deriva ^ 2 + u_temperatura ^ 2",
+    scope: ROW_SCOPE,
+    unit: "N²",
+    reporting: { role: "auxiliary", group: "raw_calculation" },
+  },
+  {
     outputKey: "u_combinada",
     label: "Incerteza-padrão combinada",
-    expression:
-      "sqrt(u_repetibilidade ^ 2 + u_resolucao ^ 2 + u_referencia ^ 2 + u_deriva ^ 2 + u_temperatura ^ 2)",
+    expression: "sqrt(var_combinada)",
     scope: ROW_SCOPE,
     unit: "N",
     reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
@@ -174,7 +191,7 @@ const formulas = [
     outputKey: "veff",
     label: "Graus de liberdade efetivos (Welch–Satterthwaite)",
     expression:
-      "if_zero(u_repetibilidade, 1000000000, (u_combinada ^ 4) / ((u_repetibilidade ^ 4) / 2))",
+      "if_zero(var_repetibilidade, 1000000000, (var_combinada ^ 2) / ((var_repetibilidade ^ 2) / 2))",
     scope: ROW_SCOPE,
     reporting: { role: "auxiliary", group: "uncertainty_budget" },
   },
@@ -182,7 +199,7 @@ const formulas = [
     outputKey: "fator_k",
     label: "Fator de abrangência (k)",
     expression:
-      "if_zero(u_repetibilidade, 2, student_t_inverse_2t(0.0455, veff))",
+      "if_zero(var_repetibilidade, 2, student_t_inverse_2t(1 - coverage_probability, veff))",
     scope: ROW_SCOPE,
     reporting: {
       includeInCertificate: true,
@@ -265,6 +282,7 @@ const forceProductDefinition: TemplateProductDefinition = {
   variableBindings: [],
   formulas: MethodFormulaSchema.array().parse(formulas),
   measurementModels: [],
+  coverage: { kind: "probability", probability: "0.9545" },
   validations: [],
   uncertaintyParams: [],
   certificateContent: MethodCertificateContentSchema.parse(certificateContent),
@@ -278,6 +296,7 @@ function buildDraft(args: BuildDraftArgs = {}): MethodDraft {
       assetTypeId: FORCE_ASSET_TYPE_SLUG,
       dataFields,
       formulas,
+      coverage: { kind: "probability", probability: "0.9545" },
       validations: [],
       metadata: {
         validationStatus: "pending_revalidation",

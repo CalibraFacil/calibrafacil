@@ -160,7 +160,7 @@ const formulas = [
   {
     outputKey: "u_expandida",
     label: "Incerteza expandida (U)",
-    expression: "2 * u_combinada",
+    expression: "coverage_factor * u_combinada",
     scope: ROW_SCOPE,
     unit: "V",
     reporting: {
@@ -227,6 +227,7 @@ const electricalProductDefinition: TemplateProductDefinition = {
   variableBindings: [],
   formulas: MethodFormulaSchema.array().parse(formulas),
   measurementModels: [],
+  coverage: { kind: "factor", factor: "2" },
   validations: [],
   uncertaintyParams: [],
   certificateContent: MethodCertificateContentSchema.parse(certificateContent),
@@ -240,6 +241,7 @@ function buildDraft(args: BuildDraftArgs = {}): MethodDraft {
       assetTypeId: DMM_ASSET_TYPE_SLUG,
       dataFields,
       formulas,
+      coverage: { kind: "factor", factor: "2" },
       validations: [],
       metadata: {
         validationStatus: "pending_revalidation",

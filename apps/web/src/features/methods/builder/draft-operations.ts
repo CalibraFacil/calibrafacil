@@ -1,4 +1,4 @@
-import { formatDecimalInput } from '@calibra-facil/shared/number-input'
+import { formatDecimalInput } from '@calibra-facil/shared/decimal'
 import { DEFAULT_COVERAGE_PROBABILITY } from './measurement-model-forms'
 import { t } from '@lingui/core/macro'
 import type {

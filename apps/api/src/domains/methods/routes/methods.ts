@@ -278,6 +278,7 @@ function methodRecordToDraft(method: {
   variableBindings?: unknown;
   formulas: unknown;
   measurementModels?: unknown;
+  coverage?: unknown;
   validations: unknown;
 }): MethodDraft {
   return coerceMethodDraft({
@@ -291,6 +292,7 @@ function methodRecordToDraft(method: {
     variableBindings: method.variableBindings,
     formulas: method.formulas,
     measurementModels: method.measurementModels,
+    coverage: method.coverage ?? undefined,
     validations: method.validations,
   });
 }
@@ -491,6 +493,7 @@ mount(
           variableBindings: calibrationMethod.variableBindings,
           formulas: calibrationMethod.formulas,
           measurementModels: calibrationMethod.measurementModels,
+          coverage: calibrationMethod.coverage,
           validations: calibrationMethod.validations,
           certificateContent: calibrationMethod.certificateContent,
           methodFingerprint: calibrationMethod.methodFingerprint,
@@ -647,6 +650,7 @@ mount(methodsRouter, PREFIX, methodEndpoints.listMethodTemplates, async (c) => {
           dataFields: [...def.dataFields],
           formulas: [...def.formulas],
           measurementModels: [...def.measurementModels],
+          coverage: def.coverage,
           validations: [...def.validations],
           uncertaintyParams: [...def.uncertaintyParams],
           certificateContent: def.certificateContent,
@@ -715,6 +719,7 @@ mount(methodsRouter, PREFIX, methodEndpoints.get, async (c, { params }) => {
         variableBindings: calibrationMethod.variableBindings,
         formulas: calibrationMethod.formulas,
         measurementModels: calibrationMethod.measurementModels,
+        coverage: calibrationMethod.coverage,
         validations: calibrationMethod.validations,
         uncertaintyParams: calibrationMethod.uncertaintyParams,
         certificateContent: calibrationMethod.certificateContent,
@@ -802,6 +807,7 @@ mount(
             variableBindings: input.variableBindings,
             formulas: input.formulas,
             measurementModels: input.measurementModels,
+            coverage: input.coverage ?? null,
             validations: input.validations,
             uncertaintyParams: input.uncertaintyParams,
             certificateContent: input.certificateContent ?? null,
@@ -908,6 +914,7 @@ mount(
             variableBindings: def.variableBindings,
             formulas: def.formulas,
             measurementModels: def.measurementModels,
+            coverage: def.coverage,
             validations: def.validations,
             uncertaintyParams: def.uncertaintyParams,
             certificateContent: def.certificateContent,
@@ -1034,6 +1041,10 @@ mount(
             old: existing.measurementModels,
             new: input.measurementModels,
           };
+        }
+        if (input.coverage !== undefined) {
+          updateData.coverage = input.coverage;
+          changes.coverage = { old: existing.coverage, new: input.coverage };
         }
         if (input.validations !== undefined) {
           updateData.validations = input.validations;
@@ -1798,6 +1809,7 @@ mount(
             variableBindings: existing.variableBindings ?? [],
             formulas: existing.formulas,
             measurementModels: existing.measurementModels ?? [],
+            coverage: existing.coverage,
             validations: normalizeMethodValidationsInput(existing.validations),
             uncertaintyParams: existing.uncertaintyParams,
             certificateContent: existing.certificateContent,

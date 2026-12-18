@@ -1,7 +1,9 @@
+import { canonicalTextOf } from "@calibra-facil/shared/decimal";
 import { readDecimal } from "./decimal";
 import { MethodDraftSchema } from "./schemas";
 import { assertSafeUnknown, normalizeSafeMetadata } from "./safety";
 import type {
+  MethodCoverage,
   MethodAcceptanceCriterion,
   MethodDraft,
   MethodFormula,
@@ -31,6 +33,7 @@ function normalizeMethodDraft(draft: MethodDraft): MethodDraft {
     ...(draft.discipline ? { discipline: draft.discipline.trim() } : {}),
     inputs: draft.inputs.map(normalizeMethodInput),
     formulas: draft.formulas.map(normalizeFormula),
+    ...(draft.coverage ? { coverage: normalizeCoverage(draft.coverage) } : {}),
     measurementModels: draft.measurementModels.map(normalizeMeasurementModel),
     acceptanceCriteria: draft.acceptanceCriteria.map(
       normalizeAcceptanceCriterion,
@@ -38,6 +41,19 @@ function normalizeMethodDraft(draft: MethodDraft): MethodDraft {
     previewScenarios: draft.previewScenarios.map(normalizePreviewScenario),
     metadata: normalizeSafeMetadata(draft.metadata) ?? {},
   };
+}
+
+function normalizeCoverage(coverage: MethodCoverage): MethodCoverage {
+  return coverage.kind === "probability"
+    ? {
+        kind: "probability",
+        probability:
+          canonicalTextOf(coverage.probability) ?? coverage.probability,
+      }
+    : {
+        kind: "factor",
+        factor: canonicalTextOf(coverage.factor) ?? coverage.factor,
+      };
 }
 
 function normalizeMethodInput(input: MethodInput): MethodInput {

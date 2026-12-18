@@ -18,9 +18,9 @@ export type ExecutionFormValues = {
   formData: Record<string, unknown>
   selectedStandardIds: number[]
   environment: {
-    temperature: number | null
-    humidity: number | null
-    pressure: number | null
+    temperature: string | null
+    humidity: string | null
+    pressure: string | null
   }
   calibrationLocation: CalibrationLocationSnapshot
   calibrationPhases: CalibrationPhaseSnapshot
@@ -46,9 +46,9 @@ const executionFormValuesSchema = z.object({
   formData: z.record(z.string(), z.unknown()),
   selectedStandardIds: z.array(z.number()),
   environment: z.object({
-    temperature: z.number().nullable(),
-    humidity: z.number().nullable(),
-    pressure: z.number().nullable(),
+    temperature: z.string().nullable(),
+    humidity: z.string().nullable(),
+    pressure: z.string().nullable(),
   }),
   calibrationLocation: z.object({
     type: z.enum(CALIBRATION_LOCATION_TYPES),

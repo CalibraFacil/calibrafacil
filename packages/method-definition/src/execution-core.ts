@@ -90,6 +90,7 @@ export type CompiledExecutionEnvelope = Pick<
   CompiledMethodExecutionResult,
   | "methodFingerprint"
   | "engine"
+  | "coverage"
   | "calls"
   | "inputFingerprint"
   | "resultFingerprint"
@@ -105,6 +106,7 @@ export function buildOfficialExecutionResults(
   const envelope: CompiledExecutionEnvelope = {
     methodFingerprint: execution.methodFingerprint,
     engine: execution.engine,
+    ...(execution.coverage ? { coverage: execution.coverage } : {}),
     calls: execution.calls,
     inputFingerprint: execution.inputFingerprint,
     resultFingerprint: execution.resultFingerprint,

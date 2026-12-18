@@ -8,19 +8,10 @@ import {
   postalAddressFromRecord,
   postalAddressText,
   printsAsBrazil,
-  decimalReportGrid,
-  formatDecimalCoverageFactor,
-  formatDecimalEffectiveDegreesOfFreedom,
-  formatDecimalNominalPoint,
-  formatDecimalOnGrid,
-  formatDecimalAtPlaces,
-  readReportDecimal,
   recordedExecutionEngine,
   recordedResultFingerprint,
   renderEccentricityIndicatorSvgMarkup,
-  roundMeasurementForReport,
   certificateImageContextFromJob,
-  type DecimalReportGrid,
   type CertificateAccreditationRules,
   type CertificateContentRules,
   type CertificateJobData,
@@ -28,6 +19,19 @@ import {
   type CertificateTypography,
   type MethodFormula,
 } from "@calibra-facil/certificate-data";
+import { convertDecimal } from "@calibra-facil/shared/units";
+import {
+  formatGroupedUpToDecimalPlaces,
+  formatAtDecimalPlaces,
+  formatCoverageFactor,
+  formatEffectiveDegreesOfFreedom,
+  formatNominalPoint,
+  formatOnReportGrid,
+  readReportValue,
+  reportGrid,
+  roundMeasurementForReport,
+  type ReportGrid,
+} from "@calibra-facil/shared/decimal";
 import {
   accreditationBodyRules,
   accreditationNumberText,
@@ -49,7 +53,6 @@ import {
   formatCalendarDate,
   formatInstant,
   formatList,
-  formatNumber,
   withFormatLocale,
 } from "@calibra-facil/shared/format";
 import {
@@ -62,7 +65,6 @@ import {
   type CertificateResultTable,
   type CertificateStandard,
 } from "@calibra-facil/documents";
-import { convertUnitValue } from "@calibra-facil/shared/units";
 import { certificateVerificationUrl } from "@calibra-facil/shared/public-urls";
 import { formatCnpj } from "@calibra-facil/shared/cnpj";
 import type { PaperSize } from "@calibra-facil/shared/paper-size";
@@ -72,13 +74,9 @@ import {
   COVERAGE_UNRECORDED,
 } from "./coverage-statement";
 
-export type CoverageUnrecordedGap = { gap: typeof COVERAGE_UNRECORDED };
-
-export type LayoutGap = CertificateLayoutGap | CoverageUnrecordedGap;
-
 export type LayoutDataResult =
   | { ok: true; data: CalibrationCertificateData }
-  | { ok: false; reasons: LayoutGap[] };
+  | { ok: false; reasons: CertificateLayoutGap[] };
 
 type Phase = "before" | "after";
 
@@ -93,15 +91,6 @@ function resultsTableTitle(
 
 function numbered(template: string, index: number): string {
   return fillMessage(template, { n: index + 1 });
-}
-
-function toNumber(value: unknown): number | null {
-  if (typeof value === "number") return Number.isFinite(value) ? value : null;
-  if (typeof value !== "string") return null;
-  const trimmed = value.trim();
-  if (!trimmed) return null;
-  const parsed = Number(trimmed);
-  return Number.isFinite(parsed) ? parsed : null;
 }
 
 function valuesAt(results: Record<string, unknown>, key: string): unknown[] {
@@ -250,7 +239,7 @@ function assetResolutionIn(
   const written = specifications.resolution;
   if (
     (typeof written !== "number" && typeof written !== "string") ||
-    readReportDecimal(written) === null
+    readReportValue(written) === null
   ) {
     return null;
   }
@@ -259,17 +248,14 @@ function assetResolutionIn(
       ? specifications.resolutionUnit
       : job.assetSnapshot?.baseMeasurementUnit;
   if (!unit || !resolutionUnit || resolutionUnit === unit) return written;
-  const resolution = toNumber(written);
-  return resolution === null
-    ? null
-    : convertUnitValue(resolution, resolutionUnit, unit);
+  return convertDecimal(written, resolutionUnit, unit, "delta");
 }
 
 function resolvePointLabels(
   job: CertificateJobData,
   tableKey: string,
   unit: string | null,
-  grids: ReadonlyArray<DecimalReportGrid | null>,
+  grids: ReadonlyArray<ReportGrid | null>,
   m: CertificateMessages,
 ): string[] {
   const table = job.data?.[tableKey];
@@ -291,10 +277,10 @@ function resolvePointLabels(
         ? readAny(row, resolutionColumn.key)
         : undefined;
       const resolution =
-        readReportDecimal(rowResolution) !== null
+        readReportValue(rowResolution) !== null
           ? rowResolution
           : assetResolution;
-      const formatted = formatDecimalNominalPoint(written, {
+      const formatted = formatNominalPoint(written, {
         resolution,
         grid,
       });
@@ -353,7 +339,7 @@ function buildResultTable(
 
   const unit = anchor.unit ?? null;
   const grids = Array.from({ length: rowCount }, (_, index) =>
-    decimalReportGrid(uncertaintyValues[index]),
+    reportGrid(uncertaintyValues[index]),
   );
   const points = resolvePointLabels(job, tableKey, unit, grids, m);
 
@@ -361,7 +347,7 @@ function buildResultTable(
   for (let index = 0; index < rowCount; index += 1) {
     const grid = grids[index] ?? null;
     const rounded = roundMeasurementForReport(
-      readReportDecimal(errorValues[index]) !== null
+      readReportValue(errorValues[index]) !== null
         ? errorValues[index]
         : indicationValues[index],
       uncertaintyValues[index],
@@ -369,12 +355,12 @@ function buildResultTable(
 
     rows.push({
       point: points[index] ?? numbered(m.pointFallback, index),
-      referenceValue: formatDecimalOnGrid(referenceValues[index], grid),
-      indication: formatDecimalOnGrid(indicationValues[index], grid),
-      error: formatDecimalOnGrid(errorValues[index], grid),
+      referenceValue: formatOnReportGrid(referenceValues[index], grid),
+      indication: formatOnReportGrid(indicationValues[index], grid),
+      error: formatOnReportGrid(errorValues[index], grid),
       expandedUncertainty: rounded?.uncertainty ?? null,
-      coverageFactor: formatDecimalCoverageFactor(coverageValues[index]),
-      effectiveDegreesOfFreedom: formatDecimalEffectiveDegreesOfFreedom(
+      coverageFactor: formatCoverageFactor(coverageValues[index]),
+      effectiveDegreesOfFreedom: formatEffectiveDegreesOfFreedom(
         dofValues[index],
       ),
       ...(outsideRows.has(outsideRowKey(tableKey, index))
@@ -656,7 +642,7 @@ function buildLayoutDataIn(
   language: CertificateLanguage,
 ): LayoutDataResult {
   const m = certificateMessages(language);
-  const reasons: LayoutGap[] = [];
+  const reasons: CertificateLayoutGap[] = [];
   const formulas = job.methodSnapshot?.formulas ?? [];
 
   const tableKey = resolveResultsTableKey(formulas);
@@ -1103,9 +1089,8 @@ function asTrimmedString(value: unknown): string | null {
 }
 
 function formatEnvironment(value: unknown, unit: string): string | null {
-  const parsed = toNumber(value);
-  if (parsed === null) return null;
-  return `${formatNumber(parsed, { maxDecimals: 1 })} ${unit}`;
+  const text = formatGroupedUpToDecimalPlaces(value, 1);
+  return text === null ? null : `${text} ${unit}`;
 }
 
 function buildPlaceAndDate(
@@ -1233,9 +1218,9 @@ function readString(record: object, key: string): string | null {
 }
 
 function formatBlockValue(value: unknown): string | null {
-  const exact = readReportDecimal(value);
+  const exact = readReportValue(value);
   if (exact === null) return null;
-  return formatDecimalAtPlaces(
+  return formatAtDecimalPlaces(
     value,
     Math.min(4, Math.max(0, -exact.exponent)),
   );

@@ -9,7 +9,14 @@ import {
   type MethodPreviewScenario,
 } from '@calibra-facil/method-definition'
 import { listTemplates, massBalance } from '@calibra-facil/method-templates'
-import { normalizeMethodDataForStorage } from '@calibra-facil/shared/units'
+import {
+  canonicalUnitFor,
+  denormalizeMethodDataForDisplay,
+  normalizeMethodDataForStorage,
+  unitKind,
+  unitsForKind,
+  type QuantityKind,
+} from '@calibra-facil/shared/units'
 
 import {
   buildExecutionMutationPayload,
@@ -17,7 +24,6 @@ import {
   normalizeExecutionFormData,
   type JobData,
 } from '@/features/jobs/execution'
-import { methodDataForStorage } from '@/lib/decimal-units'
 
 import { loadMethodEvaluator } from './method-evaluator'
 import type { MethodInputField } from './types'
@@ -66,7 +72,7 @@ function massBalanceInputs(): Record<string, unknown> {
       composicao: `peso ${nominal} g`,
       divisao: '0.001',
       erro_maximo_pesos: '0.0003',
-      incerteza_pesos: '0.0002',
+      incerteza_pesos_quadrados: '0.00000004',
       efeito_empuxo: '0.00001',
       deriva_pesos: '0.00005',
       antes_leitura_1: `${nominal}.00${index % 3}`,
@@ -118,6 +124,25 @@ const CASES: Case[] = [
   },
 ]
 
+function baseUnitFor(dataFields: MethodInputField[]): string | null {
+  const counts = new Map<QuantityKind, number>()
+  for (const field of dataFields) {
+    const units = [
+      field.unit,
+      ...(field.columns ?? []).map((column) => column.unit),
+    ]
+    for (const unit of units) {
+      const kind = unitKind(unit)
+      if (kind) counts.set(kind, (counts.get(kind) ?? 0) + 1)
+    }
+  }
+  const [kind] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0] ?? []
+  if (!kind) return null
+  return (
+    unitsForKind(kind).find((unit) => unit !== canonicalUnitFor(kind)) ?? null
+  )
+}
+
 function jobFor(
   compiledMethod: unknown,
   dataFields: MethodInputField[],
@@ -147,6 +172,76 @@ function jobFor(
   }
 }
 
+function runParity(
+  testCase: Case,
+  compiledMethod: Parameters<typeof runOfficialExecution>[0],
+  scenario: MethodPreviewScenario,
+  baseUnit: string | null,
+) {
+  const job = jobFor(compiledMethod, testCase.dataFields)
+  const manualFields = testCase.dataFields.filter(
+    (field) => field.source !== 'asset_spec',
+  )
+  const phases: CalibrationPhaseSnapshot = scenario.calibrationPhases ?? {
+    blocks: {},
+  }
+  const typed =
+    denormalizeMethodDataForDisplay(
+      scenario.inputs,
+      testCase.dataFields,
+      baseUnit,
+    ) ?? {}
+  const parsed = normalizeExecutionFormData({
+    data: typed,
+    manualFields,
+    displayManualFields: manualFields,
+    displayAssetSpecifications: null,
+  })
+  const browser = evaluator.execute(
+    compiledMethod,
+    buildExecutionSources({
+      job,
+      normalizedFormData:
+        normalizeMethodDataForStorage(parsed, testCase.dataFields, baseUnit)
+          .data ?? {},
+      standardsData: [],
+      selectedStandardIds: [],
+      environment: { temperature: null, humidity: null, pressure: null },
+      calibrationPhases: phases,
+    }),
+  )
+
+  const payload = buildExecutionMutationPayload({
+    selectedStandardIds: [],
+    normalizedData: parsed,
+    formulaResults: {},
+    environment: undefined,
+    calibrationLocation: { type: 'lab', addressText: '', notes: null },
+    calibrationPhases: undefined,
+  })
+  const server = runOfficialExecution(compiledMethod, {
+    data:
+      normalizeMethodDataForStorage(payload.data, testCase.dataFields, baseUnit)
+        .data ?? {},
+    dataFields: testCase.dataFields,
+    assetSpecifications: null,
+    environmental: undefined,
+    standards: null,
+    calibrationPhases: phases,
+    engine,
+  }).execution
+
+  expect(browser.calls).toEqual(server.calls)
+  expect(browser.inputFingerprint).toBe(server.inputFingerprint)
+  expect(browser.resultFingerprint).toBe(server.resultFingerprint)
+  expect(browser.outputs).toEqual(server.outputs)
+  expect(browser.calls.length).toBeGreaterThan(0)
+  expect(
+    browser.formulaResults.length + browser.measurementModelResults.length,
+  ).toBeGreaterThan(0)
+  expect(browser.ok).toBe(true)
+}
+
 describe('the browser preview and the official execution are one computation', () => {
   for (const testCase of CASES) {
     const compiled = compileMethodDraft(testCase.draft, { engine })
@@ -156,69 +251,17 @@ describe('the browser preview and the official execution are one computation', (
     })
     if (!compiled.ok) continue
 
+    const baseUnit = baseUnitFor(testCase.dataFields)
+    it(`${testCase.label} has a base unit other than its canonical one to test`, () => {
+      expect(baseUnit).not.toBeNull()
+    })
+
     for (const scenario of testCase.scenarios) {
       it(`${testCase.label} / ${scenario.key}: same plan, same inputs, same fingerprints`, () => {
-        const job = jobFor(compiled.method, testCase.dataFields)
-        const manualFields = testCase.dataFields.filter(
-          (field) => field.source !== 'asset_spec',
-        )
-        const phases: CalibrationPhaseSnapshot = scenario.calibrationPhases ?? {
-          blocks: {},
-        }
-        const parsed = normalizeExecutionFormData({
-          data: scenario.inputs,
-          manualFields,
-          displayManualFields: manualFields,
-          displayAssetSpecifications: null,
-        })
-        const browser = evaluator.execute(
-          compiled.method,
-          buildExecutionSources({
-            job,
-            normalizedFormData: methodDataForStorage(
-              parsed,
-              testCase.dataFields,
-              null,
-            ),
-            standardsData: [],
-            selectedStandardIds: [],
-            environment: { temperature: null, humidity: null, pressure: null },
-            calibrationPhases: phases,
-          }),
-        )
-
-        const payload = buildExecutionMutationPayload({
-          selectedStandardIds: [],
-          normalizedData: parsed,
-          formulaResults: {},
-          environment: undefined,
-          calibrationLocation: { type: 'lab', addressText: '', notes: null },
-          calibrationPhases: undefined,
-        })
-        const server = runOfficialExecution(compiled.method, {
-          data:
-            normalizeMethodDataForStorage(
-              payload.data,
-              testCase.dataFields,
-              null,
-            ).data ?? {},
-          dataFields: testCase.dataFields,
-          assetSpecifications: null,
-          environmental: undefined,
-          standards: null,
-          calibrationPhases: phases,
-          engine,
-        }).execution
-
-        expect(browser.calls).toEqual(server.calls)
-        expect(browser.inputFingerprint).toBe(server.inputFingerprint)
-        expect(browser.resultFingerprint).toBe(server.resultFingerprint)
-        expect(browser.outputs).toEqual(server.outputs)
-        expect(browser.calls.length).toBeGreaterThan(0)
-        expect(
-          browser.formulaResults.length + browser.measurementModelResults.length,
-        ).toBeGreaterThan(0)
-        expect(browser.ok).toBe(true)
+        runParity(testCase, compiled.method, scenario, null)
+      })
+      it(`${testCase.label} / ${scenario.key} typed in ${baseUnit}: the same exact conversion on both sides`, () => {
+        runParity(testCase, compiled.method, scenario, baseUnit)
       })
     }
   }

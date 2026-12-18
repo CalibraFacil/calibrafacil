@@ -4,7 +4,17 @@ import {
   isMassUnit,
   normalizeMassUnit,
   type MassUnit,
-} from '@calibra-facil/shared'
+} from '@calibra-facil/shared/mass-units'
+import {
+  DECIMAL_ZERO,
+  absoluteDecimal,
+  addDecimals,
+  canonicalDecimalText,
+  exactDecimal,
+  multiplyDecimals,
+  toExactDecimal,
+  type ExactDecimal,
+} from '@calibra-facil/shared/decimal'
 import { toRecord } from '@calibra-facil/shared/record'
 
 export { convertMassValue, isMassUnit, normalizeMassUnit, type MassUnit }
@@ -13,6 +23,7 @@ export interface MassCompositionTargetColumns {
   certifiedValue?: string
   compositionLabel?: string
   expandedUncertainty?: string
+  expandedUncertaintySquares?: string
   maxError?: string
   drift?: string
   buoyancy?: string
@@ -35,13 +46,13 @@ export interface MassCompositionItem {
   nominal: string
   authentication?: string | null
   quantity: number
-  value: number
-  uncertainty: number
+  value: string
+  uncertainty: string
   unit: string
   coverageFactor: number
-  maxError?: number | null
-  drift?: number | null
-  buoyancy?: number | null
+  maxError?: string | null
+  drift?: string | null
+  buoyancy?: string | null
   compositionProfile?: boolean
   profileKey?: string | null
   profileClass?: string | null
@@ -54,11 +65,12 @@ export interface MassCompositionValue {
   label: string
   items: MassCompositionItem[]
   totals: {
-    certifiedValue: number
-    expandedUncertainty: number | null
-    maxError: number | null
-    drift: number | null
-    buoyancy: number | null
+    certifiedValue: string
+    expandedUncertainty: string | null
+    expandedUncertaintySquares: string | null
+    maxError: string | null
+    drift: string | null
+    buoyancy: string | null
   }
   warnings: string[]
 }
@@ -94,15 +106,24 @@ export function formatMassCompositionLabel(
     .join(' + ')
 }
 
+function exactInTarget(
+  value: unknown,
+  unit: string,
+  targetUnit: MassUnit,
+): ExactDecimal | null {
+  const converted = convertMassValue(value, unit, targetUnit)
+  return converted === null ? null : toExactDecimal(converted)
+}
+
 export function buildMassCompositionValue(
   items: MassCompositionItem[],
   targetUnit: MassUnit = 'g',
   config: Pick<MassCompositionConfig, 'quantityMode' | 'uncertaintyMode'> = {},
 ): MassCompositionValue {
   const warnings: string[] = []
-  let certifiedValue = 0
-  let uncertaintySquares = 0
-  let uncertaintySum = 0
+  let certifiedValue: ExactDecimal = DECIMAL_ZERO
+  let uncertaintySquares: ExactDecimal = DECIMAL_ZERO
+  let uncertaintySum: ExactDecimal = DECIMAL_ZERO
   let hasConversionWarning = false
   const quantityMode = config.quantityMode ?? 'linear_per_item_then_rss'
   const uncertaintyMode = config.uncertaintyMode ?? 'expanded_rss'
@@ -110,8 +131,8 @@ export function buildMassCompositionValue(
   const unsupportedUnits = new Set<string>()
 
   for (const item of items) {
-    const convertedValue = convertMassValue(item.value, item.unit, targetUnit)
-    const convertedUncertainty = convertMassValue(
+    const convertedValue = exactInTarget(item.value, item.unit, targetUnit)
+    const convertedUncertainty = exactInTarget(
       item.uncertainty,
       item.unit,
       targetUnit,
@@ -123,10 +144,20 @@ export function buildMassCompositionValue(
       continue
     }
 
-    certifiedValue += item.quantity * convertedValue
-    const itemExpandedUncertainty = item.quantity * convertedUncertainty
-    uncertaintySquares += itemExpandedUncertainty ** 2
-    uncertaintySum += itemExpandedUncertainty
+    const count = exactDecimal(false, BigInt(item.quantity), 0)
+    certifiedValue = addDecimals(
+      certifiedValue,
+      multiplyDecimals(count, convertedValue),
+    )
+    const itemExpandedUncertainty = multiplyDecimals(
+      count,
+      convertedUncertainty,
+    )
+    uncertaintySquares = addDecimals(
+      uncertaintySquares,
+      multiplyDecimals(itemExpandedUncertainty, itemExpandedUncertainty),
+    )
+    uncertaintySum = addDecimals(uncertaintySum, itemExpandedUncertainty)
 
     if (
       quantityMode === 'profile_linear' &&
@@ -153,42 +184,52 @@ export function buildMassCompositionValue(
   const totalOptional = (
     key: 'maxError' | 'drift' | 'buoyancy',
     label: string,
-  ): number | null => {
+  ): string | null => {
     if (items.length === 0) return null
 
-    let total = 0
+    let total: ExactDecimal = DECIMAL_ZERO
     for (const item of items) {
       const raw = item[key]
-      if (raw == null || raw === undefined) {
+      if (raw == null) {
         const nominal = item.nominal
         const standardName = item.standardName
         warnings.push(t`${label} indisponível para ${nominal} ${standardName}.`)
         return null
       }
 
-      const converted = convertMassValue(raw, item.unit, targetUnit)
+      const converted = exactInTarget(raw, item.unit, targetUnit)
       if (converted == null) {
         unsupportedUnits.add(item.unit)
         return null
       }
 
-      total += item.quantity * Math.abs(converted)
+      total = addDecimals(
+        total,
+        multiplyDecimals(
+          exactDecimal(false, BigInt(item.quantity), 0),
+          absoluteDecimal(converted),
+        ),
+      )
     }
-    return total
+    return canonicalDecimalText(total)
   }
 
+  const arithmetic = uncertaintyMode === 'expanded_arithmetic'
   return {
     kind: 'mass_standard_composition',
     targetUnit,
     label: formatMassCompositionLabel(items),
     items,
     totals: {
-      certifiedValue,
-      expandedUncertainty: hasConversionWarning
-        ? null
-        : uncertaintyMode === 'expanded_arithmetic'
-          ? uncertaintySum
-          : Math.sqrt(uncertaintySquares),
+      certifiedValue: canonicalDecimalText(certifiedValue),
+      expandedUncertainty:
+        hasConversionWarning || !arithmetic
+          ? null
+          : canonicalDecimalText(uncertaintySum),
+      expandedUncertaintySquares:
+        hasConversionWarning || arithmetic
+          ? null
+          : canonicalDecimalText(uncertaintySquares),
       maxError: totalOptional('maxError', t`Erro máximo`),
       drift: totalOptional('drift', t`Deriva`),
       buoyancy: totalOptional('buoyancy', t`Empuxo`),
