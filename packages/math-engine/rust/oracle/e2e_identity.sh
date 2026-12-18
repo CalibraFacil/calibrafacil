@@ -7,8 +7,10 @@
 #
 # Runtimes: Node (e2e_run-wasi.mjs), Bun (the same script), Deno
 # (~/.cache/calibra-rust/deno/deno, the same script under its Node
-# compatibility). A runtime that is missing or cannot run WASI is reported and
-# skipped; the native answers are the reference.
+# compatibility; $DENO overrides the path). A runtime that is missing or cannot
+# run WASI is reported and skipped; the native answers are the reference. The
+# exit status is 1 when a runtime answers differently or fails, and, with
+# REQUIRE_ALL_RUNTIMES=1 (as in CI), when one is missing.
 set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 native="$1"
@@ -24,7 +26,8 @@ echo "requests: $(wc -l < "$all")"
 start=$(date +%s%N)
 "$native" < "$all" > "$out/native.jsonl"
 echo "native: $(sha256sum < "$out/native.jsonl" | cut -c1-16) $(wc -l < "$out/native.jsonl") lines, $(( ($(date +%s%N) - start) / 1000000 )) ms"
-deno="$HOME/.cache/calibra-rust/deno/deno"
+deno="${DENO:-$HOME/.cache/calibra-rust/deno/deno}"
+failed=0
 for runtime in node bun deno; do
   case "$runtime" in
     node) command=(node "$here/e2e_run-wasi.mjs" "$module") ;;
@@ -33,6 +36,7 @@ for runtime in node bun deno; do
   esac
   if ! command -v "${command[0]}" > /dev/null 2>&1; then
     echo "$runtime: not available"
+    [ "${REQUIRE_ALL_RUNTIMES:-0}" = 1 ] && failed=1
     continue
   fi
   start=$(date +%s%N)
@@ -43,8 +47,11 @@ for runtime in node bun deno; do
     else
       echo "$runtime: DIFFERENT ($(wc -l < "$out/$runtime.jsonl") lines); first difference:"
       cmp "$out/native.jsonl" "$out/$runtime.jsonl" | head -1
+      failed=1
     fi
   else
     echo "$runtime: failed: $(head -c 300 "$out/$runtime.err")"
+    failed=1
   fi
 done
+exit "$failed"

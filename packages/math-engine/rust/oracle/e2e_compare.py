@@ -26,7 +26,8 @@ compared with the expected line as follows:
 - anything else is a mismatch.
 
 The output is one line per file with the counts, then every mismatch grouped by
-a signature (what differs and where), with up to three examples each.
+a signature (what differs and where), with up to three examples each. The exit
+status is 1 when any case differs or the two files have different lengths.
 """
 
 import json
@@ -224,6 +225,7 @@ def main():
                     "file": expected_path,
                     "cases": total,
                     "matched": matched,
+                    "secondOrderWithheld": [case_id for case_id, _, _ in refusals],
                     "groups": [
                         {"signature": list(map(str, signature)), "cases": [[index + 1, case_id, found] for index, case_id, found in cases]}
                         for signature, cases in groups.items()
@@ -233,6 +235,10 @@ def main():
                 indent=1,
                 default=str,
             )
+    # A difference fails the run, so that e2e_run.sh (and the CI job that
+    # calls it) stops on it instead of printing it and passing.
+    if matched != total or len(expected) != len(responses):
+        sys.exit(1)
 
 
 if __name__ == "__main__":
