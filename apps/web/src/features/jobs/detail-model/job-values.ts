@@ -1,4 +1,7 @@
-import { parseNumericValue } from '@calibra-facil/shared/units'
+import {
+  readReportValue,
+  type ExactDecimal,
+} from '@calibra-facil/shared/decimal'
 
 export function jobCloudCommandTarget(job: unknown): {
   synced: boolean
@@ -23,11 +26,11 @@ export function arrayValueAt(value: unknown, index: number): unknown {
   return Array.isArray(value) ? value[index] : undefined
 }
 
-export function numericValues(value: unknown): number[] {
+export function decimalValues(value: unknown): ExactDecimal[] {
   if (Array.isArray(value)) {
-    return value.flatMap((item) => numericValues(item))
+    return value.flatMap((item) => decimalValues(item))
   }
 
-  const parsed = parseNumericValue(value)
+  const parsed = readReportValue(value)
   return parsed == null ? [] : [parsed]
 }

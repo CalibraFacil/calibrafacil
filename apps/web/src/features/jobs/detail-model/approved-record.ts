@@ -1,3 +1,4 @@
+import { signOfDecimal } from '@calibra-facil/shared/decimal'
 import { t } from '@lingui/core/macro'
 import {
   denormalizeMethodDataForDisplay,
@@ -21,7 +22,7 @@ import {
   formatCapturedReviewValue,
   formatReviewValue,
 } from './display'
-import { numericValues } from './job-values'
+import { decimalValues } from './job-values'
 import { formatCoverageFactor, formatExpandedUncertainty } from './verdict'
 
 type AssetSpecDefinition = {
@@ -215,9 +216,11 @@ export function buildApprovedJobRecordModel(job: ApprovedJobRecordData) {
   const { measurementFields, nonAssetDataFields } =
     getApprovedReviewMeasurementFields(methodSnapshot.dataFields)
 
-  const aposMargins = numericValues(displayResults?.margem_conformidade_apos)
+  const aposMargins = decimalValues(displayResults?.margem_conformidade_apos)
   const pointsTotal = aposMargins.length
-  const pointsWithin = aposMargins.filter((margin) => margin >= 0).length
+  const pointsWithin = aposMargins.filter(
+    (margin) => signOfDecimal(margin) >= 0,
+  ).length
   const expandedUncertainty = formatExpandedUncertainty(
     displayResults,
     methodSnapshot.formulas,

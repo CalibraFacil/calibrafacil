@@ -1,9 +1,10 @@
 import {
-  compareReportDecimals,
-  formatDecimalExpandedUncertainty,
-  readReportDecimal,
+  absoluteDecimal,
+  compareDecimals,
+  formatExpandedUncertainty as formatReportedUncertainty,
+  readReportValue,
   type ExactDecimal,
-} from "@calibra-facil/certificate-data";
+} from "@calibra-facil/shared/decimal";
 
 type CertificateConformity = "CONFORMING" | "NON_CONFORMING" | "UNKNOWN";
 
@@ -23,7 +24,7 @@ function decimalValues(value: unknown): ExactDecimal[] {
   if (Array.isArray(value)) {
     return value.flatMap((item) => decimalValues(item));
   }
-  const parsed = readReportDecimal(value);
+  const parsed = readReportValue(value);
   return parsed === null ? [] : [parsed];
 }
 
@@ -45,20 +46,15 @@ function formatExpandedUncertainty(
   );
 
   for (const key of UNCERTAINTY_OUTPUT_KEYS) {
-    const magnitudes = decimalValues(results?.[key]).map((value) => ({
-      ...value,
-      negative: false,
-    }));
+    const magnitudes = decimalValues(results?.[key]).map(absoluteDecimal);
     const [first, ...rest] = magnitudes;
     if (first === undefined) continue;
     const max = rest.reduce(
       (largest, value) =>
-        compareReportDecimals(value, largest) > 0 ? value : largest,
+        compareDecimals(value, largest) > 0 ? value : largest,
       first,
     );
-    const text = formatDecimalExpandedUncertainty(
-      `${max.digits}e${max.exponent}`,
-    );
+    const text = formatReportedUncertainty(max);
     if (text === null) continue;
     const unit = unitByOutputKey.get(key);
     return `±${text}${unit ? ` ${unit}` : ""}`;

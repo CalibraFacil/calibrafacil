@@ -210,9 +210,9 @@ export async function seedJobs(
     if (!customerEntry)
       throw new Error(`Unknown customer ${asset.customerCode}`);
     const environment = {
-      temperature: Number(slotRng.normal(22.3, 0.5).toFixed(1)),
-      humidity: Number(slotRng.normal(48, 3.5).toFixed(0)),
-      pressure: Number(slotRng.normal(1013, 4).toFixed(0)),
+      temperature: slotRng.normal(22.3, 0.5).toFixed(1),
+      humidity: slotRng.normal(48, 3.5).toFixed(0),
+      pressure: slotRng.normal(1013, 4).toFixed(0),
     };
     const calibrationLocation =
       planned.location === "customer_site"

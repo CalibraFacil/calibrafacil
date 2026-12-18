@@ -1,9 +1,15 @@
+import type { MethodDiagnosticCode } from "./diagnostic-codes";
 import type {
   FormulaCheckResult,
   Outcome,
   SyntaxNode,
 } from "@calibra-facil/math-engine/client";
+import { coverageBindings, validateCoverage } from "./coverage";
 import { splitComparison } from "./criteria";
+import {
+  degreesOfFreedomDiagnostics,
+  type FormulaTree,
+} from "./degrees-of-freedom";
 import { readDecimal } from "./decimal";
 import { errorDiagnostic, hasErrors } from "./diagnostics";
 import { engineFailureOf, methodEngineIdentity } from "./engine";
@@ -14,6 +20,7 @@ import {
   renameIdentifiers,
   replaceAggregates,
   type AggregateCall,
+  bindIdentifiers,
 } from "./expression";
 import { canonicalJson, fingerprintJson } from "./fingerprint";
 import {
@@ -67,7 +74,7 @@ type Owner = {
   readonly activation?: PlanActivation;
   readonly origin: PlanOrigin;
   readonly path: string;
-  readonly failureCode: string;
+  readonly failureCode: MethodDiagnosticCode;
   readonly subject: string;
 };
 
@@ -85,6 +92,8 @@ type PreparedExpression = {
 
 type FinishedExpression = {
   readonly owner: Owner;
+  readonly tree: SyntaxNode;
+  readonly roundedNames: ReadonlySet<string>;
   readonly normalForm: string;
   readonly evaluationNormalForm: string;
   readonly variables: string[];
@@ -375,6 +384,12 @@ function finishExpression(
   });
   return {
     owner,
+    tree: evaluation.result.tree,
+    roundedNames: new Set(
+      prepared.series
+        .filter((entry) => entry.call.fn === "std")
+        .map((entry) => entry.placeholder),
+    ),
     normalForm,
     evaluationNormalForm: evaluation.result.normalForm,
     variables: [...methodVariables].sort(),
@@ -416,6 +431,8 @@ export function compileMethodDraft(
   };
 
   validateNamespace(context);
+  diagnostics.push(...validateCoverage(draft, context.namespace));
+  const coverage = coverageBindings(draft.coverage);
 
   const formulaJobs = draft.formulas.map((formula) =>
     prepareExpression(
@@ -431,7 +448,7 @@ export function compileMethodDraft(
         failureCode: "FORMULA_COMPILE_FAILED",
         subject: `Formula ${formula.key}`,
       },
-      formula.expression,
+      bindIdentifiers(formula.expression, coverage),
     ),
   );
   validateTableScopes(context);
@@ -466,7 +483,7 @@ export function compileMethodDraft(
           failureCode: "ACCEPTANCE_CRITERION_COMPILE_FAILED",
           subject: `Acceptance criterion ${criterion.key}`,
         },
-        text,
+        bindIdentifiers(text, coverage),
       );
     return {
       criterion,
@@ -488,10 +505,16 @@ export function compileMethodDraft(
 
   const compiledFormulas: CompiledFormulaDefinition[] = [];
   const formulaRoots: string[] = [];
+  const formulaTrees: FormulaTree[] = [];
   draft.formulas.forEach((formula, index) => {
     const job = formulaJobs[index];
     const finished = job ? finishExpression(context, job, checks) : undefined;
     if (!finished) return;
+    formulaTrees.push({
+      key: formula.key,
+      tree: finished.tree,
+      roundedNames: finished.roundedNames,
+    });
     registerSteps(context, finished.steps);
     formulaRoots.push(formula.key);
     compiledFormulas.push({
@@ -515,6 +538,8 @@ export function compileMethodDraft(
       ...(formula.metadata ? { metadata: formula.metadata } : {}),
     });
   });
+
+  diagnostics.push(...degreesOfFreedomDiagnostics(formulaTrees));
 
   const fieldRoots: string[] = [];
   const compiledModels: CompiledMeasurementModelDefinition[] = [];
@@ -648,6 +673,7 @@ export function compileMethodDraft(
     formulas: compiledFormulas,
     measurementModels: compiledModels,
     acceptanceCriteria: compiledCriteria,
+    ...(draft.coverage ? { coverage: draft.coverage } : {}),
     plan,
     diagnostics: diagnostics.map(storedDiagnostic),
   });

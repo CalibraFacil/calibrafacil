@@ -21,7 +21,7 @@ const FINGERPRINT_FIXTURES: ReadonlyArray<{
     methodId: 6,
     version: 1,
     fingerprint:
-      "method:242185c7b5ef1df22b9d75bcf3f2a7b5f5f2a6e4e711f98294c789506bc05046",
+      "method:ec28ba6a7ed3d896f8ed90af0d444c37186d692e9c8ce0e2f0cf9ee03e285078",
   },
 ];
 

@@ -12,7 +12,7 @@ import {
   type FormulaLimit,
   type MathEngineErrorDetail,
 } from '@calibra-facil/math-engine/client'
-import { formatDecimalValue } from '@/lib/exact-decimal'
+import { formatDecimalValue } from '@calibra-facil/shared/decimal'
 
 export type EngineAudience = 'operator' | 'author'
 
@@ -65,7 +65,6 @@ export const OPERATOR_ERROR_REACH = {
   ERR_DERIVATIVE_UNDEFINED: 'reachable',
   ERR_INVALID_COVARIANCE: 'reachable',
   ERR_COVARIANCE_NOT_PSD: 'reachable',
-  ERR_MONTE_CARLO_UNDEFINED: 'unreachable',
   ERR_DEPENDENCY_FAILED: 'reachable',
   ERR_INTERNAL: 'reachable',
 } as const satisfies Record<ErrorCode, Reach>
@@ -217,7 +216,6 @@ export function operatorEngineErrorText(
     case 'ERR_UNKNOWN_FUNCTION':
     case 'ERR_WRONG_ARITY':
     case 'ERR_UNUSED_QUANTITY':
-    case 'ERR_MONTE_CARLO_UNDEFINED':
       return null
     default: {
       const unhandled: never = detail
@@ -238,10 +236,7 @@ export function authorEngineErrorText(
         : t`Erro de sintaxe na posição ${position}: ${found} não era esperado.`
     }
     case 'ERR_FORMULA_LIMIT':
-      return formulaLimitText(
-        detail.params.limit,
-        shown(detail.params.maximum),
-      )
+      return formulaLimitText(detail.params.limit, shown(detail.params.maximum))
     case 'ERR_UNKNOWN_IDENTIFIER': {
       const name = quoted(detail.params.identifier)
       return t`A expressão usa ${name}, que não é uma entrada, uma variável nem um resultado anterior do método.`
@@ -340,7 +335,6 @@ export function authorEngineErrorText(
     case 'ERR_NOT_AN_INTEGER':
     case 'ERR_OUT_OF_RANGE':
     case 'ERR_INVALID_PROBABILITY':
-    case 'ERR_MONTE_CARLO_UNDEFINED':
       return null
     default: {
       const unhandled: never = detail
@@ -419,7 +413,9 @@ export function modelDiagnosticText(diagnostic: Diagnostic): string {
     }
     case 'DIAG_MONTE_CARLO_NOT_STABILIZED': {
       const trials = shown(diagnostic.params.trials)
-      return t`O Monte Carlo adaptativo atingiu o limite de ${trials} ensaios sem estabilizar.`
+      return diagnostic.params.reason === 'work'
+        ? t`O Monte Carlo adaptativo esgotou o limite de trabalho do motor em ${trials} ensaios, sem estabilizar.`
+        : t`O Monte Carlo adaptativo atingiu o limite de ${trials} ensaios sem estabilizar.`
     }
     case 'DIAG_MONTE_CARLO_MOMENTS_UNDEFINED': {
       const quantity = quoted(diagnostic.params.quantity)
@@ -431,6 +427,12 @@ export function modelDiagnosticText(diagnostic: Diagnostic): string {
       const trials = shown(diagnostic.params.trials)
       return t`Ensaios do Monte Carlo com valor indefinido: ${count} de ${trials}.`
     }
+    case 'DIAG_MONTE_CARLO_UNAVAILABLE':
+      return diagnostic.params.reason === 'undefined'
+        ? t`O Monte Carlo não foi feito: o modelo fica indefinido em todos os ensaios, ou em quase todos; vale o resultado da propagação de primeira ordem.`
+        : diagnostic.params.reason === 'overflow'
+          ? t`O Monte Carlo não foi feito: os valores deste modelo excedem a faixa numérica da simulação; vale o resultado da propagação de primeira ordem.`
+          : t`O Monte Carlo não foi feito: a precisão numérica da simulação não basta para este modelo; vale o resultado da propagação de primeira ordem.`
     default: {
       const unhandled: never = diagnostic
       return unhandled

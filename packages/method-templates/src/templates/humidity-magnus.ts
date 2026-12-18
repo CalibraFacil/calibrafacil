@@ -73,7 +73,7 @@ const formulas = [
     unit: "%RH",
     reporting: {
       includeInCertificate: true,
-      role: "auxiliary",
+      role: "reference_value",
       group: "calibration_result",
     },
   },
@@ -90,6 +90,7 @@ const measurementModels = [
     expression: `leitura_ur - c_aprox * 100 * (${e_w("ponto_orvalho")}) / (${e_w("temperatura")})`,
     outputUnit: "%RH",
     coverageFactor: 2,
+    reporting: { includeInCertificate: true, role: "primary_result" },
     quantities: [
       {
         symbol: "leitura_ur",
@@ -215,6 +216,8 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
           estimate: ["0.5456392589068289"],
           standardUncertainty: [0.770290122291377],
           expandedUncertainty: [1.540580244582754],
+          coverageFactor: ["2"],
+          effectiveDegreesOfFreedom: ["Infinity"],
         },
       },
     },
@@ -357,8 +360,11 @@ const governance: MetrologyGovernance = {
     source: "Motor de cálculo 1.0 (decimal exato)",
     expected: {
       ur_referencia: "49.95436074109317",
-      estimate: "0.5456392589068289",
-      expandedUncertainty: "1.540580244582754",
+      "erro_ur.estimate": "0.5456392589068289",
+      "erro_ur.standardUncertainty": "0.770290122291377",
+      "erro_ur.coverageFactor": "2",
+      "erro_ur.effectiveDegreesOfFreedom": "Infinity",
+      "erro_ur.expandedUncertainty": "1.540580244582754",
     },
   },
   reviewStatus: "draft_pending_revalidation",

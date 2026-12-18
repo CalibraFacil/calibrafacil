@@ -2,7 +2,7 @@ import { i18n, type MessageDescriptor } from '@lingui/core'
 import { msg, plural, t } from '@lingui/core/macro'
 
 import { formatAddressLine } from '@calibra-facil/shared/address'
-import { methodDataForDisplay } from '@/lib/decimal-units'
+import { denormalizeMethodDataForDisplay } from '@calibra-facil/shared/units'
 import { type DatePickerPreset } from '@calibra-facil/ui/date-picker'
 import {
   CALIBRATION_LOCATION_TYPES,
@@ -135,11 +135,12 @@ export function buildInitialCalibrationLocation(
 
 export function executionInitialValues(job: JobData): ExecutionFormValues {
   return {
-    formData: methodDataForDisplay(
-      job.data ?? {},
-      job.methodSnapshot.dataFields,
-      job.assetSnapshot?.baseMeasurementUnit ?? null,
-    ),
+    formData:
+      denormalizeMethodDataForDisplay(
+        job.data ?? {},
+        job.methodSnapshot.dataFields,
+        job.assetSnapshot?.baseMeasurementUnit ?? null,
+      ) ?? {},
     selectedStandardIds:
       job.standardsSnapshot && job.standardsSnapshot.length > 0
         ? job.standardsSnapshot

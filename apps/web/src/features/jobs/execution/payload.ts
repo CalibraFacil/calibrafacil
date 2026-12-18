@@ -1,3 +1,4 @@
+import { isReadingOutsideRange } from '@calibra-facil/shared/environment-readings'
 import { t } from '@lingui/core/macro'
 import { toRecordArray } from '@calibra-facil/shared/record'
 import {
@@ -181,41 +182,36 @@ export function buildEnvironmentWarnings({
   envLimits: EffectiveLimits | null
 }) {
   const warnings: string[] = []
-  if (envLimits && environment.temperature != null) {
-    if (
-      envLimits.temperatureMin != null &&
-      envLimits.temperatureMax != null &&
-      (environment.temperature < envLimits.temperatureMin ||
-        environment.temperature > envLimits.temperatureMax)
-    ) {
-      const min = envLimits.temperatureMin
-      const max = envLimits.temperatureMax
-      warnings.push(t`Temperatura fora da faixa (${min} – ${max} °C)`)
-    }
+  if (!envLimits) return warnings
+  if (
+    isReadingOutsideRange(environment.temperature, {
+      min: envLimits.temperatureMin,
+      max: envLimits.temperatureMax,
+    })
+  ) {
+    const min = envLimits.temperatureMin ?? ''
+    const max = envLimits.temperatureMax ?? ''
+    warnings.push(t`Temperatura fora da faixa (${min} – ${max} °C)`)
   }
-  if (envLimits && environment.humidity != null) {
-    if (
-      envLimits.humidityMin != null &&
-      envLimits.humidityMax != null &&
-      (environment.humidity < envLimits.humidityMin ||
-        environment.humidity > envLimits.humidityMax)
-    ) {
-      const min = envLimits.humidityMin
-      const max = envLimits.humidityMax
-      warnings.push(t`Umidade fora da faixa (${min} – ${max} %RH)`)
-    }
+  if (
+    isReadingOutsideRange(environment.humidity, {
+      min: envLimits.humidityMin,
+      max: envLimits.humidityMax,
+    })
+  ) {
+    const min = envLimits.humidityMin ?? ''
+    const max = envLimits.humidityMax ?? ''
+    warnings.push(t`Umidade fora da faixa (${min} – ${max} %RH)`)
   }
-  if (envLimits && environment.pressure != null) {
-    if (
-      envLimits.pressureMin != null &&
-      envLimits.pressureMax != null &&
-      (environment.pressure < envLimits.pressureMin ||
-        environment.pressure > envLimits.pressureMax)
-    ) {
-      const min = envLimits.pressureMin
-      const max = envLimits.pressureMax
-      warnings.push(t`Pressão fora da faixa (${min} – ${max} hPa)`)
-    }
+  if (
+    isReadingOutsideRange(environment.pressure, {
+      min: envLimits.pressureMin,
+      max: envLimits.pressureMax,
+    })
+  ) {
+    const min = envLimits.pressureMin ?? ''
+    const max = envLimits.pressureMax ?? ''
+    warnings.push(t`Pressão fora da faixa (${min} – ${max} hPa)`)
   }
   return warnings
 }

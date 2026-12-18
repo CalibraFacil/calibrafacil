@@ -28,6 +28,8 @@ function layoutGapText(gap: CertificateLayoutGap): string {
       return t`A calibração não tem aprovador, que o certificado identifica como quem o autoriza.`
     case 'invalid_dates':
       return t`As datas de calibração ou de emissão são inválidas.`
+    case 'coverage_unrecorded':
+      return t`O cálculo não registrou a abrangência da incerteza: nem a probabilidade de abrangência nem um fator de abrangência fixo. Declare a abrangência no método e reexecute a calibração.`
   }
 }
 

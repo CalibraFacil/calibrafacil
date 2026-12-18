@@ -11,13 +11,13 @@ section (**Add formula**) and are compiled and evaluated by the math engine,
 
 ## Formula properties
 
-| Property                       | What it is                                                                                               |
-| :----------------------------- | :------------------------------------------------------------------------------------------------------- |
-| **Output**                     | The result's key, used by other formulas and by the criteria. Same rules as a field key                 |
-| **Label**                      | The result's name in the specification and on the record                                                 |
-| Unit                           | The result's unit, checked by the dimensional check (labelled **Branch** in the English interface)      |
-| **Scope**                      | `scalar` (one value for the calibration) or `table_row` (one value per point of the chosen **Table**)   |
-| **Expression**                 | The calculation                                                                                          |
+| Property                       | What it is                                                                                                                          |
+| :----------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
+| **Output**                     | The result's key, used by other formulas and by the criteria. Same rules as a field key                                             |
+| **Label**                      | The result's name in the specification and on the record                                                                            |
+| Unit                           | The result's unit, checked by the dimensional check (labelled **Branch** in the English interface)                                  |
+| **Scope**                      | `scalar` (one value for the calibration) or `table_row` (one value per point of the chosen **Table**)                               |
+| **Expression**                 | The calculation                                                                                                                     |
 | **Include on the certificate** | Whether the result appears on the certificate; with it come **Group on the certificate**, **Role** and **Phase on the certificate** |
 
 The **Group on the certificate** is `calibration_result`, `uncertainty_budget` or
@@ -43,48 +43,71 @@ mathematical notation: `-2^2` is `-4`, `(-2)^2` is `4` and `2^-2` is `0.25`.
 
 ### Functions
 
-| Function                                    | What it does                                                                                      |
-| :------------------------------------------ | :------------------------------------------------------------------------------------------------ |
-| `sqrt(x)`                                   | Square root                                                                                       |
-| `abs(x)`                                    | Absolute value                                                                                    |
-| `exp(x)`, `log(x)`, `log10(x)`              | Exponential, natural logarithm, base-10 logarithm                                                 |
-| `sin`, `cos`, `tan`, `asin`, `acos`, `atan` | Trigonometric functions, always in radians                                                        |
-| `min(a, b, ...)`, `max(a, b, ...)`          | Smallest and largest of one or more values                                                        |
-| `floor(x)`, `ceil(x)`                       | Round down and round up                                                                           |
-| `round(x)`                                  | Round to the nearest integer; halves round up (`round(2.5)` = 3, `round(-2.5)` = -2)              |
-| `if_zero(t, a, b)`                          | `a` when `t` is exactly zero, otherwise `b`. Only the branch taken is evaluated                    |
+| Function                                    | What it does                                                                                                                                                           |
+| :------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sqrt(x)`                                   | Square root                                                                                                                                                            |
+| `abs(x)`                                    | Absolute value                                                                                                                                                         |
+| `exp(x)`, `log(x)`, `log10(x)`              | Exponential, natural logarithm, base-10 logarithm                                                                                                                      |
+| `sin`, `cos`, `tan`, `asin`, `acos`, `atan` | Trigonometric functions, always in radians                                                                                                                             |
+| `min(a, b, ...)`, `max(a, b, ...)`          | Smallest and largest of one or more values                                                                                                                             |
+| `floor(x)`, `ceil(x)`                       | Round down and round up                                                                                                                                                |
+| `round(x)`                                  | Round to the nearest integer; halves round up (`round(2.5)` = 3, `round(-2.5)` = -2)                                                                                   |
+| `if_zero(t, a, b)`                          | `a` when `t` is exactly zero, otherwise `b`. Only the branch taken is evaluated                                                                                        |
 | `student_t_inverse_2t(alpha, nu)`           | Two-tailed Student's t quantile: the $t$ with $P(\lvert T \rvert > t) = \alpha$. The fractional part of `nu` is dropped first, as the spreadsheet function `TINV` does |
 
-`student_t_inverse_2t(0.0455, veff)` gives the coverage factor for 95.45 % with $\nu$ degrees
-of freedom, and `if_zero` avoids a division by zero when there is no Type A component. This is
-how the mass and force templates calculate $k$:
+### The method's coverage
+
+A method that calculates an expanded uncertainty with formulas declares its coverage once, in
+**Formulas → Coverage**: a **coverage probability** (the catalogue uses 0.9545) or a **fixed
+coverage factor** (for example $k = 2$ by laboratory policy). Formulas read the declaration by
+name: `coverage_probability` for a probability, `coverage_factor` for a factor. The number
+exists in one place, and the certificate states exactly the same coverage: "95.45 %" for the
+probability, the $k$ alone for a fixed factor.
+
+The compiler refuses a method that produces an expanded uncertainty, or calls
+`student_t_inverse_2t`, without declaring its coverage; it also refuses a call that writes the
+probability as a number instead of `1 - coverage_probability`, and a declaration no formula
+reads.
+
+`student_t_inverse_2t(1 - coverage_probability, veff)` gives the coverage factor for the
+declared probability with $\nu$ degrees of freedom, and `if_zero` avoids a division by zero when
+there is no Type A component. This is how the mass and force templates calculate $k$:
 
 ```text title="Coverage factor in a formula-based method"
-veff     = if_zero(u_repetibilidade, 1000000000, (u_combinada ^ 4) / ((u_repetibilidade ^ 4) / 4))
-fator_k  = if_zero(u_repetibilidade, 2, student_t_inverse_2t(0.0455, veff))
-U        = fator_k * u_combinada
+var_rep  = ((l1 - media) ^ 2 + (l2 - media) ^ 2 + (l3 - media) ^ 2) / 6
+var_c    = var_rep + (resolucao ^ 2) / 12 + (incerteza_referencia / k_referencia) ^ 2
+veff     = if_zero(var_rep, 1000000000, (var_c ^ 2) / ((var_rep ^ 2) / 2))
+fator_k  = if_zero(var_rep, 2, student_t_inverse_2t(1 - coverage_probability, veff))
+U        = fator_k * sqrt(var_c)
 ```
+
+Write $\nu_{\text{eff}}$ from the variances, not from $u_c^4$ and $u_i^4$: the
+Welch–Satterthwaite formula is rational in the variances, and a square root followed by a
+fourth power turns a $\nu$ that is exactly an integer (8) into a value a hair below (7.999…),
+which `student_t_inverse_2t` truncates to 7. The compiler warns when the $\nu$ of
+`student_t_inverse_2t` (or the argument of `floor`, `ceil` and `round`) passes through `sqrt`,
+`exp`, `log`, a trigonometric function or a non-integer power.
 
 ### Aggregates
 
 Besides the engine's functions, the method compiler accepts four aggregates over a list of
 values: `mean(x)`, `std(x)` (the experimental standard deviation, with $n - 1$), `min(x)` and
 `max(x)`. The argument is a table column, the output of a row-scoped formula or a list in
-brackets (`mean([l1, l2, l3])`). `std(x, 0)` divides by $n$. The method computes aggregates in
-double-precision floating point and hands the number to the engine.
+brackets (`mean([l1, l2, l3])`). `std(x, 0)` divides by $n$. The engine computes aggregates as
+formulas, on the decimal text that was typed.
 
 ## Variables you can use
 
 A formula can read:
 
-| Variable                                    | Where it comes from                                                                       |
-| :------------------------------------------ | :---------------------------------------------------------------------------------------- |
-| a numeric field's key                       | the value entered or read from the instrument                                             |
-| `table_column`                              | every value of a numeric column, for use inside an aggregate                              |
-| `table_column_mean`, `_sample_stddev`, `_count`, `_min`, `_max` | the column statistic, ready to use                                    |
-| a column key (in row scope)                 | the column's value at the point                                                           |
-| `env_temperature`, `env_humidity`, `env_pressure` | the environmental conditions recorded on the calibration (see [Environmental conditions](../laboratorio/condicoes-ambientais.mdx)) |
-| another formula's output                    | its result                                                                                |
+| Variable                                                        | Where it comes from                                                                                                                |
+| :-------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------- |
+| a numeric field's key                                           | the value entered or read from the instrument                                                                                      |
+| `table_column`                                                  | every value of a numeric column, for use inside an aggregate                                                                       |
+| `table_column_mean`, `_sample_stddev`, `_count`, `_min`, `_max` | the column statistic, ready to use                                                                                                 |
+| a column key (in row scope)                                     | the column's value at the point                                                                                                    |
+| `env_temperature`, `env_humidity`, `env_pressure`               | the environmental conditions recorded on the calibration (see [Environmental conditions](../laboratorio/condicoes-ambientais.mdx)) |
+| another formula's output                                        | its result                                                                                                                         |
 
 `table_column` stands for the table's key and the column's key joined by `_`, for example
 `pontos_pesagem_indicacao_mean`. The editor's **Variables** section adds other names with **Add
@@ -159,14 +182,14 @@ An error blocks sending for review.
 
 The most common codes:
 
-| Code                                      | Cause                                                                          |
-| :---------------------------------------- | :----------------------------------------------------------------------------- |
-| `UNKNOWN_FORMULA_VARIABLE`                | The formula uses a name that is not a field, column, variable or formula output |
-| `FORMULA_COMPILE_FAILED`                  | Invalid syntax, a function not on the list or the wrong number of arguments    |
-| `NON_NUMERIC_FORMULA_VARIABLE`            | The formula reads a text or select field                                       |
-| `DUPLICATE_METHOD_KEY`                    | The same key is used by two fields, or by a field and a formula                |
-| `FORMULA_CYCLE`                           | Formulas that depend on each other in a circle                                 |
-| `TABLE_COLUMN_BINDING_REQUIRES_AGGREGATE` | A column used outside row scope without an aggregate                           |
+| Code                                      | Cause                                                                                                    |
+| :---------------------------------------- | :------------------------------------------------------------------------------------------------------- |
+| `UNKNOWN_FORMULA_VARIABLE`                | The formula uses a name that is not a field, column, variable or formula output                          |
+| `FORMULA_COMPILE_FAILED`                  | Invalid syntax, a function not on the list or the wrong number of arguments                              |
+| `NON_NUMERIC_FORMULA_VARIABLE`            | The formula reads a text or select field                                                                 |
+| `DUPLICATE_METHOD_KEY`                    | The same key is used by two fields, or by a field and a formula                                          |
+| `FORMULA_CYCLE`                           | Formulas that depend on each other in a circle                                                           |
+| `TABLE_COLUMN_BINDING_REQUIRES_AGGREGATE` | A column used outside row scope without an aggregate                                                     |
 | `MEASUREMENT_MODEL_COMPILE_FAILED`        | The GUM model does not compile (see [Acceptance criteria and uncertainty](./criterios-de-aceitacao.mdx)) |
-| `ACCEPTANCE_CRITERION_COMPILE_FAILED`     | An acceptance criterion does not compile                                       |
-| `UNCERTAINTY_PARAMS_NOT_GUM_MODELED`      | There are old-format Type B components and no GUM model                        |
+| `ACCEPTANCE_CRITERION_COMPILE_FAILED`     | An acceptance criterion does not compile                                                                 |
+| `UNCERTAINTY_PARAMS_NOT_GUM_MODELED`      | There are old-format Type B components and no GUM model                                                  |

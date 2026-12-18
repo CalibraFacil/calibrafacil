@@ -7,9 +7,10 @@ import {
 import {
   formatDecimalInput,
   readDecimalInput,
-} from '@calibra-facil/shared/number-input'
+} from '@calibra-facil/shared/decimal'
 
 import type {
+  MethodDraftCoverage,
   MethodDraftMeasurementModel,
   MethodDraftMeasurementModelQuantity,
   MethodDraftMeasurementModelSource,
@@ -93,7 +94,9 @@ function pick<T extends string>(
   return options.find((option) => option === value) ?? null
 }
 
-export function parseUncertaintyKind(value: string | null): UncertaintyKind | null {
+export function parseUncertaintyKind(
+  value: string | null,
+): UncertaintyKind | null {
   return pick(UNCERTAINTY_KINDS, value)
 }
 
@@ -149,7 +152,9 @@ export function switchCoverageMode(
     model,
     mode,
     localized(
-      mode === 'factor' ? DEFAULT_COVERAGE_FACTOR : DEFAULT_COVERAGE_PROBABILITY,
+      mode === 'factor'
+        ? DEFAULT_COVERAGE_FACTOR
+        : DEFAULT_COVERAGE_PROBABILITY,
     ),
   )
 }
@@ -197,7 +202,10 @@ export function uncertaintyForKind(
     case 'typeA':
       return {
         kind,
-        observations: { kind: 'values', sources: [defaultSource, defaultSource] },
+        observations: {
+          kind: 'values',
+          sources: [defaultSource, defaultSource],
+        },
       }
     case 'normal':
       return {
@@ -259,7 +267,10 @@ export function withTypeAMode(
     return uncertainty
   }
   return mode === 'series'
-    ? { kind: 'typeA', observations: { kind: 'series', inputKey: defaultSeries } }
+    ? {
+        kind: 'typeA',
+        observations: { kind: 'series', inputKey: defaultSeries },
+      }
     : {
         kind: 'typeA',
         observations: {
@@ -426,4 +437,58 @@ export function optionalValueFromText(
   text: string,
 ): MethodDraftValue | undefined {
   return text.trim() === '' ? undefined : text
+}
+
+export function methodCoverageValue(coverage: MethodDraftCoverage): string {
+  return coverage.kind === 'probability'
+    ? coverage.probability
+    : coverage.factor
+}
+
+export function methodCoverageWithMode(
+  coverage: MethodDraftCoverage | undefined,
+  mode: CoverageMode | null,
+): MethodDraftCoverage | undefined {
+  if (mode === null) return undefined
+  if (coverage?.kind === mode) return coverage
+  return mode === 'factor'
+    ? { kind: 'factor', factor: localized(DEFAULT_COVERAGE_FACTOR) }
+    : {
+        kind: 'probability',
+        probability: localized(DEFAULT_COVERAGE_PROBABILITY),
+      }
+}
+
+export function methodCoverageWithValue(
+  coverage: MethodDraftCoverage,
+  text: string,
+): MethodDraftCoverage {
+  return coverage.kind === 'factor'
+    ? { kind: 'factor', factor: text }
+    : { kind: 'probability', probability: text }
+}
+
+function mapCoverage(
+  coverage: MethodDraftCoverage,
+  map: (text: string) => string,
+): MethodDraftCoverage {
+  return coverage.kind === 'factor'
+    ? { kind: 'factor', factor: map(coverage.factor) }
+    : { kind: 'probability', probability: map(coverage.probability) }
+}
+
+function textOf(value: MethodDraftValue): string {
+  return typeof value === 'number' ? String(value) : value
+}
+
+export function methodCoverageForEditing(
+  coverage: MethodDraftCoverage,
+): MethodDraftCoverage {
+  return mapCoverage(coverage, (text) => textOf(localizedValue(text)))
+}
+
+export function methodCoverageForSaving(
+  coverage: MethodDraftCoverage,
+): MethodDraftCoverage {
+  return mapCoverage(coverage, (text) => textOf(canonicalValue(text)))
 }

@@ -662,10 +662,7 @@ async function runJobExecutionIn(
           : undefined,
       officialExecution: {
         methodFingerprint: officialExecution.execution.methodFingerprint,
-        engine: {
-          ...officialExecution.execution.engine,
-          moduleVerified: command.engine.identity.verified,
-        },
+        engine: officialExecution.execution.engine,
         calls: officialExecution.execution.calls,
         inputFingerprint: officialExecution.execution.inputFingerprint,
         resultFingerprint: officialExecution.execution.resultFingerprint,

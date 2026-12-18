@@ -10,13 +10,14 @@ import { formatInstant } from '@calibra-facil/shared/format'
 import {
   combinedUncertaintyKeys,
   effectiveDegreesOfFreedomKeys,
+} from '@calibra-facil/shared/measurement-report'
+import {
   formatCombinedUncertainty,
   formatEffectiveDegreesOfFreedom,
   formatExpandedUncertainty,
   formatNominalPoint,
   reportGrid,
-} from '@calibra-facil/shared/measurement-report'
-import { parseNumericValue } from '@calibra-facil/shared/units'
+} from '@calibra-facil/shared/decimal'
 import { type ReviewFormula, type ReviewMethodColumn } from './types'
 
 const PHASE_LABEL_MESSAGES = {
@@ -93,12 +94,12 @@ export function formatCapturedReviewValue(
 
 export function formatPointLabel(
   value: unknown,
-  options: { resolution?: number | null; uncertainty?: unknown },
+  options: { resolution?: unknown; uncertainty?: unknown },
 ): string {
   return (
-    formatNominalPoint(parseNumericValue(value), {
+    formatNominalPoint(value, {
       resolution: options.resolution,
-      grid: reportGrid(parseNumericValue(options.uncertainty)),
+      grid: reportGrid(options.uncertainty),
     }) ?? formatReviewValue(value)
   )
 }
@@ -130,7 +131,7 @@ function formatReportedNumber(
   value: unknown,
   kind: ReportedResultKind,
 ): string {
-  const parsed = parseNumericValue(value)
+  const parsed = value
   const text =
     kind === 'expanded_uncertainty'
       ? formatExpandedUncertainty(parsed)

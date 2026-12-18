@@ -4,14 +4,16 @@ import { formatNumber } from '@calibra-facil/shared/format'
 import {
   isSeparatorRefusal,
   numberConvention,
-  readDecimalInput,
   readNumberInput,
   usesDecimalComma,
-  type DecimalInputResult,
   type NumberInputOptions,
   type NumberInputRefusal,
   type NumberInputResult,
 } from '@calibra-facil/shared/number-input'
+import {
+  readDecimalInput,
+  type DecimalInputResult,
+} from '@calibra-facil/shared/decimal'
 
 export function numberRefusalMessage(
   text: string,

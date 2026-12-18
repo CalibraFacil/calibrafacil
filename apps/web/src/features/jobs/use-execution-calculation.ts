@@ -9,7 +9,7 @@ import type {
   MethodInputField,
   ValidationResult,
 } from '@/features/methods/runtime/types'
-import { methodDataForStorage } from '@/lib/decimal-units'
+import { normalizeMethodDataForStorage } from '@calibra-facil/shared/units'
 import {
   buildCertifiedValueOptions,
   buildExecutionSources,
@@ -90,11 +90,11 @@ export function useExecutionCalculation({
 
   const normalizedFormData = useMemo(
     () =>
-      methodDataForStorage(
+      normalizeMethodDataForStorage(
         parsedFormData,
         job.methodSnapshot.dataFields,
         assetBaseMeasurementUnit,
-      ),
+      ).data ?? {},
     [assetBaseMeasurementUnit, job.methodSnapshot.dataFields, parsedFormData],
   )
 
@@ -151,7 +151,9 @@ export function useExecutionCalculation({
 
   const execution = useMemo(
     () =>
-      compiledMethod ? evaluator.execute(compiledMethod, deferredSources) : null,
+      compiledMethod
+        ? evaluator.execute(compiledMethod, deferredSources)
+        : null,
     [compiledMethod, deferredSources, evaluator],
   )
 

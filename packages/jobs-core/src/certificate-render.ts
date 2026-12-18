@@ -28,11 +28,7 @@ import {
   renderedLayoutVersionFor,
   type CertificateJobData,
 } from "@calibra-facil/certificate-data";
-import {
-  buildCertificateLayoutData,
-  type LayoutGap,
-} from "./certificate/layout-data.js";
-import { COVERAGE_UNRECORDED } from "./certificate/coverage-statement.js";
+import { buildCertificateLayoutData } from "./certificate/layout-data.js";
 import {
   readCertificateJobRows,
   resolveCertificateJobData,
@@ -94,17 +90,10 @@ async function certificateAlreadyIssued(
   return result.rows[0]?.issued === true;
 }
 
-function isContractLayoutGap(gap: LayoutGap): gap is CertificateLayoutGap {
-  return gap.gap !== COVERAGE_UNRECORDED;
-}
-
 function layoutFailure(
-  reasons: readonly LayoutGap[],
+  reasons: readonly CertificateLayoutGap[],
 ): CertificateRenderFailure {
-  const gaps = reasons.filter(isContractLayoutGap);
-  return gaps.length === 0 && reasons.length > 0
-    ? { code: "unexpected" }
-    : { code: "layout_incomplete", gaps };
+  return { code: "layout_incomplete", gaps: [...reasons] };
 }
 
 export async function processJob(

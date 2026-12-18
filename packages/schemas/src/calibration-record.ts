@@ -1,3 +1,4 @@
+import { isStrictDecimalText } from "@calibra-facil/shared/decimal";
 import { translateUiText, uiText } from "@calibra-facil/shared/ui-text";
 import {
   CALIBRATION_LOCATION_TYPES,
@@ -75,10 +76,15 @@ export const CalibrationPhaseSnapshotSchema = z.object({
 
 const EnvironmentalRangeSchema = z.object({ min: z.number(), max: z.number() });
 
+const EnvironmentReadingSchema = z
+  .string()
+  .refine(isStrictDecimalText)
+  .nullable();
+
 export const EnvironmentalSnapshotSchema = z.object({
-  temperature: z.number().nullable(),
-  humidity: z.number().nullable(),
-  pressure: z.number().nullable(),
+  temperature: EnvironmentReadingSchema,
+  humidity: EnvironmentReadingSchema,
+  pressure: EnvironmentReadingSchema,
   recordedAt: z.string(),
   recordedBy: z.string(),
   limits: z

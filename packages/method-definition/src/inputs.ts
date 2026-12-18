@@ -1,11 +1,11 @@
+import type { MethodDiagnosticCode } from "./diagnostic-codes";
 import type { DecimalText } from "@calibra-facil/math-engine/client";
 import { isRecord, toRecord } from "@calibra-facil/shared/record";
 import {
-  compareDecimals,
-  isIntegerDecimal,
-  readDecimal,
-  type DecimalRefusalReason,
-} from "./decimal";
+  compareDecimalText,
+  isIntegerDecimalText,
+} from "@calibra-facil/shared/decimal";
+import { readDecimal, type DecimalRefusalReason } from "./decimal";
 import { errorDiagnostic } from "./diagnostics";
 import { activationOf, isActive, isColumnActive } from "./plan";
 import type {
@@ -37,7 +37,7 @@ function refusalDetails(
 }
 
 function decimalDiagnostic(
-  code: string,
+  code: MethodDiagnosticCode,
   subject: string,
   path: string,
   reason: DecimalRefusalReason,
@@ -71,7 +71,7 @@ function readScalar(
   const constraints = input.constraints;
   if (
     constraints?.min !== undefined &&
-    compareDecimals(reading.text, String(constraints.min)) < 0
+    compareDecimalText(reading.text, String(constraints.min)) < 0
   ) {
     diagnostics.push(
       errorDiagnostic(
@@ -84,7 +84,7 @@ function readScalar(
   }
   if (
     constraints?.max !== undefined &&
-    compareDecimals(reading.text, String(constraints.max)) > 0
+    compareDecimalText(reading.text, String(constraints.max)) > 0
   ) {
     diagnostics.push(
       errorDiagnostic(
@@ -95,7 +95,7 @@ function readScalar(
     );
     return undefined;
   }
-  if (constraints?.integer && !isIntegerDecimal(reading.text)) {
+  if (constraints?.integer && !isIntegerDecimalText(reading.text)) {
     diagnostics.push(
       errorDiagnostic(
         "PREVIEW_INPUT_NOT_INTEGER",

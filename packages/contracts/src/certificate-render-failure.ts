@@ -11,6 +11,7 @@ export const certificateLayoutGapSchema = z.discriminatedUnion("gap", [
   z.object({ gap: z.literal("missing_approval_date") }),
   z.object({ gap: z.literal("missing_approver") }),
   z.object({ gap: z.literal("invalid_dates") }),
+  z.object({ gap: z.literal("coverage_unrecorded") }),
 ]);
 export type CertificateLayoutGap = z.infer<typeof certificateLayoutGapSchema>;
 

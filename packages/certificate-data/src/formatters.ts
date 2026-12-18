@@ -1,3 +1,8 @@
+import {
+  REPORT_ROUNDING,
+  fixedDecimalText,
+  toExactDecimal,
+} from "@calibra-facil/shared/decimal";
 import { formatCalendarDate } from "@calibra-facil/shared/format";
 
 export function getPath(data: Record<string, unknown>, path: string): unknown {
@@ -52,10 +57,11 @@ function formatDate(value: Date, formatter?: string): string {
 }
 
 function formatNumber(value: number, formatter?: string): string {
-  if (formatter?.startsWith("number:")) {
+  const exact = toExactDecimal(value);
+  if (exact !== null && formatter?.startsWith("number:")) {
     const fractionDigits = Number.parseInt(formatter.slice(7), 10);
     if (Number.isInteger(fractionDigits) && fractionDigits >= 0) {
-      return value.toFixed(fractionDigits);
+      return fixedDecimalText(exact, fractionDigits, REPORT_ROUNDING);
     }
   }
 

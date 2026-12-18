@@ -20,6 +20,7 @@ export type ProductDraftSource = {
   dataFields: readonly Record<string, unknown>[];
   formulas: readonly Record<string, unknown>[];
   measurementModels?: readonly Record<string, unknown>[];
+  coverage?: Record<string, unknown> | null;
   validations?: readonly unknown[];
   metadata: Record<string, unknown>;
 };
@@ -59,6 +60,7 @@ export function buildDraftFromProduct(
       inputs: definitionInputs,
       formulas: source.formulas.map(methodFormulaToDefinitionFormula),
       measurementModels: source.measurementModels ?? [],
+      coverage: source.coverage ?? undefined,
       acceptanceCriteria: (source.validations ?? [])
         .map(methodValidationToAcceptanceCriterion)
         .filter((criterion) => criterion !== null),

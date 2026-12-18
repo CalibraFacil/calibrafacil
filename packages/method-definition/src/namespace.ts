@@ -1,3 +1,4 @@
+import type { MethodDiagnosticCode } from "./diagnostic-codes";
 import type {
   MethodDraft,
   MethodInput,
@@ -34,7 +35,7 @@ export type MethodNamespace = {
 export type OwnerKind = "formula" | "criterion" | "modelField";
 
 export type ResolutionProblem = {
-  readonly code: string;
+  readonly code: MethodDiagnosticCode;
   readonly message: string;
 };
 
@@ -155,13 +156,13 @@ function ownerLabel(owner: OwnerKind): string {
   return "Measurement model field";
 }
 
-function unknownCode(owner: OwnerKind): string {
+function unknownCode(owner: OwnerKind): MethodDiagnosticCode {
   if (owner === "formula") return "UNKNOWN_FORMULA_VARIABLE";
   if (owner === "criterion") return "UNKNOWN_ACCEPTANCE_CRITERION_VARIABLE";
   return "UNKNOWN_MEASUREMENT_MODEL_VARIABLE";
 }
 
-function nonNumericCode(owner: OwnerKind): string {
+function nonNumericCode(owner: OwnerKind): MethodDiagnosticCode {
   return owner === "criterion"
     ? "NON_NUMERIC_ACCEPTANCE_CRITERION_VARIABLE"
     : "NON_NUMERIC_FORMULA_VARIABLE";

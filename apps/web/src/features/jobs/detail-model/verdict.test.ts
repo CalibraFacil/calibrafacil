@@ -21,10 +21,12 @@ function row(
     afterReadings: [],
     beforeError: null,
     afterError: null,
-    beforeMargin: phase === 'before' ? margin : null,
-    afterMargin: phase === 'after' ? margin : null,
-    beforeUncertainty: phase === 'before' ? uncertainty : null,
-    afterUncertainty: phase === 'after' ? uncertainty : null,
+    beforeMargin: phase === 'before' && margin !== null ? String(margin) : null,
+    afterMargin: phase === 'after' && margin !== null ? String(margin) : null,
+    beforeUncertainty:
+      phase === 'before' && uncertainty !== null ? String(uncertainty) : null,
+    afterUncertainty:
+      phase === 'after' && uncertainty !== null ? String(uncertainty) : null,
   }
 }
 

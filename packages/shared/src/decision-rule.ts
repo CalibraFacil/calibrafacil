@@ -1,3 +1,11 @@
+import {
+  DECIMAL_ZERO,
+  absoluteDecimal,
+  compareDecimals,
+  negateDecimal,
+  toExactDecimal,
+  type ExactDecimal,
+} from "./decimal";
 import { uiText, uiTextRecord } from "./ui-text.js";
 export const DECISION_RULE_KINDS = [
   "simple_acceptance",
@@ -36,18 +44,23 @@ export function isDecisionRuleKind(value: unknown): value is DecisionRuleKind {
 
 export function decidePoint(
   kind: DecisionRuleKind,
-  margin: number,
-  expandedUncertainty: number | null,
+  margin: unknown,
+  expandedUncertainty: unknown,
 ): PointDecision {
-  if (kind === "simple_acceptance") return margin >= 0 ? "pass" : "fail";
-  if (expandedUncertainty === null || !Number.isFinite(expandedUncertainty)) {
-    return "undetermined";
+  const exactMargin = toExactDecimal(margin);
+  if (exactMargin === null) return "undetermined";
+  const atLeast = (bound: ExactDecimal) =>
+    compareDecimals(exactMargin, bound) >= 0;
+  if (kind === "simple_acceptance") {
+    return atLeast(DECIMAL_ZERO) ? "pass" : "fail";
   }
-  const guard = Math.abs(expandedUncertainty);
-  if (kind === "guarded_acceptance") return margin >= guard ? "pass" : "fail";
-  if (margin >= guard) return "pass";
-  if (margin >= 0) return "conditional_pass";
-  if (margin >= -guard) return "conditional_fail";
+  const uncertainty = toExactDecimal(expandedUncertainty);
+  if (uncertainty === null) return "undetermined";
+  const guard = absoluteDecimal(uncertainty);
+  if (kind === "guarded_acceptance") return atLeast(guard) ? "pass" : "fail";
+  if (atLeast(guard)) return "pass";
+  if (atLeast(DECIMAL_ZERO)) return "conditional_pass";
+  if (atLeast(negateDecimal(guard))) return "conditional_fail";
   return "fail";
 }
 

@@ -2,6 +2,7 @@ export * from "./compile";
 export * from "./criteria";
 export * from "./decimal";
 export * from "./dimensional";
+export * from "./diagnostic-codes";
 export * from "./diagnostics";
 export * from "./engine";
 export * from "./execute";

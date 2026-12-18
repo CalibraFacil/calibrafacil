@@ -501,9 +501,9 @@ describe("certificate date block (REQ-FMT-2)", () => {
             accessories: null,
           },
           environmentalSnapshot: {
-            temperature: 21.46,
-            humidity: 55,
-            pressure: 1013.25,
+            temperature: "21.46",
+            humidity: "55",
+            pressure: "1013.25",
             recordedAt: "2026-06-25T12:00:00.000Z",
             recordedBy: "Fulano de Tal",
             limits: null,

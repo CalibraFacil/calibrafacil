@@ -16,6 +16,8 @@ import {
   FORMULA_REPORTING_GROUPS,
   FORMULA_REPORTING_ROLES,
   isDecimalStrictlyBetweenZeroAndOne,
+  isPositiveDecimal,
+  isStrictDecimalText,
   MASS_COMPOSITION_OPTION_SOURCES,
   MASS_COMPOSITION_QUANTITY_MODES,
   MASS_COMPOSITION_UNCERTAINTY_MODES,
@@ -612,6 +614,7 @@ const MassCompositionConfigSchema = z.object({
       certifiedValue: z.string().optional(),
       compositionLabel: z.string().optional(),
       expandedUncertainty: z.string().optional(),
+      expandedUncertaintySquares: z.string().optional(),
       maxError: z.string().optional(),
       drift: z.string().optional(),
       buoyancy: z.string().optional(),
@@ -1075,6 +1078,23 @@ export type MethodCertificateContent = z.infer<
   typeof MethodCertificateContentSchema
 >;
 
+export const MethodCoverageSchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("probability"),
+    probability: z.string().refine(isDecimalStrictlyBetweenZeroAndOne, {
+      message: uiText(
+        "Probabilidade de abrangência deve ser um decimal entre 0 e 1",
+      ),
+    }),
+  }),
+  z.object({
+    kind: z.literal("factor"),
+    factor: z.string().refine(isPositiveDecimal),
+  }),
+]);
+
+export type MethodCoverage = z.infer<typeof MethodCoverageSchema>;
+
 export const CreateMethodSchema = z.object({
   assetTypeId: z.coerce.number().nullable().optional(),
   name: z.string().min(2, uiText("Nome deve ter pelo menos 2 caracteres")),
@@ -1085,6 +1105,7 @@ export const CreateMethodSchema = z.object({
   variableBindings: z.array(MethodVariableBindingSchema).default([]),
   formulas: z.array(MethodFormulaSchema).default([]),
   measurementModels: z.array(MethodMeasurementModelSchema).default([]),
+  coverage: MethodCoverageSchema.nullable().optional(),
   validations: z.array(MethodValidationSchema).default([]),
   uncertaintyParams: z.array(MethodTypeBComponentSchema).default([]),
   certificateContent: MethodCertificateContentSchema.nullable().optional(),
@@ -1612,10 +1633,15 @@ export const AssignTechnicianSchema = z.object({
   technicianId: z.string().min(1, uiText("Técnico é obrigatório")),
 });
 
+const EnvironmentReadingSchema = z
+  .string()
+  .refine(isStrictDecimalText)
+  .nullable();
+
 const EnvironmentalDataSchema = z.object({
-  temperature: z.number().nullable(),
-  humidity: z.number().nullable(),
-  pressure: z.number().nullable(),
+  temperature: EnvironmentReadingSchema,
+  humidity: EnvironmentReadingSchema,
+  pressure: EnvironmentReadingSchema,
 });
 
 export type EnvironmentalDataInput = z.infer<typeof EnvironmentalDataSchema>;

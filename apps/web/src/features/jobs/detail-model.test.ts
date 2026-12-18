@@ -1,19 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
-
-vi.mock('@calibra-facil/math-engine', () => ({
-  METHOD_ENGINE_OPTIONS: {
-    numericMode: 'decimal',
-    rejectUnusedInputs: true,
-    maxExponentMagnitude: 12,
-    maxSignificantDigits: 24,
-  },
-  createCalculationEngine: () => ({
-    evaluateFormula: () => {
-      throw new Error('math engine is not used by detail model tests')
-    },
-  }),
-  isCalculationEngineError: () => false,
-}))
+import { describe, expect, it } from 'vitest'
+import { plainDecimalText } from '@calibra-facil/shared/decimal'
 
 import {
   buildAcceptanceItems,
@@ -27,7 +13,7 @@ import {
   formatDateTime,
   formatExpandedUncertainty,
   formatReviewValue,
-  numericValues,
+  decimalValues,
   reviewColumnDisplayLabel,
 } from './detail-model'
 import { formatCoverageFactor } from './detail-model/verdict'
@@ -58,7 +44,9 @@ describe('job detail model', () => {
       }),
     ).toBe('Peso 1 g')
     expect(formatReviewValue(1.25, 'g')).toBe('1,25 g')
-    expect(numericValues([[1, '2,5'], 'x', 3])).toEqual([1, 2.5, 3])
+    expect(
+      decimalValues([[1, '2.5'], 'x', '2,5', 3]).map(plainDecimalText),
+    ).toEqual(['1', '2.5', '3'])
   })
 
   it('builds adjustment summary rows from indication data and results', () => {
@@ -78,10 +66,10 @@ describe('job detail model', () => {
         displayReviewResults: {
           erro_indicacao_antes: [0.2],
           erro_indicacao_apos: [0.05],
-          margem_conformidade_antes: ['-0,1'],
-          margem_conformidade_apos: ['0,2'],
+          margem_conformidade_antes: ['-0.1'],
+          margem_conformidade_apos: ['0.2'],
           incerteza_expandida_antes: [0.03],
-          incerteza_expandida_apos: ['0,02'],
+          incerteza_expandida_apos: ['0.02'],
         },
         uncertaintyComparable: { before: false, after: true },
       }),
@@ -93,10 +81,10 @@ describe('job detail model', () => {
         afterReadings: [10, 10, 10.1],
         beforeError: 0.2,
         afterError: 0.05,
-        beforeMargin: -0.1,
-        afterMargin: 0.2,
+        beforeMargin: '-0.1',
+        afterMargin: '0.2',
         beforeUncertainty: null,
-        afterUncertainty: 0.02,
+        afterUncertainty: '0.02',
       },
     ])
   })
@@ -231,7 +219,7 @@ describe('job detail model', () => {
     expect(model.adjustmentSummaryRows[0]).toMatchObject({
       point: 10,
       beforeError: 0.2,
-      beforeMargin: 0.1,
+      beforeMargin: '0.1',
     })
     expect(model.quickAlertItems).toEqual([
       expect.objectContaining({ status: 'ok', message: 'Margem antes' }),
@@ -322,7 +310,7 @@ describe('job detail model', () => {
     expect(model.measurementFields.map((field) => field.key)).toEqual([
       'pontos_indicacao',
     ])
-    expect(model.displayResults?.erro).toBe(0.01)
+    expect(model.displayResults?.erro).toBe('0.01')
     expect(model.validations).toEqual([
       expect.objectContaining({ message: 'Erro dentro da tolerância' }),
     ])
@@ -331,7 +319,7 @@ describe('job detail model', () => {
   it('formats the worst-case expanded uncertainty from stored results', () => {
     expect(
       formatExpandedUncertainty(
-        { incerteza_expandida_apos: [0.4, '0,9', -0.2] },
+        { incerteza_expandida_apos: [0.4, '0.9', -0.2] },
         [{ outputKey: 'incerteza_expandida_apos', unit: 'mg' }],
         () => 'mg',
       ),
@@ -362,15 +350,15 @@ describe('job detail model', () => {
   })
 
   it('derives the approval verdict from criteria and tolerance margins', () => {
-    const row = (afterMargin: number | null, beforeMargin: number | null) => ({
-      key: `${afterMargin}-${beforeMargin}`,
+    const row = (after: number | null, before: number | null) => ({
+      key: `${after}-${before}`,
       point: 10,
       beforeReadings: [],
       afterReadings: [],
       beforeError: null,
       afterError: null,
-      beforeMargin,
-      afterMargin,
+      beforeMargin: before === null ? null : String(before),
+      afterMargin: after === null ? null : String(after),
       beforeUncertainty: null,
       afterUncertainty: null,
     })

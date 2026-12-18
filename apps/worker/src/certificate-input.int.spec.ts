@@ -936,9 +936,9 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
               amendment_reason = 'erro de digitação',
               method_deviations = 'Desvio documentado',
               environmental_snapshot = ${JSON.stringify({
-                temperature: 21.5,
-                humidity: 48,
-                pressure: 1013,
+                temperature: "21.5",
+                humidity: "48",
+                pressure: "1013",
                 recordedAt: "2026-01-01T00:00:00.000Z",
                 recordedBy: USER_ID,
                 limits: null,

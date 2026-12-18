@@ -27,7 +27,7 @@ describe("kind-aware specification normalization (°F base)", () => {
       "°F",
     );
 
-    expect(stored.specifications?.faixaMax).toBeCloseTo(100, 9);
+    expect(stored.specifications?.faixaMax).toBe("100");
     expect(stored.specifications?.umidadeMax).toBe(80);
     expect(stored.conversions.some((c) => c.fieldPath === "umidadeMax")).toBe(
       false,
@@ -38,7 +38,7 @@ describe("kind-aware specification normalization (°F base)", () => {
       thermoDefinition,
       "°F",
     );
-    expect(back?.faixaMax).toBeCloseTo(212, 9);
+    expect(back?.faixaMax).toBe("212");
     expect(back?.umidadeMax).toBe(80);
   });
 });
@@ -51,9 +51,9 @@ describe("range specs: bounds absolute, resolution delta (°F base)", () => {
     );
     const range = Array.isArray(stored.value) ? stored.value[0] : null;
     expect(range).toBeTruthy();
-    expect(range.min).toBeCloseTo(0, 9);
-    expect(range.max).toBeCloseTo(100, 9);
-    expect(range.resolution).toBeCloseTo((0.1 * 5) / 9, 9);
+    expect(range.min).toBe("0");
+    expect(range.max).toBe("100");
+    expect(range.resolution).toBe("0.05555555555555555555555555555555556");
     expect(range.rangeUnit).toBe("°C");
     expect(range.resolutionUnit).toBe("°C");
   });
@@ -79,13 +79,13 @@ describe("method data normalization", () => {
     );
     const rows = stored.data?.leituras;
     const row = Array.isArray(rows) ? rows[0] : null;
-    expect(row.indicacao).toBeCloseTo(100, 9);
+    expect(row.indicacao).toBe("100");
     expect(row.umidade).toBe(55);
 
     const back = denormalizeMethodDataForDisplay(stored.data, fields, "°F");
     const backRows = back?.leituras;
     const backRow = Array.isArray(backRows) ? backRows[0] : null;
-    expect(backRow.indicacao).toBeCloseTo(212, 9);
+    expect(backRow.indicacao).toBe("212");
     expect(backRow.umidade).toBe(55);
   });
 
@@ -110,16 +110,20 @@ describe("method data normalization", () => {
       deltaFields,
       "°F",
     );
-    expect(stored.data?.indicacao).toBeCloseTo(100, 9);
-    expect(stored.data?.incerteza_padrao).toBeCloseTo((0.1 * 5) / 9, 9);
+    expect(stored.data?.indicacao).toBe("100");
+    expect(stored.data?.incerteza_padrao).toBe(
+      "0.05555555555555555555555555555555556",
+    );
 
     const back = denormalizeMethodDataForDisplay(
       stored.data,
       deltaFields,
       "°F",
     );
-    expect(back?.indicacao).toBeCloseTo(212, 9);
-    expect(back?.incerteza_padrao).toBeCloseTo(0.1, 9);
+    expect(back?.indicacao).toBe("212");
+    expect(back?.incerteza_padrao).toBe(
+      "0.100000000000000000000000000000000008",
+    );
   });
 
   it("converts delta-valued table columns factor-only", () => {
@@ -147,8 +151,8 @@ describe("method data normalization", () => {
     const row = Array.isArray(stored.data?.pontos)
       ? stored.data.pontos[0]
       : null;
-    expect(row.indicacao).toBeCloseTo(100, 9);
-    expect(row.resolucao).toBeCloseTo((0.1 * 5) / 9, 9);
+    expect(row.indicacao).toBe("100");
+    expect(row.resolucao).toBe("0.05555555555555555555555555555555556");
   });
 
   it("is byte-identical for mass regardless of quantityKind", () => {
@@ -161,8 +165,8 @@ describe("method data normalization", () => {
       massFields,
       "kg",
     );
-    expect(stored.data?.leitura).toBe(1500);
-    expect(stored.data?.u).toBe(2);
+    expect(stored.data?.leitura).toBe("1500");
+    expect(stored.data?.u).toBe("2");
   });
 });
 
@@ -177,14 +181,14 @@ describe("mass golden-value regression", () => {
       massDefinition,
       "kg",
     );
-    expect(stored.specifications?.capacidade).toBe(1500);
+    expect(stored.specifications?.capacidade).toBe("1500");
 
     const back = denormalizeSpecificationsForDisplay(
       stored.specifications,
       massDefinition,
       "kg",
     );
-    expect(back?.capacidade).toBe(1.5);
+    expect(back?.capacidade).toBe("1.5");
   });
 });
 

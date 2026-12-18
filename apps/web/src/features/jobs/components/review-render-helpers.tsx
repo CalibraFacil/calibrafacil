@@ -1,3 +1,4 @@
+import { readReportValue, signOfDecimal } from '@calibra-facil/shared/decimal'
 import { i18n, type MessageDescriptor } from '@lingui/core'
 import { msg, t } from '@lingui/core/macro'
 import { Badge } from '@calibra-facil/ui/badge'
@@ -116,12 +117,13 @@ export function renderReviewResult(
   )
 }
 
-export function renderMarginBadge(margin: number | null, unit?: string) {
-  if (margin == null) {
+export function renderMarginBadge(margin: string | null, unit?: string) {
+  const exact = readReportValue(margin)
+  if (margin == null || exact === null) {
     return <EmptyValue />
   }
 
-  const isInside = margin >= 0
+  const isInside = signOfDecimal(exact) >= 0
   return (
     <StatusBadge
       tone={isInside ? 'ok' : 'critical'}

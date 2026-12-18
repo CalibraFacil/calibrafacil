@@ -18,13 +18,13 @@ function item(
     certifiedValueIndex: 0,
     nominal: '20 kg',
     quantity: 1,
-    value: 20,
-    uncertainty: 0.002,
+    value: '20',
+    uncertainty: '0.002',
     unit: 'kg',
     coverageFactor: 2,
-    maxError: 0.01,
-    drift: 0.003,
-    buoyancy: 0.004,
+    maxError: '0.01',
+    drift: '0.003',
+    buoyancy: '0.004',
     ...overrides,
   }
 }
@@ -33,13 +33,13 @@ describe('mass composition utils', () => {
   it('sums one 20 kg standard into g', () => {
     const result = buildMassCompositionValue([item()], 'g')
 
-    expect(result.totals.certifiedValue).toBe(20000)
+    expect(result.totals.certifiedValue).toBe('20000')
   })
 
   it('sums one 20 kg standard into kg', () => {
     const result = buildMassCompositionValue([item()], 'kg')
 
-    expect(result.totals.certifiedValue).toBe(20)
+    expect(result.totals.certifiedValue).toBe('20')
   })
 
   it('sums 2 x 20 kg + 1 x 10 kg', () => {
@@ -50,40 +50,40 @@ describe('mass composition utils', () => {
           standardId: 2,
           standardName: 'JP03',
           nominal: '10 kg',
-          value: 10,
-          uncertainty: 0.001,
+          value: '10',
+          uncertainty: '0.001',
         }),
       ],
       'kg',
     )
 
-    expect(result.totals.certifiedValue).toBe(50)
+    expect(result.totals.certifiedValue).toBe('50')
   })
 
   it('converts mixed mg, g and kg', () => {
-    expect(convertMassValue(1000, 'mg', 'g')).toBe(1)
-    expect(convertMassValue(1, 'kg', 'g')).toBe(1000)
-    expect(convertMassValue(1000, 'g', 'kg')).toBe(1)
+    expect(convertMassValue('1000', 'mg', 'g')).toBe('1')
+    expect(convertMassValue('1', 'kg', 'g')).toBe('1000')
+    expect(convertMassValue('1000', 'g', 'kg')).toBe('1')
+    expect(convertMassValue(0.07, 'mg', 'g')).toBe('0.00007')
   })
 
-  it('calculates expanded uncertainty as RSS by default (expanded_rss)', () => {
+  it('leaves the square root of an RSS to the method: it states the exact sum of squares (expanded_rss)', () => {
     const result = buildMassCompositionValue(
       [
-        item({ quantity: 2, uncertainty: 0.002 }),
-        item({ standardId: 2, uncertainty: 0.001 }),
+        item({ quantity: 2, uncertainty: '0.002' }),
+        item({ standardId: 2, uncertainty: '0.001' }),
       ],
       'kg',
     )
 
-    expect(result.totals.expandedUncertainty).toBeCloseTo(
-      Math.sqrt(0.004 ** 2 + 0.001 ** 2),
-    )
+    expect(result.totals.expandedUncertainty).toBeNull()
+    expect(result.totals.expandedUncertaintySquares).toBe('0.000017')
   })
 
   it('sums expanded uncertainty arithmetically with expanded_arithmetic (cg-18 §7.1.2.1)', () => {
     const items = [
-      item({ quantity: 2, uncertainty: 0.002 }),
-      item({ standardId: 2, uncertainty: 0.001 }),
+      item({ quantity: 2, uncertainty: '0.002' }),
+      item({ standardId: 2, uncertainty: '0.001' }),
     ]
 
     const arithmetic = buildMassCompositionValue(items, 'kg', {
@@ -93,11 +93,10 @@ describe('mass composition utils', () => {
       uncertaintyMode: 'expanded_rss',
     })
 
-    expect(arithmetic.totals.expandedUncertainty).toBeCloseTo(0.005)
-
-    const arithmeticU = arithmetic.totals.expandedUncertainty ?? 0
-    const rssU = rss.totals.expandedUncertainty ?? 0
-    expect(arithmeticU).toBeGreaterThan(rssU)
+    expect(arithmetic.totals.expandedUncertainty).toBe('0.005')
+    expect(arithmetic.totals.expandedUncertaintySquares).toBeNull()
+    expect(rss.totals.expandedUncertainty).toBeNull()
+    expect(rss.totals.expandedUncertaintySquares).toBe('0.000017')
   })
 
   it('scales composition profile uncertainty linearly by quantity before RSS', () => {
@@ -105,8 +104,8 @@ describe('mass composition utils', () => {
       [
         item({
           quantity: 20,
-          value: 20000,
-          uncertainty: 0.08,
+          value: '20000',
+          uncertainty: '0.08',
           unit: 'g',
           compositionProfile: true,
           profileKey: '20kg-M1',
@@ -116,8 +115,8 @@ describe('mass composition utils', () => {
       { quantityMode: 'profile_linear' },
     )
 
-    expect(result.totals.certifiedValue).toBeCloseTo(400000)
-    expect(result.totals.expandedUncertainty).toBeCloseTo(1.6)
+    expect(result.totals.certifiedValue).toBe('400000')
+    expect(result.totals.expandedUncertaintySquares).toBe('2.56')
   })
 
   it('combines multiple linearly scaled composition profiles with RSS', () => {
@@ -125,14 +124,14 @@ describe('mass composition utils', () => {
       [
         item({
           quantity: 2,
-          uncertainty: 0.08,
+          uncertainty: '0.08',
           unit: 'g',
           compositionProfile: true,
           profileKey: '20kg-M1',
         }),
         item({
           quantity: 3,
-          uncertainty: 0.03,
+          uncertainty: '0.03',
           unit: 'g',
           compositionProfile: true,
           profileKey: '10kg-M1',
@@ -142,21 +141,19 @@ describe('mass composition utils', () => {
       { quantityMode: 'profile_linear' },
     )
 
-    expect(result.totals.expandedUncertainty).toBeCloseTo(
-      Math.sqrt(0.16 ** 2 + 0.09 ** 2),
-    )
+    expect(result.totals.expandedUncertaintySquares).toBe('0.0337')
   })
 
   it('calculates max error as a linear absolute sum when all items have metadata', () => {
     const result = buildMassCompositionValue(
       [
-        item({ quantity: 2, maxError: -0.01 }),
-        item({ standardId: 2, maxError: 0.02 }),
+        item({ quantity: 2, maxError: '-0.01' }),
+        item({ standardId: 2, maxError: '0.02' }),
       ],
       'kg',
     )
 
-    expect(result.totals.maxError).toBeCloseTo(0.04)
+    expect(result.totals.maxError).toBe('0.04')
   })
 
   it('leaves max error null when one item lacks metadata', () => {
@@ -169,21 +166,21 @@ describe('mass composition utils', () => {
   })
 
   it('uses certified value drift when present', () => {
-    const result = buildMassCompositionValue([item({ drift: 0.007 })], 'kg')
+    const result = buildMassCompositionValue([item({ drift: '0.007' })], 'kg')
 
-    expect(result.totals.drift).toBeCloseTo(0.007)
+    expect(result.totals.drift).toBe('0.007')
   })
 
   it('supports drift fallback supplied by the caller', () => {
-    const result = buildMassCompositionValue([item({ drift: 0.005 })], 'kg')
+    const result = buildMassCompositionValue([item({ drift: '0.005' })], 'kg')
 
-    expect(result.totals.drift).toBeCloseTo(0.005)
+    expect(result.totals.drift).toBe('0.005')
   })
 
   it('rejects unsupported unit conversion', () => {
     const result = buildMassCompositionValue([item({ unit: 'lb' })], 'g')
 
-    expect(result.totals.expandedUncertainty).toBeNull()
+    expect(result.totals.expandedUncertaintySquares).toBeNull()
     expect(result.warnings[0]).toContain('Unidade lb não suportada')
   })
 

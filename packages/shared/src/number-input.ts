@@ -17,15 +17,15 @@ export type NumberInputRefusal =
   | "ambiguous"
   | "separator";
 
-type NumberInputRefused = {
+export type NumberInputRefused = {
   ok: false;
   reason: NumberInputRefusal;
   suggestions?: string[];
 };
 
-export type NumberInputResult = { ok: true; value: number } | NumberInputRefused;
-
-export type DecimalInputResult = { ok: true; text: string } | NumberInputRefused;
+export type NumberInputResult =
+  | { ok: true; value: number }
+  | NumberInputRefused;
 
 type Reading =
   | { ok: true; sign: string; plain: string; exponent: string }
@@ -312,66 +312,20 @@ function numberOf(result: Reading): NumberInputResult {
   return Number.isFinite(value) ? { ok: true, value } : INVALID;
 }
 
-function decimalTextOf(result: Reading): DecimalInputResult {
-  if (!result.ok) return result;
-  const [whole = "", fraction = ""] = result.plain.split(".");
-  const integer = whole.replace(/^0+/, "") || "0";
-  const zero = /^0*$/.test(`${integer}${fraction}`);
-  const sign = result.sign === "-" && !zero ? "-" : "";
-  const point = fraction === "" ? "" : `.${fraction}`;
-  const exponentMatch = /^e([+-]?)0*(\d+)$/i.exec(result.exponent);
-  const exponentDigits = exponentMatch?.[2] ?? "0";
-  const exponent =
-    exponentDigits === "0"
-      ? ""
-      : `e${exponentMatch?.[1] === "-" ? "-" : ""}${exponentDigits}`;
-  return { ok: true, text: `${sign}${integer}${point}${exponent}` };
-}
+export type LocaleNumberReading = Reading;
 
-export function readDecimalInput(
-  text: string,
-  options: Pick<NumberInputOptions, "locale"> = {},
-): DecimalInputResult {
-  const trimmed = text.trim();
-  if (trimmed === "") return { ok: false, reason: "empty" };
-  switch (numberConvention(options.locale)) {
+export function readLocaleNumber(
+  trimmed: string,
+  convention: NumberConvention,
+): Reading {
+  switch (convention) {
     case "point-comma":
-      return decimalTextOf(readGroupedPoint(trimmed));
+      return readGroupedPoint(trimmed);
     case "comma-point":
-      return decimalTextOf(readGroupedComma(trimmed));
+      return readGroupedComma(trimmed);
     case "comma-space":
-      return decimalTextOf(readGroupedSpace(trimmed));
+      return readGroupedSpace(trimmed);
   }
-}
-
-export function parseDecimalInput(
-  text: string,
-  options: Pick<NumberInputOptions, "locale"> = {},
-): string | null {
-  const result = readDecimalInput(text, options);
-  return result.ok ? result.text : null;
-}
-
-export function isPartialDecimalInput(
-  text: string,
-  options: Pick<NumberInputOptions, "locale"> = {},
-): boolean {
-  return isPartialNumberInput(text, { locale: options.locale, grouping: true });
-}
-
-const DECIMAL_TEXT = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/;
-
-export function formatDecimalInput(
-  text: string | null | undefined,
-  locale: string = formatLocale(),
-): string {
-  if (typeof text !== "string") return "";
-  const match = DECIMAL_TEXT.exec(text);
-  if (!match) return "";
-  const [, sign = "", whole = "", fraction, exponent] = match;
-  const separator = usesDecimalComma(locale) ? "," : ".";
-  const point = fraction === undefined ? "" : `${separator}${fraction}`;
-  return `${sign}${whole}${point}${exponent === undefined ? "" : `e${exponent}`}`;
 }
 
 export function readNumberInput(
@@ -415,7 +369,7 @@ export function parseNumberInput(
 }
 
 export function isSeparatorRefusal(
-  result: NumberInputResult | DecimalInputResult,
+  result: { ok: true } | NumberInputRefused,
 ): boolean {
   return (
     !result.ok &&

@@ -254,7 +254,7 @@ describe('MeasurementNumberCell', () => {
     expect(onCommit).toHaveBeenLastCalledWith('75')
   })
 
-  it('keeps a reading in °C where °F has no exact decimal conversion', () => {
+  it('shows a reading stored in °C in °F, converted by the exact rational factor', () => {
     render(
       <MeasurementNumberCell
         value={100}
@@ -263,10 +263,10 @@ describe('MeasurementNumberCell', () => {
         displayUnit="°F"
       />,
     )
-    expect(getInput().value).toBe('100')
+    expect(getInput().value).toBe('212')
   })
 
-  it('commits a °C entry as typed when °F cannot be converted exactly', () => {
+  it('commits a °F entry in °C, converted exactly', () => {
     const onCommit = vi.fn()
     render(
       <MeasurementNumberCell
@@ -279,7 +279,7 @@ describe('MeasurementNumberCell', () => {
     const input = getInput()
     fireEvent.focus(input)
     fireEvent.change(input, { target: { value: '32' } })
-    expect(onCommit).toHaveBeenLastCalledWith('32')
+    expect(onCommit).toHaveBeenLastCalledWith('0')
   })
 
   it('derives display decimals from a delta-converted resolution (0.1 °C in °F)', () => {
@@ -308,8 +308,8 @@ describe('MeasurementNumberCell', () => {
     const options: MeasurementPickerOption[] = [
       {
         label: '500 kg',
-        value: 500,
-        uncertainty: 0.01,
+        value: '500',
+        uncertainty: '0.01',
         unit: 'kg',
         standardName: 'JP01',
       },

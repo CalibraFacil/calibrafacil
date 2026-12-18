@@ -1,15 +1,14 @@
 import { afterEach, describe, expect, it } from "vitest";
 
-import { parsePtBrMeasurement } from "./calibration-format";
-import { setFormatLocale } from "./format";
+import { parsePtBrMeasurement } from "../calibration-format";
+import { setFormatLocale } from "../format";
 import {
   formatDecimalInput,
   isPartialDecimalInput,
-  isSeparatorRefusal,
   parseDecimalInput,
   readDecimalInput,
-  readNumberInput,
-} from "./number-input";
+} from "./locale";
+import { isSeparatorRefusal, readNumberInput } from "../number-input";
 
 afterEach(() => {
   setFormatLocale("pt-BR");
@@ -53,14 +52,19 @@ describe("readDecimalInput keeps the digits the operator typed", () => {
     ["12.5", "12.5"],
     ["0.123", "0.123"],
     ["1000.02", "1000.02"],
-    ["100,0000000000000000000000000000000001", "100.0000000000000000000000000000000001"],
+    [
+      "100,0000000000000000000000000000000001",
+      "100.0000000000000000000000000000000001",
+    ],
     ["1,5e-3", "1.5e-3"],
     ["2E+03", "2e3"],
     ["2e0", "2"],
     ["-0", "0"],
     ["-0,000", "0.000"],
   ])("pt-BR %j is %j", (typed, expected) => {
-    expect(readDecimalInput(typed, { locale: "pt-BR" })).toEqual(text(expected));
+    expect(readDecimalInput(typed, { locale: "pt-BR" })).toEqual(
+      text(expected),
+    );
   });
 
   it("never rounds a value a binary number cannot hold", () => {
@@ -169,7 +173,17 @@ describe("readDecimalInput reads every shipped locale's own writing", () => {
   });
 
   it("reads pt-BR exactly as parsePtBrMeasurement decides", () => {
-    for (const typed of ["1.000,0011", "1.000.000", "100,003", "0.123", "1000.02", "-1,5e-3", "1.000", "1,000.5", "1,2,3"]) {
+    for (const typed of [
+      "1.000,0011",
+      "1.000.000",
+      "100,003",
+      "0.123",
+      "1000.02",
+      "-1,5e-3",
+      "1.000",
+      "1,000.5",
+      "1,2,3",
+    ]) {
       const legacy = parsePtBrMeasurement(typed);
       const decimal = readDecimalInput(typed, { locale: "pt-BR" });
       if (legacy.ok && decimal.ok) {
@@ -215,7 +229,9 @@ describe("isPartialDecimalInput lets a grouped number be typed", () => {
   it("accepts every prefix of a grouped pt-BR number", () => {
     const typed = "-1.234,5e-3";
     for (let end = 0; end <= typed.length; end += 1) {
-      expect(isPartialDecimalInput(typed.slice(0, end), { locale: "pt-BR" })).toBe(true);
+      expect(
+        isPartialDecimalInput(typed.slice(0, end), { locale: "pt-BR" }),
+      ).toBe(true);
     }
     expect(isPartialDecimalInput("1a", { locale: "pt-BR" })).toBe(false);
   });

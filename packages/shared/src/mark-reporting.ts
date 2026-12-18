@@ -1,4 +1,8 @@
-import { formatNumber } from "./format";
+import {
+  compareDecimals,
+  formatUpToDecimalPlaces,
+  parseDecimal,
+} from "./decimal";
 import { convertMassValue, normalizeMassUnit } from "./mass-units";
 
 export const STOCK_FORECAST_WINDOW_DAYS = 91;
@@ -36,16 +40,11 @@ export function stockForecast(input: {
   return { kind: "weeks", weeks: Math.floor(input.inStock / perWeek) };
 }
 
-function plain(value: number): string {
-  return formatNumber(value, { maxDecimals: 6, grouping: false });
+function plain(value: unknown): string {
+  return formatUpToDecimalPlaces(value, 6) ?? String(value);
 }
 
-function numericValue(value: string | number): number | null {
-  if (typeof value === "number") return Number.isFinite(value) ? value : null;
-  const text = value.trim().replace(",", ".");
-  if (!/^-?\d+(\.\d+)?$/.test(text)) return null;
-  return Number(text);
-}
+const ONE_THOUSAND = parseDecimal("1000");
 
 export function capacityWithUnit(
   value: string | number | null,
@@ -54,14 +53,15 @@ export function capacityWithUnit(
   if (value === null) return null;
   const text = String(value).trim();
   if (text === "") return null;
-  const amount = numericValue(value);
-  if (amount === null || !unit) return text;
+  const amount = parseDecimal(text.replace(",", "."));
+  if (amount === null || ONE_THOUSAND === null || !unit) return text;
   const mass = normalizeMassUnit(unit);
-  if (mass === "g" && amount >= 1000) {
+  const large = compareDecimals(amount, ONE_THOUSAND) >= 0;
+  if (mass === "g" && large) {
     const kg = convertMassValue(amount, "g", "kg");
     if (kg !== null) return `${plain(kg)} kg`;
   }
-  if (mass === "mg" && amount >= 1000) {
+  if (mass === "mg" && large) {
     const g = convertMassValue(amount, "mg", "g");
     if (g !== null) return `${plain(g)} g`;
   }

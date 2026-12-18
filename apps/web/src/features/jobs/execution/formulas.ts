@@ -16,8 +16,14 @@ import {
   isAwaitingDiagnostic,
   methodDiagnosticText,
 } from '@/features/methods/runtime/method-diagnostic-messages'
-import { formatDecimalValue, isDecimalValue } from '@/lib/exact-decimal'
-import { exactDisplayUnit, methodResultsForDisplay } from '@/lib/decimal-units'
+import {
+  formatDecimalValue,
+  isDecimalValue,
+} from '@calibra-facil/shared/decimal'
+import {
+  denormalizeMethodResultsForDisplay,
+  resolveDisplayUnit,
+} from '@calibra-facil/shared/units'
 import {
   type CalibrationPhaseSnapshot,
   type EnvironmentalFormData,
@@ -29,14 +35,17 @@ import {
   readCompiledMethodSnapshot,
 } from './official-execution'
 import { AWAITING_INPUT_ERROR_CODE } from './awaiting-input'
-import { buildEnvironmentPayload, buildSelectedStandardPayload } from './payload'
+import {
+  buildEnvironmentPayload,
+  buildSelectedStandardPayload,
+} from './payload'
 import { isPhaseActive } from './phases'
 
 export function resolvePointDisplayUnit(
   baseMeasurementUnit: MeasurementUnit | null | undefined,
   pointUnit: MeasurementUnit | undefined,
 ): MeasurementUnit | undefined {
-  const displayUnit = exactDisplayUnit(baseMeasurementUnit, pointUnit)
+  const displayUnit = resolveDisplayUnit(baseMeasurementUnit, pointUnit)
   return isMassMeasurementUnit(displayUnit) ? displayUnit : pointUnit
 }
 
@@ -130,7 +139,9 @@ function groupBy(
   return groups
 }
 
-function displayed(value: unknown): Pick<FormulaResult, 'displayValue' | 'displayValues'> {
+function displayed(
+  value: unknown,
+): Pick<FormulaResult, 'displayValue' | 'displayValues'> {
   return {
     displayValue: formatDecimalValue(value, { wrapArrays: true }),
     ...(Array.isArray(value)
@@ -139,7 +150,9 @@ function displayed(value: unknown): Pick<FormulaResult, 'displayValue' | 'displa
   }
 }
 
-function awaitingResult(diagnostics: readonly MethodDiagnostic[]): FormulaResult {
+function awaitingResult(
+  diagnostics: readonly MethodDiagnostic[],
+): FormulaResult {
   const [first] = diagnostics
   return {
     error: first
@@ -155,7 +168,9 @@ function rootCode(diagnostic: MethodDiagnostic): string {
   return root.kind === 'engine' ? root.error.code : AWAITING_INPUT_ERROR_CODE
 }
 
-function failureResult(diagnostics: readonly MethodDiagnostic[]): FormulaResult {
+function failureResult(
+  diagnostics: readonly MethodDiagnostic[],
+): FormulaResult {
   const blocking = diagnostics.find((item) => !isAwaitingDiagnostic(item))
   if (!blocking) return awaitingResult(diagnostics)
   return {
@@ -179,11 +194,12 @@ export function formulaResultsOf({
       .filter((item) => item.code === 'ROW_FORMULA_TABLE_INPUT_MISSING')
       .flatMap((item) => TABLE_PATH.exec(item.path ?? '')?.[1] ?? []),
   )
-  const display = methodResultsForDisplay(
-    execution.outputs,
-    formulas,
-    assetBaseMeasurementUnit,
-  )
+  const display =
+    denormalizeMethodResultsForDisplay(
+      execution.outputs,
+      formulas,
+      assetBaseMeasurementUnit,
+    ) ?? {}
   const results: Record<string, FormulaResult> = {}
   for (const formula of formulas) {
     const value = execution.outputs[formula.outputKey]
@@ -294,11 +310,12 @@ export function getDisplayedFormulaResults({
     const value = jobResults[formula.outputKey]
     if (isResultValue(value)) official[formula.outputKey] = value
   }
-  const display = methodResultsForDisplay(
-    official,
-    activeCalculationFormulas,
-    assetBaseMeasurementUnit,
-  )
+  const display =
+    denormalizeMethodResultsForDisplay(
+      official,
+      activeCalculationFormulas,
+      assetBaseMeasurementUnit,
+    ) ?? {}
   const results: Record<string, FormulaResult> = {}
   for (const formula of activeCalculationFormulas) {
     const value = official[formula.outputKey]

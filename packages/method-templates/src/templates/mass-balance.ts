@@ -16,17 +16,61 @@ const methodDescription =
   "Método de exemplo derivado da planilha de calibração rastreável de balanças de um laboratório piloto, contemplando indicação antes e após ajuste, repetibilidade, excentricidade, composição de pesos e orçamento de incerteza com resolução por faixa, repetibilidade, erro dos pesos, incerteza dos pesos, empuxo, deriva e excentricidade. As condições ambientais são registradas pelo fluxo de execução e congeladas no job.";
 
 function safeVeffExpression(
-  combinedUncertaintyKey: string,
-  repeatabilityKey: string,
+  combinedVarianceKey: string,
+  repeatabilityVarianceKey: string,
 ): string {
-  return `if_zero(${repeatabilityKey}, 1000000000, ((${combinedUncertaintyKey} ^ 4) / ((${repeatabilityKey} ^ 4) / 2)))`;
+  return `if_zero(${repeatabilityVarianceKey}, 1000000000, (${combinedVarianceKey} ^ 2) / ((${repeatabilityVarianceKey} ^ 2) / 2))`;
 }
 
 function safeCoverageFactorExpression(
   veffKey: string,
-  repeatabilityKey: string,
+  repeatabilityVarianceKey: string,
 ): string {
-  return `if_zero(${repeatabilityKey}, 2, student_t_inverse_2t(0.0455, ${veffKey}))`;
+  return `if_zero(${repeatabilityVarianceKey}, 2, student_t_inverse_2t(1 - coverage_probability, ${veffKey}))`;
+}
+
+function repeatabilityVarianceExpression(phase: "antes" | "apos"): string {
+  const mean = `media_indicacao_${phase}`;
+  const squares = [1, 2, 3]
+    .map(
+      (reading) =>
+        `(pontos_indicacao_${phase}_leitura_${reading} - ${mean}) ^ 2`,
+    )
+    .join(" + ");
+  return `(${squares}) / 6`;
+}
+
+function combinedVarianceExpression(phase: "antes" | "apos"): string {
+  return [
+    "(pontos_indicacao_divisao ^ 2) / 12",
+    `var_repetibilidade_indicacao_${phase}`,
+    "(pontos_indicacao_erro_maximo_pesos ^ 2) / 3",
+    "pontos_indicacao_incerteza_pesos_quadrados / 4",
+    "(pontos_indicacao_efeito_empuxo ^ 2) / 3",
+    "(pontos_indicacao_deriva_pesos ^ 2) / 3",
+    `((max(excentricidade_${phase}) - min(excentricidade_${phase})) ^ 2) / 3`,
+  ].join(" + ");
+}
+
+function varianceFormulas(phase: "antes" | "apos", label: string) {
+  return [
+    {
+      outputKey: `var_repetibilidade_indicacao_${phase}`,
+      label: `Variância de repetibilidade da indicação ${label}`,
+      unit: "g²",
+      scope: rowScope("pontos_indicacao"),
+      expression: repeatabilityVarianceExpression(phase),
+      reporting: { role: "auxiliary", group: "raw_calculation" },
+    },
+    {
+      outputKey: `var_combinada_${phase}`,
+      label: `Variância combinada ${label}`,
+      unit: "g²",
+      scope: rowScope("pontos_indicacao"),
+      expression: combinedVarianceExpression(phase),
+      reporting: { role: "auxiliary", group: "raw_calculation" },
+    },
+  ];
 }
 
 const rowScope = (tableKey: string) => ({ kind: "table_row", tableKey });
@@ -75,7 +119,7 @@ const dataFields = [
           targetColumns: {
             certifiedValue: "valor_padrao",
             compositionLabel: "composicao",
-            expandedUncertainty: "incerteza_pesos",
+            expandedUncertaintySquares: "incerteza_pesos_quadrados",
             maxError: "erro_maximo_pesos",
             buoyancy: "efeito_empuxo",
             drift: "deriva_pesos",
@@ -99,10 +143,10 @@ const dataFields = [
         includeInCertificate: false,
       },
       {
-        key: "incerteza_pesos",
+        key: "incerteza_pesos_quadrados",
         type: "number",
-        unit: "g",
-        label: "Incerteza dos pesos",
+        unit: "g²",
+        label: "Soma dos quadrados das incertezas dos pesos",
         includeInCertificate: false,
       },
       {
@@ -353,7 +397,7 @@ const formulas: Record<string, unknown>[] = [
     label: "Incerteza dos pesos padrão",
     unit: "g",
     scope: rowScope("pontos_indicacao"),
-    expression: "pontos_indicacao_incerteza_pesos / 2",
+    expression: "sqrt(pontos_indicacao_incerteza_pesos_quadrados) / 2",
     reporting: {
       includeInCertificate: true,
       role: "uncertainty_component",
@@ -396,16 +440,17 @@ const formulas: Record<string, unknown>[] = [
       group: "uncertainty_budget",
     },
   },
+  ...varianceFormulas("antes", "antes do ajuste"),
   {
     outputKey: "u_combinada_antes",
     label: "Incerteza combinada antes do ajuste",
     unit: "g",
     scope: rowScope("pontos_indicacao"),
-    expression:
-      "sqrt((u_resolucao ^ 2) + (u_repetibilidade_indicacao_antes ^ 2) + (u_erro_pesos ^ 2) + (u_incerteza_pesos ^ 2) + (u_empuxo ^ 2) + (u_deriva ^ 2) + (u_excentricidade_antes ^ 2))",
+    expression: "sqrt(var_combinada_antes)",
     reporting: {
       includeInCertificate: true,
-      role: "expanded_uncertainty",
+      phase: "before",
+      role: "combined_standard_uncertainty",
       group: "uncertainty_budget",
     },
   },
@@ -414,13 +459,13 @@ const formulas: Record<string, unknown>[] = [
     label: "Graus de liberdade efetivos antes do ajuste",
     scope: rowScope("pontos_indicacao"),
     expression: safeVeffExpression(
-      "u_combinada_antes",
-      "u_repetibilidade_indicacao_antes",
+      "var_combinada_antes",
+      "var_repetibilidade_indicacao_antes",
     ),
     reporting: {
       includeInCertificate: true,
       phase: "before",
-      role: "auxiliary",
+      role: "effective_degrees_of_freedom",
       group: "uncertainty_budget",
     },
   },
@@ -430,7 +475,7 @@ const formulas: Record<string, unknown>[] = [
     scope: rowScope("pontos_indicacao"),
     expression: safeCoverageFactorExpression(
       "veff_antes",
-      "u_repetibilidade_indicacao_antes",
+      "var_repetibilidade_indicacao_antes",
     ),
     reporting: {
       includeInCertificate: true,
@@ -504,16 +549,17 @@ const formulas: Record<string, unknown>[] = [
       group: "uncertainty_budget",
     },
   },
+  ...varianceFormulas("apos", "após o ajuste"),
   {
     outputKey: "u_combinada_apos",
     label: "Incerteza combinada após o ajuste",
     unit: "g",
     scope: rowScope("pontos_indicacao"),
-    expression:
-      "sqrt((u_resolucao ^ 2) + (u_repetibilidade_indicacao_apos ^ 2) + (u_erro_pesos ^ 2) + (u_incerteza_pesos ^ 2) + (u_empuxo ^ 2) + (u_deriva ^ 2) + (u_excentricidade_apos ^ 2))",
+    expression: "sqrt(var_combinada_apos)",
     reporting: {
       includeInCertificate: true,
-      role: "expanded_uncertainty",
+      phase: "after",
+      role: "combined_standard_uncertainty",
       group: "uncertainty_budget",
     },
   },
@@ -522,13 +568,13 @@ const formulas: Record<string, unknown>[] = [
     label: "Graus de liberdade efetivos após o ajuste",
     scope: rowScope("pontos_indicacao"),
     expression: safeVeffExpression(
-      "u_combinada_apos",
-      "u_repetibilidade_indicacao_apos",
+      "var_combinada_apos",
+      "var_repetibilidade_indicacao_apos",
     ),
     reporting: {
       includeInCertificate: true,
       phase: "after",
-      role: "auxiliary",
+      role: "effective_degrees_of_freedom",
       group: "uncertainty_budget",
     },
   },
@@ -538,7 +584,7 @@ const formulas: Record<string, unknown>[] = [
     scope: rowScope("pontos_indicacao"),
     expression: safeCoverageFactorExpression(
       "veff_apos",
-      "u_repetibilidade_indicacao_apos",
+      "var_repetibilidade_indicacao_apos",
     ),
     reporting: {
       includeInCertificate: true,
@@ -678,6 +724,8 @@ const phaseFormulaMetadata = new Map<string, PhaseMetadata>([
     "media_indicacao_antes",
     "erro_indicacao_antes",
     "u_repetibilidade_indicacao_antes",
+    "var_repetibilidade_indicacao_antes",
+    "var_combinada_antes",
     "u_combinada_antes",
     "veff_antes",
     "fator_k_antes",
@@ -690,6 +738,8 @@ const phaseFormulaMetadata = new Map<string, PhaseMetadata>([
     "media_indicacao_apos",
     "erro_indicacao_apos",
     "u_repetibilidade_indicacao_apos",
+    "var_repetibilidade_indicacao_apos",
+    "var_combinada_apos",
     "u_combinada_apos",
     "veff_apos",
     "fator_k_apos",
@@ -740,6 +790,7 @@ const source: TemplateSource = {
   description: methodDescription,
   dataFields,
   formulas,
+  coverage: { kind: "probability", probability: "0.9545" },
 };
 
 export const localization: TemplateLocalization = {

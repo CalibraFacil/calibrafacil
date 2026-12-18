@@ -4,7 +4,12 @@ import {
   decidePoint,
   isNonConformingDecision,
 } from "@calibra-facil/shared/decision-rule";
-import { parseNumericValue } from "@calibra-facil/shared/units";
+import {
+  canonicalDecimalText,
+  readReportValue,
+  signOfDecimal,
+  type ExactDecimal,
+} from "@calibra-facil/shared/decimal";
 
 type AsFoundConformity = "CONFORMING" | "NON_CONFORMING" | "UNKNOWN";
 
@@ -20,11 +25,11 @@ export type AsFoundReliabilityVerdict = {
 const AS_FOUND_MARGIN_KEY = "margem_conformidade_antes";
 const AS_FOUND_UNCERTAINTY_KEY = "incerteza_expandida_antes";
 
-function numericValues(value: unknown): number[] {
+function decimalValues(value: unknown): ExactDecimal[] {
   if (Array.isArray(value)) {
-    return value.flatMap((item) => numericValues(item));
+    return value.flatMap((item) => decimalValues(item));
   }
-  const parsed = parseNumericValue(value);
+  const parsed = readReportValue(value);
   return parsed === null ? [] : [parsed];
 }
 
@@ -35,8 +40,8 @@ export function buildAsFoundReliabilityVerdict(input: {
   const results = input.results ?? null;
   const rule: DecisionRuleKind = input.decisionRule ?? "simple_acceptance";
 
-  const margins = numericValues(results?.[AS_FOUND_MARGIN_KEY]);
-  const uncertainties = numericValues(results?.[AS_FOUND_UNCERTAINTY_KEY]);
+  const margins = decimalValues(results?.[AS_FOUND_MARGIN_KEY]);
+  const uncertainties = decimalValues(results?.[AS_FOUND_UNCERTAINTY_KEY]);
   const uncertaintyAt = (index: number) =>
     uncertainties.length === margins.length
       ? (uncertainties[index] ?? null)
@@ -45,7 +50,9 @@ export function buildAsFoundReliabilityVerdict(input: {
     decidePoint(rule, margin, uncertaintyAt(index)),
   );
   const pointsTotal = margins.length;
-  const pointsWithin = margins.filter((margin) => margin >= 0).length;
+  const pointsWithin = margins.filter(
+    (margin) => signOfDecimal(margin) >= 0,
+  ).length;
 
   const conformity: AsFoundConformity =
     pointsTotal === 0
@@ -60,7 +67,7 @@ export function buildAsFoundReliabilityVerdict(input: {
     conformity,
     pointsTotal,
     pointsWithin,
-    margins,
+    margins: margins.map((margin) => Number(canonicalDecimalText(margin))),
     decisionRule: input.decisionRule ?? "undeclared",
     decisions,
   };

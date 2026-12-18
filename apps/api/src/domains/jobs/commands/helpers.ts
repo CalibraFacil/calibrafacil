@@ -1,4 +1,8 @@
 import {
+  readingsWithinRanges,
+  type EnvironmentReadings,
+} from "@calibra-facil/shared/environment-readings";
+import {
   type MethodSnapshot,
   type AssetSnapshot,
   type EnvironmentalLimitsSnapshot,
@@ -55,37 +59,10 @@ export function methodInputFieldsFromSnapshot(
 }
 
 export function checkEnvironmentWithinLimits(
-  env: {
-    temperature: number | null;
-    humidity: number | null;
-    pressure: number | null;
-  },
+  env: EnvironmentReadings,
   limits: EnvironmentalLimitsSnapshot | null,
 ): boolean {
-  if (!limits) return true;
-  if (
-    limits.temperature &&
-    env.temperature != null &&
-    (env.temperature < limits.temperature.min ||
-      env.temperature > limits.temperature.max)
-  ) {
-    return false;
-  }
-  if (
-    limits.humidity &&
-    env.humidity != null &&
-    (env.humidity < limits.humidity.min || env.humidity > limits.humidity.max)
-  ) {
-    return false;
-  }
-  if (
-    limits.pressure &&
-    env.pressure != null &&
-    (env.pressure < limits.pressure.min || env.pressure > limits.pressure.max)
-  ) {
-    return false;
-  }
-  return true;
+  return readingsWithinRanges(env, limits);
 }
 
 export function hasSpecificationValue(
