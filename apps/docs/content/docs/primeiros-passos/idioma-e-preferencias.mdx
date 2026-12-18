@@ -83,7 +83,6 @@ tipografia de lá: **e-mail** em vez de **courriel**, **devis** em vez de **soum
   alemão, francês da França, ou francês ou alemão junto com o inglês), com datas e números
   no formato desse idioma ([Idioma do certificado](../certificados/idioma.mdx)). Os demais
   documentos gerados no servidor saem em português;
-- **os e-mails** que o sistema envia (convites, códigos de acesso, notificações);
 - **as mensagens de erro da API**, que ainda chegam em português;
 - **o que as pessoas digitam ou importam**: nomes de clientes, de instrumentos, de métodos,
   descrições, observações, justificativas. Um método do catálogo, por exemplo, mantém o nome
@@ -94,6 +93,28 @@ francês da França usa o do Canadá, e todos usam o inglês) e só por último 
 como um código. O português de Portugal é a exceção: ele não passa pelo inglês, e cada texto
 dele é revisto antes de sair, então ele não mostra texto do Brasil sem que alguém tenha
 conferido que Portugal escreve igual.
+
+## Os e-mails
+
+Todo e-mail que o sistema envia sai no idioma de quem o recebe, assunto incluído, com datas,
+números e valores no formato desse idioma:
+
+- **o código de acesso e o link de acesso** saem no idioma da tela em que foram pedidos; o
+  link de acesso ao portal também;
+- **quem já usa o aplicativo** recebe os avisos (calibrações, padrões, competências, não
+  conformidades, visitas) no idioma que escolheu. O aplicativo guarda a escolha na conta a
+  cada entrada e quando você troca o idioma, então ela vale também para o que chega por e-mail
+  quando você não está com o aplicativo aberto;
+- **o cliente** recebe os e-mails da ordem de serviço, do orçamento, da notificação de fora de
+  tolerância e o resumo de vencimentos no idioma que usa no portal; quem nunca entrou no
+  portal, no idioma dos certificados do cliente, e sem ele, no do laboratório;
+- **um convite** para a equipe ou para o portal sai no idioma da pessoa, se ela já tem conta,
+  e senão no do laboratório (ou do cliente, no convite ao portal).
+
+O idioma do laboratório é o idioma escolhido para os certificados em **Configurações →
+Organização**, ou o do país do laboratório.
+
+![E-mail com o código de acesso em alemão: título Anmeldecode, a saudação Guten Tag, o código de seis algarismos e o aviso de que ele expira em poucos minutos](./idioma-email-codigo-de.webp)
 
 ## Perfil
 
@@ -126,7 +147,8 @@ Estas ficam em **Configurações**, no grupo **Conta**, ou em atalhos do própri
 | Passkeys e sessões abertas    | **Configurações → Passkeys** e **Segurança** ([Entrar no sistema](./acesso.mdx))                                 |
 | Atalhos de uma tecla          | A chave **Atalhos de uma tecla**, na folha de atalhos ([Paleta de comandos e atalhos](./paleta-de-comandos.mdx)) |
 
-Algumas escolhas ficam guardadas só no navegador, por usuário: o idioma, o tema, o painel de
+Algumas escolhas ficam guardadas só no navegador, por usuário: o idioma (que também fica na
+sua conta, para os e-mails), o tema, o painel de
 visões recolhido ou não, a lente de **Meu trabalho** do proprietário e do administrador, os
 **Fixados** e **Recentes**, as visões salvas das listas e o quadro **Configuração**, quando
 você o oculta. Elas não acompanham você a outro computador e voltam ao padrão se os dados do

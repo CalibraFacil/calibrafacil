@@ -28,8 +28,9 @@ translating a new language) and for developers who write UI text. The technical 
 - **Dates and numbers** follow the language: `1,234.5` in English, `1.234,5` in Portuguese,
   `1 234,5` in French, `1.234,5` in German. Spanish follows the browser's country (`1.234,5` in Colombia, `1,234.5`
   in Mexico and by default).
-- **Not translated:** the PDF certificate and the emails, which are rendered on the server and
-  always come out in Portuguese, and the API's error messages, which are still in Portuguese.
+- **Not translated by the app's catalogs:** the PDF certificate, which has its own catalogs, and
+  the API's error messages, which are still in Portuguese. The emails have their own Lingui
+  catalog, `packages/email/src/locales`, read on the server (see `docs/architecture/i18n.md`).
 
 ## The catalogs
 
@@ -160,8 +161,8 @@ no macros. Their display text (status labels, role names, validation messages a 
 is marked with `uiText("Rascunho")`, which returns the text unchanged. A second argument is the
 context. Text with placeholders cannot be marked: build it in the app with `t`. After adding a
 `uiText`, run `pnpm --filter @calibra-facil/i18n gen:ui-text`, which brings the text into the
-vocabulary catalog. On the server the translator is the identity, which is why the PDF and the
-emails come out in Portuguese.
+vocabulary catalog. On the server the translator is the identity; the emails translate
+vocabulary with `vocabulary()`, from `emailText(locale)`, which reads this same catalog.
 
 ### Extracting and translating
 

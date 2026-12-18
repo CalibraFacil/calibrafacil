@@ -50,12 +50,19 @@ language, and the suggested name follows.
 
 The language applies to everything in the method that is text: its name and description, the
 labels of fields, columns and formulas, the lines of the uncertainty budget, the certificate
-content and the context texts ([VERIFICAR] items, situational components, conformance notes).
+content and the context texts (items to verify, situational components, conformance notes).
 Each language uses its country's metrology vocabulary (the official translations of the VIM and
 the GUM, the terms of the EURAMET and EA guides and of the accreditation bodies). Keys,
 formulas, units and numbers are the same in every language: the method calculates exactly the
-same result and is still recognised as that template, at the same version. The [VERIFICAR]
-marker stays as it is in every language.
+same result and is still recognised as that template, at the same version.
+
+Where the template's text marks something your lab must check, the method gets the marker in
+its own language, because it is part of the method's and the certificate's text: `[VERIFY]` in
+English, `[VERIFICAR]` in Portuguese and Spanish, `[À VÉRIFIER]` in French, `[PRÜFEN]` in
+German, `[DA VERIFICARE]` in Italian, `[CONTROLEREN]` in Dutch and `[DO SPRAWDZENIA]` in Polish.
+On the method's screens any of them shows as a **To verify** badge, in the reader's language.
+
+![Scope of a weighing method created from the template, with the To verify badge in place of the marker, in the sentence about convection](./modelo-a-verificar.en.webp)
 
 Once created, the method belongs to your lab, in the language chosen; editing the draft does
 not change the template. The certificate language is a separate choice (see
@@ -75,7 +82,7 @@ the method's name or content.
 - the **To verify**, **Situational**, **Sources** and **Example** tiles (**Guide** when the
   example reproduces a published value, **Engine** when it is an internal check);
 - whether the result comes from **Explicit formulas** or from a **GUM model (engine)**;
-- **To verify before use**: the [VERIFICAR] items, tagged **Verify before use** (your lab must
+- **To verify before use**: the items to verify, tagged **Verify before use** (your lab must
   act, for example read the real $k$ off the standard's certificate) or **Informational**;
 - **Situational components**: uncertainty contributions the template leaves out, each with the
   condition under which it applies. The template's budget is not declared complete;
@@ -100,7 +107,7 @@ In the **Confirmation** step:
 - **Instrument type**: prefilled with the template's default type when your lab has it; change
   it if the method applies to another type.
 - **Acknowledgements (recorded in the audit trail)**: tick all three. You state that you read
-  the [VERIFICAR] items and the situational components, that your lab takes on the duty to
+  the items to verify and the situational components, that your lab takes on the duty to
   verify and validate the method before using it (ticking the boxes is not that verification)
   and that you understand this creates a draft that calibrates nothing until it is published.
 
@@ -117,10 +124,10 @@ The system creates the method as a **Draft** and opens its record. Change what y
 ## What the adoption records
 
 The method's activity keeps, on the creation event, the template key, version and language, the
-acknowledgements with their date and time, the accepted action [VERIFICAR] items and a copy of
-the sources (with editions), the [VERIFICAR] items and the situational components as they were
+acknowledgements with their date and time, the accepted action items to verify and a copy of
+the sources (with editions), the items to verify and the situational components as they were
 at that moment. If the template changes later, the record of what backed that adoption stays
-the same. The server refuses the adoption if any action [VERIFICAR] item was not acknowledged.
+the same. The server refuses the adoption if any action item to verify was not acknowledged.
 
 ## What to review before approval
 
@@ -128,9 +135,9 @@ A template does not replace verifying the method before use, nor the validation 
 asks for when a method is modified or developed by the lab (§7.2.1.5 and §7.2.2). Before you
 send the draft for review, check at least:
 
-1. **The values marked [VERIFICAR].** Some templates carry representative values that must be
+1. **The values marked To verify.** Some templates carry representative values that must be
    replaced by your lab's own: the volume template's input uncertainties come from the cg-19
-   worked example, and the weighing template's procedure code is `[VERIFICAR]`.
+   worked example, and the weighing template's procedure code is the marker.
 2. **The situational components.** Add the ones that apply to your process to the budget.
 3. **The decision rule.** No template declares one. Without it, as-found conformity is judged
    by simple acceptance (see [Decision rule](./criterios-de-aceitacao.mdx#decision-rule)).

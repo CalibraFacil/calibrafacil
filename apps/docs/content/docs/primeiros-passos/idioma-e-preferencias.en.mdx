@@ -82,7 +82,6 @@ France's words and typography: **e-mail** for **courriel**, **devis** for **soum
   with dates and numbers in that language's format
   ([Certificate language](../certificados/idioma.mdx)). The other documents generated on the
   server come out in Portuguese;
-- **the emails** the system sends (invitations, sign-in codes, notifications);
 - **API error messages**, which still arrive in Portuguese;
 - **what people type or import**: names of customers, instruments and methods, descriptions,
   remarks, justifications. A catalog method, for example, keeps its Portuguese name even with
@@ -93,6 +92,29 @@ When a translation does not exist yet, the text shows in the closest language th
 in Portuguese, never as a code. The Portuguese of Portugal is the exception: it does not go
 through English, and each of its texts is checked before release, so it never shows Brazilian
 text unless someone confirmed that Portugal writes the same.
+
+## Emails
+
+Every email the system sends is written in its recipient's language, subject included, with
+dates, numbers and amounts in that language's format:
+
+- **the sign-in code and the access link** come in the language of the screen that asked for
+  them; so does the customer portal's access link;
+- **people who use the app** receive their notices (calibrations, standards, competences,
+  nonconformities, visits) in the language they chose. The app saves the choice on your account
+  each time you sign in and when you switch languages, so it also holds for what arrives by
+  email while the app is closed;
+- **the customer** receives the service order, quote and out-of-tolerance emails and the due-date
+  summary in the language they use in the portal; someone who never signed in to the portal, in
+  the customer's certificate language, and without one, in the laboratory's;
+- **an invitation** to the team or to the portal comes in the person's language if they already
+  have an account, and otherwise in the laboratory's (or the customer's, for a portal
+  invitation).
+
+The laboratory's language is the language chosen for certificates in **Settings →
+Organization**, or that of the laboratory's country.
+
+![Sign-in code email in German: the title Anmeldecode, the greeting Guten Tag, the six-digit code and the notice that it expires in a few minutes](./idioma-email-codigo-de.webp)
 
 ## Profile
 
@@ -127,7 +149,8 @@ These are in **Settings**, under the **Account** group, or in shortcuts inside t
 | Passkeys and open sessions    | **Settings → Passkeys** and **Security** ([Signing in](./acesso.mdx))                                                  |
 | Single-key shortcuts          | The **Single-key shortcuts** switch on the shortcuts sheet ([Command palette and shortcuts](./paleta-de-comandos.mdx)) |
 
-Some choices are kept only in the browser, per user: the language, the theme, whether the
+Some choices are kept only in the browser, per user: the language (also saved on your account,
+for emails), the theme, whether the
 views panel is collapsed, the **My work** lens for owners and administrators, **Pinned** and
 **Recent**, saved list views and the **Setup** card, when you hide it. They do not follow you
 to another computer and go back to the defaults if the site's data is cleared.
