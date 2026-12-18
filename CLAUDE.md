@@ -211,7 +211,11 @@ See `docs/architecture/portal-frontend.md`. `apps/portal` is the cloud-only clie
   and `src/module-digest.generated.ts`, which the client verifies before it compiles the module):
   `pnpm --filter @calibra-facil/math-engine wasm:check` rebuilds it and compares, `wasm:reproduce`
   rebuilds it from another path, other homes and a hostile environment. Both need the pinned Rust
-  toolchain; CI has none, so the committed module is what ships. Every result is exact or correctly
+  toolchain, which the `Math engine` workflow (`.github/workflows/math-engine.yml`) installs: on a
+  pull request or push that touches the engine it runs fmt, clippy, the Rust suite, the oracle,
+  `wasm:check`, `test:runtimes` and the dossier-manifest test; weekly it adds the long proofs
+  (sweeps, differentials, fuzzers, `wasm:reproduce`). The other CI jobs have no Rust toolchain and
+  use the committed module. Every result is exact or correctly
   rounded to 34 significant digits; the second-order assessment (GUM Amendment 1) and Monte Carlo
   (JCGM 101) are the two results computed in binary64, deterministic and labelled as such. A release
   that changes the module changes the crates, bumps the version in `rust/Cargo.toml` and

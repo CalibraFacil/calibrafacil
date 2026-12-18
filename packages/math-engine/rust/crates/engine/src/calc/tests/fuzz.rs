@@ -16,8 +16,14 @@
 //!
 //! `FUZZ_WRITE=<dir>` also writes the requests, one per line (a newline byte
 //! of a mutated request replaced by a space, so that the line framing of the
-//! module holds), and the native answers, for the run through the
-//! WebAssembly module (`oracle/e2e_fuzz_wasm.sh`).
+//! module holds), and the native answers, as `requests-<seed>.jsonl` and
+//! `native-<seed>.jsonl`, for the run through the WebAssembly module, whose
+//! answers must be the same bytes:
+//!
+//! ```text
+//! node oracle/e2e_run-wasi.mjs ../wasm/calibra_math_engine.wasm < $DIR/requests-1.jsonl > $DIR/module-1.jsonl
+//! cmp $DIR/native-1.jsonl $DIR/module-1.jsonl
+//! ```
 
 #![allow(
     clippy::disallowed_types,

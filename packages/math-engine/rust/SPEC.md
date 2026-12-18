@@ -200,4 +200,4 @@ The engine replaced a TypeScript engine (0.7.0) that worked differently; these a
 - **The whole model** against an independent implementation in another language (Python: exact fractions, mpmath, symbolic derivatives), on generated models and on the published worked examples: GUM Annex H, EA-4/02 S2 to S13, JCGM 101 clause 9 (Tables 2 to 11).
 - **Monte Carlo** against the published tables within the tolerance the standard itself gives (δ/5), and against the analytic results of JCGM 101 Annexes E and F.
 - **Identity across runtimes**: Node, Bun, Deno and the native build return the same bytes for the whole corpus; the module's digest is reproducible from source, pinned in the package and recorded in the validation dossier.
-- **Robustness**: no panic, trap, hang or unbounded memory on any request, by fuzzing through the module under its memory ceiling.
+- **Robustness**: no panic, trap, hang or unbounded memory on any request, by fuzzing the engine natively (requests, formulas, the second-order assessment) and by sending a fuzzed corpus through the module under its memory ceiling, whose answers must be the native ones byte for byte.
