@@ -37,6 +37,7 @@ import {
   publicApiJobActor,
   publicApiJobExecutionRefusal,
 } from "./job-support";
+import { methodEngine } from "../../../../lib/method-engine";
 
 export const jobWriteRoutes = createRouter<PublicApiRouteEnv>()
   .post(
@@ -314,6 +315,7 @@ export const jobWriteRoutes = createRouter<PublicApiRouteEnv>()
 
       return withIdempotentCommand(c, input, async (afterCommit) => {
         const result = await executeJob({
+          engine: methodEngine(),
           actor: publicApiJobActor(apiKey, c),
           jobId: resolvedId,
           organizationId: apiKey.organizationId,
@@ -384,6 +386,7 @@ export const jobWriteRoutes = createRouter<PublicApiRouteEnv>()
 
       return withIdempotentCommand(c, input, async () => {
         const result = await submitJob({
+          engine: methodEngine(),
           actor: publicApiJobActor(apiKey, c),
           jobId: resolvedId,
           organizationId: apiKey.organizationId,

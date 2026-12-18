@@ -1,6 +1,9 @@
-import { formatCalibrationValue } from "@calibra-facil/shared";
-import { formatExpandedUncertainty as formatUncertaintyDigits } from "@calibra-facil/shared/measurement-report";
-import { parseNumericValue } from "@calibra-facil/shared/units";
+import {
+  compareReportDecimals,
+  formatDecimalExpandedUncertainty,
+  readReportDecimal,
+  type ExactDecimal,
+} from "@calibra-facil/certificate-data";
 
 type CertificateConformity = "CONFORMING" | "NON_CONFORMING" | "UNKNOWN";
 
@@ -16,11 +19,11 @@ type FormulaLike = {
   unit?: string | null;
 };
 
-function numericValues(value: unknown): number[] {
+function decimalValues(value: unknown): ExactDecimal[] {
   if (Array.isArray(value)) {
-    return value.flatMap((item) => numericValues(item));
+    return value.flatMap((item) => decimalValues(item));
   }
-  const parsed = parseNumericValue(value);
+  const parsed = readReportDecimal(value);
   return parsed === null ? [] : [parsed];
 }
 
@@ -42,11 +45,22 @@ function formatExpandedUncertainty(
   );
 
   for (const key of UNCERTAINTY_OUTPUT_KEYS) {
-    const values = numericValues(results?.[key]);
-    if (values.length === 0) continue;
-    const max = Math.max(...values.map((value) => Math.abs(value)));
+    const magnitudes = decimalValues(results?.[key]).map((value) => ({
+      ...value,
+      negative: false,
+    }));
+    const [first, ...rest] = magnitudes;
+    if (first === undefined) continue;
+    const max = rest.reduce(
+      (largest, value) =>
+        compareReportDecimals(value, largest) > 0 ? value : largest,
+      first,
+    );
+    const text = formatDecimalExpandedUncertainty(
+      `${max.digits}e${max.exponent}`,
+    );
+    if (text === null) continue;
     const unit = unitByOutputKey.get(key);
-    const text = formatUncertaintyDigits(max) ?? formatCalibrationValue(max);
     return `±${text}${unit ? ` ${unit}` : ""}`;
   }
 
@@ -60,9 +74,9 @@ export function buildPortalCertificateVerdict(input: {
   const results = input.results ?? null;
   const formulas = input.formulas ?? [];
 
-  const margins = numericValues(results?.[MARGIN_OUTPUT_KEY]);
+  const margins = decimalValues(results?.[MARGIN_OUTPUT_KEY]);
   const pointsTotal = margins.length;
-  const pointsWithin = margins.filter((margin) => margin >= 0).length;
+  const pointsWithin = margins.filter((margin) => !margin.negative).length;
 
   const conformity: CertificateConformity =
     pointsTotal === 0

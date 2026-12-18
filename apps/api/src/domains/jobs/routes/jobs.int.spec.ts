@@ -2,15 +2,6 @@ import { insertJobs } from "../../../../test/integration/job-fixtures";
 import { changeJobBeforeNextTransaction } from "../../../../test/integration/job-cas";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { jobsRouter } from "./jobs";
-import {
-  compileMethodDraft,
-  fingerprintJson,
-  createMethodExecutionEngine,
-} from "@calibra-facil/method-definition";
-import {
-  METHOD_ENGINE_OPTIONS,
-  normalizeEngineOptions,
-} from "@calibra-facil/math-engine";
 import { db } from "@calibra-facil/db";
 import {
   accreditedScopeLine,
@@ -41,6 +32,7 @@ import {
 } from "../../../../test/integration/seed";
 import { seedExtraMember } from "../../../../test/integration/tenant-refs";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
+import { executableMethodSnapshot } from "../../../../test/integration/executable-method";
 
 vi.mock("../../../lib/background-jobs", () => ({
   enqueueBackgroundJob: vi.fn().mockResolvedValue({ messageId: "test-noop" }),
@@ -1405,71 +1397,6 @@ describe("jobsRouter — the registered scope decides the accreditation mark at 
     expect(body).not.toHaveProperty("frozenSeal");
   });
 });
-
-function executableMethodSnapshot() {
-  const normalizedOptions = normalizeEngineOptions(METHOD_ENGINE_OPTIONS);
-  const engine = createMethodExecutionEngine();
-  const engineVersion = normalizedOptions.engineVersion;
-  const optionsFingerprint = fingerprintJson(
-    normalizedOptions,
-    "engine-options",
-  );
-  const compiled = compileMethodDraft(
-    {
-      id: "erro_indicacao",
-      version: 1,
-      status: "draft",
-      name: "Erro de indicação",
-      inputs: [
-        {
-          kind: "scalar",
-          key: "indication",
-          label: "Indicação",
-          unit: "g",
-          required: true,
-        },
-        {
-          kind: "scalar",
-          key: "reference",
-          label: "Referência",
-          unit: "g",
-          required: true,
-        },
-      ],
-      formulas: [
-        {
-          key: "error",
-          label: "Erro",
-          expression: "indication - reference",
-          outputUnit: "g",
-          outputKind: "error",
-          required: true,
-        },
-      ],
-    },
-    {
-      engine,
-      engineMetadata: {
-        packageName: "@calibra-facil/math-engine",
-        version: engineVersion,
-        optionsFingerprint,
-      },
-    },
-  );
-  if (!compiled.ok) {
-    throw new Error(
-      `executableMethodSnapshot: ${JSON.stringify(compiled.diagnostics)}`,
-    );
-  }
-  return {
-    ...minimalMethodSnapshot(),
-    compiledMethod: compiled.method,
-    methodFingerprint: compiled.method.methodFingerprint,
-    engineVersion,
-    engineOptionsFingerprint: optionsFingerprint,
-    normalizedMethodJson: compiled.method.normalizedMethodJson,
-  };
-}
 
 async function statusOf(id: number) {
   const [row] = await db

@@ -695,7 +695,9 @@ export async function freezeCertificateInput(
     sha256,
     layoutKey: input.layout.key,
     layoutVersion: input.layout.version,
-    engineVersion: input.engineVersion,
+    engineVersion: input.engine?.engineVersion ?? null,
+    engineModuleSha256: input.engine?.moduleSha256 ?? null,
+    engineModuleVerified: input.engine?.moduleVerified ?? null,
     language,
   });
 

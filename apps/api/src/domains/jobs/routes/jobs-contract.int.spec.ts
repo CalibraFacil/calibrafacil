@@ -5,15 +5,6 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
 import {
-  compileMethodDraft,
-  fingerprintJson,
-  createMethodExecutionEngine,
-} from "@calibra-facil/method-definition";
-import {
-  METHOD_ENGINE_OPTIONS,
-  normalizeEngineOptions,
-} from "@calibra-facil/math-engine";
-import {
   jobActivityResponseSchema,
   jobAmendResponseSchema,
   jobCreateResponseSchema,
@@ -45,6 +36,7 @@ import { loginAs } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedCustomer, seedOrg } from "../../../../test/integration/seed";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
+import { executableMethodSnapshot } from "../../../../test/integration/executable-method";
 
 vi.mock("../../../lib/background-jobs", () => ({
   enqueueBackgroundJob: vi.fn().mockResolvedValue({ messageId: "test-noop" }),
@@ -66,76 +58,6 @@ const JSON_HEADERS = { "content-type": "application/json" };
 const ORG = "org-contract";
 const TECHNICIAN = "user-contract-tech";
 const APPROVER = "user-contract-approver";
-
-function executableMethodSnapshot() {
-  const normalizedOptions = normalizeEngineOptions(METHOD_ENGINE_OPTIONS);
-  const engine = createMethodExecutionEngine();
-  const optionsFingerprint = fingerprintJson(
-    normalizedOptions,
-    "engine-options",
-  );
-  const compiled = compileMethodDraft(
-    {
-      id: "erro_indicacao",
-      version: 1,
-      status: "draft",
-      name: "Erro de indicação",
-      inputs: [
-        {
-          kind: "scalar",
-          key: "indication",
-          label: "Indicação",
-          unit: "g",
-          required: true,
-        },
-        {
-          kind: "scalar",
-          key: "reference",
-          label: "Referência",
-          unit: "g",
-          required: true,
-        },
-      ],
-      formulas: [
-        {
-          key: "error",
-          label: "Erro",
-          expression: "indication - reference",
-          outputUnit: "g",
-          outputKind: "error",
-          required: true,
-        },
-      ],
-    },
-    {
-      engine,
-      engineMetadata: {
-        packageName: "@calibra-facil/math-engine",
-        version: normalizedOptions.engineVersion,
-        optionsFingerprint,
-      },
-    },
-  );
-  if (!compiled.ok) {
-    throw new Error(`executableMethodSnapshot: ${JSON.stringify(compiled)}`);
-  }
-  return {
-    methodId: 1,
-    methodName: "Erro de indicação",
-    methodVersion: 1,
-    dataFields: [],
-    variableBindings: [],
-    formulas: [],
-    measurementModels: [],
-    validations: [],
-    uncertaintyParams: [],
-    compiledMethod: compiled.method,
-    methodFingerprint: compiled.method.methodFingerprint,
-    engineVersion: normalizedOptions.engineVersion,
-    engineOptionsFingerprint: optionsFingerprint,
-    normalizedMethodJson: compiled.method.normalizedMethodJson,
-  };
-}
 
 async function seedLab() {
   const org = await seedOrg({ orgId: ORG, userId: TECHNICIAN, role: "admin" });
@@ -234,7 +156,10 @@ async function seedJob(
     createdBy: TECHNICIAN,
     technicianId: TECHNICIAN,
     status,
-    methodSnapshot: executableMethodSnapshot(),
+    methodSnapshot: {
+      ...executableMethodSnapshot(),
+      methodName: "Erro de indicação",
+    },
   });
   if (!row) throw new Error("seedJob: insert failed");
   return row.id;
@@ -549,10 +474,7 @@ describe("jobs endpoints: real responses honor the contract schemas (REQ-TC-5)",
           uncertaintyParams: [],
           methodFingerprint: snapshot.methodFingerprint,
           compiledMethod: snapshot.compiledMethod,
-          methodEngine: {
-            version: snapshot.engineVersion,
-            optionsFingerprint: snapshot.engineOptionsFingerprint,
-          },
+          methodEngine: snapshot.compiledMethod.engine,
           publicationEvidence: { publishedAt: "2026-01-01T00:00:00.000Z" },
           createdBy: TECHNICIAN,
         })

@@ -20,6 +20,7 @@ import {
   buildCertificateLayoutData,
   type FrozenSealForLayout,
 } from "./layout-data";
+import { recordedExecution } from "./recorded-execution-fixture";
 
 const QR = "data:image/png;base64,R09MREVO";
 
@@ -315,7 +316,7 @@ function goldenJob(
       u_apos: ["0.0105", "0.0121"],
       dispersao: ["0.125"],
       desvio_exc: ["0.75"],
-      __compiledExecution: { resultFingerprint: "rfp-5678" },
+      ...recordedExecution({ resultFingerprint: "rfp-5678" }),
     },
     ...overrides,
   };
@@ -352,6 +353,7 @@ function normalJob(): CertificateJobData {
       u_antes: ["0.0313"],
       veff_antes: ["1000000000"],
       k_antes: ["2"],
+      ...recordedExecution(),
     },
   };
 }

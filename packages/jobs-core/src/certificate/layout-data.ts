@@ -8,11 +8,19 @@ import {
   postalAddressFromRecord,
   postalAddressText,
   printsAsBrazil,
-  formatDecimalPtBr,
-  fractionDigitsOf,
+  decimalReportGrid,
+  formatDecimalCoverageFactor,
+  formatDecimalEffectiveDegreesOfFreedom,
+  formatDecimalNominalPoint,
+  formatDecimalOnGrid,
+  formatDecimalAtPlaces,
+  readReportDecimal,
+  recordedExecutionEngine,
+  recordedResultFingerprint,
   renderEccentricityIndicatorSvgMarkup,
   roundMeasurementForReport,
   certificateImageContextFromJob,
+  type DecimalReportGrid,
   type CertificateAccreditationRules,
   type CertificateContentRules,
   type CertificateJobData,
@@ -54,26 +62,23 @@ import {
   type CertificateResultTable,
   type CertificateStandard,
 } from "@calibra-facil/documents";
-import {
-  formatCoverageFactorValue,
-  formatEffectiveDegreesOfFreedom,
-  formatNominalPoint,
-  formatOnReportGrid,
-  reportGrid,
-  type ReportGrid,
-} from "@calibra-facil/shared/measurement-report";
 import { convertUnitValue } from "@calibra-facil/shared/units";
 import { certificateVerificationUrl } from "@calibra-facil/shared/public-urls";
 import { formatCnpj } from "@calibra-facil/shared/cnpj";
 import type { PaperSize } from "@calibra-facil/shared/paper-size";
 import {
   buildCoverageStatement,
-  frozenCoverageProbability,
+  certificateCoverage,
+  COVERAGE_UNRECORDED,
 } from "./coverage-statement";
+
+export type CoverageUnrecordedGap = { gap: typeof COVERAGE_UNRECORDED };
+
+export type LayoutGap = CertificateLayoutGap | CoverageUnrecordedGap;
 
 export type LayoutDataResult =
   | { ok: true; data: CalibrationCertificateData }
-  | { ok: false; reasons: CertificateLayoutGap[] };
+  | { ok: false; reasons: LayoutGap[] };
 
 type Phase = "before" | "after";
 
@@ -229,14 +234,6 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function formatEffectiveDof(value: unknown): string | null {
-  return formatEffectiveDegreesOfFreedom(value);
-}
-
-function formatCoverageFactor(value: unknown): string | null {
-  return formatCoverageFactorValue(toNumber(value));
-}
-
 function tableColumnsOf(job: CertificateJobData, tableKey: string) {
   return (
     (job.methodSnapshot.dataFields ?? []).find(
@@ -248,23 +245,31 @@ function tableColumnsOf(job: CertificateJobData, tableKey: string) {
 function assetResolutionIn(
   job: CertificateJobData,
   unit: string | null | undefined,
-): number | null {
+): number | string | null {
   const specifications = job.assetSnapshot?.specifications ?? {};
-  const resolution = toNumber(specifications.resolution);
-  if (resolution === null) return null;
+  const written = specifications.resolution;
+  if (
+    (typeof written !== "number" && typeof written !== "string") ||
+    readReportDecimal(written) === null
+  ) {
+    return null;
+  }
   const resolutionUnit =
     typeof specifications.resolutionUnit === "string"
       ? specifications.resolutionUnit
       : job.assetSnapshot?.baseMeasurementUnit;
-  if (!unit || !resolutionUnit || resolutionUnit === unit) return resolution;
-  return convertUnitValue(resolution, resolutionUnit, unit);
+  if (!unit || !resolutionUnit || resolutionUnit === unit) return written;
+  const resolution = toNumber(written);
+  return resolution === null
+    ? null
+    : convertUnitValue(resolution, resolutionUnit, unit);
 }
 
 function resolvePointLabels(
   job: CertificateJobData,
   tableKey: string,
   unit: string | null,
-  grids: ReadonlyArray<ReportGrid | null>,
+  grids: ReadonlyArray<DecimalReportGrid | null>,
   m: CertificateMessages,
 ): string[] {
   const table = job.data?.[tableKey];
@@ -281,12 +286,18 @@ function resolvePointLabels(
   return grids.map((grid, index) => {
     const row = rows[index];
     if (reference && row && typeof row === "object") {
-      const parsed = toNumber(readAny(row, reference.key));
+      const written = readAny(row, reference.key);
+      const rowResolution = resolutionColumn
+        ? readAny(row, resolutionColumn.key)
+        : undefined;
       const resolution =
-        (resolutionColumn
-          ? toNumber(readAny(row, resolutionColumn.key))
-          : null) ?? assetResolution;
-      const formatted = formatNominalPoint(parsed, { resolution, grid });
+        readReportDecimal(rowResolution) !== null
+          ? rowResolution
+          : assetResolution;
+      const formatted = formatDecimalNominalPoint(written, {
+        resolution,
+        grid,
+      });
       if (formatted !== null) {
         return unit ? `${formatted} ${unit}` : formatted;
       }
@@ -342,30 +353,30 @@ function buildResultTable(
 
   const unit = anchor.unit ?? null;
   const grids = Array.from({ length: rowCount }, (_, index) =>
-    reportGrid(toNumber(uncertaintyValues[index])),
+    decimalReportGrid(uncertaintyValues[index]),
   );
   const points = resolvePointLabels(job, tableKey, unit, grids, m);
 
   const rows: CertificateResultRow[] = [];
   for (let index = 0; index < rowCount; index += 1) {
-    const uncertainty = toNumber(uncertaintyValues[index]);
     const grid = grids[index] ?? null;
     const rounded = roundMeasurementForReport(
-      toNumber(errorValues[index]) ?? toNumber(indicationValues[index]),
-      uncertainty,
+      readReportDecimal(errorValues[index]) !== null
+        ? errorValues[index]
+        : indicationValues[index],
+      uncertaintyValues[index],
     );
 
     rows.push({
       point: points[index] ?? numbered(m.pointFallback, index),
-      referenceValue: formatOnReportGrid(
-        toNumber(referenceValues[index]),
-        grid,
-      ),
-      indication: formatOnReportGrid(toNumber(indicationValues[index]), grid),
-      error: formatOnReportGrid(toNumber(errorValues[index]), grid),
+      referenceValue: formatDecimalOnGrid(referenceValues[index], grid),
+      indication: formatDecimalOnGrid(indicationValues[index], grid),
+      error: formatDecimalOnGrid(errorValues[index], grid),
       expandedUncertainty: rounded?.uncertainty ?? null,
-      coverageFactor: formatCoverageFactor(coverageValues[index]),
-      effectiveDegreesOfFreedom: formatEffectiveDof(dofValues[index]),
+      coverageFactor: formatDecimalCoverageFactor(coverageValues[index]),
+      effectiveDegreesOfFreedom: formatDecimalEffectiveDegreesOfFreedom(
+        dofValues[index],
+      ),
       ...(outsideRows.has(outsideRowKey(tableKey, index))
         ? { outsideScope: true }
         : {}),
@@ -493,30 +504,6 @@ function buildVerifiedTraceabilityStatement(
   });
 }
 
-function buildUncertaintyStatement(tables: CertificateResultTable[]): string {
-  const factors = new Set(
-    tables.flatMap((table) =>
-      table.rows
-        .map((row) => row.coverageFactor)
-        .filter((value): value is string => Boolean(value)),
-    ),
-  );
-  const uniform = factors.size === 1 ? [...factors][0] : null;
-
-  const base =
-    "A incerteza de medição relatada é a incerteza expandida, obtida " +
-    "multiplicando-se a incerteza padrão combinada pelo fator de abrangência k";
-
-  const tail = uniform
-    ? ` = ${uniform}, que para uma distribuição t com os graus de liberdade ` +
-      "efetivos indicados corresponde a uma probabilidade de abrangência de " +
-      "aproximadamente 95 %."
-    : ", indicado para cada ponto na tabela de resultados, correspondendo a " +
-      "uma probabilidade de abrangência de aproximadamente 95 %.";
-
-  return `${base}${tail}`;
-}
-
 function joinAddress(job: CertificateJobData): string | null {
   const { street, number, complement, neighbourhood, city, state, cep } =
     job.lab;
@@ -640,18 +627,17 @@ export type BuildLayoutDataOptions = {
 function buildProvenance(
   job: CertificateJobData,
 ): CalibrationCertificateData["provenance"] {
-  const compiled = job.results?.__compiledExecution;
-  const resultFingerprint =
-    compiled && typeof compiled === "object" && !Array.isArray(compiled)
-      ? asTrimmedString(
-          Object.getOwnPropertyDescriptor(compiled, "resultFingerprint")?.value,
-        )
-      : null;
-
-  const engineVersion = job.methodSnapshot?.engineVersion ?? null;
+  const engine = recordedExecutionEngine(job.results);
+  const resultFingerprint = recordedResultFingerprint(job.results);
   const methodFingerprint = job.methodSnapshot?.methodFingerprint ?? null;
-  if (!engineVersion && !methodFingerprint && !resultFingerprint) return null;
-  return { engineVersion, methodFingerprint, resultFingerprint };
+  if (!engine && !methodFingerprint && !resultFingerprint) return null;
+  return {
+    engineVersion: engine?.engineVersion ?? null,
+    engineModuleSha256: engine?.moduleSha256 ?? null,
+    engineModuleVerified: engine?.moduleVerified ?? null,
+    methodFingerprint,
+    resultFingerprint,
+  };
 }
 
 export function buildCertificateLayoutData(
@@ -670,7 +656,7 @@ function buildLayoutDataIn(
   language: CertificateLanguage,
 ): LayoutDataResult {
   const m = certificateMessages(language);
-  const reasons: CertificateLayoutGap[] = [];
+  const reasons: LayoutGap[] = [];
   const formulas = job.methodSnapshot?.formulas ?? [];
 
   const tableKey = resolveResultsTableKey(formulas);
@@ -697,7 +683,13 @@ function buildLayoutDataIn(
     reasons.push({ gap: "missing_approver" });
   }
 
-  if (reasons.length > 0) return { ok: false, reasons };
+  const coverageRows = tables.flatMap((table) => table.rows);
+  const coverage = certificateCoverage(job.results, coverageRows);
+  if (!coverage.ok) {
+    reasons.push({ gap: coverage.code });
+  }
+
+  if (reasons.length > 0 || !coverage.ok) return { ok: false, reasons };
 
   const performedAtText =
     formatInstant(job.performedAt, "date", {
@@ -866,13 +858,11 @@ function buildLayoutDataIn(
     ...accreditation.data,
     ...(marks.block ? { accreditationBlock: marks.block } : {}),
     resultTables: tables,
-    uncertaintyStatement: verified
-      ? buildCoverageStatement({
-          rows: tables.flatMap((table) => table.rows),
-          probability: frozenCoverageProbability(job.results),
-          messages: m,
-        })
-      : buildUncertaintyStatement(tables),
+    uncertaintyStatement: buildCoverageStatement({
+      rows: coverageRows,
+      coverage: coverage.coverage,
+      messages: m,
+    }),
 
     standards: buildStandards(job),
     traceabilityStatementText: verified
@@ -921,8 +911,8 @@ function buildLayoutDataIn(
         m2,
       ).tables.map((table) => table.title),
       uncertaintyStatement: buildCoverageStatement({
-        rows: tables.flatMap((table) => table.rows),
-        probability: frozenCoverageProbability(job.results),
+        rows: coverageRows,
+        coverage: coverage.coverage,
         messages: m2,
       }),
       traceabilityStatementText: inSecond(() =>
@@ -1243,7 +1233,10 @@ function readString(record: object, key: string): string | null {
 }
 
 function formatBlockValue(value: unknown): string | null {
-  const parsed = toNumber(value);
-  if (parsed === null) return null;
-  return formatDecimalPtBr(parsed, Math.min(4, fractionDigitsOf(parsed)));
+  const exact = readReportDecimal(value);
+  if (exact === null) return null;
+  return formatDecimalAtPlaces(
+    value,
+    Math.min(4, Math.max(0, -exact.exponent)),
+  );
 }

@@ -7,9 +7,32 @@ export {
 export { renderEccentricityIndicatorSvgMarkup } from "./eccentricity-indicator.js";
 export { formatDecimalPtBr, fractionDigitsOf } from "./decimal-format.js";
 export {
-  formatAtDecimals,
+  compareReportDecimals,
+  decimalReportGrid,
+  formatDecimalAtPlaces,
+  formatDecimalCoverageFactor,
+  formatDecimalEffectiveDegreesOfFreedom,
+  formatDecimalExpandedUncertainty,
+  formatDecimalNominalPoint,
+  formatDecimalOnGrid,
+  formatDecimalPercent,
+  formatDecimalUpToPlaces,
+  isProbabilityText,
+  readReportDecimal,
   roundMeasurementForReport,
-} from "./reporting-rounding.js";
+  sameDecimal,
+  type DecimalReportGrid,
+  type DecimalReportedMeasurement,
+  type ExactDecimal,
+} from "./decimal-report.js";
+export {
+  RECORDED_EXECUTION_KEY,
+  recordedCoverage,
+  recordedExecutionEngine,
+  recordedResultFingerprint,
+  type RecordedCoverage,
+  type RecordedExecutionEngine,
+} from "./recorded-execution.js";
 export {
   assembleCertificateJobData,
   buildCertificateInput,

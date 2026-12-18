@@ -12,6 +12,7 @@ import {
   buildCalibrationPhaseSnapshot,
   isCalibrationLocationSnapshot,
   isCalibrationPhaseSnapshot,
+  type MethodEngine,
 } from "@calibra-facil/method-definition";
 import {
   ExecuteJobSchema,
@@ -37,6 +38,7 @@ const submitBodySchema = SubmitForReviewSchema.extend({
 type CommandContext = {
   config: LocalServerConfig;
   database: LocalDatabase;
+  engine: MethodEngine;
 };
 
 export function executeLocalJob(
@@ -76,7 +78,7 @@ export function executeLocalJob(
       savedStandardsSnapshot: current.standardsSnapshot,
     },
   );
-  const results = executeFrozenMethod(database, current, {
+  const results = executeFrozenMethod(context.engine, database, current, {
     data: input.data,
     standardsSnapshot,
     fallbackResults: input.results,
@@ -155,7 +157,7 @@ export function submitLocalJob(
     input.data,
     localStandardsPerformedAt(input.performedAt, null),
   );
-  const results = executeFrozenMethod(database, current, {
+  const results = executeFrozenMethod(context.engine, database, current, {
     data: input.data,
     standardsSnapshot,
     fallbackResults: input.results,
@@ -188,6 +190,7 @@ export function submitLocalJob(
 type LocalJob = NonNullable<ReturnType<typeof getLocalJobDetail>>;
 
 function executeFrozenMethod(
+  engine: MethodEngine,
   database: LocalDatabase,
   job: LocalJob,
   params: {
@@ -207,6 +210,7 @@ function executeFrozenMethod(
 ) {
   const methodSnapshot = toRecord(job.methodSnapshot);
   return executeLocalCompiledMethod({
+    engine,
     methodSnapshot,
     currentCompiledMethod: currentPublishedCompiledMethod(
       database,

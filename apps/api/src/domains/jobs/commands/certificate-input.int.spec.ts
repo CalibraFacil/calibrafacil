@@ -239,7 +239,21 @@ async function seedReviewJob(
       uncertaintyParams: [],
     },
     data: { pontos: [{ carga_nominal: "500" }] },
-    results: { erro: ["-0.52"], u_expandida: ["0.12"], fator_k: ["2"] },
+    results: {
+      erro: ["-0.52"],
+      u_expandida: ["0.12"],
+      fator_k: ["2"],
+      __compiledExecution: {
+        engine: {
+          engineVersion: "1.4.0",
+          contractVersion: "1.0",
+          moduleSha256: "0".repeat(64),
+          moduleVerified: true,
+        },
+        resultFingerprint: "cf-sha256:result",
+        measurementModelResults: [],
+      },
+    },
     standardsSnapshot: [
       {
         id: 11,
@@ -344,6 +358,8 @@ describe("REQ-CIN-1: approval freezes the certificate input", () => {
     expect(row.schemaVersion).toBe(1);
     expect(row.layoutKey).toBe("calibration-certificate-fixed");
     expect(row.engineVersion).toBe("1.4.0");
+    expect(row.engineModuleSha256).toBe("0".repeat(64));
+    expect(row.engineModuleVerified).toBe(true);
 
     const input = row.input;
     const job = field(input, "job");
@@ -368,7 +384,7 @@ describe("REQ-CIN-1: approval freezes the certificate input", () => {
       serialNumber: "SN-1",
       tag: "TAG-1",
     });
-    expect(field(job, "results")).toEqual({
+    expect(field(job, "results")).toMatchObject({
       erro: ["-0.52"],
       u_expandida: ["0.12"],
       fator_k: ["2"],

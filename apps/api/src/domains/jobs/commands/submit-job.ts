@@ -29,8 +29,8 @@ import { normalizeMethodDataForStorage } from "@calibra-facil/shared/units";
 import {
   buildCalibrationLocationSnapshot,
   buildCalibrationPhaseSnapshot,
-  createMethodExecutionEngine,
   type MethodDiagnostic,
+  type MethodEngine,
 } from "@calibra-facil/method-definition";
 import { and, eq, sql } from "drizzle-orm";
 import {
@@ -84,6 +84,7 @@ export type FrozenExecutionSnapshots = {
 };
 
 export type JobExecutionCommand = {
+  engine: MethodEngine;
   actor: JobExecutionActor;
   jobId: number;
   organizationId: string;
@@ -504,11 +505,12 @@ async function runJobExecutionIn(
   const reconciledMethod = await reconcileMethodSnapshotEngine({
     methodSnapshot: existing.methodSnapshot,
     organizationId,
-    engine: createMethodExecutionEngine(),
+    engine: command.engine,
     executor: o,
   });
   const nextMethodSnapshot = reconciledMethod.methodSnapshot;
   const officialExecution = executeOfficialCompiledSnapshot({
+    engine: command.engine,
     methodSnapshot: nextMethodSnapshot,
     data: normalizedData.data ?? {},
     assetSnapshot: nextAssetSnapshot,
@@ -660,9 +662,12 @@ async function runJobExecutionIn(
           : undefined,
       officialExecution: {
         methodFingerprint: officialExecution.execution.methodFingerprint,
+        engine: {
+          ...officialExecution.execution.engine,
+          moduleVerified: command.engine.identity.verified,
+        },
+        calls: officialExecution.execution.calls,
         inputFingerprint: officialExecution.execution.inputFingerprint,
-        calculationFingerprint:
-          officialExecution.execution.calculationFingerprint,
         resultFingerprint: officialExecution.execution.resultFingerprint,
       },
       standardsSnapshot: standardsTouched

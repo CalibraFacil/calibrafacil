@@ -19,6 +19,7 @@ import { migration0028RecordPublicIds } from "./0028_record_public_ids";
 import { migration0029CustomerCountryIdentifiers } from "./0029_customer_country_identifiers";
 import { migration0030MarkCapture } from "./0030_mark_capture";
 import { migration0031DropCustomerTaxId } from "./0031_drop_customer_tax_id";
+import { migration0032PublishedMethodEngineIdentity } from "./0032_published_method_engine_identity";
 import { migration0012ServiceOrderItemMaterial } from "./0012_service_order_item_material";
 import { migration0013OfficialSealingMarkTerminology } from "./0013_official_sealing_mark_terminology";
 import { migration0014SyncBaseVersionAnchor } from "./0014_sync_base_version_anchor";
@@ -69,6 +70,7 @@ export const localDbMigrations: LocalDbMigration[] = [
   migration0029CustomerCountryIdentifiers,
   migration0030MarkCapture,
   migration0031DropCustomerTaxId,
+  migration0032PublishedMethodEngineIdentity,
 ];
 
 export const currentLocalDbSchemaVersion =

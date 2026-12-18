@@ -32,6 +32,10 @@ import type {
   StandardSnapshot,
 } from "./certificate-data.js";
 import { isRecord } from "@calibra-facil/shared/record";
+import {
+  recordedExecutionEngine,
+  type RecordedExecutionEngine,
+} from "./recorded-execution.js";
 
 export const CERTIFICATE_LAYOUT_KEY = "calibration-certificate-fixed";
 export const CERTIFICATE_LAYOUT_VERSION = "1.5.0";
@@ -202,7 +206,7 @@ export function freezeSigning(params: {
 export type CertificateInput = {
   schemaVersion: typeof CERTIFICATE_INPUT_SCHEMA_VERSION;
   layout: { key: string; version: string };
-  engineVersion: string | null;
+  engine: RecordedExecutionEngine | null;
   verificationUrl: string;
   language?: CertificateLanguage;
   paper?: PaperSize;
@@ -445,7 +449,7 @@ export function buildCertificateInput(
       key: CERTIFICATE_LAYOUT_KEY,
       version: CERTIFICATE_LAYOUT_VERSION,
     },
-    engineVersion: job.methodSnapshot?.engineVersion ?? null,
+    engine: recordedExecutionEngine(job.results),
     verificationUrl: certificateVerificationUrl(job.verificationToken),
     ...(options.language ? { language: options.language } : {}),
     ...(options.paper ? { paper: options.paper } : {}),

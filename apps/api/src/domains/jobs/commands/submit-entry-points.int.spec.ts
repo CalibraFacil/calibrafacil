@@ -35,6 +35,7 @@ import { publicApiRouter } from "../../public-api/routes/public-api";
 import { syncRouter } from "../../sync/routes";
 import { executeOfficialCompiledSnapshot } from "./official-execution";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
+import { testMethodEngine } from "../../../../test/method-engine";
 
 const mocks = vi.hoisted(() => {
   const scope: { status: "OUT_OF_SCOPE" | null } = { status: null };
@@ -362,6 +363,7 @@ describe.each(ENTRY_POINTS)("submit and execute policy [$name]", (entry) => {
     expect(job.results).not.toHaveProperty("staleMarker");
     if (!job.assetSnapshot) throw new Error("the job has no asset snapshot");
     const official = executeOfficialCompiledSnapshot({
+      engine: testMethodEngine,
       methodSnapshot: job.methodSnapshot,
       data: DATA,
       assetSnapshot: job.assetSnapshot,
@@ -649,7 +651,23 @@ describe.each(ENTRY_POINTS)("submit and execute policy [$name]", (entry) => {
     expect(rows[0]?.performedBy).toBe(TECHNICIAN);
     expect(rows[0]?.changes).toMatchObject({
       status: { old: "IN_PROGRESS", new: "REVIEW" },
-      officialExecution: { resultFingerprint: expect.any(String) },
+      officialExecution: {
+        inputFingerprint: expect.any(String),
+        resultFingerprint: expect.any(String),
+        calls: [
+          {
+            op: "formula.evaluateSteps",
+            inputFingerprint: expect.any(String),
+            resultFingerprint: expect.any(String),
+          },
+        ],
+        engine: {
+          engineVersion: testMethodEngine.identity.engineVersion,
+          contractVersion: testMethodEngine.identity.contractVersion,
+          moduleSha256: testMethodEngine.identity.moduleSha256,
+          moduleVerified: true,
+        },
+      },
     });
   });
 });

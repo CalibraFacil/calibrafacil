@@ -124,7 +124,7 @@ describe("official execution inputs", () => {
       indication: "10",
       nominal: 200,
       environment: { temperature: 20, humidity: 50, pressure: 1013 },
-      standards: [{ certifiedValues: [{ value: 1000, unit: "g" }] }],
+      standards: [{ certifiedValues: [{ value: "1000", unit: "g" }] }],
     });
     expect(inputs).not.toHaveProperty("missing");
     expect(inputs.environment).not.toHaveProperty("recordedBy");

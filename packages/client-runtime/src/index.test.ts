@@ -780,7 +780,9 @@ describe("methods runtime adapter", () => {
           ok: true,
           diagnostics: [],
           fingerprint: "fp-1",
-          normalizedFormulas: [{ outputKey: "erro", expression: "a-b" }],
+          normalForms: [
+            { outputKey: "erro", expression: "a-b", normalForm: "a - b" },
+          ],
         });
       }
 
@@ -855,7 +857,7 @@ describe("methods runtime adapter", () => {
           ok: false,
           diagnostics: [{ message: "Fórmula inválida" }],
           fingerprint: null,
-          normalizedFormulas: [],
+          normalForms: [],
           compiledMethod: null,
         }),
     });

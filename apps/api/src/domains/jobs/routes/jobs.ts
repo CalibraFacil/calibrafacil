@@ -125,6 +125,7 @@ import {
 import { allowedJobActions } from "../commands/allowed-actions";
 import { requireFreshSession } from "../../../middleware/fresh-session";
 import { customerPrimaryIdentifier } from "../../../lib/party-identifiers";
+import { methodEngine } from "../../../lib/method-engine";
 const approverUser = alias(user, "approverUser");
 const rejectorUser = alias(user, "rejectorUser");
 const supersedesJob = alias(calibrationJob, "supersedesJob");
@@ -681,6 +682,7 @@ mount(
     const input = body;
 
     const result = await submitJob({
+      engine: methodEngine(),
       actor: {
         kind: "user",
         userId: session.user.id,
@@ -721,6 +723,7 @@ mount(
     const input = body;
 
     const result = await executeJob({
+      engine: methodEngine(),
       actor: {
         kind: "user",
         userId: session.user.id,

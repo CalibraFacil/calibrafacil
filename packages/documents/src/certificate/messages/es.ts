@@ -108,6 +108,10 @@ export const es: CertificateMessages = {
     "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre típica combinada por el factor de cobertura k = {k}, que para una distribución t con ν(eff) = {dof} grados de libertad efectivos corresponde a {probability}.",
   coverageStudentPerPointDof:
     "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre típica combinada por el factor de cobertura k = {k}, que para una distribución t con los grados de libertad efectivos ν(eff) indicados para cada punto en la tabla de resultados corresponde a {probability}.",
+  coverageFactorStated:
+    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre típica combinada por el factor de cobertura k = {k}.",
+  coverageFactorPerPoint:
+    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre típica combinada por el factor de cobertura k, indicado para cada punto en la tabla de resultados.",
 
   sectionMethodDeviations: "Desviaciones respecto al método",
   sectionConformity: "Declaración de conformidad",
@@ -145,4 +149,6 @@ export const es: CertificateMessages = {
   provenanceEngine: "motor {version}",
   provenanceMethod: "método {fingerprint}",
   provenanceResult: "resultado {fingerprint}",
+  provenanceModule: "módulo SHA-256 {sha256}",
+  provenanceModuleUnverified: "módulo SHA-256 {sha256} (no verificado)",
 };

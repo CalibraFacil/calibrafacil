@@ -42,6 +42,7 @@ import {
   memberForEventUnit,
 } from "../operation-permissions";
 import { reportServerError } from "../../../lib/observability";
+import { methodEngine } from "../../../lib/method-engine";
 
 function aggregateKeyOf(rawEvent: unknown): string | null {
   if (rawEvent === null || typeof rawEvent !== "object") return null;
@@ -255,6 +256,7 @@ export const pushRoutes = createRouter<SyncRouterEnv>().post(
               memberData,
               o,
               sessionUserId: session.user.id,
+              engine: methodEngine(),
               deviceId: body.deviceId,
               clientBatchId: body.clientBatchId,
               batch,

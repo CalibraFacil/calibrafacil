@@ -39,11 +39,11 @@ const GOLDEN = {
   sealNoNumber:
     "51091d82f42533667d67fbab6898497eb7001d29b13ad64cd906fca766a5ace6",
   certificateAccredited:
-    "91618d24aea6e3a1139516edec52c1bcdbff039d1fd224f5be1ccd35c348a17e",
+    "b9abe6c07a89b3f3523009a7f1ff58f7ee5ff55649e3c3800898d7fc435cadfa",
   certificateNotAccredited:
-    "6f91920b04d9b85966c2c47c9edd85a2f98bf5309041696a6ce2c786145c29a9",
+    "e28d421750e5d2077bf114325b3ddd2223b0af331b509be6b337cc0261545af7",
   certificateNoNumber:
-    "6f91920b04d9b85966c2c47c9edd85a2f98bf5309041696a6ce2c786145c29a9",
+    "e28d421750e5d2077bf114325b3ddd2223b0af331b509be6b337cc0261545af7",
   headerAccredited:
     "5016cff2cb584a49431f57f02d511b0d638fb24d834b34904c408eb23af0e4e5",
   headerNotAccredited:

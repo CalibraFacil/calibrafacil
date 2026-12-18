@@ -1,4 +1,5 @@
 import { Hono, type Context } from "hono";
+import type { MethodEngine } from "@calibra-facil/method-definition";
 import { cors } from "hono/cors";
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -112,21 +113,25 @@ export type LocalServerRuntime = {
   startScheduler(): void;
 };
 
+export type LocalServerOptions = LocalSyncRuntimeOptions & {
+  engine: MethodEngine;
+  scheduler?: LocalSyncSchedulerOptions;
+};
+
 export function createLocalServer(
   config: LocalServerConfig,
   database: LocalDatabase,
-  syncOptions: LocalSyncRuntimeOptions = {},
+  options: LocalServerOptions,
 ) {
-  return createLocalServerRuntime(config, database, syncOptions).app;
+  return createLocalServerRuntime(config, database, options).app;
 }
 
 export function createLocalServerRuntime(
   config: LocalServerConfig,
   database: LocalDatabase,
-  syncOptions: LocalSyncRuntimeOptions & {
-    scheduler?: LocalSyncSchedulerOptions;
-  } = {},
+  options: LocalServerOptions,
 ): LocalServerRuntime {
+  const { engine, ...syncOptions } = options;
   const app = new Hono();
   app.onError(handleLocalServerError);
   const syncRuntime = createLocalSyncRuntime(config, database, syncOptions);
@@ -459,7 +464,7 @@ export function createLocalServerRuntime(
 
   app.post("/api/jobs/:id/execute", async (c) => {
     const result = executeLocalJob(
-      { config, database },
+      { config, database, engine },
       c.req.param("id"),
       await readJsonOrNull(c.req.raw),
     );
@@ -468,7 +473,7 @@ export function createLocalServerRuntime(
 
   app.post("/api/jobs/:id/submit", async (c) => {
     const result = submitLocalJob(
-      { config, database },
+      { config, database, engine },
       c.req.param("id"),
       await readJsonOrNull(c.req.raw),
     );
@@ -825,13 +830,15 @@ export function createLocalServerRuntime(
 
 export function createLocalServerFromEnv(
   env: Record<string, string | undefined>,
+  engine: MethodEngine,
 ): LocalServerInstance {
   const config = readLocalServerConfig(env);
-  return createLocalServerFromConfig(config);
+  return createLocalServerFromConfig(config, engine);
 }
 
 export function createLocalServerFromConfig(
   config: LocalServerConfig,
+  engine: MethodEngine,
 ): LocalServerInstance {
   assertLocalServerPartitionConfigured(config);
 
@@ -846,7 +853,7 @@ export function createLocalServerFromConfig(
     });
   }
 
-  const runtime = createLocalServerRuntime(config, database);
+  const runtime = createLocalServerRuntime(config, database, { engine });
 
   runtime.startScheduler();
 

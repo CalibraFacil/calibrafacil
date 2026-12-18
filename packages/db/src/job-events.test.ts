@@ -140,8 +140,20 @@ describe("appendJobEvent stored row shapes (REQ-AUD-2)", () => {
           methodDeviations: undefined,
           officialExecution: {
             methodFingerprint: "m",
+            engine: {
+              engineVersion: "1.0.0",
+              contractVersion: "1.0",
+              moduleSha256: "a".repeat(64),
+              moduleVerified: true,
+            },
+            calls: [
+              {
+                op: "formula.evaluateSteps",
+                inputFingerprint: "c",
+                resultFingerprint: "d",
+              },
+            ],
             inputFingerprint: "i",
-            calculationFingerprint: "c",
             resultFingerprint: "r",
           },
           desktopSubmittedResults: { u: 0.2 },
@@ -162,8 +174,20 @@ describe("appendJobEvent stored row shapes (REQ-AUD-2)", () => {
           results: { old: null, new: { u: 0.1 } },
           officialExecution: {
             methodFingerprint: "m",
+            engine: {
+              engineVersion: "1.0.0",
+              contractVersion: "1.0",
+              moduleSha256: "a".repeat(64),
+              moduleVerified: true,
+            },
+            calls: [
+              {
+                op: "formula.evaluateSteps",
+                inputFingerprint: "c",
+                resultFingerprint: "d",
+              },
+            ],
             inputFingerprint: "i",
-            calculationFingerprint: "c",
             resultFingerprint: "r",
           },
           desktopSubmittedResults: { u: 0.2 },
@@ -194,8 +218,20 @@ describe("appendJobEvent stored row shapes (REQ-AUD-2)", () => {
       results: { old: null, new: { u: 0.1 } },
       officialExecution: {
         methodFingerprint: "m",
+        engine: {
+          engineVersion: "1.0.0",
+          contractVersion: "1.0",
+          moduleSha256: "a".repeat(64),
+          moduleVerified: true,
+        },
+        calls: [
+          {
+            op: "formula.evaluateSteps",
+            inputFingerprint: "c",
+            resultFingerprint: "d",
+          },
+        ],
         inputFingerprint: "i",
-        calculationFingerprint: "c",
         resultFingerprint: "r",
       },
       standardsJudgedAt: {
