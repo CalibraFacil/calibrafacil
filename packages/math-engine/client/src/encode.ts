@@ -16,8 +16,11 @@
 //
 // A member whose value is `undefined` is left out, as JSON.stringify does: in
 // JavaScript an absent optional member and an undefined one are one thing.
-// Only own enumerable string-keyed members are written, so a polluted
-// prototype adds nothing. A finite number is written as its shortest
+// Only own members are ever read: an object's own enumerable string-keyed
+// members, an array's own elements, a batch entry's own `op`, `input` and
+// `options`; so a polluted prototype adds nothing, and a hole in an array
+// (which would otherwise read through to `Array.prototype`) is refused as
+// `CLIENT_UNSUPPORTED_VALUE` with `type: "hole"`. A finite number is written as its shortest
 // round-trip text (`-0` as `0`), a bigint as its digits: the engine reads
 // both as the decimal written.
 
@@ -26,6 +29,7 @@ import type { DecimalText } from "./decimal.ts";
 import { clientError } from "./errors.ts";
 import { pathText } from "./decode.ts";
 import type { Path } from "./decode.ts";
+import { hasOwnMember, ownMember } from "./own.ts";
 import { CLIENT_MAX_DEPTH } from "./protocol.ts";
 
 const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
@@ -55,9 +59,11 @@ function indexText(index: number): DecimalText {
   return text;
 }
 
-function read(target: object, key: string, path: Path): unknown {
+/** The own member `key` of `target` (never an inherited one); `present` is false when `target` has no such own member. */
+function read(target: object, key: string, path: Path): { present: boolean; value: unknown } {
   try {
-    return Reflect.get(target, key);
+    if (!hasOwnMember(target, key)) return { present: false, value: undefined };
+    return { present: true, value: ownMember(target, key) };
   } catch (error) {
     throw clientError("CLIENT_UNREADABLE", pathText(child(path, key)), {}, error);
   }
@@ -130,7 +136,8 @@ class Writer {
     const length = value.length;
     for (let index = 0; index < length; index += 1) {
       const itemPath = child(path, index);
-      const item = read(value, String(index), path);
+      const { present, value: item } = read(value, String(index), path);
+      if (!present) throw clientError("CLIENT_UNSUPPORTED_VALUE", pathText(itemPath), { type: "hole" });
       if (item === undefined) throw clientError("CLIENT_UNSUPPORTED_VALUE", pathText(itemPath), { type: "undefined" });
       if (index > 0) this.parts.push(",");
       this.value(item, itemPath, depth + 1);
@@ -143,7 +150,7 @@ class Writer {
     let first = true;
     for (const key of ownKeys(value, path)) {
       const memberPath = child(path, key);
-      const member = read(value, key, path);
+      const { value: member } = read(value, key, path);
       if (member === undefined) continue;
       checkString(key, memberPath);
       if (!first) this.parts.push(",");
@@ -181,5 +188,5 @@ export function writeRequest(op: unknown, input: unknown, options: unknown): str
 
 /** Reads a member of an untyped request (`op`, `input`, `options` of a batch entry) the way the writer reads members. */
 export function readMember(target: object, key: string, path: Path): unknown {
-  return read(target, key, path);
+  return read(target, key, path).value;
 }

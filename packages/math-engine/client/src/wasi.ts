@@ -81,11 +81,44 @@ export function runProgram(module: WebAssembly.Module, input: Uint8Array, option
     return memory;
   };
 
+  /**
+   * The module's memory, after checking that the `length` bytes at `pointer` lie inside it. A pointer or a length
+   * arrives as an i32, which JavaScript sees signed: both are read as unsigned 32-bit numbers, and a region that does
+   * not fit is a trap, never clamped (`slice`) or counted from the end.
+   */
+  const region = (pointer: number, length: number, what: string): ArrayBuffer => {
+    const buffer = linear().buffer;
+    const start = pointer >>> 0;
+    const size = length >>> 0;
+    if (start + size > buffer.byteLength) {
+      throw new MathEngineTrapError(`the module passed ${what} at ${start}, ${size} bytes, outside its ${buffer.byteLength} bytes of memory`);
+    }
+    return buffer;
+  };
+
+  const store = (pointer: number, value: number, what: string): void => {
+    new DataView(region(pointer, 4, what)).setUint32(pointer >>> 0, value >>> 0, true);
+  };
+
+  /** The iovecs of a call, each checked: `[pointer, length]` of every buffer, read from a checked array. */
+  const iovecList = (iovecs: number, count: number): [number, number][] => {
+    const entries = count >>> 0;
+    if (entries > 1024) throw new MathEngineTrapError(`the module passed ${entries} iovecs`);
+    const view = new DataView(region(iovecs, entries * 8, "an iovec array"));
+    const list: [number, number][] = [];
+    for (let index = 0; index < entries; index += 1) {
+      const pointer = view.getUint32((iovecs >>> 0) + index * 8, true);
+      const length = view.getUint32((iovecs >>> 0) + index * 8 + 4, true);
+      region(pointer, length, "an iovec buffer");
+      list.push([pointer, length]);
+    }
+    return list;
+  };
+
   const wasi = {
     environ_sizes_get(countPointer: number, sizePointer: number): number {
-      const view = new DataView(linear().buffer);
-      view.setUint32(countPointer, 0, true);
-      view.setUint32(sizePointer, 0, true);
+      store(countPointer, 0, "the environment count");
+      store(sizePointer, 0, "the environment size");
       return ERRNO_SUCCESS;
     },
     environ_get(): number {
@@ -93,38 +126,36 @@ export function runProgram(module: WebAssembly.Module, input: Uint8Array, option
     },
     fd_read(fd: number, iovecs: number, iovecCount: number, readPointer: number): number {
       if (fd !== 0) return ERRNO_BADF;
-      const buffer = linear().buffer;
-      const view = new DataView(buffer);
-      const bytes = new Uint8Array(buffer);
+      const list = iovecList(iovecs, iovecCount);
+      region(readPointer, 4, "the count of bytes read");
+      const bytes = new Uint8Array(linear().buffer);
       let total = 0;
-      for (let index = 0; index < iovecCount && offset < input.length && total < maxBytesPerRead; index += 1) {
-        const pointer = view.getUint32(iovecs + index * 8, true);
-        const length = view.getUint32(iovecs + index * 8 + 4, true);
+      for (const [pointer, length] of list) {
+        if (offset >= input.length || total >= maxBytesPerRead) break;
         const count = Math.min(length, input.length - offset, maxBytesPerRead - total);
         if (count === 0) continue;
         bytes.set(input.subarray(offset, offset + count), pointer);
         offset += count;
         total += count;
       }
-      view.setUint32(readPointer, total, true);
+      store(readPointer, total, "the count of bytes read");
       return ERRNO_SUCCESS;
     },
     fd_write(fd: number, iovecs: number, iovecCount: number, writtenPointer: number): number {
       if (fd !== 1) return ERRNO_BADF;
-      const buffer = linear().buffer;
-      const view = new DataView(buffer);
-      const bytes = new Uint8Array(buffer);
+      const list = iovecList(iovecs, iovecCount);
+      region(writtenPointer, 4, "the count of bytes written");
+      const bytes = new Uint8Array(linear().buffer);
       let total = 0;
-      for (let index = 0; index < iovecCount && total < maxBytesPerWrite; index += 1) {
-        const pointer = view.getUint32(iovecs + index * 8, true);
-        const length = view.getUint32(iovecs + index * 8 + 4, true);
+      for (const [pointer, length] of list) {
+        if (total >= maxBytesPerWrite) break;
         const count = Math.min(length, maxBytesPerWrite - total);
         if (count === 0) continue;
         chunks.push(bytes.slice(pointer, pointer + count));
         total += count;
       }
       written += total;
-      view.setUint32(writtenPointer, total, true);
+      store(writtenPointer, total, "the count of bytes written");
       return ERRNO_SUCCESS;
     },
     proc_exit(code: number): never {

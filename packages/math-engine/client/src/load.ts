@@ -19,9 +19,12 @@
 //      the ones protocol.ts describes: a module that speaks another protocol
 //      is refused here, not at its first result.
 //
-// A compiled `WebAssembly.Module` (a Cloudflare Worker's wasm import, or the
-// module a page hands to its worker) has no bytes to hash: it is used as it is,
-// with the digest the caller vouches for, and `identity.verified` is false.
+// A compiled `WebAssembly.Module` (a Cloudflare Worker's wasm import) has no
+// bytes to hash: the caller must state which module it compiled (`sha256`,
+// required), the engine uses it as it is, and `identity.verified` and every
+// result's `build.moduleVerified` are false, so that no record claims a check
+// that was not made. Where there are bytes, the digest is always computed from
+// them, never assumed.
 
 import { decodeEnvelope, decodeInfo } from "./decode.ts";
 import { createEngine, moduleRunner } from "./engine.ts";
@@ -33,13 +36,17 @@ import { sha256Hex } from "./sha256.ts";
 import type { InfoResult } from "./types.ts";
 import { checkInterface } from "./wasi.ts";
 
-/** Where the module comes from. Omitted: the module shipped with the client (client/wasm/calibra_math_engine.wasm). */
+/**
+ * Where the module comes from. Omitted: the module shipped with the client (client/wasm/calibra_math_engine.wasm).
+ * A compiled module has no bytes to verify: `sha256` is the digest of the module the caller compiled, which results
+ * record with `build.moduleVerified: false`.
+ */
 export type MathEngineSource =
   | { readonly bytes: ArrayBufferLike | ArrayBufferView }
   | { readonly response: Response | PromiseLike<Response> }
   | { readonly url: string | URL }
   | { readonly path: string | URL }
-  | { readonly module: WebAssembly.Module; readonly sha256?: string };
+  | { readonly module: WebAssembly.Module; readonly sha256: string };
 
 export interface LoadOptions {
   /** The SHA-256 the bytes must have (64 lowercase hex digits). Default: the digest pinned with the client. */
@@ -207,8 +214,10 @@ export async function verifyAndCompile(bytes: Bytes, options: LoadOptions = {}):
 export async function loadMathEngine(source?: MathEngineSource, options: LoadOptions = {}): Promise<MathEngine> {
   if (source !== undefined && "module" in source) {
     if (!(source.module instanceof WebAssembly.Module)) throw new MathEngineLoadError("source.module is not a WebAssembly.Module");
-    const sha256 = source.sha256 ?? options.expectedSha256 ?? MODULE_SHA256;
-    if (!HEX_DIGEST.test(sha256)) throw new MathEngineLoadError("sha256 is 64 lowercase hexadecimal digits");
+    const sha256: unknown = Reflect.get(source, "sha256");
+    if (typeof sha256 !== "string") throw new MathEngineLoadError("a compiled module has no bytes to verify: state the SHA-256 of the module you compiled as source.sha256");
+    if (!HEX_DIGEST.test(sha256)) throw new MathEngineLoadError("source.sha256 is 64 lowercase hexadecimal digits");
+    if (options.expectedSha256 !== undefined && options.expectedSha256 !== sha256) throw new MathEngineLoadError(`source.sha256 is ${sha256}, the caller expects ${options.expectedSha256}`);
     return engineFromModule(source.module, sha256, false);
   }
   const bytes = await moduleBytes(source ?? { url: defaultModuleUrl() });
