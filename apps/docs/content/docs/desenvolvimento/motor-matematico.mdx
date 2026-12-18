@@ -36,9 +36,9 @@ Content-Security-Policy de que uma página precisa.
 
 `wasm/calibra_math_engine.wasm.sha256` e `src/module-digest.generated.ts` guardam o SHA-256 do
 módulo. O cliente calcula o hash dos bytes antes de compilá-los e recusa qualquer outro módulo, e
-cada resultado registra o digest com que rodou (`build.moduleSha256`). A imagem da API e a CI não
-têm toolchain Rust: o módulo versionado é o que vai para produção, e o build do desktop confere
-que o renderer leva exatamente esse módulo.
+cada resultado registra o digest com que rodou (`build.moduleSha256`). As imagens da API e do worker
+e todos os jobs da CI fora do workflow do próprio motor não têm toolchain Rust: o módulo versionado
+é o que vai para produção, e o build do desktop confere que o renderer leva exatamente esse módulo.
 
 O build faz parte da identidade do motor. `rust/build-wasm.mjs` confere a toolchain contra
 `rust/build-pins.json`, recusa qualquer configuração do cargo que não controla, dá ao cargo um
@@ -54,8 +54,9 @@ Os comandos que compilam precisam da toolchain Rust fixada
 pnpm --filter @calibra-facil/math-engine wasm:check      # recompila e compara: digest, bytes, registro de build, constante
 pnpm --filter @calibra-facil/math-engine wasm:reproduce  # três builds de outros caminhos, outros homes e um ambiente hostil
 pnpm --filter @calibra-facil/math-engine rust:test       # a suíte do próprio motor
-pnpm --filter @calibra-facil/math-engine test            # os testes do cliente, no Node
+pnpm --filter @calibra-facil/math-engine test            # os testes do cliente e o manifesto do dossiê, no Node
 pnpm --filter @calibra-facil/math-engine test:runtimes   # os testes e o corpus do oráculo no Node, no Bun e no Deno
+validation/math-engine/v1.0.0/verify.sh                  # as provas rápidas contra o que o dossiê atual declara
 ```
 
 As provas que precisam continuar verdes:
@@ -67,23 +68,54 @@ As provas que precisam continuar verdes:
 - **Identidade entre runtimes**: Node, Bun, Deno e o programa nativo dão os mesmos bytes para o
   corpus inteiro.
 - **A fixação**: `wasm:check` e `wasm:reproduce`.
+- **O dossiê**: `test/dossier.test.ts` falha quando o digest ou o tamanho do módulo, a versão do
+  motor ou do contrato, a toolchain, o `Cargo.lock` ou a contagem de casos do oráculo diferem do
+  `manifest.json` do dossiê da versão atual.
 
 <Aside type="caution">
   Uma mudança nos crates, na toolchain ou nos argumentos de link muda o módulo.
   Recompile com `wasm:build` e versione `wasm/` junto com
   `src/module-digest.generated.ts` na mesma mudança; `wasm:check` falha até isso
-  ser feito.
+  ser feito, e `test/dossier.test.ts` falha até que o manifesto de um dossiê
+  declare o módulo novo.
 </Aside>
+
+## Integração contínua
+
+A toolchain Rust fixada só é instalada num workflow,
+[`.github/workflows/math-engine.yml`](https://github.com/CalibraFacil/calibrafacil/blob/main/.github/workflows/math-engine.yml).
+Ele roda num pull request para a `main` e num push na `main` que mexam em `packages/math-engine/`,
+`validation/math-engine/`, `.deno-version` ou no próprio workflow, todo domingo às 03:41 UTC, e à
+mão.
+
+- **`proofs`**, em toda execução: `cargo fmt --check`, `cargo clippy` com avisos como erros, a
+  suíte do motor (`cargo test --release`), os números de segunda ordem dentro dos seus limites de
+  erro, o programa nativo contra o oráculo, `wasm:check`, `test:runtimes` (Node, Bun e Deno), os
+  testes do cliente com o teste do manifesto do dossiê, e as sondas de pilha e de memória
+  (`wasm:stack`, `wasm:memory`).
+- **`long-proofs`**, toda semana (e à mão, quando pedido): com uma semente tirada da semana ISO,
+  para que cada semana varra argumentos novos, regera as referências com o mpmath fixado por hash e
+  compara as funções arredondadas (100 000 argumentos cada, sem nenhum caso indeciso) e a estatística
+  (10 000 cada); roda os outros testes longos (os diferenciais, os argumentos mais difíceis, as
+  formas hostis), o teste aleatório, as requisições aleatórias pelo módulo contra as respostas
+  nativas, a identidade entre nativo, Node, Bun e Deno, a sonda dos piores casos, `wasm:reproduce`,
+  e um módulo com teto de memória de 32 MiB que precisa parar numa requisição maior sem afetar a
+  chamada seguinte.
+
+O dossiê de validação da 1.0.0 foi escrito antes de o workflow rodar no GitHub; os passos dele foram
+rodados localmente, como estão escritos.
 
 ## Publicar uma versão nova
 
-Quando uma mudança altera um resultado numérico:
+Uma mudança nos crates, na toolchain ou nos argumentos de link muda o módulo, e uma mudança de
+resultado numérico é uma versão nova do motor:
 
 <Steps>
 
-1. **A versão.** Suba o `version` de `packages/math-engine/rust/Cargo.toml` e o de
-   `packages/math-engine/package.json`, juntos. `info` e cada resultado a informam como
-   `engineVersion`; certificados e dossiês citam essa versão.
+1. **A versão.** Quando um resultado numérico muda, suba o `version` do workspace em
+   `packages/math-engine/rust/Cargo.toml` e o de `packages/math-engine/package.json`, juntos.
+   `info` e cada resultado a informam como `build.engineVersion`; certificados e dossiês citam essa
+   versão.
 
 2. **O módulo.** Recompile e fixe:
 
@@ -91,11 +123,16 @@ Quando uma mudança altera um resultado numérico:
    pnpm --filter @calibra-facil/math-engine wasm:build
    ```
 
-   Depois rode `wasm:check`, `wasm:reproduce`, `rust:test` e `test:runtimes`.
+   Versione os três arquivos de `wasm/` junto com `src/module-digest.generated.ts`. `wasm:check` e
+   `wasm:reproduce` precisam passar; rode também `rust:test` e `test:runtimes`.
 
-3. **O dossiê.** Crie `validation/math-engine/v<nova>/` com o dossiê da nova versão.
+3. **O dossiê.** Crie `validation/math-engine/v<versão>/` com o seu próprio `dossier.tex` e
+   `manifest.json`; `test/dossier.test.ts` falha até que eles declarem a versão, o digest e o
+   tamanho do módulo, a toolchain, o `Cargo.lock` e as contagens do oráculo. O diretório da versão
+   anterior continua sendo o registro daquela versão: só muda por uma revisão do documento, que não
+   altera nenhum resultado declarado.
 
-4. **A revisão.** Compare os resultados com os da versão anterior e registre a diferença e o
+4. **A revisão.** Compare os resultados com os da versão anterior e registre cada diferença e o
    motivo no dossiê e no pull request.
 
 </Steps>
@@ -107,7 +144,8 @@ O motor passa por uma das revisões mais rigorosas do projeto
 
 Todo resultado do cálculo GUM é exato ou arredondado corretamente. Os resultados racionais (a
 avaliação de fórmulas com `+ − × ÷` e potências inteiras, as derivadas exatas usadas como
-coeficientes de sensibilidade, as somas do Tipo A, `u_c²` e `ν_eff`) são exatos. Os irracionais
+coeficientes de sensibilidade, as somas do Tipo A, `u_c²` e `ν_eff`, que é informado arredondado
+corretamente) são exatos. Os irracionais
 (raízes quadradas, as funções elementares, os quantis da normal e da t de Student, `u_c`, `k` e
 `U`) são arredondados uma vez, corretamente, para 34 algarismos significativos. Os resultados
 trafegam como texto decimal, nunca como número JavaScript.

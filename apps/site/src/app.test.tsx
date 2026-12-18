@@ -30,12 +30,28 @@ import {
 } from "./components/landing/run-section";
 import { certificateResults } from "./components/landing/shots";
 import {
+  COVERAGE_FACTORS,
+  DOSSIER_URL,
+  ENGINE_PIN_URL,
   FAMILIES,
-  GUM_TABLE_G2,
 } from "./components/landing/uncertainty-section";
 import { render } from "./entry-server";
-import { CODESPACES_URL, DEPLOYMENT_URL, LICENSE_URL } from "./lib/site";
+import { SITE_LOCALES } from "./i18n";
+import {
+  CODESPACES_URL,
+  DEPLOYMENT_URL,
+  LICENSE_URL,
+  REPOSITORY_URL,
+} from "./lib/site";
 
+const LOCALE_HOMES = await SITE_LOCALES.reduce<Promise<Map<string, string>>>(
+  async (previous, locale) => {
+    const homes = await previous;
+    homes.set(locale, await render("home", locale));
+    return homes;
+  },
+  Promise.resolve(new Map()),
+);
 const HOME = await render("home", "pt-BR");
 const NOT_FOUND = await render("not-found", "pt-BR");
 const CERTIFICATE_RESULTS = certificateResults();
@@ -473,11 +489,22 @@ const DOSSIER_EXISTS = existsSync(
   fileURLToPath(new URL(`../../../${DOSSIER}`, import.meta.url)),
 );
 
+function threeDecimalTable(dossier: string): string {
+  const end = dossier.indexOf("\\label{tab:three}");
+  const start = dossier.lastIndexOf("\\begin{table}", end);
+  if (start < 0 || end < 0)
+    throw new Error("no table tab:three in the dossier");
+  return dossier.slice(start, end);
+}
+
 describe.skipIf(!DOSSIER_EXISTS)("the dossier of this engine version", () => {
-  it("prints each row of GUM Table G.2 as this page does", () => {
+  it("prints each row of the page's table in its three-decimal table, reference and engine", () => {
+    const table = threeDecimalTable(rootFile(DOSSIER));
+    expect(table).toContain("independent reference");
+    expect(table).toContain("p = 0{,}9545");
     const dossierRows = new Map(
       [
-        ...rootFile(DOSSIER).matchAll(
+        ...table.matchAll(
           /^\s*(\d+|\\\(\\infty\\\))\s*&\s*[\d,]+\s*&\s*[\d,]+\s*&\s*([\d,]+)\s*&\s*([\d,]+)\s*&/gm,
         ),
       ].map((match) => [
@@ -486,22 +513,29 @@ describe.skipIf(!DOSSIER_EXISTS)("the dossier of this engine version", () => {
       ]),
     );
     expect(dossierRows.size).toBeGreaterThan(10);
-    for (const row of GUM_TABLE_G2) {
+    for (const row of COVERAGE_FACTORS) {
       expect(dossierRows.get(dofLabel(row.dof)), dofLabel(row.dof)).toEqual([
-        row.table,
+        row.reference,
         row.engine,
       ]);
     }
   });
+
+  it("finds in GUM Table G.2 the one cell the page says the GUM prints wrong", () => {
+    const dossier = rootFile(DOSSIER);
+    expect(dossier).toMatch(/all 168 cells of GUM Table G\.2\s+but one/);
+    expect(dossier).toMatch(/\\gdiff\{1\{,\}70\}\{1\{,\}69\}/);
+  });
 });
 
-describe("the engine against GUM Table G.2", () => {
+describe("the coverage factors against the independent reference", () => {
   it("names the version of the engine it was checked against", () => {
     expect(engine.identity.engineVersion).toBe(ENGINE_VERSION);
   });
 
-  it("is what the engine computes for k at p = 95,45 %, rounded exactly", () => {
-    for (const row of GUM_TABLE_G2) {
+  it("is what the engine computes for k at p = 0,9545 exactly, rounded to three places", () => {
+    expect(COVERAGE_PROBABILITY).toBe(0.9545);
+    for (const row of COVERAGE_FACTORS) {
       const k = coverageFactor(row.dof);
       expect(
         roundsToWrittenFigure(k, row.engine.replace(",", ".")),
@@ -514,12 +548,61 @@ describe("the engine against GUM Table G.2", () => {
     const budget = section(HOME, "incerteza");
     const tables = [...budget.matchAll(/<table[\s\S]*?<\/table>/g)];
     expect(bodyRows(tables[1]?.[0] ?? "")).toEqual(
-      GUM_TABLE_G2.map((row) => [
+      COVERAGE_FACTORS.map((row) => [
         dofLabel(row.dof),
-        row.table,
+        row.reference,
         row.engine,
         "confere",
       ]),
+    );
+  });
+
+  it.each(SITE_LOCALES)(
+    "labels it as a reference and the engine, never as GUM Table G.2 (%s)",
+    (locale) => {
+      const html = LOCALE_HOMES.get(locale) ?? "";
+      const budget = section(html, "incerteza");
+      const table = [...budget.matchAll(/<table[\s\S]*?<\/table>/g)][1]?.[0];
+      expect(table).toBeDefined();
+      const header = text(table?.match(/<thead[\s\S]*?<\/thead>/)?.[0] ?? "");
+      const caption = text(
+        table?.match(/<caption[\s\S]*?<\/caption>/)?.[0] ?? "",
+      );
+      expect(header).not.toMatch(/G\.2/);
+      expect(caption).not.toMatch(/G\.2|GUM/);
+      expect(caption).toMatch(/0[.,]9545|95[.,]45/);
+      expect(text(budget)).toMatch(/167\D+168/);
+      const chart = [...budget.matchAll(/\srole="img" aria-label="([^"]*)"/g)]
+        .map((match) => match[1] ?? "")
+        .find((label) => label.includes("ν = ∞"));
+      expect(chart, "the chart's description").toBeDefined();
+      expect(chart).not.toMatch(/G\.2|GUM/);
+      expect(text(budget)).not.toMatch(
+        /(?:G\.2|GUM)[^.;]*(?:3[.,]307|2[.,]005)/,
+      );
+    },
+  );
+
+  it("links the dossier and the test that pins the engine to files of this repository", () => {
+    const budget = section(HOME, "incerteza");
+    const links = linkTargets(budget);
+    expect(links).toContain(DOSSIER_URL);
+    expect(links).toContain(ENGINE_PIN_URL);
+    for (const url of [DOSSIER_URL, ENGINE_PIN_URL]) {
+      const path = url.replace(
+        new RegExp(`^${REPOSITORY_URL}/(?:tree|blob)/main/`),
+        "",
+      );
+      expect(path, url).not.toBe(url);
+      expect(
+        existsSync(fileURLToPath(new URL(`../../../${path}`, import.meta.url))),
+        path,
+      ).toBe(true);
+    }
+    expect(DOSSIER_URL).toMatch(
+      new RegExp(
+        `/validation/math-engine/v${ENGINE_VERSION.replaceAll(".", "\\.")}$`,
+      ),
     );
   });
 });

@@ -267,8 +267,8 @@ msgid "É a incerteza expandida do ponto de {nominal} g da balança desta págin
 msgstr "To niepewność rozszerzona punktu {nominal} g wagi z tej strony, tak jak zapisują ją rekord i świadectwo."
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "E confere com a tabela do GUM"
-msgstr "I zgadza się z tabelą GUM"
+msgid "E confere com uma referência independente"
+msgstr "I zgadza się z niezależnym odniesieniem"
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Elétrica"
@@ -295,8 +295,8 @@ msgid "Excentricidade"
 msgstr "Mimośrodowość"
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "Fator de abrangência k para p = {probability}: Tabela G.2 do GUM e motor {version}"
-msgstr "Współczynnik rozszerzenia k dla p = {probability}: Tabela G.2 GUM i silnik {version}"
+msgid "Fator de abrangência k para p = {probability}, com três casas: referência independente e motor {version}"
+msgstr "Współczynnik rozszerzenia k dla p = {probability}, z trzema miejscami po przecinku: niezależne odniesienie i silnik {version}"
 
 #: apps/site/src/components/landing/landing-nav.tsx
 msgid "Fechar menu"
@@ -323,8 +323,8 @@ msgid "Frequência"
 msgstr "Częstotliwość"
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "Gráfico do fator de abrangência k contra os graus de liberdade ν, em escala logarítmica, para p = {probability}: os valores do motor coincidem com os da Tabela G.2 do GUM em todos os pontos, de ν = 3 a ν = ∞; marcado, o ponto de {nominal} g desta página, com ν_eff = {veff} e k = {k}."
-msgstr "Wykres współczynnika rozszerzenia k względem stopni swobody ν, w skali logarytmicznej, dla p = {probability}: wartości silnika pokrywają się z wartościami z Tabeli G.2 GUM we wszystkich punktach, od ν = 3 do ν = ∞; zaznaczony punkt {nominal} g z tej strony, z ν_eff = {veff} i k = {k}."
+msgid "Gráfico do fator de abrangência k contra os graus de liberdade ν, em escala logarítmica, para p = {probability}: os valores do motor coincidem, com três casas, com os de uma referência independente em todos os pontos, de ν = 3 a ν = ∞; marcado, o ponto de {nominal} g desta página, com ν_eff = {veff} e k = {k}."
+msgstr "Wykres współczynnika rozszerzenia k względem stopni swobody ν, w skali logarytmicznej, dla p = {probability}: wartości silnika pokrywają się, z trzema miejscami po przecinku, z wartościami niezależnego odniesienia we wszystkich punktach, od ν = 3 do ν = ∞; zaznaczony punkt {nominal} g z tej strony, z ν_eff = {veff} i k = {k}."
 
 #: apps/site/src/components/landing/run-section.tsx
 msgid "Guia de hospedagem"
@@ -529,8 +529,8 @@ msgid "Os avisos de cada pessoa numa página só, com os não lidos, os urgentes
 msgstr "Powiadomienia każdej osoby na jednej stronie, z nieprzeczytanymi, pilnymi i rekordem o jedno kliknięcie."
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "Os mesmos <0>k</0>, até a terceira casa, de <1><2>ν</2> = 3</1> a <3><4>ν</4> = ∞</3>. A cada versão, o motor também roda os exemplos resolvidos do <5>EA-4/02</5>."
-msgstr "Te same <0>k</0>, do trzeciego miejsca po przecinku, od <1><2>ν</2> = 3</1> do <3><4>ν</4> = ∞</3>. Przy każdej wersji silnik uruchamia też rozwiązane przykłady z <5>EA-4/02</5>."
+msgid "Os mesmos <0>k</0>, até a terceira casa, de <1><2>ν</2> = 3</1> a <3><4>ν</4> = ∞</3>, como os de um cálculo independente de alta precisão. Da Tabela G.2 do GUM, o motor reproduz os algarismos impressos de 167 das 168 células; na outra, o GUM imprime 1,70 onde o valor é 1,69."
+msgstr "Te same <0>k</0>, do trzeciego miejsca po przecinku, od <1><2>ν</2> = 3</1> do <3><4>ν</4> = ∞</3>, co w niezależnym obliczeniu o wysokiej precyzji. Z Tabeli G.2 GUM silnik odtwarza wydrukowane cyfry 167 ze 168 komórek; w pozostałej GUM drukuje 1,70 tam, gdzie wartość wynosi 1,69."
 
 #: apps/site/src/components/landing/field-section.tsx
 msgid "Os vencimentos primeiro"
@@ -630,6 +630,14 @@ msgstr "Dowolny rekord pod Ctrl+K"
 msgid "Qualquer registro, pelo teclado"
 msgstr "Dowolny rekord, z klawiatury"
 
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Referência"
+msgstr "Odniesienie"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Referência e motor {version}: o mesmo valor"
+msgstr "Odniesienie i silnik {version}: ta sama wartość"
+
 #: apps/site/src/components/landing/calibration-example.ts
 msgid "Repetibilidade"
 msgstr "Powtarzalność"
@@ -657,14 +665,6 @@ msgstr "Oprogramowanie open source (licencja MIT) dla laboratoriów wzorcującyc
 #: apps/site/src/head.ts
 msgid "Software de código aberto para laboratórios de calibração: cálculo de incerteza conforme o GUM, certificados com revisão, aprovação e verificação pública, assinatura ICP-Brasil no Brasil e portal do cliente, em português, inglês, francês e espanhol."
 msgstr "Oprogramowanie open source dla laboratoriów wzorcujących: obliczanie niepewności zgodnie z GUM, świadectwa z przeglądem, zatwierdzeniem i publiczną weryfikacją, podpis ICP-Brasil w Brazylii i portal klienta, po portugalsku, angielsku, francusku i hiszpańsku."
-
-#: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "Tabela G.2"
-msgstr "Tabela G.2"
-
-#: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "Tabela G.2 e motor {version}: o mesmo valor"
-msgstr "Tabela G.2 i silnik {version}: ta sama wartość"
 
 #: apps/site/src/components/landing/theme-switch.tsx
 msgid "Tema"

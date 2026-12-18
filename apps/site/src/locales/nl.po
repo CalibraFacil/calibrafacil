@@ -267,8 +267,8 @@ msgid "É a incerteza expandida do ponto de {nominal} g da balança desta págin
 msgstr "Dit is de uitgebreide meetonzekerheid van het punt van {nominal} g van de weegschaal op deze pagina, zoals de registratie en het certificaat die vermelden."
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "E confere com a tabela do GUM"
-msgstr "En komt overeen met de tabel van de GUM"
+msgid "E confere com uma referência independente"
+msgstr "En komt overeen met een onafhankelijke referentie"
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Elétrica"
@@ -295,8 +295,8 @@ msgid "Excentricidade"
 msgstr "Excentriciteit"
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "Fator de abrangência k para p = {probability}: Tabela G.2 do GUM e motor {version}"
-msgstr "Dekkingsfactor k voor p = {probability}: Tabel G.2 van de GUM en rekenmotor {version}"
+msgid "Fator de abrangência k para p = {probability}, com três casas: referência independente e motor {version}"
+msgstr "Dekkingsfactor k voor p = {probability}, op drie decimalen: onafhankelijke referentie en rekenmotor {version}"
 
 #: apps/site/src/components/landing/landing-nav.tsx
 msgid "Fechar menu"
@@ -323,8 +323,8 @@ msgid "Frequência"
 msgstr "Frequentie"
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "Gráfico do fator de abrangência k contra os graus de liberdade ν, em escala logarítmica, para p = {probability}: os valores do motor coincidem com os da Tabela G.2 do GUM em todos os pontos, de ν = 3 a ν = ∞; marcado, o ponto de {nominal} g desta página, com ν_eff = {veff} e k = {k}."
-msgstr "Grafiek van de dekkingsfactor k tegen de vrijheidsgraden ν, op logaritmische schaal, voor p = {probability}: de waarden van de rekenmotor komen op alle punten overeen met die van Tabel G.2 van de GUM, van ν = 3 tot ν = ∞; gemarkeerd het punt van {nominal} g van deze pagina, met ν_eff = {veff} en k = {k}."
+msgid "Gráfico do fator de abrangência k contra os graus de liberdade ν, em escala logarítmica, para p = {probability}: os valores do motor coincidem, com três casas, com os de uma referência independente em todos os pontos, de ν = 3 a ν = ∞; marcado, o ponto de {nominal} g desta página, com ν_eff = {veff} e k = {k}."
+msgstr "Grafiek van de dekkingsfactor k tegen de vrijheidsgraden ν, op logaritmische schaal, voor p = {probability}: de waarden van de rekenmotor komen op alle punten tot op drie decimalen overeen met die van een onafhankelijke referentie, van ν = 3 tot ν = ∞; gemarkeerd het punt van {nominal} g van deze pagina, met ν_eff = {veff} en k = {k}."
 
 #: apps/site/src/components/landing/run-section.tsx
 msgid "Guia de hospedagem"
@@ -529,8 +529,8 @@ msgid "Os avisos de cada pessoa numa página só, com os não lidos, os urgentes
 msgstr "De meldingen van elke persoon op één pagina, met de ongelezen en de dringende bovenaan en de registratie op één klik."
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "Os mesmos <0>k</0>, até a terceira casa, de <1><2>ν</2> = 3</1> a <3><4>ν</4> = ∞</3>. A cada versão, o motor também roda os exemplos resolvidos do <5>EA-4/02</5>."
-msgstr "Dezelfde <0>k</0>, tot de derde decimaal, van <1><2>ν</2> = 3</1> tot <3><4>ν</4> = ∞</3>. Bij elke versie draait de rekenmotor ook de uitgewerkte voorbeelden van <5>EA-4/02</5>."
+msgid "Os mesmos <0>k</0>, até a terceira casa, de <1><2>ν</2> = 3</1> a <3><4>ν</4> = ∞</3>, como os de um cálculo independente de alta precisão. Da Tabela G.2 do GUM, o motor reproduz os algarismos impressos de 167 das 168 células; na outra, o GUM imprime 1,70 onde o valor é 1,69."
+msgstr "Dezelfde <0>k</0>, tot de derde decimaal, van <1><2>ν</2> = 3</1> tot <3><4>ν</4> = ∞</3>, als een onafhankelijke berekening met hoge precisie. Van Tabel G.2 van de GUM geeft de rekenmotor de gedrukte cijfers van 167 van de 168 cellen; in de andere drukt de GUM 1,70 waar de waarde 1,69 is."
 
 #: apps/site/src/components/landing/field-section.tsx
 msgid "Os vencimentos primeiro"
@@ -630,6 +630,14 @@ msgstr "Elke registratie binnen handbereik met Ctrl+K"
 msgid "Qualquer registro, pelo teclado"
 msgstr "Elke registratie, met het toetsenbord"
 
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Referência"
+msgstr "Referentie"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Referência e motor {version}: o mesmo valor"
+msgstr "Referentie en rekenmotor {version}: dezelfde waarde"
+
 #: apps/site/src/components/landing/calibration-example.ts
 msgid "Repetibilidade"
 msgstr "Herhaalbaarheid"
@@ -657,14 +665,6 @@ msgstr "Open-sourcesoftware (MIT-licentie) voor kalibratielaboratoria onder ISO/
 #: apps/site/src/head.ts
 msgid "Software de código aberto para laboratórios de calibração: cálculo de incerteza conforme o GUM, certificados com revisão, aprovação e verificação pública, assinatura ICP-Brasil no Brasil e portal do cliente, em português, inglês, francês e espanhol."
 msgstr "Open-sourcesoftware voor kalibratielaboratoria: berekening van de meetonzekerheid volgens de GUM, certificaten met beoordeling, vrijgave en openbare verificatie, ICP-Brasil-handtekening in Brazilië en klantportaal, in het Portugees, Engels, Frans en Spaans."
-
-#: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "Tabela G.2"
-msgstr "Tabel G.2"
-
-#: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "Tabela G.2 e motor {version}: o mesmo valor"
-msgstr "Tabel G.2 en rekenmotor {version}: dezelfde waarde"
 
 #: apps/site/src/components/landing/theme-switch.tsx
 msgid "Tema"
