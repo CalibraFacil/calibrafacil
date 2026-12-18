@@ -10,32 +10,45 @@ import {
   Title,
   type EmailBrand,
 } from "./components/email-layout";
+import { emailText, type EmailLocale } from "../src/i18n";
 
 interface LabOtpEmailProps {
+  locale: EmailLocale;
   recipientName?: string;
   otp: string;
   logoSrc?: string;
   brand?: EmailBrand;
 }
 
+export function labOtpEmailSubject(locale: EmailLocale): string {
+  return emailText(locale).t("Código de acesso ao CalibraFácil");
+}
+
 export function LabOtpEmail({
-  recipientName = "usuário",
+  locale,
+  recipientName,
   otp = "123456",
   logoSrc,
   brand,
 }: LabOtpEmailProps) {
+  const { t } = emailText(locale);
   return (
     <EmailLayout
-      previewText="Seu código de acesso ao CalibraFácil"
+      locale={locale}
+      previewText={t("Seu código de acesso ao CalibraFácil")}
       logoSrc={logoSrc}
       brand={brand}
     >
       <EmailCard logoSrc={logoSrc} brand={brand}>
-        <Title>Código de acesso</Title>
+        <Title>{t("Código de acesso")}</Title>
 
-        <Paragraph>Olá, {recipientName},</Paragraph>
         <Paragraph>
-          Use o código abaixo para entrar no dashboard LAB do CalibraFácil.
+          {recipientName
+            ? t("Olá, {name},", { name: recipientName })
+            : t("Olá,")}
+        </Paragraph>
+        <Paragraph>
+          {t("Use o código abaixo para entrar no CalibraFácil.")}
         </Paragraph>
 
         <DetailBox>
@@ -43,8 +56,9 @@ export function LabOtpEmail({
         </DetailBox>
 
         <StatusBox variant="info">
-          Este código expira em poucos minutos. Se você não solicitou acesso,
-          pode ignorar esta mensagem.
+          {t(
+            "Este código expira em poucos minutos. Se você não solicitou acesso, pode ignorar esta mensagem.",
+          )}
         </StatusBox>
       </EmailCard>
     </EmailLayout>
@@ -52,6 +66,7 @@ export function LabOtpEmail({
 }
 
 LabOtpEmail.PreviewProps = {
+  locale: "pt-BR",
   recipientName: "Ana",
   otp: "123456",
 } satisfies LabOtpEmailProps;

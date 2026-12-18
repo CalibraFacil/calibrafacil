@@ -2,6 +2,8 @@ import {
   getEmailLogoSrc,
   getLabEmailBrand,
   getPortalBaseUrl,
+  labEmailSettingsOf,
+  type LabEmailSettings,
 } from "./delivery";
 
 import { inOrg, listPortalDigestRecipients } from "./lab-scope";
@@ -19,17 +21,14 @@ import {
 } from "drizzle-orm";
 import {
   addCalendarDays,
-  isCalendarDatePast,
   labDaysUntil,
   labToday,
   portalDigestFrequenciesFor,
   resolveLabTimeZone,
 } from "@calibra-facil/shared";
 import { FLEET_DUE_SOON_DAYS } from "@calibra-facil/shared/fleet-due";
-import { formatCalendarDate } from "@calibra-facil/shared/format";
 
 import { isEmailSuppressed } from "./suppression";
-import { getLabTimeZone } from "./recipes/lookups";
 import {
   formatFromEmail,
   getPlatformFromEmail,
@@ -40,7 +39,11 @@ import {
 
 import { render } from "@react-email/render";
 import {
+  customerEmailLocale,
+  firstEmailLocale,
   PortalDueDigestEmail,
+  portalDueDigestEmailSubject,
+  storedEmailLocale,
   type PortalDueDigestItem,
   type EmailBrand,
 } from "@calibra-facil/email";
@@ -55,21 +58,6 @@ export type PortalDigestRunResult = {
   suppressed: number;
   errors: number;
 };
-
-function describePortalDigestDue(
-  due: Date,
-  now: Date,
-  timeZone: string,
-): string {
-  const days = labDaysUntil(due, now, timeZone);
-  const dateLabel = formatCalendarDate(due, "date", { timeZone });
-  if (days < 0) {
-    const overdueDays = Math.abs(days);
-    return `Vencida há ${overdueDays} ${overdueDays === 1 ? "dia" : "dias"} (${dateLabel})`;
-  }
-  if (days === 0) return `Vence hoje (${dateLabel})`;
-  return `Vence em ${days} ${days === 1 ? "dia" : "dias"} (${dateLabel})`;
-}
 
 async function getPortalDigestBaseUrl(
   labOrganizationId: string,
@@ -115,6 +103,8 @@ export async function sendPortalDueDigests(
     userId: string;
     email: string | null;
     name: string | null;
+    locale: string | null;
+    customerCertificateLanguage: string | null;
     frequency: string;
     labOrganizationId: string;
     customerIds: number[];
@@ -132,6 +122,8 @@ export async function sendPortalDueDigests(
       userId: row.userId,
       email: row.email,
       name: row.name,
+      locale: row.locale,
+      customerCertificateLanguage: row.customerCertificateLanguage,
       frequency: row.frequency,
       labOrganizationId: row.labOrganizationId,
       customerIds: [row.customerId],
@@ -145,6 +137,8 @@ export async function sendPortalDueDigests(
           userId: row.userId,
           email: row.email,
           name: row.name,
+          locale: row.locale,
+          customerCertificateLanguage: null,
           frequency: row.frequency,
           labOrganizationId: row.labOrganizationId,
           customerIds,
@@ -154,18 +148,18 @@ export async function sendPortalDueDigests(
     }),
   ];
 
-  const timeZoneByLab = new Map<string, string>();
+  const labByOrganization = new Map<string, LabEmailSettings>();
   for (const labOrganizationId of new Set(
     recipients.map((recipient) => recipient.labOrganizationId),
   )) {
-    timeZoneByLab.set(
+    labByOrganization.set(
       labOrganizationId,
       // oxlint-disable-next-line eslint/no-await-in-loop
-      await getLabTimeZone(labOrganizationId),
+      await labEmailSettingsOf(labOrganizationId),
     );
   }
   const timeZoneOf = (labOrganizationId: string) =>
-    resolveLabTimeZone(timeZoneByLab.get(labOrganizationId));
+    resolveLabTimeZone(labByOrganization.get(labOrganizationId)?.timeZone);
   const due = recipients.filter((recipient) =>
     portalDigestFrequenciesFor(
       now,
@@ -235,16 +229,8 @@ export async function sendPortalDueDigests(
           {
             tag: item.tag,
             name: item.name,
-            statusLabel: describePortalDigestDue(
-              item.nextCalibrationDate,
-              now,
-              timeZone,
-            ),
-            overdue: isCalendarDatePast(
-              item.nextCalibrationDate,
-              now,
-              timeZone,
-            ),
+            dueDate: item.nextCalibrationDate,
+            daysUntilDue: labDaysUntil(item.nextCalibrationDate, now, timeZone),
           },
         ];
       });
@@ -271,8 +257,17 @@ export async function sendPortalDueDigests(
         continue;
       }
 
-      const frequencyLabel =
-        recipient.frequency === "WEEKLY" ? "semanal" : "diário";
+      const lab = labByOrganization.get(recipient.labOrganizationId);
+      const locale = firstEmailLocale(
+        storedEmailLocale(recipient.locale),
+        lab
+          ? customerEmailLocale({
+              customerCertificateLanguage:
+                recipient.customerCertificateLanguage,
+              ...lab.language,
+            })
+          : undefined,
+      );
       const portalUrl =
         overdueCount > 0
           ? `${portalBaseUrl}/assets?dueStatus=overdue`
@@ -280,8 +275,10 @@ export async function sendPortalDueDigests(
       const unsubscribeUrl = `${portalBaseUrl}/settings/notifications`;
 
       const emailElement = PortalDueDigestEmail({
-        recipientName: recipient.name ?? "Usuário",
-        frequencyLabel,
+        locale,
+        recipientName: recipient.name ?? undefined,
+        frequency: recipient.frequency === "WEEKLY" ? "weekly" : "daily",
+        timeZone,
         overdueCount,
         dueSoonCount,
         items,
@@ -294,18 +291,15 @@ export async function sendPortalDueDigests(
       // oxlint-disable-next-line eslint/no-await-in-loop
       const html = await render(emailElement);
 
-      const overdueLabel = `${overdueCount} ${overdueCount === 1 ? "vencida" : "vencidas"}`;
-      const dueSoonLabel = `${dueSoonCount} a vencer`;
-      const subjectParts = [
-        overdueCount > 0 ? overdueLabel : null,
-        dueSoonCount > 0 ? dueSoonLabel : null,
-      ].filter(Boolean);
-
       // oxlint-disable-next-line eslint/no-await-in-loop
       const delivery = await sendPlatformEmail({
         from: formatFromEmail(fromEmail, emailBrand),
         to: recipient.email,
-        subject: `Resumo de calibrações: ${subjectParts.join(" · ")}`,
+        subject: portalDueDigestEmailSubject(
+          locale,
+          overdueCount,
+          dueSoonCount,
+        ),
         html,
         replyTo: getReplyToEmail(emailBrand),
         headers: {

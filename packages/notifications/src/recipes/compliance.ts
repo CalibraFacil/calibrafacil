@@ -55,9 +55,7 @@ export const complianceRecipes = {
       assetData.nextCalibrationDate,
       timeZone,
     );
-    const dueDate = formatCalendarDate(assetData.nextCalibrationDate, "date", {
-      timeZone,
-    });
+    const dueDate = calendarDateKey(assetData.nextCalibrationDate, timeZone);
     const assetIdentifier =
       assetData.tag || assetData.serialNumber || assetData.name;
     const itemName = customerData
@@ -135,10 +133,9 @@ export const complianceRecipes = {
       assetData.nextLegalVerificationDate,
       timeZone,
     );
-    const dueDate = formatCalendarDate(
+    const dueDate = calendarDateKey(
       assetData.nextLegalVerificationDate,
-      "date",
-      { timeZone },
+      timeZone,
     );
     const assetIdentifier =
       assetData.tag || assetData.serialNumber || assetData.name;
@@ -203,11 +200,7 @@ export const complianceRecipes = {
       standardData.nextCalibrationDate,
       timeZone,
     );
-    const dueDate = formatCalendarDate(
-      standardData.nextCalibrationDate,
-      "date",
-      { timeZone },
-    );
+    const dueDate = calendarDateKey(standardData.nextCalibrationDate, timeZone);
     const standardIdentifier =
       standardData.certificateNumber ||
       standardData.serialNumber ||
@@ -261,9 +254,6 @@ export const complianceRecipes = {
     if (!planItem?.nextDueAt) return;
 
     const daysRemaining = getDaysRemaining(planItem.nextDueAt, timeZone);
-    const dueDate = formatCalendarDate(planItem.nextDueAt, "date", {
-      timeZone,
-    });
     const overdue = daysRemaining < 0;
 
     const recipients = await adminsAndOwners(organizationId);
@@ -291,14 +281,6 @@ export const complianceRecipes = {
           entityId: planItemId,
         },
         actionUrl: `/dashboard/proficiency-tests/plan`,
-        emailContext: {
-          type: "compliance",
-          data: {
-            itemName: `Ensaio de proficiência — ${planItem.scopePart}`,
-            dueDate,
-            daysRemaining,
-          },
-        },
       };
     }
   },
@@ -324,11 +306,7 @@ export const complianceRecipes = {
       standardData.nextCalibrationDate,
       timeZone,
     );
-    const dueDate = formatCalendarDate(
-      standardData.nextCalibrationDate,
-      "date",
-      { timeZone },
-    );
+    const dueDate = calendarDateKey(standardData.nextCalibrationDate, timeZone);
     const standardIdentifier =
       standardData.certificateNumber ||
       standardData.serialNumber ||
@@ -395,9 +373,7 @@ export const complianceRecipes = {
 
     if (!certData) return;
 
-    const dueDate = formatInstant(certData.validUntil, "date", { timeZone });
     const daysRemaining = context.daysRemaining;
-    const itemName = `${certData.name} (${certData.serialNumber}) — unidade ${certData.unitName}`;
 
     const recipients = await adminsAndOwners(organizationId);
 
@@ -416,14 +392,6 @@ export const complianceRecipes = {
           validUntil: calendarDateKey(certData.validUntil, timeZone),
         },
         actionUrl: "/dashboard/settings/certificates",
-        emailContext: {
-          type: "compliance",
-          data: {
-            itemName,
-            dueDate,
-            daysRemaining,
-          },
-        },
       };
     }
   },
@@ -450,9 +418,6 @@ export const complianceRecipes = {
 
   async *ACCREDITATION_EXPIRING({ organizationId, context }) {
     const timeZone = await getLabTimeZone(organizationId);
-    const dueDate = formatCalendarDate(context.validUntil, "date", {
-      timeZone,
-    });
     const daysRemaining = context.daysRemaining;
 
     const lab = await inOrg(organizationId, (o) =>
@@ -482,14 +447,6 @@ export const complianceRecipes = {
           validUntil: calendarDateKey(context.validUntil, timeZone),
         },
         actionUrl: "/dashboard/settings/organization",
-        emailContext: {
-          type: "compliance",
-          data: {
-            itemName: `Acreditação ${bodyName}`,
-            dueDate,
-            daysRemaining,
-          },
-        },
       };
     }
   },
@@ -527,9 +484,6 @@ export const complianceRecipes = {
 
     if (!lineData?.validUntil) return;
 
-    const dueDate = formatCalendarDate(lineData.validUntil, "date", {
-      timeZone,
-    });
     const daysRemaining = context.daysRemaining;
     const kindLabel = quantityKindLabelPt(lineData.quantityKind);
     const lineName = `${kindLabel} ${lineData.rangeMin} a ${lineData.rangeMax} ${lineData.rangeUnit}${lineData.description ? ` (${lineData.description})` : ""} na unidade ${lineData.unitName}`;
@@ -554,14 +508,6 @@ export const complianceRecipes = {
           validUntil: calendarDateKey(lineData.validUntil, timeZone),
         },
         actionUrl: "/dashboard/settings/accredited-scope",
-        emailContext: {
-          type: "compliance",
-          data: {
-            itemName: lineName,
-            dueDate,
-            daysRemaining,
-          },
-        },
       };
     }
   },

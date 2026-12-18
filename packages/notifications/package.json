@@ -36,6 +36,7 @@
     "resend": "^6.12.4"
   },
   "devDependencies": {
+    "@calibra-facil/i18n": "workspace:*",
     "@repo/typescript-config": "workspace:^",
     "@types/node": "^24.13.0",
     "@types/react": "^19.2.16",

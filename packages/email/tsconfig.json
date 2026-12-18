@@ -11,9 +11,21 @@
     "esModuleInterop": true,
     "isolatedModules": true,
     "paths": {
-      "react/jsx-dev-runtime": ["./src/jsx-dev-runtime.ts"]
-    }
+      "react/jsx-dev-runtime": [
+        "./src/jsx-dev-runtime.ts"
+      ]
+    },
+    "types": [
+      "node"
+    ]
   },
-  "include": ["**/*.ts", "**/*.tsx"],
-  "exclude": ["node_modules", ".react-email", "vitest.config.ts"]
+  "include": [
+    "**/*.ts",
+    "**/*.tsx"
+  ],
+  "exclude": [
+    "node_modules",
+    ".react-email",
+    "vitest.config.ts"
+  ]
 }

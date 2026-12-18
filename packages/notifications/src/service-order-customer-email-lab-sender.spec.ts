@@ -95,6 +95,10 @@ vi.mock("resend", () => {
   return { Resend: vi.fn(MockResend) };
 });
 
+vi.mock("./recipient-locale", () => ({
+  customerRecipientLocale: vi.fn().mockResolvedValue("pt-BR"),
+}));
+
 vi.mock("@react-email/render", () => ({
   render: vi.fn().mockResolvedValue("<html>rendered</html>"),
 }));
@@ -156,7 +160,7 @@ function makeInput(brand: EmailBrand | undefined) {
       },
       customer: { id: 1, name: "Cliente", email: null },
       brand,
-      subject: "OS-001 atualização",
+      subject: () => "OS-001 atualização",
       renderEmail,
     },
     renderEmail,

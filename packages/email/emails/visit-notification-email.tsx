@@ -13,6 +13,7 @@ import {
   Title,
   type EmailBrand,
 } from "./components/email-layout";
+import { emailText, type EmailLocale, type EmailText } from "../src/i18n";
 
 type VisitVariant =
   | "scheduled"
@@ -23,10 +24,12 @@ type VisitVariant =
   | "reminder";
 
 interface VisitNotificationEmailProps {
+  locale: EmailLocale;
   variant: VisitVariant;
-  recipientName: string;
+  recipientName?: string;
   customerName: string;
-  scheduledDate: string;
+  scheduledAt: Date | string | null;
+  timeZone?: string;
   technicianName?: string;
   addressText?: string;
   labName?: string;
@@ -36,73 +39,136 @@ interface VisitNotificationEmailProps {
   brand?: EmailBrand;
 }
 
-const getTypeConfig = (variant: VisitVariant) => {
+function typeConfig({ t }: EmailText, variant: VisitVariant) {
   switch (variant) {
     case "scheduled":
       return {
-        title: "Visita no local agendada",
-        previewText: "Uma visita de calibração no local foi agendada para você",
-        label: "Agendada",
-        badgeVariant: "info" as const,
-        statusVariant: "info" as const,
-        actionLabel: "Ver detalhes da visita",
+        title: t("Visita no local agendada"),
+        previewText: t(
+          "Uma visita de calibração no local foi agendada para você",
+        ),
+        label: t("Agendada"),
+        variant: "info" as const,
+        actionLabel: t("Ver detalhes da visita"),
       };
     case "confirmed":
       return {
-        title: "Visita no local confirmada",
-        previewText:
+        title: t("Visita no local confirmada"),
+        previewText: t(
           "Sua visita de calibração no local foi confirmada pelo laboratório",
-        label: "Confirmada",
-        badgeVariant: "success" as const,
-        statusVariant: "success" as const,
-        actionLabel: "Acompanhar solicitação",
+        ),
+        label: t("Confirmada"),
+        variant: "success" as const,
+        actionLabel: t("Acompanhar solicitação"),
       };
     case "rescheduled":
       return {
-        title: "Visita no local reagendada",
-        previewText: "A data da sua visita de calibração no local foi alterada",
-        label: "Reagendada",
-        badgeVariant: "warning" as const,
-        statusVariant: "warning" as const,
-        actionLabel: "Ver nova data",
+        title: t("Visita no local reagendada"),
+        previewText: t(
+          "A data da sua visita de calibração no local foi alterada",
+        ),
+        label: t("Reagendada"),
+        variant: "warning" as const,
+        actionLabel: t("Ver nova data"),
       };
     case "reschedule_declined":
       return {
-        title: "Reagendamento não foi possível",
-        previewText:
+        title: t("Reagendamento não foi possível"),
+        previewText: t(
           "O laboratório não pôde reagendar a sua visita de calibração no local",
-        label: "Data mantida",
-        badgeVariant: "warning" as const,
-        statusVariant: "warning" as const,
-        actionLabel: "Ver visita no portal",
+        ),
+        label: t("Data mantida"),
+        variant: "warning" as const,
+        actionLabel: t("Ver visita no portal"),
       };
     case "cancelled":
       return {
-        title: "Visita no local cancelada",
-        previewText: "Sua visita de calibração no local foi cancelada",
-        label: "Cancelada",
-        badgeVariant: "error" as const,
-        statusVariant: "error" as const,
-        actionLabel: "Ver solicitação",
+        title: t("Visita no local cancelada"),
+        previewText: t("Sua visita de calibração no local foi cancelada"),
+        label: t("Cancelada"),
+        variant: "error" as const,
+        actionLabel: t("Ver solicitação"),
       };
     case "reminder":
       return {
-        title: "Lembrete: visita no local",
-        previewText:
-          "Lembrete — a visita de calibração no local está se aproximando",
-        label: "Lembrete",
-        badgeVariant: "info" as const,
-        statusVariant: "info" as const,
-        actionLabel: "Ver detalhes da visita",
+        title: t("Lembrete: visita no local"),
+        previewText: t(
+          "Lembrete: a visita de calibração no local está se aproximando",
+        ),
+        label: t("Lembrete"),
+        variant: "info" as const,
+        actionLabel: t("Ver detalhes da visita"),
       };
   }
-};
+}
+
+function introText(
+  { t }: EmailText,
+  variant: VisitVariant,
+  customerName: string,
+  labName: string | undefined,
+) {
+  switch (variant) {
+    case "scheduled":
+      return t(
+        "Uma visita de calibração no local foi agendada para o cliente {customerName}.",
+        { customerName },
+      );
+    case "confirmed":
+      return labName
+        ? t(
+            "{labName} confirmou a visita de calibração no local para {customerName}.",
+            { labName, customerName },
+          )
+        : t(
+            "O laboratório confirmou a visita de calibração no local para {customerName}.",
+            { customerName },
+          );
+    case "rescheduled":
+      return labName
+        ? t(
+            "{labName} reagendou a visita de calibração no local para {customerName}.",
+            { labName, customerName },
+          )
+        : t(
+            "O laboratório reagendou a visita de calibração no local para {customerName}.",
+            { customerName },
+          );
+    case "reschedule_declined":
+      return labName
+        ? t(
+            "{labName} não pôde atender à sua solicitação de reagendamento da visita para {customerName}. A data original está mantida.",
+            { labName, customerName },
+          )
+        : t(
+            "O laboratório não pôde atender à sua solicitação de reagendamento da visita para {customerName}. A data original está mantida.",
+            { customerName },
+          );
+    case "cancelled":
+      return labName
+        ? t(
+            "{labName} cancelou a visita de calibração no local para {customerName}.",
+            { labName, customerName },
+          )
+        : t(
+            "O laboratório cancelou a visita de calibração no local para {customerName}.",
+            { customerName },
+          );
+    case "reminder":
+      return t(
+        "Lembrete: a visita de calibração no local para {customerName} está se aproximando.",
+        { customerName },
+      );
+  }
+}
 
 export function VisitNotificationEmail({
+  locale,
   variant = "confirmed",
-  recipientName = "Usuário",
+  recipientName,
   customerName = "Cliente",
-  scheduledDate = "01/01/2026",
+  scheduledAt,
+  timeZone,
   technicianName,
   addressText,
   labName,
@@ -111,73 +177,79 @@ export function VisitNotificationEmail({
   logoSrc,
   brand,
 }: VisitNotificationEmailProps) {
-  const config = getTypeConfig(variant);
-
-  const introMessage =
-    variant === "scheduled"
-      ? `Uma visita de calibração no local foi agendada para o cliente ${customerName}.`
-      : variant === "confirmed"
-        ? `${labName ?? "O laboratório"} confirmou a visita de calibração no local para ${customerName}.`
-        : variant === "rescheduled"
-          ? `${labName ?? "O laboratório"} reagendou a visita de calibração no local para ${customerName}.`
-          : variant === "reschedule_declined"
-            ? `${labName ?? "O laboratório"} não pôde atender à sua solicitação de reagendamento da visita para ${customerName}. A data original está mantida.`
-            : variant === "cancelled"
-              ? `${labName ?? "O laboratório"} cancelou a visita de calibração no local para ${customerName}.`
-              : `Lembrete: a visita de calibração no local para ${customerName} está se aproximando.`;
+  const text = emailText(locale);
+  const { t, rich, instantDay } = text;
+  const config = typeConfig(text, variant);
+  const visitDay = scheduledAt
+    ? instantDay(scheduledAt, timeZone ?? brand?.timeZone)
+    : t("data a confirmar");
 
   return (
     <EmailLayout
+      locale={locale}
       previewText={config.previewText}
       logoSrc={logoSrc}
       brand={brand}
     >
       <EmailCard logoSrc={logoSrc} brand={brand}>
-        <Badge variant={config.badgeVariant}>{config.label}</Badge>
+        <Badge variant={config.variant}>{config.label}</Badge>
         <Title>{config.title}</Title>
 
-        <Paragraph>Olá, {recipientName},</Paragraph>
-        <Paragraph>{introMessage}</Paragraph>
+        <Paragraph>
+          {recipientName
+            ? t("Olá, {name},", { name: recipientName })
+            : t("Olá,")}
+        </Paragraph>
+        <Paragraph>{introText(text, variant, customerName, labName)}</Paragraph>
 
         <DetailBox tone={variant === "cancelled" ? "error" : "default"}>
-          {labName && <DetailRow label="Laboratório" value={labName} />}
-          <DetailRow label="Cliente" value={customerName} />
+          {labName && <DetailRow label={t("Laboratório")} value={labName} />}
+          <DetailRow label={t("Cliente")} value={customerName} />
           {variant !== "cancelled" && (
-            <DetailRow label="Data da visita" value={scheduledDate} />
+            <DetailRow label={t("Data da visita")} value={visitDay} />
           )}
-          {variant === "cancelled" && scheduledDate && (
-            <DetailRow label="Data prevista" value={scheduledDate} />
+          {variant === "cancelled" && scheduledAt && (
+            <DetailRow label={t("Data prevista")} value={visitDay} />
           )}
           {technicianName && (
-            <DetailRow label="Técnico responsável" value={technicianName} />
+            <DetailRow
+              label={t("Técnico responsável")}
+              value={technicianName}
+            />
           )}
-          {addressText && <DetailRow label="Endereço" value={addressText} />}
-          {reason && <DetailRow label="Motivo" value={reason} />}
+          {addressText && (
+            <DetailRow label={t("Endereço")} value={addressText} />
+          )}
+          {reason && <DetailRow label={t("Motivo")} value={reason} />}
         </DetailBox>
 
-        <StatusBox variant={config.statusVariant}>
-          <strong>Status:</strong> {config.label}
+        <StatusBox variant={config.variant}>
+          {rich("<0>Status:</0> {status}", { status: config.label }, [
+            <strong key="0" />,
+          ])}
         </StatusBox>
 
         {variant === "reminder" && (
           <Paragraph>
-            Não vai poder receber a visita nesta data? Acesse o portal para
-            confirmar presença ou solicitar o reagendamento.
+            {t(
+              "Não vai poder receber a visita nesta data? Acesse o portal para confirmar presença ou solicitar o reagendamento.",
+            )}
           </Paragraph>
         )}
 
         <ActionButton href={actionUrl}>{config.actionLabel}</ActionButton>
-        <LinkFallback url={actionUrl} />
+        <LinkFallback locale={locale} url={actionUrl} />
       </EmailCard>
     </EmailLayout>
   );
 }
 
 VisitNotificationEmail.PreviewProps = {
+  locale: "pt-BR",
   variant: "confirmed",
   recipientName: "Maria Silva",
   customerName: "ACME Indústria Ltda",
-  scheduledDate: "25/06/2026",
+  scheduledAt: "2026-06-25T13:00:00Z",
   technicianName: "João Técnico",
   addressText: "Rua das Flores, 100 — São Paulo, SP",
   labName: "Lab Metrologia",

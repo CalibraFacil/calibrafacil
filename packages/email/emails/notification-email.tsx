@@ -11,15 +11,16 @@ import {
   Title,
   type EmailBrand,
 } from "./components/email-layout";
+import { emailText, type EmailLocale } from "../src/i18n";
 
 type NotificationVariant = "default" | "success" | "warning" | "error" | "info";
 
 interface NotificationEmailProps {
-  recipientName: string;
+  locale: EmailLocale;
+  recipientName?: string;
   title: string;
   message: string;
   actionUrl?: string;
-  actionLabel?: string;
   footer?: string;
   variant?: NotificationVariant;
   logoSrc?: string;
@@ -27,28 +28,34 @@ interface NotificationEmailProps {
 }
 
 export function NotificationEmail({
-  recipientName = "Usuário",
-  title = "Notificação do CalibraFácil",
-  message = "Você tem uma nova notificação.",
+  locale,
+  recipientName,
+  title,
+  message,
   actionUrl,
-  actionLabel = "Ver detalhes",
   footer,
   variant = "default",
   logoSrc,
   brand,
 }: NotificationEmailProps) {
+  const { t } = emailText(locale);
   return (
     <EmailLayout
+      locale={locale}
       previewText={title}
       footerNote={footer}
       logoSrc={logoSrc}
       brand={brand}
     >
       <EmailCard logoSrc={logoSrc} brand={brand}>
-        <Eyebrow>Atualização</Eyebrow>
+        <Eyebrow>{t("Atualização")}</Eyebrow>
         <Title>{title}</Title>
 
-        <Paragraph>Olá, {recipientName},</Paragraph>
+        <Paragraph>
+          {recipientName
+            ? t("Olá, {name},", { name: recipientName })
+            : t("Olá,")}
+        </Paragraph>
 
         {variant !== "default" ? (
           <StatusBox variant={variant}>{message}</StatusBox>
@@ -58,13 +65,21 @@ export function NotificationEmail({
 
         {actionUrl && (
           <>
-            <ActionButton href={actionUrl}>{actionLabel}</ActionButton>
-            <LinkFallback url={actionUrl} />
+            <ActionButton href={actionUrl}>{t("Ver detalhes")}</ActionButton>
+            <LinkFallback locale={locale} url={actionUrl} />
           </>
         )}
       </EmailCard>
     </EmailLayout>
   );
 }
+
+NotificationEmail.PreviewProps = {
+  locale: "pt-BR",
+  recipientName: "Ana",
+  title: "Padrão de referência vencendo",
+  message: "O padrão PD-001 está com calibração vencendo em 5 dias.",
+  actionUrl: "https://app.example.com/dashboard",
+} satisfies NotificationEmailProps;
 
 export default NotificationEmail;

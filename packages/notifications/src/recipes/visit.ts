@@ -27,11 +27,6 @@ function formatVisitAddressText(
   return formatAddress(address) || undefined;
 }
 
-function formatVisitDate(date: Date | null, timeZone: string): string {
-  if (!date) return "data a confirmar";
-  return formatInstant(date, "date", { timeZone });
-}
-
 async function getVisitDetails(visitId: number): Promise<{
   id: number;
   organizationId: string;
@@ -136,7 +131,6 @@ export const visitRecipes = {
     if (visit.requestSubmittedBy === actorUserId) return;
 
     const emailBrand = await getLabEmailBrand(visit.organizationId);
-    const visitDate = formatVisitDate(visit.scheduledAt, visit.labTimeZone);
 
     yield {
       recipientUserId: visit.requestSubmittedBy,
@@ -161,7 +155,7 @@ export const visitRecipes = {
         type: "visit",
         data: {
           customerName: visit.customerName,
-          scheduledDate: visitDate,
+          scheduledAt: visit.scheduledAt,
           technicianName: visit.technicianName ?? undefined,
           addressText: formatVisitAddressText(visit.address),
           labName: visit.labName,
@@ -173,8 +167,6 @@ export const visitRecipes = {
   async *VISIT_RESCHEDULED({ visitId, actorUserId }) {
     const visit = await getVisitDetails(visitId);
     if (!visit) return;
-
-    const visitDate = formatVisitDate(visit.scheduledAt, visit.labTimeZone);
 
     if (visit.technicianId && visit.technicianId !== actorUserId) {
       yield {
@@ -216,7 +208,7 @@ export const visitRecipes = {
           type: "visit",
           data: {
             customerName: visit.customerName,
-            scheduledDate: visitDate,
+            scheduledAt: visit.scheduledAt,
             technicianName: visit.technicianName ?? undefined,
             addressText: formatVisitAddressText(visit.address),
             labName: visit.labName,
@@ -272,10 +264,7 @@ export const visitRecipes = {
           type: "visit",
           data: {
             customerName: visit.customerName,
-            scheduledDate: formatVisitDate(
-              visit.scheduledAt,
-              visit.labTimeZone,
-            ),
+            scheduledAt: visit.scheduledAt,
             technicianName: visit.technicianName ?? undefined,
             addressText: formatVisitAddressText(visit.address),
             labName: visit.labName,
@@ -289,8 +278,6 @@ export const visitRecipes = {
   async *VISIT_REMINDER({ visitId }) {
     const visit = await getVisitDetails(visitId);
     if (!visit) return;
-
-    const visitDate = formatVisitDate(visit.scheduledAt, visit.labTimeZone);
 
     if (visit.technicianId) {
       yield {
@@ -328,7 +315,7 @@ export const visitRecipes = {
           type: "visit",
           data: {
             customerName: visit.customerName,
-            scheduledDate: visitDate,
+            scheduledAt: visit.scheduledAt,
             technicianName: visit.technicianName ?? undefined,
             addressText: formatVisitAddressText(visit.address),
             labName: visit.labName,
@@ -417,8 +404,6 @@ export const visitRecipes = {
     );
     if (!declined || declined.requestedBy === actorUserId) return;
 
-    const visitDate = formatVisitDate(visit.scheduledAt, visit.labTimeZone);
-
     yield {
       recipientUserId: declined.requestedBy,
       organizationId: visit.organizationId,
@@ -437,7 +422,7 @@ export const visitRecipes = {
         type: "visit",
         data: {
           customerName: visit.customerName,
-          scheduledDate: visitDate,
+          scheduledAt: visit.scheduledAt,
           technicianName: visit.technicianName ?? undefined,
           addressText: formatVisitAddressText(visit.address),
           labName: visit.labName,

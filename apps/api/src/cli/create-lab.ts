@@ -89,6 +89,7 @@ async function main() {
       await sendLabAccountSetupEmail({
         email: provisioned.owner.email,
         recipientName: provisioned.owner.name,
+        organizationId: provisioned.organization.id,
         organizationName: provisioned.organization.name,
         claimUrl,
       });

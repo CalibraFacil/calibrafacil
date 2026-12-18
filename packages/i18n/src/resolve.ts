@@ -21,7 +21,7 @@ export function resolveLocale(signals: LocaleSignals): Locale {
   return SOURCE_LOCALE;
 }
 
-function matchLanguageTag(tag: string): Locale | null {
+export function matchLanguageTag(tag: string): Locale | null {
   const normalized = tag.trim().toLowerCase();
   if (!normalized) return null;
   const exact = LOCALES.find((locale) => locale.toLowerCase() === normalized);

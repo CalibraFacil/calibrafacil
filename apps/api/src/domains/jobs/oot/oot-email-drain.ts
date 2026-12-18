@@ -12,8 +12,12 @@ import {
   referenceStandard,
   standardRecall,
 } from "@calibra-facil/db/schema";
-import { OotNotificationEmail } from "@calibra-facil/email";
 import {
+  OotNotificationEmail,
+  ootNotificationEmailSubject,
+} from "@calibra-facil/email";
+import {
+  customerRecipientLocale,
   getLabEmailBrand,
   isEmailSuppressed,
   sendOotCustomerEmail,
@@ -174,6 +178,7 @@ export async function drainOotEmailOutbox(options?: {
                 status: ootNotification.status,
                 recipientName: ootNotification.recipientName,
                 recipientEmail: ootNotification.recipientEmail,
+                customerId: calibrationJob.customerId,
                 certificateNumber: ootNotification.certificateNumber,
                 pdfR2Key: ootNotification.pdfR2Key,
                 ackToken: ootNotification.ackToken,
@@ -263,12 +268,18 @@ export async function drainOotEmailOutbox(options?: {
         const apiBaseUrl = readOriginsConfig().apiBaseUrl;
         const ackUrl = `${apiBaseUrl}/api/public/oot-ack/${notification.ackToken}`;
 
+        const locale = await customerRecipientLocale({
+          organizationId: row.organizationId,
+          customerId: notification.customerId,
+          email: notification.recipientEmail,
+        });
         const sendResult = await sendOotCustomerEmail({
           recipientEmail: notification.recipientEmail,
           brand,
-          subject: `Notificação de resultado fora de tolerância — ${notification.ncNumber}`,
+          subject: ootNotificationEmailSubject(locale, notification.ncNumber),
           email: OotNotificationEmail({
-            recipientName: notification.recipientName ?? "Cliente",
+            locale,
+            recipientName: notification.recipientName ?? undefined,
             labName: brand?.name ?? notification.labName,
             ncNumber: notification.ncNumber,
             instrumentDescription: notification.assetName,

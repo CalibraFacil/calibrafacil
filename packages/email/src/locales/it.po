@@ -1,0 +1,1896 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-17 22:40-0300\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: it\n"
+
+#: packages/email/src/messages.generated.ts
+msgid "{actor} agendou uma visita ao cliente {customer} ({date}) para você."
+msgstr "{actor} ha programmato per lei un intervento presso il cliente {customer} ({date})."
+
+#: packages/email/src/messages.generated.ts
+msgid "{actor} aprovou a calibração {jobCode}."
+msgstr "{actor} ha approvato la taratura {jobCode}."
+
+#: packages/email/src/messages.generated.ts
+msgid "{actor} aprovou sua qualificação: {scope}."
+msgstr "{actor} ha approvato la sua qualifica: {scope}."
+
+#: packages/email/src/messages.generated.ts
+msgid "{actor} atribuiu a calibração {jobCode} a você."
+msgstr "{actor} le ha assegnato la taratura {jobCode}."
+
+#: packages/email/src/messages.generated.ts
+msgid "{actor} enviou a calibração {jobCode} para revisão."
+msgstr "{actor} ha inviato la taratura {jobCode} al riesame."
+
+#: packages/email/src/messages.generated.ts
+msgid "{actor} escalou a {ncNumber} para {capaNumber}."
+msgstr "{actor} ha trasformato {ncNumber} in {capaNumber}."
+
+#: packages/email/src/messages.generated.ts
+msgid "{actor} registrou a {ncNumber} ({kind})."
+msgstr "{actor} ha registrato {ncNumber} ({kind})."
+
+#: packages/email/src/messages.generated.ts
+msgid "{actor} rejeitou a calibração {jobCode}. Motivo: {reason}"
+msgstr "{actor} ha respinto la taratura {jobCode}. Motivo: {reason}"
+
+#: packages/email/src/messages.generated.ts
+msgid "{actor} solicitou qualificação para {technician}: {scope}."
+msgstr "{actor} ha richiesto una qualifica per {technician}: {scope}."
+
+#: packages/email/src/messages.generated.ts
+msgid "{actorName} aprovou a qualificação para {scope}."
+msgstr "{actorName} ha approvato la qualifica per {scope}."
+
+#: packages/email/src/messages.generated.ts
+msgid "{actorName} solicitou qualificação para {subject}."
+msgstr "{actorName} ha richiesto una qualifica per {subject}."
+
+#: packages/email/src/messages.generated.ts
+msgid "{count, plural, =0 {0 calibrações} one {# calibração} other {# calibrações}}"
+msgstr "{count, plural, =0 {0 tarature} one {# taratura} other {# tarature}}"
+
+#: packages/email/src/messages.generated.ts
+msgid "{count, plural, =0 {0 dias} one {# dia} other {# dias}}"
+msgstr "{count, plural, =0 {0 giorni} one {# giorno} other {# giorni}}"
+
+#: packages/email/src/messages.generated.ts
+msgid "{count, plural, =0 {0 itens} one {# item} other {# itens}}"
+msgstr "{count, plural, =0 {0 voci} one {# voce} other {# voci}}"
+
+#: packages/email/src/messages.generated.ts
+msgid "{count, plural, =0 {e mais 0 instrumentos} one {e mais # instrumento} other {e mais # instrumentos}}"
+msgstr "{count, plural, =0 {e altri 0 strumenti} one {e # altro strumento} other {e altri # strumenti}}"
+
+#: packages/email/src/messages.generated.ts
+msgid "{customer} aprovou o orçamento da {order} ({total})."
+msgstr "{customer} ha approvato il preventivo dell’{order} ({total})."
+
+#: packages/email/src/messages.generated.ts
+msgid "{customer} confirmou que estará pronto para receber o técnico em {date}."
+msgstr "{customer} ha confermato che sarà pronto a ricevere il tecnico il {date}."
+
+#: packages/email/src/messages.generated.ts
+msgid "{customer} enviou a solicitação #{request} com {items}."
+msgstr "{customer} ha inviato la richiesta n. {request} con {items}."
+
+#: packages/email/src/messages.generated.ts
+msgid "{customer} recusou o orçamento da {order}."
+msgstr "{customer} ha rifiutato il preventivo dell’{order}."
+
+#: packages/email/src/messages.generated.ts
+msgid "{customer} recusou o orçamento da {order}. Motivo: {reason}"
+msgstr "{customer} ha rifiutato il preventivo dell’{order}. Motivo: {reason}"
+
+#: packages/email/src/messages.generated.ts
+msgid "{customer} solicitou o reagendamento da visita de {date}. Aceite ou recuse a solicitação."
+msgstr "{customer} ha chiesto di riprogrammare l’intervento del {date}. Accetti o rifiuti la richiesta."
+
+#: packages/email/src/messages.generated.ts
+msgid "{customerName} enviou uma solicitação de calibração para análise."
+msgstr "{customerName} ha inviato una richiesta di taratura da valutare."
+
+#: packages/email/src/messages.generated.ts
+msgid "{days, plural, =0 {Vence hoje} one {Vence em # dia} other {Vence em # dias}} ({date})"
+msgstr "{days, plural, =0 {Scade oggi} one {Scade tra # giorno} other {Scade tra # giorni}} ({date})"
+
+#: packages/email/src/messages.generated.ts
+msgid "{days, plural, =0 {Vencida} one {Vencida há # dia} other {Vencida há # dias}} ({date})"
+msgstr "{days, plural, =0 {Scaduta} one {Scaduta da # giorno} other {Scaduta da # giorni}} ({date})"
+
+#: packages/email/src/messages.generated.ts
+msgid "{from} a {to}"
+msgstr "dal {from} al {to}"
+
+#: packages/email/src/messages.generated.ts
+msgid "{lab} aprovou a solicitação #{request}."
+msgstr "{lab} ha approvato la richiesta n. {request}."
+
+#: packages/email/src/messages.generated.ts
+msgid "{lab} cancelou sua visita de calibração no local."
+msgstr "{lab} ha annullato il suo intervento di taratura in sede."
+
+#: packages/email/src/messages.generated.ts
+msgid "{lab} cancelou sua visita de calibração no local. Motivo: {reason}"
+msgstr "{lab} ha annullato il suo intervento di taratura in sede. Motivo: {reason}"
+
+#: packages/email/src/messages.generated.ts
+msgid "{lab} começou a analisar a solicitação #{request}."
+msgstr "{lab} ha iniziato a esaminare la richiesta n. {request}."
+
+#: packages/email/src/messages.generated.ts
+msgid "{lab} confirmou a visita de calibração no local para {date} com o técnico {technician}."
+msgstr "{lab} ha confermato l’intervento di taratura in sede per il {date} con il tecnico {technician}."
+
+#: packages/email/src/messages.generated.ts
+msgid "{lab} confirmou a visita de calibração no local para {date}."
+msgstr "{lab} ha confermato l’intervento di taratura in sede per il {date}."
+
+#: packages/email/src/messages.generated.ts
+msgid "{lab} converteu a solicitação #{request} em {calibrations}."
+msgstr "{lab} ha convertito la richiesta n. {request} in {calibrations}."
+
+#: packages/email/src/messages.generated.ts
+msgid "{lab} não pôde reagendar a visita de {date}: {reason}"
+msgstr "{lab} non ha potuto riprogrammare l’intervento del {date}: {reason}"
+
+#: packages/email/src/messages.generated.ts
+msgid "{lab} não pôde reagendar a visita de {date}. A data original está mantida."
+msgstr "{lab} non ha potuto riprogrammare l’intervento del {date}. La data originale resta valida."
+
+#: packages/email/src/messages.generated.ts
+msgid "{lab} reagendou sua visita de calibração no local para {date}."
+msgstr "{lab} ha riprogrammato il suo intervento di taratura in sede al {date}."
+
+#: packages/email/src/messages.generated.ts
+msgid "{lab} recusou a solicitação #{request}. Motivo: {reason}"
+msgstr "{lab} ha rifiutato la richiesta n. {request}. Motivo: {reason}"
+
+#: packages/email/src/messages.generated.ts
+msgid "{labName} cancelou a visita de calibração no local para {customerName}."
+msgstr "{labName} ha annullato l’intervento di taratura in sede presso {customerName}."
+
+#: packages/email/src/messages.generated.ts
+msgid "{labName} confirmou a visita de calibração no local para {customerName}."
+msgstr "{labName} ha confermato l’intervento di taratura in sede presso {customerName}."
+
+#: packages/email/src/messages.generated.ts
+msgid "{labName} convidou você para o portal do cliente de {organizationName}"
+msgstr "{labName} L’ha invitata al portale clienti di {organizationName}"
+
+#: packages/email/src/messages.generated.ts
+msgid "{labName} não pôde atender à sua solicitação de reagendamento da visita para {customerName}. A data original está mantida."
+msgstr "{labName} non ha potuto accogliere la Sua richiesta di spostare l’intervento presso {customerName}. Resta valida la data originale."
+
+#: packages/email/src/messages.generated.ts
+msgid "{labName} reagendou a visita de calibração no local para {customerName}."
+msgstr "{labName} ha spostato l’intervento di taratura in sede presso {customerName}."
+
+#: packages/email/src/messages.generated.ts
+msgid "{summary} – {item}"
+msgstr "{summary} – {item}"
+
+#: packages/email/src/messages.generated.ts
+msgid "{summary} – {jobId}"
+msgstr "{summary} – {jobId}"
+
+#: packages/email/src/messages.generated.ts
+msgid "{summary} – {ncNumber}"
+msgstr "{summary} – {ncNumber}"
+
+#: packages/email/src/messages.generated.ts
+msgid "© {year} {brandName}. Todos os direitos reservados."
+msgstr "© {year} {brandName}. Tutti i diritti riservati."
+
+#: packages/email/src/messages.generated.ts
+msgid "© {year} {brandName}. Todos os direitos reservados. Enviado via CalibraFácil."
+msgstr "© {year} {brandName}. Tutti i diritti riservati. Inviato tramite CalibraFácil."
+
+#: packages/email/src/messages.generated.ts
+msgid "<0>{inviter}</0> (<1>{inviterEmail}</1>) convidou você para fazer parte da organização <2>{organizationName}</2>."
+msgstr "<0>{inviter}</0> (<1>{inviterEmail}</1>) L’ha invitata a far parte dell’organizzazione <2>{organizationName}</2>."
+
+#: packages/email/src/messages.generated.ts
+msgid "<0>Ação necessária:</0> revise o escopo antes de novas atribuições."
+msgstr "<0>Azione necessaria:</0> riveda l’ambito prima di nuove assegnazioni."
+
+#: packages/email/src/messages.generated.ts
+msgid "<0>Aviso de segurança:</0> se você não esperava receber este convite, pode ignorar este e-mail."
+msgstr "<0>Avviso di sicurezza:</0> se non si aspettava questo invito, può ignorare questa e-mail."
+
+#: packages/email/src/messages.generated.ts
+msgid "<0>Lembrete:</0> {reminder}"
+msgstr "<0>Promemoria:</0> {reminder}"
+
+#: packages/email/src/messages.generated.ts
+msgid "<0>Motivo da rejeição:</0> {reason}"
+msgstr "<0>Motivo del rifiuto:</0> {reason}"
+
+#: packages/email/src/messages.generated.ts
+msgid "<0>Próximo passo:</0> abra o portal para conferir o calendário de vencimentos e solicitar as calibrações."
+msgstr "<0>Prossimo passo:</0> apra il portale per consultare il calendario delle scadenze e richiedere le tarature."
+
+#: packages/email/src/messages.generated.ts
+msgid "<0>Recomendação:</0> avalie as medições que possam ter sido afetadas no período e, em caso de dúvidas, entre em contato com o laboratório para suporte na análise de impacto."
+msgstr "<0>Raccomandazione:</0> valuti le misurazioni che potrebbero essere state influenzate nel periodo e, in caso di dubbi, contatti il laboratorio per un supporto nell’analisi d’impatto."
+
+#: packages/email/src/messages.generated.ts
+msgid "<0>Status:</0> {status}"
+msgstr "<0>Stato:</0> {status}"
+
+#: packages/email/src/messages.generated.ts
+msgid "<0>Status:</0> {status}, por <1>{actorName}</1>"
+msgstr "<0>Stato:</0> {status}, da <1>{actorName}</1>"
+
+#: packages/email/src/messages.generated.ts
+msgid "A calibração {jobCode} está atrasada há {days} (vencimento: {dueDate})."
+msgstr "La taratura {jobCode} è in ritardo di {days} (scadenza: {dueDate})."
+
+#: packages/email/src/messages.generated.ts
+msgid "A competência de {subject} precisa de atenção."
+msgstr "La competenza di {subject} richiede attenzione."
+
+#: packages/email/src/messages.generated.ts
+msgid "A competência de {technician} ({scope}) expirou. Atribuições com este escopo estão bloqueadas."
+msgstr "La competenza di {technician} ({scope}) è scaduta. Le assegnazioni con questo ambito sono bloccate."
+
+#: packages/email/src/messages.generated.ts
+msgid "A competência de {technician} ({scope}) vence em {days} ({dueDate})."
+msgstr "La competenza di {technician} ({scope}) scade tra {days} ({dueDate})."
+
+#: packages/email/src/messages.generated.ts
+msgid "A confirmação registra apenas o recebimento desta notificação e não implica qualquer avaliação ou aceite quanto ao impacto nos resultados de medição."
+msgstr "La conferma registra solo la ricezione di questa notifica e non implica alcuna valutazione o accettazione dell’impatto sui risultati di misura."
+
+#: packages/email/src/messages.generated.ts
+msgid "A data da sua visita de calibração no local foi alterada"
+msgstr "La data del Suo intervento di taratura in sede è cambiata"
+
+#: packages/email/src/messages.generated.ts
+msgid "A não conformidade {ncNumber} foi escalada para uma ação corretiva (CAPA) por {actorName}."
+msgstr "{actorName} ha portato la non conformità {ncNumber} a un’azione correttiva (CAPA)."
+
+#: packages/email/src/messages.generated.ts
+msgid "A não conformidade {ncNumber} foi escalada para uma ação corretiva (CAPA)."
+msgstr "La non conformità {ncNumber} è stata portata a un’azione correttiva (CAPA)."
+
+#: packages/email/src/messages.generated.ts
+msgid "A qualificação para {scope} foi aprovada."
+msgstr "La qualifica per {scope} è stata approvata."
+
+#: packages/email/src/messages.generated.ts
+msgid "A solicitação de calibração #{requestId} foi atualizada."
+msgstr "La richiesta di taratura n. {requestId} è stata aggiornata."
+
+#: packages/email/src/messages.generated.ts
+msgid "A solicitação de calibração foi convertida em calibrações."
+msgstr "La richiesta di taratura è stata convertita in tarature."
+
+#: packages/email/src/messages.generated.ts
+msgid "A verificação da trilha de auditoria de calibrações ({table}) encontrou uma inconsistência: {what} (posição {position}, registro {row}). Os registros foram preservados como estão. Avise quem administra o servidor e preserve o banco de dados e os backups para a investigação."
+msgstr "La verifica dell’audit trail delle tarature ({table}) ha trovato un’incoerenza: {what} (posizione {position}, record {row}). I record sono stati conservati così come sono. Avvisi chi amministra il server e conservi il database e i backup per l’indagine."
+
+#: packages/email/src/messages.generated.ts
+msgid "A verificação da trilha de auditoria de calibrações ({table}) encontrou uma inconsistência: {what} (posição {position}). Os registros foram preservados como estão. Avise quem administra o servidor e preserve o banco de dados e os backups para a investigação."
+msgstr "La verifica dell’audit trail delle tarature ({table}) ha trovato un’incoerenza: {what} (posizione {position}). I record sono stati conservati così come sono. Avvisi chi amministra il server e conservi il database e i backup per l’indagine."
+
+#: packages/email/src/messages.generated.ts
+msgid "A verificação da trilha de auditoria de calibrações ({table}) encontrou uma inconsistência: {what} (registro {row}). Os registros foram preservados como estão. Avise quem administra o servidor e preserve o banco de dados e os backups para a investigação."
+msgstr "La verifica dell’audit trail delle tarature ({table}) ha trovato un’incoerenza: {what} (record {row}). I record sono stati conservati così come sono. Avvisi chi amministra il server e conservi il database e i backup per l’indagine."
+
+#: packages/email/src/messages.generated.ts
+msgid "A verificação da trilha de auditoria de calibrações ({table}) encontrou uma inconsistência: {what}. Os registros foram preservados como estão. Avise quem administra o servidor e preserve o banco de dados e os backups para a investigação."
+msgstr "La verifica dell’audit trail delle tarature ({table}) ha trovato un’incoerenza: {what}. I record sono stati conservati così come sono. Avvisi chi amministra il server e conservi il database e i backup per l’indagine."
+
+#: packages/email/src/messages.generated.ts
+msgid "A vigência da acreditação Cgcre/RBC do laboratório termina em {days} ({validUntil}). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos sem o selo da acreditação. Atualize a janela de vigência nas configurações após a renovação."
+msgstr "L’accreditamento Cgcre/RBC del laboratorio termina tra {days} ({validUntil}). Dopo la scadenza, i certificati dei metodi con scopo accreditato vengono emessi senza il marchio di accreditamento. Aggiorni il periodo di validità nelle impostazioni dopo il rinnovo."
+
+#: packages/email/src/messages.generated.ts
+msgid "A vigência da acreditação do laboratório ({body}) termina em {days} ({validUntil}). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos sem a acreditação. Atualize a janela de vigência nas configurações após a renovação."
+msgstr "L’accreditamento del laboratorio ({body}) termina tra {days} ({validUntil}). Dopo la scadenza, i certificati dei metodi con scopo accreditato vengono emessi senza l’accreditamento. Aggiorni il periodo di validità nelle impostazioni dopo il rinnovo."
+
+#: packages/email/src/messages.generated.ts
+msgid "A vigência da acreditação do laboratório termina em {days} ({validUntil}). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos sem a acreditação. Atualize a janela de vigência nas configurações após a renovação."
+msgstr "L’accreditamento del laboratorio termina tra {days} ({validUntil}). Dopo la scadenza, i certificati dei metodi con scopo accreditato vengono emessi senza l’accreditamento. Aggiorni il periodo di validità nelle impostazioni dopo il rinnovo."
+
+#: packages/email/src/messages.generated.ts
+msgid "A vigência da linha {kind} {min} a {max} {unit} ({description}) na unidade {unitName} termina em {days} ({validUntil}). Após o vencimento, pontos nessa faixa deixam de casar com o escopo e a emissão acreditada passa a classificar como fora de escopo. Atualize a linha nas configurações após a renovação do escopo."
+msgstr "La riga {kind} {min} - {max} {unit} ({description}) nella sede {unitName} termina tra {days} ({validUntil}). Dopo la scadenza, i punti in questo campo non corrispondono più allo scopo e l’emissione accreditata li classifica fuori scopo. Aggiorni la riga nelle impostazioni dopo il rinnovo dello scopo."
+
+#: packages/email/src/messages.generated.ts
+msgid "A vigência da linha {kind} {min} a {max} {unit} na unidade {unitName} termina em {days} ({validUntil}). Após o vencimento, pontos nessa faixa deixam de casar com o escopo e a emissão acreditada passa a classificar como fora de escopo. Atualize a linha nas configurações após a renovação do escopo."
+msgstr "La riga {kind} {min} - {max} {unit} nella sede {unitName} termina tra {days} ({validUntil}). Dopo la scadenza, i punti in questo campo non corrispondono più allo scopo e l’emissione accreditata li classifica fuori scopo. Aggiorni la riga nelle impostazioni dopo il rinnovo dello scopo."
+
+#: packages/email/src/messages.generated.ts
+msgid "A visita ao cliente {customer} foi cancelada."
+msgstr "L’intervento presso il cliente {customer} è stato annullato."
+
+#: packages/email/src/messages.generated.ts
+msgid "A visita ao cliente {customer} foi cancelada. Motivo: {reason}"
+msgstr "L’intervento presso il cliente {customer} è stato annullato. Motivo: {reason}"
+
+#: packages/email/src/messages.generated.ts
+msgid "A visita ao cliente {customer} foi reagendada para {date}."
+msgstr "L’intervento presso il cliente {customer} è stato riprogrammato al {date}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Abrir o portal"
+msgstr "Apri il portale"
+
+#: packages/email/src/messages.generated.ts
+msgid "Abrir solicitação"
+msgstr "Apri richiesta"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ação requerida"
+msgstr "Azione richiesta"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ação requerida: avaliar impacto"
+msgstr "Azione richiesta: valutare l’impatto"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ação requerida: instrumento {assetTag} reprovado na condição como recebido"
+msgstr "Azione richiesta: lo strumento {assetTag} non è conforme nella condizione come ricevuto"
+
+#: packages/email/src/messages.generated.ts
+msgid "Aceitar convite"
+msgstr "Accetta invito"
+
+#: packages/email/src/messages.generated.ts
+msgid "Acessar portal"
+msgstr "Apri il portale"
+
+#: packages/email/src/messages.generated.ts
+msgid "Acesse o CalibraFácil"
+msgstr "Accedi a CalibraFácil"
+
+#: packages/email/src/messages.generated.ts
+msgid "Acesse o Portal CalibraFácil"
+msgstr "Accedi al Portale CalibraFácil"
+
+#: packages/email/src/messages.generated.ts
+msgid "Acesse o portal do cliente"
+msgstr "Accedi al portale clienti"
+
+#: packages/email/src/messages.generated.ts
+msgid "Acesso ao laboratório"
+msgstr "Accesso al laboratorio"
+
+#: packages/email/src/messages.generated.ts
+msgid "Acompanhar solicitação"
+msgstr "Segui la richiesta"
+
+#: packages/email/src/messages.generated.ts
+msgid "Acreditação {accreditation}"
+msgstr "Accreditamento {accreditation}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Acreditação com vigência expirando"
+msgstr "Accreditamento in scadenza"
+
+#: packages/email/src/messages.generated.ts
+msgid "Agendada"
+msgstr "Pianificato"
+
+#: packages/email/src/messages.generated.ts
+msgid "Agradecemos pela confiança em {labName}. Se precisar de qualquer assistência adicional, não hesite em nos contatar."
+msgstr "Grazie per la fiducia in {labName}. Se Le serve altro aiuto, non esiti a contattarci."
+
+#: packages/email/src/messages.generated.ts
+msgid "Aguardando avaliação"
+msgstr "In attesa di valutazione"
+
+#: packages/email/src/messages.generated.ts
+msgid "Aguardando revisão"
+msgstr "In attesa di revisione"
+
+#: packages/email/src/messages.generated.ts
+msgid "Aprovada"
+msgstr "Approvata"
+
+#: packages/email/src/messages.generated.ts
+msgid "Aprovado sem opcionais."
+msgstr "Approvato senza voci facoltative."
+
+#: packages/email/src/messages.generated.ts
+msgid "Aprovado, com os opcionais aceitos:"
+msgstr "Approvato, con queste voci facoltative accettate:"
+
+#: packages/email/src/messages.generated.ts
+msgid "Aprovar orçamento"
+msgstr "Approva il preventivo"
+
+#: packages/email/src/messages.generated.ts
+msgid "Assim que a avaliação for concluída, informaremos você sobre os resultados e os próximos passos. Obrigado pela confiança em {labName}!"
+msgstr "Appena la valutazione sarà conclusa, Le comunicheremo i risultati e i prossimi passi. Grazie per la fiducia in {labName}!"
+
+#: packages/email/src/messages.generated.ts
+msgid "Atenção"
+msgstr "Attenzione"
+
+#: packages/email/src/messages.generated.ts
+msgid "Atrasada"
+msgstr "In ritardo"
+
+#: packages/email/src/messages.generated.ts
+msgid "Atribuída"
+msgstr "Assegnata"
+
+#: packages/email/src/messages.generated.ts
+msgid "Atualização"
+msgstr "Aggiornamento"
+
+#: packages/email/src/messages.generated.ts
+msgid "Atualização do serviço"
+msgstr "Aggiornamento sul servizio"
+
+#: packages/email/src/messages.generated.ts
+msgid "Atualização: {status}"
+msgstr "Aggiornamento: {status}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Atualizado por"
+msgstr "Aggiornato da"
+
+#: packages/email/src/messages.generated.ts
+msgid "Atualize ou substitua este padrão antes de utilizá-lo em novas calibrações."
+msgstr "Aggiorni o sostituisca questo campione prima di usarlo in nuove tarature."
+
+#: packages/email/src/messages.generated.ts
+msgid "Avaliação técnica em andamento"
+msgstr "Valutazione tecnica in corso"
+
+#: packages/email/src/messages.generated.ts
+msgid "Avaliar impacto no portal"
+msgstr "Valuta l’impatto nel portale"
+
+#: packages/email/src/messages.generated.ts
+msgid "Avaliar solicitação"
+msgstr "Valuta la richiesta"
+
+#: packages/email/src/messages.generated.ts
+msgid "Baixar pacote"
+msgstr "Scarica il pacchetto"
+
+#: packages/email/src/messages.generated.ts
+msgid "Calibração"
+msgstr "Taratura"
+
+#: packages/email/src/messages.generated.ts
+msgid "Calibração aguardando revisão"
+msgstr "Taratura in attesa di riesame"
+
+#: packages/email/src/messages.generated.ts
+msgid "Calibração aprovada"
+msgstr "Taratura approvata"
+
+#: packages/email/src/messages.generated.ts
+msgid "Calibração atrasada"
+msgstr "Taratura in ritardo"
+
+#: packages/email/src/messages.generated.ts
+msgid "Calibração rejeitada"
+msgstr "Taratura respinta"
+
+#: packages/email/src/messages.generated.ts
+msgid "Calibrações"
+msgstr "Tarature"
+
+#: packages/email/src/messages.generated.ts
+msgid "CalibraFácil organiza calibrações, documentos e atendimento em um único ambiente operacional."
+msgstr "CalibraFácil riunisce tarature, documenti e assistenza ai clienti in un unico ambiente di lavoro."
+
+#: packages/email/src/messages.generated.ts
+msgid "Cancelada"
+msgstr "Annullata"
+
+#: packages/email/src/messages.generated.ts
+msgid "CAPA criada"
+msgstr "CAPA creata"
+
+#: packages/email/src/messages.generated.ts
+msgid "Certificado"
+msgstr "Certificato"
+
+#: packages/email/src/messages.generated.ts
+msgid "Certificado {jobId} retificado"
+msgstr "Certificato {jobId} rettificato"
+
+#: packages/email/src/messages.generated.ts
+msgid "Certificado anterior"
+msgstr "Certificato precedente"
+
+#: packages/email/src/messages.generated.ts
+msgid "Certificado de assinatura expirando"
+msgstr "Certificato di firma in scadenza"
+
+#: packages/email/src/messages.generated.ts
+msgid "Certificado de calibração {jobId} disponível para download"
+msgstr "Il certificato di taratura {jobId} è pronto da scaricare"
+
+#: packages/email/src/messages.generated.ts
+msgid "Certificado de calibração disponível"
+msgstr "Certificato di taratura disponibile"
+
+#: packages/email/src/messages.generated.ts
+msgid "Certificado de calibração retificado"
+msgstr "Certificato di taratura rettificato"
+
+#: packages/email/src/messages.generated.ts
+msgid "Certificado disponível"
+msgstr "Certificato disponibile"
+
+#: packages/email/src/messages.generated.ts
+msgid "Certificado emitido"
+msgstr "Certificato emesso"
+
+#: packages/email/src/messages.generated.ts
+msgid "Certificado não emitido: assinatura digital indisponível"
+msgstr "Certificato non emesso: firma digitale non disponibile"
+
+#: packages/email/src/messages.generated.ts
+msgid "Certificado retificado"
+msgstr "Certificato rettificato"
+
+#: packages/email/src/messages.generated.ts
+msgid "Certificados"
+msgstr "Certificati"
+
+#: packages/email/src/messages.generated.ts
+msgid "Cliente"
+msgstr "Cliente"
+
+#: packages/email/src/messages.generated.ts
+msgid "Cliente confirmou presença na visita"
+msgstr "Il cliente ha confermato l’intervento"
+
+#: packages/email/src/messages.generated.ts
+msgid "Cliente solicitou reagendamento de visita"
+msgstr "Il cliente ha chiesto di riprogrammare un intervento"
+
+#: packages/email/src/messages.generated.ts
+msgid "Clique no botão abaixo para visualizar e aprovar o orçamento no portal. O link é exclusivo para esta ordem de serviço."
+msgstr "Faccia clic sul pulsante qui sotto per vedere e approvare il preventivo nel portale. Il link vale solo per questo ordine di lavoro."
+
+#: packages/email/src/messages.generated.ts
+msgid "CNPJ / CPF"
+msgstr "Partita IVA / Codice fiscale"
+
+#: packages/email/src/messages.generated.ts
+msgid "Código / Tag"
+msgstr "Codice / etichetta"
+
+#: packages/email/src/messages.generated.ts
+msgid "Código de acesso"
+msgstr "Codice di accesso"
+
+#: packages/email/src/messages.generated.ts
+msgid "Código de acesso ao CalibraFácil"
+msgstr "Il Suo codice di accesso a CalibraFácil"
+
+#: packages/email/src/messages.generated.ts
+msgid "Competência aprovada"
+msgstr "Competenza approvata"
+
+#: packages/email/src/messages.generated.ts
+msgid "Competência expirada"
+msgstr "Competenza scaduta"
+
+#: packages/email/src/messages.generated.ts
+msgid "Competência vencendo"
+msgstr "Competenza in scadenza"
+
+#: packages/email/src/messages.generated.ts
+msgid "Configurar acesso"
+msgstr "Configura l’accesso"
+
+#: packages/email/src/messages.generated.ts
+msgid "Configure seu acesso"
+msgstr "Configuri il Suo accesso"
+
+#: packages/email/src/messages.generated.ts
+msgid "Configure seu acesso a {organizationName}"
+msgstr "Configuri il Suo accesso a {organizationName}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Configure seu acesso ao CalibraFácil"
+msgstr "Configuri il Suo accesso a CalibraFácil"
+
+#: packages/email/src/messages.generated.ts
+msgid "Confira a programação do instrumento e planeje a próxima calibração."
+msgstr "Controlli la pianificazione dello strumento e programmi la prossima taratura."
+
+#: packages/email/src/messages.generated.ts
+msgid "Confira a programação do padrão e planeje a próxima calibração."
+msgstr "Controlli la pianificazione del campione e programmi la prossima taratura."
+
+#: packages/email/src/messages.generated.ts
+msgid "Confirmação de entrega"
+msgstr "Conferma di consegna"
+
+#: packages/email/src/messages.generated.ts
+msgid "Confirmada"
+msgstr "Confermata"
+
+#: packages/email/src/messages.generated.ts
+msgid "Confirmar recebimento"
+msgstr "Conferma ricevimento"
+
+#: packages/email/src/messages.generated.ts
+msgid "Convertida"
+msgstr "Convertita"
+
+#: packages/email/src/messages.generated.ts
+msgid "Convite para {organizationName}"
+msgstr "Invito a {organizationName}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Convite para o portal do cliente de {organizationName}"
+msgstr "Invito al portale clienti di {organizationName}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Convite para organização"
+msgstr "Invito a un’organizzazione"
+
+#: packages/email/src/messages.generated.ts
+msgid "data a confirmar"
+msgstr "data da confermare"
+
+#: packages/email/src/messages.generated.ts
+msgid "Data da visita"
+msgstr "Data dell’intervento"
+
+#: packages/email/src/messages.generated.ts
+msgid "Data de entrada"
+msgstr "Data di ingresso"
+
+#: packages/email/src/messages.generated.ts
+msgid "Data de vencimento"
+msgstr "Data di scadenza"
+
+#: packages/email/src/messages.generated.ts
+msgid "Data mantida"
+msgstr "Data confermata"
+
+#: packages/email/src/messages.generated.ts
+msgid "Data prevista"
+msgstr "Data prevista"
+
+#: packages/email/src/messages.generated.ts
+msgid "Data solicitada"
+msgstr "Data richiesta"
+
+#: packages/email/src/messages.generated.ts
+msgid "Defeito relatado"
+msgstr "Difetto segnalato"
+
+#: packages/email/src/messages.generated.ts
+msgid "Desconto: -{amount}"
+msgstr "Sconto: -{amount}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Descrição"
+msgstr "Descrizione"
+
+#: packages/email/src/messages.generated.ts
+msgid "Dias restantes"
+msgstr "Giorni rimanenti"
+
+#: packages/email/src/messages.generated.ts
+msgid "Disponível até"
+msgstr "Disponibile fino al"
+
+#: packages/email/src/messages.generated.ts
+msgid "documentação"
+msgstr "documentazione"
+
+#: packages/email/src/messages.generated.ts
+msgid "Documentação"
+msgstr "Documentazione"
+
+#: packages/email/src/messages.generated.ts
+msgid "Durante a calibração do instrumento identificado abaixo, a condição “como encontrado” apresentou resultado fora da tolerância especificada. Em atendimento à ISO/IEC 17025, o laboratório {labName} comunica formalmente esta ocorrência para que você possa avaliar o impacto sobre as medições realizadas desde a última calibração válida. Segue anexa a notificação formal em PDF."
+msgstr "Durante la taratura dello strumento indicato qui sotto, la condizione «come trovato» ha dato un risultato fuori dalla tolleranza specificata. In conformità alla ISO/IEC 17025, il laboratorio {labName} Le comunica formalmente questo evento perché possa valutare l’impatto sulle misurazioni eseguite dall’ultima taratura valida. In allegato trova la notifica formale in PDF."
+
+#: packages/email/src/messages.generated.ts
+msgid "E-mail: {address}"
+msgstr "E-mail: {address}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Em análise"
+msgstr "In analisi"
+
+#: packages/email/src/messages.generated.ts
+msgid "Em avaliação técnica"
+msgstr "In valutazione tecnica"
+
+#: packages/email/src/messages.generated.ts
+msgid "Em breve entraremos em contato com o diagnóstico e orçamento."
+msgstr "La ricontatteremo a breve con la diagnosi e il preventivo."
+
+#: packages/email/src/messages.generated.ts
+msgid "Em breve nossa equipe técnica realizará a avaliação e informaremos você sobre os próximos passos. Obrigado pela paciência!"
+msgstr "Il nostro team tecnico eseguirà a breve la valutazione e Le comunicheremo i prossimi passi. Grazie per la pazienza!"
+
+#: packages/email/src/messages.generated.ts
+msgid "Em revisão final"
+msgstr "In riesame finale"
+
+#: packages/email/src/messages.generated.ts
+msgid "Endereço"
+msgstr "Indirizzo"
+
+#: packages/email/src/messages.generated.ts
+msgid "Entrar"
+msgstr "Accedi"
+
+#: packages/email/src/messages.generated.ts
+msgid "Entrar no portal"
+msgstr "Accedi al portale"
+
+#: packages/email/src/messages.generated.ts
+msgid "Entraremos em contato quando o serviço for concluído. Obrigado pela confiança em {labName}!"
+msgstr "La ricontatteremo a servizio concluso. Grazie per la fiducia in {labName}!"
+
+#: packages/email/src/messages.generated.ts
+msgid "Entraremos em contato quando o serviço for concluído. Obrigado pela confiança!"
+msgstr "La ricontatteremo a servizio concluso. Grazie per la fiducia!"
+
+#: packages/email/src/messages.generated.ts
+msgid "Entre em contato com {labName} caso tenha dúvidas ou deseje revisar o orçamento."
+msgstr "Contatti {labName} se ha domande o desidera rivedere il preventivo."
+
+#: packages/email/src/messages.generated.ts
+msgid "Envie um novo certificado A1 ICP-Brasil em Configurações > Assinatura."
+msgstr "Carichi un nuovo certificato A1 ICP-Brasil in Impostazioni > Firma."
+
+#: packages/email/src/messages.generated.ts
+msgid "Envie um novo certificado de assinatura para o perfil do laboratório em Configurações > Assinatura."
+msgstr "Carichi un nuovo certificato di firma per il profilo del laboratorio in Impostazioni > Firma."
+
+#: packages/email/src/messages.generated.ts
+msgid "equipamento"
+msgstr "apparecchiatura"
+
+#: packages/email/src/messages.generated.ts
+msgid "Equipamento"
+msgstr "Apparecchiatura"
+
+#: packages/email/src/messages.generated.ts
+msgid "Escalada"
+msgstr "Inoltrata"
+
+#: packages/email/src/messages.generated.ts
+msgid "Escopo"
+msgstr "Scopo"
+
+#: packages/email/src/messages.generated.ts
+msgid "Esta mensagem foi enviada por {brandName}."
+msgstr "Questo messaggio è stato inviato da {brandName}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Estamos quase concluindo! Em breve você será notificado sobre a disponibilidade do instrumento. Obrigado pela paciência e pela confiança em {labName}!"
+msgstr "Ci siamo quasi! A breve Le comunicheremo quando lo strumento sarà disponibile. Grazie per la pazienza e per la fiducia in {labName}!"
+
+#: packages/email/src/messages.generated.ts
+msgid "Este código expira em poucos minutos. Se você não solicitou acesso, pode ignorar esta mensagem."
+msgstr "Questo codice scade tra pochi minuti. Se non ha richiesto l’accesso, può ignorare questo messaggio."
+
+#: packages/email/src/messages.generated.ts
+msgid "Este convite foi enviado pelo laboratório <0>{labName}</0>."
+msgstr "Questo invito è stato inviato dal laboratorio <0>{labName}</0>."
+
+#: packages/email/src/messages.generated.ts
+msgid "Este é o seu resumo diário da frota de instrumentos: {dueSoon, plural, =0 {nenhum instrumento vence nos próximos 30 dias} one {# instrumento vence nos próximos 30 dias} other {# instrumentos vencem nos próximos 30 dias}}."
+msgstr "Ecco il Suo riepilogo giornaliero del parco strumenti: {dueSoon, plural, =0 {nessuno strumento scade nei prossimi 30 giorni} one {# strumento scade nei prossimi 30 giorni} other {# strumenti scadono nei prossimi 30 giorni}}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Este é o seu resumo diário da frota de instrumentos: {overdue, plural, =0 {nenhum instrumento está com a calibração vencida} one {# instrumento está com a calibração vencida} other {# instrumentos estão com a calibração vencida}} e {dueSoon, plural, =0 {nenhum vence nos próximos 30 dias} one {# vence nos próximos 30 dias} other {# vencem nos próximos 30 dias}}."
+msgstr "Ecco il Suo riepilogo giornaliero del parco strumenti: {overdue, plural, =0 {nessuno strumento ha la taratura scaduta} one {# strumento ha la taratura scaduta} other {# strumenti hanno la taratura scaduta}} e {dueSoon, plural, =0 {nessuno scade nei prossimi 30 giorni} one {# scade nei prossimi 30 giorni} other {# scadono nei prossimi 30 giorni}}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Este é o seu resumo diário da frota de instrumentos: {overdue, plural, =0 {nenhum instrumento está com a calibração vencida} one {# instrumento está com a calibração vencida} other {# instrumentos estão com a calibração vencida}}."
+msgstr "Ecco il Suo riepilogo giornaliero del parco strumenti: {overdue, plural, =0 {nessuno strumento ha la taratura scaduta} one {# strumento ha la taratura scaduta} other {# strumenti hanno la taratura scaduta}}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Este é o seu resumo semanal da frota de instrumentos: {dueSoon, plural, =0 {nenhum instrumento vence nos próximos 30 dias} one {# instrumento vence nos próximos 30 dias} other {# instrumentos vencem nos próximos 30 dias}}."
+msgstr "Ecco il Suo riepilogo settimanale del parco strumenti: {dueSoon, plural, =0 {nessuno strumento scade nei prossimi 30 giorni} one {# strumento scade nei prossimi 30 giorni} other {# strumenti scadono nei prossimi 30 giorni}}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Este é o seu resumo semanal da frota de instrumentos: {overdue, plural, =0 {nenhum instrumento está com a calibração vencida} one {# instrumento está com a calibração vencida} other {# instrumentos estão com a calibração vencida}} e {dueSoon, plural, =0 {nenhum vence nos próximos 30 dias} one {# vence nos próximos 30 dias} other {# vencem nos próximos 30 dias}}."
+msgstr "Ecco il Suo riepilogo settimanale del parco strumenti: {overdue, plural, =0 {nessuno strumento ha la taratura scaduta} one {# strumento ha la taratura scaduta} other {# strumenti hanno la taratura scaduta}} e {dueSoon, plural, =0 {nessuno scade nei prossimi 30 giorni} one {# scade nei prossimi 30 giorni} other {# scadono nei prossimi 30 giorni}}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Este é o seu resumo semanal da frota de instrumentos: {overdue, plural, =0 {nenhum instrumento está com a calibração vencida} one {# instrumento está com a calibração vencida} other {# instrumentos estão com a calibração vencida}}."
+msgstr "Ecco il Suo riepilogo settimanale del parco strumenti: {overdue, plural, =0 {nessuno strumento ha la taratura scaduta} one {# strumento ha la taratura scaduta} other {# strumenti hanno la taratura scaduta}}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Este link expira em poucos dias. Se você não esperava este convite, pode ignorar esta mensagem."
+msgstr "Questo link scade tra pochi giorni. Se non si aspettava questo invito, può ignorare questo messaggio."
+
+#: packages/email/src/messages.generated.ts
+msgid "Este link expira em poucos minutos. Se você não esperava este convite, pode ignorar esta mensagem."
+msgstr "Questo link scade tra pochi minuti. Se non si aspettava questo invito, può ignorare questo messaggio."
+
+#: packages/email/src/messages.generated.ts
+msgid "Este link expira em poucos minutos. Se você não solicitou acesso, pode ignorar esta mensagem."
+msgstr "Questo link scade tra pochi minuti. Se non ha richiesto l’accesso, può ignorare questo messaggio."
+
+#: packages/email/src/messages.generated.ts
+msgid "Etapa atual"
+msgstr "Fase attuale"
+
+#: packages/email/src/messages.generated.ts
+msgid "Fluxo operacional"
+msgstr "Flusso di lavoro"
+
+#: packages/email/src/messages.generated.ts
+msgid "Foi solicitada qualificação para {subject}."
+msgstr "È stata richiesta una qualifica per {subject}."
+
+#: packages/email/src/messages.generated.ts
+msgid "fora de tolerância"
+msgstr "fuori tolleranza"
+
+#: packages/email/src/messages.generated.ts
+msgid "Fora de tolerância"
+msgstr "Fuori tolleranza"
+
+#: packages/email/src/messages.generated.ts
+msgid "Frete e descontos"
+msgstr "Trasporto e sconti"
+
+#: packages/email/src/messages.generated.ts
+msgid "Frete: {amount}"
+msgstr "Trasporto: {amount}"
+
+#: packages/email/src/messages.generated.ts
+msgid "há um registro que nunca foi encadeado"
+msgstr "c’è un record che non è mai stato concatenato"
+
+#: packages/email/src/messages.generated.ts
+msgid "há um registro removido da sequência"
+msgstr "c’è un record rimosso dalla sequenza"
+
+#: packages/email/src/messages.generated.ts
+msgid "Informaremos você quando houver mais novidades. Obrigado pela paciência e pela confiança em {labName}!"
+msgstr "La terremo aggiornata appena ci saranno novità. Grazie per la pazienza e per la fiducia in {labName}!"
+
+#: packages/email/src/messages.generated.ts
+msgid "Instrumento"
+msgstr "Strumento"
+
+#: packages/email/src/messages.generated.ts
+msgid "Instrumento aguarda avaliação técnica"
+msgstr "Strumento in attesa di valutazione tecnica"
+
+#: packages/email/src/messages.generated.ts
+msgid "Instrumento entregue"
+msgstr "Strumento consegnato"
+
+#: packages/email/src/messages.generated.ts
+msgid "Instrumento reprovado na condição “como recebido”"
+msgstr "Strumento non conforme nella condizione «come ricevuto»"
+
+#: packages/email/src/messages.generated.ts
+msgid "Instrumento vencendo calibração"
+msgstr "Strumento con taratura in scadenza"
+
+#: packages/email/src/messages.generated.ts
+msgid "Instrumentos"
+msgstr "Strumenti"
+
+#: packages/email/src/messages.generated.ts
+msgid "Itens do orçamento"
+msgstr "Voci del preventivo"
+
+#: packages/email/src/messages.generated.ts
+msgid "Laboratório"
+msgstr "Laboratorio"
+
+#: packages/email/src/messages.generated.ts
+msgid "Lembrete"
+msgstr "Promemoria"
+
+#: packages/email/src/messages.generated.ts
+msgid "Lembrete de visita no local"
+msgstr "Promemoria di intervento in sede"
+
+#: packages/email/src/messages.generated.ts
+msgid "Lembrete: {lab} fará a visita de calibração no local em {date}."
+msgstr "Promemoria: {lab} effettuerà l’intervento di taratura in sede il {date}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Lembrete: a visita de calibração no local está se aproximando"
+msgstr "Promemoria: l’intervento di taratura in sede si avvicina"
+
+#: packages/email/src/messages.generated.ts
+msgid "Lembrete: a visita de calibração no local para {customerName} está se aproximando."
+msgstr "Promemoria: l’intervento di taratura in sede presso {customerName} si avvicina."
+
+#: packages/email/src/messages.generated.ts
+msgid "Lembrete: visita ao cliente {customer} em {date}."
+msgstr "Promemoria: intervento presso il cliente {customer} il {date}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Lembrete: visita no local"
+msgstr "Promemoria: intervento in sede"
+
+#: packages/email/src/messages.generated.ts
+msgid "Linha do escopo acreditado expirando"
+msgstr "Riga dello scopo di accreditamento in scadenza"
+
+#: packages/email/src/messages.generated.ts
+msgid "Motivo"
+msgstr "Motivo"
+
+#: packages/email/src/messages.generated.ts
+msgid "Não conformidade"
+msgstr "Non conformità"
+
+#: packages/email/src/messages.generated.ts
+msgid "Não vai poder receber a visita nesta data? Acesse o portal para confirmar presença ou solicitar o reagendamento."
+msgstr "Non può ricevere l’intervento in questa data? Apra il portale per confermare la presenza o chiedere una nuova data."
+
+#: packages/email/src/messages.generated.ts
+msgid "NC escalada para CAPA"
+msgstr "NC escalata a CAPA"
+
+#: packages/email/src/messages.generated.ts
+msgid "Nossa equipe irá avaliar o instrumento e entrar em contato com você em breve. Se tiver dúvidas, entre em contato com {labName}."
+msgstr "Il nostro team valuterà lo strumento e La contatterà a breve. Per domande, contatti {labName}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Notificação de fora de tolerância confirmada pelo cliente"
+msgstr "Il cliente ha confermato la notifica di fuori tolleranza"
+
+#: packages/email/src/messages.generated.ts
+msgid "Notificação de resultado fora de tolerância"
+msgstr "Notifica di risultato fuori tolleranza"
+
+#: packages/email/src/messages.generated.ts
+msgid "Notificação de resultado fora de tolerância – {ncNumber}"
+msgstr "Notifica di risultato fuori tolleranza – {ncNumber}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Nova calibração atribuída"
+msgstr "Nuova taratura assegnata"
+
+#: packages/email/src/messages.generated.ts
+msgid "Nova não conformidade"
+msgstr "Nuova non conformità"
+
+#: packages/email/src/messages.generated.ts
+msgid "Nova não conformidade registrada"
+msgstr "Nuova non conformità registrata"
+
+#: packages/email/src/messages.generated.ts
+msgid "Nova OS {serviceOrderNumber} recebida — {asset}."
+msgstr "Nuovo OdL {serviceOrderNumber} ricevuto: {asset}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Nova OS {serviceOrderNumber} recebida."
+msgstr "Nuovo OdL {serviceOrderNumber} ricevuto."
+
+#: packages/email/src/messages.generated.ts
+msgid "Nova solicitação"
+msgstr "Nuova richiesta"
+
+#: packages/email/src/messages.generated.ts
+msgid "Nova solicitação de calibração"
+msgstr "Nuova richiesta di taratura"
+
+#: packages/email/src/messages.generated.ts
+msgid "Nova solicitação de competência"
+msgstr "Nuova richiesta di competenza"
+
+#: packages/email/src/messages.generated.ts
+msgid "Nova visita no local"
+msgstr "Nuovo intervento in sede"
+
+#: packages/email/src/messages.generated.ts
+msgid "Novo certificado"
+msgstr "Nuovo certificato"
+
+#: packages/email/src/messages.generated.ts
+msgid "Número da OS"
+msgstr "Numero OdL"
+
+#: packages/email/src/messages.generated.ts
+msgid "Número de série"
+msgstr "Numero di serie"
+
+#: packages/email/src/messages.generated.ts
+msgid "O arquivo ZIP contém os certificados do período, o relatório de situação da frota e o índice com links de verificação."
+msgstr "Il file ZIP contiene i certificati del periodo, il rapporto sullo stato del parco strumenti e l’indice con i link di verifica."
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado {jobCode} não foi emitido: a chave de assinatura da plataforma não está configurada. A emissão sem assinatura foi bloqueada."
+msgstr "Il certificato {jobCode} non è stato emesso: la chiave di firma della piattaforma non è configurata. L’emissione senza firma è stata bloccata."
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado {jobCode} não foi emitido: nenhum certificado de assinatura está definido como padrão na unidade e a emissão sem assinatura foi bloqueada. {renew}"
+msgstr "Il certificato {jobCode} non è stato emesso: nessun certificato di firma è impostato come predefinito nella sede e l’emissione senza firma è stata bloccata. {renew}"
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado {jobCode} não foi emitido: o último certificado de assinatura da unidade expirou e a emissão sem assinatura foi bloqueada. {renew}"
+msgstr "Il certificato {jobCode} non è stato emesso: l’ultimo certificato di firma della sede è scaduto e l’emissione senza firma è stata bloccata. {renew}"
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado {jobCode} não foi emitido: o último certificado de assinatura da unidade expirou em {expiredOn} e a emissão sem assinatura foi bloqueada. {renew}"
+msgstr "Il certificato {jobCode} non è stato emesso: l’ultimo certificato di firma della sede è scaduto il {expiredOn} e l’emissione senza firma è stata bloccata. {renew}"
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado {jobCode} não foi emitido: o último certificado de assinatura da unidade foi revogado e a emissão sem assinatura foi bloqueada. {renew}"
+msgstr "Il certificato {jobCode} non è stato emesso: l’ultimo certificato di firma della sede è stato revocato e l’emissione senza firma è stata bloccata. {renew}"
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado {original} foi retificado. Novo certificado: {amended}."
+msgstr "Il certificato {original} è stato rettificato. Nuovo certificato: {amended}."
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado {original} foi retificado. Novo certificado: {amended}. Motivo: {reason}"
+msgstr "Il certificato {original} è stato rettificato. Nuovo certificato: {amended}. Motivo: {reason}"
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado {original} foi retificado. Novo: {amended}."
+msgstr "Il certificato {original} è stato rettificato. Nuovo: {amended}."
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado {original} foi retificado. Novo: {amended}. Motivo: {reason}"
+msgstr "Il certificato {original} è stato rettificato. Nuovo: {amended}. Motivo: {reason}"
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado da calibração {jobCode} está pronto para download no portal."
+msgstr "Il certificato della taratura {jobCode} è pronto da scaricare nel portale."
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado da calibração {jobCode} foi emitido."
+msgstr "Il certificato della taratura {jobCode} è stato emesso."
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado de assinatura {certificate} ({serial}) da unidade {unitName} expira em {days} ({validUntil}). Renove o certificado A1 ICP-Brasil antes do vencimento: depois dele, nenhum certificado de calibração desta unidade é emitido até que um novo certificado de assinatura seja enviado."
+msgstr "Il certificato di firma {certificate} ({serial}) della sede {unitName} scade tra {days} ({validUntil}). Rinnovi il certificato A1 ICP-Brasil prima della scadenza: dopo, nessun certificato di taratura di questa sede viene emesso finché non viene caricato un nuovo certificato di firma."
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado de calibração está pronto para download no Portal do Cliente."
+msgstr "Il certificato di taratura è pronto da scaricare nel Portale clienti."
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado está disponível para download no Portal do Cliente."
+msgstr "Il certificato è disponibile per il download nel Portale clienti."
+
+#: packages/email/src/messages.generated.ts
+msgid "O cliente confirmou o recebimento da notificação de fora de tolerância da {ncNumber} (notificação #{notice})."
+msgstr "Il cliente ha confermato la ricezione della notifica di fuori tolleranza della {ncNumber} (notifica n. {notice})."
+
+#: packages/email/src/messages.generated.ts
+msgid "o encadeamento entre dois registros não confere"
+msgstr "il concatenamento tra due record non corrisponde"
+
+#: packages/email/src/messages.generated.ts
+msgid "O escopo “{scope}” está com a participação em ensaio de proficiência vencida desde {dueDate}."
+msgstr "Lo scopo «{scope}» ha la partecipazione a una prova valutativa scaduta dal {dueDate}."
+
+#: packages/email/src/messages.generated.ts
+msgid "O escopo “{scope}” precisa de participação em ensaio de proficiência até {dueDate} ({days})."
+msgstr "Lo scopo «{scope}» richiede la partecipazione a una prova valutativa entro il {dueDate} ({days})."
+
+#: packages/email/src/messages.generated.ts
+msgid "O instrumento {asset} está com calibração vencendo em {days} ({dueDate})."
+msgstr "La taratura dello strumento {asset} scade tra {days} ({dueDate})."
+
+#: packages/email/src/messages.generated.ts
+msgid "O instrumento {asset} está sob regime de metrologia legal e tem verificação metrológica prevista para cerca de {dueDate} (aproximadamente {days}). A cadência é operacionalizada pelo Ipem: a data é indicativa, não é um prazo nacional fixo. Acompanhe o cronograma do órgão delegado."
+msgstr "Lo strumento {asset} è soggetto alla metrologia legale e la sua verificazione è prevista intorno al {dueDate} (circa {days}). Il calendario è gestito dall’Ipem: la data è indicativa, non una scadenza nazionale fissa. Segua il calendario dell’organismo delegato."
+
+#: packages/email/src/messages.generated.ts
+msgid "O instrumento {asset} está sob regime de metrologia legal e tem verificação metrológica vencendo em {days} ({dueDate}). A periodicidade é fixada por regulamento (Inmetro/RBMLQ-I), não é definida pelo laboratório nem pelo cliente."
+msgstr "Lo strumento {asset} è soggetto alla metrologia legale e la sua verificazione scade tra {days} ({dueDate}). La periodicità è fissata da un regolamento (Inmetro/RBMLQ-I), non dal laboratorio né dal cliente."
+
+#: packages/email/src/messages.generated.ts
+msgid "O instrumento {asset} foi reprovado na condição “como recebido” na calibração {jobCode}. Avalie o impacto sobre medições anteriores no portal."
+msgstr "Lo strumento {asset} è risultato non conforme nella condizione «come ricevuto» nella taratura {jobCode}. Valuti nel portale l’impatto sulle misure precedenti."
+
+#: packages/email/src/messages.generated.ts
+msgid "O instrumento abaixo foi reprovado na condição “como recebido” durante a calibração, conforme a regra de decisão aplicada pelo laboratório no certificado."
+msgstr "Lo strumento qui sotto è risultato non conforme nella condizione «come ricevuto» durante la taratura, secondo la regola decisionale applicata dal laboratorio sul certificato."
+
+#: packages/email/src/messages.generated.ts
+msgid "O instrumento está sendo submetido ao processo de calibração pela equipe especializada."
+msgstr "Lo strumento è in fase di taratura da parte del team specializzato."
+
+#: packages/email/src/messages.generated.ts
+msgid "O laboratório cancelou a visita de calibração no local para {customerName}."
+msgstr "Il laboratorio ha annullato l’intervento di taratura in sede presso {customerName}."
+
+#: packages/email/src/messages.generated.ts
+msgid "O laboratório confirmou a visita de calibração no local para {customerName}."
+msgstr "Il laboratorio ha confermato l’intervento di taratura in sede presso {customerName}."
+
+#: packages/email/src/messages.generated.ts
+msgid "O laboratório não pôde atender à sua solicitação de reagendamento da visita para {customerName}. A data original está mantida."
+msgstr "Il laboratorio non ha potuto accogliere la Sua richiesta di spostare l’intervento presso {customerName}. Resta valida la data originale."
+
+#: packages/email/src/messages.generated.ts
+msgid "O laboratório não pôde reagendar a sua visita de calibração no local"
+msgstr "Il laboratorio non ha potuto spostare il Suo intervento di taratura in sede"
+
+#: packages/email/src/messages.generated.ts
+msgid "O laboratório reagendou a visita de calibração no local para {customerName}."
+msgstr "Il laboratorio ha spostato l’intervento di taratura in sede presso {customerName}."
+
+#: packages/email/src/messages.generated.ts
+msgid "O pacote de auditoria do período {from} a {to} está pronto para download no portal."
+msgstr "Il pacchetto di audit del periodo dal {from} al {to} è pronto da scaricare nel portale."
+
+#: packages/email/src/messages.generated.ts
+msgid "O pacote de auditoria solicitado foi gerado e está pronto para download no Portal do Cliente."
+msgstr "Il pacchetto per audit richiesto è stato generato ed è pronto da scaricare nel Portale clienti."
+
+#: packages/email/src/messages.generated.ts
+msgid "O padrão {standard} está com calibração vencendo em {days} ({dueDate})."
+msgstr "La taratura del campione {standard} scade tra {days} ({dueDate})."
+
+#: packages/email/src/messages.generated.ts
+msgid "O padrão {standard} venceu em {dueDate}. Atualize ou substitua antes de novas calibrações."
+msgstr "Il campione {standard} è scaduto il {dueDate}. Lo aggiorni o lo sostituisca prima di nuove tarature."
+
+#: packages/email/src/messages.generated.ts
+msgid "O padrão de referência {standardName} utilizado na calibração do instrumento identificado abaixo foi posteriormente encontrado fora de tolerância durante a sua verificação ou recalibração periódica. Em atendimento à ISO/IEC 17025, o laboratório {labName} comunica formalmente esta ocorrência para que você possa avaliar o impacto sobre as medições realizadas com base no certificado emitido. Segue anexa a notificação formal em PDF."
+msgstr "Il campione di riferimento {standardName} usato nella taratura dello strumento indicato qui sotto è risultato in seguito fuori tolleranza durante la sua verifica o ritaratura periodica. In conformità alla ISO/IEC 17025, il laboratorio {labName} Le comunica formalmente questo evento perché possa valutare l’impatto sulle misurazioni eseguite sulla base del certificato emesso. In allegato trova la notifica formale in PDF."
+
+#: packages/email/src/messages.generated.ts
+msgid "O padrão de referência utilizado na calibração do instrumento identificado abaixo foi posteriormente encontrado fora de tolerância durante a sua verificação ou recalibração periódica. Em atendimento à ISO/IEC 17025, o laboratório {labName} comunica formalmente esta ocorrência para que você possa avaliar o impacto sobre as medições realizadas com base no certificado emitido. Segue anexa a notificação formal em PDF."
+msgstr "Il campione di riferimento usato nella taratura dello strumento indicato qui sotto è risultato in seguito fuori tolleranza durante la sua verifica o ritaratura periodica. In conformità alla ISO/IEC 17025, il laboratorio {labName} Le comunica formalmente questo evento perché possa valutare l’impatto sulle misurazioni eseguite sulla base del certificato emesso. In allegato trova la notifica formale in PDF."
+
+#: packages/email/src/messages.generated.ts
+msgid "O serviço técnico foi concluído e o instrumento aguarda o processo de calibração."
+msgstr "Il lavoro tecnico è concluso e lo strumento attende la taratura."
+
+#: packages/email/src/messages.generated.ts
+msgid "Obrigado por escolher {labName}. Estamos à disposição para atendê-lo em futuras necessidades."
+msgstr "Grazie per aver scelto {labName}. Restiamo a disposizione per le Sue prossime esigenze."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá,"
+msgstr "Gentile cliente,"
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! {labName} iniciou a execução do serviço na sua ordem de serviço. Nossa equipe técnica está trabalhando no seu instrumento."
+msgstr "Buongiorno {customerName}, {labName} ha avviato il servizio del Suo ordine di lavoro. Il nostro team tecnico sta lavorando sul Suo strumento."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! {labName} preparou um orçamento para o seu instrumento. Confira os detalhes abaixo e clique no botão para aprovar ou recusar."
+msgstr "Buongiorno {customerName}, {labName} ha preparato un preventivo per il Suo strumento. Controlli i dettagli qui sotto e faccia clic sul pulsante per approvarlo o rifiutarlo."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! {labName} registrou a entrada do seu instrumento. Confira os detalhes abaixo."
+msgstr "Buongiorno {customerName}, {labName} ha registrato l’ingresso del Suo strumento. Trova i dettagli qui sotto."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! {labName} tem uma atualização sobre a sua ordem de serviço."
+msgstr "Buongiorno {customerName}, {labName} ha un aggiornamento sul Suo ordine di lavoro."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! A equipe técnica de {labName} está realizando a avaliação do instrumento da ordem de serviço {serviceOrderNumber}."
+msgstr "Buongiorno {customerName}, il team tecnico di {labName} sta valutando lo strumento dell’ordine di lavoro {serviceOrderNumber}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! A ordem de serviço {serviceOrderNumber} foi formalmente encerrada por {labName}."
+msgstr "Buongiorno {customerName}, l’ordine di lavoro {serviceOrderNumber} è stato chiuso formalmente da {labName}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! Confirmamos que o instrumento da ordem de serviço {serviceOrderNumber} foi entregue com sucesso. Este é o seu comprovante de entrega."
+msgstr "Buongiorno {customerName}, confermiamo che lo strumento dell’ordine di lavoro {serviceOrderNumber} è stato consegnato. Questa è la Sua ricevuta di consegna."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! Informamos que a ordem de serviço {serviceOrderNumber} entrou no processo de retorno em garantia em {labName}."
+msgstr "Buongiorno {customerName}, l’ordine di lavoro {serviceOrderNumber} è entrato nel processo di rientro in garanzia presso {labName}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! Informamos que a ordem de serviço {serviceOrderNumber} foi cancelada por {labName}."
+msgstr "Buongiorno {customerName}, l’ordine di lavoro {serviceOrderNumber} è stato annullato da {labName}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! Informamos que o orçamento da ordem de serviço {serviceOrderNumber} não foi aprovado."
+msgstr "Buongiorno {customerName}, il preventivo dell’ordine di lavoro {serviceOrderNumber} non è stato approvato."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! O orçamento da ordem de serviço {serviceOrderNumber} foi aprovado. {labName} dará início ao serviço em breve."
+msgstr "Buongiorno {customerName}, il preventivo dell’ordine di lavoro {serviceOrderNumber} è stato approvato. {labName} avvierà il servizio a breve."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! O serviço da ordem de serviço {serviceOrderNumber} está passando pela etapa de revisão final em {labName}."
+msgstr "Buongiorno {customerName}, il servizio dell’ordine di lavoro {serviceOrderNumber} è nella fase di revisione finale presso {labName}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! O serviço da sua ordem de serviço {serviceOrderNumber} foi concluído e o instrumento está pronto para retirada em {labName}."
+msgstr "Buongiorno {customerName}, il servizio del Suo ordine di lavoro {serviceOrderNumber} è concluso e lo strumento è pronto per il ritiro presso {labName}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! Seu instrumento na ordem de serviço {serviceOrderNumber} está aguardando avaliação técnica pela equipe especializada de {labName}."
+msgstr "Buongiorno {customerName}, il Suo strumento dell’ordine di lavoro {serviceOrderNumber} è in attesa della valutazione tecnica del team specializzato di {labName}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {name},"
+msgstr "Buongiorno {name},"
+
+#: packages/email/src/messages.generated.ts
+msgid "Opcionais"
+msgstr "Voci facoltative"
+
+#: packages/email/src/messages.generated.ts
+msgid "Orçamento {serviceOrderNumber} — {asset} — {total}"
+msgstr "Preventivo {serviceOrderNumber} — {asset} — {total}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Orçamento {serviceOrderNumber} — {total}"
+msgstr "Preventivo {serviceOrderNumber} — {total}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Orçamento {serviceOrderNumber} aguardando sua aprovação"
+msgstr "Preventivo {serviceOrderNumber} in attesa della Sua approvazione"
+
+#: packages/email/src/messages.generated.ts
+msgid "Orçamento {serviceOrderNumber} aprovado"
+msgstr "Preventivo {serviceOrderNumber} approvato"
+
+#: packages/email/src/messages.generated.ts
+msgid "Orçamento {serviceOrderNumber} aprovado — Total: {total}"
+msgstr "Preventivo {serviceOrderNumber} approvato — Totale: {total}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Orçamento {serviceOrderNumber} não aprovado"
+msgstr "Preventivo {serviceOrderNumber} non approvato"
+
+#: packages/email/src/messages.generated.ts
+msgid "Orçamento {serviceOrderNumber} não aprovado — {labName}"
+msgstr "Preventivo {serviceOrderNumber} non approvato — {labName}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Orçamento #{serviceOrderNumber}"
+msgstr "Preventivo n. {serviceOrderNumber}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Orçamento aprovado"
+msgstr "Preventivo approvato"
+
+#: packages/email/src/messages.generated.ts
+msgid "Orçamento aprovado pelo cliente"
+msgstr "Preventivo approvato dal cliente"
+
+#: packages/email/src/messages.generated.ts
+msgid "Orçamento disponível para aprovação"
+msgstr "Preventivo pronto per l’approvazione"
+
+#: packages/email/src/messages.generated.ts
+msgid "Orçamento não aprovado"
+msgstr "Preventivo non approvato"
+
+#: packages/email/src/messages.generated.ts
+msgid "Orçamento recusado pelo cliente"
+msgstr "Preventivo rifiutato dal cliente"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ordem de Serviço {serviceOrderNumber} recebida"
+msgstr "Ordine di lavoro {serviceOrderNumber} ricevuto"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ordem de serviço cancelada"
+msgstr "Ordine di lavoro annullato"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ordem de serviço em retorno de garantia"
+msgstr "Ordine di lavoro in rientro in garanzia"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ordem de serviço encerrada"
+msgstr "Ordine di lavoro chiuso"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ordem de serviço recebida"
+msgstr "Ordine di lavoro ricevuto"
+
+#: packages/email/src/messages.generated.ts
+msgid "Organização"
+msgstr "Organizzazione"
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — {status}."
+msgstr "OdL {serviceOrderNumber} — {status}."
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — aguardando avaliação técnica"
+msgstr "OdL {serviceOrderNumber} — in attesa di valutazione tecnica"
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — aguardando avaliação técnica."
+msgstr "OdL {serviceOrderNumber} — in attesa di valutazione tecnica."
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — atualização do serviço"
+msgstr "OdL {serviceOrderNumber} — aggiornamento sul servizio"
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — em avaliação técnica"
+msgstr "OdL {serviceOrderNumber} — in valutazione tecnica"
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — em avaliação técnica."
+msgstr "OdL {serviceOrderNumber} — in valutazione tecnica."
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — em revisão final"
+msgstr "OdL {serviceOrderNumber} — in revisione finale"
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — em revisão final."
+msgstr "OdL {serviceOrderNumber} — in revisione finale."
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — instrumento entregue"
+msgstr "OdL {serviceOrderNumber} — strumento consegnato"
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — instrumento entregue."
+msgstr "OdL {serviceOrderNumber} — strumento consegnato."
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — ordem de serviço cancelada."
+msgstr "OdL {serviceOrderNumber} — ordine di lavoro annullato."
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — ordem de serviço encerrada."
+msgstr "OdL {serviceOrderNumber} — ordine di lavoro chiuso."
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — OS cancelada"
+msgstr "OdL {serviceOrderNumber} — OdL annullato"
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — OS encerrada"
+msgstr "OdL {serviceOrderNumber} — OdL chiuso"
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — pronto para retirada"
+msgstr "OdL {serviceOrderNumber} — pronto per il ritiro"
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — pronto para retirada."
+msgstr "OdL {serviceOrderNumber} — pronto per il ritiro."
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — retorno em garantia"
+msgstr "OdL {serviceOrderNumber} — rientro in garanzia"
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — retorno em garantia."
+msgstr "OdL {serviceOrderNumber} — rientro in garanzia."
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — serviço iniciado"
+msgstr "OdL {serviceOrderNumber} — servizio avviato"
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — serviço iniciado pelo laboratório."
+msgstr "OdL {serviceOrderNumber} — servizio avviato dal laboratorio."
+
+#: packages/email/src/messages.generated.ts
+msgid "OS cancelada"
+msgstr "OdL annullato"
+
+#: packages/email/src/messages.generated.ts
+msgid "OS encerrada"
+msgstr "OdL chiuso"
+
+#: packages/email/src/messages.generated.ts
+msgid "Pacote de auditoria"
+msgstr "Pacchetto per audit"
+
+#: packages/email/src/messages.generated.ts
+msgid "Pacote de auditoria disponível"
+msgstr "Pacchetto di audit disponibile"
+
+#: packages/email/src/messages.generated.ts
+msgid "Pacote de auditoria pronto para download"
+msgstr "Pacchetto per audit pronto da scaricare"
+
+#: packages/email/src/messages.generated.ts
+msgid "Padrão de referência"
+msgstr "Campione di riferimento"
+
+#: packages/email/src/messages.generated.ts
+msgid "Padrão de referência vencendo"
+msgstr "Campione di riferimento in scadenza"
+
+#: packages/email/src/messages.generated.ts
+msgid "Padrão de referência vencido"
+msgstr "Campione di riferimento scaduto"
+
+#: packages/email/src/messages.generated.ts
+msgid "Participação em ensaio de proficiência vencendo"
+msgstr "Partecipazione a prova valutativa in scadenza"
+
+#: packages/email/src/messages.generated.ts
+msgid "Participação em ensaio de proficiência vencida"
+msgstr "Partecipazione a prova valutativa scaduta"
+
+#: packages/email/src/messages.generated.ts
+msgid "Peças"
+msgstr "Ricambi"
+
+#: packages/email/src/messages.generated.ts
+msgid "Perfil"
+msgstr "Profilo"
+
+#: packages/email/src/messages.generated.ts
+msgid "Período"
+msgstr "Periodo"
+
+#: packages/email/src/messages.generated.ts
+msgid "Por favor, entre em contato com {labName} para combinar a retirada do instrumento. Obrigado pela confiança!"
+msgstr "La preghiamo di contattare {labName} per concordare il ritiro dello strumento. Grazie per la fiducia!"
+
+#: packages/email/src/messages.generated.ts
+msgid "Prazo"
+msgstr "Scadenza"
+
+#: packages/email/src/messages.generated.ts
+msgid "Prefere digitar um código? Acesse a página abaixo e informe o código de aprovação:"
+msgstr "Preferisce digitare un codice? Apra la pagina qui sotto e inserisca il codice di approvazione:"
+
+#: packages/email/src/messages.generated.ts
+msgid "Profissional"
+msgstr "Persona"
+
+#: packages/email/src/messages.generated.ts
+msgid "Pronto para retirada"
+msgstr "Pronto per il ritiro"
+
+#: packages/email/src/messages.generated.ts
+msgid "Qualidade"
+msgstr "Qualità"
+
+#: packages/email/src/messages.generated.ts
+msgid "Reagendada"
+msgstr "Spostato"
+
+#: packages/email/src/messages.generated.ts
+msgid "Reagendamento não foi possível"
+msgstr "Non è stato possibile riprogrammare"
+
+#: packages/email/src/messages.generated.ts
+msgid "Recomendamos avaliar se a validade de resultados de medição anteriores foi afetada e tomar as ações apropriadas. Registre a avaliação de impacto no Portal do Cliente."
+msgstr "Consigliamo di valutare se la validità dei risultati di misura precedenti sia stata compromessa e di adottare le azioni appropriate. Registri la valutazione d’impatto nel Portale clienti."
+
+#: packages/email/src/messages.generated.ts
+msgid "Recusada"
+msgstr "Rifiutata"
+
+#: packages/email/src/messages.generated.ts
+msgid "Registrada"
+msgstr "Registrata"
+
+#: packages/email/src/messages.generated.ts
+msgid "registros verificados anteriormente foram removidos do fim da trilha"
+msgstr "record verificati in precedenza sono stati rimossi dalla fine della traccia"
+
+#: packages/email/src/messages.generated.ts
+msgid "Regulamento: {reference}."
+msgstr "Regolamento: {reference}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Rejeitada"
+msgstr "Respinta"
+
+#: packages/email/src/messages.generated.ts
+msgid "Resumo de calibrações"
+msgstr "Riepilogo tarature"
+
+#: packages/email/src/messages.generated.ts
+msgid "Resumo de calibrações: {count, plural, =0 {nenhum instrumento requer atenção} one {# instrumento requer atenção} other {# instrumentos requerem atenção}}"
+msgstr "Riepilogo tarature: {count, plural, =0 {nessuno strumento richiede attenzione} one {# strumento richiede attenzione} other {# strumenti richiedono attenzione}}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Resumo de calibrações: {dueSoon} a vencer"
+msgstr "Riepilogo tarature: {dueSoon} in scadenza"
+
+#: packages/email/src/messages.generated.ts
+msgid "Resumo de calibrações: {overdue, plural, =0 {0 vencidas} one {# vencida} other {# vencidas}}"
+msgstr "Riepilogo tarature: {overdue, plural, =0 {0 scadute} one {# scaduta} other {# scadute}}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Resumo de calibrações: {overdue, plural, =0 {0 vencidas} one {# vencida} other {# vencidas}} · {dueSoon} a vencer"
+msgstr "Riepilogo tarature: {overdue, plural, =0 {0 scadute} one {# scaduta} other {# scadute}} · {dueSoon} in scadenza"
+
+#: packages/email/src/messages.generated.ts
+msgid "Retificado"
+msgstr "Rettificato"
+
+#: packages/email/src/messages.generated.ts
+msgid "Retorno em garantia"
+msgstr "Rientro in garanzia"
+
+#: packages/email/src/messages.generated.ts
+msgid "Revisar competência"
+msgstr "Rivedi la competenza"
+
+#: packages/email/src/messages.generated.ts
+msgid "Se o botão não funcionar, copie e cole o link abaixo no navegador:"
+msgstr "Se il pulsante non funziona, copi e incolli nel browser il link qui sotto:"
+
+#: packages/email/src/messages.generated.ts
+msgid "Se você tiver dúvidas sobre o cancelamento, entre em contato com {labName}. Agradecemos a sua compreensão."
+msgstr "Se ha domande sull’annullamento, contatti {labName}. Grazie per la comprensione."
+
+#: packages/email/src/messages.generated.ts
+msgid "Serviço em andamento"
+msgstr "Servizio in corso"
+
+#: packages/email/src/messages.generated.ts
+msgid "Serviço em revisão final"
+msgstr "Servizio in revisione finale"
+
+#: packages/email/src/messages.generated.ts
+msgid "Serviço iniciado"
+msgstr "Servizio avviato"
+
+#: packages/email/src/messages.generated.ts
+msgid "Serviços"
+msgstr "Servizi"
+
+#: packages/email/src/messages.generated.ts
+msgid "Seu código de acesso ao CalibraFácil"
+msgstr "Il Suo codice di accesso a CalibraFácil"
+
+#: packages/email/src/messages.generated.ts
+msgid "Seu instrumento está pronto para retirada"
+msgstr "Il Suo strumento è pronto per il ritiro"
+
+#: packages/email/src/messages.generated.ts
+msgid "Site: {url}"
+msgstr "Sito web: {url}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Solicitação"
+msgstr "Richiesta"
+
+#: packages/email/src/messages.generated.ts
+msgid "Solicitação aprovada"
+msgstr "Richiesta approvata"
+
+#: packages/email/src/messages.generated.ts
+msgid "Solicitação convertida em calibrações"
+msgstr "Richiesta convertita in tarature"
+
+#: packages/email/src/messages.generated.ts
+msgid "Solicitação de calibração aprovada"
+msgstr "Richiesta di taratura approvata"
+
+#: packages/email/src/messages.generated.ts
+msgid "Solicitação de calibração recusada"
+msgstr "Richiesta di taratura rifiutata"
+
+#: packages/email/src/messages.generated.ts
+msgid "Solicitação em análise"
+msgstr "Richiesta in analisi"
+
+#: packages/email/src/messages.generated.ts
+msgid "Solicitação recusada"
+msgstr "Richiesta rifiutata"
+
+#: packages/email/src/messages.generated.ts
+msgid "Status"
+msgstr "Stato"
+
+#: packages/email/src/messages.generated.ts
+msgid "Sua calibração foi aprovada"
+msgstr "La Sua taratura è stata approvata"
+
+#: packages/email/src/messages.generated.ts
+msgid "Sua calibração foi rejeitada"
+msgstr "La Sua taratura è stata respinta"
+
+#: packages/email/src/messages.generated.ts
+msgid "Sua qualificação foi aprovada"
+msgstr "La Sua qualifica è stata approvata"
+
+#: packages/email/src/messages.generated.ts
+msgid "Sua solicitação de calibração está em análise"
+msgstr "La Sua richiesta di taratura è in esame"
+
+#: packages/email/src/messages.generated.ts
+msgid "Sua solicitação de calibração foi aprovada"
+msgstr "La Sua richiesta di taratura è stata approvata"
+
+#: packages/email/src/messages.generated.ts
+msgid "Sua solicitação de calibração foi recusada"
+msgstr "La Sua richiesta di taratura è stata rifiutata"
+
+#: packages/email/src/messages.generated.ts
+msgid "Sua solicitação foi convertida em calibrações"
+msgstr "La Sua richiesta è stata convertita in tarature"
+
+#: packages/email/src/messages.generated.ts
+msgid "Sua visita de calibração no local foi cancelada"
+msgstr "Il Suo intervento di taratura in sede è stato annullato"
+
+#: packages/email/src/messages.generated.ts
+msgid "Sua visita de calibração no local foi confirmada pelo laboratório"
+msgstr "Il laboratorio ha confermato il Suo intervento di taratura in sede"
+
+#: packages/email/src/messages.generated.ts
+msgid "Subtotal: {amount}"
+msgstr "Subtotale: {amount}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Técnico responsável"
+msgstr "Tecnico responsabile"
+
+#: packages/email/src/messages.generated.ts
+msgid "Telefone: {phone}"
+msgstr "Telefono: {phone}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Tipo"
+msgstr "Tipo"
+
+#: packages/email/src/messages.generated.ts
+msgid "Total aprovado"
+msgstr "Totale approvato"
+
+#: packages/email/src/messages.generated.ts
+msgid "Total sem opcionais: {total}"
+msgstr "Totale senza voci facoltative: {total}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Total: {total}"
+msgstr "Totale: {total}"
+
+#: packages/email/src/messages.generated.ts
+msgid "trabalho"
+msgstr "lavoro"
+
+#: packages/email/src/messages.generated.ts
+msgid "Trabalho"
+msgstr "Lavoro"
+
+#: packages/email/src/messages.generated.ts
+msgid "Trilha de auditoria com inconsistência"
+msgstr "Incoerenza nell’audit trail"
+
+#: packages/email/src/messages.generated.ts
+msgid "Um certificado de calibração foi retificado. A versão anterior foi substituída pela nova emissão abaixo."
+msgstr "Un certificato di taratura è stato rettificato. La versione precedente è stata sostituita dalla nuova emissione qui sotto."
+
+#: packages/email/src/messages.generated.ts
+msgid "Um instrumento está próximo da data de recalibração"
+msgstr "Uno strumento è vicino alla data di ritaratura"
+
+#: packages/email/src/messages.generated.ts
+msgid "Um instrumento sob sua responsabilidade está próximo da data de recalibração."
+msgstr "Uno strumento di cui è responsabile è vicino alla data di ritaratura."
+
+#: packages/email/src/messages.generated.ts
+msgid "Um padrão de referência do seu laboratório está próximo da data de vencimento."
+msgstr "Un campione di riferimento del Suo laboratorio è vicino alla data di scadenza."
+
+#: packages/email/src/messages.generated.ts
+msgid "Um padrão de referência do seu laboratório passou da data de vencimento."
+msgstr "Un campione di riferimento del Suo laboratorio ha superato la data di scadenza."
+
+#: packages/email/src/messages.generated.ts
+msgid "Um padrão de referência está próximo do vencimento"
+msgstr "Un campione di riferimento è vicino alla scadenza"
+
+#: packages/email/src/messages.generated.ts
+msgid "Um padrão de referência venceu"
+msgstr "Un campione di riferimento è scaduto"
+
+#: packages/email/src/messages.generated.ts
+msgid "um registro foi alterado depois de gravado"
+msgstr "un record è stato modificato dopo essere stato scritto"
+
+#: packages/email/src/messages.generated.ts
+msgid "um registro verificado anteriormente foi alterado ou substituído"
+msgstr "un record verificato in precedenza è stato modificato o sostituito"
+
+#: packages/email/src/messages.generated.ts
+msgid "um técnico"
+msgstr "un tecnico"
+
+#: packages/email/src/messages.generated.ts
+msgid "Um usuário"
+msgstr "Qualcuno"
+
+#: packages/email/src/messages.generated.ts
+msgid "Uma calibração está atrasada"
+msgstr "Una taratura è in ritardo"
+
+#: packages/email/src/messages.generated.ts
+msgid "Uma calibração foi submetida para revisão"
+msgstr "Una taratura è stata inviata in revisione"
+
+#: packages/email/src/messages.generated.ts
+msgid "Uma competência está próxima do vencimento"
+msgstr "Una competenza è vicina alla scadenza"
+
+#: packages/email/src/messages.generated.ts
+msgid "Uma competência expirou"
+msgstr "Una competenza è scaduta"
+
+#: packages/email/src/messages.generated.ts
+msgid "Uma não conformidade foi escalada para CAPA"
+msgstr "Una non conformità è stata portata a CAPA"
+
+#: packages/email/src/messages.generated.ts
+msgid "Uma não conformidade foi registrada"
+msgstr "È stata registrata una non conformità"
+
+#: packages/email/src/messages.generated.ts
+msgid "Uma nova calibração foi atribuída a você"
+msgstr "Le è stata assegnata una nuova taratura"
+
+#: packages/email/src/messages.generated.ts
+msgid "Uma nova não conformidade foi registrada por {actorName}."
+msgstr "{actorName} ha registrato una nuova non conformità."
+
+#: packages/email/src/messages.generated.ts
+msgid "Uma nova não conformidade foi registrada."
+msgstr "È stata registrata una nuova non conformità."
+
+#: packages/email/src/messages.generated.ts
+msgid "Uma qualificação foi solicitada"
+msgstr "È stata richiesta una qualifica"
+
+#: packages/email/src/messages.generated.ts
+msgid "Uma solicitação de calibração foi enviada"
+msgstr "È stata inviata una richiesta di taratura"
+
+#: packages/email/src/messages.generated.ts
+msgid "Uma visita de calibração no local foi agendada para o cliente {customerName}."
+msgstr "È stato pianificato un intervento di taratura in sede presso il cliente {customerName}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Uma visita de calibração no local foi agendada para você"
+msgstr "Le è stato pianificato un intervento di taratura in sede"
+
+#: packages/email/src/messages.generated.ts
+msgid "Urgente"
+msgstr "Urgente"
+
+#: packages/email/src/messages.generated.ts
+msgid "Use a versão retificada como referência a partir de agora."
+msgstr "D’ora in poi usi come riferimento la versione rettificata."
+
+#: packages/email/src/messages.generated.ts
+msgid "Use o código abaixo para entrar no CalibraFácil."
+msgstr "Usi il codice qui sotto per accedere a CalibraFácil."
+
+#: packages/email/src/messages.generated.ts
+msgid "Use o link abaixo para entrar no CalibraFácil."
+msgstr "Usi il link qui sotto per accedere a CalibraFácil."
+
+#: packages/email/src/messages.generated.ts
+msgid "Use o link abaixo para entrar no portal do cliente."
+msgstr "Usi il link qui sotto per accedere al portale clienti."
+
+#: packages/email/src/messages.generated.ts
+msgid "Use o link abaixo para reivindicar seu acesso a {organizationName} no CalibraFácil."
+msgstr "Usi il link qui sotto per attivare il Suo accesso a {organizationName} su CalibraFácil."
+
+#: packages/email/src/messages.generated.ts
+msgid "Vence hoje ({date})"
+msgstr "Scade oggi ({date})"
+
+#: packages/email/src/messages.generated.ts
+msgid "Vencido"
+msgstr "Scaduto"
+
+#: packages/email/src/messages.generated.ts
+msgid "Vencido há"
+msgstr "Scaduto da"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ver CAPA"
+msgstr "Vedi la CAPA"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ver certificado"
+msgstr "Vedi certificato"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ver competência"
+msgstr "Vedi la competenza"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ver detalhes"
+msgstr "Vedi dettagli"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ver detalhes da visita"
+msgstr "Vedi i dettagli dell’intervento"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ver instrumento"
+msgstr "Vedi lo strumento"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ver NC"
+msgstr "Vedi la NC"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ver nova data"
+msgstr "Vedi la nuova data"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ver padrão"
+msgstr "Vedi il campione"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ver solicitação"
+msgstr "Vedi la richiesta"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ver visita no portal"
+msgstr "Vedi l’intervento nel portale"
+
+#: packages/email/src/messages.generated.ts
+msgid "Verificação metrológica legal próxima"
+msgstr "Verificazione periodica in arrivo"
+
+#: packages/email/src/messages.generated.ts
+msgid "via CalibraFácil"
+msgstr "tramite CalibraFácil"
+
+#: packages/email/src/messages.generated.ts
+msgid "Visita no local agendada"
+msgstr "Intervento in sede programmato"
+
+#: packages/email/src/messages.generated.ts
+msgid "Visita no local cancelada"
+msgstr "Intervento in sede annullato"
+
+#: packages/email/src/messages.generated.ts
+msgid "Visita no local confirmada"
+msgstr "Intervento in sede confermato"
+
+#: packages/email/src/messages.generated.ts
+msgid "Visita no local reagendada"
+msgstr "Intervento in sede riprogrammato"
+
+#: packages/email/src/messages.generated.ts
+msgid "Você assumiu a visita ao cliente {customer} ({date})."
+msgstr "Ha preso in carico l’intervento presso il cliente {customer} ({date})."
+
+#: packages/email/src/messages.generated.ts
+msgid "Você atribuiu a calibração {jobCode} a si mesmo."
+msgstr "Si è assegnato la taratura {jobCode}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Você escolhe, ao aprovar, quais destes entram no serviço. Eles ficam fora do total acima."
+msgstr "Al momento dell’approvazione sceglie quali di queste voci includere nel servizio. Non fanno parte del totale qui sopra."
+
+#: packages/email/src/messages.generated.ts
+msgid "Você foi convidado para {organizationName}"
+msgstr "È stato invitato a {organizationName}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Você recebe este resumo porque ativou o aviso diário no portal. Para deixar de recebê-lo, ajuste suas preferências em Configurações > Notificações."
+msgstr "Riceve questo riepilogo perché ha attivato l’avviso giornaliero nel portale. Per non riceverlo più, modifichi le preferenze in Impostazioni > Notifiche."
+
+#: packages/email/src/messages.generated.ts
+msgid "Você recebe este resumo porque ativou o aviso semanal no portal. Para deixar de recebê-lo, ajuste suas preferências em Configurações > Notificações."
+msgstr "Riceve questo riepilogo perché ha attivato l’avviso settimanale nel portale. Per non riceverlo più, modifichi le preferenze in Impostazioni > Notifiche."
+
+#: packages/email/src/messages.generated.ts
+msgid "Você recebeu um convite para acessar <0>{organizationName}</0> no Portal CalibraFácil."
+msgstr "Ha ricevuto un invito ad accedere a <0>{organizationName}</0> nel Portale CalibraFácil."

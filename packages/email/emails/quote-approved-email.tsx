@@ -11,9 +11,10 @@ import {
   DetailRow,
 } from "./components/email-layout";
 import { Section, Text } from "@react-email/components";
-import { formatMoney } from "@calibra-facil/shared/format";
+import { emailText, type EmailLocale } from "../src/i18n";
 
 export interface QuoteApprovedEmailProps {
+  locale: EmailLocale;
   brand?: EmailBrand;
   serviceOrderNumber: string;
   customerName: string;
@@ -23,7 +24,17 @@ export interface QuoteApprovedEmailProps {
   currency?: string;
 }
 
+export function quoteApprovedEmailSubject(
+  locale: EmailLocale,
+  serviceOrderNumber: string,
+): string {
+  return emailText(locale).t("Orçamento {serviceOrderNumber} aprovado", {
+    serviceOrderNumber,
+  });
+}
+
 export function QuoteApprovedEmail({
+  locale,
   brand,
   serviceOrderNumber,
   customerName,
@@ -32,47 +43,55 @@ export function QuoteApprovedEmail({
   optionalsOffered = 0,
   currency,
 }: QuoteApprovedEmailProps) {
+  const { t, money } = emailText(locale);
   const labName = emailBrandName(brand);
-  const totalBrl = formatMoney(totalApprovedCents, currency);
-  const previewText = `Orçamento ${serviceOrderNumber} aprovado — Total: ${totalBrl}`;
+  const total = money(totalApprovedCents, currency);
 
   return (
-    <ServiceOrderEmailLayout previewText={previewText} brand={brand}>
+    <ServiceOrderEmailLayout
+      locale={locale}
+      previewText={t(
+        "Orçamento {serviceOrderNumber} aprovado — Total: {total}",
+        { serviceOrderNumber, total },
+      )}
+      brand={brand}
+    >
       <EmailCard brand={brand}>
-        <Title>Orçamento aprovado</Title>
+        <Title>{t("Orçamento aprovado")}</Title>
         <Paragraph>
-          Olá, {customerName}! O orçamento da ordem de serviço{" "}
-          {serviceOrderNumber} foi aprovado. {labName} dará início ao serviço em
-          breve.
+          {t(
+            "Olá, {customerName}! O orçamento da ordem de serviço {serviceOrderNumber} foi aprovado. {labName} dará início ao serviço em breve.",
+            { customerName, serviceOrderNumber, labName },
+          )}
         </Paragraph>
 
         <DetailBox>
-          <DetailRow label="Número da OS" value={serviceOrderNumber} />
-          <DetailRow label="Total aprovado" value={totalBrl} />
+          <DetailRow label={t("Número da OS")} value={serviceOrderNumber} />
+          <DetailRow label={t("Total aprovado")} value={total} />
         </DetailBox>
 
         <Section className="mb-6 rounded-[10px] bg-bg px-5 py-5 text-left shadow-sm">
           <Text className="m-0 mb-1 font-sans text-[11px] font-bold uppercase leading-[1.5] tracking-[0.08em] text-fg-3">
-            Total aprovado
+            {t("Total aprovado")}
           </Text>
           <Text className="m-0 font-mono text-[24px] font-bold leading-[1.2] tracking-[0.02em] text-brand tabular-nums">
-            {totalBrl}
+            {total}
           </Text>
         </Section>
 
         {optionalsOffered > 0 ? (
           <Section className="mb-6 rounded-[10px] bg-bg px-5 py-5 text-left shadow-sm">
             <Text className="m-0 mb-2 font-sans text-[11px] font-bold uppercase leading-[1.5] tracking-[0.08em] text-fg-3">
-              Opcionais
+              {t("Opcionais")}
             </Text>
             {acceptedOptionals.length === 0 ? (
               <Text className="m-0 font-sans text-[14px] font-[420] leading-[1.4] text-fg">
-                Aprovado sem opcionais.
+                {t("Aprovado sem opcionais.")}
               </Text>
             ) : (
               <>
                 <Text className="m-0 mb-2 font-sans text-[14px] font-[420] leading-[1.4] text-fg">
-                  Aprovado, com os opcionais aceitos:
+                  {t("Aprovado, com os opcionais aceitos:")}
                 </Text>
                 {acceptedOptionals.map((optional, index) => (
                   <Text
@@ -80,7 +99,7 @@ export function QuoteApprovedEmail({
                     className="m-0 font-sans text-[13px] font-[420] leading-[1.4] text-fg-3"
                   >
                     {optional.description} —{" "}
-                    {formatMoney(optional.totalPriceCents, currency)}
+                    {money(optional.totalPriceCents, currency)}
                   </Text>
                 ))}
               </>
@@ -89,8 +108,9 @@ export function QuoteApprovedEmail({
         ) : null}
 
         <Paragraph>
-          Entraremos em contato quando o serviço for concluído. Obrigado pela
-          confiança!
+          {t(
+            "Entraremos em contato quando o serviço for concluído. Obrigado pela confiança!",
+          )}
         </Paragraph>
       </EmailCard>
     </ServiceOrderEmailLayout>
@@ -98,6 +118,7 @@ export function QuoteApprovedEmail({
 }
 
 QuoteApprovedEmail.PreviewProps = {
+  locale: "pt-BR",
   serviceOrderNumber: "OS-2026-042",
   customerName: "Maria Silva",
   totalApprovedCents: 54000,

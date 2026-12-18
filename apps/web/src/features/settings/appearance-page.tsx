@@ -3,7 +3,7 @@ import { useTheme } from 'next-themes'
 import { MonitorIcon, MoonIcon, SunIcon } from 'lucide-react'
 import { t } from '@lingui/core/macro'
 
-import { changeLocale } from '@calibra-facil/i18n/activate'
+import { chooseLocale } from '@/lib/locale-preference'
 import { LOCALES, LOCALE_NAMES, isLocale } from '@calibra-facil/i18n/locales'
 import {
   Select,
@@ -88,12 +88,13 @@ export function AppearanceSettingsPage() {
           <SettingRow
             id="idioma"
             label={t`Idioma`}
-            help={t`A página recarrega no idioma escolhido. Certificados e emails aos clientes continuam em português.`}
+            help={t`A página recarrega no idioma escolhido, e os e-mails que você recebe passam a chegar nele. Certificados e e-mails aos clientes seguem o idioma de cada cliente.`}
             control={({ labelId }) => (
               <Select
                 value={locale}
                 onValueChange={(value) => {
-                  if (isLocale(value) && value !== locale) changeLocale(value)
+                  if (isLocale(value) && value !== locale)
+                    void chooseLocale(value)
                 }}
               >
                 <SelectTrigger

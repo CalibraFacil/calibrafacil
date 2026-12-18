@@ -30,7 +30,21 @@ import {
 } from "@calibra-facil/email-sender";
 import { resolveLabEmailSender } from "@calibra-facil/lab-email-domain";
 import type {} from "@simplewebauthn/server";
-import type { EmailBrand } from "@calibra-facil/email";
+import {
+  acceptLanguageLocale,
+  customerEmailLocale,
+  firstEmailLocale,
+  storedEmailLocale,
+  type EmailBrand,
+} from "@calibra-facil/email";
+import {
+  labUserEmailLocale,
+  laboratoryEmailLocale,
+  laboratoryLanguage,
+  portalUserEmailLocale,
+  rememberUserLocale,
+  requestEmailLocale,
+} from "./email-locale";
 import {
   createLabEmailBrand,
   deliverLabAccountSetupEmail,
@@ -640,9 +654,20 @@ async function sendPortalMagicLink(
     callbackPath,
   });
 
-  const subject = pendingInvitation
-    ? sanitizeMailHeader(`Convite para ${pendingInvitation.targetName}`)
-    : "Acesse o Portal CalibraFácil";
+  const locale = pendingInvitation
+    ? firstEmailLocale(
+        await portalUserEmailLocale(normalizedEmail),
+        customerEmailLocale({
+          customerCertificateLanguage:
+            pendingInvitation.customerCertificateLanguage,
+          ...(await laboratoryLanguage(pendingInvitation.labOrganizationId)),
+        }),
+      )
+    : firstEmailLocale(
+        requestEmailLocale(ctx),
+        await portalUserEmailLocale(normalizedEmail),
+        accessLabs[0] ? await laboratoryEmailLocale(accessLabs[0]) : undefined,
+      );
 
   const labBrand = pendingInvitation
     ? await findLabBrand(pendingInvitation.labOrganizationId)
@@ -661,7 +686,7 @@ async function sendPortalMagicLink(
   if (pendingInvitation) {
     await deliverPortalInvitationEmail({
       to: normalizedEmail,
-      subject,
+      locale,
       invitation: {
         organizationName: pendingInvitation.targetName,
       },
@@ -673,7 +698,7 @@ async function sendPortalMagicLink(
 
   await deliverPortalMagicLinkEmail({
     to: normalizedEmail,
-    subject,
+    locale,
     magicLinkUrl,
   });
 }
@@ -755,15 +780,22 @@ async function sendLabMagicLink(
 
   await deliverLabMagicLinkEmail({
     to: normalizedEmail,
+    locale: firstEmailLocale(
+      requestEmailLocale(ctx),
+      await labUserEmailLocale(normalizedEmail),
+    ),
     accessUrl: buildLabMagicLinkAccessUrl(data),
   });
 }
 
-async function sendLabVerificationOtp(data: {
-  email: string;
-  otp: string;
-  type: "sign-in" | "email-verification" | "forget-password" | "change-email";
-}) {
+async function sendLabVerificationOtp(
+  data: {
+    email: string;
+    otp: string;
+    type: "sign-in" | "email-verification" | "forget-password" | "change-email";
+  },
+  ctx?: unknown,
+) {
   const normalizedEmail = normalizeLabAccessEmail(data.email);
 
   if (
@@ -787,14 +819,23 @@ async function sendLabVerificationOtp(data: {
     return;
   }
 
-  await deliverLabOtpEmail({ to: normalizedEmail, otp: data.otp });
+  await deliverLabOtpEmail({
+    to: normalizedEmail,
+    locale: firstEmailLocale(
+      requestEmailLocale(ctx),
+      await labUserEmailLocale(normalizedEmail),
+    ),
+    otp: data.otp,
+  });
 }
 
 export async function sendLabAccountSetupEmail(input: {
   email: string;
   recipientName?: string | null;
+  organizationId: string;
   organizationName: string;
   claimUrl: string;
+  acceptLanguage?: string | null;
 }) {
   const normalizedEmail = normalizeLabAccessEmail(input.email);
   if (!isPlatformEmailConfigured()) {
@@ -810,6 +851,11 @@ export async function sendLabAccountSetupEmail(input: {
 
   await deliverLabAccountSetupEmail({
     to: normalizedEmail,
+    locale: firstEmailLocale(
+      acceptLanguageLocale(input.acceptLanguage),
+      await labUserEmailLocale(normalizedEmail),
+      await laboratoryEmailLocale(input.organizationId),
+    ),
     recipientName: input.recipientName ?? normalizedEmail,
     organizationName: input.organizationName,
     claimUrl: input.claimUrl,
@@ -875,6 +921,17 @@ export async function ensureAuthUser(input: {
     return { created: false, user: reloaded };
   }
 }
+
+const userLocaleField = {
+  locale: {
+    type: "string",
+    required: false,
+    input: true,
+    transform: {
+      input: (value: unknown) => storedEmailLocale(value),
+    },
+  },
+} as const;
 
 export type OrganizationProvisioning = {
   phone?: string;
@@ -976,6 +1033,10 @@ function createOrganizationPlugin() {
       }
       await deliverOrganizationInvitationEmail({
         to: data.email,
+        locale: firstEmailLocale(
+          await labUserEmailLocale(normalizeLabAccessEmail(data.email)),
+          await laboratoryEmailLocale(data.organization.id),
+        ),
         organizationName: data.organization.name,
         invitedByUsername: data.inviter.user.name,
         invitedByEmail: data.inviter.user.email,
@@ -1013,6 +1074,7 @@ function createSharedConfig(
       enabled: false,
     },
     user: {
+      additionalFields: userLocaleField,
       deleteUser: {
         enabled: true,
         beforeDelete: async (deletedUser: {
@@ -1443,8 +1505,15 @@ function buildLabAuth(options: LabAuthOptions = {}) {
               },
             };
           },
-          async after(session: CreatedAuthSessionRecord) {
+          async after(session: CreatedAuthSessionRecord, context: unknown) {
             await logAuthSessionCreated("lab", session);
+            await rememberUserLocale("lab", session.userId, context).catch(
+              (error: unknown) => {
+                log.error("[Lab Auth] Failed to record the user's language", {
+                  error,
+                });
+              },
+            );
             await closeLabAccountSetupEnrollmentsForUser(session.userId).catch(
               (error: unknown) => {
                 log.error(
@@ -1516,6 +1585,7 @@ function buildPortalAuth() {
     secret: resolvePortalAuthSecret(),
     user: {
       modelName: "portalUser",
+      additionalFields: userLocaleField,
     },
     session: {
       ...sharedConfig.session,
@@ -1557,8 +1627,16 @@ function buildPortalAuth() {
               ? undefined
               : { data: { activeAccessId } };
           },
-          async after(session: CreatedAuthSessionRecord) {
+          async after(session: CreatedAuthSessionRecord, context: unknown) {
             await logAuthSessionCreated("portal", session);
+            await rememberUserLocale("portal", session.userId, context).catch(
+              (error: unknown) => {
+                log.error(
+                  "[Portal Auth] Failed to record the user's language",
+                  { error },
+                );
+              },
+            );
           },
         },
       },

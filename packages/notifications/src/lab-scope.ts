@@ -85,6 +85,8 @@ export async function listPortalDigestRecipients(
         userId: portalUser.id,
         email: portalUser.email,
         name: portalUser.name,
+        locale: portalUser.locale,
+        customerCertificateLanguage: customer.certificateLanguage,
         frequency: notificationPreference.digestFrequency,
         customerId: customerPortalAccess.customerId,
         labOrganizationId: customerPortalAccess.labOrganizationId,
@@ -98,6 +100,7 @@ export async function listPortalDigestRecipients(
         notificationPreference,
         eq(notificationPreference.userId, customerPortalAccess.portalUserId),
       )
+      .leftJoin(customer, eq(customer.id, customerPortalAccess.customerId))
       .where(and(optedIn, isNotNull(customerPortalAccess.customerId)))
   ).flatMap((row) =>
     row.customerId === null ? [] : [{ ...row, customerId: row.customerId }],
@@ -109,6 +112,7 @@ export async function listPortalDigestRecipients(
         userId: portalUser.id,
         email: portalUser.email,
         name: portalUser.name,
+        locale: portalUser.locale,
         frequency: notificationPreference.digestFrequency,
         groupId: customerPortalAccess.customerGroupId,
         labOrganizationId: customerPortalAccess.labOrganizationId,

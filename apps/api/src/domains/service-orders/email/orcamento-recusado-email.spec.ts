@@ -17,7 +17,8 @@ vi.mock("@calibra-facil/notifications", () => ({
   getLabEmailBrand: mockGetLabEmailBrand,
 }));
 
-vi.mock("@calibra-facil/email", () => ({
+vi.mock("@calibra-facil/email", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@calibra-facil/email")>()),
   QuoteRejectedEmail: mockOrcamentoRecusadoEmail,
 }));
 
@@ -88,7 +89,7 @@ describe("REQ-SOEMAIL-032: orçamento recusado email dispatched on quote rejecti
     await dispatchOrcamentoRecusadoEmail(input);
     const call = mockSendSOEmail.mock.calls[0];
     expect(call).toBeDefined();
-    expect(call[0].subject).toContain("OS-2026-099");
+    expect(call[0].subject("pt-BR")).toContain("OS-2026-099");
   });
 
   it("REQ-SOEMAIL-032: template receives serviceOrderNumber", async () => {

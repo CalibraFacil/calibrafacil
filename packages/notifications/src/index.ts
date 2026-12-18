@@ -20,6 +20,7 @@ export {
 export { suppressEmail, isEmailSuppressed } from "./suppression";
 
 export { sendOotCustomerEmail } from "./oot-customer-email";
+export { customerRecipientLocale } from "./recipient-locale";
 
 export {
   sendServiceOrderCustomerEmail,

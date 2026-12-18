@@ -12,13 +12,22 @@ import {
 } from "@calibra-facil/email-sender";
 import { labEmailSenderResolver } from "@calibra-facil/lab-email-domain";
 import {
+  emailText,
+  labAccessLinkEmailSubject,
   LabAccessLinkEmail,
+  labAccountSetupEmailSubject,
   LabOtpEmail,
+  labOtpEmailSubject,
   OrganizationInvitationEmail,
+  organizationInvitationEmailSubject,
   PortalInvitationEmail,
+  portalInvitationEmailSubject,
   PortalMagicLinkEmail,
+  portalMagicLinkEmailSubject,
   type EmailBrand,
+  type EmailLocale,
 } from "@calibra-facil/email";
+import { isRoleName, roleLabels } from "./access";
 import { readEnv } from "./auth-env";
 import { readOriginsConfig } from "@calibra-facil/config";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
@@ -95,17 +104,16 @@ export function createLabEmailBrand(lab: {
   const accreditation = [accreditationBodyName(lab), lab.accreditationNumber]
     .filter(Boolean)
     .join(" ");
-  const legalLines = [
-    lab.cnpj ? `CNPJ ${lab.cnpj}` : undefined,
-    accreditation ? `Acreditação ${accreditation}` : undefined,
-    formatLabAddress(lab),
-    lab.phone ? `Telefone: ${lab.phone}` : undefined,
-  ].filter((line): line is string => Boolean(line));
 
   return {
     name: lab.name,
     logoSrc: lab.logo ?? getEmailLogoSrc(),
-    footerLegalLines: legalLines,
+    legal: {
+      cnpj: lab.cnpj ?? undefined,
+      accreditation: accreditation || undefined,
+      address: formatLabAddress(lab),
+      phone: lab.phone ?? undefined,
+    },
     supportEmail: lab.email ?? undefined,
     website: lab.website ?? undefined,
     isWhiteLabel: true,
@@ -118,12 +126,12 @@ function platformFromEmail(): string {
 
 export async function deliverPortalInvitationEmail(input: {
   to: string;
-  subject: string;
+  locale: EmailLocale;
   invitation: { organizationName: string };
   labBrand: EmailBrand | undefined;
   magicLinkUrl: string;
 }): Promise<void> {
-  const { to, subject, invitation, labBrand, magicLinkUrl } = input;
+  const { to, locale, invitation, labBrand, magicLinkUrl } = input;
   const fromEmail = platformFromEmail();
   const labName = labBrand?.name ?? null;
 
@@ -138,24 +146,22 @@ export async function deliverPortalInvitationEmail(input: {
             ? formatLabFromHeader(brandVariant.name, sender.fromAddress)
             : formatFromEmail(fromEmail, brandVariant),
         to,
-        subject,
+        subject: sanitizeMailHeader(
+          portalInvitationEmailSubject(
+            locale,
+            invitation.organizationName,
+            labName,
+          ),
+        ),
         replyTo: getReplyToEmail(brandVariant),
         react: PortalInvitationEmail({
-          recipientName: to,
+          locale,
           organizationName: invitation.organizationName,
           labName,
           inviteUrl: magicLinkUrl,
           logoSrc: getEmailLogoSrc(),
           brand: brandVariant,
         }),
-        text: [
-          `Convite para ${invitation.organizationName}`,
-          "",
-          "Use o link abaixo para aceitar o convite e acessar o portal:",
-          magicLinkUrl,
-          "",
-          "Se você não esperava este convite, ignore esta mensagem.",
-        ].join("\n"),
       };
     },
   });
@@ -170,81 +176,61 @@ export async function deliverPortalInvitationEmail(input: {
 
 export async function deliverPortalMagicLinkEmail(input: {
   to: string;
-  subject: string;
+  locale: EmailLocale;
   magicLinkUrl: string;
 }): Promise<void> {
-  const { to, subject, magicLinkUrl } = input;
+  const { to, locale, magicLinkUrl } = input;
   await sendAuthEmail({
     from: formatFromEmail(platformFromEmail(), undefined),
     to,
-    subject,
+    subject: portalMagicLinkEmailSubject(locale),
     react: PortalMagicLinkEmail({
-      recipientName: to,
+      locale,
       magicLinkUrl,
       logoSrc: getEmailLogoSrc(),
     }),
-    text: [
-      "Acesse o Portal CalibraFácil",
-      "",
-      "Use o link abaixo para entrar no portal:",
-      magicLinkUrl,
-      "",
-      "Se você não solicitou acesso, ignore esta mensagem.",
-    ].join("\n"),
   });
 }
 
 export async function deliverLabMagicLinkEmail(input: {
   to: string;
+  locale: EmailLocale;
   accessUrl: string;
 }): Promise<void> {
-  const { to, accessUrl } = input;
+  const { to, locale, accessUrl } = input;
   await sendAuthEmail({
     from: platformFromEmail(),
     to,
-    subject: "Acesse o CalibraFácil",
+    subject: labAccessLinkEmailSubject(locale),
     react: LabAccessLinkEmail({
-      recipientName: to,
+      locale,
       accessUrl,
       logoSrc: getEmailLogoSrc(),
     }),
-    text: [
-      "Acesse o CalibraFácil",
-      "",
-      "Use o link abaixo para entrar no dashboard:",
-      accessUrl,
-      "",
-      "Se você não solicitou acesso, ignore esta mensagem.",
-    ].join("\n"),
   });
 }
 
 export async function deliverLabOtpEmail(input: {
   to: string;
+  locale: EmailLocale;
   otp: string;
 }): Promise<void> {
-  const { to, otp } = input;
+  const { to, locale, otp } = input;
   await sendAuthEmail({
     from: platformFromEmail(),
     to,
-    subject: "Código de acesso ao CalibraFácil",
+    subject: labOtpEmailSubject(locale),
     react: LabOtpEmail({
-      recipientName: to,
+      locale,
       otp,
       logoSrc: getEmailLogoSrc(),
     }),
-    text: [
-      "Código de acesso ao CalibraFácil",
-      "",
-      `Seu código de acesso é: ${otp}`,
-      "",
-      "Este código expira em poucos minutos. Se você não solicitou acesso, ignore esta mensagem.",
-    ].join("\n"),
   });
 }
 
 export async function deliverLabAccountSetupEmail(input: {
   to: string;
+  locale: EmailLocale;
   recipientName: string;
   organizationName: string;
   claimUrl: string;
@@ -252,42 +238,45 @@ export async function deliverLabAccountSetupEmail(input: {
   await sendAuthEmail({
     from: platformFromEmail(),
     to: input.to,
-    subject: `Configure seu acesso a ${sanitizeMailHeader(input.organizationName)}`,
+    subject: sanitizeMailHeader(
+      labAccountSetupEmailSubject(input.locale, input.organizationName),
+    ),
     react: LabAccessLinkEmail({
+      locale: input.locale,
       recipientName: input.recipientName,
       organizationName: input.organizationName,
       accessUrl: input.claimUrl,
       logoSrc: getEmailLogoSrc(),
     }),
-    text: [
-      `Configure seu acesso a ${input.organizationName}`,
-      "",
-      "Use o link abaixo para reivindicar seu acesso ao CalibraFácil:",
-      input.claimUrl,
-      "",
-      "Se você não esperava este convite, ignore esta mensagem.",
-    ].join("\n"),
   });
 }
 
 export async function deliverOrganizationInvitationEmail(input: {
   to: string;
+  locale: EmailLocale;
   organizationName: string;
   invitedByUsername: string;
   invitedByEmail: string;
   inviteLink: string;
   role: string;
 }): Promise<void> {
+  const { vocabulary } = emailText(input.locale);
+  const roleLabel = isRoleName(input.role)
+    ? vocabulary(roleLabels[input.role])
+    : input.role;
   await sendAuthEmail({
     from: platformFromEmail(),
     to: input.to,
-    subject: `Convite para ${input.organizationName}`,
+    subject: sanitizeMailHeader(
+      organizationInvitationEmailSubject(input.locale, input.organizationName),
+    ),
     react: OrganizationInvitationEmail({
+      locale: input.locale,
       invitedByUsername: input.invitedByUsername,
       invitedByEmail: input.invitedByEmail,
       organizationName: input.organizationName,
       inviteLink: input.inviteLink,
-      role: input.role,
+      roleLabel,
       logoSrc: getEmailLogoSrc(),
     }),
   });

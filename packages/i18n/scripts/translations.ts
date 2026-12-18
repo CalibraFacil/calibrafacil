@@ -10,6 +10,7 @@ const CATALOGS = [
   "apps/web/src/locales",
   "apps/portal/src/locales",
   "apps/site/src/locales",
+  "packages/email/src/locales",
 ];
 
 type PoEntry = {

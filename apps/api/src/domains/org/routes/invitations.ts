@@ -112,8 +112,10 @@ mount(
     await sendLabAccountSetupEmail({
       email: invitedEmail,
       recipientName: invitedUser.user.name,
+      organizationId: inv.organizationId,
       organizationName: inv.organizationName,
       claimUrl: buildLabClaimUrl(appUrl, setupToken.token),
+      acceptLanguage: c.req.header("accept-language"),
     });
 
     await recordPlatformEvent({

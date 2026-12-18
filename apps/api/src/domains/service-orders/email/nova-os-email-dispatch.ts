@@ -2,8 +2,10 @@ import {
   sendServiceOrderCustomerEmail,
   getLabEmailBrand,
 } from "@calibra-facil/notifications";
-import { formatInstant } from "@calibra-facil/shared/format";
-import { ServiceOrderCreatedEmail } from "@calibra-facil/email";
+import {
+  ServiceOrderCreatedEmail,
+  serviceOrderCreatedEmailSubject,
+} from "@calibra-facil/email";
 import { reportServerError } from "../../../lib/observability";
 
 export interface NovaOsEmailDispatchInput {
@@ -30,10 +32,6 @@ export async function dispatchNovaOsEmail(
   try {
     const brand = await getLabEmailBrand(input.organizationId);
 
-    const intakeDate = formatInstant(input.openedAt, "date", {
-      timeZone: brand?.timeZone,
-    });
-
     return await sendServiceOrderCustomerEmail({
       serviceOrder: {
         id: input.serviceOrderId,
@@ -49,16 +47,18 @@ export async function dispatchNovaOsEmail(
         email: input.customerEmail,
       },
       brand,
-      subject: `Ordem de Serviço ${input.serviceOrderNumber} recebida`,
+      subject: (locale) =>
+        serviceOrderCreatedEmailSubject(locale, input.serviceOrderNumber),
       renderEmail: (ctx) =>
         ServiceOrderCreatedEmail({
+          locale: ctx.locale,
           brand: ctx.brand,
           serviceOrderNumber: input.serviceOrderNumber,
           customerName: input.customerName,
           assetManufacturer: input.assetManufacturer,
           assetModel: input.assetModel,
           assetSerialNumber: input.assetSerialNumber,
-          intakeDate,
+          intakeDate: input.openedAt,
           claimedDefect: input.claimedDefect,
         }),
     });

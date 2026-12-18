@@ -256,6 +256,14 @@ ALTER TABLE service_order
 ALTER TABLE material DROP CONSTRAINT IF EXISTS material_currency_iso;
 ALTER TABLE material
   ADD CONSTRAINT material_currency_iso CHECK (currency ~ '^[A-Z]{3}$');
+ALTER TABLE "user" DROP CONSTRAINT IF EXISTS user_locale_known;
+ALTER TABLE "user"
+  ADD CONSTRAINT user_locale_known
+  CHECK (locale IS NULL OR locale IN ('pt-BR', 'en', 'fr-CA', 'es', 'de', 'fr-FR', 'it', 'nl', 'pl', 'pt-PT'));
+ALTER TABLE portal_user DROP CONSTRAINT IF EXISTS portal_user_locale_known;
+ALTER TABLE portal_user
+  ADD CONSTRAINT portal_user_locale_known
+  CHECK (locale IS NULL OR locale IN ('pt-BR', 'en', 'fr-CA', 'es', 'de', 'fr-FR', 'it', 'nl', 'pl', 'pt-PT'));
 ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_certificate_language_known;
 ALTER TABLE organization
   ADD CONSTRAINT organization_certificate_language_known
