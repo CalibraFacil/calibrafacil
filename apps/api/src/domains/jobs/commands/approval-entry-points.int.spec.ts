@@ -36,9 +36,10 @@ import { publicApiRouter } from "../../public-api/routes/public-api";
 import { approveJob } from "./approve-job";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 import {
-  certifiableJobData,
   certifiableJobResults,
   certifiableMethodSnapshot,
+  certifiableReviewJob,
+  withConformityMargins,
 } from "../../../../test/integration/certifiable-job";
 
 const mocks = vi.hoisted(() => {
@@ -200,10 +201,7 @@ async function seedReviewJob(
     createdBy: MAKER,
     technicianId: MAKER,
     status: "REVIEW",
-    methodSnapshot: certifiableMethodSnapshot(),
-    data: certifiableJobData(),
-    results: certifiableJobResults(),
-    performedAt: new Date("2026-06-25T12:00:00.000Z"),
+    ...certifiableReviewJob(),
     certificateName: "cert",
     ...overrides,
   });
@@ -1228,32 +1226,9 @@ async function ootRows(jobId: number) {
   return { events, audits: audits.map((entry) => entry.action) };
 }
 
-function withMargins(margins: number[]) {
-  const method = certifiableMethodSnapshot();
-  return {
-    methodSnapshot: {
-      ...method,
-      formulas: [
-        ...method.formulas,
-        {
-          outputKey: "margem_conformidade_antes",
-          expression: "x",
-          unit: "g",
-          scope: { kind: "table_row", tableKey: "pontos" },
-          reporting: { role: "conformity_margin" },
-        },
-      ],
-    },
-    results: {
-      ...certifiableJobResults(),
-      margem_conformidade_antes: margins,
-    },
-  };
-}
-
 function nonConformingJob(fixture: Fixture) {
   return seedReviewJob(fixture, {
-    ...withMargins([0.2, -0.1]),
+    ...withConformityMargins([0.2, -0.1]),
     performedAt: new Date("2026-03-01T10:00:00.000Z"),
   });
 }
@@ -1312,7 +1287,7 @@ describe("post-approval effects are atomic with the approval (roadmap 2 B2, Q39)
 
   it("B2: a conforming approval writes the date advance but no OOT event and no customer alert", async () => {
     const jobId = await seedReviewJob(fixture, {
-      ...withMargins([0.2, 0.1]),
+      ...withConformityMargins([0.2, 0.1]),
     });
 
     await expect(cloud.approve(jobId, CHECKER)).resolves.toEqual({
