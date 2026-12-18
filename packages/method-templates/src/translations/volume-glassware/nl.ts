@@ -104,5 +104,5 @@ export const nl: TemplateTranslation = {
   "governance.omitted.1.ref": "cg-19 (verdamping)",
   "governance.omitted.1.component": "verdamping",
   "governance.workedExample.source":
-    "Rekenmotor (decimale modus); k = 2,1059 afgeleid uit ν_eff = 17,43 (Welch–Satterthwaite, Student-t 95 %)",
+    "Rekenmotor 1.0 (exacte decimale rekenkunde); k uit de Student-t-verdeling bij 95 % met ν_eff volgens Welch–Satterthwaite",
 };

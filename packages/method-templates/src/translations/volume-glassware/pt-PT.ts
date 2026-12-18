@@ -104,5 +104,5 @@ export const ptPT: TemplateTranslation = {
   "governance.omitted.1.ref": "cg-19 (evaporação)",
   "governance.omitted.1.component": "evaporação",
   "governance.workedExample.source":
-    "Motor (modo decimal); k = 2,1059 derivado de ν_eff = 17,43 (Welch–Satterthwaite, t de Student 95 %)",
+    "Motor de cálculo 1.0 (decimal exato); k da distribuição t de Student a 95 % com ν_eff de Welch–Satterthwaite",
 };

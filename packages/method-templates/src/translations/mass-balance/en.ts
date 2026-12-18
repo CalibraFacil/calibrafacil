@@ -12,8 +12,8 @@ export const en: TemplateTranslation = {
   "field.pontos_indicacao.column.divisao.label": "Scale interval used",
   "field.pontos_indicacao.column.erro_maximo_pesos.label":
     "Maximum error of the weights",
-  "field.pontos_indicacao.column.incerteza_pesos.label":
-    "Uncertainty of the weights",
+  "field.pontos_indicacao.column.incerteza_pesos_quadrados.label":
+    "Sum of the squared uncertainties of the weights",
   "field.pontos_indicacao.column.efeito_empuxo.label": "Air buoyancy effect",
   "field.pontos_indicacao.column.deriva_pesos.label": "Drift of the weights",
   "field.pontos_indicacao.column.antes_leitura_1.label": "Reading 1",
@@ -44,6 +44,8 @@ export const en: TemplateTranslation = {
   "formula.media_indicacao_antes.label": "Mean per point before adjustment",
   "formula.erro_indicacao_antes.label": "Error of indication before adjustment",
   "formula.u_resolucao.label": "Resolution uncertainty",
+  "formula.var_repetibilidade_indicacao_antes.label":
+    "Repeatability variance of the indication before adjustment",
   "formula.u_repetibilidade_indicacao_antes.label":
     "Repeatability uncertainty before adjustment",
   "formula.u_erro_pesos.label":
@@ -53,6 +55,7 @@ export const en: TemplateTranslation = {
   "formula.u_deriva.label": "Uncertainty from the drift of the weights",
   "formula.u_excentricidade_antes.label":
     "Eccentricity uncertainty before adjustment",
+  "formula.var_combinada_antes.label": "Combined variance before adjustment",
   "formula.u_combinada_antes.label":
     "Combined standard uncertainty before adjustment",
   "formula.veff_antes.label": "Effective degrees of freedom before adjustment",
@@ -61,10 +64,13 @@ export const en: TemplateTranslation = {
     "Expanded uncertainty before adjustment",
   "formula.media_indicacao_apos.label": "Mean per point after adjustment",
   "formula.erro_indicacao_apos.label": "Error of indication after adjustment",
+  "formula.var_repetibilidade_indicacao_apos.label":
+    "Repeatability variance of the indication after adjustment",
   "formula.u_repetibilidade_indicacao_apos.label":
     "Repeatability uncertainty after adjustment",
   "formula.u_excentricidade_apos.label":
     "Eccentricity uncertainty after adjustment",
+  "formula.var_combinada_apos.label": "Combined variance after adjustment",
   "formula.u_combinada_apos.label":
     "Combined standard uncertainty after adjustment",
   "formula.veff_apos.label": "Effective degrees of freedom after adjustment",

@@ -22,9 +22,11 @@ export const pl: TemplateTranslation = {
   "formula.media.label": "Średnie wskazanie",
   "formula.erro.label": "Błąd wskazania (E)",
   "formula.desvio_padrao.label": "Odchylenie standardowe eksperymentalne",
+  "formula.var_repetibilidade.label": "Wariancja powtarzalności (typ A)",
   "formula.u_repetibilidade.label": "Niepewność powtarzalności (typ A)",
   "formula.u_resolucao.label": "Niepewność rozdzielczości",
   "formula.u_referencia.label": "Niepewność wzorca odniesienia",
+  "formula.var_combinada.label": "Wariancja złożona",
   "formula.u_combinada.label": "Niepewność standardowa złożona",
   "formula.veff.label": "Efektywna liczba stopni swobody (Welch–Satterthwaite)",
   "formula.fator_k.label": "Współczynnik rozszerzenia (k)",
@@ -141,5 +143,6 @@ export const pl: TemplateTranslation = {
   "governance.omitted.7.ref": "cg-04 v3.0 (oddziaływania elektromagnetyczne)",
   "governance.omitted.7.component":
     "Oddziaływania elektromagnetyczne (EMC) — mogą istotnie wpływać na pomiar",
-  "governance.workedExample.source": "Silnik obliczeniowy (tryb dziesiętny)",
+  "governance.workedExample.source":
+    "Silnik obliczeniowy 1.0 (dokładna arytmetyka dziesiętna)",
 };

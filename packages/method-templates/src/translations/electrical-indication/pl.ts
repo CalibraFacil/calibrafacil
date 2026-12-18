@@ -137,5 +137,6 @@ export const pl: TemplateTranslation = {
   "governance.omitted.6.ref": "cg-15 Tabele 1–2",
   "governance.omitted.6.component":
     "Napięcie/prąd AC, reaktancja i faza — metoda tylko dla DC; AC odłożone do v1.",
-  "governance.workedExample.source": "Silnik obliczeniowy (tryb dziesiętny)",
+  "governance.workedExample.source":
+    "Silnik obliczeniowy 1.0 (dokładna arytmetyka dziesiętna)",
 };

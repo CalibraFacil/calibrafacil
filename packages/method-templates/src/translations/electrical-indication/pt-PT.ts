@@ -138,5 +138,5 @@ export const ptPT: TemplateTranslation = {
   "governance.omitted.6.ref": "cg-15 Tabelas 1–2",
   "governance.omitted.6.component":
     "Tensão/corrente alternada, reatância e fase — método apenas para tensão contínua; AC adiado para a v1.",
-  "governance.workedExample.source": "Motor (modo decimal)",
+  "governance.workedExample.source": "Motor de cálculo 1.0 (decimal exato)",
 };

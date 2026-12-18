@@ -141,5 +141,6 @@ export const de: TemplateTranslation = {
   "governance.omitted.6.ref": "cg-15 Tabellen 1–2",
   "governance.omitted.6.component":
     "Wechselspannung/-strom, Blindwiderstand und Phase – Methode nur für DC; AC zurückgestellt auf v1.",
-  "governance.workedExample.source": "Rechenkern (Dezimalmodus)",
+  "governance.workedExample.source":
+    "Rechenkern 1.0 (exakte Dezimalarithmetik)",
 };

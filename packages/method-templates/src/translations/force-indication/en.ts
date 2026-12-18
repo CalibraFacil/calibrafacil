@@ -22,9 +22,11 @@ export const en: TemplateTranslation = {
   "formula.media.label": "Mean indication",
   "formula.erro.label": "Error of indication (E)",
   "formula.desvio_padrao.label": "Experimental standard deviation",
+  "formula.var_repetibilidade.label": "Repeatability variance (Type A)",
   "formula.u_repetibilidade.label": "Repeatability uncertainty (Type A)",
   "formula.u_resolucao.label": "Resolution uncertainty",
   "formula.u_referencia.label": "Uncertainty of the reference standard",
+  "formula.var_combinada.label": "Combined variance",
   "formula.u_combinada.label": "Combined standard uncertainty",
   "formula.veff.label": "Effective degrees of freedom (Welch–Satterthwaite)",
   "formula.fator_k.label": "Coverage factor (k)",
@@ -142,5 +144,5 @@ export const en: TemplateTranslation = {
   "governance.omitted.7.ref": "cg-04 v3.0 (electromagnetic effects)",
   "governance.omitted.7.component":
     "Electromagnetic effects (EMC) — can significantly affect the measurement",
-  "governance.workedExample.source": "Engine (decimal mode)",
+  "governance.workedExample.source": "Calculation engine 1.0 (exact decimal)",
 };

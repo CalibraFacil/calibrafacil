@@ -33,11 +33,16 @@ export const nl: TemplateTranslation = {
   "formula.erro.label": "Aanwijsfout (E)",
   "formula.desvio_padrao.label":
     "Experimentele standaarddeviatie (herhaalbaarheid)",
+  "formula.var_repetibilidade.label": "Variantie door herhaalbaarheid (type A)",
   "formula.u_repetibilidade.label": "Onzekerheid door herhaalbaarheid (type A)",
+  "formula.var_res_zero.label": "Afrondingsvariantie bij nul",
   "formula.u_res_zero.label": "Afrondingsonzekerheid bij nul",
+  "formula.var_res_carga.label": "Afrondingsvariantie bij belasting",
   "formula.u_res_carga.label": "Afrondingsonzekerheid bij belasting",
+  "formula.var_excentricidade.label": "Variantie door excentriciteit",
   "formula.u_excentricidade.label": "Onzekerheid door excentriciteit",
   "formula.u_referencia.label": "Onzekerheid van de referentiegewichten",
+  "formula.var_combinada.label": "Gecombineerde variantie",
   "formula.u_combinada.label": "Gecombineerde standaardonzekerheid",
   "formula.veff.label":
     "Effectief aantal vrijheidsgraden (Welch–Satterthwaite)",
