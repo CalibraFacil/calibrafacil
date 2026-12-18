@@ -17,7 +17,7 @@ partir de modelo** tem três etapas: **Modelo**, **Contexto** e **Confirmação*
 
 Só entram no catálogo os modelos com o contexto metrológico completo. Hoje são seis:
 
-| Modelo                                                                         | Grandeza             | Como calcula                    | Fontes citadas                                          | Exemplo                                    |
+| Modelo (nome em português)                                                     | Grandeza             | Como calcula                    | Fontes citadas                                          | Exemplo                                    |
 | :----------------------------------------------------------------------------- | :------------------- | :------------------------------ | :------------------------------------------------------ | :----------------------------------------- |
 | Calibração de Instrumento de Pesagem Não-Automático (NAWI) por Erro de Indicação | **Massa**            | Fórmulas explícitas             | EURAMET cg-18 v4.0, EA-4/02 M:2022, UKAS LAB 14         | Reproduz o guia (cg-18, Apêndice H1, 100 g) |
 | Calibração de Força por Erro de Indicação                                      | **Força**            | Fórmulas explícitas             | EURAMET cg-04 v3.0, EA-4/02 M:2022                      | Verificação interna do motor               |
@@ -38,10 +38,37 @@ Cada cartão do catálogo mostra o nome, a grandeza, o modelo de medição (por 
 componentes são **situacionais**. A única ação do cartão é **Revisar contexto**: não há como
 adotar um modelo sem abri-lo.
 
-<Aside type="note">
-  Os nomes, as descrições e os textos de contexto dos modelos estão em português, nas duas
-  línguas da interface: são conteúdo do catálogo, não rótulos da tela.
-</Aside>
+## Idioma do método
+
+O catálogo mostra cada modelo no idioma da interface. Nas etapas **Contexto** e
+**Confirmação**, o campo **Idioma do método** escolhe outro dos dez idiomas do sistema:
+português do Brasil, inglês, francês do Canadá e da França, espanhol, alemão, italiano,
+neerlandês, polonês e português europeu. A troca recarrega o modelo no idioma escolhido, e o
+nome sugerido acompanha.
+
+O idioma vale para tudo o que é texto no método: o nome e a descrição, os rótulos dos campos,
+das colunas e das fórmulas, as linhas do orçamento de incerteza, o conteúdo do certificado e
+os textos de contexto (itens a verificar, componentes situacionais, notas de conformidade). Cada
+idioma usa o vocabulário metrológico do país (as traduções oficiais do VIM e do GUM, os termos
+dos guias EURAMET e EA e dos organismos de acreditação). Chaves, fórmulas, unidades e números
+são os mesmos em todos os idiomas: o método calcula exatamente o mesmo resultado e continua
+reconhecido como aquele modelo, na mesma versão.
+
+Onde o texto do modelo marca algo que o laboratório precisa conferir, o método recebe o marcador
+no próprio idioma, porque ele faz parte do texto do método e do certificado: `[VERIFICAR]` em
+português e em espanhol, `[VERIFY]` em inglês, `[À VÉRIFIER]` em francês, `[PRÜFEN]` em alemão,
+`[DA VERIFICARE]` em italiano, `[CONTROLEREN]` em neerlandês e `[DO SPRAWDZENIA]` em polonês.
+Nas telas do método, qualquer um deles aparece como uma etiqueta **A verificar**, no idioma de
+quem lê.
+
+![Escopo de um método de pesagem criado do modelo, com a etiqueta A verificar no lugar do marcador, na frase sobre a convecção](./modelo-a-verificar.webp)
+
+Depois de criado, o método é do seu laboratório, no idioma escolhido; editar o rascunho não
+muda o modelo. O idioma do certificado é outra escolha (veja
+[Idioma dos certificados](../certificados/idioma.mdx)): ele traduz o quadro do certificado,
+não o nome nem o conteúdo do método.
+
+![Etapa Confirmação com o campo Idioma do método em Português (Brasil), o nome do método preenchido e os três reconhecimentos](./modelo-idioma.webp)
 
 ## Passo a passo
 
@@ -54,7 +81,7 @@ Em **Revisar contexto**, a etapa **Contexto** mostra o modelo por inteiro:
 - os totais **A verificar**, **Situacionais**, **Fontes** e **Exemplo** (**Guia** quando o
   exemplo reproduz um valor publicado, **Motor** quando é uma verificação interna);
 - se o resultado vem de **Fórmulas explícitas** ou de um **Modelo GUM (motor)**;
-- **A verificar antes do uso**: os itens [VERIFICAR], marcados **Verificar antes do uso**
+- **A verificar antes do uso**: os itens a verificar, marcados **Verificar antes do uso**
   (o laboratório precisa agir, por exemplo ler o $k$ real do certificado do padrão) ou
   **Informativo**;
 - **Componentes situacionais**: contribuições de incerteza que o modelo não inclui, cada uma
@@ -74,12 +101,14 @@ Clique em **Confirmar adoção** para seguir.
 
 Na etapa **Confirmação**:
 
-- **Nome do método**: vem preenchido com o nome do modelo. O nome precisa ser único no
-  laboratório.
+- **Idioma do método**: vem com o idioma da interface; troque para criar o método em outro
+  idioma (veja [Idioma do método](#idioma-do-método)).
+- **Nome do método**: vem preenchido com o nome do modelo no idioma escolhido. O nome precisa
+  ser único no laboratório.
 - **Tipo de instrumento**: vem com o tipo padrão do modelo, quando ele existe no laboratório;
   troque se o método se aplica a outro tipo.
 - **Reconhecimentos (registrados na trilha de auditoria)**: marque os três. Você declara que
-  leu os itens [VERIFICAR] e os componentes situacionais, que o laboratório assume o dever de
+  leu os itens a verificar e os componentes situacionais, que o laboratório assume o dever de
   verificar e validar o método antes de usá-lo (marcar as caixas não é essa verificação) e
   que entende que isto cria um rascunho, que não calibra até ser publicado.
 
@@ -95,11 +124,11 @@ O sistema cria o método em **Rascunho** e abre a página dele. Edite o que for 
 
 ## O que fica registrado na adoção
 
-A atividade do método guarda, no evento de criação, a chave e a versão do modelo, os
-reconhecimentos com data e hora, os itens [VERIFICAR] de ação aceitos e uma cópia das fontes
-(com edição), dos itens [VERIFICAR] e dos componentes situacionais como estavam no momento.
+A atividade do método guarda, no evento de criação, a chave, a versão e o idioma do modelo, os
+reconhecimentos com data e hora, os itens a verificar de ação aceitos e uma cópia das fontes
+(com edição), dos itens a verificar e dos componentes situacionais como estavam no momento.
 Se o modelo mudar depois, o registro do que sustentou aquela adoção continua o mesmo. O
-servidor recusa a adoção se algum item [VERIFICAR] de ação não tiver sido reconhecido.
+servidor recusa a adoção se algum item a verificar de ação não tiver sido reconhecido.
 
 ## O que revisar antes de aprovar
 
@@ -107,9 +136,9 @@ O modelo não substitui a verificação do método antes do uso nem a validaçã
 17025 pede para métodos modificados ou desenvolvidos pelo laboratório (§7.2.1.5 e §7.2.2).
 Antes de enviar o rascunho para revisão, confira pelo menos:
 
-1. **Os valores marcados [VERIFICAR].** Alguns modelos trazem valores representativos que
+1. **Os valores marcados A verificar.** Alguns modelos trazem valores representativos que
    precisam ser trocados pelos do laboratório: as incertezas de entrada do modelo de volume vêm
-   do exemplo da cg-19, e o código de procedimento do modelo de pesagem é `[VERIFICAR]`.
+   do exemplo da cg-19, e o código de procedimento do modelo de pesagem é o marcador.
 2. **Os componentes situacionais.** Some ao orçamento os que se aplicam ao seu processo.
 3. **A regra de decisão.** Nenhum modelo declara uma. Sem ela, a conformidade como encontrada
    é julgada por aceitação simples (veja

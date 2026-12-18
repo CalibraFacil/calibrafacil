@@ -965,21 +965,8 @@ msgid "Cancelar"
 msgstr "Cancelar"
 
 #: apps/portal/src/features/assets/lib.ts
-#: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Capacidade"
 msgstr "Capacidad"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Capacidade do Totalizador"
-msgstr "Capacidad del totalizador"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Capacidade Máxima"
-msgstr "Capacidad máxima"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Carga mínima (Min)"
-msgstr "Carga mínima (Min)"
 
 #: apps/portal/src/features/verification/verification-page.tsx
 msgid "Carimbo do tempo"
@@ -1183,26 +1170,6 @@ msgstr "Acuse de recibo del aviso confirmado"
 msgid "Claro"
 msgstr "Claro"
 
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Classe"
-msgstr "Clase"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Classe de exatidão"
-msgstr "Clase de exactitud"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Classe de Exatidão"
-msgstr "Clase de exactitud"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Classe de Exatidão (OIML R 111)"
-msgstr "Clase de exactitud (OIML R 111)"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Classe Metrológica (razão R)"
-msgstr "Clase metrológica (relación R)"
-
 #: apps/portal/src/features/verification/verification-page.tsx
 msgid "Cliente"
 msgstr "Cliente"
@@ -1234,10 +1201,6 @@ msgstr "Código de aprobación"
 #: apps/portal/src/features/public-access/code-entry-page.tsx
 msgid "Código inválido ou expirado. Verifique o código no e-mail recebido."
 msgstr "Código inválido o vencido. Verifique el código en el correo recibido."
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Coeficiente de Expansão Térmica"
-msgstr "Coeficiente de dilatación térmica"
 
 #: apps/portal/src/features/dashboard/dashboard-page.tsx
 #: apps/portal/src/features/requests/order-status-card.tsx
@@ -1526,14 +1489,6 @@ msgstr "Diagnóstico"
 msgid "Diagnóstico do laboratório"
 msgstr "Diagnóstico del laboratorio"
 
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Diâmetro do Mostrador"
-msgstr "Diámetro de la carátula"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Diâmetro Nominal (DN)"
-msgstr "Diámetro nominal (DN)"
-
 #: apps/portal/src/features/notifications/preferences-section.tsx
 msgid "Diário"
 msgstr "Diario"
@@ -1546,14 +1501,6 @@ msgstr "Difiere"
 msgid "Digite o código de aprovação enviado com o orçamento por e-mail."
 msgstr "Ingrese el código de aprobación enviado con la cotización por correo."
 
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Dígitos"
-msgstr "Dígitos"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Dimensão Nominal"
-msgstr "Dimensión nominal"
-
 #: apps/portal/src/features/service-orders/service-order-detail-page.tsx
 msgid "Disponível"
 msgstr "Disponible"
@@ -1565,14 +1512,6 @@ msgstr "disponible en el laboratorio"
 #: apps/portal/src/features/assets/lib.ts
 msgid "Divisão de escala"
 msgstr "División de escala"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Divisão de Escala"
-msgstr "División de escala"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Divisão de verificação (e)"
-msgstr "Escalón de verificación (e)"
 
 #: apps/portal/src/features/shell/portal-sidebar.tsx
 msgid "Documentação"
@@ -1587,6 +1526,10 @@ msgstr "Documento aún no disponible para descarga."
 #: apps/portal/src/features/verification/verification-page.tsx
 msgid "Documento alterado"
 msgstr "Documento alterado"
+
+#: apps/portal/src/features/service-orders/financial-summary-card.tsx
+msgid "Documento fiscal"
+msgstr "Documento fiscal"
 
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 #: apps/portal/src/features/certificates/certificates-page.tsx
@@ -1695,10 +1638,6 @@ msgstr "Emisión"
 msgid "Emissão original"
 msgstr "Emisión original"
 
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Emissividade (ajuste)"
-msgstr "Emisividad (ajuste)"
-
 #: apps/portal/src/features/certificates/certificates-page.tsx
 msgid "Emitido em"
 msgstr "Emitido el"
@@ -1734,10 +1673,6 @@ msgstr "Emitido bajo el alcance de acreditación del laboratorio."
 #: apps/portal/src/features/settings/profile-page.tsx
 msgid "Empresa"
 msgstr "Empresa"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Encaixe"
-msgstr "Encastre"
 
 #: apps/portal/src/features/settings/profile-page.tsx
 msgid "Encerra a sessão neste navegador."
@@ -2085,10 +2020,6 @@ msgstr "Ej.: la planta estará detenida esta semana…"
 msgid "Ex.: valor acima do esperado, prazo, vamos substituir o instrumento…"
 msgstr "Ej.: monto mayor al esperado, plazo, vamos a reemplazar el instrumento…"
 
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Exatidão (% leitura + dígitos)"
-msgstr "Exactitud (% de lectura + dígitos)"
-
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 msgid "Executada em"
 msgstr "Ejecutada el"
@@ -2110,68 +2041,31 @@ msgstr "Fabricante / Modelo"
 msgid "Fabricante e modelo"
 msgstr "Fabricante y modelo"
 
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Faixa de Corrente Máx."
-msgstr "Rango de corriente máx."
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Faixa de Resistência Máx."
-msgstr "Rango de resistencia máx."
-
 #: apps/portal/src/features/assets/lib.ts
 msgid "Faixa de temperatura máx."
-msgstr "Rango de temperatura máx."
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Faixa de Temperatura Máx."
 msgstr "Rango de temperatura máx."
 
 #: apps/portal/src/features/assets/lib.ts
 msgid "Faixa de temperatura mín."
 msgstr "Rango de temperatura mín."
 
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Faixa de Temperatura Mín."
-msgstr "Rango de temperatura mín."
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Faixa de Tensão Máx."
-msgstr "Rango de tensión máx."
-
 #: apps/portal/src/features/assets/lib.ts
 msgid "Faixa de umidade máx."
-msgstr "Rango de humedad máx."
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Faixa de Umidade Máx."
 msgstr "Rango de humedad máx."
 
 #: apps/portal/src/features/assets/lib.ts
 msgid "Faixa de umidade mín."
 msgstr "Rango de humedad mín."
 
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Faixa de Umidade Mín."
-msgstr "Rango de humedad mín."
-
 #: apps/portal/src/features/assets/lib.ts
 msgid "Faixa máx."
-msgstr "Rango máx."
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Faixa Máx."
 msgstr "Rango máx."
 
 #: apps/portal/src/features/assets/lib.ts
 msgid "Faixa mín."
 msgstr "Rango mín."
 
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Faixa Mín."
-msgstr "Rango mín."
-
 #: apps/portal/src/features/assets/lib.ts
-#: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Faixas de pesagem"
 msgstr "Rangos de pesaje"
 
@@ -2198,6 +2092,10 @@ msgstr "No se pudo solicitar el paquete."
 #: apps/portal/src/features/certificates/audit-packs.tsx
 msgid "Falhou"
 msgstr "Falló"
+
+#: apps/portal/src/features/service-orders/financial-summary-card.tsx
+msgid "Fatura"
+msgstr "Factura"
 
 #: apps/portal/src/features/service-orders/financial-summary-card.tsx
 msgid "Fatura disponível"
@@ -2264,10 +2162,6 @@ msgstr "Fuera de tolerancia por tipo de instrumento"
 msgid "Fora do escopo da acreditação"
 msgstr "Fuera del alcance de la acreditación"
 
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Forma"
-msgstr "Forma"
-
 #: apps/portal/src/features/requests/new-request-page.tsx
 msgid "Forma de envio"
 msgstr "Forma de envío"
@@ -2299,10 +2193,6 @@ msgstr "Generando PDF"
 #: apps/portal/src/features/certificates/audit-packs.tsx
 msgid "Gerar pacote"
 msgstr "Generar paquete"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Grau"
-msgstr "Grado"
 
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 msgid "Histórico de emissões"
@@ -2508,10 +2398,6 @@ msgstr "Laboratorio"
 msgid "Leia o aviso e confirme o recebimento em Fora de tolerância."
 msgstr "Lea el aviso y confirme la recepción en Fuera de tolerancia."
 
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Leitura por Volta"
-msgstr "Lectura por vuelta"
-
 #: apps/portal/src/features/notifications/lib.ts
 msgid "Lembrete de visita"
 msgstr "Recordatorio de visita"
@@ -2567,7 +2453,6 @@ msgid "Limpar filtros"
 msgstr "Limpiar filtros"
 
 #: apps/portal/src/features/assets/lib.ts
-#: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Linearidade"
 msgstr "Linealidad"
 
@@ -2685,6 +2570,10 @@ msgstr "Marcar todas como leídas"
 msgid "Marcas de Reparo e de Selagem"
 msgstr "Marcas de reparación y de sellado"
 
+#: apps/portal/src/features/reliability/drift-chart-panel.tsx
+msgid "Margens conforme os resultados “como recebido” do certificado; parecer de conformidade do laboratório, reproduzido sem reavaliação."
+msgstr "Márgenes según los resultados “como se recibió” del certificado; dictamen de conformidad del laboratorio, reproducido sin reevaluación."
+
 #: apps/portal/src/features/requests/new-request-page.tsx
 msgid "Marque ao menos um instrumento"
 msgstr "Marque al menos un instrumento"
@@ -2696,18 +2585,6 @@ msgstr "Marque los opcionales que desea incluir. No entran en el total hasta que
 #: apps/portal/src/features/requests/new-request-page.tsx
 msgid "Marque os que vão para calibração. A seleção continua ao buscar ou trocar de página."
 msgstr "Marque los que van a calibración. La selección se conserva al buscar o cambiar de página."
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Material"
-msgstr "Material"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Menor Divisão"
-msgstr "División mínima"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Menor Divisão do Totalizador"
-msgstr "División mínima del totalizador"
 
 #: apps/portal/src/features/service-orders/quote-approval-page.tsx
 msgid "Mensagem do laboratório"
@@ -2741,14 +2618,6 @@ msgstr "Mínimo de 10 caracteres — describa la evaluación realizada."
 #: apps/portal/src/features/service-orders/service-order-detail-page.tsx
 msgid "Modelo"
 msgstr "Modelo"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Modo de Calibração"
-msgstr "Modo de calibración"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Modo de Carga"
-msgstr "Modo de carga"
 
 #: apps/portal/src/features/assets/interval-editor-panel.tsx
 msgid "Motivo (histórico de estabilidade, recomendação do fabricante, intensidade de uso…)."
@@ -3215,18 +3084,6 @@ msgstr "Número"
 #: apps/portal/src/features/requests/new-request-page.tsx
 msgid "Número da nota"
 msgstr "Número de factura"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Número de Canais"
-msgstr "Número de canales"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Número de divisões (n)"
-msgstr "Número de escalones (n)"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Número de Memórias"
-msgstr "Número de memorias"
 
 #: apps/portal/src/features/public-access/public-quote-page.tsx
 msgid "Número de série"
@@ -3720,6 +3577,10 @@ msgstr "Paginación de solicitudes"
 msgid "Pago"
 msgstr "Pagado"
 
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Pareceres de conformidade conforme a regra de decisão aplicada pelo laboratório em cada certificado; o portal reproduz os pareceres sem reavaliação."
+msgstr "Dictámenes de conformidad según la regla de decisión que aplicó el laboratorio en cada certificado; el portal los reproduce sin reevaluación."
+
 #: apps/portal/src/features/assets/instrument-timeline-section.tsx
 msgid "Parte do histórico não carregou; a lista pode estar incompleta."
 msgstr "Parte del historial no se cargó; la lista puede estar incompleta."
@@ -3866,10 +3727,6 @@ msgstr "portal"
 msgid "Portal do cliente"
 msgstr "Portal del cliente"
 
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Portaria de aprovação do modelo (PAM)"
-msgstr "Ordenanza de aprobación de modelo (PAM)"
-
 #: apps/portal/src/features/requests/new-request-page.tsx
 #: apps/portal/src/features/requests/request-detail-page.tsx
 msgid "Prazo desejado"
@@ -3903,10 +3760,6 @@ msgstr "Asistencia confirmada"
 msgid "Presença confirmada. Obrigado!"
 msgstr "Asistencia confirmada. ¡Gracias!"
 
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Princípio de Medição"
-msgstr "Principio de medición"
-
 #: apps/portal/src/features/auth/sign-in-page.tsx
 #: apps/portal/src/features/privacy/privacy-page.tsx
 #: apps/portal/src/features/shell/portal-nav-user.tsx
@@ -3936,10 +3789,6 @@ msgstr "¿Se despachó producto sospechoso?"
 
 #: apps/portal/src/features/assets/lib.ts
 msgid "Profundidade de imersão"
-msgstr "Profundidad de inmersión"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Profundidade de Imersão"
 msgstr "Profundidad de inmersión"
 
 #: apps/portal/src/features/service-orders/service-order-detail-page.tsx
@@ -4105,6 +3954,10 @@ msgstr "Recepción confirmada el {date} (vía {viaLabel})."
 msgid "Recebimento confirmado em {date}."
 msgstr "Recepción confirmada el {date}."
 
+#: apps/portal/src/features/service-orders/financial-summary-card.tsx
+msgid "Recibo"
+msgstr "Recibo"
+
 #: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
 msgid "Recomendamos avaliar o impacto nas medições feitas com o instrumento."
 msgstr "Recomendamos evaluar el impacto en las mediciones hechas con el instrumento."
@@ -4182,14 +4035,6 @@ msgstr "Registro encontrado"
 msgid "registro manual"
 msgstr "registro manual"
 
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Registro/Aprovação Inmetro"
-msgstr "Registro/aprobación Inmetro"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Relação Distância:Alvo (D:S)"
-msgstr "Relación distancia:objetivo (D:S)"
-
 #: apps/portal/src/features/certificates/audit-packs.tsx
 msgid "Relatório de situação da frota (PDF + XLSX)"
 msgstr "Reporte de estado de la flota (PDF + XLSX)"
@@ -4228,7 +4073,6 @@ msgid "Reparo iniciado"
 msgstr "Reparación iniciada"
 
 #: apps/portal/src/features/assets/lib.ts
-#: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Repetitividade"
 msgstr "Repetibilidad"
 
@@ -4237,41 +4081,16 @@ msgid "Requisitos, condições do instrumento ou o que o laboratório precisa sa
 msgstr "Requisitos, condiciones del instrumento o lo que el laboratorio necesita saber."
 
 #: apps/portal/src/features/assets/lib.ts
-#: apps/portal/src/features/assets/spec-catalog.ts
 msgid "Resolução"
 msgstr "Resolución"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Resolução (d)"
-msgstr "Resolución (d)"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Resolução (menor divisão)"
-msgstr "Resolución (división mínima)"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Resolução de Massa (d)"
-msgstr "Resolución de masa (d)"
 
 #: apps/portal/src/features/assets/lib.ts
 msgid "Resolução de temperatura"
 msgstr "Resolución de temperatura"
 
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Resolução de Temperatura"
-msgstr "Resolución de temperatura"
-
 #: apps/portal/src/features/assets/lib.ts
 msgid "Resolução de umidade"
 msgstr "Resolución de humedad"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Resolução de Umidade"
-msgstr "Resolución de humedad"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Resolução do Indicador"
-msgstr "Resolución del indicador"
 
 #: apps/portal/src/features/privacy/privacy-page.tsx
 msgid "Responsável pela proteção de dados pessoais"
@@ -4341,10 +4160,6 @@ msgstr "Revisar cotización"
 #: apps/portal/src/features/verification/verification-page.tsx
 msgid "Revogação (LCR)"
 msgstr "Revocación (LCR)"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Rosca de Conexão"
-msgstr "Rosca de conexión"
 
 #: apps/portal/src/features/calendar/calendar-page.tsx
 msgctxt "weekday abbreviation"
@@ -4751,14 +4566,6 @@ msgstr "Técnico"
 msgid "Técnico designado"
 msgstr "Técnico asignado"
 
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Tecnologia de Aquecimento"
-msgstr "Tecnología de calentamiento"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Tecnologia de Medição"
-msgstr "Tecnología de medición"
-
 #: apps/portal/src/features/settings/appearance-page.tsx
 msgid "Tema"
 msgstr "Tema"
@@ -4766,10 +4573,6 @@ msgstr "Tema"
 #: apps/portal/src/features/settings/appearance-page.tsx
 msgid "Tema do portal"
 msgstr "Tema del portal"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Temperatura Máx. de Secagem"
-msgstr "Temperatura máx. de secado"
 
 #: apps/portal/src/features/reliability/drift-chart.tsx
 msgid "Tendência estatisticamente significativa em direção ao limite de tolerância — considere encurtar a periodicidade."
@@ -4813,7 +4616,6 @@ msgstr "Mar"
 
 #: apps/portal/src/features/assets/asset-detail-page.tsx
 #: apps/portal/src/features/assets/lib.ts
-#: apps/portal/src/features/assets/spec-catalog.ts
 #: apps/portal/src/features/reliability/reliability-page.tsx
 #: apps/portal/src/features/service-orders/service-order-detail-page.tsx
 msgid "Tipo"
@@ -4823,29 +4625,9 @@ msgstr "Tipo"
 msgid "Tipo de bico"
 msgstr "Tipo de mordaza"
 
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Tipo de Bico"
-msgstr "Tipo de mordaza"
-
 #: apps/portal/src/features/assets/lib.ts
 msgid "Tipo de imersão"
 msgstr "Tipo de inmersión"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Tipo de Imersão"
-msgstr "Tipo de inmersión"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Tipo de Indicação"
-msgstr "Tipo de indicación"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Tipo de Sensor"
-msgstr "Tipo de sensor"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Tipo de Volume"
-msgstr "Tipo de volumen"
 
 #: apps/portal/src/features/certificates/certificates-page.tsx
 msgid "Tipos de documento"
@@ -4996,14 +4778,6 @@ msgctxt "organization unit"
 msgid "Unidade"
 msgstr "Sucursal"
 
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Unidade de Força"
-msgstr "Unidad de fuerza"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Unidade de Pressão"
-msgstr "Unidad de presión"
-
 #: apps/portal/src/features/service-orders/quote-approval-page.tsx
 msgid "Unitário"
 msgstr "Unitario"
@@ -5024,22 +4798,6 @@ msgstr "válida hasta el {date}"
 #: apps/portal/src/features/service-orders/quote-approval-page.tsx
 msgid "Válido até {date}"
 msgstr "Válido hasta el {date}"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Valor Nominal"
-msgstr "Valor nominal"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Vazão Máx. (Qmax)"
-msgstr "Caudal máx. (Qmax)"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Vazão Mín. (Qmin)"
-msgstr "Caudal mín. (Qmin)"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Vazão Permanente (Q3)"
-msgstr "Caudal permanente (Q3)"
 
 #: apps/portal/src/features/requests/order-stages.ts
 msgid "Veja o motivo abaixo e envie um novo pedido com os mesmos instrumentos."
@@ -5279,23 +5037,3 @@ msgstr "Volver a la solicitud"
 #: apps/portal/src/features/privacy/privacy-page.tsx
 msgid "Voltar para o portal"
 msgstr "Volver al portal"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Volume Cíclico"
-msgstr "Volumen cíclico"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Volume da Câmara"
-msgstr "Volumen de la cámara"
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Volume Máx."
-msgstr "Volumen máx."
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Volume Mín."
-msgstr "Volumen mín."
-
-#: apps/portal/src/features/assets/spec-catalog.ts
-msgid "Volume Nominal"
-msgstr "Volumen nominal"

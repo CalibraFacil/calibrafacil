@@ -88,6 +88,7 @@
       "drizzle": false
     },
     "packages/email": {
+      "entry": ["scripts/*.ts", "src/messages.generated.ts"],
       "ignoreIssues": {
         "src/jsx-dev-runtime.ts": ["unlisted"]
       }

@@ -152,8 +152,8 @@ mount(
           customerId: asset.customerId,
           customerName: customer.name,
           assetTypeId: asset.assetTypeId,
-          assetTypeName: sql<string>`coalesce(${assetType.name}, 'Sem tipo')`,
-          assetTypeSlug: sql<string>`coalesce(${assetType.slug}, 'sem-tipo')`,
+          assetTypeName: assetType.name,
+          assetTypeSlug: assetType.slug,
           assetTypeDefinition: assetType.definition,
           name: asset.name,
           manufacturer: asset.manufacturer,
@@ -172,7 +172,7 @@ mount(
         })
         .from(asset)
         .innerJoin(customer, eq(asset.customerId, customer.id))
-        .leftJoin(assetType, eq(asset.assetTypeId, assetType.id))
+        .innerJoin(assetType, eq(asset.assetTypeId, assetType.id))
         .where(whereCondition)
         .orderBy(primaryOrder, asc(asset.tag))
         .limit(limit)
@@ -261,8 +261,8 @@ mount(
           customerId: asset.customerId,
           customerName: customer.name,
           assetTypeId: asset.assetTypeId,
-          assetTypeName: sql<string>`coalesce(${assetType.name}, 'Sem tipo')`,
-          assetTypeSlug: sql<string>`coalesce(${assetType.slug}, 'sem-tipo')`,
+          assetTypeName: assetType.name,
+          assetTypeSlug: assetType.slug,
           assetTypeDefinition: assetType.definition,
           name: asset.name,
           manufacturer: asset.manufacturer,
@@ -286,7 +286,7 @@ mount(
         })
         .from(asset)
         .innerJoin(customer, eq(asset.customerId, customer.id))
-        .leftJoin(assetType, eq(asset.assetTypeId, assetType.id))
+        .innerJoin(assetType, eq(asset.assetTypeId, assetType.id))
         .where(
           and(
             eq(asset.id, id),
@@ -735,8 +735,6 @@ mount(
       return {
         assetId: id,
         ...buildAssetDriftSeries(rows),
-        attribution:
-          "Margens conforme os resultados “como recebido” do certificado; parecer de conformidade do laboratório, reproduzido sem reavaliação.",
       };
     });
   },

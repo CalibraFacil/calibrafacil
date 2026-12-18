@@ -315,7 +315,8 @@ mount(
           publicId: asset.publicId,
           name: asset.name,
           tag: asset.tag,
-          assetTypeName: sql<string>`coalesce(${assetType.name}, 'Sem tipo')`,
+          assetTypeName: assetType.name,
+          assetTypeSlug: assetType.slug,
           nextCalibrationDate: asset.nextCalibrationDate,
           inLab: assetInLab(o),
           customerId: asset.customerId,
@@ -323,7 +324,7 @@ mount(
         })
         .from(asset)
         .innerJoin(customer, eq(asset.customerId, customer.id))
-        .leftJoin(assetType, eq(asset.assetTypeId, assetType.id))
+        .innerJoin(assetType, eq(asset.assetTypeId, assetType.id))
         .where(
           and(
             inArray(asset.customerId, customerIds),

@@ -34,6 +34,7 @@ export type AccreditedScopeLine = z.infer<typeof accreditedScopeLineSchema>;
 const scopeAssetTypeOptionSchema = z.object({
   id: z.number(),
   name: z.string(),
+  slug: z.string(),
 });
 
 const scopeMethodOptionSchema = z.object({
@@ -71,8 +72,6 @@ export type SaveAccreditedScopeLineResponse = z.infer<
   typeof saveAccreditedScopeLineResponseSchema
 >;
 
-const DESKTOP_LABEL = "Escopo acreditado (CMC)";
-
 export const accreditedScopeEndpoints = {
   list: endpoint({
     method: "get",
@@ -80,7 +79,6 @@ export const accreditedScopeEndpoints = {
     response: accreditedScopeResponseSchema,
     failure: uiText("Falha ao carregar o escopo acreditado"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   save: endpoint({
     method: "put",
@@ -89,7 +87,6 @@ export const accreditedScopeEndpoints = {
     response: saveAccreditedScopeLineResponseSchema,
     failure: uiText("Falha ao salvar"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   delete: endpoint({
     method: "delete",
@@ -98,6 +95,5 @@ export const accreditedScopeEndpoints = {
     response: z.object({ message: z.string() }),
     failure: uiText("Falha ao remover"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
 } as const satisfies EndpointGroup;

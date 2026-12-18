@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { plural, t } from '@lingui/core/macro'
 
 import type { CalibraApiNamespace } from '@calibra-facil/client-runtime'
@@ -14,6 +15,7 @@ import {
   REFERENCE_STANDARD_STATUS,
 } from '@calibra-facil/schemas/machines'
 
+import { SERVICE_ORDER_STATUS } from '@calibra-facil/shared/service-orders'
 import { recordRouteId } from '@/lib/route-identifiers'
 import { calibraApi } from '@/utils/api'
 
@@ -164,7 +166,7 @@ const serviceOrdersFetcher: SearchFetcher = {
           subtitle: joinParts(
             order.customerName,
             order.assetName,
-            order.statusLabel,
+            SERVICE_ORDER_STATUS.label(order.status),
           ),
           href: `/dashboard/service-orders/${encodeURIComponent(order.publicId)}`,
           peekId: order.publicId,
@@ -234,7 +236,10 @@ const assetsFetcher: SearchFetcher = {
         hits: result.data.map((asset) => ({
           key: `asset:${asset.id}`,
           type: 'asset',
-          title: asset.name || asset.assetTypeName || asset.tag,
+          title:
+            asset.name ||
+            assetTypeLabel(asset.assetTypeSlug, asset.assetTypeName) ||
+            asset.tag,
           code: asset.tag,
           subtitle: joinParts(
             asset.customerName,
@@ -246,7 +251,11 @@ const assetsFetcher: SearchFetcher = {
           status: asset.status,
           codes: [asset.tag],
           keys: [asset.serialNumber],
-          names: [asset.name, asset.assetTypeName],
+          names: [
+            asset.name,
+            asset.assetTypeName,
+            assetTypeLabel(asset.assetTypeSlug, asset.assetTypeName),
+          ],
         })),
       },
     }
@@ -339,7 +348,7 @@ const methodsFetcher: SearchFetcher = {
           title: method.name,
           code: `v${method.version}`,
           subtitle: joinParts(
-            method.assetTypeName,
+            assetTypeLabel(method.assetTypeSlug, method.assetTypeName),
             statusText(METHOD_STATUS, method.status),
           ),
           href: `/dashboard/methods/${recordRouteId(method)}`,
@@ -348,7 +357,11 @@ const methodsFetcher: SearchFetcher = {
           status: method.status,
           codes: [],
           keys: [],
-          names: [method.name, method.assetTypeName ?? ''],
+          names: [
+            method.name,
+            method.assetTypeName ?? '',
+            assetTypeLabel(method.assetTypeSlug, method.assetTypeName) ?? '',
+          ],
         })),
       },
     }

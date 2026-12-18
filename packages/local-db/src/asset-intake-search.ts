@@ -26,6 +26,7 @@ type IntakeMatchRow = {
   manufacturer: string | null;
   model: string | null;
   asset_type_name: string | null;
+  asset_type_slug: string | null;
   status: AssetStatus;
   metrology_regime: MetrologyRegime;
   last_calibration_date: string | null;
@@ -68,6 +69,7 @@ SELECT
   a.manufacturer,
   a.model,
   at.name AS asset_type_name,
+  at.slug AS asset_type_slug,
   a.status,
   a.metrology_regime,
   a.last_calibration_date,
@@ -116,14 +118,15 @@ LIMIT @limit
         serialNumber: row.serial_number,
         manufacturer: row.manufacturer,
         model: row.model,
-        assetTypeName: row.asset_type_name ?? "Tipo local",
+        assetTypeName: row.asset_type_name ?? "",
+        assetTypeSlug: row.asset_type_slug,
         status: row.status,
         metrologyRegime: row.metrology_regime,
         lastCalibrationDate: row.last_calibration_date,
         nextCalibrationDate: row.next_calibration_date,
         customerId:
           row.customer_remote_id ?? stableLocalNumericId(row.customer_id),
-        customerName: row.customer_name ?? "Cliente local",
+        customerName: row.customer_name ?? "",
         customerTaxId: row.customer_tax_id,
         customerSuspended: row.customer_qualification_status === "suspended",
         openServiceOrder: openByAsset.get(row.id) ?? null,

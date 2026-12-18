@@ -87,7 +87,6 @@ export const customerEndpoints = {
     status: 201,
     failure: "Erro ao criar cliente",
     policy: "cloud-only",
-    desktopLabel: "Clientes", // required for cloud-only: "Clientes requer a API web/nuvem ..."
   }),
 } as const satisfies EndpointGroup;
 ```
@@ -100,7 +99,7 @@ What derives from it:
 | SDK method    | `endpointClient(group, transport, options)` (`client-runtime/src/transport/endpoint-client.ts`): `(input) => Promise<z.infer<response>>`, input `{ params, query, body }` (each key only when the endpoint has it). Non-2xx is a `CalibraApiError`; a 2xx body is parsed with `response`.                                     |
 | SDK namespace | `createCloudApiClient` spreads `endpointClients(ENDPOINT_GROUPS, ...)`: one client per group, and the `CalibraApi` type is computed from `ENDPOINT_GROUPS` the same way. A `modules/<ns>.ts` overrides it only where the client adds logic.                                                                                   |
 | Data policy   | `calibraApiPolicyRegistry` spreads `endpointGroupPolicies(ENDPOINT_GROUPS)`: the `policy` of every definition.                                                                                                                                                                                                                |
-| Desktop stubs | `desktopEndpointStubs()` throws for every `cloud-only` endpoint of every group with its `desktopLabel`; local-first methods are the group's own client over `createDesktopEndpointTransport` (the local server answers the same `response`).                                                                                  |
+| Desktop stubs | `desktopEndpointStubs()` throws for every `cloud-only` endpoint of every group with one translated sentence (`desktopFlavor` picks the cloud-sync one); local-first methods are the group's own client over `createDesktopEndpointTransport` (the local server answers the same `response`).                                  |
 | Route drift   | `apps/api/src/server/api-app-routes.spec.ts` checks every definition (`ENDPOINT_GROUPS` and `PORTAL_ENDPOINT_GROUPS`) is served at its method + path.                                                                                                                                                                         |
 
 The client portal's `/api/portal/*` surface is declared the same way

@@ -10,7 +10,12 @@ import { en } from "./en.js";
 import { es } from "./es.js";
 import { frCA } from "./fr-CA.js";
 import { frFR } from "./fr-FR.js";
+import { it } from "./it.js";
+import { nl } from "./nl.js";
+import { pl } from "./pl.js";
 import { ptBR, type CertificateMessages } from "./pt-BR.js";
+import { ptPT } from "./pt-PT.js";
+import { TEXT_BEFORE_LAYOUT_1_7 } from "./before-layout-1-7.js";
 
 export type { CertificateMessageKey, CertificateMessages } from "./pt-BR.js";
 
@@ -25,23 +30,55 @@ export const CERTIFICATE_MESSAGES: Record<
   "es-MX": es,
   de,
   "fr-FR": frFR,
+  it,
+  nl,
+  pl,
+  "pt-PT": ptPT,
 };
+
+export type CertificateTextRevision = "before-1.7" | "current";
+
+function messagesIn(
+  language: CertificateTextLanguage,
+  revision: CertificateTextRevision,
+): CertificateMessages {
+  const current = CERTIFICATE_MESSAGES[language];
+  const earlier =
+    revision === "before-1.7" ? TEXT_BEFORE_LAYOUT_1_7[language] : undefined;
+  return earlier ? { ...current, ...earlier } : current;
+}
+
+export function certificateTextChangedSince(
+  language: CertificateLanguage | null | undefined,
+  revision: CertificateTextRevision,
+): boolean {
+  if (revision === "current") return false;
+  const { primary, secondary } = certificateLanguageParts(
+    language ?? DEFAULT_CERTIFICATE_LANGUAGE,
+  );
+  return [primary, secondary].some(
+    (part) => part !== null && TEXT_BEFORE_LAYOUT_1_7[part] !== undefined,
+  );
+}
 
 export function certificateMessages(
   language: CertificateLanguage | null | undefined,
+  revision: CertificateTextRevision = "current",
 ): CertificateMessages {
-  return CERTIFICATE_MESSAGES[
-    certificateLanguageParts(language ?? DEFAULT_CERTIFICATE_LANGUAGE).primary
-  ];
+  return messagesIn(
+    certificateLanguageParts(language ?? DEFAULT_CERTIFICATE_LANGUAGE).primary,
+    revision,
+  );
 }
 
 export function secondaryCertificateMessages(
   language: CertificateLanguage | null | undefined,
+  revision: CertificateTextRevision = "current",
 ): CertificateMessages | null {
   const { secondary } = certificateLanguageParts(
     language ?? DEFAULT_CERTIFICATE_LANGUAGE,
   );
-  return secondary ? CERTIFICATE_MESSAGES[secondary] : null;
+  return secondary ? messagesIn(secondary, revision) : null;
 }
 
 const PLACEHOLDER = /\{(\w+)\}/g;

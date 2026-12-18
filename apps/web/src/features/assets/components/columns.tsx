@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { plural, t } from '@lingui/core/macro'
 import { type ColumnDef } from '@tanstack/react-table'
 import { ASSET_STATUS } from '@calibra-facil/schemas/machines'
@@ -161,7 +162,12 @@ export const assetsColumns: ColumnDef<Asset>[] = [
             <span className="flex min-w-0 items-center gap-1.5">
               <span className="shrink-0 font-mono">{row.original.tag}</span>
               <Middot />
-              <span className="truncate">{row.original.assetTypeName}</span>
+              <span className="truncate">
+                {assetTypeLabel(
+                  row.original.assetTypeSlug,
+                  row.original.assetTypeName,
+                )}
+              </span>
             </span>
           }
           className="flex-1"

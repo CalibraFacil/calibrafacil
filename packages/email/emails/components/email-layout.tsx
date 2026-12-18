@@ -18,6 +18,7 @@ import {
   Text,
 } from "@react-email/components";
 import { emailTailwindConfig, emailTheme } from "./theme";
+import { emailText, type EmailLocale } from "../../src/i18n";
 
 export const theme = emailTheme;
 
@@ -41,10 +42,17 @@ export interface EmailBrandSender {
   fromAddress: string;
 }
 
+export interface EmailBrandLegal {
+  cnpj?: string;
+  accreditation?: string;
+  address?: string;
+  phone?: string;
+}
+
 export interface EmailBrand {
   name: string;
   logoSrc?: string;
-  footerLegalLines?: string[];
+  legal?: EmailBrandLegal;
   supportEmail?: string;
   website?: string;
   isWhiteLabel?: boolean;
@@ -59,6 +67,7 @@ export function emailBrandName(brand?: EmailBrand): string {
 }
 
 interface EmailLayoutProps {
+  locale: EmailLocale;
   previewText: string;
   children: ReactNode;
   footerNote?: string;
@@ -67,12 +76,14 @@ interface EmailLayoutProps {
 }
 
 export function EmailLayout({
+  locale,
   previewText,
   children,
   footerNote,
   logoSrc = "/static/calibrafacil-logo.png",
   brand,
 }: EmailLayoutProps) {
+  const { t } = emailText(locale);
   const brandName = emailBrandName(brand);
   const brandLogoSrc = brand?.logoSrc ?? logoSrc;
   const isWordmarkLogo = Boolean(brand?.isWhiteLabel);
@@ -80,18 +91,30 @@ export function EmailLayout({
   const headerLabel = brand?.isWhiteLabel
     ? brand.sender
       ? ""
-      : "via CalibraFácil"
+      : t("via CalibraFácil")
     : brandName;
-  const legalLines = brand?.footerLegalLines?.filter(Boolean) ?? [];
+  const legal = brand?.legal;
+  const legalLines = [
+    legal?.cnpj ? `CNPJ ${legal.cnpj}` : undefined,
+    legal?.accreditation
+      ? t("Acreditação {accreditation}", {
+          accreditation: legal.accreditation,
+        })
+      : undefined,
+    legal?.address,
+    legal?.phone ? t("Telefone: {phone}", { phone: legal.phone }) : undefined,
+  ].filter(Boolean);
   const contactLines = [
-    brand?.supportEmail ? `E-mail: ${brand.supportEmail}` : undefined,
-    brand?.website ? `Site: ${brand.website}` : undefined,
+    brand?.supportEmail
+      ? t("E-mail: {address}", { address: brand.supportEmail })
+      : undefined,
+    brand?.website ? t("Site: {url}", { url: brand.website }) : undefined,
   ].filter(Boolean);
   const footerLines = [...legalLines, ...contactLines];
 
   return (
     <Tailwind config={emailTailwindConfig}>
-      <Html lang="pt-BR">
+      <Html lang={locale}>
         <Head />
         <Preview>{previewText}</Preview>
         <Body className="m-0 bg-bg-2 text-center font-sans antialiased">
@@ -125,21 +148,34 @@ export function EmailLayout({
               <Section className="bg-bg px-6 py-10 text-center">
                 <Text className="mx-auto mt-0 mb-8 max-w-[320px] font-sans text-[13px] font-[420] leading-[1.5] tracking-[-0.039px] text-fg-3">
                   {brand?.isWhiteLabel
-                    ? `Esta mensagem foi enviada por ${brandName}.`
-                    : "CalibraFácil organiza calibrações, documentos e atendimento em um único ambiente operacional."}
+                    ? t("Esta mensagem foi enviada por {brandName}.", {
+                        brandName,
+                      })
+                    : t(
+                        "CalibraFácil organiza calibrações, documentos e atendimento em um único ambiente operacional.",
+                      )}
                 </Text>
                 {footerLines.length > 0 && (
                   <Text className="mx-auto mt-0 mb-5 max-w-[420px] text-center font-sans text-[11px] font-[420] leading-[1.55] tracking-[-0.033px] text-fg-3">
                     {footerLines.join(" · ")}
                   </Text>
                 )}
-                <Text className="m-0 text-center font-sans text-[11px] font-[420] leading-[1.5] tracking-[-0.033px] text-fg-3">
-                  © {new Date().getFullYear()} {brandName}. Todos os direitos
-                  reservados.
-                  {brand?.isWhiteLabel && !brand.sender
-                    ? " Enviado via CalibraFácil."
-                    : ""}
-                </Text>
+                {brand?.isWhiteLabel ? (
+                  <Text className="m-0 text-center font-sans text-[11px] font-[420] leading-[1.5] tracking-[-0.033px] text-fg-3">
+                    {brand.sender
+                      ? t(
+                          "© {year} {brandName}. Todos os direitos reservados.",
+                          {
+                            year: String(new Date().getFullYear()),
+                            brandName,
+                          },
+                        )
+                      : t(
+                          "© {year} {brandName}. Todos os direitos reservados. Enviado via CalibraFácil.",
+                          { year: String(new Date().getFullYear()), brandName },
+                        )}
+                  </Text>
+                ) : null}
               </Section>
             </Section>
 
@@ -329,14 +365,18 @@ export function ActionButton({ href, children, secondary }: ActionButtonProps) {
 }
 
 interface LinkFallbackProps {
+  locale: EmailLocale;
   url: string;
 }
 
-export function LinkFallback({ url }: LinkFallbackProps) {
+export function LinkFallback({ locale, url }: LinkFallbackProps) {
+  const { t } = emailText(locale);
   return (
     <>
       <Text className="mx-auto mt-5 mb-0 max-w-[400px] font-sans text-[12px] font-[420] leading-[1.55] text-fg-3">
-        Se o botão não funcionar, copie e cole o link abaixo no navegador:
+        {t(
+          "Se o botão não funcionar, copie e cole o link abaixo no navegador:",
+        )}
       </Text>
       <Text className="mx-auto mt-2 mb-0 max-w-[400px] break-all font-sans text-[11px] font-[420] leading-[1.5] text-fg-3">
         {url}

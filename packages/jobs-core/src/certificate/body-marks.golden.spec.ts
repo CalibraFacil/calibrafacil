@@ -1,6 +1,7 @@
 import {
   certificateAccreditationRulesFor,
   certificateMarkRulesFor,
+  certificateTextRevisionFor,
   type CertificateJobData,
   type FrozenAccreditation,
 } from "@calibra-facil/certificate-data";
@@ -156,6 +157,7 @@ function render(
     contentRules: "current",
     accreditationRules: certificateAccreditationRulesFor(options.layoutVersion),
     markRules: certificateMarkRulesFor(options.layoutVersion),
+    textRevision: certificateTextRevisionFor(options.layoutVersion),
     firstIssuance: true,
     accredited: true,
     seal: { verdict: "inside", outsidePointsMarked: false },
@@ -296,6 +298,156 @@ const DAKKS_LAB: Partial<CertificateJobData["lab"]> = {
     }),
   ],
 };
+
+function nationalLab(params: {
+  id: number;
+  name: string;
+  street: string;
+  number: string;
+  city: string;
+  postalCode: string;
+  country: string;
+  bodyCode: string;
+  accreditationNumber: string;
+}): Partial<CertificateJobData["lab"]> {
+  return {
+    name: params.name,
+    street: params.street,
+    number: params.number,
+    city: params.city,
+    state: null,
+    cep: params.postalCode,
+    address: {
+      country: params.country,
+      street: params.street,
+      number: params.number,
+      city: params.city,
+      postalCode: params.postalCode,
+    },
+    accreditationNumber: params.accreditationNumber,
+    accreditationBodyCode: params.bodyCode,
+    accreditationBody: null,
+    country: params.country,
+    accreditations: [
+      accreditation({
+        id: params.id,
+        bodyCode: params.bodyCode,
+        number: params.accreditationNumber,
+        markImage: BODY_MARK,
+      }),
+    ],
+  };
+}
+
+const NATIONAL_MARKS = [
+  {
+    body: "ACCREDIA",
+    language: "it",
+    golden: "accredia-mark-it",
+    label: "Accreditamento n.",
+    lab: nationalLab({
+      id: 51,
+      name: "Centro di Taratura Lombardo S.r.l.",
+      street: "Via della Metrologia",
+      number: "5",
+      city: "Milano",
+      postalCode: "20121",
+      country: "IT",
+      bodyCode: "accredia",
+      accreditationNumber: "LAT 312",
+    }),
+  },
+  {
+    body: "RvA",
+    language: "nl+en",
+    golden: "rva-mark-nl+en",
+    label: "Accreditatienr. / Accreditation No.",
+    lab: nationalLab({
+      id: 61,
+      name: "Kalibratielab Utrecht B.V.",
+      street: "Meetstraat",
+      number: "12",
+      city: "Utrecht",
+      postalCode: "3511 AB",
+      country: "NL",
+      bodyCode: "rva",
+      accreditationNumber: "K 210",
+    }),
+  },
+  {
+    body: "PCA",
+    language: "pl",
+    golden: "pca-mark-pl",
+    label: "Nr akredytacji",
+    lab: nationalLab({
+      id: 71,
+      name: "Laboratorium Wzorcujące Poznań Sp. z o.o.",
+      street: "ul. Pomiarowa",
+      number: "8",
+      city: "Poznań",
+      postalCode: "60-001",
+      country: "PL",
+      bodyCode: "pca",
+      accreditationNumber: "AP 145",
+    }),
+  },
+  {
+    body: "IPAC",
+    language: "pt-PT+en",
+    golden: "ipac-mark-pt-PT+en",
+    label: "Acreditação n.º / Accreditation No.",
+    lab: nationalLab({
+      id: 81,
+      name: "Laboratório de Metrologia do Porto, Lda.",
+      street: "Rua da Medição",
+      number: "40",
+      city: "Porto",
+      postalCode: "4000-001",
+      country: "PT",
+      bodyCode: "ipac",
+      accreditationNumber: "M0123",
+    }),
+  },
+] as const satisfies readonly {
+  body: string;
+  language: CertificateLanguage;
+  golden: string;
+  label: string;
+  lab: Partial<CertificateJobData["lab"]>;
+}[];
+
+describe("layout 1.6.0: the marks on Italian, Dutch, Polish and European Portuguese certificates", () => {
+  for (const mark of NATIONAL_MARKS) {
+    it(`${mark.body} on a ${mark.language} certificate: the uploaded symbol, its number under the translated label`, async () => {
+      const { html, data, header } = render(job(mark.lab), {
+        layoutVersion: "1.6.0",
+        language: mark.language,
+      });
+      const number = mark.lab.accreditationNumber ?? "";
+      expect(data.accreditationBlock).toMatchObject({
+        markImageDataUrl: BODY_MARK,
+      });
+      expect(data.accreditationBlock?.legend?.[0]).toEqual({
+        text: `${mark.label} ${number}`,
+      });
+      expect(header).toContain(number);
+      expect(header).toContain(mark.body);
+      await expect(html).toMatchFileSnapshot(
+        `./__golden__/intl@1.6.0/${mark.golden}.html`,
+      );
+    });
+  }
+
+  it("an input frozen under 1.5.0 renders what 1.5.0 rendered", () => {
+    for (const lab of [DAKKS_LAB, COFRAC_LAB, UKAS_LAB, EMA_LAB]) {
+      for (const language of ["de+en", "fr-FR"] as const) {
+        expect(
+          render(job(lab), { layoutVersion: "1.6.0", language }).html,
+        ).toBe(render(job(lab), { layoutVersion: "1.5.0", language }).html);
+      }
+    }
+  });
+});
 
 describe("layout 1.5.0: the marks on German and French-of-France certificates", () => {
   it("DAkkS on a German/English certificate: the uploaded symbol and its number, both labels", async () => {

@@ -41,9 +41,11 @@ export {
 } from "./certificate/certificate-styles.js";
 export {
   certificateMessages,
+  certificateTextChangedSince,
   fillMessage,
   secondaryCertificateMessages,
   type CertificateMessages,
+  type CertificateTextRevision,
 } from "./certificate/messages/index.js";
 export type {
   CalibrationCertificateData,
@@ -92,3 +94,8 @@ export {
   type PrivacyDocumentMessages,
   type SubprocessorPurpose,
 } from "./privacy/messages/index.js";
+export {
+  ASSET_TYPE_DOCUMENT_TEXT,
+  documentAssetSpecs,
+  documentAssetTypeName,
+} from "./asset-types/index.js";

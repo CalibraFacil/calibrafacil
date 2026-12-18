@@ -397,6 +397,10 @@ msgstr "{0} heeft {providerTax} belasting berekend; het document toont {ourTax}.
 msgid "{0} não está nesta fila"
 msgstr "{0} staat niet in deze wachtrij"
 
+#: apps/web/src/components/record/audit-log-timeline.ts
+msgid "{accepted, plural, =0 {reconhecimentos registrados} one {reconhecimentos registrados (# item a verificar)} other {reconhecimentos registrados (# itens a verificar)}}"
+msgstr "{accepted, plural, =0 {bevestigingen vastgelegd} one {bevestigingen vastgelegd (# te controleren punt)} other {bevestigingen vastgelegd (# te controleren punten)}}"
+
 #: apps/web/src/features/quality/chain-model.ts
 msgid "{acknowledged} de {total} clientes confirmaram"
 msgstr "{acknowledged} van {total} klanten hebben bevestigd"
@@ -1341,6 +1345,10 @@ msgstr "{exceptions, plural, =0 {Geen uitzonderingen} one {# uitzondering} other
 msgid "{expiring, plural, =0 {0 expiram em 30 dias} one {# expira em 30 dias} other {# expiram em 30 dias}}"
 msgstr "{expiring, plural, =0 {0 verlopen binnen 30 dagen} one {# verloopt binnen 30 dagen} other {# verlopen binnen 30 dagen}}"
 
+#: apps/web/src/features/reports/model.ts
+msgid "{expiring, plural, =0 {0 padrões expirando em 30 dias} one {# padrão expirando em 30 dias} other {# padrões expirando em 30 dias}}"
+msgstr "{expiring, plural, =0 {0 normalen verlopen binnen 30 dagen} one {# normaal verloopt binnen 30 dagen} other {# normalen verlopen binnen 30 dagen}}"
+
 #: apps/web/src/features/standards/list-page.tsx
 msgid "{expiringCount} a vencer em {expiringDays} dias"
 msgstr "{expiringCount} verlopen binnen {expiringDays} dagen"
@@ -1856,7 +1864,7 @@ msgstr "{model} · uitgebreide meetonzekerheid (U)"
 
 #: apps/web/src/features/jobs/execution/model-results.ts
 msgid "{model} · incerteza-padrão combinada (u_c)"
-msgstr "{model} · samengestelde standaardonzekerheid (u_c)"
+msgstr "{model} · gecombineerde standaardonzekerheid (u_c)"
 
 #: apps/web/src/features/jobs/components/execute-results-panels.tsx
 msgid "{modelLabel}, ponto {point}"
@@ -1950,9 +1958,45 @@ msgstr "{name} wordt op de hoogte gebracht."
 msgid "{name}, há pendências"
 msgstr "{name}, openstaande items"
 
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: correção do canal {channelKey}"
+msgstr "{name}: correctie van kanaal {channelKey}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: deriva"
+msgstr "{name}: drift"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: fator de abrangência"
+msgstr "{name}: uitbreidingsfactor"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: fator de abrangência do canal {channelKey}"
+msgstr "{name}: uitbreidingsfactor van kanaal {channelKey}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: incerteza do canal {channelKey}"
+msgstr "{name}: onzekerheid van kanaal {channelKey}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: incerteza do valor certificado de {nominal}"
+msgstr "{name}: onzekerheid van de gecertificeerde waarde van {nominal}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: incerteza expandida"
+msgstr "{name}: uitgebreide onzekerheid"
+
 #: apps/web/src/features/onboarding/country-step.tsx
 msgid "{name}: padrões regionais"
 msgstr "{name}: regionale standaardwaarden"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: valor certificado de {nominal}"
+msgstr "{name}: gecertificeerde waarde van {nominal}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: valor do canal {channelKey}"
+msgstr "{name}: waarde van kanaal {channelKey}"
 
 #: apps/web/src/features/visits/forms.ts
 msgid "{names} serão avisados."
@@ -2063,6 +2107,10 @@ msgstr "{otherCount, plural, =0 {0 andere sessies beëindigen?} one {# andere se
 #: apps/web/src/features/standards/list-page.tsx
 msgid "{outOfToleranceCount} fora de tolerância"
 msgstr "{outOfToleranceCount} buiten tolerantie"
+
+#: apps/web/src/features/reports/model.ts
+msgid "{overdue, plural, =0 {0 calibrações atrasadas em aberto} one {# calibração atrasada em aberto} other {# calibrações atrasadas em aberto}}"
+msgstr "{overdue, plural, =0 {0 achterstallige open kalibraties} one {# achterstallige open kalibratie} other {# achterstallige open kalibraties}}"
 
 #: apps/web/src/features/customer-groups/detail-layout.tsx
 msgid "{overdue, plural, =0 {0 instrumentos vencidos} one {# instrumento vencido} other {# instrumentos vencidos}}"
@@ -2295,6 +2343,10 @@ msgstr "{refused, plural, =0 {0 documenten konden niet worden verstuurd.} one {#
 msgid "{regimeLabel}. Definido pelo enquadramento legal do instrumento, não pelo laboratório. “Metrologia legal” fixa a periodicidade de verificação por regulamento (Inmetro); habilita marcas de selagem e Marca de Reparo na OS."
 msgstr "{regimeLabel}. Bepaald door de wettelijke indeling van het meetinstrument, niet door het laboratorium. “Wettelijke metrologie” legt het keuringsinterval vast via regelgeving (Inmetro); schakelt verzegelingsmerken en het Reparatiemerk op de WO in."
 
+#: apps/web/src/features/reports/model.ts
+msgid "{rejected, plural, =0 {0 rejeições no período} one {# rejeição no período} other {# rejeições no período}}"
+msgstr "{rejected, plural, =0 {0 afwijzingen in de periode} one {# afwijzing in de periode} other {# afwijzingen in de periode}}"
+
 #: apps/web/src/features/reports/trend-chart.tsx
 msgid "{rejected, plural, =0 {0 rejeitadas} one {# rejeitada} other {# rejeitadas}}"
 msgstr "{rejected, plural, =0 {0 afgekeurd} one {# afgekeurd} other {# afgekeurd}}"
@@ -2402,6 +2454,10 @@ msgstr "{selectedCustomers, plural, =0 {klanten} one {klant} other {klanten}}"
 #: apps/web/src/features/reports/page.tsx
 msgid "{selectedUnitCount} de {availableUnitCount} unidades"
 msgstr "{selectedUnitCount} van {availableUnitCount} vestigingen"
+
+#: apps/web/src/features/reports/page.tsx
+msgid "{selectedUnitsIncluded, plural, =0 {0 unidades selecionadas} one {# unidade selecionada} other {# unidades selecionadas}}"
+msgstr "{selectedUnitsIncluded, plural, =0 {0 vestigingen geselecteerd} one {# vestiging geselecteerd} other {# vestigingen geselecteerd}}"
 
 #: apps/web/src/features/finance/mutations.ts
 msgid "{sent} ao financeiro"
@@ -3634,7 +3690,7 @@ msgstr "De USB-printer stelde geen uitvoerendpoint beschikbaar."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "A incerteza combinada é zero: nenhuma grandeza contribui com incerteza."
-msgstr "De samengestelde onzekerheid is nul: geen enkele grootheid draagt onzekerheid bij."
+msgstr "De gecombineerde onzekerheid is nul: geen enkele grootheid draagt onzekerheid bij."
 
 #: apps/web/src/features/standards/warnings.ts
 msgid "A incerteza está em {declaredUnit} e os valores certificados em {valueUnitList}. Confira as unidades."
@@ -3865,8 +3921,8 @@ msgid "A página não pôde ser carregada. Confira a conexão e tente de novo."
 msgstr "De pagina kon niet worden geladen. Controleer de verbinding en probeer het opnieuw."
 
 #: apps/web/src/features/settings/appearance-page.tsx
-msgid "A página recarrega no idioma escolhido. Certificados e emails aos clientes continuam em português."
-msgstr "De pagina wordt herladen in de gekozen taal. Certificaten en e-mails aan klanten blijven in het Portugees."
+msgid "A página recarrega no idioma escolhido, e os e-mails que você recebe passam a chegar nele. Certificados e e-mails aos clientes seguem o idioma de cada cliente."
+msgstr "De pagina wordt opnieuw geladen in de gekozen taal, en de e-mails die u ontvangt komen voortaan in die taal. Certificaten en e-mails aan klanten volgen de taal van elke klant."
 
 #: apps/web/src/features/nfse/blocker-text.ts
 msgid "A partir da data de competência 01/01/2027, a NFS-e de um optante do Simples Nacional precisa declarar IBS e CBS, e faltam dados para isso. Complete os campos de IBS e CBS em Configurações → NFS-e, ou emita esta nota pelo Emissor Nacional e depois use “Vincular NFS-e” neste documento."
@@ -4179,6 +4235,7 @@ msgid "A verificação da trilha de auditoria de calibrações ({table}) encontr
 msgstr "De controle van de audittrail van kalibraties ({table}) heeft een inconsistentie gevonden: {what}. De records zijn bewaard zoals ze zijn. Waarschuw wie de server beheert en bewaar de database en de back-ups voor het onderzoek."
 
 #: apps/web/src/features/methods/from-template-page.tsx
+#: apps/web/src/shared/verify-marker-text.tsx
 msgid "A verificar"
 msgstr "Te verifiëren"
 
@@ -5178,12 +5235,21 @@ msgstr "beheerder"
 
 #: apps/web/src/features/public/accept-invitation-page.tsx
 #: apps/web/src/features/settings/organization-model.ts
+#: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Administrador"
 msgstr "Beheerder"
 
 #: apps/web/src/app/shell/unit-switcher.tsx
 msgid "Administrador da unidade"
 msgstr "Vestigingsbeheerder"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Administrador de unidade"
+msgstr "Vestigingsbeheerder"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Administrador global"
+msgstr "Globale beheerder"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "administradores"
@@ -5193,9 +5259,13 @@ msgstr "beheerders"
 msgid "Administradores"
 msgstr "Beheerders"
 
+#: apps/web/src/features/methods/from-template-page.tsx
+msgid "Adotar: {templateName}"
+msgstr "Overnemen: {templateName}"
+
 #: apps/web/src/features/onboarding/steps.ts
-msgid "Adote um método do catálogo e resolva os itens marcados [VERIFICAR] antes de publicar."
-msgstr "Neem een methode uit de catalogus over en los de met [VERIFICAR] gemarkeerde items op voordat u publiceert."
+msgid "Adote um método do catálogo e resolva os itens a verificar antes de publicar."
+msgstr "Neem een methode uit de catalogus over en handel de te controleren punten af voordat u publiceert."
 
 #: apps/web/src/features/marks/display.ts
 msgid "Afixado"
@@ -9284,11 +9354,11 @@ msgstr "Werkbelasting van het team"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Carga máxima (Max)"
-msgstr "Maximale belasting (Max)"
+msgstr "Maximaal weegvermogen (Max)"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Carga mínima (Min)"
-msgstr "Minimale belasting (Min)"
+msgstr "Minimaal weegvermogen (Min)"
 
 #: apps/web/src/features/dashboard/components/workload-card.tsx
 msgid "Carga por técnico"
@@ -10073,7 +10143,6 @@ msgstr "sleutel"
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 #: apps/web/src/features/methods/builder/variable-editor.tsx
-#: apps/web/src/features/methods/components/method-spec-preview.tsx
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/detail-page.tsx
@@ -14269,6 +14338,10 @@ msgstr "Op zichzelf staande afwijking, zonder risico voor reeds uitgegeven resul
 msgid "Desvio-padrão amostral"
 msgstr "Experimentele standaardafwijking"
 
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "desvio-padrão de {column}"
+msgstr "standaardafwijking van {column}"
+
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "desvios do método"
 msgstr "afwijkingen van de methode"
@@ -14811,11 +14884,11 @@ msgstr "Openstaande verschillen"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Divisão de verificação (e)"
-msgstr "Verificatieschaaldeel (e)"
+msgstr "IJkeenheid (e)"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Divisão real (d)"
-msgstr "Werkelijk schaaldeel (d)"
+msgstr "Werkelijke afleeseenheid (d)"
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Divisor"
@@ -15998,15 +16071,15 @@ msgstr "Bedrijf bij de uitgever"
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 #: apps/web/src/features/standards/detail-page.tsx
 msgid "Empuxo"
-msgstr "Opwaartse kracht"
+msgstr "Luchtopwaartse kracht"
 
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 msgid "Empuxo (g)"
-msgstr "Opwaartse kracht (g)"
+msgstr "Luchtopwaartse kracht (g)"
 
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 msgid "Empuxo:"
-msgstr "Opwaartse kracht:"
+msgstr "Luchtopwaartse kracht:"
 
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "En (erro normalizado)"
@@ -18413,7 +18486,7 @@ msgstr "Bijv. Hoofdcontract 2026"
 
 #: apps/web/src/features/methods/detail-page.tsx
 msgid "Ex.: corrigir a fórmula do erro de indicação"
-msgstr "Bijv.: de formule van de aanwijzingsfout corrigeren"
+msgstr "Bijv.: de formule van de aanwijsfout corrigeren"
 
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Ex.: diafragma, ultrassônico…"
@@ -21201,6 +21274,10 @@ msgstr "taal van het certificaat"
 msgid "Idioma do certificado: <0>{name}</0> ({source})."
 msgstr "Taal van het certificaat: <0>{name}</0> ({source})."
 
+#: apps/web/src/features/methods/from-template-page.tsx
+msgid "Idioma do método"
+msgstr "Taal van de methode"
+
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/customers/components/customer-create-form.tsx
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
@@ -21221,6 +21298,10 @@ msgstr "taal idioma language langue lingua sprache"
 #: apps/web/src/features/settings/registry.ts
 msgid "Idioma padrão"
 msgstr "Standaardtaal"
+
+#: apps/web/src/components/record/audit-log-timeline.ts
+msgid "idioma: {languageName}"
+msgstr "taal: {languageName}"
 
 #: apps/web/src/features/auth/components/sign-in-language-switch.tsx
 msgid "Idioma: {name}"
@@ -21515,7 +21596,7 @@ msgstr "Standaardonzekerheid"
 
 #: apps/web/src/features/methods/reporting-roles.ts
 msgid "Incerteza-padrão combinada (u_c)"
-msgstr "Samengestelde standaardonzekerheid (u_c)"
+msgstr "Gecombineerde standaardonzekerheid (u_c)"
 
 #: apps/web/src/features/methods/builder/measurement-model-forms.ts
 msgid "Incerteza-padrão informada"
@@ -22998,8 +23079,8 @@ msgid "Levar ao laboratório"
 msgstr "Naar het laboratorium brengen"
 
 #: apps/web/src/features/methods/from-template-page.tsx
-msgid "Li os itens [VERIFICAR] e os componentes situacionais deste modelo."
-msgstr "Ik heb de [VERIFICAR]-items en de situatieafhankelijke componenten van dit sjabloon gelezen."
+msgid "Li os itens a verificar e os componentes situacionais deste modelo."
+msgstr "Ik heb de te controleren punten en de situationele componenten van dit sjabloon gelezen."
 
 #: apps/web/src/features/settings/registry.ts
 msgid "liberação ao cliente"
@@ -23800,6 +23881,10 @@ msgstr "Maximum"
 msgid "Máximo da faixa"
 msgstr "Maximum van het meetbereik"
 
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "máximo de {column}"
+msgstr "maximum van {column}"
+
 #: apps/web/src/features/methods/builder/enum-labels.ts
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/detail-page.tsx
@@ -23809,6 +23894,10 @@ msgstr "Gemiddelde"
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Média das observações"
 msgstr "Gemiddelde van de waarnemingen"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "média de {column}"
+msgstr "gemiddelde van {column}"
 
 #: apps/web/src/features/spc/overview-page.tsx
 msgid "Média móvel ponderada. Sensível a mudanças graduais no processo."
@@ -23857,6 +23946,7 @@ msgstr "Beste goedkeuringspercentage"
 #: apps/web/src/features/public/accept-invitation-page.tsx
 #: apps/web/src/features/settings/organization-model.ts
 #: apps/web/src/features/settings/organization/members-section.tsx
+#: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Membro"
 msgstr "Lid"
 
@@ -24142,6 +24232,10 @@ msgstr "Minimum"
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Mínimo da faixa"
 msgstr "Minimum van het meetbereik"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "mínimo de {column}"
+msgstr "minimum van {column}"
 
 #: apps/web/src/features/settings/organization/delete-organization-card.tsx
 msgid "Mínimo de {minReasonLength} caracteres."
@@ -28052,7 +28146,7 @@ msgstr "Burgerservicenummer"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Número de divisões (n)"
-msgstr "Aantal schaaldelen (n)"
+msgstr "Aantal ijkeenheden (n)"
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número de empresa (Canadá)"
@@ -28094,6 +28188,10 @@ msgstr "Intracommunautair btw-nummer"
 #: apps/web/src/features/methods/builder/enum-labels.ts
 msgid "Número de leituras"
 msgstr "Aantal aflezingen"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "número de leituras de {column}"
+msgstr "aantal aflezingen van {column}"
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número de PST provincial"
@@ -30539,6 +30637,10 @@ msgstr "Bewerking"
 msgid "Operação ao caixa"
 msgstr "Van werkorder tot betaling"
 
+#: apps/web/src/features/reports/model.ts
+msgid "Operação sem alertas executivos no período"
+msgstr "Geen managementwaarschuwingen in de periode"
+
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Operacionais"
 msgstr "Operationeel"
@@ -31220,7 +31322,7 @@ msgstr "De diensten die in deze installatie gegevens verwerken en de modellen va
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "Os termos de segunda ordem aumentariam a incerteza combinada em {increase} (relativo); a aproximação de primeira ordem pode não bastar."
-msgstr "De termen van de tweede orde zouden de samengestelde onzekerheid met {increase} (relatief) verhogen; de benadering van de eerste orde volstaat mogelijk niet."
+msgstr "De termen van de tweede orde zouden de gecombineerde onzekerheid met {increase} (relatief) verhogen; de benadering van de eerste orde volstaat mogelijk niet."
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Os textos que o país exige no documento. Em branco, vale o texto padrão mostrado; o texto fica congelado em cada documento emitido."
@@ -33391,6 +33493,10 @@ msgstr "druk"
 msgid "Pressão"
 msgstr "Druk"
 
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "Pressão ambiente"
+msgstr "Omgevingsdruk"
+
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Pressão atmosférica (hPa)"
 msgstr "Luchtdruk (hPa)"
@@ -34880,14 +34986,6 @@ msgstr "MRA-erkenning"
 #: apps/web/src/features/methods/from-template-page.tsx
 msgid "Reconhecimentos (registrados na trilha de auditoria)"
 msgstr "Bevestigingen (vastgelegd in het auditspoor)"
-
-#: apps/web/src/components/record/audit-log-timeline.ts
-msgid "reconhecimentos registrados"
-msgstr "bevestigingen vastgelegd"
-
-#: apps/web/src/components/record/audit-log-timeline.ts
-msgid "reconhecimentos registrados ({accepted} ref. [VERIFICAR])"
-msgstr "bevestigingen vastgelegd ({accepted} ref. [VERIFICAR])"
 
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Recorrência para receita e vendas geradas."
@@ -37048,6 +37146,10 @@ msgstr "Label van de samenstelling"
 msgid "Rótulo da faixa"
 msgstr "Label van het meetbereik"
 
+#: apps/web/src/features/methods/from-template-page.tsx
+msgid "Rótulos dos campos, fórmulas, orçamento de incerteza e conteúdo do certificado do método ficam neste idioma. Depois de criado, o método é do seu laboratório e pode ser editado."
+msgstr "Veldnamen, formules, het onzekerheidsbudget en de certificaatinhoud van de methode staan in deze taal. Na het aanmaken is de methode van uw laboratorium en kunt u haar bewerken."
+
 #: apps/web/src/features/marks/display.ts
 msgid "Roubo registrado"
 msgstr "Diefstal vastgelegd"
@@ -38427,6 +38529,10 @@ msgstr "Zonder reeks gebruikt Holded de standaardreeks van het account."
 msgid "Sem serviço"
 msgstr "Geen dienst"
 
+#: apps/web/src/features/methods/components/method-spec-preview.tsx
+msgid "Sem símbolo"
+msgstr "Geen symbool"
+
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Sem sinal"
 msgstr "Geen signaal"
@@ -39052,6 +39158,7 @@ msgid "símbolo"
 msgstr "symbool"
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+#: apps/web/src/features/methods/components/method-spec-preview.tsx
 msgid "Símbolo"
 msgstr "Symbool"
 
@@ -39074,6 +39181,10 @@ msgstr "Symbool op de kalibratielabels"
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Símbolos"
 msgstr "Symbolen"
+
+#: apps/web/src/features/methods/components/formula-expression.tsx
+msgid "Símbolos da fórmula"
+msgstr "Symbolen van de formule"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "simples nacional"
@@ -40105,6 +40216,7 @@ msgstr "technicus"
 #: apps/web/src/features/requests/detail-page.tsx
 #: apps/web/src/features/service-orders/list-page.tsx
 #: apps/web/src/features/settings/organization-model.ts
+#: apps/web/src/features/settings/organization/profile-section.tsx
 #: apps/web/src/features/visits/detail-page.tsx
 #: apps/web/src/features/visits/list-page.tsx
 msgid "Técnico"
@@ -40235,6 +40347,10 @@ msgstr "Temperatuur"
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Temperatura (°C)"
 msgstr "Temperatuur (°C)"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "Temperatura ambiente"
+msgstr "Omgevingstemperatuur"
 
 #: apps/web/src/features/standards/metrology-kinds.ts
 msgid "Temperatura e Umidade"
@@ -40437,7 +40553,7 @@ msgstr "Thermometer"
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "Termos de covariância na incerteza combinada: {count}."
-msgstr "Covariantietermen in de samengestelde onzekerheid: {count}."
+msgstr "Covariantietermen in de gecombineerde onzekerheid: {count}."
 
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 #: apps/web/src/features/settings/integrations/omie-card.tsx
@@ -40742,6 +40858,10 @@ msgstr "Al uw actieve sessies worden beëindigd, ook deze, en u moet opnieuw inl
 #: apps/web/src/hooks/use-dashboard-units.ts
 msgid "Todas as unidades"
 msgstr "Alle vestigingen"
+
+#: apps/web/src/features/reports/page.tsx
+msgid "Todas as unidades ativas"
+msgstr "Alle actieve vestigingen"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Todo o país"
@@ -41612,6 +41732,10 @@ msgstr "vochtigheid"
 msgid "Umidade"
 msgstr "Vochtigheid"
 
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "Umidade ambiente"
+msgstr "Omgevingsvochtigheid"
+
 #: apps/web/src/features/jobs/execution/payload.ts
 msgid "Umidade fora da faixa ({min} – {max} %RH)"
 msgstr "Vochtigheid buiten het bereik ({min} – {max} %RV)"
@@ -41708,6 +41832,10 @@ msgstr "Vestiging #{unitId}"
 msgid "Unidade arquivada"
 msgstr "Vestiging gearchiveerd"
 
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Unidade ativa"
+msgstr "Actieve vestiging"
+
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
 #: apps/web/src/features/assets/forms.ts
 msgid "Unidade base"
@@ -41765,6 +41893,10 @@ msgstr "Standaardeenheid voor producten."
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Unidade reativada"
 msgstr "Vestiging opnieuw geactiveerd"
+
+#: apps/web/src/features/settings/organization/units-section.tsx
+msgid "Unidade removida"
+msgstr "Verwijderde vestiging"
 
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Unidade renomeada para {unitName}"
@@ -42036,6 +42168,7 @@ msgstr "Gebruiker niet gevonden"
 #: apps/web/src/components/record/record-history.tsx
 #: apps/web/src/features/customers/compliance-page.tsx
 #: apps/web/src/features/jobs/detail-model/activity.ts
+#: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Usuário removido"
 msgstr "Verwijderde gebruiker"
 

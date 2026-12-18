@@ -20,6 +20,7 @@ import {
   type CertificateContentRules,
   type CertificateJobData,
   type CertificateMarkRules,
+  type CertificateTextRevision,
   type CertificateTypography,
   type MethodFormula,
 } from "@calibra-facil/certificate-data";
@@ -61,6 +62,7 @@ import {
 } from "@calibra-facil/shared/format";
 import {
   certificateMessages,
+  certificateTextChangedSince,
   fillMessage,
   secondaryCertificateMessages,
   type CalibrationCertificateData,
@@ -547,6 +549,7 @@ export type BuildLayoutDataOptions = {
   verificationUrl?: string;
   contentRules?: CertificateContentRules;
   typography?: CertificateTypography;
+  textRevision?: CertificateTextRevision;
   markRules?: CertificateMarkRules;
   paper?: PaperSize;
   language?: CertificateLanguage;
@@ -584,7 +587,8 @@ function buildLayoutDataIn(
   options: BuildLayoutDataOptions,
   language: CertificateLanguage,
 ): LayoutDataResult {
-  const m = certificateMessages(language);
+  const textRevision = options.textRevision ?? "current";
+  const m = certificateMessages(language, textRevision);
   const reasons: CertificateLayoutGap[] = [];
   const formulas = job.methodSnapshot?.formulas ?? [];
 
@@ -671,7 +675,7 @@ function buildLayoutDataIn(
     ? printsAsBrazil(bodyCountry(calibratingBody, job))
     : printsAsBrazil(job.lab.country);
 
-  const m2 = secondaryCertificateMessages(language);
+  const m2 = secondaryCertificateMessages(language, textRevision);
   const indicatorSvg = renderEccentricityIndicatorSvgMarkup(
     certificateImageContextFromJob(job),
     job.data ?? {},
@@ -682,9 +686,14 @@ function buildLayoutDataIn(
   );
 
   const marks = bodyMarksLayout(job, options, language, m);
+  const earlierText: Pick<CalibrationCertificateData, "textRevision"> =
+    certificateTextChangedSince(language, textRevision)
+      ? { textRevision: "before-1.7" }
+      : {};
 
   const data: CalibrationCertificateData = {
     ...(language === DEFAULT_CERTIFICATE_LANGUAGE ? {} : { language }),
+    ...earlierText,
     ...(options.paper === "Letter" ? { paper: options.paper } : {}),
     certificateNumber: job.jobId,
     qrCodeDataUrl: options.qrCodeDataUrl ?? null,

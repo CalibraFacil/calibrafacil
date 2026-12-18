@@ -6,8 +6,6 @@ import { endpoint, routeId, type EndpointGroup } from "./define";
 const labelSchema = z.object({ id: z.number(), label: z.string() });
 const idParams = z.object({ id: routeId });
 
-const DESKTOP_LABEL = "Rótulos de registros";
-
 export const entityLabelEndpoints = {
   getNonConformance: endpoint({
     method: "get",
@@ -16,7 +14,6 @@ export const entityLabelEndpoints = {
     response: labelSchema,
     failure: uiText("Falha ao carregar o rótulo da não conformidade"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { non_conformance: ["read"] },
   }),
   getCapa: endpoint({
@@ -26,7 +23,6 @@ export const entityLabelEndpoints = {
     response: labelSchema,
     failure: uiText("Falha ao carregar o rótulo da ação corretiva"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { capa: ["read"] },
   }),
   getCompetence: endpoint({
@@ -36,7 +32,6 @@ export const entityLabelEndpoints = {
     response: labelSchema,
     failure: uiText("Falha ao carregar o rótulo da competência"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { competence: ["read"] },
   }),
 } as const satisfies EndpointGroup;

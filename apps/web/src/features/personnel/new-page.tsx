@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { useId, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -173,7 +174,7 @@ export function NewCompetencePage() {
                 <SelectItem value="">{t`Escopo geral`}</SelectItem>
                 {matrixData?.assetTypes.map((assetType) => (
                   <SelectItem key={assetType.id} value={String(assetType.id)}>
-                    {assetType.name}
+                    {assetTypeLabel(assetType.slug, assetType.name)}
                   </SelectItem>
                 ))}
               </SelectContent>

@@ -64,7 +64,7 @@ Everything else derives from the definition:
   definition's `policy`. It is the single source of truth for what works offline on the
   desktop ([Architecture](./arquitetura.mdx#the-offline-scope)).
 - **The desktop stubs.** On the desktop, every `cloud-only` endpoint becomes a method that
-  refuses with the definition's `desktopLabel`; local methods go through the local server's
+  refuses with one translated sentence (the definition's `desktopFlavor` picks it); local methods go through the local server's
   transport, which answers with the same schema.
 - **The route check.** `apps/api/src/server/api-app-routes.spec.ts` checks that every
   definition in `ENDPOINT_GROUPS` and `PORTAL_ENDPOINT_GROUPS` is served at its method and
@@ -126,7 +126,7 @@ Tests in other packages build valid bodies with the contract fixtures
 
 1. **The definition.** In `packages/contracts/src/endpoints/<domain>.ts`, write the
    `endpoint({...})` with the request schemas from `@calibra-facil/schemas`, the response
-   schema, the `failure` message, the `policy` (plus `desktopLabel` when it is `cloud-only`)
+   schema, the `failure` message, the `policy` (plus `desktopFlavor` when a `cloud-only` method waits for sync)
    and the `permission`. A new group goes into `ENDPOINT_GROUPS`. A path parameter that is not
    a string gets a `params` schema: the handler receives the parsed value and never calls
    `parseInt`.

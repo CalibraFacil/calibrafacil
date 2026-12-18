@@ -139,7 +139,6 @@ function order(status, quotes) {
       publicId: PUBLIC_ID,
       serviceOrderNumber: "OS-2026-0420",
       status,
-      statusLabel: status,
       customerId: 48,
       customerName: "Metalúrgica Alfa Ltda",
       assetId: 812,
@@ -168,7 +167,6 @@ const PUBLIC_VIEW = {
     serviceOrderNumber: "OS-2026-0420",
     currency: "BRL",
     status: "awaiting_quote_approval",
-    statusLabel: "Aguardando aprovação do orçamento",
     openedAt: at("2026-12-10T09:30:00-03:00"),
     claimedDefect: "Leitura instável, não zera",
     assetSnapshot: {

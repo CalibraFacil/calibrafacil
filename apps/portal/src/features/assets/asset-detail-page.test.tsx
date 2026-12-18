@@ -143,8 +143,6 @@ function stubFetch(
       return Promise.resolve(
         jsonResponse({
           coverage: { cyclesWithMargins: 2, totalCycles: 6 },
-          attribution:
-            "Margens conforme os resultados “como recebido” do certificado.",
           cycles: [],
           points: [],
         }),
@@ -243,6 +241,7 @@ function requestDetail(assetId: number) {
         assetManufacturer: null,
         assetModel: null,
         assetTypeName: null,
+        assetTypeSlug: null,
         convertedJobId: null,
         convertedJobCode: null,
         convertedJobStatus: null,

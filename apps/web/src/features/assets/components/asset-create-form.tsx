@@ -1,6 +1,10 @@
+import {
+  assetTypeLabel,
+  localizeAssetTypeDefinition,
+} from '@calibra-facil/shared/asset-type-catalog'
 import { plural, t } from '@lingui/core/macro'
 import { formatLocale } from '@calibra-facil/shared/format'
-import { foldText } from '@calibra-facil/shared/text'
+import { foldText, lowercaseInSentence } from '@calibra-facil/shared/text'
 import { isWeighingScaleAssetType } from '@calibra-facil/shared/mass-units'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState, type FormEvent } from 'react'
@@ -82,7 +86,7 @@ import { primaryIdentifierText } from '@/shared/country/identifiers-model'
 
 export type CreatedAsset = Awaited<
   ReturnType<typeof calibraApi.assets.create>
-> & { assetTypeName: string }
+> & { assetTypeName: string; assetTypeSlug: string | null }
 
 const CHIP_CLASS =
   'inline-flex max-w-full items-center gap-2 rounded-lg border bg-muted/50 px-2.5 py-1.5 text-sm'
@@ -184,18 +188,30 @@ export function AssetCreateForm({
     if (!query) return all
     return all.filter(
       (type) =>
+        foldText(assetTypeLabel(type.slug, type.name ?? '')).includes(query) ||
         foldText(type.name ?? '').includes(query) ||
         foldText(type.slug ?? '').includes(query),
     )
   }, [assetTypesData?.data, assetTypeSearch])
 
-  const visibleAssetTypeDefinition = useMemo(() => {
-    return (
-      selectedAssetType?.definition.filter(
+  const localizedDefinition = useMemo(
+    () =>
+      selectedAssetType
+        ? localizeAssetTypeDefinition(
+            selectedAssetType.slug,
+            selectedAssetType.definition,
+          )
+        : [],
+    [selectedAssetType],
+  )
+
+  const visibleAssetTypeDefinition = useMemo(
+    () =>
+      localizedDefinition.filter(
         (field) => field.key !== ECCENTRICITY_INDICATOR_SPEC_KEY,
-      ) ?? []
-    )
-  }, [selectedAssetType?.definition])
+      ),
+    [localizedDefinition],
+  )
 
   const selectedIndicatorPosition = isEccentricityIndicatorPosition(
     formData.specifications[ECCENTRICITY_INDICATOR_SPEC_KEY],
@@ -229,9 +245,9 @@ export function AssetCreateForm({
     () =>
       listMissingAssetRequirements(formData, {
         requiresMassBaseUnit,
-        specificationFields: selectedAssetType?.definition,
+        specificationFields: localizedDefinition,
       }),
-    [formData, requiresMassBaseUnit, selectedAssetType?.definition],
+    [formData, requiresMassBaseUnit, localizedDefinition],
   )
 
   const createMutation = useMutation({
@@ -239,7 +255,11 @@ export function AssetCreateForm({
       calibraApi.assets.create({ body: data }),
     onSuccess: (created) => {
       queryClient.invalidateQueries({ queryKey: assetKeys.all })
-      onSaved({ ...created, assetTypeName: selectedAssetType?.name ?? '' })
+      onSaved({
+        ...created,
+        assetTypeName: selectedAssetType?.name ?? '',
+        assetTypeSlug: selectedAssetType?.slug ?? null,
+      })
     },
     onError: (error) => {
       toast.error(error.message)
@@ -252,7 +272,7 @@ export function AssetCreateForm({
 
     const parsed = parseAssetForm(formData, {
       requiresMassBaseUnit,
-      specificationFields: selectedAssetType?.definition,
+      specificationFields: localizedDefinition,
     })
     if (!parsed.success) {
       setErrors(
@@ -331,8 +351,10 @@ export function AssetCreateForm({
     return result
   }, [errors])
 
-  const assetTypeName = selectedAssetType?.name ?? ''
-  const assetTypeNameLower = assetTypeName.toLocaleLowerCase(formatLocale())
+  const assetTypeName = selectedAssetType
+    ? assetTypeLabel(selectedAssetType.slug, selectedAssetType.name)
+    : ''
+  const assetTypeNameLower = lowercaseInSentence(assetTypeName, formatLocale())
   const namePlaceholder = selectedAssetType
     ? t`Ex.: ${assetTypeName}…`
     : t`Ex.: Balança analítica…`
@@ -353,7 +375,7 @@ export function AssetCreateForm({
           placeholder={
             assetTypesLoading ? t`Carregando…` : t`Buscar tipo de instrumento…`
           }
-          value={selectedAssetType?.name || assetTypeSearch}
+          value={assetTypeName || assetTypeSearch}
           onChange={(e) => setAssetTypeSearch(e.target.value)}
           autoComplete="off"
           showClear={!!formData.assetTypeId}
@@ -364,7 +386,7 @@ export function AssetCreateForm({
           <ComboboxList>
             {filteredAssetTypes.map((type) => (
               <ComboboxItem key={type.id} value={String(type.id)}>
-                {type.name}
+                {assetTypeLabel(type.slug, type.name)}
               </ComboboxItem>
             ))}
           </ComboboxList>

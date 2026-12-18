@@ -1,0 +1,113 @@
+import type { TemplateTranslation } from "../../types";
+
+export const pl: TemplateTranslation = {
+  name: "Wzorcowanie wagi nieautomatycznej (NAWI) metodą błędu wskazania",
+  description:
+    "Wzorcowanie wag nieautomatycznych (wag elektronicznych) przez wyznaczenie błędu wskazania E = wskazanie − m_ref (masa umowna wzorców) zgodnie z EURAMET cg-18. Niepewność łączy metodą pierwiastka z sumy kwadratów powtarzalność (typ A), zaokrąglenie przy zerze i przy obciążeniu, mimośrodowość, niepewność wzorców, wypór powietrza i dryf; współczynnik rozszerzenia k wyznacza się ze wzoru Welch–Satterthwaite’a i rozkładu t-Studenta dla 95,45% (Załącznik B3). Konwekcja odłożona ({{verify}}). Wersja robocza do przeglądu metrologicznego.",
+  "field.pontos_pesagem.label": "Punkty wzorcowania wagi",
+  "field.pontos_pesagem.column.m_ref.label": "Masa umowna wzorców (m_ref)",
+  "field.pontos_pesagem.column.indicacao.label":
+    "Wskazanie w badaniu błędu (I)",
+  "field.pontos_pesagem.column.incerteza_padrao.label":
+    "Niepewność rozszerzona wzorców (U)",
+  "field.pontos_pesagem.column.k_referencia.label":
+    "Współczynnik k ze świadectwa wzorca",
+  "field.pontos_pesagem.column.resolucao.label":
+    "Rozdzielczość / działka elementarna (d)",
+  "field.pontos_pesagem.column.rep_1.label": "Powtarzalność — odczyt 1",
+  "field.pontos_pesagem.column.rep_2.label": "Powtarzalność — odczyt 2",
+  "field.pontos_pesagem.column.rep_3.label": "Powtarzalność — odczyt 3",
+  "field.pontos_pesagem.column.rep_4.label": "Powtarzalność — odczyt 4",
+  "field.pontos_pesagem.column.rep_5.label": "Powtarzalność — odczyt 5",
+  "field.pontos_pesagem.column.excentricidade_max.label":
+    "Największa różnica w badaniu mimośrodowości (|ΔI_ecc|max)",
+  "field.pontos_pesagem.column.carga_excentricidade.label":
+    "Obciążenie w badaniu mimośrodowości (L_ecc)",
+  "field.pontos_pesagem.column.u_empuxo.label":
+    "Niepewność wyporu powietrza (u(δm_B))",
+  "field.pontos_pesagem.column.u_deriva.label":
+    "Niepewność dryfu wzorców (u(δm_D))",
+  "formula.media_repetibilidade.label": "Średnia z badania powtarzalności",
+  "formula.erro.label": "Błąd wskazania (E)",
+  "formula.desvio_padrao.label":
+    "Odchylenie standardowe eksperymentalne (powtarzalność)",
+  "formula.u_repetibilidade.label": "Niepewność powtarzalności (typ A)",
+  "formula.u_res_zero.label": "Niepewność zaokrąglenia przy zerze",
+  "formula.u_res_carga.label": "Niepewność zaokrąglenia przy obciążeniu",
+  "formula.u_excentricidade.label": "Niepewność mimośrodowości",
+  "formula.u_referencia.label": "Niepewność wzorców odniesienia",
+  "formula.u_combinada.label": "Niepewność standardowa złożona",
+  "formula.veff.label": "Efektywna liczba stopni swobody (Welch–Satterthwaite)",
+  "formula.fator_k.label": "Współczynnik rozszerzenia (k)",
+  "formula.u_expandida.label": "Niepewność rozszerzona (U)",
+  "certificate.section.0.title": "METODA",
+  "certificate.section.0.paragraph.0":
+    "Wzorcowanie wykonuje się przez porównanie masy umownej wzorców ze wskazaniem przyrządu. Błąd wskazania wynosi E = wskazanie − m_ref (EURAMET cg-18 §7.1-1).",
+  "certificate.section.1.title": "OZNACZENIA",
+  "certificate.section.1.item.0.term": "m_ref",
+  "certificate.section.1.item.0.definition": "Masa umowna wzorców odniesienia.",
+  "certificate.section.1.item.1.term": "E",
+  "certificate.section.1.item.1.definition":
+    "Błąd wskazania (wskazanie − m_ref).",
+  "certificate.section.1.item.2.term": "d",
+  "certificate.section.1.item.2.definition":
+    "Rozdzielczość / działka elementarna.",
+  "certificate.section.1.item.3.term": "U",
+  "certificate.section.1.item.3.definition":
+    "Niepewność rozszerzona (U = k·u_c).",
+  "certificate.section.2.title": "NIEPEWNOŚĆ POMIARU",
+  "certificate.section.2.paragraph.0":
+    "Niepewność standardową złożoną wyznaczono zgodnie z EA-4/02 / cg-18 §7.1.3, łącząc metodą pierwiastka z sumy kwadratów powtarzalność (typ A), zaokrąglenie przy zerze i przy obciążeniu, mimośrodowość, niepewność wzorców, wypór powietrza i dryf.",
+  "certificate.section.2.paragraph.1":
+    "Niepewność rozszerzona wynosi U = k·u_c, przy czym współczynnik rozszerzenia k wyznaczono na podstawie efektywnej liczby stopni swobody (Welch–Satterthwaite) i rozkładu t-Studenta dla prawdopodobieństwa rozszerzenia wynoszącego około 95,45% (cg-18 Załącznik B3). k dąży do 2, gdy przeważają składniki typu B, i rośnie (np. ~2,87 przy obciążeniu zerowym), gdy przeważa powtarzalność.",
+  "certificate.section.2.paragraph.2":
+    "{{verify}} Udział konwekcji (§7.1.2.4) nie jest uwzględniony (istotny dla klasy F1 lub wyższej).",
+  "certificate.section.3.item.0":
+    "Wyniki odnoszą się wyłącznie do wzorcowanego przyrządu w chwili wzorcowania.",
+  "certificate.section.3.item.1":
+    "Niniejsze świadectwo nie ma zastosowania do celów metrologii prawnej.",
+  "scenario.ponto_100g_h1.label":
+    "Punkt 100 g (cg-18 Załącznik H1, klasa E2, wariant 1)",
+  "governance.summary":
+    "Ogólny szablon dla masy, oparty na przewodniku (EURAMET cg-18): wzorcowanie wagi/NAWI metodą błędu wskazania, z budżetem niepewności zwalidowanym na przykładzie H1 z przewodnika. Wersja robocza do przeglądu metrologicznego.",
+  "governance.measurand": "E = wskazanie − m_ref (cg-18)",
+  "governance.source.0.title": "EURAMET cg-18",
+  "governance.source.0.edition": "v4.0",
+  "governance.source.1.title": "EA-4/02",
+  "governance.source.1.edition": "M:2022",
+  "governance.source.2.section": "Tabela 2",
+  "governance.source.2.title": "UKAS LAB 14",
+  "governance.source.2.edition": "wyd. 8 (grudzień 2025)",
+  "governance.conformance.0.ref": "cg-18 (błąd wskazania)",
+  "governance.conformance.0.note":
+    "E = I − m_ref, gdzie I jest wskazaniem z BADANIA BŁĘDU (odczyt netto: z obciążeniem − bez obciążenia), a m_ref jest masą umowną wzorców. Odchylenie standardowe powtarzalności s pochodzi z ODRĘBNEGO badania z ≥5 obciążeniami — tutaj oba badania są rozdzielone.",
+  "governance.conformance.1.ref": "cg-18 (niepewność wskazania)",
+  "governance.conformance.1.note":
+    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): zaokrąglenie odczytów przy zerze ORAZ przy obciążeniu (każdy prostokątny d/(2√3)), powtarzalność (typ A, s) i mimośrodowość.",
+  "governance.conformance.2.ref": "cg-18 (niepewność masy odniesienia)",
+  "governance.conformance.2.note":
+    "u²(m_ref) = u²(δm_c) + u²(δm_B) + u²(δm_D) [+ u²(δm_conv)]: wartość ze świadectwa U/k, wypór powietrza i dryf.",
+  "governance.conformance.3.ref": "cg-18 (niepewność standardowa złożona)",
+  "governance.conformance.3.note":
+    "Łączenie metodą pierwiastka z sumy kwadratów (RSS), wielkości wejściowe nieskorelowane.",
+  "governance.verificar.0.item":
+    "Wypór u(δm_B) wchodzi jako niepewność standardowa (u_empuxo); oblicz go z równań wyporu z cg-18, z gęstości powietrza lub z błędu granicznego dopuszczalnego klasy odważnika. Dla odważników E2/E1 wypór zwykle DOMINUJE w budżecie — nie wpisuj 0. Dryf u(δm_D) (u_deriva: D = k_D·U, k_D∈[1,3], zgodnie z cg-18) jest wypełniany automatycznie na podstawie wybranego wzorca odniesienia, gdy świadectwo deklaruje dryf (z możliwością edycji); sprawdź go ze świadectwem.",
+  "governance.verificar.1.item":
+    "Konwekcja zależy od sytuacji — jest istotna dla klasy F1 lub lepszej i zależy od aklimatyzacji; dodaj u(δm_conv)=Δm_conv/√3, gdy ma zastosowanie.",
+  "governance.verificar.2.item":
+    "Dzielnikiem powtarzalności jest s (pojedyncze wskazanie z badania błędu); użyj s/√N tylko wtedy, gdy podawane wskazanie jest średnią z N odczytów. Tutaj indicacao jest pojedynczym odczytem, więc stosuje się s.",
+  "governance.verificar.3.item":
+    "Masa umowna m_ref, niepewność rozszerzona U i współczynnik k odważnika wzorcowego są wypełniane automatycznie na podstawie wybranego wzorca odniesienia (z możliwością edycji); przed wystawieniem świadectwa sprawdź je ze świadectwem wzorca (cg-18: u(δm_c) = U/k; w większości świadectw k=2). Dla obciążenia złożonego z kilku odważników sumuj δm_c poszczególnych odważników ARYTMETYCZNIE (są skorelowane), a nie kwadratowo (cg-18; UKAS LAB 14) — suma arytmetyczna ≥ suma kwadratowa, więc jest to podejście ZACHOWAWCZE.",
+  "governance.verificar.4.item":
+    "POTWIERDZONE (audyt względem cg-18 Załącznik B3 + EA-4/02 Tabela E.1): współczynnik rozszerzenia k jest OBLICZANY (ν_eff ze wzoru Welch–Satterthwaite’a + dwustronny rozkład t-Studenta dla 95,45%) i odtwarza tabelę H1 z przewodnika (ν_eff≈15538, k=2,00 w punkcie 100 g). Wzory rozszerzenia pozostawiono bez zmian. ν_rep = n−1 = 4 obowiązuje dla dokładnie 5 odczytów powtarzalności; składniki typu B z ν=∞.",
+  "governance.omitted.0.appliesWhen":
+    "klasa F1 lub lepsza; zależna od aklimatyzacji",
+  "governance.omitted.0.ref": "cg-18 (konwekcja)",
+  "governance.omitted.0.component": "Konwekcja u(δm_conv) = Δm_conv/√3",
+  "governance.omitted.1.appliesWhen":
+    "waga wielodziałkowa / wielozakresowa (d zmienia się z obciążeniem)",
+  "governance.omitted.1.ref": "cg-18 (działka elementarna)",
+  "governance.omitted.1.component":
+    "Jedna działka elementarna: szablon używa jednego d (kolumna resolucao) zarówno przy zerze (d₀), jak i przy obciążeniu (d_L), czyli zakłada d₀ = d_L. W wadze wielodziałkowej d_I zmienia się z obciążeniem (uwaga w cg-18 o wagach wielodziałkowych) — podaj d podzakresu ważenia właściwego dla każdego punktu.",
+  "governance.workedExample.source": "EURAMET cg-18 Załącznik H1 (100 g)",
+};

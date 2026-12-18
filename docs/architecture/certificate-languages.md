@@ -2,7 +2,9 @@
 
 A calibration certificate can be issued in **Brazilian Portuguese (pt-BR, the default), English
 (en), Canadian French (fr-CA), Spanish (es), Mexican Spanish (es-MX), German (de), the French of
-France (fr-FR), or bilingual French/English (fr-CA+en, fr-FR+en) and German/English (de+en)**. The certificate is regulated output (ISO/IEC
+France (fr-FR), Italian (it), Dutch (nl), Polish (pl), European Portuguese (pt-PT), or bilingual
+French/English (fr-CA+en, fr-FR+en), German/English (de+en), Italian/English (it+en), Dutch/English
+(nl+en), Polish/English (pl+en) and European Portuguese/English (pt-PT+en)**. The certificate is regulated output (ISO/IEC
 17025 §7.8): its language is decided once, frozen with the rest of the certificate input, and
 never re-decided. This page records the decisions; the code paths are named at the end.
 
@@ -47,12 +49,12 @@ set it on the jobs it creates.
   changed.
 - `render_metadata.certificateInput.language` records the language of every issued snapshot.
 
-## The bilingual certificates (fr-CA+en, fr-FR+en, de+en)
+## The bilingual certificates (fr-CA+en, fr-FR+en, de+en, it+en, nl+en, pl+en, pt-PT+en)
 
 Many Canadian labs issue bilingual certificates. `fr-CA+en` ("Français / English (Canada)") is a
 certificate language of its own, chosen and frozen like the others. `de+en` ("Deutsch / English",
-the DAkkS sample certificate is bilingual) and `fr-FR+en` ("Français / English (France)") use the
-same layout, the first language on top and English under it, with the first language's number and
+the DAkkS sample certificate is bilingual), `fr-FR+en` ("Français / English (France)"), `it+en`,
+`nl+en`, `pl+en` and `pt-PT+en` use the same layout, the first language on top and English under it, with the first language's number and
 date format in both.
 
 - **French first.** Quebec's Charter of the French Language wants French at least as prominent
@@ -93,18 +95,26 @@ date follow the language. The layout builds the certificate inside one synchrono
 `withFormatLocale` scope (`packages/shared/src/format.ts`), so every number and date goes through
 the same formatters as before, in the certificate's language (`CERTIFICATE_FORMAT_LOCALES`):
 
-| Language | Number    | Date         | Place and date                                            |
-| -------- | --------- | ------------ | --------------------------------------------------------- |
-| pt-BR    | `1.013,3` | `26/06/2026` | `Canoas/RS, 26 de junho de 2026`                          |
-| en       | `1,013.3` | `2026-06-26` | `Canoas/RS, June 26, 2026`                                |
-| fr-CA    | `1 013,3` | `2026-06-26` | `Canoas/RS, le 26 juin 2026`                              |
-| es       | `1.013,3` | `26/06/2026` | `Canoas/RS, 26 de junio de 2026`                          |
-| es-MX    | `1,013.3` | `26/06/2026` | `Canoas/RS, 26 de junio de 2026`                          |
-| fr-CA+en | `1 013,3` | `2026-06-26` | `Canoas/RS, le 26 juin 2026` / `Canoas/RS, June 26, 2026` |
-| de       | `1.013,3` | `26.06.2026` | `Canoas/RS, 26. Juni 2026`                                |
-| fr-FR    | `1 013,3` | `26/06/2026` | `Canoas/RS, le 26 juin 2026`                              |
-| de+en    | `1.013,3` | `26.06.2026` | `Canoas/RS, 26. Juni 2026` / `Canoas/RS, June 26, 2026`   |
-| fr-FR+en | `1 013,3` | `26/06/2026` | `Canoas/RS, le 26 juin 2026` / `Canoas/RS, June 26, 2026` |
+| Language | Number    | Date         | Place and date                                                |
+| -------- | --------- | ------------ | ------------------------------------------------------------- |
+| pt-BR    | `1.013,3` | `26/06/2026` | `Canoas/RS, 26 de junho de 2026`                              |
+| en       | `1,013.3` | `2026-06-26` | `Canoas/RS, June 26, 2026`                                    |
+| fr-CA    | `1 013,3` | `2026-06-26` | `Canoas/RS, le 26 juin 2026`                                  |
+| es       | `1.013,3` | `26/06/2026` | `Canoas/RS, 26 de junio de 2026`                              |
+| es-MX    | `1,013.3` | `26/06/2026` | `Canoas/RS, 26 de junio de 2026`                              |
+| fr-CA+en | `1 013,3` | `2026-06-26` | `Canoas/RS, le 26 juin 2026` / `Canoas/RS, June 26, 2026`     |
+| de       | `1.013,3` | `26.06.2026` | `Canoas/RS, 26. Juni 2026`                                    |
+| fr-FR    | `1 013,3` | `26/06/2026` | `Canoas/RS, le 26 juin 2026`                                  |
+| de+en    | `1.013,3` | `26.06.2026` | `Canoas/RS, 26. Juni 2026` / `Canoas/RS, June 26, 2026`       |
+| fr-FR+en | `1 013,3` | `26/06/2026` | `Canoas/RS, le 26 juin 2026` / `Canoas/RS, June 26, 2026`     |
+| it       | `1.013,3` | `26/06/2026` | `Canoas/RS, 26 giugno 2026`                                   |
+| nl       | `1.013,3` | `26-06-2026` | `Canoas/RS, 26 juni 2026`                                     |
+| pl       | `1 013,3` | `26.06.2026` | `Canoas/RS, 26 czerwca 2026`                                  |
+| pt-PT    | `1 013,3` | `26/06/2026` | `Canoas/RS, 26 de junho de 2026`                              |
+| it+en    | `1.013,3` | `26/06/2026` | `Canoas/RS, 26 giugno 2026` / `Canoas/RS, June 26, 2026`      |
+| nl+en    | `1.013,3` | `26-06-2026` | `Canoas/RS, 26 juni 2026` / `Canoas/RS, June 26, 2026`        |
+| pl+en    | `1 013,3` | `26.06.2026` | `Canoas/RS, 26 czerwca 2026` / `Canoas/RS, June 26, 2026`     |
+| pt-PT+en | `1 013,3` | `26/06/2026` | `Canoas/RS, 26 de junho de 2026` / `Canoas/RS, June 26, 2026` |
 
 - **en**: decimal point; dates in ISO 8601 (the `en-CA` numeric date) so no reader takes 06/07
   for the wrong month, whatever English-speaking country they are in.
@@ -140,7 +150,7 @@ the same formatters as before, in the certificate's language (`CERTIFICATE_FORMA
 The certificate renders in the worker under Bun, with no Lingui macro transform. We use **typed
 dictionaries per language**, not Lingui's runtime:
 
-- `packages/documents/src/certificate/messages/{pt-BR,en,fr-CA,es,de,fr-FR}.ts`: one object per
+- `packages/documents/src/certificate/messages/{pt-BR,en,fr-CA,es,de,fr-FR,it,nl,pl,pt-PT}.ts`: one object per
   text language (es-MX reads es; a bilingual certificate reads its two languages),
   keyed by meaning (`coverageStudentDof`, `fieldConditionOnReceipt`, …). pt-BR is the source and
   is exactly what certificates printed before languages existed.
@@ -158,8 +168,10 @@ dictionaries per language**, not Lingui's runtime:
 
 The terms come from the official vocabularies: JCGM 200:2012 (VIM) and JCGM 100:2008 (GUM) in
 English, their official French versions (Vocabulaire international de métrologie, Guide pour
-l'expression de l'incertitude de mesure), and the Spanish VIM of the Centro Español de
-Metrología. The glossary is [`docs/i18n-glossary.md`](../i18n-glossary.md#certificate-terms).
+l'expression de l'incertitude de mesure), the Spanish VIM of the Centro Español de
+Metrología, and for the languages of layout 1.6.0 the Italian VIM and GUM (UNI CEI 70099, UNI CEI ENV
+13005), the Dutch VIM and GUM (NEN), the Polish VIM and GUM published by the Główny Urząd Miar, and the
+Portuguese VIM of the Instituto Português da Qualidade. The glossary is [`docs/i18n-glossary.md`](../i18n-glossary.md#certificate-terms).
 
 What is **not** translated: everything the lab writes (method name, item description, condition
 on receipt, deviations, amendment reason, signatory title, remarks) prints as typed; identifiers
@@ -187,8 +199,11 @@ NIE-Cgcre-009 prescribes two sentences in Portuguese: the running header of cont
 (§11.5.2) and the ILAC MRA declaration (§11.5.8.1). Whether Cgcre accepts them translated is
 unconfirmed, so a Cgcre-accredited certificate in any other language prints each one **in pt-BR,
 exactly as the pt-BR certificate does**, then its translation on the next line, in italic and
-slightly smaller, marked as a translation ("Translation:", "Traduction :", "Traducción:"; the
-bilingual certificate prints the French and the English one). A golden test takes both sentences
+slightly smaller, marked as a translation ("Translation:", "Traduction :", "Traducción:",
+"Übersetzung:", "Traduzione:", "Vertaling:", "Tłumaczenie:"; a bilingual certificate prints its first
+language's and the English one). pt-PT follows the same rule: the pt-BR sentence as written, then its
+European Portuguese wording, marked "Tradução para português europeu:", since the two wordings differ
+("segundo a ... com o número", "ILAC MRA"). A golden test takes both sentences
 from the pt-BR golden and requires the same bytes in every language. The "not covered by the
 accreditation" sentence, which the norm does not prescribe, is translated only; so are the other
 statements. The standard's designation (ABNT NBR ISO/IEC 17025) and the body's name stay as
@@ -234,23 +249,99 @@ version string in the frozen input differs).
 - **Native review**: the German and French wording is listed for a metrologist in the review lists
   of this change before release.
 
+## Italian, Dutch, Polish and European Portuguese certificates (layout 1.6.0)
+
+`it`, `it+en`, `nl`, `nl+en`, `pl`, `pl+en`, `pt-PT` and `pt-PT+en` arrived with **layout 1.6.0**, the
+same way the German and French-of-France ones arrived with 1.5.0: an input frozen under an earlier
+layout that names one is refused as corrupt (`certificateLanguageAllowedIn`), an input frozen under
+1.5.0 re-renders the bytes it was issued with, and every language 1.5.0 knew prints what 1.5.0 printed
+under 1.6.0 (the 1.3.0, 1.4.0 and 1.5.0 goldens still match; only the version string in the frozen
+input differs).
+
+- **Text** (`messages/it.ts`, `messages/nl.ts`, `messages/pl.ts`, `messages/pt-PT.ts`), with the
+  vocabulary of each country's accreditation body and of its VIM and GUM:
+  - Italian (ACCREDIA): certificato di taratura, oggetto della taratura, campione, incertezza estesa,
+    incertezza tipo composta, fattore di copertura, probabilità di copertura, gradi di libertà
+    effettivi, riferibilità, regolazione, scopo di accreditamento. Never "verificazione" for the
+    calibration: the only one is the sentence that says the certificate does not replace the
+    verificazione periodica. Never "calibrazione" or "tracciabilità".
+  - Dutch (RvA): kalibratiecertificaat, kalibratieobject, opdrachtgever, normaal, uitgebreide
+    meetonzekerheid, gecombineerde standaardonzekerheid, dekkingsfactor, dekkingswaarschijnlijkheid,
+    effectieve vrijheidsgraden, herleidbaarheid, justering, accreditatiescope. Never "ijking": the
+    legal-metrology sentence names the keuring, the act of the Metrologiewet since 2006.
+  - Polish (PCA, Główny Urząd Miar): świadectwo wzorcowania, przedmiot wzorcowania, zleceniodawca,
+    wzorzec, niepewność rozszerzona, niepewność standardowa złożona (1.7.0; 1.6.0 printed złożona niepewność standardowa), współczynnik rozszerzenia,
+    prawdopodobieństwo rozszerzenia, efektywna liczba stopni swobody, spójność pomiarowa, adiustacja,
+    zakres akredytacji. Never "kalibracja", "sprawdzenie" or "legalizacja" for the calibration: the
+    only "legalizacja" is the sentence that says the certificate does not replace one. The coverage
+    sentences put `{probability}` in the dative ("odpowiada prawdopodobieństwu rozszerzenia
+    wynoszącemu około 95 %").
+  - European Portuguese (IPAC, IPQ): certificado de calibração, incerteza expandida, incerteza-padrão
+    combinada, fator de expansão, probabilidade de expansão, rastreabilidade, âmbito da acreditação,
+    with Portugal's spelling and words (receção, registo, morada, humidade, ficheiro, controlo,
+    "anula e substitui"). pt-PT shares many labels with pt-BR on purpose; `messages.spec.ts` refuses
+    the Brazilian words (abrangência, registro, recepção, umidade, endereço, escopo…) and any coverage
+    or declaration sentence copied from pt-BR.
+- **Formats**: `it-IT` (`1.013,3`, `26/06/2026`), `nl-NL` (`1.013,3`, `26-06-2026`), `pl-PL`
+  (`1 013,3` with a no-break space, `26.06.2026`), `pt-PT` (`1 013,3`, `26/06/2026`).
+- **Cgcre's prescribed sentences** print in pt-BR, then "Traduzione:", "Vertaling:", "Tłumaczenie:" or
+  "Tradução para português europeu:" (and the English one on a bilingual certificate).
+- **Accreditation marks**: ACCREDIA, RvA, PCA and IPAC prescribe no wording the certificate prints
+  here, so the uploaded symbol prints with its number under the translated label ("Accreditamento
+  n.", "Accreditatienr.", "Nr akredytacji", "Acreditação n.º").
+- **Country defaults** (`packages/shared/src/country/profiles.ts`): Italy `it+en`, the Netherlands
+  `nl+en`, Poland `pl+en`, Portugal `pt-PT+en`, as Germany and Austria default to `de+en`. Belgium
+  stays `en` (Dutch and French). With these defaults, a lab in one of those countries that chose `en`
+  itself now prints its quotes and receipts in English (`resolveDocumentLanguage` reads an explicit
+  choice that differs from the country's default).
+- **Golden files**: `__golden__/<language>@1.6.0/` for each new language and pair (the current
+  scenarios and the scope scenarios), `__golden__/intl@1.6.0/` for an ACCREDIA mark on `it`, an RvA
+  mark on `nl+en`, a PCA mark on `pl` and an IPAC mark on `pt-PT+en`.
+- **Native review**: the Italian, Dutch, Polish and European Portuguese wording is listed for a
+  metrologist of each country before release.
+
+## One term per language (layout 1.7.0)
+
+Layout 1.7.0 changes no layout: it aligns a few certificate words with the term the same language uses
+everywhere else (the app, the instrument types, the method templates and the service-order documents),
+so a concept reads the same on the screen and on the certificate.
+
+| Language        | Before (1.6.0 and earlier)        | From 1.7.0                                       | Source                                                                                                                                         |
+| --------------- | --------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| es, es-MX       | incertidumbre típica combinada    | incertidumbre estándar combinada                 | CENAM's GUM guide (_Guía para estimar la incertidumbre de la medición_, Schmid and Lazos) and the EMA; the product's Spanish is Latin American |
+| es, es-MX       | Capacidad                         | Alcance máximo                                   | OIML R 76 in Spanish and Mexico's NOM-010-SCFI, as the balance's instrument type                                                               |
+| pl, pl+en       | złożonej niepewności standardowej | niepewności standardowej złożonej                | the Polish GUM of the Główny Urząd Miar (JCGM 100, 5.1.1: "niepewność standardowa złożona")                                                    |
+| fr-CA, fr-CA+en | Capacité                          | Portée maximale                                  | OIML R 76 in French, as fr-FR and the instrument type                                                                                          |
+| nl, nl+en       | Capaciteit / Schaalwaarde         | Maximaal weegvermogen / Werkelijke afleeseenheid | Directive 2014/31/EU in Dutch and the Belgian royal decree of 12 April 2016 on non-automatic weighing instruments, as the instrument type      |
+| pt-PT, pt-PT+en | Alcance máximo                    | Capacidade máxima                                | Directive 2014/31/EU in Portuguese, as the instrument type                                                                                     |
+
+- **Issued certificates keep their words.** The words depend on the frozen layout version
+  (`certificateTextRevisionFor`): an input frozen before 1.7.0 re-renders with the earlier strings
+  (`messages/before-layout-1-7.ts`), and its layout data carries `textRevision: "before-1.7"` only in a
+  language whose words changed, so the template reads the same catalog. Every other language prints the
+  same bytes under 1.7.0, and the 1.3.0, 1.5.0 and 1.6.0 goldens still match.
+- **Golden files**: `__golden__/<language>@1.7.0/` for es, es-MX, pl and pl+en (the coverage sentence);
+  a test requires each to be the earlier certificate with only the term replaced. The capacity and scale
+  interval labels print only when the item has a capacity and a scale interval, which the golden scenarios do not
+  carry; `messages.spec.ts` pins them.
+
 ## Code
 
-| What                         | Where                                                                                |
-| ---------------------------- | ------------------------------------------------------------------------------------ |
-| Languages, formats, the rule | `packages/shared/src/certificate-language.ts`                                        |
-| Both languages in the layout | `certificateText` (`packages/documents/src/certificate/certificate-text.tsx`)        |
-| Typography by layout version | `certificateTypographyFor`, `renderedLayoutVersionFor` (`packages/certificate-data`) |
-| Scoped formatting, lists     | `withFormatLocale`, `formatList` in `packages/shared/src/format.ts`                  |
-| Certificate text             | `packages/documents/src/certificate/messages/`                                       |
-| Frozen field                 | `CertificateInput.language` (`packages/certificate-data`)                            |
-| Freeze at approval           | `freezeCertificateInput` (`packages/jobs-core/src/certificate`)                      |
-| Layout in a language         | `buildCertificateLayoutData(job, { language })`                                      |
-| Render                       | `processJob` (`packages/jobs-core/src/certificate-render.ts`)                        |
-| Columns                      | migrations `0151_certificate_language.sql`, `0171_certificate_languages_de_fr.sql`   |
-| Lab default endpoint         | `GET/PUT /api/certificate-language`                                                  |
-| Amendment                    | `amendJob` (`apps/api/src/domains/jobs/commands/amend-job.ts`)                       |
-| Shown on                     | job record and approval screen, customer form, portal, verification page             |
+| What                         | Where                                                                                           |
+| ---------------------------- | ----------------------------------------------------------------------------------------------- |
+| Languages, formats, the rule | `packages/shared/src/certificate-language.ts`                                                   |
+| Both languages in the layout | `certificateText` (`packages/documents/src/certificate/certificate-text.tsx`)                   |
+| Typography by layout version | `certificateTypographyFor`, `renderedLayoutVersionFor` (`packages/certificate-data`)            |
+| Scoped formatting, lists     | `withFormatLocale`, `formatList` in `packages/shared/src/format.ts`                             |
+| Certificate text             | `packages/documents/src/certificate/messages/`                                                  |
+| Frozen field                 | `CertificateInput.language` (`packages/certificate-data`)                                       |
+| Freeze at approval           | `freezeCertificateInput` (`packages/jobs-core/src/certificate`)                                 |
+| Layout in a language         | `buildCertificateLayoutData(job, { language })`                                                 |
+| Render                       | `processJob` (`packages/jobs-core/src/certificate-render.ts`)                                   |
+| Columns                      | migrations `0151`, `0171_certificate_languages_de_fr`, `0198_certificate_languages_it_nl_pl_pt` |
+| Lab default endpoint         | `GET/PUT /api/certificate-language`                                                             |
+| Amendment                    | `amendJob` (`apps/api/src/domains/jobs/commands/amend-job.ts`)                                  |
+| Shown on                     | job record and approval screen, customer form, portal, verification page                        |
 
 ## Quotes, service-order documents and labels
 

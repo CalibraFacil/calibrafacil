@@ -7,7 +7,7 @@ export type SpecFieldDefinition = {
   required?: boolean;
 };
 
-export type DisplaySpec = { label: string; value: string };
+export type DisplaySpec = { key?: string; label: string; value: string };
 
 export function formatSpecificationsForDisplay(
   definition: SpecFieldDefinition[] | null | undefined,
@@ -25,7 +25,7 @@ export function formatSpecificationsForDisplay(
     const base = String(raw);
     const value =
       field.type === "number" && field.unit ? `${base} ${field.unit}` : base;
-    specs.push({ label: field.label, value });
+    specs.push({ key: field.key, label: field.label, value });
   }
   return specs;
 }

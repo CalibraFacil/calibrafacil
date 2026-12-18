@@ -1,0 +1,1896 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-17 22:40-0300\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: nl\n"
+
+#: packages/email/src/messages.generated.ts
+msgid "{actor} agendou uma visita ao cliente {customer} ({date}) para você."
+msgstr "{actor} heeft voor u een bezoek bij klant {customer} ingepland ({date})."
+
+#: packages/email/src/messages.generated.ts
+msgid "{actor} aprovou a calibração {jobCode}."
+msgstr "{actor} heeft kalibratie {jobCode} vrijgegeven."
+
+#: packages/email/src/messages.generated.ts
+msgid "{actor} aprovou sua qualificação: {scope}."
+msgstr "{actor} heeft uw kwalificatie goedgekeurd: {scope}."
+
+#: packages/email/src/messages.generated.ts
+msgid "{actor} atribuiu a calibração {jobCode} a você."
+msgstr "{actor} heeft kalibratie {jobCode} aan u toegewezen."
+
+#: packages/email/src/messages.generated.ts
+msgid "{actor} enviou a calibração {jobCode} para revisão."
+msgstr "{actor} heeft kalibratie {jobCode} ter beoordeling ingediend."
+
+#: packages/email/src/messages.generated.ts
+msgid "{actor} escalou a {ncNumber} para {capaNumber}."
+msgstr "{actor} heeft {ncNumber} geëscaleerd naar {capaNumber}."
+
+#: packages/email/src/messages.generated.ts
+msgid "{actor} registrou a {ncNumber} ({kind})."
+msgstr "{actor} heeft {ncNumber} geregistreerd ({kind})."
+
+#: packages/email/src/messages.generated.ts
+msgid "{actor} rejeitou a calibração {jobCode}. Motivo: {reason}"
+msgstr "{actor} heeft kalibratie {jobCode} afgewezen. Reden: {reason}"
+
+#: packages/email/src/messages.generated.ts
+msgid "{actor} solicitou qualificação para {technician}: {scope}."
+msgstr "{actor} heeft een kwalificatie aangevraagd voor {technician}: {scope}."
+
+#: packages/email/src/messages.generated.ts
+msgid "{actorName} aprovou a qualificação para {scope}."
+msgstr "{actorName} heeft de kwalificatie voor {scope} goedgekeurd."
+
+#: packages/email/src/messages.generated.ts
+msgid "{actorName} solicitou qualificação para {subject}."
+msgstr "{actorName} heeft een kwalificatie aangevraagd voor {subject}."
+
+#: packages/email/src/messages.generated.ts
+msgid "{count, plural, =0 {0 calibrações} one {# calibração} other {# calibrações}}"
+msgstr "{count, plural, =0 {0 kalibraties} one {# kalibratie} other {# kalibraties}}"
+
+#: packages/email/src/messages.generated.ts
+msgid "{count, plural, =0 {0 dias} one {# dia} other {# dias}}"
+msgstr "{count, plural, =0 {0 dagen} one {# dag} other {# dagen}}"
+
+#: packages/email/src/messages.generated.ts
+msgid "{count, plural, =0 {0 itens} one {# item} other {# itens}}"
+msgstr "{count, plural, =0 {0 regels} one {# regel} other {# regels}}"
+
+#: packages/email/src/messages.generated.ts
+msgid "{count, plural, =0 {e mais 0 instrumentos} one {e mais # instrumento} other {e mais # instrumentos}}"
+msgstr "{count, plural, =0 {en nog 0 meetinstrumenten} one {en nog # meetinstrument} other {en nog # meetinstrumenten}}"
+
+#: packages/email/src/messages.generated.ts
+msgid "{customer} aprovou o orçamento da {order} ({total})."
+msgstr "{customer} heeft de offerte voor {order} goedgekeurd ({total})."
+
+#: packages/email/src/messages.generated.ts
+msgid "{customer} confirmou que estará pronto para receber o técnico em {date}."
+msgstr "{customer} heeft bevestigd klaar te zijn om de technicus op {date} te ontvangen."
+
+#: packages/email/src/messages.generated.ts
+msgid "{customer} enviou a solicitação #{request} com {items}."
+msgstr "{customer} heeft aanvraag nr. {request} met {items} verstuurd."
+
+#: packages/email/src/messages.generated.ts
+msgid "{customer} recusou o orçamento da {order}."
+msgstr "{customer} heeft de offerte voor {order} afgewezen."
+
+#: packages/email/src/messages.generated.ts
+msgid "{customer} recusou o orçamento da {order}. Motivo: {reason}"
+msgstr "{customer} heeft de offerte voor {order} afgewezen. Reden: {reason}"
+
+#: packages/email/src/messages.generated.ts
+msgid "{customer} solicitou o reagendamento da visita de {date}. Aceite ou recuse a solicitação."
+msgstr "{customer} heeft gevraagd het bezoek van {date} te verzetten. Accepteer of weiger het verzoek."
+
+#: packages/email/src/messages.generated.ts
+msgid "{customerName} enviou uma solicitação de calibração para análise."
+msgstr "{customerName} heeft een kalibratieaanvraag ter beoordeling gestuurd."
+
+#: packages/email/src/messages.generated.ts
+msgid "{days, plural, =0 {Vence hoje} one {Vence em # dia} other {Vence em # dias}} ({date})"
+msgstr "{days, plural, =0 {Vandaag verlopen} one {Verloopt over # dag} other {Verloopt over # dagen}} ({date})"
+
+#: packages/email/src/messages.generated.ts
+msgid "{days, plural, =0 {Vencida} one {Vencida há # dia} other {Vencida há # dias}} ({date})"
+msgstr "{days, plural, =0 {Verlopen} one {# dag verlopen} other {# dagen verlopen}} ({date})"
+
+#: packages/email/src/messages.generated.ts
+msgid "{from} a {to}"
+msgstr "{from} tot {to}"
+
+#: packages/email/src/messages.generated.ts
+msgid "{lab} aprovou a solicitação #{request}."
+msgstr "{lab} heeft aanvraag nr. {request} goedgekeurd."
+
+#: packages/email/src/messages.generated.ts
+msgid "{lab} cancelou sua visita de calibração no local."
+msgstr "{lab} heeft uw kalibratiebezoek op locatie geannuleerd."
+
+#: packages/email/src/messages.generated.ts
+msgid "{lab} cancelou sua visita de calibração no local. Motivo: {reason}"
+msgstr "{lab} heeft uw kalibratiebezoek op locatie geannuleerd. Reden: {reason}"
+
+#: packages/email/src/messages.generated.ts
+msgid "{lab} começou a analisar a solicitação #{request}."
+msgstr "{lab} is begonnen met de beoordeling van aanvraag nr. {request}."
+
+#: packages/email/src/messages.generated.ts
+msgid "{lab} confirmou a visita de calibração no local para {date} com o técnico {technician}."
+msgstr "{lab} heeft het kalibratiebezoek op locatie op {date} met technicus {technician} bevestigd."
+
+#: packages/email/src/messages.generated.ts
+msgid "{lab} confirmou a visita de calibração no local para {date}."
+msgstr "{lab} heeft het kalibratiebezoek op locatie op {date} bevestigd."
+
+#: packages/email/src/messages.generated.ts
+msgid "{lab} converteu a solicitação #{request} em {calibrations}."
+msgstr "{lab} heeft aanvraag nr. {request} omgezet in {calibrations}."
+
+#: packages/email/src/messages.generated.ts
+msgid "{lab} não pôde reagendar a visita de {date}: {reason}"
+msgstr "{lab} kon het bezoek van {date} niet verzetten: {reason}"
+
+#: packages/email/src/messages.generated.ts
+msgid "{lab} não pôde reagendar a visita de {date}. A data original está mantida."
+msgstr "{lab} kon het bezoek van {date} niet verzetten. De oorspronkelijke datum blijft staan."
+
+#: packages/email/src/messages.generated.ts
+msgid "{lab} reagendou sua visita de calibração no local para {date}."
+msgstr "{lab} heeft uw kalibratiebezoek op locatie verzet naar {date}."
+
+#: packages/email/src/messages.generated.ts
+msgid "{lab} recusou a solicitação #{request}. Motivo: {reason}"
+msgstr "{lab} heeft aanvraag nr. {request} afgewezen. Reden: {reason}"
+
+#: packages/email/src/messages.generated.ts
+msgid "{labName} cancelou a visita de calibração no local para {customerName}."
+msgstr "{labName} heeft het kalibratiebezoek op locatie bij {customerName} geannuleerd."
+
+#: packages/email/src/messages.generated.ts
+msgid "{labName} confirmou a visita de calibração no local para {customerName}."
+msgstr "{labName} heeft het kalibratiebezoek op locatie bij {customerName} bevestigd."
+
+#: packages/email/src/messages.generated.ts
+msgid "{labName} convidou você para o portal do cliente de {organizationName}"
+msgstr "{labName} heeft u uitgenodigd voor het klantportaal van {organizationName}"
+
+#: packages/email/src/messages.generated.ts
+msgid "{labName} não pôde atender à sua solicitação de reagendamento da visita para {customerName}. A data original está mantida."
+msgstr "{labName} kon uw verzoek om het bezoek bij {customerName} te verzetten niet inwilligen. De oorspronkelijke datum blijft staan."
+
+#: packages/email/src/messages.generated.ts
+msgid "{labName} reagendou a visita de calibração no local para {customerName}."
+msgstr "{labName} heeft het kalibratiebezoek op locatie bij {customerName} verzet."
+
+#: packages/email/src/messages.generated.ts
+msgid "{summary} – {item}"
+msgstr "{summary} – {item}"
+
+#: packages/email/src/messages.generated.ts
+msgid "{summary} – {jobId}"
+msgstr "{summary} – {jobId}"
+
+#: packages/email/src/messages.generated.ts
+msgid "{summary} – {ncNumber}"
+msgstr "{summary} – {ncNumber}"
+
+#: packages/email/src/messages.generated.ts
+msgid "© {year} {brandName}. Todos os direitos reservados."
+msgstr "© {year} {brandName}. Alle rechten voorbehouden."
+
+#: packages/email/src/messages.generated.ts
+msgid "© {year} {brandName}. Todos os direitos reservados. Enviado via CalibraFácil."
+msgstr "© {year} {brandName}. Alle rechten voorbehouden. Verzonden via CalibraFácil."
+
+#: packages/email/src/messages.generated.ts
+msgid "<0>{inviter}</0> (<1>{inviterEmail}</1>) convidou você para fazer parte da organização <2>{organizationName}</2>."
+msgstr "<0>{inviter}</0> (<1>{inviterEmail}</1>) heeft u uitgenodigd voor de organisatie <2>{organizationName}</2>."
+
+#: packages/email/src/messages.generated.ts
+msgid "<0>Ação necessária:</0> revise o escopo antes de novas atribuições."
+msgstr "<0>Actie nodig:</0> controleer de scope voordat u nieuwe toewijzingen doet."
+
+#: packages/email/src/messages.generated.ts
+msgid "<0>Aviso de segurança:</0> se você não esperava receber este convite, pode ignorar este e-mail."
+msgstr "<0>Beveiligingsmelding:</0> als u deze uitnodiging niet verwachtte, kunt u deze e-mail negeren."
+
+#: packages/email/src/messages.generated.ts
+msgid "<0>Lembrete:</0> {reminder}"
+msgstr "<0>Herinnering:</0> {reminder}"
+
+#: packages/email/src/messages.generated.ts
+msgid "<0>Motivo da rejeição:</0> {reason}"
+msgstr "<0>Reden van afwijzing:</0> {reason}"
+
+#: packages/email/src/messages.generated.ts
+msgid "<0>Próximo passo:</0> abra o portal para conferir o calendário de vencimentos e solicitar as calibrações."
+msgstr "<0>Volgende stap:</0> open het portaal om de vervalkalender te bekijken en de kalibraties aan te vragen."
+
+#: packages/email/src/messages.generated.ts
+msgid "<0>Recomendação:</0> avalie as medições que possam ter sido afetadas no período e, em caso de dúvidas, entre em contato com o laboratório para suporte na análise de impacto."
+msgstr "<0>Advies:</0> beoordeel de metingen die in de periode beïnvloed kunnen zijn en neem bij twijfel contact op met het laboratorium voor hulp bij de impactanalyse."
+
+#: packages/email/src/messages.generated.ts
+msgid "<0>Status:</0> {status}"
+msgstr "<0>Status:</0> {status}"
+
+#: packages/email/src/messages.generated.ts
+msgid "<0>Status:</0> {status}, por <1>{actorName}</1>"
+msgstr "<0>Status:</0> {status}, door <1>{actorName}</1>"
+
+#: packages/email/src/messages.generated.ts
+msgid "A calibração {jobCode} está atrasada há {days} (vencimento: {dueDate})."
+msgstr "Kalibratie {jobCode} is {days} te laat (vervaldatum: {dueDate})."
+
+#: packages/email/src/messages.generated.ts
+msgid "A competência de {subject} precisa de atenção."
+msgstr "De competentie van {subject} vraagt aandacht."
+
+#: packages/email/src/messages.generated.ts
+msgid "A competência de {technician} ({scope}) expirou. Atribuições com este escopo estão bloqueadas."
+msgstr "De competentie van {technician} ({scope}) is verlopen. Toewijzingen binnen dit bereik zijn geblokkeerd."
+
+#: packages/email/src/messages.generated.ts
+msgid "A competência de {technician} ({scope}) vence em {days} ({dueDate})."
+msgstr "De competentie van {technician} ({scope}) verloopt over {days} ({dueDate})."
+
+#: packages/email/src/messages.generated.ts
+msgid "A confirmação registra apenas o recebimento desta notificação e não implica qualquer avaliação ou aceite quanto ao impacto nos resultados de medição."
+msgstr "De bevestiging legt alleen de ontvangst van deze melding vast en houdt geen beoordeling of aanvaarding van de impact op meetresultaten in."
+
+#: packages/email/src/messages.generated.ts
+msgid "A data da sua visita de calibração no local foi alterada"
+msgstr "De datum van uw kalibratiebezoek op locatie is gewijzigd"
+
+#: packages/email/src/messages.generated.ts
+msgid "A não conformidade {ncNumber} foi escalada para uma ação corretiva (CAPA) por {actorName}."
+msgstr "{actorName} heeft afwijking {ncNumber} doorgezet naar een corrigerende maatregel (CAPA)."
+
+#: packages/email/src/messages.generated.ts
+msgid "A não conformidade {ncNumber} foi escalada para uma ação corretiva (CAPA)."
+msgstr "Afwijking {ncNumber} is doorgezet naar een corrigerende maatregel (CAPA)."
+
+#: packages/email/src/messages.generated.ts
+msgid "A qualificação para {scope} foi aprovada."
+msgstr "De kwalificatie voor {scope} is goedgekeurd."
+
+#: packages/email/src/messages.generated.ts
+msgid "A solicitação de calibração #{requestId} foi atualizada."
+msgstr "Kalibratieaanvraag #{requestId} is bijgewerkt."
+
+#: packages/email/src/messages.generated.ts
+msgid "A solicitação de calibração foi convertida em calibrações."
+msgstr "De kalibratieaanvraag is omgezet in kalibraties."
+
+#: packages/email/src/messages.generated.ts
+msgid "A verificação da trilha de auditoria de calibrações ({table}) encontrou uma inconsistência: {what} (posição {position}, registro {row}). Os registros foram preservados como estão. Avise quem administra o servidor e preserve o banco de dados e os backups para a investigação."
+msgstr "De controle van de audittrail van kalibraties ({table}) heeft een inconsistentie gevonden: {what} (positie {position}, record {row}). De records zijn bewaard zoals ze zijn. Waarschuw wie de server beheert en bewaar de database en de back-ups voor het onderzoek."
+
+#: packages/email/src/messages.generated.ts
+msgid "A verificação da trilha de auditoria de calibrações ({table}) encontrou uma inconsistência: {what} (posição {position}). Os registros foram preservados como estão. Avise quem administra o servidor e preserve o banco de dados e os backups para a investigação."
+msgstr "De controle van de audittrail van kalibraties ({table}) heeft een inconsistentie gevonden: {what} (positie {position}). De records zijn bewaard zoals ze zijn. Waarschuw wie de server beheert en bewaar de database en de back-ups voor het onderzoek."
+
+#: packages/email/src/messages.generated.ts
+msgid "A verificação da trilha de auditoria de calibrações ({table}) encontrou uma inconsistência: {what} (registro {row}). Os registros foram preservados como estão. Avise quem administra o servidor e preserve o banco de dados e os backups para a investigação."
+msgstr "De controle van de audittrail van kalibraties ({table}) heeft een inconsistentie gevonden: {what} (record {row}). De records zijn bewaard zoals ze zijn. Waarschuw wie de server beheert en bewaar de database en de back-ups voor het onderzoek."
+
+#: packages/email/src/messages.generated.ts
+msgid "A verificação da trilha de auditoria de calibrações ({table}) encontrou uma inconsistência: {what}. Os registros foram preservados como estão. Avise quem administra o servidor e preserve o banco de dados e os backups para a investigação."
+msgstr "De controle van de audittrail van kalibraties ({table}) heeft een inconsistentie gevonden: {what}. De records zijn bewaard zoals ze zijn. Waarschuw wie de server beheert en bewaar de database en de back-ups voor het onderzoek."
+
+#: packages/email/src/messages.generated.ts
+msgid "A vigência da acreditação Cgcre/RBC do laboratório termina em {days} ({validUntil}). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos sem o selo da acreditação. Atualize a janela de vigência nas configurações após a renovação."
+msgstr "De Cgcre/RBC-accreditatie van het laboratorium loopt af over {days} ({validUntil}). Daarna worden certificaten van methoden met een geaccrediteerde scope zonder accreditatiemerk uitgegeven. Werk de geldigheidsperiode na de verlenging bij in de instellingen."
+
+#: packages/email/src/messages.generated.ts
+msgid "A vigência da acreditação do laboratório ({body}) termina em {days} ({validUntil}). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos sem a acreditação. Atualize a janela de vigência nas configurações após a renovação."
+msgstr "De accreditatie van het laboratorium ({body}) loopt af over {days} ({validUntil}). Daarna worden certificaten van methoden met een geaccrediteerde scope zonder accreditatie uitgegeven. Werk de geldigheidsperiode na de verlenging bij in de instellingen."
+
+#: packages/email/src/messages.generated.ts
+msgid "A vigência da acreditação do laboratório termina em {days} ({validUntil}). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos sem a acreditação. Atualize a janela de vigência nas configurações após a renovação."
+msgstr "De accreditatie van het laboratorium loopt af over {days} ({validUntil}). Daarna worden certificaten van methoden met een geaccrediteerde scope zonder accreditatie uitgegeven. Werk de geldigheidsperiode na de verlenging bij in de instellingen."
+
+#: packages/email/src/messages.generated.ts
+msgid "A vigência da linha {kind} {min} a {max} {unit} ({description}) na unidade {unitName} termina em {days} ({validUntil}). Após o vencimento, pontos nessa faixa deixam de casar com o escopo e a emissão acreditada passa a classificar como fora de escopo. Atualize a linha nas configurações após a renovação do escopo."
+msgstr "De regel {kind} {min} tot {max} {unit} ({description}) bij vestiging {unitName} loopt af over {days} ({validUntil}). Daarna passen punten in dit bereik niet meer bij de scope en classificeert de geaccrediteerde uitgifte ze als buiten de scope. Werk de regel na de verlenging van de scope bij in de instellingen."
+
+#: packages/email/src/messages.generated.ts
+msgid "A vigência da linha {kind} {min} a {max} {unit} na unidade {unitName} termina em {days} ({validUntil}). Após o vencimento, pontos nessa faixa deixam de casar com o escopo e a emissão acreditada passa a classificar como fora de escopo. Atualize a linha nas configurações após a renovação do escopo."
+msgstr "De regel {kind} {min} tot {max} {unit} bij vestiging {unitName} loopt af over {days} ({validUntil}). Daarna passen punten in dit bereik niet meer bij de scope en classificeert de geaccrediteerde uitgifte ze als buiten de scope. Werk de regel na de verlenging van de scope bij in de instellingen."
+
+#: packages/email/src/messages.generated.ts
+msgid "A visita ao cliente {customer} foi cancelada."
+msgstr "Het bezoek bij klant {customer} is geannuleerd."
+
+#: packages/email/src/messages.generated.ts
+msgid "A visita ao cliente {customer} foi cancelada. Motivo: {reason}"
+msgstr "Het bezoek bij klant {customer} is geannuleerd. Reden: {reason}"
+
+#: packages/email/src/messages.generated.ts
+msgid "A visita ao cliente {customer} foi reagendada para {date}."
+msgstr "Het bezoek bij klant {customer} is verzet naar {date}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Abrir o portal"
+msgstr "Portaal openen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Abrir solicitação"
+msgstr "Aanvraag openen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ação requerida"
+msgstr "Actie vereist"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ação requerida: avaliar impacto"
+msgstr "Actie vereist: beoordeel de impact"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ação requerida: instrumento {assetTag} reprovado na condição como recebido"
+msgstr "Actie vereist: meetinstrument {assetTag} afgekeurd in de toestand zoals ontvangen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Aceitar convite"
+msgstr "Uitnodiging accepteren"
+
+#: packages/email/src/messages.generated.ts
+msgid "Acessar portal"
+msgstr "Naar het portaal"
+
+#: packages/email/src/messages.generated.ts
+msgid "Acesse o CalibraFácil"
+msgstr "Aanmelden bij CalibraFácil"
+
+#: packages/email/src/messages.generated.ts
+msgid "Acesse o Portal CalibraFácil"
+msgstr "Aanmelden bij het CalibraFácil-portaal"
+
+#: packages/email/src/messages.generated.ts
+msgid "Acesse o portal do cliente"
+msgstr "Aanmelden bij het klantportaal"
+
+#: packages/email/src/messages.generated.ts
+msgid "Acesso ao laboratório"
+msgstr "Toegang tot het laboratorium"
+
+#: packages/email/src/messages.generated.ts
+msgid "Acompanhar solicitação"
+msgstr "Aanvraag volgen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Acreditação {accreditation}"
+msgstr "Accreditatie {accreditation}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Acreditação com vigência expirando"
+msgstr "Accreditatie verloopt binnenkort"
+
+#: packages/email/src/messages.generated.ts
+msgid "Agendada"
+msgstr "Gepland"
+
+#: packages/email/src/messages.generated.ts
+msgid "Agradecemos pela confiança em {labName}. Se precisar de qualquer assistência adicional, não hesite em nos contatar."
+msgstr "Bedankt voor uw vertrouwen in {labName}. Hebt u nog hulp nodig, neem dan gerust contact met ons op."
+
+#: packages/email/src/messages.generated.ts
+msgid "Aguardando avaliação"
+msgstr "Wacht op beoordeling"
+
+#: packages/email/src/messages.generated.ts
+msgid "Aguardando revisão"
+msgstr "Wacht op beoordeling"
+
+#: packages/email/src/messages.generated.ts
+msgid "Aprovada"
+msgstr "Vrijgegeven"
+
+#: packages/email/src/messages.generated.ts
+msgid "Aprovado sem opcionais."
+msgstr "Goedgekeurd zonder optionele onderdelen."
+
+#: packages/email/src/messages.generated.ts
+msgid "Aprovado, com os opcionais aceitos:"
+msgstr "Goedgekeurd, met deze optionele onderdelen:"
+
+#: packages/email/src/messages.generated.ts
+msgid "Aprovar orçamento"
+msgstr "Offerte goedkeuren"
+
+#: packages/email/src/messages.generated.ts
+msgid "Assim que a avaliação for concluída, informaremos você sobre os resultados e os próximos passos. Obrigado pela confiança em {labName}!"
+msgstr "Zodra de beoordeling klaar is, laten we u de resultaten en de volgende stappen weten. Bedankt voor uw vertrouwen in {labName}!"
+
+#: packages/email/src/messages.generated.ts
+msgid "Atenção"
+msgstr "Let op"
+
+#: packages/email/src/messages.generated.ts
+msgid "Atrasada"
+msgstr "Te laat"
+
+#: packages/email/src/messages.generated.ts
+msgid "Atribuída"
+msgstr "Toegewezen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Atualização"
+msgstr "Bijwerking"
+
+#: packages/email/src/messages.generated.ts
+msgid "Atualização do serviço"
+msgstr "Update over de opdracht"
+
+#: packages/email/src/messages.generated.ts
+msgid "Atualização: {status}"
+msgstr "Update: {status}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Atualizado por"
+msgstr "Bijgewerkt door"
+
+#: packages/email/src/messages.generated.ts
+msgid "Atualize ou substitua este padrão antes de utilizá-lo em novas calibrações."
+msgstr "Werk deze normaal bij of vervang hem voordat u hem gebruikt voor nieuwe kalibraties."
+
+#: packages/email/src/messages.generated.ts
+msgid "Avaliação técnica em andamento"
+msgstr "Technische beoordeling bezig"
+
+#: packages/email/src/messages.generated.ts
+msgid "Avaliar impacto no portal"
+msgstr "Impact beoordelen in het portaal"
+
+#: packages/email/src/messages.generated.ts
+msgid "Avaliar solicitação"
+msgstr "Aanvraag beoordelen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Baixar pacote"
+msgstr "Pakket downloaden"
+
+#: packages/email/src/messages.generated.ts
+msgid "Calibração"
+msgstr "Kalibratie"
+
+#: packages/email/src/messages.generated.ts
+msgid "Calibração aguardando revisão"
+msgstr "Kalibratie wacht op beoordeling"
+
+#: packages/email/src/messages.generated.ts
+msgid "Calibração aprovada"
+msgstr "Kalibratie vrijgegeven"
+
+#: packages/email/src/messages.generated.ts
+msgid "Calibração atrasada"
+msgstr "Kalibratie te laat"
+
+#: packages/email/src/messages.generated.ts
+msgid "Calibração rejeitada"
+msgstr "Kalibratie afgewezen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Calibrações"
+msgstr "Kalibraties"
+
+#: packages/email/src/messages.generated.ts
+msgid "CalibraFácil organiza calibrações, documentos e atendimento em um único ambiente operacional."
+msgstr "CalibraFácil brengt kalibraties, documenten en klantenservice samen in één werkomgeving."
+
+#: packages/email/src/messages.generated.ts
+msgid "Cancelada"
+msgstr "Geannuleerd"
+
+#: packages/email/src/messages.generated.ts
+msgid "CAPA criada"
+msgstr "CAPA aangemaakt"
+
+#: packages/email/src/messages.generated.ts
+msgid "Certificado"
+msgstr "Certificaat"
+
+#: packages/email/src/messages.generated.ts
+msgid "Certificado {jobId} retificado"
+msgstr "Certificaat {jobId} gecorrigeerd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Certificado anterior"
+msgstr "Vorig certificaat"
+
+#: packages/email/src/messages.generated.ts
+msgid "Certificado de assinatura expirando"
+msgstr "Handtekeningcertificaat verloopt binnenkort"
+
+#: packages/email/src/messages.generated.ts
+msgid "Certificado de calibração {jobId} disponível para download"
+msgstr "Kalibratiecertificaat {jobId} staat klaar om te downloaden"
+
+#: packages/email/src/messages.generated.ts
+msgid "Certificado de calibração disponível"
+msgstr "Kalibratiecertificaat beschikbaar"
+
+#: packages/email/src/messages.generated.ts
+msgid "Certificado de calibração retificado"
+msgstr "Kalibratiecertificaat gecorrigeerd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Certificado disponível"
+msgstr "Certificaat beschikbaar"
+
+#: packages/email/src/messages.generated.ts
+msgid "Certificado emitido"
+msgstr "Certificaat uitgegeven"
+
+#: packages/email/src/messages.generated.ts
+msgid "Certificado não emitido: assinatura digital indisponível"
+msgstr "Certificaat niet uitgegeven: elektronische handtekening niet beschikbaar"
+
+#: packages/email/src/messages.generated.ts
+msgid "Certificado retificado"
+msgstr "Certificaat gecorrigeerd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Certificados"
+msgstr "Certificaten"
+
+#: packages/email/src/messages.generated.ts
+msgid "Cliente"
+msgstr "Klant"
+
+#: packages/email/src/messages.generated.ts
+msgid "Cliente confirmou presença na visita"
+msgstr "Klant heeft het bezoek bevestigd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Cliente solicitou reagendamento de visita"
+msgstr "Klant vraagt een bezoek te verzetten"
+
+#: packages/email/src/messages.generated.ts
+msgid "Clique no botão abaixo para visualizar e aprovar o orçamento no portal. O link é exclusivo para esta ordem de serviço."
+msgstr "Klik op de knop hieronder om de offerte in het portaal te bekijken en goed te keuren. De link geldt alleen voor deze werkorder."
+
+#: packages/email/src/messages.generated.ts
+msgid "CNPJ / CPF"
+msgstr "Fiscaal nummer"
+
+#: packages/email/src/messages.generated.ts
+msgid "Código / Tag"
+msgstr "Code / label"
+
+#: packages/email/src/messages.generated.ts
+msgid "Código de acesso"
+msgstr "Aanmeldcode"
+
+#: packages/email/src/messages.generated.ts
+msgid "Código de acesso ao CalibraFácil"
+msgstr "Uw aanmeldcode voor CalibraFácil"
+
+#: packages/email/src/messages.generated.ts
+msgid "Competência aprovada"
+msgstr "Competentie goedgekeurd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Competência expirada"
+msgstr "Bekwaamheid verlopen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Competência vencendo"
+msgstr "Competentie verloopt binnenkort"
+
+#: packages/email/src/messages.generated.ts
+msgid "Configurar acesso"
+msgstr "Toegang instellen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Configure seu acesso"
+msgstr "Toegang instellen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Configure seu acesso a {organizationName}"
+msgstr "Stel uw toegang tot {organizationName} in"
+
+#: packages/email/src/messages.generated.ts
+msgid "Configure seu acesso ao CalibraFácil"
+msgstr "Stel uw toegang tot CalibraFácil in"
+
+#: packages/email/src/messages.generated.ts
+msgid "Confira a programação do instrumento e planeje a próxima calibração."
+msgstr "Bekijk de planning van het meetinstrument en plan de volgende kalibratie."
+
+#: packages/email/src/messages.generated.ts
+msgid "Confira a programação do padrão e planeje a próxima calibração."
+msgstr "Bekijk de planning van de normaal en plan de volgende kalibratie."
+
+#: packages/email/src/messages.generated.ts
+msgid "Confirmação de entrega"
+msgstr "Leveringsbevestiging"
+
+#: packages/email/src/messages.generated.ts
+msgid "Confirmada"
+msgstr "Bevestigd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Confirmar recebimento"
+msgstr "Ontvangst bevestigen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Convertida"
+msgstr "Omgezet"
+
+#: packages/email/src/messages.generated.ts
+msgid "Convite para {organizationName}"
+msgstr "Uitnodiging voor {organizationName}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Convite para o portal do cliente de {organizationName}"
+msgstr "Uitnodiging voor het klantportaal van {organizationName}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Convite para organização"
+msgstr "Uitnodiging voor een organisatie"
+
+#: packages/email/src/messages.generated.ts
+msgid "data a confirmar"
+msgstr "datum nog te bevestigen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Data da visita"
+msgstr "Datum van het bezoek"
+
+#: packages/email/src/messages.generated.ts
+msgid "Data de entrada"
+msgstr "Ontvangstdatum"
+
+#: packages/email/src/messages.generated.ts
+msgid "Data de vencimento"
+msgstr "Vervaldatum"
+
+#: packages/email/src/messages.generated.ts
+msgid "Data mantida"
+msgstr "Datum blijft"
+
+#: packages/email/src/messages.generated.ts
+msgid "Data prevista"
+msgstr "Geplande datum"
+
+#: packages/email/src/messages.generated.ts
+msgid "Data solicitada"
+msgstr "Gevraagde datum"
+
+#: packages/email/src/messages.generated.ts
+msgid "Defeito relatado"
+msgstr "Gemeld defect"
+
+#: packages/email/src/messages.generated.ts
+msgid "Desconto: -{amount}"
+msgstr "Korting: -{amount}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Descrição"
+msgstr "Omschrijving"
+
+#: packages/email/src/messages.generated.ts
+msgid "Dias restantes"
+msgstr "Resterende dagen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Disponível até"
+msgstr "Beschikbaar tot"
+
+#: packages/email/src/messages.generated.ts
+msgid "documentação"
+msgstr "documentatie"
+
+#: packages/email/src/messages.generated.ts
+msgid "Documentação"
+msgstr "Documentatie"
+
+#: packages/email/src/messages.generated.ts
+msgid "Durante a calibração do instrumento identificado abaixo, a condição “como encontrado” apresentou resultado fora da tolerância especificada. Em atendimento à ISO/IEC 17025, o laboratório {labName} comunica formalmente esta ocorrência para que você possa avaliar o impacto sobre as medições realizadas desde a última calibração válida. Segue anexa a notificação formal em PDF."
+msgstr "Bij de kalibratie van het hieronder genoemde meetinstrument lag de toestand “zoals aangetroffen” buiten de gespecificeerde tolerantie. Conform ISO/IEC 17025 meldt het laboratorium {labName} dit formeel, zodat u de impact kunt beoordelen op de metingen die sinds de laatste geldige kalibratie zijn gedaan. De formele melding is als pdf bijgevoegd."
+
+#: packages/email/src/messages.generated.ts
+msgid "E-mail: {address}"
+msgstr "E-mail: {address}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Em análise"
+msgstr "In behandeling"
+
+#: packages/email/src/messages.generated.ts
+msgid "Em avaliação técnica"
+msgstr "In technische beoordeling"
+
+#: packages/email/src/messages.generated.ts
+msgid "Em breve entraremos em contato com o diagnóstico e orçamento."
+msgstr "We nemen binnenkort contact met u op met de diagnose en de offerte."
+
+#: packages/email/src/messages.generated.ts
+msgid "Em breve nossa equipe técnica realizará a avaliação e informaremos você sobre os próximos passos. Obrigado pela paciência!"
+msgstr "Ons technische team doet binnenkort de beoordeling en we laten u de volgende stappen weten. Bedankt voor uw geduld!"
+
+#: packages/email/src/messages.generated.ts
+msgid "Em revisão final"
+msgstr "In eindbeoordeling"
+
+#: packages/email/src/messages.generated.ts
+msgid "Endereço"
+msgstr "Adres"
+
+#: packages/email/src/messages.generated.ts
+msgid "Entrar"
+msgstr "Inloggen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Entrar no portal"
+msgstr "Inloggen op het portaal"
+
+#: packages/email/src/messages.generated.ts
+msgid "Entraremos em contato quando o serviço for concluído. Obrigado pela confiança em {labName}!"
+msgstr "We nemen contact met u op zodra de opdracht klaar is. Bedankt voor uw vertrouwen in {labName}!"
+
+#: packages/email/src/messages.generated.ts
+msgid "Entraremos em contato quando o serviço for concluído. Obrigado pela confiança!"
+msgstr "We nemen contact met u op zodra de opdracht klaar is. Bedankt voor uw vertrouwen!"
+
+#: packages/email/src/messages.generated.ts
+msgid "Entre em contato com {labName} caso tenha dúvidas ou deseje revisar o orçamento."
+msgstr "Neem contact op met {labName} als u vragen hebt of de offerte wilt laten herzien."
+
+#: packages/email/src/messages.generated.ts
+msgid "Envie um novo certificado A1 ICP-Brasil em Configurações > Assinatura."
+msgstr "Upload een nieuw A1 ICP-Brasil-certificaat onder Instellingen > Handtekening."
+
+#: packages/email/src/messages.generated.ts
+msgid "Envie um novo certificado de assinatura para o perfil do laboratório em Configurações > Assinatura."
+msgstr "Upload een nieuw handtekeningcertificaat voor het profiel van het laboratorium onder Instellingen > Handtekening."
+
+#: packages/email/src/messages.generated.ts
+msgid "equipamento"
+msgstr "apparatuur"
+
+#: packages/email/src/messages.generated.ts
+msgid "Equipamento"
+msgstr "Apparatuur"
+
+#: packages/email/src/messages.generated.ts
+msgid "Escalada"
+msgstr "Doorgezet"
+
+#: packages/email/src/messages.generated.ts
+msgid "Escopo"
+msgstr "Scope"
+
+#: packages/email/src/messages.generated.ts
+msgid "Esta mensagem foi enviada por {brandName}."
+msgstr "Dit bericht is verzonden door {brandName}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Estamos quase concluindo! Em breve você será notificado sobre a disponibilidade do instrumento. Obrigado pela paciência e pela confiança em {labName}!"
+msgstr "We zijn bijna klaar! U hoort binnenkort wanneer het meetinstrument beschikbaar is. Bedankt voor uw geduld en uw vertrouwen in {labName}!"
+
+#: packages/email/src/messages.generated.ts
+msgid "Este código expira em poucos minutos. Se você não solicitou acesso, pode ignorar esta mensagem."
+msgstr "Deze code verloopt over een paar minuten. Hebt u geen toegang aangevraagd, dan kunt u dit bericht negeren."
+
+#: packages/email/src/messages.generated.ts
+msgid "Este convite foi enviado pelo laboratório <0>{labName}</0>."
+msgstr "Deze uitnodiging is verstuurd door het laboratorium <0>{labName}</0>."
+
+#: packages/email/src/messages.generated.ts
+msgid "Este é o seu resumo diário da frota de instrumentos: {dueSoon, plural, =0 {nenhum instrumento vence nos próximos 30 dias} one {# instrumento vence nos próximos 30 dias} other {# instrumentos vencem nos próximos 30 dias}}."
+msgstr "Dit is uw dagelijkse overzicht van uw meetmiddelenbestand: {dueSoon, plural, =0 {geen meetinstrument verloopt in de komende 30 dagen} one {# meetinstrument verloopt in de komende 30 dagen} other {# meetinstrumenten verlopen in de komende 30 dagen}}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Este é o seu resumo diário da frota de instrumentos: {overdue, plural, =0 {nenhum instrumento está com a calibração vencida} one {# instrumento está com a calibração vencida} other {# instrumentos estão com a calibração vencida}} e {dueSoon, plural, =0 {nenhum vence nos próximos 30 dias} one {# vence nos próximos 30 dias} other {# vencem nos próximos 30 dias}}."
+msgstr "Dit is uw dagelijkse overzicht van uw meetmiddelenbestand: {overdue, plural, =0 {geen meetinstrument heeft een verlopen kalibratie} one {# meetinstrument heeft een verlopen kalibratie} other {# meetinstrumenten hebben een verlopen kalibratie}} en {dueSoon, plural, =0 {geen verloopt in de komende 30 dagen} one {# verloopt in de komende 30 dagen} other {# verlopen in de komende 30 dagen}}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Este é o seu resumo diário da frota de instrumentos: {overdue, plural, =0 {nenhum instrumento está com a calibração vencida} one {# instrumento está com a calibração vencida} other {# instrumentos estão com a calibração vencida}}."
+msgstr "Dit is uw dagelijkse overzicht van uw meetmiddelenbestand: {overdue, plural, =0 {geen meetinstrument heeft een verlopen kalibratie} one {# meetinstrument heeft een verlopen kalibratie} other {# meetinstrumenten hebben een verlopen kalibratie}}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Este é o seu resumo semanal da frota de instrumentos: {dueSoon, plural, =0 {nenhum instrumento vence nos próximos 30 dias} one {# instrumento vence nos próximos 30 dias} other {# instrumentos vencem nos próximos 30 dias}}."
+msgstr "Dit is uw wekelijkse overzicht van uw meetmiddelenbestand: {dueSoon, plural, =0 {geen meetinstrument verloopt in de komende 30 dagen} one {# meetinstrument verloopt in de komende 30 dagen} other {# meetinstrumenten verlopen in de komende 30 dagen}}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Este é o seu resumo semanal da frota de instrumentos: {overdue, plural, =0 {nenhum instrumento está com a calibração vencida} one {# instrumento está com a calibração vencida} other {# instrumentos estão com a calibração vencida}} e {dueSoon, plural, =0 {nenhum vence nos próximos 30 dias} one {# vence nos próximos 30 dias} other {# vencem nos próximos 30 dias}}."
+msgstr "Dit is uw wekelijkse overzicht van uw meetmiddelenbestand: {overdue, plural, =0 {geen meetinstrument heeft een verlopen kalibratie} one {# meetinstrument heeft een verlopen kalibratie} other {# meetinstrumenten hebben een verlopen kalibratie}} en {dueSoon, plural, =0 {geen verloopt in de komende 30 dagen} one {# verloopt in de komende 30 dagen} other {# verlopen in de komende 30 dagen}}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Este é o seu resumo semanal da frota de instrumentos: {overdue, plural, =0 {nenhum instrumento está com a calibração vencida} one {# instrumento está com a calibração vencida} other {# instrumentos estão com a calibração vencida}}."
+msgstr "Dit is uw wekelijkse overzicht van uw meetmiddelenbestand: {overdue, plural, =0 {geen meetinstrument heeft een verlopen kalibratie} one {# meetinstrument heeft een verlopen kalibratie} other {# meetinstrumenten hebben een verlopen kalibratie}}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Este link expira em poucos dias. Se você não esperava este convite, pode ignorar esta mensagem."
+msgstr "Deze link verloopt over een paar dagen. Als u deze uitnodiging niet verwachtte, kunt u dit bericht negeren."
+
+#: packages/email/src/messages.generated.ts
+msgid "Este link expira em poucos minutos. Se você não esperava este convite, pode ignorar esta mensagem."
+msgstr "Deze link verloopt over een paar minuten. Als u deze uitnodiging niet verwachtte, kunt u dit bericht negeren."
+
+#: packages/email/src/messages.generated.ts
+msgid "Este link expira em poucos minutos. Se você não solicitou acesso, pode ignorar esta mensagem."
+msgstr "Deze link verloopt over een paar minuten. Hebt u geen toegang aangevraagd, dan kunt u dit bericht negeren."
+
+#: packages/email/src/messages.generated.ts
+msgid "Etapa atual"
+msgstr "Huidige fase"
+
+#: packages/email/src/messages.generated.ts
+msgid "Fluxo operacional"
+msgstr "Werkstroom"
+
+#: packages/email/src/messages.generated.ts
+msgid "Foi solicitada qualificação para {subject}."
+msgstr "Er is een kwalificatie aangevraagd voor {subject}."
+
+#: packages/email/src/messages.generated.ts
+msgid "fora de tolerância"
+msgstr "buiten tolerantie"
+
+#: packages/email/src/messages.generated.ts
+msgid "Fora de tolerância"
+msgstr "Buiten tolerantie"
+
+#: packages/email/src/messages.generated.ts
+msgid "Frete e descontos"
+msgstr "Vracht en kortingen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Frete: {amount}"
+msgstr "Vracht: {amount}"
+
+#: packages/email/src/messages.generated.ts
+msgid "há um registro que nunca foi encadeado"
+msgstr "een record is nooit aan de keten toegevoegd"
+
+#: packages/email/src/messages.generated.ts
+msgid "há um registro removido da sequência"
+msgstr "er is een record uit de reeks verwijderd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Informaremos você quando houver mais novidades. Obrigado pela paciência e pela confiança em {labName}!"
+msgstr "We laten het u weten zodra er nieuws is. Bedankt voor uw geduld en uw vertrouwen in {labName}!"
+
+#: packages/email/src/messages.generated.ts
+msgid "Instrumento"
+msgstr "Meetinstrument"
+
+#: packages/email/src/messages.generated.ts
+msgid "Instrumento aguarda avaliação técnica"
+msgstr "Meetinstrument wacht op technische beoordeling"
+
+#: packages/email/src/messages.generated.ts
+msgid "Instrumento entregue"
+msgstr "Meetinstrument geleverd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Instrumento reprovado na condição “como recebido”"
+msgstr "Meetinstrument afgekeurd in de toestand “zoals ontvangen”"
+
+#: packages/email/src/messages.generated.ts
+msgid "Instrumento vencendo calibração"
+msgstr "Kalibratie van instrument verloopt binnenkort"
+
+#: packages/email/src/messages.generated.ts
+msgid "Instrumentos"
+msgstr "Meetinstrumenten"
+
+#: packages/email/src/messages.generated.ts
+msgid "Itens do orçamento"
+msgstr "Items van de offerte"
+
+#: packages/email/src/messages.generated.ts
+msgid "Laboratório"
+msgstr "Laboratorium"
+
+#: packages/email/src/messages.generated.ts
+msgid "Lembrete"
+msgstr "Herinnering"
+
+#: packages/email/src/messages.generated.ts
+msgid "Lembrete de visita no local"
+msgstr "Herinnering voor bezoek op locatie"
+
+#: packages/email/src/messages.generated.ts
+msgid "Lembrete: {lab} fará a visita de calibração no local em {date}."
+msgstr "Herinnering: {lab} komt op {date} voor het kalibratiebezoek op locatie."
+
+#: packages/email/src/messages.generated.ts
+msgid "Lembrete: a visita de calibração no local está se aproximando"
+msgstr "Herinnering: het kalibratiebezoek op locatie komt eraan"
+
+#: packages/email/src/messages.generated.ts
+msgid "Lembrete: a visita de calibração no local para {customerName} está se aproximando."
+msgstr "Herinnering: het kalibratiebezoek op locatie bij {customerName} komt eraan."
+
+#: packages/email/src/messages.generated.ts
+msgid "Lembrete: visita ao cliente {customer} em {date}."
+msgstr "Herinnering: bezoek bij klant {customer} op {date}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Lembrete: visita no local"
+msgstr "Herinnering: bezoek op locatie"
+
+#: packages/email/src/messages.generated.ts
+msgid "Linha do escopo acreditado expirando"
+msgstr "Regel van de accreditatiescope verloopt binnenkort"
+
+#: packages/email/src/messages.generated.ts
+msgid "Motivo"
+msgstr "Reden"
+
+#: packages/email/src/messages.generated.ts
+msgid "Não conformidade"
+msgstr "Afwijking"
+
+#: packages/email/src/messages.generated.ts
+msgid "Não vai poder receber a visita nesta data? Acesse o portal para confirmar presença ou solicitar o reagendamento."
+msgstr "Kunt u het bezoek op deze datum niet ontvangen? Open het portaal om te bevestigen of een nieuwe datum aan te vragen."
+
+#: packages/email/src/messages.generated.ts
+msgid "NC escalada para CAPA"
+msgstr "AW geëscaleerd naar CAPA"
+
+#: packages/email/src/messages.generated.ts
+msgid "Nossa equipe irá avaliar o instrumento e entrar em contato com você em breve. Se tiver dúvidas, entre em contato com {labName}."
+msgstr "Ons team beoordeelt het meetinstrument en neemt binnenkort contact met u op. Neem bij vragen contact op met {labName}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Notificação de fora de tolerância confirmada pelo cliente"
+msgstr "Klant heeft de melding buiten tolerantie bevestigd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Notificação de resultado fora de tolerância"
+msgstr "Melding van een resultaat buiten tolerantie"
+
+#: packages/email/src/messages.generated.ts
+msgid "Notificação de resultado fora de tolerância – {ncNumber}"
+msgstr "Melding van een resultaat buiten tolerantie – {ncNumber}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Nova calibração atribuída"
+msgstr "Nieuwe kalibratie toegewezen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Nova não conformidade"
+msgstr "Nieuwe afwijking"
+
+#: packages/email/src/messages.generated.ts
+msgid "Nova não conformidade registrada"
+msgstr "Nieuwe afwijking geregistreerd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Nova OS {serviceOrderNumber} recebida — {asset}."
+msgstr "Nieuwe WO {serviceOrderNumber} ontvangen: {asset}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Nova OS {serviceOrderNumber} recebida."
+msgstr "Nieuwe WO {serviceOrderNumber} ontvangen."
+
+#: packages/email/src/messages.generated.ts
+msgid "Nova solicitação"
+msgstr "Nieuwe aanvraag"
+
+#: packages/email/src/messages.generated.ts
+msgid "Nova solicitação de calibração"
+msgstr "Nieuwe kalibratieaanvraag"
+
+#: packages/email/src/messages.generated.ts
+msgid "Nova solicitação de competência"
+msgstr "Nieuwe competentieaanvraag"
+
+#: packages/email/src/messages.generated.ts
+msgid "Nova visita no local"
+msgstr "Nieuw bezoek op locatie"
+
+#: packages/email/src/messages.generated.ts
+msgid "Novo certificado"
+msgstr "Nieuw certificaat"
+
+#: packages/email/src/messages.generated.ts
+msgid "Número da OS"
+msgstr "WO-nummer"
+
+#: packages/email/src/messages.generated.ts
+msgid "Número de série"
+msgstr "Serienummer"
+
+#: packages/email/src/messages.generated.ts
+msgid "O arquivo ZIP contém os certificados do período, o relatório de situação da frota e o índice com links de verificação."
+msgstr "Het zip-bestand bevat de certificaten van de periode, het statusrapport van het bestand en de index met verificatielinks."
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado {jobCode} não foi emitido: a chave de assinatura da plataforma não está configurada. A emissão sem assinatura foi bloqueada."
+msgstr "Certificaat {jobCode} is niet uitgegeven: de ondertekeningssleutel van het platform is niet ingesteld. Uitgifte zonder handtekening is geblokkeerd."
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado {jobCode} não foi emitido: nenhum certificado de assinatura está definido como padrão na unidade e a emissão sem assinatura foi bloqueada. {renew}"
+msgstr "Certificaat {jobCode} is niet uitgegeven: er is geen handtekeningcertificaat als standaard voor de vestiging ingesteld, en uitgifte zonder handtekening is geblokkeerd. {renew}"
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado {jobCode} não foi emitido: o último certificado de assinatura da unidade expirou e a emissão sem assinatura foi bloqueada. {renew}"
+msgstr "Certificaat {jobCode} is niet uitgegeven: het laatste handtekeningcertificaat van de vestiging is verlopen, en uitgifte zonder handtekening is geblokkeerd. {renew}"
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado {jobCode} não foi emitido: o último certificado de assinatura da unidade expirou em {expiredOn} e a emissão sem assinatura foi bloqueada. {renew}"
+msgstr "Certificaat {jobCode} is niet uitgegeven: het laatste handtekeningcertificaat van de vestiging is op {expiredOn} verlopen, en uitgifte zonder handtekening is geblokkeerd. {renew}"
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado {jobCode} não foi emitido: o último certificado de assinatura da unidade foi revogado e a emissão sem assinatura foi bloqueada. {renew}"
+msgstr "Certificaat {jobCode} is niet uitgegeven: het laatste handtekeningcertificaat van de vestiging is ingetrokken, en uitgifte zonder handtekening is geblokkeerd. {renew}"
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado {original} foi retificado. Novo certificado: {amended}."
+msgstr "Certificaat {original} is gecorrigeerd. Nieuw certificaat: {amended}."
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado {original} foi retificado. Novo certificado: {amended}. Motivo: {reason}"
+msgstr "Certificaat {original} is gecorrigeerd. Nieuw certificaat: {amended}. Reden: {reason}"
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado {original} foi retificado. Novo: {amended}."
+msgstr "Certificaat {original} is gecorrigeerd. Nieuw: {amended}."
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado {original} foi retificado. Novo: {amended}. Motivo: {reason}"
+msgstr "Certificaat {original} is gecorrigeerd. Nieuw: {amended}. Reden: {reason}"
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado da calibração {jobCode} está pronto para download no portal."
+msgstr "Het certificaat van kalibratie {jobCode} staat klaar om te downloaden in het portaal."
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado da calibração {jobCode} foi emitido."
+msgstr "Het certificaat van kalibratie {jobCode} is uitgegeven."
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado de assinatura {certificate} ({serial}) da unidade {unitName} expira em {days} ({validUntil}). Renove o certificado A1 ICP-Brasil antes do vencimento: depois dele, nenhum certificado de calibração desta unidade é emitido até que um novo certificado de assinatura seja enviado."
+msgstr "Handtekeningcertificaat {certificate} ({serial}) van vestiging {unitName} verloopt over {days} ({validUntil}). Vernieuw het A1 ICP-Brasil-certificaat voor de vervaldatum: daarna wordt er voor deze vestiging geen kalibratiecertificaat uitgegeven tot er een nieuw handtekeningcertificaat is geüpload."
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado de calibração está pronto para download no Portal do Cliente."
+msgstr "Het kalibratiecertificaat staat klaar om te downloaden in het klantportaal."
+
+#: packages/email/src/messages.generated.ts
+msgid "O certificado está disponível para download no Portal do Cliente."
+msgstr "Het certificaat staat klaar om te downloaden in het klantportaal."
+
+#: packages/email/src/messages.generated.ts
+msgid "O cliente confirmou o recebimento da notificação de fora de tolerância da {ncNumber} (notificação #{notice})."
+msgstr "De klant heeft de ontvangst bevestigd van de melding buiten tolerantie bij {ncNumber} (melding nr. {notice})."
+
+#: packages/email/src/messages.generated.ts
+msgid "o encadeamento entre dois registros não confere"
+msgstr "de koppeling tussen twee records klopt niet"
+
+#: packages/email/src/messages.generated.ts
+msgid "O escopo “{scope}” está com a participação em ensaio de proficiência vencida desde {dueDate}."
+msgstr "Voor scope ‘{scope}’ is deelname aan een vaardigheidstoets sinds {dueDate} verlopen."
+
+#: packages/email/src/messages.generated.ts
+msgid "O escopo “{scope}” precisa de participação em ensaio de proficiência até {dueDate} ({days})."
+msgstr "Voor scope ‘{scope}’ is deelname aan een vaardigheidstoets nodig vóór {dueDate} ({days})."
+
+#: packages/email/src/messages.generated.ts
+msgid "O instrumento {asset} está com calibração vencendo em {days} ({dueDate})."
+msgstr "De kalibratie van meetinstrument {asset} vervalt over {days} ({dueDate})."
+
+#: packages/email/src/messages.generated.ts
+msgid "O instrumento {asset} está sob regime de metrologia legal e tem verificação metrológica prevista para cerca de {dueDate} (aproximadamente {days}). A cadência é operacionalizada pelo Ipem: a data é indicativa, não é um prazo nacional fixo. Acompanhe o cronograma do órgão delegado."
+msgstr "Meetinstrument {asset} valt onder de wettelijke metrologie en de keuring is gepland rond {dueDate} (ongeveer {days}). Het schema wordt bepaald door het Ipem: de datum is indicatief, geen vaste landelijke termijn. Volg het schema van de aangewezen instantie."
+
+#: packages/email/src/messages.generated.ts
+msgid "O instrumento {asset} está sob regime de metrologia legal e tem verificação metrológica vencendo em {days} ({dueDate}). A periodicidade é fixada por regulamento (Inmetro/RBMLQ-I), não é definida pelo laboratório nem pelo cliente."
+msgstr "Meetinstrument {asset} valt onder de wettelijke metrologie en de keuring vervalt over {days} ({dueDate}). De termijn is bij regelgeving vastgesteld (Inmetro/RBMLQ-I), niet door het laboratorium of de klant."
+
+#: packages/email/src/messages.generated.ts
+msgid "O instrumento {asset} foi reprovado na condição “como recebido” na calibração {jobCode}. Avalie o impacto sobre medições anteriores no portal."
+msgstr "Meetinstrument {asset} is bij kalibratie {jobCode} afgekeurd in de staat van ontvangst. Beoordeel in het portaal de impact op eerdere metingen."
+
+#: packages/email/src/messages.generated.ts
+msgid "O instrumento abaixo foi reprovado na condição “como recebido” durante a calibração, conforme a regra de decisão aplicada pelo laboratório no certificado."
+msgstr "Het meetinstrument hieronder is bij de kalibratie afgekeurd in de toestand “zoals ontvangen”, volgens de beslisregel die het laboratorium op het certificaat heeft toegepast."
+
+#: packages/email/src/messages.generated.ts
+msgid "O instrumento está sendo submetido ao processo de calibração pela equipe especializada."
+msgstr "Het meetinstrument wordt door het specialistische team gekalibreerd."
+
+#: packages/email/src/messages.generated.ts
+msgid "O laboratório cancelou a visita de calibração no local para {customerName}."
+msgstr "Het laboratorium heeft het kalibratiebezoek op locatie bij {customerName} geannuleerd."
+
+#: packages/email/src/messages.generated.ts
+msgid "O laboratório confirmou a visita de calibração no local para {customerName}."
+msgstr "Het laboratorium heeft het kalibratiebezoek op locatie bij {customerName} bevestigd."
+
+#: packages/email/src/messages.generated.ts
+msgid "O laboratório não pôde atender à sua solicitação de reagendamento da visita para {customerName}. A data original está mantida."
+msgstr "Het laboratorium kon uw verzoek om het bezoek bij {customerName} te verzetten niet inwilligen. De oorspronkelijke datum blijft staan."
+
+#: packages/email/src/messages.generated.ts
+msgid "O laboratório não pôde reagendar a sua visita de calibração no local"
+msgstr "Het laboratorium kon uw kalibratiebezoek op locatie niet verzetten"
+
+#: packages/email/src/messages.generated.ts
+msgid "O laboratório reagendou a visita de calibração no local para {customerName}."
+msgstr "Het laboratorium heeft het kalibratiebezoek op locatie bij {customerName} verzet."
+
+#: packages/email/src/messages.generated.ts
+msgid "O pacote de auditoria do período {from} a {to} está pronto para download no portal."
+msgstr "Het auditpakket voor de periode {from} tot {to} staat klaar om te downloaden in het portaal."
+
+#: packages/email/src/messages.generated.ts
+msgid "O pacote de auditoria solicitado foi gerado e está pronto para download no Portal do Cliente."
+msgstr "Het aangevraagde auditpakket is aangemaakt en staat klaar om te downloaden in het klantportaal."
+
+#: packages/email/src/messages.generated.ts
+msgid "O padrão {standard} está com calibração vencendo em {days} ({dueDate})."
+msgstr "De kalibratie van normaal {standard} vervalt over {days} ({dueDate})."
+
+#: packages/email/src/messages.generated.ts
+msgid "O padrão {standard} venceu em {dueDate}. Atualize ou substitua antes de novas calibrações."
+msgstr "Normaal {standard} is verlopen op {dueDate}. Werk het bij of vervang het vóór nieuwe kalibraties."
+
+#: packages/email/src/messages.generated.ts
+msgid "O padrão de referência {standardName} utilizado na calibração do instrumento identificado abaixo foi posteriormente encontrado fora de tolerância durante a sua verificação ou recalibração periódica. Em atendimento à ISO/IEC 17025, o laboratório {labName} comunica formalmente esta ocorrência para que você possa avaliar o impacto sobre as medições realizadas com base no certificado emitido. Segue anexa a notificação formal em PDF."
+msgstr "De referentienormaal {standardName} waarmee het hieronder genoemde meetinstrument is gekalibreerd, lag later bij de periodieke controle of herkalibratie buiten tolerantie. Conform ISO/IEC 17025 meldt het laboratorium {labName} dit formeel, zodat u de impact kunt beoordelen op de metingen die op basis van het afgegeven certificaat zijn gedaan. De formele melding is als pdf bijgevoegd."
+
+#: packages/email/src/messages.generated.ts
+msgid "O padrão de referência utilizado na calibração do instrumento identificado abaixo foi posteriormente encontrado fora de tolerância durante a sua verificação ou recalibração periódica. Em atendimento à ISO/IEC 17025, o laboratório {labName} comunica formalmente esta ocorrência para que você possa avaliar o impacto sobre as medições realizadas com base no certificado emitido. Segue anexa a notificação formal em PDF."
+msgstr "De referentienormaal waarmee het hieronder genoemde meetinstrument is gekalibreerd, lag later bij de periodieke controle of herkalibratie buiten tolerantie. Conform ISO/IEC 17025 meldt het laboratorium {labName} dit formeel, zodat u de impact kunt beoordelen op de metingen die op basis van het afgegeven certificaat zijn gedaan. De formele melding is als pdf bijgevoegd."
+
+#: packages/email/src/messages.generated.ts
+msgid "O serviço técnico foi concluído e o instrumento aguarda o processo de calibração."
+msgstr "De technische werkzaamheden zijn klaar en het meetinstrument wacht op kalibratie."
+
+#: packages/email/src/messages.generated.ts
+msgid "Obrigado por escolher {labName}. Estamos à disposição para atendê-lo em futuras necessidades."
+msgstr "Bedankt dat u voor {labName} hebt gekozen. We staan ook in de toekomst graag voor u klaar."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá,"
+msgstr "Beste,"
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! {labName} iniciou a execução do serviço na sua ordem de serviço. Nossa equipe técnica está trabalhando no seu instrumento."
+msgstr "Beste {customerName}, {labName} is begonnen met de werkzaamheden voor uw werkorder. Ons technische team werkt aan uw meetinstrument."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! {labName} preparou um orçamento para o seu instrumento. Confira os detalhes abaixo e clique no botão para aprovar ou recusar."
+msgstr "Beste {customerName}, {labName} heeft een offerte voor uw meetinstrument opgesteld. Bekijk de gegevens hieronder en klik op de knop om de offerte goed te keuren of af te wijzen."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! {labName} registrou a entrada do seu instrumento. Confira os detalhes abaixo."
+msgstr "Beste {customerName}, {labName} heeft de ontvangst van uw meetinstrument geregistreerd. De gegevens staan hieronder."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! {labName} tem uma atualização sobre a sua ordem de serviço."
+msgstr "Beste {customerName}, {labName} heeft een update over uw werkorder."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! A equipe técnica de {labName} está realizando a avaliação do instrumento da ordem de serviço {serviceOrderNumber}."
+msgstr "Beste {customerName}, het technische team van {labName} beoordeelt het meetinstrument van werkorder {serviceOrderNumber}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! A ordem de serviço {serviceOrderNumber} foi formalmente encerrada por {labName}."
+msgstr "Beste {customerName}, werkorder {serviceOrderNumber} is formeel afgesloten door {labName}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! Confirmamos que o instrumento da ordem de serviço {serviceOrderNumber} foi entregue com sucesso. Este é o seu comprovante de entrega."
+msgstr "Beste {customerName}, we bevestigen dat het meetinstrument van werkorder {serviceOrderNumber} is geleverd. Dit is uw leveringsbewijs."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! Informamos que a ordem de serviço {serviceOrderNumber} entrou no processo de retorno em garantia em {labName}."
+msgstr "Beste {customerName}, werkorder {serviceOrderNumber} is bij {labName} in behandeling als garantieretour."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! Informamos que a ordem de serviço {serviceOrderNumber} foi cancelada por {labName}."
+msgstr "Beste {customerName}, werkorder {serviceOrderNumber} is geannuleerd door {labName}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! Informamos que o orçamento da ordem de serviço {serviceOrderNumber} não foi aprovado."
+msgstr "Beste {customerName}, de offerte voor werkorder {serviceOrderNumber} is niet goedgekeurd."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! O orçamento da ordem de serviço {serviceOrderNumber} foi aprovado. {labName} dará início ao serviço em breve."
+msgstr "Beste {customerName}, de offerte voor werkorder {serviceOrderNumber} is goedgekeurd. {labName} begint binnenkort met de werkzaamheden."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! O serviço da ordem de serviço {serviceOrderNumber} está passando pela etapa de revisão final em {labName}."
+msgstr "Beste {customerName}, de werkzaamheden voor werkorder {serviceOrderNumber} zitten bij {labName} in de eindcontrole."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! O serviço da sua ordem de serviço {serviceOrderNumber} foi concluído e o instrumento está pronto para retirada em {labName}."
+msgstr "Beste {customerName}, de werkzaamheden voor uw werkorder {serviceOrderNumber} zijn klaar en het meetinstrument ligt klaar om op te halen bij {labName}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {customerName}! Seu instrumento na ordem de serviço {serviceOrderNumber} está aguardando avaliação técnica pela equipe especializada de {labName}."
+msgstr "Beste {customerName}, uw meetinstrument van werkorder {serviceOrderNumber} wacht op de technische beoordeling door het specialistische team van {labName}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Olá, {name},"
+msgstr "Beste {name},"
+
+#: packages/email/src/messages.generated.ts
+msgid "Opcionais"
+msgstr "Optionele onderdelen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Orçamento {serviceOrderNumber} — {asset} — {total}"
+msgstr "Offerte {serviceOrderNumber} — {asset} — {total}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Orçamento {serviceOrderNumber} — {total}"
+msgstr "Offerte {serviceOrderNumber} — {total}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Orçamento {serviceOrderNumber} aguardando sua aprovação"
+msgstr "Offerte {serviceOrderNumber} wacht op uw goedkeuring"
+
+#: packages/email/src/messages.generated.ts
+msgid "Orçamento {serviceOrderNumber} aprovado"
+msgstr "Offerte {serviceOrderNumber} goedgekeurd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Orçamento {serviceOrderNumber} aprovado — Total: {total}"
+msgstr "Offerte {serviceOrderNumber} goedgekeurd — Totaal: {total}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Orçamento {serviceOrderNumber} não aprovado"
+msgstr "Offerte {serviceOrderNumber} niet goedgekeurd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Orçamento {serviceOrderNumber} não aprovado — {labName}"
+msgstr "Offerte {serviceOrderNumber} niet goedgekeurd — {labName}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Orçamento #{serviceOrderNumber}"
+msgstr "Offerte #{serviceOrderNumber}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Orçamento aprovado"
+msgstr "Offerte goedgekeurd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Orçamento aprovado pelo cliente"
+msgstr "Offerte goedgekeurd door de klant"
+
+#: packages/email/src/messages.generated.ts
+msgid "Orçamento disponível para aprovação"
+msgstr "Offerte klaar voor goedkeuring"
+
+#: packages/email/src/messages.generated.ts
+msgid "Orçamento não aprovado"
+msgstr "Offerte niet goedgekeurd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Orçamento recusado pelo cliente"
+msgstr "Offerte afgewezen door de klant"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ordem de Serviço {serviceOrderNumber} recebida"
+msgstr "Werkorder {serviceOrderNumber} ontvangen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ordem de serviço cancelada"
+msgstr "Werkorder geannuleerd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ordem de serviço em retorno de garantia"
+msgstr "Werkorder als garantieretour"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ordem de serviço encerrada"
+msgstr "Werkorder afgesloten"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ordem de serviço recebida"
+msgstr "Werkorder ontvangen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Organização"
+msgstr "Organisatie"
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — {status}."
+msgstr "WO {serviceOrderNumber} — {status}."
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — aguardando avaliação técnica"
+msgstr "WO {serviceOrderNumber} — wacht op technische beoordeling"
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — aguardando avaliação técnica."
+msgstr "WO {serviceOrderNumber} — wacht op technische beoordeling."
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — atualização do serviço"
+msgstr "WO {serviceOrderNumber} — update over de opdracht"
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — em avaliação técnica"
+msgstr "WO {serviceOrderNumber} — in technische beoordeling"
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — em avaliação técnica."
+msgstr "WO {serviceOrderNumber} — in technische beoordeling."
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — em revisão final"
+msgstr "WO {serviceOrderNumber} — in eindcontrole"
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — em revisão final."
+msgstr "WO {serviceOrderNumber} — in eindcontrole."
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — instrumento entregue"
+msgstr "WO {serviceOrderNumber} — meetinstrument geleverd"
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — instrumento entregue."
+msgstr "WO {serviceOrderNumber} — meetinstrument geleverd."
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — ordem de serviço cancelada."
+msgstr "WO {serviceOrderNumber} — werkorder geannuleerd."
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — ordem de serviço encerrada."
+msgstr "WO {serviceOrderNumber} — werkorder afgesloten."
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — OS cancelada"
+msgstr "WO {serviceOrderNumber} — WO geannuleerd"
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — OS encerrada"
+msgstr "WO {serviceOrderNumber} — WO afgesloten"
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — pronto para retirada"
+msgstr "WO {serviceOrderNumber} — klaar voor ophalen"
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — pronto para retirada."
+msgstr "WO {serviceOrderNumber} — klaar voor ophalen."
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — retorno em garantia"
+msgstr "WO {serviceOrderNumber} — garantieretour"
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — retorno em garantia."
+msgstr "WO {serviceOrderNumber} — garantieretour."
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — serviço iniciado"
+msgstr "WO {serviceOrderNumber} — werkzaamheden gestart"
+
+#: packages/email/src/messages.generated.ts
+msgid "OS {serviceOrderNumber} — serviço iniciado pelo laboratório."
+msgstr "WO {serviceOrderNumber} — werkzaamheden gestart door het laboratorium."
+
+#: packages/email/src/messages.generated.ts
+msgid "OS cancelada"
+msgstr "WO geannuleerd"
+
+#: packages/email/src/messages.generated.ts
+msgid "OS encerrada"
+msgstr "WO afgesloten"
+
+#: packages/email/src/messages.generated.ts
+msgid "Pacote de auditoria"
+msgstr "Auditpakket"
+
+#: packages/email/src/messages.generated.ts
+msgid "Pacote de auditoria disponível"
+msgstr "Auditpakket beschikbaar"
+
+#: packages/email/src/messages.generated.ts
+msgid "Pacote de auditoria pronto para download"
+msgstr "Auditpakket klaar om te downloaden"
+
+#: packages/email/src/messages.generated.ts
+msgid "Padrão de referência"
+msgstr "Referentienormaal"
+
+#: packages/email/src/messages.generated.ts
+msgid "Padrão de referência vencendo"
+msgstr "Referentienormaal verloopt binnenkort"
+
+#: packages/email/src/messages.generated.ts
+msgid "Padrão de referência vencido"
+msgstr "Referentienormaal verlopen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Participação em ensaio de proficiência vencendo"
+msgstr "Deelname aan vaardigheidstoets verloopt binnenkort"
+
+#: packages/email/src/messages.generated.ts
+msgid "Participação em ensaio de proficiência vencida"
+msgstr "Deelname aan vaardigheidstoets verlopen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Peças"
+msgstr "Onderdelen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Perfil"
+msgstr "Profiel"
+
+#: packages/email/src/messages.generated.ts
+msgid "Período"
+msgstr "Periode"
+
+#: packages/email/src/messages.generated.ts
+msgid "Por favor, entre em contato com {labName} para combinar a retirada do instrumento. Obrigado pela confiança!"
+msgstr "Neem contact op met {labName} om het ophalen van het meetinstrument af te spreken. Bedankt voor uw vertrouwen!"
+
+#: packages/email/src/messages.generated.ts
+msgid "Prazo"
+msgstr "Termijn"
+
+#: packages/email/src/messages.generated.ts
+msgid "Prefere digitar um código? Acesse a página abaixo e informe o código de aprovação:"
+msgstr "Liever een code invoeren? Open de pagina hieronder en voer de goedkeuringscode in:"
+
+#: packages/email/src/messages.generated.ts
+msgid "Profissional"
+msgstr "Medewerker"
+
+#: packages/email/src/messages.generated.ts
+msgid "Pronto para retirada"
+msgstr "Klaar om op te halen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Qualidade"
+msgstr "Kwaliteit"
+
+#: packages/email/src/messages.generated.ts
+msgid "Reagendada"
+msgstr "Verzet"
+
+#: packages/email/src/messages.generated.ts
+msgid "Reagendamento não foi possível"
+msgstr "Verzetten was niet mogelijk"
+
+#: packages/email/src/messages.generated.ts
+msgid "Recomendamos avaliar se a validade de resultados de medição anteriores foi afetada e tomar as ações apropriadas. Registre a avaliação de impacto no Portal do Cliente."
+msgstr "We raden u aan te beoordelen of de geldigheid van eerdere meetresultaten is aangetast en passende maatregelen te nemen. Leg de impactbeoordeling vast in het klantportaal."
+
+#: packages/email/src/messages.generated.ts
+msgid "Recusada"
+msgstr "Geweigerd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Registrada"
+msgstr "Vastgelegd"
+
+#: packages/email/src/messages.generated.ts
+msgid "registros verificados anteriormente foram removidos do fim da trilha"
+msgstr "eerder gecontroleerde records zijn aan het eind van de trail verwijderd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Regulamento: {reference}."
+msgstr "Regelgeving: {reference}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Rejeitada"
+msgstr "Afgewezen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Resumo de calibrações"
+msgstr "Kalibratieoverzicht"
+
+#: packages/email/src/messages.generated.ts
+msgid "Resumo de calibrações: {count, plural, =0 {nenhum instrumento requer atenção} one {# instrumento requer atenção} other {# instrumentos requerem atenção}}"
+msgstr "Kalibratieoverzicht: {count, plural, =0 {geen meetinstrument vraagt aandacht} one {# meetinstrument vraagt aandacht} other {# meetinstrumenten vragen aandacht}}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Resumo de calibrações: {dueSoon} a vencer"
+msgstr "Kalibratieoverzicht: {dueSoon} verloopt binnenkort"
+
+#: packages/email/src/messages.generated.ts
+msgid "Resumo de calibrações: {overdue, plural, =0 {0 vencidas} one {# vencida} other {# vencidas}}"
+msgstr "Kalibratieoverzicht: {overdue, plural, =0 {0 verlopen} one {# verlopen} other {# verlopen}}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Resumo de calibrações: {overdue, plural, =0 {0 vencidas} one {# vencida} other {# vencidas}} · {dueSoon} a vencer"
+msgstr "Kalibratieoverzicht: {overdue, plural, =0 {0 verlopen} one {# verlopen} other {# verlopen}} · {dueSoon} verloopt binnenkort"
+
+#: packages/email/src/messages.generated.ts
+msgid "Retificado"
+msgstr "Gecorrigeerd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Retorno em garantia"
+msgstr "Retour onder garantie"
+
+#: packages/email/src/messages.generated.ts
+msgid "Revisar competência"
+msgstr "Competentie controleren"
+
+#: packages/email/src/messages.generated.ts
+msgid "Se o botão não funcionar, copie e cole o link abaixo no navegador:"
+msgstr "Werkt de knop niet? Kopieer de link hieronder en plak die in uw browser:"
+
+#: packages/email/src/messages.generated.ts
+msgid "Se você tiver dúvidas sobre o cancelamento, entre em contato com {labName}. Agradecemos a sua compreensão."
+msgstr "Hebt u vragen over de annulering, neem dan contact op met {labName}. Bedankt voor uw begrip."
+
+#: packages/email/src/messages.generated.ts
+msgid "Serviço em andamento"
+msgstr "Opdracht in uitvoering"
+
+#: packages/email/src/messages.generated.ts
+msgid "Serviço em revisão final"
+msgstr "Opdracht in eindcontrole"
+
+#: packages/email/src/messages.generated.ts
+msgid "Serviço iniciado"
+msgstr "Dienst gestart"
+
+#: packages/email/src/messages.generated.ts
+msgid "Serviços"
+msgstr "Diensten"
+
+#: packages/email/src/messages.generated.ts
+msgid "Seu código de acesso ao CalibraFácil"
+msgstr "Uw aanmeldcode voor CalibraFácil"
+
+#: packages/email/src/messages.generated.ts
+msgid "Seu instrumento está pronto para retirada"
+msgstr "Uw meetinstrument ligt klaar om op te halen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Site: {url}"
+msgstr "Website: {url}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Solicitação"
+msgstr "Aanvraag"
+
+#: packages/email/src/messages.generated.ts
+msgid "Solicitação aprovada"
+msgstr "Aanvraag goedgekeurd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Solicitação convertida em calibrações"
+msgstr "Aanvraag omgezet in kalibraties"
+
+#: packages/email/src/messages.generated.ts
+msgid "Solicitação de calibração aprovada"
+msgstr "Kalibratieaanvraag goedgekeurd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Solicitação de calibração recusada"
+msgstr "Kalibratieaanvraag afgewezen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Solicitação em análise"
+msgstr "Aanvraag in behandeling"
+
+#: packages/email/src/messages.generated.ts
+msgid "Solicitação recusada"
+msgstr "Aanvraag afgewezen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Status"
+msgstr "Status"
+
+#: packages/email/src/messages.generated.ts
+msgid "Sua calibração foi aprovada"
+msgstr "Uw kalibratie is goedgekeurd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Sua calibração foi rejeitada"
+msgstr "Uw kalibratie is afgewezen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Sua qualificação foi aprovada"
+msgstr "Uw kwalificatie is goedgekeurd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Sua solicitação de calibração está em análise"
+msgstr "Uw kalibratieaanvraag wordt beoordeeld"
+
+#: packages/email/src/messages.generated.ts
+msgid "Sua solicitação de calibração foi aprovada"
+msgstr "Uw kalibratieaanvraag is goedgekeurd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Sua solicitação de calibração foi recusada"
+msgstr "Uw kalibratieaanvraag is afgewezen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Sua solicitação foi convertida em calibrações"
+msgstr "Uw aanvraag is omgezet in kalibraties"
+
+#: packages/email/src/messages.generated.ts
+msgid "Sua visita de calibração no local foi cancelada"
+msgstr "Uw kalibratiebezoek op locatie is geannuleerd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Sua visita de calibração no local foi confirmada pelo laboratório"
+msgstr "Het laboratorium heeft uw kalibratiebezoek op locatie bevestigd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Subtotal: {amount}"
+msgstr "Subtotaal: {amount}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Técnico responsável"
+msgstr "Verantwoordelijke technicus"
+
+#: packages/email/src/messages.generated.ts
+msgid "Telefone: {phone}"
+msgstr "Telefoon: {phone}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Tipo"
+msgstr "Type"
+
+#: packages/email/src/messages.generated.ts
+msgid "Total aprovado"
+msgstr "Goedgekeurd totaal"
+
+#: packages/email/src/messages.generated.ts
+msgid "Total sem opcionais: {total}"
+msgstr "Totaal zonder optionele onderdelen: {total}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Total: {total}"
+msgstr "Totaal: {total}"
+
+#: packages/email/src/messages.generated.ts
+msgid "trabalho"
+msgstr "werk"
+
+#: packages/email/src/messages.generated.ts
+msgid "Trabalho"
+msgstr "Werk"
+
+#: packages/email/src/messages.generated.ts
+msgid "Trilha de auditoria com inconsistência"
+msgstr "Inconsistentie in de audittrail"
+
+#: packages/email/src/messages.generated.ts
+msgid "Um certificado de calibração foi retificado. A versão anterior foi substituída pela nova emissão abaixo."
+msgstr "Een kalibratiecertificaat is gecorrigeerd. De vorige versie is vervangen door de nieuwe uitgifte hieronder."
+
+#: packages/email/src/messages.generated.ts
+msgid "Um instrumento está próximo da data de recalibração"
+msgstr "Een meetinstrument nadert de herkalibratiedatum"
+
+#: packages/email/src/messages.generated.ts
+msgid "Um instrumento sob sua responsabilidade está próximo da data de recalibração."
+msgstr "Een meetinstrument onder uw verantwoordelijkheid nadert de herkalibratiedatum."
+
+#: packages/email/src/messages.generated.ts
+msgid "Um padrão de referência do seu laboratório está próximo da data de vencimento."
+msgstr "Een referentienormaal van uw laboratorium nadert de vervaldatum."
+
+#: packages/email/src/messages.generated.ts
+msgid "Um padrão de referência do seu laboratório passou da data de vencimento."
+msgstr "Een referentienormaal van uw laboratorium is over de vervaldatum."
+
+#: packages/email/src/messages.generated.ts
+msgid "Um padrão de referência está próximo do vencimento"
+msgstr "Een referentienormaal nadert de vervaldatum"
+
+#: packages/email/src/messages.generated.ts
+msgid "Um padrão de referência venceu"
+msgstr "Een referentienormaal is verlopen"
+
+#: packages/email/src/messages.generated.ts
+msgid "um registro foi alterado depois de gravado"
+msgstr "een record is gewijzigd nadat het was vastgelegd"
+
+#: packages/email/src/messages.generated.ts
+msgid "um registro verificado anteriormente foi alterado ou substituído"
+msgstr "een eerder gecontroleerd record is gewijzigd of vervangen"
+
+#: packages/email/src/messages.generated.ts
+msgid "um técnico"
+msgstr "een technicus"
+
+#: packages/email/src/messages.generated.ts
+msgid "Um usuário"
+msgstr "Iemand"
+
+#: packages/email/src/messages.generated.ts
+msgid "Uma calibração está atrasada"
+msgstr "Een kalibratie is te laat"
+
+#: packages/email/src/messages.generated.ts
+msgid "Uma calibração foi submetida para revisão"
+msgstr "Een kalibratie is ingediend ter beoordeling"
+
+#: packages/email/src/messages.generated.ts
+msgid "Uma competência está próxima do vencimento"
+msgstr "Een competentie verloopt binnenkort"
+
+#: packages/email/src/messages.generated.ts
+msgid "Uma competência expirou"
+msgstr "Een competentie is verlopen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Uma não conformidade foi escalada para CAPA"
+msgstr "Een afwijking is doorgezet naar CAPA"
+
+#: packages/email/src/messages.generated.ts
+msgid "Uma não conformidade foi registrada"
+msgstr "Er is een afwijking geregistreerd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Uma nova calibração foi atribuída a você"
+msgstr "Er is een nieuwe kalibratie aan u toegewezen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Uma nova não conformidade foi registrada por {actorName}."
+msgstr "{actorName} heeft een nieuwe afwijking geregistreerd."
+
+#: packages/email/src/messages.generated.ts
+msgid "Uma nova não conformidade foi registrada."
+msgstr "Er is een nieuwe afwijking geregistreerd."
+
+#: packages/email/src/messages.generated.ts
+msgid "Uma qualificação foi solicitada"
+msgstr "Er is een kwalificatie aangevraagd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Uma solicitação de calibração foi enviada"
+msgstr "Er is een kalibratieaanvraag verstuurd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Uma visita de calibração no local foi agendada para o cliente {customerName}."
+msgstr "Er is een kalibratiebezoek op locatie gepland voor klant {customerName}."
+
+#: packages/email/src/messages.generated.ts
+msgid "Uma visita de calibração no local foi agendada para você"
+msgstr "Er is een kalibratiebezoek op locatie voor u gepland"
+
+#: packages/email/src/messages.generated.ts
+msgid "Urgente"
+msgstr "Urgent"
+
+#: packages/email/src/messages.generated.ts
+msgid "Use a versão retificada como referência a partir de agora."
+msgstr "Gebruik vanaf nu de gecorrigeerde versie als referentie."
+
+#: packages/email/src/messages.generated.ts
+msgid "Use o código abaixo para entrar no CalibraFácil."
+msgstr "Gebruik de code hieronder om u aan te melden bij CalibraFácil."
+
+#: packages/email/src/messages.generated.ts
+msgid "Use o link abaixo para entrar no CalibraFácil."
+msgstr "Gebruik de link hieronder om u aan te melden bij CalibraFácil."
+
+#: packages/email/src/messages.generated.ts
+msgid "Use o link abaixo para entrar no portal do cliente."
+msgstr "Gebruik de link hieronder om u aan te melden bij het klantportaal."
+
+#: packages/email/src/messages.generated.ts
+msgid "Use o link abaixo para reivindicar seu acesso a {organizationName} no CalibraFácil."
+msgstr "Gebruik de link hieronder om uw toegang tot {organizationName} in CalibraFácil te activeren."
+
+#: packages/email/src/messages.generated.ts
+msgid "Vence hoje ({date})"
+msgstr "Vandaag verlopen ({date})"
+
+#: packages/email/src/messages.generated.ts
+msgid "Vencido"
+msgstr "Verlopen"
+
+#: packages/email/src/messages.generated.ts
+msgid "Vencido há"
+msgstr "Verlopen sinds"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ver CAPA"
+msgstr "CAPA bekijken"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ver certificado"
+msgstr "Certificaat bekijken"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ver competência"
+msgstr "Competentie bekijken"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ver detalhes"
+msgstr "Details bekijken"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ver detalhes da visita"
+msgstr "Bezoekgegevens bekijken"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ver instrumento"
+msgstr "Meetinstrument bekijken"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ver NC"
+msgstr "Afwijking bekijken"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ver nova data"
+msgstr "Nieuwe datum bekijken"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ver padrão"
+msgstr "Normaal bekijken"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ver solicitação"
+msgstr "Aanvraag bekijken"
+
+#: packages/email/src/messages.generated.ts
+msgid "Ver visita no portal"
+msgstr "Bezoek bekijken in het portaal"
+
+#: packages/email/src/messages.generated.ts
+msgid "Verificação metrológica legal próxima"
+msgstr "Keuring nadert"
+
+#: packages/email/src/messages.generated.ts
+msgid "via CalibraFácil"
+msgstr "via CalibraFácil"
+
+#: packages/email/src/messages.generated.ts
+msgid "Visita no local agendada"
+msgstr "Bezoek op locatie gepland"
+
+#: packages/email/src/messages.generated.ts
+msgid "Visita no local cancelada"
+msgstr "Bezoek op locatie geannuleerd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Visita no local confirmada"
+msgstr "Bezoek op locatie bevestigd"
+
+#: packages/email/src/messages.generated.ts
+msgid "Visita no local reagendada"
+msgstr "Bezoek op locatie opnieuw gepland"
+
+#: packages/email/src/messages.generated.ts
+msgid "Você assumiu a visita ao cliente {customer} ({date})."
+msgstr "U hebt het bezoek bij klant {customer} op u genomen ({date})."
+
+#: packages/email/src/messages.generated.ts
+msgid "Você atribuiu a calibração {jobCode} a si mesmo."
+msgstr "U hebt kalibratie {jobCode} aan uzelf toegewezen."
+
+#: packages/email/src/messages.generated.ts
+msgid "Você escolhe, ao aprovar, quais destes entram no serviço. Eles ficam fora do total acima."
+msgstr "Bij het goedkeuren kiest u welke hiervan in de opdracht worden opgenomen. Ze vallen buiten het totaal hierboven."
+
+#: packages/email/src/messages.generated.ts
+msgid "Você foi convidado para {organizationName}"
+msgstr "U bent uitgenodigd voor {organizationName}"
+
+#: packages/email/src/messages.generated.ts
+msgid "Você recebe este resumo porque ativou o aviso diário no portal. Para deixar de recebê-lo, ajuste suas preferências em Configurações > Notificações."
+msgstr "U ontvangt dit overzicht omdat u de dagelijkse melding in het portaal hebt ingeschakeld. Om het niet meer te ontvangen, past u uw voorkeuren aan via Instellingen > Meldingen."
+
+#: packages/email/src/messages.generated.ts
+msgid "Você recebe este resumo porque ativou o aviso semanal no portal. Para deixar de recebê-lo, ajuste suas preferências em Configurações > Notificações."
+msgstr "U ontvangt dit overzicht omdat u de wekelijkse melding in het portaal hebt ingeschakeld. Om het niet meer te ontvangen, past u uw voorkeuren aan via Instellingen > Meldingen."
+
+#: packages/email/src/messages.generated.ts
+msgid "Você recebeu um convite para acessar <0>{organizationName}</0> no Portal CalibraFácil."
+msgstr "U bent uitgenodigd om in het CalibraFácil-portaal toegang te krijgen tot <0>{organizationName}</0>."

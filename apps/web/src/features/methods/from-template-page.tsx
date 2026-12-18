@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { Trans } from '@lingui/react/macro'
 import { t } from '@lingui/core/macro'
 import { useState, type ReactNode } from 'react'
@@ -10,6 +11,12 @@ import {
   CircleAlertIcon,
 } from 'lucide-react'
 import { CalibrationMethodIcon } from '@calibra-facil/ui/metrology-icons'
+import {
+  LOCALES,
+  LOCALE_NAMES,
+  isLocale,
+  type Locale,
+} from '@calibra-facil/i18n/locales'
 import type {
   MethodFromTemplateInput,
   MethodTemplateCatalogEntry,
@@ -52,18 +59,24 @@ import {
 } from './template-spec'
 import { MethodSpecPreview } from './components/method-spec-preview'
 import { TemplateGovernancePanel } from './components/template-governance-panel'
+import { methodVariableGlossary } from './variable-glossary'
 import {
   WizardStepper,
   type FromTemplateStepKey,
 } from './components/wizard-stepper'
-import type { FromTemplateSearch } from './from-template-search'
+import {
+  templateLanguageOf,
+  type FromTemplateSearch,
+} from './from-template-search'
 
 export function FromTemplatePage({ search }: { search: FromTemplateSearch }) {
   const navigate = useNavigate()
-  const { data: templates, isLoading, error } = useMethodTemplatesData()
+  const language = templateLanguageOf(search)
+  const { data: templates, isLoading, error } = useMethodTemplatesData(language)
 
   const rawStep = search.step
   const templateParam = search.template ?? null
+  const languageSearch = search.language ? { language: search.language } : {}
 
   const selected =
     templates?.find((entry) => entry.templateKey === templateParam) ?? null
@@ -89,15 +102,35 @@ export function FromTemplatePage({ search }: { search: FromTemplateSearch }) {
       to: '/dashboard/methods/from-template',
       search:
         newStep === 'catalog'
-          ? {}
-          : { step: newStep, template: templateKey ?? templateParam ?? '' },
+          ? languageSearch
+          : {
+              step: newStep,
+              template: templateKey ?? templateParam ?? '',
+              ...languageSearch,
+            },
+    })
+  }
+
+  const changeLanguage = (next: Locale) => {
+    navigate({
+      to: '/dashboard/methods/from-template',
+      search: {
+        ...(search.step ? { step: search.step } : {}),
+        ...(templateParam ? { template: templateParam } : {}),
+        language: next,
+      },
+      replace: true,
     })
   }
 
   const openContext = (entry: MethodTemplateCatalogEntry) => {
     navigate({
       to: '/dashboard/methods/from-template',
-      search: { step: 'context', template: entry.templateKey },
+      search: {
+        step: 'context',
+        template: entry.templateKey,
+        ...languageSearch,
+      },
     })
   }
 
@@ -105,12 +138,16 @@ export function FromTemplatePage({ search }: { search: FromTemplateSearch }) {
     if (clickedStep === 'catalog') {
       navigate({
         to: '/dashboard/methods/from-template',
-        search: {},
+        search: languageSearch,
       })
     } else {
       navigate({
         to: '/dashboard/methods/from-template',
-        search: { step: clickedStep, template: templateParam ?? '' },
+        search: {
+          step: clickedStep,
+          template: templateParam ?? '',
+          ...languageSearch,
+        },
       })
     }
   }
@@ -157,6 +194,8 @@ export function FromTemplatePage({ search }: { search: FromTemplateSearch }) {
       {step === 'context' && selected ? (
         <ContextStep
           entry={selected}
+          language={language}
+          onLanguageChange={changeLanguage}
           onBack={() => goToStep('catalog')}
           onConfirm={() => goToStep('confirm')}
         />
@@ -164,8 +203,10 @@ export function FromTemplatePage({ search }: { search: FromTemplateSearch }) {
 
       {step === 'confirm' && selected ? (
         <ConfirmStep
-          key={selected.templateKey}
+          key={`${selected.templateKey}:${selected.language}`}
           entry={selected}
+          language={language}
+          onLanguageChange={changeLanguage}
           assetTypes={assetTypes}
           slugResolvedAssetTypeId={slugResolvedAssetTypeId}
           isPending={adopt.isPending}
@@ -179,6 +220,8 @@ export function FromTemplatePage({ search }: { search: FromTemplateSearch }) {
 
 function ConfirmStep({
   entry,
+  language,
+  onLanguageChange,
   assetTypes,
   slugResolvedAssetTypeId,
   isPending,
@@ -186,12 +229,15 @@ function ConfirmStep({
   onSubmit,
 }: {
   entry: MethodTemplateCatalogEntry
+  language: Locale
+  onLanguageChange: (language: Locale) => void
   assetTypes: { id: number; slug: string | null; name: string }[]
   slugResolvedAssetTypeId: number | null
   isPending: boolean
   onBack: () => void
   onSubmit: (payload: MethodFromTemplateInput) => void
 }) {
+  const templateName = entry.defaultName
   const [name, setName] = useState(entry.defaultName)
   const [ackRead, setAckRead] = useState(false)
   const [ackDuty, setAckDuty] = useState(false)
@@ -215,6 +261,7 @@ function ConfirmStep({
       .filter((ref): ref is string => typeof ref === 'string')
     onSubmit({
       templateKey: entry.templateKey,
+      language: entry.language,
       name: name.trim(),
       assetTypeId: effectiveAssetTypeId,
       acknowledgements: {
@@ -233,8 +280,12 @@ function ConfirmStep({
       <Panel className="divide-y">
         <section className="flex flex-col gap-4 p-4 sm:p-5">
           <PanelHeader
-            title={`Adotar: ${entry.defaultName}`}
+            title={t`Adotar: ${templateName}`}
             description={t`Dê um nome ao método e confirme o tipo de instrumento.`}
+          />
+          <MethodLanguageField
+            language={language}
+            onLanguageChange={onLanguageChange}
           />
           <Field label={t`Nome do método`}>
             <Input
@@ -268,7 +319,7 @@ function ConfirmStep({
               <SelectContent>
                 {assetTypes.map((type) => (
                   <SelectItem key={type.id} value={String(type.id)}>
-                    {type.name}
+                    {assetTypeLabel(type.slug, type.name)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -281,7 +332,7 @@ function ConfirmStep({
             {t`Reconhecimentos (registrados na trilha de auditoria)`}
           </legend>
           <AckRow checked={ackRead} onChange={setAckRead}>
-            {t`Li os itens [VERIFICAR] e os componentes situacionais deste modelo.`}
+            {t`Li os itens a verificar e os componentes situacionais deste modelo.`}
           </AckRow>
           <AckRow checked={ackDuty} onChange={setAckDuty}>
             <Trans>
@@ -460,10 +511,14 @@ function TemplateCard({
 
 function ContextStep({
   entry,
+  language,
+  onLanguageChange,
   onBack,
   onConfirm,
 }: {
   entry: MethodTemplateCatalogEntry
+  language: Locale
+  onLanguageChange: (language: Locale) => void
   onBack: () => void
   onConfirm: () => void
 }) {
@@ -478,6 +533,12 @@ function ContextStep({
         <PanelHeader
           title={entry.defaultName}
           description={t`Rascunho — exige a verificação do seu laboratório antes do uso.`}
+          action={
+            <MethodLanguageSelect
+              language={language}
+              onLanguageChange={onLanguageChange}
+            />
+          }
         />
         <StatStrip
           columns={4}
@@ -514,7 +575,10 @@ function ContextStep({
       </Panel>
 
       <div className="grid min-w-0 items-start gap-6 xl:grid-cols-2">
-        <TemplateGovernancePanel governance={entry.governance} />
+        <TemplateGovernancePanel
+          governance={entry.governance}
+          glossary={methodVariableGlossary(parseTemplateSpec(entry.spec))}
+        />
         <div className="min-w-0 space-y-6">
           <MethodSpecPreview method={parseTemplateSpec(entry.spec)} />
         </div>
@@ -531,6 +595,54 @@ function ContextStep({
         </Button>
       </FormActions>
     </div>
+  )
+}
+
+function MethodLanguageSelect({
+  language,
+  onLanguageChange,
+}: {
+  language: Locale
+  onLanguageChange: (language: Locale) => void
+}) {
+  return (
+    <Select
+      value={language}
+      onValueChange={(value) => {
+        if (isLocale(value) && value !== language) onLanguageChange(value)
+      }}
+    >
+      <SelectTrigger className="sm:w-56" aria-label={t`Idioma do método`}>
+        <SelectValue>{LOCALE_NAMES[language]}</SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        {LOCALES.map((option) => (
+          <SelectItem key={option} value={option} lang={option}>
+            {LOCALE_NAMES[option]}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
+
+function MethodLanguageField({
+  language,
+  onLanguageChange,
+}: {
+  language: Locale
+  onLanguageChange: (language: Locale) => void
+}) {
+  return (
+    <Field
+      label={t`Idioma do método`}
+      description={t`Rótulos dos campos, fórmulas, orçamento de incerteza e conteúdo do certificado do método ficam neste idioma. Depois de criado, o método é do seu laboratório e pode ser editado.`}
+    >
+      <MethodLanguageSelect
+        language={language}
+        onLanguageChange={onLanguageChange}
+      />
+    </Field>
   )
 }
 

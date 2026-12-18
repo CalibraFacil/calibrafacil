@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro'
+import { plural, t } from '@lingui/core/macro'
 import type {
   ComparisonResponse,
   ReportPeriod,
@@ -58,6 +58,38 @@ export function getHealthTone(
   if (status === 'critical') return 'critical'
   if (status === 'attention') return 'warning'
   return 'ok'
+}
+
+export function getHealthReason(counts: {
+  overdueNow: number
+  rejectedInPeriod: number
+  expiringStandardsSoon: number
+}): string {
+  const overdue = counts.overdueNow
+  const rejected = counts.rejectedInPeriod
+  const expiring = counts.expiringStandardsSoon
+  if (overdue > 0) {
+    return plural(overdue, {
+      0: '0 calibrações atrasadas em aberto',
+      one: '# calibração atrasada em aberto',
+      other: '# calibrações atrasadas em aberto',
+    })
+  }
+  if (rejected > 0) {
+    return plural(rejected, {
+      0: '0 rejeições no período',
+      one: '# rejeição no período',
+      other: '# rejeições no período',
+    })
+  }
+  if (expiring > 0) {
+    return plural(expiring, {
+      0: '0 padrões expirando em 30 dias',
+      one: '# padrão expirando em 30 dias',
+      other: '# padrões expirando em 30 dias',
+    })
+  }
+  return t`Operação sem alertas executivos no período`
 }
 
 export function getHealthLabel(

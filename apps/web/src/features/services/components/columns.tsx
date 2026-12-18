@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { recordRouteId } from '@/lib/route-identifiers'
 import { type ColumnDef } from '@tanstack/react-table'
 import { Link } from '@tanstack/react-router'
@@ -94,9 +95,10 @@ export function makeServicesColumns(): ColumnDef<Service>[] {
       header: t`Instrumento`,
       meta: { truncate: 'sm', ...columnFit({ showFrom: 'xl' }) },
       cell: ({ row }) =>
-        row.original.assetTypeName || (
-          <span className="text-muted-foreground">{t`Qualquer`}</span>
-        ),
+        assetTypeLabel(
+          row.original.assetTypeSlug,
+          row.original.assetTypeName,
+        ) || <span className="text-muted-foreground">{t`Qualquer`}</span>,
     },
     {
       accessorKey: 'price',

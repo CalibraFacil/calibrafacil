@@ -1,0 +1,114 @@
+import type { TemplateTranslation } from "../../types";
+
+export const en: TemplateTranslation = {
+  name: "Calibration of a non-automatic weighing instrument (NAWI) by error of indication",
+  description:
+    "Calibration of non-automatic weighing instruments (electronic balances) by error of indication E = indication − m_ref (conventional mass of the reference weights), following EURAMET cg-18. Uncertainty combining repeatability (Type A), rounding error at zero and at load, eccentricity, uncertainty of the reference weights, air buoyancy and drift, summed in quadrature; coverage factor k from Welch–Satterthwaite and Student's t at 95.45% (Appendix B3). Convection deferred ({{verify}}). Draft pending metrological review.",
+  "field.pontos_pesagem.label": "Weighing calibration points",
+  "field.pontos_pesagem.column.m_ref.label":
+    "Conventional mass of the reference weights (m_ref)",
+  "field.pontos_pesagem.column.indicacao.label":
+    "Indication in the error of indication test (I)",
+  "field.pontos_pesagem.column.incerteza_padrao.label":
+    "Expanded uncertainty of the reference weights (U)",
+  "field.pontos_pesagem.column.k_referencia.label":
+    "Coverage factor k from the standard's certificate",
+  "field.pontos_pesagem.column.resolucao.label":
+    "Resolution / scale interval (d)",
+  "field.pontos_pesagem.column.rep_1.label": "Repeatability — reading 1",
+  "field.pontos_pesagem.column.rep_2.label": "Repeatability — reading 2",
+  "field.pontos_pesagem.column.rep_3.label": "Repeatability — reading 3",
+  "field.pontos_pesagem.column.rep_4.label": "Repeatability — reading 4",
+  "field.pontos_pesagem.column.rep_5.label": "Repeatability — reading 5",
+  "field.pontos_pesagem.column.excentricidade_max.label":
+    "Largest eccentricity difference (|ΔI_ecc|max)",
+  "field.pontos_pesagem.column.carga_excentricidade.label":
+    "Eccentricity test load (L_ecc)",
+  "field.pontos_pesagem.column.u_empuxo.label":
+    "Air buoyancy uncertainty (u(δm_B))",
+  "field.pontos_pesagem.column.u_deriva.label":
+    "Drift uncertainty of the reference weights (u(δm_D))",
+  "formula.media_repetibilidade.label": "Mean of the repeatability test",
+  "formula.erro.label": "Error of indication (E)",
+  "formula.desvio_padrao.label":
+    "Experimental standard deviation (repeatability)",
+  "formula.u_repetibilidade.label": "Repeatability uncertainty (Type A)",
+  "formula.u_res_zero.label": "Uncertainty of the rounding error at zero",
+  "formula.u_res_carga.label": "Uncertainty of the rounding error at load",
+  "formula.u_excentricidade.label": "Eccentricity uncertainty",
+  "formula.u_referencia.label": "Uncertainty of the reference weights",
+  "formula.u_combinada.label": "Combined standard uncertainty",
+  "formula.veff.label": "Effective degrees of freedom (Welch–Satterthwaite)",
+  "formula.fator_k.label": "Coverage factor (k)",
+  "formula.u_expandida.label": "Expanded uncertainty (U)",
+  "certificate.section.0.title": "METHOD",
+  "certificate.section.0.paragraph.0":
+    "The calibration is performed by comparing the conventional mass of the reference weights with the indication of the instrument. The error of indication is E = indication − m_ref (EURAMET cg-18 §7.1-1).",
+  "certificate.section.1.title": "NOTATION",
+  "certificate.section.1.item.0.term": "m_ref",
+  "certificate.section.1.item.0.definition":
+    "Conventional mass of the reference weights.",
+  "certificate.section.1.item.1.term": "E",
+  "certificate.section.1.item.1.definition":
+    "Error of indication (indication − m_ref).",
+  "certificate.section.1.item.2.term": "d",
+  "certificate.section.1.item.2.definition": "Resolution / scale interval.",
+  "certificate.section.1.item.3.term": "U",
+  "certificate.section.1.item.3.definition":
+    "Expanded uncertainty (U = k·u_c).",
+  "certificate.section.2.title": "MEASUREMENT UNCERTAINTY",
+  "certificate.section.2.paragraph.0":
+    "The combined standard uncertainty was determined in accordance with EA-4/02 / cg-18 §7.1.3, combining in quadrature the repeatability (Type A), the rounding error at zero and at load, the eccentricity, the uncertainty of the reference weights, air buoyancy and drift.",
+  "certificate.section.2.paragraph.1":
+    "The expanded uncertainty is U = k·u_c, with the coverage factor k determined from the effective degrees of freedom (Welch–Satterthwaite) and Student's t-distribution for a coverage probability of approximately 95.45% (cg-18 Appendix B3). k tends to 2 when the Type B contributions dominate and increases (e.g. ~2.87 at no load) when repeatability dominates.",
+  "certificate.section.2.paragraph.2":
+    "{{verify}} The convection contribution (§7.1.2.4) is not included (relevant for class F1 or better).",
+  "certificate.section.3.item.0":
+    "The results relate only to the calibrated instrument, at the time of calibration.",
+  "certificate.section.3.item.1":
+    "This certificate has no validity for legal metrology purposes.",
+  "scenario.ponto_100g_h1.label":
+    "100 g point (cg-18 Appendix H1, class E2, option 1)",
+  "governance.summary":
+    "Generic mass template based on a guide (EURAMET cg-18): calibration of a balance/NAWI by error of indication, with the uncertainty budget validated against the guide's H1 example. Draft pending metrological review.",
+  "governance.measurand": "E = indication − m_ref (cg-18)",
+  "governance.source.0.title": "EURAMET cg-18",
+  "governance.source.0.edition": "v4.0",
+  "governance.source.1.title": "EA-4/02",
+  "governance.source.1.edition": "M:2022",
+  "governance.source.2.section": "Table 2",
+  "governance.source.2.title": "UKAS LAB 14",
+  "governance.source.2.edition": "ed.8 (Dec 2025)",
+  "governance.conformance.0.ref": "cg-18 (error of indication)",
+  "governance.conformance.0.note":
+    "E = I − m_ref, where I is the indication from the ERROR OF INDICATION TEST (net reading, load minus no load) and m_ref is the conventional mass of the reference weights. The repeatability standard deviation s comes from a SEPARATE test with ≥5 loadings — kept distinct here.",
+  "governance.conformance.1.ref": "cg-18 (uncertainty of the indication)",
+  "governance.conformance.1.note":
+    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): rounding error of the zero AND load readings (each rectangular, d/(2√3)), repeatability (Type A, s) and eccentricity.",
+  "governance.conformance.2.ref": "cg-18 (uncertainty of the reference mass)",
+  "governance.conformance.2.note":
+    "u²(m_ref) = u²(δm_c) + u²(δm_B) + u²(δm_D) [+ u²(δm_conv)]: certified value U/k, air buoyancy and drift.",
+  "governance.conformance.3.ref": "cg-18 (combined standard uncertainty)",
+  "governance.conformance.3.note":
+    "Combined in quadrature (RSS), uncorrelated inputs.",
+  "governance.verificar.0.item":
+    "Air buoyancy u(δm_B) enters as a standard uncertainty (u_empuxo); calculate it with the air buoyancy equations of cg-18, from the air density, or from the mpe of the weight class. For E2/E1 weights air buoyancy usually DOMINATES the budget — do not use 0. The drift u(δm_D) (u_deriva: D = k_D·U, k_D∈[1,3], per cg-18) is filled in automatically from the selected reference standard when its certificate states a drift (editable); check it against the certificate.",
+  "governance.verificar.1.item":
+    "Convection depends on the situation — relevant for class F1 or better and dependent on acclimatization; add u(δm_conv)=Δm_conv/√3 where it applies.",
+  "governance.verificar.2.item":
+    "The repeatability divisor is s (single indication in the error of indication test); use s/√N only if the reported indication is the mean of N readings. Here indicacao is a single reading, so s is used.",
+  "governance.verificar.3.item":
+    "The conventional mass m_ref, the expanded uncertainty U and the coverage factor k of the standard weight are filled in automatically from the selected reference standard (editable); check them against the standard's certificate before issuing (cg-18: u(δm_c) = U/k; k=2 on most certificates). For a load made up of several weights, sum the δm_c of each weight ARITHMETICALLY (correlated), not in quadrature (cg-18; UKAS LAB 14) — the arithmetic sum ≥ the quadrature sum, so it is the CONSERVATIVE treatment.",
+  "governance.verificar.4.item":
+    "CONFIRMED (audit against cg-18 Appendix B3 + EA-4/02 Table E.1): the coverage factor k is CALCULATED (ν_eff by Welch–Satterthwaite + two-tailed Student's t at 95.45%) and reproduces the guide's H1 table (ν_eff≈15538, k=2.00 at the 100 g point). The coverage formulas were kept unchanged. ν_rep = n−1 = 4 holds for exactly 5 repeatability readings; Type B terms with ν=∞.",
+  "governance.omitted.0.appliesWhen":
+    "class F1 or better; dependent on acclimatization",
+  "governance.omitted.0.ref": "cg-18 (convection)",
+  "governance.omitted.0.component": "Convection u(δm_conv) = Δm_conv/√3",
+  "governance.omitted.1.appliesWhen":
+    "multi-interval / multiple range instrument (d varies with the load)",
+  "governance.omitted.1.ref": "cg-18 (scale interval)",
+  "governance.omitted.1.component":
+    "Single scale interval: the template uses one d (resolucao column) both at zero (d₀) and at load (d_L), that is, it assumes d₀ = d_L. On a multi-interval instrument d_I varies with the load (cg-18 note on multi-interval instruments) — enter the d of the interval of each point.",
+  "governance.workedExample.source": "EURAMET cg-18 Appendix H1 (100 g)",
+};

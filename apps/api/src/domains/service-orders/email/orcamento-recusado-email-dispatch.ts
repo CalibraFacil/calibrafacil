@@ -3,7 +3,10 @@ import {
   getLabEmailBrand,
 } from "@calibra-facil/notifications";
 import type { ServiceOrderCustomerEmailResult } from "@calibra-facil/notifications";
-import { QuoteRejectedEmail } from "@calibra-facil/email";
+import {
+  QuoteRejectedEmail,
+  quoteRejectedEmailSubject,
+} from "@calibra-facil/email";
 import { reportServerError } from "../../../lib/observability";
 
 export interface OrcamentoRecusadoEmailDispatchInput {
@@ -40,9 +43,11 @@ export async function dispatchOrcamentoRecusadoEmail(
         email: input.customerEmail,
       },
       brand,
-      subject: `Orçamento ${input.serviceOrderNumber} não aprovado`,
+      subject: (locale) =>
+        quoteRejectedEmailSubject(locale, input.serviceOrderNumber),
       renderEmail: (ctx) =>
         QuoteRejectedEmail({
+          locale: ctx.locale,
           brand: ctx.brand,
           serviceOrderNumber: input.serviceOrderNumber,
           customerName: input.customerName,

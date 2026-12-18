@@ -222,7 +222,7 @@ describe("portal fleet analytics + OOT workflow (integration)", () => {
     expect(body.legalExcluded).toBe(1);
     expect(body.worstOffenders).toHaveLength(1);
     expect(body.worstOffenders[0].tag).toBe("EQ-A1");
-    expect(body.attribution).toContain("regra de decisão");
+    expect(body).not.toHaveProperty("attribution");
   });
 
   it("REQ-FLEET-003: drift series exposes matched-point margins and honest coverage", async () => {

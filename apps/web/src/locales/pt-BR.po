@@ -397,6 +397,10 @@ msgstr "{0} calculou {providerTax} de imposto; o documento mostra {ourTax}. Conf
 msgid "{0} não está nesta fila"
 msgstr "{0} não está nesta fila"
 
+#: apps/web/src/components/record/audit-log-timeline.ts
+msgid "{accepted, plural, =0 {reconhecimentos registrados} one {reconhecimentos registrados (# item a verificar)} other {reconhecimentos registrados (# itens a verificar)}}"
+msgstr "{accepted, plural, =0 {reconhecimentos registrados} one {reconhecimentos registrados (# item a verificar)} other {reconhecimentos registrados (# itens a verificar)}}"
+
 #: apps/web/src/features/quality/chain-model.ts
 msgid "{acknowledged} de {total} clientes confirmaram"
 msgstr "{acknowledged} de {total} clientes confirmaram"
@@ -1341,6 +1345,10 @@ msgstr "{exceptions, plural, =0 {Nenhuma exceção} one {# exceção} other {# e
 msgid "{expiring, plural, =0 {0 expiram em 30 dias} one {# expira em 30 dias} other {# expiram em 30 dias}}"
 msgstr "{expiring, plural, =0 {0 expiram em 30 dias} one {# expira em 30 dias} other {# expiram em 30 dias}}"
 
+#: apps/web/src/features/reports/model.ts
+msgid "{expiring, plural, =0 {0 padrões expirando em 30 dias} one {# padrão expirando em 30 dias} other {# padrões expirando em 30 dias}}"
+msgstr "{expiring, plural, =0 {0 padrões expirando em 30 dias} one {# padrão expirando em 30 dias} other {# padrões expirando em 30 dias}}"
+
 #: apps/web/src/features/standards/list-page.tsx
 msgid "{expiringCount} a vencer em {expiringDays} dias"
 msgstr "{expiringCount} a vencer em {expiringDays} dias"
@@ -1950,9 +1958,45 @@ msgstr "{name} será avisado."
 msgid "{name}, há pendências"
 msgstr "{name}, há pendências"
 
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: correção do canal {channelKey}"
+msgstr "{name}: correção do canal {channelKey}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: deriva"
+msgstr "{name}: deriva"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: fator de abrangência"
+msgstr "{name}: fator de abrangência"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: fator de abrangência do canal {channelKey}"
+msgstr "{name}: fator de abrangência do canal {channelKey}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: incerteza do canal {channelKey}"
+msgstr "{name}: incerteza do canal {channelKey}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: incerteza do valor certificado de {nominal}"
+msgstr "{name}: incerteza do valor certificado de {nominal}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: incerteza expandida"
+msgstr "{name}: incerteza expandida"
+
 #: apps/web/src/features/onboarding/country-step.tsx
 msgid "{name}: padrões regionais"
 msgstr "{name}: padrões regionais"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: valor certificado de {nominal}"
+msgstr "{name}: valor certificado de {nominal}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: valor do canal {channelKey}"
+msgstr "{name}: valor do canal {channelKey}"
 
 #: apps/web/src/features/visits/forms.ts
 msgid "{names} serão avisados."
@@ -2063,6 +2107,10 @@ msgstr "{otherCount, plural, =0 {Encerrar 0 outras sessões?} one {Encerrar # ou
 #: apps/web/src/features/standards/list-page.tsx
 msgid "{outOfToleranceCount} fora de tolerância"
 msgstr "{outOfToleranceCount} fora de tolerância"
+
+#: apps/web/src/features/reports/model.ts
+msgid "{overdue, plural, =0 {0 calibrações atrasadas em aberto} one {# calibração atrasada em aberto} other {# calibrações atrasadas em aberto}}"
+msgstr "{overdue, plural, =0 {0 calibrações atrasadas em aberto} one {# calibração atrasada em aberto} other {# calibrações atrasadas em aberto}}"
 
 #: apps/web/src/features/customer-groups/detail-layout.tsx
 msgid "{overdue, plural, =0 {0 instrumentos vencidos} one {# instrumento vencido} other {# instrumentos vencidos}}"
@@ -2295,6 +2343,10 @@ msgstr "{refused, plural, =0 {Não foi possível enviar 0 documentos.} one {Não
 msgid "{regimeLabel}. Definido pelo enquadramento legal do instrumento, não pelo laboratório. “Metrologia legal” fixa a periodicidade de verificação por regulamento (Inmetro); habilita marcas de selagem e Marca de Reparo na OS."
 msgstr "{regimeLabel}. Definido pelo enquadramento legal do instrumento, não pelo laboratório. “Metrologia legal” fixa a periodicidade de verificação por regulamento (Inmetro); habilita marcas de selagem e Marca de Reparo na OS."
 
+#: apps/web/src/features/reports/model.ts
+msgid "{rejected, plural, =0 {0 rejeições no período} one {# rejeição no período} other {# rejeições no período}}"
+msgstr "{rejected, plural, =0 {0 rejeições no período} one {# rejeição no período} other {# rejeições no período}}"
+
 #: apps/web/src/features/reports/trend-chart.tsx
 msgid "{rejected, plural, =0 {0 rejeitadas} one {# rejeitada} other {# rejeitadas}}"
 msgstr "{rejected, plural, =0 {0 rejeitadas} one {# rejeitada} other {# rejeitadas}}"
@@ -2402,6 +2454,10 @@ msgstr "{selectedCustomers, plural, =0 {clientes} one {cliente} other {clientes}
 #: apps/web/src/features/reports/page.tsx
 msgid "{selectedUnitCount} de {availableUnitCount} unidades"
 msgstr "{selectedUnitCount} de {availableUnitCount} unidades"
+
+#: apps/web/src/features/reports/page.tsx
+msgid "{selectedUnitsIncluded, plural, =0 {0 unidades selecionadas} one {# unidade selecionada} other {# unidades selecionadas}}"
+msgstr "{selectedUnitsIncluded, plural, =0 {0 unidades selecionadas} one {# unidade selecionada} other {# unidades selecionadas}}"
 
 #: apps/web/src/features/finance/mutations.ts
 msgid "{sent} ao financeiro"
@@ -3865,8 +3921,8 @@ msgid "A página não pôde ser carregada. Confira a conexão e tente de novo."
 msgstr "A página não pôde ser carregada. Confira a conexão e tente de novo."
 
 #: apps/web/src/features/settings/appearance-page.tsx
-msgid "A página recarrega no idioma escolhido. Certificados e emails aos clientes continuam em português."
-msgstr "A página recarrega no idioma escolhido. Certificados e emails aos clientes continuam em português."
+msgid "A página recarrega no idioma escolhido, e os e-mails que você recebe passam a chegar nele. Certificados e e-mails aos clientes seguem o idioma de cada cliente."
+msgstr "A página recarrega no idioma escolhido, e os e-mails que você recebe passam a chegar nele. Certificados e e-mails aos clientes seguem o idioma de cada cliente."
 
 #: apps/web/src/features/nfse/blocker-text.ts
 msgid "A partir da data de competência 01/01/2027, a NFS-e de um optante do Simples Nacional precisa declarar IBS e CBS, e faltam dados para isso. Complete os campos de IBS e CBS em Configurações → NFS-e, ou emita esta nota pelo Emissor Nacional e depois use “Vincular NFS-e” neste documento."
@@ -4179,6 +4235,7 @@ msgid "A verificação da trilha de auditoria de calibrações ({table}) encontr
 msgstr "A verificação da trilha de auditoria de calibrações ({table}) encontrou uma inconsistência: {what}. Os registros foram preservados como estão. Avise quem administra o servidor e preserve o banco de dados e os backups para a investigação."
 
 #: apps/web/src/features/methods/from-template-page.tsx
+#: apps/web/src/shared/verify-marker-text.tsx
 msgid "A verificar"
 msgstr "A verificar"
 
@@ -5178,12 +5235,21 @@ msgstr "administrador"
 
 #: apps/web/src/features/public/accept-invitation-page.tsx
 #: apps/web/src/features/settings/organization-model.ts
+#: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Administrador"
 msgstr "Administrador"
 
 #: apps/web/src/app/shell/unit-switcher.tsx
 msgid "Administrador da unidade"
 msgstr "Administrador da unidade"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Administrador de unidade"
+msgstr "Administrador de unidade"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Administrador global"
+msgstr "Administrador global"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "administradores"
@@ -5193,9 +5259,13 @@ msgstr "administradores"
 msgid "Administradores"
 msgstr "Administradores"
 
+#: apps/web/src/features/methods/from-template-page.tsx
+msgid "Adotar: {templateName}"
+msgstr "Adotar: {templateName}"
+
 #: apps/web/src/features/onboarding/steps.ts
-msgid "Adote um método do catálogo e resolva os itens marcados [VERIFICAR] antes de publicar."
-msgstr "Adote um método do catálogo e resolva os itens marcados [VERIFICAR] antes de publicar."
+msgid "Adote um método do catálogo e resolva os itens a verificar antes de publicar."
+msgstr "Adote um método do catálogo e resolva os itens a verificar antes de publicar."
 
 #: apps/web/src/features/marks/display.ts
 msgid "Afixado"
@@ -10073,7 +10143,6 @@ msgstr "chave"
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 #: apps/web/src/features/methods/builder/variable-editor.tsx
-#: apps/web/src/features/methods/components/method-spec-preview.tsx
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/detail-page.tsx
@@ -14268,6 +14337,10 @@ msgstr "Desvio isolado, sem risco aos resultados já emitidos."
 #: apps/web/src/features/methods/builder/enum-labels.ts
 msgid "Desvio-padrão amostral"
 msgstr "Desvio-padrão amostral"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "desvio-padrão de {column}"
+msgstr "desvio-padrão de {column}"
 
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "desvios do método"
@@ -21201,6 +21274,10 @@ msgstr "idioma do certificado"
 msgid "Idioma do certificado: <0>{name}</0> ({source})."
 msgstr "Idioma do certificado: <0>{name}</0> ({source})."
 
+#: apps/web/src/features/methods/from-template-page.tsx
+msgid "Idioma do método"
+msgstr "Idioma do método"
+
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/customers/components/customer-create-form.tsx
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
@@ -21221,6 +21298,10 @@ msgstr "idioma língua language langue idioma"
 #: apps/web/src/features/settings/registry.ts
 msgid "Idioma padrão"
 msgstr "Idioma padrão"
+
+#: apps/web/src/components/record/audit-log-timeline.ts
+msgid "idioma: {languageName}"
+msgstr "idioma: {languageName}"
 
 #: apps/web/src/features/auth/components/sign-in-language-switch.tsx
 msgid "Idioma: {name}"
@@ -22998,8 +23079,8 @@ msgid "Levar ao laboratório"
 msgstr "Levar ao laboratório"
 
 #: apps/web/src/features/methods/from-template-page.tsx
-msgid "Li os itens [VERIFICAR] e os componentes situacionais deste modelo."
-msgstr "Li os itens [VERIFICAR] e os componentes situacionais deste modelo."
+msgid "Li os itens a verificar e os componentes situacionais deste modelo."
+msgstr "Li os itens a verificar e os componentes situacionais deste modelo."
 
 #: apps/web/src/features/settings/registry.ts
 msgid "liberação ao cliente"
@@ -23800,6 +23881,10 @@ msgstr "Máximo"
 msgid "Máximo da faixa"
 msgstr "Máximo da faixa"
 
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "máximo de {column}"
+msgstr "máximo de {column}"
+
 #: apps/web/src/features/methods/builder/enum-labels.ts
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/detail-page.tsx
@@ -23809,6 +23894,10 @@ msgstr "Média"
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Média das observações"
 msgstr "Média das observações"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "média de {column}"
+msgstr "média de {column}"
 
 #: apps/web/src/features/spc/overview-page.tsx
 msgid "Média móvel ponderada. Sensível a mudanças graduais no processo."
@@ -23857,6 +23946,7 @@ msgstr "Melhor taxa de aprovação"
 #: apps/web/src/features/public/accept-invitation-page.tsx
 #: apps/web/src/features/settings/organization-model.ts
 #: apps/web/src/features/settings/organization/members-section.tsx
+#: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Membro"
 msgstr "Membro"
 
@@ -24142,6 +24232,10 @@ msgstr "Mínimo"
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Mínimo da faixa"
 msgstr "Mínimo da faixa"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "mínimo de {column}"
+msgstr "mínimo de {column}"
 
 #: apps/web/src/features/settings/organization/delete-organization-card.tsx
 msgid "Mínimo de {minReasonLength} caracteres."
@@ -28095,6 +28189,10 @@ msgstr "Número de IVA intracomunitário"
 msgid "Número de leituras"
 msgstr "Número de leituras"
 
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "número de leituras de {column}"
+msgstr "número de leituras de {column}"
+
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número de PST provincial"
 msgstr "Número de PST provincial"
@@ -30538,6 +30636,10 @@ msgstr "Operação"
 #: apps/web/src/features/finance/analytics-hub-page.tsx
 msgid "Operação ao caixa"
 msgstr "Operação ao caixa"
+
+#: apps/web/src/features/reports/model.ts
+msgid "Operação sem alertas executivos no período"
+msgstr "Operação sem alertas executivos no período"
 
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Operacionais"
@@ -33391,6 +33493,10 @@ msgstr "pressão"
 msgid "Pressão"
 msgstr "Pressão"
 
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "Pressão ambiente"
+msgstr "Pressão ambiente"
+
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Pressão atmosférica (hPa)"
 msgstr "Pressão atmosférica (hPa)"
@@ -34880,14 +34986,6 @@ msgstr "Reconhecimento MRA"
 #: apps/web/src/features/methods/from-template-page.tsx
 msgid "Reconhecimentos (registrados na trilha de auditoria)"
 msgstr "Reconhecimentos (registrados na trilha de auditoria)"
-
-#: apps/web/src/components/record/audit-log-timeline.ts
-msgid "reconhecimentos registrados"
-msgstr "reconhecimentos registrados"
-
-#: apps/web/src/components/record/audit-log-timeline.ts
-msgid "reconhecimentos registrados ({accepted} ref. [VERIFICAR])"
-msgstr "reconhecimentos registrados ({accepted} ref. [VERIFICAR])"
 
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Recorrência para receita e vendas geradas."
@@ -37048,6 +37146,10 @@ msgstr "Rótulo da composição"
 msgid "Rótulo da faixa"
 msgstr "Rótulo da faixa"
 
+#: apps/web/src/features/methods/from-template-page.tsx
+msgid "Rótulos dos campos, fórmulas, orçamento de incerteza e conteúdo do certificado do método ficam neste idioma. Depois de criado, o método é do seu laboratório e pode ser editado."
+msgstr "Rótulos dos campos, fórmulas, orçamento de incerteza e conteúdo do certificado do método ficam neste idioma. Depois de criado, o método é do seu laboratório e pode ser editado."
+
 #: apps/web/src/features/marks/display.ts
 msgid "Roubo registrado"
 msgstr "Roubo registrado"
@@ -38427,6 +38529,10 @@ msgstr "Sem série, o Holded usa a série padrão da conta."
 msgid "Sem serviço"
 msgstr "Sem serviço"
 
+#: apps/web/src/features/methods/components/method-spec-preview.tsx
+msgid "Sem símbolo"
+msgstr "Sem símbolo"
+
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Sem sinal"
 msgstr "Sem sinal"
@@ -39052,6 +39158,7 @@ msgid "símbolo"
 msgstr "símbolo"
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+#: apps/web/src/features/methods/components/method-spec-preview.tsx
 msgid "Símbolo"
 msgstr "Símbolo"
 
@@ -39074,6 +39181,10 @@ msgstr "Símbolo nas etiquetas de calibração"
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Símbolos"
 msgstr "Símbolos"
+
+#: apps/web/src/features/methods/components/formula-expression.tsx
+msgid "Símbolos da fórmula"
+msgstr "Símbolos da fórmula"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "simples nacional"
@@ -40105,6 +40216,7 @@ msgstr "técnico"
 #: apps/web/src/features/requests/detail-page.tsx
 #: apps/web/src/features/service-orders/list-page.tsx
 #: apps/web/src/features/settings/organization-model.ts
+#: apps/web/src/features/settings/organization/profile-section.tsx
 #: apps/web/src/features/visits/detail-page.tsx
 #: apps/web/src/features/visits/list-page.tsx
 msgid "Técnico"
@@ -40235,6 +40347,10 @@ msgstr "Temperatura"
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Temperatura (°C)"
 msgstr "Temperatura (°C)"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "Temperatura ambiente"
+msgstr "Temperatura ambiente"
 
 #: apps/web/src/features/standards/metrology-kinds.ts
 msgid "Temperatura e Umidade"
@@ -40742,6 +40858,10 @@ msgstr "Todas as suas sessões ativas serão encerradas, incluindo esta, e você
 #: apps/web/src/hooks/use-dashboard-units.ts
 msgid "Todas as unidades"
 msgstr "Todas as unidades"
+
+#: apps/web/src/features/reports/page.tsx
+msgid "Todas as unidades ativas"
+msgstr "Todas as unidades ativas"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Todo o país"
@@ -41612,6 +41732,10 @@ msgstr "umidade"
 msgid "Umidade"
 msgstr "Umidade"
 
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "Umidade ambiente"
+msgstr "Umidade ambiente"
+
 #: apps/web/src/features/jobs/execution/payload.ts
 msgid "Umidade fora da faixa ({min} – {max} %RH)"
 msgstr "Umidade fora da faixa ({min} – {max} %RH)"
@@ -41708,6 +41832,10 @@ msgstr "Unidade #{unitId}"
 msgid "Unidade arquivada"
 msgstr "Unidade arquivada"
 
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Unidade ativa"
+msgstr "Unidade ativa"
+
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
 #: apps/web/src/features/assets/forms.ts
 msgid "Unidade base"
@@ -41765,6 +41893,10 @@ msgstr "Unidade padrão de produtos."
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Unidade reativada"
 msgstr "Unidade reativada"
+
+#: apps/web/src/features/settings/organization/units-section.tsx
+msgid "Unidade removida"
+msgstr "Unidade removida"
 
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Unidade renomeada para {unitName}"
@@ -42036,6 +42168,7 @@ msgstr "Usuário não encontrado"
 #: apps/web/src/components/record/record-history.tsx
 #: apps/web/src/features/customers/compliance-page.tsx
 #: apps/web/src/features/jobs/detail-model/activity.ts
+#: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Usuário removido"
 msgstr "Usuário removido"
 

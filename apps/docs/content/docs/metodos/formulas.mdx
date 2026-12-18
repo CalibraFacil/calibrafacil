@@ -166,6 +166,24 @@ fórmulas usam os campos diretamente.
 As fórmulas não precisam estar em ordem: o compilador as calcula na ordem das dependências e
 recusa um ciclo (`FORMULA_CYCLE`).
 
+## Como as fórmulas aparecem
+
+As chaves são os identificadores do método: o editor e o motor usam só elas, e elas não mudam
+com o idioma. Quem lê o método não as vê. Na especificação do método (a página do método e a
+prévia de um modelo), na prévia da compilação e no **Contexto de cálculo** da folha de
+calibração, cada variável aparece pelo **rótulo**, no idioma do método: o de um campo, de uma
+coluna, de uma fórmula ou da grandeza de entrada de um modelo de medição. As estatísticas de
+coluna aparecem como **média de…**, **desvio-padrão de…**; as condições ambientais e os valores
+de um padrão, pelo nome deles.
+
+Quando o rótulo termina com um símbolo entre parênteses, como **Massa convencional dos padrões
+(m_ref)**, a fórmula mostra o símbolo, com o índice abaixo da linha ($m_\text{ref}$), e uma
+legenda embaixo diz o que cada símbolo é. A tabela de campos mostra o mesmo símbolo na coluna
+**Símbolo**. No editor, embaixo do campo **Expressão**, a mesma leitura confere o que foi
+digitado.
+
+![Lista de fórmulas de um método de pesagem: Erro de indicação calculado como I − m_ref, com a legenda I Indicação no ensaio de erro e m_ref Massa convencional dos padrões, e a média e o desvio-padrão escritos com os rótulos das leituras de repetibilidade](./formulas-rotulos.webp)
+
 ## Tabelas e pontos
 
 Uma fórmula com escopo `table_row` é calculada uma vez por ponto da tabela escolhida. Nela, a

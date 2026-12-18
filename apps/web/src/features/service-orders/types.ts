@@ -149,7 +149,6 @@ export type ServiceOrderDetail = {
   organizationSubdivision?: string | null
   organizationPostalCode?: string | null
   priority: string
-  statusLabel: string
   customerName: string
   customerTaxId?: string | null
   customerEmail?: string | null
@@ -174,7 +173,8 @@ export type ServiceOrderDetail = {
     capacity?: string | null
     resolution?: string | null
     observedIdentification?: string | null
-    displaySpecs?: Array<{ label: string; value: string }> | null
+    displaySpecs?: Array<{ key?: string; label: string; value: string }> | null
+    assetTypeSlug?: string | null
   } | null
   claimedDefect: string
   intakeCondition: string
@@ -237,6 +237,7 @@ type NewServiceOrderAsset = {
   manufacturer: string | null
   model: string | null
   assetTypeName: string | null
+  assetTypeSlug?: string | null
   status: string
   metrologyRegime?: 'INDUSTRIAL' | 'LEGAL' | 'UNKNOWN'
 }

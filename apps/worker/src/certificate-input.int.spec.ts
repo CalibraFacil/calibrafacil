@@ -39,6 +39,7 @@ import { buildCertificateLayoutData } from "@calibra-facil/jobs-core/certificate
 import { utcTimestampTypes } from "@calibra-facil/jobs-core";
 import { fetchCertificateJobData } from "@calibra-facil/jobs-core/certificate/fetch-job-data";
 import { isRecord } from "@calibra-facil/shared/record";
+import { CERTIFICATE_LAYOUT_VERSION } from "@calibra-facil/certificate-data";
 import { resolveAccreditationScheme } from "@calibra-facil/shared/accreditation";
 
 vi.mock("@calibra-facil/notifications", () => ({
@@ -876,7 +877,9 @@ describe("roadmap 2 C1/C2: certificates already issued re-render as they always 
     const result = await db.execute(
       sql`SELECT layout_version FROM issued_certificate_snapshot WHERE job_id = ${job.jobId}`,
     );
-    expect(field(toRows(result)[0], "layout_version")).toBe("1.5.0");
+    expect(field(toRows(result)[0], "layout_version")).toBe(
+      CERTIFICATE_LAYOUT_VERSION,
+    );
   });
 });
 
@@ -1032,7 +1035,7 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
       fromLegacy,
     );
 
-    expect(input.layout.version).toBe("1.5.0");
+    expect(input.layout.version).toBe(CERTIFICATE_LAYOUT_VERSION);
     expect(certificateContentRulesFor(input.layout.version)).toBe("current");
     const fromFrozenCurrent = buildCertificateLayoutData(input.job, {
       qrCodeDataUrl: null,

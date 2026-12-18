@@ -1,0 +1,115 @@
+import type { TemplateTranslation } from "../../types";
+
+export const es: TemplateTranslation = {
+  name: "Calibración de instrumentos para pesar de funcionamiento no automático (NAWI) por error de indicación",
+  description:
+    "Calibración de instrumentos para pesar de funcionamiento no automático (balanzas electrónicas) por error de indicación E = indicación − m_ref (masa convencional de las pesas patrón), según EURAMET cg-18. Incertidumbre que combina la repetibilidad (tipo A), el redondeo en cero y con carga, la excentricidad, la incertidumbre de las pesas patrón, el empuje del aire y la deriva, por suma cuadrática; factor de cobertura k por Welch–Satterthwaite + t de Student al 95.45 % (Apéndice B3). Convección pospuesta ({{verify}}). Borrador pendiente de revisión metrológica.",
+  "field.pontos_pesagem.label": "Puntos de calibración de pesada",
+  "field.pontos_pesagem.column.m_ref.label":
+    "Masa convencional de las pesas patrón (m_ref)",
+  "field.pontos_pesagem.column.indicacao.label":
+    "Indicación en la prueba de error (I)",
+  "field.pontos_pesagem.column.incerteza_padrao.label":
+    "Incertidumbre expandida de las pesas patrón (U)",
+  "field.pontos_pesagem.column.k_referencia.label":
+    "Factor k del certificado del patrón",
+  "field.pontos_pesagem.column.resolucao.label":
+    "Resolución / división de escala (d)",
+  "field.pontos_pesagem.column.rep_1.label": "Repetibilidad — lectura 1",
+  "field.pontos_pesagem.column.rep_2.label": "Repetibilidad — lectura 2",
+  "field.pontos_pesagem.column.rep_3.label": "Repetibilidad — lectura 3",
+  "field.pontos_pesagem.column.rep_4.label": "Repetibilidad — lectura 4",
+  "field.pontos_pesagem.column.rep_5.label": "Repetibilidad — lectura 5",
+  "field.pontos_pesagem.column.excentricidade_max.label":
+    "Mayor diferencia de excentricidad (|ΔI_ecc|max)",
+  "field.pontos_pesagem.column.carga_excentricidade.label":
+    "Carga de la prueba de excentricidad (L_ecc)",
+  "field.pontos_pesagem.column.u_empuxo.label":
+    "Incertidumbre por empuje del aire (u(δm_B))",
+  "field.pontos_pesagem.column.u_deriva.label":
+    "Incertidumbre por deriva de las pesas patrón (u(δm_D))",
+  "formula.media_repetibilidade.label": "Media de la prueba de repetibilidad",
+  "formula.erro.label": "Error de indicación (E)",
+  "formula.desvio_padrao.label":
+    "Desviación estándar experimental (repetibilidad)",
+  "formula.u_repetibilidade.label": "Incertidumbre por repetibilidad (tipo A)",
+  "formula.u_res_zero.label": "Incertidumbre por redondeo en cero",
+  "formula.u_res_carga.label": "Incertidumbre por redondeo con carga",
+  "formula.u_excentricidade.label": "Incertidumbre por excentricidad",
+  "formula.u_referencia.label": "Incertidumbre de los patrones de referencia",
+  "formula.u_combinada.label": "Incertidumbre estándar combinada",
+  "formula.veff.label": "Grados de libertad efectivos (Welch–Satterthwaite)",
+  "formula.fator_k.label": "Factor de cobertura (k)",
+  "formula.u_expandida.label": "Incertidumbre expandida (U)",
+  "certificate.section.0.title": "MÉTODO",
+  "certificate.section.0.paragraph.0":
+    "La calibración se realiza por comparación entre la masa convencional de las pesas patrón y la indicación del instrumento. El error de indicación es E = indicación − m_ref (EURAMET cg-18 §7.1-1).",
+  "certificate.section.1.title": "CONVENCIONES",
+  "certificate.section.1.item.0.term": "m_ref",
+  "certificate.section.1.item.0.definition":
+    "Masa convencional de los patrones de referencia.",
+  "certificate.section.1.item.1.term": "E",
+  "certificate.section.1.item.1.definition":
+    "Error de indicación (indicación − m_ref).",
+  "certificate.section.1.item.2.term": "d",
+  "certificate.section.1.item.2.definition": "Resolución / división de escala.",
+  "certificate.section.1.item.3.term": "U",
+  "certificate.section.1.item.3.definition":
+    "Incertidumbre expandida (U = k·u_c).",
+  "certificate.section.2.title": "INCERTIDUMBRE DE MEDIDA",
+  "certificate.section.2.paragraph.0":
+    "La incertidumbre estándar combinada se determinó según la EA-4/02 / cg-18 §7.1.3, combinando por suma cuadrática la repetibilidad (tipo A), el redondeo en cero y con carga, la excentricidad, la incertidumbre de los patrones, el empuje del aire y la deriva.",
+  "certificate.section.2.paragraph.1":
+    "La incertidumbre expandida es U = k·u_c, con el factor de cobertura k determinado a partir de los grados de libertad efectivos (Welch–Satterthwaite) y de la distribución t de Student para una probabilidad de cobertura de aproximadamente 95.45 % (cg-18 Apéndice B3). k tiende a 2 cuando predominan las contribuciones de tipo B y aumenta (p. ej. ~2.87 con carga cero) cuando predomina la repetibilidad.",
+  "certificate.section.2.paragraph.2":
+    "{{verify}} La contribución por convección (§7.1.2.4) no está incluida (relevante para la clase F1 o superior).",
+  "certificate.section.3.item.0":
+    "Los resultados se refieren exclusivamente al instrumento calibrado, en el momento de la calibración.",
+  "certificate.section.3.item.1":
+    "Este certificado no tiene validez para fines de metrología legal.",
+  "scenario.ponto_100g_h1.label":
+    "Punto de 100 g (cg-18 Apéndice H1, clase E2, opción 1)",
+  "governance.summary":
+    "Plantilla genérica de masa, basada en una guía (EURAMET cg-18): calibración de balanza/NAWI por error de indicación, con el presupuesto de incertidumbre validado contra el ejemplo H1 de la guía. Borrador pendiente de revisión metrológica.",
+  "governance.measurand": "E = indicación − m_ref (cg-18)",
+  "governance.source.0.title": "EURAMET cg-18",
+  "governance.source.0.edition": "v4.0",
+  "governance.source.1.title": "EA-4/02",
+  "governance.source.1.edition": "M:2022",
+  "governance.source.2.section": "Tabla 2",
+  "governance.source.2.title": "UKAS LAB 14",
+  "governance.source.2.edition": "ed.8 (dic/2025)",
+  "governance.conformance.0.ref": "cg-18 (error de indicación)",
+  "governance.conformance.0.note":
+    "E = I − m_ref, donde I es la indicación de la PRUEBA DE ERROR (lectura neta con carga − sin carga) y m_ref es la masa convencional de las pesas patrón. La desviación estándar de repetibilidad s proviene de una prueba SEPARADA con ≥5 cargas; aquí se mantienen distintas.",
+  "governance.conformance.1.ref": "cg-18 (incertidumbre de la indicación)",
+  "governance.conformance.1.note":
+    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): redondeo en las lecturas en cero Y con carga (cada una rectangular d/(2√3)), repetibilidad (tipo A, s) y excentricidad.",
+  "governance.conformance.2.ref":
+    "cg-18 (incertidumbre de la masa de referencia)",
+  "governance.conformance.2.note":
+    "u²(m_ref) = u²(δm_c) + u²(δm_B) + u²(δm_D) [+ u²(δm_conv)]: valor certificado U/k, empuje del aire y deriva.",
+  "governance.conformance.3.ref": "cg-18 (incertidumbre combinada)",
+  "governance.conformance.3.note":
+    "Combinación por suma cuadrática (RSS), entradas no correlacionadas.",
+  "governance.verificar.0.item":
+    "El empuje u(δm_B) entra como incertidumbre estándar (u_empuxo); calcúlelo con las ecuaciones de empuje de la cg-18, con la densidad del aire o con el emp de la clase de la pesa. Para pesas E2/E1 el empuje normalmente DOMINA el presupuesto: no use 0. La deriva u(δm_D) (u_deriva: D = k_D·U, k_D∈[1,3], según la cg-18) se completa automáticamente a partir del patrón de referencia seleccionado cuando el certificado declara deriva (editable); contrástela con el certificado.",
+  "governance.verificar.1.item":
+    "La convección depende de la situación: es relevante para la clase F1 o mejor y depende de la aclimatación; sume u(δm_conv)=Δm_conv/√3 cuando corresponda.",
+  "governance.verificar.2.item":
+    "El divisor de repetibilidad es s (indicación única de la prueba de error); use s/√N solo si la indicación reportada es la media de N lecturas. Aquí indicacao es una lectura única, por lo que se usa s.",
+  "governance.verificar.3.item":
+    "La masa convencional m_ref, la incertidumbre expandida U y el factor k de la pesa patrón se completan automáticamente a partir del patrón de referencia seleccionado (editable); contrástelos con el certificado del patrón antes de emitir (cg-18: u(δm_c) = U/k; en la mayoría de los certificados k=2). Para una carga de varias pesas, sume los δm_c de cada pesa ARITMÉTICAMENTE (correlacionados), no en cuadratura (cg-18; UKAS LAB 14): la suma aritmética ≥ suma cuadrática, por lo que es el tratamiento CONSERVADOR.",
+  "governance.verificar.4.item":
+    "CONFIRMADO (auditoría contra cg-18 Apéndice B3 + EA-4/02 Tabla E.1): el factor de cobertura k se CALCULA (ν_eff por Welch–Satterthwaite + t de Student bilateral al 95.45 %) y reproduce la tabla H1 de la guía (ν_eff≈15538, k=2.00 en el punto de 100 g). Las fórmulas de cobertura se mantuvieron sin cambios. ν_rep = n−1 = 4 vale para exactamente 5 lecturas de repetibilidad; términos de tipo B con ν=∞.",
+  "governance.omitted.0.appliesWhen":
+    "clase F1 o mejor; depende de la aclimatación",
+  "governance.omitted.0.ref": "cg-18 (convección)",
+  "governance.omitted.0.component": "Convección u(δm_conv) = Δm_conv/√3",
+  "governance.omitted.1.appliesWhen":
+    "instrumento multi-intervalo / de alcances múltiples (d varía con la carga)",
+  "governance.omitted.1.ref": "cg-18 (división de escala)",
+  "governance.omitted.1.component":
+    "División de escala única: la plantilla usa un solo d (columna resolucao) tanto en cero (d₀) como con carga (d_L), es decir, supone d₀ = d_L. En un instrumento multi-intervalo d_I varía con la carga (nota de la cg-18 sobre instrumentos multi-intervalo): indique el d del intervalo de cada punto.",
+  "governance.workedExample.source": "EURAMET cg-18 Apéndice H1 (100 g)",
+};

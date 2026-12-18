@@ -1,3 +1,4 @@
+import { assetTypeLabel } from "@calibra-facil/shared/asset-type-catalog";
 import { t } from "@lingui/core/macro";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
@@ -259,7 +260,9 @@ function InstrumentProperties({ asset }: { asset: AssetDetail }) {
     <>
       <DetailsSection title={t`Propriedades`}>
         <DetailsList>
-          <DetailsItem label={t`Tipo`}>{asset.assetTypeName}</DetailsItem>
+          <DetailsItem label={t`Tipo`}>
+            {assetTypeLabel(asset.assetTypeSlug, asset.assetTypeName)}
+          </DetailsItem>
           <DetailsItem label={t`Fabricante e modelo`}>
             {makeModel || null}
           </DetailsItem>

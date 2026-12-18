@@ -44,7 +44,6 @@ export const organizationProfileEndpoints = {
     response: organizationProfileResponseSchema,
     failure: uiText("Falha ao carregar o perfil do laboratório"),
     policy: "cloud-only",
-    desktopLabel: "Perfil do laboratório",
   }),
   update: endpoint({
     method: "patch",
@@ -53,7 +52,6 @@ export const organizationProfileEndpoints = {
     response: organizationProfileResponseSchema,
     failure: uiText("Falha ao atualizar o perfil do laboratório"),
     policy: "cloud-only",
-    desktopLabel: "Perfil do laboratório",
     permission: { organization: ["update"] },
   }),
 } as const satisfies EndpointGroup;

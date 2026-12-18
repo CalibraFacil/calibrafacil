@@ -49,8 +49,6 @@ export const emailDomainResponseSchema = z.object({
 });
 export type EmailDomainResponse = z.infer<typeof emailDomainResponseSchema>;
 
-const DESKTOP_LABEL = "Domínio de e-mail";
-
 export const emailDomainEndpoints = {
   get: endpoint({
     method: "get",
@@ -58,7 +56,6 @@ export const emailDomainEndpoints = {
     response: emailDomainResponseSchema,
     failure: uiText("Falha ao carregar domínio de e-mail"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   create: endpoint({
     method: "post",
@@ -67,7 +64,6 @@ export const emailDomainEndpoints = {
     response: emailDomainResponseSchema,
     failure: uiText("Falha ao salvar domínio de e-mail"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
   }),
   verify: endpoint({
@@ -76,7 +72,6 @@ export const emailDomainEndpoints = {
     response: emailDomainResponseSchema,
     failure: uiText("Falha ao verificar domínio de e-mail"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
   }),
   activate: endpoint({
@@ -85,7 +80,6 @@ export const emailDomainEndpoints = {
     response: emailDomainResponseSchema,
     failure: uiText("Falha ao ativar domínio de e-mail"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
   }),
   delete: endpoint({
@@ -94,7 +88,6 @@ export const emailDomainEndpoints = {
     response: z.object({ success: z.literal(true) }),
     failure: uiText("Falha ao remover domínio de e-mail"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
   }),
 } as const satisfies EndpointGroup;

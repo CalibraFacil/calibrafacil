@@ -9,6 +9,14 @@ export const CERTIFICATE_LANGUAGES = [
   "de+en",
   "fr-FR",
   "fr-FR+en",
+  "it",
+  "it+en",
+  "nl",
+  "nl+en",
+  "pl",
+  "pl+en",
+  "pt-PT",
+  "pt-PT+en",
 ] as const;
 
 export type CertificateLanguage = (typeof CERTIFICATE_LANGUAGES)[number];
@@ -33,6 +41,14 @@ const CERTIFICATE_LANGUAGE_PARTS: Record<
   "de+en": ["de", "en"],
   "fr-FR": ["fr-FR"],
   "fr-FR+en": ["fr-FR", "en"],
+  it: ["it"],
+  "it+en": ["it", "en"],
+  nl: ["nl"],
+  "nl+en": ["nl", "en"],
+  pl: ["pl"],
+  "pl+en": ["pl", "en"],
+  "pt-PT": ["pt-PT"],
+  "pt-PT+en": ["pt-PT", "en"],
 };
 
 export function certificateLanguageParts(language: CertificateLanguage): {
@@ -72,6 +88,14 @@ export const CERTIFICATE_LANGUAGE_NAMES: Record<CertificateLanguage, string> = {
   "de+en": "Deutsch / English",
   "fr-FR": "Français (France)",
   "fr-FR+en": "Français / English (France)",
+  it: "Italiano",
+  "it+en": "Italiano / English",
+  nl: "Nederlands",
+  "nl+en": "Nederlands / English",
+  pl: "Polski",
+  "pl+en": "Polski / English",
+  "pt-PT": "Português (Portugal)",
+  "pt-PT+en": "Português / English (Portugal)",
 };
 
 export const CERTIFICATE_FORMAT_LOCALES: Record<CertificateLanguage, string> = {
@@ -85,6 +109,14 @@ export const CERTIFICATE_FORMAT_LOCALES: Record<CertificateLanguage, string> = {
   "de+en": "de-DE",
   "fr-FR": "fr-FR",
   "fr-FR+en": "fr-FR",
+  it: "it-IT",
+  "it+en": "it-IT",
+  nl: "nl-NL",
+  "nl+en": "nl-NL",
+  pl: "pl-PL",
+  "pl+en": "pl-PL",
+  "pt-PT": "pt-PT",
+  "pt-PT+en": "pt-PT",
 };
 
 export type CertificateLanguageSource = "job" | "customer" | "laboratory";

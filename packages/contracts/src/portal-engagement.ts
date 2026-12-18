@@ -212,6 +212,7 @@ export const portalRequestDetailSchema = z.object({
       assetManufacturer: nullableString,
       assetModel: nullableString,
       assetTypeName: nullableString,
+      assetTypeSlug: nullableString,
       convertedJobId: nullableNumber,
       convertedJobCode: nullableString,
       convertedJobStatus: nullableString,
@@ -244,7 +245,6 @@ const portalServiceOrderListItemSchema = z.object({
   publicId: z.string(),
   serviceOrderNumber: z.string(),
   status: ServiceOrderStatusSchema,
-  statusLabel: z.string(),
   openedAt: z.string(),
   readyAt: nullableString,
   assetName: z.string(),
@@ -308,6 +308,7 @@ export const portalServiceOrderDetailSchema = z.object({
     .object({
       assetName: nullableString.optional(),
       assetType: nullableString.optional(),
+      assetTypeSlug: nullableString.optional(),
       manufacturer: nullableString.optional(),
       model: nullableString.optional(),
       serialNumber: nullableString.optional(),
@@ -415,7 +416,6 @@ export const portalFinancialSummarySchema = z.object({
   documents: z.array(
     z.object({
       kind: z.enum(["invoice", "fiscal_document", "receipt"]),
-      label: z.string(),
       availableAt: nullableString,
       href: nullableString,
     }),

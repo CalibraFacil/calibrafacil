@@ -14,121 +14,159 @@ import {
   Title,
   type EmailBrand,
 } from "./components/email-layout";
+import { emailText, type EmailLocale, type EmailText } from "../src/i18n";
 
 type ComplianceAlertType = "asset" | "standard" | "standardExpired";
 
 export interface ComplianceAlertEmailProps {
-  recipientName: string;
+  locale: EmailLocale;
+  recipientName?: string;
   type: ComplianceAlertType;
   itemName: string;
   dueDate: string;
+  timeZone?: string;
   daysRemaining: number;
   actionUrl: string;
   logoSrc?: string;
   brand?: EmailBrand;
 }
 
-const getTypeConfig = (type: ComplianceAlertType) => {
+function typeConfig({ t }: EmailText, type: ComplianceAlertType) {
   switch (type) {
     case "asset":
       return {
-        title: "Instrumento vencendo calibração",
-        previewText: "Um instrumento está próximo da data de recalibração",
-        itemLabel: "Instrumento",
-        actionLabel: "Ver instrumento",
+        title: t("Instrumento vencendo calibração"),
+        previewText: t("Um instrumento está próximo da data de recalibração"),
+        itemLabel: t("Instrumento"),
+        actionLabel: t("Ver instrumento"),
+        intro: t(
+          "Um instrumento sob sua responsabilidade está próximo da data de recalibração.",
+        ),
+        reminder: t(
+          "Confira a programação do instrumento e planeje a próxima calibração.",
+        ),
       };
     case "standard":
       return {
-        title: "Padrão de referência vencendo",
-        previewText: "Um padrão de referência está próximo do vencimento",
-        itemLabel: "Padrão de referência",
-        actionLabel: "Ver padrão",
+        title: t("Padrão de referência vencendo"),
+        previewText: t("Um padrão de referência está próximo do vencimento"),
+        itemLabel: t("Padrão de referência"),
+        actionLabel: t("Ver padrão"),
+        intro: t(
+          "Um padrão de referência do seu laboratório está próximo da data de vencimento.",
+        ),
+        reminder: t(
+          "Confira a programação do padrão e planeje a próxima calibração.",
+        ),
       };
     case "standardExpired":
       return {
-        title: "Padrão de referência vencido",
-        previewText: "Um padrão de referência venceu",
-        itemLabel: "Padrão de referência",
-        actionLabel: "Ver padrão",
+        title: t("Padrão de referência vencido"),
+        previewText: t("Um padrão de referência venceu"),
+        itemLabel: t("Padrão de referência"),
+        actionLabel: t("Ver padrão"),
+        intro: t(
+          "Um padrão de referência do seu laboratório passou da data de vencimento.",
+        ),
+        reminder: t(
+          "Atualize ou substitua este padrão antes de utilizá-lo em novas calibrações.",
+        ),
       };
   }
-};
+}
 
-const getUrgency = (daysRemaining: number) => {
+function urgency({ t }: EmailText, daysRemaining: number) {
   if (daysRemaining <= 3) {
-    return { label: "Urgente", variant: "error" as const };
+    return { label: t("Urgente"), variant: "error" as const };
   }
-
   if (daysRemaining <= 7) {
-    return { label: "Atenção", variant: "warning" as const };
+    return { label: t("Atenção"), variant: "warning" as const };
   }
-
-  return { label: "Lembrete", variant: "info" as const };
-};
+  return { label: t("Lembrete"), variant: "info" as const };
+}
 
 export function ComplianceAlertEmail({
-  recipientName = "Usuário",
+  locale,
+  recipientName,
   type = "asset",
   itemName = "Instrumento de Teste",
-  dueDate = "01/02/2024",
+  dueDate = "2026-02-01",
+  timeZone,
   daysRemaining = 7,
   actionUrl = "#",
   logoSrc,
   brand,
 }: ComplianceAlertEmailProps) {
-  const config = getTypeConfig(type);
-  const urgency = getUrgency(daysRemaining);
+  const text = emailText(locale);
+  const { t, rich, day } = text;
+  const config = typeConfig(text, type);
+  const level = urgency(text, daysRemaining);
   const isExpired = type === "standardExpired";
-  const daysLabel = isExpired ? Math.abs(daysRemaining) : daysRemaining;
+  const days = isExpired ? Math.abs(daysRemaining) : daysRemaining;
+  const variant = isExpired ? "error" : level.variant;
 
   return (
     <EmailLayout
-      previewText={`${config.previewText} - ${itemName}`}
+      locale={locale}
+      previewText={t("{summary} – {item}", {
+        summary: config.previewText,
+        item: itemName,
+      })}
       logoSrc={logoSrc}
       brand={brand}
     >
       <EmailCard logoSrc={logoSrc} brand={brand}>
-        <Badge variant={isExpired ? "error" : urgency.variant}>
-          {isExpired ? "Vencido" : urgency.label}
+        <Badge variant={variant}>
+          {isExpired ? t("Vencido") : level.label}
         </Badge>
         <Title>{config.title}</Title>
 
-        <Paragraph>Olá, {recipientName},</Paragraph>
         <Paragraph>
-          {type === "asset"
-            ? "Um instrumento sob sua responsabilidade está próximo da data de recalibração."
-            : isExpired
-              ? "Um padrão de referência do seu laboratório passou da data de vencimento."
-              : "Um padrão de referência do seu laboratório está próximo da data de vencimento."}
+          {recipientName
+            ? t("Olá, {name},", { name: recipientName })
+            : t("Olá,")}
         </Paragraph>
+        <Paragraph>{config.intro}</Paragraph>
 
         <DetailBox>
           <DetailRow label={config.itemLabel} value={itemName} />
-          <DetailRow label="Data de vencimento" value={dueDate} />
           <DetailRow
-            label={isExpired ? "Vencido há" : "Dias restantes"}
+            label={t("Data de vencimento")}
+            value={day(dueDate, timeZone)}
+          />
+          <DetailRow
+            label={isExpired ? t("Vencido há") : t("Dias restantes")}
             value={
-              <HighlightValue tone={isExpired ? "error" : urgency.variant}>
-                {daysLabel} {daysLabel === 1 ? "dia" : "dias"}
+              <HighlightValue tone={variant}>
+                {t("{count, plural, =0 {0 dias} one {# dia} other {# dias}}", {
+                  count: days,
+                })}
               </HighlightValue>
             }
           />
         </DetailBox>
 
-        <StatusBox variant={isExpired ? "error" : urgency.variant}>
-          <strong>Lembrete:</strong>{" "}
-          {type === "asset"
-            ? "Confira a programação do instrumento e planeje a próxima calibração."
-            : isExpired
-              ? "Atualize ou substitua este padrão antes de utilizá-lo em novas calibrações."
-              : "Confira a programação do padrão e planeje a próxima calibração."}
+        <StatusBox variant={variant}>
+          {rich("<0>Lembrete:</0> {reminder}", { reminder: config.reminder }, [
+            <strong key="0" />,
+          ])}
         </StatusBox>
 
         <ActionButton href={actionUrl}>{config.actionLabel}</ActionButton>
-        <LinkFallback url={actionUrl} />
+        <LinkFallback locale={locale} url={actionUrl} />
       </EmailCard>
     </EmailLayout>
   );
 }
+
+ComplianceAlertEmail.PreviewProps = {
+  locale: "pt-BR",
+  recipientName: "Ana",
+  type: "asset",
+  itemName: "Balança analítica (ACME)",
+  dueDate: "2026-06-21",
+  daysRemaining: 5,
+  actionUrl: "https://app.example.com/dashboard/assets/1",
+} satisfies ComplianceAlertEmailProps;
 
 export default ComplianceAlertEmail;

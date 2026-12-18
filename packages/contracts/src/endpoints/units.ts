@@ -47,9 +47,6 @@ const unitsContextSchema = z.object({
     accessibleUnitsCount: z.number(),
     managedUnitsCount: z.number(),
     effectiveRole: z.string(),
-    effectiveRoleLabel: z.string(),
-    label: z.string(),
-    description: z.string(),
   }),
   data: z.array(accessibleUnitSchema),
 });
@@ -118,9 +115,9 @@ const governanceActivityEntrySchema = z.object({
   entityId: nullableString,
   createdAt: z.string(),
   details: z.record(z.string(), z.unknown()).nullable(),
-  unit: z.object({ id: z.number(), name: z.string() }).nullable(),
+  unit: z.object({ id: z.number(), name: nullableString }).nullable(),
   actorUser: z
-    .object({ id: z.string(), name: z.string(), email: nullableString })
+    .object({ id: z.string(), name: nullableString, email: nullableString })
     .nullable(),
 });
 export type GovernanceActivityEntry = z.infer<
@@ -137,8 +134,6 @@ export type OrganizationGovernanceActivityData = z.infer<
 
 const successSchema = z.object({ success: z.literal(true) });
 
-const DESKTOP_LABEL = "Governança de unidades";
-
 export const unitEndpoints = {
   getDashboardUnits: endpoint({
     method: "get",
@@ -146,7 +141,6 @@ export const unitEndpoints = {
     response: unitsContextSchema,
     failure: uiText("Falha ao carregar unidades"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { calibration: ["read"] },
   }),
   listAdminUnits: endpoint({
@@ -155,7 +149,6 @@ export const unitEndpoints = {
     response: organizationUnitsResponseSchema,
     failure: uiText("Falha ao carregar unidades"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   listAdminMembers: endpoint({
     method: "get",
@@ -163,7 +156,6 @@ export const unitEndpoints = {
     response: governanceMembersResponseSchema,
     failure: uiText("Falha ao carregar governança por unidade"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   listAdminActivity: endpoint({
     method: "get",
@@ -171,7 +163,6 @@ export const unitEndpoints = {
     response: governanceActivityResponseSchema,
     failure: uiText("Falha ao carregar atividade de governança"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   createAdminUnit: endpoint({
     method: "post",
@@ -181,7 +172,6 @@ export const unitEndpoints = {
     status: 201,
     failure: uiText("Erro ao criar unidade"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   updateAdminUnit: endpoint({
     method: "patch",
@@ -190,7 +180,6 @@ export const unitEndpoints = {
     response: organizationUnitSchema,
     failure: uiText("Erro ao atualizar unidade"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   updateMemberAssignments: endpoint({
     method: "put",
@@ -199,7 +188,6 @@ export const unitEndpoints = {
     response: successSchema,
     failure: uiText("Erro ao atualizar atribuições"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   updateMemberRole: endpoint({
     method: "patch",
@@ -208,6 +196,5 @@ export const unitEndpoints = {
     response: successSchema,
     failure: uiText("Erro ao atualizar papel global"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
 } as const satisfies EndpointGroup;

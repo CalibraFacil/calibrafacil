@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { formatSpecificationsForDisplay } from "./format-specifications";
 
 describe("formatSpecificationsForDisplay", () => {
-  it("pairs number fields with their unit, in definition order (balança)", () => {
+  it("pairs number fields with their unit and key, in definition order (balança)", () => {
     const out = formatSpecificationsForDisplay(
       [
         {
@@ -27,9 +27,13 @@ describe("formatSpecificationsForDisplay", () => {
       },
     );
     expect(out).toEqual([
-      { label: "Capacidade Máxima", value: "220 g" },
-      { label: "Resolução (d)", value: "0.001 g" },
-      { label: "Portaria", value: "Portaria Inmetro nº 157/2022" },
+      { key: "capacity", label: "Capacidade Máxima", value: "220 g" },
+      { key: "resolution", label: "Resolução (d)", value: "0.001 g" },
+      {
+        key: "portaria",
+        label: "Portaria",
+        value: "Portaria Inmetro nº 157/2022",
+      },
     ]);
   });
 
@@ -43,9 +47,9 @@ describe("formatSpecificationsForDisplay", () => {
       { rangeMin: 0, rangeMax: 10, pressureUnit: "bar" },
     );
     expect(out).toEqual([
-      { label: "Faixa mínima", value: "0 bar" },
-      { label: "Faixa máxima", value: "10 bar" },
-      { label: "Unidade de pressão", value: "bar" },
+      { key: "rangeMin", label: "Faixa mínima", value: "0 bar" },
+      { key: "rangeMax", label: "Faixa máxima", value: "10 bar" },
+      { key: "pressureUnit", label: "Unidade de pressão", value: "bar" },
     ]);
   });
 
@@ -62,7 +66,9 @@ describe("formatSpecificationsForDisplay", () => {
       ],
       { capacity: 500, weighingRanges: [{ min: 0, max: 500 }], linearity: "" },
     );
-    expect(out).toEqual([{ label: "Capacidade", value: "500 g" }]);
+    expect(out).toEqual([
+      { key: "capacity", label: "Capacidade", value: "500 g" },
+    ]);
   });
 
   it("returns [] for missing definition or specifications", () => {

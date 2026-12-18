@@ -38,7 +38,7 @@ import {
 } from "./recorded-execution.js";
 
 export const CERTIFICATE_LAYOUT_KEY = "calibration-certificate-fixed";
-export const CERTIFICATE_LAYOUT_VERSION = "1.5.0";
+export const CERTIFICATE_LAYOUT_VERSION = "1.7.0";
 
 function layoutRevision(
   layoutVersion: string | null | undefined,
@@ -65,13 +65,23 @@ export function certificateTypographyFor(
   return revisionAtLeast(layoutVersion, 1, 2) ? "si" : "legacy";
 }
 
+export type CertificateTextRevision = "before-1.7" | "current";
+
+export function certificateTextRevisionFor(
+  layoutVersion: string | null | undefined,
+): CertificateTextRevision {
+  return revisionAtLeast(layoutVersion, 1, 7) ? "current" : "before-1.7";
+}
+
 export function renderedLayoutVersionFor(params: {
   frozenLayoutVersion: string | null | undefined;
   firstIssuance: boolean;
 }): string {
-  if (revisionAtLeast(params.frozenLayoutVersion, 1, 5)) {
+  if (revisionAtLeast(params.frozenLayoutVersion, 1, 7)) {
     return CERTIFICATE_LAYOUT_VERSION;
   }
+  if (revisionAtLeast(params.frozenLayoutVersion, 1, 6)) return "1.6.0";
+  if (revisionAtLeast(params.frozenLayoutVersion, 1, 5)) return "1.5.0";
   if (revisionAtLeast(params.frozenLayoutVersion, 1, 4)) return "1.4.0";
   if (revisionAtLeast(params.frozenLayoutVersion, 1, 3)) return "1.3.0";
   if (revisionAtLeast(params.frozenLayoutVersion, 1, 2)) return "1.2.0";
@@ -88,10 +98,24 @@ const LANGUAGES_FROM_LAYOUT_1_5: ReadonlySet<CertificateLanguage> = new Set([
   "fr-FR+en",
 ]);
 
+const LANGUAGES_FROM_LAYOUT_1_6: ReadonlySet<CertificateLanguage> = new Set([
+  "it",
+  "it+en",
+  "nl",
+  "nl+en",
+  "pl",
+  "pl+en",
+  "pt-PT",
+  "pt-PT+en",
+]);
+
 export function certificateLanguageAllowedIn(
   language: CertificateLanguage,
   layoutVersion: string | null | undefined,
 ): boolean {
+  if (LANGUAGES_FROM_LAYOUT_1_6.has(language)) {
+    return revisionAtLeast(layoutVersion, 1, 6);
+  }
   return (
     !LANGUAGES_FROM_LAYOUT_1_5.has(language) ||
     revisionAtLeast(layoutVersion, 1, 5)

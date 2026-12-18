@@ -190,7 +190,7 @@ function isContent(value: unknown): value is NotificationContent {
 function textOf(insert: Insert): { title: string; message: string } | null {
   const content = insert["content"];
   return isContent(content)
-    ? notificationEmailText(content, resolveLabTimeZone(undefined))
+    ? notificationEmailText(content, "pt-BR", resolveLabTimeZone(undefined))
     : null;
 }
 
@@ -414,7 +414,7 @@ const CASES: readonly {
         priority: "HIGH",
         title: "Ação requerida: avaliar impacto",
         message:
-          'O instrumento TAG1 foi reprovado na condição "como recebido" na calibração OS-100. Avalie o impacto sobre medições anteriores no portal.',
+          "O instrumento TAG1 foi reprovado na condição “como recebido” na calibração OS-100. Avalie o impacto sobre medições anteriores no portal.",
         relatedEntity: { entityType: "asset", entityId: 9 },
         actionUrl: "/portal/assets/9",
       },
@@ -506,7 +506,7 @@ const CASES: readonly {
         priority: "MEDIUM",
         title: "Verificação metrológica legal próxima",
         message:
-          "O instrumento TAG1 está sob regime de metrologia legal e tem verificação metrológica prevista para cerca de 30/06/2026 (aproximadamente 20 dias). A cadência é operacionalizada pelo Ipem — a data é indicativa, não é um prazo nacional fixo. Acompanhe o cronograma do órgão delegado. Regulamento: Portaria 1.",
+          "O instrumento TAG1 está sob regime de metrologia legal e tem verificação metrológica prevista para cerca de 30/06/2026 (aproximadamente 20 dias). A cadência é operacionalizada pelo Ipem: a data é indicativa, não é um prazo nacional fixo. Acompanhe o cronograma do órgão delegado. Regulamento: Portaria 1.",
         relatedEntity: { entityType: "asset", entityId: 9 },
         actionUrl: "/dashboard/assets/9",
       },
@@ -542,7 +542,7 @@ const CASES: readonly {
         priority: "MEDIUM",
         title: "Participação em ensaio de proficiência vencendo",
         message:
-          'O escopo "Massa" precisa de participação em ensaio de proficiência até 30/06/2026 (20 dias).',
+          "O escopo “Massa” precisa de participação em ensaio de proficiência até 30/06/2026 (20 dias).",
         relatedEntity: { entityType: "pt_plan_item", entityId: 2 },
         actionUrl: "/dashboard/proficiency-tests/plan",
       },
@@ -699,7 +699,7 @@ const CASES: readonly {
         priority: "HIGH",
         title: "Certificado não emitido: assinatura digital indisponível",
         message:
-          "O certificado OS-100 não foi emitido: o último certificado de assinatura da unidade expirou em 01/06/2026. A emissão sem assinatura foi bloqueada; envie um novo certificado A1 ICP-Brasil em Configurações > Assinatura.",
+          "O certificado OS-100 não foi emitido: o último certificado de assinatura da unidade expirou em 01/06/2026 e a emissão sem assinatura foi bloqueada. Envie um novo certificado A1 ICP-Brasil em Configurações > Assinatura.",
         relatedEntity: { entityType: "job", entityId: 7, jobId: "OS-100" },
         actionUrl: "/dashboard/settings/certificates",
       },
@@ -723,7 +723,7 @@ const CASES: readonly {
         priority: "HIGH",
         title: "Acreditação com vigência expirando",
         message:
-          "A vigência da acreditação Cgcre/RBC do laboratório termina em 1 dia (11/06/2026). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos SEM o selo da acreditação. Atualize a janela de vigência nas configurações após a renovação.",
+          "A vigência da acreditação Cgcre/RBC do laboratório termina em 1 dia (11/06/2026). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos sem o selo da acreditação. Atualize a janela de vigência nas configurações após a renovação.",
         actionUrl: "/dashboard/settings/organization",
       },
     ],
@@ -746,7 +746,7 @@ const CASES: readonly {
         priority: "MEDIUM",
         title: "Acreditação com vigência expirando",
         message:
-          "A vigência da acreditação Cgcre/RBC do laboratório termina em 30 dias (10/07/2026). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos SEM o selo da acreditação. Atualize a janela de vigência nas configurações após a renovação.",
+          "A vigência da acreditação Cgcre/RBC do laboratório termina em 30 dias (10/07/2026). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos sem o selo da acreditação. Atualize a janela de vigência nas configurações após a renovação.",
         actionUrl: "/dashboard/settings/organization",
       },
     ],
@@ -1314,7 +1314,7 @@ const CASES: readonly {
         organizationId: "org-lab",
         priority: "MEDIUM",
         title: "Visita no local cancelada",
-        message: "A visita ao cliente ACME foi cancelada. Motivo: razão.",
+        message: "A visita ao cliente ACME foi cancelada. Motivo: razão",
         relatedEntity: { entityType: "visit", entityId: 1 },
         actionUrl: "/dashboard/visits",
       },
@@ -1325,7 +1325,7 @@ const CASES: readonly {
         priority: "HIGH",
         title: "Visita no local cancelada",
         message:
-          "Lab Acme cancelou sua visita de calibração no local. Motivo: razão.",
+          "Lab Acme cancelou sua visita de calibração no local. Motivo: razão",
         relatedEntity: { entityType: "visit", entityId: 1 },
         actionUrl: "/portal/requests/42",
       },
@@ -1570,8 +1570,8 @@ describe("notify", () => {
       fakeDb.select = originalSelect;
     }
     expect(recorded.inserts.map((insert) => textOf(insert)?.message)).toEqual([
-      "A vigência da acreditação do laboratório (A2LA) termina em 30 dias (10/07/2026). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos SEM a acreditação. Atualize a janela de vigência nas configurações após a renovação.",
-      "A vigência da acreditação do laboratório (A2LA) termina em 30 dias (10/07/2026). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos SEM a acreditação. Atualize a janela de vigência nas configurações após a renovação.",
+      "A vigência da acreditação do laboratório (A2LA) termina em 30 dias (10/07/2026). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos sem a acreditação. Atualize a janela de vigência nas configurações após a renovação.",
+      "A vigência da acreditação do laboratório (A2LA) termina em 30 dias (10/07/2026). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos sem a acreditação. Atualize a janela de vigência nas configurações após a renovação.",
     ]);
     for (const insert of recorded.inserts) {
       expect(String(textOf(insert)?.message)).not.toMatch(/Cgcre|selo/);
@@ -1633,8 +1633,8 @@ describe("notify", () => {
     );
     expect(order.slice(brandRead - 3, brandRead)).toEqual([
       "preferences",
-      "timeZone",
-      "email,name",
+      "timeZone,certificateLanguage,country",
+      "email,name,locale",
     ]);
   });
 });

@@ -84,11 +84,7 @@ function createCalibrationRequestEmailContext(
     customerName: details.customerName,
     labName: details.labName,
     itemCount: details.itemCount,
-    requestedDueDate: details.requestedDueDate
-      ? formatCalendarDate(details.requestedDueDate, "date", {
-          timeZone: details.labTimeZone,
-        })
-      : undefined,
+    requestedDueDate: details.requestedDueDate ?? undefined,
     ...extras,
   };
 }
@@ -138,7 +134,7 @@ export const calibrationRequestRecipes = {
     if (!details || details.loggedByLab || details.submittedBy === actorUserId)
       return;
 
-    const actorName = (await findUserName(actorUserId)) ?? "Um usuário";
+    const actorName = (await findUserName(actorUserId)) ?? undefined;
     const emailBrand = await getLabEmailBrand(details.organizationId);
 
     yield {
@@ -169,7 +165,7 @@ export const calibrationRequestRecipes = {
     if (!details || details.loggedByLab || details.submittedBy === actorUserId)
       return;
 
-    const actorName = (await findUserName(actorUserId)) ?? "Um usuário";
+    const actorName = (await findUserName(actorUserId)) ?? undefined;
     const emailBrand = await getLabEmailBrand(details.organizationId);
 
     yield {
@@ -200,7 +196,7 @@ export const calibrationRequestRecipes = {
     if (!details || details.loggedByLab || details.submittedBy === actorUserId)
       return;
 
-    const actorName = (await findUserName(actorUserId)) ?? "Um usuário";
+    const actorName = (await findUserName(actorUserId)) ?? undefined;
     const emailBrand = await getLabEmailBrand(details.organizationId);
 
     yield {
@@ -235,7 +231,7 @@ export const calibrationRequestRecipes = {
     if (!details || details.loggedByLab || details.submittedBy === actorUserId)
       return;
 
-    const actorName = (await findUserName(actorUserId)) ?? "Um usuário";
+    const actorName = (await findUserName(actorUserId)) ?? undefined;
     const emailBrand = await getLabEmailBrand(details.organizationId);
 
     yield {

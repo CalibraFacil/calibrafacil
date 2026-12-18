@@ -200,12 +200,18 @@ msgid "Aceito"
 msgstr "Angenommen"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Adesivo de exame"
-msgstr "Prüfaufkleber"
+msgctxt "asset type bloco-padrao"
+msgid "Aço"
+msgstr "Stahl"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Admin. da unidade"
-msgstr "Standort-Admin."
+msgctxt "asset type peso-padrao"
+msgid "Aço inoxidável"
+msgstr "Edelstahl"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Adesivo de exame"
+msgstr "Prüfaufkleber"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Administrador"
@@ -246,6 +252,36 @@ msgstr "Wartet auf abschließende Prüfung"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Ainda não enviado"
 msgstr "Noch nicht gesendet"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type analisador-umidade"
+msgid "Analisador de Umidade"
+msgstr "Feuchtebestimmer"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type analisador-umidade"
+msgid "Analisadores de umidade por termogravimetria (balança de secagem por aquecimento)"
+msgstr "Thermogravimetrische Feuchtebestimmer (Trocknungswaage mit Heizung)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type paquimetro"
+msgid "Analógico"
+msgstr "Analog"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type relogio-comparador"
+msgid "Analógico"
+msgstr "Analog"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type hidrometro"
+msgid "Analógico (relojoaria)"
+msgstr "Mechanisch (Rollenzählwerk)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type esfigmomanometro"
+msgid "Aneroide"
+msgstr "Aneroid"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Anexo"
@@ -324,8 +360,53 @@ msgid "Avaliado"
 msgstr "Bewertet"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type balanca-digital"
+msgid "Balança Digital"
+msgstr "Elektronische Waage"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type balanca-digital"
+msgid "Balanças analíticas, de precisão e semi-analíticas para medição de massa"
+msgstr "Analysen-, Präzisions- und Semimikrowaagen zur Massebestimmung"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type vidraria-volumetrica"
+msgid "Balão volumétrico"
+msgstr "Messkolben"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type vidraria-volumetrica"
+msgid "Balões volumétricos, buretas, provetas e pipetas de vidro (calibração gravimétrica de volume)"
+msgstr "Messkolben, Büretten, Messzylinder und Glaspipetten (gravimetrische Volumenkalibrierung)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type estufa-banho-termico"
+msgid "Banho termostático"
+msgstr "Temperierbad"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Base URL inválida"
 msgstr "Ungültige Basis-URL"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type paquimetro"
+msgid "Bico Fino"
+msgstr "Spitze Messschnäbel"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type paquimetro"
+msgid "Bico Longo"
+msgstr "Lange Messschnäbel"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type bloco-padrao"
+msgid "Bloco Padrão"
+msgstr "Parallelendmaß"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type bloco-padrao"
+msgid "Blocos padrão de aço ou cerâmica para calibração dimensional"
+msgstr "Endmaße aus Stahl oder Keramik für die Längenkalibrierung"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Bloqueado"
@@ -340,6 +421,11 @@ msgid "Bloqueado por política comercial"
 msgstr "Durch Geschäftsrichtlinie gesperrt"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type vidraria-volumetrica"
+msgid "Bureta"
+msgstr "Bürette"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Cadastro de cliente"
 msgstr "Kundenerfassung"
 
@@ -350,6 +436,16 @@ msgstr "Messgeräteerfassung"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Calibração em andamento"
 msgstr "Kalibrierung in Bearbeitung"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type camara-climatica"
+msgid "Câmara Climática"
+msgstr "Klimaschrank"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type camara-climatica"
+msgid "Câmaras climáticas e de estabilidade para temperatura e umidade relativa"
+msgstr "Klima- und Stabilitätsprüfschränke für Temperatur und relative Luftfeuchte"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Campo é obrigatório"
@@ -398,6 +494,66 @@ msgid "CAPA não encontrada"
 msgstr "CAPA nicht gefunden"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type paquimetro"
+msgid "Capacidade"
+msgstr "Messbereich"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type relogio-comparador"
+msgid "Capacidade"
+msgstr "Messbereich"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type trena-escala"
+msgid "Capacidade"
+msgstr "Messbereich"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type hidrometro"
+msgid "Capacidade do Totalizador"
+msgstr "Anzeigebereich des Zählwerks"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type medidor-gas"
+msgid "Capacidade do Totalizador"
+msgstr "Anzeigebereich des Zählwerks"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type analisador-umidade"
+msgid "Capacidade Máxima"
+msgstr "Höchstlast (Max)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type balanca-digital"
+msgid "Capacidade Máxima"
+msgstr "Höchstlast (Max)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type cronometro"
+msgid "Capacidade Máxima"
+msgstr "Maximale Messzeit"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type dinamometro"
+msgid "Capacidade Máxima"
+msgstr "Nennkraft"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type prensa-hidraulica"
+msgid "Capacidade Máxima"
+msgstr "Höchstkraft"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type bloco-padrao"
+msgid "Carboneto de Tungstênio"
+msgstr "Hartmetall"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type balanca-digital"
+msgid "Carga mínima (Min)"
+msgstr "Mindestlast (Min)"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Carta de controle não encontrada"
 msgstr "Regelkarte nicht gefunden"
 
@@ -408,6 +564,11 @@ msgstr "Bogen"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "CBS dentro do Simples Nacional e IBS fora dele (sublimite ultrapassado)"
 msgstr "CBS innerhalb des Simples Nacional und IBS außerhalb (Teilgrenze überschritten)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type bloco-padrao"
+msgid "Cerâmica"
+msgstr "Keramik"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Certificado ainda não aprovado"
@@ -430,8 +591,53 @@ msgid "Chave é obrigatória"
 msgstr "Schlüssel ist erforderlich"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type peso-padrao"
+msgid "Cilíndrico"
+msgstr "Zylindrisch"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type vidraria-volumetrica"
+msgid "Classe"
+msgstr "Klasse"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type balanca-digital"
+msgid "Classe de exatidão"
+msgstr "Genauigkeitsklasse"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type dinamometro"
+msgid "Classe de Exatidão"
+msgstr "Genauigkeitsklasse"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type manometro"
+msgid "Classe de Exatidão"
+msgstr "Genauigkeitsklasse"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type prensa-hidraulica"
+msgid "Classe de Exatidão"
+msgstr "Genauigkeitsklasse"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type trena-escala"
+msgid "Classe de Exatidão"
+msgstr "Genauigkeitsklasse"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type peso-padrao"
+msgid "Classe de Exatidão (OIML R 111)"
+msgstr "Genauigkeitsklasse (OIML R 111)"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Classe é obrigatória"
 msgstr "Klasse ist erforderlich"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type hidrometro"
+msgid "Classe Metrológica (razão R)"
+msgstr "Messbereichsverhältnis (R)"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Client ID obrigatorio"
@@ -490,6 +696,16 @@ msgid "Código não pode ser vazio"
 msgstr "Der Code darf nicht leer sein"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type bloco-padrao"
+msgid "Coeficiente de Expansão Térmica"
+msgstr "Längenausdehnungskoeffizient"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type esfigmomanometro"
+msgid "Coluna de mercúrio"
+msgstr "Quecksilbersäule"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Coluna é obrigatória"
 msgstr "Spalte ist erforderlich"
 
@@ -516,6 +732,21 @@ msgstr "Beim Techniker"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Comercial"
 msgstr "Vertrieb"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termometro-liquido-vidro"
+msgid "Completa"
+msgstr "Vollständig eintauchend"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type dinamometro"
+msgid "Compressão"
+msgstr "Druck"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type prensa-hidraulica"
+msgid "Compressão"
+msgstr "Druck"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Comprimento"
@@ -586,6 +817,16 @@ msgid "Consulta fiscal indisponível"
 msgstr "Steuerabfrage nicht verfügbar"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type tacometro"
+msgid "Contato"
+msgstr "Berührend"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type tacometro"
+msgid "Contato/Óptico"
+msgstr "Berührend/optisch"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Convencao de nome deve ter no maximo 200 caracteres"
 msgstr "Die Namenskonvention darf höchstens 200 Zeichen haben"
 
@@ -622,6 +863,16 @@ msgid "Criação da passkey cancelada."
 msgstr "Erstellung des Passkeys abgebrochen."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type cronometro"
+msgid "Cronômetro"
+msgstr "Stoppuhr"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type cronometro"
+msgid "Cronômetros digitais para medição de tempo"
+msgstr "Digitale Stoppuhren zur Zeitmessung"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Custo deve ser um número inteiro (centavos)"
 msgstr "Die Kosten müssen eine ganze Zahl sein (Cent)"
 
@@ -636,14 +887,6 @@ msgstr "Abrechnungsdaten des Kunden unvollständig"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Dados insuficientes"
 msgstr "Unzureichende Daten"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Dados locais sincronizados de todas as unidades acessiveis neste dispositivo."
-msgstr "Lokale Daten aller auf diesem Gerät zugänglichen Standorte synchronisiert."
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Dados locais sincronizados para a unidade ativa neste dispositivo."
-msgstr "Lokale Daten für den aktiven Standort auf diesem Gerät synchronisiert."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Danificada"
@@ -722,6 +965,11 @@ msgid "De fornecedor habilitado"
 msgstr "Von zugelassenem Lieferanten"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type micrometro"
+msgid "De Profundidade"
+msgstr "Tiefe"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Defeito de fabricação"
 msgstr "Herstellungsfehler"
 
@@ -782,8 +1030,78 @@ msgid "Devolvida"
 msgstr "Zurückgewiesen"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type medidor-gas"
+msgid "diafragma"
+msgstr "Balgengaszähler"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type manometro"
+msgid "Diâmetro do Mostrador"
+msgstr "Nenngröße (Gehäusedurchmesser)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type hidrometro"
+msgid "Diâmetro Nominal (DN)"
+msgstr "Nennweite (DN)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type esfigmomanometro"
+msgid "Digital"
+msgstr "Digital"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type paquimetro"
+msgid "Digital"
+msgstr "Digital"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type relogio-comparador"
+msgid "Digital"
+msgstr "Digital"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type torquimetro"
+msgid "Digital"
+msgstr "Digital"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type hidrometro"
+msgid "Digital (eletrônico)"
+msgstr "Elektronisch (digital)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type multimetro-digital"
+msgid "Dígitos"
+msgstr "Stellen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type bloco-padrao"
+msgid "Dimensão Nominal"
+msgstr "Nennmaß"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type dinamometro"
+msgid "Dinamômetro"
+msgstr "Kraftmessgerät"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type dinamometro"
+msgid "Dinamômetros e células de carga para medição de força (tração/compressão)"
+msgstr "Kraftmessgeräte und Kraftaufnehmer für Zug- und Druckkräfte"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type peso-padrao"
+msgid "Disco"
+msgstr "Scheibe"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Dispensada"
 msgstr "Erlassen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type vidraria-volumetrica"
+msgid "Dispensador"
+msgstr "Dispenser"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgctxt "mark status"
@@ -793,6 +1111,21 @@ msgstr "Verfügbar"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Disponível apenas online. Esta ação precisa da API da nuvem: verifique a conexão e tente novamente."
 msgstr "Nur online verfügbar. Diese Aktion benötigt die Cloud-API: Prüfen Sie die Verbindung und versuchen Sie es erneut."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type esfigmomanometro"
+msgid "Divisão de Escala"
+msgstr "Skalenteilungswert"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termometro-liquido-vidro"
+msgid "Divisão de Escala"
+msgstr "Skalenteilungswert"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type balanca-digital"
+msgid "Divisão de verificação (e)"
+msgstr "Eichwert (e)"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Do organismo de acreditação"
@@ -853,6 +1186,11 @@ msgstr "Kundenbearbeitung"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Edição de instrumento"
 msgstr "Messgerätebearbeitung"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type hidrometro"
+msgid "Eletromagnético (estático)"
+msgstr "Magnetisch-induktiv (statisch)"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Em aberto"
@@ -927,6 +1265,11 @@ msgid "Email ou senha inválidos. Verifique os dados e tente novamente."
 msgstr "E-Mail-Adresse oder Passwort ungültig. Prüfen Sie Ihre Angaben und versuchen Sie es erneut."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termometro-infravermelho"
+msgid "Emissividade (ajuste)"
+msgstr "Emissionsgrad (Einstellung)"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgctxt "credit note status"
 msgid "Emitida"
 msgstr "Ausgestellt"
@@ -938,6 +1281,11 @@ msgstr "Vom Aussteller ausgestellt"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Emitido"
 msgstr "Ausgestellt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type torquimetro"
+msgid "Encaixe"
+msgstr "Vierkantantrieb"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Encerrada"
@@ -1910,6 +2258,11 @@ msgid "Erro no emissor"
 msgstr "Fehler beim Aussteller"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type trena-escala"
+msgid "Escala/Régua"
+msgstr "Maßstab/Lineal"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Escolha feita com o contador para que o cliente aproveite o crédito cheio. A partir de 2027 o IBS e a CBS somam-se ao total da nota, que passa a ser maior que o valor cobrado."
 msgstr "Mit der Steuerberatung abgestimmte Wahl, damit der Kunde die volle Vorsteuer nutzen kann. Ab 2027 kommen IBS und CBS zum Rechnungsbetrag hinzu, der damit höher wird als der berechnete Betrag."
 
@@ -1922,12 +2275,30 @@ msgid "Escreva o comentário"
 msgstr "Kommentar schreiben"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type esfigmomanometro"
+msgid "Esfigmomanômetro"
+msgstr "Blutdruckmessgerät"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type esfigmomanometro"
+msgid "Esfigmomanômetros mecânicos e digitais para medição de pressão arterial"
+msgstr "Mechanische und digitale Blutdruckmessgeräte"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Esse papel não existe no laboratório."
 msgstr "Diese Rolle gibt es im Labor nicht."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Esta ação precisa ser salva no outbox local antes de sincronizar com a nuvem. Tente novamente ou verifique o status de sincronização."
 msgstr "Diese Aktion muss im lokalen Outbox gespeichert werden, bevor sie mit der Cloud synchronisiert wird. Versuchen Sie es erneut oder prüfen Sie den Synchronisierungsstatus."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Esta ação requer a conexão com a nuvem neste momento."
+msgstr "Diese Aktion braucht gerade die Verbindung zur Cloud."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Esta ação requer sincronização com a nuvem neste momento."
+msgstr "Diese Aktion braucht gerade eine Synchronisierung mit der Cloud."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Esta conta ainda não possui uma senha definida. Use o link de acesso enviado por email."
@@ -1952,6 +2323,11 @@ msgstr "Diese Sitzung wurde über die Single Sign-On eines anderen Labors angeme
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Esta tela depende da API da nuvem e não está disponível offline. Verifique a conexão e tente novamente."
 msgstr "Diese Ansicht benötigt die Cloud-API und ist offline nicht verfügbar. Prüfen Sie die Verbindung und versuchen Sie es erneut."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type torquimetro"
+msgid "Estalo"
+msgstr "Auslösend"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Este certificado é um e-CPF, de uma pessoa. Para emitir NFS-e use o e-CNPJ do laboratório: a API nacional recusa a assinatura de quem não é o emitente da nota."
@@ -2026,6 +2402,21 @@ msgid "Estimativa"
 msgstr "Schätzung"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type estufa-banho-termico"
+msgid "Estufa"
+msgstr "Wärmeschrank"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type estufa-banho-termico"
+msgid "Estufa / Banho Térmico"
+msgstr "Wärmeschrank / Temperierbad"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type estufa-banho-termico"
+msgid "Estufas, muflas, banhos termostáticos e incubadoras (caracterização térmica de câmara)"
+msgstr "Wärmeschränke, Muffelöfen, Temperierbäder und Inkubatoren (thermische Charakterisierung von Prüfräumen)"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Etiqueta adesiva azul"
 msgstr "Blaues Klebeetikett"
 
@@ -2056,6 +2447,11 @@ msgstr "Prüfetikett"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Evidencia de implementação deve ter pelo menos 10 caracteres"
 msgstr "Der Umsetzungsnachweis muss mindestens 10 Zeichen haben"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type multimetro-digital"
+msgid "Exatidão (% leitura + dígitos)"
+msgstr "Genauigkeit (% vom Messwert + Digits)"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Excluído"
@@ -2094,12 +2490,167 @@ msgid "Expressão esquerda é obrigatória"
 msgstr "Linker Ausdruck ist erforderlich"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type micrometro"
+msgid "Externo"
+msgstr "Außen"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Extraviada"
 msgstr "Verloren"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type multimetro-digital"
+msgid "Faixa de Corrente Máx."
+msgstr "Strommessbereich max."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type multimetro-digital"
+msgid "Faixa de Resistência Máx."
+msgstr "Widerstandsmessbereich max."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type camara-climatica"
+msgid "Faixa de Temperatura Máx."
+msgstr "Temperaturbereich max."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termohigrometro"
+msgid "Faixa de Temperatura Máx."
+msgstr "Temperaturbereich max."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type camara-climatica"
+msgid "Faixa de Temperatura Mín."
+msgstr "Temperaturbereich min."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termohigrometro"
+msgid "Faixa de Temperatura Mín."
+msgstr "Temperaturbereich min."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type multimetro-digital"
+msgid "Faixa de Tensão Máx."
+msgstr "Spannungsmessbereich max."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type camara-climatica"
+msgid "Faixa de Umidade Máx."
+msgstr "Feuchtebereich max."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termohigrometro"
+msgid "Faixa de Umidade Máx."
+msgstr "Feuchtebereich max."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type camara-climatica"
+msgid "Faixa de Umidade Mín."
+msgstr "Feuchtebereich min."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termohigrometro"
+msgid "Faixa de Umidade Mín."
+msgstr "Feuchtebereich min."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Faixa inválida: o limite superior deve ser maior que o inferior"
 msgstr "Ungültiger Bereich: Die Obergrenze muss größer als die Untergrenze sein"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type esfigmomanometro"
+msgid "Faixa Máx."
+msgstr "Messbereich max."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type estufa-banho-termico"
+msgid "Faixa Máx."
+msgstr "Messbereich max."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type manometro"
+msgid "Faixa Máx."
+msgstr "Messbereich max."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type micrometro"
+msgid "Faixa Máx."
+msgstr "Messbereich max."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type tacometro"
+msgid "Faixa Máx."
+msgstr "Messbereich max."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termometro-digital"
+msgid "Faixa Máx."
+msgstr "Messbereich max."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termometro-infravermelho"
+msgid "Faixa Máx."
+msgstr "Messbereich max."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termometro-liquido-vidro"
+msgid "Faixa Máx."
+msgstr "Messbereich max."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type torquimetro"
+msgid "Faixa Máx."
+msgstr "Messbereich max."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type esfigmomanometro"
+msgid "Faixa Mín."
+msgstr "Messbereich min."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type estufa-banho-termico"
+msgid "Faixa Mín."
+msgstr "Messbereich min."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type manometro"
+msgid "Faixa Mín."
+msgstr "Messbereich min."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type micrometro"
+msgid "Faixa Mín."
+msgstr "Messbereich min."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type tacometro"
+msgid "Faixa Mín."
+msgstr "Messbereich min."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termometro-digital"
+msgid "Faixa Mín."
+msgstr "Messbereich min."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termometro-infravermelho"
+msgid "Faixa Mín."
+msgstr "Messbereich min."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termometro-liquido-vidro"
+msgid "Faixa Mín."
+msgstr "Messbereich min."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type torquimetro"
+msgid "Faixa Mín."
+msgstr "Messbereich min."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type balanca-digital"
+msgid "Faixas de pesagem"
+msgstr "Wägebereiche"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao abrir a autorização do provedor"
@@ -3162,8 +3713,28 @@ msgid "Fechada"
 msgstr "Geschlossen"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type peso-padrao"
+msgid "Ferro fundido"
+msgstr "Gusseisen"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Financeiro"
 msgstr "Finanzen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type trena-escala"
+msgid "Fita métrica"
+msgstr "Maßband"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type pipeta"
+msgid "Fixo"
+msgstr "Fest"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type hidrometro"
+msgid "Flangeado"
+msgstr "Flansch"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Fora de controle"
@@ -3190,12 +3761,22 @@ msgid "Força"
 msgstr "Kraft"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type peso-padrao"
+msgid "Forma"
+msgstr "Form"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Formato do numero deve ter no maximo 160 caracteres"
 msgstr "Das Nummernformat darf höchstens 160 Zeichen haben"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Formato do numero e obrigatorio"
 msgstr "Nummernformat ist erforderlich"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type estufa-banho-termico"
+msgid "Freezer/Refrigerador"
+msgstr "Gefrier-/Kühlschrank"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Frequência"
@@ -3226,6 +3807,11 @@ msgid "Grandeza é obrigatória"
 msgstr "Größe ist erforderlich"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type bloco-padrao"
+msgid "Grau"
+msgstr "Toleranzklasse"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Há alterações locais deste registro aguardando envio. Sincronize antes de executar esta ação."
 msgstr "Für diesen Datensatz gibt es lokale Änderungen, die noch nicht übertragen wurden. Synchronisieren Sie, bevor Sie diese Aktion ausführen."
 
@@ -3236,6 +3822,21 @@ msgstr "Es gibt überfällige Raten."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Há recebimentos parciais registrados."
 msgstr "Es wurden Teilzahlungen erfasst."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type analisador-umidade"
+msgid "Halógeno"
+msgstr "Halogen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type hidrometro"
+msgid "Hidrômetro"
+msgstr "Wasserzähler"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type hidrometro"
+msgid "Hidrômetros para medição de volume de água (metrologia legal — verificação periódica)"
+msgstr "Wasserzähler zur Volumenmessung von Wasser (gesetzliches Messwesen, Nacheichung)"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Holograma de instrumento verificado"
@@ -3284,6 +3885,11 @@ msgstr "Die Messunsicherheit des Referenzwerts ist für En/ζ erforderlich"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Incerteza do valor designado é obrigatória para z′"
 msgstr "Die Messunsicherheit des zugewiesenen Werts ist für z′ erforderlich"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type estufa-banho-termico"
+msgid "Incubadora"
+msgstr "Inkubator"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Indício de irregularidade"
@@ -3446,6 +4052,11 @@ msgid "Informe um valor"
 msgstr "Geben Sie einen Wert ein"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type analisador-umidade"
+msgid "Infravermelho"
+msgstr "Infrarot"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Insatisfatório"
 msgstr "Nicht zufriedenstellend"
 
@@ -3458,6 +4069,11 @@ msgid "Instrumento inválido"
 msgstr "Ungültiges Messgerät"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termohigrometro"
+msgid "Instrumentos para medição de temperatura e umidade relativa"
+msgstr "Messgeräte für Temperatur und relative Luftfeuchte"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Íntegra"
 msgstr "Unversehrt"
 
@@ -3468,6 +4084,11 @@ msgstr "Finanzintegration getrennt"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Integração financeira não configurada"
 msgstr "Finanzintegration nicht eingerichtet"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type micrometro"
+msgid "Interno"
+msgstr "Innen"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Inutilizada"
@@ -3522,12 +4143,27 @@ msgid "Lançada"
 msgstr "Gemeldet"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type peso-padrao"
+msgid "Latão"
+msgstr "Messing"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type relogio-comparador"
+msgid "Leitura por Volta"
+msgstr "Messbereich pro Zeigerumdrehung"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Liberado"
 msgstr "Bereitgestellt"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Liberado por exceção"
 msgstr "Ausnahmsweise bereitgestellt"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type balanca-digital"
+msgid "Linearidade"
+msgstr "Linearität"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Link expirado. Solicite um novo link."
@@ -3544,6 +4180,16 @@ msgstr "Vermietung beweglicher Sachen und Leistungen ohne ISS (Anexo III)"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Local da calibração é obrigatório"
 msgstr "Kalibrierort ist erforderlich"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type manometro"
+msgid "Manômetro"
+msgstr "Manometer"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type manometro"
+msgid "Manômetros analógicos e digitais para medição de pressão positiva"
+msgstr "Analoge und digitale Manometer für Überdruckmessungen"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Mantida a alteração local"
@@ -3630,8 +4276,28 @@ msgid "Massa"
 msgstr "Masse"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type bloco-padrao"
+msgid "Material"
+msgstr "Werkstoff"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type peso-padrao"
+msgid "Material"
+msgstr "Werkstoff"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Máximo de 500 certificados por envio"
 msgstr "Höchstens 500 Kalibrierscheine pro Versand"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type medidor-gas"
+msgid "Medidor de Gás"
+msgstr "Gaszähler"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type medidor-gas"
+msgid "Medidores de gás para medição de volume (diafragma, ultrassônico, turbina, rotativo)"
+msgstr "Gaszähler zur Volumenmessung (Balgen, Ultraschall, Turbinenrad, Drehkolben)"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Membro"
@@ -3642,6 +4308,16 @@ msgid "Membro não encontrado."
 msgstr "Mitglied nicht gefunden."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type vidraria-volumetrica"
+msgid "Menor Divisão"
+msgstr "Skalenteilungswert"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type hidrometro"
+msgid "Menor Divisão do Totalizador"
+msgstr "Kleinster Teilungswert des Zählwerks"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Mensagem é obrigatória"
 msgstr "Nachricht ist erforderlich"
 
@@ -3650,8 +4326,38 @@ msgid "Mensurando é obrigatório"
 msgstr "Messgröße ist erforderlich"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type analisador-umidade"
+msgid "Micro-ondas"
+msgstr "Mikrowelle"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Microempresa municipal"
 msgstr "Kommunales Kleinstunternehmen (Microempresa municipal)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type micrometro"
+msgid "Micrômetro"
+msgstr "Bügelmessschraube"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type micrometro"
+msgid "Micrômetros externos e internos para medição dimensional"
+msgstr "Außen- und Innenmessschrauben für Längenmessungen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type vidraria-volumetrica"
+msgid "Modo de Calibração"
+msgstr "Justierung"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type dinamometro"
+msgid "Modo de Carga"
+msgstr "Belastungsart"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type prensa-hidraulica"
+msgid "Modo de Carga"
+msgstr "Belastungsart"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Moeda inválida. Use um código ISO 4217, como BRL ou CAD"
@@ -3694,8 +4400,23 @@ msgid "Motivo e obrigatorio para alteracoes de conformidade"
 msgstr "Für Änderungen der Konformität ist ein Grund erforderlich"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type estufa-banho-termico"
+msgid "Mufla"
+msgstr "Muffelofen"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Muitas tentativas. Solicite um novo código e tente novamente."
 msgstr "Zu viele Versuche. Fordern Sie einen neuen Code an und versuchen Sie es erneut."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type multimetro-digital"
+msgid "Multímetro Digital"
+msgstr "Digitalmultimeter"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type multimetro-digital"
+msgid "Multímetros digitais para medição de tensão, corrente e resistência (DC)"
+msgstr "Digitalmultimeter für Gleichspannung, Gleichstrom und Widerstand"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Na Akkreditierung Austria, o selo de reconhecimento mútuo tem o mesmo tamanho do símbolo do organismo (±10 %)."
@@ -3862,6 +4583,26 @@ msgstr "Notizen zur Durchführung des SA"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Notas de verificação devem ter pelo menos 10 caracteres"
 msgstr "Die Prüfnotizen müssen mindestens 10 Zeichen haben"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type pipeta"
+msgid "Número de Canais"
+msgstr "Anzahl der Kanäle"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termometro-digital"
+msgid "Número de Canais"
+msgstr "Anzahl der Kanäle"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type balanca-digital"
+msgid "Número de divisões (n)"
+msgstr "Anzahl der Eichwerte (n)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type cronometro"
+msgid "Número de Memórias"
+msgstr "Anzahl der Speicher"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Número de série é obrigatório"
@@ -4088,6 +4829,11 @@ msgid "Optante: Microempresa ou Empresa de Pequeno Porte (ME/EPP)"
 msgstr "Im Simples Nacional: Kleinst- oder Kleinunternehmen (ME/EPP)"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type tacometro"
+msgid "Óptico"
+msgstr "Optisch"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Orçamento aprovado"
 msgstr "Angebot freigegeben"
 
@@ -4110,6 +4856,11 @@ msgstr "Organisation nicht gefunden."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "OS de garantia deve referenciar a OS de origem"
 msgstr "Ein Garantie-SA muss auf den ursprünglichen SA verweisen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type peso-padrao"
+msgid "Outro"
+msgstr "Sonstige"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Outro motivo"
@@ -4149,8 +4900,33 @@ msgid "País inválido"
 msgstr "Ungültiges Land"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type paquimetro"
+msgid "Paquímetro"
+msgstr "Messschieber"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type paquimetro"
+msgid "Paquímetros analógicos e digitais para medição dimensional linear"
+msgstr "Analoge und digitale Messschieber für Längenmessungen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type vidraria-volumetrica"
+msgid "Para conter (TC/In)"
+msgstr "Auf Einguss (TC/In)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type vidraria-volumetrica"
+msgid "Para dispensar (TD/Ex)"
+msgstr "Auf Ausguss (TD/Ex)"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Para quem passou do sublimite estadual do Simples: a CBS continua na guia única e o IBS é calculado à parte. A partir de 2027 o IBS soma-se ao total da nota."
 msgstr "Für Unternehmen über der bundesstaatlichen Teilgrenze des Simples: Die CBS bleibt in der einheitlichen Abgabe, die IBS wird separat berechnet. Ab 2027 kommt die IBS zum Rechnungsbetrag hinzu."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type peso-padrao"
+msgid "Paralelepípedo"
+msgstr "Quaderförmig"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Parâmetro/ponto de medição é obrigatório"
@@ -4159,6 +4935,11 @@ msgstr "Parameter/Messpunkt ist erforderlich"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Parcial"
 msgstr "Teilweise"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termometro-liquido-vidro"
+msgid "Parcial"
+msgstr "Teilweise eintauchend"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Parte do escopo é obrigatória"
@@ -4197,6 +4978,36 @@ msgid "Período inválido"
 msgstr "Ungültiger Zeitraum"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type peso-padrao"
+msgid "Peso Padrão"
+msgstr "Gewichtstück"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type peso-padrao"
+msgid "Pesos padrão e massas de referência para calibração de instrumentos de pesagem"
+msgstr "Gewichtstücke und Referenzmassen zur Kalibrierung von Waagen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type pipeta"
+msgid "Pipeta"
+msgstr "Kolbenhubpipette"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type vidraria-volumetrica"
+msgid "Pipeta graduada"
+msgstr "Messpipette"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type vidraria-volumetrica"
+msgid "Pipeta volumétrica"
+msgstr "Vollpipette"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type pipeta"
+msgid "Pipetas de volume fixo e variável para medição de volume líquido"
+msgstr "Pipetten mit festem und variablem Volumen zur Volumenmessung von Flüssigkeiten"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Planejado"
 msgstr "Geplant"
 
@@ -4211,6 +5022,11 @@ msgstr "Messpunkt ist erforderlich"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Porta serial é obrigatória"
 msgstr "Serielle Schnittstelle ist erforderlich"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type balanca-digital"
+msgid "Portaria de aprovação do modelo (PAM)"
+msgstr "Inmetro-Bauartzulassung (PAM)"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Prazo de resposta encerrado sem recusa"
@@ -4237,12 +5053,27 @@ msgid "Preço não pode ser negativo"
 msgstr "Der Preis darf nicht negativ sein"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type prensa-hidraulica"
+msgid "Prensa Hidráulica"
+msgstr "Hydraulische Presse"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type prensa-hidraulica"
+msgid "Prensas hidráulicas e máquinas de ensaio para medição de força de compressão"
+msgstr "Hydraulische Pressen und Prüfmaschinen zur Messung von Druckkräften"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Pressão"
 msgstr "Druck"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Prestação de contas"
 msgstr "Meldung an die Behörde"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type hidrometro"
+msgid "Princípio de Medição"
+msgstr "Messprinzip"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Probabilidade de abrangência deve ser um decimal entre 0 e 1"
@@ -4259,6 +5090,11 @@ msgstr "Produção restrita (Testumgebung)"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Profissional autônomo"
 msgstr "Selbstständige Fachkraft"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termometro-liquido-vidro"
+msgid "Profundidade de Imersão"
+msgstr "Eintauchtiefe"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Pronta para retirada"
@@ -4283,6 +5119,11 @@ msgstr "Eigentümer"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Provedor é obrigatório"
 msgstr "Anbieter ist erforderlich"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type vidraria-volumetrica"
+msgid "Proveta"
+msgstr "Messzylinder"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "providerId invalido"
@@ -4366,6 +5207,26 @@ msgid "Registro de não conformidade"
 msgstr "Nichtkonformitätsbericht"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type balanca-digital"
+msgid "Registro/Aprovação Inmetro"
+msgstr "Inmetro-Registrierung/-Zulassung"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type esfigmomanometro"
+msgid "Registro/Aprovação Inmetro"
+msgstr "Inmetro-Registrierung/-Zulassung"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type hidrometro"
+msgid "Registro/Aprovação Inmetro"
+msgstr "Inmetro-Registrierung/-Zulassung"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type medidor-gas"
+msgid "Registro/Aprovação Inmetro"
+msgstr "Inmetro-Registrierung/-Zulassung"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Regra não binária com w = U (ILAC-G8: conforme, conforme condicional, não conforme condicional, não conforme)"
 msgstr "Nicht-binäre Regel mit w = U (ILAC-G8: konform, bedingt konform, bedingt nicht konform, nicht konform)"
 
@@ -4378,12 +5239,37 @@ msgid "Rejeitado"
 msgstr "Abgelehnt"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termometro-infravermelho"
+msgid "Relação Distância:Alvo (D:S)"
+msgstr "Distanzverhältnis (D:S)"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Relatório de recolocação em serviço"
 msgstr "Bericht über die Wiederinbetriebnahme"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type torquimetro"
+msgid "Relógio"
+msgstr "Anzeigend (Skala)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type relogio-comparador"
+msgid "Relógio Comparador"
+msgstr "Messuhr"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type relogio-comparador"
+msgid "Relógios comparadores analógicos e digitais"
+msgstr "Analoge und digitale Messuhren"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Reparo em andamento"
 msgstr "Reparatur läuft"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type balanca-digital"
+msgid "Repetitividade"
+msgstr "Wiederholpräzision"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Reprovado"
@@ -4394,16 +5280,107 @@ msgid "Resistência elétrica"
 msgstr "Elektrischer Widerstand"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type cronometro"
+msgid "Resolução"
+msgstr "Auflösung"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type dinamometro"
+msgid "Resolução"
+msgstr "Auflösung"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type micrometro"
+msgid "Resolução"
+msgstr "Auflösung"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type paquimetro"
+msgid "Resolução"
+msgstr "Auflösung"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type prensa-hidraulica"
+msgid "Resolução"
+msgstr "Auflösung"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type relogio-comparador"
+msgid "Resolução"
+msgstr "Auflösung"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type tacometro"
+msgid "Resolução"
+msgstr "Auflösung"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termometro-digital"
+msgid "Resolução"
+msgstr "Auflösung"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termometro-infravermelho"
+msgid "Resolução"
+msgstr "Auflösung"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type torquimetro"
+msgid "Resolução"
+msgstr "Auflösung"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type balanca-digital"
+msgid "Resolução (d)"
+msgstr "Teilungswert (d)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type trena-escala"
+msgid "Resolução (menor divisão)"
+msgstr "Auflösung (Skalenteilungswert)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type analisador-umidade"
+msgid "Resolução de Massa (d)"
+msgstr "Teilungswert der Masse (d)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type camara-climatica"
+msgid "Resolução de Temperatura"
+msgstr "Auflösung Temperatur"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termohigrometro"
+msgid "Resolução de Temperatura"
+msgstr "Auflösung Temperatur"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type analisador-umidade"
+msgid "Resolução de Umidade"
+msgstr "Auflösung Feuchte"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type camara-climatica"
+msgid "Resolução de Umidade"
+msgstr "Auflösung Feuchte"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termohigrometro"
+msgid "Resolução de Umidade"
+msgstr "Auflösung Feuchte"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type estufa-banho-termico"
+msgid "Resolução do Indicador"
+msgstr "Auflösung der Anzeige"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Resolvida"
 msgstr "Gelöst"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Responsável é obrigatório"
 msgstr "Verantwortliche Person ist erforderlich"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "Responsável técnico"
-msgstr "Technische Leitung"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Retido para faturamento"
@@ -4448,6 +5425,16 @@ msgstr "Runde ist erforderlich"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Rompida"
 msgstr "Beschädigt vorgefunden"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type hidrometro"
+msgid "Rosca de Conexão"
+msgstr "Anschlussgewinde"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type medidor-gas"
+msgid "rotativo"
+msgstr "Drehkolbengaszähler"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Rótulo é obrigatório"
@@ -4638,6 +5625,16 @@ msgid "Tabela é obrigatória"
 msgstr "Tabelle ist erforderlich"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type tacometro"
+msgid "Tacômetro"
+msgstr "Drehzahlmesser"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type tacometro"
+msgid "Tacômetros de contato e ópticos para medição de rotação/frequência"
+msgstr "Berührende und optische Drehzahlmesser für Drehzahl und Frequenz"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Tag é obrigatória"
 msgstr "Kennzeichnung ist erforderlich"
 
@@ -4650,8 +5647,23 @@ msgid "Técnico é obrigatório"
 msgstr "Techniker ist erforderlich"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type analisador-umidade"
+msgid "Tecnologia de Aquecimento"
+msgstr "Heiztechnik"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type medidor-gas"
+msgid "Tecnologia de Medição"
+msgstr "Bauart"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Temperatura"
 msgstr "Temperatur"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type analisador-umidade"
+msgid "Temperatura Máx. de Secagem"
+msgstr "Maximale Trocknungstemperatur"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "templateKey é obrigatório"
@@ -4670,6 +5682,116 @@ msgid "Tensão elétrica"
 msgstr "Elektrische Spannung"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termometro-digital"
+msgid "Termistor"
+msgstr "Thermistor"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termohigrometro"
+msgid "Termohigrômetro"
+msgstr "Thermohygrometer"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termometro-liquido-vidro"
+msgid "Termômetro de Líquido em Vidro"
+msgstr "Flüssigkeits-Glasthermometer"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termometro-digital"
+msgid "Termômetro Digital"
+msgstr "Digitalthermometer"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termometro-infravermelho"
+msgid "Termômetro Infravermelho"
+msgstr "Infrarotthermometer"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termometro-liquido-vidro"
+msgid "Termômetros de mercúrio ou líquido orgânico em bulbo de vidro"
+msgstr "Thermometer mit Quecksilber oder organischer Flüssigkeit in einem Glaskörper"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termometro-infravermelho"
+msgid "Termômetros de radiação infravermelha (pirômetros) para medição de temperatura sem contato"
+msgstr "Strahlungsthermometer (Pyrometer) zur berührungslosen Temperaturmessung"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termometro-digital"
+msgid "Termômetros digitais com sensores PT100, termopar ou termistor"
+msgstr "Digitale Thermometer mit Pt100-, Thermoelement- oder Thermistorfühler"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termometro-digital"
+msgid "Termopar J"
+msgstr "Thermoelement Typ J"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termometro-digital"
+msgid "Termopar K"
+msgstr "Thermoelement Typ K"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type esfigmomanometro"
+msgid "Tipo"
+msgstr "Bauart"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type estufa-banho-termico"
+msgid "Tipo"
+msgstr "Bauart"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type micrometro"
+msgid "Tipo"
+msgstr "Bauart"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type paquimetro"
+msgid "Tipo"
+msgstr "Bauart"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type relogio-comparador"
+msgid "Tipo"
+msgstr "Bauart"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type tacometro"
+msgid "Tipo"
+msgstr "Bauart"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type torquimetro"
+msgid "Tipo"
+msgstr "Bauart"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type trena-escala"
+msgid "Tipo"
+msgstr "Bauart"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type vidraria-volumetrica"
+msgid "Tipo"
+msgstr "Bauart"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type paquimetro"
+msgid "Tipo de Bico"
+msgstr "Messschnabelform"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termometro-liquido-vidro"
+msgid "Tipo de Imersão"
+msgstr "Eintauchart"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type hidrometro"
+msgid "Tipo de Indicação"
+msgstr "Anzeigeeinrichtung"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Tipo de instrumento é obrigatório"
 msgstr "Gerätetyp ist erforderlich"
 
@@ -4682,6 +5804,16 @@ msgid "Tipo de notificação não permitido"
 msgstr "Benachrichtigungstyp nicht zulässig"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termometro-digital"
+msgid "Tipo de Sensor"
+msgstr "Sensortyp"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type pipeta"
+msgid "Tipo de Volume"
+msgstr "Volumenart"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Título deve ter pelo menos 3 caracteres"
 msgstr "Der Titel muss mindestens 3 Zeichen haben"
 
@@ -4690,12 +5822,43 @@ msgid "Título deve ter pelo menos 5 caracteres"
 msgstr "Der Titel muss mindestens 5 Zeichen haben"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Todas as unidades"
-msgstr "Alle Standorte"
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "Torque"
 msgstr "Drehmoment"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type torquimetro"
+msgid "Torquímetro"
+msgstr "Drehmomentschlüssel"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type torquimetro"
+msgid "Torquímetros para medição de torque"
+msgstr "Drehmoment-Schraubwerkzeuge zur Drehmomentmessung"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type termometro-liquido-vidro"
+msgid "Total"
+msgstr "Ganz eintauchend"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type dinamometro"
+msgid "Tração"
+msgstr "Zug"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type prensa-hidraulica"
+msgid "Tração"
+msgstr "Zug"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type dinamometro"
+msgid "Tração/Compressão"
+msgstr "Zug/Druck"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type prensa-hidraulica"
+msgid "Tração/Compressão"
+msgstr "Zug/Druck"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Transporte municipal de passageiros (Anexo III)"
@@ -4704,6 +5867,21 @@ msgstr "Kommunaler Personenverkehr (Anexo III)"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Treinamento atribuído"
 msgstr "Schulung zugewiesen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type trena-escala"
+msgid "Trena"
+msgstr "Bandmaß"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type trena-escala"
+msgid "Trena / Escala Métrica"
+msgstr "Bandmaß / Maßstab"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type trena-escala"
+msgid "Trenas, escalas e réguas metálicas para medição dimensional linear"
+msgstr "Bandmaße, Maßstäbe und Stahllineale für Längenmessungen"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Tributos federais e ISS apurados pela NFS-e"
@@ -4718,12 +5896,37 @@ msgid "Tributos federais pelo Simples Nacional e ISS pela NFS-e (sublimite)"
 msgstr "Bundessteuern über den Simples Nacional, ISS über die NFS-e (Teilgrenze)"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type medidor-gas"
+msgid "turbina"
+msgstr "Turbinenradgaszähler"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type medidor-gas"
+msgid "ultrassonico"
+msgstr "Ultraschall"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type hidrometro"
+msgid "Ultrassônico (estático)"
+msgstr "Ultraschall (statisch)"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Uma faixa tem no máximo 5.000 números"
 msgstr "Ein Bereich umfasst höchstens 5.000 Nummern"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Umidade"
 msgstr "Luftfeuchte"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type dinamometro"
+msgid "Unidade de Força"
+msgstr "Krafteinheit"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type manometro"
+msgid "Unidade de Pressão"
+msgstr "Druckeinheit"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Unidade e obrigatoria"
@@ -4734,8 +5937,9 @@ msgid "Unidade é obrigatória"
 msgstr "Einheit ist erforderlich"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Unidade local"
-msgstr "Lokaler Standort"
+msgctxt "asset type paquimetro"
+msgid "Universal"
+msgstr "Standard"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Use MM-DD"
@@ -4798,6 +6002,11 @@ msgid "Valor muito grande"
 msgstr "Wert zu groß"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type peso-padrao"
+msgid "Valor Nominal"
+msgstr "Nennwert"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Valor nominal e obrigatorio"
 msgstr "Nennwert ist erforderlich"
 
@@ -4806,12 +6015,47 @@ msgid "Valor nominal é obrigatório"
 msgstr "Nennwert ist erforderlich"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type pipeta"
+msgid "Variável"
+msgstr "Variabel"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type medidor-gas"
+msgid "Vazão Máx. (Qmax)"
+msgstr "Größter Durchfluss (Qmax)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type medidor-gas"
+msgid "Vazão Mín. (Qmin)"
+msgstr "Kleinster Durchfluss (Qmin)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type hidrometro"
+msgid "Vazão Permanente (Q3)"
+msgstr "Dauerdurchfluss (Q3)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type hidrometro"
+msgid "Velocimétrico multijato"
+msgstr "Mehrstrahlzähler"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type hidrometro"
+msgid "Velocimétrico unijato"
+msgstr "Einstrahlzähler"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Vencido"
 msgstr "Überfällig"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Verificação"
 msgstr "Verifizierung"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type vidraria-volumetrica"
+msgid "Vidraria Volumétrica"
+msgstr "Volumenmessgeräte aus Glas"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Vigente"
@@ -4856,6 +6100,41 @@ msgstr "Sie haben keine Berechtigung, dieses Mitglied zu entfernen."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Volume"
 msgstr "Volumen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type medidor-gas"
+msgid "Volume Cíclico"
+msgstr "Zyklisches Volumen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type estufa-banho-termico"
+msgid "Volume da Câmara"
+msgstr "Innenraumvolumen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type pipeta"
+msgid "Volume Máx."
+msgstr "Volumen max."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type pipeta"
+msgid "Volume Mín."
+msgstr "Volumen min."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type vidraria-volumetrica"
+msgid "Volume Nominal"
+msgstr "Nennvolumen"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type hidrometro"
+msgid "Volumétrico"
+msgstr "Volumetrisch (Ringkolben)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgctxt "asset type hidrometro"
+msgid "Woltmann"
+msgstr "Woltmann"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "σ_pt deve ser maior que zero"

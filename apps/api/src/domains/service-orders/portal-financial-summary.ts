@@ -35,7 +35,6 @@ export interface PortalServiceOrderFinancialSummary {
   >;
   documents: Array<{
     kind: "invoice" | "fiscal_document" | "receipt";
-    label: string;
     availableAt: string | null;
     href: string | null;
   }>;
@@ -407,7 +406,6 @@ export function toPortalServiceOrderFinancialSummary(
 
   addDocumentRow(documents, {
     kind: "invoice",
-    label: "Fatura",
     availableAt: financialStatus.billingDocument.issuedAt,
     href: options.documentHrefs?.invoice ?? null,
   });
@@ -418,7 +416,6 @@ export function toPortalServiceOrderFinancialSummary(
   ) {
     addDocumentRow(documents, {
       kind: "fiscal_document",
-      label: "Documento fiscal",
       availableAt:
         financialStatus.fiscalDocument.issuedAt ??
         financialStatus.fiscalDocument.lastSyncedAt,
@@ -429,7 +426,6 @@ export function toPortalServiceOrderFinancialSummary(
   for (const receipt of financialStatus.receipts) {
     addDocumentRow(documents, {
       kind: "receipt",
-      label: "Recibo",
       availableAt: receipt.receivedAt,
       href: options.documentHrefs?.receipts?.[receipt.id] ?? null,
     });

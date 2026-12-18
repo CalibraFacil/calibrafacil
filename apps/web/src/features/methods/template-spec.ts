@@ -15,6 +15,15 @@ const templateSpecSchema = z.object({
         type: z.string(),
         unit: nullableString,
         required: z.boolean().nullish(),
+        columns: z
+          .array(
+            z.object({
+              key: z.string(),
+              label: z.string(),
+              type: nullableString,
+            }),
+          )
+          .nullish(),
       }),
     )
     .default([]),
@@ -37,6 +46,7 @@ const templateSpecSchema = z.object({
         measurand: nullableString,
         expression: nullableString,
         outputUnit: nullableString,
+        quantities: z.array(z.unknown()).nullish(),
       }),
     )
     .default([]),

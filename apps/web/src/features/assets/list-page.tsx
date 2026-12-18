@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { recordRouteId } from '@/lib/route-identifiers'
 import { plural, t } from '@lingui/core/macro'
 import { Link, useNavigate } from '@tanstack/react-router'
@@ -262,7 +263,7 @@ export function AssetsPage() {
       options: [
         ...assetTypes.map((type) => ({
           value: String(type.id),
-          label: type.name,
+          label: assetTypeLabel(type.slug, type.name),
         })),
         ...(assetTypeRemoved && assetTypeIdParam !== null
           ? [{ value: String(assetTypeIdParam), label: t`Tipo removido` }]
@@ -512,7 +513,7 @@ export function AssetsPage() {
                   isLoading={isLoading}
                   meta={tableMeta}
                   density="rich"
-                  itemName="instrumentos"
+                  itemName={t`instrumentos`}
                   getRowProps={getRowProps}
                 />
               </div>
@@ -563,7 +564,10 @@ export function AssetsPage() {
                                 {due.text}
                               </StatusBadge>
                             ) : null,
-                            asset.assetTypeName,
+                            assetTypeLabel(
+                              asset.assetTypeSlug,
+                              asset.assetTypeName,
+                            ),
                             asset.nextCalibrationDate ? (
                               <span key="next">
                                 {nextLabel(

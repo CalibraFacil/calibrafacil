@@ -56,6 +56,7 @@ import {
   formatReportRange,
   getEffectiveSelectedUnitIds,
   getHealthLabel,
+  getHealthReason,
   getHealthTone,
   getNextComparisonSort,
   getNextSelectedUnitIds,
@@ -234,7 +235,16 @@ export function ConsolidatedReportsPage() {
     selectedUnitIds.length === 0
       ? t`Todas as unidades`
       : t`${selectedUnitCount} de ${availableUnitCount} unidades`
-  const scopeLabel = scope?.label ?? t`Consolidado`
+  const selectedUnitsIncluded = scope?.unitsIncluded ?? 0
+  const scopeLabel = scope
+    ? scope.isAllUnits
+      ? t`Todas as unidades ativas`
+      : plural(selectedUnitsIncluded, {
+          0: '0 unidades selecionadas',
+          one: '# unidade selecionada',
+          other: '# unidades selecionadas',
+        })
+    : t`Consolidado`
   const approvalShare = formatPercentPoints(metrics?.approvalRate ?? 0, {
     maxDecimals: 1,
   })
@@ -453,8 +463,9 @@ export function ConsolidatedReportsPage() {
                           : 'neutral'
                     }
                     detail={
-                      highlights?.attentionUnit?.healthReason ??
-                      t`Nenhuma unidade em atenção neste período.`
+                      highlights?.attentionUnit
+                        ? getHealthReason(highlights.attentionUnit)
+                        : t`Nenhuma unidade em atenção neste período.`
                     }
                   />
                 </ul>
@@ -590,11 +601,9 @@ function ComparisonTable({
             </StatusBadge>
           }
           secondary={
-            row.original.healthReason ? (
-              <TruncatedText className={FLEX_FILL}>
-                {row.original.healthReason}
-              </TruncatedText>
-            ) : null
+            <TruncatedText className={FLEX_FILL}>
+              {getHealthReason(row.original)}
+            </TruncatedText>
           }
         />
       ),
@@ -707,7 +716,7 @@ function ComparisonTable({
                   )}
                   icon={Building2Icon}
                   title={row.unitName}
-                  subtitle={row.healthReason}
+                  subtitle={getHealthReason(row)}
                   badge={
                     <StatusBadge tone={getHealthTone(row.healthStatus)}>
                       {getHealthLabel(row.healthStatus)}

@@ -1544,7 +1544,6 @@ function serviceOrderDetail(): ServiceOrderDetail {
     assetPublicId: 'asset-1',
     status: 'opened',
     priority: 'normal',
-    statusLabel: 'Aberta',
     customerName: 'Cliente',
     assetName: 'Balança',
     assetTag: 'BAL-1',

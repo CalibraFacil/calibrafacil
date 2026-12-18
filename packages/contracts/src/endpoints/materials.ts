@@ -43,8 +43,6 @@ export type AdjustMaterialStockResponse = z.infer<
   typeof adjustMaterialStockResponseSchema
 >;
 
-const DESKTOP_LABEL = "Catálogo de materiais";
-
 export const materialEndpoints = {
   list: endpoint({
     method: "get",
@@ -53,7 +51,6 @@ export const materialEndpoints = {
     response: materialsListResponseSchema,
     failure: uiText("Falha ao carregar materiais"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { service: ["read"] },
   }),
   get: endpoint({
@@ -63,7 +60,6 @@ export const materialEndpoints = {
     response: materialSchema,
     failure: uiText("Falha ao carregar material"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { service: ["read"] },
   }),
   create: endpoint({
@@ -74,7 +70,6 @@ export const materialEndpoints = {
     status: 201,
     failure: uiText("Erro ao criar material"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { service: ["create"] },
   }),
   update: endpoint({
@@ -85,7 +80,6 @@ export const materialEndpoints = {
     response: materialSchema,
     failure: uiText("Erro ao atualizar material"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { service: ["update"] },
   }),
   deactivate: endpoint({
@@ -95,7 +89,6 @@ export const materialEndpoints = {
     response: z.object({ message: z.string(), data: materialSchema }),
     failure: uiText("Erro ao desativar material"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { service: ["delete"] },
   }),
   adjustStock: endpoint({
@@ -106,7 +99,6 @@ export const materialEndpoints = {
     response: adjustMaterialStockResponseSchema,
     failure: uiText("Erro ao ajustar estoque do material"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { service: ["update"] },
   }),
 } as const satisfies EndpointGroup;

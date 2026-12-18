@@ -292,7 +292,7 @@ msgstr "Diese Kalibrierung, {nominal} g"
 
 #: apps/site/src/components/landing/calibration-example.ts
 msgid "Excentricidade"
-msgstr "Exzentrizität"
+msgstr "Außermittige Belastung"
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Fator de abrangência k para p = {probability}, com três casas: referência independente e motor {version}"

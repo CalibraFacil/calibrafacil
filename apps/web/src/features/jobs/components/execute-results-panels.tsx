@@ -31,6 +31,10 @@ import {
   type ExecutionResultsSource,
 } from '@/features/jobs/execution'
 import type { useAssetUnitConversion } from '../use-asset-unit-conversion'
+import {
+  variableDisplayName,
+  type MethodVariableGlossary,
+} from '@/features/methods/variable-glossary'
 
 const FINGERPRINT_LABELS = [
   [msg`Método`, 'methodFingerprint'],
@@ -371,11 +375,12 @@ type DetailLine = { key: string; text: string; tone: 'warning' | 'info' }
 function modelDiagnosticLines(
   execution: CompiledMethodExecutionResult,
   formulas: ReadonlyArray<MethodFormula>,
+  glossary: MethodVariableGlossary,
 ): DetailLine[] {
   const labelOf = (key: string) =>
     formulas.find(
       (formula) => formula.outputKey === key && modelKeyOf(formula) === key,
-    )?.label ?? key
+    )?.label ?? variableDisplayName(key, glossary)
   return execution.measurementModelResults.flatMap((model) => {
     const results = Array.isArray(model.result) ? model.result : [model.result]
     const modelLabel = labelOf(model.key)
@@ -415,15 +420,17 @@ export function ExecuteCalculationDetailsCard({
   execution,
   formulas,
   identity,
+  glossary,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   execution: CompiledMethodExecutionResult | null
   formulas: ReadonlyArray<MethodFormula>
   identity: MathEngineIdentity
+  glossary: MethodVariableGlossary
 }) {
   const lines = execution
-    ? [...methodLines(execution), ...modelDiagnosticLines(execution, formulas)]
+    ? [...methodLines(execution), ...modelDiagnosticLines(execution, formulas, glossary)]
     : []
   const observationCount = lines.length
   const version = identity.engineVersion

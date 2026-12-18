@@ -136,8 +136,6 @@ const capaTransitionResponseSchema = z.object({
   data: correctiveActionRowSchema,
 });
 
-const DESKTOP_LABEL = "CAPA";
-
 export const capaEndpoints = {
   list: endpoint({
     method: "get",
@@ -146,7 +144,6 @@ export const capaEndpoints = {
     response: capaListResponseSchema,
     failure: uiText("Falha ao carregar CAPAs"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { capa: ["read"] },
   }),
   summary: endpoint({
@@ -155,7 +152,6 @@ export const capaEndpoints = {
     response: capaSummarySchema,
     failure: uiText("Falha ao carregar resumo"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { capa: ["read"] },
   }),
   get: endpoint({
@@ -165,7 +161,6 @@ export const capaEndpoints = {
     response: capaDetailSchema,
     failure: uiText("CAPA não encontrada"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { capa: ["read"] },
   }),
   auditLog: endpoint({
@@ -175,7 +170,6 @@ export const capaEndpoints = {
     response: z.object({ data: z.array(capaAuditEntrySchema) }),
     failure: uiText("Falha ao carregar histórico"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { capa: ["read"] },
   }),
   create: endpoint({
@@ -186,7 +180,6 @@ export const capaEndpoints = {
     status: 201,
     failure: uiText("Erro ao criar CAPA"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { capa: ["create"] },
   }),
   update: endpoint({
@@ -197,7 +190,6 @@ export const capaEndpoints = {
     response: correctiveActionRowSchema,
     failure: uiText("Erro ao atualizar CAPA"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { capa: ["update"] },
   }),
   implement: endpoint({
@@ -208,7 +200,6 @@ export const capaEndpoints = {
     response: capaTransitionResponseSchema,
     failure: uiText("Erro ao implementar"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { capa: ["implement"] },
   }),
   verify: endpoint({
@@ -219,7 +210,6 @@ export const capaEndpoints = {
     response: capaTransitionResponseSchema,
     failure: uiText("Erro ao verificar"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { capa: ["verify"] },
   }),
   close: endpoint({
@@ -230,7 +220,6 @@ export const capaEndpoints = {
     response: capaTransitionResponseSchema,
     failure: uiText("Erro ao fechar CAPA"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { capa: ["close"] },
   }),
 } as const satisfies EndpointGroup;

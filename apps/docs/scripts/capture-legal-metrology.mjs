@@ -82,9 +82,6 @@ const UNITS = {
     accessibleUnitsCount: 1,
     managedUnitsCount: 1,
     effectiveRole: "admin",
-    effectiveRoleLabel: "Admin",
-    label: "Matriz",
-    description: "",
   },
   data: [{ id: 1, name: "Matriz", slug: "matriz", role: "admin" }],
 };

@@ -1,4 +1,3 @@
-import { formatLabelDate } from "../options";
 import type { LabelInput, LabelRenderOptions, LabelRenderer } from "../types";
 import { escapeTsplText } from "./escape";
 
@@ -42,14 +41,14 @@ export const tsplRenderer: LabelRenderer = {
 
     return [
       ...tsplHeader(options),
-      tsplText(at(12), at(14), at(32), "CALIBRADO"),
+      tsplText(at(12), at(14), at(32), input.text.calibrated.toUpperCase()),
       tsplText(at(12), at(54), at(20), input.labName),
-      tsplText(at(12), at(92), at(24), `TAG: ${input.assetTag}`),
+      tsplText(at(12), at(92), at(24), `${input.text.tag} ${input.assetTag}`),
       tsplText(
         at(12),
         at(128),
         at(22),
-        `DATA: ${formatLabelDate(input.calibrationDate)}`,
+        `${input.text.date} ${input.calibrationDateText}`,
       ),
       ...(input.accreditationText
         ? [tsplText(at(12), at(164), at(18), input.accreditationText)]

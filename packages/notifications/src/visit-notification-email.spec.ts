@@ -259,7 +259,7 @@ describe("REQ-VISITEMAIL-004: VisitNotificationEmail rendered for visit emailCon
         type: "visit",
         data: {
           customerName: "ACME Ltda",
-          scheduledDate: "25/06/2026",
+          scheduledAt: new Date("2026-06-25T13:00:00.000Z"),
           technicianName: "João Técnico",
           labName: "Lab Acme",
         },
@@ -270,7 +270,7 @@ describe("REQ-VISITEMAIL-004: VisitNotificationEmail rendered for visit emailCon
       expect.objectContaining({
         variant: "confirmed",
         customerName: "ACME Ltda",
-        scheduledDate: "25/06/2026",
+        scheduledAt: new Date("2026-06-25T13:00:00.000Z"),
         technicianName: "João Técnico",
         labName: "Lab Acme",
       }),
@@ -293,7 +293,7 @@ describe("REQ-VISITEMAIL-004: VisitNotificationEmail rendered for visit emailCon
         type: "visit",
         data: {
           customerName: "ACME Ltda",
-          scheduledDate: "30/06/2026",
+          scheduledAt: new Date("2026-06-30T13:00:00.000Z"),
           labName: "Lab Acme",
         },
       },
@@ -320,7 +320,7 @@ describe("REQ-VISITEMAIL-004: VisitNotificationEmail rendered for visit emailCon
         type: "visit",
         data: {
           customerName: "ACME Ltda",
-          scheduledDate: "25/06/2026",
+          scheduledAt: new Date("2026-06-25T13:00:00.000Z"),
           reason: "Motivo do cancelamento",
           labName: "Lab Acme",
         },
@@ -351,7 +351,7 @@ describe("REQ-VISITEMAIL-004: VisitNotificationEmail rendered for visit emailCon
         type: "visit",
         data: {
           customerName: "ACME Ltda",
-          scheduledDate: "25/06/2026",
+          scheduledAt: new Date("2026-06-25T13:00:00.000Z"),
           labName: "Lab Acme",
         },
       },

@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { i18n } from '@lingui/core'
 import { msg, plural, t } from '@lingui/core/macro'
 import { useMemo, useRef, useState } from 'react'
@@ -97,6 +98,7 @@ import type {
 } from './types'
 import { VariableEditor } from './variable-editor'
 import { enumLabel } from './enum-labels'
+import { methodVariableGlossary } from '@/features/methods/variable-glossary'
 
 interface MethodBuilderProps {
   initialDraft: MethodDraft
@@ -170,6 +172,11 @@ export function MethodBuilder({
   isNew = false,
 }: MethodBuilderProps) {
   const [draft, setDraft] = useState(() => cloneMethodDraft(initialDraft))
+  const glossary = methodVariableGlossary({
+    dataFields: draft.inputs,
+    formulas: draft.formulas,
+    measurementModels: draft.measurementModels,
+  })
   const [sampleDataText, setSampleDataText] = useState(() =>
     JSON.stringify(buildInitialSampleData(initialDraft), null, 2),
   )
@@ -519,7 +526,7 @@ export function MethodBuilder({
                       <SelectItem value="none">{t`Sem vínculo`}</SelectItem>
                       {assetTypesData?.data.map((type) => (
                         <SelectItem key={type.id} value={String(type.id)}>
-                          {type.name}
+                          {assetTypeLabel(type.slug, type.name)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -612,6 +619,7 @@ export function MethodBuilder({
                   key={index}
                   formula={formula}
                   inputs={draft.inputs}
+                  glossary={glossary}
                   onChange={(patch) => updateFormula(index, patch)}
                   onRemove={() =>
                     updateDraft({
@@ -740,6 +748,7 @@ export function MethodBuilder({
                   model={model}
                   inputs={draft.inputs}
                   formulas={draft.formulas}
+                  glossary={glossary}
                   onChange={(next) => updateMeasurementModel(index, next)}
                   onRemove={() =>
                     updateDraft({
@@ -860,6 +869,7 @@ export function MethodBuilder({
         </div>
 
         <CompilePreviewPanel
+          glossary={glossary}
           compileResult={compileResult}
           compileFailed={compileFailed}
           diagnostics={diagnostics}

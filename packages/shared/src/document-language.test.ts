@@ -22,6 +22,10 @@ describe("document languages", () => {
     expect(documentLanguageOfCertificate("fr-CA+en")).toBe("fr-CA");
     expect(documentLanguageOfCertificate("de+en")).toBe("de");
     expect(documentLanguageOfCertificate("fr-FR+en")).toBe("fr-FR");
+    expect(documentLanguageOfCertificate("it+en")).toBe("it");
+    expect(documentLanguageOfCertificate("nl")).toBe("nl");
+    expect(documentLanguageOfCertificate("pl+en")).toBe("pl");
+    expect(documentLanguageOfCertificate("pt-PT+en")).toBe("pt-PT");
     expect(documentLanguageOfCertificate("xx")).toBe("pt-BR");
   });
 
@@ -100,6 +104,12 @@ describe("resolveDocumentLanguageWithSource", () => {
         labCountry: "BR",
       }),
     ).toEqual({ language: "en", source: "laboratory" });
+    expect(
+      resolveDocumentLanguageWithSource({
+        labCertificateLanguage: "en",
+        labCountry: "IT",
+      }),
+    ).toEqual({ language: "en", source: "laboratory" });
   });
 
   it("reads the country when the laboratory kept the column default or its country's certificate default", () => {
@@ -111,10 +121,16 @@ describe("resolveDocumentLanguageWithSource", () => {
     ).toEqual({ language: "de", source: "country" });
     expect(
       resolveDocumentLanguageWithSource({
-        labCertificateLanguage: "en",
+        labCertificateLanguage: "it+en",
         labCountry: "IT",
       }),
     ).toEqual({ language: "it", source: "country" });
+    expect(
+      resolveDocumentLanguageWithSource({
+        labCertificateLanguage: "pt-PT+en",
+        labCountry: "PT",
+      }),
+    ).toEqual({ language: "pt-PT", source: "country" });
     expect(
       resolveDocumentLanguageWithSource({
         labCertificateLanguage: "de+en",

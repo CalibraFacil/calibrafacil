@@ -2,7 +2,7 @@ import { i18n } from '@lingui/core'
 import { t } from '@lingui/core/macro'
 import { CheckIcon, MonitorIcon, MoonIcon, SunIcon } from 'lucide-react'
 import { useTheme } from 'next-themes'
-import { changeLocale } from '@calibra-facil/i18n/activate'
+import { chooseLocale } from '@/lib/locale-preference'
 import { LOCALE_NAMES, LOCALES } from '@calibra-facil/i18n/locales'
 import { CommandGroup, CommandItem } from '@calibra-facil/ui/command'
 
@@ -64,7 +64,7 @@ export function LanguageGroup() {
           value={`language:${locale}`}
           onSelect={() => {
             setOpen(false)
-            if (locale !== i18n.locale) changeLocale(locale)
+            if (locale !== i18n.locale) void chooseLocale(locale)
           }}
         >
           <span className="flex-1" lang={locale}>

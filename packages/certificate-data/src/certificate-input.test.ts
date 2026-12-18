@@ -11,6 +11,7 @@ import {
   certificateInputSha256,
   certificateAccreditationRulesFor,
   certificateTypographyFor,
+  certificateTextRevisionFor,
   renderedLayoutVersionFor,
   imageDataUrl,
   isCertificateInput,
@@ -430,7 +431,7 @@ describe("the certificate language is frozen with the input", () => {
   it("a language this build does not know is refused, never read as pt-BR", () => {
     const input: unknown = {
       ...buildCertificateInput(job(), null, { language: "en" }),
-      language: "it",
+      language: "ja",
     };
     expect(isCertificateInput(input)).toBe(false);
   });
@@ -450,11 +451,49 @@ describe("the certificate language is frozen with the input", () => {
     expect(certificateLanguageAllowedIn("de", "2.0.0")).toBe(true);
     expect(certificateLanguageAllowedIn("de", null)).toBe(false);
   });
+
+  it("an Italian, Dutch, Polish or European Portuguese input frozen under a layout before 1.6.0 is refused as corrupt", () => {
+    for (const language of [
+      "it",
+      "it+en",
+      "nl",
+      "nl+en",
+      "pl",
+      "pl+en",
+      "pt-PT",
+      "pt-PT+en",
+    ] as const) {
+      const input = buildCertificateInput(job(), null, { language });
+      expect(input.layout.version).toBe("1.7.0");
+      expect(isCertificateInput(JSON.parse(JSON.stringify(input)))).toBe(true);
+      for (const version of ["1.5.0", "1.4.0"]) {
+        const older: unknown = {
+          ...input,
+          layout: { ...input.layout, version },
+        };
+        expect(isCertificateInput(older)).toBe(false);
+      }
+    }
+    expect(certificateLanguageAllowedIn("de+en", "1.5.0")).toBe(true);
+    expect(certificateLanguageAllowedIn("it", "1.5.0")).toBe(false);
+    expect(certificateLanguageAllowedIn("pt-PT+en", "1.6.0")).toBe(true);
+    expect(certificateLanguageAllowedIn("nl", "2.0.0")).toBe(true);
+    expect(certificateLanguageAllowedIn("pl", null)).toBe(false);
+  });
 });
 
 describe("layout 1.2.0: the degree sign, never on a re-render of an older input", () => {
-  it("new inputs are frozen under 1.5.0", () => {
-    expect(CERTIFICATE_LAYOUT_VERSION).toBe("1.5.0");
+  it("new inputs are frozen under 1.7.0", () => {
+    expect(CERTIFICATE_LAYOUT_VERSION).toBe("1.7.0");
+  });
+
+  it("only inputs frozen from 1.7.0 print the 1.7.0 certificate words", () => {
+    expect(certificateTextRevisionFor("1.7.0")).toBe("current");
+    expect(certificateTextRevisionFor("2.0.0")).toBe("current");
+    expect(certificateTextRevisionFor("1.6.0")).toBe("before-1.7");
+    expect(certificateTextRevisionFor("1.1.0")).toBe("before-1.7");
+    expect(certificateTextRevisionFor(null)).toBe("before-1.7");
+    expect(certificateTextRevisionFor("garbage")).toBe("before-1.7");
   });
 
   it("only inputs frozen from 1.4.0 print the marks and legends of each accreditation", () => {
@@ -485,6 +524,10 @@ describe("layout 1.2.0: the degree sign, never on a re-render of an older input"
   it("records the revision whose bytes the render produced", () => {
     const at = (frozenLayoutVersion: string | null, firstIssuance: boolean) =>
       renderedLayoutVersionFor({ frozenLayoutVersion, firstIssuance });
+    expect(at("1.7.0", true)).toBe("1.7.0");
+    expect(at("1.7.0", false)).toBe("1.7.0");
+    expect(at("1.6.0", true)).toBe("1.6.0");
+    expect(at("1.6.0", false)).toBe("1.6.0");
     expect(at("1.5.0", true)).toBe("1.5.0");
     expect(at("1.5.0", false)).toBe("1.5.0");
     expect(at("1.4.0", true)).toBe("1.4.0");

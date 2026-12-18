@@ -319,12 +319,15 @@ async function dispatchEmailForRow(
           email: cust.email,
         },
         brand,
-        subject: serviceOrderStatusEmailSubject(
-          descriptor.status,
-          so.serviceOrderNumber,
-        ),
+        subject: (locale) =>
+          serviceOrderStatusEmailSubject(
+            locale,
+            descriptor.status,
+            so.serviceOrderNumber,
+          ),
         renderEmail: (ctx) =>
           ServiceOrderStatusEmail({
+            locale: ctx.locale,
             status: descriptor.status,
             brand: ctx.brand,
             serviceOrderNumber: so.serviceOrderNumber,

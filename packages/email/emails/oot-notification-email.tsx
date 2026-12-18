@@ -14,9 +14,11 @@ import {
   Title,
   type EmailBrand,
 } from "./components/email-layout";
+import { emailText, type EmailLocale } from "../src/i18n";
 
 export interface OotNotificationEmailProps {
-  recipientName: string;
+  locale: EmailLocale;
+  recipientName?: string;
   labName: string;
   ncNumber: string;
   instrumentDescription: string;
@@ -28,8 +30,19 @@ export interface OotNotificationEmailProps {
   standardName?: string;
 }
 
+export function ootNotificationEmailSubject(
+  locale: EmailLocale,
+  ncNumber: string,
+): string {
+  return emailText(locale).t(
+    "Notificação de resultado fora de tolerância – {ncNumber}",
+    { ncNumber },
+  );
+}
+
 export function OotNotificationEmail({
-  recipientName = "Cliente",
+  locale,
+  recipientName,
   labName = "Laboratório",
   ncNumber = "NC-2026-0001",
   instrumentDescription = "Instrumento de medição",
@@ -40,67 +53,74 @@ export function OotNotificationEmail({
   kind,
   standardName,
 }: OotNotificationEmailProps) {
+  const { t, rich } = emailText(locale);
   const isStandardRecall = kind === "standard_recall";
   return (
     <EmailLayout
-      previewText={`Notificação de resultado fora de tolerância - ${ncNumber}`}
+      locale={locale}
+      previewText={ootNotificationEmailSubject(locale, ncNumber)}
       logoSrc={logoSrc}
       brand={brand}
     >
       <EmailCard logoSrc={logoSrc} brand={brand}>
         <Badge variant="warning">ISO/IEC 17025</Badge>
-        <Title>Notificação de resultado fora de tolerância</Title>
+        <Title>{t("Notificação de resultado fora de tolerância")}</Title>
 
-        <Paragraph>Olá, {recipientName},</Paragraph>
+        <Paragraph>
+          {recipientName
+            ? t("Olá, {name},", { name: recipientName })
+            : t("Olá,")}
+        </Paragraph>
         {isStandardRecall ? (
           <Paragraph>
-            O padrão de referência{standardName ? ` ${standardName}` : ""}{" "}
-            utilizado na calibração do instrumento identificado abaixo foi
-            posteriormente encontrado fora de tolerância durante a sua
-            verificação/recalibração periódica. Em atendimento à ABNT NBR
-            ISO/IEC 17025, o laboratório {labName} comunica formalmente esta
-            ocorrência para que você possa avaliar o impacto sobre as medições
-            realizadas com base no certificado emitido. Segue anexa a
-            notificação formal em PDF.
+            {standardName
+              ? t(
+                  "O padrão de referência {standardName} utilizado na calibração do instrumento identificado abaixo foi posteriormente encontrado fora de tolerância durante a sua verificação ou recalibração periódica. Em atendimento à ISO/IEC 17025, o laboratório {labName} comunica formalmente esta ocorrência para que você possa avaliar o impacto sobre as medições realizadas com base no certificado emitido. Segue anexa a notificação formal em PDF.",
+                  { standardName, labName },
+                )
+              : t(
+                  "O padrão de referência utilizado na calibração do instrumento identificado abaixo foi posteriormente encontrado fora de tolerância durante a sua verificação ou recalibração periódica. Em atendimento à ISO/IEC 17025, o laboratório {labName} comunica formalmente esta ocorrência para que você possa avaliar o impacto sobre as medições realizadas com base no certificado emitido. Segue anexa a notificação formal em PDF.",
+                  { labName },
+                )}
           </Paragraph>
         ) : (
           <Paragraph>
-            Durante a calibração do instrumento identificado abaixo, a condição
-            &quot;como encontrado&quot; (as found) apresentou resultado fora da
-            tolerância especificada. Em atendimento à ABNT NBR ISO/IEC 17025, o
-            laboratório {labName} comunica formalmente esta ocorrência para que
-            você possa avaliar o impacto sobre as medições realizadas desde a
-            última calibração válida. Segue anexa a notificação formal em PDF.
+            {t(
+              "Durante a calibração do instrumento identificado abaixo, a condição “como encontrado” apresentou resultado fora da tolerância especificada. Em atendimento à ISO/IEC 17025, o laboratório {labName} comunica formalmente esta ocorrência para que você possa avaliar o impacto sobre as medições realizadas desde a última calibração válida. Segue anexa a notificação formal em PDF.",
+              { labName },
+            )}
           </Paragraph>
         )}
 
         <DetailBox tone="warning">
           <DetailRow
-            label="Não conformidade"
+            label={t("Não conformidade")}
             value={<HighlightValue tone="warning">{ncNumber}</HighlightValue>}
           />
-          <DetailRow label="Instrumento" value={instrumentDescription} />
+          <DetailRow label={t("Instrumento")} value={instrumentDescription} />
           {isStandardRecall && standardName && (
-            <DetailRow label="Padrão de referência" value={standardName} />
+            <DetailRow label={t("Padrão de referência")} value={standardName} />
           )}
           {certificateNumber && (
-            <DetailRow label="Certificado" value={certificateNumber} />
+            <DetailRow label={t("Certificado")} value={certificateNumber} />
           )}
         </DetailBox>
 
         <StatusBox variant="warning">
-          <strong>Recomendação:</strong> avalie as medições que possam ter sido
-          afetadas no período e, em caso de dúvidas, entre em contato com o
-          laboratório para suporte na análise de impacto.
+          {rich(
+            "<0>Recomendação:</0> avalie as medições que possam ter sido afetadas no período e, em caso de dúvidas, entre em contato com o laboratório para suporte na análise de impacto.",
+            {},
+            [<strong key="0" />],
+          )}
         </StatusBox>
 
-        <ActionButton href={ackUrl}>Confirmar recebimento</ActionButton>
-        <LinkFallback url={ackUrl} />
+        <ActionButton href={ackUrl}>{t("Confirmar recebimento")}</ActionButton>
+        <LinkFallback locale={locale} url={ackUrl} />
 
         <Paragraph>
-          A confirmação registra apenas o recebimento desta notificação e não
-          implica qualquer avaliação ou aceite quanto ao impacto nos resultados
-          de medição.
+          {t(
+            "A confirmação registra apenas o recebimento desta notificação e não implica qualquer avaliação ou aceite quanto ao impacto nos resultados de medição.",
+          )}
         </Paragraph>
       </EmailCard>
     </EmailLayout>
@@ -108,6 +128,7 @@ export function OotNotificationEmail({
 }
 
 OotNotificationEmail.PreviewProps = {
+  locale: "pt-BR",
   recipientName: "Ana",
   labName: "Metrologia Precisa Ltda.",
   ncNumber: "NC-2026-0042",

@@ -157,10 +157,16 @@ function ScopeSection({
         <>
           <PropertiesList title={t`Seu escopo`} hideTitle>
             <Property label={t`Escopo ativo`}>
-              {summary?.label ?? t`Escopo ativo`}
+              {summary
+                ? summary.isConsolidated
+                  ? t`Visão consolidada`
+                  : (summary.activeUnitName ?? t`Unidade ativa`)
+                : t`Escopo ativo`}
             </Property>
             <Property label={t`Seu papel`}>
-              {summary?.effectiveRoleLabel ?? t`Sem papel operacional`}
+              {summary
+                ? effectiveRoleLabel(summary.effectiveRole)
+                : t`Sem papel operacional`}
             </Property>
             <Property label={t`Unidades acessíveis`}>
               <span className="tabular-nums">
@@ -697,4 +703,22 @@ function OrganizationForms({
       />
     </>
   )
+}
+
+function effectiveRoleLabel(role: string): string {
+  switch (role) {
+    case 'global_manager':
+      return t`Administrador global`
+    case 'admin':
+    case 'owner':
+      return t`Administrador`
+    case 'technical_manager':
+      return t`Responsável técnico`
+    case 'unit_admin':
+      return t`Administrador de unidade`
+    case 'technician':
+      return t`Técnico`
+    default:
+      return t`Membro`
+  }
 }

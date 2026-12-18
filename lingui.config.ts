@@ -47,6 +47,11 @@ export default defineConfig({
       exclude: [...tests, "**/routeTree.gen.ts"],
     },
     {
+      path: "<rootDir>/packages/email/src/locales/{locale}",
+      include: ["<rootDir>/packages/email/src/messages.generated.ts"],
+      exclude: tests,
+    },
+    {
       path: "<rootDir>/apps/site/src/locales/{locale}",
       include: ["<rootDir>/apps/site/src"],
       exclude: tests,

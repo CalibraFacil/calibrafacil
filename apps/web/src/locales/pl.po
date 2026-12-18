@@ -397,6 +397,10 @@ msgstr "{0}: naliczony podatek {providerTax}; dokument pokazuje {ourTax}. Sprawd
 msgid "{0} não está nesta fila"
 msgstr "{0} nie ma w tej kolejce"
 
+#: apps/web/src/components/record/audit-log-timeline.ts
+msgid "{accepted, plural, =0 {reconhecimentos registrados} one {reconhecimentos registrados (# item a verificar)} other {reconhecimentos registrados (# itens a verificar)}}"
+msgstr "{accepted, plural, =0 {potwierdzenia zapisane} one {potwierdzenia zapisane (# punkt do sprawdzenia)} few {potwierdzenia zapisane (# punkty do sprawdzenia)} many {potwierdzenia zapisane (# punktów do sprawdzenia)} other {potwierdzenia zapisane (# punktu do sprawdzenia)}}"
+
 #: apps/web/src/features/quality/chain-model.ts
 msgid "{acknowledged} de {total} clientes confirmaram"
 msgstr "{acknowledged} z {total} klientów potwierdziło"
@@ -1341,6 +1345,10 @@ msgstr "{exceptions, plural, =0 {Brak wyjątków} one {# wyjątek} few {# wyjąt
 msgid "{expiring, plural, =0 {0 expiram em 30 dias} one {# expira em 30 dias} other {# expiram em 30 dias}}"
 msgstr "{expiring, plural, =0 {0 wygasa w ciągu 30 dni} one {# wygasa w ciągu 30 dni} few {# wygasają w ciągu 30 dni} many {# wygasa w ciągu 30 dni} other {# wygasa w ciągu 30 dni}}"
 
+#: apps/web/src/features/reports/model.ts
+msgid "{expiring, plural, =0 {0 padrões expirando em 30 dias} one {# padrão expirando em 30 dias} other {# padrões expirando em 30 dias}}"
+msgstr "{expiring, plural, =0 {0 wzorców traci ważność w ciągu 30 dni} one {# wzorzec traci ważność w ciągu 30 dni} few {# wzorce tracą ważność w ciągu 30 dni} many {# wzorców traci ważność w ciągu 30 dni} other {# wzorca traci ważność w ciągu 30 dni}}"
+
 #: apps/web/src/features/standards/list-page.tsx
 msgid "{expiringCount} a vencer em {expiringDays} dias"
 msgstr "{expiringCount} z terminem w ciągu {expiringDays} dni"
@@ -1856,7 +1864,7 @@ msgstr "{model} · niepewność rozszerzona (U)"
 
 #: apps/web/src/features/jobs/execution/model-results.ts
 msgid "{model} · incerteza-padrão combinada (u_c)"
-msgstr "{model} · złożona niepewność standardowa (u_c)"
+msgstr "{model} · niepewność standardowa złożona (u_c)"
 
 #: apps/web/src/features/jobs/components/execute-results-panels.tsx
 msgid "{modelLabel}, ponto {point}"
@@ -1950,9 +1958,45 @@ msgstr "Powiadomienie otrzyma: {name}."
 msgid "{name}, há pendências"
 msgstr "{name}: są oczekujące pozycje"
 
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: correção do canal {channelKey}"
+msgstr "{name}: poprawka kanału {channelKey}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: deriva"
+msgstr "{name}: dryft"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: fator de abrangência"
+msgstr "{name}: współczynnik rozszerzenia"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: fator de abrangência do canal {channelKey}"
+msgstr "{name}: współczynnik rozszerzenia kanału {channelKey}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: incerteza do canal {channelKey}"
+msgstr "{name}: niepewność kanału {channelKey}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: incerteza do valor certificado de {nominal}"
+msgstr "{name}: niepewność wartości wzorcowanej dla {nominal}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: incerteza expandida"
+msgstr "{name}: niepewność rozszerzona"
+
 #: apps/web/src/features/onboarding/country-step.tsx
 msgid "{name}: padrões regionais"
 msgstr "{name}: ustawienia regionalne"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: valor certificado de {nominal}"
+msgstr "{name}: wartość wzorcowana dla {nominal}"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "{name}: valor do canal {channelKey}"
+msgstr "{name}: wartość kanału {channelKey}"
 
 #: apps/web/src/features/visits/forms.ts
 msgid "{names} serão avisados."
@@ -2063,6 +2107,10 @@ msgstr "{otherCount, plural, =0 {Zakończyć 0 pozostałych sesji?} one {Zakońc
 #: apps/web/src/features/standards/list-page.tsx
 msgid "{outOfToleranceCount} fora de tolerância"
 msgstr "{outOfToleranceCount} poza tolerancją"
+
+#: apps/web/src/features/reports/model.ts
+msgid "{overdue, plural, =0 {0 calibrações atrasadas em aberto} one {# calibração atrasada em aberto} other {# calibrações atrasadas em aberto}}"
+msgstr "{overdue, plural, =0 {0 zaległych otwartych wzorcowań} one {# zaległe otwarte wzorcowanie} few {# zaległe otwarte wzorcowania} many {# zaległych otwartych wzorcowań} other {# zaległego otwartego wzorcowania}}"
 
 #: apps/web/src/features/customer-groups/detail-layout.tsx
 msgid "{overdue, plural, =0 {0 instrumentos vencidos} one {# instrumento vencido} other {# instrumentos vencidos}}"
@@ -2295,6 +2343,10 @@ msgstr "{refused, plural, =0 {Nie udało się wysłać 0 dokumentów.} one {Nie 
 msgid "{regimeLabel}. Definido pelo enquadramento legal do instrumento, não pelo laboratório. “Metrologia legal” fixa a periodicidade de verificação por regulamento (Inmetro); habilita marcas de selagem e Marca de Reparo na OS."
 msgstr "{regimeLabel}. Ustalany przez klasyfikację prawną przyrządu, nie przez laboratorium. „Metrologia prawna” ustala odstęp legalizacji przepisami (Inmetro); włącza znaki plombowania i znak naprawy w zleceniu."
 
+#: apps/web/src/features/reports/model.ts
+msgid "{rejected, plural, =0 {0 rejeições no período} one {# rejeição no período} other {# rejeições no período}}"
+msgstr "{rejected, plural, =0 {0 odrzuceń w okresie} one {# odrzucenie w okresie} few {# odrzucenia w okresie} many {# odrzuceń w okresie} other {# odrzucenia w okresie}}"
+
 #: apps/web/src/features/reports/trend-chart.tsx
 msgid "{rejected, plural, =0 {0 rejeitadas} one {# rejeitada} other {# rejeitadas}}"
 msgstr "{rejected, plural, =0 {0 odrzuconych} one {# odrzucone} few {# odrzucone} many {# odrzuconych} other {# odrzuconego}}"
@@ -2402,6 +2454,10 @@ msgstr "{selectedCustomers, plural, =0 {klientów} one {klient} few {klienci} ma
 #: apps/web/src/features/reports/page.tsx
 msgid "{selectedUnitCount} de {availableUnitCount} unidades"
 msgstr "Oddziały: {selectedUnitCount} z {availableUnitCount}"
+
+#: apps/web/src/features/reports/page.tsx
+msgid "{selectedUnitsIncluded, plural, =0 {0 unidades selecionadas} one {# unidade selecionada} other {# unidades selecionadas}}"
+msgstr "{selectedUnitsIncluded, plural, =0 {0 wybranych oddziałów} one {# wybrany oddział} few {# wybrane oddziały} many {# wybranych oddziałów} other {# wybranego oddziału}}"
 
 #: apps/web/src/features/finance/mutations.ts
 msgid "{sent} ao financeiro"
@@ -2873,7 +2929,7 @@ msgstr "<0>Enter</0> dodaje"
 
 #: apps/web/src/features/jobs/components/review-evidence-main.tsx
 msgid "<0>U</0>: incerteza expandida do padrão. <1>k</1>: fator de abrangência; k = 2 corresponde a cerca de 95% de confiança. Soma-se ao orçamento de incerteza desta calibração."
-msgstr "<0>U</0>: niepewność rozszerzona wzorca. <1>k</1>: współczynnik rozszerzenia; k = 2 odpowiada około 95% poziomu ufności. Dodaje się do budżetu niepewności tego wzorcowania."
+msgstr "<0>U</0>: niepewność rozszerzona wzorca. <1>k</1>: współczynnik rozszerzenia; k = 2 odpowiada prawdopodobieństwu rozszerzenia wynoszącemu około 95%. Dodaje się do budżetu niepewności tego wzorcowania."
 
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 msgid "0–30 dias"
@@ -3865,8 +3921,8 @@ msgid "A página não pôde ser carregada. Confira a conexão e tente de novo."
 msgstr "Nie udało się załadować strony. Sprawdź połączenie i spróbuj ponownie."
 
 #: apps/web/src/features/settings/appearance-page.tsx
-msgid "A página recarrega no idioma escolhido. Certificados e emails aos clientes continuam em português."
-msgstr "Strona wczyta się ponownie w wybranym języku. Świadectwa i e-maile do klientów pozostają po portugalsku."
+msgid "A página recarrega no idioma escolhido, e os e-mails que você recebe passam a chegar nele. Certificados e e-mails aos clientes seguem o idioma de cada cliente."
+msgstr "Strona przeładuje się w wybranym języku, a e-maile do Ciebie będą przychodzić w tym języku. Świadectwa i e-maile do klientów są w języku danego klienta."
 
 #: apps/web/src/features/nfse/blocker-text.ts
 msgid "A partir da data de competência 01/01/2027, a NFS-e de um optante do Simples Nacional precisa declarar IBS e CBS, e faltam dados para isso. Complete os campos de IBS e CBS em Configurações → NFS-e, ou emita esta nota pelo Emissor Nacional e depois use “Vincular NFS-e” neste documento."
@@ -4179,6 +4235,7 @@ msgid "A verificação da trilha de auditoria de calibrações ({table}) encontr
 msgstr "Weryfikacja ścieżki audytu wzorcowań ({table}) wykryła niespójność: {what}. Rekordy zachowano bez zmian. Powiadom administratora serwera i zabezpiecz bazę danych oraz kopie zapasowe na potrzeby dochodzenia."
 
 #: apps/web/src/features/methods/from-template-page.tsx
+#: apps/web/src/shared/verify-marker-text.tsx
 msgid "A verificar"
 msgstr "Do zweryfikowania"
 
@@ -5178,12 +5235,21 @@ msgstr "administrator"
 
 #: apps/web/src/features/public/accept-invitation-page.tsx
 #: apps/web/src/features/settings/organization-model.ts
+#: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Administrador"
 msgstr "Administrator"
 
 #: apps/web/src/app/shell/unit-switcher.tsx
 msgid "Administrador da unidade"
 msgstr "Administrator oddziału"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Administrador de unidade"
+msgstr "Administrator oddziału"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Administrador global"
+msgstr "Administrator globalny"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "administradores"
@@ -5193,9 +5259,13 @@ msgstr "administratorzy"
 msgid "Administradores"
 msgstr "Administratorzy"
 
+#: apps/web/src/features/methods/from-template-page.tsx
+msgid "Adotar: {templateName}"
+msgstr "Przejmij: {templateName}"
+
 #: apps/web/src/features/onboarding/steps.ts
-msgid "Adote um método do catálogo e resolva os itens marcados [VERIFICAR] antes de publicar."
-msgstr "Przejmij metodę z katalogu i rozwiąż pozycje oznaczone [VERIFICAR] przed publikacją."
+msgid "Adote um método do catálogo e resolva os itens a verificar antes de publicar."
+msgstr "Przyjmij metodę z katalogu i rozwiąż punkty do sprawdzenia przed publikacją."
 
 #: apps/web/src/features/marks/display.ts
 msgid "Afixado"
@@ -10073,7 +10143,6 @@ msgstr "klucz"
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 #: apps/web/src/features/methods/builder/variable-editor.tsx
-#: apps/web/src/features/methods/components/method-spec-preview.tsx
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/detail-page.tsx
@@ -14269,6 +14338,10 @@ msgstr "Odosobnione odchylenie, bez ryzyka dla już wydanych wyników."
 msgid "Desvio-padrão amostral"
 msgstr "Odchylenie standardowe z próby"
 
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "desvio-padrão de {column}"
+msgstr "odchylenie standardowe: {column}"
+
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "desvios do método"
 msgstr "odstępstwa od metody"
@@ -14815,7 +14888,7 @@ msgstr "Działka legalizacyjna (e)"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Divisão real (d)"
-msgstr "Działka odczytowa (d)"
+msgstr "Działka elementarna (d)"
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Divisor"
@@ -21201,6 +21274,10 @@ msgstr "język świadectwa"
 msgid "Idioma do certificado: <0>{name}</0> ({source})."
 msgstr "Język świadectwa: <0>{name}</0> ({source})."
 
+#: apps/web/src/features/methods/from-template-page.tsx
+msgid "Idioma do método"
+msgstr "Język metody"
+
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/customers/components/customer-create-form.tsx
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
@@ -21221,6 +21298,10 @@ msgstr "język idioma language langue"
 #: apps/web/src/features/settings/registry.ts
 msgid "Idioma padrão"
 msgstr "Język domyślny"
+
+#: apps/web/src/components/record/audit-log-timeline.ts
+msgid "idioma: {languageName}"
+msgstr "język: {languageName}"
 
 #: apps/web/src/features/auth/components/sign-in-language-switch.tsx
 msgid "Idioma: {name}"
@@ -21515,7 +21596,7 @@ msgstr "Niepewność standardowa"
 
 #: apps/web/src/features/methods/reporting-roles.ts
 msgid "Incerteza-padrão combinada (u_c)"
-msgstr "Złożona niepewność standardowa (u_c)"
+msgstr "Niepewność standardowa złożona (u_c)"
 
 #: apps/web/src/features/methods/builder/measurement-model-forms.ts
 msgid "Incerteza-padrão informada"
@@ -22998,8 +23079,8 @@ msgid "Levar ao laboratório"
 msgstr "Dostarczenie do laboratorium"
 
 #: apps/web/src/features/methods/from-template-page.tsx
-msgid "Li os itens [VERIFICAR] e os componentes situacionais deste modelo."
-msgstr "Zapoznano się z pozycjami [VERIFICAR] i ze składnikami zależnymi od sytuacji tego szablonu."
+msgid "Li os itens a verificar e os componentes situacionais deste modelo."
+msgstr "Przeczytałem(-am) punkty do sprawdzenia i składniki sytuacyjne tego szablonu."
 
 #: apps/web/src/features/settings/registry.ts
 msgid "liberação ao cliente"
@@ -23800,6 +23881,10 @@ msgstr "Maksimum"
 msgid "Máximo da faixa"
 msgstr "Maksimum zakresu"
 
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "máximo de {column}"
+msgstr "maksimum: {column}"
+
 #: apps/web/src/features/methods/builder/enum-labels.ts
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/detail-page.tsx
@@ -23809,6 +23894,10 @@ msgstr "Średnia"
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Média das observações"
 msgstr "Średnia z obserwacji"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "média de {column}"
+msgstr "średnia: {column}"
 
 #: apps/web/src/features/spc/overview-page.tsx
 msgid "Média móvel ponderada. Sensível a mudanças graduais no processo."
@@ -23857,6 +23946,7 @@ msgstr "Najlepszy wskaźnik zatwierdzeń"
 #: apps/web/src/features/public/accept-invitation-page.tsx
 #: apps/web/src/features/settings/organization-model.ts
 #: apps/web/src/features/settings/organization/members-section.tsx
+#: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Membro"
 msgstr "Członek"
 
@@ -24142,6 +24232,10 @@ msgstr "Minimum"
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Mínimo da faixa"
 msgstr "Minimum zakresu"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "mínimo de {column}"
+msgstr "minimum: {column}"
 
 #: apps/web/src/features/settings/organization/delete-organization-card.tsx
 msgid "Mínimo de {minReasonLength} caracteres."
@@ -28052,7 +28146,7 @@ msgstr "Numer obywatela"
 
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Número de divisões (n)"
-msgstr "Liczba działek (n)"
+msgstr "Liczba działek legalizacyjnych (n)"
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número de empresa (Canadá)"
@@ -28094,6 +28188,10 @@ msgstr "Numer VAT UE"
 #: apps/web/src/features/methods/builder/enum-labels.ts
 msgid "Número de leituras"
 msgstr "Liczba odczytów"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "número de leituras de {column}"
+msgstr "liczba odczytów: {column}"
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Número de PST provincial"
@@ -30538,6 +30636,10 @@ msgstr "Operacja"
 #: apps/web/src/features/finance/analytics-hub-page.tsx
 msgid "Operação ao caixa"
 msgstr "Od realizacji do wpływu środków"
+
+#: apps/web/src/features/reports/model.ts
+msgid "Operação sem alertas executivos no período"
+msgstr "Brak alertów dla kierownictwa w okresie"
 
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Operacionais"
@@ -33391,6 +33493,10 @@ msgstr "ciśnienie"
 msgid "Pressão"
 msgstr "Ciśnienie"
 
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "Pressão ambiente"
+msgstr "Ciśnienie otoczenia"
+
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Pressão atmosférica (hPa)"
 msgstr "Ciśnienie atmosferyczne (hPa)"
@@ -34880,14 +34986,6 @@ msgstr "Uznanie MRA"
 #: apps/web/src/features/methods/from-template-page.tsx
 msgid "Reconhecimentos (registrados na trilha de auditoria)"
 msgstr "Potwierdzenia (zapisywane w ścieżce audytu)"
-
-#: apps/web/src/components/record/audit-log-timeline.ts
-msgid "reconhecimentos registrados"
-msgstr "zapisane potwierdzenia"
-
-#: apps/web/src/components/record/audit-log-timeline.ts
-msgid "reconhecimentos registrados ({accepted} ref. [VERIFICAR])"
-msgstr "zapisane potwierdzenia ({accepted} ref. [VERIFICAR])"
 
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Recorrência para receita e vendas geradas."
@@ -37048,6 +37146,10 @@ msgstr "Etykieta składu"
 msgid "Rótulo da faixa"
 msgstr "Etykieta zakresu"
 
+#: apps/web/src/features/methods/from-template-page.tsx
+msgid "Rótulos dos campos, fórmulas, orçamento de incerteza e conteúdo do certificado do método ficam neste idioma. Depois de criado, o método é do seu laboratório e pode ser editado."
+msgstr "Etykiety pól, wzory, budżet niepewności i treść świadectwa metody będą w tym języku. Po utworzeniu metoda należy do laboratorium i można ją edytować."
+
 #: apps/web/src/features/marks/display.ts
 msgid "Roubo registrado"
 msgstr "Kradzież zapisana"
@@ -38427,6 +38529,10 @@ msgstr "Bez serii Holded używa domyślnej serii konta."
 msgid "Sem serviço"
 msgstr "Brak usługi"
 
+#: apps/web/src/features/methods/components/method-spec-preview.tsx
+msgid "Sem símbolo"
+msgstr "Brak symbolu"
+
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Sem sinal"
 msgstr "Brak sygnału"
@@ -39052,6 +39158,7 @@ msgid "símbolo"
 msgstr "symbol"
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+#: apps/web/src/features/methods/components/method-spec-preview.tsx
 msgid "Símbolo"
 msgstr "Symbol"
 
@@ -39074,6 +39181,10 @@ msgstr "Symbol na etykietach wzorcowania"
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Símbolos"
 msgstr "Symbole"
+
+#: apps/web/src/features/methods/components/formula-expression.tsx
+msgid "Símbolos da fórmula"
+msgstr "Symbole wzoru"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "simples nacional"
@@ -40105,6 +40216,7 @@ msgstr "technik"
 #: apps/web/src/features/requests/detail-page.tsx
 #: apps/web/src/features/service-orders/list-page.tsx
 #: apps/web/src/features/settings/organization-model.ts
+#: apps/web/src/features/settings/organization/profile-section.tsx
 #: apps/web/src/features/visits/detail-page.tsx
 #: apps/web/src/features/visits/list-page.tsx
 msgid "Técnico"
@@ -40235,6 +40347,10 @@ msgstr "Temperatura"
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Temperatura (°C)"
 msgstr "Temperatura (°C)"
+
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "Temperatura ambiente"
+msgstr "Temperatura otoczenia"
 
 #: apps/web/src/features/standards/metrology-kinds.ts
 msgid "Temperatura e Umidade"
@@ -40742,6 +40858,10 @@ msgstr "Wszystkie aktywne sesje zostaną zakończone, także ta, i konieczne bę
 #: apps/web/src/hooks/use-dashboard-units.ts
 msgid "Todas as unidades"
 msgstr "Wszystkie oddziały"
+
+#: apps/web/src/features/reports/page.tsx
+msgid "Todas as unidades ativas"
+msgstr "Wszystkie aktywne oddziały"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Todo o país"
@@ -41612,6 +41732,10 @@ msgstr "wilgotność"
 msgid "Umidade"
 msgstr "Wilgotność"
 
+#: apps/web/src/features/methods/variable-glossary.ts
+msgid "Umidade ambiente"
+msgstr "Wilgotność otoczenia"
+
 #: apps/web/src/features/jobs/execution/payload.ts
 msgid "Umidade fora da faixa ({min} – {max} %RH)"
 msgstr "Wilgotność poza zakresem ({min} – {max} %RH)"
@@ -41708,6 +41832,10 @@ msgstr "Oddział #{unitId}"
 msgid "Unidade arquivada"
 msgstr "Oddział zarchiwizowany"
 
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Unidade ativa"
+msgstr "Aktywny oddział"
+
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
 #: apps/web/src/features/assets/forms.ts
 msgid "Unidade base"
@@ -41765,6 +41893,10 @@ msgstr "Domyślna jednostka produktów."
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Unidade reativada"
 msgstr "Oddział aktywowany ponownie"
+
+#: apps/web/src/features/settings/organization/units-section.tsx
+msgid "Unidade removida"
+msgstr "Usunięty oddział"
 
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Unidade renomeada para {unitName}"
@@ -42036,6 +42168,7 @@ msgstr "Nie znaleziono użytkownika"
 #: apps/web/src/components/record/record-history.tsx
 #: apps/web/src/features/customers/compliance-page.tsx
 #: apps/web/src/features/jobs/detail-model/activity.ts
+#: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Usuário removido"
 msgstr "Użytkownik usunięty"
 

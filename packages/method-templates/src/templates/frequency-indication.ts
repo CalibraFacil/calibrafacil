@@ -1,20 +1,8 @@
-import type {
-  MethodDraft,
-  MethodPreviewScenario,
-} from "@calibra-facil/method-definition";
-import {
-  MethodCertificateContentSchema,
-  MethodFormulaSchema,
-  MethodInputFieldSchema,
-} from "@calibra-facil/schemas";
+import type { MethodPreviewScenario } from "@calibra-facil/method-definition";
 
-import { buildDraftFromProduct } from "../product-to-draft";
-import type {
-  BuildDraftArgs,
-  MetrologyGovernance,
-  TemplateModule,
-  TemplateProductDefinition,
-} from "../types";
+import { defineTemplate } from "../define-template";
+import { frequencyIndicationTranslations } from "../translations/frequency-indication";
+import type { MetrologyGovernance } from "../types";
 
 const METHOD_NAME = "Calibração de Tacômetro por Erro de Indicação";
 const TACHOMETER_ASSET_TYPE_SLUG = "tacometro";
@@ -282,39 +270,6 @@ const certificateContent = {
   ],
 };
 
-const frequencyProductDefinition: TemplateProductDefinition = {
-  assetTypeSlug: TACHOMETER_ASSET_TYPE_SLUG,
-  name: METHOD_NAME,
-  description: methodDescription,
-  dataFields: MethodInputFieldSchema.array().parse(dataFields),
-  variableBindings: [],
-  formulas: MethodFormulaSchema.array().parse(formulas),
-  measurementModels: [],
-  coverage: { kind: "probability", probability: "0.9545" },
-  validations: [],
-  uncertaintyParams: [],
-  certificateContent: MethodCertificateContentSchema.parse(certificateContent),
-};
-
-function buildDraft(args: BuildDraftArgs = {}): MethodDraft {
-  return buildDraftFromProduct(
-    {
-      name: METHOD_NAME,
-      description: methodDescription,
-      assetTypeId: TACHOMETER_ASSET_TYPE_SLUG,
-      dataFields,
-      formulas,
-      coverage: { kind: "probability", probability: "0.9545" },
-      validations: [],
-      metadata: {
-        validationStatus: "pending_revalidation",
-        source: "method-templates:frequency-indication",
-      },
-    },
-    args,
-  );
-}
-
 const previewScenarios: readonly MethodPreviewScenario[] = [
   {
     key: "ponto_1500rpm",
@@ -380,7 +335,7 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
   },
 ];
 
-const governance = {
+const governance: MetrologyGovernance = {
   summary:
     "Calibração de tacômetro por erro de indicação (rpm) por comparação direta contra uma rotação de referência. RASCUNHO pendente de revisão metrológica: modela repetibilidade, resolução, padrão de referência, deriva/envelhecimento do padrão e resolução de leitura do padrão; contribuições de disciplina (reprodutibilidade, base de tempo, quantização de estroboscópio) são situacionais (ver Componentes omitidos). Não há guia de disciplina dedicado — apenas a EA-4/02 genérica.",
   measurand: "E = leitura média − valor de referência (rpm)",
@@ -489,17 +444,24 @@ const governance = {
     },
   },
   reviewStatus: "draft_pending_revalidation",
-} satisfies MetrologyGovernance;
+};
 
-export const frequencyIndicationTemplate: TemplateModule = {
+export const frequencyIndicationTemplate = defineTemplate({
   key: "frequency-indication",
   templateVersion: 3,
   discipline: "frequency",
-  defaultName: METHOD_NAME,
   defaultAccreditedScope: false,
   citations: ["EA-4/02 M:2022"],
-  buildDraft,
-  productDefinition: frequencyProductDefinition,
-  previewScenarios,
-  governance,
-};
+  assetTypeSlug: TACHOMETER_ASSET_TYPE_SLUG,
+  source: {
+    name: METHOD_NAME,
+    description: methodDescription,
+    dataFields,
+    formulas,
+    coverage: { kind: "probability", probability: "0.9545" },
+    certificateContent,
+    previewScenarios,
+    governance,
+  },
+  translations: frequencyIndicationTranslations,
+});

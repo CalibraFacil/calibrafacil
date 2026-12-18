@@ -1,7 +1,14 @@
 import type { MethodDraft } from "@calibra-facil/method-definition";
+import type { MethodTemplateLanguage } from "@calibra-facil/schemas";
 
-import { buildDraftFromProduct } from "../product-to-draft";
-import type { BuildDraftArgs } from "../types";
+import { buildTemplateSourceDraft } from "../define-template";
+import { localizeTemplateSource, translationFor } from "../localization";
+import { massBalanceTranslations } from "../translations/mass-balance";
+import type {
+  BuildDraftArgs,
+  TemplateLocalization,
+  TemplateSource,
+} from "../types";
 
 const METHOD_NAME = "Calibração Rastreável de Balanças";
 const BALANCE_ASSET_TYPE_SLUG = "balanca-digital";
@@ -778,22 +785,30 @@ for (const formula of formulas) {
   }
 }
 
-const validations: unknown[] = [];
-export function buildDraft(args: BuildDraftArgs = {}): MethodDraft {
-  return buildDraftFromProduct(
-    {
-      name: METHOD_NAME,
-      description: methodDescription,
-      assetTypeId: BALANCE_ASSET_TYPE_SLUG,
-      dataFields,
-      formulas,
-      coverage: { kind: "probability", probability: "0.9545" },
-      validations,
-      metadata: {
-        validationStatus: "pending_revalidation",
-        source: "example-lab-balance-method",
-      },
-    },
-    args,
+const source: TemplateSource = {
+  name: METHOD_NAME,
+  description: methodDescription,
+  dataFields,
+  formulas,
+  coverage: { kind: "probability", probability: "0.9545" },
+};
+
+export const localization: TemplateLocalization = {
+  source,
+  translations: massBalanceTranslations,
+};
+
+export function buildDraft(
+  args: BuildDraftArgs & { language?: MethodTemplateLanguage } = {},
+): MethodDraft {
+  const { language = "pt-BR", ...draftArgs } = args;
+  return buildTemplateSourceDraft(
+    localizeTemplateSource(
+      source,
+      translationFor(massBalanceTranslations, language),
+    ),
+    BALANCE_ASSET_TYPE_SLUG,
+    "example-lab-balance-method",
+    draftArgs,
   );
 }

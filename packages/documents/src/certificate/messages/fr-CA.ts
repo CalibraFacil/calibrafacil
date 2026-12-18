@@ -23,7 +23,7 @@ export const frCA: CertificateMessages = {
   fieldModel: "Modèle",
   fieldSerialNumber: "Numéro de série",
   fieldTag: "Identification",
-  fieldCapacity: "Capacité",
+  fieldCapacity: "Portée maximale",
   fieldDivision: "Échelon",
   fieldInmetroRegistration: "Enregistrement Inmetro",
   fieldConditionOnReceipt: "État à la réception",

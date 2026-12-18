@@ -16,6 +16,7 @@ export type FleetJobRow = {
   assetName: string;
   assetTypeId: number;
   assetTypeName: string;
+  assetTypeSlug: string;
   metrologyRegime: "INDUSTRIAL" | "LEGAL" | "UNKNOWN";
 };
 
@@ -36,6 +37,7 @@ type FleetTrendPoint = FleetRateSlice & { bucket: string };
 type FleetAssetTypeSlice = FleetRateSlice & {
   assetTypeId: number;
   assetTypeName: string;
+  assetTypeSlug: string;
 };
 
 type FleetWorstOffender = {
@@ -44,6 +46,7 @@ type FleetWorstOffender = {
   tag: string;
   name: string;
   assetTypeName: string;
+  assetTypeSlug: string;
   jobs: number;
   known: number;
   nonConforming: number;
@@ -137,6 +140,7 @@ export function buildFleetReliabilitySummary(
         ...emptySlice(),
         assetTypeId: row.assetTypeId,
         assetTypeName: row.assetTypeName,
+        assetTypeSlug: row.assetTypeSlug,
       };
       byType.set(row.assetTypeId, typeSlice);
     }
@@ -150,6 +154,7 @@ export function buildFleetReliabilitySummary(
         tag: row.assetTag,
         name: row.assetName,
         assetTypeName: row.assetTypeName,
+        assetTypeSlug: row.assetTypeSlug,
         jobs: 0,
         known: 0,
         nonConforming: 0,

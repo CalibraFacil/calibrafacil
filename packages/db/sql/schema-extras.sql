@@ -256,22 +256,30 @@ ALTER TABLE service_order
 ALTER TABLE material DROP CONSTRAINT IF EXISTS material_currency_iso;
 ALTER TABLE material
   ADD CONSTRAINT material_currency_iso CHECK (currency ~ '^[A-Z]{3}$');
+ALTER TABLE "user" DROP CONSTRAINT IF EXISTS user_locale_known;
+ALTER TABLE "user"
+  ADD CONSTRAINT user_locale_known
+  CHECK (locale IS NULL OR locale IN ('pt-BR', 'en', 'fr-CA', 'es', 'de', 'fr-FR', 'it', 'nl', 'pl', 'pt-PT'));
+ALTER TABLE portal_user DROP CONSTRAINT IF EXISTS portal_user_locale_known;
+ALTER TABLE portal_user
+  ADD CONSTRAINT portal_user_locale_known
+  CHECK (locale IS NULL OR locale IN ('pt-BR', 'en', 'fr-CA', 'es', 'de', 'fr-FR', 'it', 'nl', 'pl', 'pt-PT'));
 ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_certificate_language_known;
 ALTER TABLE organization
   ADD CONSTRAINT organization_certificate_language_known
-  CHECK (certificate_language IN ('pt-BR', 'en', 'fr-CA', 'es', 'es-MX', 'fr-CA+en', 'de', 'de+en', 'fr-FR', 'fr-FR+en'));
+  CHECK (certificate_language IN ('pt-BR', 'en', 'fr-CA', 'es', 'es-MX', 'fr-CA+en', 'de', 'de+en', 'fr-FR', 'fr-FR+en', 'it', 'it+en', 'nl', 'nl+en', 'pl', 'pl+en', 'pt-PT', 'pt-PT+en'));
 ALTER TABLE customer DROP CONSTRAINT IF EXISTS customer_certificate_language_known;
 ALTER TABLE customer
   ADD CONSTRAINT customer_certificate_language_known
-  CHECK (certificate_language IS NULL OR certificate_language IN ('pt-BR', 'en', 'fr-CA', 'es', 'es-MX', 'fr-CA+en', 'de', 'de+en', 'fr-FR', 'fr-FR+en'));
+  CHECK (certificate_language IS NULL OR certificate_language IN ('pt-BR', 'en', 'fr-CA', 'es', 'es-MX', 'fr-CA+en', 'de', 'de+en', 'fr-FR', 'fr-FR+en', 'it', 'it+en', 'nl', 'nl+en', 'pl', 'pl+en', 'pt-PT', 'pt-PT+en'));
 ALTER TABLE calibration_job DROP CONSTRAINT IF EXISTS calibration_job_certificate_language_known;
 ALTER TABLE calibration_job
   ADD CONSTRAINT calibration_job_certificate_language_known
-  CHECK (certificate_language IS NULL OR certificate_language IN ('pt-BR', 'en', 'fr-CA', 'es', 'es-MX', 'fr-CA+en', 'de', 'de+en', 'fr-FR', 'fr-FR+en'));
+  CHECK (certificate_language IS NULL OR certificate_language IN ('pt-BR', 'en', 'fr-CA', 'es', 'es-MX', 'fr-CA+en', 'de', 'de+en', 'fr-FR', 'fr-FR+en', 'it', 'it+en', 'nl', 'nl+en', 'pl', 'pl+en', 'pt-PT', 'pt-PT+en'));
 ALTER TABLE certificate_input DROP CONSTRAINT IF EXISTS certificate_input_language_known;
 ALTER TABLE certificate_input
   ADD CONSTRAINT certificate_input_language_known
-  CHECK (language IN ('pt-BR', 'en', 'fr-CA', 'es', 'es-MX', 'fr-CA+en', 'de', 'de+en', 'fr-FR', 'fr-FR+en'));
+  CHECK (language IN ('pt-BR', 'en', 'fr-CA', 'es', 'es-MX', 'fr-CA+en', 'de', 'de+en', 'fr-FR', 'fr-FR+en', 'it', 'it+en', 'nl', 'nl+en', 'pl', 'pl+en', 'pt-PT', 'pt-PT+en'));
 ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_country_iso;
 ALTER TABLE organization
   ADD CONSTRAINT organization_country_iso CHECK (country IS NULL OR country ~ '^[A-Z]{2}$');

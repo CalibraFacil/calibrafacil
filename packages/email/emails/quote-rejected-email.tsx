@@ -10,42 +10,65 @@ import {
   DetailBox,
   DetailRow,
 } from "./components/email-layout";
+import { emailText, type EmailLocale } from "../src/i18n";
 
 export interface QuoteRejectedEmailProps {
+  locale: EmailLocale;
   brand?: EmailBrand;
   serviceOrderNumber: string;
   customerName: string;
   rejectionReason?: string | null;
 }
 
+export function quoteRejectedEmailSubject(
+  locale: EmailLocale,
+  serviceOrderNumber: string,
+): string {
+  return emailText(locale).t("Orçamento {serviceOrderNumber} não aprovado", {
+    serviceOrderNumber,
+  });
+}
+
 export function QuoteRejectedEmail({
+  locale,
   brand,
   serviceOrderNumber,
   customerName,
   rejectionReason,
 }: QuoteRejectedEmailProps) {
+  const { t } = emailText(locale);
   const labName = emailBrandName(brand);
-  const previewText = `Orçamento ${serviceOrderNumber} não aprovado — ${labName}`;
 
   return (
-    <ServiceOrderEmailLayout previewText={previewText} brand={brand}>
+    <ServiceOrderEmailLayout
+      locale={locale}
+      previewText={t(
+        "Orçamento {serviceOrderNumber} não aprovado — {labName}",
+        { serviceOrderNumber, labName },
+      )}
+      brand={brand}
+    >
       <EmailCard brand={brand}>
-        <Title>Orçamento não aprovado</Title>
+        <Title>{t("Orçamento não aprovado")}</Title>
         <Paragraph>
-          Olá, {customerName}! Informamos que o orçamento da ordem de serviço{" "}
-          {serviceOrderNumber} não foi aprovado.
+          {t(
+            "Olá, {customerName}! Informamos que o orçamento da ordem de serviço {serviceOrderNumber} não foi aprovado.",
+            { customerName, serviceOrderNumber },
+          )}
         </Paragraph>
 
         <DetailBox>
-          <DetailRow label="Número da OS" value={serviceOrderNumber} />
+          <DetailRow label={t("Número da OS")} value={serviceOrderNumber} />
           {rejectionReason ? (
-            <DetailRow label="Motivo" value={rejectionReason} />
+            <DetailRow label={t("Motivo")} value={rejectionReason} />
           ) : null}
         </DetailBox>
 
         <Paragraph>
-          Entre em contato com {labName} caso tenha dúvidas ou deseje revisar o
-          orçamento.
+          {t(
+            "Entre em contato com {labName} caso tenha dúvidas ou deseje revisar o orçamento.",
+            { labName },
+          )}
         </Paragraph>
       </EmailCard>
     </ServiceOrderEmailLayout>
@@ -53,6 +76,7 @@ export function QuoteRejectedEmail({
 }
 
 QuoteRejectedEmail.PreviewProps = {
+  locale: "pt-BR",
   serviceOrderNumber: "OS-2026-042",
   customerName: "Maria Silva",
   rejectionReason: "Custo de reparo acima do valor de um instrumento novo.",

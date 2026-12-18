@@ -176,11 +176,6 @@ export const portalRecipes = {
       target,
     );
 
-    const timeZone = await getLabTimeZone(exportRow.labOrganizationId);
-    const periodLabel = `${formatCalendarDate(exportRow.params.dateFrom, "date", { timeZone })} a ${formatCalendarDate(exportRow.params.dateTo, "date", { timeZone })}`;
-    const expiresAtLabel = exportRow.expiresAt
-      ? formatInstant(exportRow.expiresAt, "date", { timeZone })
-      : undefined;
     const portalUrl = `${getPortalBaseUrl()}/certificates`;
     const emailBrand = await getLabEmailBrand(exportRow.labOrganizationId);
 
@@ -204,9 +199,10 @@ export const portalRecipes = {
           type: "auditPack",
           data: {
             customerName: targetName,
-            periodLabel,
+            dateFrom: exportRow.params.dateFrom,
+            dateTo: exportRow.params.dateTo,
             certificateCount: exportRow.certificateCount ?? 0,
-            expiresAtLabel,
+            expiresAt: exportRow.expiresAt ?? undefined,
             portalUrl,
           },
         },

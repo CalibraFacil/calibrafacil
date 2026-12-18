@@ -58,6 +58,7 @@ async function getRequestItems(o: OrgDb, requestIds: number[]) {
       assetManufacturer: asset.manufacturer,
       assetModel: asset.model,
       assetTypeName: assetType.name,
+      assetTypeSlug: assetType.slug,
       convertedJobId: calibrationRequestItem.convertedJobId,
       convertedJobCode: calibrationJob.jobId,
       convertedJobStatus: calibrationJob.status,

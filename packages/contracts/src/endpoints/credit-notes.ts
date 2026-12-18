@@ -206,8 +206,6 @@ export type DocumentCreditDto = z.infer<typeof documentCreditSchema>;
 const dataSchema = <TShape extends z.ZodType>(shape: TShape) =>
   z.object({ data: shape });
 
-const DESKTOP_LABEL = "Notas de crédito";
-
 export const creditNoteEndpoints = {
   listCreditNotes: endpoint({
     method: "get",
@@ -216,7 +214,6 @@ export const creditNoteEndpoints = {
     response: dataSchema(z.array(creditNoteListItemSchema)),
     failure: uiText("Erro ao carregar as notas de crédito"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   getCreditNote: endpoint({
@@ -225,7 +222,6 @@ export const creditNoteEndpoints = {
     response: dataSchema(creditNoteDetailSchema),
     failure: uiText("Erro ao carregar a nota de crédito"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   getDocumentCredit: endpoint({
@@ -235,7 +231,6 @@ export const creditNoteEndpoints = {
     response: dataSchema(documentCreditSchema),
     failure: uiText("Erro ao carregar os créditos do documento"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   createCreditNote: endpoint({
@@ -247,7 +242,6 @@ export const creditNoteEndpoints = {
     status: 201,
     failure: uiText("Erro ao criar a nota de crédito"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["document_create"] },
   }),
   issueCreditNote: endpoint({
@@ -257,7 +251,6 @@ export const creditNoteEndpoints = {
     response: dataSchema(creditNoteDetailSchema),
     failure: uiText("Erro ao emitir a nota de crédito"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["document_issue"] },
   }),
   voidCreditNote: endpoint({
@@ -268,7 +261,6 @@ export const creditNoteEndpoints = {
     response: dataSchema(creditNoteDetailSchema),
     failure: uiText("Erro ao anular a nota de crédito"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["document_void"] },
   }),
   getCreditNotePdf: endpoint({
@@ -278,7 +270,6 @@ export const creditNoteEndpoints = {
     response: z.unknown(),
     failure: uiText("Erro ao gerar o PDF da nota de crédito"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   getCreditNoteEInvoiceOptions: endpoint({
@@ -288,7 +279,6 @@ export const creditNoteEndpoints = {
     response: dataSchema(einvoiceOptionsSchema),
     failure: uiText("Erro ao verificar a nota de crédito eletrônica"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   getCreditNoteEInvoice: endpoint({
@@ -298,7 +288,6 @@ export const creditNoteEndpoints = {
     response: z.unknown(),
     failure: uiText("Erro ao gerar a nota de crédito eletrônica"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
 } as const satisfies EndpointGroup;

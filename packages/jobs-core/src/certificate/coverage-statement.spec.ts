@@ -355,7 +355,7 @@ describe("the coverage sentence in the certificate's language", () => {
     );
     expect(sentence).toBe(
       "La incertidumbre de medida declarada es la incertidumbre expandida, " +
-        "obtenida multiplicando la incertidumbre típica combinada por el " +
+        "obtenida multiplicando la incertidumbre estándar combinada por el " +
         "factor de cobertura k, indicado para cada punto en la tabla de " +
         "resultados, que para una distribución t con los grados de libertad " +
         "efectivos ν(eff) indicados en la tabla de resultados corresponde a " +

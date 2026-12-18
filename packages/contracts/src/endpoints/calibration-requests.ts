@@ -61,6 +61,7 @@ const calibrationRequestItemSchema = z.object({
   assetModel: nullableString,
   assetTypeId: nullableNumber,
   assetTypeName: nullableString,
+  assetTypeSlug: nullableString,
   convertedJobId: nullableNumber,
   convertedJobPublicId: nullableString,
   convertedJobCode: nullableString,
@@ -128,8 +129,6 @@ const convertResponseSchema = z.object({
   ),
 });
 
-const DESKTOP_LABEL = "Solicitações de calibração";
-
 export const calibrationRequestEndpoints = {
   list: endpoint({
     method: "get",
@@ -138,7 +137,6 @@ export const calibrationRequestEndpoints = {
     response: calibrationRequestsListResponseSchema,
     failure: uiText("Falha ao carregar solicitações"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { request: ["read"] },
   }),
   create: endpoint({
@@ -149,7 +147,6 @@ export const calibrationRequestEndpoints = {
     status: 201,
     failure: uiText("Erro ao registrar solicitação"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { request: ["create"] },
   }),
   get: endpoint({
@@ -159,7 +156,6 @@ export const calibrationRequestEndpoints = {
     response: calibrationRequestDetailSchema,
     failure: uiText("Falha ao carregar solicitação"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { request: ["read"] },
   }),
   review: endpoint({
@@ -170,7 +166,6 @@ export const calibrationRequestEndpoints = {
     response: successSchema,
     failure: uiText("Erro ao revisar"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { request: ["update"] },
   }),
   approve: endpoint({
@@ -181,7 +176,6 @@ export const calibrationRequestEndpoints = {
     response: successSchema,
     failure: uiText("Erro ao aprovar"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { request: ["update"] },
   }),
   reject: endpoint({
@@ -192,7 +186,6 @@ export const calibrationRequestEndpoints = {
     response: successSchema,
     failure: uiText("Erro ao rejeitar"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { request: ["update"] },
   }),
   convert: endpoint({
@@ -203,7 +196,6 @@ export const calibrationRequestEndpoints = {
     response: convertResponseSchema,
     failure: uiText("Erro ao converter"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: {
       request: ["convert"],
       calibration: ["create"],

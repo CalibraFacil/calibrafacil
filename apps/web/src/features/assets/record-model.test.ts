@@ -58,7 +58,6 @@ function order(overrides: Partial<Order>): Order {
     assetName: 'Balança',
     assetSerialNumber: null,
     status: 'opened',
-    statusLabel: 'Aberta',
     priority: 'normal',
     responsibleTechnicianName: null,
     openedAt: '2026-11-02T10:00:00.000Z',

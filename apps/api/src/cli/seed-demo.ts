@@ -25,6 +25,10 @@ import {
 } from "./seed-demo/labs";
 import { seedLegalMetrologyOrder } from "./seed-demo/marks";
 import { seedMethods } from "./seed-demo/methods";
+import {
+  isMethodTemplateLanguage,
+  type MethodTemplateLanguage,
+} from "@calibra-facil/method-templates";
 import { settleOutboxes } from "./seed-demo/outboxes";
 import { createRng } from "./seed-demo/prng";
 import { seedQuality } from "./seed-demo/quality";
@@ -115,6 +119,16 @@ function printSignIns(): void {
   );
 }
 
+function methodLanguage(): MethodTemplateLanguage {
+  const flag = process.argv.indexOf("--method-language");
+  if (flag === -1) return "pt-BR";
+  const value = process.argv[flag + 1];
+  if (!isMethodTemplateLanguage(value)) {
+    throw new Error(`--method-language takes a UI language, not ${value}`);
+  }
+  return value;
+}
+
 async function main() {
   const startedAt = Date.now();
   assertLocalDatabase();
@@ -164,7 +178,7 @@ async function main() {
     };
 
     console.log("Methods, services and reference standards");
-    const methodIds = await seedMethods(ctx, refs);
+    const methodIds = await seedMethods(ctx, refs, methodLanguage());
     const serviceIds = await seedServices(ctx, refs, methodIds);
     const standardIds = await seedStandards(ctx);
 

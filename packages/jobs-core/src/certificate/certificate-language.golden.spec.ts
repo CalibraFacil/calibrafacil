@@ -1,6 +1,7 @@
 import type {
   CertificateContentRules,
   CertificateJobData,
+  CertificateTextRevision,
   CertificateTypography,
 } from "@calibra-facil/certificate-data";
 import {
@@ -450,12 +451,14 @@ function renderGolden(
   scenario: Scenario,
   language?: CertificateLanguage,
   typography: CertificateTypography = "si",
+  textRevision: CertificateTextRevision = "before-1.7",
 ): string {
   const layout = buildCertificateLayoutData(scenario.job, {
     contentRules: scenario.contentRules,
     firstIssuance: scenario.firstIssuance,
     accredited: scenario.accredited,
     typography,
+    textRevision,
     qrCodeDataUrl: QR,
     verificationUrl: "https://verify.example.com/v/tok-golden",
     ...(language ? { language } : {}),
@@ -590,6 +593,10 @@ describe("Cgcre's prescribed sentences are pt-BR in every language", () => {
     "es-MX",
     "de",
     "fr-FR",
+    "it",
+    "nl",
+    "pl",
+    "pt-PT",
   ] satisfies CertificateLanguage[]) {
     it(`${language}: both sentences in pt-BR as written, each followed by its marked translation`, () => {
       const html = renderGolden(accredited, language);
@@ -601,7 +608,7 @@ describe("Cgcre's prescribed sentences are pt-BR in every language", () => {
         ),
       );
       expect(html).toMatch(
-        /<span lang="[a-zA-Z-]+" style="display:block;font-style:italic;">(Translation|Traduction|Traducción|Übersetzung)/,
+        /<span lang="[a-zA-Z-]+" style="display:block;font-style:italic;">(Translation|Traduction|Traducción|Übersetzung|Traduzione|Vertaling|Tłumaczenie|Tradução)/,
       );
     });
   }
@@ -738,10 +745,12 @@ const SCOPE_SCENARIOS: ScopeScenario[] = [
 function renderScope(
   scenario: ScopeScenario,
   language: CertificateLanguage,
+  textRevision: CertificateTextRevision = "before-1.7",
 ): string {
   const layout = buildCertificateLayoutData(scenario.job, {
     contentRules: "current",
     accreditationRules: "scope",
+    textRevision,
     seal: scenario.seal,
     firstIssuance: true,
     accredited: scenario.accredited,
@@ -1044,4 +1053,317 @@ describe("layout 1.5.0 changes no certificate in a language 1.4.0 already had", 
       }
     });
   }
+});
+
+const LAYOUT_1_6_LANGUAGES = [
+  "it",
+  "it+en",
+  "nl",
+  "nl+en",
+  "pl",
+  "pl+en",
+  "pt-PT",
+  "pt-PT+en",
+] satisfies CertificateLanguage[];
+
+describe.each(LAYOUT_1_6_LANGUAGES)(
+  "layout 1.6.0: golden %s certificates",
+  (language) => {
+    for (const scenario of SCENARIOS) {
+      if (scenario.contentRules === "legacy") continue;
+      it(scenario.name, async () => {
+        await expect(renderGolden(scenario, language)).toMatchFileSnapshot(
+          `./__golden__/${language}@1.6.0/${scenario.name}.html`,
+        );
+      });
+    }
+    for (const scenario of SCOPE_SCENARIOS) {
+      it(scenario.name, async () => {
+        await expect(renderScope(scenario, language)).toMatchFileSnapshot(
+          `./__golden__/${language}@1.6.0/${scenario.name}.html`,
+        );
+      });
+    }
+  },
+);
+
+describe("layout 1.6.0: the Italian certificate", () => {
+  const scenario = SCENARIOS[0];
+  if (!scenario) throw new Error("no scenario");
+  const html = renderGolden(scenario, "it");
+
+  it("is a certificato di taratura with ACCREDIA's wording", () => {
+    expect(html).toContain('<html lang="it" data-pdf-layout="certificate"');
+    expect(html).toContain("Certificato di taratura");
+    expect(html).toContain("incertezza estesa");
+    expect(html).toContain(
+      "fattore di copertura k, indicato per ciascun punto",
+    );
+    expect(html).toContain('<td class="num">2,20</td>');
+    expect(html).toContain("probabilità di copertura di circa il 95 %");
+    expect(html).not.toMatch(/calibrazion|tracciabilit/);
+    expect(html.match(/verificazion/g)).toEqual(["verificazion"]);
+    expect(html).toContain("non sostituisce la verificazione periodica");
+  });
+
+  it("writes numbers and dates as Italy does", () => {
+    expect(html).toContain("1.013,3 hPa");
+    expect(html).toContain("26/06/2026");
+    expect(html).toContain("Canoas/RS, 26 giugno 2026");
+    expect(html).toContain(
+      "Laboratório RBC Massa (accreditamento CAL 0123) e Instituto de Pesos (accreditamento CAL 0456)",
+    );
+    expect(html).toContain(
+      'Pagina <span class="pageNumber"></span> di <span class="totalPages"></span>',
+    );
+  });
+
+  it("prints Cgcre's sentences in pt-BR, each followed by its Italian translation", () => {
+    expect(html).toContain(
+      '<span lang="pt-BR">A Cgcre é signatária do Acordo de Reconhecimento Mútuo da ILAC.</span><span class="prescribed-translation" lang="it">Traduzione: La Cgcre è firmataria',
+    );
+  });
+});
+
+describe("layout 1.6.0: the Dutch certificate", () => {
+  const scenario = SCENARIOS[0];
+  if (!scenario) throw new Error("no scenario");
+  const html = renderGolden(scenario, "nl");
+
+  it("is a kalibratiecertificaat with RvA's wording", () => {
+    expect(html).toContain('<html lang="nl" data-pdf-layout="certificate"');
+    expect(html).toContain("Kalibratiecertificaat");
+    expect(html).toContain("uitgebreide meetonzekerheid");
+    expect(html).toContain("dekkingsfactor k die voor elk meetpunt");
+    expect(html).toContain('<td class="num">2,20</td>');
+    expect(html).toContain("dekkingswaarschijnlijkheid van ongeveer 95 %");
+    expect(html).not.toMatch(/\b(?:ge)?ijk/);
+    expect(html.match(/keuring/g)).toEqual(["keuring"]);
+  });
+
+  it("writes numbers and dates as the Netherlands does", () => {
+    expect(html).toContain("1.013,3 hPa");
+    expect(html).toContain("26-06-2026");
+    expect(html).toContain("Canoas/RS, 26 juni 2026");
+    expect(html).toContain(
+      "Laboratório RBC Massa (accreditatie CAL 0123) en Instituto de Pesos (accreditatie CAL 0456)",
+    );
+  });
+
+  it("prints Cgcre's sentences in pt-BR, each followed by its Dutch translation", () => {
+    expect(html).toContain(
+      '<span class="prescribed-translation" lang="nl">Vertaling: De Cgcre heeft',
+    );
+  });
+});
+
+describe("layout 1.6.0: the Polish certificate", () => {
+  const scenario = SCENARIOS[0];
+  if (!scenario) throw new Error("no scenario");
+  const html = renderGolden(scenario, "pl");
+
+  it("is a świadectwo wzorcowania with the wording of PCA and GUM", () => {
+    expect(html).toContain('<html lang="pl" data-pdf-layout="certificate"');
+    expect(html).toContain("Świadectwo wzorcowania");
+    expect(html).toContain("niepewnością rozszerzoną");
+    expect(html).toContain(
+      "współczynnik rozszerzenia k podany dla każdego punktu",
+    );
+    expect(html).toContain('<td class="num">2,20</td>');
+    expect(html).toContain(
+      "prawdopodobieństwu rozszerzenia wynoszącemu około 95 %",
+    );
+    expect(html).not.toMatch(/sprawdzeni|kalibrac/);
+    expect(html.match(/legalizac/g)).toEqual(["legalizac"]);
+    expect(html).toContain("nie zastępuje legalizacji");
+  });
+
+  it("writes numbers and dates as Poland does", () => {
+    expect(html).toContain("1\u00a0013,3 hPa");
+    expect(html).toContain("26.06.2026");
+    expect(html).toContain("Canoas/RS, 26 czerwca 2026");
+    expect(html).toContain(
+      'Strona <span class="pageNumber"></span> z <span class="totalPages"></span>',
+    );
+  });
+
+  it("prints Cgcre's sentences in pt-BR, each followed by its Polish translation", () => {
+    expect(html).toContain(
+      '<span class="prescribed-translation" lang="pl">Tłumaczenie: Cgcre jest sygnatariuszem',
+    );
+  });
+});
+
+describe("layout 1.6.0: the European Portuguese certificate", () => {
+  const scenario = SCENARIOS[0];
+  if (!scenario) throw new Error("no scenario");
+  const html = renderGolden(scenario, "pt-PT");
+
+  it("writes IPAC's and IPQ's words, not Brazil's", () => {
+    expect(html).toContain('<html lang="pt-PT" data-pdf-layout="certificate"');
+    expect(html).toContain("incerteza expandida");
+    expect(html).toContain("fator de expansão k, indicado para cada ponto");
+    expect(html).toContain('<td class="num">2,20</td>');
+    expect(html).toContain("probabilidade de expansão de aproximadamente 95 %");
+    expect(html).toContain("Humidade relativa");
+    expect(html).not.toContain("abrangência");
+  });
+
+  it("writes numbers and dates as Portugal does", () => {
+    expect(html).toContain("1\u00a0013,3 hPa");
+    expect(html).toContain("26/06/2026");
+    expect(html).toContain("Canoas/RS, 26 de junho de 2026");
+  });
+
+  it("prints Cgcre's sentences in pt-BR as written, then their European Portuguese text", () => {
+    expect(html).toContain(
+      '<span lang="pt-BR">A Cgcre é signatária do Acordo de Reconhecimento Mútuo da ILAC.</span><span class="prescribed-translation" lang="pt-PT">Tradução para português europeu: A Cgcre é signatária do Acordo de Reconhecimento Mútuo da ILAC (ILAC MRA).</span>',
+    );
+  });
+
+  it("differs from the Brazilian certificate", () => {
+    expect(html).not.toBe(renderGolden(scenario, "pt-BR"));
+  });
+});
+
+describe("layout 1.6.0: the bilingual certificates with English", () => {
+  const scenario = SCENARIOS[0];
+  if (!scenario) throw new Error("no scenario");
+
+  for (const [language, primary, legalName, placeAndDate] of [
+    ["it+en", "it", "Ragione sociale", "Canoas/RS, 26 giugno 2026"],
+    ["nl+en", "nl", "Statutaire naam", "Canoas/RS, 26 juni 2026"],
+    ["pl+en", "pl", "Nazwa firmy", "Canoas/RS, 26 czerwca 2026"],
+    [
+      "pt-PT+en",
+      "pt-PT",
+      "Denominação social",
+      "Canoas/RS, 26 de junho de 2026",
+    ],
+  ] as const) {
+    it(`${language}: its language first, English under each fixed text, its numbers in both`, () => {
+      const html = renderGolden(scenario, language);
+      expect(html).toContain(
+        `<html lang="${primary}" data-pdf-layout="certificate" data-bilingual="">`,
+      );
+      expect(html).toContain(
+        `${legalName}<span class="l2" lang="en">Legal name</span>`,
+      );
+      expect(html).toContain(
+        `${placeAndDate}<span class="l2" lang="en">Canoas/RS, June 26, 2026</span>`,
+      );
+      expect(html).toContain('<td class="num">2,20</td>');
+      expect(html).not.toMatch(/<td class="num">\d+\.\d+<\/td>/);
+      expect(html).toContain(
+        '<span class="prescribed-translation" lang="en">Translation: Cgcre is a signatory to the ILAC Mutual Recognition Arrangement.</span>',
+      );
+    });
+  }
+});
+
+describe("layout 1.6.0 changes no certificate in a language 1.5.0 already had", () => {
+  for (const language of [
+    "de",
+    "de+en",
+    "fr-FR",
+    "fr-FR+en",
+  ] satisfies CertificateLanguage[]) {
+    it(`${language}: the 1.5.0 goldens still match`, () => {
+      for (const scenario of SCOPE_SCENARIOS) {
+        const golden = readFileSync(
+          new URL(
+            `./__golden__/${language}@1.5.0/${scenario.name}.html`,
+            import.meta.url,
+          ),
+          "utf8",
+        );
+        expect(renderScope(scenario, language)).toBe(golden);
+      }
+    });
+  }
+});
+
+const LAYOUT_1_7_LANGUAGES = [
+  "es",
+  "es-MX",
+  "pl",
+  "pl+en",
+] satisfies CertificateLanguage[];
+
+const LAYOUT_1_7_TERMS: Partial<
+  Record<CertificateLanguage, ReadonlyArray<readonly [string, string]>>
+> = {
+  es: [["incertidumbre típica combinada", "incertidumbre estándar combinada"]],
+  "es-MX": [
+    ["incertidumbre típica combinada", "incertidumbre estándar combinada"],
+  ],
+  pl: [
+    ["złożonej niepewności standardowej", "niepewności standardowej złożonej"],
+  ],
+  "pl+en": [
+    ["złożonej niepewności standardowej", "niepewności standardowej złożonej"],
+  ],
+};
+
+describe.each(LAYOUT_1_7_LANGUAGES)(
+  "layout 1.7.0: golden %s certificates",
+  (language) => {
+    for (const scenario of SCENARIOS) {
+      if (scenario.contentRules === "legacy") continue;
+      it(scenario.name, async () => {
+        await expect(
+          renderGolden(scenario, language, "si", "current"),
+        ).toMatchFileSnapshot(
+          `./__golden__/${language}@1.7.0/${scenario.name}.html`,
+        );
+      });
+    }
+    for (const scenario of SCOPE_SCENARIOS) {
+      it(scenario.name, async () => {
+        await expect(
+          renderScope(scenario, language, "current"),
+        ).toMatchFileSnapshot(
+          `./__golden__/${language}@1.7.0/${scenario.name}.html`,
+        );
+      });
+    }
+  },
+);
+
+describe("layout 1.7.0 changes only the combined standard uncertainty's words", () => {
+  for (const language of LAYOUT_1_7_LANGUAGES) {
+    it(`${language}: the earlier certificate with the term replaced`, () => {
+      const terms = LAYOUT_1_7_TERMS[language] ?? [];
+      expect(terms.length).toBeGreaterThan(0);
+      for (const scenario of SCENARIOS) {
+        if (scenario.contentRules === "legacy") continue;
+        const earlier = renderGolden(scenario, language);
+        const today = renderGolden(scenario, language, "si", "current");
+        expect(today).not.toBe(earlier);
+        expect(today).toBe(
+          terms.reduce(
+            (html, [before, after]) => html.replaceAll(before, after),
+            earlier,
+          ),
+        );
+      }
+    });
+  }
+
+  it("a language whose words did not change prints the same certificate", () => {
+    for (const language of [
+      "pt-BR",
+      "en",
+      "de",
+      "fr-FR",
+      "it",
+    ] satisfies CertificateLanguage[]) {
+      for (const scenario of SCENARIOS) {
+        if (scenario.contentRules === "legacy") continue;
+        expect(renderGolden(scenario, language, "si", "current")).toBe(
+          renderGolden(scenario, language),
+        );
+      }
+    }
+  });
 });

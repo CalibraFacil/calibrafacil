@@ -4,6 +4,8 @@ import {
   CreateMethodSchema,
   FromTemplateSchema,
   ListMethodsQuerySchema,
+  MethodTemplateLanguageSchema,
+  MethodTemplatesQuerySchema,
   ReturnMethodToDraftSchema,
   UpdateMethodSchema,
 } from "@calibra-facil/schemas";
@@ -20,6 +22,7 @@ const methodSchema = z.object({
   status: z.string(),
   assetTypeId: nullableNumber,
   assetTypeName: nullableString,
+  assetTypeSlug: nullableString,
   dataFields: z.array(z.unknown()),
   variableBindings: z.array(z.unknown()),
   formulas: z.array(z.unknown()),
@@ -146,6 +149,7 @@ export type MethodGovernance = z.infer<typeof methodGovernanceSchema>;
 const methodTemplateEntrySchema = z.object({
   templateKey: z.string(),
   templateVersion: z.number(),
+  language: MethodTemplateLanguageSchema,
   discipline: z.string(),
   defaultName: z.string(),
   defaultAccreditedScope: z.boolean(),
@@ -185,8 +189,6 @@ const WorkflowRequestSchema = z.looseObject({
   reasonForChange: z.string().optional(),
 });
 
-const DESKTOP_LABEL = "Métodos";
-
 export const methodEndpoints = {
   list: endpoint({
     method: "get",
@@ -211,7 +213,6 @@ export const methodEndpoints = {
     response: z.object({ data: z.array(methodAuditEntrySchema) }),
     failure: uiText("Falha ao carregar histórico"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { template: ["read"] },
   }),
   create: endpoint({
@@ -222,7 +223,6 @@ export const methodEndpoints = {
     status: 201,
     failure: uiText("Erro ao criar método"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { template: ["create"] },
   }),
   update: endpoint({
@@ -232,7 +232,6 @@ export const methodEndpoints = {
     response: storedMethodSchema,
     failure: uiText("Erro ao atualizar método"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { template: ["update"] },
   }),
   archive: endpoint({
@@ -241,7 +240,6 @@ export const methodEndpoints = {
     response: storedMethodSchema,
     failure: uiText("Erro ao arquivar método"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { template: ["update"] },
   }),
   createNewVersion: endpoint({
@@ -251,7 +249,6 @@ export const methodEndpoints = {
     status: 201,
     failure: uiText("Erro ao criar nova versão"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { template: ["create"] },
   }),
   technicalReview: endpoint({
@@ -260,7 +257,6 @@ export const methodEndpoints = {
     response: storedMethodSchema,
     failure: uiText("Erro ao revisar tecnicamente"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { template: ["publish"] },
   }),
   qualityApprove: endpoint({
@@ -270,7 +266,6 @@ export const methodEndpoints = {
     response: storedMethodSchema,
     failure: uiText("Erro ao aprovar qualidade"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { template: ["publish"] },
   }),
   returnToDraft: endpoint({
@@ -280,7 +275,6 @@ export const methodEndpoints = {
     response: storedMethodSchema,
     failure: uiText("Erro ao retornar para rascunho"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { template: ["update"] },
   }),
   compileDraft: endpoint({
@@ -290,7 +284,6 @@ export const methodEndpoints = {
     response: builderResponseSchema,
     failure: uiText("Erro ao compilar rascunho do método"),
     policy: "cloud-only",
-    desktopLabel: "Compilação de método",
     permission: { template: ["read"] },
   }),
   previewDraft: endpoint({
@@ -300,7 +293,6 @@ export const methodEndpoints = {
     response: builderResponseSchema,
     failure: uiText("Erro ao executar preview do método"),
     policy: "cloud-only",
-    desktopLabel: "Preview de método",
     permission: { template: ["read"] },
   }),
   publishDraft: endpoint({
@@ -310,7 +302,6 @@ export const methodEndpoints = {
     response: storedMethodSchema,
     failure: uiText("Erro ao publicar método"),
     policy: "cloud-only",
-    desktopLabel: "Publicação de método",
     permission: { template: ["publish"] },
   }),
   requestApproval: endpoint({
@@ -320,16 +311,15 @@ export const methodEndpoints = {
     response: storedMethodSchema,
     failure: uiText("Erro ao solicitar aprovação"),
     policy: "cloud-only",
-    desktopLabel: "Solicitação de aprovação",
     permission: { template: ["update"] },
   }),
   listMethodTemplates: endpoint({
     method: "get",
     path: "/api/methods/templates",
+    query: MethodTemplatesQuerySchema,
     response: z.array(methodTemplateEntrySchema),
     failure: uiText("Falha ao carregar o catálogo de modelos"),
     policy: "cloud-only",
-    desktopLabel: "Catálogo de modelos de método",
     permission: { template: ["read"] },
   }),
   fromTemplate: endpoint({
@@ -340,7 +330,6 @@ export const methodEndpoints = {
     status: 201,
     failure: uiText("Erro ao criar método a partir do modelo"),
     policy: "cloud-only",
-    desktopLabel: "Adoção de método a partir de modelo",
     permission: { template: ["create"] },
   }),
 } as const satisfies EndpointGroup;

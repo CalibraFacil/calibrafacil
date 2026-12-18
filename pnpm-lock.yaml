@@ -1152,9 +1152,18 @@ importers:
 
   packages/email:
     dependencies:
+      '@calibra-facil/i18n':
+        specifier: workspace:*
+        version: link:../i18n
       '@calibra-facil/shared':
         specifier: workspace:*
         version: link:../shared
+      '@lingui/core':
+        specifier: 6.12.0
+        version: 6.12.0(@babel/core@7.29.7)
+      '@lingui/message-utils':
+        specifier: 6.12.0
+        version: 6.12.0
       '@react-email/components':
         specifier: 1.0.12
         version: 1.0.12(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -1168,6 +1177,9 @@ importers:
       '@react-email/ui':
         specifier: 6.5.0
         version: 6.5.0(@babel/core@7.29.7)(@playwright/test@1.65.1)(@types/node@24.13.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@types/node':
+        specifier: ^24.13.0
+        version: 24.13.0
       '@types/react':
         specifier: ^19.2.16
         version: 19.2.16
@@ -1464,13 +1476,16 @@ importers:
       '@calibra-facil/schemas':
         specifier: workspace:^
         version: link:../schemas
-    devDependencies:
-      '@calibra-facil/math-engine':
-        specifier: workspace:^
-        version: link:../math-engine
       '@calibra-facil/shared':
         specifier: workspace:^
         version: link:../shared
+    devDependencies:
+      '@calibra-facil/i18n':
+        specifier: workspace:^
+        version: link:../i18n
+      '@calibra-facil/math-engine':
+        specifier: workspace:^
+        version: link:../math-engine
       '@repo/typescript-config':
         specifier: workspace:^
         version: link:../typescript-config
@@ -1548,6 +1563,9 @@ importers:
         specifier: ^6.12.4
         version: 6.12.4(@react-email/render@2.0.8(react-dom@19.2.7(react@19.2.7))(react@19.2.7))
     devDependencies:
+      '@calibra-facil/i18n':
+        specifier: workspace:*
+        version: link:../i18n
       '@repo/typescript-config':
         specifier: workspace:^
         version: link:../typescript-config

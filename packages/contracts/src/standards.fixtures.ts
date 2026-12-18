@@ -158,7 +158,12 @@ export function buildEnvironmentalLimitRow(
 export function buildEnvironmentalLimit(
   overrides: Partial<EnvironmentalLimit> = {},
 ): EnvironmentalLimit {
-  return { ...buildEnvironmentalLimitRow(), assetTypeName: null, ...overrides };
+  return {
+    ...buildEnvironmentalLimitRow(),
+    assetTypeName: null,
+    assetTypeSlug: null,
+    ...overrides,
+  };
 }
 
 export function buildEnvironmentalLimitsResponse(

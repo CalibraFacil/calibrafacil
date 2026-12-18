@@ -52,6 +52,7 @@ const SAMPLE_ITEMS: QuoteEmailProps["items"] = [
 ];
 
 const SAMPLE_PROPS: QuoteEmailProps = {
+  locale: "pt-BR",
   brand: { name: "Lab Acme Ltda", isWhiteLabel: true },
   serviceOrderNumber: "OS-2026-001",
   customerName: "Empresa Teste SA",
@@ -59,7 +60,7 @@ const SAMPLE_PROPS: QuoteEmailProps = {
   assetManufacturer: "Mettler Toledo",
   assetModel: "XS205",
   assetInventoryCode: "INV-001",
-  intakeDate: "19/06/2026",
+  intakeDate: "2026-06-19T15:00:00Z",
   assetSerialNumber: "SN-MT-12345",
   displaySpecs: [
     { label: "Capacidade", value: "220g" },

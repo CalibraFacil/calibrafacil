@@ -21,6 +21,7 @@ export type LocalMethodsListData = {
     status: "PUBLISHED";
     assetTypeId: number | null;
     assetTypeName: string | null;
+    assetTypeSlug: string | null;
     dataFields: unknown[];
     variableBindings: unknown[];
     formulas: unknown[];
@@ -69,6 +70,7 @@ type LocalMethodRow = {
   asset_type_id: string | null;
   asset_type_remote_id: number | null;
   asset_type_name: string | null;
+  asset_type_slug: string | null;
 };
 
 export function listLocalMethods(
@@ -130,7 +132,8 @@ SELECT
   pm.pulled_at,
   pm.asset_type_id,
   at.remote_id AS asset_type_remote_id,
-  at.name AS asset_type_name
+  at.name AS asset_type_name,
+  at.slug AS asset_type_slug
 FROM published_methods pm
 LEFT JOIN asset_types at ON at.id = pm.asset_type_id
 WHERE ${whereClause}
@@ -195,7 +198,8 @@ SELECT
   pm.pulled_at,
   pm.asset_type_id,
   at.remote_id AS asset_type_remote_id,
-  at.name AS asset_type_name
+  at.name AS asset_type_name,
+  at.slug AS asset_type_slug
 FROM published_methods pm
 LEFT JOIN asset_types at ON at.id = pm.asset_type_id
 WHERE ${directConditions.join(" OR ")}
@@ -225,7 +229,8 @@ SELECT
   pm.pulled_at,
   pm.asset_type_id,
   at.remote_id AS asset_type_remote_id,
-  at.name AS asset_type_name
+  at.name AS asset_type_name,
+  at.slug AS asset_type_slug
 FROM published_methods pm
 LEFT JOIN asset_types at ON at.id = pm.asset_type_id
 `,
@@ -273,6 +278,7 @@ function toLocalMethod(row: LocalMethodRow): LocalMethod {
       ? (row.asset_type_remote_id ?? stableLocalNumericId(row.asset_type_id))
       : null,
     assetTypeName: row.asset_type_name,
+    assetTypeSlug: row.asset_type_slug,
     dataFields: getArray(normalized, "dataFields"),
     variableBindings: getArray(normalized, "variableBindings"),
     formulas: getArray(normalized, "formulas"),

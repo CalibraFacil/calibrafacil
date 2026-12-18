@@ -653,14 +653,20 @@ export function OrganizationUnitsSection({
                   title={getGovernanceActivityLabel(event)}
                   badges={
                     <Badge variant="outline">
-                      {event.unit ? event.unit.name : t`Escopo global`}
+                      {event.unit
+                        ? (event.unit.name ?? t`Unidade removida`)
+                        : t`Escopo global`}
                     </Badge>
                   }
                   subtitle={getGovernanceActivityDescription(event)}
                   actions={
                     <div className="text-end text-muted-foreground text-xs tabular-nums">
                       <p>{formatGovernanceActivityTime(event.createdAt)}</p>
-                      <p>{event.actorUser?.name ?? t`Sistema`}</p>
+                      <p>
+                        {event.actorUser
+                          ? (event.actorUser.name ?? t`Usuário removido`)
+                          : t`Sistema`}
+                      </p>
                     </div>
                   }
                 />

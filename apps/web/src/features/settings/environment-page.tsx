@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { i18n } from '@lingui/core'
 import { useId, useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
@@ -374,7 +375,10 @@ export function EnvironmentSettingsPage() {
                 {overrides.map((override) => (
                   <SettingsRow
                     key={override.id}
-                    title={override.assetTypeName}
+                    title={assetTypeLabel(
+                      override.assetTypeSlug,
+                      override.assetTypeName,
+                    )}
                     badges={<Badge variant="outline">{t`Exceção`}</Badge>}
                     subtitle={
                       <span className="flex flex-wrap gap-x-4 gap-y-0.5 font-mono">
@@ -413,11 +417,15 @@ export function EnvironmentSettingsPage() {
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          aria-label={t`Remover exceção de ${{ assetTypeName: override.assetTypeName ?? '' }}`}
+                          aria-label={t`Remover exceção de ${{ assetTypeName: assetTypeLabel(override.assetTypeSlug, override.assetTypeName) ?? '' }}`}
                           onClick={() => {
                             setDeleteTarget({
                               id: override.id,
-                              name: override.assetTypeName ?? t`este tipo`,
+                              name:
+                                assetTypeLabel(
+                                  override.assetTypeSlug,
+                                  override.assetTypeName,
+                                ) ?? t`este tipo`,
                             })
                             setDeleteOpen(true)
                           }}

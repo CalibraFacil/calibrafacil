@@ -44,6 +44,7 @@ type NewJobAsset = {
   serialNumber?: string | null
   assetTypeId?: number | null
   assetTypeName?: string | null
+  assetTypeSlug?: string | null
 }
 
 export type NewJobAssetsData = {

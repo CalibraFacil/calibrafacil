@@ -215,10 +215,10 @@ describe("toPortalServiceOrderFinancialSummary", () => {
     expect(summary.dueDate).toBeNull();
     expect(summary.paidAt).toBe("2026-06-08T10:00:00.000Z");
     expect(summary.openAmountCents).toBe(0);
-    expect(summary.documents.map((document) => document.label)).toEqual([
-      "Fatura",
-      "Documento fiscal",
-      "Recibo",
+    expect(summary.documents.map((document) => document.kind)).toEqual([
+      "invoice",
+      "fiscal_document",
+      "receipt",
     ]);
     expect(summary.documents.every((document) => document.href === null)).toBe(
       true,

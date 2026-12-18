@@ -15,7 +15,8 @@ vi.mock("@calibra-facil/notifications", () => ({
   getLabEmailBrand: mockGetLabEmailBrand,
 }));
 
-vi.mock("@calibra-facil/email", () => ({
+vi.mock("@calibra-facil/email", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@calibra-facil/email")>()),
   QuoteEmail: mockNovoOrcamentoEmail,
 }));
 
@@ -126,7 +127,7 @@ describe("REQ-SOEMAIL-021: novo orçamento email dispatched with header fields",
     await dispatchNovoOrcamentoEmail(input);
     const call = mockSendSOEmail.mock.calls[0];
     expect(call).toBeDefined();
-    expect(call[0].subject).toContain("OS-2026-042");
+    expect(call[0].subject("pt-BR")).toContain("OS-2026-042");
   });
 
   it("template receives serviceOrderNumber", async () => {
@@ -164,13 +165,13 @@ describe("REQ-SOEMAIL-021: novo orçamento email dispatched with header fields",
     expect(props.assetModel).toBe("BX-520");
   });
 
-  it("template receives the intake date as the lab sees it", async () => {
+  it("template receives the intake instant, which it writes in the recipient's language and the lab's zone", async () => {
     const input = makeInput({
       openedAt: new Date("2026-06-19T01:30:00.000Z"),
     });
     await dispatchNovoOrcamentoEmail(input);
     const props = getTemplateProps(input);
-    expect(props.intakeDate).toBe("18/06/2026");
+    expect(props.intakeDate).toEqual(new Date("2026-06-19T01:30:00.000Z"));
   });
 
   it("template receives assetSerialNumber", async () => {

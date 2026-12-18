@@ -1,7 +1,11 @@
+import {
+  assetTypeFieldLabel,
+  assetTypeOptionLabel,
+} from "@calibra-facil/shared/asset-type-catalog";
 import { i18n } from "@lingui/core";
 import { t } from "@lingui/core/macro";
 import { SERVICE_ORDER_QUOTE_STATUS } from "@calibra-facil/shared/service-orders";
-import { isMidJobQuote } from "@/lib/status-labels";
+import { getServiceOrderStatus, isMidJobQuote } from "@/lib/status-labels";
 import type { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
@@ -135,6 +139,7 @@ export function PublicQuotePage({ token }: { token: string }) {
   const quote = order.quotes[0];
   const evaluation = order.evaluations[0];
   const specs = order.assetSnapshot?.displaySpecs ?? [];
+  const assetTypeSlug = order.assetSnapshot?.assetTypeSlug ?? null;
   const canAnswer = quote?.status === "sent" && decision === null;
   const midJob = isMidJobQuote(order.status);
   const quoteItems = quote?.items ?? [];
@@ -172,7 +177,7 @@ export function PublicQuotePage({ token }: { token: string }) {
               ? decision === "approved"
                 ? t`Orçamento aprovado`
                 : t`Orçamento recusado`
-              : (order.statusLabel ?? order.status)}
+              : getServiceOrderStatus(order.status).label}
           </StatusPill>
         </div>
         <p className="text-sm text-muted-foreground">
@@ -430,8 +435,21 @@ export function PublicQuotePage({ token }: { token: string }) {
               {order.claimedDefect?.trim() || null}
             </DetailsItem>
             {specs.map((spec) => (
-              <DetailsItem key={spec.label} label={spec.label} mono>
-                {spec.value}
+              <DetailsItem
+                key={spec.label}
+                label={
+                  spec.key
+                    ? assetTypeFieldLabel(assetTypeSlug, {
+                        key: spec.key,
+                        label: spec.label,
+                      })
+                    : spec.label
+                }
+                mono
+              >
+                {spec.key
+                  ? assetTypeOptionLabel(assetTypeSlug, spec.key, spec.value)
+                  : spec.value}
               </DetailsItem>
             ))}
           </DetailsList>

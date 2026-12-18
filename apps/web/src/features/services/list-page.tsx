@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { recordRouteId } from '@/lib/route-identifiers'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
@@ -299,7 +300,10 @@ export function ServicesListPage() {
                         facts={[
                           formatPrice(service.price, service.currency),
                           formatTat(service.tat),
-                          service.assetTypeName,
+                          assetTypeLabel(
+                            service.assetTypeSlug,
+                            service.assetTypeName,
+                          ),
                         ]}
                       />
                     ))}

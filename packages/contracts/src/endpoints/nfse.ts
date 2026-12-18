@@ -27,8 +27,6 @@ import { nullableNumber, nullableString, unitContextSchema } from "../common";
 import { nfseIssueBlockerSchema } from "../nfse-blockers";
 import { endpoint, noContent, routeId, type EndpointGroup } from "./define";
 
-const DESKTOP_LABEL = "NFS-e";
-
 const profileBlockerSchema = z.object({
   code: z.enum(NFSE_PROFILE_BLOCKERS),
   message: z.string(),
@@ -253,7 +251,6 @@ export const nfseEndpoints = {
     response: nfseSettingsResponseSchema,
     failure: uiText("Erro ao carregar as configurações da NFS-e"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   saveSettings: endpoint({
@@ -263,7 +260,6 @@ export const nfseEndpoints = {
     response: nfseSettingsResponseSchema,
     failure: uiText("Erro ao salvar as configurações da NFS-e"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   listServiceCodes: endpoint({
@@ -272,7 +268,6 @@ export const nfseEndpoints = {
     response: serviceFiscalCodesResponseSchema,
     failure: uiText("Erro ao carregar os códigos fiscais dos serviços"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   saveServiceCode: endpoint({
@@ -283,7 +278,6 @@ export const nfseEndpoints = {
     response: z.object({ data: serviceFiscalCodeRowSchema }),
     failure: uiText("Erro ao salvar os códigos fiscais do serviço"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   removeServiceCode: endpoint({
@@ -294,7 +288,6 @@ export const nfseEndpoints = {
     status: 204,
     failure: uiText("Erro ao remover os códigos fiscais do serviço"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   listDocuments: endpoint({
@@ -304,7 +297,6 @@ export const nfseEndpoints = {
     response: nfseDocumentsResponseSchema,
     failure: uiText("Erro ao carregar as NFS-e do documento"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   linkDocument: endpoint({
@@ -315,7 +307,6 @@ export const nfseEndpoints = {
     status: 201,
     failure: uiText("Erro ao vincular a NFS-e"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["document_issue"] },
   }),
   removeDocument: endpoint({
@@ -326,7 +317,6 @@ export const nfseEndpoints = {
     status: 204,
     failure: uiText("Erro ao remover a NFS-e"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["document_void"] },
   }),
   importDocument: endpoint({
@@ -336,7 +326,6 @@ export const nfseEndpoints = {
     response: nfseImportResponseSchema,
     failure: uiText("Erro ao conferir a NFS-e no sistema nacional"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["document_issue"] },
   }),
   checkIssue: endpoint({
@@ -346,7 +335,6 @@ export const nfseEndpoints = {
     response: nfseIssueCheckResponseSchema,
     failure: uiText("Erro ao verificar a emissão da NFS-e"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
   prepareIssue: endpoint({
@@ -357,7 +345,6 @@ export const nfseEndpoints = {
     status: 201,
     failure: uiText("Erro ao preparar a NFS-e"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["document_issue"] },
   }),
   confirmIssue: endpoint({
@@ -368,7 +355,6 @@ export const nfseEndpoints = {
     response: nfseDocumentResponseSchema,
     failure: uiText("Erro ao enviar a NFS-e"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["document_issue"] },
   }),
   resendIssue: endpoint({
@@ -378,7 +364,6 @@ export const nfseEndpoints = {
     response: nfseDocumentResponseSchema,
     failure: uiText("Erro ao reenviar a NFS-e"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["document_issue"] },
   }),
   cancelDocument: endpoint({
@@ -389,7 +374,6 @@ export const nfseEndpoints = {
     response: nfseDocumentResponseSchema,
     failure: uiText("Erro ao cancelar a NFS-e"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["document_void"] },
   }),
   closeHeldDocument: endpoint({
@@ -400,7 +384,6 @@ export const nfseEndpoints = {
     response: nfseDocumentResponseSchema,
     failure: uiText("Erro ao encerrar o registro da NFS-e"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["document_void"] },
   }),
   requestDanfse: endpoint({
@@ -410,7 +393,6 @@ export const nfseEndpoints = {
     response: nfseDocumentResponseSchema,
     failure: uiText("Erro ao gerar o DANFSe"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["document_issue"] },
   }),
   getDocumentFile: endpoint({
@@ -420,7 +402,6 @@ export const nfseEndpoints = {
     response: z.object({ url: z.string(), fileName: z.string() }),
     failure: uiText("Erro ao abrir o arquivo da NFS-e"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["read"] },
   }),
 } as const satisfies EndpointGroup;

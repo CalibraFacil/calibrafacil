@@ -36,7 +36,6 @@ import {
   portalVisitsResponseSchema,
 } from "../portal-engagement";
 import { endpoint, type EndpointGroup } from "./define";
-import { PORTAL_DESKTOP_LABEL } from "./portal-shell";
 
 const portalServiceOrderParamsSchema = z.object({
   id: z.string().trim().min(1),
@@ -53,7 +52,6 @@ export const portalNotificationEndpoints = {
     response: portalNotificationFeedResponseSchema,
     failure: uiText("Falha ao carregar as notificações."),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   unreadCount: endpoint({
     method: "get",
@@ -61,7 +59,6 @@ export const portalNotificationEndpoints = {
     response: portalNotificationCountResponseSchema,
     failure: uiText("Falha ao carregar as notificações."),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   markRead: endpoint({
     method: "post",
@@ -70,7 +67,6 @@ export const portalNotificationEndpoints = {
     response: portalNotificationMarkReadResponseSchema,
     failure: uiText("Não foi possível marcar como lida."),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   markAllRead: endpoint({
     method: "post",
@@ -78,7 +74,6 @@ export const portalNotificationEndpoints = {
     response: portalNotificationCountResponseSchema,
     failure: uiText("Não foi possível marcar todas como lidas."),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   preferences: endpoint({
     method: "get",
@@ -86,7 +81,6 @@ export const portalNotificationEndpoints = {
     response: portalNotificationPreferencesResponseSchema,
     failure: uiText("Falha ao carregar preferências."),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   updatePreferences: endpoint({
     method: "put",
@@ -95,7 +89,6 @@ export const portalNotificationEndpoints = {
     response: portalNotificationPreferencesResponseSchema,
     failure: uiText("Falha ao salvar preferências."),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
 } as const satisfies EndpointGroup;
 
@@ -106,7 +99,6 @@ export const portalOotNotificationEndpoints = {
     response: portalOotNotificationsResponseSchema,
     failure: uiText("Falha ao carregar as notificações."),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   acknowledge: endpoint({
     method: "post",
@@ -114,7 +106,6 @@ export const portalOotNotificationEndpoints = {
     response: portalOotAcknowledgeResponseSchema,
     failure: uiText("Não foi possível confirmar o recebimento."),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
 } as const satisfies EndpointGroup;
 
@@ -125,7 +116,6 @@ export const portalVisitEndpoints = {
     response: portalVisitsResponseSchema,
     failure: uiText("Falha ao carregar as visitas"),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   confirm: endpoint({
     method: "post",
@@ -133,7 +123,6 @@ export const portalVisitEndpoints = {
     response: portalVisitConfirmResponseSchema,
     failure: uiText("Não foi possível confirmar a presença."),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   requestReschedule: endpoint({
     method: "post",
@@ -142,7 +131,6 @@ export const portalVisitEndpoints = {
     response: portalVisitRescheduleResponseSchema,
     failure: uiText("Não foi possível solicitar o reagendamento."),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
 } as const satisfies EndpointGroup;
 
@@ -154,7 +142,6 @@ export const portalRequestEndpoints = {
     response: portalRequestsResponseSchema,
     failure: uiText("Falha ao carregar as solicitações."),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   get: endpoint({
     method: "get",
@@ -162,7 +149,6 @@ export const portalRequestEndpoints = {
     response: portalRequestDetailSchema,
     failure: uiText("Falha ao carregar solicitação"),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   createBatch: endpoint({
     method: "post",
@@ -172,7 +158,6 @@ export const portalRequestEndpoints = {
     status: 201,
     failure: uiText("Erro ao criar solicitação"),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
 } as const satisfies EndpointGroup;
 
@@ -184,7 +169,6 @@ export const portalServiceOrderEndpoints = {
     response: portalServiceOrdersResponseSchema,
     failure: uiText("Falha ao carregar ordens de serviço."),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   get: endpoint({
     method: "get",
@@ -193,7 +177,6 @@ export const portalServiceOrderEndpoints = {
     response: portalServiceOrderDetailResponseSchema,
     failure: uiText("Falha ao carregar ordem de serviço."),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   financialSummary: endpoint({
     method: "get",
@@ -202,7 +185,6 @@ export const portalServiceOrderEndpoints = {
     response: portalFinancialSummaryResponseSchema,
     failure: uiText("Falha ao carregar informações financeiras."),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   nfse: endpoint({
     method: "get",
@@ -211,7 +193,6 @@ export const portalServiceOrderEndpoints = {
     response: portalServiceOrderNfseResponseSchema,
     failure: uiText("Falha ao carregar as notas fiscais."),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   approveQuote: endpoint({
     method: "post",
@@ -221,7 +202,6 @@ export const portalServiceOrderEndpoints = {
     response: portalQuoteDecisionResponseSchema,
     failure: uiText("Falha ao aprovar orçamento."),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
   rejectQuote: endpoint({
     method: "post",
@@ -231,6 +211,5 @@ export const portalServiceOrderEndpoints = {
     response: portalQuoteDecisionResponseSchema,
     failure: uiText("Falha ao recusar orçamento."),
     policy: "cloud-only",
-    desktopLabel: PORTAL_DESKTOP_LABEL,
   }),
 } as const satisfies EndpointGroup;

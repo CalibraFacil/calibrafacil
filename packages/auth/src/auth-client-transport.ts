@@ -29,10 +29,28 @@ function isDesktopRuntime() {
   );
 }
 
-export async function desktopAuthFetch(
+function uiLanguage(): string {
+  return typeof document === "undefined" ? "" : document.documentElement.lang;
+}
+
+function withUiLanguage(
   input: RequestInfo | URL,
   init?: RequestInit,
+): RequestInit | undefined {
+  const language = uiLanguage();
+  if (!language) return init;
+  const headers = new Headers(
+    init?.headers ?? (input instanceof Request ? input.headers : undefined),
+  );
+  headers.set("accept-language", language);
+  return { ...init, headers };
+}
+
+export async function desktopAuthFetch(
+  input: RequestInfo | URL,
+  requestInit?: RequestInit,
 ) {
+  const init = withUiLanguage(input, requestInit);
   if (!isDesktopRuntime() || !window.calibraBridge?.authFetch) {
     return fetch(input, init);
   }

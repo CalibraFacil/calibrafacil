@@ -6,6 +6,7 @@ describe("REQ-SOEMAIL-031: QuoteApprovedEmail template renders the required fiel
   async function renderApproved(): Promise<string> {
     return render(
       QuoteApprovedEmail({
+        locale: "pt-BR",
         brand: { name: "Lab Acme", isWhiteLabel: true },
         serviceOrderNumber: "OS-2026-042",
         customerName: "Empresa Teste SA",
@@ -32,6 +33,7 @@ describe("REQ-SOEMAIL-031: QuoteApprovedEmail template renders the required fiel
   it("REQ-SOEMAIL-031: totalApprovedCents=0 renders R$ 0,00 (zero case)", async () => {
     const html = await render(
       QuoteApprovedEmail({
+        locale: "pt-BR",
         brand: { name: "Lab Acme", isWhiteLabel: true },
         serviceOrderNumber: "OS-2026-001",
         customerName: "Cliente",
@@ -46,6 +48,7 @@ describe("approved quote e-mail with optionals", () => {
   it("lists the optionals the customer accepted", async () => {
     const html = await render(
       QuoteApprovedEmail({
+        locale: "pt-BR",
         serviceOrderNumber: "OS-2026-042",
         customerName: "Empresa Teste SA",
         totalApprovedCents: 155000,
@@ -63,6 +66,7 @@ describe("approved quote e-mail with optionals", () => {
   it("says it was approved without optionals when none were taken", async () => {
     const html = await render(
       QuoteApprovedEmail({
+        locale: "pt-BR",
         serviceOrderNumber: "OS-2026-042",
         customerName: "Empresa Teste SA",
         totalApprovedCents: 146000,
@@ -75,6 +79,7 @@ describe("approved quote e-mail with optionals", () => {
   it("says nothing about optionals when the quote had none", async () => {
     const html = await render(
       QuoteApprovedEmail({
+        locale: "pt-BR",
         serviceOrderNumber: "OS-2026-042",
         customerName: "Empresa Teste SA",
         totalApprovedCents: 146000,

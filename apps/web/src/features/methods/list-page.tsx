@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { recordRouteId } from '@/lib/route-identifiers'
 import { t } from '@lingui/core/macro'
 import { useState } from 'react'
@@ -138,6 +139,7 @@ export function MethodsListPage({
       return {
         ...result,
         assetTypeName: null,
+        assetTypeSlug: null,
         methodEngine: result.methodEngine ?? null,
         status: METHOD_STATUS.require(result.status),
       }
@@ -404,7 +406,9 @@ function MethodsMobileList({
             <span className="flex flex-wrap gap-x-3 gap-y-0.5 text-muted-foreground text-xs tabular-nums">
               <span className="font-mono">v{method.version}</span>
               {method.assetTypeName ? (
-                <span>{method.assetTypeName}</span>
+                <span>
+                  {assetTypeLabel(method.assetTypeSlug, method.assetTypeName)}
+                </span>
               ) : null}
               <span>{describeMethodContent(method)}</span>
             </span>

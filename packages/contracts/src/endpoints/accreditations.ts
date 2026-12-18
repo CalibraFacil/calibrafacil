@@ -8,8 +8,6 @@ import {
 import { nullableString } from "../common";
 import { endpoint, type EndpointGroup } from "./define";
 
-const DESKTOP_LABEL = "Acreditações do laboratório";
-
 export const laboratoryAccreditationSchema = z.object({
   id: z.number(),
   bodyCode: nullableString,
@@ -53,7 +51,6 @@ export const accreditationEndpoints = {
     response: laboratoryAccreditationListSchema,
     failure: uiText("Falha ao carregar as acreditações"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   create: endpoint({
     method: "post",
@@ -63,7 +60,6 @@ export const accreditationEndpoints = {
     status: 201,
     failure: uiText("Falha ao adicionar a acreditação"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
   }),
   update: endpoint({
@@ -74,7 +70,6 @@ export const accreditationEndpoints = {
     response: laboratoryAccreditationSchema,
     failure: uiText("Falha ao salvar a acreditação"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
   }),
   remove: endpoint({
@@ -84,7 +79,6 @@ export const accreditationEndpoints = {
     response: z.object({ success: z.literal(true) }),
     failure: uiText("Falha ao remover a acreditação"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
   }),
   reorder: endpoint({
@@ -94,7 +88,6 @@ export const accreditationEndpoints = {
     response: laboratoryAccreditationListSchema,
     failure: uiText("Falha ao reordenar as acreditações"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
   }),
   uploadMark: endpoint({
@@ -104,7 +97,6 @@ export const accreditationEndpoints = {
     response: laboratoryAccreditationSchema,
     failure: uiText("Falha ao enviar a imagem do símbolo"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     desktopFlavor: "cloud-sync",
     permission: { organization: ["update"] },
   }),
@@ -115,7 +107,6 @@ export const accreditationEndpoints = {
     response: laboratoryAccreditationSchema,
     failure: uiText("Falha ao remover a imagem do símbolo"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
   }),
 } as const satisfies EndpointGroup;

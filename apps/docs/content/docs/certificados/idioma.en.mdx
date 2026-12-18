@@ -1,11 +1,13 @@
 ---
 title: "Certificate language"
-description: Which language a certificate is issued in (Portuguese, English, Canadian French, Spanish, Mexican Spanish, German, the French of France, or French or German together with English), where to choose it, when it is decided and what stays the same in all of them.
+description: Which language a certificate is issued in (Portuguese, English, Canadian French, Spanish, Mexican Spanish, German, the French of France, Italian, Dutch, Polish, European Portuguese, or one of them together with English), where to choose it, when it is decided and what stays the same in all of them.
 ---
 
 A calibration certificate can be issued in **Brazilian Portuguese**, **English**, **Canadian French**,
-**Spanish**, **Mexican Spanish**, **German**, the **French of France**, or in two languages on the same
-certificate: **French and English** (Canada or France) or **German and English**. Portuguese stays the default: a laboratory that never chooses keeps issuing the certificate it
+**Spanish**, **Mexican Spanish**, **German**, the **French of France**, **Italian**, **Dutch**, **Polish**,
+**European Portuguese**, or in two languages on the same certificate: **French and English** (Canada or
+France), or **German**, **Italian**, **Dutch**, **Polish** or **European Portuguese** with **English**.
+Brazilian Portuguese stays the default: a laboratory that never chooses keeps issuing the certificate it
 always did.
 
 ## Where to choose
@@ -66,11 +68,21 @@ change is recorded in the calibration's history.
 | Deutsch / English | `1.013,3` | `26.06.2026` |
 | Français (France) | `1 013,3` | `26/06/2026` |
 | Français / English (France) | `1 013,3` | `26/06/2026` |
+| Italiano | `1.013,3` | `26/06/2026` |
+| Italiano / English | `1.013,3` | `26/06/2026` |
+| Nederlands | `1.013,3` | `26-06-2026` |
+| Nederlands / English | `1.013,3` | `26-06-2026` |
+| Polski | `1 013,3` | `26.06.2026` |
+| Polski / English | `1 013,3` | `26.06.2026` |
+| Português (Portugal) | `1 013,3` | `26/06/2026` |
+| Português / English (Portugal) | `1 013,3` | `26/06/2026` |
 
 English and Canadian French print the date in ISO format (year-month-day), which nobody reads with the
 month swapped. Spanish uses the decimal comma, as the Spanish VIM and the metrology institutes of Spain
 and most of South America do. **Mexican Spanish** has the same text as Spanish and writes numbers with
-a decimal point, as Mexico and Central America do; the dates are the same.
+a decimal point, as Mexico and Central America do; the dates are the same. Dutch writes the date with
+hyphens (`26-06-2026`), as the Netherlands does; Polish and European Portuguese separate thousands with
+a space.
 
 ### Sentences Cgcre prescribes in Portuguese
 
@@ -78,8 +90,10 @@ On a certificate with the Cgcre mark, two sentences have the wording NIE-Cgcre-0
 header of the continuation pages ("Laboratório de Calibração acreditado pela Cgcre…") and the ILAC
 Mutual Recognition Arrangement statement. In every other language they print **in Portuguese, exactly
 as on a Portuguese certificate**, with the translation right under them, in italic and marked as a
-translation (**Translation:**, **Traduction :**, **Traducción:**, **Übersetzung:**). The other sentences are only
-translated.
+translation (**Translation:**, **Traduction :**, **Traducción:**, **Übersetzung:**, **Traduzione:**,
+**Vertaling:**, **Tłumaczenie:**). On a European Portuguese certificate, the Brazilian Portuguese
+sentence is followed by its European Portuguese wording (**Tradução para português europeu:**). The
+other sentences are only translated.
 
 A laboratory accredited by another body (A2LA, for example) has no sentence prescribed by Cgcre: the
 running header, the accreditation block and the sentence about results outside the accreditation are
@@ -105,6 +119,14 @@ are what the laboratory typed.
 
 ![Page 1 of the certificate in the French of France: Certificat d’étalonnage, dates 25/06/2026, results with a decimal comma and a thin space for thousands, k = 2,00 and the footer Page 1 sur 2](./certificate-fr-FR.webp)
 
+![Page 1 of the certificate in Italian: Certificato di taratura, sections such as 1. Cliente and 2. Oggetto della taratura, dates 25/06/2026, results with a decimal comma (200,0120), 1.012,4 hPa and k = 2,00](./certificate-it.webp)
+
+![Page 1 of the certificate in Dutch: Kalibratiecertificaat, sections such as 1. Opdrachtgever and 2. Kalibratieobject, dates 25-06-2026, results with a decimal comma (200,0120), 1.012,4 hPa and k = 2,00](./certificate-nl.webp)
+
+![Page 1 of the certificate in Polish: Świadectwo wzorcowania, sections such as 1. Zleceniodawca and 2. Przedmiot wzorcowania, dates 25.06.2026, results with a decimal comma (200,0120), 1 012,4 hPa and k = 2,00](./certificate-pl.webp)
+
+![Page 1 of the certificate in European Portuguese: Certificado de Calibração, Morada, Humidade relativa, dates 25/06/2026, 1 012,4 hPa and k = 2,00, with the Cgcre sentence in Brazilian Portuguese and its European Portuguese wording](./certificate-pt-PT.webp)
+
 ## What stays the same
 
 - **The numbers.** Rounding is the same in every language: expanded uncertainty with at most two
@@ -124,18 +146,27 @@ are what the laboratory typed.
   *expanded uncertainty* and *coverage factor*; in French, *incertitude élargie* and *facteur
   d'élargissement*; in Spanish, *incertidumbre expandida* and *factor de cobertura*; in German, the
   words of the DAkkS and the PTB, *Kalibrierschein*, *erweiterte Messunsicherheit* and
-  *Erweiterungsfaktor* (a calibration is never called *Eichung*, which is legal verification).
+  *Erweiterungsfaktor* (a calibration is never called *Eichung*, which is legal verification); in
+  Italian, ACCREDIA's, *certificato di taratura*, *incertezza estesa*, *fattore di copertura* and
+  *riferibilità* (never *verificazione*); in Dutch, the RvA's, *kalibratiecertificaat*, *uitgebreide
+  meetonzekerheid*, *dekkingsfactor* and *herleidbaarheid* (never *ijking*); in Polish, those of the PCA
+  and the Polish GUM, *świadectwo wzorcowania*, *niepewność rozszerzona*, *współczynnik rozszerzenia*
+  and *spójność pomiarowa* (never *legalizacja* or *sprawdzenie*); in European Portuguese, those of IPAC
+  and the IPQ's VIM, *incerteza expandida*, *fator de expansão* and *probabilidade de expansão*, with
+  Portugal's spelling and words (*receção*, *morada*, *humidade*, *registo*).
 </Aside>
 
-The e-mails that notify the customer stay in Portuguese.
+The e-mails that notify the customer are in the customer's language: the one they use in the portal, and failing that, their certificate language (see [Emails](../primeiros-passos/idioma-e-preferencias.mdx#emails)).
 
-## Bilingual certificates (French or German with English)
+## Bilingual certificates (one language with English)
 
 **Français / English (Canada)** issues one certificate in both languages, for laboratories and
 customers in Canada. French comes first, as Quebec's Charter of the French Language asks, and that order
-is accepted throughout Canada. **Français / English (France)** and **Deutsch / English** (the DAkkS
-model certificate is bilingual) work the same way, with the French of France or German first and that
-language's numbers and dates.
+is accepted throughout Canada. **Français / English (France)**, **Deutsch / English** (the DAkkS
+model certificate is bilingual), **Italiano / English**, **Nederlands / English**, **Polski / English**
+and **Português / English (Portugal)** work the same way, with the country's language first and that
+language's numbers and dates. They are the suggested default for laboratories in Germany, Austria,
+Italy, the Netherlands, Poland and Portugal.
 
 - Every label and sentence prints in French, with the English right under it, smaller and grey.
   Section titles stay on one line, with the English after a slash: **1. Client / Customer**. The
@@ -152,6 +183,14 @@ language's numbers and dates.
 ![Page 1 of the German/English certificate: Kalibrierschein with Calibration Certificate under it, every label in German with the English under it, sections such as 1. Auftraggeber / Customer, dates 25.06.2026, numbers with a decimal comma, and the running header with the Cgcre sentence in Portuguese and its German and English translations](./certificate-de-en.webp)
 
 ![Page 1 of the bilingual certificate of France: Certificat d’étalonnage with Calibration Certificate under it, every label in French with the English under it, dates 25/06/2026](./certificate-fr-FR-en.webp)
+
+![Page 1 of the Italian/English certificate: Certificato di taratura with Calibration Certificate under it, every label in Italian with the English under it, dates 25/06/2026](./certificate-it-en.webp)
+
+![Page 1 of the Dutch/English certificate: Kalibratiecertificaat with Calibration Certificate under it, every label in Dutch with the English under it, dates 25-06-2026](./certificate-nl-en.webp)
+
+![Page 1 of the Polish/English certificate: Świadectwo wzorcowania with Calibration Certificate under it, every label in Polish with the English under it, dates 25.06.2026](./certificate-pl-en.webp)
+
+![Page 1 of the European Portuguese/English certificate: Certificado de Calibração with Calibration Certificate under it, every label in European Portuguese with the English under it, dates 25/06/2026, and the running header with the Cgcre sentence in Brazilian Portuguese, its European Portuguese wording and the English translation](./certificate-pt-PT-en.webp)
 
 ![Page 1 of the bilingual certificate: Certificat d'étalonnage with Calibration Certificate under it, every label in French with the English under it, sections such as 1. Client / Customer, numbers with a decimal comma, and the running header with the Cgcre sentence in Portuguese and its French and English translations](./certificate-fr-CA-en.webp)
 

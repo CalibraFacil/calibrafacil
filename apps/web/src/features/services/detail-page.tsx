@@ -1,3 +1,4 @@
+import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { Link } from '@tanstack/react-router'
 import {
   CircleDollarSignIcon,
@@ -206,7 +207,8 @@ export function ServiceDetailPage({ id }: { id: string }) {
                 {service.isActive ? t`No catálogo` : t`Fora do catálogo`}
               </DetailsItem>
               <DetailsItem label={t`Tipo de instrumento`}>
-                {service.assetTypeName ?? t`Qualquer instrumento`}
+                {assetTypeLabel(service.assetTypeSlug, service.assetTypeName) ??
+                  t`Qualquer instrumento`}
               </DetailsItem>
               <DetailsItem label={t`Preço`} mono>
                 {service.price === null

@@ -86,26 +86,24 @@ describe("desktop policy parity", () => {
     });
 
     await expect(client.finance.getOverview()).rejects.toThrow(
-      "Financeiro requer a API web/nuvem neste momento.",
+      "Esta ação requer a conexão com a nuvem neste momento.",
     );
     await expect(invokeApiMethod(client, "jobs", "approve")).rejects.toThrow(
-      "Aprovação de job requer a API web/nuvem neste momento.",
+      "Esta ação requer a conexão com a nuvem neste momento.",
     );
     await expect(
       invokeApiMethod(client, "serviceOrders", "deliver"),
-    ).rejects.toThrow(
-      "Registro de entrega requer a API web/nuvem neste momento.",
-    );
+    ).rejects.toThrow("Esta ação requer a conexão com a nuvem neste momento.");
     await expect(invokeApiMethod(client, "sso", "start")).rejects.toThrow(
-      "Login SSO requer a API web/nuvem neste momento.",
+      "Esta ação requer a conexão com a nuvem neste momento.",
     );
     await expect(client.profileMedia.uploadAvatar(new Blob())).rejects.toThrow(
-      "Avatar requer sincronização com a nuvem neste momento.",
+      "Esta ação requer sincronização com a nuvem neste momento.",
     );
     await expect(
       invokeApiMethod(client, "signingCertificates", "setPolicy"),
     ).rejects.toThrow(
-      "Política de assinatura requer sincronização com a nuvem neste momento.",
+      "Esta ação requer sincronização com a nuvem neste momento.",
     );
   });
 

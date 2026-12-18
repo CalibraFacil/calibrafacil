@@ -28,8 +28,10 @@ traduzir um idioma novo) e a quem escreve código com texto de interface. A refe
 - **Datas e números** seguem o idioma: `1.234,5` em português, `1,234.5` em inglês,
   `1 234,5` em francês, `1.234,5` em alemão. O espanhol segue o país do navegador (`1.234,5` na Colômbia,
   `1,234.5` no México e por padrão).
-- **O que não é traduzido:** o certificado em PDF e os e-mails, que são gerados no servidor e
-  saem sempre em português, e as mensagens de erro da API, que ainda são em português.
+- **O que não é traduzido pelos catálogos do aplicativo:** o certificado em PDF, que tem os
+  próprios catálogos, e as mensagens de erro da API, que ainda são em português. Os e-mails têm
+  um catálogo Lingui próprio, `packages/email/src/locales`, lido no servidor (veja
+  `docs/architecture/i18n.md`).
 
 ## Os catálogos
 
@@ -161,7 +163,7 @@ que um formulário mostra) é marcado com `uiText("Rascunho")`, que devolve o te
 segundo argumento é o contexto. Texto com marcador não pode ser marcado: monte-o no app com
 `t`. Depois de acrescentar um `uiText`, rode
 `pnpm --filter @calibra-facil/i18n gen:ui-text`, que leva o texto ao catálogo do vocabulário.
-No servidor a tradução é a identidade, por isso o PDF e os e-mails saem em português.
+No servidor a tradução é a identidade; os e-mails traduzem o vocabulário com `vocabulary()`, de `emailText(locale)`, que lê este mesmo catálogo.
 
 ### Extrair e traduzir
 

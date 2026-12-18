@@ -1,4 +1,3 @@
-import { formatLabelDate } from "../options";
 import type { LabelInput, LabelRenderOptions, LabelRenderer } from "../types";
 import {
   endLabel,
@@ -36,7 +35,7 @@ export const zplRenderer: LabelRenderer = {
         y: at(14),
         fontHeight: at(32),
         fontWidth: at(32),
-        text: "CALIBRADO",
+        text: input.text.calibrated.toUpperCase(),
       }),
       textField({
         x: at(12),
@@ -50,14 +49,14 @@ export const zplRenderer: LabelRenderer = {
         y: at(92),
         fontHeight: at(24),
         fontWidth: at(24),
-        text: `TAG: ${input.assetTag}`,
+        text: `${input.text.tag} ${input.assetTag}`,
       }),
       textField({
         x: at(12),
         y: at(128),
         fontHeight: at(22),
         fontWidth: at(22),
-        text: `DATA: ${formatLabelDate(input.calibrationDate)}`,
+        text: `${input.text.date} ${input.calibrationDateText}`,
       }),
       ...(input.accreditationText
         ? [

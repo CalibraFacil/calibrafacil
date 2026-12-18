@@ -45,6 +45,7 @@ const competenceListItemSchema = z.object({
   userName: z.string(),
   assetTypeId: z.number().nullable(),
   assetTypeName: nullableString,
+  assetTypeSlug: nullableString,
   scopeDescription: z.string(),
   status: competenceStatusSchema,
   qualifiedAt: nullableString,
@@ -66,7 +67,9 @@ export const competencesMatrixResponseSchema = z.object({
   technicians: z.array(
     z.object({ userId: z.string(), userName: z.string(), role: z.string() }),
   ),
-  assetTypes: z.array(z.object({ id: z.number(), name: z.string() })),
+  assetTypes: z.array(
+    z.object({ id: z.number(), name: z.string(), slug: z.string() }),
+  ),
   competences: z.array(
     z.object({
       id: z.number(),
@@ -88,6 +91,7 @@ export const competenceDetailSchema = competenceRowSchema
     userName: nullableString,
     userEmail: nullableString,
     assetTypeName: nullableString,
+    assetTypeSlug: nullableString,
     requestedByName: nullableString,
     evaluatedByName: nullableString,
     approvedByName: nullableString,
@@ -108,8 +112,6 @@ export type CompetenceAuditLogEntry = z.infer<
   typeof competenceAuditEntrySchema
 >;
 
-const DESKTOP_LABEL = "Competências";
-
 export const competenceEndpoints = {
   list: endpoint({
     method: "get",
@@ -118,7 +120,6 @@ export const competenceEndpoints = {
     response: competencesListResponseSchema,
     failure: uiText("Falha ao carregar competências"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { competence: ["read"] },
   }),
   matrix: endpoint({
@@ -127,7 +128,6 @@ export const competenceEndpoints = {
     response: competencesMatrixResponseSchema,
     failure: uiText("Falha ao carregar matriz"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { competence: ["read"] },
   }),
   get: endpoint({
@@ -137,7 +137,6 @@ export const competenceEndpoints = {
     response: competenceDetailSchema,
     failure: uiText("Falha ao carregar competência"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { competence: ["read"] },
   }),
   auditLog: endpoint({
@@ -147,7 +146,6 @@ export const competenceEndpoints = {
     response: z.array(competenceAuditEntrySchema),
     failure: uiText("Falha ao carregar histórico"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { competence: ["read"] },
   }),
   create: endpoint({
@@ -158,7 +156,6 @@ export const competenceEndpoints = {
     status: 201,
     failure: uiText("Erro ao criar solicitação"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { competence: ["create"] },
   }),
   startTraining: endpoint({
@@ -168,7 +165,6 @@ export const competenceEndpoints = {
     response: competenceRowSchema,
     failure: uiText("Erro na operação"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { competence: ["update"] },
   }),
   completeTraining: endpoint({
@@ -178,7 +174,6 @@ export const competenceEndpoints = {
     response: competenceRowSchema,
     failure: uiText("Erro na operação"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { competence: ["update"] },
   }),
   suspend: endpoint({
@@ -188,7 +183,6 @@ export const competenceEndpoints = {
     response: competenceRowSchema,
     failure: uiText("Erro na operação"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { competence: ["update"] },
   }),
   evaluate: endpoint({
@@ -199,7 +193,6 @@ export const competenceEndpoints = {
     response: competenceRowSchema,
     failure: uiText("Erro na avaliação"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { competence: ["evaluate"] },
   }),
   renew: endpoint({
@@ -210,7 +203,6 @@ export const competenceEndpoints = {
     response: competenceRowSchema,
     failure: uiText("Erro na renovação"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { competence: ["update"] },
   }),
   cancel: endpoint({
@@ -221,7 +213,6 @@ export const competenceEndpoints = {
     response: competenceRowSchema,
     failure: uiText("Erro ao cancelar competência"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { competence: ["update"] },
   }),
   delete: endpoint({
@@ -231,7 +222,6 @@ export const competenceEndpoints = {
     response: z.object({ message: z.string() }),
     failure: uiText("Erro ao excluir competência"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { competence: ["delete"] },
   }),
   assignTraining: endpoint({
@@ -242,7 +232,6 @@ export const competenceEndpoints = {
     response: competenceRowSchema,
     failure: uiText("Erro ao atribuir treinamento"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { competence: ["update"] },
   }),
 } as const satisfies EndpointGroup;

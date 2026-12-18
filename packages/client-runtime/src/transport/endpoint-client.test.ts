@@ -35,7 +35,6 @@ const group = {
     response: z.object({ id: z.number() }),
     failure: "Falha ao atualizar",
     policy: "cloud-only",
-    desktopLabel: "Coisas",
   }),
   remove: endpoint({
     method: "delete",
@@ -44,7 +43,6 @@ const group = {
     status: 204,
     failure: "Falha ao remover",
     policy: "cloud-only",
-    desktopLabel: "Coisas",
   }),
 } as const satisfies EndpointGroup;
 

@@ -109,8 +109,6 @@ export type SigningCertificate =
 
 const messageResponseSchema = z.object({ message: z.string() });
 
-const DESKTOP_LABEL = "Certificado de assinatura";
-
 export const signingCertificateEndpoints = {
   list: endpoint({
     method: "get",
@@ -118,7 +116,6 @@ export const signingCertificateEndpoints = {
     response: signingCertificatesListResponseSchema,
     failure: uiText("Falha ao carregar os certificados"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     desktopFlavor: "cloud-sync",
   }),
   upload: endpoint({
@@ -144,7 +141,6 @@ export const signingCertificateEndpoints = {
     }),
     failure: uiText("Falha ao enviar o certificado"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     desktopFlavor: "cloud-sync",
   }),
   setDefault: endpoint({
@@ -154,7 +150,6 @@ export const signingCertificateEndpoints = {
     response: messageResponseSchema,
     failure: uiText("Falha ao definir o certificado padrão"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     desktopFlavor: "cloud-sync",
   }),
   revoke: endpoint({
@@ -165,7 +160,6 @@ export const signingCertificateEndpoints = {
     response: messageResponseSchema,
     failure: uiText("Falha ao revogar o certificado"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     desktopFlavor: "cloud-sync",
   }),
   setPolicy: endpoint({
@@ -175,7 +169,6 @@ export const signingCertificateEndpoints = {
     response: z.object({ requireSignature: z.boolean() }),
     failure: uiText("Falha ao atualizar a política de assinatura"),
     policy: "cloud-only",
-    desktopLabel: "Política de assinatura",
     desktopFlavor: "cloud-sync",
   }),
   getProfile: endpoint({
@@ -184,7 +177,6 @@ export const signingCertificateEndpoints = {
     response: z.object({ profile: signingProfileStateSchema }),
     failure: uiText("Falha ao carregar o perfil de assinatura"),
     policy: "cloud-only",
-    desktopLabel: "Perfil de assinatura",
     desktopFlavor: "cloud-sync",
   }),
   setProfile: endpoint({
@@ -194,7 +186,6 @@ export const signingCertificateEndpoints = {
     response: z.object({ profile: signingProfileStateSchema }),
     failure: uiText("Falha ao atualizar o perfil de assinatura"),
     policy: "cloud-only",
-    desktopLabel: "Perfil de assinatura",
     desktopFlavor: "cloud-sync",
   }),
   setUnsignedIssuance: endpoint({
@@ -204,7 +195,6 @@ export const signingCertificateEndpoints = {
     response: z.object({ unsignedIssuance: unsignedIssuanceSchema }),
     failure: uiText("Falha ao atualizar a emissão sem assinatura"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     desktopFlavor: "cloud-sync",
   }),
 } as const satisfies EndpointGroup;

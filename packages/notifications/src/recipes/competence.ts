@@ -37,7 +37,6 @@ export const competenceRecipes = {
 
     const techName = await findUserName(comp.userId);
     const daysRemaining = getDaysRemaining(comp.expiresAt, timeZone);
-    const dueDate = formatCalendarDate(comp.expiresAt, "date", { timeZone });
     const dueDay = calendarDateKey(comp.expiresAt, timeZone);
 
     const recipients = await adminsAndOwners(organizationId);
@@ -63,9 +62,9 @@ export const competenceRecipes = {
         emailContext: {
           type: "competence",
           data: {
-            subjectName: techName ?? "Um técnico",
+            subjectName: techName ?? undefined,
             scopeDescription: comp.scopeDescription,
-            dueDate,
+            dueDate: dueDay,
             daysRemaining,
           },
         },
@@ -96,7 +95,7 @@ export const competenceRecipes = {
 
     const techName = await findUserName(comp.userId);
     const dueDate = comp.expiresAt
-      ? formatCalendarDate(comp.expiresAt, "date", { timeZone })
+      ? calendarDateKey(comp.expiresAt, timeZone)
       : undefined;
 
     const recipients = await adminsAndOwners(organizationId);
@@ -120,7 +119,7 @@ export const competenceRecipes = {
         emailContext: {
           type: "competence",
           data: {
-            subjectName: techName ?? "Um técnico",
+            subjectName: techName ?? undefined,
             scopeDescription: comp.scopeDescription,
             dueDate,
           },
@@ -179,9 +178,9 @@ export const competenceRecipes = {
         emailContext: {
           type: "competence",
           data: {
-            subjectName: techName ?? "um técnico",
+            subjectName: techName ?? undefined,
             scopeDescription: comp.scopeDescription,
-            actorName: requesterName ?? "Um usuário",
+            actorName: requesterName ?? undefined,
           },
         },
       };
@@ -234,9 +233,9 @@ export const competenceRecipes = {
       emailContext: {
         type: "competence",
         data: {
-          subjectName: techName ?? "Você",
+          subjectName: techName ?? undefined,
           scopeDescription: comp.scopeDescription,
-          actorName: approverName ?? "Um gestor",
+          actorName: approverName ?? undefined,
         },
       },
     };

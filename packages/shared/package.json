@@ -46,6 +46,7 @@
     "./clearance": "./src/clearance.ts",
     "./mass-units": "./src/mass-units.ts",
     "./public-urls": "./src/public-urls.ts",
+    "./asset-type-catalog": "./src/asset-type-catalog.ts",
     "./audit-pack": "./src/audit-pack.ts",
     "./status-vocabulary": "./src/status-vocabulary.ts",
     "./signing-outcome": "./src/signing-outcome.ts",
@@ -63,6 +64,7 @@
     "./storage-endpoint": "./src/storage-endpoint.ts",
     "./telemetry": "./src/telemetry/index.ts",
     "./units": "./src/units/index.ts",
+    "./format-specifications": "./src/format-specifications.ts",
     "./format": "./src/format.ts",
     "./scope-compliance": "./src/scope-compliance.ts",
     "./money": "./src/money.ts",
@@ -87,7 +89,8 @@
     "./country/marks": "./src/country/marks.ts",
     "./mark-labels": "./src/mark-labels.ts",
     "./country/mark-ids": "./src/country/mark-ids.ts",
-    "./country/legal-metrology-ids": "./src/country/legal-metrology-ids.ts"
+    "./country/legal-metrology-ids": "./src/country/legal-metrology-ids.ts",
+    "./verify-marker": "./src/verify-marker.ts"
   },
   "scripts": {
     "test": "vitest run --passWithNoTests",

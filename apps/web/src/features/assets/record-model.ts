@@ -10,6 +10,7 @@ import {
   ASSET_STATUS,
 } from '@calibra-facil/schemas/machines'
 import { formatCalendarDate, formatLocale } from '@calibra-facil/shared/format'
+import { SERVICE_ORDER_STATUS } from '@calibra-facil/shared/service-orders'
 import type { TimelineEvent } from '@calibra-facil/ui/record-timeline'
 
 import type { PeekCan } from '@/components/list/peek-access'
@@ -271,7 +272,9 @@ function calibrationEvents(job: JobListItem): TimelineEvent[] {
 
 function serviceOrderEvent(order: ServiceOrderRow): TimelineEvent {
   const serviceOrderNumber = order.serviceOrderNumber
-  const statusLabel = order.statusLabel.toLocaleLowerCase(formatLocale())
+  const statusLabel = SERVICE_ORDER_STATUS.label(
+    order.status,
+  ).toLocaleLowerCase(formatLocale())
   return {
     id: `so-${order.id}`,
     type: 'created',

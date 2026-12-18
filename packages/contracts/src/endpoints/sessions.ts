@@ -15,6 +15,5 @@ export const sessionEndpoints = {
     response: z.object({ status: z.literal(true) }),
     failure: uiText("Falha ao encerrar sessao"),
     policy: "cloud-only",
-    desktopLabel: "Gerenciamento de sessoes",
   }),
 } as const satisfies EndpointGroup;

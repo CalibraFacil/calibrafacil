@@ -120,6 +120,7 @@ export function buildPortalCalendar(): PortalCalendarResponse {
         name: "Balança A",
         tag: "EQ-A1",
         assetTypeName: "Balança",
+        assetTypeSlug: "balanca",
         nextCalibrationDate: "2026-10-15T00:00:00.000Z",
         inLab: false,
         customerId: 4,
@@ -469,6 +470,7 @@ export function buildPortalRequestDetail(
         assetManufacturer: null,
         assetModel: null,
         assetTypeName: "Balança",
+        assetTypeSlug: "balanca",
         convertedJobId: null,
         convertedJobCode: null,
         convertedJobStatus: null,
@@ -502,7 +504,6 @@ export function buildPortalServiceOrdersResponse(): PortalServiceOrdersResponse 
         publicId: "so_abc",
         serviceOrderNumber: "OS-2026-0001",
         status: "awaiting_quote_approval",
-        statusLabel: "Aguardando aprovação",
         openedAt: NOW,
         readyAt: null,
         assetName: "Balança A",
@@ -556,9 +557,7 @@ export function buildPortalFinancialSummary(
     overdueAmountCents: 0,
     lastUpdatedAt: NOW,
     freshness: "fresh",
-    documents: [
-      { kind: "invoice", label: "Fatura", availableAt: NOW, href: null },
-    ],
+    documents: [{ kind: "invoice", availableAt: NOW, href: null }],
     ...overrides,
   };
 }
@@ -587,7 +586,6 @@ export function buildPortalFleetAnalytics(
     trend: [{ bucket: "2026-T1", ...rates }],
     byAssetType: [],
     worstOffenders: [],
-    attribution: "Pareceres do laboratório.",
     ...overrides,
   };
 }
@@ -598,7 +596,6 @@ export function buildPortalDriftSeries(): PortalDriftSeriesResponse {
     cycles: [{ approvedAt: NOW, conformity: "CONFORMING", minMargin: 0.4 }],
     points: [],
     coverage: { totalCycles: 1, cyclesWithMargins: 1 },
-    attribution: "Margens conforme o certificado.",
   };
 }
 

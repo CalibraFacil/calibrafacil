@@ -8,7 +8,8 @@ const input: LabelInput = {
   certNumber: "CAL-2026-0001",
   labName: "Lab XYZ",
   assetTag: "AB-1024",
-  calibrationDate: new Date("2026-05-31T12:00:00Z"),
+  calibrationDateText: "31/05/2026",
+  text: { calibrated: "Calibrado", tag: "TAG:", date: "DATA:" },
   verifyUrl: "https://verify.calibrafacil.com/v/abc123",
 };
 

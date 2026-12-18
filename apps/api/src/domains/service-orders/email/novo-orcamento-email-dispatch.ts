@@ -3,8 +3,7 @@ import {
   getLabEmailBrand,
 } from "@calibra-facil/notifications";
 import type { ServiceOrderCustomerEmailResult } from "@calibra-facil/notifications";
-import { formatInstant } from "@calibra-facil/shared/format";
-import { QuoteEmail } from "@calibra-facil/email";
+import { QuoteEmail, quoteEmailSubject } from "@calibra-facil/email";
 import type { QuoteEmailItem } from "@calibra-facil/email";
 import { reportServerError } from "../../../lib/observability";
 
@@ -48,10 +47,6 @@ export async function dispatchNovoOrcamentoEmail(
   try {
     const brand = await getLabEmailBrand(input.organizationId);
 
-    const intakeDate = formatInstant(input.openedAt, "date", {
-      timeZone: brand?.timeZone,
-    });
-
     const portalBase = input.portalAppUrl.replace(/\/$/, "");
     const approvalUrl = `${portalBase}/service-order-access/${input.publicAccessToken}`;
     const codeEntryUrl = `${portalBase}/access-code`;
@@ -71,9 +66,10 @@ export async function dispatchNovoOrcamentoEmail(
         email: input.customerEmail,
       },
       brand,
-      subject: `Orçamento ${input.serviceOrderNumber} aguardando sua aprovação`,
+      subject: (locale) => quoteEmailSubject(locale, input.serviceOrderNumber),
       renderEmail: (ctx) =>
         QuoteEmail({
+          locale: ctx.locale,
           brand: ctx.brand,
           serviceOrderNumber: input.serviceOrderNumber,
           customerName: input.customerName,
@@ -81,7 +77,7 @@ export async function dispatchNovoOrcamentoEmail(
           assetManufacturer: input.assetManufacturer,
           assetModel: input.assetModel,
           assetInventoryCode: input.assetInventoryCode,
-          intakeDate,
+          intakeDate: input.openedAt,
           assetSerialNumber: input.assetSerialNumber,
           displaySpecs: input.displaySpecs,
           claimedDefect: input.claimedDefect,

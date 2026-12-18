@@ -32,6 +32,7 @@ export const portalFleetAnalyticsResponseSchema = z.object({
     z.object({
       assetTypeId: nullableNumber,
       assetTypeName: z.string(),
+      assetTypeSlug: z.string(),
       ...rateFieldsShape,
     }),
   ),
@@ -42,6 +43,7 @@ export const portalFleetAnalyticsResponseSchema = z.object({
       tag: z.string(),
       name: z.string(),
       assetTypeName: z.string(),
+      assetTypeSlug: z.string(),
       jobs: z.number(),
       known: z.number(),
       nonConforming: z.number(),
@@ -49,7 +51,6 @@ export const portalFleetAnalyticsResponseSchema = z.object({
       lastNonConformingAt: nullableString,
     }),
   ),
-  attribution: z.string(),
 });
 export type PortalFleetAnalyticsResponse = z.infer<
   typeof portalFleetAnalyticsResponseSchema
@@ -84,7 +85,6 @@ export const portalDriftSeriesResponseSchema = z.object({
     totalCycles: z.number(),
     cyclesWithMargins: z.number(),
   }),
-  attribution: z.string(),
 });
 export type PortalDriftSeriesResponse = z.infer<
   typeof portalDriftSeriesResponseSchema

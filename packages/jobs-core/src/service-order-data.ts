@@ -1,6 +1,8 @@
 import { Client, type QueryResultRow } from "pg";
 import { resolveLabTimeZone } from "@calibra-facil/shared/calendar-date";
 import {
+  documentAssetSpecs,
+  documentAssetTypeName,
   renderServiceOrderIntakeDocumentHtml,
   serviceOrderDocumentMessages,
   type ServiceOrderDocumentData,
@@ -193,6 +195,7 @@ async function readServiceOrderDocumentRow(
       snap.display_specs,
       snap.specifications,
       atype.definition as asset_type_definition,
+      atype.slug as asset_type_slug,
       a.metrology_regime,
       settings.default_intake_terms
     FROM service_order so
@@ -351,13 +354,17 @@ async function buildServiceOrderDocumentData(
     },
     asset: {
       name: row.asset_name ?? fallback.instrument,
-      type: row.asset_type,
+      type: documentAssetTypeName(
+        language,
+        row.asset_type_slug,
+        row.asset_type,
+      ),
       manufacturer: row.manufacturer,
       model: row.model,
       serialNumber: row.serial_number,
       patrimonyNumber: row.patrimony_number,
       observedIdentification: row.observed_identification,
-      specs: assetSpecs,
+      specs: documentAssetSpecs(language, row.asset_type_slug, assetSpecs),
       metrologyRegime: row.metrology_regime ?? "INDUSTRIAL",
     },
     intake: {

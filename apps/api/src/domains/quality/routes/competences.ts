@@ -93,6 +93,7 @@ mount(
             userName: user.name,
             assetTypeId: personnelCompetence.assetTypeId,
             assetTypeName: assetType.name,
+            assetTypeSlug: assetType.slug,
             scopeDescription: personnelCompetence.scopeDescription,
             status: personnelCompetence.status,
             qualifiedAt: personnelCompetence.qualifiedAt,
@@ -148,7 +149,7 @@ mount(competencesRouter, PREFIX, competenceEndpoints.matrix, async (c) => {
       );
 
     const assetTypes = await tx
-      .select({ id: assetType.id, name: assetType.name })
+      .select({ id: assetType.id, name: assetType.name, slug: assetType.slug })
       .from(assetType)
       .orderBy(assetType.name);
 
@@ -259,15 +260,13 @@ mount(
             .limit(1)
         : [];
 
-      let assetTypeName: string | null = null;
-      if (comp.assetTypeId) {
-        const [at] = await tx
-          .select({ name: assetType.name })
-          .from(assetType)
-          .where(eq(assetType.id, comp.assetTypeId))
-          .limit(1);
-        assetTypeName = at?.name ?? null;
-      }
+      const [competenceAssetType] = comp.assetTypeId
+        ? await tx
+            .select({ name: assetType.name, slug: assetType.slug })
+            .from(assetType)
+            .where(eq(assetType.id, comp.assetTypeId))
+            .limit(1)
+        : [];
 
       const trainings = await tx
         .select()
@@ -301,7 +300,8 @@ mount(
         ...comp,
         userName: userData?.name ?? null,
         userEmail: userData?.email ?? null,
-        assetTypeName,
+        assetTypeName: competenceAssetType?.name ?? null,
+        assetTypeSlug: competenceAssetType?.slug ?? null,
         requestedByName: userNames[comp.requestedBy] ?? null,
         evaluatedByName: comp.evaluatedBy
           ? (userNames[comp.evaluatedBy] ?? null)

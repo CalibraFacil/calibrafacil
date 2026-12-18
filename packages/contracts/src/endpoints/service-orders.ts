@@ -44,7 +44,6 @@ const serviceOrderListItemSchema = z.object({
   assetName: z.string(),
   assetSerialNumber: nullableString,
   status: serviceOrderStatusSchema,
-  statusLabel: z.string(),
   priority: serviceOrderPrioritySchema,
   responsibleTechnicianName: nullableString,
   openedAt: z.string(),
@@ -113,6 +112,7 @@ const serviceOrderQuoteSchema = z.object({
 const serviceOrderAssetSnapshotSchema = z.object({
   assetName: z.string(),
   assetType: nullableString.optional(),
+  assetTypeSlug: nullableString.optional(),
   manufacturer: nullableString.optional(),
   model: nullableString.optional(),
   serialNumber: nullableString.optional(),
@@ -121,7 +121,13 @@ const serviceOrderAssetSnapshotSchema = z.object({
   resolution: nullableString.optional(),
   observedIdentification: nullableString.optional(),
   displaySpecs: z
-    .array(z.object({ label: z.string(), value: z.string() }))
+    .array(
+      z.object({
+        key: z.string().optional(),
+        label: z.string(),
+        value: z.string(),
+      }),
+    )
     .nullable()
     .optional(),
 });
@@ -180,7 +186,6 @@ const serviceOrderDetailSchema = z.object({
   organizationSubdivision: nullableString.optional(),
   organizationPostalCode: nullableString.optional(),
   status: serviceOrderStatusSchema,
-  statusLabel: z.string(),
   priority: serviceOrderPrioritySchema,
   customerId: z.number(),
   customerPublicId: z.string(),
@@ -338,7 +343,6 @@ export const serviceOrderEndpoints = {
     response: serviceOrderCommunicationsResponseSchema,
     failure: uiText("Erro ao carregar comunicações da OS"),
     policy: "cloud-only",
-    desktopLabel: "Comunicações da OS",
     permission: { service_order: ["read"] },
   }),
   create: endpoint({
@@ -359,7 +363,6 @@ export const serviceOrderEndpoints = {
     response: serviceOrderRecordResponseSchema,
     failure: uiText("Erro ao atualizar OS"),
     policy: "cloud-only",
-    desktopLabel: "Atualização da OS",
     permission: { service_order: ["update"] },
   }),
   createQuote: endpoint({
@@ -371,7 +374,6 @@ export const serviceOrderEndpoints = {
     status: 201,
     failure: uiText("Erro ao salvar orçamento"),
     policy: "cloud-only",
-    desktopLabel: "Orçamento da OS",
     permission: { service_order: ["quote_create"] },
   }),
   createEvaluation: endpoint({
@@ -382,7 +384,6 @@ export const serviceOrderEndpoints = {
     response: serviceOrderRecordResponseSchema,
     failure: uiText("Erro ao salvar avaliação"),
     policy: "cloud-only",
-    desktopLabel: "Avaliação técnica",
     permission: { service_order: ["evaluate"] },
   }),
   updateEvaluation: endpoint({
@@ -393,7 +394,6 @@ export const serviceOrderEndpoints = {
     response: serviceOrderRecordResponseSchema,
     failure: uiText("Erro ao salvar avaliação"),
     policy: "cloud-only",
-    desktopLabel: "Avaliação técnica",
     permission: { service_order: ["evaluate"] },
   }),
   sendQuote: endpoint({
@@ -407,7 +407,6 @@ export const serviceOrderEndpoints = {
     }),
     failure: uiText("Erro ao emitir orçamento"),
     policy: "cloud-only",
-    desktopLabel: "Emissão de orçamento",
     permission: { service_order: ["quote_send"] },
   }),
   approveQuoteManually: endpoint({
@@ -418,7 +417,6 @@ export const serviceOrderEndpoints = {
     response: z.object({ ok: z.literal(true) }),
     failure: uiText("Erro ao registrar a aprovação do orçamento"),
     policy: "cloud-only",
-    desktopLabel: "Aprovação do orçamento",
     permission: { service_order: ["quote_approve_manually"] },
   }),
   rejectQuoteManually: endpoint({
@@ -429,7 +427,6 @@ export const serviceOrderEndpoints = {
     response: z.object({ ok: z.literal(true) }),
     failure: uiText("Erro ao registrar a recusa do orçamento"),
     policy: "cloud-only",
-    desktopLabel: "Recusa do orçamento",
     permission: { service_order: ["quote_reject_manually"] },
   }),
   startExecution: endpoint({
@@ -440,7 +437,6 @@ export const serviceOrderEndpoints = {
     response: serviceOrderRecordResponseSchema,
     failure: uiText("Erro ao iniciar execução"),
     policy: "cloud-only",
-    desktopLabel: "Execução da OS",
     permission: { service_order: ["execute"] },
   }),
   saveExecution: endpoint({
@@ -451,7 +447,6 @@ export const serviceOrderEndpoints = {
     response: z.object({ ok: z.literal(true) }),
     failure: uiText("Erro ao salvar execução"),
     policy: "cloud-only",
-    desktopLabel: "Execução da OS",
     permission: { service_order: ["execute"] },
   }),
   generateIntakeDocument: endpoint({
@@ -461,7 +456,6 @@ export const serviceOrderEndpoints = {
     response: serviceOrderRecordResponseSchema,
     failure: uiText("Erro ao gerar comprovante"),
     policy: "cloud-only",
-    desktopLabel: "Geração de comprovante",
     permission: { service_order: ["print_intake_document"] },
   }),
   getIntakeDocumentPdf: endpoint({
@@ -471,7 +465,6 @@ export const serviceOrderEndpoints = {
     response: serviceOrderDocumentUrlSchema,
     failure: uiText("PDF ainda indisponível"),
     policy: "cloud-only",
-    desktopLabel: "Abertura de comprovante",
     permission: { service_order: ["read"] },
   }),
   generateTag: endpoint({
@@ -481,7 +474,6 @@ export const serviceOrderEndpoints = {
     response: serviceOrderRecordResponseSchema,
     failure: uiText("Erro ao gerar etiqueta"),
     policy: "cloud-only",
-    desktopLabel: "Geração de etiqueta",
     permission: { service_order: ["print_tag"] },
   }),
   getTagPdf: endpoint({
@@ -491,7 +483,6 @@ export const serviceOrderEndpoints = {
     response: serviceOrderDocumentUrlSchema,
     failure: uiText("PDF ainda indisponível"),
     policy: "cloud-only",
-    desktopLabel: "Abertura de etiqueta",
     permission: { service_order: ["read"] },
   }),
   deliver: endpoint({
@@ -502,7 +493,6 @@ export const serviceOrderEndpoints = {
     response: serviceOrderRecordResponseSchema,
     failure: uiText("Erro ao registrar entrega"),
     policy: "cloud-only",
-    desktopLabel: "Registro de entrega",
     permission: { service_order: ["deliver"] },
   }),
   issueDeliveryDocument: endpoint({
@@ -513,7 +503,6 @@ export const serviceOrderEndpoints = {
     response: serviceOrderRecordResponseSchema,
     failure: uiText("Erro ao gerar comprovante de entrega"),
     policy: "cloud-only",
-    desktopLabel: "Documento de entrega",
     permission: { service_order: ["deliver"] },
   }),
   getDeliveryDocumentPdf: endpoint({
@@ -523,7 +512,6 @@ export const serviceOrderEndpoints = {
     response: serviceOrderDocumentUrlSchema,
     failure: uiText("PDF ainda indisponível"),
     policy: "cloud-only",
-    desktopLabel: "Abertura do comprovante de entrega",
     permission: { service_order: ["read"] },
   }),
 } as const satisfies EndpointGroup;

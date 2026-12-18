@@ -23,6 +23,6 @@ export const methodKeys = {
   detail: (id: string | number) => ['methods', id] as const,
   audit: (id: string | number) => ['methods', id, 'audit'] as const,
   label: (id: string | number) => ['methods', id, 'label'] as const,
-  templates: ['methods', 'templates'] as const,
+  templates: (language: string) => ['methods', 'templates', language] as const,
   published: ['methods', 'published'] as const,
 }

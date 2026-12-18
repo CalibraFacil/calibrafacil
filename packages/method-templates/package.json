@@ -18,11 +18,12 @@
   },
   "dependencies": {
     "@calibra-facil/method-definition": "workspace:^",
-    "@calibra-facil/schemas": "workspace:^"
+    "@calibra-facil/schemas": "workspace:^",
+    "@calibra-facil/shared": "workspace:^"
   },
   "devDependencies": {
+    "@calibra-facil/i18n": "workspace:^",
     "@calibra-facil/math-engine": "workspace:^",
-    "@calibra-facil/shared": "workspace:^",
     "@repo/typescript-config": "workspace:^",
     "vitest": "^4.1.12"
   }

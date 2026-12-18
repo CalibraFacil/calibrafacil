@@ -34,7 +34,6 @@ function analyticsPayload() {
     trend: [{ bucket: "2026-T1", ...rates }],
     byAssetType: [],
     worstOffenders: [],
-    attribution: "Pareceres do laboratório.",
   };
 }
 
