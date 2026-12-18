@@ -97,7 +97,7 @@ const builderResponseSchema = z.object({
   ok: z.boolean(),
   diagnostics: z.array(z.unknown()),
   fingerprint: nullableString,
-  normalizedFormulas: z.array(z.unknown()).optional(),
+  normalForms: z.array(z.unknown()).optional(),
   previewResults: z.array(z.unknown()).optional(),
   results: z.record(z.string(), z.unknown()).optional(),
   compiledMethod: z.unknown().optional(),
@@ -137,7 +137,7 @@ const methodGovernanceSchema = z.object({
       scenarioKey: z.string(),
       provenance: z.enum(["cited_guide_table", "engine_characterization"]),
       source: z.string(),
-      expected: z.record(z.string(), z.number()),
+      expected: z.record(z.string(), z.string()),
     })
     .optional(),
   reviewStatus: z.literal("draft_pending_revalidation"),

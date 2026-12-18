@@ -78,9 +78,6 @@ const measurementModels = [
     expression: V0_EXPRESSION,
     outputUnit: "mL",
     coverageProbability: 0.95,
-    correlations: [],
-    covariances: [],
-    options: { allowNonSmoothWithExplicitSensitivities: false },
     quantities: [
       {
         symbol: "I_L",
@@ -91,10 +88,9 @@ const measurementModels = [
         },
         unit: "g",
         uncertainty: {
-          kind: "direct_standard_uncertainty",
+          kind: "standard",
           standardUncertainty: 0.0009,
         },
-        degreesOfFreedom: "Infinity",
       },
       {
         symbol: "I_E",
@@ -105,10 +101,9 @@ const measurementModels = [
         },
         unit: "g",
         uncertainty: {
-          kind: "direct_standard_uncertainty",
+          kind: "standard",
           standardUncertainty: 0.0009,
         },
-        degreesOfFreedom: "Infinity",
       },
       {
         symbol: "t_w",
@@ -119,10 +114,9 @@ const measurementModels = [
         },
         unit: "°C",
         uncertainty: {
-          kind: "direct_standard_uncertainty",
+          kind: "standard",
           standardUncertainty: 0.0152,
         },
-        degreesOfFreedom: "Infinity",
       },
       {
         symbol: "rho_a",
@@ -133,10 +127,9 @@ const measurementModels = [
         },
         unit: "g/mL",
         uncertainty: {
-          kind: "direct_standard_uncertainty",
+          kind: "standard",
           standardUncertainty: 0.00000176,
         },
-        degreesOfFreedom: "Infinity",
       },
       {
         symbol: "rho_b",
@@ -147,10 +140,9 @@ const measurementModels = [
         },
         unit: "g/mL",
         uncertainty: {
-          kind: "direct_standard_uncertainty",
+          kind: "standard",
           standardUncertainty: 0.0346,
         },
-        degreesOfFreedom: "Infinity",
       },
       {
         symbol: "gamma",
@@ -161,27 +153,25 @@ const measurementModels = [
         },
         unit: "1/°C",
         uncertainty: {
-          kind: "direct_standard_uncertainty",
+          kind: "standard",
           standardUncertainty: 0.000000289,
         },
-        degreesOfFreedom: "Infinity",
       },
       {
         symbol: "dv_men",
         source: { kind: "constant", value: 0 },
         unit: "mL",
         uncertainty: {
-          kind: "direct_standard_uncertainty",
+          kind: "standard",
           standardUncertainty: 0.00866,
         },
-        degreesOfFreedom: "Infinity",
       },
       {
         symbol: "dv_rep",
         source: { kind: "constant", value: 0 },
         unit: "mL",
         uncertainty: {
-          kind: "direct_standard_uncertainty",
+          kind: "standard",
           standardUncertainty: 0.014,
         },
         degreesOfFreedom: 9,
@@ -262,7 +252,7 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
         volume_v0: {
           estimate: [100.104665735215],
           standardUncertainty: [0.01651493136661448],
-          expandedUncertainty: [0.03477844990678303],
+          expandedUncertainty: ["0.03477844990678307"],
         },
       },
     },
@@ -404,11 +394,11 @@ const governance: MetrologyGovernance = {
     scenarioKey: "balao_100mL_20C",
     provenance: "engine_characterization",
     source:
-      "Motor (modo decimal); k = 2.1059 derivado de ν_eff = 17.43 (Welch–Satterthwaite, Student-t 95 %)",
+      "Motor de cálculo 1.0 (decimal exato); k = 2.1059 derivado de ν_eff = 17.43 (Welch–Satterthwaite, Student-t 95 %)",
     expected: {
-      estimate: 100.104665735215,
-      standardUncertainty: 0.01651493136661448,
-      expandedUncertainty: 0.03477844990678303,
+      estimate: "100.104665735215",
+      standardUncertainty: "0.01651493136661448",
+      expandedUncertainty: "0.03477844990678307",
     },
   },
   reviewStatus: "draft_pending_revalidation",

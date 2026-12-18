@@ -2,153 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
   compileMethodDraft,
   runMethodPreview,
-  type CalculationEngineLike,
-  type MethodDraft,
-  type NumericInput,
   type CompiledMethod,
+  type MethodDraft,
 } from "../src";
-
-function evaluateTestExpression(
-  expression: string,
-  inputs: Readonly<Record<string, NumericInput>>,
-): number {
-  const trimmed = expression.trim();
-
-  const absMatch = trimmed.match(/^abs\(([^)]+)\)$/);
-  if (absMatch?.[1]) {
-    return Math.abs(evaluateTestExpression(absMatch[1], inputs));
-  }
-
-  const aggregateMatch = trimmed.match(/^(mean|std|min|max)\(([^)]+)\)$/);
-  if (aggregateMatch?.[1] && aggregateMatch[2]) {
-    const value = inputs[aggregateMatch[2]];
-    if (!Array.isArray(value)) {
-      throw new Error(`Expected array input ${aggregateMatch[2]}`);
-    }
-    const numbers = value.map(Number);
-    const mean = numbers.reduce((sum, item) => sum + item, 0) / numbers.length;
-    if (aggregateMatch[1] === "mean") return mean;
-    if (aggregateMatch[1] === "min") return Math.min(...numbers);
-    if (aggregateMatch[1] === "max") return Math.max(...numbers);
-    if (numbers.length < 2) return 0;
-    const variance =
-      numbers.reduce((sum, item) => sum + (item - mean) ** 2, 0) /
-      (numbers.length - 1);
-    return Math.sqrt(variance);
-  }
-
-  for (const operator of ["-", "+"] as const) {
-    const parts = trimmed.split(operator);
-    if (parts.length === 2 && parts[0] && parts[1]) {
-      const left = evaluateTestExpression(parts[0], inputs);
-      const right = evaluateTestExpression(parts[1], inputs);
-      return operator === "-" ? left - right : left + right;
-    }
-  }
-
-  const numeric = Number(trimmed);
-  if (Number.isFinite(numeric)) return numeric;
-  const value = inputs[trimmed];
-  if (value === undefined) throw new Error(`Missing test input ${trimmed}`);
-  return Number(value);
-}
-
-const fakeEngine: CalculationEngineLike = {
-  options: { engineVersion: "fake-test" },
-  compileFormula(expression) {
-    const variables = [
-      ...new Set(
-        expression
-          .match(/[a-zA-Z][a-zA-Z0-9_]*/g)
-          ?.filter(
-            (token) => !["abs", "mean", "std", "min", "max"].includes(token),
-          ) ?? [],
-      ),
-    ].toSorted();
-    return {
-      normalizedFormula: expression.replace(/\s+/g, " ").trim(),
-      formulaFingerprint: `formula:${expression}`,
-      variables,
-      evaluate(inputs) {
-        const value = evaluateTestExpression(expression, inputs);
-        return {
-          value,
-          variables,
-          normalizedFormula: expression.replace(/\s+/g, " ").trim(),
-          formulaFingerprint: `formula:${expression}`,
-        };
-      },
-    };
-  },
-  evaluateFormula(expression, inputs) {
-    const formula =
-      typeof expression === "string"
-        ? this.compileFormula(expression)
-        : expression;
-    return formula.evaluate(inputs);
-  },
-  evaluateMeasurementModel() {
-    throw new Error("Measurement model not supported in fakeEngine");
-  },
-};
-
-function validDraft(overrides: Partial<MethodDraft> = {}): MethodDraft {
-  return {
-    id: "mass_error",
-    version: 1,
-    status: "draft",
-    name: "Erro de indicação",
-    inputs: [
-      {
-        kind: "scalar",
-        key: "indication",
-        label: "Indicação",
-        unit: "g",
-        required: true,
-      },
-      {
-        kind: "scalar",
-        key: "reference",
-        label: "Referência",
-        unit: "g",
-        required: true,
-      },
-    ],
-    formulas: [
-      {
-        key: "error",
-        label: "Erro",
-        expression: "indication - reference",
-        outputUnit: "g",
-        outputKind: "error",
-        required: true,
-      },
-    ],
-    measurementModels: [],
-    acceptanceCriteria: [
-      {
-        key: "max_error",
-        label: "Erro máximo",
-        expression: "abs(error) <= 0.1",
-        severity: "blocking",
-        message: "Erro acima do limite",
-      },
-    ],
-    previewScenarios: [
-      {
-        key: "nominal",
-        label: "Nominal",
-        inputs: { indication: "10.02", reference: "10" },
-        expected: { formulas: { error: "0.02" } },
-      },
-    ],
-    metadata: { validationStatus: "pending_revalidation" },
-    ...overrides,
-  };
-}
+import { engine, validDraft } from "./support";
 
 function compileOrThrow(draft: MethodDraft): CompiledMethod {
-  const result = compileMethodDraft(draft, { engine: fakeEngine });
+  const result = compileMethodDraft(draft, { engine });
   if (!result.ok) {
     throw new Error(
       `compileMethodDraft failed: ${JSON.stringify(result.diagnostics)}`,
@@ -169,22 +29,23 @@ describe("runMethodPreview", () => {
           label: "Nominal",
           inputs: { indication: "10.02", reference: "10" },
         },
-        { engine: fakeEngine },
+        { engine },
       );
 
       expect(result).toSatisfy(
         (r: unknown) => r !== null && typeof r === "object",
       );
-      const keys = Object.keys(result).toSorted();
+      const keys = Object.keys(result).sort();
       expect(keys).toEqual(
         [
           "acceptanceCriteriaResults",
           "diagnostics",
           "formulaResults",
           "measurementModelResults",
+          "calls",
           "passed",
           "scenarioKey",
-        ].toSorted(),
+        ].sort(),
       );
     });
 
@@ -198,13 +59,13 @@ describe("runMethodPreview", () => {
           label: "Custom",
           inputs: { indication: "10.02", reference: "10" },
         },
-        { engine: fakeEngine },
+        { engine },
       );
 
       expect(result.scenarioKey).toBe("my_custom_scenario_key");
     });
 
-    it("formulaResults carries key, value, normalizedFormula and formulaFingerprint", () => {
+    it("formulaResults carries key, value, normalForm and formulaFingerprint", () => {
       const method = compileOrThrow(validDraft());
 
       const result = runMethodPreview(
@@ -214,7 +75,7 @@ describe("runMethodPreview", () => {
           label: "Check shape",
           inputs: { indication: "10.5", reference: "10" },
         },
-        { engine: fakeEngine },
+        { engine },
       );
 
       expect(result.formulaResults).toHaveLength(1);
@@ -223,9 +84,11 @@ describe("runMethodPreview", () => {
 
       expect(typeof formulaResult.key).toBe("string");
       expect(formulaResult.key).toBe("error");
-      expect(typeof formulaResult.value).toBe("number");
-      expect(typeof formulaResult.normalizedFormula).toBe("string");
-      expect(typeof formulaResult.formulaFingerprint).toBe("string");
+      expect(formulaResult.value).toBe("0.5");
+      expect(formulaResult.normalForm).toBe("indication-reference");
+      expect(formulaResult.formulaFingerprint).toMatch(
+        /^formula:[0-9a-f]{64}$/,
+      );
     });
   });
 
@@ -240,7 +103,7 @@ describe("runMethodPreview", () => {
           label: "Failing draft scenario",
           inputs: { indication: "10.5", reference: "10" },
         },
-        { engine: fakeEngine },
+        { engine },
       );
 
       expect(result.passed).toBe(false);
@@ -257,7 +120,7 @@ describe("runMethodPreview", () => {
           label: "Passing scenario",
           inputs: { indication: "10.02", reference: "10" },
         },
-        { engine: fakeEngine },
+        { engine },
       );
 
       expect(result.passed).toBe(true);
@@ -278,7 +141,7 @@ describe("runMethodPreview", () => {
           inputs: { indication: "10.5" },
           expectFailure: true,
         },
-        { engine: fakeEngine },
+        { engine },
       );
 
       expect(result.diagnostics.some((d) => d.severity === "error")).toBe(true);
@@ -297,7 +160,7 @@ describe("runMethodPreview", () => {
           label: "Within tolerance",
           inputs: { indication: "10.02", reference: "10" },
         },
-        { engine: fakeEngine },
+        { engine },
       );
 
       expect(result.acceptanceCriteriaResults).toHaveLength(1);
@@ -321,7 +184,7 @@ describe("runMethodPreview", () => {
           label: "Outside tolerance",
           inputs: { indication: "10.5", reference: "10" },
         },
-        { engine: fakeEngine },
+        { engine },
       );
 
       const cr = result.acceptanceCriteriaResults[0];
@@ -341,7 +204,7 @@ describe("runMethodPreview", () => {
           label: "Blocking fail",
           inputs: { indication: "20", reference: "10" },
         },
-        { engine: fakeEngine },
+        { engine },
       );
 
       expect(
@@ -372,7 +235,7 @@ describe("runMethodPreview", () => {
           label: "Warning exceeded",
           inputs: { indication: "10.05", reference: "10" },
         },
-        { engine: fakeEngine },
+        { engine },
       );
 
       const cr = result.acceptanceCriteriaResults[0];
@@ -395,7 +258,7 @@ describe("runMethodPreview", () => {
           label: "Missing required input",
           inputs: { indication: "10.5" },
         },
-        { engine: fakeEngine },
+        { engine },
       );
 
       expect(result).toBeDefined();
@@ -413,7 +276,7 @@ describe("runMethodPreview", () => {
           label: "No inputs",
           inputs: {},
         },
-        { engine: fakeEngine },
+        { engine },
       );
 
       expect(result.passed).toBe(false);
@@ -432,7 +295,7 @@ describe("runMethodPreview", () => {
           label: "No criteria",
           inputs: { indication: "10.02", reference: "10" },
         },
-        { engine: fakeEngine },
+        { engine },
       );
 
       expect(result.acceptanceCriteriaResults).toHaveLength(0);
@@ -453,7 +316,7 @@ describe("runMethodPreview", () => {
           label: "Empty method",
           inputs: { indication: "10", reference: "10" },
         },
-        { engine: fakeEngine },
+        { engine },
       );
 
       expect(result.formulaResults).toHaveLength(0);
@@ -472,9 +335,7 @@ describe("runMethodPreview", () => {
         label: "Determinism check",
         inputs: { indication: "10.07", reference: "10" },
       } satisfies Parameters<typeof runMethodPreview>[1];
-      const opts = { engine: fakeEngine } satisfies Parameters<
-        typeof runMethodPreview
-      >[2];
+      const opts = { engine } satisfies Parameters<typeof runMethodPreview>[2];
 
       const first = runMethodPreview(method, scenario, opts);
       const second = runMethodPreview(method, scenario, opts);
@@ -484,9 +345,7 @@ describe("runMethodPreview", () => {
 
     it("two calls with different input values produce different formula results", () => {
       const method = compileOrThrow(validDraft());
-      const opts = { engine: fakeEngine } satisfies Parameters<
-        typeof runMethodPreview
-      >[2];
+      const opts = { engine } satisfies Parameters<typeof runMethodPreview>[2];
 
       const result1 = runMethodPreview(
         method,
@@ -560,9 +419,7 @@ describe("runMethodPreview", () => {
           readings: [{ indication: 10.1 }, { indication: 10.15 }],
         },
       } satisfies Parameters<typeof runMethodPreview>[1];
-      const opts = { engine: fakeEngine } satisfies Parameters<
-        typeof runMethodPreview
-      >[2];
+      const opts = { engine } satisfies Parameters<typeof runMethodPreview>[2];
 
       const first = runMethodPreview(method, scenario, opts);
       const second = runMethodPreview(method, scenario, opts);
@@ -636,7 +493,7 @@ describe("runMethodPreview", () => {
           },
         },
         {
-          engine: fakeEngine,
+          engine,
           calibrationPhases: {
             blocks: { indication: { mode: "after_only" } },
           },

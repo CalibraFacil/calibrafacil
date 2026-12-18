@@ -111,12 +111,55 @@ export const METHOD_QUANTITY_KINDS = [
   "other",
 ] as const;
 
-export const GUM_TYPE_B_DISTRIBUTIONS = [
+export const METHOD_UNCERTAINTY_KINDS = [
+  "standard",
+  "typeA",
   "normal",
   "rectangular",
   "triangular",
-  "u_shaped",
+  "uShaped",
   "custom",
 ] as const;
 
+export const METHOD_BOUNDED_UNCERTAINTY_KINDS = [
+  "rectangular",
+  "triangular",
+  "uShaped",
+  "custom",
+] as const;
+
+export const METHOD_QUANTITY_RELATIONSHIP_KINDS = [
+  "correlation",
+  "covariance",
+] as const;
+
 export const CERTIFICATE_SECTION_DISPLAYS = ["full", "hidden"] as const;
+
+const STRICT_DECIMAL_TEXT = /^-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?$/;
+
+export function isStrictDecimalText(text: string): boolean {
+  return STRICT_DECIMAL_TEXT.test(text);
+}
+
+export function strictDecimalTextOf(value: unknown): string | null {
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? String(value) : null;
+  }
+  if (typeof value === "string" && isStrictDecimalText(value)) return value;
+  return null;
+}
+
+export function isDecimalStrictlyBetweenZeroAndOne(value: unknown): boolean {
+  const text = strictDecimalTextOf(value);
+  if (text === null || text.startsWith("-")) return false;
+  const match = STRICT_DECIMAL_TEXT.exec(text);
+  if (!match) return false;
+  const whole = match[1] ?? "";
+  const fraction = (match[2] ?? "").slice(1);
+  const exponent = match[3] === undefined ? 0 : Number(match[3].slice(1));
+  const digits = `${whole}${fraction}`.replace(/^0+/, "");
+  if (digits === "") return false;
+  const leadingZeros = `${whole}${fraction}`.length - digits.length;
+  const leadingDigitExponent = whole.length - 1 - leadingZeros + exponent;
+  return leadingDigitExponent < 0;
+}

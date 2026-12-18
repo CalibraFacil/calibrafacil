@@ -1,9 +1,15 @@
 import { describe, expect, test } from "vitest";
 
 import {
-  checkMethodDimensions,
+  checkMethodDimensions as checkWithEngine,
   type DimensionalDiagnostic,
 } from "../src/dimensional";
+import { recordingEngine, engine } from "./support";
+
+type DimensionsInput = Parameters<typeof checkWithEngine>[0];
+
+const checkMethodDimensions = (input: DimensionsInput) =>
+  checkWithEngine(input, engine);
 
 function codes(diags: readonly DimensionalDiagnostic[]): string[] {
   return diags.map((d) => d.code);
@@ -20,9 +26,9 @@ describe("REQ-DIM-101 incompatible +/- combination", () => {
     });
 
     expect(diags).toHaveLength(1);
-    expect(diags[0].code).toBe("DIMENSIONAL_MISMATCH");
-    expect(diags[0].formulaId).toBe("f1");
-    const dims = [diags[0].detail.left, diags[0].detail.right];
+    expect(diags[0]?.code).toBe("DIMENSIONAL_MISMATCH");
+    expect(diags[0]?.formulaId).toBe("f1");
+    const dims = [diags[0]?.detail.left, diags[0]?.detail.right];
     expect(dims).toContain("M");
     expect(dims).toContain("M·L^2·T^-3·I^-1");
   });
@@ -235,5 +241,65 @@ describe("formula chaining", () => {
     expect(diags).toHaveLength(1);
     expect(diags[0]?.code).toBe("DIMENSIONAL_MISMATCH");
     expect(diags[0]?.formulaId).toBe("f2");
+  });
+});
+
+describe("the analysis reads the 1.0 engine's tree", () => {
+  test("a negated literal exponent is a rational exponent", () => {
+    const diags = checkMethodDimensions({
+      fields: [{ symbol: "x", unit: "m" }],
+      formulas: [{ id: "f", expression: "x ^ -2", resultUnit: "m^-2" }],
+    });
+    expect(diags).toEqual([]);
+  });
+
+  test("a decimal literal exponent written in any spelling is the same exponent", () => {
+    for (const exponent of ["0.5", ".5", "5e-1", "0.50"]) {
+      const diags = checkMethodDimensions({
+        fields: [{ symbol: "a", unit: "m^2" }],
+        formulas: [{ id: "f", expression: `a ^ ${exponent}`, resultUnit: "m" }],
+      });
+      expect(diags, exponent).toEqual([]);
+    }
+  });
+
+  test("aggregates take the dimension of what they reduce", () => {
+    const diags = checkMethodDimensions({
+      fields: [
+        { symbol: "readings", unit: "g" },
+        { symbol: "a", unit: "g" },
+        { symbol: "b", unit: "g" },
+        { symbol: "v", unit: "V" },
+      ],
+      formulas: [
+        {
+          id: "ok",
+          expression: "mean(readings) - std([a, b], 1)",
+          resultUnit: "g",
+        },
+        { id: "bad", expression: "max([a, b]) + v" },
+      ],
+    });
+    expect(diags.map((item) => `${item.formulaId}:${item.code}`)).toEqual([
+      "bad:DIMENSIONAL_MISMATCH",
+    ]);
+  });
+
+  test("a formula the engine does not read is skipped, and every formula is read in one call", () => {
+    const recording = recordingEngine();
+    const diags = checkWithEngine(
+      {
+        fields: [{ symbol: "x", unit: "g" }],
+        formulas: [
+          { id: "broken", expression: "x +" },
+          { id: "a", expression: "x * 2", resultUnit: "g" },
+          { id: "b", expression: "a + x" },
+        ],
+      },
+      recording.engine,
+    );
+    expect(diags).toEqual([]);
+    expect(recording.calls).toHaveLength(1);
+    expect(recording.calls[0]).toHaveLength(3);
   });
 });

@@ -1,78 +1,17 @@
-import type { CalibrationPhaseMode } from "@calibra-facil/shared/calibration-record";
-import type { GUM_TYPE_B_DISTRIBUTIONS } from "@calibra-facil/shared";
 import type {
-  InputQuantity,
-  MeasurementModelInput,
-} from "@calibra-facil/math-engine";
+  DecimalText,
+  ModelResult,
+} from "@calibra-facil/math-engine/client";
+import type { CalibrationPhaseMode } from "@calibra-facil/shared/calibration-record";
+import type {
+  EngineFailure,
+  MethodEngine,
+  MethodEngineIdentity,
+} from "./engine";
 
-export const METHOD_DEFINITION_CORE_VERSION = "0.1.0";
-export const METHOD_ENGINE_PACKAGE_NAME = "@calibra-facil/math-engine";
+export const METHOD_DEFINITION_CORE_VERSION = "1.0.0";
 
-export type NumericInput = string | number;
-
-type FormulaEvaluationResultLike = {
-  value: string | number;
-  valueText?: string;
-  diagnostics?: readonly unknown[];
-  variables: readonly string[];
-  normalizedFormula: string;
-  normalizedAst?: string;
-  formulaFingerprint: string;
-  calculationFingerprint?: string;
-};
-
-export type CompiledFormulaLike = {
-  normalizedFormula: string;
-  formulaFingerprint: string;
-  variables: readonly string[];
-  evaluate(
-    inputs: Readonly<Record<string, NumericInput>>,
-    options?: Record<string, unknown>,
-  ): FormulaEvaluationResultLike;
-};
-
-export type MeasurementModelResultLike = {
-  value: string | number;
-  combinedStandardUncertainty: string | number;
-  expandedUncertainty: string | number;
-  coverageFactor: string | number;
-  coverageProbability: number;
-  effectiveDegreesOfFreedom: string | number;
-  sensitivityCoefficients: Record<string, string | number>;
-  uncertaintyBudget: readonly unknown[];
-  diagnostics: readonly unknown[];
-  formulaFingerprint: string;
-  calculationFingerprint: string;
-  canonicalResultJson: string;
-  normalizedFormula: string;
-  normalizedAst: string;
-};
-
-export type InputQuantityLike = InputQuantity;
-
-export type MeasurementModelInputLike = MeasurementModelInput;
-
-export type CalculationEngineLike = {
-  options?: object;
-  compileFormula(
-    expression: string,
-    options?: { allowedVariables?: readonly string[] },
-  ): CompiledFormulaLike;
-  evaluateFormula(
-    expression: string | CompiledFormulaLike,
-    inputs: Readonly<Record<string, NumericInput>>,
-    options?: Record<string, unknown>,
-  ): FormulaEvaluationResultLike;
-  evaluateMeasurementModel(
-    input: MeasurementModelInputLike,
-  ): MeasurementModelResultLike;
-};
-
-export type EngineMetadata = {
-  packageName: typeof METHOD_ENGINE_PACKAGE_NAME;
-  version: string;
-  optionsFingerprint: string;
-};
+export type MethodValue = string | number;
 
 export type SafeMetadataValue = string | number | boolean | null;
 export type SafeMetadata = Record<string, SafeMetadataValue>;
@@ -100,12 +39,18 @@ export type MethodDraftStatus =
 
 export type MethodDiagnosticSeverity = "info" | "warning" | "error";
 
+export type CalculationCause =
+  | { readonly kind: "engine"; readonly error: EngineFailure }
+  | { readonly kind: "missing"; readonly name: string };
+
 export type MethodDiagnostic = {
   code: string;
   severity: MethodDiagnosticSeverity;
   message: string;
   path?: string;
   details?: Record<string, SafeMetadataValue>;
+  engine?: EngineFailure;
+  cause?: CalculationCause;
 };
 
 type NumericConstraints = {
@@ -114,22 +59,24 @@ type NumericConstraints = {
   integer?: boolean;
 };
 
+type QuantityKind =
+  | "indication"
+  | "reference"
+  | "environment"
+  | "correction"
+  | "tolerance"
+  | "uncertainty"
+  | "resolution"
+  | "other";
+
 type ScalarInput = {
   kind: "scalar";
   key: string;
   label: string;
-  quantityKind?:
-    | "indication"
-    | "reference"
-    | "environment"
-    | "correction"
-    | "tolerance"
-    | "uncertainty"
-    | "resolution"
-    | "other";
+  quantityKind?: QuantityKind;
   unit?: string;
   required: boolean;
-  defaultValue?: string | number;
+  defaultValue?: MethodValue;
   constraints?: NumericConstraints;
   metadata?: SafeMetadata;
 };
@@ -155,15 +102,7 @@ type TableColumn = {
   type: "text" | "number";
   unit?: string;
   role?: "standard_value" | "mass_standard_composition";
-  quantityKind?:
-    | "indication"
-    | "reference"
-    | "environment"
-    | "correction"
-    | "tolerance"
-    | "uncertainty"
-    | "resolution"
-    | "other";
+  quantityKind?: QuantityKind;
   phase?: CalibrationPhase | "always";
   includeInCertificate?: boolean;
   massComposition?: {
@@ -240,80 +179,43 @@ export type MethodInput =
   | BooleanInput
   | TextInput;
 
+export type FormulaScope =
+  | { kind: "scalar" }
+  | { kind: "table_row"; tableKey: string };
+
+export type FormulaReporting = {
+  includeInCertificate?: boolean;
+  role?:
+    | "primary_result"
+    | "mean_indication"
+    | "reference_value"
+    | "expanded_uncertainty"
+    | "coverage_factor"
+    | "conformity_margin"
+    | "conformity_verdict"
+    | "uncertainty_component"
+    | "auxiliary";
+  group?: "calibration_result" | "uncertainty_budget" | "raw_calculation";
+  phase?: CalibrationPhase;
+};
+
+type FormulaOutputKind =
+  | "correction"
+  | "error"
+  | "derived_quantity"
+  | "display"
+  | "intermediate";
+
 export type MethodFormula = {
   key: string;
   label: string;
   expression: string;
   scope?: FormulaScope;
   outputUnit?: string;
-  outputKind?:
-    | "correction"
-    | "error"
-    | "derived_quantity"
-    | "display"
-    | "intermediate";
+  outputKind?: FormulaOutputKind;
   required: boolean;
   dependencies?: string[];
-  reporting?: {
-    includeInCertificate?: boolean;
-    role?:
-      | "primary_result"
-      | "mean_indication"
-      | "reference_value"
-      | "expanded_uncertainty"
-      | "coverage_factor"
-      | "conformity_margin"
-      | "conformity_verdict"
-      | "uncertainty_component"
-      | "auxiliary";
-    group?: "calibration_result" | "uncertainty_budget" | "raw_calculation";
-    phase?: CalibrationPhase;
-  };
-  metadata?: SafeMetadata;
-};
-
-type FormulaScope =
-  | { kind: "scalar" }
-  | { kind: "table_row"; tableKey: string };
-
-type TypeAUncertaintySource = {
-  kind: "type_a";
-  observationsInputKey?: string;
-  observations?: QuantitySource[];
-  minDegreesOfFreedom?: number;
-};
-
-type TypeBUncertaintySource = {
-  kind: "type_b";
-  distribution: (typeof GUM_TYPE_B_DISTRIBUTIONS)[number];
-  standardUncertainty?: string | number;
-  halfWidth?: string | number;
-  limits?: {
-    lower: string | number;
-    upper: string | number;
-  };
-  divisor?: string | number;
-  coverageFactor?: string | number;
-  expandedUncertainty?: string | number;
-  degreesOfFreedom?: number;
-};
-
-type DirectStandardUncertaintySource = {
-  kind: "direct_standard_uncertainty";
-  standardUncertainty: string | number;
-  degreesOfFreedom?: number | "Infinity";
-};
-
-export type MethodQuantity = {
-  symbol: string;
-  source: QuantitySource;
-  unit?: string;
-  uncertainty:
-    | TypeAUncertaintySource
-    | TypeBUncertaintySource
-    | DirectStandardUncertaintySource;
-  degreesOfFreedom?: number | "Infinity";
-  sensitivity?: string | number;
+  reporting?: FormulaReporting;
   metadata?: SafeMetadata;
 };
 
@@ -321,36 +223,64 @@ export type QuantitySource =
   | { kind: "input"; key: string }
   | { kind: "formula"; key: string }
   | { kind: "table_column"; tableKey: string; columnKey: string }
-  | { kind: "constant"; value: string | number };
+  | { kind: "constant"; value: MethodValue };
 
-type MethodCorrelation = {
-  symbols: [string, string];
-  coefficient: string | number;
+export type MethodBound =
+  | { halfWidth: MethodValue; limits?: never }
+  | { limits: { lower: MethodValue; upper: MethodValue }; halfWidth?: never };
+
+export type MethodTypeAObservations =
+  | { kind: "series"; inputKey: string }
+  | { kind: "values"; sources: QuantitySource[] };
+
+export type MethodUncertainty =
+  | { kind: "standard"; standardUncertainty: MethodValue }
+  | { kind: "typeA"; observations: MethodTypeAObservations }
+  | {
+      kind: "normal";
+      expandedUncertainty: MethodValue;
+      coverageFactor: MethodValue;
+    }
+  | ({ kind: "rectangular" | "triangular" | "uShaped" } & MethodBound)
+  | ({ kind: "custom"; divisor: MethodValue } & MethodBound);
+
+export type MethodQuantity = {
+  symbol: string;
+  source?: QuantitySource;
+  unit?: string;
+  uncertainty: MethodUncertainty;
+  degreesOfFreedom?: MethodValue;
+  sensitivity?: MethodValue;
+  metadata?: SafeMetadata;
 };
 
-type MethodCovariance = {
-  symbols: [string, string];
-  covariance: string | number;
+export type MethodQuantityRelationship = {
+  kind: "correlation" | "covariance";
+  between: [string, string];
+  value: MethodValue;
 };
 
-export type MethodMeasurementModel = {
+type MethodMeasurementModelCommon = {
   key: string;
   label: string;
   scope?: FormulaScope;
   measurand: string;
   expression: string;
   quantities: MethodQuantity[];
-  correlations?: MethodCorrelation[];
-  covariances?: MethodCovariance[];
-  coverageProbability?: number;
-  coverageFactor?: string | number;
+  relationships?: MethodQuantityRelationship[];
   outputUnit?: string;
-  options?: {
-    allowNonSmoothWithExplicitSensitivities?: boolean;
-    correlatedDegreesOfFreedom?: "generalized" | "diagonal";
-  };
   metadata?: SafeMetadata;
 };
+
+export type MethodMeasurementModel =
+  | (MethodMeasurementModelCommon & {
+      coverageProbability: MethodValue;
+      coverageFactor?: never;
+    })
+  | (MethodMeasurementModelCommon & {
+      coverageFactor: MethodValue;
+      coverageProbability?: never;
+    });
 
 export type MethodAcceptanceCriterion = {
   key: string;
@@ -361,19 +291,21 @@ export type MethodAcceptanceCriterion = {
   metadata?: SafeMetadata;
 };
 
+export type ExpectedFigure = MethodValue | readonly MethodValue[];
+
 export type MethodPreviewScenario = {
   key: string;
   label: string;
   inputs: Record<string, unknown>;
   calibrationPhases?: CalibrationPhaseSnapshot;
   expected?: {
-    formulas?: Record<string, string | number | readonly (string | number)[]>;
+    formulas?: Record<string, ExpectedFigure>;
     measurementModels?: Record<
       string,
       {
-        estimate?: string | number | readonly (string | number)[];
-        standardUncertainty?: string | number | readonly (string | number)[];
-        expandedUncertainty?: string | number | readonly (string | number)[];
+        estimate?: ExpectedFigure;
+        standardUncertainty?: ExpectedFigure;
+        expandedUncertainty?: ExpectedFigure;
       }
     >;
   };
@@ -400,10 +332,131 @@ export type MethodDraft = {
   metadata: MethodMetadata;
 };
 
-type NormalizedMethodInput = MethodInput;
-type NormalizedQuantity = MethodQuantity;
+export type PlanReference =
+  | { kind: "value"; name: string }
+  | { kind: "count"; table: string; column: string }
+  | { kind: "cell"; table: string; column: string }
+  | { kind: "step"; name: string }
+  | { kind: "rowStep"; table: string; name: string }
+  | { kind: "model"; name: string };
+
+export type PlanScope = { kind: "scalar" } | { kind: "row"; table: string };
+
+export type PlanActivation = {
+  phaseBlock: string;
+  phase?: CalibrationPhase;
+};
+
+export type PlanOrigin =
+  | { kind: "formula"; key: string }
+  | { kind: "statistic"; input: string }
+  | { kind: "aggregate"; owner: string }
+  | { kind: "modelField"; model: string; field: string }
+  | { kind: "criterion"; key: string; side: "left" | "right" };
+
+export type PlanListItem =
+  | { kind: "reference"; reference: PlanReference }
+  | { kind: "series"; series: PlanSeries }
+  | { kind: "literal"; value: DecimalText };
+
+export type PlanFormulaStep = {
+  kind: "formula";
+  name: string;
+  scope: PlanScope;
+  formula: string;
+  references: Record<string, PlanReference>;
+  activation?: PlanActivation;
+  origin: PlanOrigin;
+};
+
+export type PlanAggregateStep = {
+  kind: "aggregate";
+  name: string;
+  scope: PlanScope;
+  reduce: "mean" | "std" | "min" | "max";
+  ddof: number;
+  items: PlanListItem[];
+  activation?: PlanActivation;
+  origin: PlanOrigin;
+};
+
+export type PlanStep = PlanFormulaStep | PlanAggregateStep;
+
+export type CriterionOperator = "<" | "<=" | ">" | ">=" | "==" | "!=";
+
+export type PlanCriterion = {
+  key: string;
+  operator: CriterionOperator;
+  left: string;
+  right: string;
+  stage: "formulas" | "afterModels";
+  activation?: PlanActivation;
+};
+
+export type PlanModel = {
+  key: string;
+  activation?: PlanActivation;
+};
+
+export type EvaluationPlan = {
+  formulaSteps: PlanStep[];
+  models: PlanModel[];
+  criterionSteps: PlanStep[];
+  criteria: PlanCriterion[];
+};
+
+export type CompiledValue =
+  | { kind: "decimal"; value: DecimalText }
+  | { kind: "infinity" }
+  | { kind: "reference"; reference: PlanReference };
+
+export type CompiledBound =
+  | { kind: "halfWidth"; halfWidth: CompiledValue }
+  | { kind: "limits"; lower: CompiledValue; upper: CompiledValue };
+
+export type PlanSeries =
+  | { kind: "observations"; input: string }
+  | { kind: "column"; table: string; column: string }
+  | { kind: "rowSteps"; table: string; name: string }
+  | { kind: "rowModels"; table: string; name: string };
+
+export type CompiledUncertainty =
+  | { kind: "standard"; standardUncertainty: CompiledValue }
+  | {
+      kind: "typeA";
+      observations:
+        | { kind: "series"; series: PlanSeries }
+        | { kind: "values"; values: CompiledValue[] };
+    }
+  | {
+      kind: "normal";
+      expandedUncertainty: CompiledValue;
+      coverageFactor: CompiledValue;
+    }
+  | { kind: "rectangular" | "triangular" | "uShaped"; bound: CompiledBound }
+  | { kind: "custom"; divisor: CompiledValue; bound: CompiledBound };
+
+export type CompiledQuantity = {
+  symbol: string;
+  estimate?: CompiledValue;
+  uncertainty: CompiledUncertainty;
+  degreesOfFreedom?: CompiledValue;
+  sensitivity?: CompiledValue;
+  unit?: string;
+};
+
+export type CompiledRelationship = {
+  kind: "correlation" | "covariance";
+  between: [string, string];
+  value: CompiledValue;
+};
+
+export type CompiledCoverage =
+  | { kind: "probability"; probability: DecimalText }
+  | { kind: "factor"; factor: CompiledValue };
+
 export type NormalizedAcceptanceCriterion = MethodAcceptanceCriterion & {
-  normalizedFormula: string;
+  normalForm: string;
   variables: string[];
   criterionFingerprint: string;
 };
@@ -413,7 +466,7 @@ export type CompiledFormulaDefinition = {
   label: string;
   expression: string;
   scope?: FormulaScope;
-  normalizedFormula: string;
+  normalForm: string;
   formulaFingerprint: string;
   variables: string[];
   outputUnit?: string;
@@ -424,17 +477,17 @@ export type CompiledFormulaDefinition = {
 
 export type CompiledMeasurementModelDefinition = {
   key: string;
-  formulaKey?: string;
+  label: string;
+  measurand: string;
   scope?: FormulaScope;
   expression: string;
-  normalizedFormula: string;
+  normalForm: string;
+  variables: string[];
   modelFingerprint: string;
-  quantities: NormalizedQuantity[];
-  correlations?: MethodCorrelation[];
-  covariances?: MethodCovariance[];
-  coverageProbability?: number;
-  coverageFactor?: string | number;
-  options?: MethodMeasurementModel["options"];
+  quantities: CompiledQuantity[];
+  relationships: CompiledRelationship[];
+  coverage: CompiledCoverage;
+  outputUnit?: string;
   metadata?: SafeMetadata;
 };
 
@@ -442,39 +495,56 @@ export type CompiledMethod = {
   methodId: string;
   methodVersion: number;
   status: "compiled";
-  engine: {
-    packageName: "@calibra-facil/math-engine";
-    version: string;
-    optionsFingerprint: string;
-  };
+  engine: MethodEngineIdentity;
   coreVersion: string;
   normalizedMethodJson: string;
   methodFingerprint: string;
-  inputs: NormalizedMethodInput[];
+  inputs: MethodInput[];
   formulas: CompiledFormulaDefinition[];
   measurementModels: CompiledMeasurementModelDefinition[];
   acceptanceCriteria: NormalizedAcceptanceCriterion[];
-  diagnostics: MethodDiagnostic[];
+  plan: EvaluationPlan;
+  diagnostics: CompiledMethodDiagnostic[];
 };
+
+export type CompiledMethodDiagnostic = Pick<
+  MethodDiagnostic,
+  "code" | "severity" | "message" | "path" | "details"
+>;
+
+export type FormulaOutput = DecimalText | DecimalText[];
 
 export type FormulaPreviewResult = {
   key: string;
-  value: string | number | readonly (string | number)[];
-  normalizedFormula: string;
+  value: FormulaOutput;
+  normalForm: string;
   formulaFingerprint: string;
 };
 
-type MeasurementModelPreviewResult = {
+export type MeasurementModelPreviewResult = {
   key: string;
-  result: MeasurementModelResultLike | readonly MeasurementModelResultLike[];
+  result: ModelResult | ModelResult[];
 };
 
-type AcceptanceCriterionPreviewResult = {
+export type AcceptanceCriterionPreviewResult = {
   key: string;
   passed: boolean;
   severity: MethodAcceptanceCriterion["severity"];
   message: string;
+  left: DecimalText;
+  right: DecimalText;
 };
+
+export type EngineCallRecord =
+  | {
+      op: string;
+      inputFingerprint: string;
+      resultFingerprint: string;
+    }
+  | {
+      op: string;
+      refused: Pick<EngineFailure, "code" | "path" | "params">;
+    };
 
 export type MethodPreviewResult = {
   scenarioKey: string;
@@ -483,6 +553,7 @@ export type MethodPreviewResult = {
   measurementModelResults: MeasurementModelPreviewResult[];
   acceptanceCriteriaResults: AcceptanceCriterionPreviewResult[];
   diagnostics: MethodDiagnostic[];
+  calls: EngineCallRecord[];
 };
 
 export type CompiledMethodExecutionInput = {
@@ -493,22 +564,19 @@ export type CompiledMethodExecutionInput = {
 export type CompiledMethodExecutionResult = {
   ok: boolean;
   methodFingerprint: string;
-  engineVersion: string;
-  engineOptionsFingerprint: string;
+  engine: MethodEngineIdentity;
+  calls: EngineCallRecord[];
   inputFingerprint: string;
+  resultFingerprint: string;
   formulaResults: FormulaPreviewResult[];
   measurementModelResults: MeasurementModelPreviewResult[];
   acceptanceCriteriaResults: AcceptanceCriterionPreviewResult[];
   diagnostics: MethodDiagnostic[];
-  outputs: Record<string, string | number | readonly (string | number)[]>;
-  canonicalResultJson: string;
-  calculationFingerprint: string;
-  resultFingerprint: string;
+  outputs: Record<string, FormulaOutput>;
 };
 
 export type CompileMethodOptions = {
-  engine: CalculationEngineLike;
-  engineMetadata?: EngineMetadata;
+  engine: MethodEngine;
   requirePublishable?: boolean;
   previewScenarios?: MethodPreviewScenario[];
   includePreviewScenariosInFingerprint?: boolean;
@@ -528,18 +596,10 @@ export type CompileMethodResult =
     };
 
 export type RunMethodPreviewOptions = {
-  engine: CalculationEngineLike;
+  engine: MethodEngine;
   calibrationPhases?: CalibrationPhaseSnapshot;
 };
 
 export type ExecuteCompiledMethodOptions = {
-  engine: CalculationEngineLike;
+  engine: MethodEngine;
 };
-
-export type PreviewInputValue =
-  | NumericInput
-  | boolean
-  | string
-  | null
-  | readonly NumericInput[]
-  | readonly Record<string, unknown>[];
