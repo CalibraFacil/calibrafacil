@@ -24,14 +24,3 @@ export function defaultRenderOptions(
     offsets: { xDots: 0, yDots: 0 },
   };
 }
-
-export function formatLabelDate(value: Date | string | null): string {
-  if (value === null || value === "") return "";
-  const date = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return typeof value === "string" ? value : "";
-  }
-  const day = String(date.getUTCDate()).padStart(2, "0");
-  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
-  return `${day}/${month}/${date.getUTCFullYear()}`;
-}

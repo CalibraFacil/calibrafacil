@@ -2,13 +2,20 @@ import type { PrinterDpi, PrinterLanguage } from "@calibra-facil/schemas";
 
 export type { PrinterLanguage } from "@calibra-facil/schemas";
 
+export interface LabelText {
+  calibrated: string;
+  tag: string;
+  date: string;
+}
+
 export interface LabelInput {
   certNumber: string;
   labName: string;
   assetTag: string;
-  calibrationDate: Date | string | null;
+  calibrationDateText: string;
   verifyUrl: string;
   accreditationText?: string | null;
+  text: LabelText;
 }
 
 export interface LabelRenderOptions {
