@@ -268,10 +268,11 @@ fn sqrt_squared_and_pow_half() {
 fn stored_constants_agree_with_their_series() {
     let mut work = Work::new(u64::MAX);
     let prec = consts::STORED_PREC;
+    let pi_prec = consts::PI_STORED_PREC;
     let pairs = [
         (
-            consts::pi(prec, &mut work).unwrap(),
-            consts::pi_series(prec.saturating_add(1), &mut work).unwrap(),
+            consts::pi(pi_prec, &mut work).unwrap(),
+            consts::pi_series(pi_prec.saturating_add(1), &mut work).unwrap(),
         ),
         (
             consts::ln2(prec, &mut work).unwrap(),
@@ -283,9 +284,10 @@ fn stored_constants_agree_with_their_series() {
         ),
     ];
     for (stored, series) in pairs {
-        let series = series.with_prec(prec, &mut work).unwrap();
+        let series = series.with_prec(stored.prec(), &mut work).unwrap();
         // The two balls overlap, and each is a few ulps wide: the stored
-        // limbs are right to within those ulps, all 2152 bits of them.
+        // limbs are right to within those ulps, all of them (17 904 bits of
+        // π, 2 152 of each logarithm).
         let gap = stored.mid().sub(series.mid()).abs();
         let reach = stored.rad().add(series.rad());
         assert!(gap.compare(&reach).is_le(), "{gap:?} > {reach:?}");
@@ -376,11 +378,6 @@ fn domain_and_range_errors() {
     );
     assert!(real::exp(&exact("11052"), &mut w()).is_ok());
     assert_eq!(
-        code(real::sin(&exact("1e300"), &mut w())),
-        "ERR_ARGUMENT_RANGE"
-    );
-    assert!(real::sin(&exact("9.99e299"), &mut w()).is_ok());
-    assert_eq!(
         code(real::sin(&exact("1e-4801"), &mut w())),
         "ERR_RESULT_RANGE"
     );
@@ -406,5 +403,44 @@ fn tan_near_a_pole() {
     assert_eq!(
         real::to_text(&got, &mut w()).unwrap(),
         "4.355108760033210145795982808595517E+59"
+    );
+}
+
+#[test]
+fn trigonometric_functions_of_huge_arguments() {
+    // No argument limit: π is taken to the argument's size. References from
+    // mpmath at 5 100 and 6 000 digits, which agree.
+    let text = |f: Unary, x: &str| real::to_text(&value(f, &exact(x)), &mut w()).unwrap();
+    assert_eq!(
+        text(real::sin, "1e300"),
+        "-0.9857504251603769966090475314298955"
+    );
+    assert_eq!(
+        text(real::cos, "1e300"),
+        "-0.1682144443742450728518756644355558"
+    );
+    assert_eq!(
+        text(real::sin, "1e4800"),
+        "-0.9630064743426369634831373211927478"
+    );
+    assert_eq!(
+        text(real::cos, "1e4800"),
+        "0.2694782558466714133090660113949024"
+    );
+    assert_eq!(
+        text(real::tan, "1e4800"),
+        "-3.573596212120993614014350818158124"
+    );
+    assert_eq!(
+        text(real::sin, "-7.25e2000"),
+        "0.9247651097236371853070646289396445"
+    );
+    assert_eq!(
+        text(real::cos, "-7.25e2000"),
+        "0.3805384236024389658275517639261741"
+    );
+    assert_eq!(
+        text(real::tan, "-7.25e2000"),
+        "2.430149105494192557229347829605001"
     );
 }

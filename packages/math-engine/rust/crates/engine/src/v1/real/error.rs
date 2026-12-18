@@ -89,22 +89,20 @@ pub enum RealError {
         function: Function,
         arguments: Vec<Exact>,
     },
-    /// `ERR_ARGUMENT_RANGE`: the argument is outside the range the function
-    /// evaluates, though inside its mathematical domain (a trigonometric
-    /// function of an argument of magnitude `1E+300` or more).
-    ArgumentRange {
-        function: Function,
-        arguments: Vec<Exact>,
-    },
-    /// `ERR_VALUE_SIZE`: an exact value's numerator or denominator would
-    /// reach `2^MAX_EXACT_BITS` (SPEC 10).
+    /// `ERR_RESULT_RANGE` as well: an exact value's numerator or denominator
+    /// would reach `2^MAX_EXACT_BITS` (SPEC 10), or an intermediate integer
+    /// `MAX_INTERNAL_BITS`. Kept apart from `ResultRange` because it names
+    /// no function.
     ValueSize { max_bits: usize },
     /// `ERR_WORK_EXCEEDED`: the calculation's work budget is spent.
     WorkExceeded { limit: u64 },
-    /// `ERR_NUMBER_SYNTAX`: the text is not a number of the grammar; `at` is
-    /// the byte offset of the first character that does not fit.
+    /// `ERR_INVALID_NUMBER` (reason `syntax`): the text is not a number of
+    /// the grammar; `at` is the byte offset of the first character that does
+    /// not fit.
     NumberSyntax { at: usize },
-    /// `ERR_NUMBER_LIMIT`: the text is a number, beyond a limit of SPEC 3.
+    /// `ERR_INVALID_NUMBER` (reason `too_long` or `exponent`; the digit
+    /// limit has no reason of its own in PROTOCOL.md): the text is a number,
+    /// beyond a limit of SPEC 3.
     NumberLimit { limit: NumberLimit, max: u64 },
     /// `ERR_INTERNAL`: an invariant of this module does not hold. Never
     /// expected; returned instead of a panic.
@@ -120,11 +118,9 @@ impl RealError {
             RealError::DivisionByZero { .. } => "ERR_DIVISION_BY_ZERO",
             RealError::RoundingUndecided { .. } => "ERR_ROUNDING_UNDECIDED",
             RealError::ResultRange { .. } => "ERR_RESULT_RANGE",
-            RealError::ArgumentRange { .. } => "ERR_ARGUMENT_RANGE",
-            RealError::ValueSize { .. } => "ERR_VALUE_SIZE",
+            RealError::ValueSize { .. } => "ERR_RESULT_RANGE",
             RealError::WorkExceeded { .. } => "ERR_WORK_EXCEEDED",
-            RealError::NumberSyntax { .. } => "ERR_NUMBER_SYNTAX",
-            RealError::NumberLimit { .. } => "ERR_NUMBER_LIMIT",
+            RealError::NumberSyntax { .. } | RealError::NumberLimit { .. } => "ERR_INVALID_NUMBER",
             RealError::Internal { .. } => "ERR_INTERNAL",
         }
     }
@@ -140,8 +136,7 @@ impl fmt::Display for RealError {
             RealError::Domain { function, .. }
             | RealError::DivisionByZero { function, .. }
             | RealError::RoundingUndecided { function, .. }
-            | RealError::ResultRange { function, .. }
-            | RealError::ArgumentRange { function, .. } => {
+            | RealError::ResultRange { function, .. } => {
                 write!(f, "{} in {}", self.code(), function.name())
             }
             RealError::Internal { what } => write!(f, "{}: {what}", self.code()),

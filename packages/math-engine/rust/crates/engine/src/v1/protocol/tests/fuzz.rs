@@ -10,6 +10,7 @@ use std::collections::BTreeMap;
 
 use crate::v1::protocol::{
     ErrorCode, Operation, Request, decode_request_scanned, handle, input_fingerprint,
+    steps_input_fingerprint,
 };
 
 use super::shapes::{ModelShape, model};
@@ -62,6 +63,10 @@ const TOKENS: &[&str] = &[
     "\"metadata\"",
     "\"halfWidth\"",
     "\"limits\"",
+    "\"steps\"",
+    "\"name\"",
+    "\"values\"",
+    "\"formula.evaluateSteps\"",
     "\"lower\"",
     "\"upper\"",
     "\u{e9}",
@@ -215,8 +220,70 @@ fn wrap(inner: &str, rng: &mut Rng) -> String {
     wrappers.get(pick).map_or_else(String::new, |w| w(inner))
 }
 
+/// A worksheet at and around its limits: 1 024 values, 256 steps, names
+/// repeated among the steps or between a step and a value (either first),
+/// and formulas of 20 000 bytes in every step up to the request limit.
+pub fn hostile_steps(rng: &mut Rng) -> String {
+    let value_count = match rng.below(4) {
+        0 => 1_020usize.saturating_add(rng.below(10)),
+        1 => 0,
+        _ => rng.below(40),
+    };
+    let step_count = match rng.below(5) {
+        0 => 250usize.saturating_add(rng.below(12)),
+        1 => 0,
+        _ => 1usize.saturating_add(rng.below(30)),
+    };
+    let formula_length = if rng.chance(60) {
+        [19_999usize, 20_000, 20_001][rng.below(3)]
+    } else {
+        1usize.saturating_add(rng.below(40))
+    };
+    let step_count = if formula_length > 1_000 {
+        [1usize, 255, 256, 257, 840][rng.below(5)]
+    } else {
+        step_count
+    };
+    let clash = rng.below(4);
+    let values: Vec<String> = (0..value_count)
+        .map(|index| format!("\"v{index}\":{}", rng.below(1000)))
+        .collect();
+    let steps: Vec<String> = (0..step_count)
+        .map(|index| {
+            let name = match clash {
+                0 if index > 0 && rng.chance(8) => format!("s{}", rng.below(index)),
+                1 if value_count > 0 && rng.chance(8) => format!("v{}", rng.below(value_count)),
+                _ => format!("s{index}"),
+            };
+            let formula = if formula_length > 40 {
+                "x".repeat(formula_length)
+            } else if index > 0 && rng.chance(3) {
+                format!("s{} + v0", rng.below(index))
+            } else if rng.chance(10) {
+                "v0 ?".to_owned()
+            } else {
+                "v0 * 2".to_owned()
+            };
+            if rng.chance(2) {
+                format!(r#"{{"name":"{name}","formula":"{formula}"}}"#)
+            } else {
+                format!(r#"{{"formula":"{formula}","name":"{name}"}}"#)
+            }
+        })
+        .collect();
+    let values = format!(r#""values":{{{}}}"#, values.join(","));
+    let steps = format!(r#""steps":[{}]"#, steps.join(","));
+    let input = if rng.chance(2) {
+        format!("{values},{steps}")
+    } else {
+        format!("{steps},{values}")
+    };
+    format!(r#"{{"op":"formula.evaluateSteps","input":{{{input}}}}}"#)
+}
+
 fn hostile(rng: &mut Rng) -> Vec<u8> {
-    match rng.below(11) {
+    match rng.below(12) {
+        11 => hostile_steps(rng).into_bytes(),
         0 => {
             let depth = if rng.chance(40) {
                 100_000usize.saturating_add(rng.below(1_000_000))
@@ -397,7 +464,20 @@ fn one(bytes: &[u8], tally: &mut Tally) {
         Ok(request) => {
             tally.accepted = tally.accepted.saturating_add(1);
             add(&mut tally.operations, request.operation().name(), 1);
-            if request.operation() != Operation::Info {
+            if let Request::FormulaEvaluateSteps(worksheet) = request {
+                let forms: Vec<Option<&str>> = worksheet
+                    .steps
+                    .iter()
+                    .enumerate()
+                    .map(|(index, step)| (index % 2 == 0).then_some(step.formula.as_str()))
+                    .collect();
+                let first = steps_input_fingerprint(worksheet, &forms).unwrap();
+                let second = steps_input_fingerprint(worksheet, &forms).unwrap();
+                assert_eq!(first, second);
+                assert!(input_fingerprint(request, Some("n")).is_err());
+                assert!(!worksheet.steps.is_empty() && worksheet.steps.len() <= 256);
+                assert!(worksheet.values.len() <= 1024);
+            } else if request.operation() != Operation::Info {
                 let first = input_fingerprint(request, Some("n")).unwrap();
                 let second = input_fingerprint(request, Some("n")).unwrap();
                 assert_eq!(first, second);
@@ -476,6 +556,34 @@ fn every_prefix_of_every_valid_request_is_answered() {
     }
     assert!(tally.accepted >= accepted_prefixes);
     assert!(tally.codes.contains_key("ERR_JSON_SYNTAX"));
+}
+
+#[test]
+fn the_hostile_worksheets_reach_every_refusal_of_a_worksheet_and_success() {
+    let mut rng = Rng(0x57E9);
+    let mut codes: BTreeMap<String, u64> = BTreeMap::new();
+    let mut accepted = 0u64;
+    let mut large = 0u64;
+    for _ in 0..4_000 {
+        let text = hostile_steps(&mut rng);
+        if text.len() > 1_000_000 {
+            large = large.saturating_add(1);
+        }
+        match crate::v1::protocol::decode_request(text.as_bytes()) {
+            Ok(_) => accepted = accepted.saturating_add(1),
+            Err(error) => add(&mut codes, error.code.as_str(), 1),
+        }
+    }
+    for code in [
+        "ERR_DUPLICATE_ITEM",
+        "ERR_COLLECTION_TOO_LARGE",
+        "ERR_TOO_FEW_ITEMS",
+        "ERR_STRING_TOO_LONG",
+        "ERR_REQUEST_TOO_LARGE",
+    ] {
+        assert!(codes.contains_key(code), "{code}: {codes:?}");
+    }
+    assert!(accepted > 500 && large > 20, "{accepted} {large} {codes:?}");
 }
 
 #[test]

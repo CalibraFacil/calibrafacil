@@ -12,11 +12,15 @@
 //!   would underflow: it is not rounded to zero). The bound keeps every
 //!   rounded result, 34 digits times its power of ten, inside the size cap
 //!   of exact values (`10^4834 < 2^16384`); decimal128's ±6144 would not fit.
-//! - `exp(x)` for `|x| >= 2^14` is out of range without evaluation
-//!   (`e^16384 > 10^7000`).
-//! - `sin`, `cos`, `tan` refuse `|x| >= 1E+300` (`ERR_ARGUMENT_RANGE`): the
-//!   reduction modulo π/2 needs π to as many more bits as the argument has,
-//!   and no measurement needs an angle that large.
+//! - `exp(x)` for `|x| >= 2^14` is `ERR_RESULT_RANGE` without evaluation:
+//!   `e^16384 = 10^(16384·log10 e) = 10^7115.5…`, far above `10^4801`, and
+//!   `e^−16384 = 10^−7115.5…`, far below `10^−4800`; `exp` is monotone, so
+//!   every larger `|x|` is further out.
+//! - `sin`, `cos`, `tan` have no argument limit of their own: inside the
+//!   size cap of exact values they are correctly rounded everywhere. The
+//!   reduction modulo π/2 takes π to as many more bits as the argument has
+//!   (by series past the 2 152 stored bits, under the work budget); see
+//!   `kernel::reduce_half_pi`.
 //! - `tan` near a pole: the value is rounded when it is in range, and
 //!   `ERR_RESULT_RANGE` when the enclosure of `cos` (or `sin`) is so close to
 //!   zero that the quotient certainly exceeds `10^4801`.
@@ -239,6 +243,8 @@ pub fn exp(x: &Exact, work: &mut Work) -> Result<Evaluation, RealError> {
     if x.is_zero() {
         return Ok(Evaluation::exact(Exact::one()));
     }
+    // |x| >= 2^14 = 16384: e^16384 = 10^7115.5… > 10^4801 and e^−16384 =
+    // 10^−7115.5… < 10^−4800, so the result is certainly out of range.
     let limit = int::shl(x.denominator(), 14, work)?;
     if int::compare(&x.numerator().abs(), &limit, work)?.is_ge() {
         return Err(RealError::ResultRange {
@@ -316,12 +322,6 @@ enum Trig {
     Tan,
 }
 
-/// The arguments of `1E+300` and more, refused by the trigonometric functions.
-fn trig_argument_too_large(x: &Exact, work: &mut Work) -> Result<bool, RealError> {
-    let limit = int::mul(x.denominator(), &int::pow10(300, work)?, work)?;
-    Ok(int::compare(&x.numerator().abs(), &limit, work)?.is_ge())
-}
-
 fn trig(which: Trig, x: &Exact, work: &mut Work) -> Result<Evaluation, RealError> {
     let function = match which {
         Trig::Sin => Function::Sin,
@@ -334,12 +334,6 @@ fn trig(which: Trig, x: &Exact, work: &mut Work) -> Result<Evaluation, RealError
         } else {
             Exact::zero()
         }));
-    }
-    if trig_argument_too_large(x, work)? {
-        return Err(RealError::ArgumentRange {
-            function,
-            arguments: vec![x.clone()],
-        });
     }
     let guard = small_guard(x);
     rounded(work, function, &[x], guard, |work, prec| {

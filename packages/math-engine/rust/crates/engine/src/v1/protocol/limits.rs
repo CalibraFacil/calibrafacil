@@ -22,8 +22,14 @@ pub const MAX_FORMULA_BYTES: usize = 20_000;
 pub const MAX_IDENTIFIER_BYTES: usize = 256;
 /// The text of one number (a JSON number token or a string of decimal text), in bytes.
 pub const MAX_NUMBER_TOKEN_BYTES: usize = 512;
-/// The decimal exponent of the leading digit of a number: 10^4931 is below 2^16384.
+/// The largest decimal exponent of the leading digit of a number: with at most
+/// 512 digits the value is below 10^4932, which is below 2^16384.
 pub const MAX_DECIMAL_EXPONENT: i64 = 4931;
+/// The smallest decimal exponent of the last non-zero digit of a number: the
+/// denominator of its exact value is at most 10^4932, below 2^16384. With
+/// [`MAX_DECIMAL_EXPONENT`] this makes every number a request accepts an exact
+/// value of the number layer (numerator and denominator below 2^16384).
+pub const MIN_LAST_DIGIT_EXPONENT: i64 = -4932;
 /// The longest string the reader decodes anywhere, in bytes.
 pub const MAX_ANY_STRING_BYTES: usize = MAX_FORMULA_BYTES;
 
@@ -41,6 +47,10 @@ pub const MAX_TOTAL_OBSERVATIONS: usize = 100_000;
 pub const MAX_RELATIONSHIPS: usize = 32_640;
 /// Free metadata entries of one quantity.
 pub const MAX_METADATA_ENTRIES: usize = 32;
+/// Steps of a worksheet (`formula.evaluateSteps`).
+pub const MAX_STEPS: usize = 256;
+/// Values of a worksheet (`formula.evaluateSteps`).
+pub const MAX_STEP_VALUES: usize = 1024;
 
 /// Monte Carlo trials: the smallest and the largest a request may ask for.
 pub const MC_MIN_TRIALS: u64 = 1_000;
@@ -143,7 +153,7 @@ impl Default for FormulaLimits {
 }
 
 /// Every boundary limit as `(name, value)`, for `info` and for `PROTOCOL.md`.
-pub const BOUNDARY_LIMITS: [(&str, usize); 18] = [
+pub const BOUNDARY_LIMITS: [(&str, usize); 20] = [
     ("requestBytes", MAX_REQUEST_BYTES),
     ("nestingDepth", MAX_NESTING_DEPTH),
     ("keyBytes", MAX_KEY_BYTES),
@@ -159,6 +169,8 @@ pub const BOUNDARY_LIMITS: [(&str, usize); 18] = [
     ("totalObservations", MAX_TOTAL_OBSERVATIONS),
     ("relationships", MAX_RELATIONSHIPS),
     ("metadataEntries", MAX_METADATA_ENTRIES),
+    ("steps", MAX_STEPS),
+    ("stepValues", MAX_STEP_VALUES),
     ("monteCarloMinTrials", 1_000),
     ("monteCarloMaxTrials", 10_000_000),
     ("monteCarloMaxSignificantDigits", 4),

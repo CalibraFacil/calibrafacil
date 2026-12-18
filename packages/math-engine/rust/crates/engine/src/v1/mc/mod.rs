@@ -26,10 +26,10 @@
 //! let report = model.run(&options)?;                        // McReport
 //! ```
 //!
-//! The formula tree is anything that implements [`FormulaNode`] (the engine's
-//! `FormulaAstNode` does; its parser does not know `pi()` yet, a tree that has
-//! it implements the trait too). The position of an entry of `inputs` is the
-//! stream index `j` of the generator.
+//! The formula tree is anything that implements [`FormulaTree`] (the shared
+//! trait of `v1::tree`: the 1.0 formula layer's `Formula` implements it, and
+//! so does the engine's `FormulaAstNode`, through [`OwnedNode`]). The position
+//! of an entry of `inputs` is the stream index `j` of the generator.
 //!
 //! ## Files that are not code
 //!
@@ -71,7 +71,7 @@ pub use procedure::{
     FirstFailure, MAX_TRIALS, MIN_BATCH_TRIALS, McOptions, McReport, Procedure, ProcedureOutcome,
     StabilizationEndpoints, StandardErrors, ToleranceBasis,
 };
-pub use program::{BinaryOp, Fault, FormulaNode, Function, NodeView, Program};
+pub use program::{BinaryOp, Fault, FormulaTree, Function, NodeView, Number, OwnedNode, Program};
 pub use summary::Interval;
 pub use validation::{
     GumInterval, IntervalKind, Validation, ValidationReport, ValidationRequest,

@@ -5,20 +5,105 @@
 //! `Infinity`; a value that does not exist is `None`, written `null`.
 
 use super::diagnostic::Diagnostic;
+use super::error::Outcome;
 use super::request::{QuantityMeta, UncertaintyKind};
 
-/// `formula.check`.
+/// A binary operator of a formula (SPEC.md, section 3).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum SyntaxOperator {
+    Add,
+    Subtract,
+    Multiply,
+    Divide,
+    Power,
+}
+
+impl SyntaxOperator {
+    /// The operator as a formula writes it.
+    #[must_use]
+    pub const fn symbol(self) -> &'static str {
+        match self {
+            SyntaxOperator::Add => "+",
+            SyntaxOperator::Subtract => "-",
+            SyntaxOperator::Multiply => "*",
+            SyntaxOperator::Divide => "/",
+            SyntaxOperator::Power => "^",
+        }
+    }
+}
+
+/// One node of a [`SyntaxTree`]. A child is the index of another node of the
+/// same arena, which is smaller than the index of the node that holds it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SyntaxNode {
+    /// A literal, as the canonical text of its exact value (it has no sign).
+    Literal {
+        value: String,
+    },
+    Variable {
+        name: String,
+    },
+    /// Unary minus. Unary plus and parentheses are not nodes.
+    Negate {
+        operand: usize,
+    },
+    Binary {
+        operator: SyntaxOperator,
+        left: usize,
+        right: usize,
+    },
+    Call {
+        function: String,
+        arguments: Vec<usize>,
+    },
+}
+
+/// The tree of a formula as the calculation layer hands it over: a flat
+/// arena, each child before the node that holds it, every node but the root
+/// the child of exactly one node. The response writes it nested, with a stack
+/// of its own: the depth of a tree is never a depth of calls.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SyntaxTree {
+    pub nodes: Vec<SyntaxNode>,
+    pub root: usize,
+}
+
+/// `formula.check`. The normal form is [`Evaluated::normal_form`].
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FormulaCheckResult {
+    /// The distinct variables of the formula, in UTF-16 order.
     pub variables: Vec<String>,
+    /// The nodes of the tree.
     pub node_count: u64,
+    /// The depth of the tree: a leaf is 1.
     pub depth: u64,
+    pub tree: SyntaxTree,
 }
 
 /// `formula.evaluate`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FormulaEvaluateResult {
     pub value: String,
+}
+
+/// What became of one step of a worksheet.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StepOutcome {
+    /// The step's name, as the request gave it.
+    pub name: String,
+    /// The normal form of the step's formula; `None` when the formula is not
+    /// read (it does not parse, or breaks a formula limit), in which case the
+    /// step has failed.
+    pub normal_form: Option<String>,
+    /// The value (RN34 text), or the calculation error of this step alone,
+    /// with the path of the field it is about (`input.steps[i].formula`).
+    pub outcome: Outcome<String>,
+}
+
+/// `formula.evaluateSteps`: one outcome per step, in the order of the request.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FormulaEvaluateStepsResult {
+    pub steps: Vec<StepOutcome>,
 }
 
 /// One line of the uncertainty budget (SPEC.md, section 4.3).
@@ -90,6 +175,8 @@ pub struct MonteCarloResult {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ModelResult {
     pub value: String,
+    /// u_c², exact, by the text rule of SPEC.md section 2.3.
+    pub combined_variance: String,
     pub combined_standard_uncertainty: String,
     /// `Infinity` for infinite degrees of freedom.
     pub effective_degrees_of_freedom: String,
@@ -155,6 +242,7 @@ pub struct WelchSatterthwaiteResult {
 pub enum ResultBody {
     FormulaCheck(FormulaCheckResult),
     FormulaEvaluate(FormulaEvaluateResult),
+    FormulaEvaluateSteps(FormulaEvaluateStepsResult),
     Model(Box<ModelResult>),
     TypeA(TypeAResult),
     TypeB(TypeBResult),
@@ -167,7 +255,10 @@ pub enum ResultBody {
 /// What the calculation layer hands back for a request that has a result.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Evaluated {
-    /// The formula's normal form, for the operations that read a formula.
+    /// The formula's normal form, for the three operations that read one
+    /// formula (`formula.check`, `formula.evaluate`, `model.evaluate`); `None`
+    /// for the others. A worksheet carries the normal form of each step in
+    /// its [`StepOutcome`].
     pub normal_form: Option<String>,
     pub diagnostics: Vec<Diagnostic>,
     pub body: ResultBody,

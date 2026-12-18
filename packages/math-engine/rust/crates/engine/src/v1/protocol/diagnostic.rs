@@ -76,7 +76,7 @@ diagnostic_codes! {
     SecondOrderSignificant, "DIAG_SECOND_ORDER_SIGNIFICANT", Warning;
     SecondOrderNearDomainEdge, "DIAG_SECOND_ORDER_NEAR_DOMAIN_EDGE", Warning;
     SecondOrderCorrelatedInputs, "DIAG_SECOND_ORDER_CORRELATED_INPUTS", Info;
-    SecondOrderNonNormalInputs, "DIAG_SECOND_ORDER_NON_NORMAL_INPUTS", Info;
+    SecondOrderKurtosisAssumed, "DIAG_SECOND_ORDER_KURTOSIS_ASSUMED", Info;
     SecondOrderUnavailable, "DIAG_SECOND_ORDER_UNAVAILABLE", Info;
     SecondOrderQuantitiesLeftOut, "DIAG_SECOND_ORDER_QUANTITIES_LEFT_OUT", Info;
     SecondOrderVarianceNegative, "DIAG_SECOND_ORDER_VARIANCE_NEGATIVE", Warning;

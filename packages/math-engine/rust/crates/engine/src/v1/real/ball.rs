@@ -348,7 +348,10 @@ impl Ball {
         if k.is_zero() {
             return Err(RealError::internal("a ball divided by the integer zero"));
         }
-        let mid = int::div(&self.mid, k, work)?;
+        let mid = match k.abs().to_u64() {
+            Some(word) => int::div_word(&self.mid, word, k.is_negative(), work)?,
+            None => int::div(&self.mid, k, work)?,
+        };
         if let (Some(r), Some(divisor)) = (small(&self.rad), k.abs().to_u64()) {
             work.charge(1)?;
             let rad = if r == 0 {

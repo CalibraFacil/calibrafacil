@@ -24,47 +24,24 @@
 //!   that fails becomes an instruction that fails, which is run only if its
 //!   branch is.
 //!
-//! The compiler works on any tree that implements [`FormulaNode`] (the
-//! engine's `FormulaAstNode` does); it walks it with an explicit stack, so a
-//! chain of operators as long as the formula limits allow cannot exhaust the
-//! call stack.
+//! The compiler works on any tree that implements
+//! [`FormulaTree`](crate::v1::tree::FormulaTree) (the 1.0 formula layer's
+//! `Formula` does, and so does the engine's `FormulaAstNode`); it walks it
+//! with an explicit stack, so a chain of operators as long as the formula
+//! limits allow cannot exhaust the call stack.
 
 use std::f64::consts::PI;
 
 use crate::gum::statistics::student_t_quantile;
 use crate::js;
 use crate::numeric::elementary;
-use crate::numeric::number_text::parse_number;
 use crate::parser::ast::{BinaryOperator, FormulaAstNode, SafeFunction, UnaryOperator};
+pub use crate::v1::tree::{BinaryOp, FormulaTree, Function, NodeView, Number, OwnedNode};
 
 use super::error::{FailureKind, McError, TrialFailure};
 
 /// The most nodes a formula may have for the module to compile it.
 pub const MAX_NODES: usize = 100_000;
-
-/// A function of the formula grammar (SPEC section 3).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Function {
-    Sqrt,
-    Abs,
-    Sin,
-    Cos,
-    Tan,
-    Asin,
-    Acos,
-    Atan,
-    Log,
-    Log10,
-    Exp,
-    Min,
-    Max,
-    Floor,
-    Ceil,
-    Round,
-    StudentTInverse2t,
-    IfZero,
-    Pi,
-}
 
 impl From<SafeFunction> for Function {
     fn from(function: SafeFunction) -> Function {
@@ -91,16 +68,6 @@ impl From<SafeFunction> for Function {
     }
 }
 
-/// The binary operators of the grammar.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum BinaryOp {
-    Add,
-    Subtract,
-    Multiply,
-    Divide,
-    Power,
-}
-
 impl From<BinaryOperator> for BinaryOp {
     fn from(operator: BinaryOperator) -> BinaryOp {
         match operator {
@@ -113,37 +80,11 @@ impl From<BinaryOperator> for BinaryOp {
     }
 }
 
-/// One node of a formula tree, seen by the compiler.
-#[derive(Clone, Copy, Debug)]
-pub enum NodeView<'a, N> {
-    Number(f64),
-    Variable(&'a str),
-    Negate(&'a N),
-    /// Unary plus.
-    Identity(&'a N),
-    Binary(BinaryOp, &'a N, &'a N),
-    Call(Function, &'a [N]),
-}
-
-/// A formula tree the compiler can read. The engine's `FormulaAstNode`
-/// implements it; a tree that has `pi()` (which that parser does not know yet)
-/// implements it the same way.
-pub trait FormulaNode: Sized {
-    fn view(&self) -> Result<NodeView<'_, Self>, McError>;
-}
-
-impl FormulaNode for FormulaAstNode {
-    fn view(&self) -> Result<NodeView<'_, Self>, McError> {
-        Ok(match self {
-            FormulaAstNode::NumberLiteral { raw } => {
-                let value = parse_number(raw);
-                if !value.is_finite() {
-                    return Err(McError::InvalidFormula {
-                        reason: "a number literal is not a finite number",
-                    });
-                }
-                NodeView::Number(value)
-            }
+/// The 0.7.0 parser's tree: each node owns its children.
+impl OwnedNode for FormulaAstNode {
+    fn node_view(&self) -> NodeView<'_, &FormulaAstNode> {
+        match self {
+            FormulaAstNode::NumberLiteral { raw } => NodeView::Number(Number::Decimal(raw)),
             FormulaAstNode::Variable { name } => NodeView::Variable(name),
             FormulaAstNode::UnaryExpression { operator, argument } => match operator {
                 UnaryOperator::Minus => NodeView::Negate(argument),
@@ -157,8 +98,8 @@ impl FormulaNode for FormulaAstNode {
             FormulaAstNode::CallExpression {
                 function_name,
                 args,
-            } => NodeView::Call((*function_name).into(), args),
-        })
+            } => NodeView::Call((*function_name).into(), args.iter().collect()),
+        }
     }
 }
 
@@ -435,19 +376,19 @@ enum Operand {
     Constant(Constant),
 }
 
-enum Task<'a, N> {
-    Visit(&'a N),
+enum Task<N> {
+    Visit(N),
     Negate,
     Binary(BinaryOp),
     Call(Function, usize),
     Branch {
-        then_node: &'a N,
-        else_node: &'a N,
+        then_node: N,
+        else_node: N,
     },
     AfterThen {
         destination: usize,
         jump_if_nonzero: usize,
-        else_node: &'a N,
+        else_node: N,
     },
     AfterElse {
         destination: usize,
@@ -653,13 +594,16 @@ const BAD_ARITY: McError = McError::InvalidFormula {
 impl Program {
     /// Compiles `root`. Variables are looked up in `symbols`; the register of
     /// the variable at position `i` is `i`.
-    pub fn compile<N: FormulaNode>(root: &N, symbols: &[String]) -> Result<Program, McError> {
+    pub fn compile<T: FormulaTree + ?Sized>(
+        tree: &T,
+        symbols: &[String],
+    ) -> Result<Program, McError> {
         let mut builder = Builder {
             operations: Vec::new(),
             template: vec![0.0; symbols.len()],
         };
         let mut referenced = vec![false; symbols.len()];
-        let mut tasks: Vec<Task<'_, N>> = vec![Task::Visit(root)];
+        let mut tasks: Vec<Task<T::Node<'_>>> = vec![Task::Visit(tree.root())];
         let mut operands: Vec<Operand> = Vec::new();
         let mut visited = 0usize;
         while let Some(task) = tasks.pop() {
@@ -671,8 +615,17 @@ impl Program {
                             reason: "the formula has too many nodes",
                         });
                     }
-                    match node.view()? {
-                        NodeView::Number(value) => {
+                    let view = tree
+                        .view(node)
+                        .map_err(|error| McError::InvalidFormula { reason: error.what })?;
+                    match view {
+                        NodeView::Number(number) => {
+                            let value = number.to_f64();
+                            if !value.is_finite() {
+                                return Err(McError::InvalidFormula {
+                                    reason: "a number literal is not a finite number",
+                                });
+                            }
                             operands.push(Operand::Constant(Constant::Value(value)));
                         }
                         NodeView::Variable(name) => {
@@ -698,7 +651,7 @@ impl Program {
                             tasks.push(Task::Visit(left));
                         }
                         NodeView::Call(Function::IfZero, args) => {
-                            let [test, then_node, else_node] = args else {
+                            let [test, then_node, else_node] = args[..] else {
                                 return Err(BAD_ARITY);
                             };
                             tasks.push(Task::Branch {
@@ -723,7 +676,7 @@ impl Program {
                                 return Err(BAD_ARITY);
                             }
                             tasks.push(Task::Call(function, args.len()));
-                            for argument in args.iter().rev() {
+                            for &argument in args.iter().rev() {
                                 tasks.push(Task::Visit(argument));
                             }
                         }

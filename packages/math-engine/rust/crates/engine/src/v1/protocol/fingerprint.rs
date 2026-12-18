@@ -4,9 +4,11 @@
 //! What enters each is listed field by field in `PROTOCOL.md`. In short:
 //!
 //! * `inputFingerprint`: the contract version, the operation, the formula's
-//!   normal form, the formula limits as they were resolved, every input as the
-//!   exact value read (a number as its canonical decimal text, so that `"0.50"`,
-//!   `0.5` and `"5e-1"` are one input), and the options that affect a number.
+//!   normal form (a worksheet's: each step's), every input as the exact value
+//!   read (a number as its canonical decimal text, so that `"0.50"`, `0.5` and
+//!   `"5e-1"` are one input; a bound as its half-width, so that limits and the
+//!   half-width they give are one input), and the options that affect a
+//!   number. The formula limits are not in it.
 //! * `resultFingerprint`: the input fingerprint, every number of the result,
 //!   and the code and parameters of each diagnostic.
 //!
@@ -18,12 +20,15 @@ use std::collections::BTreeMap;
 use super::canon::{Canon, canonical_json, cmp_utf16};
 use super::decimal::Decimal;
 use super::encode::{body_members, diagnostic_canon};
-use super::error::{ErrorCode, Outcome, Params, ProtocolError};
+use super::error::{ErrorCode, Layer, Outcome, Params, ProtocolError};
 use super::limits::CONTRACT_VERSION;
+use super::path::{field_path, index_path};
 use super::request::{
-    Bound, Coverage, Dof, MonteCarlo, Operation, Quantity, Relationship, Request, Uncertainty,
+    Bound, Coverage, Dof, FormulaEvaluateStepsRequest, MonteCarlo, Operation, Quantity,
+    Relationship, Request, Uncertainty,
 };
-use super::response::{Evaluated, ResultBody};
+use super::response::{Evaluated, FormulaEvaluateStepsResult, ResultBody};
+use super::syntax_tree::check_tree;
 
 /// SHA-256 of the UTF-8 bytes of `text`, as 64 lower-case hex digits. The one
 /// place the module reaches the hash function.
@@ -65,14 +70,9 @@ fn push_optional(
     }
 }
 
+/// A bound is its half-width, whichever way it was given (SPEC.md, section 9).
 fn bound_members(members: &mut Vec<(&'static str, Canon)>, bound: &Bound) {
-    match bound {
-        Bound::HalfWidth(half) => members.push(("halfWidth", number(half))),
-        Bound::Limits { lower, upper } => members.push((
-            "limits",
-            object(vec![("lower", number(lower)), ("upper", number(upper))]),
-        )),
-    }
+    members.push(("halfWidth", number(&bound.half_width())));
 }
 
 fn uncertainty_canon(uncertainty: &Uncertainty) -> Canon {
@@ -208,6 +208,9 @@ fn input_members(request: &Request) -> Vec<(&'static str, Canon)> {
             members
         }
         Request::FormulaEvaluate(evaluate) => vec![("values", numbers_by_symbol(&evaluate.values))],
+        Request::FormulaEvaluateSteps(worksheet) => {
+            vec![("values", numbers_by_symbol(&worksheet.values))]
+        }
         Request::ModelEvaluate(model) => {
             let mut members = vec![
                 (
@@ -283,7 +286,32 @@ fn input_members(request: &Request) -> Vec<(&'static str, Canon)> {
     }
 }
 
+/// The steps of a worksheet: `{ name, formula: normal form }`, or `{ name,
+/// text: the formula as written }` for a step whose formula was not read.
+fn steps_canon(worksheet: &FormulaEvaluateStepsRequest, forms: &[Option<&str>]) -> Outcome<Canon> {
+    if forms.len() != worksheet.steps.len() {
+        return Err(internal("fingerprint.stepForms"));
+    }
+    Ok(Canon::Array(
+        worksheet
+            .steps
+            .iter()
+            .zip(forms)
+            .map(|(step, form)| {
+                let formula = match form {
+                    Some(normal_form) => ("formula", Canon::str(*normal_form)),
+                    None => ("text", Canon::str(step.formula.as_str())),
+                };
+                object(vec![("name", Canon::str(step.name.as_str())), formula])
+            })
+            .collect(),
+    ))
+}
+
 fn input_document(request: &Request, normal_form: Option<&str>) -> Outcome<Canon> {
+    if matches!(request, Request::FormulaEvaluateSteps(_)) {
+        return Err(internal("fingerprint.stepForms"));
+    }
     let operation = request.operation();
     let mut members: Vec<(&'static str, Canon)> = vec![
         ("contract", Canon::str(CONTRACT_VERSION)),
@@ -330,11 +358,44 @@ pub fn input_fingerprint(request: &Request, normal_form: Option<&str>) -> Outcom
     input_canonical_json(request, normal_form).map(|text| sha256_hex(&text))
 }
 
+/// The canonical JSON of the input fingerprint of a worksheet. `forms` has one
+/// entry per step: its normal form, or `None` for a step whose formula was
+/// not read, which enters as the text the request wrote.
+pub fn steps_input_canonical_json(
+    worksheet: &FormulaEvaluateStepsRequest,
+    forms: &[Option<&str>],
+) -> Outcome<String> {
+    let document = object(vec![
+        ("contract", Canon::str(CONTRACT_VERSION)),
+        ("op", Canon::str(Operation::FormulaEvaluateSteps.name())),
+        (
+            "input",
+            object(vec![
+                ("values", numbers_by_symbol(&worksheet.values)),
+                ("steps", steps_canon(worksheet, forms)?),
+            ]),
+        ),
+    ]);
+    text_of(&document, "fingerprint.input")
+}
+
+/// The input fingerprint of a worksheet; see [`steps_input_canonical_json`].
+pub fn steps_input_fingerprint(
+    worksheet: &FormulaEvaluateStepsRequest,
+    forms: &[Option<&str>],
+) -> Outcome<String> {
+    steps_input_canonical_json(worksheet, forms).map(|text| sha256_hex(&text))
+}
+
 fn body_matches(operation: Operation, body: &ResultBody) -> bool {
     matches!(
         (operation, body),
         (Operation::FormulaCheck, ResultBody::FormulaCheck(_))
             | (Operation::FormulaEvaluate, ResultBody::FormulaEvaluate(_))
+            | (
+                Operation::FormulaEvaluateSteps,
+                ResultBody::FormulaEvaluateSteps(_)
+            )
             | (Operation::ModelEvaluate, ResultBody::Model(_))
             | (Operation::UncertaintyTypeA, ResultBody::TypeA(_))
             | (Operation::UncertaintyTypeB, ResultBody::TypeB(_))
@@ -371,7 +432,7 @@ pub fn result_canonical_json(input_fingerprint: &str, evaluated: &Evaluated) -> 
         ("inputFingerprint", Canon::str(input_fingerprint)),
         (
             "result",
-            Canon::Object(body_members(&evaluated.body, false)),
+            Canon::Object(body_members(&evaluated.body, None, false)),
         ),
         (
             "diagnostics",
@@ -386,12 +447,84 @@ pub fn result_fingerprint(input_fingerprint: &str, evaluated: &Evaluated) -> Out
     result_canonical_json(input_fingerprint, evaluated).map(|text| sha256_hex(&text))
 }
 
-/// Both fingerprints of a request that has a result.
+/// Whether `path` is `base` or a field below it.
+fn is_within(path: &str, base: &str) -> bool {
+    path.strip_prefix(base)
+        .is_some_and(|rest| rest.is_empty() || rest.starts_with('.') || rest.starts_with('['))
+}
+
+/// The outcomes of a worksheet belong to its request: one per step, in order,
+/// under the step's name; a step that succeeded has a normal form; a failure
+/// is a calculation code at a path inside its own step; once the work budget
+/// is spent every later step fails with `ERR_WORK_EXCEEDED`; a failed
+/// dependency names an earlier step that failed. An `ERR_INTERNAL` of a step
+/// is the error of the whole request.
+fn check_steps(
+    worksheet: &FormulaEvaluateStepsRequest,
+    result: &FormulaEvaluateStepsResult,
+) -> Outcome<()> {
+    if result.steps.len() != worksheet.steps.len() {
+        return Err(internal("seal.steps"));
+    }
+    let mut spent = false;
+    let mut failed: Vec<&str> = Vec::new();
+    for (index, (step, outcome)) in worksheet.steps.iter().zip(&result.steps).enumerate() {
+        if outcome.name != step.name {
+            return Err(internal("seal.stepName"));
+        }
+        match &outcome.outcome {
+            Ok(_) => {
+                if spent || outcome.normal_form.is_none() {
+                    return Err(internal("seal.stepValue"));
+                }
+            }
+            Err(error) => {
+                if error.code == ErrorCode::Internal {
+                    return Err(error.clone());
+                }
+                let base = index_path(&field_path("input", "steps"), index);
+                if error.code.layer() != Layer::Calculation || !is_within(&error.path, &base) {
+                    return Err(internal("seal.stepError"));
+                }
+                if spent && error.code != ErrorCode::WorkExceeded {
+                    return Err(internal("seal.stepWork"));
+                }
+                spent = spent || error.code == ErrorCode::WorkExceeded;
+                if error.code == ErrorCode::DependencyFailed {
+                    let named = error.params.get_text("step").unwrap_or_default();
+                    if !failed.contains(&named) {
+                        return Err(internal("seal.stepDependency"));
+                    }
+                }
+                failed.push(step.name.as_str());
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Both fingerprints of a request that has a result, once the result is
+/// checked to belong to the request (else `ERR_INTERNAL`).
 pub fn seal(request: &Request, evaluated: &Evaluated) -> Outcome<Fingerprints> {
     if !body_matches(request.operation(), &evaluated.body) {
         return Err(internal("seal.mismatch"));
     }
-    let input = input_fingerprint(request, evaluated.normal_form.as_deref())?;
+    let input = match (request, &evaluated.body) {
+        (Request::FormulaEvaluateSteps(worksheet), ResultBody::FormulaEvaluateSteps(result)) => {
+            check_steps(worksheet, result)?;
+            let forms: Vec<Option<&str>> = result
+                .steps
+                .iter()
+                .map(|outcome| outcome.normal_form.as_deref())
+                .collect();
+            steps_input_fingerprint(worksheet, &forms)?
+        }
+        (_, ResultBody::FormulaCheck(result)) => {
+            check_tree(result).map_err(|fault| internal(fault.site()))?;
+            input_fingerprint(request, evaluated.normal_form.as_deref())?
+        }
+        _ => input_fingerprint(request, evaluated.normal_form.as_deref())?,
+    };
     let result = result_fingerprint(&input, evaluated)?;
     Ok(Fingerprints { input, result })
 }

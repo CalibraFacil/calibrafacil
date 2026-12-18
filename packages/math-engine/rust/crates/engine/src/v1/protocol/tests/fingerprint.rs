@@ -67,7 +67,7 @@ fn the_canonical_document_of_a_model() {
         text,
         concat!(
             r#"{"contract":"1.0","formula":"(a * b)","input":{"coverageFactor":"2","quantities":{"a":{"uncertainty":{"kind":"typeA","observations":["1","1.5","2"]}},"#,
-            r#""b":{"degreesOfFreedom":"10","estimate":"2.5","uncertainty":{"kind":"rectangular","limits":{"lower":"-1","upper":"1"}}}},"#,
+            r#""b":{"degreesOfFreedom":"10","estimate":"2.5","uncertainty":{"halfWidth":"1","kind":"rectangular"}}},"#,
             r#""relationships":[{"between":["a","b"],"kind":"covariance","value":"0.001"}]},"#,
             r#""op":"model.evaluate","options":{"secondOrder":true}}"#
         )

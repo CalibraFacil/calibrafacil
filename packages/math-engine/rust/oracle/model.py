@@ -16,7 +16,7 @@ MAX_OBSERVATIONS = 10000
 MAX_LITERAL_DIGITS = 400
 IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
-CASE_FIELDS = {"id", "formula", "quantities", "correlations", "covariances", "coverageProbability", "coverageFactor"}
+CASE_FIELDS = {"_limits", "id", "formula", "quantities", "correlations", "covariances", "coverageProbability", "coverageFactor"}
 QUANTITY_FIELDS = {"estimate", "source", "degreesOfFreedom", "sensitivity"}
 SOURCE_FIELDS = {
     "standardUncertainty": {"kind", "u"},
@@ -134,8 +134,9 @@ def read_quantity(symbol, spec, path):
             lo, hi = req("lower"), req("upper")
             if hi < lo:
                 raise OracleError("ERR_RANGE", f"{sp}.upper")
-            a = (hi - lo) / 2
+            a = rn34.check_size((hi - lo) / 2, f"{sp}")
         q.variance = a * a / LIMIT_DIVISOR[kind]
+    rn34.check_size(q.variance, sp)
     if estimate is None:
         raise OracleError("ERR_MISSING_FIELD", f"{path}.estimate")
     q.estimate = estimate
@@ -200,14 +201,13 @@ def digits15(x):
     return rn34.decimal_text(DIGITS15.plus(d), DIGITS15)
 
 
-def second_order(ast, names, estimates, variances, uc2, y, uc, exclude):
+def second_order(ast, names, estimates, variances, uc2, y, uc, exclude, kurtosis):
     import sympy
 
-    if F.is_nonsmooth(ast):
-        return {"available": False, "reason": "nonsmooth"}
-    active = [n for n in names if variances[n] != 0 and n not in exclude]
+    constants = set(exclude) | {v for _, v in F.explicit_requirements(ast)}
+    active = [n for n in names if variances[n] != 0 and n not in constants]
     syms = {n: sympy.Symbol(n) for n in names}
-    expr = F.to_sympy(ast, syms)
+    expr = F.to_sympy(ast, syms, constants, estimates)
     order = [syms[n] for n in names]
     cache = {}
 
@@ -243,10 +243,16 @@ def second_order(ast, names, estimates, variances, uc2, y, uc, exclude):
             u2sq = mpf(uc2.numerator) / uc2.denominator
             for i in active:
                 fi = val(i)
+                kappa = mpf(kurtosis[i].numerator) / kurtosis[i].denominator
                 for j in active:
-                    fij = val(i, j)
-                    fijj = val(i, j, j)
-                    u2sq += (fij * fij / 2 + fi * fijj) * u2[i] * u2[j]
+                    if i == j:
+                        fii = val(i, i)
+                        fiii = val(i, i, i)
+                        u2sq += ((kappa - 1) / 4 * fii * fii + kappa / 3 * fi * fiii) * u2[i] * u2[i]
+                    else:
+                        fij = val(i, j)
+                        fijj = val(i, j, j)
+                        u2sq += (fij * fij / 2 + fi * fijj) * u2[i] * u2[j]
             yv = mpf(y.numerator) / y.denominator
             return shift, u2sq, yv
 
@@ -261,7 +267,7 @@ def second_order(ast, names, estimates, variances, uc2, y, uc, exclude):
             return {"available": False, "reason": "unstable"}
     shift, u2sq, yv = b
     with mp.workdps(120):
-        out = {"available": True, "estimateShift": digits15(shift), "estimate": digits15(yv + shift), "variance": digits15(u2sq), "leftOut": sorted(exclude)}
+        out = {"available": True, "estimateShift": digits15(shift), "estimate": digits15(yv + shift), "variance": digits15(u2sq), "leftOut": sorted(constants)}
         if u2sq < 0:
             out["standardUncertainty"] = None
             out["relativeIncrease"] = None
@@ -276,28 +282,70 @@ def second_order(ast, names, estimates, variances, uc2, y, uc, exclude):
     return out
 
 
+def kurtosis_of(q):
+    bounded = {"rectangular": Fraction(9, 5), "triangular": Fraction(12, 5), "uShaped": Fraction(3, 2)}
+    if q.kind in bounded:
+        return bounded[q.kind]
+    if q.kind in ("standardUncertainty", "normal", "typeA") and q.dof is not None and q.dof > 4:
+        return 3 + Fraction(6) / (q.dof - 4)
+    return Fraction(3)
+
+
+def utf16_key(s):
+    return s.encode("utf-16-be")
+
+
 PSD_TOLERANCE = mpf(10) ** -30
 PSD_BORDERLINE = mpf(10) ** -33
+
+
+def correlation_entries(names, quantities, corr, cov):
+    active = sorted((nm for nm in names if quantities[nm].variance != 0), key=utf16_key)
+    pos = {nm: i for i, nm in enumerate(active)}
+    n = len(active)
+    entries = {}
+    for a, b, r in corr.values():
+        if a in pos and b in pos:
+            entries[(pos[a], pos[b])] = r
+    for a, b, c_ in cov.values():
+        if a in pos and b in pos:
+            entries[(pos[a], pos[b])] = rn34.f_ratio_sqrt(c_, quantities[a].variance * quantities[b].variance)
+    return active, entries
+
+
+def leading_failure(active, entries):
+    n = len(active)
+    with mp.workdps(80):
+        R = mp.eye(n)
+        for (i, j), r in entries.items():
+            R[i, j] = R[j, i] = mpf(r.numerator) / r.denominator
+        lam_all = None
+        for m in range(2, n + 1):
+            block = R[:m, :m] if False else mp.matrix([[R[i, j] for j in range(m)] for i in range(m)])
+            lam = min(mp.eigsy(block, eigvals_only=True))
+            if m == n:
+                lam_all = lam
+            if lam < -PSD_TOLERANCE:
+                return active[m - 1], lam
+        return None, (lam_all if lam_all is not None else mpf(1))
 
 
 def min_eigenvalue(names, idx, quantities, corr, cov):
     if not corr and not cov:
         return mpf(0)
-    active = [nm for nm in names if quantities[nm].variance != 0]
-    pos = {nm: i for i, nm in enumerate(active)}
-    n = len(active)
-    if n < 2:
+    active, entries = correlation_entries(names, quantities, corr, cov)
+    if len(active) < 2:
         return mpf(0)
     with mp.workdps(80):
+        n = len(active)
         R = mp.eye(n)
-        for a, b, r in corr.values():
-            if a in pos and b in pos:
-                R[pos[a], pos[b]] = R[pos[b], pos[a]] = mpf(r.numerator) / r.denominator
-        for a, b, c_ in cov.values():
-            if a in pos and b in pos:
-                rho = rn34.f_ratio_sqrt(c_, quantities[a].variance * quantities[b].variance)
-                R[pos[a], pos[b]] = R[pos[b], pos[a]] = mpf(rho.numerator) / rho.denominator
+        for (i, j), r in entries.items():
+            R[i, j] = R[j, i] = mpf(r.numerator) / r.denominator
         return min(mp.eigsy(R, eigvals_only=True))
+
+
+WELCH_FORMS = []
+SECOND_ORDER = [True]
 
 
 def welch(c, V, dofs):
@@ -360,7 +408,7 @@ def evaluate_case(case):
         if not IDENT.match(nm):
             raise OracleError("ERR_IDENTIFIER", f"input.quantities.{nm}")
     quantities = {nm: read_quantity(nm, raw[nm], f"input.quantities.{nm}") for nm in names}
-    ast = F.parse(case["formula"])
+    ast = F.parse(case["formula"], case.get("_limits"))
     for v in F.variables(ast):
         if v not in quantities:
             raise OracleError("ERR_MISSING_QUANTITY", "input.formula", symbol=v)
@@ -393,8 +441,11 @@ def evaluate_case(case):
         if c_ * c_ > va * vb or ((va == 0 or vb == 0) and c_ != 0):
             raise OracleError("ERR_INVALID_COVARIANCE", "input.covariances", first=a, second=b)
         V[i][j] = V[j][i] = c_
-    if min_eigenvalue(names, idx, quantities, corr, cov) < -PSD_TOLERANCE:
-        raise OracleError("ERR_NOT_POSITIVE_SEMIDEFINITE", "input.relationships", symbol=names[0])
+    if corr or cov:
+        active, entries = correlation_entries(names, quantities, corr, cov)
+        failing, _ = leading_failure(active, entries)
+        if failing is not None:
+            raise OracleError("ERR_NOT_POSITIVE_SEMIDEFINITE", "input.relationships", symbol=failing)
     correlated = bool(corr or cov)
 
     p_given = "coverageProbability" in case
@@ -419,9 +470,17 @@ def evaluate_case(case):
     y_exact, coeff = F.evaluate_with_sensitivities(ast, est, names, explicit)
     y = y_exact
     c = [coeff[nm] for nm in names]
-    uc2 = sum(c[i] * c[j] * V[i][j] for i in range(n) for j in range(n))
+    uc2 = Fraction(0)
+    for i in range(n):
+        for j in range(n):
+            if V[i][j] != 0 and c[i] != 0 and c[j] != 0:
+                uc2 = rn34.check_size(uc2 + rn34.check_size(rn34.check_size(c[i] * c[j]) * V[i][j]))
     if uc2 < 0:
-        raise OracleError("ERR_NOT_POSITIVE_SEMIDEFINITE", "input.covariances")
+        order = sorted(range(n), key=lambda i: utf16_key(names[i]))
+        for i in order:
+            if c[i] * sum(V[i][j] * c[j] for j in range(n)) < 0:
+                raise OracleError("ERR_NOT_POSITIVE_SEMIDEFINITE", "input.relationships", symbol=names[i])
+        raise OracleError("ERR_NOT_POSITIVE_SEMIDEFINITE", "input.relationships", symbol=names[0])
     uc = rn34.f_sqrt(uc2)
     dofs = [quantities[nm].dof for nm in names]
     diagnostics = []
@@ -430,7 +489,9 @@ def evaluate_case(case):
         diagnostics.append({"code": "ZERO_COMBINED_UNCERTAINTY", "severity": "warning"})
     else:
         den = welch(c, V, dofs)
-        if den != welch_expanded(c, V, dofs):
+        expanded = welch_expanded(c, V, dofs)
+        WELCH_FORMS[:] = [den, expanded]
+        if den != expanded:
             raise AssertionError("generalized Welch-Satterthwaite forms disagree")
         nu_eff = None if den == 0 else uc2 * uc2 / den
     nu_rounded = None if nu_eff is None else rn34.round34(nu_eff)
@@ -464,8 +525,8 @@ def evaluate_case(case):
         )
     variances = {nm: V[idx[nm]][idx[nm]] for nm in names}
     independent = not correlated
-    if independent:
-        so = second_order(ast, names, est, variances, uc2, y, uc, set(explicit))
+    if independent and SECOND_ORDER[0]:
+        so = second_order(ast, names, est, variances, uc2, y, uc, set(explicit), {nm: kurtosis_of(quantities[nm]) for nm in names})
     else:
         so = {"available": False, "reason": "relationships declared"}
     so["independent"] = independent

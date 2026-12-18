@@ -12,9 +12,10 @@ use super::error::{Param, Params, ProtocolError};
 use super::limits::{BOUNDARY_LIMITS, CONTRACT_VERSION, FormulaLimits};
 use super::request::{MetaValue, Operation, QuantityMeta};
 use super::response::{
-    BudgetEntry, Evaluated, Interval, McCheck, ModelResult, MonteCarloResult, ResultBody,
-    SecondOrderResult,
+    BudgetEntry, Evaluated, FormulaCheckResult, Interval, McCheck, ModelResult, MonteCarloResult,
+    ResultBody, SecondOrderResult, StepOutcome,
 };
+use super::syntax_tree::tree_json;
 
 /// What the response says about the build that produced it. The digest of the
 /// module is not here: an engine cannot know the digest of the file it is in;
@@ -176,6 +177,7 @@ fn monte_carlo(result: &MonteCarloResult) -> Canon {
 fn model(result: &ModelResult, full: bool) -> Vec<(String, Canon)> {
     let mut members = vec![
         member("value", text(&result.value)),
+        member("combinedVariance", text(&result.combined_variance)),
         member(
             "combinedStandardUncertainty",
             text(&result.combined_standard_uncertainty),
@@ -214,20 +216,70 @@ fn model(result: &ModelResult, full: bool) -> Vec<(String, Canon)> {
     members
 }
 
+fn formula_check(
+    result: &FormulaCheckResult,
+    normal_form: Option<&str>,
+    full: bool,
+) -> Vec<(String, Canon)> {
+    let mut members = vec![
+        member(
+            "variables",
+            Canon::strings(result.variables.iter().cloned()),
+        ),
+        member("nodeCount", count(result.node_count)),
+        member("depth", count(result.depth)),
+    ];
+    if full {
+        if let Some(normal_form) = normal_form {
+            members.push(member("normalForm", text(normal_form)));
+        }
+        members.push(member(
+            "tree",
+            tree_json(&result.tree).map_or(Canon::Null, Canon::Raw),
+        ));
+    }
+    members
+}
+
+/// One step of a worksheet: its name and its value, or its error. The
+/// fingerprint holds the error's code and parameters; a response holds its
+/// path and message too.
+fn step(outcome: &StepOutcome, full: bool) -> Canon {
+    let mut members = vec![member("name", text(&outcome.name))];
+    match &outcome.outcome {
+        Ok(value) => members.push(member("value", text(value))),
+        Err(error) => {
+            let mut fields = vec![member("code", text(error.code.as_str()))];
+            if full {
+                fields.push(member("path", text(&error.path)));
+            }
+            fields.push(member("params", params_canon(&error.params)));
+            if full {
+                fields.push(member("message", Canon::Str(error.message())));
+            }
+            members.push(member("error", Canon::Object(fields)));
+        }
+    }
+    Canon::Object(members)
+}
+
 /// The members of a result. With `full` false, only what the result
-/// fingerprint covers: the symbols and the numbers.
+/// fingerprint covers: the symbols and the numbers. `normal_form` is the
+/// formula's, which a `formula.check` response shows and no result
+/// fingerprint holds (it is in the input fingerprint).
 #[must_use]
-pub fn body_members(body: &ResultBody, full: bool) -> Vec<(String, Canon)> {
+pub fn body_members(
+    body: &ResultBody,
+    normal_form: Option<&str>,
+    full: bool,
+) -> Vec<(String, Canon)> {
     match body {
-        ResultBody::FormulaCheck(result) => vec![
-            member(
-                "variables",
-                Canon::strings(result.variables.iter().cloned()),
-            ),
-            member("nodeCount", count(result.node_count)),
-            member("depth", count(result.depth)),
-        ],
+        ResultBody::FormulaCheck(result) => formula_check(result, normal_form, full),
         ResultBody::FormulaEvaluate(result) => vec![member("value", text(&result.value))],
+        ResultBody::FormulaEvaluateSteps(result) => vec![member(
+            "steps",
+            Canon::Array(result.steps.iter().map(|each| step(each, full)).collect()),
+        )],
         ResultBody::Model(result) => model(result, full),
         ResultBody::TypeA(result) => vec![
             member("count", count(result.count)),
@@ -286,7 +338,7 @@ pub fn success_json(
     result_fingerprint: &str,
     build: &Build<'_>,
 ) -> String {
-    let mut members = body_members(&evaluated.body, true);
+    let mut members = body_members(&evaluated.body, evaluated.normal_form.as_deref(), true);
     members.push(member(
         "diagnostics",
         Canon::Array(

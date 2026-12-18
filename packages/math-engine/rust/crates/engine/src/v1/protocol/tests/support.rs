@@ -3,8 +3,10 @@
 
 use crate::v1::protocol::{
     BudgetEntry, Build, Calculator, CdfResult, CoverageFactorResult, Diagnostic, DiagnosticCode,
-    ErrorCode, Evaluated, FormulaCheckResult, FormulaEvaluateResult, ModelResult, Outcome, Params,
-    QuantileResult, Request, ResultBody, TypeAResult, TypeBResult, WelchSatterthwaiteResult,
+    ErrorCode, Evaluated, FormulaCheckResult, FormulaEvaluateResult, FormulaEvaluateStepsResult,
+    ModelResult, Outcome, Params, ProtocolError, QuantileResult, Request, ResultBody, StepOutcome,
+    SyntaxNode, SyntaxOperator, SyntaxTree, TypeAResult, TypeBResult, WelchSatterthwaiteResult,
+    field_path, index_path,
 };
 
 pub const BUILD: Build<'static> = Build {
@@ -336,12 +338,11 @@ impl Calculator for Mock {
             Request::Info => return Err(crate::v1::protocol::internal_error("mock.info")),
             Request::FormulaCheck(check) => (
                 Some(check.formula.clone()),
-                ResultBody::FormulaCheck(FormulaCheckResult {
-                    variables: check.variables.clone().unwrap_or_default(),
-                    node_count: 3,
-                    depth: 2,
-                }),
+                ResultBody::FormulaCheck(mock_check(
+                    check.variables.as_deref().unwrap_or_default(),
+                )),
             ),
+            Request::FormulaEvaluateSteps(worksheet) => (None, mock_steps(worksheet)),
             Request::FormulaEvaluate(evaluate) => (
                 Some(evaluate.formula.clone()),
                 ResultBody::FormulaEvaluate(FormulaEvaluateResult { value: s("1.5") }),
@@ -371,6 +372,7 @@ impl Calculator for Mock {
                     Some(model.formula.clone()),
                     ResultBody::Model(Box::new(ModelResult {
                         value: s("3"),
+                        combined_variance: s("0.04"),
                         combined_standard_uncertainty: s("0.2"),
                         effective_degrees_of_freedom: s("Infinity"),
                         coverage_factor: s("2"),
@@ -433,6 +435,98 @@ impl Calculator for Mock {
     }
 }
 
+/// A `formula.check` result shaped like the real one: the sum of the
+/// variables (or the literal 1 when there are none), as a tree.
+pub fn mock_check(variables: &[String]) -> FormulaCheckResult {
+    let mut sorted: Vec<String> = variables.to_vec();
+    sorted.sort();
+    let tree = left_sum(&sorted);
+    let depth = if sorted.len() <= 1 {
+        1
+    } else {
+        u64::try_from(sorted.len()).unwrap_or(0)
+    };
+    FormulaCheckResult {
+        variables: sorted,
+        node_count: u64::try_from(tree.nodes.len()).unwrap_or(0),
+        depth,
+        tree,
+    }
+}
+
+/// `((a + b) + c) + …`: each sum's left operand is the sum before it.
+pub fn left_sum(names: &[String]) -> SyntaxTree {
+    let mut nodes = Vec::new();
+    let mut previous: Option<usize> = None;
+    for name in names {
+        nodes.push(SyntaxNode::Variable { name: name.clone() });
+        let leaf = nodes.len().saturating_sub(1);
+        previous = Some(match previous {
+            None => leaf,
+            Some(left) => {
+                nodes.push(SyntaxNode::Binary {
+                    operator: SyntaxOperator::Add,
+                    left,
+                    right: leaf,
+                });
+                nodes.len().saturating_sub(1)
+            }
+        });
+    }
+    match previous {
+        Some(root) => SyntaxTree { nodes, root },
+        None => SyntaxTree {
+            nodes: vec![SyntaxNode::Literal { value: s("1") }],
+            root: 0,
+        },
+    }
+}
+
+/// A worksheet's outcomes shaped like the real ones: a step whose formula
+/// contains `?` does not parse; one that mentions an earlier failed step fails
+/// with `ERR_DEPENDENCY_FAILED`; every other step is worth its index.
+pub fn mock_steps(worksheet: &crate::v1::protocol::FormulaEvaluateStepsRequest) -> ResultBody {
+    let mut failed: Vec<&str> = Vec::new();
+    let mut steps = Vec::new();
+    for (index, step) in worksheet.steps.iter().enumerate() {
+        let path = field_path(&index_path("input.steps", index), "formula");
+        let dependency = failed
+            .iter()
+            .find(|name| step.formula.contains(**name))
+            .copied();
+        let (normal_form, outcome) = if step.formula.contains('?') {
+            (
+                None,
+                Err(ProtocolError::new(
+                    ErrorCode::FormulaSyntax,
+                    path,
+                    Params::new().text("position", "0").text("found", "?"),
+                )),
+            )
+        } else if let Some(name) = dependency {
+            (
+                Some(step.formula.replace(' ', "")),
+                Err(ProtocolError::new(
+                    ErrorCode::DependencyFailed,
+                    path,
+                    Params::new().text("step", name),
+                )),
+            )
+        } else {
+            (Some(step.formula.replace(' ', "")), Ok(index.to_string()))
+        };
+        if outcome.is_err() {
+            failed.push(step.name.as_str());
+        }
+        steps.push(StepOutcome {
+            name: step.name.clone(),
+            normal_form,
+            outcome,
+        });
+    }
+    ResultBody::FormulaEvaluateSteps(FormulaEvaluateStepsResult { steps })
+}
+
 /// A valid request of every operation, written with member names in the
 /// order a host would write them.
 pub fn valid_requests() -> Vec<(&'static str, String)> {
@@ -446,6 +540,7 @@ pub fn valid_requests() -> Vec<(&'static str, String)> {
             "formula.evaluate",
             r#"{"op":"formula.evaluate","input":{"formula":"a + b","values":{"a":"0.1","b":0.2}}}"#.into(),
         ),
+        ("formula.evaluateSteps", STEPS.into()),
         ("model.evaluate", MODEL.into()),
         (
             "uncertainty.typeA",
@@ -477,6 +572,8 @@ pub fn valid_requests() -> Vec<(&'static str, String)> {
         ),
     ]
 }
+
+pub const STEPS: &str = r#"{"op":"formula.evaluateSteps","options":{"formulaLimits":{"maxAstNodes":64}},"input":{"values":{"m":"2.50","g":9.81},"steps":[{"name":"w","formula":"m * g"},{"formula":"w / 2","name":"half"},{"name":"bad","formula":"w ?"},{"name":"after","formula":"bad + 1"}]}}"#;
 
 pub const MODEL: &str = r#"{
   "op": "model.evaluate",

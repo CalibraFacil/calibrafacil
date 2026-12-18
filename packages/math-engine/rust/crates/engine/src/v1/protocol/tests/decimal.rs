@@ -129,9 +129,10 @@ fn the_exponent_and_the_length_are_bounded() {
         DecimalFault::Exponent
     );
     assert!(Decimal::from_text("1e-4931").is_ok());
+    assert!(Decimal::from_text("1e-4932").is_ok());
     assert_eq!(
-        Decimal::from_text("1e-4932").unwrap_err(),
-        DecimalFault::Exponent
+        Decimal::from_text("1e-4933").unwrap_err(),
+        DecimalFault::LastDigitExponent
     );
     assert_eq!(
         Decimal::from_text("1e99999999999999999999").unwrap_err(),
@@ -139,6 +140,30 @@ fn the_exponent_and_the_length_are_bounded() {
     );
     assert_eq!(
         Decimal::from_text("0.0001e-4930").unwrap_err(),
+        DecimalFault::LastDigitExponent
+    );
+    // The small side is decided by the last digit, not the leading one: a
+    // long coefficient reaches 10^-4932 with its last digit well before its
+    // leading digit does.
+    let fraction = "7".repeat(500);
+    let at = |exponent: i32| format!("7.{fraction}e-{exponent}");
+    // 501 digits: the last is at 10^(-exponent - 500).
+    assert_eq!(Decimal::from_text(&at(4431)).unwrap().exponent(), -4931);
+    assert_eq!(Decimal::from_text(&at(4432)).unwrap().exponent(), -4932);
+    assert_eq!(
+        Decimal::from_text(&at(4433)).unwrap_err(),
+        DecimalFault::LastDigitExponent
+    );
+    // Trailing zeros are not digits of the value: they do not move the last digit.
+    let zeros = format!("7.{fraction}000e-4432");
+    assert_eq!(Decimal::from_text(&zeros).unwrap().exponent(), -4932);
+    // The large side is the leading digit, whatever the length: 501 digits
+    // with the leading one at 10^4931 are accepted, at 10^4932 they are not.
+    let large = format!("7.{fraction}e4931");
+    assert!(Decimal::from_text(&large).is_ok());
+    let larger = format!("7.{fraction}e4932");
+    assert_eq!(
+        Decimal::from_text(&larger).unwrap_err(),
         DecimalFault::Exponent
     );
     assert!(Decimal::from_text("1e-99999999999999999999").is_err());
@@ -231,4 +256,100 @@ fn scientific_string_of_parts() {
     assert_eq!(scientific_string(false, "15", -8), "1.5E-7");
     assert_eq!(scientific_string(false, "1", 2), "100");
     assert_eq!(scientific_string(false, "1", 40), "1E+40");
+}
+
+fn half(lower: &str, upper: &str) -> String {
+    let lower = Decimal::from_text(lower).unwrap();
+    let upper = Decimal::from_text(upper).unwrap();
+    Decimal::half_difference(&upper, &lower).to_canonical_text()
+}
+
+#[test]
+fn the_half_width_of_two_limits_is_exact() {
+    for (lower, upper, expected) in [
+        ("-1", "1", "1"),
+        ("0.1", "0.3", "0.1"),
+        ("0", "1", "0.5"),
+        ("1", "1", "0"),
+        ("-0", "0", "0"),
+        ("-3", "-1", "1"),
+        ("1.25", "1.75", "0.25"),
+        ("0", "0.000001", "5E-7"),
+        ("-0.5", "0.7", "0.6"),
+        ("9", "11", "1"),
+        ("-9.99", "0.01", "5"),
+        ("0.9", "1.1", "0.1"),
+        ("1e-300", "3e-300", "1E-300"),
+        ("-1e4931", "1e4931", "1E+4931"),
+        ("99999999999999999999999", "100000000000000000000001", "1"),
+        ("1", "1.0000000000000000000000000000000000000002", "1E-40"),
+    ] {
+        assert_eq!(half(lower, upper), expected, "{lower} {upper}");
+    }
+}
+
+#[test]
+fn the_half_width_of_limits_with_exponents_far_apart_keeps_every_digit() {
+    let text = half("-1e-4900", "1e4900");
+    let expected = format!("5{}.{}5", "0".repeat(4899), "0".repeat(4900));
+    assert_eq!(text, expected);
+    assert!(
+        Decimal::from_text(&format!("5{}5", "0".repeat(9799))).is_err(),
+        "the half-width is longer than any number a request may write"
+    );
+    let half_width = Decimal::half_difference(
+        &Decimal::from_text("1e4900").unwrap(),
+        &Decimal::from_text("-1e-4900").unwrap(),
+    );
+    assert_eq!(half_width.digits().len(), 9801);
+    assert_eq!(half_width.exponent(), -4901);
+    assert_eq!(
+        half("1e-300", "3e300"),
+        format!("14{}.{}5", "9".repeat(299), "9".repeat(300))
+    );
+}
+
+fn small_decimal(rng: &mut super::support::Rng) -> (i128, i32, String) {
+    let first = i128::try_from(rng.below(60_000)).unwrap();
+    let second = i128::try_from(rng.below(60_000)).unwrap();
+    let digits = first.checked_mul(second).unwrap();
+    let value = if rng.chance(2) {
+        digits.checked_neg().unwrap()
+    } else {
+        digits
+    };
+    let exponent = i32::try_from(rng.below(21))
+        .unwrap()
+        .checked_sub(10)
+        .unwrap();
+    (value, exponent, format!("{value}e{exponent}"))
+}
+
+#[test]
+fn the_half_width_agrees_with_integer_arithmetic() {
+    let mut rng = super::support::Rng(0xD1FF);
+    let scale = |value: i128, exponent: i32| {
+        let power = u32::try_from(exponent.checked_add(11).unwrap()).unwrap();
+        value
+            .checked_mul(10i128.checked_pow(power).unwrap())
+            .unwrap()
+    };
+    for _ in 0..20_000 {
+        let (a, ea, ta) = small_decimal(&mut rng);
+        let (b, eb, tb) = small_decimal(&mut rng);
+        let doubled = scale(b, eb).checked_sub(scale(a, ea)).unwrap();
+        let five = doubled.checked_mul(5).unwrap();
+        let mut magnitude = five.unsigned_abs().to_string();
+        let mut exponent = -12i64;
+        while magnitude.len() > 1 && magnitude.ends_with('0') {
+            magnitude.pop();
+            exponent = exponent.checked_add(1).unwrap();
+        }
+        let expected = if five == 0 {
+            "0".to_owned()
+        } else {
+            scientific_string(five < 0, &magnitude, exponent)
+        };
+        assert_eq!(half(&ta, &tb), expected, "{ta} {tb}");
+    }
 }

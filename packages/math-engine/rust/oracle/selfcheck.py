@@ -51,7 +51,7 @@ def compare_function(job):
         if name == "sqrt":
             s = random_decimal(rng, True, -40, 60)
         elif name == "exp":
-            s = random_decimal(rng, False, -12, 4)
+            s = random_decimal(rng, False, -12, 3)
         else:
             s = random_decimal(rng, True, -60, 60) if rng.random() < 0.8 else str(Decimal(1) + Decimal(rng.randrange(-10**6, 10**6)).scaleb(-rng.randrange(7, 40)))
         d = Decimal(s)
@@ -215,6 +215,30 @@ def cdf_checks():
     return n + trips, bad
 
 
+def welch_worker(line):
+    model.SECOND_ORDER[0] = False
+    model.WELCH_FORMS[:] = []
+    try:
+        req = wire.parse_json(line)
+        if req.get("op") != "model.evaluate":
+            return None
+        case = wire.read_model(req["input"])
+        model.evaluate_case(case)
+    except rn34.OracleError:
+        return None
+    if not model.WELCH_FORMS:
+        return None
+    return model.WELCH_FORMS[0] == model.WELCH_FORMS[1]
+
+
+def welch_forms_check():
+    lines = [l for l in open(HERE / "cases" / "generated.jsonl") if l.startswith('{"op":"model.evaluate"')]
+    with multiprocessing.Pool(14) as pool:
+        results = pool.map(welch_worker, lines, chunksize=20)
+    checked = [r for r in results if r is not None]
+    return len(checked), sum(1 for r in checked if not r)
+
+
 def series_vs_beta():
     rng = random.Random(SEED + 1)
     worst = mpf(0)
@@ -308,6 +332,8 @@ def main():
     report["decimal_crosscheck"] = {k: {"arguments": v["arguments"], "disagreements": len(v["disagreements"]), "examples": v["disagreements"][:5]} for k, v in summary.items()}
     n, bad = closed_forms()
     report["closed_forms_nu1_nu2"] = {"checks": n, "failures": bad}
+    wchecked, wbad = welch_forms_check()
+    report["welch_satterthwaite_two_forms_equal"] = {"models": wchecked, "differences": wbad}
     n2, bad2 = cdf_checks()
     report["student_t_cdf_closed_forms_and_roundtrip"] = {"checks": n2, "failures": bad2}
     report["series_vs_betainc_relative_difference"] = mpmath.nstr(series_vs_beta(), 5)
