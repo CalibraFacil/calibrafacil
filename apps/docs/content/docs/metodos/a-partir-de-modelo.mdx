@@ -48,12 +48,20 @@ nome sugerido acompanha.
 
 O idioma vale para tudo o que é texto no método: o nome e a descrição, os rótulos dos campos,
 das colunas e das fórmulas, as linhas do orçamento de incerteza, o conteúdo do certificado e
-os textos de contexto (itens [VERIFICAR], componentes situacionais, notas de conformidade). Cada
+os textos de contexto (itens a verificar, componentes situacionais, notas de conformidade). Cada
 idioma usa o vocabulário metrológico do país (as traduções oficiais do VIM e do GUM, os termos
 dos guias EURAMET e EA e dos organismos de acreditação). Chaves, fórmulas, unidades e números
 são os mesmos em todos os idiomas: o método calcula exatamente o mesmo resultado e continua
-reconhecido como aquele modelo, na mesma versão. O marcador [VERIFICAR] fica igual em todos os
-idiomas.
+reconhecido como aquele modelo, na mesma versão.
+
+Onde o texto do modelo marca algo que o laboratório precisa conferir, o método recebe o marcador
+no próprio idioma, porque ele faz parte do texto do método e do certificado: `[VERIFICAR]` em
+português e em espanhol, `[VERIFY]` em inglês, `[À VÉRIFIER]` em francês, `[PRÜFEN]` em alemão,
+`[DA VERIFICARE]` em italiano, `[CONTROLEREN]` em neerlandês e `[DO SPRAWDZENIA]` em polonês.
+Nas telas do método, qualquer um deles aparece como uma etiqueta **A verificar**, no idioma de
+quem lê.
+
+![Escopo de um método de pesagem criado do modelo, com a etiqueta A verificar no lugar do marcador, na frase sobre a convecção](./modelo-a-verificar.webp)
 
 Depois de criado, o método é do seu laboratório, no idioma escolhido; editar o rascunho não
 muda o modelo. O idioma do certificado é outra escolha (veja
@@ -73,7 +81,7 @@ Em **Revisar contexto**, a etapa **Contexto** mostra o modelo por inteiro:
 - os totais **A verificar**, **Situacionais**, **Fontes** e **Exemplo** (**Guia** quando o
   exemplo reproduz um valor publicado, **Motor** quando é uma verificação interna);
 - se o resultado vem de **Fórmulas explícitas** ou de um **Modelo GUM (motor)**;
-- **A verificar antes do uso**: os itens [VERIFICAR], marcados **Verificar antes do uso**
+- **A verificar antes do uso**: os itens a verificar, marcados **Verificar antes do uso**
   (o laboratório precisa agir, por exemplo ler o $k$ real do certificado do padrão) ou
   **Informativo**;
 - **Componentes situacionais**: contribuições de incerteza que o modelo não inclui, cada uma
@@ -100,7 +108,7 @@ Na etapa **Confirmação**:
 - **Tipo de instrumento**: vem com o tipo padrão do modelo, quando ele existe no laboratório;
   troque se o método se aplica a outro tipo.
 - **Reconhecimentos (registrados na trilha de auditoria)**: marque os três. Você declara que
-  leu os itens [VERIFICAR] e os componentes situacionais, que o laboratório assume o dever de
+  leu os itens a verificar e os componentes situacionais, que o laboratório assume o dever de
   verificar e validar o método antes de usá-lo (marcar as caixas não é essa verificação) e
   que entende que isto cria um rascunho, que não calibra até ser publicado.
 
@@ -117,10 +125,10 @@ O sistema cria o método em **Rascunho** e abre a página dele. Edite o que for 
 ## O que fica registrado na adoção
 
 A atividade do método guarda, no evento de criação, a chave, a versão e o idioma do modelo, os
-reconhecimentos com data e hora, os itens [VERIFICAR] de ação aceitos e uma cópia das fontes
-(com edição), dos itens [VERIFICAR] e dos componentes situacionais como estavam no momento.
+reconhecimentos com data e hora, os itens a verificar de ação aceitos e uma cópia das fontes
+(com edição), dos itens a verificar e dos componentes situacionais como estavam no momento.
 Se o modelo mudar depois, o registro do que sustentou aquela adoção continua o mesmo. O
-servidor recusa a adoção se algum item [VERIFICAR] de ação não tiver sido reconhecido.
+servidor recusa a adoção se algum item a verificar de ação não tiver sido reconhecido.
 
 ## O que revisar antes de aprovar
 
@@ -128,9 +136,9 @@ O modelo não substitui a verificação do método antes do uso nem a validaçã
 17025 pede para métodos modificados ou desenvolvidos pelo laboratório (§7.2.1.5 e §7.2.2).
 Antes de enviar o rascunho para revisão, confira pelo menos:
 
-1. **Os valores marcados [VERIFICAR].** Alguns modelos trazem valores representativos que
+1. **Os valores marcados A verificar.** Alguns modelos trazem valores representativos que
    precisam ser trocados pelos do laboratório: as incertezas de entrada do modelo de volume vêm
-   do exemplo da cg-19, e o código de procedimento do modelo de pesagem é `[VERIFICAR]`.
+   do exemplo da cg-19, e o código de procedimento do modelo de pesagem é o marcador.
 2. **Os componentes situacionais.** Some ao orçamento os que se aplicam ao seu processo.
 3. **A regra de decisão.** Nenhum modelo declara uma. Sem ela, a conformidade como encontrada
    é julgada por aceitação simples (veja
