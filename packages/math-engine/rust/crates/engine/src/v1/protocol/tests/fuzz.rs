@@ -501,9 +501,11 @@ fn one(bytes: &[u8], tally: &mut Tally) {
     );
 }
 
-pub fn run(iterations: u64, seed: u64) -> Tally {
+/// The requests of a run: `iterations` of them from `seed`, each handed to
+/// `each`. The calculation layer's fuzzer sends the same requests to the real
+/// engine.
+pub fn generate(iterations: u64, seed: u64, mut each: impl FnMut(&[u8])) {
     let mut rng = Rng(seed);
-    let mut tally = Tally::default();
     let seeds: Vec<Vec<u8>> = {
         let mut list: Vec<Vec<u8>> = valid_requests()
             .into_iter()
@@ -537,8 +539,13 @@ pub fn run(iterations: u64, seed: u64) -> Tally {
                 .unwrap_or_default();
             mutate(&seed_text, &mut rng)
         };
-        one(&bytes, &mut tally);
+        each(&bytes);
     }
+}
+
+pub fn run(iterations: u64, seed: u64) -> Tally {
+    let mut tally = Tally::default();
+    generate(iterations, seed, |bytes| one(bytes, &mut tally));
     tally
 }
 

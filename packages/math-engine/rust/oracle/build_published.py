@@ -85,6 +85,7 @@ def sample_cov_of_means(a, b):
 
 EXAMPLES = []
 RESULTS = {}
+SIDES = {}
 
 
 def example(eid, title, source, case, checks, note=None):
@@ -1157,10 +1158,15 @@ def write_all():
                 raise RuntimeError(f"{ex['id']}: {out['error']}")
             f.write(line + "\n")
             g.write(json.dumps(dict({"id": ex["id"]}, **out), separators=(",", ":")) + "\n")
+            if wire.SIDE.get("secondOrder"):
+                SIDES[ex["id"]] = dict(wire.SIDE["secondOrder"])
     with open(HERE / "cases" / "published-tables.jsonl", "w") as f, open(HERE / "expected" / "published-tables.jsonl", "w") as g:
         for c, line, o in zip(tcases, tlines, touts):
             f.write(line + "\n")
             g.write(json.dumps(dict({"id": c["id"]}, **o), separators=(",", ":")) + "\n")
+    with open(HERE / "expected" / "published-second-order-stability.jsonl", "w") as h:
+        for name, side in SIDES.items():
+            h.write(json.dumps(dict({"id": name}, **side), separators=(",", ":")) + "\n")
     meta = [{"id": ex["id"], "title": ex["title"], "source": ex["source"], "note": ex["note"]} for ex in EXAMPLES]
     with open(HERE / "expected" / "published-checks.json", "w") as f:
         json.dump({"examples": meta, "checks": out_checks}, f, indent=1)

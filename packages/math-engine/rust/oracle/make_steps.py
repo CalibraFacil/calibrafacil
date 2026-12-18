@@ -113,6 +113,11 @@ def edge():
 
     st = lambda *pairs: [{"name": n, "formula": f} for n, f in pairs]
     add("edge-readme-example", {"op": "formula.evaluateSteps", "input": {"values": {"m": "2.50", "g": 9.81}, "steps": st(("w", "m*g"), ("half", "w/2"), ("bad", "w +"), ("after", "bad*2"))}})
+    add("edge-unknown-before-dependency", {"op": "formula.evaluateSteps", "input": {"values": {}, "steps": st(("p", "1/0"), ("q", "p + zz"))}})
+    add("edge-unknown-names-utf16-order", {"op": "formula.evaluateSteps", "input": {"values": {}, "steps": st(("a", "zeta + alpha + mid"))}})
+    add("edge-dependency-names-utf16-order", {"op": "formula.evaluateSteps", "input": {"values": {}, "steps": st(("p", "1/0"), ("b", "sqrt(-1)"), ("c", "p + b"))}})
+    add("edge-dependency-names-utf16-order-upper", {"op": "formula.evaluateSteps", "input": {"values": {}, "steps": st(("a", "1/0"), ("B", "sqrt(-1)"), ("c", "a + B"))}})
+    add("edge-failed-and-unknown-and-later", {"op": "formula.evaluateSteps", "input": {"values": {"x": "1"}, "steps": st(("p", "1/0"), ("q", "p + later + x"), ("later", "2"))}})
     add("edge-unused-value-ok", {"op": "formula.evaluateSteps", "input": {"values": {"a": "1", "b": "2"}, "steps": st(("s", "3"))}})
     add("edge-no-values", {"op": "formula.evaluateSteps", "input": {"values": {}, "steps": st(("s", "pi()"))}})
     add("edge-later-step-name", {"op": "formula.evaluateSteps", "input": {"values": {}, "steps": st(("a", "b+1"), ("b", "2"))}})

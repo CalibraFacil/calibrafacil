@@ -329,7 +329,7 @@ fn nesting_beyond_the_limit_is_an_error_and_never_a_stack_overflow() {
     );
     let error = check(nested(31).as_bytes()).unwrap_err();
     assert_eq!(error.code, ErrorCode::NestingTooDeep);
-    assert_eq!(error.params.get_text("limit"), Some("32"));
+    assert_eq!(error.params.get_text("maximum"), Some("32"));
     let objects = format!(
         r#"{{"op":"uncertainty.typeB","input":{{"z":{}1{},"kind":"standard"}}}}"#,
         "{\"a\":".repeat(40),
@@ -362,7 +362,7 @@ fn a_request_over_the_size_limit_is_refused_before_it_is_read() {
     let error = check(&big).unwrap_err();
     assert_eq!(error.code, ErrorCode::RequestTooLarge);
     assert_eq!(error.path, "");
-    assert_eq!(error.params.get_text("limit"), Some("16777216"));
+    assert_eq!(error.params.get_text("maximum"), Some("16777216"));
     let mut at_limit = br#"{"op":"info"}"#.to_vec();
     at_limit.resize(16_777_216, b' ');
     assert!(check(&at_limit).is_ok());
@@ -383,7 +383,7 @@ fn string_and_key_lengths_are_bounded() {
         (error.code, error.path.as_str()),
         (ErrorCode::StringTooLong, "input.formula")
     );
-    assert_eq!(error.params.get_text("limit"), Some("20000"));
+    assert_eq!(error.params.get_text("maximum"), Some("20000"));
     let escaped = format!(r#""{}""#, "\\u0041".repeat(20_001));
     assert_eq!(
         check(&formula_request(escaped.as_bytes()))

@@ -132,15 +132,24 @@ impl<'a> Reader<'a> {
         render(&self.path)
     }
 
+    /// A value of the wrong type. The type of a literal or a number is known
+    /// only once its token is read: a token that is not a valid literal or
+    /// number is a syntax error at the token (`tru` is not a boolean), which
+    /// comes before its type.
     fn wrong_type(&self, expected: &'static str) -> ProtocolError {
+        let rest = self.bytes.get(self.pos..).unwrap_or_default();
+        let literal = |word: &[u8]| rest.starts_with(word);
         let found = match self.peek() {
             None => return self.syntax("unexpected_end"),
             Some(b'{') => "object",
             Some(b'[') => "array",
             Some(b'"') => "string",
-            Some(b't' | b'f') => "boolean",
-            Some(b'n') => "null",
-            Some(b'-' | b'0'..=b'9') => "number",
+            Some(b't') if literal(b"true") => "boolean",
+            Some(b'f') if literal(b"false") => "boolean",
+            Some(b'n') if literal(b"null") => "null",
+            Some(b't' | b'f' | b'n') => return self.syntax("invalid_literal"),
+            Some(b'-' | b'0'..=b'9') if scan_number(rest).is_some() => "number",
+            Some(b'-' | b'0'..=b'9') => return self.syntax("invalid_number"),
             Some(_) => return self.syntax("unexpected_character"),
         };
         self.error(
@@ -155,7 +164,7 @@ impl<'a> Reader<'a> {
         if self.depth >= MAX_NESTING_DEPTH {
             return Err(self.error(
                 ErrorCode::NestingTooDeep,
-                Params::new().int("limit", MAX_NESTING_DEPTH),
+                Params::new().int("maximum", MAX_NESTING_DEPTH),
             ));
         }
         self.depth = self.depth.saturating_add(1);
@@ -168,13 +177,13 @@ impl<'a> Reader<'a> {
 
     fn too_long(&self, max: usize, kind: Kind) -> ProtocolError {
         match kind {
-            Kind::Value => self.error(ErrorCode::StringTooLong, Params::new().int("limit", max)),
-            Kind::Key => self.error(ErrorCode::KeyTooLong, Params::new().int("limit", max)),
+            Kind::Value => self.error(ErrorCode::StringTooLong, Params::new().int("maximum", max)),
+            Kind::Key => self.error(ErrorCode::KeyTooLong, Params::new().int("maximum", max)),
             Kind::Number => self.error(
                 ErrorCode::InvalidNumber,
                 Params::new()
                     .text("reason", "too_long")
-                    .int("limit", MAX_NUMBER_TOKEN_BYTES),
+                    .int("maximum", MAX_NUMBER_TOKEN_BYTES),
             ),
         }
     }
@@ -325,13 +334,13 @@ impl<'a> Reader<'a> {
                 ErrorCode::InvalidNumber,
                 Params::new()
                     .text("reason", "exponent")
-                    .text("limit", MAX_DECIMAL_EXPONENT.to_string()),
+                    .text("maximum", MAX_DECIMAL_EXPONENT.to_string()),
             ),
             DecimalFault::LastDigitExponent => self.error(
                 ErrorCode::InvalidNumber,
                 Params::new()
                     .text("reason", "exponent")
-                    .text("limit", MIN_LAST_DIGIT_EXPONENT.to_string()),
+                    .text("minimum", MIN_LAST_DIGIT_EXPONENT.to_string()),
             ),
         }
     }
@@ -445,7 +454,9 @@ impl<'a> Reader<'a> {
             Some(whole) if whole >= min && whole <= max => Ok(whole),
             _ => Err(self.error(
                 ErrorCode::OutOfRange,
-                Params::new().big_int("min", min).big_int("max", max),
+                Params::new()
+                    .big_int("minimum", min)
+                    .big_int("maximum", max),
             )),
         }
     }
@@ -565,7 +576,7 @@ impl<'a> Reader<'a> {
                 return Err(self.error(
                     ErrorCode::CollectionTooLarge,
                     Params::new()
-                        .int("limit", max_entries)
+                        .int("maximum", max_entries)
                         .text("scope", "object"),
                 ));
             }
@@ -636,7 +647,7 @@ impl<'a> Reader<'a> {
             if out.len() >= max {
                 return Err(self.error(
                     ErrorCode::CollectionTooLarge,
-                    Params::new().int("limit", max).text("scope", "array"),
+                    Params::new().int("maximum", max).text("scope", "array"),
                 ));
             }
             let index = out.len();
@@ -731,7 +742,8 @@ impl<'a> Reader<'a> {
                         self.bump();
                         self.leave();
                     }
-                    Some(_) => return Err(self.syntax("expected_comma_or_close")),
+                    Some(_) if in_object => return Err(self.syntax("expected_comma_or_brace")),
+                    Some(_) => return Err(self.syntax("expected_comma_or_bracket")),
                     None => return Err(self.syntax("unexpected_end")),
                 }
             }

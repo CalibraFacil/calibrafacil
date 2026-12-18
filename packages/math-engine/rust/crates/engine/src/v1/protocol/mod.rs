@@ -32,7 +32,7 @@ pub mod response;
 mod syntax_tree;
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 
 pub use canon::{Canon, CanonError, canonical_json, cmp_utf16, to_json};
 pub use decimal::{Decimal, DecimalFault, Spelling, scientific_string};
@@ -45,7 +45,7 @@ pub use fingerprint::{
     result_fingerprint, seal, sha256_hex, steps_input_canonical_json, steps_input_fingerprint,
 };
 pub use handle::{Calculator, handle, internal_error, respond};
-pub use limits::{CONTRACT_VERSION, FormulaLimits};
+pub use limits::{CONTRACT_VERSION, FormulaLimits, Limit};
 pub use path::{field_path, index_path};
 pub use request::{
     Bound, Coverage, CoverageFactorRequest, Dof, FormulaCheckRequest, FormulaEvaluateRequest,

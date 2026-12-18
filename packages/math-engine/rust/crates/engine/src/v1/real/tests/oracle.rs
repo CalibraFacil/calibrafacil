@@ -220,3 +220,41 @@ fn sweep() {
     }
     assert_eq!(failures, 0);
 }
+
+/// The independent review's hardest legal arguments: for a random 34-digit
+/// midpoint `m`, the best continued-fraction convergent of `f^−1(m)` with
+/// numerator and denominator below `2^16383`, so that `f(x)` lies about
+/// `2^−32 700` from a rounding boundary and needs about 42 000 bits
+/// (`oracle/real_sweep.py maxhard all 16383 9`; the worst case of each of
+/// seven functions). Each must be right and take less than a quarter of the
+/// default budget. Release only: a debug build takes minutes.
+#[test]
+#[ignore = "about 0.2 s a case in release, minutes in debug; run with --release -- --ignored"]
+fn hardest_legal_arguments_within_a_quarter_of_the_budget() {
+    use crate::v1::real::DEFAULT_WORK_LIMIT;
+    let text = include_str!("../tables/maxhard.tsv");
+    let mut checked = 0_usize;
+    for line in text.lines() {
+        let fields: Vec<&str> = line.split('\t').collect();
+        let (name, args_text, expected) = (fields[0], fields[1], fields[2]);
+        let mut setup = Work::new(u64::MAX);
+        let args: Vec<Exact> = args_text
+            .split(' ')
+            .map(|a| argument(a, &mut setup).unwrap())
+            .collect();
+        let mut work = Work::new(DEFAULT_WORK_LIMIT / 4);
+        let evaluation = evaluate(name, &args, &mut work)
+            .unwrap_or_else(|e| panic!("{name}: {e} after {} units", work.spent()));
+        let got = real::to_text(&evaluation.value, &mut Work::new(u64::MAX)).unwrap();
+        assert_eq!(got, expected, "{name}");
+        println!(
+            "{name}: {} units ({} % of the budget), {} attempts, {} bits",
+            work.spent(),
+            work.spent().saturating_mul(100) / DEFAULT_WORK_LIMIT,
+            evaluation.attempts,
+            evaluation.precision
+        );
+        checked = checked.saturating_add(1);
+    }
+    assert_eq!(checked, 7);
+}

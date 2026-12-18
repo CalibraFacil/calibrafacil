@@ -331,6 +331,7 @@ pub(super) fn run_one(rng: &mut Rng, operation: u64, max_bits: usize) {
                 _ => rng.next() >> rng.below(64),
             };
             check_div_rem_u64(&dividend, word);
+            check_from_u64_digits_be(&dividend);
         }
         5 => {
             check_div_rem(&a, &b);
@@ -547,6 +548,22 @@ fn check_div_rem_u64(a: &Triple, d: u64) {
             );
         }
     }
+}
+
+/// `from_u64_digits_be` of `|a|`'s digits, most significant first and with
+/// a leading zero digit, against both oracles.
+fn check_from_u64_digits_be(a: &Triple) {
+    let digits = a.num.magnitude().to_u64_digits();
+    let mut be: Vec<u64> = vec![0];
+    be.extend(digits.iter().rev());
+    let ours = BigInt::from_u64_digits_be(&be);
+    agree(
+        "from_u64_digits_be",
+        &[a],
+        &ours,
+        &IBig::from((&a.dashu).unsigned_abs()),
+        &NumInt::from(a.num.magnitude().clone()),
+    );
 }
 
 fn check_gcd(rng: &mut Rng, a: &Triple, b: &Triple, max_bits: usize) {

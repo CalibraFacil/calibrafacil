@@ -235,6 +235,26 @@ fn calibrate() -> String {
             }
         }
     }
+    // The gcd's hardest inputs: consecutive Fibonacci numbers (every
+    // quotient 1) and continued fractions of repeated quotient patterns.
+    for &bits in &[128, 256, 1024, 4096, 16384] {
+        let patterns: [&[u64]; 6] = [&[1], &[1, 1 << 62], &[1 << 31, 1], &[3], &[(1 << 20) + 7], &[1, 1, 1 << 40]];
+        for (index, pattern) in patterns.iter().enumerate() {
+            let (mut h0, mut h1) = (BigInt::zero(), BigInt::one());
+            let mut steps = 0;
+            while h1.bit_length() < bits && steps < 100_000 {
+                for &q in pattern.iter() {
+                    let next = BigInt::from_u64(q).mul(&h1).add(&h0);
+                    h0 = h1;
+                    h1 = next;
+                }
+                steps += 1;
+            }
+            let (x, y) = (h1, h0);
+            let timed = time_op(|w| { let _ = std::hint::black_box(int::gcd(&x, &y, w)); });
+            rows.push((format!("gcd_cf{index}"), bits, bits, timed.0, timed.1));
+        }
+    }
     let mut out = String::from("op\ta_bits\tb_bits\tns\tunits\tns/unit\n");
     for (name, a, b, ns, units) in &rows {
         out.push_str(&format!("{name}\t{a}\t{b}\t{ns:.0}\t{units:.0}\t{:.3}\n", ns / units));
@@ -284,9 +304,62 @@ fn chain(n: usize) -> String {
     format!("{ns:.0} ns and {:.0} units per multiply-add; final size {} bits", work.spent() as f64 / n as f64, sum.bits())
 }
 
+/// Units and time of each kernel at one precision (`kprof <bits>`).
+fn kernel_profile(prec: usize) -> String {
+    use calibra_math_engine::v1::real::{ball::Ball, kernel, rn34};
+    let mut out = String::new();
+    let mut setup = Work::new(u64::MAX);
+    let x = |t: &str, w: &mut Work| real::parse_decimal(t, &WIDE, w).unwrap();
+    let a03 = x("0.3", &mut setup);
+    let a07 = x("0.7", &mut setup);
+    let mut measure = |name: &str, f: &mut dyn FnMut(&mut Work)| {
+        let mut work = Work::new(u64::MAX);
+        let start = Instant::now();
+        f(&mut work);
+        out.push_str(&format!("{name:12} {:>12} units {:>10.2} ms\n", work.spent(), start.elapsed().as_nanos() as f64 / 1e6));
+    };
+    measure("ln2", &mut |w| { let _ = calibra_math_engine::v1::real::consts::ln2(prec, w); });
+    measure("pi", &mut |w| { let _ = calibra_math_engine::v1::real::consts::pi(prec, w); });
+    measure("exp_ball", &mut |w| { let b = Ball::exact(&a03, prec, w).unwrap(); let _ = kernel::exp_ball(&b, w); });
+    measure("sin_cos", &mut |w| { let b = Ball::exact(&a07, prec, w).unwrap(); let _ = kernel::sin_cos(&b, w); });
+    measure("sin_series", &mut |w| { let b = Ball::exact(&a07, prec, w).unwrap(); let _ = kernel::sin_cos_small(&b.with_prec(400, w).unwrap(), false, w); });
+    measure("ln_ratio", &mut |w| { let _ = kernel::ln_ratio(&BigInt::from_u64(1234567), &BigInt::from_u64(1000000), prec, w); });
+    measure("atan_small", &mut |w| { let b = Ball::exact(&a07, prec, w).unwrap(); let _ = kernel::atan_small(&b, w); });
+    measure("rn34_dyadic", &mut |w| { let b = Ball::exact(&a07, prec, w).unwrap(); let _ = rn34::round_dyadic(b.mid(), -(prec as i64), w); });
+    measure("ball_mul", &mut |w| { let b = Ball::exact(&a07, prec, w).unwrap(); let _ = b.mul(&b, w); });
+    measure("ball_div", &mut |w| { let b = Ball::exact(&a07, prec, w).unwrap(); let _ = b.div(&b, w); });
+    measure("sqrt_int32k", &mut |w| { let n = BigInt::one().shl(32760).add(&BigInt::from_u64(12345)); let _ = Ball::sqrt_integer(&n, prec, w); });
+    measure("ball_sqrt", &mut |w| { let b = Ball::exact(&a07, prec, w).unwrap(); let _ = b.sqrt(w); });
+    out
+}
+
 fn run(line: &str) -> String {
     if line == "calib" {
         return calibrate();
+    }
+    if let Some(rest) = line.strip_prefix("nolimit ") {
+        // `nolimit <fn> <args>`: value, attempts, precision, units, ns, with
+        // no budget, to see what a case costs whatever the limit.
+        let mut parts = rest.split_whitespace();
+        let Some(name) = parts.next() else {
+            return "ERR args".into();
+        };
+        let mut setup = Work::new(u64::MAX);
+        let args: Result<Vec<Exact>, RealError> = parts.map(|t| argument(t, &mut setup)).collect();
+        let Ok(args) = args else {
+            return "ERR args".into();
+        };
+        let mut work = Work::new(u64::MAX);
+        let start = Instant::now();
+        let result = evaluate(name, &args, &mut work);
+        let ns = start.elapsed().as_nanos();
+        return match result.and_then(|e| Ok((real::to_text(&e.value, &mut work)?, e))) {
+            Ok((text, e)) => format!("{text} {} {} {} {} {ns}", u8::from(e.exact), e.attempts, e.precision, work.spent()),
+            Err(e) => format!("ERR {} {} {ns} {e:?}", e.code(), work.spent()),
+        };
+    }
+    if let Some(p) = line.strip_prefix("kprof ") {
+        return kernel_profile(p.trim().parse().unwrap_or(1000));
     }
     if let Some(n) = line.strip_prefix("chain ") {
         return chain(n.trim().parse().unwrap_or(1000));

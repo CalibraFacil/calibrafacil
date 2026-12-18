@@ -122,6 +122,29 @@
 //! relative increase `(u2 - u_c)/u_c = r / (1 + sqrt(1 + r))` with
 //! `r = (u2^2 - u_c^2)/u_c^2` keeps its digits when the increase is small.
 //!
+//! ## How well the figures are known
+//!
+//! Every number of the assessment is computed together with a bound on its
+//! error: a running error analysis through the run at the estimates, the
+//! tables of the functions, the passes and the sums (`bounded.rs` has the
+//! rules and why they hold, `jet.rs`, `coefficients.rs`, `program.rs` and
+//! `summation.rs` how they are applied). The error bounded is the distance
+//! to what exact arithmetic would give at the exact inputs: the estimates and
+//! standard uncertainties are taken as the doubles nearest to their exact
+//! values (half a unit in the last place each), the literals of the formula
+//! likewise unless they are exact, the kurtoses likewise, `u_c^2` from
+//! [`Options::first_order_variance`] likewise (the nearest double of the
+//! exact first-order variance), and each elementary function as accurate to
+//! four units in its last place. The figures leave with their bounds
+//! ([`Bounds`]); [`bounded_text`] writes a figure no finer than its bound
+//! allows. When the bound on the relative increase exceeds
+//! [`RATIO_BOUND_LIMIT`] (times the ratio when the ratio is above one), or the bound on the shift exceeds
+//! [`SHIFT_BOUND_FRACTION`] of the larger of `u_c` and `sqrt|u2^2|` (when
+//! that is not zero), or a bound is
+//! not finite, or `u2^2` is negative by less than its bound (its sign is
+//! undecided), the figures cannot support a judgement and the assessment is
+//! [`Outcome::Unavailable`] with [`Reason::Precision`].
+//!
 //! ## What is refused, what is unavailable, what is reported
 //!
 //! * The caller names the quantities to leave out (an explicit sensitivity, or
@@ -141,9 +164,10 @@
 //! ## Work
 //!
 //! The work of an assessment is counted before it is done, as one unit per
-//! node per pass (a pass of the compiled program on the estimates, one at each
-//! of the `4 A` shifted points of the domain check, one per pair of active
-//! inputs, or one for a single input): `nodes * (1 + 4 A + P)` with `A` the
+//! node per scalar pass (a pass of the compiled program on the estimates, one
+//! at each of the `4 A` shifted points of the domain check) and
+//! [`JET_PASS_UNITS`] (4) per node per pass on jets (one per pair of active
+//! inputs, or one for a single input): `nodes * (1 + 4 A + 4 P)` with `A` the
 //! number of active inputs and `P = A (A - 1) / 2` for `A >= 2`, 1 for
 //! `A = 1`, 0 for none. A request whose work exceeds [`Options::work_limit`]
 //! is refused before any pass. The charge is the cost of the dense case; the
@@ -152,23 +176,25 @@
 //! ### What it costs
 //!
 //! Measured with `probe/` (release build, one core; `wasm32-wasip1` under
-//! Node 26 in brackets), one assessment of:
+//! Node 26 in brackets), one assessment of, before the bounds and with them:
 //!
-//! | model | nodes | inputs | work charged | time |
-//! | --- | --- | --- | --- | --- |
-//! | typical, `(a b + c/d) exp(e/10) + sin(a) b` | 17 | 5 | 527 | 5 us (15 us) |
-//! | default limits: `sqrt` of a balanced sum | 512 | 256 | 17 236 480 | 69 ms (84 ms) |
-//! | default limits, dense: a product chain | 511 | 256 | 17 202 815 | 92 ms (117 ms) |
-//! | ceiling: `log` of a sum of 2 499 products | 9 996 | 256 | 336 515 340 | 1.4 s (1.7 s) |
-//! | ceiling, dense: eleven nested chains `p x_a + x_b` | 9 921 | 256 | 333 990 465 | 2.1 s (2.9 s) |
-//! | ceiling, `atan` chains (a composition per node) | 9 687 | 256 | 326 112 855 | 2.8 s (3.1 s) |
+//! | model | nodes | inputs | work charged | time without bounds | time with bounds |
+//! | --- | --- | --- | --- | --- | --- |
+//! | typical, `(a b + c/d) exp(e/10) + sin(a) b` | 17 | 5 | 1 037 | 9 us (14 us) | 21 us (30 us) |
+//! | default limits: `sqrt` of a balanced sum | 512 | 256 | 67 371 520 | 142 ms (182 ms) | 146 ms (170 ms) |
+//! | default limits, dense: a product chain | 511 | 256 | 67 239 935 | 194 ms (264 ms) | 643 ms (973 ms) |
+//! | ceiling: `log` of a sum of 2 499 products | 9 996 | 256 | 1 315 323 660 | 2.8 s (3.6 s) | 2.9 s (3.4 s) |
+//! | ceiling, dense: eleven nested chains `p x_a + x_b` | 9 921 | 256 | 1 305 454 785 | 4.1 s (6.1 s) | 13.8 s (19.7 s) |
+//! | ceiling, `atan` chains (a composition per node) | 9 687 | 256 | 1 274 663 895 | 5.6 s (6.9 s) | 28.8 s (23.5 s) |
 //!
-//! That is 4 to 10 ns per unit charged natively, because the passes skip the
-//! nodes that do not depend on the pair; the unit stands for at most one jet
-//! operation (about 60 flops for a product), so the charge bounds the time
-//! from above. [`DEFAULT_WORK_LIMIT`] (20 million) admits the default-limit
-//! model, about a tenth of a second; the ceiling model needs a limit of 340
-//! million and about three seconds.
+//! The bounds cost little where the passes skip most nodes and three to five
+//! times the plain arithmetic where every node of a pass is a product or a
+//! composition of two varying jets: a coefficient's bound takes about as many
+//! operations again as its value (`dot`), and the jets are twice the size.
+//! That is 2 to 23 ns per unit charged, natively and in WebAssembly.
+//! [`DEFAULT_WORK_LIMIT`] (80 million) admits the default-limit model, at
+//! most two thirds of a second natively and one second in WebAssembly; the
+//! ceiling models need a limit of 1.32 billion.
 //!
 //! ## Validation
 //!
@@ -183,6 +209,7 @@
 //! a fuzzer (`cargo test --release -- --ignored fuzz_million`); `probe/`
 //! checks the bits natively against `wasm32-wasip1`.
 
+mod bounded;
 mod coefficients;
 mod error;
 mod jet;
@@ -199,11 +226,13 @@ use passes::{Coefficients, Passes, build_tables};
 use program::Program;
 use summation::Sum;
 
+pub use bounded::Bounded;
 pub use error::{Reason, SecondOrderError};
 pub use jet::Jet;
 pub use program::MAX_NODES;
 pub use text::{
-    PLAIN_INTEGER_DIGITS, SIGNIFICANT_DIGITS, significant_text, six_significant_digits,
+    PLAIN_INTEGER_DIGITS, SIGNIFICANT_DIGITS, bounded_text, quantum_at_or_above, resolution_text,
+    significant_text, six_significant_digits,
 };
 
 use error::Fail;
@@ -225,10 +254,25 @@ pub const MAX_INPUTS: usize = 256;
 /// rounding take from an uncertainty (SPEC section 6).
 pub const SIGNIFICANCE_THRESHOLD: f64 = 0.05;
 
-/// The work, in units of one node in one pass, an assessment may do by
+/// The most the bound on `u2/u_c - 1` may be for the assessment to be
+/// reported (SPEC section 6): a millionth, of the ratio itself when it is
+/// above one (a model whose second-order terms multiply `u_c` many times
+/// over is judged by the ratio's own digits, not by its millionths).
+pub const RATIO_BOUND_LIMIT: f64 = 1.0e-6;
+
+/// The most the bound on `y2 - y` may be, as a fraction of the larger of
+/// `u_c` and `u2`, for the assessment to be reported (SPEC section 6): a
+/// thousandth.
+pub const SHIFT_BOUND_FRACTION: f64 = 1.0e-3;
+
+/// The work of one node in one pass on jets, in units of one node in one
+/// scalar pass: a jet operation carries ten coefficients and their bounds.
+pub const JET_PASS_UNITS: u64 = 4;
+
+/// The work, in units of one node in one scalar pass, an assessment may do by
 /// default: the model of the default limits (512 nodes, 256 inputs) needs
-/// 17 million.
-pub const DEFAULT_WORK_LIMIT: u64 = 20_000_000;
+/// 67 million.
+pub const DEFAULT_WORK_LIMIT: u64 = 80_000_000;
 
 /// Where, in units of the standard uncertainty, the domain check evaluates
 /// the model around an estimate.
@@ -253,6 +297,12 @@ pub struct Input {
     /// or inside a function without a derivative, is passed as not included:
     /// it is a constant here and is listed as left out.
     pub included: bool,
+    /// A bound on the distance from `estimate` to the exact estimate; `None`
+    /// for half a unit in its last place (the double nearest to a decimal).
+    pub estimate_bound: Option<f64>,
+    /// A bound on the distance from `standard_uncertainty` to the exact one;
+    /// `None` for half a unit in its last place.
+    pub uncertainty_bound: Option<f64>,
 }
 
 impl Input {
@@ -265,6 +315,8 @@ impl Input {
             standard_uncertainty,
             kurtosis: NORMAL_KURTOSIS,
             included: true,
+            estimate_bound: None,
+            uncertainty_bound: None,
         }
     }
 
@@ -291,7 +343,18 @@ pub struct Options {
     /// The first-order variance the left-out quantities contribute (their
     /// explicit sensitivities times their standard uncertainties, squared and
     /// summed): it is part of `u_c^2` and so of `u2^2`, and not differentiated.
+    /// Taken as the double nearest to the exact one.
     pub left_out_variance: f64,
+    /// The first-order variance `u_c^2`, when the caller has it from an exact
+    /// calculation (the GUM result of SPEC 4.3), as the double nearest to it
+    /// (its bound is half a unit in the last place): it then replaces the binary64
+    /// sum `sum_i c10_i^2 + left_out_variance`, so that `u2^2 = u_c^2 +
+    /// increment` holds with the certificate's `u_c^2`, and the relative
+    /// increase is formed from it. Only the increment is binary64. Without it
+    /// a quantity that the formula cancels symbolically (`x2/(x1 x2 x1)`)
+    /// leaves rounding noise in its `c10` that reaches the fourth digit of
+    /// `u_c^2`, and a zero `u_c^2` becomes a tiny positive one.
+    pub first_order_variance: Option<f64>,
 }
 
 impl Default for Options {
@@ -299,6 +362,7 @@ impl Default for Options {
         Options {
             work_limit: DEFAULT_WORK_LIMIT,
             left_out_variance: 0.0,
+            first_order_variance: None,
         }
     }
 }
@@ -308,7 +372,8 @@ impl Default for Options {
 pub struct SecondOrder {
     /// `y2 - y`.
     pub estimate_shift: f64,
-    /// `u_c^2`: the first-order variance of the included inputs plus
+    /// `u_c^2`: [`Options::first_order_variance`] when given, else the
+    /// first-order variance of the included inputs plus
     /// [`Options::left_out_variance`].
     pub first_order_variance: f64,
     /// `u2^2 - u_c^2`, summed directly.
@@ -319,6 +384,36 @@ pub struct SecondOrder {
     pub standard_uncertainty: Option<f64>,
     /// `u2 / u_c - 1`; `None` when `u_c = 0` or `u2^2 < 0`.
     pub relative_increase: Option<f64>,
+    /// The bounds on the errors of these numbers.
+    pub bounds: Bounds,
+}
+
+/// Bounds on the errors of the numbers of an assessment: each is at least
+/// the distance between the computed number and the exact one (see the
+/// module documentation).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Bounds {
+    pub estimate_shift: f64,
+    pub first_order_variance: f64,
+    pub variance_increment: f64,
+    pub variance: f64,
+    /// Zero when there is no standard uncertainty.
+    pub standard_uncertainty: f64,
+    /// Zero when there is no relative increase.
+    pub relative_increase: f64,
+}
+
+impl Bounds {
+    fn all(&self) -> [f64; 6] {
+        [
+            self.estimate_shift,
+            self.first_order_variance,
+            self.variance_increment,
+            self.variance,
+            self.standard_uncertainty,
+            self.relative_increase,
+        ]
+    }
 }
 
 impl SecondOrder {
@@ -348,6 +443,19 @@ pub struct Assessment {
     /// The work charged for the request (see the module documentation), in
     /// units of one node in one pass.
     pub work: u64,
+    /// The value of the model at the estimates, in binary64; `None` when it
+    /// could not be computed there.
+    pub value: Option<f64>,
+    /// The first-order terms `c10 = f_i u_i` (their computed values) of the included inputs with a
+    /// standard uncertainty that the formula reads, by symbol, in input
+    /// order; empty when the passes did not run. With [`Assessment::value`]
+    /// they are what a caller that has the exact result compares with it
+    /// before believing the binary64 assessment (SPEC 6).
+    pub first_order_terms: Vec<(String, f64)>,
+    /// The numbers the passes computed, with their bounds, whether or not
+    /// they were precise enough to report (the outcome says that); `None`
+    /// when they could not be computed.
+    pub computed: Option<SecondOrder>,
 }
 
 impl Assessment {
@@ -400,7 +508,11 @@ pub fn work_needed(nodes: usize, active: usize) -> Result<u64, SecondOrderError>
     let passes = active
         .checked_mul(4)
         .and_then(|shifted| shifted.checked_add(1))
-        .and_then(|scalar| scalar.checked_add(jet_passes))
+        .and_then(|scalar| {
+            jet_passes
+                .checked_mul(JET_PASS_UNITS)
+                .and_then(|jets| scalar.checked_add(jets))
+        })
         .ok_or(overflow.clone())?;
     nodes.checked_mul(passes).ok_or(overflow)
 }
@@ -409,6 +521,13 @@ fn validate(inputs: &[Input], options: &Options) -> Result<(), SecondOrderError>
     if !(options.left_out_variance.is_finite() && options.left_out_variance >= 0.0) {
         return Err(SecondOrderError::InvalidOptions {
             reason: "the left-out variance is not a finite non-negative number",
+        });
+    }
+    if let Some(variance) = options.first_order_variance
+        && !(variance.is_finite() && variance >= 0.0)
+    {
+        return Err(SecondOrderError::InvalidOptions {
+            reason: "the first-order variance is not a finite non-negative number",
         });
     }
     if inputs.len() > MAX_INPUTS {
@@ -429,6 +548,10 @@ fn validate(inputs: &[Input], options: &Options) -> Result<(), SecondOrderError>
             return Err(invalid(
                 "the standard uncertainty is not a finite non-negative number",
             ));
+        }
+        let bad_bound = |bound: Option<f64>| bound.is_some_and(|b| !(b.is_finite() && b >= 0.0));
+        if bad_bound(input.estimate_bound) || bad_bound(input.uncertainty_bound) {
+            return Err(invalid("a bound is not a finite non-negative number"));
         }
         if !(input.kurtosis.is_finite() && input.kurtosis >= 1.0) {
             return Err(invalid("the kurtosis is not a finite number of at least 1"));
@@ -482,9 +605,12 @@ fn near_domain_edge(
     Ok(near)
 }
 
-fn checked(value: f64) -> Result<f64, Fail> {
-    if value.is_finite() {
-        Ok(value + 0.0)
+fn checked(value: Bounded) -> Result<Bounded, Fail> {
+    if value.value.is_finite() {
+        Ok(Bounded {
+            value: value.value + 0.0,
+            bound: value.bound,
+        })
     } else {
         Err(Fail::Unavailable(Reason::Overflow))
     }
@@ -493,59 +619,109 @@ fn checked(value: f64) -> Result<f64, Fail> {
 fn combine(
     coefficients: &Coefficients,
     inputs: &[Input],
-    left_out_variance: f64,
+    options: &Options,
 ) -> Result<SecondOrder, Fail> {
     let missing = Fail::Internal("an active input is missing");
+    let one = Bounded::exact(1.0);
     let mut first = Sum::default();
     let mut shift = Sum::default();
     let mut increment = Sum::default();
     for (position, &input) in coefficients.active.iter().enumerate() {
-        let kurtosis = inputs.get(input).ok_or(missing)?.kurtosis;
+        let kurtosis = Bounded::rounded(inputs.get(input).ok_or(missing)?.kurtosis);
         let c10 = *coefficients.c10.get(position).ok_or(missing)?;
         let c20 = *coefficients.c20.get(position).ok_or(missing)?;
         let c30 = *coefficients.c30.get(position).ok_or(missing)?;
-        first.add(c10 * c10);
+        first.add(c10.times(c10));
         shift.add(c20);
-        increment.add((kurtosis - 1.0) * (c20 * c20));
-        increment.add((2.0 * kurtosis) * (c10 * c30));
+        increment.add(kurtosis.minus(one).times(c20.times(c20)));
+        increment.add(kurtosis.times_exact(2.0).times(c10.times(c30)));
     }
     for pair in &coefficients.pairs {
         let c10_a = *coefficients.c10.get(pair.a).ok_or(missing)?;
         let c10_b = *coefficients.c10.get(pair.b).ok_or(missing)?;
-        increment.add(pair.c11 * pair.c11);
-        increment.add(2.0 * (c10_a * pair.c12));
-        increment.add(2.0 * (c10_b * pair.c21));
+        increment.add(pair.c11.times(pair.c11));
+        increment.add(c10_a.times(pair.c12).times_exact(2.0));
+        increment.add(c10_b.times(pair.c21).times_exact(2.0));
     }
     let estimate_shift = checked(shift.total())?;
-    let first_order_variance = checked(first.total() + left_out_variance)?;
+    let first_order_variance = match options.first_order_variance {
+        Some(given) => checked(Bounded::rounded(given))?,
+        None => checked(
+            first
+                .total()
+                .plus(Bounded::rounded(options.left_out_variance)),
+        )?,
+    };
     let variance_increment = checked(increment.total())?;
-    let variance = checked(first_order_variance + variance_increment)?;
-    let (standard_uncertainty, relative_increase) = if variance < 0.0 {
+    let variance = checked(first_order_variance.plus(variance_increment))?;
+    let (standard_uncertainty, relative_increase) = if variance.value < 0.0 {
         (None, None)
     } else {
         let second = variance.sqrt();
-        let relative = if first_order_variance == 0.0 {
+        let relative = if first_order_variance.value == 0.0 {
             None
         } else {
-            let ratio = variance_increment / first_order_variance;
-            let relative = if ratio.is_finite() {
-                let root = js::math_max(1.0 + ratio, 0.0).sqrt();
-                ratio / (1.0 + root)
+            let ratio = variance_increment.over(first_order_variance);
+            let relative = if ratio.value.is_finite() {
+                let root = one.plus(ratio).at_least_zero().sqrt();
+                ratio.over(one.plus(root))
             } else {
-                second / first_order_variance.sqrt() - 1.0
+                second.over(first_order_variance.sqrt()).minus(one)
             };
             Some(checked(relative)?)
         };
         (Some(second), relative)
     };
+    let safe = |value: Bounded| value.bound * bounded::SAFETY;
     Ok(SecondOrder {
-        estimate_shift,
-        first_order_variance,
-        variance_increment,
-        variance,
-        standard_uncertainty,
-        relative_increase,
+        estimate_shift: estimate_shift.value,
+        first_order_variance: first_order_variance.value,
+        variance_increment: variance_increment.value,
+        variance: variance.value,
+        standard_uncertainty: standard_uncertainty.map(|value| value.value),
+        relative_increase: relative_increase.map(|value| value.value),
+        bounds: Bounds {
+            estimate_shift: safe(estimate_shift),
+            first_order_variance: safe(first_order_variance),
+            variance_increment: safe(variance_increment),
+            variance: safe(variance),
+            standard_uncertainty: standard_uncertainty.map_or(0.0, safe),
+            relative_increase: relative_increase.map_or(0.0, safe),
+        },
     })
+}
+
+/// Why the bounds of an assessment leave its figures unable to support a
+/// judgement (see the module documentation), or `None` when they do not.
+#[must_use]
+pub fn imprecision(numbers: &SecondOrder) -> Option<&'static str> {
+    let bounds = &numbers.bounds;
+    if !bounds.all().iter().all(|bound| bound.is_finite()) {
+        return Some("a bound is not finite");
+    }
+    if numbers.variance < 0.0 && -numbers.variance <= bounds.variance {
+        return Some("the sign of u2^2 is undecided");
+    }
+    if let Some(ratio) = numbers.relative_increase
+        && bounds.relative_increase > RATIO_BOUND_LIMIT * js::math_max(1.0, ratio.abs())
+    {
+        return Some("the bound on u2/u_c - 1");
+    }
+    // The size of the uncertainty the shift is judged against: u_c, or the
+    // size of the second-order terms when they are larger, whatever the sign
+    // of u2^2 (a negative one has no u2, but its terms are as large).
+    let scale = js::math_max(
+        numbers.first_order_variance.sqrt(),
+        numbers.variance.abs().sqrt(),
+    );
+    // With no uncertainty to measure it against (every term cancels,
+    // `x - x`, or a two-point input at a minimum, `x^2` at 0 with kurtosis
+    // 1), there is no judgement for the shift to support: it is written
+    // through its bound.
+    if scale > 0.0 && bounds.estimate_shift > SHIFT_BOUND_FRACTION * scale {
+        return Some("the bound on y2 - y");
+    }
+    None
 }
 
 /// The assessment and, when the passes ran, the scaled coefficients they
@@ -581,53 +757,123 @@ fn run<T: FormulaTree + ?Sized>(
         .filter(|input| !input.included)
         .map(|input| input.symbol.clone())
         .collect();
-    let finish = |near_domain_edge: Vec<String>, outcome: Outcome| Assessment {
+    let finish = |near_domain_edge: Vec<String>,
+                  outcome: Outcome,
+                  value: Option<f64>,
+                  first_order_terms: Vec<(String, f64)>,
+                  computed: Option<SecondOrder>| Assessment {
         left_out: left_out.clone(),
         near_domain_edge,
         outcome,
         work: needed,
+        value,
+        first_order_terms,
+        computed,
     };
     let estimates: Vec<f64> = inputs.iter().map(|input| input.estimate).collect();
+    let estimate_bounds: Vec<f64> = inputs
+        .iter()
+        .map(|input| {
+            input
+                .estimate_bound
+                .unwrap_or_else(|| bounded::rounding(input.estimate))
+        })
+        .collect();
     let mut values = Vec::new();
-    match program.run(&estimates, &mut values) {
-        Ok(_) => {}
+    let mut bounds = Vec::new();
+    let value = match program.run_bounded(&estimates, &estimate_bounds, &mut values, &mut bounds) {
+        Ok(value) => value,
         Err(Fail::Unavailable(reason)) => {
-            return Ok((finish(Vec::new(), Outcome::Unavailable(reason)), None));
+            return Ok((
+                finish(
+                    Vec::new(),
+                    Outcome::Unavailable(reason),
+                    None,
+                    Vec::new(),
+                    None,
+                ),
+                None,
+            ));
         }
         Err(Fail::Internal(what)) => return Err(SecondOrderError::Internal { what }),
-    }
-    let tables = match build_tables(&program, &values) {
+    };
+    let tables = match build_tables(&program, &values, &bounds) {
         Ok(tables) => tables,
         Err(Fail::Unavailable(reason)) => {
             let mut scratch = Vec::new();
             let near = near_domain_edge(&program, inputs, &active, &mut scratch)?;
-            return Ok((finish(near, Outcome::Unavailable(reason)), None));
+            return Ok((
+                finish(
+                    near,
+                    Outcome::Unavailable(reason),
+                    Some(value),
+                    Vec::new(),
+                    None,
+                ),
+                None,
+            ));
         }
         Err(Fail::Internal(what)) => return Err(SecondOrderError::Internal { what }),
     };
-    let scales: Vec<f64> = inputs
+    let scales: Vec<Bounded> = inputs
         .iter()
-        .map(|input| input.standard_uncertainty)
+        .map(|input| Bounded {
+            value: input.standard_uncertainty,
+            bound: input
+                .uncertainty_bound
+                .unwrap_or_else(|| bounded::rounding(input.standard_uncertainty)),
+        })
+        .collect();
+    let bounded_estimates: Vec<Bounded> = estimates
+        .iter()
+        .zip(&estimate_bounds)
+        .map(|(&value, &bound)| Bounded { value, bound })
         .collect();
     let passes = Passes {
         program: &program,
         values: &values,
+        bounds: &bounds,
         tables: &tables,
-        estimates: &estimates,
+        estimates: &bounded_estimates,
         scales: &scales,
     };
     let computed = passes.coefficients(&active).and_then(|coefficients| {
-        combine(&coefficients, inputs, options.left_out_variance)
-            .map(|numbers| (coefficients, numbers))
+        combine(&coefficients, inputs, options).map(|numbers| (coefficients, numbers))
     });
     let mut scratch = Vec::new();
     let near = near_domain_edge(&program, inputs, &active, &mut scratch)?;
     match computed {
-        Ok((coefficients, numbers)) => Ok((
-            finish(near, Outcome::Available(numbers)),
-            Some(coefficients),
+        Ok((coefficients, numbers)) => {
+            let terms = coefficients
+                .active
+                .iter()
+                .zip(&coefficients.c10)
+                .filter_map(|(&position, &c10)| {
+                    inputs
+                        .get(position)
+                        .map(|input| (input.symbol.clone(), c10.value))
+                })
+                .collect();
+            let outcome = if imprecision(&numbers).is_none() {
+                Outcome::Available(numbers)
+            } else {
+                Outcome::Unavailable(Reason::Precision)
+            };
+            Ok((
+                finish(near, outcome, Some(value), terms, Some(numbers)),
+                Some(coefficients),
+            ))
+        }
+        Err(Fail::Unavailable(reason)) => Ok((
+            finish(
+                near,
+                Outcome::Unavailable(reason),
+                Some(value),
+                Vec::new(),
+                None,
+            ),
+            None,
         )),
-        Err(Fail::Unavailable(reason)) => Ok((finish(near, Outcome::Unavailable(reason)), None)),
         Err(Fail::Internal(what)) => Err(SecondOrderError::Internal { what }),
     }
 }

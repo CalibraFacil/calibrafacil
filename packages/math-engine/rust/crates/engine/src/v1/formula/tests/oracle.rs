@@ -195,23 +195,7 @@ impl crate::v1::formula::Quantiles for StatsQuantiles {
         nu: &Exact,
         work: &mut Work,
     ) -> Result<Exact, crate::v1::real::RealError> {
-        use crate::v1::real::RealError;
-        use crate::v1::stats::StatsError;
-        match crate::v1::stats::student_t_inverse_2t(alpha, nu, work) {
-            Ok(evaluation) => Ok(evaluation.value),
-            Err(StatsError::Domain { .. }) => Err(RealError::Domain {
-                function: crate::v1::real::Function::Pow,
-                arguments: Vec::new(),
-            }),
-            Err(StatsError::Real(error)) => Err(error),
-            Err(other) => Err(RealError::Internal {
-                what: if other.code() == "ERR_RESULT_RANGE" {
-                    "stats: ERR_RESULT_RANGE"
-                } else {
-                    "stats: another error"
-                },
-            }),
-        }
+        crate::v1::stats::student_t_inverse_2t(alpha, nu, work).map(|evaluation| evaluation.value)
     }
 }
 

@@ -8,7 +8,7 @@
 //! of its operands alone: never of their digits, of the result, or of how
 //! long the operation happened to take. The charge is in *units*, calibrated
 //! so that a unit is at most about a nanosecond of native time. With
-//! `L(x) = bits(x)/64 + 1` limbs, `lin = OP_BASE + LINEAR_WEIGHT·(L(a) + L(b))`
+//! `L(x) = ⌈bits(x)/64⌉` limbs (one for zero), `lin = OP_BASE + ⌈LINEAR_WEIGHT·(L(a) + L(b))/2⌉`
 //! and `P(a, b)` the limb products of `numeric/bigint`'s multiplication
 //! (schoolbook below `KARATSUBA_LIMBS` for the shorter operand, else the
 //! longer cut into pieces of the shorter's length, each a Karatsuba product
@@ -18,11 +18,11 @@
 //! | --- | --- |
 //! | add, sub, compare, copy, shift | `lin` (a shift by `s` bits counts `s/64` limbs) |
 //! | multiply | `lin + MUL_WEIGHT · P(L(a), L(b))` |
-//! | divide, `q = L(a) − L(b) + 1` | `lin + DIV_BASE + DIV_WEIGHT · q · (L(b) + 1)` by algorithm D; `RECURSIVE_DIVISION_WEIGHT · P(q, L(b))` when both are long; `lin + DIV_BASE` when `a < b` |
-//! | gcd, `s` the shorter, `l` the longer | divide `l` by `s`, then `GCD_WEIGHT · L(s)² + GCD_LINEAR · L(s)` |
+//! | divide, `q = L(a) − L(b) + 1` | `lin + DIV_BASE + DIV_WEIGHT · q · (L(b) + DIV_ROW)` by algorithm D (`DIV_ROW_SHORT` for a one-limb divisor); `RECURSIVE_DIVISION_WEIGHT · P(q, L(b))` when both are long; `lin + DIV_BASE` when `a < b` |
+//! | gcd, `s` the shorter, `l` the longer | divide `l` by `s`, then `GCD_WEIGHT · L(s)² + GCD_LINEAR · L(s)`; `GCD_SMALL` when both fit 128 bits |
 //! | integer square root | `(bits(bits(a)) + 4)` divisions of `a` by half its size |
 //! | power `a^n` | `MUL_WEIGHT · (P(R, R) + R · L(a) · s) + 2 · OP_BASE · s`, `R = L(n · bits(a))`, `s = bits(n) + 1` |
-//! | decimal text ↔ integer, `c = D/19 + 1` chunks | `OP_BASE + RADIX_WEIGHT · c² + RADIX_LINEAR · c` |
+//! | integer → decimal text, `c = D/19 + 1` chunks | `OP_BASE + RADIX_WEIGHT · c² + RADIX_LINEAR · c`; text → integer about half of it |
 //!
 //! Each follows the algorithm `numeric/bigint` runs, so the charge tracks
 //! the time across shapes as well as sizes: a product, quotient or gcd of a
@@ -44,39 +44,69 @@
 //! The weights were fitted to `echo calib | v1-real-driver` (`oracle/driver.rs`):
 //! every charged primitive and exact operation over a grid of operand-size
 //! pairs, each of 64, 256, 1 024, 4 096, 16 384 and 65 536 bits (exact values
-//! to 16 384), so tiny × huge, balanced and huge ÷ tiny alike (x86-64,
-//! release build, the engine's own big integers, 2026-12-18). Nanoseconds
-//! per unit, minimum, median and maximum over the grid:
+//! to 16 384), so tiny × huge, balanced and huge ÷ tiny alike, and the gcd
+//! also on its hardest inputs, consecutive Fibonacci numbers and five other
+//! continued fractions of constant quotients, from 128 to 16 384 bits
+//! (x86-64, release build, the engine's own big integers, 2026-12-18). The
+//! machine was loaded, which slows everything alike, so the table gives
+//! nanoseconds per unit divided by the median of the multiplication's
+//! (1.4 ns loaded, about 0.8 quiet): minimum, median and maximum over the
+//! grid.
 //!
 //! | operation | min | median | max |
 //! | --- | --- | --- | --- |
-//! | add | 0.18 | 0.34 | 0.52 |
-//! | compare | 0.004 | 0.02 | 0.18 |
-//! | multiply | 0.26 | 0.83 | 1.14 |
-//! | divide | 0.05 | 0.36 | 1.02 |
-//! | gcd | 0.18 | 0.65 | 1.09 |
-//! | exact `+` | 0.56 | 0.76 | 0.99 |
-//! | exact `×` | 0.20 | 0.62 | 1.01 |
-//! | exact `÷` | 0.19 | 0.61 | 1.01 |
-//! | exact compare | 0.24 | 0.64 | 1.05 |
-//! | reduction of a fraction | 0.33 | 0.74 | 1.02 |
-//! | square root | 0.32 | 0.57 | 0.76 |
-//! | radix conversion | 0.11 | 0.19 – 0.46 | 0.82 |
+//! | add | 0.41 | 0.73 | 1.37 |
+//! | multiply | 0.47 | 1.00 | 1.67 |
+//! | divide | 0.12 | 0.40 | 1.17 |
+//! | gcd, random | 0.11 | 0.66 | 1.13 |
+//! | gcd, hardest inputs | 0.23 | 0.42 – 0.91 | 1.08 |
+//! | exact `+` | 0.44 | 0.56 | 0.67 |
+//! | exact `×` | 0.17 | 0.59 | 0.92 |
+//! | exact `÷` | 0.17 | 0.57 | 0.93 |
+//! | exact compare | 0.49 | 0.88 | 1.09 |
+//! | reduction of a fraction | 0.33 | 0.53 | 0.81 |
+//! | square root | 0.33 | 0.72 | 1.07 |
+//! | power of ten | 0.31 | 0.43 | 0.63 |
+//! | decimal text ↔ integer | 0.15 | 0.41 – 0.47 | 0.86 |
 //!
-//! The low minima are bounds that the operation beats when it can stop
-//! early (a comparison of numbers of different lengths, a quotient of zero).
-//! A whole rounded function runs at 0.6 to 0.8 ns per unit natively.
+//! The medians lie within a factor 2.5 of one another, and no cell is more
+//! than 1.7 times the multiplication's median. The minima below the medians
+//! are operations that beat their bound by stopping early (a comparison of
+//! numbers of different lengths, a quotient of zero) or random inputs where
+//! the charge is for the worst (a gcd on two random numbers is up to twice
+//! as fast as on Fibonacci numbers of the same size, which a charge by size
+//! alone cannot tell apart). A whole rounded function runs at 0.7 to 1.1
+//! ns per unit natively.
 //!
-//! [`DEFAULT_WORK_LIMIT`] is `2^30 ≈ 1.07·10^9` units: about a second of
-//! native time at most. The heaviest legitimate work measured passes with
-//! room: a rounded function takes 6 000 to 30 000 units; the most expensive
-//! of the 1.2 million oracle cases, `atan` of a 34-digit argument near
-//! `10^−3981` decided at 44 000 bits, takes 9·10^7 (8 %, 30 to 60 ms); `sin`
-//! of `10^4800` takes 8.6·10^5; a multiply-add of two 34-digit decimals into
-//! an exact sum takes about 4 300, so the 65 536 terms of `u_c²` for 256
-//! correlated quantities take 2.8·10^8 (26 %, 0.2 s); and the worst formula
-//! of the formula layer's default limits (a product or quotient chain over
-//! 256 symbols, every one differentiated) takes 15 % (0.11 s).
+//! # What the budget allows
+//!
+//! [`DEFAULT_WORK_LIMIT`] is `2^30 ≈ 1.07·10^9` units, about a second of
+//! native time at most. Measured with these weights:
+//!
+//! - a rounded function at a 34-digit argument: 5 000 to 31 000 units;
+//! - `sin(10^4800)`: 8.7·10^5;
+//! - the hardest legal arguments, for each function the best
+//!   continued-fraction convergent below `2^16383` of its inverse at a
+//!   34-digit midpoint, so that the value lies about `2^−32 700` from a
+//!   rounding boundary and is decided at 42 000 to 45 500 bits after 15
+//!   attempts: at most 22 % of the limit (`asin`, 2.4·10^8 units, 0.24 s;
+//!   `acos` 21 %, `atan` 20 %, `log10` and `ln` 19 %, `sin`, `cos` and
+//!   `tan` 15 %, `exp` 14 %), 9 % at 12 000-bit arguments. The reproducer is
+//!   `tests/oracle.rs`, `hardest_legal_arguments_within_a_quarter_of_the_budget`
+//!   (on `tables/maxhard.tsv`, the worst case of seven functions), which
+//!   requires each to finish within a quarter of the limit. So every
+//!   function is correctly rounded on its whole domain within the size cap
+//!   of exact values, which is where the budget, not the precision cap,
+//!   could have stopped it;
+//! - the most expensive case of the 1.2 million of the sweeps, `atan` of a
+//!   34-digit argument near `10^−3981`: 7.5·10^7 (7 %);
+//! - a multiply-add of two 34-digit decimals into an exact sum: about 6 900
+//!   units (the reductions' gcds charged for their worst inputs), so the
+//!   65 536 terms of `u_c²` for 256 correlated quantities take 4.5·10^8
+//!   (42 %, 0.3 s);
+//! - the worst formula of the formula layer's default limits (a chain of
+//!   products of 34-digit values over 256 symbols, every one differentiated):
+//!   18 % (0.15 s).
 //!
 //! # Sizes
 //!
@@ -99,7 +129,8 @@ pub const MAX_INTERNAL_BITS: usize = 1 << 18;
 /// Every big-integer operation, however small, costs this much: its
 /// allocation and dispatch take longer than the arithmetic below 4 limbs.
 pub const OP_BASE: u64 = 40;
-/// A limb of a linear pass (add, subtract, compare, copy, shift).
+/// Two limbs of a linear pass (add, subtract, compare, copy, shift): a limb
+/// of addition takes about half the time of a limb product.
 pub const LINEAR_WEIGHT: u64 = 1;
 /// A limb product of a multiplication.
 pub const MUL_WEIGHT: u64 = 1;
@@ -108,10 +139,16 @@ pub const MUL_WEIGHT: u64 = 1;
 pub const KARATSUBA_LIMBS: u64 = 40;
 /// The linear passes (additions, subtractions) of one Karatsuba level, per
 /// limb.
-pub const KARATSUBA_LINEAR: u64 = 6;
-/// A row of algorithm D, per divisor limb plus one (a division by one limb
-/// still costs a 2-by-1 division per row).
-pub const DIV_WEIGHT: u64 = 3;
+pub const KARATSUBA_LINEAR: u64 = 16;
+/// A row of algorithm D, per divisor limb plus [`DIV_ROW`].
+pub const DIV_WEIGHT: u64 = 1;
+/// The fixed part of a row of algorithm D in limb products: the 2-by-1
+/// division that estimates the quotient digit and its correction. A divisor
+/// of one limb takes a shorter path (one 2-by-1 division by a reciprocal per
+/// row), charged [`DIV_ROW_SHORT`].
+pub const DIV_ROW: u64 = 20;
+/// The fixed part of a row when the divisor has one limb.
+pub const DIV_ROW_SHORT: u64 = 3;
 /// The divisor and quotient length from which `numeric/bigint` divides by
 /// Burnikel and Ziegler's recursion (its `RECURSIVE_DIVISION_THRESHOLD`).
 pub const RECURSIVE_DIVISION_LIMBS: u64 = 40;
@@ -120,10 +157,15 @@ pub const RECURSIVE_DIVISION_LIMBS: u64 = 40;
 pub const RECURSIVE_DIVISION_WEIGHT: u64 = 4;
 /// The set-up of a division (normalising both operands), beyond `OP_BASE`.
 pub const DIV_BASE: u64 = 100;
-/// A limb² of Lehmer's gcd, on the shorter operand.
-pub const GCD_WEIGHT: u64 = 8;
+/// A limb² of Lehmer's gcd, on the shorter operand, for its hardest
+/// inputs (consecutive Fibonacci numbers and other continued fractions of
+/// constant quotients, which a size cannot tell from random ones).
+pub const GCD_WEIGHT: u64 = 12;
 /// A limb of Lehmer's gcd: each step's matrix and its application.
-pub const GCD_LINEAR: u64 = 150;
+pub const GCD_LINEAR: u64 = 380;
+/// A gcd of two numbers of at most 128 bits, by Euclid on `u128`: its
+/// worst case, consecutive Fibonacci numbers.
+pub const GCD_SMALL: u64 = 700;
 /// A (19-digit chunk)² of a radix conversion.
 pub const RADIX_WEIGHT: u64 = 4;
 /// A 19-digit chunk of a radix conversion.
@@ -177,12 +219,10 @@ impl Work {
     }
 }
 
-/// `L(x)`: limbs of a `bits`-bit integer, plus one so that zero costs one.
+/// `L(x)`: limbs of a `bits`-bit integer, `⌈bits/64⌉`, and one for zero.
 #[must_use]
 pub fn limbs(bits: usize) -> u64 {
-    u64::try_from(bits / 64)
-        .unwrap_or(u64::MAX)
-        .saturating_add(1)
+    u64::try_from(bits.div_ceil(64)).unwrap_or(u64::MAX).max(1)
 }
 
 /// Linear work over operands of these sizes, in bits.
@@ -190,6 +230,7 @@ pub fn limbs(bits: usize) -> u64 {
 pub fn cost_linear(a_bits: usize, b_bits: usize) -> u64 {
     LINEAR_WEIGHT
         .saturating_mul(limbs(a_bits).saturating_add(limbs(b_bits)))
+        .div_ceil(2)
         .saturating_add(OP_BASE)
 }
 
@@ -213,14 +254,19 @@ fn balanced_products(n: u64) -> u64 {
 }
 
 /// Limb products of an `a`-by-`b`-limb product as `numeric/bigint` does it:
-/// schoolbook when the shorter has fewer than [`KARATSUBA_LIMBS`] limbs,
-/// else the longer cut into pieces as long as the shorter, each a balanced
-/// Karatsuba product.
+/// schoolbook when the shorter has fewer than [`KARATSUBA_LIMBS`] limbs;
+/// Karatsuba's split of the longer when the shorter is more than half as
+/// long (three products of half the longer's length, bounded by `K` of the
+/// longer); else the longer cut into pieces as long as the shorter, each a
+/// balanced Karatsuba product.
 #[must_use]
 pub fn product_units(a: u64, b: u64) -> u64 {
     let (short, long) = if a <= b { (a, b) } else { (b, a) };
     if short < KARATSUBA_LIMBS {
         return short.saturating_mul(long);
+    }
+    if short.saturating_mul(2) > long {
+        return balanced_products(long);
     }
     long.div_ceil(short.max(1))
         .saturating_mul(balanced_products(short))
@@ -249,30 +295,32 @@ pub fn cost_div(a_bits: usize, b_bits: usize) -> u64 {
     let body = if b >= RECURSIVE_DIVISION_LIMBS && rows > RECURSIVE_DIVISION_LIMBS {
         RECURSIVE_DIVISION_WEIGHT.saturating_mul(product_units(rows, b))
     } else {
+        let fixed = if b == 1 { DIV_ROW_SHORT } else { DIV_ROW };
         DIV_WEIGHT
             .saturating_mul(rows)
-            .saturating_mul(b.saturating_add(1))
+            .saturating_mul(b.saturating_add(fixed))
     };
     body.saturating_add(DIV_BASE)
         .saturating_add(cost_linear(a_bits, b_bits))
 }
 
 /// A division of an `a_bits` dividend by a divisor of at most `b_bits`
-/// bits whose exact size is not known yet (the quotient of a reduction by
-/// a gcd): the largest of [`cost_div`] at the divisor sizes where it can
-/// peak, every one at most `b_bits` (the full size, half the dividend, and
-/// just below the recursive division's threshold).
+/// bits whose exact size is not known yet (the quotient of a reduction by a
+/// gcd): the largest [`cost_div`] over every divisor size the model
+/// distinguishes (one per limb count, up to `min(a_bits, b_bits)`), so a
+/// true maximum of the model and not an estimate of where it peaks. At most
+/// `a_bits/64 + 1` evaluations; `tests/units.rs` checks it against every
+/// divisor size.
 #[must_use]
 pub fn cost_div_at_most(a_bits: usize, b_bits: usize) -> u64 {
     let ceiling = b_bits.min(a_bits);
-    let below_recursion = usize::try_from(RECURSIVE_DIVISION_LIMBS.saturating_sub(1))
-        .unwrap_or(usize::MAX)
-        .saturating_mul(64);
-    [ceiling, a_bits / 2, below_recursion]
-        .into_iter()
-        .map(|k| cost_div(a_bits, k.min(ceiling)))
-        .max()
-        .unwrap_or(0)
+    let counts = ceiling / 64;
+    let mut most = cost_div(a_bits, ceiling);
+    for m in 0..=counts {
+        let k = m.saturating_mul(64).min(ceiling);
+        most = most.max(cost_div(a_bits, k));
+    }
+    most
 }
 
 /// A gcd. Lehmer's algorithm first divides the longer operand by the
@@ -287,6 +335,11 @@ pub fn cost_gcd(a_bits: usize, b_bits: usize) -> u64 {
     } else {
         (b_bits, a_bits)
     };
+    if long_bits <= 128 {
+        // Both fit a machine double word: Euclid on `u128`, at most 186
+        // steps (two consecutive Fibonacci numbers below 2^128).
+        return GCD_SMALL;
+    }
     let n = limbs(short_bits);
     GCD_WEIGHT
         .saturating_mul(n)
@@ -309,14 +362,17 @@ pub fn cost_sqrt(bits: usize) -> u64 {
 }
 
 /// `a^n` by repeated squaring: the result has at most `n·bits(a)` bits
-/// (`R` limbs); the squarings cost at most `R²/3` together and each of the
-/// `bits(n)` multiplications by `a` at most `R·L(a)`, and each step is an
-/// operation of its own.
+/// (`R` limbs); the squarings cost at most half a product of `R` limbs
+/// together and each of the `bits(n)` multiplications by `a` at most
+/// `R·L(a)`, and each step is an operation of its own.
 #[must_use]
 pub fn cost_pow(base_bits: usize, exponent: usize) -> u64 {
     let result = limbs(base_bits.saturating_mul(exponent));
     let steps = u64::from(usize::BITS.saturating_sub(exponent.leading_zeros())).saturating_add(1);
-    let products = product_units(result, result).saturating_add(
+    // The squarings: the last is of a number of half the result's length,
+    // the ones before it a quarter, a sixteenth… of its cost: half of one
+    // full-length product bounds them all.
+    let products = product_units(result, result).div_ceil(2).saturating_add(
         result
             .saturating_mul(limbs(base_bits))
             .saturating_mul(steps),
@@ -326,7 +382,14 @@ pub fn cost_pow(base_bits: usize, exponent: usize) -> u64 {
         .saturating_add(OP_BASE.saturating_mul(steps.saturating_mul(2)))
 }
 
-/// Decimal text of `digits` digits to an integer, or back.
+/// An integer from decimal text of `digits` digits: about half of
+/// [`cost_radix`], the other direction.
+#[must_use]
+pub fn cost_radix_parse(digits: usize) -> u64 {
+    cost_radix(digits).div_ceil(2).saturating_add(OP_BASE / 2)
+}
+
+/// An integer to decimal text of `digits` digits.
 #[must_use]
 pub fn cost_radix(digits: usize) -> u64 {
     let n = u64::try_from(digits / 19)

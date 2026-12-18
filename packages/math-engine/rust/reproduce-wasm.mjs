@@ -2,7 +2,7 @@
 // Proves that the WebAssembly build does not depend on where it is made, and
 // that it refuses to be made where it could drift.
 //
-//   node rust/reproduce-wasm.mjs [--work-dir dir] [--keep] [build-wasm.mjs options...]
+//   node rust/reproduce-wasm.mjs [--work-dir dir] [--keep] [--pinned dir] [build-wasm.mjs options...]
 //
 // Builds the module and compares the digests, and the build records (which hold
 // the toolchain identity and the build flags) too:
@@ -24,8 +24,13 @@
 //   7. a pins file that lists one import and one export fewer than the module
 //      has (so the module "imports beyond the five" and "exports beyond"): the
 //      build compiles, finds it, and writes nothing.
-// Exits 1 when the digests differ or a refusal does not happen. The options
-// after the script's own go to every build (for example --no-default-features).
+// With --pinned dir, the first build is also compared with the module committed
+// in that directory (its .wasm, .sha256 and build record: client/wasm for the
+// 1.0 client), so that what the repository ships is shown to be what this
+// source builds. Exits 1 when the digests differ, the committed module is not
+// the rebuilt one, or a refusal does not happen. The options after the
+// script's own go to every build (for example --no-default-features, or
+// --features v1 for the 1.0 module).
 //
 // Not covered: another operating system or CPU architecture. The toolchain
 // identity pins the host (x86_64-unknown-linux-gnu), and the build refuses any
@@ -41,12 +46,17 @@ const rustDir = dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
 let workParent = tmpdir();
 let keep = false;
+let pinnedDir;
 const buildArguments = [];
 for (let index = 0; index < argv.length; index += 1) {
   if (argv[index] === "--work-dir") {
     index += 1;
     workParent = resolve(argv[index] ?? ".");
   } else if (argv[index] === "--keep") keep = true;
+  else if (argv[index] === "--pinned") {
+    index += 1;
+    pinnedDir = resolve(argv[index] ?? ".");
+  }
   else buildArguments.push(argv[index]);
 }
 
@@ -139,6 +149,19 @@ try {
     problems.push("the builds differ");
   }
   if (!/environment not passed on to cargo: .*RUSTFLAGS/.test(third.stderr)) problems.push("the build did not say which variables it kept from cargo");
+
+  if (pinnedDir !== undefined) {
+    const pinnedDigest = readFileSync(join(pinnedDir, "calibra_math_engine.wasm.sha256"), "utf8").split(/\s+/)[0];
+    const pinnedRecord = readFileSync(join(pinnedDir, "calibra_math_engine.build.json"), "utf8");
+    const committedBytes = readFileSync(join(pinnedDir, "calibra_math_engine.wasm"));
+    const rebuiltBytes = readFileSync(join(work, "out-first", "calibra_math_engine.wasm"));
+    const sameDigest = pinnedDigest === first.digest;
+    const sameRecord = pinnedRecord === first.record;
+    const sameBytes = Buffer.compare(committedBytes, rebuiltBytes) === 0;
+    console.log(`committed in ${pinnedDir}: ${pinnedDigest} (${sameDigest && sameBytes ? "the rebuilt module, byte for byte" : "NOT the rebuilt module"}; build record ${sameRecord ? "identical" : "DIFFERENT"})`);
+    if (!sameDigest || !sameBytes) problems.push("the committed module is not what this source builds");
+    if (!sameRecord) problems.push("the committed build record is not the rebuilt one");
+  }
 
   const parentConfigDirectory = join(work, "elsewhere", ".cargo");
   mkdirSync(parentConfigDirectory, { recursive: true });

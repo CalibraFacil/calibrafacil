@@ -18,10 +18,14 @@
 //! q_i·|u_i|`, and the same for `v`.
 //!
 //! The same cofactors applied to the full numbers give `R_i = u_i·x + v_i·y
-//! = 2^h·(r_i + e_i)`, where `e_i = (u_i·x' + v_i·y')/2^h` lies strictly
-//! between `−N_i` and `P_i`, the magnitudes of the negative and of the
-//! positive cofactor of `R_i`. The quotient `q_i` is also the full numbers'
-//! quotient when `0 <= R_{i+1} < R_i`, which is so when
+//! = 2^h·(r_i + e_i)`, where `e_i = (u_i·x' + v_i·y')/2^h` lies between
+//! `−N_i` and `P_i`, the magnitudes of the negative and of the positive
+//! cofactor of `R_i`: `−N_i <= e_i <= P_i`, each inequality strict when its
+//! cofactor is not zero (as `x', y' < 2^h`). From `i = 2` on both cofactors
+//! are non-zero and both are strict; at `i = 0` and `i = 1` one cofactor is
+//! zero, `R_i` is `x` or `y` itself, and what the conditions below conclude
+//! about it (that it is positive) holds without them. The quotient `q_i` is
+//! also the full numbers' quotient when `0 <= R_{i+1} < R_i`, which is so when
 //!
 //! 1. `r_{i+1} >= N_{i+1}` (then `R_{i+1} > 0`), and
 //! 2. `r_i − r_{i+1} >= N'_i + N'_{i+1}`, where `N'` is the magnitude of the

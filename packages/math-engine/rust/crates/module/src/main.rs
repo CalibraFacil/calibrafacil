@@ -49,11 +49,41 @@
 //! there are no threads and the module's own stack, linked at 1 MiB, holds the
 //! deepest request (`rust/js/stack-probe.ts` measures it).
 
+//!
+//! # The 1.0 engine (feature `v1`)
+//!
+//! Built with the feature `v1`, the program answers the requests of
+//! `rust/PROTOCOL.md` instead, with the same framing: one request per line, one
+//! response line each, a fresh calculation per line (`v1::calc::call`: the
+//! request is read, answered and dropped before the next line is read; nothing
+//! is kept between lines). What differs:
+//!
+//! - **The line is handed over as bytes**: a line that is not UTF-8 is
+//!   answered by the request layer (`ERR_INVALID_UTF8`, or `ERR_JSON_SYNTAX`
+//!   for a byte outside a string), not by the program.
+//! - **The longest line** is the protocol's `requestBytes`
+//!   (`MAX_REQUEST_BYTES`, 16 MiB). A longer one is skipped unread and answered
+//!   with `ERR_REQUEST_TOO_LARGE` (path empty, `maximum` the bytes), the
+//!   protocol's own error for it, exactly as the request layer answers a
+//!   request it is handed that is too long.
+//! - **Memory**: the typed data of the largest request is at most about 18
+//!   times the request for a request of tiny tokens, and 2 to 3 times for
+//!   realistic ones (PROTOCOL.md section 12), so 16 MiB needs at most about
+//!   300 MiB; Monte Carlo holds 8 bytes a trial, at most 10^7 trials (160 MiB
+//!   while the adaptive procedure grows its sample). Both fit the module's
+//!   1 GiB ceiling with room.
+//! - **The stack**: no layer of the 1.0 engine recurses on its input
+//!   (PROTOCOL.md section 1; the formula, the trees and the binary64 programs
+//!   are walked with stacks of their own), so the native driver's thread gets
+//!   [`V1_STACK_BYTES`], a margin over the main thread's default, and the
+//!   module its linked 1 MiB.
+
 #![forbid(unsafe_code)]
 
 use std::io::{self, BufRead, BufReader, BufWriter, Write};
 use std::process::ExitCode;
 
+#[cfg(not(feature = "v1"))]
 use calibra_math_engine::api;
 
 /// The longest request, in bytes of UTF-8 and without its line end, that the
@@ -62,7 +92,16 @@ use calibra_math_engine::api;
 /// measurements), so 4 MiB needs at most about 400 MiB, and this is what the
 /// module's memory ceiling (1 GiB, rust/.cargo/config.toml) is sized for. The
 /// largest request of the conformance corpus is 210 KB.
+#[cfg(not(feature = "v1"))]
 pub const MAX_REQUEST_BYTES: usize = 4 * 1024 * 1024;
+
+/// The longest request of the 1.0 engine: PROTOCOL.md's `requestBytes`.
+#[cfg(feature = "v1")]
+pub const MAX_REQUEST_BYTES: usize = calibra_math_engine::v1::protocol::limits::MAX_REQUEST_BYTES;
+
+/// The stack of the native driver's thread for the 1.0 engine.
+#[cfg(all(feature = "v1", not(target_os = "wasi")))]
+pub const V1_STACK_BYTES: usize = 16 * 1024 * 1024;
 
 /// The size of the buffer standard input is read through.
 pub const READ_BUFFER_BYTES: usize = 64 * 1024;
@@ -70,6 +109,7 @@ pub const READ_BUFFER_BYTES: usize = 64 * 1024;
 /// The size of the buffer standard output is written through.
 pub const WRITE_BUFFER_BYTES: usize = 64 * 1024;
 
+#[cfg(not(feature = "v1"))]
 const NOT_UTF8: &str = r#"{"protocolError":"the request is not UTF-8"}"#;
 
 /// What reading one line gave.
@@ -127,6 +167,7 @@ fn read_line(reader: &mut impl BufRead, limit: usize, buffer: &mut Vec<u8>) -> i
 }
 
 /// The response to one line of input.
+#[cfg(not(feature = "v1"))]
 fn answer(line: &[u8]) -> String {
     match std::str::from_utf8(line) {
         Ok(text) => api::call(text),
@@ -134,8 +175,26 @@ fn answer(line: &[u8]) -> String {
     }
 }
 
+#[cfg(not(feature = "v1"))]
 fn too_long_answer(limit: usize) -> String {
     format!(r#"{{"protocolError":"the request is longer than {limit} bytes"}}"#)
+}
+
+/// The response to one line of input: the 1.0 engine's, a fresh calculation.
+#[cfg(feature = "v1")]
+fn answer(line: &[u8]) -> String {
+    calibra_math_engine::v1::calc::call(line)
+}
+
+/// The answer to a line longer than `limit`: the protocol's own error.
+#[cfg(feature = "v1")]
+fn too_long_answer(limit: usize) -> String {
+    use calibra_math_engine::v1::protocol::{ErrorCode, Params, ProtocolError, error_json};
+    error_json(&ProtocolError::new(
+        ErrorCode::RequestTooLarge,
+        "",
+        Params::new().int("maximum", limit),
+    ))
 }
 
 /// Answers every line of `reader` on `writer` (the protocol above).
@@ -168,10 +227,16 @@ fn main() -> ExitCode {
     run()
 }
 
+#[cfg(all(not(target_os = "wasi"), not(feature = "v1")))]
+const STACK_BYTES: usize = api::DEEPEST_REQUEST_STACK;
+
+#[cfg(all(not(target_os = "wasi"), feature = "v1"))]
+const STACK_BYTES: usize = V1_STACK_BYTES;
+
 #[cfg(not(target_os = "wasi"))]
 fn main() -> ExitCode {
     let worker = std::thread::Builder::new()
-        .stack_size(api::DEEPEST_REQUEST_STACK)
+        .stack_size(STACK_BYTES)
         .spawn(run);
     match worker.map(std::thread::JoinHandle::join) {
         Ok(Ok(code)) => code,
@@ -180,6 +245,7 @@ fn main() -> ExitCode {
 }
 
 #[cfg(test)]
+#[cfg(not(feature = "v1"))]
 mod tests {
     use super::*;
 
@@ -315,5 +381,77 @@ mod tests {
         }
         let mut input = io::Cursor::new(format!("{ABC}\n").into_bytes());
         assert!(serve(&mut input, &mut Closed, 1000).is_err());
+    }
+}
+
+#[cfg(test)]
+#[cfg(feature = "v1")]
+mod v1_tests {
+    use super::*;
+
+    fn lines(input: &[u8], limit: usize) -> Vec<String> {
+        let mut output = Vec::new();
+        serve(&mut io::Cursor::new(input), &mut output, limit).unwrap();
+        let text = String::from_utf8(output).unwrap();
+        assert!(text.is_empty() || text.ends_with('\n'));
+        text.lines().map(str::to_owned).collect()
+    }
+
+    const QUANTILE: &str =
+        r#"{"op":"statistics.normalQuantile","input":{"cumulativeProbability":"0.975"}}"#;
+
+    #[test]
+    fn every_line_is_one_request_and_gets_one_answer() {
+        let out = lines(format!("{QUANTILE}\n\n{QUANTILE}").as_bytes(), 1000);
+        assert_eq!(out.len(), 3);
+        assert!(out[0].starts_with(r#"{"ok":true"#), "{}", out[0]);
+        assert!(out[0].contains(r#""quantile":"1.959963984540054235524594430520552""#));
+        assert!(out[1].contains(r#""code":"ERR_JSON_SYNTAX""#), "{}", out[1]);
+        assert_eq!(out[0], out[2]);
+    }
+
+    #[test]
+    fn a_line_that_is_not_utf8_is_answered_by_the_request_layer() {
+        let mut input = Vec::new();
+        input.extend_from_slice(b"{\"op\":\"\xc0\xaf\"}\n");
+        input.extend_from_slice(QUANTILE.as_bytes());
+        let out = lines(&input, 1000);
+        assert_eq!(out.len(), 2);
+        assert!(
+            out[0].contains(r#""code":"ERR_INVALID_UTF8""#),
+            "{}",
+            out[0]
+        );
+        assert!(out[1].starts_with(r#"{"ok":true"#));
+    }
+
+    #[test]
+    fn a_line_over_the_limit_is_the_protocols_request_too_large() {
+        let long = format!("{QUANTILE}{}", " ".repeat(100));
+        let out = lines(format!("{long}\n{QUANTILE}").as_bytes(), QUANTILE.len());
+        assert_eq!(out.len(), 2);
+        assert_eq!(
+            out[0],
+            format!(
+                r#"{{"ok":false,"error":{{"code":"ERR_REQUEST_TOO_LARGE","path":"","params":{{"maximum":"{}"}},"message":"The request is larger than {} bytes."}}}}"#,
+                QUANTILE.len(),
+                QUANTILE.len()
+            )
+        );
+        assert!(out[1].starts_with(r#"{"ok":true"#));
+    }
+
+    #[test]
+    fn info_reports_every_limit_of_the_protocol_with_the_monte_carlo_work() {
+        let out = lines(br#"{"op":"info"}"#, 1000);
+        for (name, value) in calibra_math_engine::v1::protocol::limits::BOUNDARY_LIMITS {
+            assert!(out[0].contains(&format!(r#""{name}":"{value}""#)), "{name}");
+        }
+        assert!(out[0].contains(r#""monteCarloWork":"500000000""#));
+    }
+
+    #[test]
+    fn the_limit_is_the_protocols() {
+        assert_eq!(MAX_REQUEST_BYTES, 16_777_216);
     }
 }

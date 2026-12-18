@@ -163,7 +163,7 @@ fn correlations_canon(correlations: &[Relationship]) -> Canon {
 fn monte_carlo_canon(run: &MonteCarlo) -> Canon {
     let mut members: Vec<(&'static str, Canon)> = Vec::new();
     match run {
-        MonteCarlo::Fixed { trials, seed } => {
+        MonteCarlo::Fixed { trials, seed, .. } => {
             members.push(("kind", Canon::str("fixed")));
             members.push(("trials", whole(*trials)));
             if let Some(seed) = seed {
@@ -174,14 +174,22 @@ fn monte_carlo_canon(run: &MonteCarlo) -> Canon {
             significant_digits,
             max_trials,
             seed,
+            ..
         } => {
             members.push(("kind", Canon::str("adaptive")));
             members.push(("significantDigits", whole(*significant_digits)));
-            members.push(("maxTrials", whole(*max_trials)));
+            // An absent cap stays absent: it is the model's own, determined
+            // by the model, which is in this document (PROTOCOL.md 8.1).
+            if let Some(cap) = max_trials {
+                members.push(("maxTrials", whole(*cap)));
+            }
             if let Some(seed) = seed {
                 members.push(("seed", whole(*seed)));
             }
         }
+    }
+    if let Some(probability) = run.coverage_probability() {
+        members.push(("coverageProbability", number(probability)));
     }
     object(members)
 }

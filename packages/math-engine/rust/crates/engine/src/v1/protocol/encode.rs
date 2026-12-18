@@ -149,6 +149,9 @@ fn monte_carlo(result: &MonteCarloResult) -> Canon {
     if let Some(stabilized) = result.stabilized {
         members.push(member("stabilized", Canon::Bool(stabilized)));
     }
+    if let Some(cap) = result.trial_cap {
+        members.push(member("trialCap", count(cap)));
+    }
     members.push(member("seed", text(&result.seed)));
     push_opt(&mut members, "mean", &result.mean);
     push_opt(
@@ -167,7 +170,9 @@ fn monte_carlo(result: &MonteCarloResult) -> Canon {
     ));
     push_opt(&mut members, "skewness", &result.skewness);
     push_opt(&mut members, "excessKurtosis", &result.excess_kurtosis);
-    members.push(member("againstGum", check(&result.against_gum)));
+    if let Some(gum) = &result.against_gum {
+        members.push(member("againstGum", check(gum)));
+    }
     if let Some(second) = &result.against_second_order {
         members.push(member("againstSecondOrder", check(second)));
     }
@@ -366,7 +371,7 @@ fn limits_canon(limits: &FormulaLimits) -> Canon {
         limits
             .entries()
             .iter()
-            .map(|(name, value)| (*name, count(u64::try_from(*value).unwrap_or(u64::MAX))))
+            .map(|(name, value)| (*name, count(u64::from(*value))))
             .collect(),
     )
 }

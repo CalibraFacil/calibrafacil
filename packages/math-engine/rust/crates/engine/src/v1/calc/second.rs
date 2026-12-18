@@ -1,0 +1,405 @@
+//! The second-order assessment of a model (SPEC 6), from its GUM result.
+//!
+//! The inputs are the quantities in budget order: the estimate and the
+//! standard uncertainty as the binary64 numbers nearest to their exact
+//! values, and the kurtosis of the distribution the source states:
+//!
+//! | source | kurtosis |
+//! | --- | --- |
+//! | rectangular, triangular, U-shaped (any ν) | 9/5, 12/5, 3/2 |
+//! | standard, normal, Type A with ν infinite | 3 |
+//! | standard, normal, Type A with a finite ν above 4 | 3 + 6/(ν − 4), exact, then the nearest double |
+//! | standard, normal, Type A with ν of 4 or fewer; custom | 3, and `DIAG_SECOND_ORDER_KURTOSIS_ASSUMED` |
+//!
+//! A quantity with an explicit sensitivity is a constant of the assessment
+//! (it cannot be inside a non-smooth function without one: that model is
+//! refused before): it enters with its first-order variance only.
+//!
+//! The first-order variance of the assessment is the GUM result's exact u_c²
+//! (read as the nearest double; `Options::first_order_variance`), the left-out
+//! quantities' contributions included, so that u₂² = u_c² + Δ holds with the
+//! certificate's u_c² and only Δ is binary64; `relativeIncrease` is null
+//! exactly when that u_c² is zero.
+//!
+//! Two checks guard the figures (PROTOCOL section 7), and the assessment is
+//! reported only when both pass. The second-order layer's bounds
+//! ([`second_order::imprecision`]) bound every figure, the second and third
+//! derivatives included, so they see a cancellation inside the Taylor passes
+//! that nothing else can; but they are only as good as their assumptions (the
+//! accuracy of the elementary functions) and they bound the binary64 program,
+//! not its agreement with the exact model. [`believed`] compares y and the
+//! first-order terms with the exact ones, so it sees a binary64 program that
+//! computes something else (a step whose jump the binary64 argument crosses, a
+//! sum that loses a term) and a function less accurate than assumed; but it
+//! sees nothing beyond the first derivatives. Each figure is then written
+//! through its bound ([`second_order::bounded_text`]).
+
+use std::cmp::Ordering;
+
+use crate::v1::gum::Dof;
+use crate::v1::mc::McError;
+use crate::v1::protocol::{
+    Diagnostic, DiagnosticCode, ErrorCode, Outcome, Params, ProtocolError, SecondOrderResult,
+    UncertaintyKind, internal_error,
+};
+use crate::v1::real::{Exact, RealError, Work};
+use crate::v1::second_order::{
+    self, ARCSINE_KURTOSIS, Input, NORMAL_KURTOSIS, Options, Outcome as Assessed,
+    RECTANGULAR_KURTOSIS, SecondOrder, SecondOrderError, TRIANGULAR_KURTOSIS,
+};
+
+use super::convert::{self, nearest_f64};
+use super::errors::real_error;
+use super::model::Solved;
+
+/// What the assessment gives the result and Monte Carlo.
+pub struct Assessment {
+    /// The result's `secondOrder`; `None` when it could not be made.
+    pub result: Option<SecondOrderResult>,
+    /// The numbers, for the validation of a Monte Carlo run.
+    pub numbers: Option<SecondOrder>,
+    /// The numbers the second-order layer computed, with their bounds,
+    /// whether or not they are reported (for the tests: the bound of every
+    /// figure is checked against the oracle's exact figures).
+    pub computed: Option<SecondOrder>,
+}
+
+/// A double at least the distance between the exact value `exact` and the
+/// double `binary` nearest to it: the exact distance, rounded up (zero when
+/// the double is the value).
+fn distance_bound(exact: &Exact, binary: f64, work: &mut Work) -> Result<f64, RealError> {
+    let distance = convert::exact_of_f64(binary, work)?
+        .sub(exact, work)?
+        .abs(work)?;
+    let nearest = nearest_f64(&distance);
+    let below = convert::exact_of_f64(nearest, work)?.compare(&distance, work)? == Ordering::Less;
+    Ok(if below {
+        f64::from_bits(nearest.to_bits().saturating_add(1))
+    } else {
+        nearest
+    })
+}
+
+/// The kurtosis of a quantity, and whether it was assumed.
+fn kurtosis(kind: UncertaintyKind, dof: &Dof, work: &mut Work) -> Result<(f64, bool), RealError> {
+    match kind {
+        UncertaintyKind::Rectangular => return Ok((RECTANGULAR_KURTOSIS, false)),
+        UncertaintyKind::Triangular => return Ok((TRIANGULAR_KURTOSIS, false)),
+        UncertaintyKind::UShaped => return Ok((ARCSINE_KURTOSIS, false)),
+        UncertaintyKind::Custom => return Ok((NORMAL_KURTOSIS, true)),
+        UncertaintyKind::Standard | UncertaintyKind::Normal | UncertaintyKind::TypeA => {}
+    }
+    let Dof::Finite(nu) = dof else {
+        return Ok((NORMAL_KURTOSIS, false));
+    };
+    let four = Exact::from_i64(4);
+    if nu.compare(&four, work)? != Ordering::Greater {
+        return Ok((NORMAL_KURTOSIS, true));
+    }
+    let excess = Exact::from_i64(6).div(&nu.sub(&four, work)?, work)?;
+    let value = Exact::from_i64(3).add(&excess, work)?;
+    Ok((nearest_f64(&value), false))
+}
+
+fn unavailable(reason: second_order::Reason, diagnostics: &mut Vec<Diagnostic>) -> Assessment {
+    not_reported(reason.as_str(), diagnostics)
+}
+
+/// `DIAG_SECOND_ORDER_UNAVAILABLE` with its reason, and no assessment.
+fn not_reported(reason: &str, diagnostics: &mut Vec<Diagnostic>) -> Assessment {
+    diagnostics.push(Diagnostic::new(
+        DiagnosticCode::SecondOrderUnavailable,
+        Params::new().text("reason", reason),
+    ));
+    Assessment {
+        result: None,
+        numbers: None,
+        computed: None,
+    }
+}
+
+/// The reason of `DIAG_SECOND_ORDER_UNAVAILABLE` when binary64 does not hold
+/// the model (SPEC 6).
+pub const PRECISION: &str = "precision";
+
+/// The relative tolerance of the check of SPEC 6: one part in 10⁹.
+const TOLERANCE: (u64, u64) = (1, 1_000_000_000);
+
+/// Whether the binary64 assessment agrees with the exact result where both
+/// are known (SPEC 6), compared exactly. With y the exact value, g_i = c_i u_i
+/// the exact first-order terms of the quantities the assessment
+/// differentiates (c_i the computed sensitivity, u_i the standard
+/// uncertainty), y₆₄ and g₆₄ the binary64 ones (the program's value at the
+/// estimates and the Taylor coefficients c10 = f_i u_i), G = max_i |g_i| and
+/// S = max(|y|, G):
+///
+/// - the value: |y₆₄ − y| ≤ 10⁻⁹ S;
+/// - the terms: max_i |g₆₄,i − g_i| ≤ 10⁻⁹ G.
+///
+/// Where S or G is zero the bound is zero: the binary64 number must be
+/// exactly zero too. An exact first-order part of zero (`x·((π/x)/k)`, whose
+/// sensitivity cancels) leaves u₂² entirely to the second-order terms, so a
+/// binary64 first-order term that is not exactly zero is rounding noise of an
+/// unbounded relative size, and the derivatives of the same passes cannot be
+/// believed to six digits; a first-order term that binary64 also finds to be
+/// exactly zero (`x²` at 0) passes. A quantity the formula cancels while
+/// others do not (`x2/(x1 x2 x1)`) leaves noise in its term relative to G and
+/// fails the second bound.
+fn believed(
+    solved: &Solved<'_>,
+    assessment: &second_order::Assessment,
+    work: &mut Work,
+) -> Result<bool, RealError> {
+    use crate::numeric::bigint::BigInt;
+    let Some(value) = assessment.value else {
+        return Ok(false);
+    };
+    let tolerance = Exact::ratio(
+        BigInt::from_u64(TOLERANCE.0),
+        BigInt::from_u64(TOLERANCE.1),
+        work,
+    )?;
+    let mut exact_terms = Vec::with_capacity(assessment.first_order_terms.len());
+    let mut largest = Exact::zero();
+    for (symbol, binary) in &assessment.first_order_terms {
+        let Ok(index) = solved.symbols.binary_search(symbol) else {
+            return Err(RealError::Internal {
+                what: "calc.secondOrderSymbol",
+            });
+        };
+        let (Some(line), Some(quantity)) = (
+            solved.gum.budget.get(index),
+            solved.prepared.quantities.get(index),
+        ) else {
+            return Err(RealError::Internal {
+                what: "calc.secondOrderSymbol",
+            });
+        };
+        let term = line
+            .sensitivity
+            .mul(&quantity.resolved.standard_uncertainty, work)?;
+        let size = term.abs(work)?;
+        if size.compare(&largest, work)? == Ordering::Greater {
+            largest = size;
+        }
+        exact_terms.push((term, *binary));
+    }
+    let y = &solved.value;
+    let scale = {
+        let size = y.abs(work)?;
+        if size.compare(&largest, work)? == Ordering::Greater {
+            size
+        } else {
+            largest.clone()
+        }
+    };
+    let within = |difference: &Exact, bound: &Exact, work: &mut Work| -> Result<bool, RealError> {
+        let limit = tolerance.mul(bound, work)?;
+        Ok(difference.abs(work)?.compare(&limit, work)? != Ordering::Greater)
+    };
+    if !value.is_finite() {
+        return Ok(false);
+    }
+    let difference = convert::exact_of_f64(value, work)?.sub(y, work)?;
+    if !within(&difference, &scale, work)? {
+        return Ok(false);
+    }
+    for (term, binary) in &exact_terms {
+        if !binary.is_finite() {
+            return Ok(false);
+        }
+        let difference = convert::exact_of_f64(*binary, work)?.sub(term, work)?;
+        if !within(&difference, &largest, work)? {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+/// A figure of the assessment as written: to 6 significant digits and no
+/// finer than the power of ten at or above its bound, `0` when it is no
+/// larger than its bound (SPEC 6), by the second-order layer's text.
+fn written(value: f64, bound: f64, site: &'static str) -> Outcome<String> {
+    second_order::bounded_text(value, bound, second_order::SIGNIFICANT_DIGITS)
+        .ok_or_else(|| internal_error(site))
+}
+
+/// The assessment, its diagnostics pushed onto `diagnostics`.
+pub fn assess(
+    solved: &Solved<'_>,
+    work: &mut Work,
+    diagnostics: &mut Vec<Diagnostic>,
+) -> Outcome<Assessment> {
+    let mut inputs = Vec::with_capacity(solved.symbols.len());
+    let mut assumed = Vec::new();
+    let mut finite = true;
+    let lines = solved
+        .symbols
+        .iter()
+        .zip(&solved.prepared.quantities)
+        .zip(&solved.explicit)
+        .enumerate();
+    for (index, ((symbol, quantity), given)) in lines {
+        let path = solved.quantity_path(index);
+        let included = given.is_none();
+        let source = solved
+            .request
+            .quantities
+            .get(symbol)
+            .ok_or_else(|| internal_error("calc.quantity"))?;
+        let (value, kurtosis_assumed) = kurtosis(
+            source.uncertainty.kind(),
+            &quantity.resolved.degrees_of_freedom,
+            work,
+        )
+        .map_err(|error| real_error(&error, &path))?;
+        if included && kurtosis_assumed && !quantity.resolved.variance.is_zero() {
+            assumed.push(symbol.clone());
+        }
+        let estimate = nearest_f64(&quantity.estimate);
+        let uncertainty = nearest_f64(&quantity.resolved.standard_uncertainty);
+        let distance = |exact: &Exact, binary: f64, work: &mut Work| {
+            distance_bound(exact, binary, work).map_err(|error| real_error(&error, &path))
+        };
+        let (estimate_bound, uncertainty_bound) = if estimate.is_finite() && uncertainty.is_finite()
+        {
+            (
+                Some(distance(&quantity.estimate, estimate, work)?),
+                Some(distance(
+                    &quantity.resolved.standard_uncertainty,
+                    uncertainty,
+                    work,
+                )?),
+            )
+        } else {
+            (None, None)
+        };
+        finite = finite && estimate.is_finite() && uncertainty.is_finite();
+        inputs.push(Input {
+            symbol: symbol.clone(),
+            estimate,
+            standard_uncertainty: uncertainty,
+            kurtosis: value,
+            included,
+            estimate_bound,
+            uncertainty_bound,
+        });
+    }
+    let left_out_names: Vec<String> = inputs
+        .iter()
+        .filter(|input| !input.included)
+        .map(|input| input.symbol.clone())
+        .collect();
+    if !left_out_names.is_empty() {
+        diagnostics.push(Diagnostic::new(
+            DiagnosticCode::SecondOrderQuantitiesLeftOut,
+            Params::new().list("quantities", left_out_names),
+        ));
+    }
+    if !assumed.is_empty() {
+        diagnostics.push(Diagnostic::new(
+            DiagnosticCode::SecondOrderKurtosisAssumed,
+            Params::new().list("quantities", assumed),
+        ));
+    }
+    let first_order_variance = nearest_f64(&solved.gum.combined.combined_variance);
+    if !finite || !first_order_variance.is_finite() {
+        return Ok(unavailable(second_order::Reason::Overflow, diagnostics));
+    }
+    let options = Options {
+        work_limit: second_order::DEFAULT_WORK_LIMIT,
+        left_out_variance: 0.0,
+        first_order_variance: Some(first_order_variance),
+    };
+    let assessment = match second_order::assess(solved.formula, &inputs, &options) {
+        Ok(assessment) => assessment,
+        Err(SecondOrderError::WorkExceeded { .. }) => {
+            return Err(ProtocolError::new(
+                ErrorCode::WorkExceeded,
+                "options.secondOrder",
+                Params::new(),
+            ));
+        }
+        Err(
+            SecondOrderError::Formula(McError::InvalidFormula { .. })
+            | SecondOrderError::InvalidInput { .. },
+        ) => return Ok(unavailable(second_order::Reason::Overflow, diagnostics)),
+        Err(_) => return Err(internal_error("calc.secondOrder")),
+    };
+    for symbol in &assessment.near_domain_edge {
+        diagnostics.push(Diagnostic::new(
+            DiagnosticCode::SecondOrderNearDomainEdge,
+            Params::new().text("quantity", symbol.as_str()),
+        ));
+    }
+    let computed = assessment.computed;
+    let numbers = match assessment.outcome {
+        Assessed::Unavailable(reason) => {
+            return Ok(Assessment {
+                computed,
+                ..unavailable(reason, diagnostics)
+            });
+        }
+        Assessed::Available(numbers) => numbers,
+    };
+    if !believed(solved, &assessment, work).map_err(|error| real_error(&error, "input"))? {
+        return Ok(Assessment {
+            computed,
+            ..not_reported(PRECISION, diagnostics)
+        });
+    }
+    let bounds = numbers.bounds;
+    let variance = written(
+        numbers.variance,
+        bounds.variance,
+        "calc.secondOrderVariance",
+    )?;
+    let standard_uncertainty = match numbers.standard_uncertainty {
+        Some(value) => Some(written(
+            value,
+            bounds.standard_uncertainty,
+            "calc.secondOrderUncertainty",
+        )?),
+        None => None,
+    };
+    let relative_increase = match numbers.relative_increase {
+        Some(value) => Some(written(
+            value,
+            bounds.relative_increase,
+            "calc.secondOrderRatio",
+        )?),
+        None => None,
+    };
+    let estimate_shift = written(
+        numbers.estimate_shift,
+        bounds.estimate_shift,
+        "calc.secondOrderShift",
+    )?;
+    if numbers.variance < 0.0 {
+        diagnostics.push(Diagnostic::new(
+            DiagnosticCode::SecondOrderVarianceNegative,
+            Params::new().text("variance", variance.as_str()),
+        ));
+    } else if relative_increase.is_none() {
+        diagnostics.push(Diagnostic::new(
+            DiagnosticCode::SecondOrderRatioUndefined,
+            Params::new(),
+        ));
+    }
+    if let (true, Some(ratio)) = (numbers.is_significant(), &relative_increase) {
+        diagnostics.push(Diagnostic::new(
+            DiagnosticCode::SecondOrderSignificant,
+            Params::new().text("relativeIncrease", ratio.as_str()),
+        ));
+    }
+    Ok(Assessment {
+        result: Some(SecondOrderResult {
+            estimate_shift,
+            variance,
+            standard_uncertainty,
+            relative_increase,
+        }),
+        numbers: Some(numbers),
+        computed,
+    })
+}

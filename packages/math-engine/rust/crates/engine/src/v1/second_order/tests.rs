@@ -79,7 +79,7 @@ fn float(text: &str) -> f64 {
 mod coefficient_tables {
     use super::*;
 
-    fn table(name: &str, parameter: &str, a: f64) -> [f64; 4] {
+    fn table(name: &str, parameter: &str, a: Bounded) -> [Bounded; 4] {
         match name {
             "exp" => coefficients::exp(a),
             "log" => coefficients::log(a),
@@ -91,10 +91,16 @@ mod coefficient_tables {
             "asin" => coefficients::asin(a),
             "acos" => coefficients::acos(a),
             "atan" => coefficients::atan(a),
-            "pow" => coefficients::power(a, float(parameter)),
+            "pow" => coefficients::power(a, Bounded::rounded(float(parameter))),
             other => panic!("function {other}"),
         }
-        .unwrap_or_else(|reason| panic!("{name} {parameter} at {a}: {reason:?}"))
+        .unwrap_or_else(|reason| panic!("{name} {parameter} at {a:?}: {reason:?}"))
+    }
+
+    /// Half a unit in the last place of a reference read as a double: the
+    /// slack its reading adds to a comparison with a bound.
+    fn half_ulp(reference: f64) -> f64 {
+        bounded::rounding(reference)
     }
 
     #[test]
@@ -102,6 +108,7 @@ mod coefficient_tables {
         let mut worst = 0.0_f64;
         let mut worst_row = String::new();
         let mut rows = 0;
+        let mut widest = 0.0_f64;
         for line in include_str!("tables/coefficients.tsv").lines() {
             let fields: Vec<&str> = line.split('\t').collect();
             let (name, parameter, a) = (
@@ -110,7 +117,20 @@ mod coefficient_tables {
                 float(field(&fields, 2)),
             );
             let reference: Vec<f64> = fields[3..7].iter().map(|text| float(text)).collect();
-            let mine = table(name, parameter, a);
+            let bounded_mine = table(name, parameter, Bounded::rounded(a));
+            for (order, coefficient) in bounded_mine.iter().enumerate() {
+                let distance = (coefficient.value - reference[order]).abs();
+                assert!(
+                    distance <= coefficient.bound * bounded::SAFETY + half_ulp(reference[order]),
+                    "{line}: order {order}: {:e} is {distance:e} from the reference, bound {:e}",
+                    coefficient.value,
+                    coefficient.bound
+                );
+                if distance > 0.0 {
+                    widest = larger(widest, coefficient.bound / distance);
+                }
+            }
+            let mine: Vec<f64> = bounded_mine.iter().map(|c| c.value).collect();
             for order in 0..4 {
                 let scale = reference.iter().fold(0.0_f64, |m, v| larger(m, v.abs()));
                 let error = if reference[order] == 0.0 {
@@ -127,7 +147,9 @@ mod coefficient_tables {
             }
             rows += 1;
         }
-        eprintln!("coefficients: {rows} rows, worst relative error {worst:e} at {worst_row}");
+        eprintln!(
+            "coefficients: {rows} rows, worst relative error {worst:e} at {worst_row}; every value within its bound, the bound at most {widest:e} times the distance"
+        );
         assert!(worst < 4.0e-15, "{worst:e} at {worst_row}");
     }
 }
@@ -159,6 +181,8 @@ mod models {
                                 standard_uncertainty: float(parts[2]),
                                 kurtosis: float(parts[3]),
                                 included: parts[4] == "1",
+                                estimate_bound: None,
+                                uncertainty_bound: None,
                             }
                         })
                         .collect();
@@ -211,22 +235,22 @@ mod models {
         for position in 0..coefficients.active.len() {
             let scale = u(position);
             let key = |kind: &str| (kind.to_owned(), name(position), "-".to_owned());
-            out.insert(key("fi"), coefficients.c10[position] / scale);
+            out.insert(key("fi"), coefficients.c10[position].value / scale);
             out.insert(
                 key("fii"),
-                2.0 * coefficients.c20[position] / (scale * scale),
+                2.0 * coefficients.c20[position].value / (scale * scale),
             );
             out.insert(
                 key("fiii"),
-                6.0 * coefficients.c30[position] / (scale * scale * scale),
+                6.0 * coefficients.c30[position].value / (scale * scale * scale),
             );
         }
         for pair in &coefficients.pairs {
             let (ua, ub) = (u(pair.a), u(pair.b));
             let key = |kind: &str| (kind.to_owned(), name(pair.a), name(pair.b));
-            out.insert(key("fij"), pair.c11 / (ua * ub));
-            out.insert(key("faab"), 2.0 * pair.c21 / (ua * ua * ub));
-            out.insert(key("fabb"), 2.0 * pair.c12 / (ua * ub * ub));
+            out.insert(key("fij"), pair.c11.value / (ua * ub));
+            out.insert(key("faab"), 2.0 * pair.c21.value / (ua * ua * ub));
+            out.insert(key("fabb"), 2.0 * pair.c12.value / (ua * ub * ub));
         }
         out
     }
@@ -321,7 +345,7 @@ mod models {
                     ));
                 }
             }
-            let numbers = assessment.second_order().unwrap();
+            let numbers = assessment.computed.as_ref().unwrap();
             let results = [
                 Some(numbers.estimate_shift),
                 Some(numbers.first_order_variance),
@@ -371,6 +395,120 @@ mod models {
             "{} failures:\n{}",
             failures.len(),
             failures.join("\n")
+        );
+    }
+
+    /// Every number of every model, and every scaled coefficient, is within
+    /// its bound of sympy's (computed at the decimal inputs and literals, to
+    /// 25 digits): the reference read as a double adds half a unit in its
+    /// last place, and a scaled reference coefficient (a derivative times
+    /// standard uncertainties, formed here in binary64) four.
+    #[test]
+    fn every_number_is_within_its_bound_of_sympy() {
+        let mut checked = 0;
+        let mut ratios: Vec<f64> = Vec::new();
+        let mut refused = 0;
+        for row in rows() {
+            let (assessment, coefficients) =
+                run(&tree(&row.formula), &row.inputs, &Options::default()).unwrap();
+            if assessment.unavailable() == Some(Reason::Precision) {
+                refused += 1;
+            }
+            let numbers = assessment.computed.unwrap();
+            let coefficients = coefficients.unwrap();
+            let bounds = numbers.bounds;
+            let pairs = [
+                (Some(numbers.estimate_shift), bounds.estimate_shift),
+                (
+                    Some(numbers.first_order_variance),
+                    bounds.first_order_variance,
+                ),
+                (Some(numbers.variance_increment), bounds.variance_increment),
+                (Some(numbers.variance), bounds.variance),
+                (numbers.standard_uncertainty, bounds.standard_uncertainty),
+                (numbers.relative_increase, bounds.relative_increase),
+            ];
+            for (index, ((value, bound), reference)) in pairs.iter().zip(&row.results).enumerate() {
+                let (Some(value), Some(reference)) = (value, reference) else {
+                    continue;
+                };
+                let distance = (value - reference).abs();
+                assert!(
+                    distance <= bound + bounded::rounding(*reference),
+                    "{} {} result {index}: {value:e} is {distance:e} from {reference:e}, bound {bound:e}",
+                    row.id,
+                    row.formula
+                );
+                if distance > 0.0 {
+                    ratios.push(bound / distance);
+                }
+                checked += 1;
+            }
+            let u =
+                |position: usize| row.inputs[coefficients.active[position]].standard_uncertainty;
+            let name = |position: usize| row.inputs[coefficients.active[position]].symbol.clone();
+            let derivative =
+                |kind: &str, a: String, b: String| row.derivatives[&(kind.to_owned(), a, b)];
+            let mut check = |coefficient: Bounded, reference: f64, what: &str| {
+                let distance = (coefficient.value - reference).abs();
+                let slack = 4.0 * bounded::rounding(reference);
+                assert!(
+                    distance <= coefficient.bound * bounded::SAFETY + slack,
+                    "{} {} {what}: {:e} is {distance:e} from {reference:e}, bound {:e}",
+                    row.id,
+                    row.formula,
+                    coefficient.value,
+                    coefficient.bound
+                );
+                checked += 1;
+            };
+            for position in 0..coefficients.active.len() {
+                let s = u(position);
+                let n = name(position);
+                check(
+                    coefficients.c10[position],
+                    derivative("fi", n.clone(), "-".to_owned()) * s,
+                    "c10",
+                );
+                check(
+                    coefficients.c20[position],
+                    derivative("fii", n.clone(), "-".to_owned()) * (s * s) / 2.0,
+                    "c20",
+                );
+                check(
+                    coefficients.c30[position],
+                    derivative("fiii", n, "-".to_owned()) * (s * s * s) / 6.0,
+                    "c30",
+                );
+            }
+            for pair in &coefficients.pairs {
+                let (ua, ub) = (u(pair.a), u(pair.b));
+                let (na, nb) = (name(pair.a), name(pair.b));
+                check(
+                    pair.c11,
+                    derivative("fij", na.clone(), nb.clone()) * (ua * ub),
+                    "c11",
+                );
+                check(
+                    pair.c21,
+                    derivative("faab", na.clone(), nb.clone()) * (ua * ua * ub) / 2.0,
+                    "c21",
+                );
+                check(
+                    pair.c12,
+                    derivative("fabb", na, nb) * (ua * ub * ub) / 2.0,
+                    "c12",
+                );
+            }
+        }
+        ratios.sort_by(f64::total_cmp);
+        let at = |q: f64| ratios[((ratios.len() - 1) as f64 * q) as usize];
+        eprintln!(
+            "bounds against sympy: {checked} numbers within their bounds; {refused} models refused for precision; bound / distance of the results: min {:e}, median {:e}, 90% {:e}, max {:e}",
+            at(0.0),
+            at(0.5),
+            at(0.9),
+            at(1.0)
         );
     }
 
@@ -434,13 +572,13 @@ mod models {
                 let alone = alone.unwrap();
                 assert_eq!(alone.active, vec![input]);
                 for (single, paired, name) in [
-                    (alone.c10[0], together.c10[position], "c10"),
-                    (alone.c20[0], together.c20[position], "c20"),
-                    (alone.c30[0], together.c30[position], "c30"),
+                    (alone.c10[0].value, together.c10[position].value, "c10"),
+                    (alone.c20[0].value, together.c20[position].value, "c20"),
+                    (alone.c30[0].value, together.c30[position].value, "c30"),
                 ] {
                     let scale = larger(
-                        larger(alone.c10[0].abs(), alone.c20[0].abs()),
-                        alone.c30[0].abs(),
+                        larger(alone.c10[0].value.abs(), alone.c20[0].value.abs()),
+                        alone.c30[0].value.abs(),
                     );
                     assert!(
                         (single - paired).abs() <= 1.0e-13 * scale,
@@ -614,7 +752,7 @@ mod published_examples {
                 .iter()
                 .find(|pair| coefficients.active[pair.a] == a && coefficients.active[pair.b] == b)
                 .unwrap();
-            pair.c11.abs()
+            pair.c11.value.abs()
         };
         let delta_alpha_theta = term("th", "da");
         let alpha_s_delta_theta = term("als", "dth");
@@ -856,12 +994,12 @@ mod behaviours {
         eprintln!(
             "work: typical (20 nodes, 5 inputs) {typical}; default limits (512, 256) {default_limits}; ceiling (10000, 256) {ceiling}"
         );
-        assert_eq!(typical, 20 * (1 + 20 + 10));
-        assert_eq!(default_limits, 512 * (1 + 1024 + 32_640));
-        assert_eq!(ceiling, 10_000 * (1 + 1024 + 32_640));
+        assert_eq!(typical, 20 * (1 + 20 + 4 * 10));
+        assert_eq!(default_limits, 512 * (1 + 1024 + 4 * 32_640));
+        assert_eq!(ceiling, 10_000 * (1 + 1024 + 4 * 32_640));
         assert!(default_limits <= DEFAULT_WORK_LIMIT);
         assert_eq!(work_needed(7, 0).unwrap(), 7);
-        assert_eq!(work_needed(7, 1).unwrap(), 7 * 6);
+        assert_eq!(work_needed(7, 1).unwrap(), 7 * (1 + 4 + 4));
     }
 
     #[test]
@@ -1428,6 +1566,7 @@ mod fuzzing {
         pub(super) undefined: u64,
         pub(super) overflow: u64,
         pub(super) refused: u64,
+        pub(super) precision: u64,
         pub(super) significant: u64,
         pub(super) near: u64,
     }
@@ -1451,6 +1590,8 @@ mod fuzzing {
                 },
                 kurtosis: [1.0, 3.0, 1.8, 1e6, 1.0 + rng.unit() * 9.0][rng.below(5) as usize],
                 included: rng.below(5) != 0,
+                estimate_bound: None,
+                uncertainty_bound: None,
             })
             .collect();
         let depth = 1 + rng.below(6) as u32;
@@ -1458,6 +1599,7 @@ mod fuzzing {
         let options = Options {
             work_limit: [0, 10, 1000, DEFAULT_WORK_LIMIT, u64::MAX][rng.below(5) as usize],
             left_out_variance: [0.0, 0.0, 1.0, 1e300, 1e-300][rng.below(5) as usize],
+            ..Options::default()
         };
         match assess(&formula, &inputs, &options) {
             Err(SecondOrderError::WorkExceeded { needed, limit }) => {
@@ -1488,8 +1630,29 @@ mod fuzzing {
                 match assessment.outcome {
                     Outcome::Unavailable(Reason::Undefined) => counts.undefined += 1,
                     Outcome::Unavailable(Reason::Overflow) => counts.overflow += 1,
+                    Outcome::Unavailable(Reason::Precision) => {
+                        counts.precision += 1;
+                        assert!(assessment.computed.is_some());
+                    }
                     Outcome::Available(numbers) => {
                         counts.available += 1;
+                        for bound in numbers.bounds.all() {
+                            assert!(bound.is_finite() && bound >= 0.0, "{numbers:?}");
+                        }
+                        for (value, bound) in [
+                            (Some(numbers.estimate_shift), numbers.bounds.estimate_shift),
+                            (Some(numbers.variance), numbers.bounds.variance),
+                            (
+                                numbers.standard_uncertainty,
+                                numbers.bounds.standard_uncertainty,
+                            ),
+                            (numbers.relative_increase, numbers.bounds.relative_increase),
+                        ] {
+                            if let Some(value) = value {
+                                let text = bounded_text(value, bound, SIGNIFICANT_DIGITS).unwrap();
+                                assert!(!text.is_empty());
+                            }
+                        }
                         for value in [
                             numbers.estimate_shift,
                             numbers.first_order_variance,
@@ -1545,4 +1708,163 @@ fn fuzz_million() {
     let counts = fuzzing::run(1_000_000, 20_261_218);
     eprintln!("{counts:?}");
     assert!(counts.available > 10_000);
+}
+
+mod resolution {
+    use super::*;
+    use crate::v1::second_order::resolution_text;
+
+    #[test]
+    fn a_figure_is_no_finer_than_its_quantum_then_six_digits() {
+        // A tenth of the quantum, a half (ties to even), more than a half.
+        assert_eq!(resolution_text(1.0e-13, -12, 6).as_deref(), Some("0"));
+        assert_eq!(resolution_text(0.5e-12, -12, 6).as_deref(), Some("0"));
+        assert_eq!(resolution_text(1.5e-12, -12, 6).as_deref(), Some("2E-12"));
+        assert_eq!(resolution_text(2.5, 0, 6).as_deref(), Some("2"));
+        assert_eq!(resolution_text(-2.5, 0, 6).as_deref(), Some("-2"));
+        assert_eq!(resolution_text(-0.7e-12, -12, 6).as_deref(), Some("-1E-12"));
+        // Above the quantum the six digits decide.
+        assert_eq!(
+            resolution_text(0.224745123, -12, 6).as_deref(),
+            Some("0.224745")
+        );
+        assert_eq!(resolution_text(1.97911e-8, 5, 6).as_deref(), Some("0"));
+        // Zero, of either sign.
+        assert_eq!(resolution_text(0.0, -12, 6).as_deref(), Some("0"));
+        assert_eq!(resolution_text(-0.0, -12, 6).as_deref(), Some("0"));
+        assert_eq!(resolution_text(f64::NAN, -12, 6), None);
+    }
+
+    #[test]
+    fn the_quantum_is_the_power_of_ten_at_or_above_the_bound() {
+        assert_eq!(quantum_at_or_above(1.0), Some(0));
+        assert_eq!(quantum_at_or_above(10.0), Some(1));
+        assert_eq!(quantum_at_or_above(10.000000000000002), Some(2));
+        assert_eq!(quantum_at_or_above(9.999999999999998), Some(1));
+        // 0.1 is a little above a tenth, so its power of ten is 10^0.
+        assert_eq!(quantum_at_or_above(0.1), Some(0));
+        assert_eq!(quantum_at_or_above(0.09999999999999999), Some(-1));
+        assert_eq!(quantum_at_or_above(3.0e-17), Some(-16));
+        assert_eq!(quantum_at_or_above(5e-324), Some(-323));
+        assert_eq!(quantum_at_or_above(0.0), None);
+        assert_eq!(quantum_at_or_above(f64::INFINITY), None);
+    }
+
+    #[test]
+    fn a_figure_is_written_through_its_bound() {
+        // A bound of zero: six digits.
+        assert_eq!(
+            bounded_text(0.123456789, 0.0, 6).as_deref(),
+            Some("0.123457")
+        );
+        // A bound far below the sixth digit changes nothing.
+        assert_eq!(
+            bounded_text(0.123456789, 1e-15, 6).as_deref(),
+            Some("0.123457")
+        );
+        // A bound of 3e-5: no finer than 1e-4.
+        assert_eq!(
+            bounded_text(0.123456789, 3e-5, 6).as_deref(),
+            Some("0.1235")
+        );
+        assert_eq!(
+            bounded_text(-0.123456789, 3e-5, 6).as_deref(),
+            Some("-0.1235")
+        );
+        // No larger than its bound: zero.
+        assert_eq!(bounded_text(2e-5, 3e-5, 6).as_deref(), Some("0"));
+        assert_eq!(bounded_text(-3e-5, 3e-5, 6).as_deref(), Some("0"));
+        // Above its bound but below half the quantum: zero too.
+        assert_eq!(bounded_text(4e-5, 3e-5, 6).as_deref(), Some("0"));
+        assert_eq!(bounded_text(6e-5, 3e-5, 6).as_deref(), Some("0.0001"));
+        // Large figures, large bounds.
+        assert_eq!(
+            bounded_text(1.5368e53, 2.0e40, 6).as_deref(),
+            Some("1.5368E+53")
+        );
+        assert_eq!(
+            bounded_text(123456789.0, 2.0e3, 6).as_deref(),
+            Some("123460000")
+        );
+        assert_eq!(bounded_text(1.0, f64::INFINITY, 6), None);
+        assert_eq!(bounded_text(1.0, -1.0, 6), None);
+    }
+
+    #[test]
+    fn every_row_of_the_table_against_python_decimal() {
+        let mut rows = 0;
+        for line in include_str!("tables/resolution.tsv").lines() {
+            let mut fields = line.split('\t');
+            let value = float(fields.next().unwrap());
+            let quantum: i64 = fields.next().unwrap().parse().unwrap();
+            let expected = fields.next().unwrap();
+            assert_eq!(
+                resolution_text(value, quantum, 6).as_deref(),
+                Some(expected),
+                "{value:e} at 1e{quantum}"
+            );
+            rows += 1;
+        }
+        assert!(rows > 1000);
+    }
+}
+
+/// The accuracy of the Student t quantile `student_t_inverse_2t` runs on
+/// (`gum::statistics::student_t_quantile`), measured against the oracle's
+/// exact quantiles at integer degrees of freedom: the basis of the bound
+/// `program.rs` gives it.
+#[test]
+fn the_student_t_quantile_against_the_oracle() {
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../oracle");
+    let (Ok(cases), Ok(expected)) = (
+        std::fs::read_to_string(format!("{root}/cases/statistics/studentTQuantile.jsonl")),
+        std::fs::read_to_string(format!("{root}/expected/statistics/studentTQuantile.jsonl")),
+    ) else {
+        eprintln!("no oracle tables");
+        return;
+    };
+    let member = |line: &str, name: &str| -> Option<String> {
+        let at = line.find(&format!("\"{name}\":"))? + name.len() + 3;
+        let rest = &line[at..];
+        let rest = rest.trim_start_matches('"');
+        let end = rest.find(['"', ',', '}'])?;
+        Some(rest[..end].to_owned())
+    };
+    let mut worst = 0.0_f64;
+    let mut compared = 0;
+    for (case, answer) in cases.lines().zip(expected.lines()) {
+        let (Some(p), Some(nu), Some(quantile)) = (
+            member(case, "cumulativeProbability"),
+            member(case, "degreesOfFreedom"),
+            member(answer, "quantile"),
+        ) else {
+            continue;
+        };
+        let (Ok(p), Ok(nu), Ok(quantile)) =
+            (p.parse::<f64>(), nu.parse::<f64>(), quantile.parse::<f64>())
+        else {
+            continue;
+        };
+        if !(nu >= 1.0 && nu == nu.floor() && nu.is_finite() && p > 0.5 && p < 1.0) {
+            continue;
+        }
+        let mine = crate::gum::statistics::student_t_quantile(p, nu).unwrap();
+        let error = (mine - quantile).abs() / js::math_max(quantile.abs(), 1.0);
+        worst = larger(worst, error);
+        compared += 1;
+    }
+    eprintln!(
+        "student t quantile: {compared} cases at integer degrees of freedom, worst error {worst:e} of max(|t|, 1)"
+    );
+    assert!(worst < STUDENT_T_MEASURED);
+}
+
+/// What the measurement above must stay under for the bound of
+/// `program.rs` (`2^-30` of `max(|t|, 1)`) to keep a margin of a thousand.
+const STUDENT_T_MEASURED: f64 = 2.5e-13;
+
+#[test]
+fn the_student_t_bound_is_the_power_of_two_it_names() {
+    assert_eq!(program::STUDENT_T_ACCURACY, js::pow2(-30));
+    const { assert!(program::STUDENT_T_ACCURACY > 1000.0 * STUDENT_T_MEASURED) };
 }

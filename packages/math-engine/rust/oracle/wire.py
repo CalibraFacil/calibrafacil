@@ -8,6 +8,7 @@ import mpmath
 from mpmath import mp, mpf
 
 import formula as F
+import jsonread
 import model
 import rn34
 from rn34 import OracleError
@@ -43,13 +44,35 @@ OPTIONS_ALLOWED = {"formula.check": {"formulaLimits"}, "formula.evaluate": {"for
 FORMULA_LIMITS = {"maxExpressionLength", "maxAstDepth", "maxAstNodes", "maxIdentifierLength", "maxNumberLiteralLength", "maxSignificantDigits", "maxExponentMagnitude"}
 
 
-class Num(str):
-    pass
+Num = jsonread.Num
+
+
+def type_name(v):
+    if isinstance(v, dict):
+        return "object"
+    if isinstance(v, list):
+        return "array"
+    if isinstance(v, bool):
+        return "boolean"
+    if v is None:
+        return "null"
+    if isinstance(v, Num):
+        return "number"
+    return "string"
+
+
+def at(path, fn):
+    try:
+        return fn()
+    except OracleError as e:
+        if e.path is None:
+            e.path = path
+        raise
 
 
 def text_value(value, path):
     if not isinstance(value, str) or isinstance(value, Num):
-        fail("ERR_WRONG_TYPE", path, expected="string")
+        fail("ERR_WRONG_TYPE", path, expected="string", found=type_name(value))
     return value
 
 
@@ -59,7 +82,7 @@ def fail(code, path, **params):
 
 def obj(value, path):
     if not isinstance(value, dict):
-        fail("ERR_WRONG_TYPE", path, expected="object")
+        fail("ERR_WRONG_TYPE", path, expected="object", found=type_name(value))
     return value
 
 
@@ -77,14 +100,17 @@ def required(value, name, path):
 
 def decimal_value(value, path):
     if not isinstance(value, str):
-        fail("ERR_WRONG_TYPE", path, expected="decimal")
+        fail("ERR_WRONG_TYPE", path, expected="decimal", found=type_name(value))
     if not RFC_NUMBER.match(value):
         fail("ERR_INVALID_NUMBER", path, reason="syntax")
     if len(value) > 512:
-        fail("ERR_INVALID_NUMBER", path, reason="too_long", limit="512")
+        fail("ERR_INVALID_NUMBER", path, reason="too_long", maximum="512")
     d = Decimal(value)
-    if d != 0 and abs(d.adjusted()) > 4931:
-        fail("ERR_INVALID_NUMBER", path, reason="exponent", limit="4931")
+    if d != 0:
+        if d.adjusted() > 4931:
+            fail("ERR_INVALID_NUMBER", path, reason="exponent", maximum="4931")
+        if d.normalize().as_tuple().exponent < -4932:
+            fail("ERR_INVALID_NUMBER", path, reason="exponent", minimum="-4932")
     return value, Fraction(d)
 
 
@@ -118,8 +144,14 @@ def probability(value, path):
 def symbol(value, path):
     if not isinstance(value, str):
         fail("ERR_WRONG_TYPE", path, expected="string")
-    if not SYMBOL.match(value) or len(value) > 256:
-        fail("ERR_INVALID_IDENTIFIER", path)
+    if value == "":
+        fail("ERR_INVALID_IDENTIFIER", path, reason="empty")
+    if len(value.encode("utf-8")) > 256:
+        fail("ERR_INVALID_IDENTIFIER", path, reason="too_long", maximum="256")
+    if not re.match(r"[A-Za-z_]", value):
+        fail("ERR_INVALID_IDENTIFIER", path, reason="first_character")
+    if not SYMBOL.match(value):
+        fail("ERR_INVALID_IDENTIFIER", path, reason="character")
     return value
 
 
@@ -132,9 +164,10 @@ def read_bound(src, path, kind):
     has_half = "halfWidth" in src
     has_limits = "limits" in src
     if has_half and has_limits:
-        fail("ERR_EXCLUSIVE_FIELDS", f"{path}.limits", fields="halfWidth,limits")
+        second = "limits" if list(src).index("halfWidth") < list(src).index("limits") else "halfWidth"
+        fail("ERR_EXCLUSIVE_FIELDS", f"{path}.{second}", fields=["halfWidth", "limits"])
     if not has_half and not has_limits:
-        fail("ERR_MISSING_ONE_OF", path, fields="halfWidth,limits")
+        fail("ERR_MISSING_ONE_OF", path, fields=["halfWidth", "limits"])
     if has_half:
         return {"halfWidth": non_negative(src["halfWidth"], f"{path}.halfWidth")}
     lim = obj(src["limits"], f"{path}.limits")
@@ -144,7 +177,7 @@ def read_bound(src, path, kind):
     lo_t, lo = decimal_value(lim["lower"], f"{path}.limits.lower")
     hi_t, hi = decimal_value(lim["upper"], f"{path}.limits.upper")
     if hi < lo:
-        fail("ERR_INVALID_LIMITS", f"{path}.limits.upper")
+        fail("ERR_INVALID_LIMITS", f"{path}.limits")
     try:
         rn34.check_size(hi - lo)
         rn34.check_size((hi - lo) / 2)
@@ -155,13 +188,13 @@ def read_bound(src, path, kind):
     return {"lower": lo_t, "upper": hi_t}
 
 
-def read_source(src, path):
+def read_source(src, path, allow_typea=True):
     obj(src, path)
     if "kind" not in src:
         fail("ERR_MISSING_FIELD", f"{path}.kind", field="kind")
     kind = text_value(src["kind"], f"{path}.kind")
     if kind not in KIND_TO_INTERNAL:
-        fail("ERR_UNKNOWN_VARIANT", f"{path}.kind", value=kind)
+        fail("ERR_UNKNOWN_VARIANT", f"{path}.kind", value=kind, allowed=[k for k in KIND_TO_INTERNAL if allow_typea or k != "typeA"])
     if kind == "standard":
         fields(src, {"kind", "standardUncertainty"}, path)
         required(src, "standardUncertainty", path)
@@ -171,11 +204,11 @@ def read_source(src, path):
         required(src, "observations", path)
         obs = src["observations"]
         if not isinstance(obs, list):
-            fail("ERR_WRONG_TYPE", f"{path}.observations", expected="array")
+            fail("ERR_WRONG_TYPE", f"{path}.observations", expected="array", found=type_name(obs))
         if len(obs) < 2:
-            fail("ERR_TOO_FEW_ITEMS", f"{path}.observations", min="2")
+            fail("ERR_TOO_FEW_ITEMS", f"{path}.observations", minimum="2")
         if len(obs) > 10000:
-            fail("ERR_COLLECTION_TOO_LARGE", f"{path}.observations[10000]", limit="10000", scope="array")
+            fail("ERR_COLLECTION_TOO_LARGE", f"{path}.observations[10000]", maximum="10000", scope="array")
         return {"kind": "typeA", "observations": [decimal_value(o, f"{path}.observations[{i}]")[0] for i, o in enumerate(obs)]}
     if kind == "normal":
         fields(src, {"kind", "expandedUncertainty", "coverageFactor"}, path)
@@ -216,7 +249,7 @@ def read_quantity(sym, spec, path):
 
 def read_relationships(items, names, path):
     if not isinstance(items, list):
-        fail("ERR_WRONG_TYPE", path, expected="array")
+        fail("ERR_WRONG_TYPE", path, expected="array", found=type_name(items))
     corr, cov, seen = [], [], set()
     for i, item in enumerate(items):
         ip = f"{path}[{i}]"
@@ -224,21 +257,21 @@ def read_relationships(items, names, path):
         for need in ("kind", "between", "value"):
             required(item, need, ip)
         if item["kind"] not in ("correlation", "covariance"):
-            fail("ERR_UNKNOWN_VARIANT", f"{ip}.kind", value=str(item["kind"]))
+            fail("ERR_UNKNOWN_VARIANT", f"{ip}.kind", value=str(item["kind"]), allowed=["correlation", "covariance"])
         pair = item["between"]
         if not isinstance(pair, list):
-            fail("ERR_WRONG_TYPE", f"{ip}.between", expected="array")
+            fail("ERR_WRONG_TYPE", f"{ip}.between", expected="array", found=type_name(pair))
         if len(pair) < 2:
-            fail("ERR_TOO_FEW_ITEMS", f"{ip}.between", min="2")
+            fail("ERR_TOO_FEW_ITEMS", f"{ip}.between", minimum="2")
         if len(pair) > 2:
-            fail("ERR_COLLECTION_TOO_LARGE", f"{ip}.between[2]", limit="2", scope="array")
+            fail("ERR_COLLECTION_TOO_LARGE", f"{ip}.between[2]", maximum="2", scope="array")
         a, b = (symbol(pair[0], f"{ip}.between[0]"), symbol(pair[1], f"{ip}.between[1]"))
         text, q = decimal_value(item["value"], f"{ip}.value")
         for j, s in enumerate((a, b)):
             if s not in names:
                 fail("ERR_UNKNOWN_SYMBOL", f"{ip}.between[{j}]", symbol=s)
         if a == b:
-            fail("ERR_SELF_RELATIONSHIP", ip, symbol=a)
+            fail("ERR_SELF_RELATIONSHIP", f"{ip}.between", symbol=a)
         if item["kind"] == "correlation" and not (-1 <= q <= 1):
             fail("ERR_INVALID_CORRELATION", f"{ip}.value")
         key = frozenset((a, b))
@@ -256,12 +289,12 @@ def read_model(inp):
     text_value(inp["formula"], "input.formula")
     qs = obj(inp["quantities"], "input.quantities")
     if not qs:
-        fail("ERR_TOO_FEW_ITEMS", "input.quantities", min="1")
+        fail("ERR_TOO_FEW_ITEMS", "input.quantities", minimum="1")
     if len(qs) > 256:
-        fail("ERR_COLLECTION_TOO_LARGE", "input.quantities", limit="256", scope="object")
+        fail("ERR_COLLECTION_TOO_LARGE", "input.quantities", maximum="256", scope="object")
     case = {"formula": inp["formula"], "quantities": {}}
     for sym, spec in qs.items():
-        symbol(sym, f"input.quantities[{sym!r}]")
+        symbol(sym, f'input.quantities["{sym}"]')
         case["quantities"][sym] = read_quantity(sym, spec, f"input.quantities.{sym}")
     if "relationships" in inp:
         corr, cov = read_relationships(inp["relationships"], qs, "input.relationships")
@@ -270,7 +303,8 @@ def read_model(inp):
         if cov:
             case["covariances"] = cov
     if "coverageProbability" in inp and "coverageFactor" in inp:
-        fail("ERR_EXCLUSIVE_FIELDS", "input.coverageFactor", fields="coverageProbability,coverageFactor")
+        second = "coverageFactor" if list(inp).index("coverageProbability") < list(inp).index("coverageFactor") else "coverageProbability"
+        fail("ERR_EXCLUSIVE_FIELDS", f"input.{second}", fields=["coverageProbability", "coverageFactor"])
     if "coverageProbability" in inp:
         case["coverageProbability"] = probability(inp["coverageProbability"], "input.coverageProbability")
     if "coverageFactor" in inp:
@@ -338,9 +372,9 @@ def check_options(op, options):
         fail("ERR_UNKNOWN_FIELD", "options", field="options")
     fields(options, allowed, "options")
     if "secondOrder" in options and not isinstance(options["secondOrder"], bool):
-        fail("ERR_WRONG_TYPE", "options.secondOrder", expected="boolean")
+        fail("ERR_WRONG_TYPE", "options.secondOrder", expected="boolean", found=type_name(options["secondOrder"]))
     if "monteCarlo" in options:
-        fail("ERR_UNKNOWN_OPERATION", "options.monteCarlo", reason="not implemented by the oracle")
+        fail("ERR_UNKNOWN_FIELD", "options.monteCarlo", field="monteCarlo")
     if "formulaLimits" in options:
         fl = obj(options["formulaLimits"], "options.formulaLimits")
         fields(fl, FORMULA_LIMITS, "options.formulaLimits")
@@ -352,7 +386,7 @@ def check_options(op, options):
                 fail("ERR_NOT_AN_INTEGER", p)
             lo, hi = F.LIMIT_BOUNDS[name]
             if not (lo <= q <= hi):
-                fail("ERR_OUT_OF_RANGE", p, min=str(lo), max=str(hi))
+                fail("ERR_OUT_OF_RANGE", p, minimum=str(lo), maximum=str(hi))
             limits[name] = int(q)
         options = dict(options, _limits=limits)
     return options
@@ -362,6 +396,9 @@ def op_model(inp, options):
     case = read_model(inp)
     case["_limits"] = options.get("_limits", {})
     r = model.evaluate_case(case)
+    so = r["secondOrder"]
+    if so.get("available"):
+        SIDE["secondOrder"] = {"binary64Stable": so["binary64Stable"], "precisionRefusal": so["precisionRefusal"], "exact30": so["exact30"]}
     return wire_model_result(r, options.get("secondOrder", True))
 
 
@@ -372,14 +409,14 @@ def op_formula_evaluate(inp, options):
     text_value(inp["formula"], "input.formula")
     vals = obj(inp["values"], "input.values")
     if len(vals) > 256:
-        fail("ERR_COLLECTION_TOO_LARGE", "input.values", limit="256", scope="object")
+        fail("ERR_COLLECTION_TOO_LARGE", "input.values", maximum="256", scope="object")
     env = {}
     for s, v in vals.items():
-        symbol(s, f"input.values[{s!r}]")
+        symbol(s, f'input.values["{s}"]')
         env[s] = decimal_value(v, f"input.values.{s}")[1]
     ast = F.parse(inp["formula"], options.get("_limits"))
     used = F.variables(ast)
-    for v in used:
+    for v in sorted(used, key=model.utf16_key):
         if v not in env:
             fail("ERR_MISSING_QUANTITY", "input.formula", symbol=v)
     for s in env:
@@ -399,9 +436,9 @@ def op_formula_check(inp, options):
     if "variables" in inp:
         vs = inp["variables"]
         if not isinstance(vs, list):
-            fail("ERR_WRONG_TYPE", "input.variables", expected="array")
+            fail("ERR_WRONG_TYPE", "input.variables", expected="array", found=type_name(vs))
         if len(vs) > 256:
-            fail("ERR_COLLECTION_TOO_LARGE", "input.variables[256]", limit="256", scope="array")
+            fail("ERR_COLLECTION_TOO_LARGE", "input.variables[256]", maximum="256", scope="array")
         allowed = set()
         for i, v in enumerate(vs):
             symbol(v, f"input.variables[{i}]")
@@ -411,7 +448,7 @@ def op_formula_check(inp, options):
     ast = F.parse(inp["formula"], options.get("_limits"))
     used = F.variables(ast)
     if allowed is not None:
-        for v in used:
+        for v in sorted(used, key=model.utf16_key):
             if v not in allowed:
                 fail("ERR_UNKNOWN_IDENTIFIER", "input.formula", identifier=v)
     nodes, depth = F.tree_stats(ast)
@@ -441,9 +478,9 @@ def op_evaluate_steps(inp, options):
         if key == "values":
             vals = obj(inp["values"], "input.values")
             if len(vals) > 1024:
-                fail("ERR_COLLECTION_TOO_LARGE", "input.values", limit="1024", scope="object")
+                fail("ERR_COLLECTION_TOO_LARGE", "input.values", maximum="1024", scope="object")
             for s, v in vals.items():
-                symbol(s, f"input.values[{s!r}]")
+                symbol(s, f'input.values["{s}"]')
                 if s in seen:
                     fail("ERR_DUPLICATE_ITEM", f"input.values.{s}", item=s)
                 seen.add(s)
@@ -451,9 +488,9 @@ def op_evaluate_steps(inp, options):
         else:
             raw = inp["steps"]
             if not isinstance(raw, list):
-                fail("ERR_WRONG_TYPE", "input.steps", expected="array")
+                fail("ERR_WRONG_TYPE", "input.steps", expected="array", found=type_name(raw))
             if len(raw) > 256:
-                fail("ERR_COLLECTION_TOO_LARGE", "input.steps[256]", limit="256", scope="array")
+                fail("ERR_COLLECTION_TOO_LARGE", "input.steps[256]", maximum="256", scope="array")
             for i, st in enumerate(raw):
                 p = f"input.steps[{i}]"
                 fields(st, {"name", "formula"}, p)
@@ -466,7 +503,7 @@ def op_evaluate_steps(inp, options):
                 text_value(st["formula"], f"{p}.formula")
                 steps.append((name, st["formula"]))
             if not raw:
-                fail("ERR_TOO_FEW_ITEMS", "input.steps", min="1")
+                fail("ERR_TOO_FEW_ITEMS", "input.steps", minimum="1")
     limits = options.get("_limits")
     ctx = dict(env)
     failed = set()
@@ -474,13 +511,13 @@ def op_evaluate_steps(inp, options):
     for i, (name, text) in enumerate(steps):
         try:
             ast = F.parse(text, limits)
-            names = F.variables(ast)
+            names = sorted(F.variables(ast), key=model.utf16_key)
+            for v in names:
+                if v not in ctx and v not in failed:
+                    raise OracleError("ERR_MISSING_QUANTITY", "formula", symbol=v)
             for v in names:
                 if v in failed:
                     raise OracleError("ERR_DEPENDENCY_FAILED", None, step=v)
-            for v in names:
-                if v not in ctx:
-                    raise OracleError("ERR_MISSING_QUANTITY", "formula", symbol=v)
             value = F.ev(ast, ctx)
             ctx[name] = value
             out.append({"name": name, "value": rn34.text(value)})
@@ -511,10 +548,10 @@ def op_type_a(inp, options):
 
 
 def op_type_b(inp, options):
-    src = read_source(inp, "input")
+    src = read_source(inp, "input", allow_typea=False)
     if src["kind"] == "typeA":
-        fail("ERR_UNKNOWN_VARIANT", "input.kind", value="typeA")
-    q = model.read_quantity("x", {"estimate": "0", "source": src}, "input")
+        fail("ERR_UNKNOWN_VARIANT", "input.kind", value="typeA", allowed=[k for k in KIND_TO_INTERNAL if k != "typeA"])
+    q = at("input", lambda: model.read_quantity("x", {"estimate": "0", "source": src}, "input"))
     out = {}
     if src["kind"] in ("rectangular", "triangular", "uShaped", "custom"):
         if "halfWidth" in src:
@@ -535,7 +572,7 @@ def op_coverage_factor(inp, options):
     if "degreesOfFreedom" in inp:
         d = dof_value(inp["degreesOfFreedom"], "input.degreesOfFreedom")
         nu = None if d == "Infinity" else Fraction(Decimal(d))
-    return {"coverageFactor": rn34.text(rn34.quantile_rn34(p, nu))}
+    return {"coverageFactor": rn34.text(at("input.coverageProbability", lambda: rn34.quantile_rn34(p, nu)))}
 
 
 def op_t_quantile(inp, options):
@@ -545,14 +582,14 @@ def op_t_quantile(inp, options):
     P = Fraction(Decimal(probability(inp["cumulativeProbability"], "input.cumulativeProbability")))
     d = dof_value(inp["degreesOfFreedom"], "input.degreesOfFreedom")
     nu = None if d == "Infinity" else Fraction(Decimal(d))
-    return {"quantile": rn34.text(rn34.quantile_one_sided(P, nu))}
+    return {"quantile": rn34.text(at("input.cumulativeProbability", lambda: rn34.quantile_one_sided(P, nu)))}
 
 
 def op_normal_quantile(inp, options):
     fields(inp, {"cumulativeProbability"}, "input")
     required(inp, "cumulativeProbability", "input")
     P = Fraction(Decimal(probability(inp["cumulativeProbability"], "input.cumulativeProbability")))
-    return {"quantile": rn34.text(rn34.quantile_one_sided(P, None))}
+    return {"quantile": rn34.text(at("input.cumulativeProbability", lambda: rn34.quantile_one_sided(P, None)))}
 
 
 def op_t_cdf(inp, options):
@@ -562,7 +599,7 @@ def op_t_cdf(inp, options):
     t = decimal_value(inp["t"], "input.t")[1]
     d = dof_value(inp["degreesOfFreedom"], "input.degreesOfFreedom")
     nu = None if d == "Infinity" else Fraction(Decimal(d))
-    return {"cdf": rn34.text(rn34.student_t_cdf(t, nu))}
+    return {"cdf": rn34.text(at("input.t", lambda: rn34.student_t_cdf(t, nu)))}
 
 
 def op_welch(inp, options):
@@ -570,11 +607,11 @@ def op_welch(inp, options):
     required(inp, "terms", "input")
     terms = obj(inp["terms"], "input.terms")
     if not terms:
-        fail("ERR_TOO_FEW_ITEMS", "input.terms", min="1")
+        fail("ERR_TOO_FEW_ITEMS", "input.terms", minimum="1")
     names = list(terms)
     b, dofs = [], []
     for s in names:
-        symbol(s, f"input.terms[{s!r}]")
+        symbol(s, f'input.terms["{s}"]')
         t = terms[s]
         fields(t, {"scaledUncertainty", "degreesOfFreedom"}, f"input.terms.{s}")
         required(t, "scaledUncertainty", f"input.terms.{s}")
@@ -594,7 +631,7 @@ def op_welch(inp, options):
             if s not in terms:
                 fail("ERR_UNKNOWN_SYMBOL", f"{ip}.between[{j}]", symbol=s)
         if a == c:
-            fail("ERR_SELF_RELATIONSHIP", ip, symbol=a)
+            fail("ERR_SELF_RELATIONSHIP", f"{ip}.between", symbol=a)
         r = decimal_value(item["value"], f"{ip}.value")[1]
         if not (-1 <= r <= 1):
             fail("ERR_INVALID_CORRELATION", f"{ip}.value")
@@ -658,53 +695,92 @@ CODE_MAP = {
 def translate(e):
     code = CODE_MAP.get(e.code, e.code)
     path = e.path
-    params = dict(e.params)
+    p = dict(e.params)
     if e.code == "ERR_LIMIT":
         code = "ERR_FORMULA_LIMIT"
         path = "input.formula"
     if path in (None, "formula"):
         path = "input.formula"
-    if e.code == "ERR_MISSING_QUANTITY":
-        params = {"identifier": params.get("symbol", "")}
-    return {"code": code, "path": path, "params": {k: str(v) for k, v in params.items()}}
+    if code == "ERR_UNKNOWN_FUNCTION":
+        p = {"function": p["function"]}
+    elif code == "ERR_WRONG_ARITY":
+        lo, hi = p["minimum"], p["maximum"]
+        p = {"function": p["function"], "minimum": lo, "found": p["found"]}
+        if hi is not None:
+            p["maximum"] = hi
+    elif code == "ERR_DIVISION_BY_ZERO":
+        p = {}
+    elif code == "ERR_UNKNOWN_IDENTIFIER":
+        p = {"identifier": p.get("identifier", p.get("symbol", ""))}
+    elif code == "ERR_RESULT_RANGE":
+        p = {}
+    if "fields" in p and isinstance(p["fields"], str):
+        p["fields"] = p["fields"].split(",")
+    out = {}
+    for k, v in p.items():
+        out[k] = [str(x) for x in v] if isinstance(v, list) else str(v)
+    return {"code": code, "path": path, "params": out}
+
+
+TOKEN_CODES = {
+    "ERR_WRONG_TYPE",
+    "ERR_UNKNOWN_FIELD",
+    "ERR_UNKNOWN_OPERATION",
+    "ERR_UNKNOWN_VARIANT",
+    "ERR_INVALID_NUMBER",
+    "ERR_INVALID_IDENTIFIER",
+    "ERR_NEGATIVE_VALUE",
+    "ERR_NOT_POSITIVE",
+    "ERR_INVALID_PROBABILITY",
+    "ERR_INVALID_CORRELATION",
+    "ERR_INVALID_LIMITS",
+    "ERR_NOT_AN_INTEGER",
+    "ERR_OUT_OF_RANGE",
+    "ERR_COLLECTION_TOO_LARGE",
+    "ERR_DUPLICATE_ITEM",
+    "ERR_EXCLUSIVE_FIELDS",
+    "ERR_SELF_RELATIONSHIP",
+    "ERR_DUPLICATE_RELATIONSHIP",
+}
 
 
 def parse_json(text):
-    def pairs(items):
-        out = {}
-        for k, v in items:
-            if k in out:
-                raise OracleError("ERR_DUPLICATE_KEY", "", key=k)
-            out[k] = v
-        return out
+    root, err = jsonread.read(text)
+    if err is not None:
+        raise err
+    return root
 
-    def constant(name):
-        raise OracleError("ERR_JSON_SYNTAX", "", reason="invalid_literal")
 
-    try:
-        return json.loads(text, parse_float=Num, parse_int=Num, parse_constant=constant, object_pairs_hook=pairs)
-    except json.JSONDecodeError:
-        raise OracleError("ERR_JSON_SYNTAX", "", reason="unexpected_character")
+def run_request(req, partial=False):
+    obj(req, "")
+    fields(req, {"op", "options", "input"}, "")
+    if "op" not in req:
+        fail("ERR_MISSING_FIELD", "op", field="op")
+    op = req["op"]
+    text_value(op, "op")
+    if op == "info" and partial:
+        return None
+    if op not in OPS or op not in HANDLERS:
+        fail("ERR_UNKNOWN_OPERATION", "op", value=op, allowed=OPS)
+    options = check_options(op, req.get("options")) if "options" in req else {}
+    if "input" not in req:
+        fail("ERR_MISSING_FIELD", "input", field="input")
+    SIDE.clear()
+    return {"ok": True, "result": HANDLERS[op](req["input"], options)}
 
 
 def handle_text(text):
+    root, err = jsonread.read(text)
     try:
-        req = parse_json(text)
-        obj(req, "")
-        fields(req, {"op", "options", "input"}, "")
-        if "op" not in req:
-            fail("ERR_MISSING_FIELD", "op", field="op")
-        op = req["op"]
-        text_value(op, "op")
-        if op not in OPS:
-            fail("ERR_UNKNOWN_OPERATION", "op", value=op)
-        if op not in HANDLERS:
-            fail("ERR_UNKNOWN_OPERATION", "op", value=op, reason="not implemented by the oracle")
-        options = check_options(op, req.get("options")) if "options" in req else {}
-        if "input" not in req:
-            fail("ERR_MISSING_FIELD", "input", field="input")
-        SIDE.clear()
-        return {"ok": True, "result": HANDLERS[op](req["input"], options)}
+        if err is not None:
+            if root is not None:
+                try:
+                    run_request(root, partial=True)
+                except OracleError as e2:
+                    if e2.code in TOKEN_CODES:
+                        raise e2
+            raise err
+        return run_request(root)
     except OracleError as e:
         return {"ok": False, "error": translate(e)}
 

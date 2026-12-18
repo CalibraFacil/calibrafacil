@@ -18,9 +18,10 @@
 //!   every larger `|x|` is further out.
 //! - `sin`, `cos`, `tan` have no argument limit of their own: inside the
 //!   size cap of exact values they are correctly rounded everywhere. The
-//!   reduction modulo π/2 takes π to as many more bits as the argument has
-//!   (by series past the 2 152 stored bits, under the work budget); see
-//!   `kernel::reduce_half_pi`.
+//!   reduction modulo π/2 takes π to as many more bits as the argument has,
+//!   from the 83 184 stored bits (`consts::PI_STORED_PREC`), which cover
+//!   every precision any argument can ask for, and by series beyond them
+//!   should one ever do so; see `kernel::reduce_half_pi`.
 //! - `tan` near a pole: the value is rounded when it is in range, and
 //!   `ERR_RESULT_RANGE` when the enclosure of `cos` (or `sin`) is so close to
 //!   zero that the quotient certainly exceeds `10^4801`.
@@ -354,8 +355,7 @@ fn trig(which: Trig, x: &Exact, work: &mut Work) -> Result<Evaluation, RealError
                 }
             }
             Trig::Tan => {
-                let sin = kernel::sin_cos_small(&r, false, work)?;
-                let cos = kernel::sin_cos_small(&r, true, work)?;
+                let (sin, cos) = kernel::sin_cos(&r, work)?;
                 let (num, den) = if odd { (cos.neg(), sin) } else { (sin, cos) };
                 quotient_or_range(&num, &den, function, x, work)?
             }
@@ -438,6 +438,23 @@ pub fn atan(x: &Exact, work: &mut Work) -> Result<Evaluation, RealError> {
     })
 }
 
+/// Balls of `a·2^−t` and `sqrt(N)·2^−t` at precision `prec`, with `t =
+/// ⌊bits(N)/2⌋`: only their ratio is used (`a/sqrt(N)` or its inverse), and
+/// scaled so, `sqrt(N)·2^−t` lies in `[1/2, 2)` and the square root is of a
+/// `2·prec`-bit integer, whatever the size of `N` (an argument of 16 000-bit
+/// parts has a 32 000-bit `N`, whose unscaled root at precision `p` would be
+/// of `32 000 + 2p` bits at every attempt). Each ball is exact or within its
+/// stated radius (`Ball::integer` exact, `scale_down` at most 2 ulps, the
+/// square root of a ball rigorous): the ratio's ball contains the true
+/// ratio. `a·2^−t` loses relative accuracy when `a` is far below `2^t`
+/// (`|x|` small); the callers' guard, `−log2|x|`, puts it back.
+fn scaled_pair(a: &BigInt, n: &BigInt, prec: usize, work: &mut Work) -> Step<(Ball, Ball)> {
+    let t = n.bit_length() / 2;
+    let numerator = Ball::integer(a, prec, work)?.scale_down(t, work)?;
+    let square = Ball::integer(n, prec, work)?.scale_down(t.saturating_mul(2), work)?;
+    Ok((numerator, square.sqrt(work)?))
+}
+
 /// `den² − num²` for `|x| < 1`: `(1 − x²)·den²`.
 fn one_minus_square(x: &Exact, work: &mut Work) -> Result<BigInt, RealError> {
     let den2 = int::mul(x.denominator(), x.denominator(), work)?;
@@ -476,8 +493,7 @@ pub fn asin(x: &Exact, work: &mut Work) -> Result<Evaluation, RealError> {
     let guard = small_guard(x);
     rounded(work, Function::Asin, &[x], guard, |work, prec| {
         let prec = prec.saturating_add(8);
-        let root = Ball::sqrt_integer(&n, prec, work)?;
-        let numerator = Ball::integer(&a, prec, work)?;
+        let (numerator, root) = scaled_pair(&a, &n, prec, work)?;
         let value = if steep {
             half_pi(prec, work)?.sub(
                 &kernel::atan_small(&root.div(&numerator, work)?, work)?,
@@ -532,8 +548,7 @@ pub fn acos(x: &Exact, work: &mut Work) -> Result<Evaluation, RealError> {
     };
     rounded(work, Function::Acos, &[x], guard, |work, prec| {
         let prec = prec.saturating_add(8);
-        let root = Ball::sqrt_integer(&n, prec, work)?;
-        let numerator = Ball::integer(&a, prec, work)?;
+        let (numerator, root) = scaled_pair(&a, &n, prec, work)?;
         let of_abs = if flat {
             kernel::atan_small(&root.div(&numerator, work)?, work)?
         } else {

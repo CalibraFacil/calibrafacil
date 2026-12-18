@@ -247,3 +247,90 @@ pub fn significant_text(value: f64, digits: usize) -> Option<String> {
 pub fn six_significant_digits(value: f64) -> Option<String> {
     significant_text(value, SIGNIFICANT_DIGITS)
 }
+
+/// The exponent `k` of the least power of ten at or above `bound`
+/// (`10^(k-1) < bound <= 10^k`), found exactly from the bound's decimal
+/// expansion; `None` for zero, a negative number, a NaN or an infinity.
+#[must_use]
+pub fn quantum_at_or_above(bound: f64) -> Option<i64> {
+    if !(bound.is_finite() && bound > 0.0) {
+        return None;
+    }
+    let (digits, power) = exact_digits(bound)?;
+    let count = i64::try_from(digits.len()).ok()?;
+    let leading = power.checked_add(count)?.checked_sub(1)?;
+    let power_of_ten = digits.first() == Some(&1) && digits.iter().skip(1).all(|d| *d == 0);
+    if power_of_ten {
+        Some(leading)
+    } else {
+        leading.checked_add(1)
+    }
+}
+
+/// A figure of the second-order assessment as written (SPEC section 6): to
+/// at most `digits` significant digits and no finer than the power of ten at
+/// or above its `bound`; `0` when its magnitude does not exceed the bound; to
+/// `digits` digits alone when the bound is zero. `None` for a value or a
+/// bound that is not finite, a negative bound, or `digits == 0`.
+#[must_use]
+pub fn bounded_text(value: f64, bound: f64, digits: usize) -> Option<String> {
+    if !value.is_finite() || !bound.is_finite() || bound < 0.0 || digits == 0 {
+        return None;
+    }
+    if bound == 0.0 {
+        return significant_text(value, digits);
+    }
+    if value.abs() <= bound {
+        return Some("0".to_owned());
+    }
+    resolution_text(value, quantum_at_or_above(bound)?, digits)
+}
+
+/// `value` rounded first to a multiple of `10^quantum` (half to even, on the
+/// exact binary value), then to at most `digits` significant digits, and
+/// written by the engine's text rule; a value that rounds to zero is `0`
+/// (SPEC section 6: no figure of the assessment is written finer than its
+/// bound, [`bounded_text`]). `None` for a NaN, an infinity, or `digits == 0`.
+#[must_use]
+pub fn resolution_text(value: f64, quantum: i64, digits: usize) -> Option<String> {
+    if !value.is_finite() || digits == 0 {
+        return None;
+    }
+    if value == 0.0 {
+        return Some("0".to_owned());
+    }
+    let (all, power) = exact_digits(value.abs())?;
+    let (coefficient, exponent) = if power >= quantum {
+        (all, power)
+    } else {
+        // Digits finer than the quantum are dropped: `keep` digits remain.
+        let finer = quantum.checked_sub(power)?;
+        let length = i64::try_from(all.len()).ok()?;
+        let keep = length.checked_sub(finer)?;
+        if keep < 0 {
+            // Below a tenth of the quantum: less than half of it.
+            return Some("0".to_owned());
+        }
+        if keep == 0 {
+            // Between a tenth of the quantum and the quantum: one quantum
+            // above a half, none below it, the even one (none) at a half.
+            let first = all.first().copied().unwrap_or(0);
+            let above_half = first > 5 || (first == 5 && all.iter().skip(1).any(|d| *d != 0));
+            if !above_half {
+                return Some("0".to_owned());
+            }
+            (vec![1], quantum)
+        } else {
+            round_digits(&all, power, usize::try_from(keep).ok()?)?
+        }
+    };
+    let (mut coefficient, mut exponent) = round_digits(&coefficient, exponent, digits)?;
+    while coefficient.len() > 1 && coefficient.last() == Some(&0) {
+        coefficient.pop();
+        exponent = exponent.checked_add(1)?;
+    }
+    if coefficient.iter().all(|digit| *digit == 0) {
+        return Some("0".to_owned());
+    }
+    to_text(value.is_sign_negative(), &coefficient, exponent)
+}
