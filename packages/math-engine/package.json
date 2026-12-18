@@ -2,15 +2,20 @@
   "name": "@calibra-facil/math-engine",
   "version": "0.7.0",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./client/src/worker.ts"
+  ],
   "description": "Secure, deterministic, GUM-aligned calculation engine for calibration formulas.",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./client": "./client/src/index.ts",
+    "./client/worker": "./client/src/worker.ts",
+    "./client/wasm": "./client/wasm/calibra_math_engine.wasm"
   },
   "scripts": {
-    "check-types": "node ../../scripts/typecheck.mjs --noEmit && node ../../scripts/typecheck.mjs --noEmit -p rust/js/tsconfig.json",
+    "check-types": "node ../../scripts/typecheck.mjs --noEmit && node ../../scripts/typecheck.mjs --noEmit -p rust/js/tsconfig.json && node ../../scripts/typecheck.mjs --noEmit -p client/tsconfig.json && node ../../scripts/typecheck.mjs --noEmit -p client/tsconfig.lib.json",
     "engine:pin": "tsx scripts/engine-pin.ts",
     "engine:pin:check": "tsx scripts/engine-pin.ts --check",
     "test": "vitest run",
@@ -26,6 +31,13 @@
     "wasm:test": "node --test rust/js/hostile.test.ts rust/js/sha256.test.ts && pnpm run rust:no-unsafe",
     "wasm:stack": "node rust/js/stack-probe.ts --check",
     "wasm:memory": "node rust/js/memory-probe.ts --check",
+    "wasm:client:build": "node rust/build-wasm.mjs --features v1 --no-bytes --out-dir client/wasm --digest-ts client/src/module-digest.generated.ts",
+    "wasm:client:check": "node rust/build-wasm.mjs --features v1 --no-bytes --out-dir client/wasm --digest-ts client/src/module-digest.generated.ts --check",
+    "wasm:client:reproduce": "node rust/reproduce-wasm.mjs --pinned client/wasm --features v1",
+    "client:test": "node --test client/test/*.test.ts",
+    "client:test:runtimes": "node client/test/run-runtimes.ts",
+    "client:oracle": "node client/test/oracle.ts",
+    "client:bench": "node client/test/bench.ts",
     "rust:test": "cd rust && cargo test --locked --workspace",
     "rust:no-unsafe": "cd rust && cargo test --locked -p calibra-math-engine-module --test no_unsafe"
   },

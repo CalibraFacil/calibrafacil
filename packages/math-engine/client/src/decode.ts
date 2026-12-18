@@ -1,0 +1,613 @@
+// The response decoders: the module is the trust boundary, so every response
+// is read member by member before an application sees it.
+//
+// A decoder takes what `JSON.parse` gave and builds the typed value, checking
+// the shape (no member missing, none the protocol does not name), the type of
+// each member, every number (canonical decimal text, SPEC 2.3), every code
+// (one of protocol.ts's) and every parameter (protocol.ts's description of the
+// code). Anything else is a `MathEngineDecodeError` that names the place in the
+// response. Since the module and this client ship together, a failure here
+// is a defect of one of them; the test suites run every response of the
+// oracle corpus through these decoders, which keeps the two in agreement.
+
+import { isCanonicalDecimalText } from "./decimal.ts";
+import type { DecimalText, DegreesOfFreedomText } from "./decimal.ts";
+import { MathEngineDecodeError } from "./errors.ts";
+import type { Diagnostic, EngineErrorDetail, StepError } from "./errors.ts";
+import {
+  BOUNDARY_LIMITS,
+  DIAGNOSTIC_CODES,
+  ERROR_CODES,
+  FORMULA_LIMITS,
+  isBoundaryLimit,
+  isDiagnosticCode,
+  isErrorCode,
+  isFormulaLimit,
+  isOperation,
+  isUncertaintyKind,
+  OPERATIONS,
+} from "./protocol.ts";
+import type { BoundaryLimit, FormulaLimit, Operation, ParamSpec } from "./protocol.ts";
+import type {
+  BudgetEntry,
+  CdfResult,
+  CoverageFactorResult,
+  FormulaCheckResult,
+  FormulaEvaluateResult,
+  FormulaEvaluateStepsResult,
+  InfoResult,
+  MetadataValue,
+  ModelResult,
+  MonteCarloInterval,
+  MonteCarloResult,
+  MonteCarloValidation,
+  OperationTypes,
+  Provenance,
+  QuantileResult,
+  SecondOrderResult,
+  StepOutcome,
+  SyntaxNode,
+  TypeAResult,
+  TypeBResult,
+  WelchSatterthwaiteResult,
+} from "./types.ts";
+
+/** A place in the response, built only into text when a decoder fails. */
+export type Path = { readonly parent: Path; readonly key: string | number } | undefined;
+
+const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
+
+export function pathText(path: Path): string {
+  const keys: (string | number)[] = [];
+  for (let at = path; at !== undefined; at = at.parent) keys.push(at.key);
+  let written = "";
+  for (let index = keys.length - 1; index >= 0; index -= 1) {
+    const key = keys[index];
+    if (typeof key === "number") written += `[${key}]`;
+    else if (key !== undefined && IDENTIFIER.test(key)) written += written === "" ? key : `.${key}`;
+    else written += `[${JSON.stringify(key)}]`;
+  }
+  return written;
+}
+
+function child(parent: Path, key: string | number): Path {
+  return { parent, key };
+}
+
+function fail(path: Path, problem: string): never {
+  throw new MathEngineDecodeError(pathText(path), problem);
+}
+
+function describe(value: unknown): string {
+  if (value === null) return "null";
+  if (Array.isArray(value)) return "an array";
+  if (typeof value === "string") return `the string ${JSON.stringify(value.length > 80 ? `${value.slice(0, 80)}…` : value)}`;
+  return typeof value === "object" ? "an object" : `${typeof value} ${String(value)}`;
+}
+
+type Members = Record<string, unknown>;
+
+function isMembers(value: unknown): value is Members {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** An object with every member of `required`, any of `optional`, and nothing else. */
+function object(value: unknown, path: Path, required: readonly string[], allowed: readonly string[] = []): Members {
+  if (!isMembers(value)) fail(path, `expected an object, found ${describe(value)}`);
+  for (const name of required) if (!Object.prototype.hasOwnProperty.call(value, name)) fail(child(path, name), "missing");
+  for (const name of Object.keys(value)) {
+    if (!required.includes(name) && !allowed.includes(name)) fail(child(path, name), "a member the protocol does not name here");
+  }
+  return value;
+}
+
+function array(value: unknown, path: Path): readonly unknown[] {
+  if (!Array.isArray(value)) fail(path, `expected an array, found ${describe(value)}`);
+  return value;
+}
+
+function text(value: unknown, path: Path): string {
+  if (typeof value !== "string") fail(path, `expected a string, found ${describe(value)}`);
+  return value;
+}
+
+function flag(value: unknown, path: Path): boolean {
+  if (typeof value !== "boolean") fail(path, `expected a boolean, found ${describe(value)}`);
+  return value;
+}
+
+function decimal(value: unknown, path: Path): DecimalText {
+  const found = text(value, path);
+  if (!isCanonicalDecimalText(found)) fail(path, `expected canonical decimal text, found ${describe(found)}`);
+  return found;
+}
+
+function degreesOfFreedom(value: unknown, path: Path): DegreesOfFreedomText {
+  return value === "Infinity" ? "Infinity" : decimal(value, path);
+}
+
+function nullableDecimal(value: unknown, path: Path): DecimalText | null {
+  return value === null ? null : decimal(value, path);
+}
+
+function texts(value: unknown, path: Path): readonly string[] {
+  return array(value, path).map((item, index) => text(item, child(path, index)));
+}
+
+/** Reads `members[name]` with `read` when it is present; the result is spread into an object literal. */
+function optional<K extends string, T>(members: Members, name: K, path: Path, read: (value: unknown, path: Path) => T): { [P in K]?: T } {
+  if (!Object.prototype.hasOwnProperty.call(members, name)) return {};
+  const value = read(members[name], child(path, name));
+  const entry: { [P in K]?: T } = {};
+  entry[name] = value;
+  return entry;
+}
+
+const HEX_DIGEST = /^[0-9a-f]{64}$/;
+
+function digest(value: unknown, path: Path): string {
+  const found = text(value, path);
+  if (!HEX_DIGEST.test(found)) fail(path, `expected 64 lower-case hexadecimal digits, found ${describe(found)}`);
+  return found;
+}
+
+/**
+ * The members of every object of a response (PROTOCOL 3, 5, 6, 7): `required` must be there, `optional` may be,
+ * nothing else may. The decoders read them from here, and test/protocol-doc.test.ts checks that PROTOCOL.md names
+ * each one.
+ */
+export const MEMBERS = {
+  success: { required: ["ok", "result"] },
+  refusal: { required: ["ok", "error"] },
+  error: { required: ["code", "path", "params", "message"] },
+  diagnostic: { required: ["code", "severity", "params"] },
+  build: { required: ["engineVersion"] },
+  provenance: { required: ["diagnostics", "inputFingerprint", "resultFingerprint", "build"] },
+  info: { required: ["contractVersion", "engineVersion", "operations", "limits", "formulaLimits"] },
+  infoFormulaLimits: { required: ["default", "ceiling"] },
+  literal: { required: ["kind", "value"] },
+  variable: { required: ["kind", "name"] },
+  negate: { required: ["kind", "operand"] },
+  binary: { required: ["kind", "operator", "left", "right"] },
+  call: { required: ["kind", "function", "arguments"] },
+  formulaCheck: { required: ["variables", "nodeCount", "depth", "normalForm", "tree"] },
+  formulaEvaluate: { required: ["value"] },
+  formulaEvaluateSteps: { required: ["steps"] },
+  stepValue: { required: ["name", "value"] },
+  stepError: { required: ["name", "error"] },
+  model: {
+    required: ["value", "combinedVariance", "combinedStandardUncertainty", "effectiveDegreesOfFreedom", "coverageFactor", "expandedUncertainty", "budget"],
+    optional: ["coverageProbability", "secondOrder", "monteCarlo"],
+  },
+  budget: {
+    required: ["symbol", "kind", "estimate", "variance", "standardUncertainty", "degreesOfFreedom", "sensitivity", "contribution", "share"],
+    optional: ["unit", "source", "certificateId", "calibrationDate", "notes", "metadata"],
+  },
+  secondOrder: { required: ["estimateShift", "variance", "standardUncertainty", "relativeIncrease"] },
+  monteCarlo: {
+    required: ["trials", "seed", "median", "symmetricInterval", "shortestInterval"],
+    optional: ["stabilized", "trialCap", "mean", "standardDeviation", "skewness", "excessKurtosis", "againstGum", "againstSecondOrder"],
+  },
+  interval: { required: ["low", "high"] },
+  validation: { required: ["dLow", "dHigh", "delta", "validated"] },
+  typeA: { required: ["count", "mean", "sampleVariance", "sampleStandardDeviation", "varianceOfMean", "standardUncertainty", "degreesOfFreedom"] },
+  typeB: { required: ["variance", "standardUncertainty"], optional: ["halfWidth"] },
+  coverageFactor: { required: ["coverageFactor"] },
+  quantile: { required: ["quantile"] },
+  cdf: { required: ["cdf"] },
+  welchSatterthwaite: { required: ["combinedVariance", "effectiveDegreesOfFreedom"] },
+} as const satisfies Readonly<Record<string, { readonly required: readonly string[]; readonly optional?: readonly string[] }>>;
+
+type Shape = { readonly required: readonly string[]; readonly optional?: readonly string[] };
+
+/** An object with the members of `shape`, and nothing else. */
+function shaped(value: unknown, path: Path, shape: Shape): Members {
+  return object(value, path, shape.required, shape.optional ?? []);
+}
+
+/** As `shaped`, for a result: the operation's members and the provenance members. */
+function result(value: unknown, path: Path, shape: Shape): Members {
+  return object(value, path, [...shape.required, ...MEMBERS.provenance.required], shape.optional ?? []);
+}
+
+// ---------------------------------------------------------------- parameters, errors, diagnostics
+
+function paramMatches(spec: ParamSpec, value: unknown, path: Path): void {
+  if (spec === "text" || spec === "text?") text(value, path);
+  else if (spec === "decimal" || spec === "decimal?") decimal(value, path);
+  else if (spec === "list" || spec === "list?") texts(value, path);
+  else if (spec === "boolean" || spec === "boolean?") flag(value, path);
+  else {
+    const found = text(value, path);
+    if (!spec.oneOf.includes(found)) fail(path, `expected one of ${spec.oneOf.join(", ")}, found ${describe(found)}`);
+  }
+}
+
+function isOptional(spec: ParamSpec): boolean {
+  return typeof spec === "string" ? spec.endsWith("?") : spec.optional === true;
+}
+
+/** Checks `params` against a table entry of protocol.ts; throws at the first parameter that does not match. */
+function checkParams(specs: Readonly<Record<string, ParamSpec>>, params: unknown, path: Path): true {
+  const members = object(
+    params,
+    path,
+    Object.keys(specs).filter((name) => !isOptional(specs[name] ?? "text")),
+    Object.keys(specs).filter((name) => isOptional(specs[name] ?? "text")),
+  );
+  for (const [name, spec] of Object.entries(specs)) {
+    if (Object.prototype.hasOwnProperty.call(members, name)) paramMatches(spec, members[name], child(path, name));
+  }
+  return true;
+}
+
+interface RawDetail {
+  readonly code: string;
+  readonly path: string;
+  readonly params: unknown;
+}
+
+function isEngineErrorDetail(detail: RawDetail, at: Path): detail is EngineErrorDetail {
+  if (!isErrorCode(detail.code)) fail(child(at, "code"), `not an error code of the protocol: ${describe(detail.code)}`);
+  return checkParams(ERROR_CODES[detail.code].params, detail.params, child(at, "params"));
+}
+
+interface RawDiagnostic {
+  readonly code: string;
+  readonly severity: string;
+  readonly params: unknown;
+}
+
+function isDiagnostic(diagnostic: RawDiagnostic, at: Path): diagnostic is Diagnostic {
+  if (!isDiagnosticCode(diagnostic.code)) fail(child(at, "code"), `not a diagnostic code of the protocol: ${describe(diagnostic.code)}`);
+  const severity = DIAGNOSTIC_CODES[diagnostic.code].severity;
+  if (diagnostic.severity !== severity) fail(child(at, "severity"), `${diagnostic.code} is a ${severity}, found ${describe(diagnostic.severity)}`);
+  return checkParams(DIAGNOSTIC_CODES[diagnostic.code].params, diagnostic.params, child(at, "params"));
+}
+
+/** An error object `{ code, path, params, message }` of a refused request or a failed step. */
+export function decodeErrorDetail(value: unknown, path: Path): StepError {
+  const members = shaped(value, path, MEMBERS.error);
+  const detail = { code: text(members.code, child(path, "code")), path: text(members.path, child(path, "path")), params: members.params };
+  const message = text(members.message, child(path, "message"));
+  if (!isEngineErrorDetail(detail, path)) fail(path, "not an error of the protocol");
+  return { ...detail, message };
+}
+
+function decodeDiagnostic(value: unknown, path: Path): Diagnostic {
+  const members = shaped(value, path, MEMBERS.diagnostic);
+  const diagnostic = {
+    code: text(members.code, child(path, "code")),
+    severity: text(members.severity, child(path, "severity")),
+    params: members.params,
+  };
+  if (!isDiagnostic(diagnostic, path)) fail(path, "not a diagnostic of the protocol");
+  return diagnostic;
+}
+
+// ---------------------------------------------------------------- the envelope
+
+/** A response line, read: a result's members (decoded per operation afterwards), or the error of a refused request. */
+export type Envelope = { readonly ok: true; readonly result: Members; readonly at: Path } | { readonly ok: false; readonly error: StepError };
+
+const RESULT: Path = child(undefined, "result");
+
+export function decodeEnvelope(line: string): Envelope {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(line);
+  } catch {
+    fail(undefined, `not JSON: ${describe(line)}`);
+  }
+  if (!isMembers(parsed)) fail(undefined, `expected an object, found ${describe(parsed)}`);
+  if (parsed.ok === true) {
+    const envelope = shaped(parsed, undefined, MEMBERS.success);
+    const members = envelope.result;
+    if (!isMembers(members)) fail(RESULT, `expected an object, found ${describe(members)}`);
+    return { ok: true, result: members, at: RESULT };
+  }
+  if (parsed.ok === false) {
+    const envelope = shaped(parsed, undefined, MEMBERS.refusal);
+    return { ok: false, error: decodeErrorDetail(envelope.error, child(undefined, "error")) };
+  }
+  return fail(child(undefined, "ok"), `expected true or false, found ${describe(parsed.ok)}`);
+}
+
+// ---------------------------------------------------------------- results
+
+function provenance(members: Members, path: Path, moduleSha256: string): Provenance {
+  const build = shaped(members.build, child(path, "build"), MEMBERS.build);
+  return {
+    diagnostics: array(members.diagnostics, child(path, "diagnostics")).map((item, index) => decodeDiagnostic(item, child(child(path, "diagnostics"), index))),
+    inputFingerprint: digest(members.inputFingerprint, child(path, "inputFingerprint")),
+    resultFingerprint: digest(members.resultFingerprint, child(path, "resultFingerprint")),
+    build: { engineVersion: text(build.engineVersion, child(child(path, "build"), "engineVersion")), moduleSha256 },
+  };
+}
+
+function isComplete<K extends string, V>(keys: readonly K[], partial: Partial<Record<K, V>>): partial is Record<K, V> {
+  return keys.every((key) => partial[key] !== undefined);
+}
+
+const BOUNDARY_LIMIT_NAMES: readonly BoundaryLimit[] = Object.keys(BOUNDARY_LIMITS).filter(isBoundaryLimit);
+const FORMULA_LIMIT_NAMES: readonly FormulaLimit[] = Object.keys(FORMULA_LIMITS).filter(isFormulaLimit);
+
+function limitTable<K extends string>(names: readonly K[], value: unknown, path: Path): Record<K, DecimalText> {
+  const members = object(value, path, names);
+  const table: Partial<Record<K, DecimalText>> = {};
+  for (const name of names) table[name] = decimal(members[name], child(path, name));
+  if (!isComplete(names, table)) fail(path, "incomplete");
+  return table;
+}
+
+export function decodeInfo(members: Members, path: Path): InfoResult {
+  shaped(members, path, MEMBERS.info);
+  const operations = array(members.operations, child(path, "operations")).map((item, index) => {
+    const name = text(item, child(child(path, "operations"), index));
+    if (!isOperation(name)) fail(child(child(path, "operations"), index), `not an operation this client knows: ${describe(name)}`);
+    return name;
+  });
+  const formulaLimits = shaped(members.formulaLimits, child(path, "formulaLimits"), MEMBERS.infoFormulaLimits);
+  return {
+    contractVersion: text(members.contractVersion, child(path, "contractVersion")),
+    engineVersion: text(members.engineVersion, child(path, "engineVersion")),
+    operations,
+    limits: limitTable(BOUNDARY_LIMIT_NAMES, members.limits, child(path, "limits")),
+    formulaLimits: {
+      default: limitTable(FORMULA_LIMIT_NAMES, formulaLimits.default, child(child(path, "formulaLimits"), "default")),
+      ceiling: limitTable(FORMULA_LIMIT_NAMES, formulaLimits.ceiling, child(child(path, "formulaLimits"), "ceiling")),
+    },
+  };
+}
+
+const OPERATORS = ["+", "-", "*", "/", "^"] as const;
+
+function isOperator(value: string): value is (typeof OPERATORS)[number] {
+  return OPERATORS.some((operator) => operator === value);
+}
+
+function syntaxNode(value: unknown, path: Path): SyntaxNode {
+  if (!isMembers(value)) fail(path, `expected an object, found ${describe(value)}`);
+  const kind = text(value.kind, child(path, "kind"));
+  switch (kind) {
+    case "literal": {
+      shaped(value, path, MEMBERS.literal);
+      return { kind, value: decimal(value.value, child(path, "value")) };
+    }
+    case "variable": {
+      shaped(value, path, MEMBERS.variable);
+      return { kind, name: text(value.name, child(path, "name")) };
+    }
+    case "negate": {
+      shaped(value, path, MEMBERS.negate);
+      return { kind, operand: syntaxNode(value.operand, child(path, "operand")) };
+    }
+    case "binary": {
+      shaped(value, path, MEMBERS.binary);
+      const operator = text(value.operator, child(path, "operator"));
+      if (!isOperator(operator)) fail(child(path, "operator"), `not an operator: ${describe(operator)}`);
+      return { kind, operator, left: syntaxNode(value.left, child(path, "left")), right: syntaxNode(value.right, child(path, "right")) };
+    }
+    case "call": {
+      shaped(value, path, MEMBERS.call);
+      const argumentsPath = child(path, "arguments");
+      return {
+        kind,
+        function: text(value.function, child(path, "function")),
+        arguments: array(value.arguments, argumentsPath).map((item, index) => syntaxNode(item, child(argumentsPath, index))),
+      };
+    }
+    default:
+      return fail(child(path, "kind"), `not a node kind: ${describe(kind)}`);
+  }
+}
+
+function decodeFormulaCheck(members: Members, path: Path, moduleSha256: string): FormulaCheckResult {
+  result(members, path, MEMBERS.formulaCheck);
+  return {
+    variables: texts(members.variables, child(path, "variables")),
+    nodeCount: decimal(members.nodeCount, child(path, "nodeCount")),
+    depth: decimal(members.depth, child(path, "depth")),
+    normalForm: text(members.normalForm, child(path, "normalForm")),
+    tree: syntaxNode(members.tree, child(path, "tree")),
+    ...provenance(members, path, moduleSha256),
+  };
+}
+
+function decodeFormulaEvaluate(members: Members, path: Path, moduleSha256: string): FormulaEvaluateResult {
+  result(members, path, MEMBERS.formulaEvaluate);
+  return { value: decimal(members.value, child(path, "value")), ...provenance(members, path, moduleSha256) };
+}
+
+function stepOutcome(value: unknown, path: Path): StepOutcome {
+  if (isMembers(value) && Object.prototype.hasOwnProperty.call(value, "error")) {
+    const members = shaped(value, path, MEMBERS.stepError);
+    return { name: text(members.name, child(path, "name")), error: decodeErrorDetail(members.error, child(path, "error")) };
+  }
+  const members = shaped(value, path, MEMBERS.stepValue);
+  return { name: text(members.name, child(path, "name")), value: decimal(members.value, child(path, "value")) };
+}
+
+function decodeSteps(members: Members, path: Path, moduleSha256: string): FormulaEvaluateStepsResult {
+  result(members, path, MEMBERS.formulaEvaluateSteps);
+  const stepsPath = child(path, "steps");
+  return { steps: array(members.steps, stepsPath).map((item, index) => stepOutcome(item, child(stepsPath, index))), ...provenance(members, path, moduleSha256) };
+}
+
+function metadataValue(value: unknown, path: Path): MetadataValue {
+  if (value === null || typeof value === "string" || typeof value === "boolean") return value;
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  return fail(path, `expected a metadata value, found ${describe(value)}`);
+}
+
+function metadata(value: unknown, path: Path): Readonly<Record<string, MetadataValue>> {
+  if (!isMembers(value)) fail(path, `expected an object, found ${describe(value)}`);
+  const entries: Record<string, MetadataValue> = {};
+  for (const name of Object.keys(value)) {
+    Object.defineProperty(entries, name, { value: metadataValue(value[name], child(path, name)), enumerable: true, writable: true, configurable: true });
+  }
+  return entries;
+}
+
+function budgetEntry(value: unknown, path: Path): BudgetEntry {
+  const members = shaped(value, path, MEMBERS.budget);
+  const kind = text(members.kind, child(path, "kind"));
+  if (!isUncertaintyKind(kind)) fail(child(path, "kind"), `not an uncertainty kind: ${describe(kind)}`);
+  return {
+    symbol: text(members.symbol, child(path, "symbol")),
+    kind,
+    estimate: decimal(members.estimate, child(path, "estimate")),
+    variance: decimal(members.variance, child(path, "variance")),
+    standardUncertainty: decimal(members.standardUncertainty, child(path, "standardUncertainty")),
+    degreesOfFreedom: degreesOfFreedom(members.degreesOfFreedom, child(path, "degreesOfFreedom")),
+    sensitivity: decimal(members.sensitivity, child(path, "sensitivity")),
+    contribution: decimal(members.contribution, child(path, "contribution")),
+    share: nullableDecimal(members.share, child(path, "share")),
+    ...optional(members, "unit", path, text),
+    ...optional(members, "source", path, text),
+    ...optional(members, "certificateId", path, text),
+    ...optional(members, "calibrationDate", path, text),
+    ...optional(members, "notes", path, text),
+    ...optional(members, "metadata", path, metadata),
+  };
+}
+
+function secondOrder(value: unknown, path: Path): SecondOrderResult {
+  const members = shaped(value, path, MEMBERS.secondOrder);
+  return {
+    estimateShift: decimal(members.estimateShift, child(path, "estimateShift")),
+    variance: decimal(members.variance, child(path, "variance")),
+    standardUncertainty: nullableDecimal(members.standardUncertainty, child(path, "standardUncertainty")),
+    relativeIncrease: nullableDecimal(members.relativeIncrease, child(path, "relativeIncrease")),
+  };
+}
+
+function interval(value: unknown, path: Path): MonteCarloInterval {
+  const members = shaped(value, path, MEMBERS.interval);
+  return { low: decimal(members.low, child(path, "low")), high: decimal(members.high, child(path, "high")) };
+}
+
+function validation(value: unknown, path: Path): MonteCarloValidation {
+  const members = shaped(value, path, MEMBERS.validation);
+  return {
+    dLow: decimal(members.dLow, child(path, "dLow")),
+    dHigh: decimal(members.dHigh, child(path, "dHigh")),
+    delta: decimal(members.delta, child(path, "delta")),
+    validated: flag(members.validated, child(path, "validated")),
+  };
+}
+
+function monteCarlo(value: unknown, path: Path): MonteCarloResult {
+  const members = shaped(value, path, MEMBERS.monteCarlo);
+  return {
+    trials: decimal(members.trials, child(path, "trials")),
+    ...optional(members, "stabilized", path, flag),
+    ...optional(members, "trialCap", path, decimal),
+    seed: decimal(members.seed, child(path, "seed")),
+    ...optional(members, "mean", path, decimal),
+    ...optional(members, "standardDeviation", path, decimal),
+    median: decimal(members.median, child(path, "median")),
+    symmetricInterval: interval(members.symmetricInterval, child(path, "symmetricInterval")),
+    shortestInterval: interval(members.shortestInterval, child(path, "shortestInterval")),
+    ...optional(members, "skewness", path, decimal),
+    ...optional(members, "excessKurtosis", path, decimal),
+    ...optional(members, "againstGum", path, validation),
+    ...optional(members, "againstSecondOrder", path, validation),
+  };
+}
+
+function decodeModel(members: Members, path: Path, moduleSha256: string): ModelResult {
+  result(members, path, MEMBERS.model);
+  const budgetPath = child(path, "budget");
+  return {
+    value: decimal(members.value, child(path, "value")),
+    combinedVariance: decimal(members.combinedVariance, child(path, "combinedVariance")),
+    combinedStandardUncertainty: decimal(members.combinedStandardUncertainty, child(path, "combinedStandardUncertainty")),
+    effectiveDegreesOfFreedom: degreesOfFreedom(members.effectiveDegreesOfFreedom, child(path, "effectiveDegreesOfFreedom")),
+    coverageFactor: decimal(members.coverageFactor, child(path, "coverageFactor")),
+    ...optional(members, "coverageProbability", path, decimal),
+    expandedUncertainty: decimal(members.expandedUncertainty, child(path, "expandedUncertainty")),
+    budget: array(members.budget, budgetPath).map((item, index) => budgetEntry(item, child(budgetPath, index))),
+    ...optional(members, "secondOrder", path, secondOrder),
+    ...optional(members, "monteCarlo", path, monteCarlo),
+    ...provenance(members, path, moduleSha256),
+  };
+}
+
+function decodeTypeA(members: Members, path: Path, moduleSha256: string): TypeAResult {
+  result(members, path, MEMBERS.typeA);
+  return {
+    count: decimal(members.count, child(path, "count")),
+    mean: decimal(members.mean, child(path, "mean")),
+    sampleVariance: decimal(members.sampleVariance, child(path, "sampleVariance")),
+    sampleStandardDeviation: decimal(members.sampleStandardDeviation, child(path, "sampleStandardDeviation")),
+    varianceOfMean: decimal(members.varianceOfMean, child(path, "varianceOfMean")),
+    standardUncertainty: decimal(members.standardUncertainty, child(path, "standardUncertainty")),
+    degreesOfFreedom: degreesOfFreedom(members.degreesOfFreedom, child(path, "degreesOfFreedom")),
+    ...provenance(members, path, moduleSha256),
+  };
+}
+
+function decodeTypeB(members: Members, path: Path, moduleSha256: string): TypeBResult {
+  result(members, path, MEMBERS.typeB);
+  return {
+    ...optional(members, "halfWidth", path, decimal),
+    variance: decimal(members.variance, child(path, "variance")),
+    standardUncertainty: decimal(members.standardUncertainty, child(path, "standardUncertainty")),
+    ...provenance(members, path, moduleSha256),
+  };
+}
+
+function decodeCoverageFactor(members: Members, path: Path, moduleSha256: string): CoverageFactorResult {
+  result(members, path, MEMBERS.coverageFactor);
+  return { coverageFactor: decimal(members.coverageFactor, child(path, "coverageFactor")), ...provenance(members, path, moduleSha256) };
+}
+
+function decodeQuantile(members: Members, path: Path, moduleSha256: string): QuantileResult {
+  result(members, path, MEMBERS.quantile);
+  return { quantile: decimal(members.quantile, child(path, "quantile")), ...provenance(members, path, moduleSha256) };
+}
+
+function decodeCdf(members: Members, path: Path, moduleSha256: string): CdfResult {
+  result(members, path, MEMBERS.cdf);
+  return { cdf: decimal(members.cdf, child(path, "cdf")), ...provenance(members, path, moduleSha256) };
+}
+
+function decodeWelchSatterthwaite(members: Members, path: Path, moduleSha256: string): WelchSatterthwaiteResult {
+  result(members, path, MEMBERS.welchSatterthwaite);
+  return {
+    combinedVariance: decimal(members.combinedVariance, child(path, "combinedVariance")),
+    effectiveDegreesOfFreedom: degreesOfFreedom(members.effectiveDegreesOfFreedom, child(path, "effectiveDegreesOfFreedom")),
+    ...provenance(members, path, moduleSha256),
+  };
+}
+
+type ResultDecoder<O extends Operation> = (members: Members, path: Path, moduleSha256: string) => OperationTypes[O]["result"];
+
+/** The decoder of each operation's result: one entry per row of PROTOCOL 5. */
+export const RESULT_DECODERS: { readonly [O in Operation]: ResultDecoder<O> } = {
+  info: (members, path) => decodeInfo(members, path),
+  "formula.check": decodeFormulaCheck,
+  "formula.evaluate": decodeFormulaEvaluate,
+  "formula.evaluateSteps": decodeSteps,
+  "model.evaluate": decodeModel,
+  "uncertainty.typeA": decodeTypeA,
+  "uncertainty.typeB": decodeTypeB,
+  "statistics.coverageFactor": decodeCoverageFactor,
+  "statistics.studentTQuantile": decodeQuantile,
+  "statistics.studentTCdf": decodeCdf,
+  "statistics.normalQuantile": decodeQuantile,
+  "statistics.welchSatterthwaite": decodeWelchSatterthwaite,
+};
+
+/** The operations whose results the decoders know, for the test that keeps them and protocol.ts in step. */
+export const DECODED_OPERATIONS: readonly Operation[] = Object.keys(OPERATIONS).filter(isOperation);
+
+/** Decodes a result of a known operation (`decodeEnvelope` first). */
+export function decodeResult<O extends Operation>(op: O, members: Members, path: Path, moduleSha256: string): OperationTypes[O]["result"] {
+  const decoder: ResultDecoder<O> = RESULT_DECODERS[op];
+  return decoder(members, path, moduleSha256);
+}
+
+/** A JSON value as `JSON.parse` gives it, for `engine.raw`, whose operation the client does not read. */
+export type JsonValue = null | boolean | number | string | readonly JsonValue[] | { readonly [key: string]: JsonValue };
