@@ -537,10 +537,7 @@ const dataSchema = <TShape extends z.ZodType>(shape: TShape) =>
 
 const cloudOnly = {
   policy: "cloud-only",
-  desktopLabel: "Integrações",
 } as const;
-
-const DOCUMENT_LABEL = "Faturas eletrônicas";
 
 export const einvoiceDeliveryEndpoints = {
   listConnections: endpoint({
@@ -636,7 +633,6 @@ export const einvoiceDeliveryEndpoints = {
     response: z.unknown(),
     failure: uiText("Erro ao baixar o documento do emissor"),
     policy: "cloud-only",
-    desktopLabel: DOCUMENT_LABEL,
     permission: { financial: ["read"] },
   }),
   getDatevExport: endpoint({
@@ -646,7 +642,6 @@ export const einvoiceDeliveryEndpoints = {
     response: z.unknown(),
     failure: uiText("Erro ao gerar a exportação DATEV"),
     policy: "cloud-only",
-    desktopLabel: DOCUMENT_LABEL,
     permission: { financial: ["export"] },
   }),
   getDocumentDelivery: endpoint({
@@ -656,7 +651,6 @@ export const einvoiceDeliveryEndpoints = {
     response: dataSchema(einvoiceDocumentDeliverySchema),
     failure: uiText("Erro ao carregar os envios da fatura eletrônica"),
     policy: "cloud-only",
-    desktopLabel: DOCUMENT_LABEL,
     permission: { financial: ["read"] },
   }),
   sendDocument: endpoint({
@@ -667,7 +661,6 @@ export const einvoiceDeliveryEndpoints = {
     response: dataSchema(einvoiceDocumentDeliverySchema),
     failure: uiText("Erro ao enviar a fatura eletrônica"),
     policy: "cloud-only",
-    desktopLabel: DOCUMENT_LABEL,
     permission: { financial: ["export"] },
   }),
   getCreditNoteDelivery: endpoint({
@@ -677,7 +670,6 @@ export const einvoiceDeliveryEndpoints = {
     response: dataSchema(einvoiceDocumentDeliverySchema),
     failure: uiText("Erro ao carregar os envios da nota de crédito"),
     policy: "cloud-only",
-    desktopLabel: DOCUMENT_LABEL,
     permission: { financial: ["read"] },
   }),
   sendCreditNote: endpoint({
@@ -688,7 +680,6 @@ export const einvoiceDeliveryEndpoints = {
     response: dataSchema(einvoiceDocumentDeliverySchema),
     failure: uiText("Erro ao enviar a nota de crédito eletrônica"),
     policy: "cloud-only",
-    desktopLabel: DOCUMENT_LABEL,
     permission: { financial: ["export"] },
   }),
   sendPaymentComplement: endpoint({
@@ -699,7 +690,6 @@ export const einvoiceDeliveryEndpoints = {
     response: dataSchema(einvoiceDocumentDeliverySchema),
     failure: uiText("Erro ao emitir o complemento de pagamento"),
     policy: "cloud-only",
-    desktopLabel: DOCUMENT_LABEL,
     permission: { financial: ["export"] },
   }),
   cancelTransmission: endpoint({
@@ -710,7 +700,6 @@ export const einvoiceDeliveryEndpoints = {
     response: dataSchema(einvoiceTransmissionSchema),
     failure: uiText("Erro ao pedir o cancelamento"),
     policy: "cloud-only",
-    desktopLabel: DOCUMENT_LABEL,
     permission: { financial: ["export"] },
   }),
   getTransmissionReceipt: endpoint({
@@ -720,7 +709,6 @@ export const einvoiceDeliveryEndpoints = {
     response: z.unknown(),
     failure: uiText("Erro ao baixar o comprovante"),
     policy: "cloud-only",
-    desktopLabel: DOCUMENT_LABEL,
     permission: { financial: ["read"] },
   }),
   retryTransmission: endpoint({
@@ -730,7 +718,6 @@ export const einvoiceDeliveryEndpoints = {
     response: dataSchema(einvoiceTransmissionSchema),
     failure: uiText("Erro ao reenviar"),
     policy: "cloud-only",
-    desktopLabel: DOCUMENT_LABEL,
     permission: { financial: ["export"] },
   }),
   refreshTransmission: endpoint({
@@ -740,7 +727,6 @@ export const einvoiceDeliveryEndpoints = {
     response: dataSchema(einvoiceTransmissionSchema),
     failure: uiText("Erro ao consultar o provedor"),
     policy: "cloud-only",
-    desktopLabel: DOCUMENT_LABEL,
     permission: { financial: ["read"] },
   }),
 } as const satisfies EndpointGroup;

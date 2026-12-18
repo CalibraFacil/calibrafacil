@@ -203,7 +203,6 @@ export type MarkAttachmentDto = z.infer<typeof markAttachmentSchema>;
 const dataSchema = <TShape extends z.ZodType>(shape: TShape) =>
   z.object({ data: shape });
 
-const DESKTOP_LABEL = "Marcas de reparo e de selagem";
 const READ = { mark: ["read"] } as const;
 
 export const markEndpoints = {
@@ -213,7 +212,6 @@ export const markEndpoints = {
     response: dataSchema(z.custom<MarkOverviewDto>()),
     failure: uiText("Erro ao carregar as marcas"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: READ,
   }),
   listLots: endpoint({
@@ -223,7 +221,6 @@ export const markEndpoints = {
     response: dataSchema(z.custom<MarkLotSummaryDto[]>()),
     failure: uiText("Erro ao carregar as cartelas e os pacotes"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: READ,
   }),
   getLot: endpoint({
@@ -233,7 +230,6 @@ export const markEndpoints = {
     response: dataSchema(z.custom<MarkLotDetailDto>()),
     failure: uiText("Erro ao carregar a cartela"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: READ,
   }),
   receiveLot: endpoint({
@@ -244,7 +240,6 @@ export const markEndpoints = {
     status: 201,
     failure: uiText("Erro ao receber as marcas"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { mark: ["receive"] },
   }),
   distributeMarks: endpoint({
@@ -254,7 +249,6 @@ export const markEndpoints = {
     response: dataSchema(z.object({ moved: z.number() })),
     failure: uiText("Erro ao distribuir as marcas"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { mark: ["distribute"] },
   }),
   collectMarks: endpoint({
@@ -264,7 +258,6 @@ export const markEndpoints = {
     response: dataSchema(z.object({ moved: z.number() })),
     failure: uiText("Erro ao recolher as marcas"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { mark: ["distribute"] },
   }),
   closeMarks: endpoint({
@@ -274,7 +267,6 @@ export const markEndpoints = {
     response: dataSchema(z.custom<MarkDeclarationDto>()),
     failure: uiText("Erro ao registrar as marcas"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { mark: ["close"] },
   }),
   reinstateMarks: endpoint({
@@ -284,7 +276,6 @@ export const markEndpoints = {
     response: dataSchema(z.object({ moved: z.number() })),
     failure: uiText("Erro ao reativar as marcas"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { mark: ["receive"] },
   }),
   listForJob: endpoint({
@@ -313,7 +304,6 @@ export const markEndpoints = {
     response: dataSchema(jobMarksSchema),
     failure: uiText("Erro ao desfazer a marca aposta"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { mark: ["apply"] },
   }),
   saveSealingPoints: endpoint({
@@ -324,7 +314,6 @@ export const markEndpoints = {
     response: dataSchema(z.array(sealingPointSchema)),
     failure: uiText("Erro ao salvar os pontos de selagem"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { mark: ["apply"] },
   }),
   getDeliveryWarnings: endpoint({
@@ -339,7 +328,6 @@ export const markEndpoints = {
     ),
     failure: uiText("Erro ao verificar as marcas da entrega"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: READ,
   }),
   listAccountability: endpoint({
@@ -349,7 +337,6 @@ export const markEndpoints = {
     response: dataSchema(z.custom<MarkAccountabilityItemDto[]>()),
     failure: uiText("Erro ao carregar a prestação de contas"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: READ,
   }),
   getAccountability: endpoint({
@@ -359,7 +346,6 @@ export const markEndpoints = {
     response: dataSchema(z.custom<MarkAccountabilityDetailDto>()),
     failure: uiText("Erro ao carregar o serviço"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: READ,
   }),
   markAccountabilityReported: endpoint({
@@ -370,7 +356,6 @@ export const markEndpoints = {
     response: dataSchema(z.custom<MarkAccountabilityItemDto>()),
     failure: uiText("Erro ao marcar como lançada"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { mark: ["report"] },
   }),
   waiveAccountability: endpoint({
@@ -381,7 +366,6 @@ export const markEndpoints = {
     response: dataSchema(z.custom<MarkAccountabilityItemDto>()),
     failure: uiText("Erro ao dispensar o lançamento"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { mark: ["report"] },
   }),
   reopenAccountability: endpoint({
@@ -392,7 +376,6 @@ export const markEndpoints = {
     response: dataSchema(z.custom<MarkAccountabilityItemDto>()),
     failure: uiText("Erro ao reabrir o lançamento"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { mark: ["report"] },
   }),
   noteAuthorityUnavailable: endpoint({
@@ -403,7 +386,6 @@ export const markEndpoints = {
     response: dataSchema(z.custom<MarkAccountabilityItemDto>()),
     failure: uiText("Erro ao registrar a indisponibilidade"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { mark: ["report"] },
   }),
   exportAccountability: endpoint({
@@ -413,7 +395,6 @@ export const markEndpoints = {
     response: z.unknown(),
     failure: uiText("Erro ao exportar a prestação de contas"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { mark: ["export"] },
   }),
   listNotices: endpoint({
@@ -423,7 +404,6 @@ export const markEndpoints = {
     response: dataSchema(z.custom<MarkNoticeDto[]>()),
     failure: uiText("Erro ao carregar as comunicações ao órgão"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: READ,
   }),
   communicateNotice: endpoint({
@@ -434,7 +414,6 @@ export const markEndpoints = {
     response: dataSchema(z.custom<MarkNoticeDto>()),
     failure: uiText("Erro ao registrar a comunicação"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { mark: ["report"] },
   }),
   dismissNotice: endpoint({
@@ -445,7 +424,6 @@ export const markEndpoints = {
     response: dataSchema(z.custom<MarkNoticeDto>()),
     failure: uiText("Erro ao descartar a comunicação"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { mark: ["report"] },
   }),
   uploadAttachment: endpoint({
@@ -455,7 +433,6 @@ export const markEndpoints = {
     status: 201,
     failure: uiText("Erro ao enviar o arquivo"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: READ,
   }),
   getAttachmentUrl: endpoint({
@@ -465,7 +442,6 @@ export const markEndpoints = {
     response: dataSchema(z.object({ url: z.string() })),
     failure: uiText("Erro ao abrir o arquivo"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: READ,
   }),
 } as const satisfies EndpointGroup;

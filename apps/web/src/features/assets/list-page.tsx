@@ -513,7 +513,7 @@ export function AssetsPage() {
                   isLoading={isLoading}
                   meta={tableMeta}
                   density="rich"
-                  itemName="instrumentos"
+                  itemName={t`instrumentos`}
                   getRowProps={getRowProps}
                 />
               </div>

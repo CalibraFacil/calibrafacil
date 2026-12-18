@@ -29,8 +29,6 @@ import {
 } from "../jobs";
 import { endpoint, type EndpointGroup } from "./define";
 
-const DESKTOP_LABEL = "Jobs de calibração";
-
 export const jobEndpoints = {
   list: endpoint({
     method: "get",
@@ -49,7 +47,6 @@ export const jobEndpoints = {
     status: 201,
     failure: uiText("Erro ao criar ordem"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { calibration: ["create"] },
   }),
   listTechnicians: endpoint({
@@ -58,7 +55,6 @@ export const jobEndpoints = {
     response: jobTechniciansResponseSchema,
     failure: uiText("Falha ao carregar técnicos"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { calibration: ["read"] },
   }),
   get: endpoint({
@@ -75,7 +71,6 @@ export const jobEndpoints = {
     response: jobActivityResponseSchema,
     failure: uiText("Falha ao carregar a trilha de auditoria"),
     policy: "cloud-only",
-    desktopLabel: "Trilha de auditoria",
     permission: { calibration: ["read"] },
   }),
   approve: endpoint({
@@ -85,7 +80,6 @@ export const jobEndpoints = {
     response: jobMutationResponseSchema,
     failure: uiText("Erro ao aprovar"),
     policy: "cloud-only",
-    desktopLabel: "Aprovação de job",
     permission: { calibration: ["approve"] },
   }),
   reject: endpoint({
@@ -95,7 +89,6 @@ export const jobEndpoints = {
     response: jobMutationResponseSchema,
     failure: uiText("Erro ao rejeitar"),
     policy: "cloud-only",
-    desktopLabel: "Rejeição de job",
     permission: { calibration: ["reject"] },
   }),
   retryRender: endpoint({
@@ -104,7 +97,6 @@ export const jobEndpoints = {
     response: jobMutationResponseSchema,
     failure: uiText("Erro ao reemitir o certificado"),
     policy: "cloud-only",
-    desktopLabel: "Reemissão de certificado",
     permission: { calibration: ["approve"] },
   }),
   cancel: endpoint({
@@ -114,7 +106,6 @@ export const jobEndpoints = {
     response: jobMutationResponseSchema,
     failure: uiText("Erro ao cancelar"),
     policy: "cloud-only",
-    desktopLabel: "Cancelamento de job",
     permission: { calibration: ["delete"] },
   }),
   assign: endpoint({
@@ -124,7 +115,6 @@ export const jobEndpoints = {
     response: jobMutationResponseSchema,
     failure: uiText("Erro ao atribuir"),
     policy: "cloud-only",
-    desktopLabel: "Atribuição de técnico",
     permission: { calibration: ["assign_technician"] },
   }),
   saveExecution: endpoint({
@@ -151,7 +141,6 @@ export const jobEndpoints = {
     response: jobDownloadUrlResponseSchema,
     failure: uiText("Falha ao gerar link"),
     policy: "cloud-only",
-    desktopLabel: "Download de certificado publicado",
     permission: { calibration: ["read"] },
   }),
   generateLabel: endpoint({
@@ -160,7 +149,6 @@ export const jobEndpoints = {
     response: jobGenerateLabelResponseSchema,
     failure: uiText("Falha ao gerar etiqueta"),
     policy: "cloud-only",
-    desktopLabel: "Geração de etiqueta publicada",
     permission: { calibration: ["read"] },
   }),
   getLabelDownloadUrl: endpoint({
@@ -169,7 +157,6 @@ export const jobEndpoints = {
     response: jobDownloadUrlResponseSchema,
     failure: uiText("Falha ao gerar link"),
     policy: "cloud-only",
-    desktopLabel: "Download de etiqueta publicada",
     permission: { calibration: ["read"] },
   }),
   amend: endpoint({
@@ -180,7 +167,6 @@ export const jobEndpoints = {
     status: 201,
     failure: uiText("Falha ao criar retificação"),
     policy: "cloud-only",
-    desktopLabel: "Retificação de certificado",
     permission: { calibration: ["approve"] },
   }),
   withdrawCertificate: endpoint({
@@ -190,7 +176,6 @@ export const jobEndpoints = {
     response: jobWithdrawCertificateResponseSchema,
     failure: uiText("Falha ao retirar o certificado"),
     policy: "cloud-only",
-    desktopLabel: "Retirada de certificado",
     permission: { calibration: ["approve"] },
   }),
   flagOutOfTolerance: endpoint({
@@ -201,7 +186,6 @@ export const jobEndpoints = {
     status: 201,
     failure: uiText("Erro ao registrar fora de tolerância"),
     policy: "cloud-only",
-    desktopLabel: "Sinalização de fora de tolerância",
     permission: { non_conformance: ["create"] },
   }),
 } as const satisfies EndpointGroup;

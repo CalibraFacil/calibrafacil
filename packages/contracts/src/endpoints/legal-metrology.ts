@@ -36,8 +36,6 @@ export type LegalMetrologyAuthorizationsResponse = z.infer<
   typeof legalMetrologyAuthorizationsResponseSchema
 >;
 
-const AUTHORIZATIONS_LABEL = "Autorizações de metrologia legal";
-
 export const legalMetrologyAuthorizationEndpoints = {
   list: endpoint({
     method: "get",
@@ -45,7 +43,6 @@ export const legalMetrologyAuthorizationEndpoints = {
     response: legalMetrologyAuthorizationsResponseSchema,
     failure: uiText("Falha ao carregar as autorizações"),
     policy: "cloud-only",
-    desktopLabel: AUTHORIZATIONS_LABEL,
     permission: { settings: ["read"] },
   }),
   create: endpoint({
@@ -56,7 +53,6 @@ export const legalMetrologyAuthorizationEndpoints = {
     status: 201,
     failure: uiText("Falha ao salvar a autorização"),
     policy: "cloud-only",
-    desktopLabel: AUTHORIZATIONS_LABEL,
     permission: { settings: ["update"] },
   }),
   update: endpoint({
@@ -67,7 +63,6 @@ export const legalMetrologyAuthorizationEndpoints = {
     response: legalMetrologyAuthorizationSchema,
     failure: uiText("Falha ao salvar a autorização"),
     policy: "cloud-only",
-    desktopLabel: AUTHORIZATIONS_LABEL,
     permission: { settings: ["update"] },
   }),
   delete: endpoint({
@@ -77,7 +72,6 @@ export const legalMetrologyAuthorizationEndpoints = {
     response: z.object({ deleted: z.literal(true) }),
     failure: uiText("Falha ao remover a autorização"),
     policy: "cloud-only",
-    desktopLabel: AUTHORIZATIONS_LABEL,
     permission: { settings: ["update"] },
   }),
 } as const satisfies EndpointGroup;
@@ -97,8 +91,6 @@ export const assetModelApprovalsResponseSchema = z.object({
   approvals: z.array(assetModelApprovalSchema),
 });
 
-const APPROVALS_LABEL = "Aprovações de modelo";
-
 export const assetModelApprovalEndpoints = {
   list: endpoint({
     method: "get",
@@ -107,7 +99,6 @@ export const assetModelApprovalEndpoints = {
     response: assetModelApprovalsResponseSchema,
     failure: uiText("Falha ao carregar as aprovações de modelo"),
     policy: "cloud-only",
-    desktopLabel: APPROVALS_LABEL,
     permission: { equipment: ["read"] },
   }),
   create: endpoint({
@@ -119,7 +110,6 @@ export const assetModelApprovalEndpoints = {
     status: 201,
     failure: uiText("Falha ao salvar a aprovação de modelo"),
     policy: "cloud-only",
-    desktopLabel: APPROVALS_LABEL,
     permission: { equipment: ["update"] },
   }),
   delete: endpoint({
@@ -129,7 +119,6 @@ export const assetModelApprovalEndpoints = {
     response: z.object({ deleted: z.literal(true) }),
     failure: uiText("Falha ao remover a aprovação de modelo"),
     policy: "cloud-only",
-    desktopLabel: APPROVALS_LABEL,
     permission: { equipment: ["update"] },
   }),
 } as const satisfies EndpointGroup;

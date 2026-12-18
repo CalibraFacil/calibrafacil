@@ -13,6 +13,7 @@ import type {
 import type { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 
 import { ootNoticeAnchor } from "@/features/out-of-tolerance/status";
+import { getServiceOrderStatus } from "@/lib/status-labels";
 
 export type Asset = PortalAssetDetail;
 export type ServiceOrderListItem = PortalServiceOrdersResponse["data"][number];
@@ -229,7 +230,8 @@ function serviceOrderEvents(
     id: order.publicId,
   };
   const code = order.serviceOrderNumber;
-  const currentStatus = t`Situação atual: ${{ statusLabel: order.statusLabel }}`;
+  const statusLabel = getServiceOrderStatus(order.status).label;
+  const currentStatus = t`Situação atual: ${{ statusLabel }}`;
 
   const detailEvents = (detail?.events ?? []).flatMap(
     (event): Array<InstrumentEvent> => {

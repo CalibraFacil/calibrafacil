@@ -2,10 +2,7 @@ import { SyncCommandOperation } from "@calibra-facil/contracts/sync-protocol";
 import { randomUUID } from "node:crypto";
 import type { LocalDatabase } from "./database";
 import { localRecordPublicId, stableLocalNumericId } from "./ids";
-import {
-  SERVICE_ORDER_STATUS,
-  type ServiceOrderStatus,
-} from "@calibra-facil/shared/service-orders";
+import type { ServiceOrderStatus } from "@calibra-facil/shared/service-orders";
 import { toRecord } from "@calibra-facil/shared/record";
 import { LocalDomainError } from "./errors";
 
@@ -96,7 +93,6 @@ export type LocalServiceOrdersListData = {
     assetName: string | null;
     assetSerialNumber: string | null;
     status: LocalServiceOrderStatus;
-    statusLabel: string;
     priority: LocalServiceOrderPriority;
     responsibleTechnicianName: string | null;
     openedAt: string;
@@ -454,7 +450,6 @@ LIMIT @limit OFFSET @offset
       assetName: row.asset_name,
       assetSerialNumber: row.asset_serial_number,
       status: row.status,
-      statusLabel: SERVICE_ORDER_STATUS.label(row.status),
       priority: row.priority,
       responsibleTechnicianName: null,
       openedAt: row.opened_at,
@@ -502,7 +497,6 @@ export function getLocalServiceOrderDetail(
     assetName: row.asset_name ?? "",
     assetSerialNumber: row.asset_serial_number,
     status: row.status,
-    statusLabel: SERVICE_ORDER_STATUS.label(row.status),
     priority: row.priority,
     intakeType: row.intake_type,
     responsibleTechnicianId: row.responsible_technician_id,

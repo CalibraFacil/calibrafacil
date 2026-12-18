@@ -50,8 +50,6 @@ const portalDomainActionResponseSchema = z.object({
   domain: portalDomainSchema.nullable(),
 });
 
-const DESKTOP_LABEL = "Domínio do portal";
-
 export const portalDomainEndpoints = {
   get: endpoint({
     method: "get",
@@ -59,7 +57,6 @@ export const portalDomainEndpoints = {
     response: portalDomainResponseSchema,
     failure: uiText("Falha ao carregar domínio do portal"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   create: endpoint({
     method: "post",
@@ -68,7 +65,6 @@ export const portalDomainEndpoints = {
     response: portalDomainActionResponseSchema,
     failure: uiText("Falha ao salvar domínio"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
   }),
   verify: endpoint({
@@ -77,7 +73,6 @@ export const portalDomainEndpoints = {
     response: portalDomainActionResponseSchema,
     failure: uiText("Falha ao verificar domínio"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
   }),
   activate: endpoint({
@@ -86,7 +81,6 @@ export const portalDomainEndpoints = {
     response: portalDomainActionResponseSchema,
     failure: uiText("Falha ao ativar domínio"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
   }),
   delete: endpoint({
@@ -95,7 +89,6 @@ export const portalDomainEndpoints = {
     response: z.object({ success: z.literal(true) }),
     failure: uiText("Falha ao remover domínio"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
   }),
 } as const satisfies EndpointGroup;

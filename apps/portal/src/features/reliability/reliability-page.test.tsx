@@ -81,8 +81,6 @@ function analyticsPayload(overrides: Record<string, unknown> = {}) {
         lastNonConformingAt: "2026-05-01T12:00:00.000Z",
       },
     ],
-    attribution:
-      "Pareceres de conformidade conforme a regra de decisão aplicada pelo laboratório em cada certificado; o portal reproduz os pareceres sem reavaliação.",
     ...overrides,
   };
 }

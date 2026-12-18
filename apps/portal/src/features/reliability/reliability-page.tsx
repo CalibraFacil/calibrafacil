@@ -431,7 +431,7 @@ function ReliabilityContent({ data }: { data: FleetAnalytics }) {
       </Panel>
 
       <p className="px-1 text-xs text-muted-foreground text-pretty">
-        {data.attribution}
+        {t`Pareceres de conformidade conforme a regra de decisão aplicada pelo laboratório em cada certificado; o portal reproduz os pareceres sem reavaliação.`}
       </p>
     </>
   );

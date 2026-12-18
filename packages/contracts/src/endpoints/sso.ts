@@ -74,8 +74,6 @@ const instanceSsoProviderResponseSchema = z.object({
   provider: z.object({ name: z.string() }).nullable(),
 });
 
-const DESKTOP_LABEL = "Configuração SSO";
-
 export const ssoEndpoints = {
   start: endpoint({
     method: "post",
@@ -84,7 +82,6 @@ export const ssoEndpoints = {
     response: z.object({ url: z.string(), redirect: z.boolean() }),
     failure: uiText("Falha ao iniciar login via SSO"),
     policy: "cloud-only",
-    desktopLabel: "Login SSO",
   }),
   instanceProvider: endpoint({
     method: "get",
@@ -92,7 +89,6 @@ export const ssoEndpoints = {
     response: instanceSsoProviderResponseSchema,
     failure: uiText("Falha ao carregar o provedor de identidade"),
     policy: "cloud-only",
-    desktopLabel: "Login SSO",
   }),
   getProviders: endpoint({
     method: "get",
@@ -100,7 +96,6 @@ export const ssoEndpoints = {
     response: ssoSettingsResponseSchema,
     failure: uiText("Falha ao carregar configuração SSO"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
   }),
   createProvider: endpoint({
@@ -114,7 +109,6 @@ export const ssoEndpoints = {
     status: 201,
     failure: uiText("Falha ao registrar provedor SSO"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
   }),
   requestDomainVerification: endpoint({
@@ -124,7 +118,6 @@ export const ssoEndpoints = {
     response: z.object({ verificationRecord: verificationRecordSchema }),
     failure: uiText("Falha ao gerar token DNS"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
   }),
   verifyDomain: endpoint({
@@ -134,7 +127,6 @@ export const ssoEndpoints = {
     response: z.object({ provider: ssoProviderSchema }),
     failure: uiText("Falha ao verificar domínio"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
   }),
   deleteProvider: endpoint({
@@ -145,7 +137,6 @@ export const ssoEndpoints = {
     status: 204,
     failure: uiText("Falha ao remover provedor SSO"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
   }),
 } as const satisfies EndpointGroup;

@@ -48,8 +48,6 @@ const recordParams = z.object({
   recordId: routeId,
 });
 
-const DESKTOP_LABEL = "Comentários";
-
 export const recordCommentEndpoints = {
   list: endpoint({
     method: "get",
@@ -58,7 +56,6 @@ export const recordCommentEndpoints = {
     response: recordCommentsResponseSchema,
     failure: uiText("Falha ao carregar os comentários"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   create: endpoint({
     method: "post",
@@ -69,6 +66,5 @@ export const recordCommentEndpoints = {
     status: 201,
     failure: uiText("Não foi possível publicar o comentário"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
 } as const satisfies EndpointGroup;

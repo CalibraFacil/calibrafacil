@@ -47,8 +47,6 @@ export type CustomerGroupDetailData = z.infer<typeof customerGroupDetailSchema>;
 
 const successSchema = z.object({ success: z.literal(true) });
 
-const DESKTOP_LABEL = "Grupos de clientes";
-
 export const customerGroupEndpoints = {
   list: endpoint({
     method: "get",
@@ -56,7 +54,6 @@ export const customerGroupEndpoints = {
     response: customerGroupsListResponseSchema,
     failure: uiText("Falha ao carregar grupos de clientes"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { client: ["read"] },
   }),
   get: endpoint({
@@ -65,7 +62,6 @@ export const customerGroupEndpoints = {
     response: customerGroupDetailSchema,
     failure: uiText("Falha ao carregar grupo"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { client: ["read"] },
   }),
   create: endpoint({
@@ -76,7 +72,6 @@ export const customerGroupEndpoints = {
     status: 201,
     failure: uiText("Erro ao criar grupo"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { client: ["create"] },
   }),
   addBranch: endpoint({
@@ -86,7 +81,6 @@ export const customerGroupEndpoints = {
     response: successSchema,
     failure: uiText("Erro ao vincular cliente ao grupo"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { client: ["update"] },
   }),
   removeBranch: endpoint({
@@ -95,7 +89,6 @@ export const customerGroupEndpoints = {
     response: successSchema,
     failure: uiText("Erro ao desvincular cliente do grupo"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { client: ["update"] },
   }),
   listMembers: endpoint({
@@ -104,7 +97,6 @@ export const customerGroupEndpoints = {
     response: z.array(portalMemberSchema),
     failure: uiText("Falha ao carregar gestores"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { client: ["manage_portal"] },
   }),
   listInvitations: endpoint({
@@ -113,7 +105,6 @@ export const customerGroupEndpoints = {
     response: z.array(portalInvitationSchema),
     failure: uiText("Falha ao carregar convites"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { client: ["manage_portal"] },
   }),
   createInvitation: endpoint({
@@ -127,7 +118,6 @@ export const customerGroupEndpoints = {
     status: 201,
     failure: uiText("Falha ao enviar convite"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { client: ["manage_portal"] },
   }),
   resendInvitation: endpoint({
@@ -136,7 +126,6 @@ export const customerGroupEndpoints = {
     response: z.object({ id: z.string().optional(), email: z.string() }),
     failure: uiText("Falha ao reenviar convite"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { client: ["manage_portal"] },
   }),
   cancelInvitation: endpoint({
@@ -145,7 +134,6 @@ export const customerGroupEndpoints = {
     response: successSchema,
     failure: uiText("Falha ao cancelar convite"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { client: ["manage_portal"] },
   }),
   removeMember: endpoint({
@@ -154,7 +142,6 @@ export const customerGroupEndpoints = {
     response: successSchema,
     failure: uiText("Falha ao remover gestor"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { client: ["manage_portal"] },
   }),
 } as const satisfies EndpointGroup;

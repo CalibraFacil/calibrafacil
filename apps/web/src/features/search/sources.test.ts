@@ -133,7 +133,6 @@ describe('other registers', () => {
           assetName: 'Balança',
           assetSerialNumber: 'SN-1',
           status: 'opened',
-          statusLabel: 'Aberta',
         },
       ],
       pagination: { total: 1 },

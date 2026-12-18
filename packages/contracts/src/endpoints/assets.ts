@@ -165,7 +165,6 @@ export const assetEndpoints = {
     response: assetRecordSchema,
     failure: uiText("Erro ao atualizar instrumento"),
     policy: "cloud-only",
-    desktopLabel: "Edição de instrumentos",
     permission: { equipment: ["update"] },
   }),
   auditLog: endpoint({
@@ -174,7 +173,6 @@ export const assetEndpoints = {
     response: z.object({ data: z.array(assetAuditEntrySchema) }),
     failure: uiText("Falha ao carregar histórico"),
     policy: "cloud-only",
-    desktopLabel: "Edição de instrumentos",
     permission: { equipment: ["read"] },
   }),
 } as const satisfies EndpointGroup;

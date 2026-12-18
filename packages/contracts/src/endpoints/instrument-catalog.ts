@@ -3,8 +3,6 @@ import { z } from "zod";
 
 import { endpoint, type EndpointGroup } from "./define";
 
-const DESKTOP_LABEL = "Catálogo de fabricantes e modelos";
-
 const plateBoundSchema = z.object({
   from: z.number().optional(),
   to: z.number().optional(),
@@ -126,7 +124,6 @@ export const instrumentCatalogEndpoints = {
     response: catalogSearchResponseSchema,
     failure: uiText("Falha ao buscar no catálogo de modelos"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { equipment: ["read"] },
   }),
   model: endpoint({
@@ -136,7 +133,6 @@ export const instrumentCatalogEndpoints = {
     response: catalogOptionSchema,
     failure: uiText("Falha ao carregar o modelo do catálogo"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { equipment: ["read"] },
   }),
   review: endpoint({
@@ -145,7 +141,6 @@ export const instrumentCatalogEndpoints = {
     response: catalogReviewSchema,
     failure: uiText("Falha ao carregar a conferência de modelos"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { settings: ["read"] },
   }),
   decide: endpoint({
@@ -155,7 +150,6 @@ export const instrumentCatalogEndpoints = {
     response: z.object({ changed: z.number() }),
     failure: uiText("Falha ao registrar a decisão sobre os modelos"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { settings: ["update"] },
   }),
 } as const satisfies EndpointGroup;

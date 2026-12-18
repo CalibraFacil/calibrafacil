@@ -62,8 +62,6 @@ export type DeleteEnvironmentalLimitResponse = z.infer<
   typeof deleteEnvironmentalLimitResponseSchema
 >;
 
-const DESKTOP_LABEL = "Limites ambientais";
-
 export const environmentalLimitEndpoints = {
   list: endpoint({
     method: "get",
@@ -88,7 +86,6 @@ export const environmentalLimitEndpoints = {
     response: saveEnvironmentalLimitResponseSchema,
     failure: uiText("Falha ao salvar"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   delete: endpoint({
     method: "delete",
@@ -97,6 +94,5 @@ export const environmentalLimitEndpoints = {
     response: deleteEnvironmentalLimitResponseSchema,
     failure: uiText("Falha ao remover"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
 } as const satisfies EndpointGroup;

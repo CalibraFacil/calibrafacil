@@ -132,7 +132,6 @@ function comparisonRow(
     expiringStandardsSoon: 0,
     approvalRate: 80,
     healthStatus: 'healthy',
-    healthReason: 'Sem alertas',
     ...overrides,
   }
 }

@@ -58,8 +58,6 @@ export const apiKeySecretResponseSchema = z.object({
 });
 export type ApiKeySecretResponse = z.infer<typeof apiKeySecretResponseSchema>;
 
-const DESKTOP_LABEL = "API keys";
-
 export const apiKeyEndpoints = {
   list: endpoint({
     method: "get",
@@ -67,7 +65,6 @@ export const apiKeyEndpoints = {
     response: apiKeysListResponseSchema,
     failure: uiText("Falha ao carregar API keys"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   create: endpoint({
     method: "post",
@@ -77,7 +74,6 @@ export const apiKeyEndpoints = {
     status: 201,
     failure: uiText("Falha ao criar API key"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
   }),
   rotate: endpoint({
@@ -86,7 +82,6 @@ export const apiKeyEndpoints = {
     response: apiKeySecretResponseSchema,
     failure: uiText("Falha ao rotacionar API key"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
   }),
   revoke: endpoint({
@@ -95,7 +90,6 @@ export const apiKeyEndpoints = {
     response: z.object({ success: z.literal(true) }),
     failure: uiText("Falha ao revogar API key"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
   }),
 } as const satisfies EndpointGroup;

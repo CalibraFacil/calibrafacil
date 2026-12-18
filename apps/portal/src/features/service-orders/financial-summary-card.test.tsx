@@ -20,7 +20,6 @@ function summary(
     documents: [
       {
         kind: "invoice",
-        label: "Fatura",
         availableAt: "2026-05-01T12:00:00.000Z",
         href: null,
       },
@@ -98,7 +97,6 @@ describe("FinancialSummaryCard", () => {
           documents: [
             {
               kind: "receipt",
-              label: "Recibo",
               availableAt: "2026-06-08T10:00:00.000Z",
               href: null,
             },
@@ -202,13 +200,11 @@ describe("FinancialSummaryCard", () => {
           documents: [
             {
               kind: "fiscal_document",
-              label: "Documento fiscal",
               availableAt: "2026-06-09T10:00:00.000Z",
               href: null,
             },
             {
               kind: "receipt",
-              label: "Recibo",
               availableAt: "2026-06-08T10:00:00.000Z",
               href: "https://signed.example/receipt.pdf",
             },

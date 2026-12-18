@@ -15,6 +15,7 @@ import { Skeleton } from "@calibra-facil/ui/skeleton";
 import { formatInstant, formatLocale } from "@calibra-facil/shared/format";
 
 import { getCalibrationStatus } from "@/lib/calibration-status";
+import { getServiceOrderStatus } from "@/lib/status-labels";
 import { ootNoticeAnchor } from "@/features/out-of-tolerance/status";
 import type { Asset, InstrumentNextAction } from "./instrument-timeline";
 
@@ -156,7 +157,7 @@ export function NextActionCard({
     case "in-lab":
       title = t`No laboratório`;
       description = action.order
-        ? t`Ordem de serviço ${{ serviceOrderNumber: action.order.serviceOrderNumber }}: ${{ status: action.order.statusLabel.toLocaleLowerCase(formatLocale()) }}. O certificado aparece na linha do tempo quando for emitido.`
+        ? t`Ordem de serviço ${{ serviceOrderNumber: action.order.serviceOrderNumber }}: ${{ status: getServiceOrderStatus(action.order.status).label.toLocaleLowerCase(formatLocale()) }}. O certificado aparece na linha do tempo quando for emitido.`
         : t`Em calibração. O certificado aparece na linha do tempo quando for emitido.`;
       secondary = action.order ? (
         <Button

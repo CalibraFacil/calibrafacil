@@ -199,8 +199,6 @@ export type CnpjLookupResult = z.infer<typeof cnpjLookupResultSchema>;
 
 const successSchema = z.object({ success: z.literal(true) });
 
-const DESKTOP_LABEL = "Clientes";
-
 export const customerEndpoints = {
   list: endpoint({
     method: "get",
@@ -217,7 +215,6 @@ export const customerEndpoints = {
     response: cnpjLookupResultSchema,
     failure: uiText("Falha ao consultar o CNPJ"),
     policy: "cloud-only",
-    desktopLabel: "Consulta de CNPJ",
     permission: { client: ["read"] },
   }),
   ootEvents: endpoint({
@@ -226,7 +223,6 @@ export const customerEndpoints = {
     response: z.object({ data: z.array(customerOotEventSchema) }),
     failure: uiText("Falha ao carregar eventos fora de tolerância"),
     policy: "cloud-only",
-    desktopLabel: "Eventos fora de tolerância",
     permission: { client: ["read"] },
   }),
   create: endpoint({
@@ -237,7 +233,6 @@ export const customerEndpoints = {
     status: 201,
     failure: uiText("Erro ao criar cliente"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { client: ["create"] },
   }),
   get: endpoint({
@@ -255,7 +250,6 @@ export const customerEndpoints = {
     response: customerSchema,
     failure: uiText("Falha ao atualizar cliente"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { client: ["update"] },
   }),
   listTaxExemptions: endpoint({
@@ -264,7 +258,6 @@ export const customerEndpoints = {
     response: z.object({ data: z.array(customerTaxExemptionSchema) }),
     failure: uiText("Falha ao carregar os certificados de isenção"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { client: ["read"] },
   }),
   createTaxExemption: endpoint({
@@ -274,7 +267,6 @@ export const customerEndpoints = {
     status: 201,
     failure: uiText("Erro ao salvar o certificado de isenção"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { client: ["update"] },
   }),
   deleteTaxExemption: endpoint({
@@ -283,7 +275,6 @@ export const customerEndpoints = {
     response: z.object({ data: z.object({ id: z.number() }) }),
     failure: uiText("Erro ao remover o certificado de isenção"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { client: ["update"] },
   }),
   getTaxExemptionFileUrl: endpoint({
@@ -292,7 +283,6 @@ export const customerEndpoints = {
     response: z.object({ url: z.string(), fileName: z.string() }),
     failure: uiText("Falha ao abrir o certificado de isenção"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { client: ["read"] },
   }),
   auditLog: endpoint({
@@ -305,7 +295,6 @@ export const customerEndpoints = {
     }),
     failure: uiText("Falha ao carregar historico"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { client: ["manage_portal"] },
   }),
   updateCompliance: endpoint({
@@ -315,7 +304,6 @@ export const customerEndpoints = {
     response: customerSchema,
     failure: uiText("Falha ao atualizar conformidade"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { client: ["update"] },
   }),
   listMembers: endpoint({
@@ -324,7 +312,6 @@ export const customerEndpoints = {
     response: z.array(portalMemberSchema),
     failure: uiText("Falha ao carregar usuarios"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { client: ["manage_portal"] },
   }),
   listInvitations: endpoint({
@@ -333,7 +320,6 @@ export const customerEndpoints = {
     response: z.array(portalInvitationSchema),
     failure: uiText("Falha ao carregar convites"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { client: ["manage_portal"] },
   }),
   createInvitation: endpoint({
@@ -347,7 +333,6 @@ export const customerEndpoints = {
     status: 201,
     failure: uiText("Falha ao enviar convite"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { client: ["manage_portal"] },
   }),
   resendInvitation: endpoint({
@@ -356,7 +341,6 @@ export const customerEndpoints = {
     response: z.object({ id: z.string().optional(), email: z.string() }),
     failure: uiText("Falha ao reenviar convite"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { client: ["manage_portal"] },
   }),
   cancelInvitation: endpoint({
@@ -365,7 +349,6 @@ export const customerEndpoints = {
     response: successSchema,
     failure: uiText("Falha ao cancelar convite"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { client: ["manage_portal"] },
   }),
   removeMember: endpoint({
@@ -374,7 +357,6 @@ export const customerEndpoints = {
     response: successSchema,
     failure: uiText("Falha ao remover usuário"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { client: ["manage_portal"] },
   }),
 } as const satisfies EndpointGroup;

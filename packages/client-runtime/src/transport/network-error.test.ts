@@ -29,7 +29,6 @@ const group = {
     response: z.object({ id: z.number() }),
     failure: "Falha ao criar",
     policy: "cloud-only",
-    desktopLabel: "Coisas",
   }),
 } as const satisfies EndpointGroup;
 

@@ -18,6 +18,5 @@ export const accessEndpoints = {
     response: financeAccessResponseSchema,
     failure: uiText("Erro ao carregar acesso financeiro"),
     policy: "cloud-only",
-    desktopLabel: "Acesso financeiro",
   }),
 } as const satisfies EndpointGroup;

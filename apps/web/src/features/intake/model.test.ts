@@ -49,7 +49,6 @@ function order(
     assetName: 'Manômetro',
     assetSerialNumber: 'M-1',
     status: 'opened',
-    statusLabel: 'Aberta',
     priority: 'normal',
     responsibleTechnicianName: 'Tina',
     openedAt: '2026-12-01T09:00:00.000Z',

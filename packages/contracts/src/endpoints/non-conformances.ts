@@ -185,8 +185,6 @@ const ootImpactAssessmentSchema = z.object({
 });
 export type OotImpactAssessment = z.infer<typeof ootImpactAssessmentSchema>;
 
-const DESKTOP_LABEL = "Não conformidades";
-
 export const nonConformanceEndpoints = {
   list: endpoint({
     method: "get",
@@ -195,7 +193,6 @@ export const nonConformanceEndpoints = {
     response: ncListResponseSchema,
     failure: uiText("Falha ao carregar não conformidades"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { non_conformance: ["read"] },
   }),
   summary: endpoint({
@@ -204,7 +201,6 @@ export const nonConformanceEndpoints = {
     response: ncSummarySchema,
     failure: uiText("Falha ao carregar resumo"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { non_conformance: ["read"] },
   }),
   get: endpoint({
@@ -214,7 +210,6 @@ export const nonConformanceEndpoints = {
     response: ncDetailSchema,
     failure: uiText("Falha ao carregar NC"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { non_conformance: ["read"] },
   }),
   auditLog: endpoint({
@@ -224,7 +219,6 @@ export const nonConformanceEndpoints = {
     response: z.object({ data: z.array(ncAuditEntrySchema) }),
     failure: uiText("Falha ao carregar histórico"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { non_conformance: ["read"] },
   }),
   create: endpoint({
@@ -235,7 +229,6 @@ export const nonConformanceEndpoints = {
     status: 201,
     failure: uiText("Erro ao registrar NC"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { non_conformance: ["create"] },
   }),
   setDisposition: endpoint({
@@ -246,7 +239,6 @@ export const nonConformanceEndpoints = {
     response: ncRowSchema,
     failure: uiText("Erro ao definir disposição"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { non_conformance: ["update"] },
   }),
   resolve: endpoint({
@@ -257,7 +249,6 @@ export const nonConformanceEndpoints = {
     response: z.object({ message: z.string(), data: ncRowSchema }),
     failure: uiText("Erro ao resolver"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { non_conformance: ["update"] },
   }),
   escalateToCapa: endpoint({
@@ -272,7 +263,6 @@ export const nonConformanceEndpoints = {
     status: 201,
     failure: uiText("Erro ao escalar para CAPA"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { non_conformance: ["escalate"] },
   }),
   getOotNotification: endpoint({
@@ -282,7 +272,6 @@ export const nonConformanceEndpoints = {
     response: z.object({ data: ootNotificationSchema.nullable() }),
     failure: uiText("Falha ao carregar a notificação ao cliente"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { non_conformance: ["read"] },
   }),
   registerOotAcknowledgement: endpoint({
@@ -296,7 +285,6 @@ export const nonConformanceEndpoints = {
     }),
     failure: uiText("Erro ao registrar confirmação de recebimento"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { non_conformance: ["update"] },
   }),
   getImpactAssessment: endpoint({
@@ -306,7 +294,6 @@ export const nonConformanceEndpoints = {
     response: z.object({ data: ootImpactAssessmentSchema.nullable() }),
     failure: uiText("Falha ao carregar avaliação de impacto"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { non_conformance: ["read"] },
   }),
   saveImpactAssessment: endpoint({
@@ -320,7 +307,6 @@ export const nonConformanceEndpoints = {
     }),
     failure: uiText("Erro ao salvar avaliação de impacto"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { non_conformance: ["update"] },
   }),
   signImpactAssessment: endpoint({
@@ -333,7 +319,6 @@ export const nonConformanceEndpoints = {
     }),
     failure: uiText("Erro ao assinar avaliação de impacto"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { non_conformance: ["update"] },
   }),
 } as const satisfies EndpointGroup;

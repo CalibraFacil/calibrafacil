@@ -257,7 +257,6 @@ export const PublicServiceOrderAccessViewSchema = z.object({
   serviceOrderNumber: z.string(),
   currency: z.string().optional(),
   status: z.string(),
-  statusLabel: z.string().optional(),
   openedAt: z.string().nullable().optional(),
   claimedDefect: z.string().nullable().optional(),
   assetSnapshot: z

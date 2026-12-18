@@ -146,8 +146,6 @@ const visitRescheduleRequestRowSchema = z.object({
   updatedAt: z.string(),
 });
 
-const DESKTOP_LABEL = "Visitas";
-
 export const visitEndpoints = {
   list: endpoint({
     method: "get",
@@ -156,7 +154,6 @@ export const visitEndpoints = {
     response: visitsListResponseSchema,
     failure: uiText("Falha ao carregar visitas"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { request: ["read"] },
   }),
   get: endpoint({
@@ -166,7 +163,6 @@ export const visitEndpoints = {
     response: visitDetailSchema,
     failure: uiText("Falha ao carregar visita"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { request: ["read"] },
   }),
   assign: endpoint({
@@ -177,7 +173,6 @@ export const visitEndpoints = {
     response: visitRowSchema,
     failure: uiText("Erro ao atribuir técnico"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { request: ["update"] },
   }),
   confirm: endpoint({
@@ -188,7 +183,6 @@ export const visitEndpoints = {
     response: visitRowSchema,
     failure: uiText("Erro ao confirmar visita"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { request: ["update"] },
   }),
   reschedule: endpoint({
@@ -199,7 +193,6 @@ export const visitEndpoints = {
     response: visitRowSchema,
     failure: uiText("Erro ao reagendar visita"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { request: ["update"] },
   }),
   cancel: endpoint({
@@ -210,7 +203,6 @@ export const visitEndpoints = {
     response: visitRowSchema,
     failure: uiText("Erro ao cancelar visita"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { request: ["update"] },
   }),
   complete: endpoint({
@@ -220,7 +212,6 @@ export const visitEndpoints = {
     response: visitRowSchema,
     failure: uiText("Erro ao concluir visita"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { request: ["update"] },
   }),
   addJob: endpoint({
@@ -232,7 +223,6 @@ export const visitEndpoints = {
     status: 201,
     failure: uiText("Erro ao adicionar instrumento a visita"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { request: ["update"] },
   }),
   removeJob: endpoint({
@@ -242,7 +232,6 @@ export const visitEndpoints = {
     response: jobRowSchema,
     failure: uiText("Erro ao remover instrumento da visita"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { request: ["update"] },
   }),
   acceptRescheduleRequest: endpoint({
@@ -253,7 +242,6 @@ export const visitEndpoints = {
     response: visitRowSchema,
     failure: uiText("Erro ao aceitar o reagendamento"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { request: ["update"] },
   }),
   declineRescheduleRequest: endpoint({
@@ -264,7 +252,6 @@ export const visitEndpoints = {
     response: z.array(visitRescheduleRequestRowSchema),
     failure: uiText("Erro ao recusar o reagendamento"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { request: ["update"] },
   }),
 } as const satisfies EndpointGroup;

@@ -30,6 +30,5 @@ export const onboardingEndpoints = {
     response: activationChecklistResponseSchema,
     failure: uiText("Erro ao carregar a configuração inicial"),
     policy: "cloud-only",
-    desktopLabel: "Configuração inicial",
   }),
 } as const satisfies EndpointGroup;

@@ -245,7 +245,6 @@ const portalServiceOrderListItemSchema = z.object({
   publicId: z.string(),
   serviceOrderNumber: z.string(),
   status: ServiceOrderStatusSchema,
-  statusLabel: z.string(),
   openedAt: z.string(),
   readyAt: nullableString,
   assetName: z.string(),
@@ -417,7 +416,6 @@ export const portalFinancialSummarySchema = z.object({
   documents: z.array(
     z.object({
       kind: z.enum(["invoice", "fiscal_document", "receipt"]),
-      label: z.string(),
       availableAt: nullableString,
       href: nullableString,
     }),

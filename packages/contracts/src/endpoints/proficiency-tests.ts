@@ -140,8 +140,6 @@ export type PtPlanItem = z.infer<typeof ptPlanItemSchema>;
 
 const messageSchema = z.object({ message: z.string() });
 
-const DESKTOP_LABEL = "Ensaios de proficiência";
-
 export const proficiencyTestEndpoints = {
   list: endpoint({
     method: "get",
@@ -150,7 +148,6 @@ export const proficiencyTestEndpoints = {
     response: ptListResponseSchema,
     failure: uiText("Falha ao carregar ensaios de proficiência"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { proficiency_test: ["read"] },
   }),
   summary: endpoint({
@@ -159,7 +156,6 @@ export const proficiencyTestEndpoints = {
     response: ptSummarySchema,
     failure: uiText("Falha ao carregar resumo"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { proficiency_test: ["read"] },
   }),
   get: endpoint({
@@ -169,7 +165,6 @@ export const proficiencyTestEndpoints = {
     response: ptDetailSchema,
     failure: uiText("Ensaio de proficiência não encontrado"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { proficiency_test: ["read"] },
   }),
   auditLog: endpoint({
@@ -179,7 +174,6 @@ export const proficiencyTestEndpoints = {
     response: z.object({ data: z.array(ptAuditEntrySchema) }),
     failure: uiText("Falha ao carregar histórico"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { proficiency_test: ["read"] },
   }),
   create: endpoint({
@@ -190,7 +184,6 @@ export const proficiencyTestEndpoints = {
     status: 201,
     failure: uiText("Erro ao registrar ensaio de proficiência"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { proficiency_test: ["create"] },
   }),
   update: endpoint({
@@ -201,7 +194,6 @@ export const proficiencyTestEndpoints = {
     response: ptRowSchema,
     failure: uiText("Erro ao atualizar ensaio de proficiência"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { proficiency_test: ["update"] },
   }),
   recordResults: endpoint({
@@ -212,7 +204,6 @@ export const proficiencyTestEndpoints = {
     response: ptRowSchema,
     failure: uiText("Erro ao registrar resultados"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { proficiency_test: ["record_results"] },
   }),
   remove: endpoint({
@@ -222,7 +213,6 @@ export const proficiencyTestEndpoints = {
     response: messageSchema,
     failure: uiText("Erro ao remover ensaio"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { proficiency_test: ["delete"] },
   }),
   listPlan: endpoint({
@@ -231,7 +221,6 @@ export const proficiencyTestEndpoints = {
     response: z.object({ data: z.array(ptPlanItemSchema) }),
     failure: uiText("Falha ao carregar plano de participação"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { proficiency_test: ["read"] },
   }),
   createPlanItem: endpoint({
@@ -242,7 +231,6 @@ export const proficiencyTestEndpoints = {
     status: 201,
     failure: uiText("Erro ao criar item do plano"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { proficiency_test: ["create"] },
   }),
   updatePlanItem: endpoint({
@@ -253,7 +241,6 @@ export const proficiencyTestEndpoints = {
     response: ptPlanItemSchema,
     failure: uiText("Erro ao atualizar item do plano"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { proficiency_test: ["update"] },
   }),
   removePlanItem: endpoint({
@@ -263,7 +250,6 @@ export const proficiencyTestEndpoints = {
     response: messageSchema,
     failure: uiText("Erro ao remover item do plano"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { proficiency_test: ["delete"] },
   }),
 } as const satisfies EndpointGroup;

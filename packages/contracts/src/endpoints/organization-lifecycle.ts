@@ -12,7 +12,6 @@ export const organizationLifecycleEndpoints = {
     response: z.object({ success: z.literal(true), deletedAt: z.string() }),
     failure: uiText("Falha ao excluir a organização"),
     policy: "cloud-only",
-    desktopLabel: "Exclusão da organização",
   }),
 } as const satisfies EndpointGroup;
 

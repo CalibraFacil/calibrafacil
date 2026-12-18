@@ -11,8 +11,6 @@ export type CertificateLanguageSettings = z.infer<
   typeof certificateLanguageSettingsSchema
 >;
 
-const DESKTOP_LABEL = "Idioma dos certificados";
-
 export const certificateLanguageEndpoints = {
   get: endpoint({
     method: "get",
@@ -20,7 +18,6 @@ export const certificateLanguageEndpoints = {
     response: certificateLanguageSettingsSchema,
     failure: uiText("Falha ao carregar o idioma dos certificados"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { settings: ["read"] },
   }),
   update: endpoint({
@@ -30,7 +27,6 @@ export const certificateLanguageEndpoints = {
     response: certificateLanguageSettingsSchema,
     failure: uiText("Falha ao salvar o idioma dos certificados"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
     permission: { settings: ["update"] },
   }),
 } as const satisfies EndpointGroup;

@@ -64,8 +64,6 @@ export type UpdateListViewInput = z.infer<typeof updateListViewSchema>;
 
 const idParams = z.object({ id: z.string().min(1).max(64) });
 
-const DESKTOP_LABEL = "Visões salvas";
-
 export const listViewEndpoints = {
   list: endpoint({
     method: "get",
@@ -74,7 +72,6 @@ export const listViewEndpoints = {
     response: listViewsResponseSchema,
     failure: uiText("Falha ao carregar as visões salvas"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   create: endpoint({
     method: "post",
@@ -84,7 +81,6 @@ export const listViewEndpoints = {
     status: 201,
     failure: uiText("Não foi possível salvar a visão"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   update: endpoint({
     method: "patch",
@@ -94,7 +90,6 @@ export const listViewEndpoints = {
     response: listViewSchema,
     failure: uiText("Não foi possível alterar a visão"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
   remove: endpoint({
     method: "delete",
@@ -104,6 +99,5 @@ export const listViewEndpoints = {
     status: 204,
     failure: uiText("Não foi possível excluir a visão"),
     policy: "cloud-only",
-    desktopLabel: DESKTOP_LABEL,
   }),
 } as const satisfies EndpointGroup;
