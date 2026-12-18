@@ -43,6 +43,10 @@ import {
 import { financeRouter } from "./routes/index";
 import { setCustomerTaxId } from "../../../test/integration/seed";
 import { STUB_ENGINE_IDENTITY } from "../../../test/integration/executable-method";
+import {
+  certifiableMethodSnapshot,
+  certifiableReviewJob,
+} from "../../../test/integration/certifiable-job";
 
 const mocks = vi.hoisted(() => ({
   enqueue: vi.fn(async () => ({ messageId: "test-job" })),
@@ -109,9 +113,9 @@ async function lab(): Promise<BillingLab> {
         name: "Método de teste",
         version: 1,
         status: "PUBLISHED",
-        dataFields: [],
+        dataFields: certifiableMethodSnapshot().dataFields,
         variableBindings: [],
-        formulas: [],
+        formulas: certifiableMethodSnapshot().formulas,
         measurementModels: [],
         validations: [],
         uncertaintyParams: [],
@@ -205,6 +209,11 @@ async function openForReview(a: BillingLab, serviceOrderId: number) {
   });
   expect(res.status).toBe(201);
   const created = jobCreateResponseSchema.parse(await res.json());
+  const { data, results, performedAt } = certifiableReviewJob();
+  await db
+    .update(calibrationJob)
+    .set({ data, results, performedAt })
+    .where(eq(calibrationJob.id, created.id));
   await setJobStatus(created.id, "REVIEW");
   return created.id;
 }

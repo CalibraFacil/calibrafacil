@@ -33,6 +33,10 @@ import {
 import { seedExtraMember } from "../../../../test/integration/tenant-refs";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 import { executableMethodSnapshot } from "../../../../test/integration/executable-method";
+import {
+  certifiableReviewJob,
+  withConformityMargins,
+} from "../../../../test/integration/certifiable-job";
 
 vi.mock("../../../lib/background-jobs", () => ({
   enqueueBackgroundJob: vi.fn().mockResolvedValue({ messageId: "test-noop" }),
@@ -149,6 +153,7 @@ async function seedJob(params: {
   methodSnapshot?: typeof calibrationJob.$inferInsert.methodSnapshot;
 }): Promise<number> {
   const status: JobStatus = params.status ?? "DRAFT";
+  const recorded = status === "REVIEW" ? certifiableReviewJob() : null;
   const [row] = await insertJobs({
     jobId: params.jobId,
     organizationId: params.organizationId,
@@ -159,10 +164,14 @@ async function seedJob(params: {
     createdBy: params.createdBy,
     technicianId: params.technicianId ?? null,
     status,
-    methodSnapshot: params.methodSnapshot ?? minimalMethodSnapshot(),
+    methodSnapshot:
+      params.methodSnapshot ??
+      recorded?.methodSnapshot ??
+      minimalMethodSnapshot(),
     certificateName: params.jobId,
-    results: params.results,
-    performedAt: params.performedAt,
+    data: recorded?.data,
+    results: params.results ?? recorded?.results,
+    performedAt: params.performedAt ?? recorded?.performedAt,
   });
   if (!row) throw new Error("seedJob: insert failed");
   return row.id;
@@ -450,7 +459,7 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
       createdBy: fixture.userId,
       technicianId: fixture.userId,
       status: "REVIEW",
-      results: { margem_conformidade_antes: [0.5, -0.1, 0.3] },
+      ...withConformityMargins([0.5, -0.1, 0.3]),
     });
 
     loginAs({ userId: approverUserId, organizationId: "org-a" });
@@ -810,6 +819,7 @@ function scopeGuardMethodSnapshot(
         key: "pontos_indicacao",
         label: "Pontos de indicação",
         type: "table",
+        pointColumn: "carga_nominal",
         columns: [
           { key: "carga_nominal", label: "Carga", type: "number", unit: "g" },
         ],
@@ -820,6 +830,7 @@ function scopeGuardMethodSnapshot(
               key: "pontos_extra",
               label: "Pontos extra",
               type: "table",
+              pointColumn: "carga_nominal",
               columns: [
                 {
                   key: "carga_nominal",
@@ -834,6 +845,23 @@ function scopeGuardMethodSnapshot(
     ],
     variableBindings: [],
     formulas: [
+      {
+        outputKey: "erro_apos",
+        expression: "1",
+        unit: "g",
+        scope: { kind: "table_row", tableKey: "pontos_indicacao" },
+        reporting: { role: "primary_result", group: "calibration_result" },
+      },
+      {
+        outputKey: "u_c_apos",
+        expression: "1",
+        unit: "g",
+        scope: { kind: "table_row", tableKey: "pontos_indicacao" },
+        reporting: {
+          role: "combined_standard_uncertainty",
+          group: "uncertainty_budget",
+        },
+      },
       {
         outputKey: "incerteza_expandida_apos",
         expression: "1",
@@ -852,6 +880,26 @@ function scopeGuardMethodSnapshot(
       },
       ...(secondTable
         ? [
+            {
+              outputKey: "erro_extra_apos",
+              expression: "1",
+              unit: "m",
+              scope: { kind: "table_row", tableKey: "pontos_extra" },
+              reporting: {
+                role: "primary_result",
+                group: "calibration_result",
+              },
+            },
+            {
+              outputKey: "u_c_extra_apos",
+              expression: "1",
+              unit: "m",
+              scope: { kind: "table_row", tableKey: "pontos_extra" },
+              reporting: {
+                role: "combined_standard_uncertainty",
+                group: "uncertainty_budget",
+              },
+            },
             {
               outputKey: "incerteza_expandida_extra_apos",
               expression: "1",
@@ -894,6 +942,7 @@ async function seedScopeGuardWorld(params: {
   rowWithoutUncertainty?: boolean;
   unresolvableSecondTable?: boolean;
   accreditationActive?: boolean;
+  combinedUncertainty?: number;
 }) {
   const fixture = await seedJobFixture({
     orgId: params.orgId,
@@ -941,6 +990,7 @@ async function seedScopeGuardWorld(params: {
     });
   }
 
+  const combinedU = params.combinedUncertainty ?? params.reportedU / 2;
   const [job] = await insertJobs({
     jobId: `JOB-${params.tagSuffix}`,
     organizationId: params.orgId,
@@ -970,14 +1020,30 @@ async function seedScopeGuardWorld(params: {
         : {}),
     },
     results: {
+      erro_apos: [
+        0.001,
+        ...(params.secondPoint !== undefined ? [0.001] : []),
+        ...(params.rowWithoutUncertainty ? [0.001] : []),
+      ],
+      u_c_apos:
+        params.secondPoint !== undefined ? [combinedU, combinedU] : [combinedU],
       incerteza_expandida_apos:
         params.secondPoint !== undefined
           ? [params.reportedU, params.reportedU]
           : [params.reportedU],
       fator_k_apos: params.secondPoint !== undefined ? [2, 2] : [2],
       ...(params.unresolvableSecondTable
-        ? { incerteza_expandida_extra_apos: [0.02], fator_k_extra_apos: [2] }
+        ? {
+            erro_extra_apos: [0.001],
+            u_c_extra_apos: [0.01],
+            incerteza_expandida_extra_apos: [0.02],
+            fator_k_extra_apos: [2],
+          }
         : {}),
+      __compiledExecution: {
+        coverage: { kind: "factor", factor: "2" },
+        measurementModelResults: [],
+      },
     },
     performedAt: new Date("2026-07-01T12:00:00.000Z"),
   });
@@ -1265,7 +1331,7 @@ describe("jobsRouter — the registered scope decides the accreditation mark at 
     });
   });
 
-  it("(Q52) a row with a measurement point but no uncertainty is 'sem incerteza', never a silent PASS", async () => {
+  it("(Q52) a row with a measurement point but no uncertainty is 'sem incerteza' in review, never a silent PASS, and no certificate states it", async () => {
     const world = await seedScopeGuardWorld({
       orgId: "org-seal-nou",
       userId: "user-seal-nou",
@@ -1274,6 +1340,17 @@ describe("jobsRouter — the registered scope decides the accreditation mark at 
       rowWithoutUncertainty: true,
     });
 
+    loginAs({ userId: "user-seal-nou", organizationId: "org-seal-nou" });
+    const open = await jobsRouter.request(`/${world.jobId}`, {
+      headers: JSON_HEADERS,
+    });
+    expect(open.status).toBe(200);
+    const openBody = await open.json();
+    expect(openBody.scopeAssessment.status).toBe("PARTIALLY_EVALUATED");
+    expect(openBody.scopeAssessment.findings[0].message).toContain(
+      "sem incerteza",
+    );
+
     const res = await approveAs(
       "user-seal-nou",
       "org-seal-nou",
@@ -1281,20 +1358,14 @@ describe("jobsRouter — the registered scope decides the accreditation mark at 
       CONFIRMED,
     );
 
-    expect(res.status).toBe(200);
-    const [job] = await db
-      .select({
-        status: calibrationJob.scopeComplianceStatus,
-        findings: calibrationJob.scopeComplianceFindings,
-      })
-      .from(calibrationJob)
-      .where(eq(calibrationJob.id, world.jobId));
-    expect(job?.status).toBe("PARTIALLY_EVALUATED");
-    expect(job?.findings?.[0]?.message).toContain("sem incerteza");
-    expect(await frozenSealOf(world.jobId)).toMatchObject({
-      accredited: false,
-      withheldReason: "scope_partially_evaluated",
-    });
+    expect(res.status).toBe(422);
+    const body = await res.json();
+    expect(body.code).toBe("certificate_refused");
+    expect(body.details.gaps).toContainEqual(
+      expect.objectContaining({ gap: "result_role_uncomputed", row: 1 }),
+    );
+    expect(await jobStatusOf(world.jobId)).toBe("REVIEW");
+    expect(await frozenSealOf(world.jobId)).toBeUndefined();
   });
 
   it("[HIGH RISK] a unit with no scope lines is outside the scope: confirmed, no mark", async () => {
