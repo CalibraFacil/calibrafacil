@@ -244,22 +244,42 @@ pub fn ln_ratio(num: &BigInt, den: &BigInt, prec: usize, work: &mut Work) -> Ste
     if prec <= REFINE_ABOVE {
         return ln_ratio_direct(num, den, prec, work);
     }
-    let rungs = ladder(prec);
-    let lowest = rungs.first().copied().unwrap_or(prec);
-    let mut value = ln_ratio_direct(num, den, lowest, work)?;
+    if !num.is_positive() || !den.is_positive() {
+        return Err(Fail::Error(RealError::internal(
+            "ln of a fraction that is not positive",
+        )));
+    }
+    // The power of two first: `x = 2^j·m` with `j = bits(num) − bits(den)`,
+    // so that `m = num'/den' ∈ (1/2, 2)` and the correction steps below work
+    // on numbers near 1 whatever the size of `x` (see `ln_correct`).
+    let j = int::i64_of(num.bit_length()).saturating_sub(int::i64_of(den.bit_length()));
+    let shift = usize::try_from(j.unsigned_abs())
+        .map_err(|_| RealError::internal("a shift beyond usize"))?;
+    let (m_num, m_den) = if j >= 0 {
+        (num.clone(), int::shl(den, shift, work)?)
+    } else {
+        (int::shl(num, shift, work)?, den.clone())
+    };
+    let inner = prec
+        .saturating_add(8)
+        .saturating_add(int::of_usize(prec).bit_length());
+    let rungs = ladder(inner);
+    let lowest = rungs.first().copied().unwrap_or(inner);
+    let mut value = ln_ratio_direct(&m_num, &m_den, lowest, work)?;
     for &rung in rungs.iter().skip(1) {
         value = ln_correct(
             &value,
             rung,
-            |scale, work| scale.mul_ratio(num, den, work),
+            |scale, work| scale.mul_ratio(&m_num, &m_den, work),
             work,
         )?;
     }
     // The precision the direct series returns, so that callers see one shape.
-    let inner = prec
-        .saturating_add(8)
-        .saturating_add(int::of_usize(prec).bit_length());
-    Ok(value.with_prec(inner, work)?)
+    let value = value.with_prec(inner, work)?;
+    if j == 0 {
+        return Ok(value);
+    }
+    Ok(value.add(&consts::k_ln2(&BigInt::from_i64(j), inner, work)?, work)?)
 }
 
 /// One correction step of `ln`: from any `y` (the midpoint of `previous`, an
@@ -271,6 +291,15 @@ pub fn ln_ratio(num: &BigInt, den: &BigInt, prec: usize, work: &mut Work) -> Ste
 /// or with at most two ulps downward. Every step is a ball operation, so the
 /// result contains `ln x` whatever `y` was; a `y` too far for `|z| <= 1/4` is
 /// `Imprecise`.
+///
+/// The callers pass an `x` in `[1/2, 2)` (its power of two taken out first),
+/// and this is what makes the step work at every size: `y` is then within
+/// `(−0.7, 0.7)`, `e^−y = E·2^k` with `k ∈ {−1, 0, 1}` and `E ∈ [1/2, 2)`, and
+/// the product `E·x` lies in `[1/4, 4)`, so its fixed-point midpoint keeps
+/// `prec − 2` significant bits. With an `x` of `2^−2271` instead, `E ≈ 1` and
+/// `k = 2271`: the product `E·x` is below one ulp at any precision under
+/// 2 271 bits, so its ball holds zero and the step was `Imprecise` at every
+/// precision (the defect this ordering fixes).
 fn ln_correct(
     previous: &Ball,
     prec: usize,
@@ -349,21 +378,39 @@ pub fn ln_ball(x: &Ball, work: &mut Work) -> Step<Ball> {
     if prec <= REFINE_ABOVE {
         return ln_ball_direct(x, work);
     }
+    // The power of two first, as in `ln_ratio`: `X = 2^j·M` with `j` from
+    // the midpoint's bit length, so that `M` is near `[1, 2)`. Scaling by
+    // `2^−j` keeps the ball's relative accuracy (exact upward, one rounding
+    // downward), which is what `ln M`'s absolute accuracy is.
+    let j = int::i64_of(x.mid().bit_length())
+        .saturating_sub(1)
+        .saturating_sub(int::i64_of(prec));
+    let shift = usize::try_from(j.unsigned_abs())
+        .map_err(|_| RealError::internal("a shift beyond usize"))?;
+    let m = if j >= 0 {
+        x.scale_down(shift, work)?
+    } else {
+        x.scale_up(shift, work)?
+    };
     let rungs = ladder(prec);
     let lowest = rungs.first().copied().unwrap_or(prec);
-    let mut value = ln_ball_direct(&x.with_prec(lowest, work)?, work)?;
+    let mut value = ln_ball_direct(&m.with_prec(lowest, work)?, work)?;
     for &rung in rungs.iter().skip(1) {
         value = ln_correct(
             &value,
             rung,
             |scale, work| {
                 let at = scale.prec();
-                scale.mul(&x.with_prec(at, work)?, work)
+                scale.mul(&m.with_prec(at, work)?, work)
             },
             work,
         )?;
     }
-    Ok(value.with_prec(prec, work)?)
+    let value = value.with_prec(prec, work)?;
+    if j == 0 {
+        return Ok(value);
+    }
+    Ok(value.add(&consts::k_ln2(&BigInt::from_i64(j), prec, work)?, work)?)
 }
 
 /// [`ln_ball`] by its direct series.

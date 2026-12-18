@@ -7,6 +7,8 @@ Run with mpmath, which is not installed system-wide:
     uv run --with mpmath python oracle/real_sweep.py search exp 300000 1 /path/exp-search.tsv
     uv run --with mpmath python oracle/real_sweep.py constants
     uv run --with mpmath python oracle/real_sweep.py maxhard all 16383 9 /path/maxhard.tsv
+    uv run --with mpmath python oracle/real_sweep.py extreme all 300 1 /path/extreme.tsv
+    uv run --with mpmath python oracle/real_sweep.py extreme-deep all 6 1 /path/extreme-deep.tsv
     uv run --with mpmath python oracle/real_sweep.py table exp $DIR/exp.tsv $DIR/search-exp.tsv > crates/engine/src/v1/real/tables/exp.tsv
 
 Each output line is `function <TAB> arguments <TAB> expected <TAB> exact <TAB> kind
@@ -788,6 +790,73 @@ def maxhard_cases(seed, maxbits, per_function):
     return out
 
 
+def extreme_cases(seed, count, low_bits, high_bits):
+    """Hard cases at extreme magnitudes, which reach the correction steps of
+    `ln` and `atan` (above 640 bits) with arguments or results far from 1:
+    for a 34-digit midpoint m of large magnitude, the best convergent below
+    B bits (B random in [low_bits, high_bits]) of the inverse function at m,
+    so that the value lies about 2^-2B from a rounding boundary."""
+    rng = random.Random(f"extreme:{seed}")
+
+    def midpoint(e):
+        c = rng.randrange(10**33, 10**34)
+        return (Fraction(c) + Fraction(1, 2)) * Fraction(10) ** (e - 33)
+
+    def mpq(q):
+        return mp.mpf(q.numerator) / q.denominator
+
+    out = []
+    for fn in ["ln", "log10", "pow", "exp", "atan", "asin", "acos"]:
+        for _ in range(count):
+            bits = rng.randint(low_bits, high_bits)
+            mp.mp.dps = int(bits * 0.30103 * 2.2) + 5200
+            sign = rng.choice([-1, 1])
+            y = None
+            if fn == "ln":
+                m = midpoint(rng.randint(0, 3)) * sign
+                if abs(m) > (high_bits and 9000):
+                    m = m / 10
+                v = mp.exp(mpq(m))
+            elif fn == "log10":
+                m = midpoint(rng.randint(0, 3)) * sign
+                if abs(m) > 4700:
+                    m = m / 10
+                v = mp.power(10, mpq(m))
+            elif fn == "pow":
+                y = rng.choice(["37/100", "-37/100", "1/3", "5/7"])
+                yf = Fraction(y)
+                m = midpoint(rng.randint(100, 1700) * sign)
+                v = mp.power(mpq(m), 1 / mpq(yf))
+            elif fn == "exp":
+                m = midpoint(rng.randint(-4790, 4790))
+                v = mp.log(mpq(m))
+            elif fn in ("atan", "asin"):
+                m = midpoint(rng.randint(-4790, -3)) * sign
+                v = mp.tan(mpq(m)) if fn == "atan" else mp.sin(mpq(m))
+            else:
+                m = midpoint(rng.randint(-2390, -3))
+                v = mp.cos(mpq(m))
+            if fn in ("atan", "asin") and rng.random() < 0.5:
+                # The argument itself a 35-digit midpoint of tiny magnitude:
+                # the value is x(1 ∓ x²/3), next to that midpoint.
+                x = midpoint(rng.randint(-4790, -300)) * sign
+            elif fn == "atan" and rng.random() < 0.5:
+                # A huge argument: atan x = ±π/2 − 1/x.
+                x = 1 / midpoint(rng.randint(-4790, -300)) * sign
+            else:
+                # The convergent must hold the magnitude as well as B bits
+                # of closeness: tiny or huge values need that many more.
+                magnitude = abs(int(mp.floor(mp.log(abs(v), 2)))) if v != 0 else 0
+                if fn == "acos":
+                    magnitude = 2 * abs(int(mp.floor(mp.log(abs(1 - v), 2))))
+                x = best_convergent(v, min(16383, bits + magnitude))
+            if x is None or x == 0:
+                continue
+            args = [f"{x.numerator}/{x.denominator}"] + ([y] if y else [])
+            out.append((fn, ("extreme", args)))
+    return out
+
+
 def main():
     command = sys.argv[1]
     sys.set_int_max_str_digits(0)
@@ -807,6 +876,12 @@ def main():
         if command == "sweep":
             items = [(fn, c) for c in cases(fn, count, seed)]
             lines = pool.map(ref_job, items, chunksize=64)
+        elif command == "extreme":
+            items = extreme_cases(seed, count, 300, 3000)
+            lines = pool.map(ref_job, items, chunksize=1)
+        elif command == "extreme-deep":
+            items = extreme_cases(seed, count, 3000, 16383)
+            lines = pool.map(ref_job, items, chunksize=1)
         elif command == "maxhard":
             items = maxhard_cases(seed, count, 2)
             lines = pool.map(ref_job, items, chunksize=1)
