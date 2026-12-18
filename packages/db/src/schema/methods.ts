@@ -4,7 +4,10 @@ import type {
   MethodCoverage,
   MethodMeasurementModel,
 } from "@calibra-facil/schemas";
-import type { UNCERTAINTY_DISTRIBUTIONS } from "@calibra-facil/shared";
+import type {
+  FormulaReportingRole,
+  UNCERTAINTY_DISTRIBUTIONS,
+} from "@calibra-facil/shared";
 import {
   pgTable,
   text,
@@ -94,15 +97,9 @@ export type MethodInputField = {
 
 export type MethodFormulaReporting = {
   includeInCertificate?: boolean;
-  role?:
-    | "primary_result"
-    | "expanded_uncertainty"
-    | "coverage_factor"
-    | "conformity_margin"
-    | "conformity_verdict"
-    | "uncertainty_component"
-    | "auxiliary";
+  role?: FormulaReportingRole;
   group?: "calibration_result" | "uncertainty_budget" | "raw_calculation";
+  phase?: "before" | "after";
 };
 
 export type MethodFormula = {

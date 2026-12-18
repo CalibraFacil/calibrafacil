@@ -872,10 +872,12 @@ export function TableInputRenderer({
       return
     }
     setPasteNotice(null)
+    const pastedRows = planned.reading.pointCount
     toast.success(
-      planned.reading.pointCount === 1
-        ? '1 linha colada.'
-        : `${planned.reading.pointCount} linhas coladas.`,
+      plural(pastedRows, {
+        1: 'Uma linha colada. Confira os valores.',
+        other: '# linhas coladas. Confira os valores.',
+      }),
     )
   }
 

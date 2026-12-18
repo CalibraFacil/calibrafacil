@@ -34,6 +34,7 @@ import {
   type MethodDraftQuantityKind,
   type MethodDraftTableColumn,
 } from './types'
+import { enumLabel } from './enum-labels'
 
 const inputTypes = METHOD_INPUT_FIELD_TYPES
 const tableColumnRoles = METHOD_TABLE_COLUMN_ROLES
@@ -211,12 +212,12 @@ function InputEditor({
             onValueChange={(value) => onTypeChange(toInputType(value))}
           >
             <SelectTrigger>
-              <span>{input.type}</span>
+              <span>{enumLabel(input.type)}</span>
             </SelectTrigger>
             <SelectContent>
               {inputTypes.map((type) => (
                 <SelectItem key={type} value={type}>
-                  {type}
+                  {enumLabel(type)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -607,13 +608,11 @@ function TableColumnsEditor({
               }
             >
               <SelectTrigger>
-                <span>{column.type}</span>
+                <span>{enumLabel(column.type)}</span>
               </SelectTrigger>
               <SelectContent>
-                {/* oxlint-disable calibra/no-unlocalized-strings */}
-                <SelectItem value="number">number</SelectItem>
-                <SelectItem value="text">text</SelectItem>
-                {/* oxlint-enable calibra/no-unlocalized-strings */}
+                <SelectItem value="number">{enumLabel('number')}</SelectItem>
+                <SelectItem value="text">{enumLabel('text')}</SelectItem>
               </SelectContent>
             </Select>
             <Input

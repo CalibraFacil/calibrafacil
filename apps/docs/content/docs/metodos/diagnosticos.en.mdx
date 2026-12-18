@@ -27,6 +27,21 @@ different number from the one the author expects; resolve it or record why it do
 | `METHOD_COVERAGE_NOT_READ`   | The formulas do not read the declared coverage: use student_t_inverse_2t(1 - coverage_probability, ν), or coverage_factor when the factor is fixed. | A formula writes the probability as a number (`student_t_inverse_2t(0.0455, veff)`), calls the t quantile with a fixed factor declared, or no formula reads `coverage_probability` / `coverage_factor`. Read the declaration by name, once |
 | `METHOD_COVERAGE_NAME_TAKEN` | “coverage_probability” is the name formulas read the declared coverage by; rename the key that uses it.                           | A field, variable or formula has the key `coverage_probability` or `coverage_factor`. Rename it                                                                     |
 
+## The roles of the results
+
+The compiler checks the declared roles (see [Formulas](./formulas.mdx)), because the certificate
+writes each number by them:
+
+| Code                                                   | What it says                                                                                                                  | What to do                                                                                               |
+| :----------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------- |
+| `REPORTING_ROLE_DUPLICATED`                            | “a” and “b” declare the same role (…) for the same result row; each role has a single output per row.                         | Keep the role on one output; make the other an **Uncertainty component** or **Auxiliary**                |
+| `REPORTING_EXPANDED_UNCERTAINTY_MISSING`               | “x” declares the role …, but its result row declares no expanded uncertainty.                                                 | Declare the expanded uncertainty of the same table and phase, or remove the role                         |
+| `REPORTING_RESULT_VALUE_MISSING`                       | “x” is the expanded uncertainty of a result row that declares no value…                                                       | Mark the result as **Main result (error)**, **Measured value** or **Mean indication**                    |
+| `REPORTING_COVERAGE_FACTOR_MISSING`                    | The method declares a coverage probability, but the result row of “x” does not declare which output is the coverage factor k. | Give the formula that computes k the role **Coverage factor (k)**                                        |
+| `REPORTING_DEGREES_OF_FREEDOM_MISSING`                 | The coverage factor “x” corresponds to the declared probability only for its degrees of freedom…                              | Give the formula that computes them the role **Effective degrees of freedom (ν_eff)**                    |
+| `REPORTING_T_QUANTILE_NOT_DECLARED_DEGREES_OF_FREEDOM` | “x” computes the t quantile with “a” degrees of freedom, but the row declares “b” as the effective degrees of freedom.         | The second argument of `student_t_inverse_2t` is the output declared as ν_eff, by name                   |
+| `REPORTING_T_QUANTILE_OUTSIDE_COVERAGE_FACTOR`         | “x” computes a t quantile but is not declared as the coverage factor of its result row.                                       | Compute the t quantile only in the coverage factor's formula                                             |
+
 ## Formulas and criteria
 
 | Code                                                                                                           | What it says                                                                                                   | What to do                                                                                                     |

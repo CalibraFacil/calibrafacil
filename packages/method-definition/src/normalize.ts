@@ -190,6 +190,7 @@ function normalizeMeasurementModel(
         }
       : {}),
     ...(model.outputUnit ? { outputUnit: model.outputUnit.trim() } : {}),
+    ...(model.reporting ? { reporting: { ...model.reporting } } : {}),
     ...(model.metadata
       ? { metadata: normalizeSafeMetadata(model.metadata) }
       : {}),

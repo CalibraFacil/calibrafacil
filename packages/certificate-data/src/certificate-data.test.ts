@@ -88,6 +88,15 @@ function goldenJob(): CertificateJobData {
             group: "uncertainty_budget",
           },
         },
+        {
+          outputKey: "veff",
+          expression: "uc ^ 4",
+          label: "Graus de liberdade efetivos",
+          reporting: {
+            role: "effective_degrees_of_freedom",
+            group: "uncertainty_budget",
+          },
+        },
       ],
       certificateContent: {
         procedureCode: "PC-01",

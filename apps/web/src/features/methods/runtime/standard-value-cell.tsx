@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro'
-import { type KeyboardEvent, useRef, useState } from 'react'
+import { type KeyboardEvent, useId, useRef, useState } from 'react'
 import { ChevronDownIcon } from 'lucide-react'
 
 import {
@@ -24,7 +24,8 @@ import {
   sameDecimal,
   shownDecimal,
 } from './measurement-display'
-import { decimalFieldRefusal } from '@/lib/number-input'
+import { decimalFieldRefusalDetail } from '@/lib/number-input'
+import { NumberRefusalNotice } from '@/components/number-refusal-notice'
 
 interface StandardValueCellProps {
   value: unknown
@@ -62,6 +63,7 @@ export function StandardValueCell({
   const focusValue = useRef<unknown>(undefined)
   const focusShown = useRef<string | null>(null)
   const [refusedText, setRefusedText] = useState<string | null>(null)
+  const noticeId = useId()
 
   const units = { columnUnit, displayUnit }
 
@@ -72,7 +74,7 @@ export function StandardValueCell({
       ? refusedText
       : measurementDisplayText({ value, ...units })
   const inputValue = focused ? draft : restingText
-  const refusal = decimalFieldRefusal(inputValue)
+  const refusal = decimalFieldRefusalDetail(inputValue)
 
   const restoreFocusValue = () => {
     if (onRestore) onRestore(focusValue.current)
@@ -95,12 +97,26 @@ export function StandardValueCell({
 
   const handleBlur = () => {
     setFocused(false)
-    setRefusedText(decimalFieldRefusal(draft) ? draft : null)
+    setRefusedText(decimalFieldRefusalDetail(draft) ? draft : null)
     if (draft === focusSeed) return
     const parsed = parseDecimalInput(draft)
     if (isShownValue(parsed)) return
     onCommit(parsed === null ? null : toColumn(parsed))
   }
+
+  const notice = (
+    <NumberRefusalNotice
+      id={noticeId}
+      refusal={refusal}
+      onUse={(suggestion) => {
+        const parsed = parseDecimalInput(suggestion)
+        if (parsed === null) return
+        setRefusedText(null)
+        setDraft(suggestion)
+        onCommit(toColumn(parsed))
+      }}
+    />
+  )
 
   const handlePick = (option: StandardCertifiedValueOption) => {
     onPick(option)
@@ -141,17 +157,23 @@ export function StandardValueCell({
       onKeyDown={handleKeyDown}
       disabled={disabled}
       aria-invalid={refusal ? true : undefined}
+      aria-describedby={noticeId}
       className={cn(
         inputClassName,
         'text-end font-mono tabular-nums pointer-coarse:h-11',
         presentation === 'field' && 'max-sm:h-11',
       )}
-      title={refusal ?? title}
+      title={title}
     />
   )
 
   if (disabled || options.length === 0) {
-    return renderInput(className ?? 'h-8 w-full')
+    return (
+      <div className="flex min-w-0 flex-col gap-1">
+        {renderInput(className ?? 'h-8 w-full')}
+        {notice}
+      </div>
+    )
   }
 
   const groupedOptions = options.reduce<
@@ -163,63 +185,66 @@ export function StandardValueCell({
   }, {})
 
   return (
-    <div className="flex gap-1">
-      {renderInput(cn(className ?? 'h-8', 'flex-1'))}
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger
-          render={(props) => (
-            <Button
-              {...props}
-              variant="ghost"
-              size="icon"
-              aria-label={t`Preencher a partir do padrão`}
-              disabled={disabled}
-              className={cn(
-                'h-8 w-8 shrink-0 pointer-coarse:size-11',
-                presentation === 'field' && 'max-sm:size-11',
-              )}
-              title={t`Preencher a partir do padrão`}
-            >
-              <ChevronDownIcon className="h-4 w-4" />
-            </Button>
-          )}
-        />
-        <PopoverContent align="end" className="w-72 p-2">
-          <div className="max-h-56 space-y-2 overflow-auto">
-            {Object.entries(groupedOptions).map(([standardName, group]) => (
-              <div key={standardName}>
-                <p className="px-2 py-1 text-xs font-medium text-muted-foreground">
-                  {standardName}
-                </p>
-                {group.map((option) => (
-                  <button
-                    key={`${option.standardId}:${option.certifiedValueIndex}`}
-                    type="button"
-                    className="flex w-full flex-col gap-0.5 rounded px-2 py-1.5 text-left text-sm hover:bg-muted"
-                    onClick={() => handlePick(option)}
-                  >
-                    <span className="flex items-center justify-between gap-2">
-                      <span className="min-w-0 truncate font-medium">
-                        {option.nominal}
+    <div className="flex min-w-0 flex-col gap-1">
+      <div className="flex gap-1">
+        {renderInput(cn(className ?? 'h-8', 'flex-1'))}
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger
+            render={(props) => (
+              <Button
+                {...props}
+                variant="ghost"
+                size="icon"
+                aria-label={t`Preencher a partir do padrão`}
+                disabled={disabled}
+                className={cn(
+                  'h-8 w-8 shrink-0 pointer-coarse:size-11',
+                  presentation === 'field' && 'max-sm:size-11',
+                )}
+                title={t`Preencher a partir do padrão`}
+              >
+                <ChevronDownIcon className="h-4 w-4" />
+              </Button>
+            )}
+          />
+          <PopoverContent align="end" className="w-72 p-2">
+            <div className="max-h-56 space-y-2 overflow-auto">
+              {Object.entries(groupedOptions).map(([standardName, group]) => (
+                <div key={standardName}>
+                  <p className="px-2 py-1 text-xs font-medium text-muted-foreground">
+                    {standardName}
+                  </p>
+                  {group.map((option) => (
+                    <button
+                      key={`${option.standardId}:${option.certifiedValueIndex}`}
+                      type="button"
+                      className="flex w-full flex-col gap-0.5 rounded px-2 py-1.5 text-left text-sm hover:bg-muted"
+                      onClick={() => handlePick(option)}
+                    >
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="min-w-0 truncate font-medium">
+                          {option.nominal}
+                        </span>
+                        <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+                          {formatDecimalValue(option.value, {
+                            significantDigits: 8,
+                          })}{' '}
+                          {option.unit}
+                        </span>
                       </span>
-                      <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
-                        {formatDecimalValue(option.value, {
-                          significantDigits: 8,
-                        })}{' '}
-                        {option.unit}
+                      <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                        U {formatDecimalValue(option.uncertainty)} {option.unit}{' '}
+                        · k {option.coverageFactor}
                       </span>
-                    </span>
-                    <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                      U {formatDecimalValue(option.uncertainty)} {option.unit} ·
-                      k {option.coverageFactor}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            ))}
-          </div>
-        </PopoverContent>
-      </Popover>
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </PopoverContent>
+        </Popover>
+      </div>
+      {notice}
     </div>
   )
 }

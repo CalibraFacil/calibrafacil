@@ -5,6 +5,7 @@ import type {
   SyntaxNode,
 } from "@calibra-facil/math-engine";
 import { coverageBindings, validateCoverage } from "./coverage";
+import { validateReportingRoles } from "./reporting-roles";
 import { splitComparison } from "./criteria";
 import {
   degreesOfFreedomDiagnostics,
@@ -432,6 +433,7 @@ export function compileMethodDraft(
 
   validateNamespace(context);
   diagnostics.push(...validateCoverage(draft, context.namespace));
+  diagnostics.push(...validateReportingRoles(draft));
   const coverage = coverageBindings(draft.coverage);
 
   const formulaJobs = draft.formulas.map((formula) =>
@@ -1236,6 +1238,7 @@ function finishModel(
     const { expression: _expression, ...fingerprinted } = compiled;
     return {
       ...compiled,
+      ...(model.reporting ? { reporting: model.reporting } : {}),
       modelFingerprint: fingerprintJson(fingerprinted, "measurement-model"),
     };
   } catch (error) {

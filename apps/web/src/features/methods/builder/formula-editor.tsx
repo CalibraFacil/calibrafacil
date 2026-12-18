@@ -18,6 +18,7 @@ import {
   FORMULA_REPORTING_ROLES,
 } from '@calibra-facil/shared'
 
+import { reportingRoleLabel } from '@/features/methods/reporting-roles'
 import type { MethodDraftFormula, MethodDraftInput } from './types'
 import { FormulaExpression } from '@/features/methods/components/formula-expression'
 import type { MethodVariableGlossary } from '@/features/methods/variable-glossary'
@@ -54,17 +55,32 @@ function parseReportingPhase(
 function parseReportingRole(
   value: string | null,
 ): NonNullable<MethodDraftFormula['reporting']>['role'] {
-  switch (value) {
-    case 'primary_result':
-    case 'expanded_uncertainty':
-    case 'coverage_factor':
-    case 'conformity_margin':
-    case 'conformity_verdict':
-    case 'uncertainty_component':
-      return value
-    default:
-      return 'auxiliary'
+  return reportingRoles.find((role) => role === value) ?? 'auxiliary'
+}
+
+function scopeLabel(scope: (typeof formulaScopes)[number]): string {
+  return scope === 'table_row'
+    ? t`Uma vez por linha de uma tabela`
+    : t`Uma vez por calibração`
+}
+
+function groupLabel(group: (typeof reportingGroups)[number]): string {
+  switch (group) {
+    case 'calibration_result':
+      return t`Resultado da calibração`
+    case 'uncertainty_budget':
+      return t`Orçamento de incerteza`
+    case 'raw_calculation':
+      return t`Cálculo intermediário`
   }
+}
+
+function phaseLabel(phase: 'before' | 'after' | undefined): string {
+  return phase === 'before'
+    ? t`Antes do ajuste`
+    : phase === 'after'
+      ? t`Após o ajuste`
+      : t`Sem fase (tabela única)`
 }
 
 export function FormulaEditor({
@@ -128,12 +144,12 @@ export function FormulaEditor({
             onValueChange={(value) => changeScope(parseFormulaScope(value))}
           >
             <SelectTrigger>
-              <span>{scopeKind}</span>
+              <span>{scopeLabel(scopeKind)}</span>
             </SelectTrigger>
             <SelectContent>
               {formulaScopes.map((scope) => (
                 <SelectItem key={scope} value={scope}>
-                  {scope}
+                  {scopeLabel(scope)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -149,7 +165,12 @@ export function FormulaEditor({
               }}
             >
               <SelectTrigger>
-                <span>{selectedTableKey || t`Tabela`}</span>
+                <span>
+                  {tableInputs.find((input) => input.key === selectedTableKey)
+                    ?.label ||
+                    selectedTableKey ||
+                    t`Tabela`}
+                </span>
               </SelectTrigger>
               <SelectContent>
                 {tableInputs.map((input) => (
@@ -191,93 +212,84 @@ export function FormulaEditor({
           {t`Incluir no certificado`}
         </span>
       </div>
-      {formula.reporting?.includeInCertificate && (
-        <div className="mt-3 grid gap-3 md:grid-cols-2">
-          <Field label={t`Grupo no certificado`}>
+      <div className="mt-3 grid gap-3 md:grid-cols-3">
+        <Field label={t`Papel`}>
+          <Select
+            value={formula.reporting?.role ?? 'auxiliary'}
+            onValueChange={(value) =>
+              onChange({
+                reporting: {
+                  ...formula.reporting,
+                  role: parseReportingRole(value),
+                },
+              })
+            }
+          >
+            <SelectTrigger>
+              <span>
+                {reportingRoleLabel(formula.reporting?.role ?? 'auxiliary')}
+              </span>
+            </SelectTrigger>
+            <SelectContent>
+              {reportingRoles.map((role) => (
+                <SelectItem key={role} value={role}>
+                  {reportingRoleLabel(role)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field label={t`Grupo`}>
+          <Select
+            value={formula.reporting?.group ?? 'calibration_result'}
+            onValueChange={(value) =>
+              onChange({
+                reporting: {
+                  ...formula.reporting,
+                  group: parseReportingGroup(value),
+                },
+              })
+            }
+          >
+            <SelectTrigger>
+              <span>
+                {groupLabel(formula.reporting?.group ?? 'calibration_result')}
+              </span>
+            </SelectTrigger>
+            <SelectContent>
+              {reportingGroups.map((group) => (
+                <SelectItem key={group} value={group}>
+                  {groupLabel(group)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        {formula.scope?.kind === 'table_row' && (
+          <Field label={t`Fase`}>
             <Select
-              value={formula.reporting.group ?? 'calibration_result'}
+              value={formula.reporting?.phase ?? 'none'}
               onValueChange={(value) =>
                 onChange({
                   reporting: {
                     ...formula.reporting,
-                    includeInCertificate: true,
-                    group: parseReportingGroup(value),
+                    phase: parseReportingPhase(value),
                   },
                 })
               }
             >
               <SelectTrigger>
-                {/* oxlint-disable-next-line calibra/no-unlocalized-strings */}
-                <span>{formula.reporting.group ?? 'calibration_result'}</span>
+                <span>{phaseLabel(formula.reporting?.phase)}</span>
               </SelectTrigger>
               <SelectContent>
-                {reportingGroups.map((group) => (
-                  <SelectItem key={group} value={group}>
-                    {group}
-                  </SelectItem>
-                ))}
+                <SelectItem value="none">{phaseLabel(undefined)}</SelectItem>
+                <SelectItem value="before">{phaseLabel('before')}</SelectItem>
+                <SelectItem value="after">{phaseLabel('after')}</SelectItem>
               </SelectContent>
             </Select>
           </Field>
-          <Field label={t`Papel`}>
-            <Select
-              value={formula.reporting.role ?? 'auxiliary'}
-              onValueChange={(value) =>
-                onChange({
-                  reporting: {
-                    ...formula.reporting,
-                    includeInCertificate: true,
-                    role: parseReportingRole(value),
-                  },
-                })
-              }
-            >
-              <SelectTrigger>
-                {/* oxlint-disable-next-line calibra/no-unlocalized-strings */}
-                <span>{formula.reporting.role ?? 'auxiliary'}</span>
-              </SelectTrigger>
-              <SelectContent>
-                {reportingRoles.map((role) => (
-                  <SelectItem key={role} value={role}>
-                    {role}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          {formula.scope?.kind === 'table_row' && (
-            <Field label={t`Fase no certificado`}>
-              <Select
-                value={formula.reporting.phase ?? 'none'}
-                onValueChange={(value) =>
-                  onChange({
-                    reporting: {
-                      ...formula.reporting,
-                      includeInCertificate: true,
-                      phase: parseReportingPhase(value),
-                    },
-                  })
-                }
-              >
-                <SelectTrigger>
-                  <span>
-                    {formula.reporting.phase === 'before'
-                      ? t`Antes do ajuste`
-                      : formula.reporting.phase === 'after'
-                        ? t`Após o ajuste`
-                        : t`Sem fase (tabela única)`}
-                  </span>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">{t`Sem fase (tabela única)`}</SelectItem>
-                  <SelectItem value="before">{t`Antes do ajuste`}</SelectItem>
-                  <SelectItem value="after">{t`Após o ajuste`}</SelectItem>
-                </SelectContent>
-              </Select>
-            </Field>
-          )}
-        </div>
-      )}
+        )}
+      </div>
     </div>
   )
 }

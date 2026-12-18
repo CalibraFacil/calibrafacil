@@ -214,7 +214,7 @@ function goldenJob(
           expression: "x",
           scope: { kind: "table_row", tableKey: "pontos" },
           reporting: {
-            role: "auxiliary",
+            role: "effective_degrees_of_freedom",
             group: "uncertainty_budget",
             phase: "before",
           },
@@ -248,6 +248,26 @@ function goldenJob(
           reporting: {
             role: "expanded_uncertainty",
             group: "calibration_result",
+            phase: "after",
+          },
+        },
+        {
+          outputKey: "veff_apos",
+          expression: "x",
+          scope: { kind: "table_row", tableKey: "pontos" },
+          reporting: {
+            role: "effective_degrees_of_freedom",
+            group: "uncertainty_budget",
+            phase: "after",
+          },
+        },
+        {
+          outputKey: "k_apos",
+          expression: "x",
+          scope: { kind: "table_row", tableKey: "pontos" },
+          reporting: {
+            role: "coverage_factor",
+            group: "uncertainty_budget",
             phase: "after",
           },
         },
@@ -315,6 +335,8 @@ function goldenJob(
       k_antes: ["2.2", "2"],
       erro_apos: ["-0.012", "0.021"],
       u_apos: ["0.0105", "0.0121"],
+      veff_apos: ["Infinity", "Infinity"],
+      k_apos: ["2", "2"],
       dispersao: ["0.125"],
       desvio_exc: ["0.75"],
       ...recordedExecution({ resultFingerprint: "rfp-5678" }),

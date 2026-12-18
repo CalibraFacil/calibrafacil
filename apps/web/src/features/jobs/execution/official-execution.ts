@@ -14,7 +14,10 @@ export function readCompiledMethodSnapshot(
   return parsed.success ? parsed.data : null
 }
 
-function text(record: Record<string, unknown>, key: string): string | undefined {
+function text(
+  record: Record<string, unknown>,
+  key: string,
+): string | undefined {
   const value = record[key]
   return typeof value === 'string' ? value : undefined
 }

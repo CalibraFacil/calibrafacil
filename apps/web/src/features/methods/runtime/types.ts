@@ -19,6 +19,7 @@ import type {
   STANDARD_CHANNEL_PROPERTIES,
   TABLE_STATISTICS,
   UNCERTAINTY_DISTRIBUTIONS,
+  FormulaReportingRole,
 } from '@calibra-facil/shared'
 
 export type MethodInputType = (typeof METHOD_INPUT_FIELD_TYPES)[number]
@@ -109,15 +110,9 @@ export interface MethodInputField {
 
 interface MethodFormulaReporting {
   includeInCertificate?: boolean
-  role?:
-    | 'primary_result'
-    | 'expanded_uncertainty'
-    | 'coverage_factor'
-    | 'conformity_margin'
-    | 'conformity_verdict'
-    | 'uncertainty_component'
-    | 'auxiliary'
+  role?: FormulaReportingRole
   group?: (typeof FORMULA_REPORTING_GROUPS)[number]
+  phase?: 'before' | 'after'
 }
 
 export interface MethodFormula {
@@ -258,6 +253,7 @@ export interface FormulaResult {
   displayValues?: string[]
   error?: string
   errorCode?: string
+  rowNotes?: ReadonlyArray<ReadonlyArray<string>>
 }
 
 export interface ValidationResult {

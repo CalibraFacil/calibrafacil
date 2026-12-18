@@ -10,6 +10,13 @@ import {
   signOfDecimal,
   type ExactDecimal,
 } from "@calibra-facil/shared/decimal";
+import {
+  preferredResultSet,
+  recordedResultSource,
+  reportedResultSets,
+  reportedValues,
+  type ReportedMethodLike,
+} from "@calibra-facil/shared/measurement-report";
 
 type AsFoundConformity = "CONFORMING" | "NON_CONFORMING" | "UNKNOWN";
 
@@ -22,26 +29,33 @@ export type AsFoundReliabilityVerdict = {
   decisions: PointDecision[];
 };
 
-const AS_FOUND_MARGIN_KEY = "margem_conformidade_antes";
-const AS_FOUND_UNCERTAINTY_KEY = "incerteza_expandida_antes";
-
-function decimalValues(value: unknown): ExactDecimal[] {
-  if (Array.isArray(value)) {
-    return value.flatMap((item) => decimalValues(item));
-  }
-  const parsed = readReportValue(value);
-  return parsed === null ? [] : [parsed];
+function decimalValues(values: ReadonlyArray<string | null>): ExactDecimal[] {
+  return values.flatMap((value) => {
+    const parsed = readReportValue(value);
+    return parsed === null ? [] : [parsed];
+  });
 }
 
 export function buildAsFoundReliabilityVerdict(input: {
   results: Record<string, unknown> | null | undefined;
+  method: ReportedMethodLike | null | undefined;
   decisionRule?: DecisionRuleKind | null;
 }): AsFoundReliabilityVerdict {
-  const results = input.results ?? null;
   const rule: DecisionRuleKind = input.decisionRule ?? "simple_acceptance";
-
-  const margins = decimalValues(results?.[AS_FOUND_MARGIN_KEY]);
-  const uncertainties = decimalValues(results?.[AS_FOUND_UNCERTAINTY_KEY]);
+  const source = recordedResultSource(input.results);
+  const asFound = preferredResultSet(
+    reportedResultSets(input.method ?? {}),
+    ["before", null],
+    (set) => set.outputs.conformity_margin !== undefined,
+  );
+  const marginOutput = asFound?.outputs.conformity_margin;
+  const uncertaintyOutput = asFound?.outputs.expanded_uncertainty;
+  const margins = marginOutput
+    ? decimalValues(reportedValues(marginOutput, source))
+    : [];
+  const uncertainties = uncertaintyOutput
+    ? decimalValues(reportedValues(uncertaintyOutput, source))
+    : [];
   const uncertaintyAt = (index: number) =>
     uncertainties.length === margins.length
       ? (uncertainties[index] ?? null)

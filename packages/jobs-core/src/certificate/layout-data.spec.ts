@@ -91,7 +91,7 @@ function massJob(
           expression: "x",
           scope: { kind: "table_row", tableKey: "pontos" },
           reporting: {
-            role: "auxiliary",
+            role: "effective_degrees_of_freedom",
             group: "uncertainty_budget",
             phase: "before",
           },
@@ -142,6 +142,26 @@ function massJob(
             phase: "after",
           },
         },
+        {
+          outputKey: "k_depois",
+          expression: "x",
+          scope: { kind: "table_row", tableKey: "pontos" },
+          reporting: {
+            role: "coverage_factor",
+            group: "uncertainty_budget",
+            phase: "after",
+          },
+        },
+        {
+          outputKey: "veff_depois",
+          expression: "x",
+          scope: { kind: "table_row", tableKey: "pontos" },
+          reporting: {
+            role: "effective_degrees_of_freedom",
+            group: "uncertainty_budget",
+            phase: "after",
+          },
+        },
       ],
     },
     standardsSnapshot: [
@@ -177,6 +197,8 @@ function massJob(
       k_apos: ["2", "2.179"],
       erro_antes: ["-1.2", "-2.3"],
       u_antes: ["12.345", "13.456"],
+      k_depois: ["2", "2"],
+      veff_depois: ["Infinity", "Infinity"],
       dispersao: ["0.5"],
       desvio_exc: ["-500"],
       ...recordedExecution(),
@@ -533,8 +555,8 @@ describe("certificate date block (REQ-FMT-2)", () => {
         "coverageFactors": [
           "2,00",
           "2,18",
-          null,
-          null,
+          "2,00",
+          "2,00",
         ],
         "dates": {
           "issuedAtText": "26/06/2026",

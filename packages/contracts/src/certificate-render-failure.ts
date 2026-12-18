@@ -1,6 +1,15 @@
 import { SIGNING_LAPSE_KINDS } from "@calibra-facil/schemas/notification-payloads";
 import { z } from "zod";
 
+export const CERTIFICATE_REQUIRED_ROLES = [
+  "result_value",
+  "expanded_uncertainty",
+  "coverage_factor",
+  "effective_degrees_of_freedom",
+] as const;
+export type CertificateRequiredRole =
+  (typeof CERTIFICATE_REQUIRED_ROLES)[number];
+
 export const certificateLayoutGapSchema = z.discriminatedUnion("gap", [
   z.object({ gap: z.literal("no_results_table") }),
   z.object({
@@ -12,6 +21,17 @@ export const certificateLayoutGapSchema = z.discriminatedUnion("gap", [
   z.object({ gap: z.literal("missing_approver") }),
   z.object({ gap: z.literal("invalid_dates") }),
   z.object({ gap: z.literal("coverage_unrecorded") }),
+  z.object({
+    gap: z.literal("result_role_undeclared"),
+    role: z.enum(CERTIFICATE_REQUIRED_ROLES),
+    tableKey: z.string(),
+  }),
+  z.object({
+    gap: z.literal("result_role_uncomputed"),
+    role: z.enum(CERTIFICATE_REQUIRED_ROLES),
+    tableKey: z.string(),
+    row: z.number().int(),
+  }),
 ]);
 export type CertificateLayoutGap = z.infer<typeof certificateLayoutGapSchema>;
 

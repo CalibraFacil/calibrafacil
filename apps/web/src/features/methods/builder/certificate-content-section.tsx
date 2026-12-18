@@ -23,6 +23,7 @@ import {
   isDecisionRuleKind,
 } from '@calibra-facil/shared/decision-rule'
 import type { MethodDraftCertificateContent } from './types'
+import { enumLabel } from './enum-labels'
 
 type CertificateSection = NonNullable<
   MethodDraftCertificateContent['sections']
@@ -244,7 +245,7 @@ function CertificateSectionEditor({
             }}
           >
             <SelectTrigger>
-              <span>{section.kind}</span>
+              <span>{enumLabel(section.kind)}</span>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="paragraphs">{t`Parágrafos`}</SelectItem>

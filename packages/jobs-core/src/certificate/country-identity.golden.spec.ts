@@ -137,11 +137,26 @@ function brazilianJob(
           scope: { kind: "table_row", tableKey: "pontos" },
           reporting: { role: "coverage_factor", group: "uncertainty_budget" },
         },
+        {
+          outputKey: "veff",
+          expression: "x",
+          scope: { kind: "table_row", tableKey: "pontos" },
+          reporting: {
+            role: "effective_degrees_of_freedom",
+            group: "uncertainty_budget",
+          },
+        },
       ],
     },
     standardsSnapshot: [],
     data: { pontos: [{ carga_nominal: "500" }] },
-    results: { erro: ["0.41"], u: ["0.031"], k: ["2"], ...recordedExecution() },
+    results: {
+      erro: ["0.41"],
+      u: ["0.031"],
+      k: ["2"],
+      veff: ["Infinity"],
+      ...recordedExecution(),
+    },
     ...overrides,
   };
 }

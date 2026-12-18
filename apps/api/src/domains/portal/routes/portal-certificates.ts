@@ -530,7 +530,7 @@ mount(
 
     const verdict = buildPortalCertificateVerdict({
       results: certificate.results,
-      formulas: certificate.methodSnapshot?.formulas,
+      method: certificate.methodSnapshot,
     });
 
     const amendment = await resolvePortalAmendmentInfo(
