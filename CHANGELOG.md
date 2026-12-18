@@ -5,6 +5,55 @@ Every release of Calibra Fácil, newest first. Entries are written by
 [Conventional Commits](https://www.conventionalcommits.org/) merged to `main`; see
 [`DEPLOYMENT.md`](./DEPLOYMENT.md#updating) before updating an instance.
 
+## [1.1.0](https://github.com/CalibraFacil/calibrafacil/compare/v1.0.0...v1.1.0) (2026-12-18)
+
+
+### Features
+
+* **api:** seed-demo --method-language creates the demo methods in a UI language ([43fed13](https://github.com/CalibraFacil/calibrafacil/commit/43fed13ef43ebc332e9859773da6f1d2de951230))
+* **asset-types:** the multimeter offers 3¾ and 4¾ display digits ([e0ef124](https://github.com/CalibraFacil/calibrafacil/commit/e0ef12423f557f91c2305ddadd080c10ff70bb1b))
+* **certificates:** Italian, Dutch, Polish and European Portuguese certificates, alone or with English (layout 1.6.0) ([b02c6e9](https://github.com/CalibraFacil/calibrafacil/commit/b02c6e9f004c6bd5c62e33ed9abda969482e17e9))
+* **certificates:** one term per language on the certificate (layout 1.7.0) ([953b2ed](https://github.com/CalibraFacil/calibrafacil/commit/953b2ed8724f8727975d5fea7aa71b2503433a48))
+* **email:** every e-mail is written in its recipient's language ([f13dcd9](https://github.com/CalibraFacil/calibrafacil/commit/f13dcd98dfd83c251ea72014dfacc13709d22821))
+* **i18n:** the system instrument types read in every UI language ([739e5a8](https://github.com/CalibraFacil/calibrafacil/commit/739e5a83aec2eff9dc6ff3a37cc422f4595825ee))
+* **method-templates:** a template yields its text in any UI language ([f93ff32](https://github.com/CalibraFacil/calibrafacil/commit/f93ff32581bc186f97204748b604b602433a49c0))
+* **method-templates:** the method templates in Canadian French (official French VIM/GUM, OIML R 76-1 and Measurement Canada terms) ([c412d5e](https://github.com/CalibraFacil/calibrafacil/commit/c412d5ec41419f7e3460a990d742b0a3c90b0b23))
+* **method-templates:** the method templates in Dutch (RvA, VITO, MASSLAB and the Dutch NAWI directive) ([6a6f15b](https://github.com/CalibraFacil/calibrafacil/commit/6a6f15b785ac1270c734319f7a82366eceb57636))
+* **method-templates:** the method templates in English (VIM/GUM and the EURAMET guides' own terms) ([5d14290](https://github.com/CalibraFacil/calibrafacil/commit/5d1429036c15d1cb50bc214dc931aff961e3c80b))
+* **method-templates:** the method templates in European Portuguese (IPQ–Inmetro VIM 2012 Portugal notes, IPAC OGC010 and RELACRE guides) ([01f8d02](https://github.com/CalibraFacil/calibrafacil/commit/01f8d02c1205a6d0eea3d0ae64751083cad2edcf))
+* **method-templates:** the method templates in French of France (official French VIM/GUM, COFRAC LAB GTA 95, ISO 376 and ISO 4787 in French) ([b0ffdd0](https://github.com/CalibraFacil/calibrafacil/commit/b0ffdd038d1b1ff6834ada1959590c702bfb3550))
+* **method-templates:** the method templates in German (German EA-4/02 by DAkkS, DKD-R 7-2, DKD-R 3-3 and DKD-R 5-8) ([4dfd666](https://github.com/CalibraFacil/calibrafacil/commit/4dfd66605e053819dfbab79b64818ac6747b6382))
+* **method-templates:** the method templates in Italian (Italian VIM, ACCREDIA DT-0002 and DT-04-DC, INRiM) ([dd8ff0c](https://github.com/CalibraFacil/calibrafacil/commit/dd8ff0cbebd9cb9c39ffbf48ddcb9b9b3ad76ffc))
+* **method-templates:** the method templates in Polish (the PCA/GUM Polish EA-4/02, Polish VIM terms and GUM bulletins) ([3dacbc4](https://github.com/CalibraFacil/calibrafacil/commit/3dacbc415cf39fbda28bb288f1a09248adfffc34))
+* **method-templates:** the method templates in Spanish (CENAM, SIM MWG7/cg-01, the Spanish EA-4/02 and EURAMET cg-4) ([3082d59](https://github.com/CalibraFacil/calibrafacil/commit/3082d5980214fd586852b8dc55348f5687289aec))
+* **method-templates:** the verification marker is language-neutral and reads in each language ([e72191c](https://github.com/CalibraFacil/calibrafacil/commit/e72191cdc517e107b72f660dfab9514cc602b34d))
+* **methods:** the template picker creates the method in a chosen language ([b352496](https://github.com/CalibraFacil/calibrafacil/commit/b352496eb75a8e4ce42d29492578a843ec4bbebd))
+* **site:** sections open with one two-tone heading and show the product in joined cells ([1977558](https://github.com/CalibraFacil/calibrafacil/commit/1977558643de3f7c23304c349520434839144bfd))
+* **site:** the hero is the whole lab app, and everyday work shows its screens ([5c1bb26](https://github.com/CalibraFacil/calibrafacil/commit/5c1bb26f1162ce13589e89454e2ab24ae22248ca))
+* **web:** method formulas read in labels and symbols, never in variable keys ([55f9593](https://github.com/CalibraFacil/calibrafacil/commit/55f95931b178a40b035becb639d3aa63ed0ef7a8))
+* **web:** template texts and the worksheet's reference standards read in labels too ([c81426d](https://github.com/CalibraFacil/calibrafacil/commit/c81426de7817691a9b03c16040679a9627bbac2e))
+* **web:** the instrument-type lists sort by the name the reader sees ([e524986](https://github.com/CalibraFacil/calibrafacil/commit/e524986f13fe4acfba8449512d9f9520f8c46b86))
+
+
+### Bug fixes
+
+* **i18n:** one term per concept in each language ([14b9e54](https://github.com/CalibraFacil/calibrafacil/commit/14b9e542b44c69fc4d79bc9a66df7ddb53c2438d))
+* **i18n:** the server sends codes, not Portuguese, for what the screens show ([27e77b7](https://github.com/CalibraFacil/calibrafacil/commit/27e77b701f654cd3533c306ecad29936ad5c3c58))
+* **i18n:** the weighing plate labels use the legal-metrology terms ([31b15ce](https://github.com/CalibraFacil/calibrafacil/commit/31b15ced234c0c8500555dee1865c62c5e466147))
+* **labels:** the thermal label prints its certificate's language ([23d69cd](https://github.com/CalibraFacil/calibrafacil/commit/23d69cd1fb8f566fbd0bc68e77ebf124d1af9640))
+* **portal:** the reliability and instrument tests send the type slug the API now carries; the generated vocabulary list is left to its generator ([cef7202](https://github.com/CalibraFacil/calibrafacil/commit/cef72023e5c51e0ad991b3d42cfc1516249de7bf))
+* **site:** deliberate crops, a floating verification card and shorter headings ([6566c18](https://github.com/CalibraFacil/calibrafacil/commit/6566c18a03f12dd9eba34698110c03fcfb81b2e9))
+* **site:** headings wrap their own way and the portal crop meets the cell edge ([c891052](https://github.com/CalibraFacil/calibrafacil/commit/c891052b3e81736b52e5305b2b6daef7c62fbd2d))
+* **site:** one inset for every picture, labelled links and a phone hero that fades out ([98cc1c7](https://github.com/CalibraFacil/calibrafacil/commit/98cc1c7e58f286cae057085c31cadb853ed81649))
+* **web:** a record's next-step buttons keep their width when the card leaves the side column ([d4cf0cd](https://github.com/CalibraFacil/calibrafacil/commit/d4cf0cd36fbfcabf4582ddb07f3a19d6a120fc79))
+
+
+### Documentation
+
+* e-mails in the recipient's language, formulas by their labels, the marker in each language ([1742fed](https://github.com/CalibraFacil/calibrafacil/commit/1742fed9db2912ad713a6e8c85dcb95d60e94296))
+* **methods:** a template is created in a chosen method language, in pt-BR and en, with screenshots ([2cd28f9](https://github.com/CalibraFacil/calibrafacil/commit/2cd28f9ca2f8633210cb19aaca8fc9712c193190))
+* **site:** the README describes the new landing ([2038784](https://github.com/CalibraFacil/calibrafacil/commit/2038784da5a235ba0be66703fd95c5b0fa839406))
+
 ## [1.0.0](https://github.com/CalibraFacil/calibrafacil/compare/v0.5.1...v1.0.0) (2026-12-17)
 
 
