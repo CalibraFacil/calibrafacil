@@ -205,8 +205,8 @@ describe("certificate catalogs", () => {
   it("Italian writes ACCREDIA's words and never calls the calibration a verificazione", () => {
     const m = certificateMessages("it");
     expect(m.documentTitle).toBe("Certificato di taratura");
-    expect(m.coverageNormal).toContain("incertezza estesa");
-    expect(m.coverageNormal).toContain("fattore di copertura k = {k}");
+    expect(m.coverageStudentDof).toContain("incertezza estesa");
+    expect(m.coverageStudentDof).toContain("fattore di copertura k = {k}");
     expect(m.coverageProbabilityApproximate).toContain(
       "probabilità di copertura",
     );
@@ -219,8 +219,8 @@ describe("certificate catalogs", () => {
   it("Dutch writes RvA's words and never calls the calibration an ijking", () => {
     const m = certificateMessages("nl");
     expect(m.documentTitle).toBe("Kalibratiecertificaat");
-    expect(m.coverageNormal).toContain("uitgebreide meetonzekerheid");
-    expect(m.coverageNormal).toContain("dekkingsfactor k = {k}");
+    expect(m.coverageStudentDof).toContain("uitgebreide meetonzekerheid");
+    expect(m.coverageStudentDof).toContain("dekkingsfactor k = {k}");
     expect(m.coverageProbabilityApproximate).toContain(
       "dekkingswaarschijnlijkheid",
     );
@@ -231,8 +231,8 @@ describe("certificate catalogs", () => {
   it("Polish writes the words of PCA and GUM and never calls the calibration legalizacja or sprawdzenie", () => {
     const m = certificateMessages("pl");
     expect(m.documentTitle).toBe("Świadectwo wzorcowania");
-    expect(m.coverageNormal).toContain("niepewnością rozszerzoną");
-    expect(m.coverageNormal).toContain("współczynnik rozszerzenia k = {k}");
+    expect(m.coverageStudentDof).toContain("niepewnością rozszerzoną");
+    expect(m.coverageStudentDof).toContain("współczynnik rozszerzenia k = {k}");
     expect(m.coverageProbabilityApproximate).toContain(
       "prawdopodobieństwu rozszerzenia",
     );
@@ -245,8 +245,8 @@ describe("certificate catalogs", () => {
   it("European Portuguese writes IPAC's and IPQ's words, not Brazil's", () => {
     const m = certificateMessages("pt-PT");
     expect(m.documentTitle).toBe("Certificado de Calibração");
-    expect(m.coverageNormal).toContain("incerteza expandida");
-    expect(m.coverageNormal).toContain("fator de expansão k = {k}");
+    expect(m.coverageStudentDof).toContain("incerteza expandida");
+    expect(m.coverageStudentDof).toContain("fator de expansão k = {k}");
     expect(m.coverageProbabilityApproximate).toContain(
       "probabilidade de expansão",
     );
@@ -303,17 +303,17 @@ describe("the words of certificates frozen before layout 1.7.0", () => {
   });
 
   it("print the 1.7.0 terms only on a certificate frozen under 1.7.0", () => {
-    expect(certificateMessages("es", "before-1.7").coverageNormal).toContain(
+    expect(certificateMessages("es", "before-1.7").coverageStudentDof).toContain(
       "incertidumbre típica combinada",
     );
-    expect(certificateMessages("es").coverageNormal).toContain(
+    expect(certificateMessages("es").coverageStudentDof).toContain(
       "incertidumbre estándar combinada",
     );
     expect(certificateMessages("es-MX", "before-1.7").fieldCapacity).toBe(
       "Capacidad",
     );
     expect(certificateMessages("es-MX").fieldCapacity).toBe("Alcance máximo");
-    expect(certificateMessages("pl+en").coverageNormal).toContain(
+    expect(certificateMessages("pl+en").coverageStudentDof).toContain(
       "niepewności standardowej złożonej",
     );
     expect(certificateMessages("fr-CA+en").fieldCapacity).toBe(

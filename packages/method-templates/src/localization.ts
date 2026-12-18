@@ -254,6 +254,7 @@ function visitTemplateSource(
     description: visit("description", source.description),
     dataFields: visitDataFields(source.dataFields, visit),
     formulas: visitFormulas(source.formulas, visit),
+    ...(source.coverage ? { coverage: source.coverage } : {}),
     ...(source.measurementModels
       ? {
           measurementModels: visitMeasurementModels(
