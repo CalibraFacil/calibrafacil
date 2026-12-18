@@ -584,7 +584,7 @@ the module (Section~\ref{sec:oracle}), rounded half-up to the printed digits.
 beta function otherwise, \(\sqrt2\,\operatorname{erf}^{-1}(p)\) at \(\nu = \infty\);
 \code{validation/math-engine/v1.0.0/g2-reference.py}) and from the module. The two agree to at least
 30 significant digits in every cell (re-run). These are not the GUM's printed values: the GUM prints
-two decimals and computes its 95,45~\% column at \(p = \operatorname{erf}(2/\sqrt2)\). This is the
+two decimals (three in its rows for 100 and infinitely many degrees of freedom) and computes its 95,45~\% column at \(p = \operatorname{erf}(2/\sqrt2)\). This is the
 table the public site's GUM comparison is checked against (\code{apps/site/src/app.test.tsx}).
 
 \begin{table}[H]
@@ -711,7 +711,7 @@ there equal the exact ones, so the emulation, not the engine, is the coarser jud
 
 Across the 12\,784 second-order figures of the corpus, every figure's error lies within its bound
 (re-run): the ratio of bound to actual error has median 9,3, 90th percentile 105, and minimum
-1,000\,002 (the bounds are not loose by construction, and none is exceeded); 33 figures have no finite
+1,000\,002 (the tightest bound exceeds its error by two parts in a million, and none is exceeded); 33 figures have no finite
 bound and belong to withheld assessments.
 
 \subsection{Published worked examples}
@@ -951,7 +951,7 @@ except the probes that only print measurements); 154~s including the build. \cod
 passes.
 
 % ---------------------------------------------------------------------------
-\section{Independent reviews and their findings}
+\section{Reviews and their findings}
 \label{sec:reviews}
 
 Two reviews were made of the 1.0 engine before release, one of the numerics and one of the request
