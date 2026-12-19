@@ -9,14 +9,14 @@ method editor's **Fields** section (the **Inputs** block, with **Add input**).
 
 ## Field properties
 
-| Property     | What it is                                                                                                              |
-| :----------- | :---------------------------------------------------------------------------------------------------------------------- |
-| **Key**      | The field's name in formulas. Letters, digits and `_`, starting with a letter or `_` (see [Formulas](./formulas.mdx))   |
-| **Label**    | The text the technician sees during execution                                                                           |
-| **Type**     | `number`, `text`, `select` or `table` (the editor shows the values as written)                                          |
-| **Unit**     | The quantity's unit, as text (for example `g`, `°C`, `N·m`, `mV/V`)                                                      |
-| **Required** | Whether the field needs a value                                                                                         |
-| **Source**   | `manual` (the technician enters it) or `asset_spec` (read from the instrument's specification)                         |
+| Property     | What it is                                                                                                            |
+| :----------- | :-------------------------------------------------------------------------------------------------------------------- |
+| **Key**      | The field's name in formulas. Letters, digits and `_`, starting with a letter or `_` (see [Formulas](./formulas.mdx)) |
+| **Label**    | The text the technician sees during execution                                                                         |
+| **Type**     | `number`, `text`, `select` or `table` (the editor shows the values as written)                                        |
+| **Unit**     | The quantity's unit, as text (for example `g`, `°C`, `N·m`, `mV/V`)                                                   |
+| **Required** | Whether the field needs a value                                                                                       |
+| **Source**   | `manual` (the technician enters it) or `asset_spec` (read from the instrument's specification)                        |
 
 Keys are unique within a method: two inputs, or an input and a formula, with the same key are
 refused at compile time (`DUPLICATE_METHOD_KEY`).
@@ -42,17 +42,31 @@ text and, as with a text field, cannot be used in formulas.
 ### Table (`table`)
 
 A grid where each row is a calibration point and each column a quantity of that point: the
-nominal value, the reading, the standard's uncertainty, the resolution. Under **Columns**, each
-column has:
+nominal value, the reading, the standard's uncertainty, the resolution. The table declares
+**What the table records**: **Calibration points**, **Repeatability test**,
+**Eccentricity test** or **Other data**. The certificate, the review, the approved record and
+the bench read that declaration, never the name of the table or its columns: the table of
+points that holds the certificate's result rows must declare itself **Calibration points** and
+declare the **Column that identifies the point**, which labels the point on the certificate and
+is compared with the accredited scope (without them, a draft compiles with a warning and
+publishing is refused). Under **Columns**, each column has:
 
 - a **Key**, a **Label**, a type (`number` or `text`) and a unit;
 - an optional role (**no role** by default):
-  - `standard_value`: the column takes the certified value of a reference standard, matched
+  - **Standard value**: the column takes the certified value of a reference standard, matched
     by the point's nominal value, and fills other columns of the row (expanded uncertainty,
     $k$, drift). The columns stay editable;
-  - `mass_standard_composition`: the column builds the point's reference mass from the
-    standard weights, by their certified values or by
+  - **Composition of the standard weights**: the column builds the point's reference mass from
+    the standard weights, by their certified values or by
     [composition profiles](../conceitos/rastreabilidade.mdx#composition-profiles);
+  - **Reading**: a reading of the instrument; a table's readings are numbered in column order;
+  - **Position of the load**: the position of each row of the eccentricity test (only in that
+    table);
+  - **Test condition**: the condition of each row of the repeatability test (only in that
+    table);
+- the **Adjustment phase**: **Before adjustment**, **After adjustment**,
+  **Before and after adjustment** or **No phase**. In the eccentricity test, each position has
+  one reading before and one after adjustment;
 - **Include on the certificate (untick internal calculation columns)**;
 - the **Quantity role**, on numeric columns.
 
@@ -104,13 +118,13 @@ only converted when its unit is of the same quantity as the instrument's base un
 
 ## How fields appear during execution
 
-| Field                              | On the execution page                                                                                  |
-| :--------------------------------- | :----------------------------------------------------------------------------------------------------- |
-| Number, text, select               | A form field with the label and the unit                                                               |
-| Read from the instrument           | The value from the instrument's specification, read-only                                               |
-| Table                              | The point grid, with **Add point**, pasting from a spreadsheet (Ctrl+V) and the **Grid** and **Cards** views |
-| `standard_value` column            | **Fill from the standard** on the point, with the certified value of the chosen standard               |
-| `mass_standard_composition` column | **Compose weights**: the technician picks the point's weights or asks to **Suggest composition** for a target |
+| Field                                          | On the execution page                                                                                         |
+| :--------------------------------------------- | :------------------------------------------------------------------------------------------------------------ |
+| Number, text, select                           | A form field with the label and the unit                                                                      |
+| Read from the instrument                       | The value from the instrument's specification, read-only                                                      |
+| Table                                          | The point grid, with **Add point**, pasting from a spreadsheet (Ctrl+V) and the **Grid** and **Cards** views  |
+| **Standard value** column                      | **Fill from the standard** on the point, with the certified value of the chosen standard                      |
+| **Composition of the standard weights** column | **Compose weights**: the technician picks the point's weights or asks to **Suggest composition** for a target |
 
 Columns the system fills in do not accept pasting. Execution itself is covered in
 [Running a calibration](../calibracoes/execucao.mdx).
