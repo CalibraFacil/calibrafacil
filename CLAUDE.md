@@ -215,8 +215,8 @@ See `docs/architecture/portal-frontend.md`. `apps/portal` is the cloud-only clie
   pull request or push that touches the engine it runs fmt, clippy, the Rust suite, the oracle,
   `wasm:check`, `test:runtimes` and the dossier-manifest test; weekly it adds the long proofs
   (sweeps, differentials, fuzzers, `wasm:reproduce`). The other CI jobs have no Rust toolchain and
-  use the committed module. Every result is exact or correctly
-  rounded to 34 significant digits; the second-order assessment (GUM Amendment 1) and Monte Carlo
+  use the committed module. Every result is exact, or correctly
+  rounded to 34 significant digits, or refused (never a wrong digit); the second-order assessment (GUM Amendment 1) and Monte Carlo
   (JCGM 101) are the two results computed in binary64, deterministic and labelled as such. A release
   that changes the module's bytes is a new version: it changes the crates, bumps the version in
   `rust/Cargo.toml` and `package.json` together, adds its validation dossier under

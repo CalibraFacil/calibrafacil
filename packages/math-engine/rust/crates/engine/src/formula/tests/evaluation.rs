@@ -252,7 +252,8 @@ fn domain_errors_name_function_and_argument() {
         code("x/(y-y)", &[("x", "1"), ("y", "2")]),
         "ERR_DIVISION_BY_ZERO"
     );
-    // SPEC 2.2: every function is correctly rounded on its whole domain. The
+    // SPEC 2.2: every function is correctly rounded or refused, at every
+    // argument of its domain inside the size limit, never wrong. The
     // number layer's older `ERR_ARGUMENT_RANGE` for trigonometric arguments
     // of 1e300 and more is accepted until its change lands.
     match eval_text("sin(x)", &[("x", "1e300")]) {
