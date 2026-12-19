@@ -97,6 +97,7 @@
 //! 0`, `ν < 1` for `student_t_inverse_2t`), `ERR_RESULT_RANGE`,
 //! `ERR_ROUNDING_UNDECIDED`, `ERR_WORK_EXCEEDED`, `ERR_INTERNAL`.
 
+mod bounded;
 mod error;
 mod estimate;
 mod exact;
@@ -117,6 +118,7 @@ use crate::real::rn34::round_exact;
 use crate::real::ziv::{self, START_BITS};
 use crate::real::{Evaluation, Exact, Function, RealError, Work};
 
+pub use bounded::{Shape, bounded_coverage_factor};
 use quantile::{Solved, Target};
 use rounding::{Attempt, End};
 use tail::{Dist, Enclosure, Side};

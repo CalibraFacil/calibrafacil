@@ -351,6 +351,33 @@ pub fn gum_diagnostic(
                 crate::real::to_text(coverage_factor, work)?,
             ),
         ),
+        GumDiagnostic::DominantNonNormal {
+            quantity,
+            distribution,
+            share,
+            ratio_squared,
+            coverage_probability,
+        } => {
+            let shape = match *distribution {
+                "rectangular" => crate::stats::Shape::Rectangular,
+                "triangular" => crate::stats::Shape::Triangular,
+                _ => crate::stats::Shape::UShaped,
+            };
+            let ratio = crate::real::sqrt(ratio_squared, work)?.value;
+            let mut params = Params::new()
+                .text(
+                    "quantity",
+                    symbols.get(*quantity).cloned().unwrap_or_default(),
+                )
+                .text("distribution", *distribution)
+                .text("share", crate::real::to_text(share, work)?)
+                .text("ratio", crate::real::to_text(&ratio, work)?);
+            if let Some(p) = coverage_probability {
+                let k = crate::stats::bounded_coverage_factor(shape, p, work)?.value;
+                params = params.text("coverageFactor", crate::real::to_text(&k, work)?);
+            }
+            Diagnostic::new(DiagnosticCode::DominantNonNormalContribution, params)
+        }
         GumDiagnostic::TypeAEstimateGiven { quantity } => Diagnostic::new(
             DiagnosticCode::TypeAEstimateGiven,
             Params::new().text(

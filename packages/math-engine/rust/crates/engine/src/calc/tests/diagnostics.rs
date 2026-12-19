@@ -150,6 +150,19 @@ fn cases() -> Vec<(String, DiagnosticCode, &'static str)> {
         ),
         (
             request(
+                r#""secondOrder":false"#,
+                "a+b",
+                &[
+                    quantity("a", "0", r#"{"kind":"rectangular","halfWidth":1}"#, ""),
+                    quantity("b", "0", &standard("0.1"), ""),
+                ],
+                P,
+            ),
+            DiagnosticCode::DominantNonNormalContribution,
+            r#"{"quantity":"a","distribution":"rectangular","share":"0.9708737864077669902912621359223301","ratio":"0.1732050807568877293527446341505872","coverageFactor":"1.645448267190433428851074024430579"}"#,
+        ),
+        (
+            request(
                 "",
                 "a^2",
                 &[quantity("a", r#""0.1""#, &standard("1"), "")],
@@ -300,7 +313,7 @@ fn the_table_drives_every_diagnostic_of_the_protocol() {
         .map(|code| code.as_str())
         .collect();
     assert!(missing.is_empty(), "not driven: {missing:?}");
-    assert_eq!(DiagnosticCode::ALL.len(), 21);
+    assert_eq!(DiagnosticCode::ALL.len(), 22);
 }
 
 #[test]

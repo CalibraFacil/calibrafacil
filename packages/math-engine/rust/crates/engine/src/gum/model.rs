@@ -7,11 +7,12 @@
 //! [`Prepared::finish`] takes the sensitivities and makes the result.
 //! [`evaluate`] is both, for a caller that has the sensitivities already.
 
+use crate::bigint::BigInt;
 use crate::real::{Exact, Work};
 
 use super::combine::{Combined, Coverage, Expanded, Quantiles, combine, expand};
 use super::diagnostic::Diagnostic;
-use super::error::{GumError, Site};
+use super::error::{At, GumError, Site};
 use super::relation::{Covariances, Relationship, relate};
 use super::source::{Dof, Resolved, Source, resolve_source};
 
@@ -153,6 +154,11 @@ impl Prepared {
                 coverage_factor: k.clone(),
             });
         }
+        if self.covariances.declared == 0
+            && let Some(dominant) = self.dominant(&combined, coverage, work)?
+        {
+            diagnostics.push(dominant);
+        }
         let mut budget = Vec::with_capacity(self.quantities.len());
         for (i, quantity) in self.quantities.iter().enumerate() {
             let missing = || GumError::internal("a budget line without its quantity");
@@ -172,6 +178,95 @@ impl Prepared {
             budget,
             diagnostics,
         })
+    }
+}
+
+impl Prepared {
+    /// `DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION`, for a model with no declared
+    /// relationship and u_c > 0.
+    ///
+    /// # The condition, from the sources
+    ///
+    /// EA-4/02 M:2022 S9.14: with `u_1(y)` the contribution of the dominant
+    /// term and `u_R(y)² = Σ_(i>=2) u_i(y)²` that of the others, "as long as
+    /// the ratio of the total uncertainty contribution `u_R(y)` of the
+    /// non-dominant terms to the uncertainty contribution `u_1(y)` of the
+    /// dominant term is not larger than 0,3", "the distribution of values
+    /// that could reasonably be attributed to the measurand is essentially
+    /// identical with the distribution resulting from the known dominant
+    /// contribution", and k follows from that distribution (S9.6; S9.8, k =
+    /// 1,65 for a rectangular one at 95 %). EURAMET cg-18 v4.0 B4 states the
+    /// same condition, `u_R <= 0,3·u_1`, for "one Type B uncertainty
+    /// component … whose distribution is not normal but, e.g., rectangular
+    /// or triangular", with k = 1,65, 1,90 and 1,41 for the rectangular,
+    /// triangular and U-shaped ones; GUM G.6.5 names the case (a dominant
+    /// rectangular component) as one where the t-based k of G.6.4 "may lead
+    /// to an unacceptable result" and must be "dealt with on an individual
+    /// basis".
+    ///
+    /// So: the quantity with the largest `v_i = c_i² u_i²` (with no
+    /// relationship its contribution) is dominant when the rest, `u_c² −
+    /// v_i`, is at most `(3/10)²·v_i = 9/100·v_i` (exact; at most one
+    /// quantity can satisfy it), and the diagnostic is reported when its
+    /// source is rectangular, triangular or U-shaped. A custom divisor
+    /// states no shape, and a normal, standard or Type A source is the case
+    /// G.6.4 is for. With declared relationships `u_R` is not a sum of the
+    /// other contributions, and nothing is reported. The engine does not
+    /// change k: the diagnostic reports the quantity, its share, `u_R²/u_1²`
+    /// and the distribution, and the caller states (from the calculation
+    /// layer) the coverage factor that distribution has at the model's
+    /// probability; the method decides, or runs Monte Carlo (SPEC 7).
+    fn dominant(
+        &self,
+        combined: &Combined,
+        coverage: &Coverage,
+        work: &mut Work,
+    ) -> Result<Option<Diagnostic>, GumError> {
+        let site = Site::Combination;
+        let total = &combined.combined_variance;
+        if !total.is_positive() {
+            return Ok(None);
+        }
+        let mut largest: Option<(usize, &Exact)> = None;
+        for (index, contribution) in combined.contributions.iter().enumerate() {
+            let larger = match largest {
+                None => true,
+                Some((_, best)) => contribution.compare(best, work).at(site)?.is_gt(),
+            };
+            if larger {
+                largest = Some((index, contribution));
+            }
+        }
+        let Some((index, dominant)) = largest else {
+            return Ok(None);
+        };
+        let distribution = match self.quantities.get(index).map(|q| q.kind) {
+            Some(kind @ ("rectangular" | "triangular" | "uShaped")) => kind,
+            _ => return Ok(None),
+        };
+        if !dominant.is_positive() {
+            return Ok(None);
+        }
+        let rest = total.sub(dominant, work).at(site)?;
+        let limit = dominant
+            .mul(
+                &Exact::ratio(BigInt::from_u64(9), BigInt::from_u64(100), work).at(site)?,
+                work,
+            )
+            .at(site)?;
+        if rest.compare(&limit, work).at(site)?.is_gt() {
+            return Ok(None);
+        }
+        Ok(Some(Diagnostic::DominantNonNormal {
+            quantity: index,
+            distribution,
+            share: dominant.div(total, work).at(site)?,
+            ratio_squared: rest.div(dominant, work).at(site)?,
+            coverage_probability: match coverage {
+                Coverage::Probability(p, _) => Some(p.clone()),
+                Coverage::Factor(_) => None,
+            },
+        }))
     }
 }
 

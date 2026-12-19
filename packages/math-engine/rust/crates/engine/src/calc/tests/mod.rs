@@ -8,6 +8,7 @@
 mod bounds;
 mod coverage_rule;
 mod diagnostics;
+mod dominant;
 mod errors;
 mod fuzz;
 mod monte_carlo;

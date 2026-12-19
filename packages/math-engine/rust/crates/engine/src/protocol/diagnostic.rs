@@ -73,6 +73,7 @@ diagnostic_codes! {
     DegreesOfFreedomCorrelated, "DIAG_DEGREES_OF_FREEDOM_CORRELATED", Info;
     CoverageFactorFixed, "DIAG_COVERAGE_FACTOR_FIXED", Info;
     TypeAEstimateGiven, "DIAG_TYPE_A_ESTIMATE_GIVEN", Info;
+    DominantNonNormalContribution, "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION", Warning;
     SecondOrderSignificant, "DIAG_SECOND_ORDER_SIGNIFICANT", Warning;
     SecondOrderNearDomainEdge, "DIAG_SECOND_ORDER_NEAR_DOMAIN_EDGE", Warning;
     SecondOrderCorrelatedInputs, "DIAG_SECOND_ORDER_CORRELATED_INPUTS", Info;
