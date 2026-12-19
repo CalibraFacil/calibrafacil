@@ -9,6 +9,7 @@ import {
 import {
   checkStatedCoverage,
   isProbabilityText,
+  reportGrid,
   type CoverageFactorOf,
   type CoverageFacts,
 } from "@calibra-facil/shared/decimal";
@@ -22,6 +23,7 @@ import {
   type ReportedResultSource,
 } from "@calibra-facil/shared/measurement-report";
 import { isRecord } from "@calibra-facil/shared/record";
+import { pointOfRow, tableLabelOf } from "./point-labels";
 
 export type CertificateResultsSource = Pick<
   CertificateJobData,
@@ -118,6 +120,7 @@ function checkSet(
   coverageFactorOf: CoverageFactorOf,
 ): SetCheck {
   const tableKey = set.tableKey ?? "";
+  const table = { tableKey, tableLabel: tableLabelOf(job, tableKey) };
   const anchor = resultValueOutput(set);
   if (!anchor || set.ambiguous.length > 0) return { rows: [], gaps: [] };
   const source = recordedResultSource(job.results);
@@ -127,7 +130,7 @@ function checkSet(
     gaps.push({
       gap: "result_role_undeclared",
       role: "combined_standard_uncertainty",
-      tableKey,
+      ...table,
     });
     return { rows: [], gaps };
   }
@@ -154,7 +157,7 @@ function checkSet(
         ] as const
       ).filter(([, output]) => !output);
       for (const [role] of missing) {
-        gaps.push({ gap: "result_role_undeclared", role, tableKey });
+        gaps.push({ gap: "result_role_undeclared", role, ...table });
       }
       if (missing.length > 0) return;
     }
@@ -172,15 +175,19 @@ function checkSet(
       rows.push(result.stated);
       return;
     }
-    const at = { tableKey, phase: set.phase, row: index };
+    const point = {
+      ...table,
+      row: index,
+      point: pointOfRow(job, tableKey, index, reportGrid(expanded[index])),
+    };
+    const at = { ...point, phase: set.phase };
     const failure = result.failure;
     switch (failure.relation) {
       case "uncomputed":
         gaps.push({
           gap: "result_role_uncomputed",
           role: failure.role,
-          tableKey,
-          row: index,
+          ...point,
         });
         return;
       case "expanded_uncertainty":

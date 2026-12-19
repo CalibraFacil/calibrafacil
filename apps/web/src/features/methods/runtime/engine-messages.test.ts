@@ -72,9 +72,9 @@ describe('engine errors in the reader’s language', () => {
         expect(engineErrorText(detailOf(code), 'operator')).toBe(text)
       } else {
         expect(text).toBeNull()
-        expect(engineErrorText(detailOf(code), 'operator')).toBe(
-          `engine sentence for ${code}`,
-        )
+        const shown = engineErrorText(detailOf(code), 'operator')
+        expect(shown).not.toContain('engine sentence')
+        expect(shown).not.toContain(code)
       }
     },
   )

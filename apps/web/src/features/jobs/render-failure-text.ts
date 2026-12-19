@@ -2,7 +2,9 @@ import { t } from '@lingui/core/macro'
 
 import {
   certificateLayoutGapSchema,
+  type CertificateInputRole,
   type CertificateLayoutGap,
+  type CertificateReportedPoint,
   type CertificateRequiredRole,
   type CertificateRenderFailure,
   type SigningFailureCause,
@@ -13,6 +15,7 @@ import {
   formatStatedDegreesOfFreedom,
 } from '@calibra-facil/shared/decimal'
 import { formatCalendarDate, formatList } from '@calibra-facil/shared/format'
+import { reportedPointText } from '@calibra-facil/shared/measurement-report'
 
 const TRY_AGAIN = () =>
   t`Tente emitir de novo; se persistir, avise quem administra o servidor.`
@@ -32,20 +35,43 @@ function certificateRoleText(role: CertificateRequiredRole): string {
   }
 }
 
+function tableName(gap: { tableLabel: string }): string {
+  return `“${gap.tableLabel}”`
+}
+
+function pointWhere(gap: {
+  tableLabel: string
+  row: number
+  point: CertificateReportedPoint | null
+}): string {
+  const table = tableName(gap)
+  if (gap.point) {
+    const point = reportedPointText(gap.point)
+    return t`ponto ${point} da tabela ${table}`
+  }
+  const row = gap.row + 1
+  return t`ponto da linha ${row} da tabela ${table}`
+}
+
 function resultRowText(gap: {
-  tableKey: string
+  tableLabel: string
   phase: 'before' | 'after' | null
   row: number
+  point: CertificateReportedPoint | null
 }): string {
-  const table = gap.tableKey
-  const point = gap.row + 1
-  if (gap.phase === 'before') {
-    return t`ponto ${point} da tabela ${table}, antes do ajuste`
+  const where = pointWhere(gap)
+  if (gap.phase === 'before') return t`${where}, antes do ajuste`
+  if (gap.phase === 'after') return t`${where}, após o ajuste`
+  return where
+}
+
+function inputRoleText(role: CertificateInputRole, table: string): string {
+  switch (role) {
+    case 'reading':
+      return t`Nenhuma coluna da tabela ${table} é declarada como leitura, e o certificado imprime as leituras dessa tabela. Declare o papel das colunas no método, publique-o e reexecute a calibração.`
+    case 'position':
+      return t`Nenhuma coluna da tabela ${table} é declarada como a posição da carga, que o certificado imprime em cada linha do ensaio de excentricidade. Declare-a no método, publique-o e reexecute a calibração.`
   }
-  if (gap.phase === 'after') {
-    return t`ponto ${point} da tabela ${table}, após o ajuste`
-  }
-  return t`ponto ${point} da tabela ${table}`
 }
 
 function decimalText(value: string): string {
@@ -61,7 +87,7 @@ function layoutGapText(gap: CertificateLayoutGap): string {
       return t`O método declara mais de uma fórmula para a mesma coluna (${columns}). Reexecute a calibração para congelar o método atualizado.`
     }
     case 'no_result_points': {
-      const table = gap.tableKey
+      const table = tableName(gap)
       return t`Nenhum ponto de resultado foi encontrado na tabela ${table}.`
     }
     case 'missing_approval_date':
@@ -74,15 +100,16 @@ function layoutGapText(gap: CertificateLayoutGap): string {
       return t`O cálculo não registrou a abrangência da incerteza: nem a probabilidade de abrangência nem um fator de abrangência fixo. Declare a abrangência no método e reexecute a calibração.`
     case 'result_role_undeclared': {
       const role = certificateRoleText(gap.role)
-      const table = gap.tableKey
+      const table = tableName(gap)
       return t`O método não declara qual saída da tabela ${table} é ${role}, que o certificado precisa para declarar a incerteza com verdade. Declare o papel no método, publique-o e reexecute a calibração.`
     }
     case 'result_role_uncomputed': {
       const role = certificateRoleText(gap.role)
-      const table = gap.tableKey
-      const point = gap.row + 1
-      return t`O cálculo não registrou ${role} para o ponto ${point} da tabela ${table}. Complete as leituras desse ponto e reexecute a calibração.`
+      const where = pointWhere(gap)
+      return t`O cálculo não registrou ${role} para o ${where}. Complete as leituras desse ponto e reexecute a calibração.`
     }
+    case 'input_role_undeclared':
+      return inputRoleText(gap.role, tableName(gap))
     case 'coverage_unchecked':
       return t`O fator de abrangência e os graus de liberdade não foram conferidos na aprovação. Devolva a calibração e aprove-a de novo.`
     case 'expanded_uncertainty_not_k_times_uc': {

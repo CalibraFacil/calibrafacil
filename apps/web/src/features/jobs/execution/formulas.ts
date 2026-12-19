@@ -12,6 +12,7 @@ import type {
   ValidationResult,
 } from '@/features/methods/runtime/types'
 import type { MethodExecutionSources } from '@/features/methods/runtime/method-evaluator'
+import type { MethodNameOf } from '@/features/methods/runtime/method-names'
 import {
   isAwaitingDiagnostic,
   methodDiagnosticText,
@@ -177,11 +178,12 @@ function displayed(
 
 function awaitingResult(
   diagnostics: readonly MethodDiagnostic[],
+  nameOf?: MethodNameOf,
 ): FormulaResult {
   const [first] = diagnostics
   return {
     error: first
-      ? methodDiagnosticText(first, 'operator')
+      ? methodDiagnosticText(first, 'operator', nameOf)
       : t`Aguardando leituras.`,
     errorCode: AWAITING_INPUT_ERROR_CODE,
   }
@@ -195,11 +197,12 @@ function rootCode(diagnostic: MethodDiagnostic): string {
 
 function failureResult(
   diagnostics: readonly MethodDiagnostic[],
+  nameOf?: MethodNameOf,
 ): FormulaResult {
   const blocking = diagnostics.find((item) => !isAwaitingDiagnostic(item))
-  if (!blocking) return awaitingResult(diagnostics)
+  if (!blocking) return awaitingResult(diagnostics, nameOf)
   return {
-    error: methodDiagnosticText(blocking, 'operator'),
+    error: methodDiagnosticText(blocking, 'operator', nameOf),
     errorCode: rootCode(blocking),
   }
 }
@@ -208,6 +211,7 @@ export function formulaResultsOf({
   execution,
   formulas,
   assetBaseMeasurementUnit,
+  nameOf,
 }: {
   execution: Pick<
     CompiledMethodExecutionResult,
@@ -215,6 +219,7 @@ export function formulaResultsOf({
   >
   formulas: MethodFormula[]
   assetBaseMeasurementUnit: MeasurementUnit | null | undefined
+  nameOf?: MethodNameOf
 }): Record<string, FormulaResult> {
   const byFormula = groupBy(execution.diagnostics, FORMULA_PATH)
   const byModel = groupBy(execution.diagnostics, MODEL_PATH)
@@ -251,10 +256,10 @@ export function formulaResultsOf({
     const table =
       formula.scope?.kind === 'table_row' ? formula.scope.tableKey : null
     if (diagnostics.length === 0 || (table && missingTables.has(table))) {
-      results[formula.outputKey] = failureResult([])
+      results[formula.outputKey] = failureResult([], nameOf)
       continue
     }
-    results[formula.outputKey] = failureResult(diagnostics)
+    results[formula.outputKey] = failureResult(diagnostics, nameOf)
   }
   return results
 }
@@ -262,12 +267,14 @@ export function formulaResultsOf({
 export function criteriaResultsOf({
   execution,
   criteria,
+  nameOf,
 }: {
   execution: Pick<
     CompiledMethodExecutionResult,
     'acceptanceCriteriaResults' | 'diagnostics'
   >
   criteria: CalculationCriterion[]
+  nameOf?: MethodNameOf
 }): ValidationResult[] {
   const outcomes = new Map(
     execution.acceptanceCriteriaResults.map((item) => [item.key, item]),
@@ -294,7 +301,7 @@ export function criteriaResultsOf({
     return [
       {
         ...base,
-        error: methodDiagnosticText(failure, 'operator'),
+        error: methodDiagnosticText(failure, 'operator', nameOf),
         errorCode: rootCode(failure),
       },
     ]

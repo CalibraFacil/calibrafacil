@@ -150,10 +150,8 @@ export function methodVariableGlossary(
   }
 
   for (const field of source.dataFields) {
-    if (field.type !== 'table') {
-      add(field.key, methodVariable(field.label))
-      continue
-    }
+    add(field.key, methodVariable(field.label))
+    if (field.type !== 'table') continue
     for (const column of field.columns ?? []) {
       const variable = methodVariable(column.label)
       add(`${field.key}_${column.key}`, variable)

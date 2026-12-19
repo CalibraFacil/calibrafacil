@@ -1,5 +1,7 @@
 import { t } from '@lingui/core/macro'
 import { calibraApi } from '@/utils/api'
+import { glossaryNames } from '@/features/methods/runtime/method-names'
+import { methodVariableGlossary } from '@/features/methods/variable-glossary'
 import {
   methodDiagnosticText,
   readMethodDiagnostic,
@@ -50,7 +52,17 @@ const UNTRANSLATED_DIAGNOSTICS: ReadonlySet<string> = new Set([
   'BLOCKING_ACCEPTANCE_CRITERION_FAILED',
 ])
 
-function normalizeDiagnostics(value: unknown): Array<MethodDiagnostic> {
+function normalizeDiagnostics(
+  value: unknown,
+  draft: MethodDraft,
+): Array<MethodDiagnostic> {
+  const nameOf = glossaryNames(
+    methodVariableGlossary({
+      dataFields: draft.inputs,
+      formulas: draft.formulas,
+      measurementModels: draft.measurementModels,
+    }),
+  )
   if (!Array.isArray(value)) return []
 
   return value.map((item) => {
@@ -65,7 +77,7 @@ function normalizeDiagnostics(value: unknown): Array<MethodDiagnostic> {
     const read = readMethodDiagnostic(item)
     const explanation =
       read && !UNTRANSLATED_DIAGNOSTICS.has(read.code)
-        ? methodDiagnosticText(read, 'author')
+        ? methodDiagnosticText(read, 'author', nameOf)
         : undefined
     return {
       code: optionalString(diagnostic.code),
@@ -126,7 +138,7 @@ export async function compileMethodDraft(
   })
 
   return {
-    diagnostics: normalizeDiagnostics(result.diagnostics),
+    diagnostics: normalizeDiagnostics(result.diagnostics, draft),
     fingerprint: result.fingerprint ?? undefined,
     normalForms: normalizeFormulaList(result.normalForms),
     compiledMethod: result.compiledMethod,
@@ -142,7 +154,7 @@ export async function previewMethodDraft(params: {
   })
 
   return {
-    diagnostics: normalizeDiagnostics(result.diagnostics),
+    diagnostics: normalizeDiagnostics(result.diagnostics, params.draft),
     results: result.results ?? {},
   }
 }

@@ -1,4 +1,6 @@
 import { t } from '@lingui/core/macro'
+
+import { namedItem, type MethodNameOf } from './method-names'
 import {
   DIAGNOSTIC_CODES,
   ERROR_CODES,
@@ -124,14 +126,15 @@ function formulaLimitText(limit: FormulaLimit, maximum: string): string {
 
 export function operatorEngineErrorText(
   detail: EngineErrorDetail,
+  nameOf?: MethodNameOf,
 ): string | null {
   switch (detail.code) {
     case 'ERR_UNKNOWN_IDENTIFIER': {
-      const name = quoted(detail.params.identifier)
+      const name = namedItem(detail.params.identifier, nameOf)
       return t`Aguardando o valor de ${name}.`
     }
     case 'ERR_DEPENDENCY_FAILED': {
-      const step = quoted(detail.params.step)
+      const step = namedItem(detail.params.step, nameOf)
       return t`Depende de ${step}, que não pôde ser calculado.`
     }
     case 'ERR_DOMAIN': {
@@ -226,6 +229,7 @@ export function operatorEngineErrorText(
 
 export function authorEngineErrorText(
   detail: EngineErrorDetail,
+  nameOf?: MethodNameOf,
 ): string | null {
   switch (detail.code) {
     case 'ERR_FORMULA_SYNTAX': {
@@ -238,7 +242,7 @@ export function authorEngineErrorText(
     case 'ERR_FORMULA_LIMIT':
       return formulaLimitText(detail.params.limit, shown(detail.params.maximum))
     case 'ERR_UNKNOWN_IDENTIFIER': {
-      const name = quoted(detail.params.identifier)
+      const name = namedItem(detail.params.identifier, nameOf)
       return t`A expressão usa ${name}, que não é uma entrada, uma variável nem um resultado anterior do método.`
     }
     case 'ERR_UNKNOWN_FUNCTION': {
@@ -315,7 +319,7 @@ export function authorEngineErrorText(
     case 'ERR_INVALID_CORRELATION':
     case 'ERR_COLLECTION_TOO_LARGE':
     case 'ERR_INTERNAL':
-      return operatorEngineErrorText(detail)
+      return operatorEngineErrorText(detail, nameOf)
     case 'ERR_REQUEST_TOO_LARGE':
     case 'ERR_JSON_SYNTAX':
     case 'ERR_INVALID_UTF8':
@@ -446,16 +450,21 @@ function isEngineDetail(
   return isErrorCode(detail.code)
 }
 
+function unexplainedEngineErrorText(): string {
+  return t`O motor de cálculo não conseguiu concluir este cálculo. Confira as leituras e as fórmulas; se persistir, avise quem administra o sistema.`
+}
+
 export function engineErrorText(
   detail: MathEngineErrorDetail & { readonly message?: string },
   audience: EngineAudience,
+  nameOf?: MethodNameOf,
 ): string {
-  if (!isEngineDetail(detail)) return detail.message ?? detail.code
+  if (!isEngineDetail(detail)) return unexplainedEngineErrorText()
   const text =
     audience === 'operator'
-      ? operatorEngineErrorText(detail)
-      : authorEngineErrorText(detail)
-  return text ?? detail.message ?? detail.code
+      ? operatorEngineErrorText(detail, nameOf)
+      : authorEngineErrorText(detail, nameOf)
+  return text ?? unexplainedEngineErrorText()
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
