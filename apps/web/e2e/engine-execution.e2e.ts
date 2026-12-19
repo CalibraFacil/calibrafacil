@@ -82,8 +82,7 @@ function massBalanceData(): Record<string, unknown> {
       valor_padrao: nominal,
       composicao: `peso ${nominal} g`,
       divisao: '0.001',
-      erro_maximo_pesos: '0.0003',
-      incerteza_pesos_quadrados: '0.00000004',
+      incerteza_padrao_pesos: '0.0001',
       efeito_empuxo: '0.00001',
       deriva_pesos: '0.00005',
       antes_leitura_1: `${nominal}.00${index % 3}`,
@@ -113,6 +112,8 @@ function massBalanceData(): Record<string, unknown> {
       antes: `100.00${index}`,
       apos: `100.00${index % 2}`,
     })),
+    divisao_zero: '0.001',
+    carga_excentricidade: '100',
   }
 }
 

@@ -40034,8 +40034,24 @@ msgid "Soma acumulada. Detecta desvios pequenos e persistentes da média."
 msgstr "Suma acumulada. Detecta desviaciones pequeñas y persistentes de la media."
 
 #: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Soma aritmética das incertezas expandidas"
+msgstr "Suma aritmética de las incertidumbres expandidas"
+
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Soma aritmética das incertezas-padrão (U/k de cada peso)"
+msgstr "Suma aritmética de las incertidumbres estándar (U/k de cada pesa)"
+
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Soma das incertezas-padrão (U/k de cada peso)"
+msgstr "Suma de las incertidumbres estándar (U/k de cada pesa)"
+
+#: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Soma dos quadrados das incertezas expandidas"
 msgstr "Suma de los cuadrados de las incertidumbres expandidas"
+
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Soma quadrática das incertezas expandidas"
+msgstr "Suma cuadrática de las incertidumbres expandidas"
 
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 msgid "Soma todas as filas de decisão do laboratório. Calibrações que você executou ou enviou para revisão entram na conta, mas precisam de outro aprovador."
@@ -41753,6 +41769,10 @@ msgstr "Un patrón usado en esta calibración no tiene valores certificados regi
 #: apps/web/src/features/onboarding/interface-tour.ts
 msgid "Um passeio pelas áreas principais em menos de um minuto. Use as setas do teclado para avançar e Esc para sair."
 msgstr "Un recorrido por las áreas principales en menos de un minuto. Use las flechas del teclado para avanzar y Esc para salir."
+
+#: apps/web/src/features/methods/runtime/mass-composition-utils.ts
+msgid "Um peso da composição não tem o fator de abrangência do certificado: a soma das incertezas-padrão não foi calculada."
+msgstr "Una pesa de la composición no tiene el factor de cobertura de su certificado: no se calculó la suma de las incertidumbres estándar."
 
 #: apps/web/src/features/standards/metrology-kinds.ts
 msgid "Um peso ou massa padrão com um valor certificado."

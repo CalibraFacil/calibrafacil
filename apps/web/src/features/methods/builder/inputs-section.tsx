@@ -102,6 +102,12 @@ type MassCompositionQuantityMode = (typeof massCompositionQuantityModes)[number]
 type MassCompositionUncertaintyMode =
   (typeof massCompositionUncertaintyModes)[number]
 
+const UNCERTAINTY_MODE_LABELS = {
+  expanded_rss: msg`Soma quadrática das incertezas expandidas`,
+  expanded_arithmetic: msg`Soma aritmética das incertezas expandidas`,
+  standard_arithmetic: msg`Soma aritmética das incertezas-padrão (U/k de cada peso)`,
+} as const satisfies Record<MassCompositionUncertaintyMode, MessageDescriptor>
+
 const massCompositionTargetFields = [
   ['certifiedValue', msg`Valor certificado`],
   ['compositionLabel', msg`Rótulo da composição`],
@@ -110,6 +116,7 @@ const massCompositionTargetFields = [
     'expandedUncertaintySquares',
     msg`Soma dos quadrados das incertezas expandidas`,
   ],
+  ['standardUncertainty', msg`Soma das incertezas-padrão (U/k de cada peso)`],
   ['maxError', msg`Erro máximo`],
   ['drift', msg`Deriva`],
   ['buoyancy', msg`Empuxo`],
@@ -856,13 +863,21 @@ function MassCompositionColumnEditor({
         }
       >
         <SelectTrigger>
-          <span>{column.massComposition?.uncertaintyMode ?? t`sem modo`}</span>
+          <span>
+            {column.massComposition?.uncertaintyMode
+              ? i18n._(
+                  UNCERTAINTY_MODE_LABELS[
+                    column.massComposition.uncertaintyMode
+                  ],
+                )
+              : t`sem modo`}
+          </span>
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="none">{t`sem modo`}</SelectItem>
           {massCompositionUncertaintyModes.map((mode) => (
             <SelectItem key={mode} value={mode}>
-              {mode}
+              {i18n._(UNCERTAINTY_MODE_LABELS[mode])}
             </SelectItem>
           ))}
         </SelectContent>
@@ -1028,6 +1043,7 @@ function toMassCompositionUncertaintyMode(
   switch (value) {
     case 'expanded_rss':
     case 'expanded_arithmetic':
+    case 'standard_arithmetic':
       return value
     default:
       return 'expanded_rss'

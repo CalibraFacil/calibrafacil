@@ -3,17 +3,15 @@ import type { TemplateTranslation } from "../../types";
 export const es: TemplateTranslation = {
   name: "Calibración trazable de balanzas",
   description:
-    "Método de ejemplo derivado de la hoja de cálculo de calibración trazable de balanzas de un laboratorio piloto, que contempla la indicación antes y después del ajuste, la repetibilidad, la excentricidad, la composición de pesas y el presupuesto de incertidumbre con resolución por intervalo, repetibilidad, error de las pesas, incertidumbre de las pesas, empuje, deriva y excentricidad. Las condiciones ambientales se registran en el flujo de ejecución y quedan congeladas en el trabajo.",
+    "Método de ejemplo derivado de la planilla de calibración trazable de balanzas de un laboratorio piloto, que abarca la indicación antes y después del ajuste, la repetibilidad, la excentricidad, la composición de pesas y un presupuesto de incertidumbre según EURAMET cg-18 v4.0 y el DOQ-CGCRE-097: resolución en cero y en carga, repetibilidad, incertidumbre de las pesas (suma aritmética de U/k de cada pesa, al estar correlacionadas), deriva (suma aritmética), empuje del aire y una excentricidad proporcional a la carga. Las condiciones ambientales se registran en el flujo de ejecución y quedan fijadas en la calibración.",
   "field.pontos_indicacao.label": "Resultados de indicación",
   "field.pontos_indicacao.phaseBlockLabel": "Indicación",
   "field.pontos_indicacao.column.carga_nominal.label": "Carga nominal",
   "field.pontos_indicacao.column.valor_padrao.label": "Valor convencional",
   "field.pontos_indicacao.column.composicao.label": "Composición de pesas",
   "field.pontos_indicacao.column.divisao.label": "División utilizada",
-  "field.pontos_indicacao.column.erro_maximo_pesos.label":
-    "Error máximo de las pesas",
-  "field.pontos_indicacao.column.incerteza_pesos_quadrados.label":
-    "Suma de los cuadrados de las incertidumbres de las pesas",
+  "field.pontos_indicacao.column.incerteza_padrao_pesos.label":
+    "Suma de las incertidumbres estándar de las pesas (U/k de cada pesa)",
   "field.pontos_indicacao.column.efeito_empuxo.label": "Efecto del empuje",
   "field.pontos_indicacao.column.deriva_pesos.label": "Deriva de las pesas",
   "field.pontos_indicacao.column.antes_leitura_1.label": "Lectura 1",
@@ -40,15 +38,17 @@ export const es: TemplateTranslation = {
   "field.excentricidade.column.posicao.label": "Posición",
   "field.excentricidade.column.antes.label": "Antes del ajuste",
   "field.excentricidade.column.apos.label": "Después del ajuste",
+  "field.divisao_zero.label": "División en cero (d₀)",
+  "field.carga_excentricidade.label": "Carga del ensayo de excentricidad",
   "field.observacao.label": "Observación",
   "formula.media_indicacao_antes.label": "Media por punto antes del ajuste",
   "formula.erro_indicacao_antes.label": "Error de indicación antes del ajuste",
-  "formula.u_resolucao.label": "Incertidumbre por resolución",
+  "formula.u_resolucao_zero.label": "Incertidumbre por resolución en cero",
+  "formula.u_resolucao.label": "Incertidumbre por resolución en carga",
   "formula.var_repetibilidade_indicacao_antes.label":
     "Varianza por repetibilidad de la indicación antes del ajuste",
   "formula.u_repetibilidade_indicacao_antes.label":
     "Incertidumbre por repetibilidad antes del ajuste",
-  "formula.u_erro_pesos.label": "Incertidumbre por error máximo de las pesas",
   "formula.u_incerteza_pesos.label": "Incertidumbre de las pesas patrón",
   "formula.u_empuxo.label": "Incertidumbre por efecto del empuje",
   "formula.u_deriva.label": "Incertidumbre por deriva de las pesas",

@@ -3,7 +3,7 @@ import type { TemplateTranslation } from "../../types";
 export const de: TemplateTranslation = {
   name: "Rückgeführte Kalibrierung von Waagen",
   description:
-    "Beispielmethode, abgeleitet aus der Kalibriertabelle eines Pilotlabors für rückgeführte Waagenkalibrierungen: Anzeige vor und nach der Justierung, Wiederholpräzision, außermittige Belastung, Zusammensetzung der Gewichte und Messunsicherheitsbudget mit Auflösung je Bereich, Wiederholpräzision, Abweichung der Gewichte, Unsicherheit der Gewichte, Luftauftrieb, Drift und außermittige Belastung. Die Umgebungsbedingungen werden im Ablauf der Durchführung erfasst und in der Kalibrierung festgeschrieben.",
+    "Beispielmethode, abgeleitet aus dem Arbeitsblatt eines Pilotlabors für die rückgeführte Kalibrierung von Waagen, mit der Anzeige vor und nach der Justierung, Wiederholpräzision, Exzentrizität, der Zusammenstellung der Gewichtstücke und einem Messunsicherheitsbudget nach EURAMET cg-18 v4.0 und DOQ-CGCRE-097: Auflösung bei Nulllast und bei Last, Wiederholpräzision, Messunsicherheit der Gewichtstücke (arithmetische Summe von U/k jedes Gewichtstücks, die Gewichtstücke gelten als korreliert), Drift (arithmetische Summe), Luftauftrieb und eine zur Last proportionale Exzentrizität. Die Umgebungsbedingungen werden im Ablauf der Durchführung erfasst und in der Kalibrierung festgeschrieben.",
   "field.pontos_indicacao.label": "Ergebnisse der Anzeige",
   "field.pontos_indicacao.phaseBlockLabel": "Anzeige",
   "field.pontos_indicacao.column.carga_nominal.label": "Nennlast",
@@ -12,10 +12,8 @@ export const de: TemplateTranslation = {
   "field.pontos_indicacao.column.composicao.label":
     "Zusammensetzung der Gewichte",
   "field.pontos_indicacao.column.divisao.label": "Verwendeter Teilungswert",
-  "field.pontos_indicacao.column.erro_maximo_pesos.label":
-    "Fehlergrenze der Gewichte",
-  "field.pontos_indicacao.column.incerteza_pesos_quadrados.label":
-    "Summe der Quadrate der Unsicherheiten der Gewichte",
+  "field.pontos_indicacao.column.incerteza_padrao_pesos.label":
+    "Summe der Standardunsicherheiten der Gewichtstücke (U/k jedes Gewichtstücks)",
   "field.pontos_indicacao.column.efeito_empuxo.label": "Luftauftriebseffekt",
   "field.pontos_indicacao.column.deriva_pesos.label": "Drift der Gewichte",
   "field.pontos_indicacao.column.antes_leitura_1.label": "Ablesung 1",
@@ -42,18 +40,20 @@ export const de: TemplateTranslation = {
   "field.excentricidade.column.posicao.label": "Position",
   "field.excentricidade.column.antes.label": "Vor der Justierung",
   "field.excentricidade.column.apos.label": "Nach der Justierung",
+  "field.divisao_zero.label": "Teilungswert bei Nulllast (d₀)",
+  "field.carga_excentricidade.label": "Prüflast der Exzentrizitätsprüfung",
   "field.observacao.label": "Bemerkung",
   "formula.media_indicacao_antes.label":
     "Mittelwert je Punkt vor der Justierung",
   "formula.erro_indicacao_antes.label":
     "Messabweichung der Anzeige vor der Justierung",
-  "formula.u_resolucao.label": "Unsicherheit der Auflösung",
+  "formula.u_resolucao_zero.label":
+    "Messunsicherheit der Auflösung bei Nulllast",
+  "formula.u_resolucao.label": "Messunsicherheit der Auflösung bei Last",
   "formula.var_repetibilidade_indicacao_antes.label":
     "Varianz der Wiederholpräzision der Anzeige vor der Justierung",
   "formula.u_repetibilidade_indicacao_antes.label":
     "Unsicherheit durch Wiederholpräzision vor der Justierung",
-  "formula.u_erro_pesos.label":
-    "Unsicherheit durch die Fehlergrenze der Gewichte",
   "formula.u_incerteza_pesos.label": "Unsicherheit der Normalgewichte",
   "formula.u_empuxo.label": "Unsicherheit durch Luftauftrieb",
   "formula.u_deriva.label": "Unsicherheit durch Drift der Gewichte",

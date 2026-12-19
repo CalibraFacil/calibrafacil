@@ -113,6 +113,7 @@ const TableColumnSchema = z
             compositionLabel: SafeKeySchema.optional(),
             expandedUncertainty: SafeKeySchema.optional(),
             expandedUncertaintySquares: SafeKeySchema.optional(),
+            standardUncertainty: SafeKeySchema.optional(),
             maxError: SafeKeySchema.optional(),
             drift: SafeKeySchema.optional(),
             buoyancy: SafeKeySchema.optional(),

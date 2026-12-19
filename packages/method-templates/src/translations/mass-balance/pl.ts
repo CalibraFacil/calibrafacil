@@ -3,17 +3,15 @@ import type { TemplateTranslation } from "../../types";
 export const pl: TemplateTranslation = {
   name: "Wzorcowanie wag ze spójnością pomiarową",
   description:
-    "Przykładowa metoda opracowana na podstawie arkusza wzorcowania wag ze spójnością pomiarową z laboratorium pilotażowego, obejmująca wskazania przed adiustacją i po niej, powtarzalność, mimośrodowość, zestaw odważników oraz budżet niepewności z rozdzielczością dla zakresu, powtarzalnością, błędem odważników, niepewnością odważników, wyporem, dryfem i mimośrodowością. Warunki środowiskowe są rejestrowane w toku wykonania i zamrażane w danym wzorcowaniu.",
+    "Przykładowa metoda oparta na arkuszu laboratorium pilotażowego do spójnego pomiarowo wzorcowania wag, obejmująca wskazanie przed adiustacją i po niej, powtarzalność, mimośrodowość, zestaw odważników i budżet niepewności według EURAMET cg-18 v4.0 i DOQ-CGCRE-097: rozdzielczość przy zerze i przy obciążeniu, powtarzalność, niepewność odważników (suma arytmetyczna U/k każdego odważnika, ponieważ odważniki są skorelowane), dryft (suma arytmetyczna), wypór powietrza oraz mimośrodowość proporcjonalna do obciążenia. Warunki środowiskowe są rejestrowane w przebiegu wykonania i utrwalane we wzorcowaniu.",
   "field.pontos_indicacao.label": "Wyniki wskazań",
   "field.pontos_indicacao.phaseBlockLabel": "Wskazanie",
   "field.pontos_indicacao.column.carga_nominal.label": "Obciążenie nominalne",
   "field.pontos_indicacao.column.valor_padrao.label": "Wartość umowna",
   "field.pontos_indicacao.column.composicao.label": "Zestaw odważników",
   "field.pontos_indicacao.column.divisao.label": "Zastosowana działka",
-  "field.pontos_indicacao.column.erro_maximo_pesos.label":
-    "Błąd graniczny odważników",
-  "field.pontos_indicacao.column.incerteza_pesos_quadrados.label":
-    "Suma kwadratów niepewności odważników",
+  "field.pontos_indicacao.column.incerteza_padrao_pesos.label":
+    "Suma niepewności standardowych odważników (U/k każdego odważnika)",
   "field.pontos_indicacao.column.efeito_empuxo.label": "Wpływ wyporu",
   "field.pontos_indicacao.column.deriva_pesos.label": "Dryf odważników",
   "field.pontos_indicacao.column.antes_leitura_1.label": "Odczyt 1",
@@ -40,15 +38,17 @@ export const pl: TemplateTranslation = {
   "field.excentricidade.column.posicao.label": "Położenie",
   "field.excentricidade.column.antes.label": "Przed adiustacją",
   "field.excentricidade.column.apos.label": "Po adiustacji",
+  "field.divisao_zero.label": "Działka przy zerze (d₀)",
+  "field.carga_excentricidade.label": "Obciążenie próby mimośrodowości",
   "field.observacao.label": "Uwagi",
   "formula.media_indicacao_antes.label": "Średnia w punkcie przed adiustacją",
   "formula.erro_indicacao_antes.label": "Błąd wskazania przed adiustacją",
-  "formula.u_resolucao.label": "Niepewność rozdzielczości",
+  "formula.u_resolucao_zero.label": "Niepewność rozdzielczości przy zerze",
+  "formula.u_resolucao.label": "Niepewność rozdzielczości przy obciążeniu",
   "formula.var_repetibilidade_indicacao_antes.label":
     "Wariancja powtarzalności wskazania przed adiustacją",
   "formula.u_repetibilidade_indicacao_antes.label":
     "Niepewność powtarzalności przed adiustacją",
-  "formula.u_erro_pesos.label": "Niepewność od błędu granicznego odważników",
   "formula.u_incerteza_pesos.label": "Niepewność odważników wzorcowych",
   "formula.u_empuxo.label": "Niepewność od wpływu wyporu",
   "formula.u_deriva.label": "Niepewność od dryfu odważników",

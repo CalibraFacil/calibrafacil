@@ -3,7 +3,7 @@ import type { TemplateTranslation } from "../../types";
 export const nl: TemplateTranslation = {
   name: "Herleidbare kalibratie van balansen",
   description:
-    "Voorbeeldmethode afgeleid van het rekenblad voor herleidbare kalibratie van balansen van een pilotlaboratorium, met de aanwijzing vóór en na de justering, herhaalbaarheid, excentriciteit, samenstelling van de gewichten en een onzekerheidsbudget met resolutie per bereik, herhaalbaarheid, fout van de gewichten, onzekerheid van de gewichten, luchtopwaartse kracht, drift en excentriciteit. De omgevingscondities worden tijdens de uitvoering vastgelegd en in de kalibratie vastgezet.",
+    "Voorbeeldmethode, afgeleid van het werkblad van een pilotlaboratorium voor de herleidbare kalibratie van weegschalen, met de aanwijzing vóór en na de afregeling, herhaalbaarheid, excentriciteit, de samenstelling van gewichten en een onzekerheidsbudget volgens EURAMET cg-18 v4.0 en DOQ-CGCRE-097: resolutie bij nul en onder belasting, herhaalbaarheid, onzekerheid van de gewichten (rekenkundige som van U/k van elk gewicht, omdat de gewichten gecorreleerd zijn), drift (rekenkundige som), luchtopwaartse kracht en een excentriciteit evenredig met de belasting. De omgevingsomstandigheden worden in het uitvoeringsverloop vastgelegd en in de kalibratie bevroren.",
   "field.pontos_indicacao.label": "Resultaten van de aanwijzing",
   "field.pontos_indicacao.phaseBlockLabel": "Aanwijzing",
   "field.pontos_indicacao.column.carga_nominal.label": "Nominale belasting",
@@ -11,10 +11,8 @@ export const nl: TemplateTranslation = {
   "field.pontos_indicacao.column.composicao.label":
     "Samenstelling van de gewichten",
   "field.pontos_indicacao.column.divisao.label": "Gebruikte afleeseenheid",
-  "field.pontos_indicacao.column.erro_maximo_pesos.label":
-    "Maximale fout van de gewichten",
-  "field.pontos_indicacao.column.incerteza_pesos_quadrados.label":
-    "Som van de kwadraten van de onzekerheden van de gewichten",
+  "field.pontos_indicacao.column.incerteza_padrao_pesos.label":
+    "Som van de standaardonzekerheden van de gewichten (U/k van elk gewicht)",
   "field.pontos_indicacao.column.efeito_empuxo.label":
     "Effect van de luchtopwaartse kracht",
   "field.pontos_indicacao.column.deriva_pesos.label": "Drift van de gewichten",
@@ -42,17 +40,18 @@ export const nl: TemplateTranslation = {
   "field.excentricidade.column.posicao.label": "Positie",
   "field.excentricidade.column.antes.label": "Vóór de justering",
   "field.excentricidade.column.apos.label": "Na de justering",
+  "field.divisao_zero.label": "Schaalwaarde bij nul (d₀)",
+  "field.carga_excentricidade.label": "Belasting van de excentriciteitsproef",
   "field.observacao.label": "Opmerking",
   "formula.media_indicacao_antes.label":
     "Gemiddelde per punt vóór de justering",
   "formula.erro_indicacao_antes.label": "Aanwijsfout vóór de justering",
-  "formula.u_resolucao.label": "Onzekerheid door de resolutie",
+  "formula.u_resolucao_zero.label": "Onzekerheid door resolutie bij nul",
+  "formula.u_resolucao.label": "Onzekerheid door resolutie onder belasting",
   "formula.var_repetibilidade_indicacao_antes.label":
     "Variantie door herhaalbaarheid van de aanwijzing vóór de justering",
   "formula.u_repetibilidade_indicacao_antes.label":
     "Onzekerheid door herhaalbaarheid vóór de justering",
-  "formula.u_erro_pesos.label":
-    "Onzekerheid door de maximale fout van de gewichten",
   "formula.u_incerteza_pesos.label": "Onzekerheid van de referentiegewichten",
   "formula.u_empuxo.label": "Onzekerheid door luchtopwaartse kracht",
   "formula.u_deriva.label": "Onzekerheid door drift van de gewichten",

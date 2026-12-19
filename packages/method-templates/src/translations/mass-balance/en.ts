@@ -3,17 +3,15 @@ import type { TemplateTranslation } from "../../types";
 export const en: TemplateTranslation = {
   name: "Traceable calibration of balances",
   description:
-    "Example method derived from a pilot laboratory's traceable balance calibration worksheet, covering the indication before and after adjustment, repeatability, eccentricity, the combination of weights and an uncertainty budget with resolution per range, repeatability, error of the weights, uncertainty of the weights, air buoyancy, drift and eccentricity. The environmental conditions are recorded by the execution flow and frozen in the calibration.",
+    "Example method derived from a pilot laboratory's traceable balance calibration worksheet, covering the indication before and after adjustment, repeatability, eccentricity, the combination of weights and an uncertainty budget following EURAMET cg-18 v4.0 and DOQ-CGCRE-097: resolution at zero and at load, repeatability, uncertainty of the weights (arithmetic sum of each weight's U/k, the weights being correlated), drift (arithmetic sum), air buoyancy and an eccentricity proportional to the load. The environmental conditions are recorded by the execution flow and frozen in the calibration.",
   "field.pontos_indicacao.label": "Indication results",
   "field.pontos_indicacao.phaseBlockLabel": "Indication",
   "field.pontos_indicacao.column.carga_nominal.label": "Nominal load",
   "field.pontos_indicacao.column.valor_padrao.label": "Conventional value",
   "field.pontos_indicacao.column.composicao.label": "Combination of weights",
   "field.pontos_indicacao.column.divisao.label": "Scale interval used",
-  "field.pontos_indicacao.column.erro_maximo_pesos.label":
-    "Maximum error of the weights",
-  "field.pontos_indicacao.column.incerteza_pesos_quadrados.label":
-    "Sum of the squared uncertainties of the weights",
+  "field.pontos_indicacao.column.incerteza_padrao_pesos.label":
+    "Sum of the standard uncertainties of the weights (U/k of each weight)",
   "field.pontos_indicacao.column.efeito_empuxo.label": "Air buoyancy effect",
   "field.pontos_indicacao.column.deriva_pesos.label": "Drift of the weights",
   "field.pontos_indicacao.column.antes_leitura_1.label": "Reading 1",
@@ -40,16 +38,17 @@ export const en: TemplateTranslation = {
   "field.excentricidade.column.posicao.label": "Position",
   "field.excentricidade.column.antes.label": "Before adjustment",
   "field.excentricidade.column.apos.label": "After adjustment",
+  "field.divisao_zero.label": "Scale interval at zero (d₀)",
+  "field.carga_excentricidade.label": "Eccentricity test load",
   "field.observacao.label": "Observation",
   "formula.media_indicacao_antes.label": "Mean per point before adjustment",
   "formula.erro_indicacao_antes.label": "Error of indication before adjustment",
-  "formula.u_resolucao.label": "Resolution uncertainty",
+  "formula.u_resolucao_zero.label": "Resolution uncertainty at zero",
+  "formula.u_resolucao.label": "Resolution uncertainty at load",
   "formula.var_repetibilidade_indicacao_antes.label":
     "Repeatability variance of the indication before adjustment",
   "formula.u_repetibilidade_indicacao_antes.label":
     "Repeatability uncertainty before adjustment",
-  "formula.u_erro_pesos.label":
-    "Uncertainty from the maximum error of the weights",
   "formula.u_incerteza_pesos.label": "Uncertainty of the standard weights",
   "formula.u_empuxo.label": "Air buoyancy uncertainty",
   "formula.u_deriva.label": "Uncertainty from the drift of the weights",

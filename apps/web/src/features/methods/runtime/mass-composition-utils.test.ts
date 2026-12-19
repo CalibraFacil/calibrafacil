@@ -99,6 +99,49 @@ describe('mass composition utils', () => {
     expect(rss.totals.expandedUncertaintySquares).toBe('0.000017')
   })
 
+  it('sums each weight U/k arithmetically, as EURAMET cg-18 7.1.2.1 and DOQ-CGCRE-097 10.7.4 prescribe', () => {
+    const result = buildMassCompositionValue(
+      [
+        item({
+          nominal: '100 g',
+          value: '99999.95',
+          uncertainty: '0.05',
+          unit: 'mg',
+        }),
+        item({
+          standardId: 2,
+          nominal: '50 g',
+          value: '50000',
+          uncertainty: '0.03',
+          unit: 'mg',
+        }),
+      ],
+      'g',
+      { uncertaintyMode: 'standard_arithmetic' },
+    )
+    expect(result.totals.standardUncertainty).toBe('0.00004')
+    expect(result.totals.expandedUncertaintySquares).toBeNull()
+  })
+
+  it('divides each weight by its own certificate k, never an assumed 2', () => {
+    const result = buildMassCompositionValue(
+      [
+        item({ uncertainty: '0.002', coverageFactor: 2 }),
+        item({ standardId: 2, uncertainty: '0.003', coverageFactor: 3 }),
+      ],
+      'kg',
+      { uncertaintyMode: 'standard_arithmetic' },
+    )
+    expect(result.totals.standardUncertainty).toBe('0.002')
+    const missing = buildMassCompositionValue(
+      [item({ coverageFactor: 0 })],
+      'kg',
+      { uncertaintyMode: 'standard_arithmetic' },
+    )
+    expect(missing.totals.standardUncertainty).toBeNull()
+    expect(missing.warnings).toHaveLength(1)
+  })
+
   it('scales composition profile uncertainty linearly by quantity before RSS', () => {
     const result = buildMassCompositionValue(
       [

@@ -56,6 +56,7 @@ export type MethodDraftTableColumn = {
       compositionLabel?: string
       expandedUncertainty?: string
       expandedUncertaintySquares?: string
+      standardUncertainty?: string
       maxError?: string
       drift?: string
       buoyancy?: string

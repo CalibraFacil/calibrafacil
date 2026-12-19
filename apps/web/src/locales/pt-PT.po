@@ -40034,8 +40034,24 @@ msgid "Soma acumulada. Detecta desvios pequenos e persistentes da média."
 msgstr "Soma acumulada. Deteta desvios pequenos e persistentes da média."
 
 #: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Soma aritmética das incertezas expandidas"
+msgstr "Soma aritmética das incertezas expandidas"
+
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Soma aritmética das incertezas-padrão (U/k de cada peso)"
+msgstr "Soma aritmética das incertezas-padrão (U/k de cada massa)"
+
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Soma das incertezas-padrão (U/k de cada peso)"
+msgstr "Soma das incertezas-padrão (U/k de cada massa)"
+
+#: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Soma dos quadrados das incertezas expandidas"
 msgstr "Soma dos quadrados das incertezas expandidas"
+
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Soma quadrática das incertezas expandidas"
+msgstr "Soma quadrática das incertezas expandidas"
 
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 msgid "Soma todas as filas de decisão do laboratório. Calibrações que você executou ou enviou para revisão entram na conta, mas precisam de outro aprovador."
@@ -41753,6 +41769,10 @@ msgstr "Um padrão utilizado nesta calibração não tem valores certificados re
 #: apps/web/src/features/onboarding/interface-tour.ts
 msgid "Um passeio pelas áreas principais em menos de um minuto. Use as setas do teclado para avançar e Esc para sair."
 msgstr "Uma visita às áreas principais em menos de um minuto. Use as setas do teclado para avançar e Esc para sair."
+
+#: apps/web/src/features/methods/runtime/mass-composition-utils.ts
+msgid "Um peso da composição não tem o fator de abrangência do certificado: a soma das incertezas-padrão não foi calculada."
+msgstr "Uma massa da composição não tem o fator de expansão do seu certificado: a soma das incertezas-padrão não foi calculada."
 
 #: apps/web/src/features/standards/metrology-kinds.ts
 msgid "Um peso ou massa padrão com um valor certificado."

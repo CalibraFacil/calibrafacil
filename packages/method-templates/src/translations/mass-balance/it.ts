@@ -3,17 +3,15 @@ import type { TemplateTranslation } from "../../types";
 export const it: TemplateTranslation = {
   name: "Taratura riferibile di bilance",
   description:
-    "Metodo di esempio derivato dal foglio di calcolo per la taratura riferibile di bilance di un laboratorio pilota, che comprende indicazione prima e dopo la regolazione, ripetibilità, eccentricità, composizione dei pesi e bilancio di incertezza con risoluzione per campo di misura, ripetibilità, errore dei pesi, incertezza dei pesi, spinta aerostatica, deriva ed eccentricità. Le condizioni ambientali sono registrate dal flusso di esecuzione e congelate nella taratura.",
+    "Metodo di esempio derivato dal foglio di taratura riferibile di bilance di un laboratorio pilota, che comprende l’indicazione prima e dopo la regolazione, la ripetibilità, l’eccentricità, la composizione dei pesi e un bilancio d’incertezza secondo EURAMET cg-18 v4.0 e DOQ-CGCRE-097: risoluzione a vuoto e sotto carico, ripetibilità, incertezza dei pesi (somma aritmetica di U/k di ciascun peso, essendo i pesi correlati), deriva (somma aritmetica), spinta dell’aria e un’eccentricità proporzionale al carico. Le condizioni ambientali sono registrate dal flusso di esecuzione e fissate nella taratura.",
   "field.pontos_indicacao.label": "Risultati di indicazione",
   "field.pontos_indicacao.phaseBlockLabel": "Indicazione",
   "field.pontos_indicacao.column.carga_nominal.label": "Carico nominale",
   "field.pontos_indicacao.column.valor_padrao.label": "Valore convenzionale",
   "field.pontos_indicacao.column.composicao.label": "Composizione dei pesi",
   "field.pontos_indicacao.column.divisao.label": "Divisione utilizzata",
-  "field.pontos_indicacao.column.erro_maximo_pesos.label":
-    "Errore massimo dei pesi",
-  "field.pontos_indicacao.column.incerteza_pesos_quadrados.label":
-    "Somma dei quadrati delle incertezze dei pesi",
+  "field.pontos_indicacao.column.incerteza_padrao_pesos.label":
+    "Somma delle incertezze tipo dei pesi (U/k di ciascun peso)",
   "field.pontos_indicacao.column.efeito_empuxo.label":
     "Effetto della spinta aerostatica",
   "field.pontos_indicacao.column.deriva_pesos.label": "Deriva dei pesi",
@@ -41,17 +39,19 @@ export const it: TemplateTranslation = {
   "field.excentricidade.column.posicao.label": "Posizione",
   "field.excentricidade.column.antes.label": "Prima della regolazione",
   "field.excentricidade.column.apos.label": "Dopo la regolazione",
+  "field.divisao_zero.label": "Divisione a vuoto (d₀)",
+  "field.carga_excentricidade.label": "Carico della prova di eccentricità",
   "field.observacao.label": "Osservazioni",
   "formula.media_indicacao_antes.label":
     "Media per punto prima della regolazione",
   "formula.erro_indicacao_antes.label":
     "Errore di indicazione prima della regolazione",
-  "formula.u_resolucao.label": "Incertezza della risoluzione",
+  "formula.u_resolucao_zero.label": "Incertezza di risoluzione a vuoto",
+  "formula.u_resolucao.label": "Incertezza di risoluzione sotto carico",
   "formula.var_repetibilidade_indicacao_antes.label":
     "Varianza di ripetibilità dell’indicazione prima della regolazione",
   "formula.u_repetibilidade_indicacao_antes.label":
     "Incertezza di ripetibilità prima della regolazione",
-  "formula.u_erro_pesos.label": "Incertezza dovuta all’errore massimo dei pesi",
   "formula.u_incerteza_pesos.label": "Incertezza dei pesi campione",
   "formula.u_empuxo.label": "Incertezza dovuta alla spinta aerostatica",
   "formula.u_deriva.label": "Incertezza dovuta alla deriva dei pesi",

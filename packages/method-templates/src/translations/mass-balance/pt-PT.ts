@@ -3,17 +3,15 @@ import type { TemplateTranslation } from "../../types";
 export const ptPT: TemplateTranslation = {
   name: "Calibração Rastreável de Balanças",
   description:
-    "Método de exemplo derivado da folha de cálculo de calibração rastreável de balanças de um laboratório piloto, que contempla a indicação antes e após o ajuste, a repetibilidade, a excentricidade, a composição dos pesos e o balanço de incertezas com resolução por gama, repetibilidade, erro dos pesos, incerteza dos pesos, impulsão, deriva e excentricidade. As condições ambientais são registadas pelo fluxo de execução e fixadas no trabalho.",
+    "Método de exemplo derivado da folha de calibração rastreável de balanças de um laboratório piloto, abrangendo a indicação antes e depois do ajuste, a repetibilidade, a excentricidade, a composição de massas e um balanço de incerteza segundo a EURAMET cg-18 v4.0 e o DOQ-CGCRE-097: resolução no zero e na carga, repetibilidade, incerteza das massas (soma aritmética de U/k de cada massa, estando as massas correlacionadas), deriva (soma aritmética), impulsão do ar e uma excentricidade proporcional à carga. As condições ambientais são registadas pelo fluxo de execução e fixadas na calibração.",
   "field.pontos_indicacao.label": "Resultados de indicação",
   "field.pontos_indicacao.phaseBlockLabel": "Indicação",
   "field.pontos_indicacao.column.carga_nominal.label": "Carga nominal",
   "field.pontos_indicacao.column.valor_padrao.label": "Valor convencional",
   "field.pontos_indicacao.column.composicao.label": "Composição dos pesos",
   "field.pontos_indicacao.column.divisao.label": "Divisão usada",
-  "field.pontos_indicacao.column.erro_maximo_pesos.label":
-    "Erro máximo dos pesos",
-  "field.pontos_indicacao.column.incerteza_pesos_quadrados.label":
-    "Soma dos quadrados das incertezas dos pesos",
+  "field.pontos_indicacao.column.incerteza_padrao_pesos.label":
+    "Soma das incertezas-padrão das massas (U/k de cada massa)",
   "field.pontos_indicacao.column.efeito_empuxo.label": "Efeito da impulsão",
   "field.pontos_indicacao.column.deriva_pesos.label": "Deriva dos pesos",
   "field.pontos_indicacao.column.antes_leitura_1.label": "Leitura 1",
@@ -40,15 +38,17 @@ export const ptPT: TemplateTranslation = {
   "field.excentricidade.column.posicao.label": "Posição",
   "field.excentricidade.column.antes.label": "Antes do ajuste",
   "field.excentricidade.column.apos.label": "Após o ajuste",
+  "field.divisao_zero.label": "Divisão no zero (d₀)",
+  "field.carga_excentricidade.label": "Carga do ensaio de excentricidade",
   "field.observacao.label": "Observação",
   "formula.media_indicacao_antes.label": "Média por ponto antes do ajuste",
   "formula.erro_indicacao_antes.label": "Erro de indicação antes do ajuste",
-  "formula.u_resolucao.label": "Incerteza da resolução",
+  "formula.u_resolucao_zero.label": "Incerteza da resolução no zero",
+  "formula.u_resolucao.label": "Incerteza da resolução na carga",
   "formula.var_repetibilidade_indicacao_antes.label":
     "Variância de repetibilidade da indicação antes do ajuste",
   "formula.u_repetibilidade_indicacao_antes.label":
     "Incerteza devida à repetibilidade antes do ajuste",
-  "formula.u_erro_pesos.label": "Incerteza devida ao erro máximo dos pesos",
   "formula.u_incerteza_pesos.label": "Incerteza dos pesos-padrão",
   "formula.u_empuxo.label": "Incerteza devida ao efeito da impulsão",
   "formula.u_deriva.label": "Incerteza devida à deriva dos pesos",

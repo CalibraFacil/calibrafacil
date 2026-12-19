@@ -40034,8 +40034,24 @@ msgid "Soma acumulada. Detecta desvios pequenos e persistentes da média."
 msgstr "Somme cumulée. Détecte les écarts faibles et persistants par rapport à la moyenne."
 
 #: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Soma aritmética das incertezas expandidas"
+msgstr "Somme arithmétique des incertitudes élargies"
+
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Soma aritmética das incertezas-padrão (U/k de cada peso)"
+msgstr "Somme arithmétique des incertitudes-types (U/k de chaque masse)"
+
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Soma das incertezas-padrão (U/k de cada peso)"
+msgstr "Somme des incertitudes-types (U/k de chaque masse)"
+
+#: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Soma dos quadrados das incertezas expandidas"
 msgstr "Somme des carrés des incertitudes élargies"
+
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Soma quadrática das incertezas expandidas"
+msgstr "Somme quadratique des incertitudes élargies"
 
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 msgid "Soma todas as filas de decisão do laboratório. Calibrações que você executou ou enviou para revisão entram na conta, mas precisam de outro aprovador."
@@ -41753,6 +41769,10 @@ msgstr "Un étalon utilisé dans cet étalonnage n’a aucune valeur certifiée 
 #: apps/web/src/features/onboarding/interface-tour.ts
 msgid "Um passeio pelas áreas principais em menos de um minuto. Use as setas do teclado para avançar e Esc para sair."
 msgstr "Un tour des principales sections en moins d’une minute. Utilisez les flèches du clavier pour avancer et Échap pour quitter."
+
+#: apps/web/src/features/methods/runtime/mass-composition-utils.ts
+msgid "Um peso da composição não tem o fator de abrangência do certificado: a soma das incertezas-padrão não foi calculada."
+msgstr "Une masse de la composition n’a pas le facteur d’élargissement de son certificat : la somme des incertitudes-types n’a pas été calculée."
 
 #: apps/web/src/features/standards/metrology-kinds.ts
 msgid "Um peso ou massa padrão com um valor certificado."

@@ -102,8 +102,11 @@ create and edit profiles.
 During execution, a mass-composition column (see
 [Input fields](../metodos/campos-de-entrada.mdx)) uses the profiles or the certified values of
 the active standards: the technician picks the point's weights in **Compose weights**, or asks to
-**Suggest composition** for a target. The method sets how the weights' uncertainties combine
-(root sum of squares or arithmetic sum of the expanded uncertainties).
+**Suggest composition** for a target. The method sets how the weights' uncertainties combine:
+the arithmetic sum of the standard uncertainties, each $U$ divided by its own certificate's $k$
+(what EURAMET cg-18, 7.1.2.1, and DOQ-CGCRE-097, 10.7.4, prescribe for the weights of one test
+load, treated as correlated; the catalog's balance method uses it), or the root sum of squares or
+the arithmetic sum of the expanded uncertainties.
 
 <Aside type="note">
   The profiles screen does not link a profile to a standard's certificate. The certificate's

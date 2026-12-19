@@ -40034,8 +40034,24 @@ msgid "Soma acumulada. Detecta desvios pequenos e persistentes da média."
 msgstr "Suma skumulowana. Wykrywa małe, trwałe odchylenia od średniej."
 
 #: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Soma aritmética das incertezas expandidas"
+msgstr "Suma arytmetyczna niepewności rozszerzonych"
+
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Soma aritmética das incertezas-padrão (U/k de cada peso)"
+msgstr "Suma arytmetyczna niepewności standardowych (U/k każdego odważnika)"
+
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Soma das incertezas-padrão (U/k de cada peso)"
+msgstr "Suma niepewności standardowych (U/k każdego odważnika)"
+
+#: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Soma dos quadrados das incertezas expandidas"
 msgstr "Suma kwadratów niepewności rozszerzonych"
+
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Soma quadrática das incertezas expandidas"
+msgstr "Suma kwadratowa niepewności rozszerzonych"
 
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 msgid "Soma todas as filas de decisão do laboratório. Calibrações que você executou ou enviou para revisão entram na conta, mas precisam de outro aprovador."
@@ -41753,6 +41769,10 @@ msgstr "Wzorzec użyty w tym wzorcowaniu nie ma zapisanych wartości certyfikowa
 #: apps/web/src/features/onboarding/interface-tour.ts
 msgid "Um passeio pelas áreas principais em menos de um minuto. Use as setas do teclado para avançar e Esc para sair."
 msgstr "Przewodnik po głównych obszarach w niespełna minutę. Strzałki na klawiaturze przesuwają dalej, Esc kończy."
+
+#: apps/web/src/features/methods/runtime/mass-composition-utils.ts
+msgid "Um peso da composição não tem o fator de abrangência do certificado: a soma das incertezas-padrão não foi calculada."
+msgstr "Odważnik w zestawie nie ma współczynnika rozszerzenia ze świadectwa: suma niepewności standardowych nie została obliczona."
 
 #: apps/web/src/features/standards/metrology-kinds.ts
 msgid "Um peso ou massa padrão com um valor certificado."

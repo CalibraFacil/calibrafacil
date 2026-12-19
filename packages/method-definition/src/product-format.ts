@@ -309,8 +309,7 @@ function methodTableColumnMassCompositionToDefinition(
       ? { optionSource: record.optionSource }
       : {}),
     ...(targetColumns ? { targetColumns } : {}),
-    ...(record.uncertaintyMode === "expanded_rss" ||
-    record.uncertaintyMode === "expanded_arithmetic"
+    ...(isMassCompositionUncertaintyMode(record.uncertaintyMode)
       ? { uncertaintyMode: record.uncertaintyMode }
       : {}),
     ...(isMassCompositionQuantityMode(record.quantityMode)
@@ -337,6 +336,9 @@ function methodMassCompositionTargetColumnsToDefinition(
     ...(typeof record.expandedUncertaintySquares === "string"
       ? { expandedUncertaintySquares: record.expandedUncertaintySquares }
       : {}),
+    ...(typeof record.standardUncertainty === "string"
+      ? { standardUncertainty: record.standardUncertainty }
+      : {}),
     ...(typeof record.maxError === "string"
       ? { maxError: record.maxError }
       : {}),
@@ -356,6 +358,16 @@ function isMassCompositionOptionSource(
   value: unknown,
 ): value is "certified_values" | "composition_profiles" {
   return value === "certified_values" || value === "composition_profiles";
+}
+
+function isMassCompositionUncertaintyMode(
+  value: unknown,
+): value is "expanded_rss" | "expanded_arithmetic" | "standard_arithmetic" {
+  return (
+    value === "expanded_rss" ||
+    value === "expanded_arithmetic" ||
+    value === "standard_arithmetic"
+  );
 }
 
 function isMassCompositionQuantityMode(

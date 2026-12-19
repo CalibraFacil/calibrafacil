@@ -7,13 +7,19 @@ import {
 } from '@calibra-facil/shared/mass-units'
 import {
   DECIMAL_ZERO,
+  ENGINE_WORKING_PRECISION,
   absoluteDecimal,
   addDecimals,
+  addRationals,
   canonicalDecimalText,
+  decimalOfRational,
+  divideRationals,
   exactDecimal,
   multiplyDecimals,
+  rationalOfDecimal,
   toExactDecimal,
   type ExactDecimal,
+  type ExactRational,
 } from '@calibra-facil/shared/decimal'
 import { toRecord } from '@calibra-facil/shared/record'
 
@@ -24,6 +30,7 @@ export interface MassCompositionTargetColumns {
   compositionLabel?: string
   expandedUncertainty?: string
   expandedUncertaintySquares?: string
+  standardUncertainty?: string
   maxError?: string
   drift?: string
   buoyancy?: string
@@ -33,7 +40,10 @@ export interface MassCompositionConfig {
   targetUnit?: MassUnit
   optionSource?: 'certified_values' | 'composition_profiles'
   targetColumns?: MassCompositionTargetColumns
-  uncertaintyMode?: 'expanded_rss' | 'expanded_arithmetic'
+  uncertaintyMode?:
+    | 'expanded_rss'
+    | 'expanded_arithmetic'
+    | 'standard_arithmetic'
   quantityMode?: 'linear_per_item_then_rss' | 'profile_linear'
 }
 
@@ -68,6 +78,7 @@ export interface MassCompositionValue {
     certifiedValue: string
     expandedUncertainty: string | null
     expandedUncertaintySquares: string | null
+    standardUncertainty: string | null
     maxError: string | null
     drift: string | null
     buoyancy: string | null
@@ -124,6 +135,8 @@ export function buildMassCompositionValue(
   let certifiedValue: ExactDecimal = DECIMAL_ZERO
   let uncertaintySquares: ExactDecimal = DECIMAL_ZERO
   let uncertaintySum: ExactDecimal = DECIMAL_ZERO
+  let standardSum: ExactRational = { numerator: 0n, denominator: 1n }
+  let standardComplete = true
   let hasConversionWarning = false
   const quantityMode = config.quantityMode ?? 'linear_per_item_then_rss'
   const uncertaintyMode = config.uncertaintyMode ?? 'expanded_rss'
@@ -158,6 +171,22 @@ export function buildMassCompositionValue(
       multiplyDecimals(itemExpandedUncertainty, itemExpandedUncertainty),
     )
     uncertaintySum = addDecimals(uncertaintySum, itemExpandedUncertainty)
+    const coverageFactor = toExactDecimal(item.coverageFactor)
+    if (
+      coverageFactor === null ||
+      coverageFactor.negative ||
+      coverageFactor.coefficient === 0n
+    ) {
+      standardComplete = false
+    } else {
+      standardSum = addRationals(
+        standardSum,
+        divideRationals(
+          rationalOfDecimal(itemExpandedUncertainty),
+          rationalOfDecimal(coverageFactor),
+        ),
+      )
+    }
 
     if (
       quantityMode === 'profile_linear' &&
@@ -214,6 +243,12 @@ export function buildMassCompositionValue(
     return canonicalDecimalText(total)
   }
 
+  const standard = uncertaintyMode === 'standard_arithmetic'
+  if (standard && !standardComplete && items.length > 0) {
+    warnings.push(
+      t`Um peso da composição não tem o fator de abrangência do certificado: a soma das incertezas-padrão não foi calculada.`,
+    )
+  }
   const arithmetic = uncertaintyMode === 'expanded_arithmetic'
   return {
     kind: 'mass_standard_composition',
@@ -227,9 +262,15 @@ export function buildMassCompositionValue(
           ? null
           : canonicalDecimalText(uncertaintySum),
       expandedUncertaintySquares:
-        hasConversionWarning || arithmetic
+        hasConversionWarning || uncertaintyMode !== 'expanded_rss'
           ? null
           : canonicalDecimalText(uncertaintySquares),
+      standardUncertainty:
+        hasConversionWarning || !standard || !standardComplete
+          ? null
+          : canonicalDecimalText(
+              decimalOfRational(standardSum, ENGINE_WORKING_PRECISION),
+            ),
       maxError: totalOptional('maxError', t`Erro máximo`),
       drift: totalOptional('drift', t`Deriva`),
       buoyancy: totalOptional('buoyancy', t`Empuxo`),

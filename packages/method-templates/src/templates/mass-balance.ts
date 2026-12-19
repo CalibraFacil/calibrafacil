@@ -13,7 +13,7 @@ import type {
 const METHOD_NAME = "Calibração Rastreável de Balanças";
 const BALANCE_ASSET_TYPE_SLUG = "balanca-digital";
 const methodDescription =
-  "Método de exemplo derivado da planilha de calibração rastreável de balanças de um laboratório piloto, contemplando indicação antes e após ajuste, repetibilidade, excentricidade, composição de pesos e orçamento de incerteza com resolução por faixa, repetibilidade, erro dos pesos, incerteza dos pesos, empuxo, deriva e excentricidade. As condições ambientais são registradas pelo fluxo de execução e congeladas no job.";
+  "Método de exemplo derivado da planilha de calibração rastreável de balanças de um laboratório piloto, contemplando indicação antes e após ajuste, repetibilidade, excentricidade, composição de pesos e orçamento de incerteza conforme a EURAMET cg-18 v4.0 e o DOQ-CGCRE-097: resolução no zero e na carga, repetibilidade, incerteza dos pesos (soma aritmética de U/k de cada peso, pesos correlacionados), deriva (soma aritmética), empuxo e excentricidade proporcional à carga. As condições ambientais são registradas pelo fluxo de execução e congeladas no job.";
 
 function safeVeffExpression(
   combinedVarianceKey: string,
@@ -40,16 +40,35 @@ function repeatabilityVarianceExpression(phase: "antes" | "apos"): string {
   return `(${squares}) / 6`;
 }
 
+function eccentricityLimitExpression(phase: "antes" | "apos"): string {
+  return `pontos_indicacao_carga_nominal * (max(excentricidade_${phase}) - min(excentricidade_${phase})) / (2 * carga_excentricidade)`;
+}
+
 function combinedVarianceExpression(phase: "antes" | "apos"): string {
   return [
+    "(divisao_zero ^ 2) / 12",
     "(pontos_indicacao_divisao ^ 2) / 12",
     `var_repetibilidade_indicacao_${phase}`,
-    "(pontos_indicacao_erro_maximo_pesos ^ 2) / 3",
-    "pontos_indicacao_incerteza_pesos_quadrados / 4",
+    "pontos_indicacao_incerteza_padrao_pesos ^ 2",
     "(pontos_indicacao_efeito_empuxo ^ 2) / 3",
     "(pontos_indicacao_deriva_pesos ^ 2) / 3",
-    `((max(excentricidade_${phase}) - min(excentricidade_${phase})) ^ 2) / 3`,
+    `(${eccentricityLimitExpression(phase)}) ^ 2 / 3`,
   ].join(" + ");
+}
+
+function eccentricityUncertainty(phase: "antes" | "apos", label: string) {
+  return {
+    outputKey: `u_excentricidade_${phase}`,
+    label: `Incerteza por excentricidade ${label}`,
+    unit: "g",
+    scope: rowScope("pontos_indicacao"),
+    expression: `(${eccentricityLimitExpression(phase)}) / sqrt(3)`,
+    reporting: {
+      includeInCertificate: true,
+      role: "uncertainty_component",
+      group: "uncertainty_budget",
+    },
+  };
 }
 
 function varianceFormulas(phase: "antes" | "apos", label: string) {
@@ -121,12 +140,11 @@ const dataFields = [
           targetColumns: {
             certifiedValue: "valor_padrao",
             compositionLabel: "composicao",
-            expandedUncertaintySquares: "incerteza_pesos_quadrados",
-            maxError: "erro_maximo_pesos",
+            standardUncertainty: "incerteza_padrao_pesos",
             buoyancy: "efeito_empuxo",
             drift: "deriva_pesos",
           },
-          uncertaintyMode: "expanded_rss",
+          uncertaintyMode: "standard_arithmetic",
           quantityMode: "profile_linear",
         },
       },
@@ -138,17 +156,10 @@ const dataFields = [
         includeInCertificate: false,
       },
       {
-        key: "erro_maximo_pesos",
+        key: "incerteza_padrao_pesos",
         type: "number",
         unit: "g",
-        label: "Erro máximo dos pesos",
-        includeInCertificate: false,
-      },
-      {
-        key: "incerteza_pesos_quadrados",
-        type: "number",
-        unit: "g²",
-        label: "Soma dos quadrados das incertezas dos pesos",
+        label: "Soma das incertezas-padrão dos pesos (U/k de cada peso)",
         includeInCertificate: false,
       },
       {
@@ -340,6 +351,20 @@ const dataFields = [
     ],
   },
   {
+    key: "divisao_zero",
+    type: "number",
+    unit: "g",
+    label: "Divisão no zero (d₀)",
+    required: true,
+  },
+  {
+    key: "carga_excentricidade",
+    type: "number",
+    unit: "g",
+    label: "Carga do ensaio de excentricidade",
+    required: true,
+  },
+  {
     key: "observacao",
     type: "text",
     label: "Observação",
@@ -376,8 +401,19 @@ const formulas: Record<string, unknown>[] = [
     },
   },
   {
+    outputKey: "u_resolucao_zero",
+    label: "Incerteza da resolução no zero",
+    unit: "g",
+    expression: "divisao_zero / sqrt(12)",
+    reporting: {
+      includeInCertificate: true,
+      role: "uncertainty_component",
+      group: "uncertainty_budget",
+    },
+  },
+  {
     outputKey: "u_resolucao",
-    label: "Incerteza da resolução",
+    label: "Incerteza da resolução na carga",
     unit: "g",
     scope: rowScope("pontos_indicacao"),
     expression: "pontos_indicacao_divisao / sqrt(12)",
@@ -401,23 +437,11 @@ const formulas: Record<string, unknown>[] = [
     },
   },
   {
-    outputKey: "u_erro_pesos",
-    label: "Incerteza por erro máximo dos pesos",
-    unit: "g",
-    scope: rowScope("pontos_indicacao"),
-    expression: "pontos_indicacao_erro_maximo_pesos / sqrt(3)",
-    reporting: {
-      includeInCertificate: true,
-      role: "uncertainty_component",
-      group: "uncertainty_budget",
-    },
-  },
-  {
     outputKey: "u_incerteza_pesos",
     label: "Incerteza dos pesos padrão",
     unit: "g",
     scope: rowScope("pontos_indicacao"),
-    expression: "sqrt(pontos_indicacao_incerteza_pesos_quadrados) / 2",
+    expression: "pontos_indicacao_incerteza_padrao_pesos",
     reporting: {
       includeInCertificate: true,
       role: "uncertainty_component",
@@ -448,18 +472,7 @@ const formulas: Record<string, unknown>[] = [
       group: "uncertainty_budget",
     },
   },
-  {
-    outputKey: "u_excentricidade_antes",
-    label: "Incerteza por excentricidade antes do ajuste",
-    unit: "g",
-    expression:
-      "(max(excentricidade_antes) - min(excentricidade_antes)) / sqrt(3)",
-    reporting: {
-      includeInCertificate: true,
-      role: "uncertainty_component",
-      group: "uncertainty_budget",
-    },
-  },
+  eccentricityUncertainty("antes", "antes do ajuste"),
   ...varianceFormulas("antes", "antes do ajuste"),
   {
     outputKey: "u_combinada_antes",
@@ -557,18 +570,7 @@ const formulas: Record<string, unknown>[] = [
       group: "uncertainty_budget",
     },
   },
-  {
-    outputKey: "u_excentricidade_apos",
-    label: "Incerteza por excentricidade após o ajuste",
-    unit: "g",
-    expression:
-      "(max(excentricidade_apos) - min(excentricidade_apos)) / sqrt(3)",
-    reporting: {
-      includeInCertificate: true,
-      role: "uncertainty_component",
-      group: "uncertainty_budget",
-    },
-  },
+  eccentricityUncertainty("apos", "após o ajuste"),
   ...varianceFormulas("apos", "após o ajuste"),
   {
     outputKey: "u_combinada_apos",
