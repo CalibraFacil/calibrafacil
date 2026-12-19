@@ -36,14 +36,14 @@ import {
 } from "./identity";
 import { customer } from "./customers";
 import { asset } from "./assets";
-import {
-  type MethodCertificateContent,
-  type MethodFormula,
-  type MethodInputField,
-  type MethodTypeBComponent,
-  type MethodValidation,
-  type MethodVariableBinding,
-} from "./methods";
+import type {
+  MethodCertificateContent,
+  MethodFormula,
+  MethodInputField,
+  MethodTypeBComponent,
+  MethodValidation,
+  MethodVariableBinding,
+} from "@calibra-facil/schemas";
 import { service } from "./catalog";
 import {
   type CertifiedValue,

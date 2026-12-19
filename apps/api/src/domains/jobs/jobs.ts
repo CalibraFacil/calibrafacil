@@ -9,10 +9,12 @@ import {
   service,
   serviceOrder,
   type AssetSnapshot,
-  type MethodInputField,
   type MethodSnapshot,
 } from "@calibra-facil/db/schema";
-import { normalizeMethodValidationsInput } from "@calibra-facil/schemas";
+import {
+  normalizeMethodValidationsInput,
+  type MethodInputField,
+} from "@calibra-facil/schemas";
 import { requireTargetOf } from "@calibra-facil/schemas/job-transitions";
 import {
   addLabBusinessDays,

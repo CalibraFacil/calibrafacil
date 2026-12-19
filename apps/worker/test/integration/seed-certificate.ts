@@ -7,6 +7,7 @@ import {
   type JobStatus,
   type MethodSnapshot,
 } from "@calibra-facil/db/schema";
+import { MethodInputFieldSchema } from "@calibra-facil/schemas";
 import { insertJobs } from "./job-fixtures";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
@@ -23,14 +24,14 @@ function issuableMethodSnapshot(methodId: number): MethodSnapshot {
     methodName: "Método de Teste",
     methodVersion: 1,
     accreditedScope: false,
-    dataFields: [
+    dataFields: MethodInputFieldSchema.array().parse([
       {
         key: `${POINTS_TABLE_KEY}_carga_nominal`,
         label: "Carga nominal",
         type: "number",
         quantityKind: "reference",
       },
-    ],
+    ]),
     variableBindings: [],
     formulas: [
       {
