@@ -8,7 +8,7 @@ const METHOD_NAME =
   "Calibração de Multímetro (Tensão DC) por Erro de Indicação";
 const DMM_ASSET_TYPE_SLUG = "multimetro-digital";
 const methodDescription =
-  "Calibração de multímetros digitais em tensão contínua (DC) por comparação direta da indicação contra uma fonte/calibrador de referência. Erro de indicação E = leitura média − valor aplicado (EA-4/02, eq. S9.1); incerteza por soma quadrática de repetibilidade/instabilidade de curto prazo (Tipo A), resolução (retangular, ½·resolução/√3, EA-4/02) e do padrão (U expandida do certificado dividida pelo k do próprio certificado, EA-4/02). Para um DMM de baixa resolução o orçamento é dominado pela resolução (essencialmente retangular): o método dos graus de liberdade efetivos do Anexo E NÃO se aplica (EA-4/02) e adota-se o fator k=2 recomendado pela cg-15. DC apenas; AC adiado. Rascunho pendente de revisão metrológica.";
+  "Calibração de multímetros digitais em tensão contínua (DC) por comparação direta da indicação contra uma fonte/calibrador de referência. Erro de indicação E = leitura média − valor aplicado (EA-4/02, eq. S9.1); incerteza por soma quadrática de repetibilidade/instabilidade de curto prazo (Tipo A), resolução (retangular, ½·resolução/√3, EA-4/02) e do padrão (U expandida do certificado dividida pelo k do próprio certificado, EA-4/02). O fator de abrangência k vem da distribuição t de Student com os graus de liberdade efetivos (Welch–Satterthwaite) para aproximadamente 95,45 %, como recomenda a cg-15 v3.0: com 3 leituras a repetibilidade é uma avaliação do Tipo A com menos de dez observações, e um k = 2 fixo pode dar uma probabilidade de abrangência menor que 95 % (EA-4/02). DC apenas; AC adiado. Rascunho pendente de revisão metrológica.";
 
 const ROW_SCOPE = { kind: "table_row", tableKey: "pontos_tensao" } as const;
 
@@ -142,10 +142,27 @@ const formulas = [
     reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
   },
   {
+    outputKey: "var_repetibilidade",
+    label: "Variância de repetibilidade (Tipo A)",
+    expression:
+      "((leitura_1 - media) ^ 2 + (leitura_2 - media) ^ 2 + (leitura_3 - media) ^ 2) / 6",
+    scope: ROW_SCOPE,
+    unit: "V²",
+    reporting: { role: "auxiliary", group: "raw_calculation" },
+  },
+  {
+    outputKey: "var_combinada",
+    label: "Variância combinada",
+    expression:
+      "var_repetibilidade + (resolucao ^ 2) / 12 + (incerteza_referencia / k_referencia) ^ 2",
+    scope: ROW_SCOPE,
+    unit: "V²",
+    reporting: { role: "auxiliary", group: "raw_calculation" },
+  },
+  {
     outputKey: "u_combinada",
     label: "Incerteza-padrão combinada",
-    expression:
-      "sqrt(u_repetibilidade ^ 2 + u_resolucao ^ 2 + u_referencia ^ 2)",
+    expression: "sqrt(var_combinada)",
     scope: ROW_SCOPE,
     unit: "V",
     reporting: {
@@ -154,9 +171,32 @@ const formulas = [
     },
   },
   {
+    outputKey: "veff",
+    label: "Graus de liberdade efetivos (Welch–Satterthwaite)",
+    expression:
+      "if_zero(var_repetibilidade, 1000000000, (var_combinada ^ 2) / ((var_repetibilidade ^ 2) / 2))",
+    scope: ROW_SCOPE,
+    reporting: {
+      role: "effective_degrees_of_freedom",
+      group: "uncertainty_budget",
+    },
+  },
+  {
+    outputKey: "fator_k",
+    label: "Fator de abrangência (k)",
+    expression:
+      "if_zero(var_repetibilidade, normal_coverage_factor, student_t_inverse_2t(1 - coverage_probability, veff))",
+    scope: ROW_SCOPE,
+    reporting: {
+      includeInCertificate: true,
+      role: "coverage_factor",
+      group: "calibration_result",
+    },
+  },
+  {
     outputKey: "u_expandida",
     label: "Incerteza expandida (U)",
-    expression: "coverage_factor * u_combinada",
+    expression: "fator_k * u_combinada",
     scope: ROW_SCOPE,
     unit: "V",
     reporting: {
@@ -169,7 +209,7 @@ const formulas = [
 
 const certificateContent = {
   procedureCode: "—",
-  referenceStandards: ["EURAMET cg-15 v2.0", "EA-4/02 M:2022"],
+  referenceStandards: ["EURAMET cg-15 v3.0", "EA-4/02 M:2022"],
   certifiedValuesDisplay: "hidden",
   uncertaintyBudgetDisplay: "full",
   sections: [
@@ -191,7 +231,8 @@ const certificateContent = {
         { term: "E", definition: "Erro de indicação (indicação − VC)." },
         {
           term: "U",
-          definition: "Incerteza expandida (U = k·u_c), com k = 2.",
+          definition:
+            "Incerteza expandida (U = k·u_c), com k informado junto ao resultado.",
         },
       ],
     },
@@ -199,16 +240,16 @@ const certificateContent = {
       kind: "paragraphs",
       title: "INCERTEZA DE MEDIÇÃO",
       paragraphs: [
-        "A incerteza-padrão combinada foi determinada conforme a EA-4/02, por soma quadrática das contribuições de repetibilidade/instabilidade de curto prazo, resolução (componente retangular de meia-largura ½·resolução, EA-4/02 §S9.7) e do padrão de referência (EA-4/02 §S9.6); as três contribuições reportadas seguem a cg-15 §5.1.5.1.",
-        "Para um multímetro de baixa resolução, o orçamento é dominado pela resolução e a distribuição resultante é essencialmente retangular. Nesse caso, o método dos graus de liberdade efetivos do Anexo E da EA-4/02 não se aplica (EA-4/02 §S9.11). A incerteza expandida é declarada como a incerteza-padrão multiplicada por um fator de abrangência k = 2, correspondendo a uma probabilidade de abrangência de pelo menos 95% — o fator recomendado de forma geral pela cg-15 §5.1.5.4, que situa k entre 1,65 (quando a parcela retangular domina) e 2 (quando a parcela normal domina) e indica não existir fórmula fechada para k.",
-        "Observação: para o exemplo específico de 100 V da EA-4/02 §S9.12, dominado pela resolução, o guia reporta k = 1,65 (distribuição retangular). Este método adota k = 2 conforme a recomendação geral da cg-15 §5.1.5.4 — ponto a confirmar pelo metrologista para cada faixa de uso.",
-        "Aplica-se somente a tensão DC; AC adiado. Contribuições situacionais (deriva, offset/não-linearidade/ganho, temperatura ambiente e tensão de rede do calibrador — EA-4/02 §S9.8; EMF térmica — cg-15 §3.4.6.1) são incluídas pelo laboratório quando aplicáveis (ver a lista “Componentes omitidos” do método).",
+        "A incerteza-padrão combinada foi determinada conforme a EA-4/02, por soma quadrática das contribuições de repetibilidade/instabilidade de curto prazo, resolução (componente retangular de meia-largura ½·resolução, EA-4/02 §S9.7) e do padrão de referência (EA-4/02 §S9.6); as três contribuições reportadas seguem a cg-15 v3.0 §5.2.3.1.",
+        "O fator de abrangência k é o da distribuição t de Student com os graus de liberdade efetivos ν(eff) da incerteza-padrão combinada (fórmula de Welch–Satterthwaite, EA-4/02 Apêndice E), para uma probabilidade de abrangência de aproximadamente 95 %, como recomenda a cg-15 v3.0 §5.2.3.4 (Nota). Com 3 leituras, a repetibilidade é uma avaliação do Tipo A baseada em menos de dez observações, e o critério de confiabilidade da EA-4/02 §5.3 para k = 2 não é satisfeito: quando a repetibilidade pesa no orçamento, k = 2 daria uma probabilidade de abrangência menor que 95 % (EA-4/02 §5.4).",
+        "Quando a resolução domina, a distribuição resultante é essencialmente retangular e o fator de 95 % fica entre 1,65 e 2 (cg-15 v3.0 §5.2.3.4, Nota; EA-4/02 §S9.12 reporta k = 1,65 no exemplo de 100 V). Este método não reduz k abaixo do da distribuição t: o k reportado é conservador nesse caso.",
+        "Aplica-se somente a tensão DC; AC adiado. Contribuições situacionais (deriva, offset/não-linearidade/ganho, temperatura ambiente e tensão de rede do calibrador — EA-4/02 §S9.8; EMF térmica — cg-15 v3.0 §3.4.2.1) são incluídas pelo laboratório quando aplicáveis (ver a lista “Componentes omitidos” do método).",
       ],
     },
     {
       kind: "bullets",
       items: [
-        "Os resultados referem-se exclusivamente ao instrumento calibrado, no momento da calibração (cg-15 §5.1.6.1).",
+        "Os resultados referem-se exclusivamente ao instrumento calibrado, no momento da calibração (cg-15 v3.0 §5.2.4.1).",
         "Este certificado não tem valor para fins de metrologia legal.",
       ],
     },
@@ -239,7 +280,34 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
         u_resolucao: [0.0002886751345948129],
         u_referencia: [0.0025],
         u_combinada: [0.0025819888974716113],
-        u_expandida: [0.0051639777949432225],
+        veff: ["800"],
+        fator_k: ["2.003132244597134"],
+        u_expandida: ["0.005172065215717188"],
+      },
+    },
+  },
+  {
+    key: "ponto_10V_repeti_domina",
+    label:
+      "Ponto de 10 V DC com a repetibilidade dominante: U_padrão 0,2 mV (k=2), resolução 0,01 mV",
+    inputs: {
+      pontos_tensao: [
+        {
+          valor_referencia: 10,
+          incerteza_referencia: 0.0002,
+          k_referencia: 2,
+          resolucao: 0.00001,
+          leitura_1: 10.002,
+          leitura_2: 10.001,
+          leitura_3: 10.003,
+        },
+      ],
+    },
+    expected: {
+      formulas: {
+        veff: ["2.12190300125"],
+        fator_k: ["4.526550760081991"],
+        u_expandida: ["0.002652348888479254"],
       },
     },
   },
@@ -247,15 +315,15 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
 
 const governance: MetrologyGovernance = {
   summary:
-    "Calibração de multímetro digital em tensão DC por erro de indicação. RASCUNHO pendente de revisão metrológica: soma por quadratura (RSS) de repetibilidade/instabilidade (Tipo A), resolução (retangular ½·resolução/√3, EA-4/02) e do padrão (U do certificado ÷ o k do próprio certificado, EA-4/02). Por ser dominado pela resolução (essencialmente retangular), o Anexo E da EA-4/02 não se aplica e adota-se o fator k=2 recomendado pela cg-15.",
+    "Calibração de multímetro digital em tensão DC por erro de indicação. RASCUNHO pendente de revisão metrológica: soma por quadratura (RSS) de repetibilidade/instabilidade (Tipo A), resolução (retangular ½·resolução/√3, EA-4/02) e do padrão (U do certificado ÷ o k do próprio certificado, EA-4/02). O fator k vem da distribuição t com os graus de liberdade efetivos (Welch–Satterthwaite), como recomenda a cg-15 v3.0: com 3 leituras, um k = 2 fixo pode subestimar U quando a repetibilidade pesa.",
   measurand: "E = leitura média − valor aplicado (EA-4/02, eq. S9.1)",
   model: "formulas",
   sources: [
     {
       title: "EURAMET cg-15",
-      edition: "v2.0 (03/2011)",
-      section: "NOTA sobre o fator k para DMM de baixa resolução",
-      url: "https://www.euramet.org/Media/docs/Publications/calguides/EURAMET_cg-15__v_2.0_Guidelines_Calibration_Digital_Multimeters.pdf",
+      edition: "v3.0 (02/2015)",
+      section: "NOTA sobre a resolução do DMM e o fator de abrangência",
+      url: "https://www.euramet.org/Media/docs/Publications/calguides/I-CAL-GUI-015_Calibration_Guide_No._15_web.pdf",
     },
     {
       title: "EA-4/02",
@@ -283,11 +351,11 @@ const governance: MetrologyGovernance = {
     },
     {
       ref: "cg-15 + EA-4/02 (fator k)",
-      note: "Para um DMM de baixa resolução o orçamento é dominado pela resolução: a distribuição resultante é essencialmente retangular, então o método dos graus de liberdade efetivos do Anexo E NÃO se aplica (EA-4/02). A cg-15 situa o fator de 95% entre 1,65 (parcela retangular domina) e 2 (parcela normal domina), afirma não haver fórmula fechada para k e RECOMENDA k=2 no geral. Daí U = 2·u_c — decisão citada, não o caminho do Apêndice E usado por força/frequência/pesagem.",
+      note: "A cg-15 v3.0 situa o fator de 95 % entre 1,65 (parcela retangular domina) e 2 (parcela normal domina), afirma não haver fórmula fechada para k e RECOMENDA escolher k da distribuição t com os graus de liberdade efetivos ν_eff. A EA-4/02 só admite k = 2 fixo quando nenhuma contribuição vem de uma avaliação do Tipo A com menos de dez observações; aqui são 3 leituras. Daí k = t(ν_eff) por Welch–Satterthwaite, o mesmo caminho de força/frequência/pesagem.",
     },
     {
       ref: "cg-15 (declaração da incerteza)",
-      note: "Frase de declaração padrão da incerteza expandida: U é a incerteza-padrão multiplicada por k = 2 (≈95%).",
+      note: "Frase de declaração padrão da incerteza expandida: U é a incerteza-padrão multiplicada pelo fator de abrangência k, de tal forma que a probabilidade de abrangência corresponda a aproximadamente 95 %.",
     },
   ],
   verificarItems: [
@@ -332,7 +400,7 @@ const governance: MetrologyGovernance = {
     },
     {
       ref: "cg-15 + EA-4/02 (fator k)",
-      item: "DECISÃO citada (não pendência): para DMM de baixa resolução o orçamento é dominado pela resolução (essencialmente retangular) — Anexo E da EA-4/02 não se aplica e a cg-15 recomenda k=2 no geral. Para o exemplo de 100 V a EA-4/02 reporta k=1,65 (retangular puro); confirme por faixa de uso se a parcela de resolução de fato domina antes de fixar k=2.",
+      item: "DECISÃO citada (não pendência): k vem da distribuição t com ν_eff, como recomenda a cg-15 v3.0. Quando a resolução domina, a distribuição é essencialmente retangular e o fator de 95 % seria menor (a EA-4/02 reporta k = 1,65 no exemplo de 100 V): o k de t é conservador nesse caso. Um k menor exige a distribuição real da saída (Monte Carlo), que o produto ainda não oferece.",
       severity: "action",
       fieldKeys: ["u_expandida", "u_combinada"],
     },
@@ -393,7 +461,9 @@ const governance: MetrologyGovernance = {
     expected: {
       erro: "0.002",
       u_combinada: "0.0025819888974716113",
-      u_expandida: "0.0051639777949432225",
+      veff: "800",
+      fator_k: "2.003132244597134",
+      u_expandida: "0.005172065215717188",
     },
   },
   reviewStatus: "draft_pending_revalidation",
@@ -401,17 +471,17 @@ const governance: MetrologyGovernance = {
 
 export const electricalIndicationTemplate = defineTemplate({
   key: "electrical-indication",
-  templateVersion: 4,
+  templateVersion: 5,
   discipline: "voltage",
   defaultAccreditedScope: false,
-  citations: ["EURAMET cg-15 v2.0", "EA-4/02 M:2022"],
+  citations: ["EURAMET cg-15 v3.0", "EA-4/02 M:2022"],
   assetTypeSlug: DMM_ASSET_TYPE_SLUG,
   source: {
     name: METHOD_NAME,
     description: methodDescription,
     dataFields,
     formulas,
-    coverage: { kind: "factor", factor: "2" },
+    coverage: { kind: "probability", probability: "0.9545" },
     certificateContent,
     previewScenarios,
     governance,

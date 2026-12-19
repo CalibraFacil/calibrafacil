@@ -389,8 +389,10 @@ exact, in decimal, and environment readings are kept as the decimal typed.
 1. **First-order propagation.** The result is the first-order one. The second-order assessment is
    reported beside it and does not change $u_c$, $k$ or $U$.
 2. **Non-Gaussian outputs.** The engine derives $k$ from the t distribution, or uses a fixed $k$.
-   It does not convolve a dominant distribution (a rectangular or trapezoidal result); in that case
-   the laboratory fixes $k$, as the catalog's multimeter template does.
+   It does not convolve a dominant distribution (a rectangular or trapezoidal result): the t
+   distribution's $k$ is then above the 95 % factor of that distribution (1.65 for the
+   rectangular), which is conservative. A smaller $k$ would need Monte Carlo, which the
+   application does not request yet.
 3. **Non-smooth functions** only enter propagation with stated sensitivity coefficients.
 4. **The second-order assessment** is only made for independent quantities, and not when double
    precision cannot hold the model.

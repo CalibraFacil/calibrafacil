@@ -389,8 +389,9 @@ digitado.
 1. **Propagação de primeira ordem.** O resultado é o de primeira ordem. A avaliação de segunda
    ordem é informada ao lado dele e não muda $u_c$, $k$ nem $U$.
 2. **Saídas não gaussianas.** O motor deriva $k$ da distribuição t, ou usa um $k$ fixado. Ele
-   não faz a convolução de uma distribuição dominante (resultado retangular ou trapezoidal); nesse
-   caso o laboratório fixa $k$, como faz o modelo de multímetro do catálogo.
+   não faz a convolução de uma distribuição dominante (resultado retangular ou trapezoidal): o $k$
+   da distribuição t fica então acima do de 95 % dessa distribuição (1,65 para a retangular), o
+   que é conservador. Um $k$ menor exigiria Monte Carlo, que a aplicação ainda não pede.
 3. **Funções não suaves** só entram na propagação com coeficientes de sensibilidade informados.
 4. **A avaliação de segunda ordem** só é feita para grandezas independentes, e não é feita
    quando a dupla precisão não comporta o modelo.

@@ -3,7 +3,7 @@ import type { TemplateTranslation } from "../../types";
 export const it: TemplateTranslation = {
   name: "Taratura di multimetri (tensione continua) mediante l’errore di indicazione",
   description:
-    "Taratura di multimetri digitali in tensione continua (DC) per confronto diretto dell’indicazione con una sorgente/un calibratore di riferimento. Errore di indicazione E = lettura media − valore applicato (EA-4/02, eq. S9.1); incertezza come somma quadratica di ripetibilità/instabilità a breve termine (categoria A), risoluzione (rettangolare, ½·risoluzione/√3, EA-4/02) e campione (U estesa del certificato divisa per il k dello stesso certificato, EA-4/02). Per un DMM a bassa risoluzione il bilancio è dominato dalla risoluzione (essenzialmente rettangolare): il metodo dei gradi di libertà effettivi dell’Allegato E NON si applica (EA-4/02) e si adotta il fattore k=2 raccomandato dalla cg-15. Solo DC; AC rinviata. Bozza in attesa di riesame metrologico.",
+    "Taratura di multimetri digitali in tensione continua (DC) per confronto diretto dell’indicazione con una sorgente/un calibratore di riferimento. Errore di indicazione E = lettura media − valore applicato (EA-4/02, eq. S9.1); incertezza come somma quadratica di ripetibilità/instabilità a breve termine (categoria A), risoluzione (rettangolare, ½·risoluzione/√3, EA-4/02) e campione (U estesa del certificato divisa per il k dello stesso certificato, EA-4/02). Il fattore di copertura k deriva dalla distribuzione t di Student con i gradi di libertà effettivi (Welch–Satterthwaite) per circa il 95,45 %, come raccomanda la cg-15 v3.0: con 3 letture la ripetibilità è una valutazione di categoria A basata su meno di dieci osservazioni, e un k = 2 fisso può dare una probabilità di copertura inferiore al 95 % (EA-4/02). Solo DC; AC rinviata. Bozza in attesa di riesame metrologico.",
   "field.pontos_tensao.label": "Punti di taratura in tensione continua",
   "field.pontos_tensao.column.valor_referencia.label":
     "Tensione di riferimento applicata (valore convenzionale)",
@@ -21,6 +21,10 @@ export const it: TemplateTranslation = {
   "formula.u_repetibilidade.label": "Incertezza di ripetibilità (categoria A)",
   "formula.u_resolucao.label": "Incertezza della risoluzione",
   "formula.u_referencia.label": "Incertezza del campione di riferimento",
+  "formula.var_repetibilidade.label": "Varianza di ripetibilità (categoria A)",
+  "formula.var_combinada.label": "Varianza composta",
+  "formula.veff.label": "Gradi di libertà effettivi (Welch–Satterthwaite)",
+  "formula.fator_k.label": "Fattore di copertura (k)",
   "formula.u_combinada.label": "Incertezza tipo composta",
   "formula.u_expandida.label": "Incertezza estesa (U)",
   "certificate.section.0.title": "METODO",
@@ -35,30 +39,32 @@ export const it: TemplateTranslation = {
     "Errore di indicazione (indicazione − VC).",
   "certificate.section.1.item.2.term": "U",
   "certificate.section.1.item.2.definition":
-    "Incertezza estesa (U = k·u_c), con k = 2.",
+    "Incertezza estesa (U = k·u_c), con k indicato insieme al risultato.",
   "certificate.section.2.title": "INCERTEZZA DI MISURA",
   "certificate.section.2.paragraph.0":
-    "L’incertezza tipo composta è stata determinata secondo EA-4/02, come somma quadratica dei contributi di ripetibilità/instabilità a breve termine, risoluzione (componente rettangolare di semiampiezza ½·risoluzione, EA-4/02 §S9.7) e campione di riferimento (EA-4/02 §S9.6); i tre contributi riportati seguono la cg-15 §5.1.5.1.",
+    "L’incertezza tipo composta è stata determinata secondo EA-4/02, come somma quadratica dei contributi di ripetibilità/instabilità a breve termine, risoluzione (componente rettangolare di semiampiezza ½·risoluzione, EA-4/02 §S9.7) e campione di riferimento (EA-4/02 §S9.6); i tre contributi riportati seguono la cg-15 v3.0 §5.2.3.1.",
   "certificate.section.2.paragraph.1":
-    "Per un multimetro a bassa risoluzione il bilancio è dominato dalla risoluzione e la distribuzione risultante è essenzialmente rettangolare. In questo caso il metodo dei gradi di libertà effettivi dell’Allegato E di EA-4/02 non si applica (EA-4/02 §S9.11). L’incertezza estesa è dichiarata come l’incertezza tipo moltiplicata per un fattore di copertura k = 2, corrispondente a una probabilità di copertura di almeno il 95 %: il fattore raccomandato in generale dalla cg-15 §5.1.5.4, che colloca k tra 1,65 (quando prevale la componente rettangolare) e 2 (quando prevale la componente normale) e indica che non esiste una formula chiusa per k.",
+    "Il fattore di copertura k è quello della distribuzione t di Student con i gradi di libertà effettivi ν(eff) dell’incertezza tipo composta (formula di Welch–Satterthwaite, EA-4/02 Allegato E), per una probabilità di copertura di circa il 95 %, come raccomanda la cg-15 v3.0 §5.2.3.4 (Nota). Con 3 letture, la ripetibilità è una valutazione di categoria A basata su meno di dieci osservazioni, e il criterio di affidabilità della EA-4/02 §5.3 per k = 2 non è soddisfatto: quando la ripetibilità pesa nel bilancio, k = 2 darebbe una probabilità di copertura inferiore al 95 % (EA-4/02 §5.4).",
   "certificate.section.2.paragraph.2":
-    "Nota: per l’esempio specifico a 100 V di EA-4/02 §S9.12, dominato dalla risoluzione, la guida riporta k = 1,65 (distribuzione rettangolare). Questo metodo adotta k = 2 secondo la raccomandazione generale della cg-15 §5.1.5.4: punto che il metrologo deve confermare per ciascun campo di utilizzo.",
+    "Quando domina la risoluzione, la distribuzione risultante è essenzialmente rettangolare e il fattore al 95 % è compreso tra 1,65 e 2 (cg-15 v3.0 §5.2.3.4, Nota; la EA-4/02 §S9.12 riporta k = 1,65 nell’esempio a 100 V). Questo metodo non riduce k al di sotto di quello della distribuzione t: il k riportato è cautelativo in quel caso.",
   "certificate.section.2.paragraph.3":
-    "Si applica solo alla tensione continua; AC rinviata. I contributi situazionali (deriva, offset/non linearità/guadagno, temperatura ambiente e tensione di rete del calibratore: EA-4/02 §S9.8; f.e.m. termica: cg-15 §3.4.6.1) sono inclusi dal laboratorio quando applicabili (vedi l’elenco “Componenti omessi” del metodo).",
+    "Si applica solo alla tensione continua; AC rinviata. I contributi situazionali (deriva, offset/non linearità/guadagno, temperatura ambiente e tensione di rete del calibratore: EA-4/02 §S9.8; f.e.m. termica: cg-15 v3.0 §3.4.2.1) sono inclusi dal laboratorio quando applicabili (vedi l’elenco “Componenti omessi” del metodo).",
   "certificate.section.3.item.0":
-    "I risultati si riferiscono esclusivamente allo strumento tarato, al momento della taratura (cg-15 §5.1.6.1).",
+    "I risultati si riferiscono esclusivamente allo strumento tarato, al momento della taratura (cg-15 v3.0 §5.2.4.1).",
   "certificate.section.3.item.1":
     "Il presente certificato non ha validità ai fini della metrologia legale.",
   "scenario.ponto_10V.label":
     "Punto da 10 V DC, U_campione 5 mV (k=2), risoluzione 1 mV",
+  "scenario.ponto_10V_repeti_domina.label":
+    "Punto da 10 V DC con la ripetibilità dominante: U_campione 0,2 mV (k=2), risoluzione 0,01 mV",
   "governance.summary":
-    "Taratura di multimetri digitali in tensione continua mediante l’errore di indicazione. BOZZA in attesa di riesame metrologico: somma in quadratura (RSS) di ripetibilità/instabilità (categoria A), risoluzione (rettangolare ½·risoluzione/√3, EA-4/02) e campione (U del certificato ÷ il k dello stesso certificato, EA-4/02). Poiché il bilancio è dominato dalla risoluzione (essenzialmente rettangolare), l’Allegato E di EA-4/02 non si applica e si adotta il fattore k=2 raccomandato dalla cg-15.",
+    "Taratura di un multimetro digitale in tensione continua per errore di indicazione. BOZZA in attesa di riesame metrologico: somma quadratica (RSS) di ripetibilità/instabilità (categoria A), risoluzione (rettangolare ½·risoluzione/√3, EA-4/02) e campione (U del certificato ÷ il k dello stesso certificato, EA-4/02). Il fattore k deriva dalla distribuzione t con i gradi di libertà effettivi (Welch–Satterthwaite), come raccomanda la cg-15 v3.0: con 3 letture, un k = 2 fisso può sottostimare U quando la ripetibilità pesa.",
   "governance.measurand":
     "E = lettura media − valore applicato (EA-4/02, eq. S9.1)",
   "governance.source.0.section":
-    "NOTA sul fattore k per DMM a bassa risoluzione",
+    "NOTA sulla risoluzione del DMM e sul fattore di copertura",
   "governance.source.0.title": "EURAMET cg-15",
-  "governance.source.0.edition": "v2.0 (03/2011)",
+  "governance.source.0.edition": "v3.0 (02/2015)",
   "governance.source.1.section": "Supplemento 2",
   "governance.source.1.title": "EA-4/02",
   "governance.source.1.edition": "M:2022",
@@ -76,10 +82,10 @@ export const it: TemplateTranslation = {
     "Il certificato del calibratore dichiara il PROPRIO fattore di copertura (k=2 nell’esempio di EA-4/02). Per questo u_referencia = incerteza_referencia / k_referencia: k è indicato, non fissato a 2.",
   "governance.conformance.4.ref": "cg-15 + EA-4/02 (fattore k)",
   "governance.conformance.4.note":
-    "Per un DMM a bassa risoluzione il bilancio è dominato dalla risoluzione: la distribuzione risultante è essenzialmente rettangolare, quindi il metodo dei gradi di libertà effettivi dell’Allegato E NON si applica (EA-4/02). La cg-15 colloca il fattore per il 95 % tra 1,65 (prevale la componente rettangolare) e 2 (prevale la componente normale), afferma che non esiste una formula chiusa per k e RACCOMANDA k=2 in generale. Da qui U = 2·u_c: decisione citata, non il percorso dell’Appendice E usato per forza/frequenza/pesatura.",
+    "La cg-15 v3.0 colloca il fattore al 95 % tra 1,65 (domina la componente rettangolare) e 2 (domina la componente normale), afferma che non esiste una formula chiusa per k e RACCOMANDA di scegliere k dalla distribuzione t con i gradi di libertà effettivi ν_eff. La EA-4/02 ammette un k = 2 fisso solo quando nessun contributo deriva da una valutazione di categoria A basata su meno di dieci osservazioni; qui le letture sono 3. Da qui k = t(ν_eff) con Welch–Satterthwaite, la stessa strada di forza/frequenza/pesatura.",
   "governance.conformance.5.ref": "cg-15 (dichiarazione dell’incertezza)",
   "governance.conformance.5.note":
-    "Formula standard di dichiarazione dell’incertezza estesa: U è l’incertezza tipo moltiplicata per k = 2 (≈95 %).",
+    "Dichiarazione standard dell’incertezza estesa: U è l’incertezza tipo moltiplicata per il fattore di copertura k, in modo che la probabilità di copertura corrisponda a circa il 95 %.",
   "governance.verificar.0.ref": "cg-15 Tabelle 1–2",
   "governance.verificar.0.item":
     "CAMPO DI APPLICAZIONE: solo tensione continua (la cg-15 copre anche corrente continua, resistenza e tensione/corrente alternata: Tabelle 1–2). AC RINVIATA alla v1. Corrente continua e resistenza usano lo stesso modello di errore di indicazione + RSS con le proprie unità (modelli separati, da aggiungere dopo il riesame).",
@@ -102,7 +108,7 @@ export const it: TemplateTranslation = {
     "Aggiungi le componenti situazionali quando la configurazione di misura lo richiede: le correzioni del calibratore di EA-4/02 (deriva dall’ultima taratura, offset/non linearità/guadagno, temperatura ambiente, tensione di rete, effetto di carico dell’ingresso) e la f.e.m. termica (zero non annullato, cg-15). Non modellate: vedi Componenti omessi.",
   "governance.verificar.7.ref": "cg-15 + EA-4/02 (fattore k)",
   "governance.verificar.7.item":
-    "DECISIONE citata (non un punto aperto): per un DMM a bassa risoluzione il bilancio è dominato dalla risoluzione (essenzialmente rettangolare); l’Allegato E di EA-4/02 non si applica e la cg-15 raccomanda k=2 in generale. Per l’esempio a 100 V EA-4/02 riporta k=1,65 (puramente rettangolare); conferma per ciascun campo di utilizzo che la componente di risoluzione prevalga davvero prima di fissare k=2.",
+    "DECISIONE motivata (non un punto aperto): k deriva dalla distribuzione t con ν_eff, come raccomanda la cg-15 v3.0. Quando domina la risoluzione, la distribuzione è essenzialmente rettangolare e il fattore al 95 % sarebbe minore (la EA-4/02 riporta k = 1,65 nell’esempio a 100 V): il fattore t è cautelativo in quel caso. Un k minore richiede la distribuzione reale della grandezza di uscita (Monte Carlo), che il prodotto non offre ancora.",
   "governance.omitted.0.appliesWhen":
     "calibratore fuori dall’intervallo di taratura o con uno storico di deriva rilevante",
   "governance.omitted.0.ref": "EA-4/02 M:2022 (deriva del calibratore)",

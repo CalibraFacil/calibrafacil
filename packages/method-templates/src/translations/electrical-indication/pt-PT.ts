@@ -3,7 +3,7 @@ import type { TemplateTranslation } from "../../types";
 export const ptPT: TemplateTranslation = {
   name: "Calibração de Multímetro (Tensão Contínua) por Erro de Indicação",
   description:
-    "Calibração de multímetros digitais em tensão contínua (DC) por comparação direta da indicação com uma fonte/calibrador de referência. Erro de indicação E = leitura média − valor aplicado (EA-4/02, eq. S9.1); incerteza por soma quadrática da repetibilidade/instabilidade a curto prazo (Tipo A), da resolução (retangular, ½·resolução/√3, EA-4/02) e do padrão (U expandida do certificado dividida pelo k do próprio certificado, EA-4/02). Num DMM de baixa resolução o balanço é dominado pela resolução (essencialmente retangular): o método dos graus de liberdade efetivos do Anexo E NÃO se aplica (EA-4/02) e adota-se o fator k=2 recomendado pela cg-15. Apenas DC; AC adiado. Rascunho pendente de revisão metrológica.",
+    "Calibração de multímetros digitais em tensão contínua (DC) por comparação direta da indicação com uma fonte/calibrador de referência. Erro de indicação E = leitura média − valor aplicado (EA-4/02, eq. S9.1); incerteza por soma quadrática da repetibilidade/instabilidade a curto prazo (Tipo A), da resolução (retangular, ½·resolução/√3, EA-4/02) e do padrão (U expandida do certificado dividida pelo k do próprio certificado, EA-4/02). O fator de expansão k vem da distribuição t de Student com os graus de liberdade efetivos (Welch–Satterthwaite) para aproximadamente 95,45 %, como recomenda a cg-15 v3.0: com 3 leituras a repetibilidade é uma avaliação do Tipo A com menos de dez observações, e um k = 2 fixo pode dar uma probabilidade de expansão inferior a 95 % (EA-4/02). Apenas DC; AC adiado. Rascunho pendente de revisão metrológica.",
   "field.pontos_tensao.label": "Pontos de calibração de tensão contínua",
   "field.pontos_tensao.column.valor_referencia.label":
     "Tensão de referência aplicada (valor convencional)",
@@ -21,6 +21,10 @@ export const ptPT: TemplateTranslation = {
   "formula.u_repetibilidade.label": "Incerteza de repetibilidade (Tipo A)",
   "formula.u_resolucao.label": "Incerteza da resolução",
   "formula.u_referencia.label": "Incerteza do padrão de referência",
+  "formula.var_repetibilidade.label": "Variância de repetibilidade (Tipo A)",
+  "formula.var_combinada.label": "Variância combinada",
+  "formula.veff.label": "Graus de liberdade efetivos (Welch–Satterthwaite)",
+  "formula.fator_k.label": "Fator de expansão (k)",
   "formula.u_combinada.label": "Incerteza-padrão combinada",
   "formula.u_expandida.label": "Incerteza expandida (U)",
   "certificate.section.0.title": "MÉTODO",
@@ -35,30 +39,32 @@ export const ptPT: TemplateTranslation = {
     "Erro de indicação (indicação − VC).",
   "certificate.section.1.item.2.term": "U",
   "certificate.section.1.item.2.definition":
-    "Incerteza expandida (U = k·u_c), com k = 2.",
+    "Incerteza expandida (U = k·u_c), com k indicado junto do resultado.",
   "certificate.section.2.title": "INCERTEZA DE MEDIÇÃO",
   "certificate.section.2.paragraph.0":
-    "A incerteza-padrão combinada foi determinada segundo a EA-4/02, por soma quadrática das contribuições da repetibilidade/instabilidade a curto prazo, da resolução (componente retangular de semiamplitude ½·resolução, EA-4/02 §S9.7) e do padrão de referência (EA-4/02 §S9.6); as três contribuições declaradas seguem a cg-15 §5.1.5.1.",
+    "A incerteza-padrão combinada foi determinada segundo a EA-4/02, por soma quadrática das contribuições da repetibilidade/instabilidade a curto prazo, da resolução (componente retangular de semiamplitude ½·resolução, EA-4/02 §S9.7) e do padrão de referência (EA-4/02 §S9.6); as três contribuições declaradas seguem a cg-15 v3.0 §5.2.3.1.",
   "certificate.section.2.paragraph.1":
-    "Num multímetro de baixa resolução, o balanço é dominado pela resolução e a distribuição resultante é essencialmente retangular. Nesse caso, o método dos graus de liberdade efetivos do Anexo E da EA-4/02 não se aplica (EA-4/02 §S9.11). A incerteza expandida é declarada como a incerteza-padrão multiplicada por um fator de expansão k = 2, correspondente a uma probabilidade de expansão de pelo menos 95 % — o fator recomendado de forma geral pela cg-15 §5.1.5.4, que situa k entre 1,65 (quando a parcela retangular domina) e 2 (quando a parcela normal domina) e indica não existir fórmula fechada para k.",
+    "O fator de expansão k é o da distribuição t de Student com os graus de liberdade efetivos ν(eff) da incerteza-padrão combinada (fórmula de Welch–Satterthwaite, EA-4/02 Anexo E), para uma probabilidade de expansão de aproximadamente 95 %, como recomenda a cg-15 v3.0 §5.2.3.4 (Nota). Com 3 leituras, a repetibilidade é uma avaliação do Tipo A baseada em menos de dez observações, e o critério de fiabilidade da EA-4/02 §5.3 para k = 2 não é satisfeito: quando a repetibilidade pesa no balanço, k = 2 daria uma probabilidade de expansão inferior a 95 % (EA-4/02 §5.4).",
   "certificate.section.2.paragraph.2":
-    "Observação: para o exemplo específico de 100 V da EA-4/02 §S9.12, dominado pela resolução, o guia indica k = 1,65 (distribuição retangular). Este método adota k = 2 segundo a recomendação geral da cg-15 §5.1.5.4 — ponto a confirmar pelo metrologista para cada gama de utilização.",
+    "Quando a resolução domina, a distribuição resultante é essencialmente retangular e o fator de 95 % fica entre 1,65 e 2 (cg-15 v3.0 §5.2.3.4, Nota; a EA-4/02 §S9.12 indica k = 1,65 no exemplo de 100 V). Este método não reduz k abaixo do da distribuição t: o k indicado é conservador nesse caso.",
   "certificate.section.2.paragraph.3":
-    "Aplica-se apenas à tensão contínua; AC adiado. As contribuições situacionais (deriva, offset/não linearidade/ganho, temperatura ambiente e tensão de alimentação do calibrador — EA-4/02 §S9.8; f.e.m. térmica — cg-15 §3.4.6.1) são incluídas pelo laboratório quando aplicáveis (ver a lista “Componentes omitidos” do método).",
+    "Aplica-se apenas à tensão contínua; AC adiado. As contribuições situacionais (deriva, offset/não linearidade/ganho, temperatura ambiente e tensão de alimentação do calibrador — EA-4/02 §S9.8; f.e.m. térmica — cg-15 v3.0 §3.4.2.1) são incluídas pelo laboratório quando aplicáveis (ver a lista “Componentes omitidos” do método).",
   "certificate.section.3.item.0":
-    "Os resultados referem-se exclusivamente ao instrumento calibrado, no momento da calibração (cg-15 §5.1.6.1).",
+    "Os resultados referem-se exclusivamente ao instrumento calibrado, no momento da calibração (cg-15 v3.0 §5.2.4.1).",
   "certificate.section.3.item.1":
     "Este certificado não tem validade para efeitos de metrologia legal.",
   "scenario.ponto_10V.label":
     "Ponto de 10 V DC, U_padrão 5 mV (k=2), resolução 1 mV",
+  "scenario.ponto_10V_repeti_domina.label":
+    "Ponto de 10 V DC com a repetibilidade dominante: U_padrão 0,2 mV (k=2), resolução 0,01 mV",
   "governance.summary":
-    "Calibração de multímetro digital em tensão contínua por erro de indicação. RASCUNHO pendente de revisão metrológica: soma em quadratura (RSS) da repetibilidade/instabilidade (Tipo A), da resolução (retangular ½·resolução/√3, EA-4/02) e do padrão (U do certificado ÷ o k do próprio certificado, EA-4/02). Por ser dominado pela resolução (essencialmente retangular), o Anexo E da EA-4/02 não se aplica e adota-se o fator k=2 recomendado pela cg-15.",
+    "Calibração de multímetro digital em tensão DC por erro de indicação. RASCUNHO pendente de revisão metrológica: soma quadrática (RSS) de repetibilidade/instabilidade (Tipo A), resolução (retangular ½·resolução/√3, EA-4/02) e do padrão (U do certificado ÷ o k do próprio certificado, EA-4/02). O fator k vem da distribuição t com os graus de liberdade efetivos (Welch–Satterthwaite), como recomenda a cg-15 v3.0: com 3 leituras, um k = 2 fixo pode subestimar U quando a repetibilidade pesa.",
   "governance.measurand":
     "E = leitura média − valor aplicado (EA-4/02, eq. S9.1)",
   "governance.source.0.section":
-    "NOTA sobre o fator k para DMM de baixa resolução",
+    "NOTA sobre a resolução do DMM e o fator de expansão",
   "governance.source.0.title": "EURAMET cg-15",
-  "governance.source.0.edition": "v2.0 (03/2011)",
+  "governance.source.0.edition": "v3.0 (02/2015)",
   "governance.source.1.section": "Suplemento 2",
   "governance.source.1.title": "EA-4/02",
   "governance.source.1.edition": "M:2022",
@@ -76,10 +82,10 @@ export const ptPT: TemplateTranslation = {
     "O certificado do calibrador declara o seu PRÓPRIO fator de expansão (k=2 no exemplo da EA-4/02). Por isso u_referencia = incerteza_referencia / k_referencia — o k é indicado, não fixado em 2.",
   "governance.conformance.4.ref": "cg-15 + EA-4/02 (fator k)",
   "governance.conformance.4.note":
-    "Num DMM de baixa resolução o balanço é dominado pela resolução: a distribuição resultante é essencialmente retangular, pelo que o método dos graus de liberdade efetivos do Anexo E NÃO se aplica (EA-4/02). A cg-15 situa o fator de 95 % entre 1,65 (parcela retangular domina) e 2 (parcela normal domina), afirma não existir fórmula fechada para k e RECOMENDA k=2 em geral. Daí U = 2·u_c — decisão citada, não o caminho do Anexo E usado em força/frequência/pesagem.",
+    "A cg-15 v3.0 situa o fator de 95 % entre 1,65 (domina a componente retangular) e 2 (domina a componente normal), afirma não haver fórmula fechada para k e RECOMENDA escolher k da distribuição t com os graus de liberdade efetivos ν_eff. A EA-4/02 só admite k = 2 fixo quando nenhuma contribuição provém de uma avaliação do Tipo A com menos de dez observações; aqui são 3 leituras. Daí k = t(ν_eff) por Welch–Satterthwaite, o mesmo caminho de força/frequência/pesagem.",
   "governance.conformance.5.ref": "cg-15 (declaração da incerteza)",
   "governance.conformance.5.note":
-    "Frase normalizada de declaração da incerteza expandida: U é a incerteza-padrão multiplicada por k = 2 (≈95 %).",
+    "Frase padrão de declaração da incerteza expandida: U é a incerteza-padrão multiplicada pelo fator de expansão k, de tal forma que a probabilidade de expansão corresponda a aproximadamente 95 %.",
   "governance.verificar.0.ref": "cg-15 Tabelas 1–2",
   "governance.verificar.0.item":
     "ÂMBITO: apenas tensão contínua (a cg-15 cobre também corrente contínua, resistência e tensão/corrente alternada — Tabelas 1–2). AC ADIADO para a v1. A corrente contínua e a resistência usam o mesmo modelo de erro de indicação + RSS com as suas próprias unidades (modelos separados, a adicionar após revisão).",
@@ -102,7 +108,7 @@ export const ptPT: TemplateTranslation = {
     "Adicione parcelas situacionais quando a montagem o exigir: as correções do calibrador da EA-4/02 (deriva desde a última calibração, offset/não linearidade/ganho, temperatura ambiente, tensão de alimentação, efeito de carga na entrada) e a f.e.m. térmica (zero não anulado, cg-15). Não modeladas — ver Componentes omitidos.",
   "governance.verificar.7.ref": "cg-15 + EA-4/02 (fator k)",
   "governance.verificar.7.item":
-    "DECISÃO citada (não é pendência): num DMM de baixa resolução o balanço é dominado pela resolução (essencialmente retangular) — o Anexo E da EA-4/02 não se aplica e a cg-15 recomenda k=2 em geral. Para o exemplo de 100 V, a EA-4/02 indica k=1,65 (retangular puro); confirme, por gama de utilização, se a parcela de resolução domina de facto antes de fixar k=2.",
+    "DECISÃO citada (não pendência): k vem da distribuição t com ν_eff, como recomenda a cg-15 v3.0. Quando a resolução domina, a distribuição é essencialmente retangular e o fator de 95 % seria menor (a EA-4/02 indica k = 1,65 no exemplo de 100 V): o fator t é conservador nesse caso. Um k menor exige a distribuição real da grandeza de saída (Monte Carlo), que o produto ainda não oferece.",
   "governance.omitted.0.appliesWhen":
     "calibrador fora do prazo de calibração ou com histórico de deriva relevante",
   "governance.omitted.0.ref": "EA-4/02 M:2022 (deriva do calibrador)",

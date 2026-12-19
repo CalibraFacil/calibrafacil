@@ -3,7 +3,7 @@ import type { TemplateTranslation } from "../../types";
 export const frCA: TemplateTranslation = {
   name: "Étalonnage d’un multimètre (tension continue) par erreur d’indication",
   description:
-    "Étalonnage de multimètres numériques en tension continue par comparaison directe de l’indication avec une source/un calibrateur de référence. Erreur d’indication E = lecture moyenne − valeur appliquée (EA-4/02, éq. S9.1); incertitude par somme quadratique de la répétabilité/instabilité à court terme (type A), de la résolution (loi rectangulaire, ½·résolution/√3, EA-4/02) et de l’étalon (U élargie du certificat divisée par le k de ce même certificat, EA-4/02). Pour un multimètre numérique de faible résolution, le bilan est dominé par la résolution (essentiellement rectangulaire) : la méthode du nombre effectif de degrés de liberté de l’annexe E NE s’applique PAS (EA-4/02) et on adopte le facteur k=2 recommandé par la cg-15. Tension continue seulement; c.a. reporté. Brouillon en attente de revue métrologique.",
+    "Étalonnage de multimètres numériques en tension continue par comparaison directe de l’indication avec une source/un calibrateur de référence. Erreur d’indication E = lecture moyenne − valeur appliquée (EA-4/02, éq. S9.1); incertitude par somme quadratique de la répétabilité/instabilité à court terme (type A), de la résolution (loi rectangulaire, ½·résolution/√3, EA-4/02) et de l’étalon (U élargie du certificat divisée par le k de ce même certificat, EA-4/02). Le facteur d’élargissement k provient de la loi t de Student avec le nombre effectif de degrés de liberté (Welch–Satterthwaite) pour environ 95,45 %, comme le recommande la cg-15 v3.0 : avec 3 lectures, la répétabilité est une évaluation de type A fondée sur moins de dix observations, et un k = 2 fixe peut donner une probabilité de couverture inférieure à 95 % (EA-4/02). Tension continue seulement; c.a. reporté. Brouillon en attente de revue métrologique.",
   "field.pontos_tensao.label": "Points d’étalonnage en tension continue",
   "field.pontos_tensao.column.valor_referencia.label":
     "Tension de référence appliquée (valeur conventionnelle)",
@@ -21,6 +21,11 @@ export const frCA: TemplateTranslation = {
   "formula.u_repetibilidade.label": "Incertitude de répétabilité (type A)",
   "formula.u_resolucao.label": "Incertitude due à la résolution",
   "formula.u_referencia.label": "Incertitude de l’étalon de référence",
+  "formula.var_repetibilidade.label": "Variance de répétabilité (type A)",
+  "formula.var_combinada.label": "Variance composée",
+  "formula.veff.label":
+    "Nombre effectif de degrés de liberté (Welch–Satterthwaite)",
+  "formula.fator_k.label": "Facteur d’élargissement (k)",
   "formula.u_combinada.label": "Incertitude-type composée",
   "formula.u_expandida.label": "Incertitude élargie (U)",
   "certificate.section.0.title": "MÉTHODE",
@@ -35,30 +40,32 @@ export const frCA: TemplateTranslation = {
     "Erreur d’indication (indication − VC).",
   "certificate.section.1.item.2.term": "U",
   "certificate.section.1.item.2.definition":
-    "Incertitude élargie (U = k·u_c), avec k = 2.",
+    "Incertitude élargie (U = k·u_c), le k étant indiqué avec le résultat.",
   "certificate.section.2.title": "INCERTITUDE DE MESURE",
   "certificate.section.2.paragraph.0":
-    "L’incertitude-type composée a été déterminée selon l’EA-4/02, par somme quadratique des contributions de la répétabilité/instabilité à court terme, de la résolution (composante de loi rectangulaire de demi-largeur ½·résolution, EA-4/02 §S9.7) et de l’étalon de référence (EA-4/02 §S9.6); les trois contributions déclarées suivent la cg-15 §5.1.5.1.",
+    "L’incertitude-type composée a été déterminée selon l’EA-4/02, par somme quadratique des contributions de la répétabilité/instabilité à court terme, de la résolution (composante de loi rectangulaire de demi-largeur ½·résolution, EA-4/02 §S9.7) et de l’étalon de référence (EA-4/02 §S9.6); les trois contributions déclarées suivent la cg-15 v3.0 §5.2.3.1.",
   "certificate.section.2.paragraph.1":
-    "Pour un multimètre de faible résolution, le bilan est dominé par la résolution et la loi résultante est essentiellement rectangulaire. Dans ce cas, la méthode du nombre effectif de degrés de liberté de l’annexe E de l’EA-4/02 ne s’applique pas (EA-4/02 §S9.11). L’incertitude élargie est déclarée comme l’incertitude-type multipliée par un facteur d’élargissement k = 2, ce qui correspond à une probabilité de couverture d’au moins 95 % — le facteur recommandé de façon générale par la cg-15 §5.1.5.4, qui situe k entre 1,65 (lorsque la part rectangulaire domine) et 2 (lorsque la part normale domine) et indique qu’il n’existe pas de formule fermée pour k.",
+    "Le facteur d’élargissement k est celui de la loi t de Student avec le nombre effectif de degrés de liberté ν(eff) de l’incertitude-type composée (formule de Welch–Satterthwaite, EA-4/02 annexe E), pour une probabilité de couverture d’environ 95 %, comme le recommande la cg-15 v3.0 §5.2.3.4 (Note). Avec 3 lectures, la répétabilité est une évaluation de type A fondée sur moins de dix observations, et le critère de fiabilité de l’EA-4/02 §5.3 pour k = 2 n’est pas satisfait : lorsque la répétabilité pèse dans le bilan, k = 2 donnerait une probabilité de couverture inférieure à 95 % (EA-4/02 §5.4).",
   "certificate.section.2.paragraph.2":
-    "Remarque : pour l’exemple particulier de 100 V de l’EA-4/02 §S9.12, dominé par la résolution, le guide rapporte k = 1,65 (loi rectangulaire). Cette méthode adopte k = 2 selon la recommandation générale de la cg-15 §5.1.5.4 — point à confirmer par le métrologue pour chaque étendue d’utilisation.",
+    "Lorsque la résolution domine, la loi résultante est essentiellement rectangulaire et le facteur pour 95 % se situe entre 1,65 et 2 (cg-15 v3.0 §5.2.3.4, Note; l’EA-4/02 §S9.12 indique k = 1,65 dans l’exemple de 100 V). Cette méthode ne réduit pas k sous celui de la loi t : le k indiqué est prudent dans ce cas.",
   "certificate.section.2.paragraph.3":
-    "S’applique uniquement à la tension continue; c.a. reporté. Les contributions situationnelles (dérive, décalage/non-linéarité/gain, température ambiante et tension du secteur du calibrateur — EA-4/02 §S9.8; f.é.m. thermique — cg-15 §3.4.6.1) sont incluses par le laboratoire lorsqu’elles s’appliquent (voir la liste « Composantes omises » de la méthode).",
+    "S’applique uniquement à la tension continue; c.a. reporté. Les contributions situationnelles (dérive, décalage/non-linéarité/gain, température ambiante et tension du secteur du calibrateur — EA-4/02 §S9.8; f.é.m. thermique — cg-15 v3.0 §3.4.2.1) sont incluses par le laboratoire lorsqu’elles s’appliquent (voir la liste « Composantes omises » de la méthode).",
   "certificate.section.3.item.0":
-    "Les résultats se rapportent exclusivement à l’instrument étalonné, au moment de l’étalonnage (cg-15 §5.1.6.1).",
+    "Les résultats se rapportent exclusivement à l’instrument étalonné, au moment de l’étalonnage (cg-15 v3.0 §5.2.4.1).",
   "certificate.section.3.item.1":
     "Ce certificat n’a aucune valeur aux fins de la métrologie légale.",
   "scenario.ponto_10V.label":
     "Point de 10 V en tension continue, U_étalon 5 mV (k=2), résolution 1 mV",
+  "scenario.ponto_10V_repeti_domina.label":
+    "Point de 10 V en tension continue où la répétabilité domine : U_étalon 0,2 mV (k=2), résolution 0,01 mV",
   "governance.summary":
-    "Étalonnage d’un multimètre numérique en tension continue par erreur d’indication. BROUILLON en attente de revue métrologique : somme en quadrature (RSS) de la répétabilité/instabilité (type A), de la résolution (loi rectangulaire ½·résolution/√3, EA-4/02) et de l’étalon (U du certificat ÷ le k de ce même certificat, EA-4/02). Comme le bilan est dominé par la résolution (essentiellement rectangulaire), l’annexe E de l’EA-4/02 ne s’applique pas et on adopte le facteur k=2 recommandé par la cg-15.",
+    "Étalonnage d’un multimètre numérique en tension continue par l’erreur d’indication. BROUILLON en attente de revue métrologique : somme quadratique (RSS) de la répétabilité/instabilité (type A), de la résolution (rectangulaire ½·résolution/√3, EA-4/02) et de l’étalon (U du certificat ÷ le k de ce même certificat, EA-4/02). Le facteur k provient de la loi t avec le nombre effectif de degrés de liberté (Welch–Satterthwaite), comme le recommande la cg-15 v3.0 : avec 3 lectures, un k = 2 fixe peut sous-estimer U lorsque la répétabilité pèse.",
   "governance.measurand":
     "E = lecture moyenne − valeur appliquée (EA-4/02, éq. S9.1)",
   "governance.source.0.section":
-    "NOTE sur le facteur k pour un multimètre numérique de faible résolution",
+    "NOTE sur la résolution du multimètre numérique et le facteur d’élargissement",
   "governance.source.0.title": "EURAMET cg-15",
-  "governance.source.0.edition": "v2.0 (03/2011)",
+  "governance.source.0.edition": "v3.0 (02/2015)",
   "governance.source.1.section": "Supplément 2",
   "governance.source.1.title": "EA-4/02",
   "governance.source.1.edition": "M:2022",
@@ -76,10 +83,10 @@ export const frCA: TemplateTranslation = {
     "Le certificat du calibrateur déclare son PROPRE facteur d’élargissement (k=2 dans l’exemple de l’EA-4/02). D’où u_referencia = incerteza_referencia / k_referencia — le k est saisi, non fixé à 2.",
   "governance.conformance.4.ref": "cg-15 + EA-4/02 (facteur k)",
   "governance.conformance.4.note":
-    "Pour un multimètre numérique de faible résolution, le bilan est dominé par la résolution : la loi résultante est essentiellement rectangulaire, et la méthode du nombre effectif de degrés de liberté de l’annexe E NE s’applique donc PAS (EA-4/02). La cg-15 situe le facteur à 95 % entre 1,65 (la part rectangulaire domine) et 2 (la part normale domine), affirme qu’il n’existe pas de formule fermée pour k et RECOMMANDE k=2 en général. D’où U = 2·u_c — décision citée, et non la voie de l’annexe E utilisée pour la force, la fréquence et le pesage.",
+    "La cg-15 v3.0 situe le facteur pour 95 % entre 1,65 (la composante rectangulaire domine) et 2 (la composante normale domine), affirme qu’il n’existe pas de formule fermée pour k et RECOMMANDE de choisir k dans la loi t avec le nombre effectif de degrés de liberté ν_eff. L’EA-4/02 n’admet un k = 2 fixe que si aucune contribution ne provient d’une évaluation de type A fondée sur moins de dix observations; ici, il y a 3 lectures. D’où k = t(ν_eff) par Welch–Satterthwaite, la même voie que pour la force, la fréquence et le pesage.",
   "governance.conformance.5.ref": "cg-15 (déclaration de l’incertitude)",
   "governance.conformance.5.note":
-    "Formulation type de la déclaration de l’incertitude élargie : U est l’incertitude-type multipliée par k = 2 (≈95 %).",
+    "Énoncé type de l’incertitude élargie : U est l’incertitude-type multipliée par le facteur d’élargissement k, de sorte que la probabilité de couverture corresponde à environ 95 %.",
   "governance.verificar.0.ref": "cg-15 tableaux 1–2",
   "governance.verificar.0.item":
     "PORTÉE : tension continue seulement (la cg-15 couvre aussi le courant continu, la résistance et la tension/le courant alternatifs — tableaux 1–2). C.a. REPORTÉ à la v1. Le courant continu et la résistance utilisent le même modèle d’erreur d’indication + RSS avec leurs propres unités (modèles distincts, à ajouter après revue).",
@@ -102,7 +109,7 @@ export const frCA: TemplateTranslation = {
     "Ajoutez les composantes situationnelles lorsque le montage l’exige : les corrections du calibrateur de l’EA-4/02 (dérive depuis le dernier étalonnage, décalage/non-linéarité/gain, température ambiante, tension du secteur, effet de charge à l’entrée) et la f.é.m. thermique (zéro non annulé, cg-15). Non modélisées — voir Composantes omises.",
   "governance.verificar.7.ref": "cg-15 + EA-4/02 (facteur k)",
   "governance.verificar.7.item":
-    "DÉCISION citée (et non point en suspens) : pour un multimètre numérique de faible résolution, le bilan est dominé par la résolution (essentiellement rectangulaire) — l’annexe E de l’EA-4/02 ne s’applique pas et la cg-15 recommande k=2 en général. Pour l’exemple de 100 V, l’EA-4/02 rapporte k=1,65 (loi rectangulaire pure); confirmez pour chaque étendue d’utilisation que la composante de résolution domine réellement avant de fixer k=2.",
+    "DÉCISION citée (pas un point ouvert) : k provient de la loi t avec ν_eff, comme le recommande la cg-15 v3.0. Lorsque la résolution domine, la loi est essentiellement rectangulaire et le facteur pour 95 % serait plus petit (l’EA-4/02 indique k = 1,65 dans l’exemple de 100 V) : le facteur t est prudent dans ce cas. Un k plus petit exige la loi réelle de la grandeur de sortie (Monte Carlo), que le produit n’offre pas encore.",
   "governance.omitted.0.appliesWhen":
     "calibrateur hors de sa période d’étalonnage ou présentant un historique de dérive important",
   "governance.omitted.0.ref": "EA-4/02 M:2022 (dérive du calibrateur)",

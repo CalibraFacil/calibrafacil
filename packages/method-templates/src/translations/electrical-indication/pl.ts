@@ -3,7 +3,7 @@ import type { TemplateTranslation } from "../../types";
 export const pl: TemplateTranslation = {
   name: "Wzorcowanie multimetru (napięcie stałe DC) metodą błędu wskazania",
   description:
-    "Wzorcowanie multimetrów cyfrowych przy napięciu stałym (DC) przez bezpośrednie porównanie wskazania ze źródłem/kalibratorem odniesienia. Błąd wskazania E = średni odczyt − wartość nastawy (EA-4/02, równ. S9.1); niepewność jako pierwiastek z sumy kwadratów powtarzalności/niestabilności krótkoterminowej (typ A), rozdzielczości (rozkład prostokątny, ½·rozdzielczość/√3, EA-4/02) i wzorca (niepewność rozszerzona U ze świadectwa podzielona przez k z tego samego świadectwa, EA-4/02). Dla DMM o niskiej rozdzielczości budżet jest zdominowany przez rozdzielczość (rozkład zasadniczo prostokątny): metoda efektywnej liczby stopni swobody z Załącznika E NIE ma zastosowania (EA-4/02) i przyjmuje się współczynnik k=2 zalecany przez cg-15. Tylko DC; AC odłożone. Wersja robocza do przeglądu metrologicznego.",
+    "Wzorcowanie multimetrów cyfrowych przy napięciu stałym (DC) przez bezpośrednie porównanie wskazania ze źródłem/kalibratorem odniesienia. Błąd wskazania E = średni odczyt − wartość nastawy (EA-4/02, równ. S9.1); niepewność jako pierwiastek z sumy kwadratów powtarzalności/niestabilności krótkoterminowej (typ A), rozdzielczości (rozkład prostokątny, ½·rozdzielczość/√3, EA-4/02) i wzorca (niepewność rozszerzona U ze świadectwa podzielona przez k z tego samego świadectwa, EA-4/02). Współczynnik rozszerzenia k wynika z rozkładu t-Studenta z efektywną liczbą stopni swobody (Welch–Satterthwaite) dla około 95,45 %, jak zaleca cg-15 v3.0: przy 3 odczytach powtarzalność jest wyznaczana metodą typu A na podstawie mniej niż dziesięciu obserwacji, a stały współczynnik k = 2 może dać prawdopodobieństwo rozszerzenia mniejsze niż 95 % (EA-4/02). Tylko DC; AC odłożone. Wersja robocza do przeglądu metrologicznego.",
   "field.pontos_tensao.label": "Punkty wzorcowania napięcia DC",
   "field.pontos_tensao.column.valor_referencia.label":
     "Zadane napięcie odniesienia (wartość umowna)",
@@ -21,6 +21,10 @@ export const pl: TemplateTranslation = {
   "formula.u_repetibilidade.label": "Niepewność powtarzalności (typ A)",
   "formula.u_resolucao.label": "Niepewność rozdzielczości",
   "formula.u_referencia.label": "Niepewność wzorca odniesienia",
+  "formula.var_repetibilidade.label": "Wariancja powtarzalności (typ A)",
+  "formula.var_combinada.label": "Wariancja złożona",
+  "formula.veff.label": "Efektywna liczba stopni swobody (Welch–Satterthwaite)",
+  "formula.fator_k.label": "Współczynnik rozszerzenia (k)",
   "formula.u_combinada.label": "Niepewność standardowa złożona",
   "formula.u_expandida.label": "Niepewność rozszerzona (U)",
   "certificate.section.0.title": "METODA",
@@ -34,30 +38,32 @@ export const pl: TemplateTranslation = {
   "certificate.section.1.item.1.definition": "Błąd wskazania (wskazanie − WU).",
   "certificate.section.1.item.2.term": "U",
   "certificate.section.1.item.2.definition":
-    "Niepewność rozszerzona (U = k·u_c), przy k = 2.",
+    "Niepewność rozszerzona (U = k·u_c), z k podanym wraz z wynikiem.",
   "certificate.section.2.title": "NIEPEWNOŚĆ POMIARU",
   "certificate.section.2.paragraph.0":
-    "Niepewność standardową złożoną wyznaczono zgodnie z EA-4/02 jako pierwiastek z sumy kwadratów udziałów powtarzalności/niestabilności krótkoterminowej, rozdzielczości (składowa prostokątna o półszerokości ½·rozdzielczości, EA-4/02 §S9.7) i wzorca odniesienia (EA-4/02 §S9.6); trzy podawane udziały są zgodne z cg-15 §5.1.5.1.",
+    "Niepewność standardową złożoną wyznaczono zgodnie z EA-4/02 jako pierwiastek z sumy kwadratów udziałów powtarzalności/niestabilności krótkoterminowej, rozdzielczości (składowa prostokątna o półszerokości ½·rozdzielczości, EA-4/02 §S9.7) i wzorca odniesienia (EA-4/02 §S9.6); trzy podawane udziały są zgodne z cg-15 v3.0 §5.2.3.1.",
   "certificate.section.2.paragraph.1":
-    "Dla multimetru o niskiej rozdzielczości budżet jest zdominowany przez rozdzielczość, a wynikowy rozkład jest zasadniczo prostokątny. W takim przypadku metoda efektywnej liczby stopni swobody z Załącznika E do EA-4/02 nie ma zastosowania (EA-4/02 §S9.11). Niepewność rozszerzoną podaje się jako niepewność standardową pomnożoną przez współczynnik rozszerzenia k = 2, co odpowiada prawdopodobieństwu rozszerzenia co najmniej 95% — jest to współczynnik ogólnie zalecany przez cg-15 §5.1.5.4, który umieszcza k między 1,65 (gdy dominuje składowa prostokątna) a 2 (gdy dominuje składowa normalna) i wskazuje, że nie istnieje wzór zamknięty na k.",
+    "Współczynnik rozszerzenia k jest współczynnikiem rozkładu t-Studenta z efektywną liczbą stopni swobody ν(eff) złożonej niepewności standardowej (wzór Welcha–Satterthwaite’a, EA-4/02 Załącznik E) dla prawdopodobieństwa rozszerzenia około 95 %, jak zaleca cg-15 v3.0 §5.2.3.4 (Uwaga). Przy 3 odczytach powtarzalność jest wyznaczana metodą typu A na podstawie mniej niż dziesięciu obserwacji i kryterium wiarygodności z EA-4/02 §5.3 dla k = 2 nie jest spełnione: gdy powtarzalność ma znaczący udział w budżecie, k = 2 dałoby prawdopodobieństwo rozszerzenia mniejsze niż 95 % (EA-4/02 §5.4).",
   "certificate.section.2.paragraph.2":
-    "Uwaga: dla konkretnego przykładu 100 V z EA-4/02 §S9.12, zdominowanego przez rozdzielczość, przewodnik podaje k = 1,65 (rozkład prostokątny). Ta metoda przyjmuje k = 2 zgodnie z ogólnym zaleceniem cg-15 §5.1.5.4 — kwestia do potwierdzenia przez metrologa dla każdego zakresu stosowania.",
+    "Gdy dominuje rozdzielczość, wynikowy rozkład jest zasadniczo prostokątny, a współczynnik dla 95 % leży między 1,65 a 2 (cg-15 v3.0 §5.2.3.4, Uwaga; EA-4/02 §S9.12 podaje k = 1,65 w przykładzie 100 V). Ta metoda nie obniża k poniżej współczynnika rozkładu t: podany k jest w tym przypadku zachowawczy.",
   "certificate.section.2.paragraph.3":
-    "Dotyczy wyłącznie napięcia stałego DC; AC odłożone. Udziały zależne od sytuacji (dryf, offset/nieliniowość/wzmocnienie, temperatura otoczenia i napięcie zasilania kalibratora — EA-4/02 §S9.8; siła termoelektryczna — cg-15 §3.4.6.1) laboratorium uwzględnia, gdy mają zastosowanie (patrz lista „Pominięte składniki” metody).",
+    "Dotyczy wyłącznie napięcia stałego DC; AC odłożone. Udziały zależne od sytuacji (dryf, offset/nieliniowość/wzmocnienie, temperatura otoczenia i napięcie zasilania kalibratora — EA-4/02 §S9.8; siła termoelektryczna — cg-15 v3.0 §3.4.2.1) laboratorium uwzględnia, gdy mają zastosowanie (patrz lista „Pominięte składniki” metody).",
   "certificate.section.3.item.0":
-    "Wyniki odnoszą się wyłącznie do wzorcowanego przyrządu w chwili wzorcowania (cg-15 §5.1.6.1).",
+    "Wyniki odnoszą się wyłącznie do wzorcowanego przyrządu w chwili wzorcowania (cg-15 v3.0 §5.2.4.1).",
   "certificate.section.3.item.1":
     "Niniejsze świadectwo nie ma zastosowania do celów metrologii prawnej.",
   "scenario.ponto_10V.label":
     "Punkt 10 V DC, U_wzorca 5 mV (k=2), rozdzielczość 1 mV",
+  "scenario.ponto_10V_repeti_domina.label":
+    "Punkt 10 V DC z dominującą powtarzalnością: U_wzorca 0,2 mV (k=2), rozdzielczość 0,01 mV",
   "governance.summary":
-    "Wzorcowanie multimetru cyfrowego przy napięciu stałym DC metodą błędu wskazania. WERSJA ROBOCZA do przeglądu metrologicznego: pierwiastek z sumy kwadratów (RSS) powtarzalności/niestabilności (typ A), rozdzielczości (rozkład prostokątny ½·rozdzielczość/√3, EA-4/02) i wzorca (U ze świadectwa ÷ k z tego samego świadectwa, EA-4/02). Ponieważ dominuje rozdzielczość (rozkład zasadniczo prostokątny), Załącznik E do EA-4/02 nie ma zastosowania i przyjmuje się współczynnik k=2 zalecany przez cg-15.",
+    "Wzorcowanie multimetru cyfrowego przy napięciu stałym metodą błędu wskazania. WERSJA ROBOCZA do przeglądu metrologicznego: suma kwadratowa (RSS) powtarzalności/niestabilności (typ A), rozdzielczości (prostokątny ½·rozdzielczość/√3, EA-4/02) i wzorca (U ze świadectwa ÷ własne k tego świadectwa, EA-4/02). Współczynnik k wynika z rozkładu t z efektywną liczbą stopni swobody (Welch–Satterthwaite), jak zaleca cg-15 v3.0: przy 3 odczytach stały współczynnik k = 2 może zaniżać U, gdy powtarzalność ma znaczący udział.",
   "governance.measurand":
     "E = średni odczyt − wartość nastawy (EA-4/02, równ. S9.1)",
   "governance.source.0.section":
-    "UWAGA dotycząca współczynnika k dla DMM o niskiej rozdzielczości",
+    "UWAGA dotycząca rozdzielczości DMM i współczynnika rozszerzenia",
   "governance.source.0.title": "EURAMET cg-15",
-  "governance.source.0.edition": "v2.0 (03/2011)",
+  "governance.source.0.edition": "v3.0 (02/2015)",
   "governance.source.1.section": "Suplement 2",
   "governance.source.1.title": "EA-4/02",
   "governance.source.1.edition": "M:2022",
@@ -75,10 +81,10 @@ export const pl: TemplateTranslation = {
     "Świadectwo kalibratora deklaruje WŁASNY współczynnik rozszerzenia (k=2 w przykładzie z EA-4/02). Dlatego u_referencia = incerteza_referencia / k_referencia — k jest podawane, a nie ustalane na 2.",
   "governance.conformance.4.ref": "cg-15 + EA-4/02 (współczynnik k)",
   "governance.conformance.4.note":
-    "Dla DMM o niskiej rozdzielczości budżet jest zdominowany przez rozdzielczość: wynikowy rozkład jest zasadniczo prostokątny, więc metoda efektywnej liczby stopni swobody z Załącznika E NIE ma zastosowania (EA-4/02). cg-15 umieszcza współczynnik dla 95% między 1,65 (dominuje składowa prostokątna) a 2 (dominuje składowa normalna), stwierdza, że nie ma wzoru zamkniętego na k, i ogólnie ZALECA k=2. Stąd U = 2·u_c — decyzja oparta na cytowanym źródle, a nie ścieżka z Załącznika E stosowana dla siły/częstotliwości/ważenia.",
+    "cg-15 v3.0 umieszcza współczynnik dla 95 % między 1,65 (dominuje składowa prostokątna) a 2 (dominuje składowa normalna), stwierdza, że nie ma wzoru w postaci zamkniętej na k, i ZALECA wybór k z rozkładu t z efektywną liczbą stopni swobody ν_eff. EA-4/02 dopuszcza stały współczynnik k = 2 tylko wtedy, gdy żaden wkład nie pochodzi z wyznaczenia metodą typu A na podstawie mniej niż dziesięciu obserwacji; tutaj są 3 odczyty. Stąd k = t(ν_eff) według Welcha–Satterthwaite’a, ta sama droga co dla siły/częstotliwości/ważenia.",
   "governance.conformance.5.ref": "cg-15 (deklaracja niepewności)",
   "governance.conformance.5.note":
-    "Standardowe sformułowanie deklaracji niepewności rozszerzonej: U jest niepewnością standardową pomnożoną przez k = 2 (≈95%).",
+    "Standardowe stwierdzenie niepewności rozszerzonej: U jest niepewnością standardową pomnożoną przez współczynnik rozszerzenia k, tak że prawdopodobieństwo rozszerzenia odpowiada około 95 %.",
   "governance.verificar.0.ref": "cg-15 Tabele 1–2",
   "governance.verificar.0.item":
     "ZAKRES: tylko napięcie stałe DC (cg-15 obejmuje także prąd stały DC, rezystancję oraz napięcie/prąd przemienny AC — Tabele 1–2). AC ODŁOŻONE do v1. Prąd stały DC i rezystancja wykorzystują ten sam model błędu wskazania + RSS z własnymi jednostkami (osobne szablony, do dodania po przeglądzie).",
@@ -101,7 +107,7 @@ export const pl: TemplateTranslation = {
     "Dodaj składowe zależne od sytuacji, gdy wymaga tego układ pomiarowy: poprawki kalibratora z EA-4/02 (dryf od ostatniego wzorcowania, offset/nieliniowość/wzmocnienie, temperatura otoczenia, napięcie zasilania, wpływ obciążenia wejścia) oraz siłę termoelektryczną (nieskompensowane zero, cg-15). Niemodelowane — patrz Pominięte składniki.",
   "governance.verificar.7.ref": "cg-15 + EA-4/02 (współczynnik k)",
   "governance.verificar.7.item":
-    "DECYZJA oparta na cytowanym źródle (nie sprawa otwarta): dla DMM o niskiej rozdzielczości budżet jest zdominowany przez rozdzielczość (rozkład zasadniczo prostokątny) — Załącznik E do EA-4/02 nie ma zastosowania, a cg-15 ogólnie zaleca k=2. Dla przykładu 100 V EA-4/02 podaje k=1,65 (rozkład czysto prostokątny); przed ustaleniem k=2 potwierdź dla każdego zakresu stosowania, że składowa rozdzielczości rzeczywiście dominuje.",
+    "Uzasadniona DECYZJA (nie kwestia otwarta): k wynika z rozkładu t z ν_eff, jak zaleca cg-15 v3.0. Gdy dominuje rozdzielczość, rozkład jest zasadniczo prostokątny, a współczynnik dla 95 % byłby mniejszy (EA-4/02 podaje k = 1,65 w przykładzie 100 V): współczynnik t jest w tym przypadku zachowawczy. Mniejszy k wymaga rzeczywistego rozkładu wielkości wyjściowej (Monte Carlo), którego produkt jeszcze nie oferuje.",
   "governance.omitted.0.appliesWhen":
     "kalibrator po upływie terminu wzorcowania lub z istotną historią dryfu",
   "governance.omitted.0.ref": "EA-4/02 M:2022 (dryf kalibratora)",

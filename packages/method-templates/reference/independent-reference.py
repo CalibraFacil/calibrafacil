@@ -140,23 +140,34 @@ def frequency(row, p):
     }
 
 
-def electrical(row, factor):
+def electrical(row, p):
     _, media, squares = readings_budget(row, ["leitura_1", "leitura_2", "leitura_3"], 3)
     erro = media - F(row["valor_referencia"])
     desvio = sqrt(to_mp(squares / 2))
-    u_rep = desvio / sqrt(3)
-    u_res = to_mp(F(row["resolucao"]) / 2) / sqrt(3)
+    var_rep = squares / 6
+    resolucao = F(row["resolucao"])
     u_ref = F(row["incerteza_referencia"]) / F(row["k_referencia"])
-    u_c = sqrt(u_rep ** 2 + u_res ** 2 + to_mp(u_ref) ** 2)
+    var_c = var_rep + resolucao ** 2 / 12 + u_ref ** 2
+    u_c = sqrt(to_mp(var_c))
+    if var_rep == 0:
+        veff = Fraction(1000000000)
+        k = normal_factor(p)
+    else:
+        veff = var_c ** 2 / (var_rep ** 2 / 2)
+        k = tinv(p, to_mp(veff))
     return {
         "media": media,
         "erro": erro,
         "desvio_padrao": desvio,
-        "u_repetibilidade": u_rep,
-        "u_resolucao": u_res,
+        "u_repetibilidade": desvio / sqrt(3),
+        "u_resolucao": to_mp(resolucao / 2) / sqrt(3),
         "u_referencia": u_ref,
+        "var_repetibilidade": var_rep,
+        "var_combinada": var_c,
         "u_combinada": u_c,
-        "u_expandida": to_mp(F(factor)) * u_c,
+        "veff": veff,
+        "fator_k": k,
+        "u_expandida": k * u_c,
     }
 
 
@@ -314,9 +325,10 @@ SCENARIOS = {
     },
     "electrical-indication": {
         "table": "pontos_tensao",
-        "compute": lambda row: electrical(row, "2"),
+        "compute": lambda row: electrical(row, "0.9545"),
         "scenarios": {
             "ponto_10V": {"valor_referencia": "10", "incerteza_referencia": "0.005", "k_referencia": "2", "resolucao": "0.001", "leitura_1": "10.002", "leitura_2": "10.001", "leitura_3": "10.003"},
+            "ponto_10V_repeti_domina": {"valor_referencia": "10", "incerteza_referencia": "0.0002", "k_referencia": "2", "resolucao": "0.00001", "leitura_1": "10.002", "leitura_2": "10.001", "leitura_3": "10.003"},
         },
     },
     "volume-glassware": {
