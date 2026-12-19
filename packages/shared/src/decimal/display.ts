@@ -6,10 +6,8 @@ import {
   roundToFractionDigits,
   toExactDecimal,
   type ExactDecimal,
-  type RoundingRule,
 } from "./exact";
-
-export const DISPLAY_ROUNDING: RoundingRule = "half-even";
+import { REPORT_ROUNDING } from "./report";
 
 export type DecimalDisplayOptions = {
   maxFractionDigits?: number;
@@ -38,7 +36,7 @@ function formatExact(
       : maxFractionDigits;
   const text = plainDecimalText(
     normalizedDecimal(
-      roundToFractionDigits(value, fractionDigits, DISPLAY_ROUNDING),
+      roundToFractionDigits(value, fractionDigits, REPORT_ROUNDING),
     ),
   );
   return separatorOf(options) === "," ? text.replace(".", ",") : text;

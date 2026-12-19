@@ -129,15 +129,10 @@ describe("text", () => {
     const value = (text: string) =>
       parseDecimal(text) ?? exactDecimal(false, 0n, 0);
     expect(fixedDecimalText(value("0.125"), 2, "half-even")).toBe("0.12");
-    expect(fixedDecimalText(value("0.125"), 2, "half-away-from-zero")).toBe(
-      "0.13",
-    );
-    expect(fixedDecimalText(value("-0.125"), 2, "half-away-from-zero")).toBe(
-      "-0.13",
-    );
-    expect(fixedDecimalText(value("-0.0004"), 2, "half-away-from-zero")).toBe(
-      "0.00",
-    );
+    expect(fixedDecimalText(value("0.135"), 2, "half-even")).toBe("0.14");
+    expect(fixedDecimalText(value("-0.125"), 2, "half-even")).toBe("-0.12");
+    expect(fixedDecimalText(value("0.129"), 2, "toward-zero")).toBe("0.12");
+    expect(fixedDecimalText(value("-0.0004"), 2, "half-even")).toBe("0.00");
     expect(fixedDecimalText(value("500"), 4, "half-even")).toBe("500.0000");
   });
 });
@@ -236,12 +231,7 @@ describe("properties against BigInt arithmetic", () => {
 
   it("rounds onto the step, within the rule's bound, ties as stated", () => {
     const next = random(71);
-    const rules: RoundingRule[] = [
-      "half-even",
-      "half-away-from-zero",
-      "away-from-zero",
-      "toward-zero",
-    ];
+    const rules: RoundingRule[] = ["half-even", "toward-zero"];
     for (let index = 0; index < SAMPLES; index += 1) {
       const value = randomDecimal(next);
       const target = value.exponent + 1 + Math.floor(next() * 6);
@@ -258,17 +248,10 @@ describe("properties against BigInt arithmetic", () => {
         if (rule === "toward-zero") {
           expect(magnitude < step).toBe(true);
           expect(resultMagnitude <= exactMagnitude).toBe(true);
-        } else if (rule === "away-from-zero") {
-          expect(magnitude < step).toBe(true);
-          expect(resultMagnitude >= exactMagnitude).toBe(true);
         } else {
           expect(magnitude * 2n <= step).toBe(true);
           if (magnitude * 2n === step) {
-            if (rule === "half-even") {
-              expect((result / step) % 2n).toBe(0n);
-            } else {
-              expect(resultMagnitude > exactMagnitude).toBe(true);
-            }
+            expect((result / step) % 2n).toBe(0n);
           }
         }
       }
@@ -279,7 +262,7 @@ describe("properties against BigInt arithmetic", () => {
     const carry = roundToSignificantDigits(
       parseDecimal("0.0996") ?? exactDecimal(false, 0n, 0),
       2,
-      "half-away-from-zero",
+      "half-even",
     );
     expect(carry).toEqual({ negative: false, coefficient: 10n, exponent: -2 });
     const next = random(97);

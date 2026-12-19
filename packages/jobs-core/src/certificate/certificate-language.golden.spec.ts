@@ -610,8 +610,8 @@ describe("es-MX is es with Mexico's numbers", () => {
       expect(mx).toContain("2.00");
       expect(es).toContain("2,00");
       if (scenario.job.environmentalSnapshot) {
-        expect(mx).toContain("1,013.3 hPa");
-        expect(es).toContain("1.013,3 hPa");
+        expect(mx).toContain("1,013.2 hPa");
+        expect(es).toContain("1.013,2 hPa");
       }
     });
   }
@@ -689,7 +689,7 @@ describe("the bilingual certificate (fr-CA+en)", () => {
   });
 
   it("writes every number as fr-CA does, in the English sentences too", () => {
-    expect(html).toContain("1\u00a0013,3 hPa");
+    expect(html).toContain("1\u00a0013,2 hPa");
     expect(html).toContain('<td class="num">2,20</td>');
     expect(html).not.toMatch(/<td class="num">\d+\.\d+<\/td>/);
     expect(html).toMatch(
@@ -986,7 +986,7 @@ describe("layout 1.5.0: the German certificate", () => {
   });
 
   it("writes numbers and dates as Germany does", () => {
-    expect(html).toContain("1.013,3 hPa");
+    expect(html).toContain("1.013,2 hPa");
     expect(html).toContain("26.06.2026");
     expect(html).toContain("Canoas/RS, 26. Juni 2026");
     expect(html).toContain(
@@ -1022,7 +1022,7 @@ describe("layout 1.5.0: the bilingual German/English certificate", () => {
   });
 
   it("writes every number as German does, in the English sentences too", () => {
-    expect(html).toContain("1.013,3 hPa");
+    expect(html).toContain("1.013,2 hPa");
     expect(html).toContain('<td class="num">2,20</td>');
     expect(html).not.toMatch(/<td class="num">\d+\.\d+<\/td>/);
     expect(html).toContain(
@@ -1047,7 +1047,7 @@ describe("layout 1.5.0: the French-of-France certificate", () => {
 
   it("writes France's numbers, dates and typography", () => {
     expect(html).toContain('<html lang="fr-FR" data-pdf-layout="certificate"');
-    expect(html).toContain("1\u202f013,3 hPa");
+    expect(html).toContain("1\u202f013,2 hPa");
     expect(html).toContain("26/06/2026");
     expect(html).toContain("Canoas/RS, le 26 juin 2026");
     expect(html).toContain("environ 95,45\u00a0%");
@@ -1154,7 +1154,7 @@ describe("layout 1.6.0: the Italian certificate", () => {
   });
 
   it("writes numbers and dates as Italy does", () => {
-    expect(html).toContain("1.013,3 hPa");
+    expect(html).toContain("1.013,2 hPa");
     expect(html).toContain("26/06/2026");
     expect(html).toContain("Canoas/RS, 26 giugno 2026");
     expect(html).toContain(
@@ -1189,7 +1189,7 @@ describe("layout 1.6.0: the Dutch certificate", () => {
   });
 
   it("writes numbers and dates as the Netherlands does", () => {
-    expect(html).toContain("1.013,3 hPa");
+    expect(html).toContain("1.013,2 hPa");
     expect(html).toContain("26-06-2026");
     expect(html).toContain("Canoas/RS, 26 juni 2026");
     expect(html).toContain(
@@ -1226,7 +1226,7 @@ describe("layout 1.6.0: the Polish certificate", () => {
   });
 
   it("writes numbers and dates as Poland does", () => {
-    expect(html).toContain("1\u00a0013,3 hPa");
+    expect(html).toContain("1\u00a0013,2 hPa");
     expect(html).toContain("26.06.2026");
     expect(html).toContain("Canoas/RS, 26 czerwca 2026");
     expect(html).toContain(
@@ -1259,7 +1259,7 @@ describe("layout 1.6.0: the European Portuguese certificate", () => {
   });
 
   it("writes numbers and dates as Portugal does", () => {
-    expect(html).toContain("1\u00a0013,3 hPa");
+    expect(html).toContain("1\u00a0013,2 hPa");
     expect(html).toContain("26/06/2026");
     expect(html).toContain("Canoas/RS, 26 de junho de 2026");
   });

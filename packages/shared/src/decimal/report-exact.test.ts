@@ -94,12 +94,16 @@ describe("rounding from 34-digit decimal text, exactly", () => {
     ).toBe("1,00");
     expect(
       formatAtDecimalPlaces("1.0050000000000000000000000000000000", 2),
+    ).toBe("1,00");
+    expect(
+      formatAtDecimalPlaces("1.0050000000000000000000000000000001", 2),
     ).toBe("1,01");
   });
 
-  it("rounds a half away from zero on both signs", () => {
-    expect(formatAtDecimalPlaces("0.125", 2)).toBe("0,13");
-    expect(formatAtDecimalPlaces("-0.125", 2)).toBe("-0,13");
+  it("rounds a half to the even digit on both signs", () => {
+    expect(formatAtDecimalPlaces("0.125", 2)).toBe("0,12");
+    expect(formatAtDecimalPlaces("-0.125", 2)).toBe("-0,12");
+    expect(formatAtDecimalPlaces("0.135", 2)).toBe("0,14");
   });
 
   it("puts the value on the grid U sets, from text with 34 significant digits", () => {

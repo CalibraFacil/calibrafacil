@@ -27,7 +27,7 @@ import {
   type RoundingRule,
 } from "./exact";
 
-export const REPORT_ROUNDING: RoundingRule = "half-away-from-zero";
+export const REPORT_ROUNDING: RoundingRule = "half-even";
 
 export const EXPANDED_UNCERTAINTY_SIGNIFICANT_DIGITS = 2;
 

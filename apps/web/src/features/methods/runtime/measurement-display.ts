@@ -1,5 +1,5 @@
 import {
-  DISPLAY_ROUNDING,
+  REPORT_ROUNDING,
   formatDecimalInput,
   normalizedDecimal,
   plainDecimalText,
@@ -63,7 +63,7 @@ export function roundedToDecimals(
   if (exact === null || exact.exponent >= -maxDecimals) return text
   return plainDecimalText(
     normalizedDecimal(
-      roundToFractionDigits(exact, maxDecimals, DISPLAY_ROUNDING),
+      roundToFractionDigits(exact, maxDecimals, REPORT_ROUNDING),
     ),
   )
 }

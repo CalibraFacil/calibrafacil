@@ -312,7 +312,10 @@ calibration result carries Monte Carlo today.
 
 The calibration record and the certificate write numbers with the same formatter, from the same
 exact decimal text, so the two never disagree by a digit. The values the engine stored do not
-change. Rounding is to nearest, with halves away from zero.
+change. Rounding is one rule, in one place: to nearest, and an exact tie (the digit to drop is 5
+followed only by zeros) goes to the even digit (1.25 becomes 1.2; 1.35 becomes 1.4), the rule of
+ABNT NBR 5891 and the one ISO 80000-1, cited by ILAC-P14 and NIT-DICLA-021, prefers. Each number is
+rounded once, from the exact value, after all the calculations.
 
 1. **Expanded uncertainty $U$**: two significant digits, keeping the trailing zero
    ($U$ = 0.000899841 becomes 0.00090, never 0.0009), as NIT-DICLA-021 and ILAC-P14 require.

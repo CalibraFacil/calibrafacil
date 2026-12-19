@@ -4,11 +4,7 @@ export type ExactDecimal = {
   readonly exponent: number;
 };
 
-export type RoundingRule =
-  | "half-even"
-  | "half-away-from-zero"
-  | "away-from-zero"
-  | "toward-zero";
+export type RoundingRule = "half-even" | "toward-zero";
 
 export const MAX_DECIMAL_TEXT_LENGTH = 4096;
 
@@ -229,28 +225,18 @@ export function sameDecimalValue(
   return compareDecimals(left, right) === 0;
 }
 
-function roundedQuotient(
+export function roundedQuotient(
   magnitude: bigint,
   divisor: bigint,
   rule: RoundingRule,
 ): bigint {
   const quotient = magnitude / divisor;
   const remainder = magnitude % divisor;
-  if (remainder === 0n) return quotient;
-  switch (rule) {
-    case "toward-zero":
-      return quotient;
-    case "away-from-zero":
-      return quotient + 1n;
-    case "half-away-from-zero":
-      return remainder * 2n >= divisor ? quotient + 1n : quotient;
-    case "half-even": {
-      const twice = remainder * 2n;
-      if (twice > divisor) return quotient + 1n;
-      if (twice < divisor) return quotient;
-      return quotient % 2n === 1n ? quotient + 1n : quotient;
-    }
-  }
+  if (remainder === 0n || rule === "toward-zero") return quotient;
+  const twice = remainder * 2n;
+  if (twice > divisor) return quotient + 1n;
+  if (twice < divisor) return quotient;
+  return quotient % 2n === 1n ? quotient + 1n : quotient;
 }
 
 export function roundToExponent(

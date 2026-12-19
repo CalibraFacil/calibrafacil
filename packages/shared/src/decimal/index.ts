@@ -97,11 +97,7 @@ export {
   type ReportGrid,
   type ReportedMeasurement,
 } from "./report";
-export {
-  DISPLAY_ROUNDING,
-  formatDecimalValue,
-  type DecimalDisplayOptions,
-} from "./display";
+export { formatDecimalValue, type DecimalDisplayOptions } from "./display";
 export {
   formatDecimalInput,
   isPartialDecimalInput,

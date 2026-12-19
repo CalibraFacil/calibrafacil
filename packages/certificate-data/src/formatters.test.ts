@@ -87,8 +87,10 @@ describe("formatValue", () => {
     expect(formatValue(date, "unknown-format")).toBe(date.toISOString());
   });
 
-  it("REQ-XLSX-007: number with number:2 formatter uses toFixed(2)", () => {
-    expect(formatValue(2.345, "number:2")).toBe("2.35");
+  it("REQ-XLSX-007: number with number:2 formatter rounds to two places, ties to even", () => {
+    expect(formatValue(2.345, "number:2")).toBe("2.34");
+    expect(formatValue(2.355, "number:2")).toBe("2.36");
+    expect(formatValue(2.3451, "number:2")).toBe("2.35");
   });
 
   it("REQ-XLSX-007: integer with number:2 formatter pads decimal places", () => {

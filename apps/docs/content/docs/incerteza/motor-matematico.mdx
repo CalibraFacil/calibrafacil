@@ -312,7 +312,10 @@ calibração traz Monte Carlo hoje.
 
 O registro da calibração e o certificado escrevem os números com o mesmo formatador, a partir do
 mesmo texto decimal exato, então os dois nunca discordam de um algarismo. Os valores guardados
-pelo motor não mudam. O arredondamento é ao mais próximo, com a metade para longe do zero.
+pelo motor não mudam. O arredondamento é uma só regra, em um só lugar: ao mais próximo, e um
+empate exato (o algarismo a retirar é 5 seguido só de zeros) vai para o algarismo par (1,25 vira
+1,2; 1,35 vira 1,4), a regra da ABNT NBR 5891 e a que a ISO 80000-1, citada pela ILAC-P14 e pela
+NIT-DICLA-021, prefere. Arredonda-se uma vez, do valor exato, depois de todos os cálculos.
 
 1. **Incerteza expandida $U$**: dois algarismos significativos, com o zero final mantido
    ($U$ = 0,000899841 vira 0,00090, nunca 0,0009), como pedem a NIT-DICLA-021 e a ILAC-P14.

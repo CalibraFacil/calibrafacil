@@ -54,8 +54,10 @@ function consistent(k: string, nu: string, uc = "0.5") {
 }
 
 describe("the coverage factor is written by one rule", () => {
-  it("rounds half away from zero to two decimals and localizes", () => {
-    expect(reportedCoverageFactorText("2.005")).toBe("2.01");
+  it("rounds to two decimals, ties to even, and localizes", () => {
+    expect(reportedCoverageFactorText("2.005")).toBe("2.00");
+    expect(reportedCoverageFactorText("2.015")).toBe("2.02");
+    expect(reportedCoverageFactorText("2.0050000000000001")).toBe("2.01");
     expect(reportedCoverageFactorText("4.069538241017733")).toBe("4.07");
     expect(withFormatLocale("pt-BR", () => formatCoverageFactor("2"))).toBe(
       "2,00",
@@ -114,6 +116,25 @@ describe("U = k · u_c on the recorded numbers", () => {
     expect(
       checkStatedCoverage(facts("2.0000000000002"), tableQuantile).ok,
     ).toBe(true);
+  });
+
+  it("accepts U exactly at the relative tolerance and refuses it just beyond", () => {
+    const facts = (expanded: string) =>
+      atProbability("0.9545", {
+        coverageFactor: "2",
+        combinedStandardUncertainty: "1",
+        expandedUncertainty: expanded,
+        effectiveDegreesOfFreedom: "Infinity",
+      });
+    expect(checkStatedCoverage(facts("2.000000000002"), tableQuantile).ok).toBe(
+      true,
+    );
+    expect(checkStatedCoverage(facts("1.999999999998"), tableQuantile).ok).toBe(
+      true,
+    );
+    expect(
+      checkStatedCoverage(facts("2.0000000000020001"), tableQuantile).ok,
+    ).toBe(false);
   });
 
   it("says which number is missing", () => {
@@ -258,6 +279,42 @@ describe("k is the factor of the stated probability at the printed ν", () => {
     ).toEqual({
       ok: true,
       stated: { coverageFactor: "2.03", effectiveDegreesOfFreedom: "99" },
+    });
+  });
+
+  it("accepts > 100 at both ends of that interval and refuses just outside it", () => {
+    const at = (k: string) =>
+      checkStatedCoverage(
+        atProbability("0.9545", consistent(k, "150")),
+        tableQuantile,
+      );
+    expect(at("2.004")).toEqual({
+      ok: true,
+      stated: { coverageFactor: "2.00", effectiveDegreesOfFreedom: ">100" },
+    });
+    expect(at("2.0349")).toEqual({
+      ok: true,
+      stated: { coverageFactor: "2.03", effectiveDegreesOfFreedom: ">100" },
+    });
+    expect(at("1.994")).toEqual({
+      ok: false,
+      failure: {
+        relation: "coverage_factor",
+        coverageFactor: "1.99",
+        expectedCoverageFactor: "2.00",
+        probability: "0.9545",
+        effectiveDegreesOfFreedom: ">100",
+      },
+    });
+    expect(at("2.036")).toEqual({
+      ok: false,
+      failure: {
+        relation: "coverage_factor",
+        coverageFactor: "2.04",
+        expectedCoverageFactor: "2.03",
+        probability: "0.9545",
+        effectiveDegreesOfFreedom: ">100",
+      },
     });
   });
 
