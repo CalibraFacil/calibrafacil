@@ -22,9 +22,11 @@ export const en: TemplateTranslation = {
   "formula.media.label": "Mean indication",
   "formula.erro.label": "Error of indication (E)",
   "formula.desvio_padrao.label": "Experimental standard deviation",
+  "formula.var_repetibilidade.label": "Repeatability variance (Type A)",
   "formula.u_repetibilidade.label": "Repeatability uncertainty (Type A)",
   "formula.u_resolucao.label": "Resolution uncertainty",
   "formula.u_referencia.label": "Uncertainty of the reference standard",
+  "formula.var_combinada.label": "Combined variance",
   "formula.u_combinada.label": "Combined standard uncertainty",
   "formula.veff.label": "Effective degrees of freedom (Welch–Satterthwaite)",
   "formula.fator_k.label": "Coverage factor (k)",
@@ -118,5 +120,6 @@ export const en: TemplateTranslation = {
   "governance.omitted.2.ref": "EA-4/02 M:2022 (stroboscope)",
   "governance.omitted.2.component":
     "Stroboscope quantization — frequency sweep step in optical pickup by stroboscope",
-  "governance.workedExample.source": "Engine (decimal mode)",
+  "governance.workedExample.source":
+    "Recomputed independently: packages/method-templates/reference/independent-reference.py (exact fractions and mpmath, no product code) from the example's formulas and inputs; the test checks every stated number against it",
 };

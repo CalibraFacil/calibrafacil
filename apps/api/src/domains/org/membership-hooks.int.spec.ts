@@ -24,6 +24,7 @@ import { asApplicationRole } from "../../../test/integration/application-role";
 import { seedOrg, type SeededOrg } from "../../../test/integration/seed";
 import { signInWithMagicLink } from "../../../test/integration/identity-fixtures";
 import { createApiApp } from "../../app";
+import { testMethodEngine } from "../../../test/method-engine";
 
 const WEB = "http://localhost:5173";
 const PORTAL = "http://localhost:5174";
@@ -68,7 +69,7 @@ function call(
   cookie: string,
   init: { method?: string; body?: unknown; origin?: string } = {},
 ) {
-  const app = createApiApp();
+  const app = createApiApp({ methodEngine: testMethodEngine });
   return asApplicationRole(() =>
     app.request(
       path,

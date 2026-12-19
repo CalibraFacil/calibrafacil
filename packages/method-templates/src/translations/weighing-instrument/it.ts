@@ -5,6 +5,8 @@ export const it: TemplateTranslation = {
   description:
     "Taratura di strumenti per pesare a funzionamento non automatico (bilance elettroniche) mediante l’errore di indicazione E = indicazione − m_ref (massa convenzionale dei campioni), secondo EURAMET cg-18. Incertezza che combina in somma quadratica ripetibilità (categoria A), arrotondamento a zero e sotto carico, eccentricità, incertezza dei campioni, spinta aerostatica e deriva; fattore di copertura k mediante Welch–Satterthwaite + t di Student al 95,45 % (Appendice B3). Convezione rinviata ({{verify}}). Bozza in attesa di riesame metrologico.",
   "field.pontos_pesagem.label": "Punti di taratura in pesatura",
+  "field.pontos_pesagem.column.carga_nominal.label":
+    "Carico nominale del punto",
   "field.pontos_pesagem.column.m_ref.label":
     "Massa convenzionale dei campioni (m_ref)",
   "field.pontos_pesagem.column.indicacao.label":
@@ -30,11 +32,16 @@ export const it: TemplateTranslation = {
   "formula.media_repetibilidade.label": "Media della prova di ripetibilità",
   "formula.erro.label": "Errore di indicazione (E)",
   "formula.desvio_padrao.label": "Scarto tipo sperimentale (ripetibilità)",
+  "formula.var_repetibilidade.label": "Varianza di ripetibilità (categoria A)",
   "formula.u_repetibilidade.label": "Incertezza di ripetibilità (categoria A)",
+  "formula.var_res_zero.label": "Varianza di arrotondamento a zero",
   "formula.u_res_zero.label": "Incertezza di arrotondamento a zero",
+  "formula.var_res_carga.label": "Varianza di arrotondamento sotto carico",
   "formula.u_res_carga.label": "Incertezza di arrotondamento sotto carico",
+  "formula.var_excentricidade.label": "Varianza di eccentricità",
   "formula.u_excentricidade.label": "Incertezza di eccentricità",
   "formula.u_referencia.label": "Incertezza dei campioni di riferimento",
+  "formula.var_combinada.label": "Varianza composta",
   "formula.u_combinada.label": "Incertezza tipo composta",
   "formula.veff.label": "Gradi di libertà effettivi (Welch–Satterthwaite)",
   "formula.fator_k.label": "Fattore di copertura (k)",
@@ -108,5 +115,6 @@ export const it: TemplateTranslation = {
   "governance.omitted.1.ref": "cg-18 (divisione)",
   "governance.omitted.1.component":
     "Divisione unica: il modello usa un solo d (colonna resolucao) sia a zero (d₀) sia sotto carico (d_L), cioè presuppone d₀ = d_L. Per uno strumento a più scale di divisione d_I varia con il carico (nota della cg-18 sugli strumenti a più scale di divisione): inserisci il d del campo parziale di pesatura di ciascun punto.",
-  "governance.workedExample.source": "EURAMET cg-18 Appendice H1 (100 g)",
+  "governance.workedExample.source":
+    "EURAMET cg-18 v4.0, Appendice H1/A, opzione 1, carico di 99,9999 g; le cifre stampate dalla guida (errore, contributi, u(E), ν(eff), k e U(E)) e gli altri numeri dichiarati sono verificati con il riferimento indipendente packages/method-templates/reference/independent-reference.py",
 };

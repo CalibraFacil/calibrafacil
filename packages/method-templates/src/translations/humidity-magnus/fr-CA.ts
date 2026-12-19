@@ -114,5 +114,6 @@ export const frCA: TemplateTranslation = {
   "governance.omitted.1.ref": "WMO No. 8 annexe 4.B",
   "governance.omitted.1.component":
     "Terme de gradient de température (hypothèse t_d ≈ t_eau)",
-  "governance.workedExample.source": "Moteur (mode décimal)",
+  "governance.workedExample.source":
+    "Recalculé de façon indépendante : packages/method-templates/reference/independent-reference.py (fractions exactes et mpmath, sans code du produit) à partir des formules et des entrées de l’exemple; le test vérifie chaque nombre déclaré par rapport à lui",
 };

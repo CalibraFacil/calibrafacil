@@ -1,7 +1,7 @@
 import { Trans } from '@lingui/react/macro'
 import { t } from '@lingui/core/macro'
 import { foldText } from '@calibra-facil/shared/text'
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useId, useMemo, useRef, useState } from 'react'
 import {
   ChevronDownIcon,
   MinusIcon,
@@ -32,9 +32,15 @@ import {
   suggestMassComposition,
   type MassDeltaStatus,
 } from './mass-composition-suggest'
-import { formatNumber } from '@calibra-facil/shared/format'
-import { parseNumberInput } from '@calibra-facil/shared/number-input'
-import { numberFieldRefusal } from '@/lib/number-input'
+import {
+  exactDecimal,
+  formatUpToDecimalPlaces,
+  multiplyDecimals,
+  toExactDecimal,
+} from '@calibra-facil/shared/decimal'
+import { parseDecimalInput } from '@calibra-facil/shared/decimal'
+import { decimalFieldRefusalDetail } from '@/lib/number-input'
+import { NumberRefusalNotice } from '@/components/number-refusal-notice'
 
 import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
@@ -57,10 +63,10 @@ interface MassCompositionCellProps {
   config?: MassCompositionConfig
   disabled?: boolean
   presentation?: 'cell' | 'field'
-  target?: { value: number; unit: MassUnit } | null
+  target?: { value: string | number; unit: MassUnit } | null
   previousComposition?: MassCompositionValue | null
   displayUnit?: string | null
-  resolution?: { value: number; unit: MassUnit } | null
+  resolution?: { value: string | number; unit: MassUnit } | null
 }
 
 function optionKey(option: MassCompositionOption): string {
@@ -71,13 +77,26 @@ function itemKey(item: MassCompositionItem): string {
   return `${item.standardId}:${item.certifiedValueIndex}`
 }
 
-function formatMass(value: number | null, unit: string): string {
-  if (value == null || !Number.isFinite(value)) return '-'
-  const number = formatNumber(Number(value.toPrecision(10)), {
-    maxDecimals: 15,
-    grouping: false,
-  })
-  return `${number} ${unit}`
+const MASS_DISPLAY_DECIMALS = 15
+
+function formatMass(value: unknown, unit: string): string {
+  const text = formatUpToDecimalPlaces(value, MASS_DISPLAY_DECIMALS)
+  return text === null ? '-' : `${text} ${unit}`
+}
+
+function subtotalOf(item: MassCompositionItem): string | null {
+  const value = toExactDecimal(item.value)
+  return value === null
+    ? null
+    : String(
+        formatUpToDecimalPlaces(
+          multiplyDecimals(
+            exactDecimal(false, BigInt(item.quantity), 0),
+            value,
+          ),
+          MASS_DISPLAY_DECIMALS,
+        ),
+      )
 }
 
 function formatCompositionItemLabel(item: MassCompositionItem): string {
@@ -108,7 +127,7 @@ function availableLabel(quantity: number): string {
 function formatCompositionSummary(
   composition: MassCompositionValue | null,
   formatUnit: string,
-  toFormatUnit: (valueInTargetUnit: number) => number,
+  toFormatUnit: (valueInTargetUnit: string | number) => string,
 ): { equation: string; total: string } | null {
   if (!composition || composition.items.length === 0) return null
 
@@ -162,6 +181,7 @@ export function MassCompositionCell({
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [manualTarget, setManualTarget] = useState('')
+  const manualTargetNoticeId = useId()
   const [highlightedKey, setHighlightedKey] = useState<string | null>(null)
   const [expandedItemKey, setExpandedItemKey] = useState<string | null>(null)
   const [quantityDrafts, setQuantityDrafts] = useState<Record<string, string>>(
@@ -183,13 +203,13 @@ export function MassCompositionCell({
       ? displayUnit
       : normalizedTargetUnit
   const toFormatUnit = useCallback(
-    (valueInTargetUnit: number): number =>
+    (valueInTargetUnit: string | number): string =>
       convertMassValue(valueInTargetUnit, normalizedTargetUnit, formatUnit) ??
-      valueInTargetUnit,
+      String(valueInTargetUnit),
     [normalizedTargetUnit, formatUnit],
   )
   const formatTargetNumber = useCallback(
-    (valueInTargetUnit: number | null): string =>
+    (valueInTargetUnit: string | number | null): string =>
       valueInTargetUnit == null
         ? '-'
         : formatMass(toFormatUnit(valueInTargetUnit), formatUnit),
@@ -198,7 +218,12 @@ export function MassCompositionCell({
 
   const resolvedTarget = useMemo(() => {
     if (!target) return null
-    return convertMassValue(target.value, target.unit, normalizedTargetUnit)
+    const converted = convertMassValue(
+      target.value,
+      target.unit,
+      normalizedTargetUnit,
+    )
+    return converted === null ? null : Number(converted)
   }, [target, normalizedTargetUnit])
 
   const visibleOptions = useMemo(
@@ -226,18 +251,22 @@ export function MassCompositionCell({
     )
   }, [sortedOptions, quickQuery])
 
-  const manualTargetValue = parseNumberInput(manualTarget)
-  const manualTargetRefusal = numberFieldRefusal(manualTarget)
+  const manualTargetText = parseDecimalInput(manualTarget)
+  const manualTargetValue =
+    manualTargetText === null ? null : Number(manualTargetText)
+  const manualTargetRefusal = decimalFieldRefusalDetail(manualTarget)
   const effectiveTarget =
     resolvedTarget != null
       ? resolvedTarget
       : manualTargetValue == null
         ? null
-        : (convertMassValue(
-            manualTargetValue,
-            formatUnit,
-            normalizedTargetUnit,
-          ) ?? manualTargetValue)
+        : Number(
+            convertMassValue(
+              manualTargetValue,
+              formatUnit,
+              normalizedTargetUnit,
+            ) ?? manualTargetValue,
+          )
 
   const items = useMemo(() => composition?.items ?? [], [composition])
   const quantityByKey = useMemo(() => {
@@ -252,10 +281,10 @@ export function MassCompositionCell({
       ? highlightedKey
       : (filteredOptions[0] && optionKey(filteredOptions[0])) || null
 
-  const total = composition?.totals.certifiedValue ?? 0
+  const total = composition?.totals.certifiedValue ?? '0'
   const delta = describeMassDelta(
-    toFormatUnit(total),
-    effectiveTarget == null ? null : toFormatUnit(effectiveTarget),
+    Number(toFormatUnit(total)),
+    effectiveTarget == null ? null : Number(toFormatUnit(effectiveTarget)),
     formatUnit,
   )
 
@@ -311,10 +340,12 @@ export function MassCompositionCell({
   const resolutionInTargetUnit =
     resolution == null
       ? null
-      : convertMassValue(
-          resolution.value,
-          resolution.unit,
-          normalizedTargetUnit,
+      : Number(
+          convertMassValue(
+            resolution.value,
+            resolution.unit,
+            normalizedTargetUnit,
+          ),
         )
 
   const applySuggestion = () => {
@@ -333,8 +364,10 @@ export function MassCompositionCell({
         ? null
         : `Sugestão mais próxima: ${
             describeMassDelta(
-              toFormatUnit(suggestion.total),
-              effectiveTarget == null ? null : toFormatUnit(effectiveTarget),
+              Number(toFormatUnit(suggestion.total)),
+              effectiveTarget == null
+                ? null
+                : Number(toFormatUnit(effectiveTarget)),
               formatUnit,
             ).text
           }.`,
@@ -494,13 +527,18 @@ export function MassCompositionCell({
                           }
                           placeholder="0"
                           aria-invalid={manualTargetRefusal ? true : undefined}
-                          title={manualTargetRefusal ?? undefined}
+                          aria-describedby={manualTargetNoticeId}
                           className="h-9 w-28"
                         />
                         <span className="text-xs text-muted-foreground">
                           {formatUnit}
                         </span>
                       </span>
+                      <NumberRefusalNotice
+                        id={manualTargetNoticeId}
+                        refusal={manualTargetRefusal}
+                        onUse={setManualTarget}
+                      />
                     </label>
                   )}
                 </div>
@@ -669,7 +707,7 @@ export function MassCompositionCell({
                   {items.map((item, index) => {
                     const key = `${itemKey(item)}:${index}`
                     const isExpanded = expandedItemKey === key
-                    const subtotal = item.quantity * item.value
+                    const subtotal = subtotalOf(item)
                     return (
                       <div key={key} className="rounded-md border">
                         <div className="flex items-center gap-2 px-3 py-2">

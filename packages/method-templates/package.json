@@ -23,6 +23,7 @@
   },
   "devDependencies": {
     "@calibra-facil/i18n": "workspace:^",
+    "@calibra-facil/math-engine": "workspace:^",
     "@repo/typescript-config": "workspace:^",
     "vitest": "^4.1.12"
   }

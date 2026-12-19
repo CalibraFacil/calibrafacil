@@ -27,7 +27,11 @@ import {
   seedExtraMember,
   seedJobForOrg,
 } from "../../../../test/integration/tenant-refs";
-import { executableMethodSnapshot } from "../../../../test/integration/executable-method";
+import {
+  certifiableExecutableMethodSnapshot,
+  certifiableReviewJob,
+  certifiableWorksheet,
+} from "../../../../test/integration/certifiable-job";
 import { insertJobs } from "../../../../test/integration/job-fixtures";
 import { createApiKeySecret } from "../../../lib/api-keys";
 import { jobsRouter } from "../routes/jobs";
@@ -144,9 +148,9 @@ async function seedReviewJob(
     technicianId: TECHNICIAN,
     submittedBy: SUBMITTER,
     submittedAt: new Date("2026-06-10T12:00:00.000Z"),
+    ...certifiableReviewJob(),
     performedAt: new Date("2026-06-10T12:00:00.000Z"),
     status: "REVIEW",
-    methodSnapshot: executableMethodSnapshot(),
     certificateName: "cert",
     ...overrides,
   });
@@ -432,7 +436,7 @@ describe("approval separation of duties and mandatory gates (roadmap 2 B5)", () 
         createdBy: TECHNICIAN,
         technicianId: TECHNICIAN,
         status: "IN_PROGRESS",
-        methodSnapshot: executableMethodSnapshot(),
+        methodSnapshot: certifiableExecutableMethodSnapshot(),
         certificateName: "cert",
       });
       if (!row) throw new Error("job missing");
@@ -443,7 +447,7 @@ describe("approval separation of duties and mandatory gates (roadmap 2 B5)", () 
         method: "POST",
         headers: JSON_HEADERS,
         body: JSON.stringify({
-          data: { indication: "10", reference: "9" },
+          data: certifiableWorksheet(),
           calibrationLocation: { type: "lab", addressText: "Laboratório" },
         }),
       });

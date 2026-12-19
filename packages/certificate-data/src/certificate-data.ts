@@ -5,6 +5,8 @@ import {
   resolveAccreditationScheme,
   resolveLabTimeZone,
   type CalibrationPhaseMode,
+  type FormulaReportingRole,
+  type MeasurementModelReportingRole,
 } from "@calibra-facil/shared";
 import {
   convertMassValue,
@@ -15,7 +17,6 @@ import {
   ECCENTRICITY_INDICATOR_SPEC_KEY,
   type CertificateImageContext,
 } from "./eccentricity-indicator.js";
-import { formatDecimalPtBr } from "./decimal-format.js";
 import {
   formatCalendarDate,
   formatInstant,
@@ -30,8 +31,13 @@ import type {
   FrozenTraceability,
 } from "./frozen-content.js";
 import { toRecord } from "@calibra-facil/shared/record";
-import { parseNumericValue } from "@calibra-facil/shared/units";
-import { formatEffectiveDegreesOfFreedom } from "@calibra-facil/shared/measurement-report";
+import {
+  formatAtDecimalPlaces,
+  formatEffectiveDegreesOfFreedom,
+  fractionDigitsOf,
+  isIntegerDecimal,
+  readReportValue,
+} from "@calibra-facil/shared/decimal";
 
 export type CertificateJobData = {
   jobId: string;
@@ -108,6 +114,22 @@ export type CertificateJobData = {
   amendmentReason?: string | null;
   originalJobId?: string | null;
   originalApprovedAt?: Date | string | null;
+  statedCoverage?: CertificateStatedCoverage | null;
+};
+
+export type StatedCoverageRow = {
+  coverageFactor: string;
+  effectiveDegreesOfFreedom: string | null;
+};
+
+export type StatedCoverageTable = {
+  tableKey: string;
+  phase: "before" | "after" | null;
+  rows: StatedCoverageRow[];
+};
+
+export type CertificateStatedCoverage = {
+  tables: StatedCoverageTable[];
 };
 
 export type CustomerAddress = {
@@ -149,6 +171,7 @@ type MethodInputField = {
   allowOverride?: boolean;
   phaseBlockKey?: string;
   phaseBlockLabel?: string;
+  pointColumn?: string;
   eccentricityIndicator?: {
     enabled?: boolean;
     variant?: "circular_platform" | "road_scale";
@@ -190,6 +213,7 @@ type MethodInputField = {
         certifiedValue?: string;
         compositionLabel?: string;
         expandedUncertainty?: string;
+        expandedUncertaintySquares?: string;
         maxError?: string;
         drift?: string;
         buoyancy?: string;
@@ -200,18 +224,21 @@ type MethodInputField = {
 
 type MethodFormulaReporting = {
   includeInCertificate?: boolean;
-  role?:
-    | "primary_result"
-    | "mean_indication"
-    | "reference_value"
-    | "expanded_uncertainty"
-    | "coverage_factor"
-    | "conformity_margin"
-    | "conformity_verdict"
-    | "uncertainty_component"
-    | "auxiliary";
+  role?: FormulaReportingRole;
   group?: "calibration_result" | "uncertainty_budget" | "raw_calculation";
   phase?: "before" | "after";
+};
+
+type MethodMeasurementModelSnapshot = {
+  key: string;
+  label?: string;
+  outputUnit?: string;
+  scope?: MethodFormulaScope;
+  reporting?: {
+    includeInCertificate?: boolean;
+    role?: MeasurementModelReportingRole;
+    phase?: "before" | "after";
+  };
 };
 
 type MethodFormulaScope =
@@ -242,6 +269,7 @@ export type MethodSnapshot = {
   methodVersion: number;
   dataFields?: MethodInputField[];
   formulas?: MethodFormula[];
+  measurementModels?: MethodMeasurementModelSnapshot[];
   certificateContent?: MethodCertificateContent | null;
   accreditedScope?: boolean;
   engineVersion?: string | null;
@@ -279,9 +307,9 @@ export type StandardSnapshot = {
 };
 
 export type EnvironmentalSnapshot = {
-  temperature: number | null;
-  humidity: number | null;
-  pressure: number | null;
+  temperature: string | null;
+  humidity: string | null;
+  pressure: string | null;
   recordedAt: string;
   recordedBy: string;
   limits: Record<string, unknown> | null;
@@ -356,15 +384,27 @@ function toIsoDateish(value: Dateish): string | null {
   return Number.isNaN(parsed.getTime()) ? String(value) : parsed.toISOString();
 }
 
+const MAX_NATURAL_DECIMALS = 6;
+
+function formatDecimalText(value: unknown, fractionDigits?: number): string {
+  const exact = readReportValue(value);
+  if (exact === null) return "";
+  const decimals =
+    fractionDigits ??
+    (isIntegerDecimal(exact)
+      ? 0
+      : Math.min(MAX_NATURAL_DECIMALS, Math.max(1, fractionDigitsOf(exact))));
+  return formatAtDecimalPlaces(exact, decimals) ?? "";
+}
+
 function formatMeasuredValue(
   value: unknown,
   unit: string,
   fractionDigits = 1,
 ): string {
-  const numeric = parseNumericValue(value);
-  return numeric === null
+  return readReportValue(value) === null
     ? ""
-    : `${formatDecimalPtBr(numeric, fractionDigits)} ${unit}`;
+    : `${formatDecimalText(value, fractionDigits)} ${unit}`;
 }
 
 function formatMethodValue(
@@ -373,22 +413,14 @@ function formatMethodValue(
   targetUnit: unknown,
 ): unknown {
   if (value === null || value === undefined || value === "") return "";
-
-  const numeric = parseNumericValue(value);
-  if (numeric === null) return value;
+  if (readReportValue(value) === null) return value;
 
   if (isMassMeasurementUnit(unit) && isMassMeasurementUnit(targetUnit)) {
-    const converted = convertMassValue(numeric, unit, targetUnit);
-    return converted === null
-      ? formatDecimalPtBr(numeric)
-      : formatDecimalPtBr(converted);
+    const converted = convertMassValue(value, unit, targetUnit);
+    return formatDecimalText(converted ?? value);
   }
 
-  return formatDecimalPtBr(numeric);
-}
-
-function isEffectiveDegreesOfFreedomKey(key: string): boolean {
-  return key === "veff" || key.startsWith("veff_");
+  return formatDecimalText(value);
 }
 
 function formatReportedDegreesOfFreedom(value: unknown): unknown {
@@ -404,21 +436,20 @@ function formatAssetMeasurement(
   value: unknown,
   sourceUnit: unknown,
 ): string {
-  const numeric = parseNumericValue(value);
-  if (numeric === null) return "";
+  if (readReportValue(value) === null) return "";
 
   const targetUnit = job.assetSnapshot?.baseMeasurementUnit;
   if (isMassMeasurementUnit(targetUnit)) {
     const unit = isMassMeasurementUnit(sourceUnit) ? sourceUnit : "g";
-    const converted = convertMassValue(numeric, unit, targetUnit);
+    const converted = convertMassValue(value, unit, targetUnit);
     if (converted !== null) {
-      return `${formatDecimalPtBr(converted)} ${targetUnit}`;
+      return `${formatDecimalText(converted)} ${targetUnit}`;
     }
   }
 
   return isMassMeasurementUnit(sourceUnit)
-    ? `${formatDecimalPtBr(numeric)} ${sourceUnit}`
-    : formatDecimalPtBr(numeric);
+    ? `${formatDecimalText(value)} ${sourceUnit}`
+    : formatDecimalText(value);
 }
 
 function getFirstWeighingRangeSpec(
@@ -490,6 +521,13 @@ function normalizeMethodResultsDisplay(job: CertificateJobData) {
       formula.unit,
     ]),
   );
+  const degreesOfFreedomKeys = new Set(
+    (job.methodSnapshot.formulas ?? [])
+      .filter(
+        (formula) => formula.reporting?.role === "effective_degrees_of_freedom",
+      )
+      .map((formula) => formula.outputKey),
+  );
 
   const formatResultValue = (value: unknown, unit: unknown): unknown => {
     if (Array.isArray(value)) {
@@ -504,7 +542,7 @@ function normalizeMethodResultsDisplay(job: CertificateJobData) {
       .filter(([key]) => !key.startsWith("__"))
       .map(([key, value]) => [
         key,
-        isEffectiveDegreesOfFreedomKey(key)
+        degreesOfFreedomKeys.has(key)
           ? formatReportedDegreesOfFreedom(value)
           : formatResultValue(value, formulaUnits.get(key)),
       ]),

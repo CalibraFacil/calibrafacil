@@ -1,15 +1,21 @@
 import "dotenv/config";
 import { pathToFileURL } from "node:url";
 import postgres from "postgres";
-import { checkMethodRecordDimensions } from "@calibra-facil/method-definition";
+import {
+  checkMethodRecordDimensions,
+} from "@calibra-facil/method-definition";
+import { loadMathEngine } from "@calibra-facil/math-engine";
 
-export function auditMethodRow(row) {
-  const diagnostics = checkMethodRecordDimensions({
-    dataFields: row.dataFields,
-    variableBindings: row.variableBindings,
-    formulas: row.formulas,
-    measurementModels: row.measurementModels,
-  });
+export function auditMethodRow(row, engine) {
+  const diagnostics = checkMethodRecordDimensions(
+    {
+      dataFields: row.dataFields,
+      variableBindings: row.variableBindings,
+      formulas: row.formulas,
+      measurementModels: row.measurementModels,
+    },
+    engine,
+  );
   return {
     id: row.id,
     name: row.name,
@@ -20,8 +26,8 @@ export function auditMethodRow(row) {
   };
 }
 
-export function buildMethodDimensionAuditReport(rows) {
-  const results = rows.map(auditMethodRow);
+export function buildMethodDimensionAuditReport(rows, engine) {
+  const results = rows.map((row) => auditMethodRow(row, engine));
   const byStatus = {};
   for (const result of results) {
     (byStatus[result.status] ??= []).push(result);
@@ -83,7 +89,10 @@ async function main() {
         measurement_models as "measurementModels"
       from calibration_method
       order by status, id`;
-    const report = buildMethodDimensionAuditReport(rows);
+    const report = buildMethodDimensionAuditReport(
+      rows,
+      await loadMathEngine(),
+    );
     console.log(formatMethodDimensionAuditReport(report));
     if (report.failCount > 0) {
       console.log(

@@ -1,0 +1,27 @@
+[package]
+name = "calibra-math-engine"
+description = "The measurement-uncertainty engine of Calibra Fácil: exact GUM propagation, correctly rounded results, Monte Carlo and the second-order assessment in deterministic binary64."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+# None: the engine is its own safe Rust and the standard library (SPEC.md,
+# principle 4). `tests/no_dependencies.rs` reads this file and fails when a
+# line appears under `[dependencies]`.
+[dependencies]
+
+# The oracles of the differential tests, and nothing else.
+[dev-dependencies]
+sha2.workspace = true
+libm.workspace = true
+dashu-int.workspace = true
+num-bigint.workspace = true
+num-integer.workspace = true
+
+[lints]
+workspace = true

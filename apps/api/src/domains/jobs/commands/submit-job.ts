@@ -1,3 +1,7 @@
+import type { CertificateLayoutGap } from "@calibra-facil/contracts/certificate-render-failure";
+import { certificateResultGapsOfJob } from "@calibra-facil/jobs-core/certificate-input";
+import { engineCoverageFactorOf } from "@calibra-facil/method-definition";
+import { certificateRefusedError } from "./certificate-refusal";
 import type { OutboxRejectionCode } from "@calibra-facil/contracts/outbox-rejections";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import {
@@ -29,8 +33,8 @@ import { normalizeMethodDataForStorage } from "@calibra-facil/shared/units";
 import {
   buildCalibrationLocationSnapshot,
   buildCalibrationPhaseSnapshot,
-  createMethodExecutionEngine,
   type MethodDiagnostic,
+  type MethodEngine,
 } from "@calibra-facil/method-definition";
 import { and, eq, sql } from "drizzle-orm";
 import {
@@ -84,6 +88,7 @@ export type FrozenExecutionSnapshots = {
 };
 
 export type JobExecutionCommand = {
+  engine: MethodEngine;
   actor: JobExecutionActor;
   jobId: number;
   organizationId: string;
@@ -160,6 +165,11 @@ export type JobExecutionResult =
       error: DomainError;
     }
   | { status: "competence_missing"; error: DomainError }
+  | {
+      status: "certificate_refused";
+      gaps: CertificateLayoutGap[];
+      error: DomainError;
+    }
   | { status: "concurrent_update" };
 
 export function executeJob(
@@ -504,11 +514,12 @@ async function runJobExecutionIn(
   const reconciledMethod = await reconcileMethodSnapshotEngine({
     methodSnapshot: existing.methodSnapshot,
     organizationId,
-    engine: createMethodExecutionEngine(),
+    engine: command.engine,
     executor: o,
   });
   const nextMethodSnapshot = reconciledMethod.methodSnapshot;
   const officialExecution = executeOfficialCompiledSnapshot({
+    engine: command.engine,
     methodSnapshot: nextMethodSnapshot,
     data: normalizedData.data ?? {},
     assetSnapshot: nextAssetSnapshot,
@@ -553,6 +564,23 @@ async function runJobExecutionIn(
           "technician_competence_missing",
           "Técnico não possui competência ativa para este tipo de instrumento",
         ),
+      };
+    }
+
+    const gaps = certificateResultGapsOfJob(
+      {
+        methodSnapshot: nextMethodSnapshot,
+        data: nextData ?? null,
+        results: nextResults,
+        assetSnapshot: nextAssetSnapshot,
+      },
+      engineCoverageFactorOf(command.engine),
+    ).filter((gap) => gap.gap !== "no_results_table");
+    if (gaps.length > 0) {
+      return {
+        status: "certificate_refused",
+        gaps,
+        error: certificateRefusedError(gaps),
       };
     }
 
@@ -660,9 +688,9 @@ async function runJobExecutionIn(
           : undefined,
       officialExecution: {
         methodFingerprint: officialExecution.execution.methodFingerprint,
+        engine: officialExecution.execution.engine,
+        calls: officialExecution.execution.calls,
         inputFingerprint: officialExecution.execution.inputFingerprint,
-        calculationFingerprint:
-          officialExecution.execution.calculationFingerprint,
         resultFingerprint: officialExecution.execution.resultFingerprint,
       },
       standardsSnapshot: standardsTouched

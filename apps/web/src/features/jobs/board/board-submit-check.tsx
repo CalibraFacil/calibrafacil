@@ -29,7 +29,11 @@ import { toast } from '@calibra-facil/ui/toast-facade'
 import { cn } from '@calibra-facil/ui/utils'
 import { calibraApi } from '@/utils/api'
 import { apiRouteParam } from '@/lib/route-identifiers'
-import { createMethodCalculationEngine } from '@/features/methods/runtime/math-runtime'
+import {
+  MethodEngineLoadFailure,
+  useMethodEvaluator,
+  type MethodEvaluator,
+} from '@/features/methods/runtime/method-engine'
 import {
   attachCompositionProfiles,
   buildCalibrationLocationPayload,
@@ -74,6 +78,7 @@ import {
   type BenchWarning,
   type SubmitCheck,
 } from './board-submit-warnings'
+import { certificateRefusalText } from '../render-failure-text'
 
 export type BoardSubmitCheckProps = {
   jobId: string
@@ -92,7 +97,7 @@ export function BoardSubmitCheck({
   onSubmitted,
   onOpenBench,
 }: BoardSubmitCheckProps) {
-  const engine = useMemo(() => createMethodCalculationEngine(), [])
+  const evaluator = useMethodEvaluator()
   const draftOwner = useExecutionDraftOwner()
   const {
     data: job,
@@ -157,7 +162,26 @@ export function BoardSubmitCheck({
               </DialogClose>
             </DialogFooter>
           </>
-        ) : isLoading || !job || standardsPending || envLimitsLoading ? (
+        ) : evaluator.isError ? (
+          <>
+            <DialogPanel>
+              <MethodEngineLoadFailure
+                error={evaluator.error}
+                retrying={evaluator.isFetching}
+                onRetry={() => void evaluator.refetch()}
+              />
+            </DialogPanel>
+            <DialogFooter>
+              <DialogClose render={<Button variant="ghost" />}>
+                <Trans>Fechar</Trans>
+              </DialogClose>
+            </DialogFooter>
+          </>
+        ) : isLoading ||
+          !job ||
+          standardsPending ||
+          envLimitsLoading ||
+          evaluator.isPending ? (
           <>
             <DialogPanel>
               <p
@@ -182,7 +206,7 @@ export function BoardSubmitCheck({
             standards={standards}
             activeListComplete={activeListComplete}
             envLimits={envLimitsData?.limits ?? null}
-            engine={engine}
+            evaluator={evaluator.data}
             draftOwner={draftOwner}
             onPendingChange={setPending}
             onSubmitted={() => onSubmitted(job.jobId)}
@@ -200,7 +224,7 @@ function SubmitCheckBody({
   standards,
   activeListComplete,
   envLimits,
-  engine,
+  evaluator,
   draftOwner,
   onPendingChange,
   onSubmitted,
@@ -211,7 +235,7 @@ function SubmitCheckBody({
   standards: ReferenceStandard[]
   activeListComplete: boolean
   envLimits: EffectiveLimits | null
-  engine: ReturnType<typeof createMethodCalculationEngine>
+  evaluator: MethodEvaluator
   draftOwner: ExecutionDraftOwner | null
   onPendingChange: (pending: boolean) => void
   onSubmitted: () => void
@@ -255,7 +279,7 @@ function SubmitCheckBody({
     activeCalculationFormulas,
   } = useExecutionCalculation({
     job,
-    engine,
+    evaluator,
     standardsData: standards,
     formData: values.formData,
     selectedStandardIds: values.selectedStandardIds,
@@ -355,7 +379,9 @@ function SubmitCheckBody({
       onSubmitted()
     },
     onError: (mutationError) => {
-      toast.error(mutationError.message)
+      toast.error(
+        certificateRefusalText(mutationError) ?? mutationError.message,
+      )
     },
   })
 

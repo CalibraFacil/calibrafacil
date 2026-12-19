@@ -1,65 +1,410 @@
-import { compileCriterionExpression } from "./criteria";
-import { errorDiagnostic, hasErrors } from "./diagnostics";
-import { canonicalJson, fingerprintJson } from "./fingerprint";
-import { parseMethodDraft } from "./normalize";
-import { deepFreezeJsonLike } from "./safety";
+import type { MethodDiagnosticCode } from "./diagnostic-codes";
 import type {
-  CompiledFormulaDefinition,
-  CompiledFormulaLike,
-  CompiledMeasurementModelDefinition,
-  CompiledMethod,
-  CompileMethodOptions,
-  CalculationEngineLike,
-  CompileMethodResult,
-  EngineMetadata,
-  MethodDiagnostic,
-  MethodDraft,
-  MethodFormula,
-  MethodInput,
-  MethodMeasurementModel,
-  QuantitySource,
-  NormalizedAcceptanceCriterion,
-} from "./types";
+  FormulaCheckResult,
+  Outcome,
+  SyntaxNode,
+} from "@calibra-facil/math-engine";
+import { coverageBindings, validateCoverage } from "./coverage";
+import { validateReportingRoles } from "./reporting-roles";
+import { splitComparison } from "./criteria";
+import {
+  degreesOfFreedomDiagnostics,
+  type FormulaTree,
+} from "./degrees-of-freedom";
+import { readDecimal } from "./decimal";
+import { errorDiagnostic, hasErrors } from "./diagnostics";
+import { engineFailureOf, methodEngineIdentity } from "./engine";
+import {
+  canonicalAggregateText,
+  parseAggregates,
+  reductionText,
+  renameIdentifiers,
+  replaceAggregates,
+  type AggregateCall,
+  bindIdentifiers,
+} from "./expression";
+import { canonicalJson, fingerprintJson } from "./fingerprint";
+import {
+  buildMethodNamespace,
+  isRowScopedReference,
+  isSeriesName,
+  resolveAggregateItem,
+  resolveDirect,
+  type MethodNamespace,
+  type OwnerKind,
+} from "./namespace";
+import { parseMethodDraft } from "./normalize";
+import { activationOf, orderSteps } from "./plan";
+import { runMethodPreview } from "./preview";
+import { deepFreezeJsonLike } from "./safety";
 import {
   METHOD_DEFINITION_CORE_VERSION,
-  METHOD_ENGINE_PACKAGE_NAME,
+  type CompiledBound,
+  type CompiledCoverage,
+  type CompiledFormulaDefinition,
+  type CompiledMeasurementModelDefinition,
+  type CompiledMethod,
+  type CompiledQuantity,
+  type CompiledRelationship,
+  type CompiledUncertainty,
+  type CompiledValue,
+  type CompileMethodOptions,
+  type CompileMethodResult,
+  type EvaluationPlan,
+  type MethodDiagnostic,
+  type MethodDraft,
+  type MethodMeasurementModel,
+  type MethodQuantity,
+  type MethodValue,
+  type NormalizedAcceptanceCriterion,
+  type PlanActivation,
+  type PlanCriterion,
+  type PlanListItem,
+  type PlanOrigin,
+  type PlanReference,
+  type PlanScope,
+  type PlanStep,
+  type QuantitySource,
 } from "./types";
-import { runMethodPreview } from "./preview";
-import { calculationErrorDiagnostic } from "./measurement-model-input";
 
-type FormulaCompileEntry = {
-  formula: MethodFormula;
-  compiled: CompiledFormulaLike;
-  normalizedFormula: string;
-  formulaFingerprint: string;
-  variables: string[];
-  dependencies: string[];
+type Owner = {
+  readonly kind: OwnerKind;
+  readonly key: string;
+  readonly stepName: string;
+  readonly scope: PlanScope;
+  readonly activation?: PlanActivation;
+  readonly origin: PlanOrigin;
+  readonly path: string;
+  readonly failureCode: MethodDiagnosticCode;
+  readonly subject: string;
+};
+
+type PreparedExpression = {
+  readonly owner: Owner;
+  readonly evaluationId: number;
+  readonly displayId?: number;
+  readonly series: readonly { placeholder: string; call: AggregateCall }[];
+  readonly displayCalls: readonly {
+    placeholder: string;
+    call: AggregateCall;
+  }[];
+  readonly fixedItemNames: readonly string[];
+};
+
+type FinishedExpression = {
+  readonly owner: Owner;
+  readonly tree: SyntaxNode;
+  readonly roundedNames: ReadonlySet<string>;
+  readonly normalForm: string;
+  readonly evaluationNormalForm: string;
+  readonly variables: string[];
+  readonly references: Record<string, PlanReference>;
+  readonly steps: PlanStep[];
+  readonly dependsOnModels: boolean;
 };
 
 type CompileContext = {
-  engine: CalculationEngineLike;
-  draft: MethodDraft;
-  diagnostics: MethodDiagnostic[];
-  inputKeys: Set<string>;
-  numericInputKeys: Set<string>;
-  formulaKeys: Set<string>;
-  modelKeys: Set<string>;
-  inputByKey: Map<string, MethodInput>;
+  readonly draft: MethodDraft;
+  readonly namespace: MethodNamespace;
+  readonly diagnostics: MethodDiagnostic[];
+  readonly texts: string[];
+  readonly steps: Map<string, PlanStep>;
+  counter: number;
 };
 
-export const DEFAULT_ENGINE_METADATA: EngineMetadata = {
-  packageName: METHOD_ENGINE_PACKAGE_NAME,
-  version: "unknown",
-  optionsFingerprint: "engine-options:unknown",
-};
+const NON_SMOOTH_FUNCTIONS = new Set([
+  "abs",
+  "floor",
+  "ceil",
+  "round",
+  "min",
+  "max",
+  "if_zero",
+  "student_t_inverse_2t",
+]);
+
+function requestCheck(context: CompileContext, text: string): number {
+  context.texts.push(text);
+  return context.texts.length - 1;
+}
+
+function nextName(context: CompileContext, prefix: string): string {
+  context.counter += 1;
+  return `_${prefix}${context.counter}`;
+}
+
+function scopeOf(scope: MethodDraft["formulas"][number]["scope"]): PlanScope {
+  return scope?.kind === "table_row"
+    ? { kind: "row", table: scope.tableKey }
+    : { kind: "scalar" };
+}
+
+function referenceToStep(scope: PlanScope, name: string): PlanReference {
+  return scope.kind === "row"
+    ? { kind: "rowStep", table: scope.table, name }
+    : { kind: "step", name };
+}
+
+function fixedItemText(call: AggregateCall): string[] {
+  return call.items.map((item) =>
+    item.kind === "name" ? item.name : `(${item.value})`,
+  );
+}
+
+function prepareExpression(
+  context: CompileContext,
+  owner: Owner,
+  text: string,
+): PreparedExpression | undefined {
+  const parsed = parseAggregates(text, (name) =>
+    isSeriesName(context.namespace, name, owner.kind),
+  );
+  if (!parsed.ok) {
+    context.diagnostics.push(
+      errorDiagnostic(
+        "METHOD_AGGREGATE_INVALID",
+        `${owner.subject}: ${parsed.problem}`,
+        owner.path,
+      ),
+    );
+    return undefined;
+  }
+  const series: { placeholder: string; call: AggregateCall }[] = [];
+  const fixedItemNames: string[] = [];
+  let valid = true;
+  const evaluationText = replaceAggregates(text, parsed.calls, (call) => {
+    const fixed = call.items.every(
+      (item) =>
+        item.kind === "literal" ||
+        !(call.list
+          ? itemIsSeries(context, owner, item.name, false)
+          : itemIsSeries(context, owner, item.name, true)),
+    );
+    if (!fixed) {
+      const placeholder = nextName(context, "g");
+      series.push({ placeholder, call });
+      return placeholder;
+    }
+    if (call.fn === "std" && call.items.length <= call.ddof) {
+      valid = false;
+      context.diagnostics.push(
+        errorDiagnostic(
+          "METHOD_AGGREGATE_TOO_FEW_VALUES",
+          `${owner.subject}: ${canonicalAggregateText(call)} needs more than ${call.ddof} values`,
+          owner.path,
+        ),
+      );
+    }
+    for (const item of call.items) {
+      if (item.kind === "name") fixedItemNames.push(item.name);
+    }
+    return `(${reductionText(call.fn, call.ddof, fixedItemText(call)) ?? "0"})`;
+  });
+  if (!valid) return undefined;
+  const displayCalls = parsed.calls.map((call, index) => ({
+    placeholder: `_d${index}`,
+    call,
+  }));
+  return {
+    owner,
+    evaluationId: requestCheck(context, evaluationText),
+    ...(parsed.calls.length > 0
+      ? {
+          displayId: requestCheck(
+            context,
+            replaceAggregates(
+              text,
+              parsed.calls,
+              (_call, index) => `_d${index}`,
+            ),
+          ),
+        }
+      : {}),
+    series,
+    displayCalls,
+    fixedItemNames,
+  };
+}
+
+function itemIsSeries(
+  context: CompileContext,
+  owner: Owner,
+  name: string,
+  wholeOperand: boolean,
+): boolean {
+  const resolution = resolveAggregateItem(
+    context.namespace,
+    name,
+    owner.scope,
+    owner.kind,
+    owner.key,
+    wholeOperand,
+  );
+  return resolution.ok && "series" in resolution;
+}
+
+function reportCheckFailure(
+  context: CompileContext,
+  owner: Owner,
+  outcome: Outcome<FormulaCheckResult>,
+): boolean {
+  if (outcome.ok) return false;
+  context.diagnostics.push({
+    ...errorDiagnostic(owner.failureCode, outcome.error.message, owner.path),
+    engine: engineFailureOf(outcome.error),
+  });
+  return true;
+}
+
+function finishExpression(
+  context: CompileContext,
+  prepared: PreparedExpression,
+  checks: readonly Outcome<FormulaCheckResult>[],
+): FinishedExpression | undefined {
+  const { owner } = prepared;
+  const evaluation = checks[prepared.evaluationId];
+  if (
+    evaluation === undefined ||
+    reportCheckFailure(context, owner, evaluation)
+  ) {
+    return undefined;
+  }
+  const display =
+    prepared.displayId === undefined ? undefined : checks[prepared.displayId];
+  if (display !== undefined && reportCheckFailure(context, owner, display)) {
+    return undefined;
+  }
+  if (!evaluation.ok) return undefined;
+  const placeholders = new Set(
+    prepared.series.map((entry) => entry.placeholder),
+  );
+  const references: Record<string, PlanReference> = {};
+  const methodVariables = new Set<string>();
+  let failed = false;
+  let dependsOnModels = false;
+  for (const name of evaluation.result.variables) {
+    if (placeholders.has(name)) continue;
+    methodVariables.add(name);
+    const resolution = resolveDirect(
+      context.namespace,
+      name,
+      owner.scope,
+      owner.kind,
+      owner.key,
+    );
+    if (!resolution.ok) {
+      failed = true;
+      context.diagnostics.push(
+        errorDiagnostic(
+          resolution.problem.code,
+          resolution.problem.message,
+          owner.path,
+        ),
+      );
+      continue;
+    }
+    if (resolution.reference.kind === "model") dependsOnModels = true;
+    references[name] = resolution.reference;
+  }
+  const steps: PlanStep[] = [];
+  for (const { placeholder, call } of prepared.series) {
+    const items: PlanListItem[] = [];
+    for (const item of call.items) {
+      if (item.kind === "literal") {
+        items.push({ kind: "literal", value: item.value });
+        continue;
+      }
+      methodVariables.add(item.name);
+      const resolution = resolveAggregateItem(
+        context.namespace,
+        item.name,
+        owner.scope,
+        owner.kind,
+        owner.key,
+        !call.list,
+      );
+      if (!resolution.ok) {
+        failed = true;
+        context.diagnostics.push(
+          errorDiagnostic(
+            resolution.problem.code,
+            resolution.problem.message,
+            owner.path,
+          ),
+        );
+        continue;
+      }
+      if ("series" in resolution) {
+        if (resolution.series.kind === "rowModels") dependsOnModels = true;
+        items.push({ kind: "series", series: resolution.series });
+      } else {
+        if (resolution.reference.kind === "model") dependsOnModels = true;
+        items.push({ kind: "reference", reference: resolution.reference });
+      }
+    }
+    const rowScoped = items.some(
+      (item) =>
+        item.kind === "reference" && isRowScopedReference(item.reference),
+    );
+    const scope: PlanScope = rowScoped ? owner.scope : { kind: "scalar" };
+    steps.push({
+      kind: "aggregate",
+      name: placeholder,
+      scope,
+      reduce: call.fn,
+      ddof: call.ddof,
+      items,
+      ...(owner.activation ? { activation: owner.activation } : {}),
+      origin: { kind: "aggregate", owner: owner.stepName },
+    });
+    references[placeholder] = referenceToStep(scope, placeholder);
+  }
+  if (failed) return undefined;
+  for (const name of prepared.fixedItemNames) methodVariables.add(name);
+  const canonicalByPlaceholder = new Map(
+    prepared.displayCalls.map((entry) => [
+      entry.placeholder,
+      canonicalAggregateText(entry.call),
+    ]),
+  );
+  const normalForm =
+    display !== undefined && display.ok
+      ? renameIdentifiers(
+          display.result.normalForm,
+          (name) => canonicalByPlaceholder.get(name) ?? name,
+        )
+      : evaluation.result.normalForm;
+  steps.unshift({
+    kind: "formula",
+    name: owner.stepName,
+    scope: owner.scope,
+    formula: evaluation.result.normalForm,
+    references,
+    ...(owner.activation ? { activation: owner.activation } : {}),
+    origin: owner.origin,
+  });
+  return {
+    owner,
+    tree: evaluation.result.tree,
+    roundedNames: new Set(
+      prepared.series
+        .filter((entry) => entry.call.fn === "std")
+        .map((entry) => entry.placeholder),
+    ),
+    normalForm,
+    evaluationNormalForm: evaluation.result.normalForm,
+    variables: [...methodVariables].sort(),
+    references,
+    steps,
+    dependsOnModels,
+  };
+}
 
 export function compileMethodDraft(
   input: unknown,
   options: CompileMethodOptions,
 ): CompileMethodResult {
-  const diagnostics: MethodDiagnostic[] = [];
   let draft: MethodDraft;
-
   try {
     draft = parseMethodDraft(input);
   } catch (error) {
@@ -76,37 +421,211 @@ export function compileMethodDraft(
   }
 
   const engine = options.engine;
-  const engineMetadata = options.engineMetadata ?? DEFAULT_ENGINE_METADATA;
-
+  const diagnostics: MethodDiagnostic[] = [];
   const context: CompileContext = {
-    engine,
     draft,
+    namespace: buildMethodNamespace(draft),
     diagnostics,
-    inputKeys: new Set(draft.inputs.map((item) => item.key)),
-    numericInputKeys: new Set(
-      draft.inputs
-        .filter((item) => item.kind === "scalar")
-        .map((item) => item.key),
-    ),
-    formulaKeys: new Set(draft.formulas.map((item) => item.key)),
-    modelKeys: new Set(draft.measurementModels.map((item) => item.key)),
-    inputByKey: new Map(draft.inputs.map((item) => [item.key, item])),
+    texts: [],
+    steps: new Map(),
+    counter: 0,
   };
 
   validateNamespace(context);
+  diagnostics.push(...validateCoverage(draft, context.namespace));
+  diagnostics.push(...validateReportingRoles(draft));
+  const coverage = coverageBindings(draft, engine);
 
-  const compiledFormulaEntries = compileFormulas(context);
-  const orderedFormulaEntries = orderFormulaEntries(
-    compiledFormulaEntries,
-    diagnostics,
+  const formulaJobs = draft.formulas.map((formula) =>
+    prepareExpression(
+      context,
+      {
+        kind: "formula",
+        key: formula.key,
+        stepName: formula.key,
+        scope: scopeOf(formula.scope),
+        ...activationFor(formula.metadata),
+        origin: { kind: "formula", key: formula.key },
+        path: `formulas.${formula.key}`,
+        failureCode: "FORMULA_COMPILE_FAILED",
+        subject: `Formula ${formula.key}`,
+      },
+      bindIdentifiers(formula.expression, coverage),
+    ),
   );
-  const compiledFormulas = orderedFormulaEntries.map(
-    toCompiledFormulaDefinition,
+  validateTableScopes(context);
+
+  const modelJobs = draft.measurementModels.map((model) =>
+    prepareModel(context, model),
   );
-  const compiledModels = compileMeasurementModels(context);
-  const compiledCriteria = compileAcceptanceCriteria(context);
+
+  const criterionJobs = draft.acceptanceCriteria.map((criterion) => {
+    const comparison = splitComparison(criterion.expression);
+    if (!comparison) {
+      diagnostics.push(
+        errorDiagnostic(
+          "ACCEPTANCE_CRITERION_COMPILE_FAILED",
+          "Acceptance criterion expression must be a boolean comparison",
+          `acceptanceCriteria.${criterion.key}`,
+        ),
+      );
+      return undefined;
+    }
+    const side = (which: "left" | "right", text: string) =>
+      prepareExpression(
+        context,
+        {
+          kind: "criterion",
+          key: criterion.key,
+          stepName: nextName(context, "s"),
+          scope: { kind: "scalar" },
+          ...activationFor(criterion.metadata),
+          origin: { kind: "criterion", key: criterion.key, side: which },
+          path: `acceptanceCriteria.${criterion.key}`,
+          failureCode: "ACCEPTANCE_CRITERION_COMPILE_FAILED",
+          subject: `Acceptance criterion ${criterion.key}`,
+        },
+        bindIdentifiers(text, coverage),
+      );
+    return {
+      criterion,
+      operator: comparison.operator,
+      left: side("left", comparison.left),
+      right: side("right", comparison.right),
+    };
+  });
+
+  const checks: readonly Outcome<FormulaCheckResult>[] =
+    context.texts.length === 0
+      ? []
+      : engine.batch(
+          context.texts.map((formula) => ({
+            op: "formula.check" as const,
+            input: { formula },
+          })),
+        );
+
+  const compiledFormulas: CompiledFormulaDefinition[] = [];
+  const formulaRoots: string[] = [];
+  const formulaTrees: FormulaTree[] = [];
+  draft.formulas.forEach((formula, index) => {
+    const job = formulaJobs[index];
+    const finished = job ? finishExpression(context, job, checks) : undefined;
+    if (!finished) return;
+    formulaTrees.push({
+      key: formula.key,
+      tree: finished.tree,
+      roundedNames: finished.roundedNames,
+    });
+    registerSteps(context, finished.steps);
+    formulaRoots.push(formula.key);
+    compiledFormulas.push({
+      key: formula.key,
+      label: formula.label,
+      expression: formula.expression,
+      ...(formula.scope ? { scope: formula.scope } : {}),
+      normalForm: finished.normalForm,
+      formulaFingerprint: fingerprintJson(
+        {
+          key: formula.key,
+          normalForm: finished.normalForm,
+          scope: formula.scope ?? { kind: "scalar" },
+        },
+        "formula",
+      ),
+      variables: finished.variables,
+      ...(formula.outputUnit ? { outputUnit: formula.outputUnit } : {}),
+      ...(formula.outputKind ? { outputKind: formula.outputKind } : {}),
+      ...(formula.reporting ? { reporting: formula.reporting } : {}),
+      ...(formula.metadata ? { metadata: formula.metadata } : {}),
+    });
+  });
+
+  diagnostics.push(...degreesOfFreedomDiagnostics(formulaTrees));
+
+  const fieldRoots: string[] = [];
+  const compiledModels: CompiledMeasurementModelDefinition[] = [];
+  draft.measurementModels.forEach((model, index) => {
+    const job = modelJobs[index];
+    if (!job) return;
+    const compiled = finishModel(context, model, job, checks, fieldRoots);
+    if (compiled) compiledModels.push(compiled);
+  });
+
+  const compiledCriteria: NormalizedAcceptanceCriterion[] = [];
+  const planCriteria: PlanCriterion[] = [];
+  const earlyCriterionRoots: string[] = [];
+  const lateCriterionSteps = new Map<string, PlanStep>();
+  const lateCriterionRoots: string[] = [];
+  for (const job of criterionJobs) {
+    if (!job || !job.left || !job.right) continue;
+    const left = finishExpression(context, job.left, checks);
+    const right = finishExpression(context, job.right, checks);
+    if (!left || !right) continue;
+    const late = left.dependsOnModels || right.dependsOnModels;
+    for (const step of [...left.steps, ...right.steps]) {
+      if (late) lateCriterionSteps.set(step.name, step);
+      else context.steps.set(step.name, step);
+    }
+    (late ? lateCriterionRoots : earlyCriterionRoots).push(
+      left.owner.stepName,
+      right.owner.stepName,
+    );
+    const normalForm = `${left.normalForm} ${job.operator} ${right.normalForm}`;
+    const variables = [
+      ...new Set([...left.variables, ...right.variables]),
+    ].sort();
+    const activation = activationOf(job.criterion.metadata);
+    planCriteria.push({
+      key: job.criterion.key,
+      operator: job.operator,
+      left: left.owner.stepName,
+      right: right.owner.stepName,
+      stage: late ? "afterModels" : "formulas",
+      ...(activation ? { activation } : {}),
+    });
+    compiledCriteria.push({
+      ...job.criterion,
+      normalForm,
+      variables,
+      criterionFingerprint: fingerprintJson(
+        { kind: "acceptance_criterion", normalForm, variables },
+        "acceptance-criterion",
+      ),
+    });
+  }
+
+  const statisticRoots = addStatisticSteps(context, [
+    ...[...context.steps.values()].flatMap(stepReferences),
+    ...[...lateCriterionSteps.values()].flatMap(stepReferences),
+    ...compiledModels.flatMap(modelReferences),
+  ]);
+  const ordered = orderSteps(
+    [...formulaRoots, ...fieldRoots, ...earlyCriterionRoots, ...statisticRoots],
+    context.steps,
+  );
+  for (const cycle of ordered.cycles) {
+    diagnostics.push(
+      errorDiagnostic(
+        "FORMULA_CYCLE",
+        `Formula dependency cycle detected: ${cycle.join(" -> ")}`,
+        `formulas.${cycle[0] ?? ""}`,
+      ),
+    );
+  }
+  const lateOrdered = orderSteps(lateCriterionRoots, lateCriterionSteps);
+
+  const plan: EvaluationPlan = {
+    formulaSteps: ordered.steps,
+    models: compiledModels.map((model) => {
+      const activation = activationOf(model.metadata);
+      return { key: model.key, ...(activation ? { activation } : {}) };
+    }),
+    criterionSteps: lateOrdered.steps,
+    criteria: planCriteria,
+  };
+
   const previewScenarios = options.previewScenarios ?? draft.previewScenarios;
-
   if (options.requirePublishable && previewScenarios.length === 0) {
     diagnostics.push(
       errorDiagnostic(
@@ -121,6 +640,7 @@ export function compileMethodDraft(
     return { ok: false, diagnostics, draft };
   }
 
+  const identity = methodEngineIdentity(engine);
   const { status: _workflowStatus, ...draftContent } = draft;
   const methodForFingerprint = {
     ...draftContent,
@@ -128,14 +648,17 @@ export function compileMethodDraft(
       options.includePreviewScenariosInFingerprint === false
         ? []
         : draft.previewScenarios,
-    formulas: compiledFormulas,
-    measurementModels: compiledModels,
-    acceptanceCriteria: compiledCriteria,
-    engine: {
-      packageName: "@calibra-facil/math-engine",
-      version: engineMetadata.version,
-      optionsFingerprint: engineMetadata.optionsFingerprint,
-    },
+    formulas: compiledFormulas.map(
+      ({ expression: _expression, ...rest }) => rest,
+    ),
+    measurementModels: compiledModels.map(
+      ({ expression: _expression, ...rest }) => rest,
+    ),
+    acceptanceCriteria: compiledCriteria.map(
+      ({ expression: _expression, ...rest }) => rest,
+    ),
+    plan,
+    engineContract: identity.contractVersion,
     coreVersion: METHOD_DEFINITION_CORE_VERSION,
   };
   const normalizedMethodJson = canonicalJson(methodForFingerprint);
@@ -144,11 +667,7 @@ export function compileMethodDraft(
     methodId: draft.id,
     methodVersion: draft.version,
     status: "compiled",
-    engine: {
-      packageName: "@calibra-facil/math-engine",
-      version: engineMetadata.version,
-      optionsFingerprint: engineMetadata.optionsFingerprint,
-    },
+    engine: identity,
     coreVersion: METHOD_DEFINITION_CORE_VERSION,
     normalizedMethodJson,
     methodFingerprint: fingerprintJson(methodForFingerprint, "method"),
@@ -156,13 +675,14 @@ export function compileMethodDraft(
     formulas: compiledFormulas,
     measurementModels: compiledModels,
     acceptanceCriteria: compiledCriteria,
-    diagnostics: [...diagnostics],
+    ...(draft.coverage ? { coverage: draft.coverage } : {}),
+    plan,
+    diagnostics: diagnostics.map(storedDiagnostic),
   });
 
   const previewResults = previewScenarios.map((scenario) =>
     runMethodPreview(compiledMethod, scenario, { engine }),
   );
-
   const previewDiagnostics = previewResults.flatMap(
     (result) => result.diagnostics,
   );
@@ -181,9 +701,7 @@ export function compileMethodDraft(
         );
       }
       if (scenario?.expectFailure) continue;
-      if (result.passed) {
-        positivePreviewPassed = true;
-      }
+      if (result.passed) positivePreviewPassed = true;
       for (const criterion of result.acceptanceCriteriaResults) {
         if (!criterion.passed && criterion.severity === "blocking") {
           diagnostics.push(
@@ -215,473 +733,648 @@ export function compileMethodDraft(
     };
   }
 
+  const allDiagnostics = [...diagnostics, ...previewDiagnostics];
   return {
     ok: true,
     method: deepFreezeJsonLike({
       ...compiledMethod,
-      diagnostics: [...diagnostics, ...previewDiagnostics],
+      diagnostics: allDiagnostics.map(storedDiagnostic),
     }),
     previewResults,
-    diagnostics: [...diagnostics, ...previewDiagnostics],
+    diagnostics: allDiagnostics,
   };
+}
+
+function storedDiagnostic(
+  diagnostic: MethodDiagnostic,
+): CompiledMethod["diagnostics"][number] {
+  return {
+    code: diagnostic.code,
+    severity: diagnostic.severity,
+    message: diagnostic.message,
+    ...(diagnostic.path ? { path: diagnostic.path } : {}),
+    ...(diagnostic.details ? { details: diagnostic.details } : {}),
+  };
+}
+
+function activationFor(metadata: MethodDraft["formulas"][number]["metadata"]): {
+  activation?: PlanActivation;
+} {
+  const activation = activationOf(metadata);
+  return activation ? { activation } : {};
+}
+
+function registerSteps(
+  context: CompileContext,
+  steps: readonly PlanStep[],
+): void {
+  for (const step of steps) context.steps.set(step.name, step);
 }
 
 function validateNamespace(context: CompileContext): void {
   const keys = new Map<string, string>();
-  for (const input of context.draft.inputs)
-    addUnique(keys, input.key, "input", context);
-  for (const formula of context.draft.formulas) {
-    addUnique(keys, formula.key, "formula", context);
-  }
-  for (const model of context.draft.measurementModels) {
-    addUnique(keys, model.key, "measurementModel", context);
-  }
-
-  for (const input of context.draft.inputs) {
-    if (input.kind === "table") {
-      const columnKeys = new Set<string>();
-      for (const column of input.columns) {
-        if (columnKeys.has(column.key)) {
-          context.diagnostics.push(
-            errorDiagnostic(
-              "DUPLICATE_TABLE_COLUMN_KEY",
-              `Duplicate table column key ${column.key}`,
-              `inputs.${input.key}.columns.${column.key}`,
-            ),
-          );
-        }
-        columnKeys.add(column.key);
-      }
-    }
-  }
-}
-
-function addUnique(
-  keys: Map<string, string>,
-  key: string,
-  kind: string,
-  context: CompileContext,
-): void {
-  const existing = keys.get(key);
-  if (existing) {
-    context.diagnostics.push(
-      errorDiagnostic(
-        "DUPLICATE_METHOD_KEY",
-        `Key ${key} is used by both ${existing} and ${kind}`,
-        key,
-      ),
-    );
-  }
-  keys.set(key, kind);
-}
-
-function compileFormulas(context: CompileContext): FormulaCompileEntry[] {
-  const formulaByKey = new Map(
-    context.draft.formulas.map((formula) => [formula.key, formula]),
-  );
-  const entries: FormulaCompileEntry[] = [];
-
-  for (const formula of context.draft.formulas) {
-    const allowedVariables = formulaAllowedVariables(formula, context);
-    const aggregateRewrite = rewriteAggregatesForCompile(
-      formula.expression,
-      allowedVariables,
-    );
-    const allowedVariableSet = new Set([
-      ...allowedVariables,
-      ...aggregateRewrite.syntheticVariables,
-    ]);
-    const formulaScope = getFormulaScope(formula);
-    try {
-      const compiled = context.engine.compileFormula(
-        aggregateRewrite.expression,
-        {
-          allowedVariables: [...allowedVariableSet].sort(),
-        },
-      );
-      const variables = [
-        ...new Set(
-          compiled.variables
-            .filter(
-              (variable) => !aggregateRewrite.syntheticVariables.has(variable),
-            )
-            .concat([...aggregateRewrite.consumedVariables]),
-        ),
-      ].sort();
-      const unknownVariables = variables.filter(
-        (variable) => !allowedVariableSet.has(variable),
-      );
-      const nonNumericInputVariables = variables.filter(
-        (variable) =>
-          context.inputKeys.has(variable) &&
-          !context.numericInputKeys.has(variable) &&
-          !isAggregateOnlyInput(
-            context.inputByKey.get(variable),
-            formula.expression,
-            variable,
-          ),
-      );
-      const directTableColumnVariables = variables.filter(
-        (variable) =>
-          formulaScope.kind === "scalar" &&
-          isTableColumnBinding(context.inputByKey.get(variable)) &&
-          !isVariableUsedOnlyInArrayAggregator(formula.expression, variable),
-      );
-      const directRowFormulaVariables = variables.filter(
-        (variable) =>
-          formulaScope.kind === "scalar" &&
-          formulaByKey.get(variable)?.scope?.kind === "table_row" &&
-          !isVariableUsedOnlyInArrayAggregator(formula.expression, variable),
-      );
-      const rowColumnVariables =
-        formulaScope.kind === "table_row"
-          ? rowFormulaNumericColumnKeys(formula, context)
-          : new Set<string>();
-      const ambiguousRowVariables =
-        formulaScope.kind === "table_row"
-          ? variables.filter(
-              (variable) =>
-                rowColumnVariables.has(variable) &&
-                context.formulaKeys.has(variable),
-            )
-          : [];
-      for (const variable of unknownVariables) {
-        context.diagnostics.push(
-          errorDiagnostic(
-            "UNKNOWN_FORMULA_VARIABLE",
-            `Formula ${formula.key} references unknown variable ${variable}`,
-            `formulas.${formula.key}`,
-          ),
-        );
-      }
-      if (formulaScope.kind === "table_row") {
-        const currentTableKey = formulaScope.tableKey;
-        for (const variable of variables) {
-          const dependency = formulaByKey.get(variable);
-          const requiresRowAlignedValue = !isVariableUsedOnlyInArrayAggregator(
-            formula.expression,
-            variable,
-          );
-          const tableBindingTableKey = tableColumnBindingTableKey(
-            context.inputByKey.get(variable),
-          );
-          if (
-            requiresRowAlignedValue &&
-            tableBindingTableKey &&
-            tableBindingTableKey !== currentTableKey
-          ) {
-            context.diagnostics.push(
-              errorDiagnostic(
-                "ROW_FORMULA_CROSS_TABLE_BINDING",
-                `Row formula ${formula.key} cannot reference table-column binding ${variable} from table ${tableBindingTableKey}`,
-                `formulas.${formula.key}`,
-              ),
-            );
-          }
-          if (
-            requiresRowAlignedValue &&
-            dependency?.scope?.kind === "table_row" &&
-            dependency.scope.tableKey !== currentTableKey
-          ) {
-            context.diagnostics.push(
-              errorDiagnostic(
-                "ROW_FORMULA_CROSS_TABLE_DEPENDENCY",
-                `Row formula ${formula.key} cannot reference row formula ${variable} from table ${dependency.scope.tableKey}`,
-                `formulas.${formula.key}`,
-              ),
-            );
-          }
-        }
-      }
-      for (const variable of ambiguousRowVariables) {
-        context.diagnostics.push(
-          errorDiagnostic(
-            "ROW_FORMULA_VARIABLE_COLLISION",
-            `Row formula ${formula.key} references ${variable}, which is both a row column and a formula output; use distinct keys`,
-            `formulas.${formula.key}`,
-          ),
-        );
-      }
-      for (const variable of nonNumericInputVariables) {
-        context.diagnostics.push(
-          errorDiagnostic(
-            "NON_NUMERIC_FORMULA_VARIABLE",
-            `Formula ${formula.key} references non-numeric input ${variable}`,
-            `formulas.${formula.key}`,
-          ),
-        );
-      }
-      for (const variable of directTableColumnVariables) {
-        context.diagnostics.push(
-          errorDiagnostic(
-            "TABLE_COLUMN_BINDING_REQUIRES_AGGREGATE",
-            `Formula ${formula.key} references table-column binding ${variable} directly; use an aggregate such as mean(${variable}) or std(${variable})`,
-            `formulas.${formula.key}`,
-          ),
-        );
-      }
-      for (const variable of directRowFormulaVariables) {
-        context.diagnostics.push(
-          errorDiagnostic(
-            "ROW_FORMULA_OUTPUT_REQUIRES_AGGREGATE",
-            `Formula ${formula.key} references row formula output ${variable} directly; use an aggregate such as mean(${variable}), min(${variable}), or max(${variable})`,
-            `formulas.${formula.key}`,
-          ),
-        );
-      }
-      entries.push({
-        formula,
-        compiled,
-        normalizedFormula: compiled.normalizedFormula,
-        formulaFingerprint: fingerprintJson(
-          {
-            key: formula.key,
-            expression: formula.expression,
-            rewrittenExpression: aggregateRewrite.expression,
-            normalizedFormula: compiled.normalizedFormula,
-            scope: formula.scope ?? { kind: "scalar" },
-          },
-          "formula",
-        ),
-        variables,
-        dependencies: variables.filter(
-          (variable) =>
-            context.formulaKeys.has(variable) &&
-            !rowColumnVariables.has(variable),
-        ),
-      });
-    } catch (error) {
+  const addUnique = (key: string, kind: string) => {
+    const existing = keys.get(key);
+    if (existing) {
       context.diagnostics.push(
-        calculationErrorDiagnostic(
-          error,
-          "FORMULA_COMPILE_FAILED",
-          `Formula ${formula.key} failed to compile`,
-          `formulas.${formula.key}`,
-        ),
-      );
-    }
-  }
-
-  return entries;
-}
-
-function rewriteAggregatesForCompile(
-  expression: string,
-  reservedVariables: readonly string[] = [],
-): {
-  expression: string;
-  consumedVariables: Set<string>;
-  syntheticVariables: Set<string>;
-} {
-  const consumedVariables = new Set<string>();
-  const syntheticVariables = new Set<string>();
-  const reserved = new Set(reservedVariables);
-  let index = 0;
-  const rewritten = expression.replace(
-    /\b(mean|std|min|max)\s*\(\s*(\[[^\]]*\]|[A-Za-z][A-Za-z0-9_]*)\s*(?:,\s*(\d+))?\s*\)/g,
-    (match, _functionName: string, argument: string) => {
-      const tokens = aggregateVariableTokens(argument);
-      if (tokens.length === 0) return match;
-      for (const token of tokens) consumedVariables.add(token);
-      let key = `cf_internal_agg_${index++}`;
-      while (reserved.has(key) || syntheticVariables.has(key)) {
-        key = `cf_internal_agg_${index++}`;
-      }
-      syntheticVariables.add(key);
-      return key;
-    },
-  );
-
-  return {
-    expression: rewritten,
-    consumedVariables,
-    syntheticVariables,
-  };
-}
-
-function aggregateVariableTokens(argument: string): string[] {
-  return [
-    ...new Set(argument.match(/[A-Za-z][A-Za-z0-9_]*/g)?.filter(Boolean) ?? []),
-  ];
-}
-
-function formulaAllowedVariables(
-  formula: MethodFormula,
-  context: CompileContext,
-): string[] {
-  const scope = getFormulaScope(formula);
-  if (scope.kind === "scalar") {
-    return [...context.inputKeys, ...context.formulaKeys].sort();
-  }
-
-  const tableInput = context.draft.inputs.find(
-    (input) => input.kind === "table" && input.key === scope.tableKey,
-  );
-  if (!tableInput || tableInput.kind !== "table") {
-    context.diagnostics.push(
-      errorDiagnostic(
-        "ROW_FORMULA_TABLE_UNKNOWN",
-        `Row formula ${formula.key} references unknown table ${scope.tableKey}`,
-        `formulas.${formula.key}.scope.tableKey`,
-      ),
-    );
-    return [...context.numericInputKeys, ...context.formulaKeys].sort();
-  }
-
-  const numericColumnKeys = tableInput.columns
-    .filter((column) => column.type === "number")
-    .map((column) => column.key);
-
-  return [
-    ...context.inputKeys,
-    ...numericColumnKeys,
-    ...context.formulaKeys,
-  ].sort();
-}
-
-function rowFormulaNumericColumnKeys(
-  formula: MethodFormula,
-  context: CompileContext,
-): Set<string> {
-  const scope = getFormulaScope(formula);
-  if (scope.kind !== "table_row") return new Set();
-  const tableInput = context.draft.inputs.find(
-    (input) => input.kind === "table" && input.key === scope.tableKey,
-  );
-  if (!tableInput || tableInput.kind !== "table") return new Set();
-  return new Set(
-    tableInput.columns
-      .filter((column) => column.type === "number")
-      .map((column) => column.key),
-  );
-}
-
-function orderFormulaEntries(
-  entries: FormulaCompileEntry[],
-  diagnostics: MethodDiagnostic[],
-): FormulaCompileEntry[] {
-  const byKey = new Map(entries.map((entry) => [entry.formula.key, entry]));
-  const visiting = new Set<string>();
-  const visited = new Set<string>();
-  const ordered: FormulaCompileEntry[] = [];
-
-  function visit(key: string, stack: string[]): void {
-    if (visited.has(key)) return;
-    if (visiting.has(key)) {
-      diagnostics.push(
         errorDiagnostic(
-          "FORMULA_CYCLE",
-          `Formula dependency cycle detected: ${[...stack, key].join(" -> ")}`,
-          `formulas.${key}`,
+          "DUPLICATE_METHOD_KEY",
+          `Key ${key} is used by both ${existing} and ${kind}`,
+          key,
         ),
       );
-      return;
     }
-    const entry = byKey.get(key);
-    if (!entry) return;
-
-    visiting.add(key);
-    for (const dependency of entry.dependencies)
-      visit(dependency, [...stack, key]);
-    visiting.delete(key);
-    visited.add(key);
-    ordered.push(entry);
+    keys.set(key, kind);
+  };
+  for (const input of context.draft.inputs) addUnique(input.key, "input");
+  for (const formula of context.draft.formulas)
+    addUnique(formula.key, "formula");
+  for (const model of context.draft.measurementModels) {
+    addUnique(model.key, "measurementModel");
   }
-
-  for (const entry of entries) visit(entry.formula.key, []);
-  return ordered;
+  for (const input of context.draft.inputs) {
+    if (input.kind !== "table") continue;
+    const columnKeys = new Set<string>();
+    for (const column of input.columns) {
+      if (columnKeys.has(column.key)) {
+        context.diagnostics.push(
+          errorDiagnostic(
+            "DUPLICATE_TABLE_COLUMN_KEY",
+            `Duplicate table column key ${column.key}`,
+            `inputs.${input.key}.columns.${column.key}`,
+          ),
+        );
+      }
+      columnKeys.add(column.key);
+    }
+  }
 }
 
-function toCompiledFormulaDefinition(
-  entry: FormulaCompileEntry,
-): CompiledFormulaDefinition {
+function validateTableScopes(context: CompileContext): void {
+  for (const formula of context.draft.formulas) {
+    if (formula.scope?.kind !== "table_row") continue;
+    if (!context.namespace.numericColumns.has(formula.scope.tableKey)) {
+      context.diagnostics.push(
+        errorDiagnostic(
+          "ROW_FORMULA_TABLE_UNKNOWN",
+          `Row formula ${formula.key} references unknown table ${formula.scope.tableKey}`,
+          `formulas.${formula.key}.scope.tableKey`,
+        ),
+      );
+    }
+  }
+}
+
+function stepReferences(step: PlanStep): PlanReference[] {
+  return step.kind === "formula"
+    ? Object.values(step.references)
+    : step.items.flatMap((item) =>
+        item.kind === "reference" ? [item.reference] : [],
+      );
+}
+
+function valueReferences(value: CompiledValue | undefined): PlanReference[] {
+  return value?.kind === "reference" ? [value.reference] : [];
+}
+
+function modelReferences(
+  model: CompiledMeasurementModelDefinition,
+): PlanReference[] {
+  const references: PlanReference[] = [];
+  const bound = (given: CompiledBound) =>
+    given.kind === "halfWidth"
+      ? valueReferences(given.halfWidth)
+      : [...valueReferences(given.lower), ...valueReferences(given.upper)];
+  for (const quantity of model.quantities) {
+    references.push(
+      ...valueReferences(quantity.estimate),
+      ...valueReferences(quantity.degreesOfFreedom),
+      ...valueReferences(quantity.sensitivity),
+    );
+    const uncertainty = quantity.uncertainty;
+    switch (uncertainty.kind) {
+      case "standard":
+        references.push(...valueReferences(uncertainty.standardUncertainty));
+        break;
+      case "typeA":
+        if (uncertainty.observations.kind === "values") {
+          references.push(
+            ...uncertainty.observations.values.flatMap(valueReferences),
+          );
+        }
+        break;
+      case "normal":
+        references.push(
+          ...valueReferences(uncertainty.expandedUncertainty),
+          ...valueReferences(uncertainty.coverageFactor),
+        );
+        break;
+      case "custom":
+        references.push(
+          ...valueReferences(uncertainty.divisor),
+          ...bound(uncertainty.bound),
+        );
+        break;
+      default:
+        references.push(...bound(uncertainty.bound));
+    }
+  }
+  for (const relationship of model.relationships) {
+    references.push(...valueReferences(relationship.value));
+  }
+  if (model.coverage.kind === "factor") {
+    references.push(...valueReferences(model.coverage.factor));
+  }
+  return references;
+}
+
+function addStatisticSteps(
+  context: CompileContext,
+  references: readonly PlanReference[],
+): string[] {
+  const added: string[] = [];
+  for (const reference of references) {
+    if (reference.kind !== "step" || context.steps.has(reference.name))
+      continue;
+    const kind = context.namespace.names.get(reference.name);
+    if (kind?.kind !== "statistic" || kind.statistic === "count") continue;
+    const input = context.namespace.inputs.get(reference.name);
+    const activation = activationOf(input?.metadata);
+    context.steps.set(reference.name, {
+      kind: "aggregate",
+      name: reference.name,
+      scope: { kind: "scalar" },
+      reduce: kind.statistic === "sample_stddev" ? "std" : kind.statistic,
+      ddof: kind.statistic === "sample_stddev" ? 1 : 0,
+      items: [
+        {
+          kind: "series",
+          series: { kind: "column", table: kind.table, column: kind.column },
+        },
+      ],
+      ...(activation ? { activation } : {}),
+      origin: { kind: "statistic", input: reference.name },
+    });
+    added.push(reference.name);
+  }
+  return added;
+}
+
+type ModelField = {
+  readonly path: string;
+  readonly value: MethodValue;
+  readonly allowInfinity: boolean;
+  prepared?: PreparedExpression;
+};
+
+type PreparedModel = {
+  readonly expressionId: number;
+  readonly fields: Map<string, ModelField>;
+};
+
+function modelFieldOwner(
+  context: CompileContext,
+  model: MethodMeasurementModel,
+  field: string,
+): Owner {
+  const activation = activationOf(model.metadata);
   return {
-    key: entry.formula.key,
-    label: entry.formula.label,
-    expression: entry.formula.expression,
-    ...(entry.formula.scope ? { scope: entry.formula.scope } : {}),
-    normalizedFormula: entry.normalizedFormula,
-    formulaFingerprint: entry.formulaFingerprint,
-    variables: entry.variables,
-    ...(entry.formula.outputUnit
-      ? { outputUnit: entry.formula.outputUnit }
-      : {}),
-    ...(entry.formula.outputKind
-      ? { outputKind: entry.formula.outputKind }
-      : {}),
-    ...(entry.formula.reporting ? { reporting: entry.formula.reporting } : {}),
-    ...(entry.formula.metadata ? { metadata: entry.formula.metadata } : {}),
+    kind: "modelField",
+    key: model.key,
+    stepName: nextName(context, "f"),
+    scope: scopeOf(model.scope),
+    ...(activation ? { activation } : {}),
+    origin: { kind: "modelField", model: model.key, field },
+    path: `measurementModels.${model.key}.${field}`,
+    failureCode: "MEASUREMENT_MODEL_COMPILE_FAILED",
+    subject: `Measurement model ${model.key}`,
   };
 }
 
-function compileMeasurementModels(
-  context: CompileContext,
-): CompiledMeasurementModelDefinition[] {
-  const compiledModels: CompiledMeasurementModelDefinition[] = [];
+function isInfinityText(value: MethodValue): boolean {
+  return value === "Infinity";
+}
 
-  for (const model of context.draft.measurementModels) {
-    try {
-      validateMeasurementModelSources(model, context);
-      const allowedVariables = model.quantities
-        .map((quantity) => quantity.symbol)
-        .sort();
-      const compiled = context.engine.compileFormula(model.expression, {
-        allowedVariables,
-      });
-      const allowedQuantitySymbols = new Set(allowedVariables);
-      const unknownVariables = compiled.variables.filter(
-        (variable) => !allowedQuantitySymbols.has(variable),
-      );
-      if (unknownVariables.length > 0) {
-        throw new Error(
-          `Measurement model ${model.key} references unknown variable ${unknownVariables.join(", ")}`,
+function collectModelFields(model: MethodMeasurementModel): ModelField[] {
+  const fields: ModelField[] = [];
+  const add = (
+    path: string,
+    value: MethodValue | undefined,
+    allowInfinity = false,
+  ) => {
+    if (value !== undefined) fields.push({ path, value, allowInfinity });
+  };
+  for (const quantity of model.quantities) {
+    const base = `quantities.${quantity.symbol}`;
+    if (quantity.source?.kind === "constant") {
+      add(`${base}.source.value`, quantity.source.value);
+    }
+    const uncertainty = quantity.uncertainty;
+    const at = `${base}.uncertainty`;
+    switch (uncertainty.kind) {
+      case "standard":
+        add(`${at}.standardUncertainty`, uncertainty.standardUncertainty);
+        break;
+      case "typeA":
+        if (uncertainty.observations.kind === "values") {
+          uncertainty.observations.sources.forEach((source, index) => {
+            if (source.kind === "constant") {
+              add(`${at}.observations.sources.${index}.value`, source.value);
+            }
+          });
+        }
+        break;
+      case "normal":
+        add(`${at}.expandedUncertainty`, uncertainty.expandedUncertainty);
+        add(`${at}.coverageFactor`, uncertainty.coverageFactor);
+        break;
+      default:
+        if (uncertainty.kind === "custom")
+          add(`${at}.divisor`, uncertainty.divisor);
+        if (uncertainty.limits) {
+          add(`${at}.limits.lower`, uncertainty.limits.lower);
+          add(`${at}.limits.upper`, uncertainty.limits.upper);
+        } else {
+          add(`${at}.halfWidth`, uncertainty.halfWidth);
+        }
+    }
+    add(`${base}.degreesOfFreedom`, quantity.degreesOfFreedom, true);
+    add(`${base}.sensitivity`, quantity.sensitivity);
+  }
+  (model.relationships ?? []).forEach((relationship, index) => {
+    add(`relationships.${index}.value`, relationship.value);
+  });
+  if (model.coverageFactor !== undefined)
+    add("coverageFactor", model.coverageFactor);
+  return fields;
+}
+
+function prepareModel(
+  context: CompileContext,
+  model: MethodMeasurementModel,
+): PreparedModel | undefined {
+  try {
+    validateMeasurementModelSources(model, context);
+  } catch (error) {
+    context.diagnostics.push(
+      errorDiagnostic(
+        "MEASUREMENT_MODEL_COMPILE_FAILED",
+        error instanceof Error
+          ? error.message
+          : `Measurement model ${model.key} failed to compile`,
+        `measurementModels.${model.key}`,
+      ),
+    );
+    return undefined;
+  }
+  const fields = new Map<string, ModelField>();
+  for (const field of collectModelFields(model)) {
+    if (readDecimal(field.value).ok) {
+      fields.set(field.path, field);
+      continue;
+    }
+    if (field.allowInfinity && isInfinityText(field.value)) {
+      fields.set(field.path, field);
+      continue;
+    }
+    const prepared = prepareExpression(
+      context,
+      modelFieldOwner(context, model, field.path),
+      String(field.value),
+    );
+    fields.set(field.path, prepared ? { ...field, prepared } : field);
+    if (!prepared) return undefined;
+  }
+  return {
+    expressionId: requestCheck(context, model.expression),
+    fields,
+  };
+}
+
+function collectNonSmoothSymbols(
+  node: SyntaxNode,
+  inside: boolean,
+  found: Map<string, string>,
+  functionName: string,
+): void {
+  switch (node.kind) {
+    case "literal":
+      return;
+    case "variable":
+      if (inside && !found.has(node.name)) found.set(node.name, functionName);
+      return;
+    case "negate":
+      collectNonSmoothSymbols(node.operand, inside, found, functionName);
+      return;
+    case "binary":
+      collectNonSmoothSymbols(node.left, inside, found, functionName);
+      collectNonSmoothSymbols(node.right, inside, found, functionName);
+      return;
+    case "call": {
+      const nonSmooth = NON_SMOOTH_FUNCTIONS.has(node.function);
+      for (const argument of node.arguments) {
+        collectNonSmoothSymbols(
+          argument,
+          inside || nonSmooth,
+          found,
+          inside ? functionName : node.function,
         );
       }
-      compiledModels.push({
-        key: model.key,
-        ...(model.scope ? { scope: model.scope } : {}),
-        expression: model.expression,
-        normalizedFormula: compiled.normalizedFormula,
-        modelFingerprint: fingerprintJson(
-          {
-            key: model.key,
-            expression: model.expression,
-            normalizedFormula: compiled.normalizedFormula,
-            quantities: model.quantities,
-            correlations: model.correlations ?? [],
-            covariances: model.covariances ?? [],
-            coverageProbability: model.coverageProbability,
-            coverageFactor: model.coverageFactor,
-            scope: model.scope ?? { kind: "scalar" },
-            options: model.options ?? null,
-          },
-          "measurement-model",
-        ),
-        quantities: model.quantities,
-        correlations: model.correlations,
-        covariances: model.covariances,
-        ...(model.coverageProbability
-          ? { coverageProbability: model.coverageProbability }
-          : {}),
-        ...(model.coverageFactor
-          ? { coverageFactor: model.coverageFactor }
-          : {}),
-        ...(model.options ? { options: model.options } : {}),
-        ...(model.metadata ? { metadata: model.metadata } : {}),
-      });
-    } catch (error) {
+    }
+  }
+}
+
+function finishModel(
+  context: CompileContext,
+  model: MethodMeasurementModel,
+  prepared: PreparedModel,
+  checks: readonly Outcome<FormulaCheckResult>[],
+  fieldRoots: string[],
+): CompiledMeasurementModelDefinition | undefined {
+  const path = `measurementModels.${model.key}`;
+  const check = checks[prepared.expressionId];
+  if (check === undefined) return undefined;
+  if (!check.ok) {
+    context.diagnostics.push({
+      ...errorDiagnostic(
+        "MEASUREMENT_MODEL_COMPILE_FAILED",
+        check.error.message,
+        path,
+      ),
+      engine: engineFailureOf(check.error),
+    });
+    return undefined;
+  }
+  const symbols = new Set(model.quantities.map((quantity) => quantity.symbol));
+  const unknown = check.result.variables.filter((name) => !symbols.has(name));
+  let failed = false;
+  if (unknown.length > 0) {
+    failed = true;
+    context.diagnostics.push(
+      errorDiagnostic(
+        "MEASUREMENT_MODEL_COMPILE_FAILED",
+        `Measurement model ${model.key} references unknown variable ${unknown.join(", ")}`,
+        path,
+      ),
+    );
+  }
+  const used = new Set(check.result.variables);
+  const nonSmooth = new Map<string, string>();
+  collectNonSmoothSymbols(check.result.tree, false, nonSmooth, "");
+  for (const quantity of model.quantities) {
+    if (quantity.sensitivity !== undefined) continue;
+    if (!used.has(quantity.symbol)) {
+      failed = true;
       context.diagnostics.push(
-        calculationErrorDiagnostic(
-          error,
-          "MEASUREMENT_MODEL_COMPILE_FAILED",
-          `Measurement model ${model.key} failed to compile`,
-          `measurementModels.${model.key}`,
+        errorDiagnostic(
+          "MEASUREMENT_MODEL_QUANTITY_UNUSED",
+          `Measurement model ${model.key}: quantity ${quantity.symbol} is not used by the model equation; give it an explicit sensitivity or remove it`,
+          `${path}.quantities.${quantity.symbol}`,
+        ),
+      );
+    }
+    const functionName = nonSmooth.get(quantity.symbol);
+    if (functionName !== undefined) {
+      failed = true;
+      context.diagnostics.push(
+        errorDiagnostic(
+          "MEASUREMENT_MODEL_NON_SMOOTH_QUANTITY",
+          `Measurement model ${model.key}: quantity ${quantity.symbol} appears inside ${functionName}(), which has no derivative; give it an explicit sensitivity`,
+          `${path}.quantities.${quantity.symbol}`,
         ),
       );
     }
   }
 
-  return compiledModels;
+  const scope = scopeOf(model.scope);
+  const values = new Map<string, CompiledValue>();
+  for (const [fieldPath, field] of prepared.fields) {
+    const reading = readDecimal(field.value);
+    if (reading.ok) {
+      values.set(fieldPath, { kind: "decimal", value: reading.text });
+      continue;
+    }
+    if (field.allowInfinity && isInfinityText(field.value)) {
+      values.set(fieldPath, { kind: "infinity" });
+      continue;
+    }
+    if (!field.prepared) {
+      failed = true;
+      continue;
+    }
+    const finished = finishExpression(context, field.prepared, checks);
+    if (!finished) {
+      failed = true;
+      continue;
+    }
+    const [variable] = finished.variables;
+    const direct =
+      finished.steps.length === 1 &&
+      finished.variables.length === 1 &&
+      variable !== undefined &&
+      finished.evaluationNormalForm === variable
+        ? finished.references[variable]
+        : undefined;
+    if (direct) {
+      values.set(fieldPath, { kind: "reference", reference: direct });
+      continue;
+    }
+    registerSteps(context, finished.steps);
+    fieldRoots.push(finished.owner.stepName);
+    values.set(fieldPath, {
+      kind: "reference",
+      reference: referenceToStep(scope, finished.owner.stepName),
+    });
+  }
+  if (failed) return undefined;
+
+  const valueAt = (fieldPath: string): CompiledValue => {
+    const value = values.get(fieldPath);
+    if (value === undefined) throw new Error(`no value at ${fieldPath}`);
+    return value;
+  };
+  const optionalValueAt = (fieldPath: string): CompiledValue | undefined =>
+    values.get(fieldPath);
+
+  try {
+    const quantities = model.quantities.map((quantity) =>
+      compileQuantity(
+        context,
+        model,
+        quantity,
+        scope,
+        valueAt,
+        optionalValueAt,
+      ),
+    );
+    const relationships: CompiledRelationship[] = (
+      model.relationships ?? []
+    ).map((relationship, index) => ({
+      kind: relationship.kind,
+      between: relationship.between,
+      value: valueAt(`relationships.${index}.value`),
+    }));
+    const coverage: CompiledCoverage =
+      model.coverageProbability !== undefined
+        ? {
+            kind: "probability",
+            probability: probabilityText(model.coverageProbability),
+          }
+        : { kind: "factor", factor: valueAt("coverageFactor") };
+    const compiled = {
+      key: model.key,
+      label: model.label,
+      measurand: model.measurand,
+      ...(model.scope ? { scope: model.scope } : {}),
+      expression: model.expression,
+      normalForm: check.result.normalForm,
+      variables: [...check.result.variables],
+      quantities,
+      relationships,
+      coverage,
+      ...(model.outputUnit ? { outputUnit: model.outputUnit } : {}),
+      ...(model.metadata ? { metadata: model.metadata } : {}),
+    };
+    const { expression: _expression, ...fingerprinted } = compiled;
+    return {
+      ...compiled,
+      ...(model.reporting ? { reporting: model.reporting } : {}),
+      modelFingerprint: fingerprintJson(fingerprinted, "measurement-model"),
+    };
+  } catch (error) {
+    context.diagnostics.push(
+      errorDiagnostic(
+        "MEASUREMENT_MODEL_COMPILE_FAILED",
+        error instanceof Error
+          ? error.message
+          : `Measurement model ${model.key} failed to compile`,
+        path,
+      ),
+    );
+    return undefined;
+  }
+}
+
+function probabilityText(value: MethodValue) {
+  const reading = readDecimal(value);
+  if (!reading.ok)
+    throw new Error(`coverage probability ${String(value)} is not a decimal`);
+  return reading.text;
+}
+
+function compileQuantity(
+  context: CompileContext,
+  model: MethodMeasurementModel,
+  quantity: MethodQuantity,
+  scope: PlanScope,
+  valueAt: (path: string) => CompiledValue,
+  optionalValueAt: (path: string) => CompiledValue | undefined,
+): CompiledQuantity {
+  const base = `quantities.${quantity.symbol}`;
+  const at = `${base}.uncertainty`;
+  const source = (item: QuantitySource, path: string): CompiledValue =>
+    item.kind === "constant"
+      ? valueAt(path)
+      : {
+          kind: "reference",
+          reference: sourceReference(context, model, item, scope),
+        };
+  const bound = (
+    uncertainty: Extract<
+      MethodQuantity["uncertainty"],
+      { kind: "rectangular" | "triangular" | "uShaped" | "custom" }
+    >,
+  ): CompiledBound =>
+    uncertainty.limits
+      ? {
+          kind: "limits",
+          lower: valueAt(`${at}.limits.lower`),
+          upper: valueAt(`${at}.limits.upper`),
+        }
+      : { kind: "halfWidth", halfWidth: valueAt(`${at}.halfWidth`) };
+  let uncertainty: CompiledUncertainty;
+  const declared = quantity.uncertainty;
+  switch (declared.kind) {
+    case "standard":
+      uncertainty = {
+        kind: "standard",
+        standardUncertainty: valueAt(`${at}.standardUncertainty`),
+      };
+      break;
+    case "typeA":
+      uncertainty = {
+        kind: "typeA",
+        observations:
+          declared.observations.kind === "series"
+            ? {
+                kind: "series",
+                series: {
+                  kind: "observations",
+                  input: declared.observations.inputKey,
+                },
+              }
+            : {
+                kind: "values",
+                values: declared.observations.sources.map((item, index) =>
+                  source(item, `${at}.observations.sources.${index}.value`),
+                ),
+              },
+      };
+      break;
+    case "normal":
+      uncertainty = {
+        kind: "normal",
+        expandedUncertainty: valueAt(`${at}.expandedUncertainty`),
+        coverageFactor: valueAt(`${at}.coverageFactor`),
+      };
+      break;
+    case "custom":
+      uncertainty = {
+        kind: "custom",
+        divisor: valueAt(`${at}.divisor`),
+        bound: bound(declared),
+      };
+      break;
+    default:
+      uncertainty = { kind: declared.kind, bound: bound(declared) };
+  }
+  const estimate = quantity.source
+    ? source(quantity.source, `${base}.source.value`)
+    : undefined;
+  const degreesOfFreedom = optionalValueAt(`${base}.degreesOfFreedom`);
+  const sensitivity = optionalValueAt(`${base}.sensitivity`);
+  return {
+    symbol: quantity.symbol,
+    ...(estimate ? { estimate } : {}),
+    uncertainty,
+    ...(degreesOfFreedom ? { degreesOfFreedom } : {}),
+    ...(sensitivity ? { sensitivity } : {}),
+    ...(quantity.unit ? { unit: quantity.unit } : {}),
+  };
+}
+
+function sourceReference(
+  context: CompileContext,
+  model: MethodMeasurementModel,
+  source: Exclude<QuantitySource, { kind: "constant" }>,
+  scope: PlanScope,
+): PlanReference {
+  if (source.kind === "table_column") {
+    return { kind: "cell", table: source.tableKey, column: source.columnKey };
+  }
+  const resolution = resolveDirect(
+    context.namespace,
+    source.key,
+    scope,
+    "modelField",
+    model.key,
+  );
+  if (!resolution.ok) {
+    throw new Error(
+      `Measurement model ${model.key}: quantity source ${source.key}: ${resolution.problem.message}`,
+    );
+  }
+  return resolution.reference;
 }
 
 function validateMeasurementModelSources(
@@ -690,47 +1383,50 @@ function validateMeasurementModelSources(
 ): void {
   const quantitySymbols = new Set<string>();
   const modelScope = model.scope ?? { kind: "scalar" as const };
-  if (modelScope.kind === "table_row") {
-    const tableInput = context.draft.inputs.find(
-      (input) => input.kind === "table" && input.key === modelScope.tableKey,
+  if (
+    modelScope.kind === "table_row" &&
+    !context.namespace.numericColumns.has(modelScope.tableKey)
+  ) {
+    throw new Error(
+      `Measurement model ${model.key} references unknown table ${modelScope.tableKey}`,
     );
-    if (!tableInput || tableInput.kind !== "table") {
-      throw new Error(
-        `Measurement model ${model.key} references unknown table ${modelScope.tableKey}`,
-      );
-    }
   }
   for (const quantity of model.quantities) {
     if (quantitySymbols.has(quantity.symbol)) {
       throw new Error(`Duplicate quantity symbol ${quantity.symbol}`);
     }
     quantitySymbols.add(quantity.symbol);
-    validateQuantitySource(quantity.source, quantity.symbol, model, context);
-    if (quantity.uncertainty.kind === "type_a") {
-      const observationsInputKey = quantity.uncertainty.observationsInputKey;
-      if (observationsInputKey) {
-        const observationsInput = context.draft.inputs.find(
-          (input) => input.key === observationsInputKey,
+    if (quantity.source) {
+      validateQuantitySource(quantity.source, quantity.symbol, model, context);
+    }
+    if (quantity.uncertainty.kind === "typeA") {
+      const observations = quantity.uncertainty.observations;
+      if (observations.kind === "series") {
+        const observationsInput = context.namespace.inputs.get(
+          observations.inputKey,
         );
         if (!observationsInput) {
           throw new Error(
-            `Type A quantity ${quantity.symbol} references unknown observations input ${observationsInputKey}`,
+            `Type A quantity ${quantity.symbol} references unknown observations input ${observations.inputKey}`,
           );
         }
         if (observationsInput.kind !== "repeated_observation") {
           throw new Error(
-            `Type A quantity ${quantity.symbol} observations input ${observationsInputKey} must be repeated_observation`,
+            `Type A quantity ${quantity.symbol} observations input ${observations.inputKey} must be repeated_observation`,
           );
         }
-      }
-      if (quantity.uncertainty.observations) {
-        for (const source of quantity.uncertainty.observations) {
+      } else {
+        for (const source of observations.sources) {
           validateQuantitySource(source, quantity.symbol, model, context);
         }
       }
-      if (!observationsInputKey && !quantity.uncertainty.observations?.length) {
+    }
+  }
+  for (const relationship of model.relationships ?? []) {
+    for (const symbol of relationship.between) {
+      if (!quantitySymbols.has(symbol)) {
         throw new Error(
-          `Type A quantity ${quantity.symbol} requires observationsInputKey or observations`,
+          `Measurement model ${model.key}: relationship names unknown quantity ${symbol}`,
         );
       }
     }
@@ -746,13 +1442,13 @@ function validateQuantitySource(
   if (source.kind === "constant") return;
 
   if (source.kind === "input") {
-    if (!context.inputKeys.has(source.key)) {
+    const input = context.namespace.inputs.get(source.key);
+    if (!input) {
       throw new Error(
         `Quantity ${symbol} references unknown input ${source.key}`,
       );
     }
-    const input = context.inputByKey.get(source.key);
-    if (input?.kind === "table") {
+    if (input.kind === "table") {
       throw new Error(
         `Quantity ${symbol} input source ${source.key} must be scalar`,
       );
@@ -761,16 +1457,16 @@ function validateQuantitySource(
   }
 
   if (source.kind === "formula") {
-    if (!context.formulaKeys.has(source.key)) {
+    const dependency = context.draft.formulas.find(
+      (formula) => formula.key === source.key,
+    );
+    if (!dependency) {
       throw new Error(
         `Quantity ${symbol} references unknown formula ${source.key}`,
       );
     }
-    const dependency = context.draft.formulas.find(
-      (formula) => formula.key === source.key,
-    );
     if (
-      dependency?.scope?.kind === "table_row" &&
+      dependency.scope?.kind === "table_row" &&
       model.scope?.kind !== "table_row"
     ) {
       throw new Error(
@@ -779,7 +1475,7 @@ function validateQuantitySource(
     }
     if (
       model.scope?.kind === "table_row" &&
-      dependency?.scope?.kind === "table_row" &&
+      dependency.scope?.kind === "table_row" &&
       dependency.scope.tableKey !== model.scope.tableKey
     ) {
       throw new Error(
@@ -789,10 +1485,9 @@ function validateQuantitySource(
     return;
   }
 
-  const tableInput = context.draft.inputs.find(
-    (input) => input.kind === "table" && input.key === source.tableKey,
-  );
-  if (!tableInput || tableInput.kind !== "table") {
+  const columns = context.namespace.numericColumns.get(source.tableKey);
+  const tableInput = context.namespace.inputs.get(source.tableKey);
+  if (!columns || tableInput?.kind !== "table") {
     throw new Error(
       `Quantity ${symbol} references unknown table ${source.tableKey}`,
     );
@@ -820,177 +1515,4 @@ function validateQuantitySource(
       `Quantity ${symbol} column source ${source.columnKey} must be numeric`,
     );
   }
-}
-
-function compileAcceptanceCriteria(
-  context: CompileContext,
-): NormalizedAcceptanceCriterion[] {
-  const allowedVariables = [
-    ...context.inputKeys,
-    ...context.formulaKeys,
-    ...context.modelKeys,
-  ].sort();
-  const formulaByKey = new Map(
-    context.draft.formulas.map((formula) => [formula.key, formula]),
-  );
-  const modelByKey = new Map(
-    context.draft.measurementModels.map((model) => [model.key, model]),
-  );
-  const compiledCriteria: NormalizedAcceptanceCriterion[] = [];
-
-  for (const criterion of context.draft.acceptanceCriteria) {
-    try {
-      const compiled = compileCriterionExpression(
-        criterion,
-        context.engine,
-        allowedVariables,
-        (value) => fingerprintJson(value, "acceptance-criterion"),
-      );
-      const nonNumericInputVariables = compiled.variables.filter(
-        (variable) =>
-          context.inputKeys.has(variable) &&
-          !context.numericInputKeys.has(variable) &&
-          !isAggregateOnlyInput(
-            context.inputByKey.get(variable),
-            criterion.expression,
-            variable,
-          ),
-      );
-      const directTableColumnVariables = compiled.variables.filter(
-        (variable) =>
-          isTableColumnBinding(context.inputByKey.get(variable)) &&
-          !isVariableUsedOnlyInArrayAggregator(criterion.expression, variable),
-      );
-      const directRowFormulaVariables = compiled.variables.filter(
-        (variable) =>
-          formulaByKey.get(variable)?.scope?.kind === "table_row" &&
-          !isVariableUsedOnlyInArrayAggregator(criterion.expression, variable),
-      );
-      const directRowModelVariables = compiled.variables.filter(
-        (variable) =>
-          modelByKey.get(variable)?.scope?.kind === "table_row" &&
-          !isVariableUsedOnlyInArrayAggregator(criterion.expression, variable),
-      );
-      for (const variable of nonNumericInputVariables) {
-        context.diagnostics.push(
-          errorDiagnostic(
-            "NON_NUMERIC_ACCEPTANCE_CRITERION_VARIABLE",
-            `Acceptance criterion ${criterion.key} references non-numeric input ${variable}`,
-            `acceptanceCriteria.${criterion.key}`,
-          ),
-        );
-      }
-      for (const variable of directTableColumnVariables) {
-        context.diagnostics.push(
-          errorDiagnostic(
-            "TABLE_COLUMN_BINDING_REQUIRES_AGGREGATE",
-            `Acceptance criterion ${criterion.key} references table-column binding ${variable} directly; use an aggregate such as mean(${variable}) or std(${variable})`,
-            `acceptanceCriteria.${criterion.key}`,
-          ),
-        );
-      }
-      for (const variable of directRowFormulaVariables) {
-        context.diagnostics.push(
-          errorDiagnostic(
-            "ROW_FORMULA_OUTPUT_REQUIRES_AGGREGATE",
-            `Acceptance criterion ${criterion.key} references row formula output ${variable} directly; use an aggregate such as mean(${variable}), min(${variable}), or max(${variable})`,
-            `acceptanceCriteria.${criterion.key}`,
-          ),
-        );
-      }
-      for (const variable of directRowModelVariables) {
-        context.diagnostics.push(
-          errorDiagnostic(
-            "ROW_MEASUREMENT_MODEL_OUTPUT_REQUIRES_AGGREGATE",
-            `Acceptance criterion ${criterion.key} references row measurement model output ${variable} directly; use an aggregate such as mean(${variable}), min(${variable}), or max(${variable})`,
-            `acceptanceCriteria.${criterion.key}`,
-          ),
-        );
-      }
-      compiledCriteria.push({
-        ...criterion,
-        normalizedFormula: compiled.normalizedFormula,
-        variables: compiled.variables,
-        criterionFingerprint: compiled.criterionFingerprint,
-      });
-    } catch (error) {
-      context.diagnostics.push(
-        calculationErrorDiagnostic(
-          error,
-          "ACCEPTANCE_CRITERION_COMPILE_FAILED",
-          `Acceptance criterion ${criterion.key} failed to compile`,
-          `acceptanceCriteria.${criterion.key}`,
-        ),
-      );
-    }
-  }
-
-  return compiledCriteria;
-}
-
-function isTableColumnBinding(input: MethodInput | undefined): boolean {
-  return (
-    input?.kind === "scalar" &&
-    input.metadata?.source === "variable_binding" &&
-    input.metadata.bindingSource === "table_column"
-  );
-}
-
-function tableColumnBindingTableKey(
-  input: MethodInput | undefined,
-): string | null {
-  if (!isTableColumnBinding(input)) return null;
-  const fieldKey = input?.metadata?.fieldKey;
-  return typeof fieldKey === "string" ? fieldKey : null;
-}
-
-function isAggregateOnlyInput(
-  input: MethodInput | undefined,
-  expression: string,
-  variable: string,
-): boolean {
-  return (
-    (input?.kind === "repeated_observation" || isTableColumnBinding(input)) &&
-    isVariableUsedOnlyInArrayAggregator(expression, variable)
-  );
-}
-
-function isVariableUsedOnlyInArrayAggregator(
-  expression: string,
-  variable: string,
-): boolean {
-  const variablePattern = new RegExp(`\\b${escapeRegex(variable)}\\b`, "g");
-  const allOccurrences = [...expression.matchAll(variablePattern)];
-  if (allOccurrences.length === 0) return true;
-
-  const aggregatePattern =
-    /\b(?:mean|std|min|max)\s*\(\s*(\[[^\]]*\]|[A-Za-z][A-Za-z0-9_]*)\s*(?:,\s*\d+)?\s*\)/g;
-  const coveredRanges = [...expression.matchAll(aggregatePattern)]
-    .filter(
-      (match) =>
-        match[1] !== undefined &&
-        aggregateVariableTokens(match[1]).includes(variable) &&
-        match.index !== undefined,
-    )
-    .map((match) => ({
-      start: match.index!,
-      end: match.index! + match[0].length,
-    }));
-
-  return allOccurrences.every((match) => {
-    const index = match.index ?? -1;
-    return coveredRanges.some(
-      (range) => index >= range.start && index < range.end,
-    );
-  });
-}
-
-function getFormulaScope(
-  formula: MethodFormula,
-): NonNullable<MethodFormula["scope"]> {
-  return formula.scope ?? { kind: "scalar" };
-}
-
-function escapeRegex(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }

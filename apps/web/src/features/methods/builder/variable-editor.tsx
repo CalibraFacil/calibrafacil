@@ -15,6 +15,7 @@ import { TABLE_STATISTICS } from '@calibra-facil/shared'
 
 import type { MethodDraftInput, MethodDraftVariableBinding } from './types'
 import { pickOption } from './vocabulary'
+import { enumLabel } from './enum-labels'
 
 function parseTableStatistic(
   statistic: string | null,
@@ -148,17 +149,25 @@ export function VariableEditor({
             }}
           >
             <SelectTrigger>
-              <span>{variable.source}</span>
+              <span>{enumLabel(variable.source)}</span>
             </SelectTrigger>
             <SelectContent>
-              {/* oxlint-disable calibra/no-unlocalized-strings */}
-              <SelectItem value="data_field">data_field</SelectItem>
-              <SelectItem value="table_column">table_column</SelectItem>
-              <SelectItem value="table_statistic">table_statistic</SelectItem>
-              <SelectItem value="environment">environment</SelectItem>
-              <SelectItem value="standard">standard</SelectItem>
-              <SelectItem value="standard_channel">standard_channel</SelectItem>
-              {/* oxlint-enable calibra/no-unlocalized-strings */}
+              <SelectItem value="data_field">
+                {enumLabel('data_field')}
+              </SelectItem>
+              <SelectItem value="table_column">
+                {enumLabel('table_column')}
+              </SelectItem>
+              <SelectItem value="table_statistic">
+                {enumLabel('table_statistic')}
+              </SelectItem>
+              <SelectItem value="environment">
+                {enumLabel('environment')}
+              </SelectItem>
+              <SelectItem value="standard">{enumLabel('standard')}</SelectItem>
+              <SelectItem value="standard_channel">
+                {enumLabel('standard_channel')}
+              </SelectItem>
             </SelectContent>
           </Select>
         </Field>
@@ -224,12 +233,12 @@ export function VariableEditor({
               }
             >
               <SelectTrigger>
-                <span>{variable.statistic}</span>
+                <span>{enumLabel(variable.statistic)}</span>
               </SelectTrigger>
               <SelectContent>
                 {TABLE_STATISTICS.map((item) => (
                   <SelectItem key={item} value={item}>
-                    {item}
+                    {enumLabel(item)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -248,14 +257,18 @@ export function VariableEditor({
               }
             >
               <SelectTrigger>
-                <span>{variable.field}</span>
+                <span>{enumLabel(variable.field)}</span>
               </SelectTrigger>
               <SelectContent>
-                {/* oxlint-disable calibra/no-unlocalized-strings */}
-                <SelectItem value="temperature">temperature</SelectItem>
-                <SelectItem value="humidity">humidity</SelectItem>
-                <SelectItem value="pressure">pressure</SelectItem>
-                {/* oxlint-enable calibra/no-unlocalized-strings */}
+                <SelectItem value="temperature">
+                  {enumLabel('temperature')}
+                </SelectItem>
+                <SelectItem value="humidity">
+                  {enumLabel('humidity')}
+                </SelectItem>
+                <SelectItem value="pressure">
+                  {enumLabel('pressure')}
+                </SelectItem>
               </SelectContent>
             </Select>
           </Field>
@@ -296,16 +309,20 @@ export function VariableEditor({
                 }}
               >
                 <SelectTrigger>
-                  <span>{variable.property}</span>
+                  <span>{enumLabel(variable.property)}</span>
                 </SelectTrigger>
                 <SelectContent>
-                  {/* oxlint-disable calibra/no-unlocalized-strings */}
-                  <SelectItem value="value">value</SelectItem>
-                  <SelectItem value="correction">correction</SelectItem>
-                  <SelectItem value="uncertainty">uncertainty</SelectItem>
-                  <SelectItem value="coverageFactor">coverageFactor</SelectItem>
-                  <SelectItem value="drift">drift</SelectItem>
-                  {/* oxlint-enable calibra/no-unlocalized-strings */}
+                  <SelectItem value="value">{enumLabel('value')}</SelectItem>
+                  <SelectItem value="correction">
+                    {enumLabel('correction')}
+                  </SelectItem>
+                  <SelectItem value="uncertainty">
+                    {enumLabel('uncertainty')}
+                  </SelectItem>
+                  <SelectItem value="coverageFactor">
+                    {enumLabel('coverageFactor')}
+                  </SelectItem>
+                  <SelectItem value="drift">{enumLabel('drift')}</SelectItem>
                 </SelectContent>
               </Select>
             </Field>

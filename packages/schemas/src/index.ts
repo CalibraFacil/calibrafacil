@@ -15,6 +15,11 @@ import {
   ENVIRONMENT_FIELDS,
   FORMULA_REPORTING_GROUPS,
   FORMULA_REPORTING_ROLES,
+  MEASUREMENT_MODEL_REPORTING_ROLES,
+  REPORTING_PHASES,
+  isDecimalStrictlyBetweenZeroAndOne,
+  isPositiveDecimal,
+  isStrictDecimalText,
   MASS_COMPOSITION_OPTION_SOURCES,
   MASS_COMPOSITION_QUANTITY_MODES,
   MASS_COMPOSITION_UNCERTAINTY_MODES,
@@ -611,6 +616,7 @@ const MassCompositionConfigSchema = z.object({
       certifiedValue: z.string().optional(),
       compositionLabel: z.string().optional(),
       expandedUncertainty: z.string().optional(),
+      expandedUncertaintySquares: z.string().optional(),
       maxError: z.string().optional(),
       drift: z.string().optional(),
       buoyancy: z.string().optional(),
@@ -705,6 +711,7 @@ export const MethodInputFieldSchema = z
     allowOverride: z.boolean().optional().default(false),
     phaseBlockKey: z.string().optional(),
     phaseBlockLabel: z.string().optional(),
+    pointColumn: z.string().min(1).optional(),
     eccentricityIndicator: EccentricityIndicatorConfigSchema.optional(),
     weighingRangeResolver: WeighingRangeResolverConfigSchema.optional(),
   })
@@ -752,6 +759,17 @@ export const MethodInputFieldSchema = z
     ),
     path: ["type"],
   })
+  .refine(
+    (data) =>
+      data.pointColumn === undefined ||
+      (data.columns ?? []).some((column) => column.key === data.pointColumn),
+    {
+      message: uiText(
+        "A coluna que identifica o ponto precisa ser uma coluna da tabela",
+      ),
+      path: ["pointColumn"],
+    },
+  )
   .refine((data) => data.source !== "asset_spec" || !data.columns, {
     message: uiText(
       "Campos de especificação do instrumento não aceitam colunas",
@@ -765,7 +783,16 @@ const MethodFormulaReportingSchema = z.object({
   includeInCertificate: z.boolean().optional(),
   role: z.enum(FORMULA_REPORTING_ROLES).optional(),
   group: z.enum(FORMULA_REPORTING_GROUPS).optional(),
+  phase: z.enum(REPORTING_PHASES).optional(),
 });
+
+const MethodMeasurementModelReportingSchema = z
+  .object({
+    includeInCertificate: z.boolean().optional(),
+    role: z.enum(MEASUREMENT_MODEL_REPORTING_ROLES).optional(),
+    phase: z.enum(REPORTING_PHASES).optional(),
+  })
+  .strict();
 
 export const MethodFormulaSchema = z.object({
   outputKey: z
@@ -819,15 +846,32 @@ export const MethodMeasurementModelSchema = z
     measurand: z.string().min(1, uiText("Mensurando é obrigatório")),
     expression: z.string().min(1, uiText("Expressão é obrigatória")),
     quantities: z.array(z.unknown()).default([]),
-    correlations: z.array(z.unknown()).optional(),
-    covariances: z.array(z.unknown()).optional(),
-    coverageProbability: z.coerce.number().gt(0).lt(1).optional(),
-    coverageFactor: z.union([z.string(), z.number()]).optional(),
+    relationships: z.array(z.unknown()).optional(),
+    coverageProbability: z
+      .union([z.string(), z.number()])
+      .refine(isDecimalStrictlyBetweenZeroAndOne, {
+        message: uiText(
+          "Probabilidade de abrangência deve ser um decimal entre 0 e 1",
+        ),
+      })
+      .optional(),
+    coverageFactor: z.union([z.string().min(1), z.number()]).optional(),
     outputUnit: z.string().optional(),
-    options: z.record(z.string(), z.unknown()).optional(),
+    reporting: MethodMeasurementModelReportingSchema.optional(),
     metadata: z.record(z.string(), z.unknown()).optional(),
   })
-  .passthrough();
+  .strict()
+  .refine(
+    (model) =>
+      (model.coverageProbability === undefined) !==
+      (model.coverageFactor === undefined),
+    {
+      message: uiText(
+        "Informe a probabilidade de abrangência ou o fator de abrangência, um dos dois",
+      ),
+      path: ["coverageProbability"],
+    },
+  );
 
 export type MethodMeasurementModel = z.infer<
   typeof MethodMeasurementModelSchema
@@ -1058,6 +1102,23 @@ export type MethodCertificateContent = z.infer<
   typeof MethodCertificateContentSchema
 >;
 
+export const MethodCoverageSchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("probability"),
+    probability: z.string().refine(isDecimalStrictlyBetweenZeroAndOne, {
+      message: uiText(
+        "Probabilidade de abrangência deve ser um decimal entre 0 e 1",
+      ),
+    }),
+  }),
+  z.object({
+    kind: z.literal("factor"),
+    factor: z.string().refine(isPositiveDecimal),
+  }),
+]);
+
+export type MethodCoverage = z.infer<typeof MethodCoverageSchema>;
+
 export const CreateMethodSchema = z.object({
   assetTypeId: z.coerce.number().nullable().optional(),
   name: z.string().min(2, uiText("Nome deve ter pelo menos 2 caracteres")),
@@ -1068,6 +1129,7 @@ export const CreateMethodSchema = z.object({
   variableBindings: z.array(MethodVariableBindingSchema).default([]),
   formulas: z.array(MethodFormulaSchema).default([]),
   measurementModels: z.array(MethodMeasurementModelSchema).default([]),
+  coverage: MethodCoverageSchema.nullable().optional(),
   validations: z.array(MethodValidationSchema).default([]),
   uncertaintyParams: z.array(MethodTypeBComponentSchema).default([]),
   certificateContent: MethodCertificateContentSchema.nullable().optional(),
@@ -1595,10 +1657,15 @@ export const AssignTechnicianSchema = z.object({
   technicianId: z.string().min(1, uiText("Técnico é obrigatório")),
 });
 
+const EnvironmentReadingSchema = z
+  .string()
+  .refine(isStrictDecimalText)
+  .nullable();
+
 const EnvironmentalDataSchema = z.object({
-  temperature: z.number().nullable(),
-  humidity: z.number().nullable(),
-  pressure: z.number().nullable(),
+  temperature: EnvironmentReadingSchema,
+  humidity: EnvironmentReadingSchema,
+  pressure: EnvironmentReadingSchema,
 });
 
 export type EnvironmentalDataInput = z.infer<typeof EnvironmentalDataSchema>;

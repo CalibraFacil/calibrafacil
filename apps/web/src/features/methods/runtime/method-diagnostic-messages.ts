@@ -1,0 +1,280 @@
+import { t } from '@lingui/core/macro'
+import {
+  isAwaitingInput,
+  isMethodDiagnosticCode,
+  rootCauseOf,
+  type CalculationCause,
+  type EngineFailure,
+  type MethodDiagnostic,
+  type MethodDiagnosticCode,
+} from '@calibra-facil/method-definition'
+
+import { reportingRoleLabel } from '@/features/methods/reporting-roles'
+import {
+  engineErrorText,
+  isEngineErrorDetail,
+  type EngineAudience,
+} from './engine-messages'
+
+const AWAITING_CODES: ReadonlySet<string> = new Set([
+  'REQUIRED_PREVIEW_INPUT_MISSING',
+  'PREVIEW_TABLE_CELL_MISSING',
+  'ROW_FORMULA_TABLE_INPUT_MISSING',
+  'ROW_MEASUREMENT_MODEL_TABLE_INPUT_MISSING',
+])
+
+export function isAwaitingDiagnostic(
+  diagnostic: Pick<MethodDiagnostic, 'code' | 'engine' | 'cause'>,
+): boolean {
+  return AWAITING_CODES.has(diagnostic.code) || isAwaitingInput(diagnostic)
+}
+
+function causeText(cause: CalculationCause, audience: EngineAudience): string {
+  if (cause.kind === 'missing') {
+    const name = `“${cause.name}”`
+    return t`Aguardando o valor de ${name}.`
+  }
+  return engineErrorText(cause.error, audience)
+}
+
+function detailText(diagnostic: MethodDiagnostic, key: string): string {
+  const value = diagnostic.details?.[key]
+  return typeof value === 'string' || typeof value === 'number'
+    ? String(value)
+    : ''
+}
+
+function fieldOf(path: string | undefined): string {
+  if (!path) return ''
+  const [, field = ''] = path.split('.')
+  return `“${field}”`
+}
+
+function codeText(
+  code: MethodDiagnosticCode,
+  diagnostic: MethodDiagnostic,
+): string {
+  const field = fieldOf(diagnostic.path)
+  switch (code) {
+    case 'METHOD_SHAPE_INVALID':
+      return t`O método está num formato que o compilador não lê.`
+    case 'DUPLICATE_METHOD_KEY':
+    case 'DUPLICATE_TABLE_COLUMN_KEY':
+    case 'ROW_FORMULA_VARIABLE_COLLISION':
+      return t`O nome ${field} é usado por mais de uma definição do método; use nomes distintos.`
+    case 'METHOD_COVERAGE_NAME_TAKEN': {
+      const name = `“${detailText(diagnostic, 'name')}”`
+      return t`${name} é o nome pelo qual as fórmulas leem a abrangência declarada; renomeie a chave que o usa.`
+    }
+    case 'VARIABLE_BINDING_TABLE_UNKNOWN':
+    case 'ROW_FORMULA_TABLE_UNKNOWN':
+      return t`${field} se refere a uma tabela que o método não tem.`
+    case 'TABLE_COLUMN_BINDING_REQUIRES_AGGREGATE':
+    case 'ROW_FORMULA_OUTPUT_REQUIRES_AGGREGATE':
+    case 'ROW_MEASUREMENT_MODEL_OUTPUT_REQUIRES_AGGREGATE':
+      return t`${field} usa uma coluna de tabela fora da linha: use média, desvio-padrão, mínimo ou máximo.`
+    case 'ROW_FORMULA_CROSS_TABLE_BINDING':
+    case 'ROW_FORMULA_CROSS_TABLE_DEPENDENCY':
+      return t`${field} mistura linhas de tabelas diferentes.`
+    case 'UNKNOWN_FORMULA_VARIABLE':
+    case 'UNKNOWN_ACCEPTANCE_CRITERION_VARIABLE':
+    case 'UNKNOWN_MEASUREMENT_MODEL_VARIABLE':
+      return t`${field} usa um nome que o método não declara.`
+    case 'NON_NUMERIC_FORMULA_VARIABLE':
+    case 'NON_NUMERIC_ACCEPTANCE_CRITERION_VARIABLE':
+      return t`${field} usa um campo que não é numérico.`
+    case 'METHOD_AGGREGATE_INVALID':
+    case 'METHOD_AGGREGATE_TOO_FEW_VALUES':
+      return t`A agregação em ${field} é inválida ou tem valores de menos.`
+    case 'FORMULA_COMPILE_FAILED':
+    case 'ACCEPTANCE_CRITERION_COMPILE_FAILED':
+    case 'MEASUREMENT_MODEL_COMPILE_FAILED':
+      return t`${field} não compila: confira a expressão.`
+    case 'DIMENSIONAL_ERROR':
+      return t`As unidades de ${field} não são coerentes.`
+    case 'FORMULA_CYCLE':
+      return t`As fórmulas dependem umas das outras em ciclo, a partir de ${field}.`
+    case 'FORMULA_TRUNCATED_ARGUMENT_ROUNDED': {
+      const fn = detailText(diagnostic, 'function')
+      return t`${field} trunca para inteiro (${fn}) um valor calculado com uma função arredondada: um inteiro exato pode chegar como um a menos. Escreva-o a partir de quadrados e produtos das entradas.`
+    }
+    case 'MEASUREMENT_MODEL_NON_SMOOTH_QUANTITY':
+      return t`Uma grandeza do modelo ${field} aparece numa função sem derivada: informe o coeficiente de sensibilidade.`
+    case 'MEASUREMENT_MODEL_QUANTITY_UNUSED':
+      return t`Uma grandeza do modelo ${field} não aparece na expressão.`
+    case 'METHOD_COVERAGE_UNDECLARED':
+      return t`O método calcula uma incerteza expandida, mas não declara a abrangência: escolha uma probabilidade de abrangência ou um fator de abrangência fixo.`
+    case 'METHOD_COVERAGE_NOT_READ':
+      return t`As fórmulas não leem a abrangência declarada: use student_t_inverse_2t(1 - coverage_probability, ν), ou coverage_factor quando o fator é fixo.`
+    case 'REPORTING_ROLE_DUPLICATED': {
+      const role = reportingRoleLabel(detailText(diagnostic, 'role'))
+      const first = `“${detailText(diagnostic, 'first')}”`
+      const second = `“${detailText(diagnostic, 'second')}”`
+      return t`${first} e ${second} declaram o mesmo papel (${role}) para a mesma linha de resultado; cada papel tem uma só saída por linha.`
+    }
+    case 'REPORTING_EXPANDED_UNCERTAINTY_MISSING': {
+      const role = reportingRoleLabel(detailText(diagnostic, 'role'))
+      return t`${field} declara o papel ${role}, mas a linha de resultado dele não declara a incerteza expandida.`
+    }
+    case 'REPORTING_RESULT_VALUE_MISSING':
+      return t`${field} é a incerteza expandida de uma linha de resultado que não declara o valor: marque a saída do resultado como resultado principal, valor medido ou indicação média.`
+    case 'REPORTING_COVERAGE_FACTOR_MISSING':
+      return t`O método declara uma probabilidade de abrangência, mas a linha de resultado de ${field} não declara qual saída é o fator de abrangência k.`
+    case 'REPORTING_DEGREES_OF_FREEDOM_MISSING':
+      return t`O fator de abrangência ${field} só corresponde à probabilidade declarada para os seus graus de liberdade: declare a saída que os calcula como graus de liberdade efetivos.`
+    case 'REPORTING_T_QUANTILE_NOT_DECLARED_DEGREES_OF_FREEDOM': {
+      const declared = `“${detailText(diagnostic, 'declared')}”`
+      const written = `“${detailText(diagnostic, 'written')}”`
+      return t`${field} calcula o quantil t com ${written} graus de liberdade, mas a linha declara ${declared} como os graus de liberdade efetivos.`
+    }
+    case 'REPORTING_T_QUANTILE_OUTSIDE_COVERAGE_FACTOR':
+      return t`${field} calcula um quantil t, mas não está declarada como o fator de abrangência da sua linha de resultado.`
+    case 'METHOD_NORMAL_COVERAGE_WITHOUT_PROBABILITY':
+      return t`normal_coverage_factor é o fator de abrangência normal da probabilidade declarada, mas o método não declara uma probabilidade de abrangência.`
+    case 'METHOD_CERTIFICATE_TABLE_MISSING':
+      return t`Toda calibração aprovada emite um certificado, e a tabela de resultados dele precisa de uma tabela de pontos com o valor do resultado e a sua incerteza expandida. Declare esses papéis nas fórmulas de uma tabela ou num modelo de medição.`
+    case 'REPORTING_COMBINED_UNCERTAINTY_MISSING':
+      return t`O certificado confere que ${field} é o fator de abrangência vezes a incerteza-padrão combinada: declare a saída que calcula u_c como incerteza-padrão combinada.`
+    case 'REPORTING_COVERAGE_FACTOR_LITERAL': {
+      const literal = detailText(diagnostic, 'literal')
+      return t`${field} escreve o número ${literal} como fator de abrangência, mas o método declara uma probabilidade: onde os graus de liberdade são infinitos use normal_coverage_factor; nos demais casos, student_t_inverse_2t(1 - coverage_probability, ν).`
+    }
+    case 'REPORTING_EXPANDED_UNCERTAINTY_NOT_K_TIMES_UC': {
+      const factor = `“${detailText(diagnostic, 'factor')}”`
+      const combined = `“${detailText(diagnostic, 'combined')}”`
+      return t`${field} não está escrita como ${factor} * ${combined}. O certificado recusa todo ponto em que U difere de k · u_c.`
+    }
+    case 'REPORTING_ROLE_UNIT_MISMATCH': {
+      const role = reportingRoleLabel(detailText(diagnostic, 'role'))
+      const unit = detailText(diagnostic, 'unit') || '—'
+      const expected = detailText(diagnostic, 'expected') || '—'
+      return t`${field} declara ${role} na unidade ${unit}, mas a linha de resultado pede ${expected}: o erro, U e u_c de um ponto têm a mesma unidade, e k e ν(eff) não têm unidade.`
+    }
+    case 'PREVIEW_REQUIRED':
+    case 'POSITIVE_PREVIEW_REQUIRED':
+      return t`Para publicar, o método precisa de ao menos um cenário de prévia que passe.`
+    case 'PREVIEW_FAILED':
+      return t`O cenário de prévia ${field} não passou.`
+    case 'PREVIEW_EXPECTED_VALUE_INVALID':
+      return t`O valor esperado em ${field} não é um número decimal.`
+    case 'PREVIEW_EXPECTED_VALUE_MISMATCH':
+      return t`O resultado de ${field} não arredonda para o valor esperado escrito.`
+    case 'COMPILED_METHOD_SNAPSHOT_REQUIRED':
+    case 'COMPILED_METHOD_SNAPSHOT_INVALID':
+    case 'COMPILED_METHOD_SNAPSHOT_MISMATCH':
+      return t`O método congelado nesta calibração não confere com o registro do método; reexecute a calibração com o método atual.`
+    case 'UNCERTAINTY_PARAMS_NOT_GUM_MODELED':
+      return t`Há componentes de incerteza Tipo B configurados, mas nenhum modelo de medição os usa.`
+    case 'REQUIRED_PREVIEW_INPUT_MISSING':
+    case 'PREVIEW_TABLE_CELL_MISSING':
+    case 'ROW_FORMULA_TABLE_INPUT_MISSING':
+    case 'ROW_MEASUREMENT_MODEL_TABLE_INPUT_MISSING':
+      return t`Aguardando o preenchimento de ${field}.`
+    case 'PREVIEW_INPUT_NOT_DECIMAL':
+    case 'PREVIEW_OBSERVATION_NOT_DECIMAL':
+    case 'PREVIEW_TABLE_CELL_NOT_DECIMAL':
+      return t`O valor de ${field} não é um número decimal que o motor aceite.`
+    case 'PREVIEW_INPUT_BELOW_MIN':
+      return t`O valor de ${field} está abaixo do mínimo do método.`
+    case 'PREVIEW_INPUT_ABOVE_MAX':
+      return t`O valor de ${field} está acima do máximo do método.`
+    case 'PREVIEW_INPUT_NOT_INTEGER':
+      return t`O valor de ${field} precisa ser um número inteiro.`
+    case 'PREVIEW_INPUT_NOT_ARRAY':
+    case 'PREVIEW_TABLE_NOT_ARRAY':
+    case 'PREVIEW_TABLE_ROW_INVALID':
+      return t`Os dados de ${field} estão num formato que o método não lê.`
+    case 'PREVIEW_OBSERVATION_COUNT_BELOW_MIN':
+      return t`${field} tem menos leituras do que o método pede.`
+    case 'PREVIEW_OBSERVATION_COUNT_ABOVE_MAX':
+      return t`${field} tem mais leituras do que o método aceita.`
+    case 'PREVIEW_TABLE_ROW_COUNT_BELOW_MIN':
+      return t`${field} tem menos linhas do que o método pede.`
+    case 'PREVIEW_TABLE_ROW_COUNT_ABOVE_MAX':
+      return t`${field} tem mais linhas do que o método aceita.`
+    case 'PREVIEW_SELECT_INPUT_NOT_TEXT':
+    case 'PREVIEW_SELECT_INPUT_INVALID_OPTION':
+      return t`Escolha uma das opções do método em ${field}.`
+    case 'FORMULA_PREVIEW_FAILED':
+    case 'ROW_FORMULA_PREVIEW_FAILED':
+    case 'MEASUREMENT_MODEL_PREVIEW_FAILED':
+    case 'ROW_MEASUREMENT_MODEL_PREVIEW_FAILED':
+    case 'ACCEPTANCE_CRITERION_PREVIEW_FAILED':
+      return t`Não foi possível calcular ${field}.`
+    case 'BLOCKING_ACCEPTANCE_CRITERION_FAILED':
+      return diagnostic.message
+    case 'ENGINE_CONTRACT_MISMATCH': {
+      const compiled = detailText(diagnostic, 'compiledContractVersion')
+      const running = detailText(diagnostic, 'runningContractVersion')
+      return t`O método foi compilado para o contrato ${compiled} do motor, mas este motor fala o contrato ${running}. Recompile o método antes de executar.`
+    }
+    default: {
+      const unhandled: never = code
+      return unhandled
+    }
+  }
+}
+
+export function methodDiagnosticText(
+  diagnostic: MethodDiagnostic,
+  audience: EngineAudience,
+): string {
+  const cause = rootCauseOf(diagnostic)
+  if (cause) return causeText(cause, audience)
+  return codeText(diagnostic.code, diagnostic)
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function readEngineFailure(value: unknown): EngineFailure | undefined {
+  if (!isEngineErrorDetail(value)) return undefined
+  return { ...value, message: value.message ?? value.code }
+}
+
+function readCause(value: unknown): CalculationCause | undefined {
+  if (!isRecord(value)) return undefined
+  if (value.kind === 'missing' && typeof value.name === 'string') {
+    return { kind: 'missing', name: value.name }
+  }
+  const error =
+    value.kind === 'engine' ? readEngineFailure(value.error) : undefined
+  return error ? { kind: 'engine', error } : undefined
+}
+
+function readSeverity(value: unknown): MethodDiagnostic['severity'] {
+  return value === 'info' || value === 'warning' ? value : 'error'
+}
+
+function readDetails(value: unknown): MethodDiagnostic['details'] {
+  if (!isRecord(value)) return undefined
+  const details: NonNullable<MethodDiagnostic['details']> = {}
+  for (const [key, item] of Object.entries(value)) {
+    if (
+      item === null ||
+      typeof item === 'string' ||
+      typeof item === 'number' ||
+      typeof item === 'boolean'
+    ) {
+      details[key] = item
+    }
+  }
+  return details
+}
+
+export function readMethodDiagnostic(value: unknown): MethodDiagnostic | null {
+  if (!isRecord(value) || !isMethodDiagnosticCode(value.code)) return null
+  const cause = readCause(value.cause)
+  const engine = readEngineFailure(value.engine)
+  const details = readDetails(value.details)
+  return {
+    code: value.code,
+    severity: readSeverity(value.severity),
+    message: typeof value.message === 'string' ? value.message : value.code,
+    ...(typeof value.path === 'string' ? { path: value.path } : {}),
+    ...(details ? { details } : {}),
+    ...(engine ? { engine } : {}),
+    ...(cause ? { cause } : {}),
+  }
+}

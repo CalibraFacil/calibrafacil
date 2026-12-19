@@ -3,11 +3,14 @@ import { ENDPOINT_GROUPS, endpointLabel } from "@calibra-facil/contracts";
 import { einvoiceDeliveryEndpoints } from "@calibra-facil/contracts/einvoice-delivery";
 import { PORTAL_ENDPOINT_GROUPS } from "@calibra-facil/contracts/portal-client";
 import { createApiApp } from "../app";
+import { testMethodEngine } from "../../test/method-engine";
 
 describe("endpoint definitions", () => {
   it("are all served, at their method and path", () => {
     const served = new Set(
-      createApiApp().routes.map((route) => `${route.method} ${route.path}`),
+      createApiApp({ methodEngine: testMethodEngine }).routes.map(
+        (route) => `${route.method} ${route.path}`,
+      ),
     );
     const defined = [
       ...Object.values(ENDPOINT_GROUPS),
@@ -20,7 +23,7 @@ describe("endpoint definitions", () => {
   });
 
   it("serve no template leftover (GET /hello answered a greeting nobody calls)", () => {
-    const served = createApiApp().routes.map(
+    const served = createApiApp({ methodEngine: testMethodEngine }).routes.map(
       (route) => `${route.method} ${route.path}`,
     );
     expect(served).not.toContain("GET /hello");

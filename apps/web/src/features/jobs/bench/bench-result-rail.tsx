@@ -12,6 +12,7 @@ import {
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import { cn } from '@calibra-facil/ui/utils'
+import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 
 import type { ValidationResult } from '@/features/methods/runtime/types'
 import type { BenchPointReadout } from './bench-model'
@@ -79,6 +80,14 @@ function criterionStatus(result: ValidationResult): {
       : { tone: 'warning', label: t`Aviso` }
   }
   return { tone: 'neutral', label: t`Aguardando` }
+}
+
+function degreesOfFreedomText(degrees: string) {
+  if (degrees.startsWith('>')) {
+    const bound = degrees.slice(1)
+    return t`ν_eff > ${bound}`
+  }
+  return t`ν_eff = ${degrees}`
 }
 
 function PointResult({
@@ -179,6 +188,29 @@ function PointResult({
           ) : null}
         </div>
       )}
+      {readout.uncertainty?.degreesOfFreedom ? (
+        <p className="text-muted-foreground text-xs tabular-nums">
+          {degreesOfFreedomText(readout.uncertainty.degreesOfFreedom)}
+        </p>
+      ) : null}
+      {readout.notes.length > 0 ? (
+        <ul
+          className="flex flex-col gap-1"
+          aria-label={t`Observações do motor`}
+        >
+          {readout.notes.map((note) => (
+            <li
+              key={note}
+              className={cn(
+                'rounded-md border px-2 py-1.5 text-pretty text-xs',
+                STATUS_TONE.info.alert,
+              )}
+            >
+              {note}
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {readout.value && !decision ? (
         <p className="text-muted-foreground text-xs">
           <Trans>
@@ -282,7 +314,7 @@ export function BenchResultRail({
                 const status = criterionStatus(criterion)
                 return (
                   <li
-                    key={`${criterion.leftExpression} ${criterion.operator} ${criterion.rightExpression} ${criterion.message}`}
+                    key={criterion.key}
                     className="flex items-start justify-between gap-3"
                   >
                     <span className="min-w-0 text-pretty text-sm">

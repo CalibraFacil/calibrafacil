@@ -21,8 +21,8 @@ import { loginAs, logout } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg } from "../../../../test/integration/seed";
 import { seedExtraMember } from "../../../../test/integration/tenant-refs";
-import { ENGINE_VERSION } from "@calibra-facil/math-engine";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
+import { STUB_ENGINE_IDENTITY } from "../../../../test/integration/executable-method";
 
 const notify = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 vi.mock("@calibra-facil/notifications", () => ({ notify }));
@@ -90,8 +90,6 @@ async function seedPublishedMethod(params: {
   createdBy: string;
 }): Promise<number> {
   const fingerprint = "test-fp-0000000000000001";
-  const engineVersion = ENGINE_VERSION;
-  const optionsFingerprint = "test-opts-fp-00000001";
 
   const [row] = await withStatusRepair((tx) =>
     tx
@@ -112,15 +110,9 @@ async function seedPublishedMethod(params: {
         compiledMethod: {
           methodFingerprint: fingerprint,
           normalizedMethodJson: "{}",
-          engine: {
-            version: engineVersion,
-            optionsFingerprint,
-          },
+          engine: STUB_ENGINE_IDENTITY,
         },
-        methodEngine: {
-          version: engineVersion,
-          optionsFingerprint,
-        },
+        methodEngine: STUB_ENGINE_IDENTITY,
         publicationEvidence: { publishedAt: "2026-01-01T00:00:00.000Z" },
         createdBy: params.createdBy,
       })

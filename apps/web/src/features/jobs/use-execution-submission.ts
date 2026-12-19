@@ -28,6 +28,7 @@ import {
 import type { useExecutionCalculation } from './use-execution-calculation'
 import type { useExecutionFieldModel } from './use-execution-field-model'
 import { jobKeys } from '@/features/jobs/keys'
+import { certificateRefusalText } from './render-failure-text'
 
 export function useExecutionSubmission({
   jobId,
@@ -160,7 +161,7 @@ export function useExecutionSubmission({
       navigate({ to: '/dashboard/jobs' })
     },
     onError: (error) => {
-      toast.error(error.message)
+      toast.error(certificateRefusalText(error) ?? error.message)
     },
   })
 

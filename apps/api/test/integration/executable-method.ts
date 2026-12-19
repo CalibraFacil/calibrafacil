@@ -1,8 +1,5 @@
-import {
-  compileMethodDraft,
-  createMethodExecutionEngine,
-  methodEngineMetadata,
-} from "@calibra-facil/method-definition";
+import { compileMethodDraft } from "@calibra-facil/method-definition";
+import { testMethodEngine } from "../method-engine";
 
 export function minimalMethodSnapshot() {
   return {
@@ -19,7 +16,6 @@ export function minimalMethodSnapshot() {
 }
 
 export function executableMethodSnapshot() {
-  const engineMetadata = methodEngineMetadata();
   const compiled = compileMethodDraft(
     {
       id: "erro_indicacao",
@@ -53,10 +49,7 @@ export function executableMethodSnapshot() {
         },
       ],
     },
-    {
-      engine: createMethodExecutionEngine(),
-      engineMetadata,
-    },
+    { engine: testMethodEngine },
   );
   if (!compiled.ok) {
     throw new Error(
@@ -67,8 +60,42 @@ export function executableMethodSnapshot() {
     ...minimalMethodSnapshot(),
     compiledMethod: compiled.method,
     methodFingerprint: compiled.method.methodFingerprint,
-    engineVersion: engineMetadata.version,
-    engineOptionsFingerprint: engineMetadata.optionsFingerprint,
+    engineVersion: compiled.method.engine.engineVersion,
+    engineContractVersion: compiled.method.engine.contractVersion,
+    engineModuleSha256: compiled.method.engine.moduleSha256,
+    normalizedMethodJson: compiled.method.normalizedMethodJson,
+  };
+}
+
+export const STUB_ENGINE_IDENTITY = {
+  engineVersion: "1.0.0-test",
+  contractVersion: "1.0",
+  moduleSha256: "0".repeat(64),
+};
+
+export function emptyCompiledMethodSnapshot() {
+  const compiled = compileMethodDraft(
+    {
+      id: "sem_formulas",
+      version: 1,
+      status: "draft",
+      name: "Sem fórmulas",
+      inputs: [],
+      formulas: [],
+    },
+    { engine: testMethodEngine },
+  );
+  if (!compiled.ok) {
+    throw new Error(
+      `emptyCompiledMethodSnapshot: ${JSON.stringify(compiled.diagnostics)}`,
+    );
+  }
+  return {
+    compiledMethod: compiled.method,
+    methodFingerprint: compiled.method.methodFingerprint,
+    engineVersion: compiled.method.engine.engineVersion,
+    engineContractVersion: compiled.method.engine.contractVersion,
+    engineModuleSha256: compiled.method.engine.moduleSha256,
     normalizedMethodJson: compiled.method.normalizedMethodJson,
   };
 }

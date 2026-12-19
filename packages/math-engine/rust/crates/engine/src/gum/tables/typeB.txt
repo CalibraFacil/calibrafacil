@@ -1,0 +1,2329 @@
+case typeB:typeB-00000
+op typeB
+src uShaped l 14/25 184/25
+expect ok
+x halfWidth 3.4
+x variance 5.78
+x standardUncertainty 2.404163056034261582962870831156487
+end
+case typeB:typeB-00001
+op typeB
+src uShaped l 84 169/2
+expect ok
+x halfWidth 0.25
+x variance 0.03125
+x standardUncertainty 0.1767766952966368811002110905262123
+end
+case typeB:typeB-00002
+op typeB
+src triangular h 194448757933/200000000
+expect ok
+x halfWidth 972.243789665
+x variance 157542.9977570267934687041666666667
+x standardUncertainty 396.9168650448438597673258289337681
+end
+case typeB:typeB-00003
+op typeB
+src triangular l 2/5 23/50
+expect ok
+x halfWidth 0.03
+x variance 0.00015
+x standardUncertainty 0.01224744871391589049098642037352946
+end
+case typeB:typeB-00004
+op typeB
+src triangular h 37350548221/250000000000
+expect ok
+x halfWidth 0.149402192884
+x variance 0.003720169206424656706242666666666667
+x standardUncertainty 0.06099318983644532020289915466902518
+end
+case typeB:typeB-00005
+op typeB
+src triangular l 4049/50 81027/1000
+expect ok
+x halfWidth 0.0235
+x variance 0.00009204166666666666666666666666666667
+x standardUncertainty 0.009593834825900780884606029292598075
+end
+case typeB:typeB-00006
+op typeB
+src triangular l 3/50 4827/500
+expect ok
+x halfWidth 4.797
+x variance 3.8352015
+x standardUncertainty 1.95836704935515088950872861772736
+end
+case typeB:typeB-00007
+op typeB
+src standard 7/1000
+expect ok
+x variance 0.000049
+x standardUncertainty 0.007
+end
+case typeB:typeB-00008
+op typeB
+src custom l 4447/1000 84447/1000 2
+expect ok
+x halfWidth 40
+x variance 400
+x standardUncertainty 20
+end
+case typeB:typeB-00009
+op typeB
+src triangular h 468498001161/10000000000000
+expect ok
+x halfWidth 0.0468498001161
+x variance 0.000365817295153087262246535
+x standardUncertainty 0.01912635080597151606700834944064346
+end
+case typeB:typeB-00010
+op typeB
+src rectangular h 769/10000
+expect ok
+x halfWidth 0.0769
+x variance 0.001971203333333333333333333333333333
+x standardUncertainty 0.04439823570068222129075354122060053
+end
+case typeB:typeB-00011
+op typeB
+src custom l -8/25 -1423/5000 2
+expect ok
+x halfWidth 0.0177
+x variance 0.0000783225
+x standardUncertainty 0.00885
+end
+case typeB:typeB-00012
+op typeB
+src uShaped l -23/100 -193/1000
+expect ok
+x halfWidth 0.0185
+x variance 0.000171125
+x standardUncertainty 0.01308147545195112920141562069893971
+end
+case typeB:typeB-00013
+op typeB
+src normal 1/5 49/25
+expect ok
+x variance 0.01041232819658475635152019991670137
+x standardUncertainty 0.1020408163265306122448979591836735
+end
+case typeB:typeB-00014
+op typeB
+src uShaped l 40 42
+expect ok
+x halfWidth 1
+x variance 0.5
+x standardUncertainty 0.707106781186547524400844362104849
+end
+case typeB:typeB-00015
+op typeB
+src rectangular h 6
+expect ok
+x halfWidth 6
+x variance 12
+x standardUncertainty 3.464101615137754587054892683011745
+end
+case typeB:typeB-00016
+op typeB
+src triangular h 301/5
+expect ok
+x halfWidth 60.2
+x variance 604.0066666666666666666666666666667
+x standardUncertainty 24.57654708592455358524608354954911
+end
+case typeB:typeB-00017
+op typeB
+src uShaped l 1 59/10
+expect ok
+x halfWidth 2.45
+x variance 3.00125
+x standardUncertainty 1.73241161390704143478206868715688
+end
+case typeB:typeB-00018
+op typeB
+src rectangular h 11349/1000000
+expect ok
+x halfWidth 0.011349
+x variance 0.000042933267
+x standardUncertainty 0.006552348205033062801414329509916715
+end
+case typeB:typeB-00019
+op typeB
+src rectangular h 2777/250000
+expect ok
+x halfWidth 0.011108
+x variance 0.00004112922133333333333333333333333333
+x standardUncertainty 0.006413206790158362992167624653815743
+end
+case typeB:typeB-00020
+op typeB
+src triangular l -24 -21
+expect ok
+x halfWidth 1.5
+x variance 0.375
+x standardUncertainty 0.6123724356957945245493210186764728
+end
+case typeB:typeB-00021
+op typeB
+src uShaped h 1/500
+expect ok
+x halfWidth 0.002
+x variance 0.000002
+x standardUncertainty 0.001414213562373095048801688724209698
+end
+case typeB:typeB-00022
+op typeB
+src uShaped h 134510303419/500000000000000
+expect ok
+x halfWidth 0.000269020606838
+x variance 3.6186043451742886179122E-8
+x standardUncertainty 0.0001902262953740698966964417626530375
+end
+case typeB:typeB-00023
+op typeB
+src uShaped l 81/10 1031/10
+expect ok
+x halfWidth 47.5
+x variance 1128.125
+x standardUncertainty 33.58757210636100740904010719998033
+end
+case typeB:typeB-00024
+op typeB
+src uShaped h 10343/25000
+expect ok
+x halfWidth 0.41372
+x variance 0.0855821192
+x standardUncertainty 0.2925442175124984417951173294900181
+end
+case typeB:typeB-00025
+op typeB
+src standard 351130653579/50000000000000
+expect ok
+x variance 0.0000493170943531262822036964
+x standardUncertainty 0.00702261307158
+end
+case typeB:typeB-00026
+op typeB
+src triangular l 31/10 51/10
+expect ok
+x halfWidth 1
+x variance 0.1666666666666666666666666666666667
+x standardUncertainty 0.4082482904638630163662140124509819
+end
+case typeB:typeB-00027
+op typeB
+src uShaped l 1 8/5
+expect ok
+x halfWidth 0.3
+x variance 0.045
+x standardUncertainty 0.2121320343559642573202533086314547
+end
+case typeB:typeB-00028
+op typeB
+src standard 142685556377/250000000000
+expect ok
+x variance 0.325746687977824725858064
+x standardUncertainty 0.570742225508
+end
+case typeB:typeB-00029
+op typeB
+src triangular h 222730722193/500000000000
+expect ok
+x halfWidth 0.445461444386
+x variance 0.03307264973907689515283266666666667
+x standardUncertainty 0.181858873138147689207740451116807
+end
+case typeB:typeB-00030
+op typeB
+src uShaped l -19/25 221/25
+expect ok
+x halfWidth 4.8
+x variance 11.52
+x standardUncertainty 3.394112549695428117124052938103275
+end
+case typeB:typeB-00031
+op typeB
+src rectangular h 1/250
+expect ok
+x halfWidth 0.004
+x variance 0.000005333333333333333333333333333333333
+x standardUncertainty 0.00230940107675850305803659512200783
+end
+case typeB:typeB-00032
+op typeB
+src uShaped l -7/200 3377/1000
+expect ok
+x halfWidth 1.706
+x variance 1.455218
+x standardUncertainty 1.206324168704250076627840481750872
+end
+case typeB:typeB-00033
+op typeB
+src normal 6 2
+expect ok
+x variance 9
+x standardUncertainty 3
+end
+case typeB:typeB-00034
+op typeB
+src triangular l 23/500 1433/5000
+expect ok
+x halfWidth 0.1203
+x variance 0.002412015
+x standardUncertainty 0.04911226934280272086885554569785312
+end
+case typeB:typeB-00035
+op typeB
+src uShaped l -30 -26601/1000
+expect ok
+x halfWidth 1.6995
+x variance 1.444150125
+x standardUncertainty 1.201727974626537517719234993397191
+end
+case typeB:typeB-00036
+op typeB
+src rectangular l 7/10 523/20
+expect ok
+x halfWidth 12.725
+x variance 53.97520833333333333333333333333333
+x standardUncertainty 7.346782175437987853378918231887409
+end
+case typeB:typeB-00037
+op typeB
+src uShaped l 937/25000 725937/25000
+expect ok
+x halfWidth 14.5
+x variance 105.125
+x standardUncertainty 10.25304832720493910381224325052031
+end
+case typeB:typeB-00038
+op typeB
+src triangular h 323/500
+expect ok
+x halfWidth 0.646
+x variance 0.06955266666666666666666666666666667
+x standardUncertainty 0.2637283956396555085725742520433343
+end
+case typeB:typeB-00039
+op typeB
+src rectangular h 500
+expect ok
+x halfWidth 500
+x variance 83333.33333333333333333333333333333
+x standardUncertainty 288.6751345948128822545743902509787
+end
+case typeB:typeB-00040
+op typeB
+src triangular l 20 27303/1000
+expect ok
+x halfWidth 3.6515
+x variance 2.222242041666666666666666666666667
+x standardUncertainty 1.49071863262879580426123046646476
+end
+case typeB:typeB-00041
+op typeB
+src triangular h 7/100
+expect ok
+x halfWidth 0.07
+x variance 0.0008166666666666666666666666666666667
+x standardUncertainty 0.02857738033247041114563498087156873
+end
+case typeB:typeB-00042
+op typeB
+src rectangular l -1723/50000 -103/6250
+expect ok
+x halfWidth 0.00899
+x variance 0.00002694003333333333333333333333333333
+x standardUncertainty 0.005190378920014735622937247536712598
+end
+case typeB:typeB-00043
+op typeB
+src rectangular l -6257/100000 -1257/100000
+expect ok
+x halfWidth 0.025
+x variance 0.0002083333333333333333333333333333333
+x standardUncertainty 0.01443375672974064411272871951254894
+end
+case typeB:typeB-00044
+op typeB
+src rectangular h 24
+expect ok
+x halfWidth 24
+x variance 192
+x standardUncertainty 13.85640646055101834821957073204698
+end
+case typeB:typeB-00045
+op typeB
+src triangular h 949/100000
+expect ok
+x halfWidth 0.00949
+x variance 0.00001501001666666666666666666666666667
+x standardUncertainty 0.003874276276502060025315370978159818
+end
+case typeB:typeB-00046
+op typeB
+src uShaped l 39/1000 939/1000
+expect ok
+x halfWidth 0.45
+x variance 0.10125
+x standardUncertainty 0.3181980515339463859803799629471821
+end
+case typeB:typeB-00047
+op typeB
+src triangular h 69541/100000
+expect ok
+x halfWidth 0.69541
+x variance 0.08059917801666666666666666666666667
+x standardUncertainty 0.2838999436714749802112288863985373
+end
+case typeB:typeB-00048
+op typeB
+src uShaped l -20 -99/5
+expect ok
+x halfWidth 0.1
+x variance 0.005
+x standardUncertainty 0.0707106781186547524400844362104849
+end
+case typeB:typeB-00049
+op typeB
+src uShaped l -4781/50 -11943/125
+expect ok
+x halfWidth 0.038
+x variance 0.000722
+x standardUncertainty 0.02687005768508880592723208575998426
+end
+case typeB:typeB-00050
+op typeB
+src rectangular h 30
+expect ok
+x halfWidth 30
+x variance 300
+x standardUncertainty 17.32050807568877293527446341505872
+end
+case typeB:typeB-00051
+op typeB
+src normal 91963/10000 3
+expect ok
+x variance 9.396881521111111111111111111111111
+x standardUncertainty 3.065433333333333333333333333333333
+end
+case typeB:typeB-00052
+op typeB
+src triangular l 428/25 179989/10000
+expect ok
+x halfWidth 0.43945
+x variance 0.03218605041666666666666666666666667
+x standardUncertainty 0.179404711244344602542132747771584
+end
+case typeB:typeB-00053
+op typeB
+src uShaped h 14027/20000000
+expect ok
+x halfWidth 0.00070135
+x variance 2.4594591125E-7
+x standardUncertainty 0.0004959293409851851062385321933622359
+end
+case typeB:typeB-00054
+op typeB
+src normal 3177/200000 3
+expect ok
+x variance 0.000028037025
+x standardUncertainty 0.005295
+end
+case typeB:typeB-00055
+op typeB
+src normal 60 49/25
+expect ok
+x variance 937.1095376926280716368179925031237
+x standardUncertainty 30.61224489795918367346938775510204
+end
+case typeB:typeB-00056
+op typeB
+src standard 1/5000
+expect ok
+x variance 4E-8
+x standardUncertainty 0.0002
+end
+case typeB:typeB-00057
+op typeB
+src triangular h 600
+expect ok
+x halfWidth 600
+x variance 60000
+x standardUncertainty 244.9489742783178098197284074705891
+end
+case typeB:typeB-00058
+op typeB
+src triangular l 2/25 6143/10000
+expect ok
+x halfWidth 0.26715
+x variance 0.01189485375
+x standardUncertainty 0.1090635307974210048222340734262798
+end
+case typeB:typeB-00059
+op typeB
+src custom h 1/1250 3/2
+expect ok
+x halfWidth 0.0008
+x variance 2.844444444444444444444444444444444E-7
+x standardUncertainty 0.0005333333333333333333333333333333333
+end
+case typeB:typeB-00060
+op typeB
+src rectangular h 273/100000
+expect ok
+x halfWidth 0.00273
+x variance 0.0000024843
+x standardUncertainty 0.001576166234887678337109976170770344
+end
+case typeB:typeB-00061
+op typeB
+src standard 174002501437/20000000000000
+expect ok
+x variance 0.0000756921762658329676624225
+x standardUncertainty 0.00870012507185
+end
+case typeB:typeB-00062
+op typeB
+src triangular l -13/1000 8699/100000
+expect ok
+x halfWidth 0.049995
+x variance 0.0004165833375
+x standardUncertainty 0.02041037328174083150322886955248684
+end
+case typeB:typeB-00063
+op typeB
+src triangular l 79/100 593/400
+expect ok
+x halfWidth 0.34625
+x variance 0.01998151041666666666666666666666667
+x standardUncertainty 0.1413559705731125694168016018111525
+end
+case typeB:typeB-00064
+op typeB
+src uShaped l 8 89123/10000
+expect ok
+x halfWidth 0.45615
+x variance 0.10403641125
+x standardUncertainty 0.3225467582382436532554451557741269
+end
+case typeB:typeB-00065
+op typeB
+src triangular l 3/100 1701/2000
+expect ok
+x halfWidth 0.41025
+x variance 0.02805084375
+x standardUncertainty 0.1674838611627998024642392986080153
+end
+case typeB:typeB-00066
+op typeB
+src rectangular l -1488/25 -36669/625
+expect ok
+x halfWidth 0.4248
+x variance 0.06015168
+x standardUncertainty 0.2452583943517530247634864019572315
+end
+case typeB:typeB-00067
+op typeB
+src triangular l -9 -79/20
+expect ok
+x halfWidth 2.525
+x variance 1.062604166666666666666666666666667
+x standardUncertainty 1.030826933421254116324690381438729
+end
+case typeB:typeB-00068
+op typeB
+src normal 9 49/25
+expect ok
+x variance 21.08496459808413161182840483132028
+x standardUncertainty 4.591836734693877551020408163265306
+end
+case typeB:typeB-00069
+op typeB
+src triangular h 257372034193/10000000000
+expect ok
+x halfWidth 25.7372034193
+x variance 110.4006066410712686020816666666667
+x standardUncertainty 10.50716929724991480790733514224898
+end
+case typeB:typeB-00070
+op typeB
+src custom h 183/1000 3
+expect ok
+x halfWidth 0.183
+x variance 0.003721
+x standardUncertainty 0.061
+end
+case typeB:typeB-00071
+op typeB
+src rectangular h 2
+expect ok
+x halfWidth 2
+x variance 1.333333333333333333333333333333333
+x standardUncertainty 1.154700538379251529018297561003915
+end
+case typeB:typeB-00072
+op typeB
+src rectangular h 50
+expect ok
+x halfWidth 50
+x variance 833.3333333333333333333333333333333
+x standardUncertainty 28.86751345948128822545743902509787
+end
+case typeB:typeB-00073
+op typeB
+src uShaped h 43/50
+expect ok
+x halfWidth 0.86
+x variance 0.3698
+x standardUncertainty 0.6081118318204308709847261514101702
+end
+case typeB:typeB-00074
+op typeB
+src triangular l 83/100 6083/100
+expect ok
+x halfWidth 30
+x variance 150
+x standardUncertainty 12.24744871391589049098642037352946
+end
+case typeB:typeB-00075
+op typeB
+src triangular h 5065583119/25000000000000
+expect ok
+x halfWidth 0.00020262332476
+x variance 6.842701956132738176266666666666667E-9
+x standardUncertainty 0.00008272062594137412700932457693651799
+end
+case typeB:typeB-00076
+op typeB
+src normal 3/10000 5/2
+expect ok
+x variance 1.44E-8
+x standardUncertainty 0.00012
+end
+case typeB:typeB-00077
+op typeB
+src uShaped h 9094760017/125000000
+expect ok
+x halfWidth 72.758080136
+x variance 2646.869112538298889248
+x standardUncertainty 51.44773185027984194552904948408841
+end
+case typeB:typeB-00078
+op typeB
+src rectangular l 7081/100 7121/100
+expect ok
+x halfWidth 0.2
+x variance 0.01333333333333333333333333333333333
+x standardUncertainty 0.1154700538379251529018297561003915
+end
+case typeB:typeB-00079
+op typeB
+src custom h 81/5 3/2
+expect ok
+x halfWidth 16.2
+x variance 116.64
+x standardUncertainty 10.8
+end
+case typeB:typeB-00080
+op typeB
+src normal 85049/1000 5/2
+expect ok
+x variance 1157.33318416
+x standardUncertainty 34.0196
+end
+case typeB:typeB-00081
+op typeB
+src triangular l -3/5 -14/25
+expect ok
+x halfWidth 0.02
+x variance 0.00006666666666666666666666666666666667
+x standardUncertainty 0.008164965809277260327324280249019638
+end
+case typeB:typeB-00082
+op typeB
+src normal 737/1562500 49/25
+expect ok
+x variance 5.791389587671803415243648479800083E-8
+x standardUncertainty 0.0002406530612244897959183673469387755
+end
+case typeB:typeB-00083
+op typeB
+src standard 38644313453/625000000000
+expect ok
+x variance 0.00382306038336951496501504
+x standardUncertainty 0.0618309015248
+end
+case typeB:typeB-00084
+op typeB
+src triangular h 48/125
+expect ok
+x halfWidth 0.384
+x variance 0.024576
+x standardUncertainty 0.156767343538123398284626180781177
+end
+case typeB:typeB-00085
+op typeB
+src custom h 580 3
+expect ok
+x halfWidth 580
+x variance 37377.77777777777777777777777777778
+x standardUncertainty 193.3333333333333333333333333333333
+end
+case typeB:typeB-00086
+op typeB
+src standard 63/10
+expect ok
+x variance 39.69
+x standardUncertainty 6.3
+end
+case typeB:typeB-00087
+op typeB
+src triangular h 800
+expect ok
+x halfWidth 800
+x variance 106666.6666666666666666666666666667
+x standardUncertainty 326.5986323710904130929712099607855
+end
+case typeB:typeB-00088
+op typeB
+src normal 90 2
+expect ok
+x variance 2025
+x standardUncertainty 45
+end
+case typeB:typeB-00089
+op typeB
+src normal 5 257/100
+expect ok
+x variance 3.785068661145513179609078108676891
+x standardUncertainty 1.945525291828793774319066147859922
+end
+case typeB:typeB-00090
+op typeB
+src triangular h 797/1000
+expect ok
+x halfWidth 0.797
+x variance 0.1058681666666666666666666666666667
+x standardUncertainty 0.3253738874996988240438725679234326
+end
+case typeB:typeB-00091
+op typeB
+src standard 20
+expect ok
+x variance 400
+x standardUncertainty 20
+end
+case typeB:typeB-00092
+op typeB
+src rectangular l -21/250 27/125
+expect ok
+x halfWidth 0.15
+x variance 0.0075
+x standardUncertainty 0.08660254037844386467637231707529362
+end
+case typeB:typeB-00093
+op typeB
+src uShaped h 309125707073/100000000000000
+expect ok
+x halfWidth 0.00309125707073
+x variance 0.00000477793513866911011136645
+x standardUncertainty 0.002185848837104045973961287341138871
+end
+case typeB:typeB-00094
+op typeB
+src uShaped l -7/100 88/625
+expect ok
+x halfWidth 0.1054
+x variance 0.00555458
+x standardUncertainty 0.07452905473706210907184899576585109
+end
+case typeB:typeB-00095
+op typeB
+src uShaped l 1049/50000 351049/50000
+expect ok
+x halfWidth 3.5
+x variance 6.125
+x standardUncertainty 2.474873734152916335402955267366972
+end
+case typeB:typeB-00096
+op typeB
+src custom l 3 309/100 3/2
+expect ok
+x halfWidth 0.045
+x variance 0.0009
+x standardUncertainty 0.03
+end
+case typeB:typeB-00097
+op typeB
+src rectangular h 8
+expect ok
+x halfWidth 8
+x variance 21.33333333333333333333333333333333
+x standardUncertainty 4.61880215351700611607319024401566
+end
+case typeB:typeB-00098
+op typeB
+src rectangular l -437/25000 3399/50000
+expect ok
+x halfWidth 0.04273
+x variance 0.0006086176333333333333333333333333333
+x standardUncertainty 0.02467017700247270891747592739084864
+end
+case typeB:typeB-00099
+op typeB
+src rectangular l 63/10 634623/100000
+expect ok
+x halfWidth 0.023115
+x variance 0.000178101075
+x standardUncertainty 0.01334545147231819954662897406130275
+end
+case typeB:typeB-00100
+op typeB
+src triangular h 97
+expect ok
+x halfWidth 97
+x variance 1568.166666666666666666666666666667
+x standardUncertainty 39.60008417499471258752275920774524
+end
+case typeB:typeB-00101
+op typeB
+src triangular l -10 -3
+expect ok
+x halfWidth 3.5
+x variance 2.041666666666666666666666666666667
+x standardUncertainty 1.428869016623520557281749043578437
+end
+case typeB:typeB-00102
+op typeB
+src standard 1/10
+expect ok
+x variance 0.01
+x standardUncertainty 0.1
+end
+case typeB:typeB-00103
+op typeB
+src uShaped h 303/500
+expect ok
+x halfWidth 0.606
+x variance 0.183618
+x standardUncertainty 0.4285067093990477997869116834355385
+end
+case typeB:typeB-00104
+op typeB
+src rectangular l -7/10 -386/625
+expect ok
+x halfWidth 0.0412
+x variance 0.0005658133333333333333333333333333333
+x standardUncertainty 0.02378683109061258149777692975668065
+end
+case typeB:typeB-00105
+op typeB
+src triangular l -1953/20000 138047/20000
+expect ok
+x halfWidth 3.5
+x variance 2.041666666666666666666666666666667
+x standardUncertainty 1.428869016623520557281749043578437
+end
+case typeB:typeB-00106
+op typeB
+src rectangular h 15
+expect ok
+x halfWidth 15
+x variance 75
+x standardUncertainty 8.660254037844386467637231707529362
+end
+case typeB:typeB-00107
+op typeB
+src triangular h 21/500
+expect ok
+x halfWidth 0.042
+x variance 0.000294
+x standardUncertainty 0.01714642819948224668738098852294124
+end
+case typeB:typeB-00108
+op typeB
+src standard 37123/10000
+expect ok
+x variance 13.78117129
+x standardUncertainty 3.7123
+end
+case typeB:typeB-00109
+op typeB
+src standard 21/5000
+expect ok
+x variance 0.00001764
+x standardUncertainty 0.0042
+end
+case typeB:typeB-00110
+op typeB
+src uShaped l 9/100 121/1000
+expect ok
+x halfWidth 0.0155
+x variance 0.000120125
+x standardUncertainty 0.01096015510839148662821308761262516
+end
+case typeB:typeB-00111
+op typeB
+src custom l 9/10 329/10 433/250
+expect ok
+x halfWidth 16
+x variance 85.33833984927115724122481852268666
+x standardUncertainty 9.237875288683602771362586605080831
+end
+case typeB:typeB-00112
+op typeB
+src rectangular l -7/100 5293/100
+expect ok
+x halfWidth 26.5
+x variance 234.0833333333333333333333333333333
+x standardUncertainty 15.29978213352508275949244268330187
+end
+case typeB:typeB-00113
+op typeB
+src uShaped h 31/2500
+expect ok
+x halfWidth 0.0124
+x variance 0.00007688
+x standardUncertainty 0.008768124086713189302570470090100128
+end
+case typeB:typeB-00114
+op typeB
+src triangular l 209/125 3477/500
+expect ok
+x halfWidth 2.641
+x variance 1.162480166666666666666666666666667
+x standardUncertainty 1.078183735115062226223171206883043
+end
+case typeB:typeB-00115
+op typeB
+src normal 99/1000 257/100
+expect ok
+x variance 0.001483898317915486986933942981725689
+x standardUncertainty 0.03852140077821011673151750972762646
+end
+case typeB:typeB-00116
+op typeB
+src normal 74281/1000 3
+expect ok
+x variance 613.0741067777777777777777777777778
+x standardUncertainty 24.76033333333333333333333333333333
+end
+case typeB:typeB-00117
+op typeB
+src uShaped l -19/2 -2
+expect ok
+x halfWidth 3.75
+x variance 7.03125
+x standardUncertainty 2.651650429449553216503166357893184
+end
+case typeB:typeB-00118
+op typeB
+src uShaped h 899055687563/100000000000
+expect ok
+x halfWidth 8.99055687563
+x variance 40.41505646696893364394845
+x standardUncertainty 6.357283733401312775163766475899272
+end
+case typeB:typeB-00119
+op typeB
+src custom h 68943349283/25000000000 2
+expect ok
+x halfWidth 2.75773397132
+x variance 1.9012741641430946456356
+x standardUncertainty 1.37886698566
+end
+case typeB:typeB-00120
+op typeB
+src uShaped h 648
+expect ok
+x halfWidth 648
+x variance 209952
+x standardUncertainty 458.2051942088827958117471466439422
+end
+case typeB:typeB-00121
+op typeB
+src uShaped h 1/2500
+expect ok
+x halfWidth 0.0004
+x variance 8E-8
+x standardUncertainty 0.0002828427124746190097603377448419396
+end
+case typeB:typeB-00122
+op typeB
+src rectangular h 31959/50000
+expect ok
+x halfWidth 0.63918
+x variance 0.1361836908
+x standardUncertainty 0.3690307450606249961589577175212412
+end
+case typeB:typeB-00123
+op typeB
+src custom l -7/10 91/10 3
+expect ok
+x halfWidth 4.9
+x variance 2.667777777777777777777777777777778
+x standardUncertainty 1.633333333333333333333333333333333
+end
+case typeB:typeB-00124
+op typeB
+src triangular l -3/10 9763/100
+expect ok
+x halfWidth 48.965
+x variance 399.5952041666666666666666666666667
+x standardUncertainty 19.98987754256305259637166911966233
+end
+case typeB:typeB-00125
+op typeB
+src standard 30
+expect ok
+x variance 900
+x standardUncertainty 30
+end
+case typeB:typeB-00126
+op typeB
+src triangular l 3939/1000 92939/1000
+expect ok
+x halfWidth 44.5
+x variance 330.0416666666666666666666666666667
+x standardUncertainty 18.16704892564190422829652355406869
+end
+case typeB:typeB-00127
+op typeB
+src rectangular l -5459/10000 -8943/20000
+expect ok
+x halfWidth 0.049375
+x variance 0.0008126302083333333333333333333333333
+x standardUncertainty 0.02850666954123777212263922103728415
+end
+case typeB:typeB-00128
+op typeB
+src normal 9/2 49/25
+expect ok
+x variance 5.271241149521032902957101207830071
+x standardUncertainty 2.295918367346938775510204081632653
+end
+case typeB:typeB-00129
+op typeB
+src custom l 271/100 9871/100 3/2
+expect ok
+x halfWidth 48
+x variance 1024
+x standardUncertainty 32
+end
+case typeB:typeB-00130
+op typeB
+src standard 87/100000
+expect ok
+x variance 7.569E-7
+x standardUncertainty 0.00087
+end
+case typeB:typeB-00131
+op typeB
+src normal 31/10000 5/2
+expect ok
+x variance 0.0000015376
+x standardUncertainty 0.00124
+end
+case typeB:typeB-00132
+op typeB
+src rectangular l 40 2003183/50000
+expect ok
+x halfWidth 0.03183
+x variance 0.0003377163
+x standardUncertainty 0.01837705906830578808432620568337731
+end
+case typeB:typeB-00133
+op typeB
+src triangular h 2/5
+expect ok
+x halfWidth 0.4
+x variance 0.02666666666666666666666666666666667
+x standardUncertainty 0.1632993161855452065464856049803928
+end
+case typeB:typeB-00134
+op typeB
+src normal 11781/20000 3
+expect ok
+x variance 0.0385533225
+x standardUncertainty 0.19635
+end
+case typeB:typeB-00135
+op typeB
+src rectangular h 9/1000
+expect ok
+x halfWidth 0.009
+x variance 0.000027
+x standardUncertainty 0.005196152422706631880582339024517617
+end
+case typeB:typeB-00136
+op typeB
+src normal 5577/25000000 257/100
+expect ok
+x variance 7.534510196974973126012505866856425E-9
+x standardUncertainty 0.00008680155642023346303501945525291829
+end
+case typeB:typeB-00137
+op typeB
+src standard 1571/1250
+expect ok
+x variance 1.57954624
+x standardUncertainty 1.2568
+end
+case typeB:typeB-00138
+op typeB
+src rectangular l -8/5 -158091/100000
+expect ok
+x halfWidth 0.009545
+x variance 0.00003036900833333333333333333333333333
+x standardUncertainty 0.005510808319414977922239825109891184
+end
+case typeB:typeB-00139
+op typeB
+src triangular h 566819306379/1000000000000
+expect ok
+x halfWidth 0.566819306379
+x variance 0.0535473543473284450152735
+x standardUncertainty 0.231403012831139355101568151587736
+end
+case typeB:typeB-00140
+op typeB
+src custom h 18901/2500000 1
+expect ok
+x halfWidth 0.0075604
+x variance 0.00005715964816
+x standardUncertainty 0.0075604
+end
+case typeB:typeB-00141
+op typeB
+src custom h 129/500000 2
+expect ok
+x halfWidth 0.000258
+x variance 1.6641E-8
+x standardUncertainty 0.000129
+end
+case typeB:typeB-00142
+op typeB
+src triangular h 200
+expect ok
+x halfWidth 200
+x variance 6666.666666666666666666666666666667
+x standardUncertainty 81.64965809277260327324280249019638
+end
+case typeB:typeB-00143
+op typeB
+src triangular l -8949/100 -8857/100
+expect ok
+x halfWidth 0.46
+x variance 0.03526666666666666666666666666666667
+x standardUncertainty 0.1877942136133769875284584457274517
+end
+case typeB:typeB-00144
+op typeB
+src normal 99879/1000 3
+expect ok
+x variance 1108.423849
+x standardUncertainty 33.293
+end
+case typeB:typeB-00145
+op typeB
+src uShaped h 45683/10000
+expect ok
+x halfWidth 4.5683
+x variance 10.434682445
+x standardUncertainty 3.230275908494505055720377299403582
+end
+case typeB:typeB-00146
+op typeB
+src uShaped h 48943/50000000
+expect ok
+x halfWidth 0.00097886
+x variance 4.790834498E-7
+x standardUncertainty 0.0006921585438322639097350105122899525
+end
+case typeB:typeB-00147
+op typeB
+src custom l -2597/100 -253391/10000 3/2
+expect ok
+x halfWidth 0.31545
+x variance 0.04422609
+x standardUncertainty 0.2103
+end
+case typeB:typeB-00148
+op typeB
+src standard 2491/250000
+expect ok
+x variance 0.000099281296
+x standardUncertainty 0.009964
+end
+case typeB:typeB-00149
+op typeB
+src triangular l 4669/100 9353/200
+expect ok
+x halfWidth 0.0375
+x variance 0.000234375
+x standardUncertainty 0.01530931089239486311373302546691182
+end
+case typeB:typeB-00150
+op typeB
+src standard 3/500
+expect ok
+x variance 0.000036
+x standardUncertainty 0.006
+end
+case typeB:typeB-00151
+op typeB
+src uShaped l -21/10 -51/25
+expect ok
+x halfWidth 0.03
+x variance 0.00045
+x standardUncertainty 0.02121320343559642573202533086314547
+end
+case typeB:typeB-00152
+op typeB
+src triangular h 219/500000
+expect ok
+x halfWidth 0.000438
+x variance 3.1974E-8
+x standardUncertainty 0.0001788127512231720011684017374535301
+end
+case typeB:typeB-00153
+op typeB
+src standard 24317/100000000
+expect ok
+x variance 5.91316489E-8
+x standardUncertainty 0.00024317
+end
+case typeB:typeB-00154
+op typeB
+src normal 1/1250 5/2
+expect ok
+x variance 1.024E-7
+x standardUncertainty 0.00032
+end
+case typeB:typeB-00155
+op typeB
+src standard 612952149631/100000000000
+expect ok
+x variance 37.5710337737263813436161
+x standardUncertainty 6.12952149631
+end
+case typeB:typeB-00156
+op typeB
+src rectangular l 1097/20000 7497/20000
+expect ok
+x halfWidth 0.16
+x variance 0.008533333333333333333333333333333333
+x standardUncertainty 0.09237604307034012232146380488031319
+end
+case typeB:typeB-00157
+op typeB
+src rectangular l -4/5 -41/100
+expect ok
+x halfWidth 0.195
+x variance 0.012675
+x standardUncertainty 0.1125833024919770240792840121978817
+end
+case typeB:typeB-00158
+op typeB
+src custom h 448729857563/1000000000000000 1
+expect ok
+x halfWidth 0.000448729857563
+x variance 2.01358485068510268298969E-7
+x standardUncertainty 0.000448729857563
+end
+case typeB:typeB-00159
+op typeB
+src rectangular h 13/50
+expect ok
+x halfWidth 0.26
+x variance 0.02253333333333333333333333333333333
+x standardUncertainty 0.1501110699893026987723786829305089
+end
+case typeB:typeB-00160
+op typeB
+src custom h 8201/5000 1224744871391589/500000000000000
+expect ok
+x halfWidth 1.6402
+x variance 0.448376006666666702616444557062382
+x standardUncertainty 0.6696088460188281462877284464442021
+end
+case typeB:typeB-00161
+op typeB
+src triangular h 960
+expect ok
+x halfWidth 960
+x variance 153600
+x standardUncertainty 391.9183588453084957115654519529426
+end
+case typeB:typeB-00162
+op typeB
+src normal 87/100 257/100
+expect ok
+x variance 0.1145967387848415570258444488183016
+x standardUncertainty 0.3385214007782101167315175097276265
+end
+case typeB:typeB-00163
+op typeB
+src uShaped l -90 -4991/100
+expect ok
+x halfWidth 20.045
+x variance 200.9010125
+x standardUncertainty 14.1739554288843451266149252383917
+end
+case typeB:typeB-00164
+op typeB
+src custom h 574462519113/100000000000 1224744871391589/500000000000000
+expect ok
+x halfWidth 5.74462519113
+x variance 5.500119764427565279433359310560405
+x standardUncertainty 2.345233413634464930768665788701416
+end
+case typeB:typeB-00165
+op typeB
+src normal 89 49/25
+expect ok
+x variance 2061.90129112869637650978758850479
+x standardUncertainty 45.40816326530612244897959183673469
+end
+case typeB:typeB-00166
+op typeB
+src custom h 1/200 2
+expect ok
+x halfWidth 0.005
+x variance 0.00000625
+x standardUncertainty 0.0025
+end
+case typeB:typeB-00167
+op typeB
+src triangular l 1331/20000 18331/20000
+expect ok
+x halfWidth 0.425
+x variance 0.03010416666666666666666666666666667
+x standardUncertainty 0.1735055234471417819556409552916673
+end
+case typeB:typeB-00168
+op typeB
+src custom l -4211/50000 31819/50000 2
+expect ok
+x halfWidth 0.3603
+x variance 0.0324540225
+x standardUncertainty 0.18015
+end
+case typeB:typeB-00169
+op typeB
+src standard 63/100
+expect ok
+x variance 0.3969
+x standardUncertainty 0.63
+end
+case typeB:typeB-00170
+op typeB
+src uShaped h 396
+expect ok
+x halfWidth 396
+x variance 78408
+x standardUncertainty 280.0142853498728196627343673935202
+end
+case typeB:typeB-00171
+op typeB
+src triangular l 92 23017/250
+expect ok
+x halfWidth 0.034
+x variance 0.0001926666666666666666666666666666667
+x standardUncertainty 0.01388044187577134255645127642333338
+end
+case typeB:typeB-00172
+op typeB
+src standard 21/250
+expect ok
+x variance 0.007056
+x standardUncertainty 0.084
+end
+case typeB:typeB-00173
+op typeB
+src custom l 2/5 201/20 433/250
+expect ok
+x halfWidth 4.825
+x variance 7.760663625599368496285115393436415
+x standardUncertainty 2.785796766743648960739030023094688
+end
+case typeB:typeB-00174
+op typeB
+src uShaped h 1/125
+expect ok
+x halfWidth 0.008
+x variance 0.000032
+x standardUncertainty 0.005656854249492380195206754896838792
+end
+case typeB:typeB-00175
+op typeB
+src triangular h 80613/100000
+expect ok
+x halfWidth 0.80613
+x variance 0.10830759615
+x standardUncertainty 0.32910119439163389338329610185711
+end
+case typeB:typeB-00176
+op typeB
+src standard 988215828361/100000000000
+expect ok
+x variance 97.6570523423217411946321
+x standardUncertainty 9.88215828361
+end
+case typeB:typeB-00177
+op typeB
+src custom h 3011/4 1224744871391589/500000000000000
+expect ok
+x halfWidth 752.75
+x variance 94438.76041666667423855367833592337
+x standardUncertainty 307.3089006466728978893351957449537
+end
+case typeB:typeB-00178
+op typeB
+src triangular h 67/25
+expect ok
+x halfWidth 2.68
+x variance 1.197066666666666666666666666666667
+x standardUncertainty 1.094105418443152883861453553368631
+end
+case typeB:typeB-00179
+op typeB
+src triangular l -81/100 -657/5000
+expect ok
+x halfWidth 0.3393
+x variance 0.019187415
+x standardUncertainty 0.1385186449543887214530564144246182
+end
+case typeB:typeB-00180
+op typeB
+src rectangular l 60 1213/20
+expect ok
+x halfWidth 0.325
+x variance 0.03520833333333333333333333333333333
+x standardUncertainty 0.1876388374866283734654733536631362
+end
+case typeB:typeB-00181
+op typeB
+src triangular h 37/50000
+expect ok
+x halfWidth 0.00074
+x variance 9.126666666666666666666666666666667E-8
+x standardUncertainty 0.0003021037349432586321109983692137266
+end
+case typeB:typeB-00182
+op typeB
+src triangular h 1707/20000
+expect ok
+x halfWidth 0.08535
+x variance 0.00121410375
+x standardUncertainty 0.03484399159109070844685636596269131
+end
+case typeB:typeB-00183
+op typeB
+src normal 21/500 257/100
+expect ok
+x variance 0.0002670744447304274099532165513482415
+x standardUncertainty 0.01634241245136186770428015564202335
+end
+case typeB:typeB-00184
+op typeB
+src custom h 640 2
+expect ok
+x halfWidth 640
+x variance 102400
+x standardUncertainty 320
+end
+case typeB:typeB-00185
+op typeB
+src normal 51 49/25
+expect ok
+x variance 677.0616409829237817576009995835069
+x standardUncertainty 26.02040816326530612244897959183673
+end
+case typeB:typeB-00186
+op typeB
+src uShaped l 1261/20000 18343/20000
+expect ok
+x halfWidth 0.42705
+x variance 0.09118585125
+x standardUncertainty 0.3019699509057151202953805848368758
+end
+case typeB:typeB-00187
+op typeB
+src uShaped h 3/5
+expect ok
+x halfWidth 0.6
+x variance 0.18
+x standardUncertainty 0.4242640687119285146405066172629094
+end
+case typeB:typeB-00188
+op typeB
+src triangular l 5017/100000 705017/100000
+expect ok
+x halfWidth 3.5
+x variance 2.041666666666666666666666666666667
+x standardUncertainty 1.428869016623520557281749043578437
+end
+case typeB:typeB-00189
+op typeB
+src uShaped h 4
+expect ok
+x halfWidth 4
+x variance 8
+x standardUncertainty 2.828427124746190097603377448419396
+end
+case typeB:typeB-00190
+op typeB
+src rectangular l -4363/100 -871/20
+expect ok
+x halfWidth 0.04
+x variance 0.0005333333333333333333333333333333333
+x standardUncertainty 0.0230940107675850305803659512200783
+end
+case typeB:typeB-00191
+op typeB
+src rectangular h 32963286771/5000000000000
+expect ok
+x halfWidth 0.0065926573542
+x variance 0.00001448771032996244808588
+x standardUncertainty 0.003806272498122335970737037060958191
+end
+case typeB:typeB-00192
+op typeB
+src standard 2683/10000000
+expect ok
+x variance 7.198489E-8
+x standardUncertainty 0.0002683
+end
+case typeB:typeB-00193
+op typeB
+src standard 1/2
+expect ok
+x variance 0.25
+x standardUncertainty 0.5
+end
+case typeB:typeB-00194
+op typeB
+src rectangular h 126/5
+expect ok
+x halfWidth 25.2
+x variance 211.68
+x standardUncertainty 14.54922678357856926563054926864933
+end
+case typeB:typeB-00195
+op typeB
+src normal 62207/10000000 3
+expect ok
+x variance 0.000004299678721111111111111111111111111
+x standardUncertainty 0.002073566666666666666666666666666667
+end
+case typeB:typeB-00196
+op typeB
+src normal 2221/40 3
+expect ok
+x variance 342.5584027777777777777777777777778
+x standardUncertainty 18.50833333333333333333333333333333
+end
+case typeB:typeB-00197
+op typeB
+src uShaped l 99/10 149/10
+expect ok
+x halfWidth 2.5
+x variance 3.125
+x standardUncertainty 1.767766952966368811002110905262123
+end
+case typeB:typeB-00198
+op typeB
+src triangular l 4 7
+expect ok
+x halfWidth 1.5
+x variance 0.375
+x standardUncertainty 0.6123724356957945245493210186764728
+end
+case typeB:typeB-00199
+op typeB
+src triangular h 700
+expect ok
+x halfWidth 700
+x variance 81666.66666666666666666666666666667
+x standardUncertainty 285.7738033247041114563498087156873
+end
+case typeB:typeB-00200
+op typeB
+src normal 11/1000 5/2
+expect ok
+x variance 0.00001936
+x standardUncertainty 0.0044
+end
+case typeB:typeB-00201
+op typeB
+src triangular h 33/5000
+expect ok
+x halfWidth 0.0066
+x variance 0.00000726
+x standardUncertainty 0.002694438717061495908017012482176481
+end
+case typeB:typeB-00202
+op typeB
+src uShaped h 89481/100000
+expect ok
+x halfWidth 0.89481
+x variance 0.40034246805
+x standardUncertainty 0.63272621887353459030911954365504
+end
+case typeB:typeB-00203
+op typeB
+src rectangular h 201165063729/2500000000
+expect ok
+x halfWidth 80.4660254916
+x variance 2158.26041947160700722352
+x standardUncertainty 46.45708147819454884125730433328756
+end
+case typeB:typeB-00204
+op typeB
+src standard 21997/100000
+expect ok
+x variance 0.0483868009
+x standardUncertainty 0.21997
+end
+case typeB:typeB-00205
+op typeB
+src rectangular l -2081/5000 247919/5000
+expect ok
+x halfWidth 25
+x variance 208.3333333333333333333333333333333
+x standardUncertainty 14.43375672974064411272871951254894
+end
+case typeB:typeB-00206
+op typeB
+src uShaped l 93/10 10
+expect ok
+x halfWidth 0.35
+x variance 0.06125
+x standardUncertainty 0.2474873734152916335402955267366972
+end
+case typeB:typeB-00207
+op typeB
+src triangular l 4757/1000 9757/1000
+expect ok
+x halfWidth 2.5
+x variance 1.041666666666666666666666666666667
+x standardUncertainty 1.020620726159657540915535031127455
+end
+case typeB:typeB-00208
+op typeB
+src uShaped h 3/10000
+expect ok
+x halfWidth 0.0003
+x variance 4.5E-8
+x standardUncertainty 0.0002121320343559642573202533086314547
+end
+case typeB:typeB-00209
+op typeB
+src uShaped l 8/125 508/125
+expect ok
+x halfWidth 2
+x variance 2
+x standardUncertainty 1.414213562373095048801688724209698
+end
+case typeB:typeB-00210
+op typeB
+src triangular l 7/10 11/5
+expect ok
+x halfWidth 0.75
+x variance 0.09375
+x standardUncertainty 0.3061862178478972622746605093382364
+end
+case typeB:typeB-00211
+op typeB
+src custom h 322381711563/1000000000000000 3
+expect ok
+x halfWidth 0.000322381711563
+x variance 1.1547774216698814211441E-8
+x standardUncertainty 0.000107460570521
+end
+case typeB:typeB-00212
+op typeB
+src rectangular l -2233/5000 45437/5000
+expect ok
+x halfWidth 4.767
+x variance 7.574763
+x standardUncertainty 2.752228733226946019415112236652831
+end
+case typeB:typeB-00213
+op typeB
+src uShaped l 8999/100000 58999/100000
+expect ok
+x halfWidth 0.25
+x variance 0.03125
+x standardUncertainty 0.1767766952966368811002110905262123
+end
+case typeB:typeB-00214
+op typeB
+src triangular l -3/50 37/50
+expect ok
+x halfWidth 0.4
+x variance 0.02666666666666666666666666666666667
+x standardUncertainty 0.1632993161855452065464856049803928
+end
+case typeB:typeB-00215
+op typeB
+src triangular l -2/5 5179/1000
+expect ok
+x halfWidth 2.7895
+x variance 1.296885041666666666666666666666667
+x standardUncertainty 1.138808606248945884153553987732014
+end
+case typeB:typeB-00216
+op typeB
+src triangular l -3/50 1997/50
+expect ok
+x halfWidth 20
+x variance 66.66666666666666666666666666666667
+x standardUncertainty 8.164965809277260327324280249019638
+end
+case typeB:typeB-00217
+op typeB
+src custom h 53/10 3
+expect ok
+x halfWidth 5.3
+x variance 3.121111111111111111111111111111111
+x standardUncertainty 1.766666666666666666666666666666667
+end
+case typeB:typeB-00218
+op typeB
+src rectangular l 99 10261/100
+expect ok
+x halfWidth 1.805
+x variance 1.086008333333333333333333333333333
+x standardUncertainty 1.042117235887274504939013548806033
+end
+case typeB:typeB-00219
+op typeB
+src triangular l -37/1000 3/500
+expect ok
+x halfWidth 0.0215
+x variance 0.00007704166666666666666666666666666667
+x standardUncertainty 0.008777338244973054851873601267696111
+end
+case typeB:typeB-00220
+op typeB
+src triangular h 47/100000
+expect ok
+x halfWidth 0.00047
+x variance 3.681666666666666666666666666666667E-8
+x standardUncertainty 0.0001918766965180156176921205858519615
+end
+case typeB:typeB-00221
+op typeB
+src rectangular l 50 1251051/25000
+expect ok
+x halfWidth 0.02102
+x variance 0.0001472801333333333333333333333333333
+x standardUncertainty 0.01213590265836593356998230736615115
+end
+case typeB:typeB-00222
+op typeB
+src custom l 1643/20000 2823/20000 433/250
+expect ok
+x halfWidth 0.0295
+x variance 0.0002901003525540165023014683528100315
+x standardUncertainty 0.01703233256351039260969976905311778
+end
+case typeB:typeB-00223
+op typeB
+src rectangular l 4339/500 8693/1000
+expect ok
+x halfWidth 0.0075
+x variance 0.00001875
+x standardUncertainty 0.004330127018922193233818615853764681
+end
+case typeB:typeB-00224
+op typeB
+src rectangular h 377/500
+expect ok
+x halfWidth 0.754
+x variance 0.1895053333333333333333333333333333
+x standardUncertainty 0.4353221029689778264398981804984759
+end
+case typeB:typeB-00225
+op typeB
+src uShaped h 6
+expect ok
+x halfWidth 6
+x variance 18
+x standardUncertainty 4.242640687119285146405066172629094
+end
+case typeB:typeB-00226
+op typeB
+src standard 260315611709/100000000000
+expect ok
+x variance 6.7764217699430857900681
+x standardUncertainty 2.60315611709
+end
+case typeB:typeB-00227
+op typeB
+src rectangular l 81 407/5
+expect ok
+x halfWidth 0.2
+x variance 0.01333333333333333333333333333333333
+x standardUncertainty 0.1154700538379251529018297561003915
+end
+case typeB:typeB-00228
+op typeB
+src rectangular h 89/10
+expect ok
+x halfWidth 8.9
+x variance 26.40333333333333333333333333333333
+x standardUncertainty 5.138417395787669304131424146467421
+end
+case typeB:typeB-00229
+op typeB
+src normal 9/1000 257/100
+expect ok
+x variance 0.00001226362246211146270193341307211313
+x standardUncertainty 0.00350194552529182879377431906614786
+end
+case typeB:typeB-00230
+op typeB
+src rectangular h 787/100
+expect ok
+x halfWidth 7.87
+x variance 20.64563333333333333333333333333333
+x standardUncertainty 4.543746618522354766687000902550405
+end
+case typeB:typeB-00231
+op typeB
+src normal 11141/125000 257/100
+expect ok
+x variance 0.001202713195354963739042226225983739
+x standardUncertainty 0.03468015564202334630350194552529183
+end
+case typeB:typeB-00232
+op typeB
+src normal 1/2000 5/2
+expect ok
+x variance 4E-8
+x standardUncertainty 0.0002
+end
+case typeB:typeB-00233
+op typeB
+src standard 15007/200
+expect ok
+x variance 5630.251225
+x standardUncertainty 75.035
+end
+case typeB:typeB-00234
+op typeB
+src uShaped h 1/1250
+expect ok
+x halfWidth 0.0008
+x variance 3.2E-7
+x standardUncertainty 0.0005656854249492380195206754896838792
+end
+case typeB:typeB-00235
+op typeB
+src triangular h 60
+expect ok
+x halfWidth 60
+x variance 600
+x standardUncertainty 24.49489742783178098197284074705891
+end
+case typeB:typeB-00236
+op typeB
+src custom l 9/100 5009/100 1224744871391589/500000000000000
+expect ok
+x halfWidth 25
+x variance 104.166666666666675018515281602709
+x standardUncertainty 10.20620726159657581831070062254911
+end
+case typeB:typeB-00237
+op typeB
+src rectangular h 49601/5000
+expect ok
+x halfWidth 9.9202
+x variance 32.80345601333333333333333333333333
+x standardUncertainty 5.727430140414925509083657732335518
+end
+case typeB:typeB-00238
+op typeB
+src triangular l 7987/1000 8287/1000
+expect ok
+x halfWidth 0.15
+x variance 0.00375
+x standardUncertainty 0.06123724356957945245493210186764728
+end
+case typeB:typeB-00239
+op typeB
+src rectangular l 1/50 31/50
+expect ok
+x halfWidth 0.3
+x variance 0.03
+x standardUncertainty 0.1732050807568877293527446341505872
+end
+case typeB:typeB-00240
+op typeB
+src uShaped l 17/100 2517/100
+expect ok
+x halfWidth 12.5
+x variance 78.125
+x standardUncertainty 8.838834764831844055010554526310613
+end
+case typeB:typeB-00241
+op typeB
+src uShaped l 6 300799/50000
+expect ok
+x halfWidth 0.00799
+x variance 0.00003192005
+x standardUncertainty 0.005649783181680514719962746453217744
+end
+case typeB:typeB-00242
+op typeB
+src rectangular h 2/5
+expect ok
+x halfWidth 0.4
+x variance 0.05333333333333333333333333333333333
+x standardUncertainty 0.230940107675850305803659512200783
+end
+case typeB:typeB-00243
+op typeB
+src rectangular l -69/1000 3223/500
+expect ok
+x halfWidth 3.2575
+x variance 3.537102083333333333333333333333333
+x standardUncertainty 1.880718501885205927888552152485126
+end
+case typeB:typeB-00244
+op typeB
+src rectangular h 923/6250000
+expect ok
+x halfWidth 0.00014768
+x variance 7.269794133333333333333333333333333E-9
+x standardUncertainty 0.00008526308775392393290271109190452908
+end
+case typeB:typeB-00245
+op typeB
+src uShaped l 90 99
+expect ok
+x halfWidth 4.5
+x variance 10.125
+x standardUncertainty 3.181980515339463859803799629471821
+end
+case typeB:typeB-00246
+op typeB
+src uShaped l 2041/10000 2341/10000
+expect ok
+x halfWidth 0.015
+x variance 0.0001125
+x standardUncertainty 0.01060660171779821286601266543157274
+end
+case typeB:typeB-00247
+op typeB
+src standard 70672317361/12500000000
+expect ok
+x variance 31.9652892235129728276544
+x standardUncertainty 5.65378538888
+end
+case typeB:typeB-00248
+op typeB
+src standard 53/10
+expect ok
+x variance 28.09
+x standardUncertainty 5.3
+end
+case typeB:typeB-00249
+op typeB
+src standard 84963/1000
+expect ok
+x variance 7218.711369
+x standardUncertainty 84.963
+end
+case typeB:typeB-00250
+op typeB
+src custom h 51/1000 2
+expect ok
+x halfWidth 0.051
+x variance 0.00065025
+x standardUncertainty 0.0255
+end
+case typeB:typeB-00251
+op typeB
+src custom h 37/500 433/250
+expect ok
+x halfWidth 0.074
+x variance 0.001825440425838315847863074633711844
+x standardUncertainty 0.04272517321016166281755196304849885
+end
+case typeB:typeB-00252
+op typeB
+src triangular l 6 301401/50000
+expect ok
+x halfWidth 0.01401
+x variance 0.00003271335
+x standardUncertainty 0.005719558549398720859290658314438256
+end
+case typeB:typeB-00253
+op typeB
+src rectangular l -19/200 161/200
+expect ok
+x halfWidth 0.45
+x variance 0.0675
+x standardUncertainty 0.2598076211353315940291169512258809
+end
+case typeB:typeB-00254
+op typeB
+src normal 7/10000 49/25
+expect ok
+x variance 1.275510204081632653061224489795918E-7
+x standardUncertainty 0.0003571428571428571428571428571428571
+end
+case typeB:typeB-00255
+op typeB
+src custom h 33/100000 2
+expect ok
+x halfWidth 0.00033
+x variance 2.7225E-8
+x standardUncertainty 0.000165
+end
+case typeB:typeB-00256
+op typeB
+src rectangular h 900
+expect ok
+x halfWidth 900
+x variance 270000
+x standardUncertainty 519.6152422706631880582339024517617
+end
+case typeB:typeB-00257
+op typeB
+src uShaped l 5223/10000 6223/10000
+expect ok
+x halfWidth 0.05
+x variance 0.00125
+x standardUncertainty 0.03535533905932737622004221810524245
+end
+case typeB:typeB-00258
+op typeB
+src uShaped h 109/25
+expect ok
+x halfWidth 4.36
+x variance 9.5048
+x standardUncertainty 3.082985565973347206387681418777142
+end
+case typeB:typeB-00259
+op typeB
+src triangular h 20
+expect ok
+x halfWidth 20
+x variance 66.66666666666666666666666666666667
+x standardUncertainty 8.164965809277260327324280249019638
+end
+case typeB:typeB-00260
+op typeB
+src triangular h 100
+expect ok
+x halfWidth 100
+x variance 1666.666666666666666666666666666667
+x standardUncertainty 40.82482904638630163662140124509819
+end
+case typeB:typeB-00261
+op typeB
+src custom h 700 433/250
+expect ok
+x halfWidth 700
+x variance 163342.9161177455744070318792035799
+x standardUncertainty 404.1570438799076212471131639722864
+end
+case typeB:typeB-00262
+op typeB
+src uShaped h 22531950729/2000000000000
+expect ok
+x halfWidth 0.0112659753645
+x variance 0.000063461100456760453930125
+x standardUncertainty 0.007966247576918536488708375206471947
+end
+case typeB:typeB-00263
+op typeB
+src rectangular l 1281/2500 10193/1250
+expect ok
+x halfWidth 3.821
+x variance 4.866680333333333333333333333333333
+x standardUncertainty 2.206055378573560046189457490297979
+end
+case typeB:typeB-00264
+op typeB
+src triangular h 870
+expect ok
+x halfWidth 870
+x variance 126150
+x standardUncertainty 355.1760127035608242386061908323543
+end
+case typeB:typeB-00265
+op typeB
+src standard 44327911171/5000000000
+expect ok
+x variance 78.59854835136266364964
+x standardUncertainty 8.8655822342
+end
+case typeB:typeB-00266
+op typeB
+src uShaped l -56 -27137/500
+expect ok
+x halfWidth 0.863
+x variance 0.3723845
+x standardUncertainty 0.6102331521639905135579286844964847
+end
+case typeB:typeB-00267
+op typeB
+src triangular l -73/100 287/100
+expect ok
+x halfWidth 1.8
+x variance 0.54
+x standardUncertainty 0.7348469228349534294591852224117674
+end
+case typeB:typeB-00268
+op typeB
+src standard 252923391473/10000000000000
+expect ok
+x variance 0.00063970241954204409109729
+x standardUncertainty 0.0252923391473
+end
+case typeB:typeB-00269
+op typeB
+src triangular l -6 14
+expect ok
+x halfWidth 10
+x variance 16.66666666666666666666666666666667
+x standardUncertainty 4.082482904638630163662140124509819
+end
+case typeB:typeB-00270
+op typeB
+src standard 1/25
+expect ok
+x variance 0.0016
+x standardUncertainty 0.04
+end
+case typeB:typeB-00271
+op typeB
+src normal 7/100 49/25
+expect ok
+x variance 0.001275510204081632653061224489795918
+x standardUncertainty 0.03571428571428571428571428571428571
+end
+case typeB:typeB-00272
+op typeB
+src rectangular h 35631/50
+expect ok
+x halfWidth 712.62
+x variance 169275.7548
+x standardUncertainty 411.4313488299111123045096039613049
+end
+case typeB:typeB-00273
+op typeB
+src uShaped h 9/1000
+expect ok
+x halfWidth 0.009
+x variance 0.0000405
+x standardUncertainty 0.006363961030678927719607599258943641
+end
+case typeB:typeB-00274
+op typeB
+src rectangular h 82679/1000
+expect ok
+x halfWidth 82.679
+x variance 2278.605680333333333333333333333333
+x standardUncertainty 47.73474290632906858385191202312134
+end
+case typeB:typeB-00275
+op typeB
+src standard 7/10
+expect ok
+x variance 0.49
+x standardUncertainty 0.7
+end
+case typeB:typeB-00276
+op typeB
+src uShaped h 21118222591/40000000
+expect ok
+x halfWidth 527.955564775
+x variance 139368.5391884446104003125
+x standardUncertainty 373.3209600175760428774258786819402
+end
+case typeB:typeB-00277
+op typeB
+src triangular h 500
+expect ok
+x halfWidth 500
+x variance 41666.66666666666666666666666666667
+x standardUncertainty 204.1241452319315081831070062254909
+end
+case typeB:typeB-00278
+op typeB
+src rectangular h 3/500
+expect ok
+x halfWidth 0.006
+x variance 0.000012
+x standardUncertainty 0.003464101615137754587054892683011745
+end
+case typeB:typeB-00279
+op typeB
+src standard 7063/2500000
+expect ok
+x variance 0.00000798175504
+x standardUncertainty 0.0028252
+end
+case typeB:typeB-00280
+op typeB
+src uShaped l -33 -323/10
+expect ok
+x halfWidth 0.35
+x variance 0.06125
+x standardUncertainty 0.2474873734152916335402955267366972
+end
+case typeB:typeB-00281
+op typeB
+src custom h 83/125000 1224744871391589/500000000000000
+expect ok
+x halfWidth 0.000664
+x variance 7.348266666666667255834130175601278E-8
+x standardUncertainty 0.0002710768648680050537343322085349044
+end
+case typeB:typeB-00282
+op typeB
+src triangular h 809038152961/10000000000000
+expect ok
+x halfWidth 0.0809038152961
+x variance 0.001090904554910910721779201666666667
+x standardUncertainty 0.03302884428663695646778398985977791
+end
+case typeB:typeB-00283
+op typeB
+src triangular l 2947/500 64953/10000
+expect ok
+x halfWidth 0.30065
+x variance 0.01506507041666666666666666666666667
+x standardUncertainty 0.1227398485279604158705022428433877
+end
+case typeB:typeB-00284
+op typeB
+src normal 33759/50000 257/100
+expect ok
+x variance 0.06901967212221229693106632954321791
+x standardUncertainty 0.2627159533073929961089494163424125
+end
+case typeB:typeB-00285
+op typeB
+src triangular h 51773/1000
+expect ok
+x halfWidth 51.773
+x variance 446.7405881666666666666666666666667
+x standardUncertainty 21.13623874218557994632799806662469
+end
+case typeB:typeB-00286
+op typeB
+src standard 197087433237/100000000000000
+expect ok
+x variance 0.0000038843456339948932298169
+x standardUncertainty 0.00197087433237
+end
+case typeB:typeB-00287
+op typeB
+src triangular h 97/100000
+expect ok
+x halfWidth 0.00097
+x variance 1.568166666666666666666666666666667E-7
+x standardUncertainty 0.0003960008417499471258752275920774524
+end
+case typeB:typeB-00288
+op typeB
+src uShaped l 2 52
+expect ok
+x halfWidth 25
+x variance 312.5
+x standardUncertainty 17.67766952966368811002110905262123
+end
+case typeB:typeB-00289
+op typeB
+src triangular l -4 46
+expect ok
+x halfWidth 25
+x variance 104.1666666666666666666666666666667
+x standardUncertainty 10.20620726159657540915535031127455
+end
+case typeB:typeB-00290
+op typeB
+src standard 87/10000
+expect ok
+x variance 0.00007569
+x standardUncertainty 0.0087
+end
+case typeB:typeB-00291
+op typeB
+src normal 64 3
+expect ok
+x variance 455.1111111111111111111111111111111
+x standardUncertainty 21.33333333333333333333333333333333
+end
+case typeB:typeB-00292
+op typeB
+src rectangular l 2117/5000 819/1250
+expect ok
+x halfWidth 0.1159
+x variance 0.004477603333333333333333333333333333
+x standardUncertainty 0.06691489619907762610661034366017687
+end
+case typeB:typeB-00293
+op typeB
+src rectangular h 57/200000
+expect ok
+x halfWidth 0.000285
+x variance 2.7075E-8
+x standardUncertainty 0.0001645448267190433428851074024430579
+end
+case typeB:typeB-00294
+op typeB
+src standard 34/5
+expect ok
+x variance 46.24
+x standardUncertainty 6.8
+end
+case typeB:typeB-00295
+op typeB
+src uShaped h 3/500
+expect ok
+x halfWidth 0.006
+x variance 0.000018
+x standardUncertainty 0.004242640687119285146405066172629094
+end
+case typeB:typeB-00296
+op typeB
+src rectangular h 403662364341/100000000000000
+expect ok
+x halfWidth 0.00403662364341
+x variance 0.0000054314434795122076121427
+x standardUncertainty 0.00233054574713997142170732682062757
+end
+case typeB:typeB-00297
+op typeB
+src uShaped h 14753/20
+expect ok
+x halfWidth 737.65
+x variance 272063.76125
+x standardUncertainty 521.5973171422567813742828437066419
+end
+case typeB:typeB-00298
+op typeB
+src standard 3711/50000
+expect ok
+x variance 0.0055086084
+x standardUncertainty 0.07422
+end
+case typeB:typeB-00299
+op typeB
+src custom h 249145610317/100000000000000 3/2
+expect ok
+x halfWidth 0.00249145610317
+x variance 0.000002758823784010240748466177777777778
+x standardUncertainty 0.001660970735446666666666666666666667
+end

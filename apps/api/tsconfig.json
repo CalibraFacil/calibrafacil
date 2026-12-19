@@ -6,6 +6,7 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "paths": {
       "@calibra-facil/auth": ["../../packages/auth/src/auth.ts"],
       "@calibra-facil/auth/access": ["../../packages/auth/src/access.ts"],

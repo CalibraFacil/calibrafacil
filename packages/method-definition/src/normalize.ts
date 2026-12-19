@@ -1,6 +1,9 @@
+import { canonicalTextOf } from "@calibra-facil/shared/decimal";
+import { readDecimal } from "./decimal";
 import { MethodDraftSchema } from "./schemas";
 import { assertSafeUnknown, normalizeSafeMetadata } from "./safety";
 import type {
+  MethodCoverage,
   MethodAcceptanceCriterion,
   MethodDraft,
   MethodFormula,
@@ -8,6 +11,10 @@ import type {
   MethodMeasurementModel,
   MethodPreviewScenario,
   MethodQuantity,
+  MethodQuantityRelationship,
+  MethodUncertainty,
+  MethodValue,
+  QuantitySource,
 } from "./types";
 
 export function parseMethodDraft(value: unknown): MethodDraft {
@@ -26,6 +33,7 @@ function normalizeMethodDraft(draft: MethodDraft): MethodDraft {
     ...(draft.discipline ? { discipline: draft.discipline.trim() } : {}),
     inputs: draft.inputs.map(normalizeMethodInput),
     formulas: draft.formulas.map(normalizeFormula),
+    ...(draft.coverage ? { coverage: normalizeCoverage(draft.coverage) } : {}),
     measurementModels: draft.measurementModels.map(normalizeMeasurementModel),
     acceptanceCriteria: draft.acceptanceCriteria.map(
       normalizeAcceptanceCriterion,
@@ -33,6 +41,19 @@ function normalizeMethodDraft(draft: MethodDraft): MethodDraft {
     previewScenarios: draft.previewScenarios.map(normalizePreviewScenario),
     metadata: normalizeSafeMetadata(draft.metadata) ?? {},
   };
+}
+
+function normalizeCoverage(coverage: MethodCoverage): MethodCoverage {
+  return coverage.kind === "probability"
+    ? {
+        kind: "probability",
+        probability:
+          canonicalTextOf(coverage.probability) ?? coverage.probability,
+      }
+    : {
+        kind: "factor",
+        factor: canonicalTextOf(coverage.factor) ?? coverage.factor,
+      };
 }
 
 function normalizeMethodInput(input: MethodInput): MethodInput {
@@ -43,6 +64,9 @@ function normalizeMethodInput(input: MethodInput): MethodInput {
         key: input.key.trim(),
         label: input.label.trim(),
         ...(input.unit ? { unit: input.unit.trim() } : {}),
+        ...(input.defaultValue !== undefined
+          ? { defaultValue: normalizeMethodValue(input.defaultValue) }
+          : {}),
         ...(input.metadata
           ? { metadata: normalizeSafeMetadata(input.metadata) }
           : {}),
@@ -143,8 +167,7 @@ function normalizeFormula(formula: MethodFormula): MethodFormula {
 function normalizeMeasurementModel(
   model: MethodMeasurementModel,
 ): MethodMeasurementModel {
-  return {
-    ...model,
+  const common = {
     key: model.key.trim(),
     label: model.label.trim(),
     ...(model.scope
@@ -152,59 +175,142 @@ function normalizeMeasurementModel(
           scope:
             model.scope.kind === "table_row"
               ? {
-                  kind: "table_row",
+                  kind: "table_row" as const,
                   tableKey: model.scope.tableKey.trim(),
                 }
-              : { kind: "scalar" },
+              : { kind: "scalar" as const },
         }
       : {}),
     measurand: model.measurand.trim(),
     expression: normalizeExpression(model.expression),
     quantities: model.quantities.map(normalizeQuantity),
-    correlations: model.correlations?.map((item) => ({
-      symbols: [item.symbols[0].trim(), item.symbols[1].trim()],
-      coefficient: item.coefficient,
-    })),
-    covariances: model.covariances?.map((item) => ({
-      symbols: [item.symbols[0].trim(), item.symbols[1].trim()],
-      covariance: item.covariance,
-    })),
+    ...(model.relationships
+      ? {
+          relationships: model.relationships.map(normalizeRelationship),
+        }
+      : {}),
     ...(model.outputUnit ? { outputUnit: model.outputUnit.trim() } : {}),
+    ...(model.reporting ? { reporting: { ...model.reporting } } : {}),
     ...(model.metadata
       ? { metadata: normalizeSafeMetadata(model.metadata) }
       : {}),
+  };
+  return model.coverageProbability !== undefined
+    ? {
+        ...common,
+        coverageProbability: normalizeMethodValue(model.coverageProbability),
+      }
+    : { ...common, coverageFactor: normalizeMethodValue(model.coverageFactor) };
+}
+
+function normalizeRelationship(
+  relationship: MethodQuantityRelationship,
+): MethodQuantityRelationship {
+  const between: [string, string] = [
+    relationship.between[0].trim(),
+    relationship.between[1].trim(),
+  ];
+  return {
+    kind: relationship.kind,
+    between,
+    value: normalizeMethodValue(relationship.value),
   };
 }
 
 function normalizeQuantity(quantity: MethodQuantity): MethodQuantity {
   return {
-    ...quantity,
     symbol: quantity.symbol.trim(),
-    source: normalizeQuantitySource(quantity.source),
-    uncertainty:
-      quantity.uncertainty.kind === "type_a"
-        ? {
-            ...quantity.uncertainty,
-            ...(quantity.uncertainty.observations
-              ? {
-                  observations: quantity.uncertainty.observations.map(
-                    normalizeQuantitySource,
-                  ),
-                }
-              : {}),
-          }
-        : quantity.uncertainty,
+    ...(quantity.source
+      ? { source: normalizeQuantitySource(quantity.source) }
+      : {}),
     ...(quantity.unit ? { unit: quantity.unit.trim() } : {}),
+    uncertainty: normalizeUncertainty(quantity.uncertainty),
+    ...(quantity.degreesOfFreedom !== undefined
+      ? { degreesOfFreedom: normalizeMethodValue(quantity.degreesOfFreedom) }
+      : {}),
+    ...(quantity.sensitivity !== undefined
+      ? { sensitivity: normalizeMethodValue(quantity.sensitivity) }
+      : {}),
     ...(quantity.metadata
       ? { metadata: normalizeSafeMetadata(quantity.metadata) }
       : {}),
   };
 }
 
-function normalizeQuantitySource(
-  source: MethodQuantity["source"],
-): MethodQuantity["source"] {
-  if (source.kind === "constant") return source;
+function normalizeUncertainty(
+  uncertainty: MethodUncertainty,
+): MethodUncertainty {
+  switch (uncertainty.kind) {
+    case "standard":
+      return {
+        kind: "standard",
+        standardUncertainty: normalizeMethodValue(
+          uncertainty.standardUncertainty,
+        ),
+      };
+    case "typeA":
+      return {
+        kind: "typeA",
+        observations:
+          uncertainty.observations.kind === "series"
+            ? {
+                kind: "series",
+                inputKey: uncertainty.observations.inputKey.trim(),
+              }
+            : {
+                kind: "values",
+                sources: uncertainty.observations.sources.map(
+                  normalizeQuantitySource,
+                ),
+              },
+      };
+    case "normal":
+      return {
+        kind: "normal",
+        expandedUncertainty: normalizeMethodValue(
+          uncertainty.expandedUncertainty,
+        ),
+        coverageFactor: normalizeMethodValue(uncertainty.coverageFactor),
+      };
+    case "custom":
+      return uncertainty.limits
+        ? {
+            kind: "custom",
+            divisor: normalizeMethodValue(uncertainty.divisor),
+            limits: normalizeLimits(uncertainty.limits),
+          }
+        : {
+            kind: "custom",
+            divisor: normalizeMethodValue(uncertainty.divisor),
+            halfWidth: normalizeMethodValue(uncertainty.halfWidth),
+          };
+    default:
+      return uncertainty.limits
+        ? {
+            kind: uncertainty.kind,
+            limits: normalizeLimits(uncertainty.limits),
+          }
+        : {
+            kind: uncertainty.kind,
+            halfWidth: normalizeMethodValue(uncertainty.halfWidth),
+          };
+  }
+}
+
+function normalizeLimits(limits: { lower: MethodValue; upper: MethodValue }): {
+  lower: MethodValue;
+  upper: MethodValue;
+} {
+  return {
+    lower: normalizeMethodValue(limits.lower),
+    upper: normalizeMethodValue(limits.upper),
+  };
+}
+
+function normalizeQuantitySource(source: QuantitySource): QuantitySource {
+  if (source.kind === "constant") {
+    return { kind: "constant", value: normalizeMethodValue(source.value) };
+  }
   if (source.kind === "table_column") {
     return {
       kind: "table_column",
@@ -239,4 +345,10 @@ function normalizePreviewScenario(
 
 function normalizeExpression(expression: string): string {
   return expression.trim().replace(/\s+/g, " ");
+}
+
+export function normalizeMethodValue(value: MethodValue): MethodValue {
+  const reading = readDecimal(value);
+  if (reading.ok) return reading.text;
+  return typeof value === "string" ? normalizeExpression(value) : value;
 }

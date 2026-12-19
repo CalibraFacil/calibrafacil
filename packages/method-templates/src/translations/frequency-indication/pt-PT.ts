@@ -22,9 +22,11 @@ export const ptPT: TemplateTranslation = {
   "formula.media.label": "Indicação média",
   "formula.erro.label": "Erro de indicação (E)",
   "formula.desvio_padrao.label": "Desvio-padrão experimental",
+  "formula.var_repetibilidade.label": "Variância de repetibilidade (Tipo A)",
   "formula.u_repetibilidade.label": "Incerteza de repetibilidade (Tipo A)",
   "formula.u_resolucao.label": "Incerteza da resolução",
   "formula.u_referencia.label": "Incerteza do padrão de referência",
+  "formula.var_combinada.label": "Variância combinada",
   "formula.u_combinada.label": "Incerteza-padrão combinada",
   "formula.veff.label": "Graus de liberdade efetivos (Welch–Satterthwaite)",
   "formula.fator_k.label": "Fator de expansão (k)",
@@ -118,5 +120,6 @@ export const ptPT: TemplateTranslation = {
   "governance.omitted.2.ref": "EA-4/02 M:2022 (estroboscópio)",
   "governance.omitted.2.component":
     "Quantização do estroboscópio — passo de varrimento de frequência na captação ótica por estroboscópio",
-  "governance.workedExample.source": "Motor (modo decimal)",
+  "governance.workedExample.source":
+    "Recalculado de forma independente: packages/method-templates/reference/independent-reference.py (frações exatas e mpmath, sem código do produto) a partir das fórmulas e das entradas do exemplo; o teste confere cada número declarado com ele",
 };

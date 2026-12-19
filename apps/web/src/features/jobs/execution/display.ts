@@ -1,33 +1,21 @@
 import { t } from '@lingui/core/macro'
 import { isMassMeasurementUnit } from '@calibra-facil/shared'
 import { formatAddressLine } from '@calibra-facil/shared/address'
-import {
-  resolveDisplayUnit,
-  type MeasurementUnit,
-} from '@calibra-facil/shared/units'
+import { type MeasurementUnit } from '@calibra-facil/shared/units'
+import { resolveDisplayUnit } from '@calibra-facil/shared/units'
 import type {
   FormulaResult,
   MethodInputField,
 } from '@/features/methods/runtime/types'
 import { type CalibrationPhaseMode, type JobData } from './types'
 import { resolvePointDisplayUnit } from './formulas'
-import { mutedPreviewKind } from './awaiting-input'
+import { isAwaitingInputResult } from './awaiting-input'
 
 export function previewFormulaErrorMessage(result: FormulaResult): string {
   if (!result.error) return ''
-
-  const muted = mutedPreviewKind(result)
-  if (muted === 'awaiting') {
+  if (isAwaitingInputResult(result)) {
     return t`Aguardando entrada ou resultado dependente.`
   }
-  if (muted === 'preview') {
-    return t`Sem prévia nesta tela: calculado ao salvar as leituras.`
-  }
-
-  if (/allowed function whitelist/i.test(result.error)) {
-    return t`Função disponível apenas na execução oficial do método compilado.`
-  }
-
   return result.error
 }
 

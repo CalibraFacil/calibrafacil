@@ -5,7 +5,6 @@ import * as detailModel from './index'
 const SURFACE = [
   'PHASE_DISPLAY_LABELS',
   'PRIORITY_REVIEW_FIELD_KEYS',
-  'PRIORITY_REVIEW_FORMULA_KEYS',
   'REVIEW_ACTION_BUTTON_CLASS',
   'REVIEW_SURFACE_CLASS',
   'arrayValueAt',
@@ -27,7 +26,7 @@ const SURFACE = [
   'formatReviewValue',
   'getApprovedReviewMeasurementFields',
   'jobCloudCommandTarget',
-  'numericValues',
+  'decimalValues',
   'reviewColumnDisplayLabel',
 ]
 

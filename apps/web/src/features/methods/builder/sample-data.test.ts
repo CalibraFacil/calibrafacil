@@ -56,11 +56,12 @@ describe('method builder sample data', () => {
                 columnKey: 'value',
               },
               uncertainty: {
-                kind: 'direct_standard_uncertainty',
-                standardUncertainty: 0,
+                kind: 'standard',
+                standardUncertainty: '0',
               },
             },
           ],
+          coverageProbability: '0.9545',
         },
       ],
     })

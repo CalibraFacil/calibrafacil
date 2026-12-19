@@ -1,25 +1,22 @@
 import { describe, expect, it } from "vitest";
 import {
   compileMethodDraft,
-  createMethodExecutionEngine,
-  methodEngineMetadata,
   parseCompiledMethod,
 } from "@calibra-facil/method-definition";
+import { loadMathEngine } from "@calibra-facil/math-engine";
 
 import { VERIFY_MARKER_TEXT } from "@calibra-facil/shared/verify-marker";
 import { listTemplates } from "./registry";
 import type { TemplateModule } from "./types";
 
-describe("method-templates registry — publishable oracle", () => {
-  const engine = createMethodExecutionEngine();
-  const engineMetadata = methodEngineMetadata();
+const engine = await loadMathEngine();
 
+describe("method-templates registry — publishable oracle", () => {
   for (const template of listTemplates()) {
     describe(template.key, () => {
       const hasScenarios = template.previewScenarios.length > 0;
       const result = compileMethodDraft(template.buildDraft(), {
         engine,
-        engineMetadata,
         previewScenarios: [...template.previewScenarios],
         requirePublishable: hasScenarios,
         includePreviewScenariosInFingerprint: false,
@@ -139,7 +136,7 @@ describe("method-templates governance — picker contract", () => {
               const representative = Array.isArray(shipped)
                 ? shipped[0]
                 : shipped;
-              expect(representative, `expected.${key}`).toBe(value);
+              expect(String(representative), `expected.${key}`).toBe(value);
             }
           });
         }

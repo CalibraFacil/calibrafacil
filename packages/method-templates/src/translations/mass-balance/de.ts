@@ -14,8 +14,8 @@ export const de: TemplateTranslation = {
   "field.pontos_indicacao.column.divisao.label": "Verwendeter Teilungswert",
   "field.pontos_indicacao.column.erro_maximo_pesos.label":
     "Fehlergrenze der Gewichte",
-  "field.pontos_indicacao.column.incerteza_pesos.label":
-    "Unsicherheit der Gewichte",
+  "field.pontos_indicacao.column.incerteza_pesos_quadrados.label":
+    "Summe der Quadrate der Unsicherheiten der Gewichte",
   "field.pontos_indicacao.column.efeito_empuxo.label": "Luftauftriebseffekt",
   "field.pontos_indicacao.column.deriva_pesos.label": "Drift der Gewichte",
   "field.pontos_indicacao.column.antes_leitura_1.label": "Ablesung 1",
@@ -48,6 +48,8 @@ export const de: TemplateTranslation = {
   "formula.erro_indicacao_antes.label":
     "Messabweichung der Anzeige vor der Justierung",
   "formula.u_resolucao.label": "Unsicherheit der Auflösung",
+  "formula.var_repetibilidade_indicacao_antes.label":
+    "Varianz der Wiederholpräzision der Anzeige vor der Justierung",
   "formula.u_repetibilidade_indicacao_antes.label":
     "Unsicherheit durch Wiederholpräzision vor der Justierung",
   "formula.u_erro_pesos.label":
@@ -57,6 +59,7 @@ export const de: TemplateTranslation = {
   "formula.u_deriva.label": "Unsicherheit durch Drift der Gewichte",
   "formula.u_excentricidade_antes.label":
     "Unsicherheit durch außermittige Belastung vor der Justierung",
+  "formula.var_combinada_antes.label": "Kombinierte Varianz vor der Justierung",
   "formula.u_combinada_antes.label":
     "Kombinierte Standardunsicherheit vor der Justierung",
   "formula.veff_antes.label": "Effektive Freiheitsgrade vor der Justierung",
@@ -67,10 +70,13 @@ export const de: TemplateTranslation = {
     "Mittelwert je Punkt nach der Justierung",
   "formula.erro_indicacao_apos.label":
     "Messabweichung der Anzeige nach der Justierung",
+  "formula.var_repetibilidade_indicacao_apos.label":
+    "Varianz der Wiederholpräzision der Anzeige nach der Justierung",
   "formula.u_repetibilidade_indicacao_apos.label":
     "Unsicherheit durch Wiederholpräzision nach der Justierung",
   "formula.u_excentricidade_apos.label":
     "Unsicherheit durch außermittige Belastung nach der Justierung",
+  "formula.var_combinada_apos.label": "Kombinierte Varianz nach der Justierung",
   "formula.u_combinada_apos.label":
     "Kombinierte Standardunsicherheit nach der Justierung",
   "formula.veff_apos.label": "Effektive Freiheitsgrade nach der Justierung",

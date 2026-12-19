@@ -3,7 +3,10 @@ import { renderToString } from "react-dom/server";
 import { canTransition } from "@calibra-facil/schemas/job-transitions";
 import React from "react";
 import QRCode from "qrcode";
-import type { CertificateRenderFailure } from "@calibra-facil/contracts/certificate-render-failure";
+import type {
+  CertificateLayoutGap,
+  CertificateRenderFailure,
+} from "@calibra-facil/contracts/certificate-render-failure";
 import {
   CertificateRenderError,
   failingAs,
@@ -25,7 +28,11 @@ import {
   renderedLayoutVersionFor,
   type CertificateJobData,
 } from "@calibra-facil/certificate-data";
-import { buildCertificateLayoutData } from "./certificate/layout-data.js";
+import {
+  buildCertificateLayoutData,
+  buildCheckedCertificateLayoutData,
+  frozenLayoutOptions,
+} from "./certificate/layout-data.js";
 import {
   readCertificateJobRows,
   resolveCertificateJobData,
@@ -69,6 +76,8 @@ import { errorMessage } from "@calibra-facil/shared/telemetry";
 
 const WORKER_RENDERER_VERSION = "worker/1";
 
+const WITHOUT_ENGINE = () => null;
+
 async function certificateAlreadyIssued(
   client: Parameters<typeof loadCertificateRenderSource>[0],
   jobId: number,
@@ -85,6 +94,12 @@ async function certificateAlreadyIssued(
     [jobId, organizationId],
   );
   return result.rows[0]?.issued === true;
+}
+
+function layoutFailure(
+  reasons: readonly CertificateLayoutGap[],
+): CertificateRenderFailure {
+  return { code: "layout_incomplete", gaps: [...reasons] };
 }
 
 export async function processJob(
@@ -298,31 +313,27 @@ export async function processJob(
       margin: 0,
       width: 240,
     });
-    const layout = buildCertificateLayoutData(job, {
-      contentRules,
-      accreditationRules: certificateAccreditationRulesFor(frozenLayoutVersion),
-      firstIssuance,
-      typography: certificateTypographyFor(frozenLayoutVersion),
-      textRevision: certificateTextRevisionFor(frozenLayoutVersion),
-      markRules: certificateMarkRulesFor(frozenLayoutVersion),
-      ...(source.status === "ok" && source.input.paper
-        ? { paper: source.input.paper }
-        : {}),
-      language,
-      qrCodeDataUrl,
-      ...(source.status === "ok"
-        ? {
-            accredited: source.input.seal.accredited,
-            seal: source.input.seal,
-            verificationUrl: source.input.verificationUrl,
-          }
-        : {}),
-    });
+    const layout =
+      source.status === "ok"
+        ? buildCertificateLayoutData(job, {
+            ...frozenLayoutOptions(source.input, firstIssuance),
+            qrCodeDataUrl,
+          })
+        : buildCheckedCertificateLayoutData(job, WITHOUT_ENGINE, {
+            contentRules,
+            accreditationRules: certificateAccreditationRulesFor(null),
+            firstIssuance,
+            typography: certificateTypographyFor(null),
+            textRevision: certificateTextRevisionFor(null),
+            markRules: certificateMarkRulesFor(null),
+            language,
+            qrCodeDataUrl,
+          });
     if (!layout.ok) {
       return {
         success: false,
         error: `The certificate layout is incomplete: ${JSON.stringify(layout.reasons)}`,
-        failure: { code: "layout_incomplete", gaps: layout.reasons },
+        failure: layoutFailure(layout.reasons),
         permanent: true,
       };
     }

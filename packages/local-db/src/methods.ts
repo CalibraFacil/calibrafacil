@@ -33,8 +33,9 @@ export type LocalMethodsListData = {
     compiledMethod: unknown | null;
     methodFingerprint: string | null;
     methodEngine: {
-      version?: string;
-      optionsFingerprint?: string;
+      engineVersion: string;
+      contractVersion: string;
+      moduleSha256: string;
     } | null;
     methodCompiledAt: string | null;
     publicationEvidence: unknown | null;
@@ -60,7 +61,8 @@ type LocalMethodRow = {
   version: number;
   method_fingerprint: string;
   engine_version: string;
-  engine_options_fingerprint: string;
+  engine_contract_version: string;
+  engine_module_sha256: string;
   normalized_method_json: string;
   compiled_method_json: string;
   publication_evidence_json: string | null;
@@ -122,7 +124,8 @@ SELECT
   pm.version,
   pm.method_fingerprint,
   pm.engine_version,
-  pm.engine_options_fingerprint,
+  pm.engine_contract_version,
+  pm.engine_module_sha256,
   pm.normalized_method_json,
   pm.compiled_method_json,
   pm.publication_evidence_json,
@@ -187,7 +190,8 @@ SELECT
   pm.version,
   pm.method_fingerprint,
   pm.engine_version,
-  pm.engine_options_fingerprint,
+  pm.engine_contract_version,
+  pm.engine_module_sha256,
   pm.normalized_method_json,
   pm.compiled_method_json,
   pm.publication_evidence_json,
@@ -217,7 +221,8 @@ SELECT
   pm.version,
   pm.method_fingerprint,
   pm.engine_version,
-  pm.engine_options_fingerprint,
+  pm.engine_contract_version,
+  pm.engine_module_sha256,
   pm.normalized_method_json,
   pm.compiled_method_json,
   pm.publication_evidence_json,
@@ -285,8 +290,9 @@ function toLocalMethod(row: LocalMethodRow): LocalMethod {
     compiledMethod: compiled,
     methodFingerprint: row.method_fingerprint,
     methodEngine: {
-      version: row.engine_version,
-      optionsFingerprint: row.engine_options_fingerprint,
+      engineVersion: row.engine_version,
+      contractVersion: row.engine_contract_version,
+      moduleSha256: row.engine_module_sha256,
     },
     methodCompiledAt: row.pulled_at,
     publicationEvidence,

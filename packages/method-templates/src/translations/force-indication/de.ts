@@ -22,10 +22,12 @@ export const de: TemplateTranslation = {
   "formula.media.label": "Mittlere Anzeige",
   "formula.erro.label": "Messabweichung der Anzeige (E)",
   "formula.desvio_padrao.label": "Empirische Standardabweichung",
+  "formula.var_repetibilidade.label": "Varianz der Wiederholpräzision (Typ A)",
   "formula.u_repetibilidade.label":
     "Unsicherheit der Wiederholpräzision (Typ A)",
   "formula.u_resolucao.label": "Unsicherheit der Auflösung",
   "formula.u_referencia.label": "Unsicherheit des Bezugsnormals",
+  "formula.var_combinada.label": "Kombinierte Varianz",
   "formula.u_combinada.label": "Kombinierte Standardunsicherheit",
   "formula.veff.label": "Effektive Freiheitsgrade (Welch–Satterthwaite)",
   "formula.fator_k.label": "Erweiterungsfaktor (k)",
@@ -143,5 +145,6 @@ export const de: TemplateTranslation = {
   "governance.omitted.7.ref": "cg-04 v3.0 (elektromagnetische Einflüsse)",
   "governance.omitted.7.component":
     "Elektromagnetische Einflüsse (EMV) – können die Messung erheblich beeinflussen",
-  "governance.workedExample.source": "Rechenkern (Dezimalmodus)",
+  "governance.workedExample.source":
+    "Unabhängig nachgerechnet: packages/method-templates/reference/independent-reference.py (exakte Brüche und mpmath, ohne Produktcode) aus den Formeln und Eingaben des Beispiels; der Test prüft jede angegebene Zahl daran",
 };

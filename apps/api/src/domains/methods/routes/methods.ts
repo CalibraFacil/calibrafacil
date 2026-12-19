@@ -1,6 +1,6 @@
 import { methodListCondition } from "../method-list-condition";
 import { createRouter } from "../../../server/router";
-import { methodEndpoints } from "@calibra-facil/contracts";
+import { methodEndpoints, toApiErrorJson } from "@calibra-facil/contracts";
 import { zValidator } from "@hono/zod-validator";
 import { mount } from "../../../lib/endpoint-mount";
 import { orgDb } from "../../../lib/org-db";
@@ -29,12 +29,11 @@ import {
   parseMethodDraft,
   parseMethodPreviewScenario,
   productFormatToMethodDraft,
-  createMethodExecutionEngine,
-  methodEngineMetadata,
   type CompiledMethod,
   type DimensionalDiagnostic,
   type MethodDraft,
   type MethodDiagnostic,
+  type MethodEngine,
   type MethodPreviewResult,
 } from "@calibra-facil/method-definition";
 import { eq, and, count, desc, ne, inArray } from "drizzle-orm";
@@ -47,6 +46,7 @@ import {
 import { withOrg } from "../../../lib/org-context";
 import { requireLabMethod, requireMethodRouteId } from "../method-access";
 import { requestActor } from "../../../middleware/request-actor";
+import { methodEngine } from "../../../lib/method-engine";
 import { METHOD_MACHINE, isMethodDraft } from "@calibra-facil/schemas/machines";
 import {
   withLabPermission,
@@ -89,6 +89,7 @@ const approverUser = alias(user, "approverUser");
 
 function compileDraftWithEngine(
   draft: MethodDraft,
+  engine: MethodEngine,
   options: {
     requirePublishable?: boolean;
     previewScenarios?: MethodDraft["previewScenarios"];
@@ -96,8 +97,7 @@ function compileDraftWithEngine(
   } = {},
 ) {
   return compileMethodDraft(draft, {
-    engine: createMethodExecutionEngine(),
-    engineMetadata: methodEngineMetadata(),
+    engine,
     requirePublishable: options.requirePublishable,
     previewScenarios: options.previewScenarios,
     includePreviewScenariosInFingerprint:
@@ -130,7 +130,7 @@ function methodCompileResponse(result: ReturnType<typeof compileMethodDraft>) {
       ok: false,
       diagnostics: result.diagnostics,
       fingerprint: null,
-      normalizedFormulas: [],
+      normalForms: [],
       compiledMethod: null,
     };
   }
@@ -139,10 +139,10 @@ function methodCompileResponse(result: ReturnType<typeof compileMethodDraft>) {
     ok: true,
     diagnostics: result.diagnostics,
     fingerprint: result.method.methodFingerprint,
-    normalizedFormulas: result.method.formulas.map((formula) => ({
+    normalForms: result.method.formulas.map((formula) => ({
       outputKey: formula.key,
       expression: formula.expression,
-      normalizedExpression: formula.normalizedFormula,
+      normalForm: formula.normalForm,
       formulaFingerprint: formula.formulaFingerprint,
       variables: formula.variables,
       scope: formula.scope ?? { kind: "scalar" },
@@ -171,8 +171,9 @@ function buildPublicationEvidence(params: {
     version: params.version,
     methodFingerprint: params.compiledMethod.methodFingerprint,
     normalizedMethodJson: params.compiledMethod.normalizedMethodJson,
-    engineVersion: params.compiledMethod.engine.version,
-    engineOptionsFingerprint: params.compiledMethod.engine.optionsFingerprint,
+    engineVersion: params.compiledMethod.engine.engineVersion,
+    engineContractVersion: params.compiledMethod.engine.contractVersion,
+    engineModuleSha256: params.compiledMethod.engine.moduleSha256,
     compiledAt: new Date().toISOString(),
     reviewedBy: params.reviewedBy ?? null,
     publishedBy: params.publishedBy,
@@ -277,6 +278,7 @@ function methodRecordToDraft(method: {
   variableBindings?: unknown;
   formulas: unknown;
   measurementModels?: unknown;
+  coverage?: unknown;
   validations: unknown;
 }): MethodDraft {
   return coerceMethodDraft({
@@ -290,6 +292,7 @@ function methodRecordToDraft(method: {
     variableBindings: method.variableBindings,
     formulas: method.formulas,
     measurementModels: method.measurementModels,
+    coverage: method.coverage ?? undefined,
     validations: method.validations,
   });
 }
@@ -322,13 +325,16 @@ function dimensionalErrorPayload(
   };
 }
 
-function assertDimensionallyCoherent(shape: {
-  dataFields?: unknown;
-  variableBindings?: unknown;
-  formulas?: unknown;
-  measurementModels?: unknown;
-}): void {
-  const diagnostics = checkMethodRecordDimensions(shape);
+function assertDimensionallyCoherent(
+  shape: {
+    dataFields?: unknown;
+    variableBindings?: unknown;
+    formulas?: unknown;
+    measurementModels?: unknown;
+  },
+  engine: MethodEngine,
+): void {
+  const diagnostics = checkMethodRecordDimensions(shape, engine);
   if (diagnostics.length === 0) return;
   const payload = dimensionalErrorPayload(diagnostics);
   throw unprocessable(payload.code, payload.error, {
@@ -341,13 +347,16 @@ function methodCompileFailure(diagnostics: MethodDiagnostic[]) {
     "method_compile_failed",
     diagnosticsMessage(diagnostics),
     {
-      details: { diagnostics },
+      details: { diagnostics: toApiErrorJson(diagnostics) },
     },
   );
 }
 
-function dimensionalMethodDiagnostics(draft: MethodDraft): MethodDiagnostic[] {
-  return checkMethodDraftDimensions(draft).map((d) =>
+function dimensionalMethodDiagnostics(
+  draft: MethodDraft,
+  engine: MethodEngine,
+): MethodDiagnostic[] {
+  return checkMethodDraftDimensions(draft, engine).map((d) =>
     errorDiagnostic(
       "DIMENSIONAL_ERROR",
       formatDimensionalDiagnostic(d),
@@ -359,8 +368,9 @@ function dimensionalMethodDiagnostics(draft: MethodDraft): MethodDiagnostic[] {
 function augmentCompileResponseWithDimensions(
   response: ReturnType<typeof methodCompileResponse>,
   draft: MethodDraft,
+  engine: MethodEngine,
 ): ReturnType<typeof methodCompileResponse> {
-  const dimensional = dimensionalMethodDiagnostics(draft);
+  const dimensional = dimensionalMethodDiagnostics(draft, engine);
   if (dimensional.length === 0) return response;
   return {
     ...response,
@@ -393,8 +403,9 @@ function buildReviewPreviewEvidence(params: {
     kind: "review_preview",
     methodFingerprint: params.compiledMethod.methodFingerprint,
     normalizedMethodJson: params.compiledMethod.normalizedMethodJson,
-    engineVersion: params.compiledMethod.engine.version,
-    engineOptionsFingerprint: params.compiledMethod.engine.optionsFingerprint,
+    engineVersion: params.compiledMethod.engine.engineVersion,
+    engineContractVersion: params.compiledMethod.engine.contractVersion,
+    engineModuleSha256: params.compiledMethod.engine.moduleSha256,
     compiledAt: new Date().toISOString(),
     compiledBy: params.compiledBy,
     previewScenarios: params.previewScenarios ?? [],
@@ -483,6 +494,7 @@ mount(
           variableBindings: calibrationMethod.variableBindings,
           formulas: calibrationMethod.formulas,
           measurementModels: calibrationMethod.measurementModels,
+          coverage: calibrationMethod.coverage,
           validations: calibrationMethod.validations,
           certificateContent: calibrationMethod.certificateContent,
           methodFingerprint: calibrationMethod.methodFingerprint,
@@ -520,15 +532,17 @@ mount(methodsRouter, PREFIX, methodEndpoints.compileDraft, async (c) => {
       ok: false,
       diagnostics: draftResult.diagnostics,
       fingerprint: null,
-      normalizedFormulas: [],
+      normalForms: [],
       compiledMethod: null,
     };
   }
-  const result = compileDraftWithEngine(draftResult.draft);
+  const engine = methodEngine();
+  const result = compileDraftWithEngine(draftResult.draft, engine);
 
   return augmentCompileResponseWithDimensions(
     methodCompileResponse(result),
     draftResult.draft,
+    engine,
   );
 });
 
@@ -540,11 +554,12 @@ mount(methodsRouter, PREFIX, methodEndpoints.previewDraft, async (c) => {
       ok: false,
       diagnostics: draftResult.diagnostics,
       fingerprint: null,
-      normalizedFormulas: [],
+      normalForms: [],
       compiledMethod: null,
     };
   }
-  const result = compileDraftWithEngine(draftResult.draft, {
+  const engine = methodEngine();
+  const result = compileDraftWithEngine(draftResult.draft, engine, {
     previewScenarios: [
       {
         key: "adhoc_preview",
@@ -562,11 +577,12 @@ mount(methodsRouter, PREFIX, methodEndpoints.previewDraft, async (c) => {
     return augmentCompileResponseWithDimensions(
       methodCompileResponse(result),
       draftResult.draft,
+      engine,
     );
   }
 
   const preview = result.previewResults[0];
-  const dimensional = dimensionalMethodDiagnostics(draftResult.draft);
+  const dimensional = dimensionalMethodDiagnostics(draftResult.draft, engine);
   return {
     ok: (preview?.passed ?? false) && dimensional.length === 0,
     diagnostics: [
@@ -640,6 +656,7 @@ mount(
             dataFields: [...def.dataFields],
             formulas: [...def.formulas],
             measurementModels: [...def.measurementModels],
+            coverage: def.coverage,
             validations: [...def.validations],
             uncertaintyParams: [...def.uncertaintyParams],
             certificateContent: def.certificateContent,
@@ -710,6 +727,7 @@ mount(methodsRouter, PREFIX, methodEndpoints.get, async (c, { params }) => {
         variableBindings: calibrationMethod.variableBindings,
         formulas: calibrationMethod.formulas,
         measurementModels: calibrationMethod.measurementModels,
+        coverage: calibrationMethod.coverage,
         validations: calibrationMethod.validations,
         uncertaintyParams: calibrationMethod.uncertaintyParams,
         certificateContent: calibrationMethod.certificateContent,
@@ -782,7 +800,7 @@ mount(
           );
         }
 
-        assertDimensionallyCoherent(input);
+        assertDimensionallyCoherent(input, methodEngine());
 
         const [newMethod] = await ctx.o
           .insert(calibrationMethod)
@@ -797,6 +815,7 @@ mount(
             variableBindings: input.variableBindings,
             formulas: input.formulas,
             measurementModels: input.measurementModels,
+            coverage: input.coverage ?? null,
             validations: input.validations,
             uncertaintyParams: input.uncertaintyParams,
             certificateContent: input.certificateContent ?? null,
@@ -888,7 +907,7 @@ mount(
           );
         }
 
-        assertDimensionallyCoherent(def);
+        assertDimensionallyCoherent(def, methodEngine());
 
         const [newMethod] = await ctx.o
           .insert(calibrationMethod)
@@ -903,6 +922,7 @@ mount(
             variableBindings: def.variableBindings,
             formulas: def.formulas,
             measurementModels: def.measurementModels,
+            coverage: def.coverage,
             validations: def.validations,
             uncertaintyParams: def.uncertaintyParams,
             certificateContent: def.certificateContent,
@@ -1031,6 +1051,10 @@ mount(
             new: input.measurementModels,
           };
         }
+        if (input.coverage !== undefined) {
+          updateData.coverage = input.coverage;
+          changes.coverage = { old: existing.coverage, new: input.coverage };
+        }
         if (input.validations !== undefined) {
           updateData.validations = input.validations;
           changes.validations = {
@@ -1057,13 +1081,17 @@ mount(
           return existing;
         }
 
-        assertDimensionallyCoherent({
-          dataFields: input.dataFields ?? existing.dataFields,
-          variableBindings: input.variableBindings ?? existing.variableBindings,
-          formulas: input.formulas ?? existing.formulas,
-          measurementModels:
-            input.measurementModels ?? existing.measurementModels,
-        });
+        assertDimensionallyCoherent(
+          {
+            dataFields: input.dataFields ?? existing.dataFields,
+            variableBindings:
+              input.variableBindings ?? existing.variableBindings,
+            formulas: input.formulas ?? existing.formulas,
+            measurementModels:
+              input.measurementModels ?? existing.measurementModels,
+          },
+          methodEngine(),
+        );
 
         updateData.compiledMethod = null;
         updateData.methodFingerprint = null;
@@ -1137,6 +1165,7 @@ mount(
         );
         const compileResult = compileDraftWithEngine(
           methodRecordToDraft(existing),
+          methodEngine(),
           {
             requirePublishable: true,
             previewScenarios,
@@ -1153,7 +1182,7 @@ mount(
         if (uncertaintyDiagnostics.length > 0) {
           throw methodCompileFailure(uncertaintyDiagnostics);
         }
-        assertDimensionallyCoherent(existing);
+        assertDimensionallyCoherent(existing, methodEngine());
 
         const [updated] = await ctx.o
           .update(calibrationMethod)
@@ -1335,11 +1364,15 @@ mount(
           existing.publicationEvidence,
           existing.methodFingerprint,
         );
-        const compileResult = compileDraftWithEngine(publishDraft, {
-          requirePublishable: true,
-          previewScenarios,
-          includePreviewScenariosInFingerprint: false,
-        });
+        const compileResult = compileDraftWithEngine(
+          publishDraft,
+          methodEngine(),
+          {
+            requirePublishable: true,
+            previewScenarios,
+            includePreviewScenariosInFingerprint: false,
+          },
+        );
         if (!compileResult.ok) {
           throw methodCompileFailure(compileResult.diagnostics);
         }
@@ -1350,7 +1383,7 @@ mount(
         if (uncertaintyDiagnostics.length > 0) {
           throw methodCompileFailure(uncertaintyDiagnostics);
         }
-        assertDimensionallyCoherent(existing);
+        assertDimensionallyCoherent(existing, methodEngine());
         const publicationEvidence = buildPublicationEvidence({
           methodId: existing.id,
           version: existing.version,
@@ -1560,11 +1593,15 @@ mount(
           existing.publicationEvidence,
           existing.methodFingerprint,
         );
-        const compileResult = compileDraftWithEngine(publishDraft, {
-          requirePublishable: true,
-          previewScenarios,
-          includePreviewScenariosInFingerprint: false,
-        });
+        const compileResult = compileDraftWithEngine(
+          publishDraft,
+          methodEngine(),
+          {
+            requirePublishable: true,
+            previewScenarios,
+            includePreviewScenariosInFingerprint: false,
+          },
+        );
         if (!compileResult.ok) {
           throw methodCompileFailure(compileResult.diagnostics);
         }
@@ -1575,7 +1612,7 @@ mount(
         if (uncertaintyDiagnostics.length > 0) {
           throw methodCompileFailure(uncertaintyDiagnostics);
         }
-        assertDimensionallyCoherent(existing);
+        assertDimensionallyCoherent(existing, methodEngine());
         const publicationEvidence = buildPublicationEvidence({
           methodId: existing.id,
           version: existing.version,
@@ -1781,6 +1818,7 @@ mount(
             variableBindings: existing.variableBindings ?? [],
             formulas: existing.formulas,
             measurementModels: existing.measurementModels ?? [],
+            coverage: existing.coverage,
             validations: normalizeMethodValidationsInput(existing.validations),
             uncertaintyParams: existing.uncertaintyParams,
             certificateContent: existing.certificateContent,

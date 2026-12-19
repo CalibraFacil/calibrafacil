@@ -72,6 +72,7 @@ export const de: CertificateMessages = {
   columnReferenceValue: "Konventioneller Wert",
   columnIndication: "Anzeige",
   columnError: "Messabweichung",
+  columnMeasuredValue: "Messwert",
   pointFallback: "Messpunkt {n}",
 
   sectionRepeatability: "Wiederholpräzision",
@@ -92,22 +93,23 @@ export const de: CertificateMessages = {
     "einer Überdeckungswahrscheinlichkeit von etwa {percent} %",
   coverageProbabilityPerPoint:
     "einer für jeden Messpunkt in der Berechnung festgehaltenen Überdeckungswahrscheinlichkeit",
-  coverageNoFactor:
-    "Angegeben ist die erweiterte Messunsicherheit, die sich aus der kombinierten Standardunsicherheit durch Multiplikation mit dem für jeden Messpunkt in der Ergebnistabelle angegebenen Erweiterungsfaktor k ergibt; dies entspricht {probability}.",
   coveragePerPointStudent:
     "Angegeben ist die erweiterte Messunsicherheit, die sich aus der kombinierten Standardunsicherheit durch Multiplikation mit dem für jeden Messpunkt in der Ergebnistabelle angegebenen Erweiterungsfaktor k ergibt, der bei einer t-Verteilung mit der in der Ergebnistabelle angegebenen effektiven Anzahl der Freiheitsgrade ν(eff) {probability} entspricht.",
   coveragePerPointNormal:
     "Angegeben ist die erweiterte Messunsicherheit, die sich aus der kombinierten Standardunsicherheit durch Multiplikation mit dem für jeden Messpunkt in der Ergebnistabelle angegebenen Erweiterungsfaktor k ergibt, der {probability} entspricht.",
-  coverageNormal:
-    "Angegeben ist die erweiterte Messunsicherheit, die sich aus der kombinierten Standardunsicherheit durch Multiplikation mit dem Erweiterungsfaktor k = {k} ergibt, der bei einer Normalverteilung {probability} entspricht.",
-  coverageStudent:
-    "Angegeben ist die erweiterte Messunsicherheit, die sich aus der kombinierten Standardunsicherheit durch Multiplikation mit dem Erweiterungsfaktor k = {k} ergibt, der bei einer t-Verteilung {probability} entspricht.",
   coverageInfiniteDof:
     "Angegeben ist die erweiterte Messunsicherheit, die sich aus der kombinierten Standardunsicherheit durch Multiplikation mit dem Erweiterungsfaktor k = {k} bei ν(eff) = ∞ effektiven Freiheitsgraden ergibt, der bei einer Normalverteilung {probability} entspricht.",
   coverageStudentDof:
     "Angegeben ist die erweiterte Messunsicherheit, die sich aus der kombinierten Standardunsicherheit durch Multiplikation mit dem Erweiterungsfaktor k = {k} ergibt, der bei einer t-Verteilung mit ν(eff) = {dof} effektiven Freiheitsgraden {probability} entspricht.",
+  coverageStudentDofAbove:
+    "Angegeben ist die erweiterte Messunsicherheit, die sich aus der kombinierten Standardunsicherheit durch Multiplikation mit dem Erweiterungsfaktor k = {k} ergibt, der bei einer t-Verteilung mit mehr als {cap} effektiven Freiheitsgraden (ν(eff) > {cap}) {probability} entspricht.",
   coverageStudentPerPointDof:
     "Angegeben ist die erweiterte Messunsicherheit, die sich aus der kombinierten Standardunsicherheit durch Multiplikation mit dem Erweiterungsfaktor k = {k} ergibt, der bei einer t-Verteilung mit der für jeden Messpunkt in der Ergebnistabelle angegebenen effektiven Anzahl der Freiheitsgrade ν(eff) {probability} entspricht.",
+  coverageFactorStated:
+    "Angegeben ist die erweiterte Messunsicherheit, die sich aus der kombinierten Standardunsicherheit durch Multiplikation mit dem Erweiterungsfaktor k = {k} ergibt.",
+  coverageFactorPerPoint:
+    "Angegeben ist die erweiterte Messunsicherheit, die sich aus der kombinierten Standardunsicherheit durch Multiplikation mit dem für jeden Messpunkt in der Ergebnistabelle angegebenen Erweiterungsfaktor k ergibt.",
+  coverageStatementForTable: "{table}: {statement}",
 
   sectionMethodDeviations: "Abweichungen vom Verfahren",
   sectionConformity: "Konformitätsaussage",
@@ -145,4 +147,6 @@ export const de: CertificateMessages = {
   provenanceEngine: "Rechenkern {version}",
   provenanceMethod: "Methode {fingerprint}",
   provenanceResult: "Ergebnis {fingerprint}",
+  provenanceModule: "Modul SHA-256 {sha256}",
+  provenanceModuleUnverified: "Modul SHA-256 {sha256} (nicht geprüft)",
 };

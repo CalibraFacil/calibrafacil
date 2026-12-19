@@ -12,8 +12,8 @@ export const pl: TemplateTranslation = {
   "field.pontos_indicacao.column.divisao.label": "Zastosowana działka",
   "field.pontos_indicacao.column.erro_maximo_pesos.label":
     "Błąd graniczny odważników",
-  "field.pontos_indicacao.column.incerteza_pesos.label":
-    "Niepewność odważników",
+  "field.pontos_indicacao.column.incerteza_pesos_quadrados.label":
+    "Suma kwadratów niepewności odważników",
   "field.pontos_indicacao.column.efeito_empuxo.label": "Wpływ wyporu",
   "field.pontos_indicacao.column.deriva_pesos.label": "Dryf odważników",
   "field.pontos_indicacao.column.antes_leitura_1.label": "Odczyt 1",
@@ -44,6 +44,8 @@ export const pl: TemplateTranslation = {
   "formula.media_indicacao_antes.label": "Średnia w punkcie przed adiustacją",
   "formula.erro_indicacao_antes.label": "Błąd wskazania przed adiustacją",
   "formula.u_resolucao.label": "Niepewność rozdzielczości",
+  "formula.var_repetibilidade_indicacao_antes.label":
+    "Wariancja powtarzalności wskazania przed adiustacją",
   "formula.u_repetibilidade_indicacao_antes.label":
     "Niepewność powtarzalności przed adiustacją",
   "formula.u_erro_pesos.label": "Niepewność od błędu granicznego odważników",
@@ -52,6 +54,7 @@ export const pl: TemplateTranslation = {
   "formula.u_deriva.label": "Niepewność od dryfu odważników",
   "formula.u_excentricidade_antes.label":
     "Niepewność mimośrodowości przed adiustacją",
+  "formula.var_combinada_antes.label": "Wariancja złożona przed adiustacją",
   "formula.u_combinada_antes.label":
     "Niepewność standardowa złożona przed adiustacją",
   "formula.veff_antes.label":
@@ -61,10 +64,13 @@ export const pl: TemplateTranslation = {
     "Niepewność rozszerzona przed adiustacją",
   "formula.media_indicacao_apos.label": "Średnia w punkcie po adiustacji",
   "formula.erro_indicacao_apos.label": "Błąd wskazania po adiustacji",
+  "formula.var_repetibilidade_indicacao_apos.label":
+    "Wariancja powtarzalności wskazania po adiustacji",
   "formula.u_repetibilidade_indicacao_apos.label":
     "Niepewność powtarzalności po adiustacji",
   "formula.u_excentricidade_apos.label":
     "Niepewność mimośrodowości po adiustacji",
+  "formula.var_combinada_apos.label": "Wariancja złożona po adiustacji",
   "formula.u_combinada_apos.label":
     "Niepewność standardowa złożona po adiustacji",
   "formula.veff_apos.label": "Efektywna liczba stopni swobody po adiustacji",

@@ -1,15 +1,42 @@
 import { uiText, uiTextOptions } from "./ui-text.js";
+import {
+  pointColumnKeyOf,
+  preferredResultSet,
+  recordedResultSource,
+  reportedResultSets,
+  reportedValues,
+  type ReportedMethodLike,
+  type ReportedResultSet,
+  type ReportedResultSource,
+} from "./measurement-report";
 import { isLabDayWithinBounds } from "./accreditation";
 import {
-  convertUnitDelta,
-  convertUnitValue,
+  convertDecimal,
   parseNumericValue,
+  type ConversionMode,
 } from "./units/convert";
 import {
   canonicalUnitFor,
   unitKind,
   type QuantityKind,
 } from "./units/registry";
+import {
+  absoluteDecimal,
+  addDecimals,
+  canonicalDecimalText,
+  compareDecimals,
+  decimalOfRational,
+  divideRationals,
+  ENGINE_WORKING_PRECISION,
+  multiplyDecimals,
+  multiplyRationals,
+  rationalOfDecimal,
+  REPORT_ROUNDING,
+  roundToSignificantDigits as roundToSignificantDigitsExact,
+  signOfDecimal,
+  toExactDecimal,
+  type ExactDecimal,
+} from "./decimal";
 
 export type CmcExpressionType = "fixed" | "linear";
 
@@ -73,12 +100,14 @@ export function scopeLineCoversService(
   return methodRootId != null && line.methodRootIds.includes(methodRootId);
 }
 
+type DecimalLike = number | string;
+
 export type ScopeEvaluationPoint = {
-  value: number;
+  value: DecimalLike;
   unit: string;
-  expandedUncertainty: number | null;
+  expandedUncertainty: DecimalLike | null;
   uncertaintyUnit: string;
-  coverageFactor?: number | null;
+  coverageFactor?: DecimalLike | null;
   tableKey?: string | null;
   rowIndex?: number | null;
 };
@@ -134,22 +163,68 @@ export function roundToSignificantDigits(
   return Math.round(value * factor) / factor;
 }
 
-function cmcAtPoint(
-  line: AccreditedScopeLineLike,
-  valueInRangeUnit: number,
-): number {
-  if (line.cmcType === "linear") {
-    return line.cmcA + (line.cmcB ?? 0) * Math.abs(valueInRangeUnit);
-  }
-  return line.cmcA;
+function convertedExact(
+  value: ExactDecimal,
+  fromUnit: unknown,
+  toUnit: unknown,
+  mode: ConversionMode,
+): ExactDecimal | null {
+  return toExactDecimal(
+    convertDecimal(canonicalDecimalText(value), fromUnit, toUnit, mode),
+  );
 }
 
-const REL_EPSILON = 1e-9;
+const TWO: ExactDecimal = { negative: false, coefficient: 2n, exponent: 0 };
 
-function withinRange(value: number, min: number, max: number): boolean {
-  const span = Math.max(Math.abs(min), Math.abs(max), 1);
-  const eps = span * REL_EPSILON;
-  return value >= min - eps && value <= max + eps;
+const REPORTED_UNCERTAINTY_DIGITS = 2;
+
+function cmcAtPoint(
+  line: AccreditedScopeLineLike,
+  valueInRangeUnit: ExactDecimal,
+): ExactDecimal | null {
+  const a = toExactDecimal(line.cmcA);
+  if (a === null) return null;
+  if (line.cmcType !== "linear") return a;
+  const b = toExactDecimal(line.cmcB ?? 0);
+  if (b === null) return null;
+  return addDecimals(a, multiplyDecimals(b, absoluteDecimal(valueInRangeUnit)));
+}
+
+function positiveOr(
+  value: DecimalLike | null | undefined,
+): ExactDecimal | null {
+  const exact = toExactDecimal(value);
+  return exact !== null && signOfDecimal(exact) > 0 ? exact : null;
+}
+
+function withinRange(
+  value: ExactDecimal,
+  min: ExactDecimal,
+  max: ExactDecimal,
+): boolean {
+  return compareDecimals(value, min) >= 0 && compareDecimals(value, max) <= 0;
+}
+
+function atCoverageFactorTwo(
+  uncertainty: ExactDecimal,
+  coverageFactor: ExactDecimal,
+): ExactDecimal {
+  const atTwo = decimalOfRational(
+    divideRationals(
+      multiplyRationals(rationalOfDecimal(uncertainty), rationalOfDecimal(TWO)),
+      rationalOfDecimal(coverageFactor),
+    ),
+    ENGINE_WORKING_PRECISION,
+  );
+  return roundToSignificantDigitsExact(
+    atTwo,
+    REPORTED_UNCERTAINTY_DIGITS,
+    REPORT_ROUNDING,
+  );
+}
+
+function numberOf(value: ExactDecimal): number {
+  return Number(canonicalDecimalText(value));
 }
 
 function pointLocation(point: ScopeEvaluationPoint): {
@@ -193,25 +268,29 @@ export function evaluateScopeComplianceWithLines(input: ScopeComplianceInput): {
 
   for (const point of input.points) {
     const pointKind = unitKind(point.unit);
+    const pointValue = toExactDecimal(point.value);
+    const pointNumber = Number(point.value);
 
     const matching = activeLines.flatMap((line) => {
       if (pointKind === null || line.quantityKind !== pointKind) return [];
-      const valueInRangeUnit = convertUnitValue(
-        point.value,
+      if (pointValue === null) return [];
+      const valueInRangeUnit = convertedExact(
+        pointValue,
         point.unit,
         line.rangeUnit,
+        "absolute",
       );
-      if (valueInRangeUnit == null) return [];
-      if (!withinRange(valueInRangeUnit, line.rangeMin, line.rangeMax)) {
-        return [];
-      }
+      const min = toExactDecimal(line.rangeMin);
+      const max = toExactDecimal(line.rangeMax);
+      if (valueInRangeUnit === null || min === null || max === null) return [];
+      if (!withinRange(valueInRangeUnit, min, max)) return [];
       return [{ line, valueInRangeUnit }];
     });
 
     if (matching.length === 0) {
       findings.push({
         kind: "out_of_scope",
-        pointValue: point.value,
+        pointValue: pointNumber,
         pointUnit: point.unit,
         reportedU: null,
         cmcValue: null,
@@ -223,10 +302,13 @@ export function evaluateScopeComplianceWithLines(input: ScopeComplianceInput): {
       continue;
     }
 
-    if (point.expandedUncertainty === null) {
+    const reportedExpandedUncertainty = toExactDecimal(
+      point.expandedUncertainty,
+    );
+    if (reportedExpandedUncertainty === null) {
       findings.push({
         kind: "not_evaluated",
-        pointValue: point.value,
+        pointValue: pointNumber,
         pointUnit: point.unit,
         reportedU: null,
         cmcValue: null,
@@ -237,39 +319,46 @@ export function evaluateScopeComplianceWithLines(input: ScopeComplianceInput): {
       });
       continue;
     }
-    const reportedExpandedUncertainty = point.expandedUncertainty;
 
     let best: {
       line: AccreditedScopeLineLike;
-      cmc: number;
-      reportedU: number;
+      cmcTimesLineFactor: ExactDecimal;
+      lineFactor: ExactDecimal;
+      reportedU: ExactDecimal;
     } | null = null;
     let passed = false;
 
     for (const { line, valueInRangeUnit } of matching) {
-      const lineK =
-        line.coverageFactor != null &&
-        Number.isFinite(line.coverageFactor) &&
-        line.coverageFactor > 0
-          ? line.coverageFactor
-          : 2;
-      const cmc = (cmcAtPoint(line, valueInRangeUnit) / lineK) * 2;
-      const uInCmcUnit = convertUnitDelta(
+      const lineFactor = positiveOr(line.coverageFactor) ?? TWO;
+      const cmcAtLine = cmcAtPoint(line, valueInRangeUnit);
+      const uInCmcUnit = convertedExact(
         reportedExpandedUncertainty,
         point.uncertaintyUnit,
         line.cmcUnit,
+        "delta",
       );
-      if (uInCmcUnit == null) continue;
-
-      const k = point.coverageFactor ?? 2;
-      const uAtK2 =
-        Number.isFinite(k) && k > 0 ? (uInCmcUnit / k) * 2 : uInCmcUnit;
-      const reportedU = roundToSignificantDigits(uAtK2, 2);
-
-      if (best === null || cmc < best.cmc) {
-        best = { line, cmc, reportedU };
+      if (uInCmcUnit === null || cmcAtLine === null) {
+        continue;
       }
-      if (reportedU >= cmc - Math.abs(cmc) * REL_EPSILON) {
+      const pointFactor = positiveOr(point.coverageFactor) ?? TWO;
+      const reportedU = atCoverageFactorTwo(uInCmcUnit, pointFactor);
+      const cmcTimesLineFactor = multiplyDecimals(cmcAtLine, TWO);
+      const candidate = { line, cmcTimesLineFactor, lineFactor, reportedU };
+      if (
+        best === null ||
+        compareDecimals(
+          multiplyDecimals(cmcTimesLineFactor, best.lineFactor),
+          multiplyDecimals(best.cmcTimesLineFactor, lineFactor),
+        ) < 0
+      ) {
+        best = candidate;
+      }
+      if (
+        compareDecimals(
+          multiplyDecimals(reportedU, lineFactor),
+          cmcTimesLineFactor,
+        ) >= 0
+      ) {
         passed = true;
         if (line.id != null) matchedScopeLineIds.add(line.id);
         break;
@@ -279,7 +368,7 @@ export function evaluateScopeComplianceWithLines(input: ScopeComplianceInput): {
     if (best === null) {
       findings.push({
         kind: "not_evaluated",
-        pointValue: point.value,
+        pointValue: pointNumber,
         pointUnit: point.unit,
         reportedU: null,
         cmcValue: null,
@@ -293,15 +382,24 @@ export function evaluateScopeComplianceWithLines(input: ScopeComplianceInput): {
 
     pointsEvaluated += 1;
     if (!passed) {
+      const cmc = decimalOfRational(
+        divideRationals(
+          rationalOfDecimal(best.cmcTimesLineFactor),
+          rationalOfDecimal(best.lineFactor),
+        ),
+        { significantDigits: 12, rule: "half-even" },
+      );
+      const reportedU = numberOf(best.reportedU);
+      const cmcValue = numberOf(cmc);
       findings.push({
         kind: "u_below_cmc",
-        pointValue: point.value,
+        pointValue: pointNumber,
         pointUnit: point.unit,
-        reportedU: best.reportedU,
-        cmcValue: best.cmc,
+        reportedU,
+        cmcValue,
         cmcUnit: best.line.cmcUnit,
         scopeLineId: best.line.id ?? null,
-        message: `Incerteza reportada (${best.reportedU} ${best.line.cmcUnit}, k=2) menor que a CMC acreditada (${best.cmc} ${best.line.cmcUnit}) no ponto ${point.value} ${point.unit}: fora do escopo da acreditação.`,
+        message: `Incerteza reportada (${reportedU} ${best.line.cmcUnit}, k=2) menor que a CMC acreditada (${cmcValue} ${best.line.cmcUnit}) no ponto ${point.value} ${point.unit}: fora do escopo da acreditação.`,
         ...pointLocation(point),
       });
     }
@@ -332,47 +430,23 @@ export function evaluateScopeComplianceWithLines(input: ScopeComplianceInput): {
   };
 }
 
-export type ScopeFormulaLike = {
-  outputKey: string;
-  unit?: string | null;
-  scope?: { kind?: string; tableKey?: string } | null;
-  reporting?: { role?: string | null; group?: string | null } | null;
-};
-
 export type ScopeDataFieldLike = {
   key: string;
   type?: string;
   unit?: string | null;
   columns?:
-    | readonly { key: string; unit?: string | null; type?: string }[]
+    | readonly {
+        key: string;
+        unit?: string | null;
+        type?: string;
+        quantityKind?: string | null;
+      }[]
     | null;
   weighingRangeResolver?: {
     pointColumn?: string | null;
     pointUnit?: string | null;
   } | null;
 };
-
-function numericValues(value: unknown): number[] {
-  if (Array.isArray(value)) {
-    return value.flatMap((item) => numericValues(item));
-  }
-  const parsed = parseNumericValue(value);
-  return parsed === null ? [] : [parsed];
-}
-
-function numericSeries(value: unknown): (number | null)[] {
-  if (!Array.isArray(value)) {
-    const single = parseNumericValue(value);
-    return single === null ? [] : [single];
-  }
-  return value.map((item) => {
-    if (Array.isArray(item)) {
-      const flat = numericValues(item);
-      return flat.length === 1 ? (flat[0] ?? null) : null;
-    }
-    return parseNumericValue(item);
-  });
-}
 
 function storedUnitFor(
   declaredUnit: string | null | undefined,
@@ -388,85 +462,50 @@ function storedUnitFor(
   return declared;
 }
 
-const PREFERRED_POINT_COLUMNS = [
-  "valor_padrao",
-  "carga_nominal",
-  "valor_nominal",
-  "ponto_calibracao",
-  "ponto",
-];
-
-function tableKeyOf(formula: ScopeFormulaLike): string | null {
-  const scope = formula.scope;
-  if (scope && scope.kind === "table_row" && scope.tableKey) {
-    return scope.tableKey;
-  }
-  return null;
-}
-
-function isReportedExpandedUncertainty(formula: ScopeFormulaLike): boolean {
-  const reporting = formula.reporting;
-  if (reporting?.role === "expanded_uncertainty") {
-    return reporting.group == null || reporting.group === "calibration_result";
-  }
-  return false;
-}
-
-function suffixRank(outputKey: string): number {
-  if (outputKey.endsWith("_apos")) return 0;
-  if (outputKey.endsWith("_antes")) return 1;
-  return 2;
-}
-
 export function extractScopeEvaluationPoints(input: {
   data: Record<string, unknown> | null | undefined;
   results: Record<string, unknown> | null | undefined;
-  formulas: readonly ScopeFormulaLike[];
+  method: ReportedMethodLike;
   dataFields: readonly ScopeDataFieldLike[];
   fallbackUnit?: string | null;
 }): ScopeEvaluationPoint[] {
-  const results = input.results ?? {};
   const data = input.data ?? {};
-
-  let uFormulas = input.formulas.filter(isReportedExpandedUncertainty);
-  if (uFormulas.length === 0) {
-    uFormulas = input.formulas.filter((f) =>
-      /(^|_)incerteza_expandida(_|$)/.test(f.outputKey),
-    );
-  }
-
-  const seriesByTable = new Map<
-    string,
-    { formula: ScopeFormulaLike; values: (number | null)[] }
-  >();
-  const ranked = uFormulas
-    .map((formula) => ({
-      formula,
-      values: numericSeries(results[formula.outputKey]),
-    }))
-    .sort(
-      (a, b) =>
-        suffixRank(a.formula.outputKey) - suffixRank(b.formula.outputKey),
-    );
-  for (const withValues of [true, false]) {
-    for (const entry of ranked) {
-      const hasValues = entry.values.some((value) => value !== null);
-      if (hasValues !== withValues) continue;
-      const tableKey = tableKeyOf(entry.formula);
-      if (!tableKey || seriesByTable.has(tableKey)) continue;
-      seriesByTable.set(tableKey, entry);
-    }
-  }
+  const source = recordedResultSource(input.results);
+  const sets = reportedResultSets(input.method);
+  const tableKeys = [
+    ...new Set(
+      sets.flatMap((set) =>
+        set.tableKey !== null && set.outputs.expanded_uncertainty
+          ? [set.tableKey]
+          : [],
+      ),
+    ),
+  ];
 
   const points: ScopeEvaluationPoint[] = [];
-  for (const [tableKey, chosen] of seriesByTable) {
+  for (const tableKey of tableKeys) {
+    const order = ["after", null, "before"] as const;
+    const declaresU = (set: ReportedResultSet) =>
+      set.tableKey === tableKey &&
+      set.outputs.expanded_uncertainty !== undefined;
+    const chosen =
+      preferredResultSet(
+        sets,
+        order,
+        (set) =>
+          declaresU(set) &&
+          set.outputs.expanded_uncertainty !== undefined &&
+          reportedValues(set.outputs.expanded_uncertainty, source).some(
+            (value) => value !== null,
+          ),
+      ) ?? preferredResultSet(sets, order, declaresU);
+    if (!chosen) continue;
     points.push(
       ...extractPointsForTable({
         tableKey,
         chosen,
+        source,
         data,
-        results,
-        formulas: input.formulas,
         dataFields: input.dataFields,
         fallbackUnit: input.fallbackUnit ?? null,
       }),
@@ -475,32 +514,34 @@ export function extractScopeEvaluationPoints(input: {
   return points;
 }
 
+function decimalAt(values: ReadonlyArray<string | null>, index: number) {
+  const value = values[index];
+  if (value === undefined || value === null) return null;
+  const exact =
+    toExactDecimal(value) ?? toExactDecimal(parseNumericValue(value));
+  return exact === null ? null : canonicalDecimalText(exact);
+}
+
 function extractPointsForTable(params: {
   tableKey: string;
-  chosen: { formula: ScopeFormulaLike; values: (number | null)[] };
+  chosen: ReportedResultSet;
+  source: ReportedResultSource;
   data: Record<string, unknown>;
-  results: Record<string, unknown>;
-  formulas: readonly ScopeFormulaLike[];
   dataFields: readonly ScopeDataFieldLike[];
   fallbackUnit: string | null;
 }): ScopeEvaluationPoint[] {
-  const { tableKey, chosen, data, results, formulas, dataFields } = params;
+  const { tableKey, chosen, source, data, dataFields } = params;
+  const uncertainty = chosen.outputs.expanded_uncertainty;
+  if (!uncertainty) return [];
 
   const dataField = dataFields.find((field) => field.key === tableKey);
   const rowsRaw = data[tableKey];
   const rows = Array.isArray(rowsRaw) ? rowsRaw : [];
 
-  const columns = dataField?.columns ?? [];
-  const resolverColumn = dataField?.weighingRangeResolver?.pointColumn ?? null;
-  const pointColumnKey =
-    resolverColumn ??
-    PREFERRED_POINT_COLUMNS.find((key) =>
-      columns.some((column) => column.key === key),
-    ) ??
-    columns.find((column) => column.type === "number")?.key ??
-    null;
+  const pointColumnKey = pointColumnKeyOf(dataField);
   if (!pointColumnKey) return [];
 
+  const columns = dataField?.columns ?? [];
   const pointColumn = columns.find((column) => column.key === pointColumnKey);
   const declaredPointUnit =
     pointColumn?.unit ??
@@ -511,42 +552,28 @@ function extractPointsForTable(params: {
   if (!pointUnit) return [];
 
   const uncertaintyUnit =
-    storedUnitFor(
-      chosen.formula.unit ?? declaredPointUnit,
-      params.fallbackUnit,
-    ) ?? pointUnit;
+    storedUnitFor(uncertainty.unit ?? declaredPointUnit, params.fallbackUnit) ??
+    pointUnit;
 
-  const wantedRank = suffixRank(chosen.formula.outputKey);
-  let kFormulas = formulas.filter(
-    (f) =>
-      tableKeyOf(f) === tableKey && f.reporting?.role === "coverage_factor",
-  );
-  if (kFormulas.length === 0) {
-    kFormulas = formulas.filter(
-      (f) =>
-        tableKeyOf(f) === tableKey && /(^|_)fator_k(_|$)/.test(f.outputKey),
-    );
-  }
-  const kFormula =
-    kFormulas.find((f) => suffixRank(f.outputKey) === wantedRank) ??
-    kFormulas[0] ??
-    null;
-  const kValues = kFormula ? numericSeries(results[kFormula.outputKey]) : [];
+  const uValues = reportedValues(uncertainty, source);
+  const factor = chosen.outputs.coverage_factor;
+  const kValues = factor ? reportedValues(factor, source) : [];
 
   const points: ScopeEvaluationPoint[] = [];
   for (let i = 0; i < rows.length; i += 1) {
     const row = rows[i];
     if (typeof row !== "object" || row === null) continue;
     const record: Record<string, unknown> = { ...row };
-    const value = parseNumericValue(record[pointColumnKey]);
-    if (value == null) continue;
-    const expandedUncertainty = chosen.values[i] ?? null;
+    const written = record[pointColumnKey];
+    const exact =
+      toExactDecimal(written) ?? toExactDecimal(parseNumericValue(written));
+    if (exact === null) continue;
     points.push({
-      value,
+      value: canonicalDecimalText(exact),
       unit: pointUnit,
-      expandedUncertainty,
+      expandedUncertainty: decimalAt(uValues, i),
       uncertaintyUnit,
-      coverageFactor: kValues[i] ?? null,
+      coverageFactor: decimalAt(kValues, i),
       tableKey,
       rowIndex: i,
     });

@@ -89,6 +89,7 @@ const tachometerColumns = [
 const dataFields = [
   {
     key: "pontos_rotacao",
+    pointColumn: "valor_referencia",
     label: "Pontos de calibração de rotação",
     type: "table",
     required: true,
@@ -151,27 +152,50 @@ const formulas = [
     reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
   },
   {
+    outputKey: "var_repetibilidade",
+    label: "Variância de repetibilidade (Tipo A)",
+    expression:
+      "((leitura_1 - media) ^ 2 + (leitura_2 - media) ^ 2 + (leitura_3 - media) ^ 2) / 6",
+    scope: ROW_SCOPE,
+    unit: "rpm²",
+    reporting: { role: "auxiliary", group: "raw_calculation" },
+  },
+  {
+    outputKey: "var_combinada",
+    label: "Variância combinada",
+    expression:
+      "var_repetibilidade + (resolucao ^ 2) / 12 + (incerteza_referencia / k_referencia) ^ 2 + u_deriva_padrao ^ 2 + u_resolucao_referencia ^ 2",
+    scope: ROW_SCOPE,
+    unit: "rpm²",
+    reporting: { role: "auxiliary", group: "raw_calculation" },
+  },
+  {
     outputKey: "u_combinada",
     label: "Incerteza-padrão combinada",
-    expression:
-      "sqrt(u_repetibilidade ^ 2 + u_resolucao ^ 2 + u_referencia ^ 2 + u_deriva_padrao ^ 2 + u_resolucao_referencia ^ 2)",
+    expression: "sqrt(var_combinada)",
     scope: ROW_SCOPE,
     unit: "rpm",
-    reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
+    reporting: {
+      role: "combined_standard_uncertainty",
+      group: "uncertainty_budget",
+    },
   },
   {
     outputKey: "veff",
     label: "Graus de liberdade efetivos (Welch–Satterthwaite)",
     expression:
-      "if_zero(u_repetibilidade, 1000000000, (u_combinada ^ 4) / ((u_repetibilidade ^ 4) / 2))",
+      "if_zero(var_repetibilidade, 1000000000, (var_combinada ^ 2) / ((var_repetibilidade ^ 2) / 2))",
     scope: ROW_SCOPE,
-    reporting: { role: "auxiliary", group: "uncertainty_budget" },
+    reporting: {
+      role: "effective_degrees_of_freedom",
+      group: "uncertainty_budget",
+    },
   },
   {
     outputKey: "fator_k",
     label: "Fator de abrangência (k)",
     expression:
-      "if_zero(u_repetibilidade, 2, student_t_inverse_2t(0.0455, veff))",
+      "if_zero(var_repetibilidade, normal_coverage_factor, student_t_inverse_2t(1 - coverage_probability, veff))",
     scope: ROW_SCOPE,
     reporting: {
       includeInCertificate: true,
@@ -273,9 +297,9 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
         u_resolucao: [0.2886751345948129],
         u_referencia: [0.5],
         u_combinada: [0.816496580927726],
-        veff: [7.999999999999996],
-        fator_k: [2.4288090822342374],
-        u_expandida: [1.983114311370463],
+        veff: ["8"],
+        fator_k: ["2.366419499743068"],
+        u_expandida: ["1.932173430580915"],
       },
     },
   },
@@ -304,9 +328,9 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
         u_resolucao: [0.005773502691896258],
         u_referencia: [0.01],
         u_combinada: [0.5774657276987671],
-        veff: [2.001600319999999],
-        fator_k: [4.526550760081983],
-        u_expandida: [2.6139279286361496],
+        veff: ["2.00160032"],
+        fator_k: ["4.526550760081991"],
+        u_expandida: ["2.613927928636154"],
       },
     },
   },
@@ -410,13 +434,15 @@ const governance: MetrologyGovernance = {
   ],
   workedExample: {
     scenarioKey: "ponto_1500rpm",
-    provenance: "engine_characterization",
-    source: "Motor (modo decimal)",
+    provenance: "independent_reference",
+    source:
+      "Recalculado de forma independente: packages/method-templates/reference/independent-reference.py (frações exatas e mpmath, sem código do produto) a partir das fórmulas e das entradas do exemplo; o teste confere cada número declarado com ele",
     expected: {
-      erro: 2,
-      u_combinada: 0.816496580927726,
-      fator_k: 2.4288090822342374,
-      u_expandida: 1.983114311370463,
+      erro: "2",
+      u_combinada: "0.816496580927726",
+      veff: "8",
+      fator_k: "2.366419499743068",
+      u_expandida: "1.932173430580915",
     },
   },
   reviewStatus: "draft_pending_revalidation",
@@ -424,7 +450,7 @@ const governance: MetrologyGovernance = {
 
 export const frequencyIndicationTemplate = defineTemplate({
   key: "frequency-indication",
-  templateVersion: 3,
+  templateVersion: 4,
   discipline: "frequency",
   defaultAccreditedScope: false,
   citations: ["EA-4/02 M:2022"],
@@ -434,6 +460,7 @@ export const frequencyIndicationTemplate = defineTemplate({
     description: methodDescription,
     dataFields,
     formulas,
+    coverage: { kind: "probability", probability: "0.9545" },
     certificateContent,
     previewScenarios,
     governance,

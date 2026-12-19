@@ -1,0 +1,275 @@
+//! The typed results the calculation layer returns. Every number is text the
+//! number layer has already formatted (SPEC.md, section 2.3), except a whole
+//! count, which the writer turns into decimal text itself: no response holds a
+//! JSON number computed by the engine. Infinite degrees of freedom are the text
+//! `Infinity`; a value that does not exist is `None`, written `null`.
+
+use super::diagnostic::Diagnostic;
+use super::error::Outcome;
+use super::request::{QuantityMeta, UncertaintyKind};
+
+/// A binary operator of a formula (SPEC.md, section 3).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum SyntaxOperator {
+    Add,
+    Subtract,
+    Multiply,
+    Divide,
+    Power,
+}
+
+impl SyntaxOperator {
+    /// The operator as a formula writes it.
+    #[must_use]
+    pub const fn symbol(self) -> &'static str {
+        match self {
+            SyntaxOperator::Add => "+",
+            SyntaxOperator::Subtract => "-",
+            SyntaxOperator::Multiply => "*",
+            SyntaxOperator::Divide => "/",
+            SyntaxOperator::Power => "^",
+        }
+    }
+}
+
+/// One node of a [`SyntaxTree`]. A child is the index of another node of the
+/// same arena, which is smaller than the index of the node that holds it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SyntaxNode {
+    /// A literal, as the canonical text of its exact value (it has no sign).
+    Literal {
+        value: String,
+    },
+    Variable {
+        name: String,
+    },
+    /// Unary minus. Unary plus and parentheses are not nodes.
+    Negate {
+        operand: usize,
+    },
+    Binary {
+        operator: SyntaxOperator,
+        left: usize,
+        right: usize,
+    },
+    Call {
+        function: String,
+        arguments: Vec<usize>,
+    },
+}
+
+/// The tree of a formula as the calculation layer hands it over: a flat
+/// arena, each child before the node that holds it, every node but the root
+/// the child of exactly one node. The response writes it nested, with a stack
+/// of its own: the depth of a tree is never a depth of calls.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SyntaxTree {
+    pub nodes: Vec<SyntaxNode>,
+    pub root: usize,
+}
+
+/// `formula.check`. The normal form is [`Evaluated::normal_form`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FormulaCheckResult {
+    /// The distinct variables of the formula, in UTF-16 order.
+    pub variables: Vec<String>,
+    /// The nodes of the tree.
+    pub node_count: u64,
+    /// The depth of the tree: a leaf is 1.
+    pub depth: u64,
+    /// The tree; `None` when the request asked for none (`options.tree`
+    /// false).
+    pub tree: Option<SyntaxTree>,
+}
+
+/// `formula.evaluate`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FormulaEvaluateResult {
+    pub value: String,
+}
+
+/// What became of one step of a worksheet.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StepOutcome {
+    /// The step's name, as the request gave it.
+    pub name: String,
+    /// The normal form of the step's formula; `None` when the formula is not
+    /// read (it does not parse, or breaks a formula limit), in which case the
+    /// step has failed.
+    pub normal_form: Option<String>,
+    /// The value (RN34 text), or the calculation error of this step alone,
+    /// with the path of the field it is about (`input.steps[i].formula`).
+    pub outcome: Outcome<String>,
+}
+
+/// `formula.evaluateSteps`: one outcome per step, in the order of the request.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FormulaEvaluateStepsResult {
+    pub steps: Vec<StepOutcome>,
+}
+
+/// One line of the uncertainty budget (SPEC.md, section 4.3).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BudgetEntry {
+    pub symbol: String,
+    pub kind: UncertaintyKind,
+    pub estimate: String,
+    pub variance: String,
+    pub standard_uncertainty: String,
+    /// `Infinity` for infinite degrees of freedom.
+    pub degrees_of_freedom: String,
+    pub sensitivity: String,
+    pub contribution: String,
+    /// `None` (null) where the combined variance is zero and the share does not exist.
+    pub share: Option<String>,
+    /// Carried from the request untouched.
+    pub meta: QuantityMeta,
+}
+
+/// The second-order assessment (SPEC.md, section 6), each to 6 significant digits.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SecondOrderResult {
+    pub estimate_shift: String,
+    pub variance: String,
+    /// `None` (null) when the second-order variance is negative.
+    pub standard_uncertainty: Option<String>,
+    /// `None` (null) when the combined uncertainty is zero or the second-order variance is negative.
+    pub relative_increase: Option<String>,
+}
+
+/// An interval of Monte Carlo results.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Interval {
+    pub low: String,
+    pub high: String,
+}
+
+/// The validation of a GUM result against Monte Carlo (JCGM 101, clause 8).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct McCheck {
+    pub d_low: String,
+    pub d_high: String,
+    pub delta: String,
+    pub validated: bool,
+}
+
+/// What a Monte Carlo run reports (SPEC.md, section 7), to 6 significant digits.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MonteCarloResult {
+    pub trials: u64,
+    /// `None` for a fixed number of trials.
+    pub stabilized: Option<bool>,
+    /// The cap on trials that held, for the adaptive procedure: the one the
+    /// request stated, or the model's own (PROTOCOL.md 4.4). `None` for a
+    /// fixed number of trials.
+    pub trial_cap: Option<u64>,
+    /// The seed used, as decimal text.
+    pub seed: String,
+    /// `None` where the mean does not exist (a t input with two degrees of freedom or fewer).
+    pub mean: Option<String>,
+    pub standard_deviation: Option<String>,
+    pub median: String,
+    pub symmetric_interval: Interval,
+    pub shortest_interval: Interval,
+    pub skewness: Option<String>,
+    pub excess_kurtosis: Option<String>,
+    /// `None` where the validation cannot be made: the numerical tolerance δ
+    /// of JCGM 101 7.9.2 is formed from u(y), which is zero or does not exist.
+    pub against_gum: Option<McCheck>,
+    /// `None` as for `against_gum`, and where the second-order assessment was
+    /// not made or its standard uncertainty does not exist.
+    pub against_second_order: Option<McCheck>,
+}
+
+/// `model.evaluate`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ModelResult {
+    pub value: String,
+    /// u_c², exact, by the text rule of SPEC.md section 2.3.
+    pub combined_variance: String,
+    pub combined_standard_uncertainty: String,
+    /// `Infinity` for infinite degrees of freedom.
+    pub effective_degrees_of_freedom: String,
+    pub coverage_factor: String,
+    /// `None` where the model fixes the coverage factor.
+    pub coverage_probability: Option<String>,
+    pub expanded_uncertainty: String,
+    /// One entry per quantity, in the UTF-16 order of the symbols.
+    pub budget: Vec<BudgetEntry>,
+    pub second_order: Option<SecondOrderResult>,
+    pub monte_carlo: Option<MonteCarloResult>,
+}
+
+/// `uncertainty.typeA`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TypeAResult {
+    pub count: u64,
+    pub mean: String,
+    pub sample_variance: String,
+    pub sample_standard_deviation: String,
+    pub variance_of_mean: String,
+    pub standard_uncertainty: String,
+    pub degrees_of_freedom: String,
+}
+
+/// `uncertainty.typeB`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TypeBResult {
+    /// The half-width, when the source has one.
+    pub half_width: Option<String>,
+    pub variance: String,
+    pub standard_uncertainty: String,
+}
+
+/// `statistics.coverageFactor`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CoverageFactorResult {
+    pub coverage_factor: String,
+}
+
+/// `statistics.studentTQuantile` and `statistics.normalQuantile`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct QuantileResult {
+    pub quantile: String,
+}
+
+/// `statistics.studentTCdf`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CdfResult {
+    pub cdf: String,
+}
+
+/// `statistics.welchSatterthwaite`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WelchSatterthwaiteResult {
+    pub combined_variance: String,
+    /// `Infinity` for infinite degrees of freedom.
+    pub effective_degrees_of_freedom: String,
+}
+
+/// The result of one operation.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ResultBody {
+    FormulaCheck(FormulaCheckResult),
+    FormulaEvaluate(FormulaEvaluateResult),
+    FormulaEvaluateSteps(FormulaEvaluateStepsResult),
+    Model(Box<ModelResult>),
+    TypeA(TypeAResult),
+    TypeB(TypeBResult),
+    CoverageFactor(CoverageFactorResult),
+    Quantile(QuantileResult),
+    Cdf(CdfResult),
+    WelchSatterthwaite(WelchSatterthwaiteResult),
+}
+
+/// What the calculation layer hands back for a request that has a result.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Evaluated {
+    /// The formula's normal form, for the three operations that read one
+    /// formula (`formula.check`, `formula.evaluate`, `model.evaluate`); `None`
+    /// for the others. A worksheet carries the normal form of each step in
+    /// its [`StepOutcome`].
+    pub normal_form: Option<String>,
+    pub diagnostics: Vec<Diagnostic>,
+    pub body: ResultBody,
+}

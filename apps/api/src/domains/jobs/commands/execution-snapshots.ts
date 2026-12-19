@@ -343,9 +343,9 @@ async function buildStandardsSnapshotOn(
 export async function buildEnvironmentalSnapshot(
   environment:
     | {
-        temperature: number | null;
-        humidity: number | null;
-        pressure: number | null;
+        temperature: string | null;
+        humidity: string | null;
+        pressure: string | null;
       }
     | undefined,
   existing: { assetId: number; unitId: number },
@@ -367,9 +367,9 @@ async function buildEnvironmentalSnapshotOn(
   reader: Reader,
   input: {
     environment: {
-      temperature: number | null;
-      humidity: number | null;
-      pressure: number | null;
+      temperature: string | null;
+      humidity: string | null;
+      pressure: string | null;
     };
     existing: { assetId: number; unitId: number };
     organizationId: string;

@@ -18,14 +18,14 @@ page has three steps: **Template**, **Context** and **Confirmation**.
 Only templates whose metrology context is complete appear in the catalogue. There are six
 today:
 
-| Template (name in English)                                                      | Quantity            | How it calculates     | Sources cited                                           | Example                                     |
-| :----------------------------------------------------------------------------- | :------------------ | :-------------------- | :------------------------------------------------------ | :------------------------------------------ |
-| Calibration of a non-automatic weighing instrument (NAWI) by error of indication | **Mass**            | Explicit formulas     | EURAMET cg-18 v4.0, EA-4/02 M:2022, UKAS LAB 14         | Reproduces the guide (cg-18, Appendix H1, 100 g) |
-| Force calibration by error of indication                                      | **Force**           | Explicit formulas     | EURAMET cg-04 v3.0, EA-4/02 M:2022                      | Internal engine check                       |
-| Multimeter calibration (DC voltage) by error of indication                     | **Voltage (DC)**    | Explicit formulas     | EURAMET cg-15 v2.0, EA-4/02 M:2022 (Supplement 2, S9)   | Internal engine check                       |
-| Tachometer calibration by error of indication                                  | **Frequency / RPM** | Explicit formulas     | EA-4/02 M:2022 (there is no EURAMET guide for the field) | Internal engine check                      |
-| Gravimetric volume calibration (glassware)                                   | **Volume**          | GUM model (engine)    | EURAMET cg-19 v4.1, ISO 4787:2010, EA-4/02 M:2022       | Internal engine check                       |
-| Thermohygrometer calibration (RH) by error of indication                       | **Humidity**        | GUM model (engine)    | WMO No. 8 (Annex 4.B), Alduchov and Eskridge (1996), EA-4/02 M:2022 | Internal engine check           |
+| Template (name in English)                                                       | Quantity            | How it calculates  | Sources cited                                                       | Example                                          |
+| :------------------------------------------------------------------------------- | :------------------ | :----------------- | :------------------------------------------------------------------ | :----------------------------------------------- |
+| Calibration of a non-automatic weighing instrument (NAWI) by error of indication | **Mass**            | Explicit formulas  | EURAMET cg-18 v4.0, EA-4/02 M:2022, UKAS LAB 14                     | Reproduces the guide (cg-18, Appendix H1, 100 g) |
+| Force calibration by error of indication                                         | **Force**           | Explicit formulas  | EURAMET cg-04 v3.0, EA-4/02 M:2022                                  | Recomputed independently                         |
+| Multimeter calibration (DC voltage) by error of indication                       | **Voltage (DC)**    | Explicit formulas  | EURAMET cg-15 v2.0, EA-4/02 M:2022 (Supplement 2, S9)               | Recomputed independently                         |
+| Tachometer calibration by error of indication                                    | **Frequency / RPM** | Explicit formulas  | EA-4/02 M:2022 (there is no EURAMET guide for the field)            | Recomputed independently                         |
+| Gravimetric volume calibration (glassware)                                       | **Volume**          | GUM model (engine) | EURAMET cg-19 v4.1, ISO 4787:2010, EA-4/02 M:2022                   | Recomputed independently                         |
+| Thermohygrometer calibration (RH) by error of indication                         | **Humidity**        | GUM model (engine) | WMO No. 8 (Annex 4.B), Alduchov and Eskridge (1996), EA-4/02 M:2022 | Recomputed independently                         |
 
 The coverage factor also follows each template's guide. In the mass, force and tachometer
 templates, $k$ comes from the effective degrees of freedom (Welch-Satterthwaite) and Student's t
@@ -80,7 +80,7 @@ the method's name or content.
 **Review context** opens the **Context** step, which shows the whole template:
 
 - the **To verify**, **Situational**, **Sources** and **Example** tiles (**Guide** when the
-  example reproduces a published value, **Engine** when it is an internal check);
+  example reproduces a published value, **Reference** when it was recomputed independently);
 - whether the result comes from **Explicit formulas** or from a **GUM model (engine)**;
 - **To verify before use**: the items to verify, tagged **Verify before use** (your lab must
   act, for example read the real $k$ off the standard's certificate) or **Informational**;
@@ -89,9 +89,10 @@ the method's name or content.
 - **Sources**: each guide with title, edition, section and a link to the PDF;
 - **Conformance notes**: which guide clauses each decision of the template rests on;
 - **Verified example**, with its provenance: **Reproduces the guide** only when the result
-  reproduces a value published in the guide itself; **Internal engine check** when the value
-  was recalculated by the engine, which then checks the calculation, not your lab's
-  measurement process;
+  reproduces a value published in the guide itself; **Recomputed independently** when the value
+  was recomputed by an independent reference (a program that redoes the calculation in exact
+  fractions from the formulas and the inputs, without the product's code), which then checks the
+  calculation, not your lab's measurement process;
 - the method specification: fields, formulas, uncertainty budget and certificate content.
 
 Click **Confirm adoption** to go on.

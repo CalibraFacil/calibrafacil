@@ -72,6 +72,7 @@ export const it: CertificateMessages = {
   columnReferenceValue: "Valore convenzionale",
   columnIndication: "Indicazione",
   columnError: "Errore",
+  columnMeasuredValue: "Valore misurato",
   pointFallback: "Punto {n}",
 
   sectionRepeatability: "Ripetibilità",
@@ -92,22 +93,23 @@ export const it: CertificateMessages = {
     "una probabilità di copertura di circa il {percent} %",
   coverageProbabilityPerPoint:
     "una probabilità di copertura registrata per ciascun punto nel calcolo",
-  coverageNoFactor:
-    "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k, indicato per ciascun punto nella tabella dei risultati, corrispondente a {probability}.",
   coveragePerPointStudent:
     "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k, indicato per ciascun punto nella tabella dei risultati, che per una distribuzione t con i gradi di libertà effettivi ν(eff) indicati nella tabella dei risultati corrisponde a {probability}.",
   coveragePerPointNormal:
     "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k, indicato per ciascun punto nella tabella dei risultati, che corrisponde a {probability}.",
-  coverageNormal:
-    "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k = {k}, che per una distribuzione normale corrisponde a {probability}.",
-  coverageStudent:
-    "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k = {k}, che per una distribuzione t corrisponde a {probability}.",
   coverageInfiniteDof:
     "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k = {k}, con ν(eff) = ∞ gradi di libertà effettivi, che per una distribuzione normale corrisponde a {probability}.",
   coverageStudentDof:
     "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k = {k}, che per una distribuzione t con ν(eff) = {dof} gradi di libertà effettivi corrisponde a {probability}.",
+  coverageStudentDofAbove:
+    "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k = {k}, che per una distribuzione t con più di {cap} gradi di libertà effettivi (ν(eff) > {cap}) corrisponde a {probability}.",
   coverageStudentPerPointDof:
     "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k = {k}, che per una distribuzione t con i gradi di libertà effettivi ν(eff) indicati per ciascun punto nella tabella dei risultati corrisponde a {probability}.",
+  coverageFactorStated:
+    "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k = {k}.",
+  coverageFactorPerPoint:
+    "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k, indicato per ciascun punto nella tabella dei risultati.",
+  coverageStatementForTable: "{table}: {statement}",
 
   sectionMethodDeviations: "Scostamenti dal metodo",
   sectionConformity: "Dichiarazione di conformità",
@@ -145,4 +147,6 @@ export const it: CertificateMessages = {
   provenanceEngine: "motore {version}",
   provenanceMethod: "metodo {fingerprint}",
   provenanceResult: "risultato {fingerprint}",
+  provenanceModule: "modulo SHA-256 {sha256}",
+  provenanceModuleUnverified: "modulo SHA-256 {sha256} (non verificato)",
 };

@@ -5,11 +5,21 @@ import {
 import { type OfficialCompiledExecution } from './types'
 import { toRecord } from '@calibra-facil/shared/record'
 
+const COMPILED_EXECUTION_KEY = '__compiledExecution'
+
 export function readCompiledMethodSnapshot(
   value: unknown,
 ): CompiledMethodSnapshot | null {
   const parsed = compiledMethodSnapshotSchema.safeParse(value)
   return parsed.success ? parsed.data : null
+}
+
+function text(
+  record: Record<string, unknown>,
+  key: string,
+): string | undefined {
+  const value = record[key]
+  return typeof value === 'string' ? value : undefined
 }
 
 function toOfficialCompiledExecution(
@@ -19,32 +29,16 @@ function toOfficialCompiledExecution(
   if (Object.keys(record).length === 0) {
     return null
   }
+  const engine = toRecord(record.engine)
 
   return {
-    methodFingerprint:
-      typeof record.methodFingerprint === 'string'
-        ? record.methodFingerprint
-        : undefined,
-    engineVersion:
-      typeof record.engineVersion === 'string'
-        ? record.engineVersion
-        : undefined,
-    engineOptionsFingerprint:
-      typeof record.engineOptionsFingerprint === 'string'
-        ? record.engineOptionsFingerprint
-        : undefined,
-    inputFingerprint:
-      typeof record.inputFingerprint === 'string'
-        ? record.inputFingerprint
-        : undefined,
-    calculationFingerprint:
-      typeof record.calculationFingerprint === 'string'
-        ? record.calculationFingerprint
-        : undefined,
-    resultFingerprint:
-      typeof record.resultFingerprint === 'string'
-        ? record.resultFingerprint
-        : undefined,
+    methodFingerprint: text(record, 'methodFingerprint'),
+    inputFingerprint: text(record, 'inputFingerprint'),
+    resultFingerprint: text(record, 'resultFingerprint'),
+    engineVersion: text(engine, 'engineVersion'),
+    contractVersion: text(engine, 'contractVersion'),
+    moduleSha256: text(engine, 'moduleSha256'),
+    calls: Array.isArray(record.calls) ? record.calls.length : undefined,
     diagnostics: Array.isArray(record.diagnostics)
       ? record.diagnostics
       : undefined,
@@ -54,7 +48,7 @@ function toOfficialCompiledExecution(
 export function getOfficialCompiledExecution(
   results: Record<string, unknown> | null,
 ): OfficialCompiledExecution | null {
-  const value = results?.__compiledExecution
+  const value = results?.[COMPILED_EXECUTION_KEY]
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     return null
   }

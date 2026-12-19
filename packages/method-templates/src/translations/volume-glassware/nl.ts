@@ -5,6 +5,8 @@ export const nl: TemplateTranslation = {
   description:
     "Gravimetrische kalibratie van volumetrisch glaswerk (maatkolven, pipetten, buretten) bij 20 °C: het vat wordt leeg en gevuld met water gewogen; de watermassa wordt omgerekend naar volume met de vergelijking uit ISO 4787 / EURAMET cg-19 Vgl. (1), met de waterdichtheid volgens de formule van Tanaka (Vgl. 2). De onzekerheid wordt door de GUM-rekenmotor voortgeplant vanuit de ingangsonzekerheden (EA-4/02 / cg-19). Concept in afwachting van metrologische beoordeling.",
   "field.determinacoes.label": "Gravimetrische bepalingen",
+  "field.determinacoes.column.volume_nominal.label":
+    "Nominaal volume van het glaswerk",
   "field.determinacoes.column.I_L.label": "Weging van het gevulde vat (I_L)",
   "field.determinacoes.column.I_E.label": "Weging van het lege vat (I_E)",
   "field.determinacoes.column.t_w.label": "Watertemperatuur (t_w)",
@@ -104,5 +106,5 @@ export const nl: TemplateTranslation = {
   "governance.omitted.1.ref": "cg-19 (verdamping)",
   "governance.omitted.1.component": "verdamping",
   "governance.workedExample.source":
-    "Rekenmotor (decimale modus); k = 2,1059 afgeleid uit ν_eff = 17,43 (Welch–Satterthwaite, Student-t 95 %)",
+    "Onafhankelijk herberekend: packages/method-templates/reference/independent-reference.py (exacte breuken en mpmath, zonder code van het product) uit de formules en de invoer van het voorbeeld; de test toetst elk opgegeven getal eraan; k uit de Student-t-verdeling bij 95 % met de werkelijke ν_eff volgens Welch–Satterthwaite",
 };

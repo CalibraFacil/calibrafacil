@@ -6,19 +6,21 @@ import {
   parseNumericValue,
   resolveDisplayUnit,
 } from '@calibra-facil/shared/units'
-import { normalizeMethodValidations } from '@/features/methods/runtime/math-runtime'
-import { decisionRuleKindOf } from '@/features/jobs/bench/bench-model'
+import { normalizeMethodValidations } from '@/features/methods/runtime/method-validations'
+import { decisionRuleKindOf } from '@calibra-facil/shared/decision-rule'
 import { type AcceptanceItem, type ReviewJobDetailData } from './types'
 import {
   buildReviewAssetSpecDefinitions,
   buildReviewEquipmentSpecItems,
   buildReviewSupportContextItems,
 } from './approved-record'
+import { pointColumnKeyOf } from '@calibra-facil/shared/measurement-report'
 import {
   PRIORITY_REVIEW_FIELD_KEYS,
-  PRIORITY_REVIEW_FORMULA_KEYS,
+  orderByReportedRole,
   reportedResultKinds,
 } from './display'
+import { phaseOutput, recordResults } from './reported-results'
 import { buildAcceptanceItems, buildAdjustmentSummaryRows } from './adjustments'
 import {
   buildJobVerdictModel,
@@ -177,49 +179,44 @@ export function buildJobReviewModel(
     excludeTableFields: true,
   })
   const reviewContextItems = [...equipmentSpecItems, ...supportContextItems]
-  const priorityReviewFormulas = reviewFormulas
-    .filter((formula) =>
-      PRIORITY_REVIEW_FORMULA_KEYS.includes(formula.outputKey),
-    )
-    .sort(
-      (a, b) =>
-        PRIORITY_REVIEW_FORMULA_KEYS.indexOf(a.outputKey) -
-        PRIORITY_REVIEW_FORMULA_KEYS.indexOf(b.outputKey),
-    )
-  const supportingReviewFormulas = reviewFormulas.filter(
-    (formula) => !PRIORITY_REVIEW_FORMULA_KEYS.includes(formula.outputKey),
+  const record = recordResults(methodSnapshot, displayReviewResults)
+  const orderedReviewFormulas = orderByReportedRole(reviewFormulas)
+  const phasedTable =
+    record.sets.find((set) => set.phase !== null && set.tableKey !== null)
+      ?.tableKey ?? null
+  const phasedField = reviewDataFields.find(
+    (field) => field.key === phasedTable,
   )
-  const orderedReviewFormulas = [
-    ...priorityReviewFormulas,
-    ...supportingReviewFormulas,
-  ]
-  const indicationRows = Array.isArray(displayReviewData?.pontos_indicacao)
-    ? displayReviewData.pontos_indicacao.flatMap((row) =>
-        row && typeof row === 'object' && !Array.isArray(row)
-          ? [Object.fromEntries(Object.entries(row))]
-          : [],
-      )
-    : []
-  const unitOfOutput = (key: string) =>
+  const indicationRows =
+    phasedTable && Array.isArray(displayReviewData?.[phasedTable])
+      ? displayReviewData[phasedTable].flatMap((row: unknown) =>
+          row && typeof row === 'object' && !Array.isArray(row)
+            ? [Object.fromEntries(Object.entries(row))]
+            : [],
+        )
+      : []
+  const comparable = (phase: 'before' | 'after') =>
     displayUnitForReview(
-      reviewFormulas.find((formula) => formula.outputKey === key)?.unit,
+      phaseOutput(record, 'conformity_margin', phase)?.unit,
+    ) ===
+    displayUnitForReview(
+      phaseOutput(record, 'expanded_uncertainty', phase)?.unit,
     )
   const adjustmentSummaryRows = buildAdjustmentSummaryRows({
     indicationRows,
-    displayReviewResults,
+    columns: phasedField?.columns ?? [],
+    pointKey: pointColumnKeyOf(phasedField),
+    record,
     uncertaintyComparable: {
-      before:
-        unitOfOutput('margem_conformidade_antes') ===
-        unitOfOutput('incerteza_expandida_antes'),
-      after:
-        unitOfOutput('margem_conformidade_apos') ===
-        unitOfOutput('incerteza_expandida_apos'),
+      before: comparable('before'),
+      after: comparable('after'),
     },
   })
   const acceptanceItems = buildAcceptanceItems({
     validations: reviewValidations,
     displayReviewData,
     displayReviewResults,
+    record,
   })
   const environmentalWarning =
     job?.environmentalSnapshot && !job.environmentalSnapshot.withinLimits
@@ -238,8 +235,7 @@ export function buildJobReviewModel(
   ]
 
   const expandedUncertainty = formatExpandedUncertainty(
-    displayReviewResults,
-    reviewFormulas,
+    record,
     displayUnitForReview,
   )
   const verdict = buildJobVerdictModel({
@@ -250,7 +246,7 @@ export function buildJobReviewModel(
     standardsCount: reviewStandards.length,
     environmentWithinLimits: job?.environmentalSnapshot?.withinLimits ?? null,
     expandedUncertainty,
-    coverageFactor: formatCoverageFactor(displayReviewResults),
+    coverageFactor: formatCoverageFactor(record),
     decisionRule: decisionRuleKindOf(methodSnapshot),
   })
 
@@ -271,6 +267,7 @@ export function buildJobReviewModel(
     supportContextItems,
     orderedReviewFormulas,
     reportedResultKinds: reportedResultKinds(reviewFormulas),
+    record,
     adjustmentSummaryRows,
     acceptanceItems,
     quickAlertItems,

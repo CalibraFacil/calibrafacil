@@ -324,8 +324,9 @@ WHERE id = 'customer:123'
           certificateContent: null,
           methodFingerprint: "method-v1",
           methodEngine: {
-            version: "engine-1",
-            optionsFingerprint: "options-1",
+            engineVersion: "1.0.0",
+            contractVersion: "1.0",
+            moduleSha256: "a".repeat(64),
           },
           compiledMethod: {
             methodFingerprint: "method-v1",

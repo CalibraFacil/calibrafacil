@@ -1,67 +1,67 @@
-import { parseNumericValue } from '@calibra-facil/shared/units'
+import {
+  canonicalTextOf,
+  compareDecimals,
+  readReportValue,
+  signOfDecimal,
+} from '@calibra-facil/shared/decimal'
+import type { ResultRowRole } from '@calibra-facil/shared/measurement-report'
 import {
   type AcceptanceItem,
   type AdjustmentSummaryRow,
+  type ReviewMethodColumn,
   type ReviewValidation,
 } from './types'
-import { arrayValueAt, numericValues } from './job-values'
+import { decimalValues } from './job-values'
+import { phaseOutput, type RecordResults } from './reported-results'
+
+function mentions(expression: string, key: string): boolean {
+  return new RegExp(`(^|[^A-Za-z0-9_])${key}([^A-Za-z0-9_]|$)`).test(expression)
+}
 
 export function buildAdjustmentSummaryRows({
   indicationRows,
-  displayReviewResults,
+  columns,
+  pointKey,
+  record,
   uncertaintyComparable = { before: true, after: true },
 }: {
   indicationRows: Array<Record<string, unknown>>
-  displayReviewResults: Record<string, unknown> | null | undefined
+  columns: ReadonlyArray<ReviewMethodColumn>
+  pointKey: string | null
+  record: RecordResults
   uncertaintyComparable?: { before: boolean; after: boolean }
 }): AdjustmentSummaryRow[] {
-  const uncertaintyAt = (key: string, comparable: boolean, index: number) => {
-    if (!comparable) return null
-    const value = parseNumericValue(
-      arrayValueAt(displayReviewResults?.[key], index),
+  const series = (role: ResultRowRole, phase: 'before' | 'after') =>
+    record.valuesOf(phaseOutput(record, role, phase))
+  const beforeErrors = series('primary_result', 'before')
+  const afterErrors = series('primary_result', 'after')
+  const beforeMargins = series('conformity_margin', 'before')
+  const afterMargins = series('conformity_margin', 'after')
+  const beforeUncertainties = series('expanded_uncertainty', 'before')
+  const afterUncertainties = series('expanded_uncertainty', 'after')
+  const readingsIn = (phase: 'before' | 'after') =>
+    columns.filter(
+      (column) => column.type === 'number' && column.phase === phase,
     )
-    return value == null || !Number.isFinite(value) ? null : value
-  }
+  const beforeColumns = readingsIn('before')
+  const afterColumns = readingsIn('after')
   return indicationRows.map((row, index) => {
-    const beforeMargin = parseNumericValue(
-      arrayValueAt(displayReviewResults?.margem_conformidade_antes, index),
-    )
-    const afterMargin = parseNumericValue(
-      arrayValueAt(displayReviewResults?.margem_conformidade_apos, index),
-    )
+    const point = pointKey ? row[pointKey] : undefined
     return {
-      key: `${index}-${String(row.valor_padrao ?? '')}`,
-      point: row.valor_padrao,
-      beforeReadings: [
-        row.antes_leitura_1,
-        row.antes_leitura_2,
-        row.antes_leitura_3,
-      ],
-      afterReadings: [
-        row.apos_leitura_1,
-        row.apos_leitura_2,
-        row.apos_leitura_3,
-      ],
-      beforeError: arrayValueAt(
-        displayReviewResults?.erro_indicacao_antes,
-        index,
-      ),
-      afterError: arrayValueAt(
-        displayReviewResults?.erro_indicacao_apos,
-        index,
-      ),
-      beforeMargin,
-      afterMargin,
-      beforeUncertainty: uncertaintyAt(
-        'incerteza_expandida_antes',
-        uncertaintyComparable.before,
-        index,
-      ),
-      afterUncertainty: uncertaintyAt(
-        'incerteza_expandida_apos',
-        uncertaintyComparable.after,
-        index,
-      ),
+      key: `${index}-${String(point ?? '')}`,
+      point,
+      beforeReadings: beforeColumns.map((column) => row[column.key]),
+      afterReadings: afterColumns.map((column) => row[column.key]),
+      beforeError: beforeErrors[index] ?? undefined,
+      afterError: afterErrors[index] ?? undefined,
+      beforeMargin: canonicalTextOf(beforeMargins[index]),
+      afterMargin: canonicalTextOf(afterMargins[index]),
+      beforeUncertainty: uncertaintyComparable.before
+        ? canonicalTextOf(beforeUncertainties[index])
+        : null,
+      afterUncertainty: uncertaintyComparable.after
+        ? canonicalTextOf(afterUncertainties[index])
+        : null,
     }
   })
 }
@@ -70,47 +70,45 @@ export function buildAcceptanceItems({
   validations,
   displayReviewData,
   displayReviewResults,
+  record,
 }: {
   validations: ReviewValidation[]
   displayReviewData: Record<string, unknown> | null | undefined
   displayReviewResults: Record<string, unknown> | null | undefined
+  record: RecordResults
 }): AcceptanceItem[] {
+  const marginOutputs = record.sets.flatMap((set) =>
+    set.outputs.conformity_margin ? [set.outputs.conformity_margin] : [],
+  )
   return validations.map((validation, index) => {
     const expression = `${validation.leftExpression} ${validation.operator} ${validation.rightExpression}`
     let status: AcceptanceItem['status'] = 'unknown'
 
-    if (expression.includes('margem_conformidade_antes')) {
-      const margins = numericValues(
-        displayReviewResults?.margem_conformidade_antes,
-      )
+    const margin = marginOutputs.find((output) =>
+      mentions(expression, output.key),
+    )
+    if (margin) {
+      const margins = decimalValues(record.valuesOf(margin))
       status =
         margins.length === 0
           ? 'unknown'
-          : margins.every((margin) => margin >= 0)
-            ? 'ok'
-            : 'error'
-    } else if (expression.includes('margem_conformidade_apos')) {
-      const margins = numericValues(
-        displayReviewResults?.margem_conformidade_apos,
-      )
-      status =
-        margins.length === 0
-          ? 'unknown'
-          : margins.every((margin) => margin >= 0)
+          : margins.every((value) => signOfDecimal(value) >= 0)
             ? 'ok'
             : 'error'
     } else if (
       expression.includes('maior_desvio_excentricidade_apos') &&
       expression.includes('tolerancia_maxima')
     ) {
-      const deviations = numericValues(
+      const deviations = decimalValues(
         displayReviewResults?.maior_desvio_excentricidade_apos,
       )
-      const tolerance = parseNumericValue(displayReviewData?.tolerancia_maxima)
+      const tolerance = readReportValue(displayReviewData?.tolerancia_maxima)
       status =
         deviations.length === 0 || tolerance == null
           ? 'unknown'
-          : deviations.every((deviation) => deviation <= tolerance)
+          : deviations.every(
+                (deviation) => compareDecimals(deviation, tolerance) <= 0,
+              )
             ? 'ok'
             : 'error'
     } else if (validation.severity === 'warning') {

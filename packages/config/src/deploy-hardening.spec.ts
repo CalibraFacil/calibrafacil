@@ -154,6 +154,12 @@ describe("the app images run as an unprivileged user", () => {
   );
 });
 
+function beyondSelfAndHashes(sources: readonly string[]): string[] {
+  return sources.filter(
+    (source) => !source.startsWith("'sha256-") && source !== "'self'",
+  );
+}
+
 describe("deploy/Caddyfile", () => {
   const caddyfile = read("deploy/Caddyfile");
 
@@ -188,11 +194,11 @@ describe("deploy/Caddyfile", () => {
   });
 
   it.each([
-    ["csp_web", "web"],
-    ["csp_portal", "portal"],
+    ["csp_web", "web", ["'wasm-unsafe-eval'"]],
+    ["csp_portal", "portal", []],
   ] as const)(
-    "%s: scripts are same-origin, framing and plugins are off, nothing is looser than _headers",
-    (snippet, app) => {
+    "%s: scripts are same-origin, WebAssembly only where the engine runs, framing and plugins are off, nothing is looser than _headers",
+    (snippet, app, engineSources) => {
       const policy = caddyPolicy(snippet);
       const hosted = headersFilePolicy(app);
 
@@ -200,11 +206,13 @@ describe("deploy/Caddyfile", () => {
       expect(scripts).toContain("'self'");
       expect(scripts).not.toContain("'unsafe-inline'");
       expect(scripts).not.toContain("'unsafe-eval'");
-      expect(
-        scripts.filter(
-          (source) => !source.startsWith("'sha256-") && source !== "'self'",
-        ),
-      ).toEqual([]);
+      expect(beyondSelfAndHashes(scripts)).toEqual(engineSources);
+
+      const hostedScripts = hosted.get("script-src") ?? [];
+      expect(hostedScripts).toContain("'self'");
+      expect(hostedScripts).not.toContain("'unsafe-inline'");
+      expect(hostedScripts).not.toContain("'unsafe-eval'");
+      expect(beyondSelfAndHashes(hostedScripts)).toEqual(engineSources);
 
       expect(policy.get("default-src")).toEqual(["'self'"]);
       expect(policy.get("object-src")).toEqual(["'none'"]);

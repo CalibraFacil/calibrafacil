@@ -82,6 +82,8 @@ function ResultTable({
 
   const showReference = has((row) => row.referenceValue);
   const showIndication = has((row) => row.indication);
+  const showMeasured = has((row) => row.measuredValue);
+  const showError = has((row) => row.error);
   const showK = has((row) => row.coverageFactor);
   const showVeff = has((row) => row.effectiveDegreesOfFreedom);
 
@@ -103,10 +105,18 @@ function ResultTable({
                 {unit}
               </th>
             ) : null}
-            <th className="num">
-              {t.tx("columnError")}
-              {unit}
-            </th>
+            {showMeasured ? (
+              <th className="num">
+                {t.tx("columnMeasuredValue")}
+                {unit}
+              </th>
+            ) : null}
+            {showError ? (
+              <th className="num">
+                {t.tx("columnError")}
+                {unit}
+              </th>
+            ) : null}
             <th className="num">U{unit}</th>
             {showK ? <th className="num no-caps">k</th> : null}
             {showVeff ? <th className="num no-caps">ν(eff)</th> : null}
@@ -125,7 +135,10 @@ function ResultTable({
               {showIndication ? (
                 <td className="num">{row.indication ?? "—"}</td>
               ) : null}
-              <td className="num">{row.error ?? "—"}</td>
+              {showMeasured ? (
+                <td className="num">{row.measuredValue ?? "—"}</td>
+              ) : null}
+              {showError ? <td className="num">{row.error ?? "—"}</td> : null}
               <td className="num">{row.expandedUncertainty ?? "—"}</td>
               {showK ? (
                 <td className="num">{row.coverageFactor ?? "—"}</td>
@@ -370,6 +383,14 @@ function provenanceText(
       ? fillMessage(m.provenanceEngine, {
           version: provenance.engineVersion,
         })
+      : null,
+    provenance.engineModuleSha256
+      ? fillMessage(
+          provenance.engineModuleVerified === true
+            ? m.provenanceModule
+            : m.provenanceModuleUnverified,
+          { sha256: provenance.engineModuleSha256 },
+        )
       : null,
     provenance.methodFingerprint
       ? fillMessage(m.provenanceMethod, {
@@ -792,9 +813,18 @@ export function CalibrationCertificateHtml({
           title={t.tx("sectionUncertainty", "inline")}
           keepTogether
         >
-          <p className="prose">
-            {t.both(data.uncertaintyStatement, second?.uncertaintyStatement)}
-          </p>
+          {data.uncertaintyStatements &&
+          data.uncertaintyStatements.length > 1 ? (
+            data.uncertaintyStatements.map((statement, index) => (
+              <p className="prose" key={statement}>
+                {t.both(statement, second?.uncertaintyStatements?.[index])}
+              </p>
+            ))
+          ) : (
+            <p className="prose">
+              {t.both(data.uncertaintyStatement, second?.uncertaintyStatement)}
+            </p>
+          )}
         </Section>
 
         {data.methodDeviations ? (

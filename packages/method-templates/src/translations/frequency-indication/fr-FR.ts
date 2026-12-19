@@ -22,9 +22,11 @@ export const frFR: TemplateTranslation = {
   "formula.media.label": "Indication moyenne",
   "formula.erro.label": "Erreur d’indication (E)",
   "formula.desvio_padrao.label": "Écart-type expérimental",
+  "formula.var_repetibilidade.label": "Variance de répétabilité (type A)",
   "formula.u_repetibilidade.label": "Incertitude de répétabilité (type A)",
   "formula.u_resolucao.label": "Incertitude de résolution",
   "formula.u_referencia.label": "Incertitude de l’étalon de référence",
+  "formula.var_combinada.label": "Variance composée",
   "formula.u_combinada.label": "Incertitude-type composée",
   "formula.veff.label":
     "Nombre effectif de degrés de liberté (Welch–Satterthwaite)",
@@ -120,5 +122,6 @@ export const frFR: TemplateTranslation = {
   "governance.omitted.2.ref": "EA-4/02 M:2022 (stroboscope)",
   "governance.omitted.2.component":
     "Quantification du stroboscope — pas de balayage en fréquence de la détection optique par stroboscope",
-  "governance.workedExample.source": "Moteur (mode décimal)",
+  "governance.workedExample.source":
+    "Recalculé de façon indépendante : packages/method-templates/reference/independent-reference.py (fractions exactes et mpmath, sans code du produit) à partir des formules et des entrées de l’exemple ; le test vérifie chaque nombre déclaré par rapport à lui",
 };

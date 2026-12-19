@@ -63,6 +63,28 @@ export type JobUpdatedChanges = JobActorAuditFields & {
   dueDate?: Change;
 };
 
+export type OfficialExecutionEngine = {
+  engineVersion: string;
+  contractVersion: string;
+  moduleSha256: string;
+  moduleVerified: boolean;
+};
+
+export type OfficialExecutionCall =
+  | {
+      op: string;
+      inputFingerprint: string;
+      resultFingerprint: string;
+    }
+  | {
+      op: string;
+      refused: {
+        readonly code: string;
+        readonly path: string;
+        readonly params: unknown;
+      };
+    };
+
 export type JobExecutionChanges = JobActorAuditFields & {
   submission?: JobSubmissionFacts;
   methodSnapshotEngine?: Change<{
@@ -77,8 +99,9 @@ export type JobExecutionChanges = JobActorAuditFields & {
   methodDeviations?: Change;
   officialExecution: {
     methodFingerprint: string;
+    engine: OfficialExecutionEngine;
+    calls: readonly OfficialExecutionCall[];
     inputFingerprint: string;
-    calculationFingerprint: string;
     resultFingerprint: string;
   };
   standardsSnapshot?: Change;

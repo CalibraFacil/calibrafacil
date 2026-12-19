@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, test } from "vitest";
+import { beforeAll, describe, expect, test } from "vitest";
+import { type MethodEngine } from "@calibra-facil/method-definition";
+import { loadMathEngine } from "@calibra-facil/math-engine";
 
 import {
   auditMethodRow,
@@ -38,9 +40,18 @@ const GOOD_METHOD = {
   measurementModels: [],
 };
 
+let engine: MethodEngine;
+
+beforeAll(async () => {
+  engine = await loadMathEngine();
+});
+
 describe("REQ-DIM-203: audit-method-dimensions core", () => {
   test("reports OK vs diagnostics per method, grouped by status", () => {
-    const report = buildMethodDimensionAuditReport([BAD_METHOD, GOOD_METHOD]);
+    const report = buildMethodDimensionAuditReport(
+      [BAD_METHOD, GOOD_METHOD],
+      engine,
+    );
 
     expect(report.total).toBe(2);
     expect(report.okCount).toBe(1);
@@ -61,7 +72,7 @@ describe("REQ-DIM-203: audit-method-dimensions core", () => {
   });
 
   test("auditMethodRow carries id / name / org / status through", () => {
-    const verdict = auditMethodRow(GOOD_METHOD);
+    const verdict = auditMethodRow(GOOD_METHOD, engine);
     expect(verdict).toMatchObject({
       id: 3,
       name: "Umidade Magnus (coerente)",
@@ -73,7 +84,7 @@ describe("REQ-DIM-203: audit-method-dimensions core", () => {
 
   test("formatted report lists both the OK and the FAIL method", () => {
     const text = formatMethodDimensionAuditReport(
-      buildMethodDimensionAuditReport([BAD_METHOD, GOOD_METHOD]),
+      buildMethodDimensionAuditReport([BAD_METHOD, GOOD_METHOD], engine),
     );
     expect(text).toContain('[FAIL] #6 "Balança Exemplo (incoerente)"');
     expect(text).toContain('[OK]   #3 "Umidade Magnus (coerente)"');
@@ -81,7 +92,7 @@ describe("REQ-DIM-203: audit-method-dimensions core", () => {
 
   test("is pure — does not mutate the input rows", () => {
     const snapshot = JSON.stringify([BAD_METHOD, GOOD_METHOD]);
-    buildMethodDimensionAuditReport([BAD_METHOD, GOOD_METHOD]);
+    buildMethodDimensionAuditReport([BAD_METHOD, GOOD_METHOD], engine);
     expect(JSON.stringify([BAD_METHOD, GOOD_METHOD])).toBe(snapshot);
   });
 

@@ -12,8 +12,8 @@ export const frFR: TemplateTranslation = {
   "field.pontos_indicacao.column.divisao.label": "Échelon utilisé",
   "field.pontos_indicacao.column.erro_maximo_pesos.label":
     "Erreur maximale des poids",
-  "field.pontos_indicacao.column.incerteza_pesos.label":
-    "Incertitude des poids",
+  "field.pontos_indicacao.column.incerteza_pesos_quadrados.label":
+    "Somme des carrés des incertitudes des poids",
   "field.pontos_indicacao.column.efeito_empuxo.label":
     "Effet de la poussée de l’air",
   "field.pontos_indicacao.column.deriva_pesos.label": "Dérive des poids",
@@ -45,6 +45,8 @@ export const frFR: TemplateTranslation = {
   "formula.media_indicacao_antes.label": "Moyenne par point avant ajustage",
   "formula.erro_indicacao_antes.label": "Erreur d’indication avant ajustage",
   "formula.u_resolucao.label": "Incertitude de résolution",
+  "formula.var_repetibilidade_indicacao_antes.label":
+    "Variance de répétabilité de l’indication avant ajustage",
   "formula.u_repetibilidade_indicacao_antes.label":
     "Incertitude de répétabilité avant ajustage",
   "formula.u_erro_pesos.label": "Incertitude due à l’erreur maximale des poids",
@@ -53,6 +55,7 @@ export const frFR: TemplateTranslation = {
   "formula.u_deriva.label": "Incertitude due à la dérive des poids",
   "formula.u_excentricidade_antes.label":
     "Incertitude d’excentration avant ajustage",
+  "formula.var_combinada_antes.label": "Variance composée avant ajustage",
   "formula.u_combinada_antes.label": "Incertitude-type composée avant ajustage",
   "formula.veff_antes.label":
     "Nombre effectif de degrés de liberté avant ajustage",
@@ -61,10 +64,13 @@ export const frFR: TemplateTranslation = {
     "Incertitude élargie avant ajustage",
   "formula.media_indicacao_apos.label": "Moyenne par point après ajustage",
   "formula.erro_indicacao_apos.label": "Erreur d’indication après ajustage",
+  "formula.var_repetibilidade_indicacao_apos.label":
+    "Variance de répétabilité de l’indication après ajustage",
   "formula.u_repetibilidade_indicacao_apos.label":
     "Incertitude de répétabilité après ajustage",
   "formula.u_excentricidade_apos.label":
     "Incertitude d’excentration après ajustage",
+  "formula.var_combinada_apos.label": "Variance composée après ajustage",
   "formula.u_combinada_apos.label": "Incertitude-type composée après ajustage",
   "formula.veff_apos.label":
     "Nombre effectif de degrés de liberté après ajustage",

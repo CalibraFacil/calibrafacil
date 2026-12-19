@@ -14,7 +14,7 @@ function frozenInput(signing: Record<string, unknown>) {
   return {
     schemaVersion: CERTIFICATE_INPUT_SCHEMA_VERSION,
     layout: { key: "calibration-certificate-fixed", version: "1.5.0" },
-    engineVersion: "0.6.0",
+    engine: null,
     verificationUrl: "http://localhost:5174/v/token",
     signing,
     seal: {

@@ -11,6 +11,7 @@ import {
 import { createLocalServerFromConfig } from "./server";
 import type { LocalServerConfig } from "./bootstrap";
 import { createAssetStub, seedSyncedReferenceData } from "./test-support";
+import { testMethodEngine } from "./test-engine";
 
 const tempDirectories: string[] = [];
 
@@ -100,11 +101,17 @@ describe("switching accounts on one machine", () => {
   it("gives each account its own database, and neither can read the other", async () => {
     const dataRoot = createDataRoot();
 
-    const anaServer = createLocalServerFromConfig(configFor(dataRoot, ana));
+    const anaServer = createLocalServerFromConfig(
+      configFor(dataRoot, ana),
+      testMethodEngine,
+    );
     await createAsset(anaServer, ana, "Balanca da Ana");
     expect(await listAssetNames(anaServer.app)).toEqual(["Balanca da Ana"]);
 
-    const brunoServer = createLocalServerFromConfig(configFor(dataRoot, bruno));
+    const brunoServer = createLocalServerFromConfig(
+      configFor(dataRoot, bruno),
+      testMethodEngine,
+    );
 
     expect(await listAssetNames(brunoServer.app)).toEqual([]);
 
@@ -115,22 +122,28 @@ describe("switching accounts on one machine", () => {
   it("leaves the outgoing account's data and queued work intact", async () => {
     const dataRoot = createDataRoot();
 
-    const anaServer = createLocalServerFromConfig(configFor(dataRoot, ana));
+    const anaServer = createLocalServerFromConfig(
+      configFor(dataRoot, ana),
+      testMethodEngine,
+    );
     await createAsset(anaServer, ana, "Balanca da Ana");
     const anaPendingBefore = countPendingOutbox(anaServer.database);
     expect(anaPendingBefore).toBeGreaterThan(0);
 
-    createLocalServerFromConfig(configFor(dataRoot, bruno));
+    createLocalServerFromConfig(configFor(dataRoot, bruno), testMethodEngine);
 
-    const anaAgain = createLocalServerFromConfig(configFor(dataRoot, ana));
+    const anaAgain = createLocalServerFromConfig(
+      configFor(dataRoot, ana),
+      testMethodEngine,
+    );
     expect(await listAssetNames(anaAgain.app)).toEqual(["Balanca da Ana"]);
     expect(countPendingOutbox(anaAgain.database)).toBe(anaPendingBefore);
   });
 
   it("writes each partition to a separate file that carries no account id", async () => {
     const dataRoot = createDataRoot();
-    createLocalServerFromConfig(configFor(dataRoot, ana));
-    createLocalServerFromConfig(configFor(dataRoot, bruno));
+    createLocalServerFromConfig(configFor(dataRoot, ana), testMethodEngine);
+    createLocalServerFromConfig(configFor(dataRoot, bruno), testMethodEngine);
 
     const anaPath = localDatabasePartitionPath(dataRoot, ana);
     const brunoPath = localDatabasePartitionPath(dataRoot, bruno);
@@ -144,7 +157,7 @@ describe("switching accounts on one machine", () => {
 
   it("refuses when a host points one account at another's file", async () => {
     const dataRoot = createDataRoot();
-    createLocalServerFromConfig(configFor(dataRoot, ana));
+    createLocalServerFromConfig(configFor(dataRoot, ana), testMethodEngine);
 
     expect(() =>
       createLocalServerFromConfig(
@@ -152,16 +165,17 @@ describe("switching accounts on one machine", () => {
           dataRoot: null,
           dbPath: localDatabasePartitionPath(dataRoot, ana),
         }),
+        testMethodEngine,
       ),
     ).toThrow(LocalDatabaseOwnershipError);
   });
 
   it("reopens the same database for the returning account", async () => {
     const dataRoot = createDataRoot();
-    createLocalServerFromConfig(configFor(dataRoot, ana));
+    createLocalServerFromConfig(configFor(dataRoot, ana), testMethodEngine);
 
     expect(() =>
-      createLocalServerFromConfig(configFor(dataRoot, ana)),
+      createLocalServerFromConfig(configFor(dataRoot, ana), testMethodEngine),
     ).not.toThrow();
   });
 
@@ -169,10 +183,16 @@ describe("switching accounts on one machine", () => {
     const dataRoot = createDataRoot();
     const anaOrg2 = { userId: "user-ana", organizationId: "org-2" };
 
-    const first = createLocalServerFromConfig(configFor(dataRoot, ana));
+    const first = createLocalServerFromConfig(
+      configFor(dataRoot, ana),
+      testMethodEngine,
+    );
     await createAsset(first, ana, "Balanca da Org 1");
 
-    const second = createLocalServerFromConfig(configFor(dataRoot, anaOrg2));
+    const second = createLocalServerFromConfig(
+      configFor(dataRoot, anaOrg2),
+      testMethodEngine,
+    );
 
     expect(await listAssetNames(second.app)).toEqual([]);
   });

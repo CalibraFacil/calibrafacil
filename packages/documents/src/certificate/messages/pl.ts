@@ -72,6 +72,7 @@ export const pl: CertificateMessages = {
   columnReferenceValue: "Wartość umowna",
   columnIndication: "Wskazanie",
   columnError: "Błąd pomiaru",
+  columnMeasuredValue: "Wartość zmierzona",
   pointFallback: "Punkt {n}",
 
   sectionRepeatability: "Powtarzalność",
@@ -92,22 +93,23 @@ export const pl: CertificateMessages = {
     "prawdopodobieństwu rozszerzenia wynoszącemu około {percent} %",
   coverageProbabilityPerPoint:
     "prawdopodobieństwu rozszerzenia zapisanemu w obliczeniach dla każdego punktu",
-  coverageNoFactor:
-    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k podany dla każdego punktu w tabeli wyników, co odpowiada {probability}.",
   coveragePerPointStudent:
     "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k podany dla każdego punktu w tabeli wyników, który dla rozkładu t z efektywną liczbą stopni swobody ν(eff) podaną w tabeli wyników odpowiada {probability}.",
   coveragePerPointNormal:
     "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k podany dla każdego punktu w tabeli wyników, który odpowiada {probability}.",
-  coverageNormal:
-    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k = {k}, który dla rozkładu normalnego odpowiada {probability}.",
-  coverageStudent:
-    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k = {k}, który dla rozkładu t odpowiada {probability}.",
   coverageInfiniteDof:
     "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k = {k} przy efektywnej liczbie stopni swobody ν(eff) = ∞, który dla rozkładu normalnego odpowiada {probability}.",
   coverageStudentDof:
     "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k = {k}, który dla rozkładu t z efektywną liczbą stopni swobody ν(eff) = {dof} odpowiada {probability}.",
+  coverageStudentDofAbove:
+    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k = {k}, który dla rozkładu t z efektywną liczbą stopni swobody większą niż {cap} (ν(eff) > {cap}) odpowiada {probability}.",
   coverageStudentPerPointDof:
     "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k = {k}, który dla rozkładu t z efektywną liczbą stopni swobody ν(eff) podaną dla każdego punktu w tabeli wyników odpowiada {probability}.",
+  coverageFactorStated:
+    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k = {k}.",
+  coverageFactorPerPoint:
+    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k podany dla każdego punktu w tabeli wyników.",
+  coverageStatementForTable: "{table}: {statement}",
 
   sectionMethodDeviations: "Odstępstwa od metody",
   sectionConformity: "Stwierdzenie zgodności",
@@ -145,4 +147,6 @@ export const pl: CertificateMessages = {
   provenanceEngine: "silnik {version}",
   provenanceMethod: "metoda {fingerprint}",
   provenanceResult: "wynik {fingerprint}",
+  provenanceModule: "moduł SHA-256 {sha256}",
+  provenanceModuleUnverified: "moduł SHA-256 {sha256} (niezweryfikowany)",
 };

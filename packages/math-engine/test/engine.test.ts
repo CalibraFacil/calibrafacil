@@ -1,0 +1,362 @@
+// The engine object: every method, single calls that throw, batches that do
+// not, the raw entry, the fingerprints PROTOCOL.md pins, Monte Carlo, and
+// loading from every kind of source.
+
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { pathToFileURL } from "node:url";
+
+import { decodeEnvelope, decodeResult } from "../src/decode.ts";
+import { defaultModuleUrl, loadMathEngine, MathEngineDecodeError, MathEngineError, MathEngineLoadError, PINNED_MODULE_SHA256, sha256Hex } from "../src/index.ts";
+import type { MathEngine, ModelInput } from "../src/index.ts";
+import { testEngine, testModule } from "./support/engine.ts";
+
+function moduleBytes(): Uint8Array<ArrayBuffer> {
+  const { path } = testModule();
+  return new Uint8Array(readFileSync(path ?? defaultModuleUrl()));
+}
+
+function moduleSha256(): string {
+  return testModule().sha256 ?? PINNED_MODULE_SHA256;
+}
+
+function refusal(run: () => unknown): MathEngineError {
+  try {
+    run();
+  } catch (error) {
+    if (error instanceof MathEngineError) return error;
+    throw error;
+  }
+  return assert.fail("not refused");
+}
+
+const MODEL = {
+  formula: "m * g / A",
+  quantities: {
+    m: { estimate: "10.000", uncertainty: { kind: "normal", expandedUncertainty: "0.002", coverageFactor: 2 }, unit: "kg", metadata: { certificate: "C-1", page: "3", checked: true, note: null } },
+    g: { estimate: 9.80665, uncertainty: { kind: "standard", standardUncertainty: "0" } },
+    A: { uncertainty: { kind: "typeA", observations: ["0.01001", "0.00999", "0.01000", 0.01002] }, degreesOfFreedom: "Infinity" },
+  },
+  coverageProbability: "0.9545",
+} as const satisfies ModelInput;
+
+test("the identity and info of the loaded module", async () => {
+  const engine = await testEngine();
+  assert.equal(engine.identity.contractVersion, "1.0");
+  assert.equal(engine.identity.moduleSha256, moduleSha256());
+  assert.equal(engine.identity.verified, true);
+  assert.match(engine.identity.engineVersion, /^1\.0\.0/);
+  assert.equal(engine.info().operations.length, 12);
+  assert.equal(engine.info().limits.requestBytes, "16777216");
+});
+
+test("every operation through its method", async () => {
+  const engine = await testEngine();
+  assert.equal(engine.evaluateFormula({ formula: "x * 2", values: { x: 0.1 } }).value, "0.2");
+  const check = engine.checkFormula({ formula: "-a^2 + sqrt(b) * pi()", variables: ["a", "b"] });
+  assert.equal(check.normalForm, "-a^2+sqrt(b)*pi()");
+  assert.deepEqual(check.variables, ["a", "b"]);
+  assert.equal(check.tree.kind, "binary");
+  const steps = engine.evaluateSteps({ values: { m: "2.50", g: 9.81 }, steps: [{ name: "w", formula: "m * g" }, { name: "bad", formula: "w +" }, { name: "after", formula: "bad * 2" }] });
+  assert.deepEqual(
+    steps.steps.map((step) => ("value" in step ? step.value : step.error.code)),
+    ["24.525", "ERR_FORMULA_SYNTAX", "ERR_DEPENDENCY_FAILED"],
+  );
+  const model = engine.evaluateModel(MODEL);
+  assert.equal(model.budget.length, 3);
+  assert.equal(model.budget.find((entry) => entry.symbol === "m")?.unit, "kg");
+  const metadata = model.budget.find((entry) => entry.symbol === "m")?.metadata;
+  assert.deepEqual({ ...metadata }, { certificate: "C-1", page: "3", checked: true, note: null });
+  assert.equal(Object.getPrototypeOf(metadata), null);
+  assert.equal(model.coverageProbability, "0.9545");
+  assert.ok(model.diagnostics.some((diagnostic) => diagnostic.code === "DIAG_TYPE_A_ESTIMATE_GIVEN") === false);
+  assert.equal(engine.typeA({ observations: [1, 2, 3n, "4"] }).mean, "2.5");
+  assert.equal(engine.typeB({ kind: "rectangular", limits: { lower: -1, upper: 1 } }).halfWidth, "1");
+  assert.equal(engine.typeB({ kind: "standard", standardUncertainty: "0.5" }).variance, "0.25");
+  assert.equal(engine.normalQuantile({ cumulativeProbability: "0.975" }).quantile, "1.959963984540054235524594430520552");
+  assert.equal(engine.studentTCdf({ t: 0, degreesOfFreedom: 3 }).cdf, "0.5");
+  assert.match(engine.studentTQuantile({ cumulativeProbability: "0.975", degreesOfFreedom: 10 }).quantile, /^2\.228138851986/);
+  assert.match(engine.coverageFactor({ coverageProbability: "0.95", degreesOfFreedom: "Infinity" }).coverageFactor, /^1\.959963984540/);
+  assert.deepEqual(engine.welchSatterthwaite({ terms: { a: { scaledUncertainty: "0.3" }, b: { scaledUncertainty: "0.4", degreesOfFreedom: 10 } } }).effectiveDegreesOfFreedom, "24.4140625");
+});
+
+test("the fingerprints of the worked examples of PROTOCOL 8.1", async () => {
+  const engine = await testEngine();
+  assert.equal(engine.normalQuantile({ cumulativeProbability: "0.975" }).inputFingerprint, "42e7d1f0873128374b02e4caab64edb1d7d900b46754b5d79f38260dd0c01a9f");
+  const worksheet = engine.evaluateSteps({
+    values: { m: "2.50", g: 9.81 },
+    steps: [
+      { name: "w", formula: "m * g" },
+      { name: "half", formula: "w / 2" },
+      { name: "bad", formula: "w +" },
+      { name: "after", formula: "bad * 2" },
+    ],
+  });
+  assert.equal(worksheet.inputFingerprint, "0771f9228bc30284a0db5495787c8567a923a6d2b4edef0911e3a8796928905c");
+  assert.equal(worksheet.resultFingerprint, "9afb4a70ab98cb0c19015d586108acfdd8e712f0994193cff19bba477dcb0e45");
+  assert.equal(worksheet.build.moduleSha256, engine.identity.moduleSha256);
+});
+
+test("a number is one input however it is written", async () => {
+  const engine = await testEngine();
+  const fingerprints = [0.5, "0.50", "5e-1", 5e-1].map((x) => engine.evaluateFormula({ formula: "x", values: { x } }).inputFingerprint);
+  assert.equal(new Set(fingerprints).size, 1);
+  const zero = [0, -0, "0", "-0", 0n].map((x) => engine.evaluateFormula({ formula: "x", values: { x } }).inputFingerprint);
+  assert.equal(new Set(zero).size, 1);
+});
+
+test("a single call throws the refusal, typed by its code", async () => {
+  const engine = await testEngine();
+  const domain = refusal(() => engine.evaluateFormula({ formula: "asin(2)", values: {} }));
+  assert.equal(domain.path, "input.formula");
+  assert.ok(domain.isEngineError());
+  if (domain.detail.code === "ERR_DOMAIN") {
+    assert.equal(domain.detail.params.function, "asin");
+    assert.equal(domain.detail.params.argument, "2");
+  } else assert.fail(domain.detail.code);
+  const unused = refusal(() => engine.evaluateFormula({ formula: "x", values: { x: 1, y: 2 } }));
+  assert.deepEqual(unused.detail, { code: "ERR_UNUSED_QUANTITY", path: "input.values.y", params: { symbol: "y" }, message: unused.message });
+  const negative = refusal(() => engine.typeB({ kind: "standard", standardUncertainty: "-1" }));
+  assert.equal(negative.code, "ERR_NEGATIVE_VALUE");
+  assert.equal(negative.path, "input.standardUncertainty");
+});
+
+test("a batch answers every request in order and throws for none of their refusals", async () => {
+  const engine = await testEngine();
+  const outcomes = engine.batch([
+    { op: "formula.evaluate", input: { formula: "1 / 3", values: {} } },
+    { op: "formula.evaluate", input: { formula: "1 / 0", values: {} } },
+    { op: "uncertainty.typeA", input: { observations: [1, Number.NaN] } },
+    { op: "statistics.normalQuantile", input: { cumulativeProbability: "0.5" } },
+    { op: "info" },
+  ]);
+  assert.equal(outcomes.length, 5);
+  const [third, zero, nan, half, info] = outcomes;
+  assert.ok(third.ok && third.result.value === "0.3333333333333333333333333333333333");
+  assert.ok(!zero.ok && zero.error.code === "ERR_DIVISION_BY_ZERO");
+  assert.ok(!nan.ok && nan.error.code === "CLIENT_NOT_FINITE" && nan.error.path === "input.observations[1]");
+  assert.ok(half.ok && half.result.quantile === "0");
+  assert.ok(info.ok && info.result.contractVersion === "1.0");
+  assert.deepEqual(engine.batch([]), []);
+});
+
+test("a batch gives the same answers as single calls", async () => {
+  const engine = await testEngine();
+  const formulas = Array.from({ length: 50 }, (_, index) => `sqrt(${index + 2}) * x + ${index}`);
+  const batched = engine.batch(formulas.map((formula) => ({ op: "formula.evaluate", input: { formula, values: { x: "1.5" } } }) as const));
+  for (const [index, formula] of formulas.entries()) {
+    const outcome = batched[index];
+    assert.ok(outcome?.ok);
+    assert.deepEqual(outcome.result, engine.evaluateFormula({ formula, values: { x: "1.5" } }));
+  }
+});
+
+test("raw text and bytes, for what no typed request can be", async () => {
+  const engine = await testEngine();
+  const syntax = engine.raw('{"op":"formula.evaluate","input":{"formula":"1","values":{},}}');
+  assert.ok(!syntax.ok && syntax.error.code === "ERR_JSON_SYNTAX");
+  const utf8 = engine.raw(new Uint8Array([...new TextEncoder().encode('{"op":"formula.evaluate","input":{"formula":"'), 0xc0, 0xaf, ...new TextEncoder().encode('","values":{}}}')]));
+  assert.ok(!utf8.ok && utf8.error.code === "ERR_INVALID_UTF8" && utf8.error.path === "input.formula");
+  const lineFeed = engine.raw('{"op":"info"}\n{"op":"info"}');
+  assert.ok(!lineFeed.ok && lineFeed.error.code === "CLIENT_LINE_BREAK");
+  const ok = engine.raw('{"op":"statistics.normalQuantile","input":{"cumulativeProbability":"0.975"}}');
+  assert.ok(ok.ok && ok.result.quantile === "1.959963984540054235524594430520552");
+  const many = engine.rawBatch(["{", '{"op":"info"}', "\uD800"]);
+  assert.deepEqual(
+    many.map((outcome) => (outcome.ok ? "ok" : outcome.error.code)),
+    ["ERR_JSON_SYNTAX", "ok", "CLIENT_LONE_SURROGATE"],
+  );
+});
+
+test("Monte Carlo: a fixed run with a seed and an adaptive run, both reproducible", async () => {
+  const engine = await testEngine();
+  const fixed = engine.evaluateModel(
+    { formula: "x * y", quantities: { x: { estimate: 2, uncertainty: { kind: "standard", standardUncertainty: "0.1" } }, y: { estimate: 3, uncertainty: { kind: "rectangular", halfWidth: "0.2" } } }, coverageFactor: 2 },
+    { monteCarlo: { kind: "fixed", trials: 20000, seed: 18446744073709551615n, coverageProbability: "0.95" } },
+  );
+  assert.ok(fixed.monteCarlo !== undefined);
+  assert.equal(fixed.monteCarlo.trials, "20000");
+  assert.equal(fixed.monteCarlo.seed, "18446744073709551615");
+  assert.equal(fixed.monteCarlo.stabilized, undefined);
+  assert.equal(fixed.coverageProbability, undefined);
+  const again = engine.evaluateModel(
+    { formula: "x * y", quantities: { x: { estimate: 2, uncertainty: { kind: "standard", standardUncertainty: "0.1" } }, y: { estimate: 3, uncertainty: { kind: "rectangular", halfWidth: "0.2" } } }, coverageFactor: 2 },
+    { monteCarlo: { kind: "fixed", trials: 20000, seed: "18446744073709551615", coverageProbability: "0.95" } },
+  );
+  assert.deepEqual(again, fixed);
+  const adaptive = engine.evaluateModel({ formula: "x + 1", quantities: { x: { estimate: 0, uncertainty: { kind: "standard", standardUncertainty: 1 } } }, coverageProbability: "0.95" }, { monteCarlo: { kind: "adaptive", significantDigits: 1, maxTrials: 1_000_000 } });
+  assert.ok(adaptive.monteCarlo !== undefined);
+  assert.equal(typeof adaptive.monteCarlo.stabilized, "boolean");
+  assert.equal(adaptive.monteCarlo.trialCap, "1000000");
+  const exclusive = refusal(() =>
+    engine.evaluateModel({ formula: "x", quantities: { x: { estimate: 0, uncertainty: { kind: "standard", standardUncertainty: 1 } } }, coverageProbability: "0.95" }, { monteCarlo: { kind: "fixed", trials: 1000, coverageProbability: "0.9" } }),
+  );
+  assert.equal(exclusive.code, "ERR_EXCLUSIVE_FIELDS");
+  assert.equal(exclusive.path, "options.monteCarlo.coverageProbability");
+});
+
+test("loading from bytes, a Response, a file URL, a path and a compiled module", async () => {
+  const bytes = moduleBytes();
+  const expected = { expectedSha256: moduleSha256() };
+  const engines: MathEngine[] = [
+    await loadMathEngine({ bytes }, expected),
+    await loadMathEngine({ bytes: bytes.buffer }, expected),
+    await loadMathEngine({ response: new Response(bytes) }, expected),
+    await loadMathEngine({ response: Promise.resolve(new Response(bytes)) }, expected),
+    await loadMathEngine({ url: pathToFileURL(testModule().path ?? defaultModuleUrl().pathname) }, expected),
+  ];
+  for (const engine of engines) {
+    assert.equal(engine.identity.moduleSha256, moduleSha256());
+    assert.equal(engine.identity.verified, true);
+    assert.equal(engine.evaluateFormula({ formula: "1 + 1", values: {} }).value, "2");
+  }
+  const compiled = await WebAssembly.compile(bytes);
+  const fromModule = await loadMathEngine({ module: compiled, sha256: moduleSha256() });
+  assert.equal(fromModule.identity.verified, false);
+  assert.equal(fromModule.evaluateFormula({ formula: "2 + 2", values: {} }).build.moduleSha256, moduleSha256());
+});
+
+test("the bytes are copied before they are hashed: changing them afterwards changes nothing", async () => {
+  const bytes = moduleBytes();
+  const pending = loadMathEngine({ bytes }, { expectedSha256: moduleSha256() });
+  bytes.fill(0);
+  const engine = await pending;
+  assert.equal(engine.evaluateFormula({ formula: "3", values: {} }).value, "3");
+});
+
+test("a module that is not the pinned one is refused before it is compiled", async () => {
+  const bytes = moduleBytes();
+  const other = new Uint8Array(bytes);
+  other[other.length - 1] = (other[other.length - 1] ?? 0) ^ 1;
+  await assert.rejects(loadMathEngine({ bytes: other }, { expectedSha256: moduleSha256() }), (error: unknown) => error instanceof MathEngineLoadError && /SHA-256/.test(error.message));
+  const truncated = bytes.subarray(0, Math.floor(bytes.length / 2));
+  await assert.rejects(loadMathEngine({ bytes: truncated }, { expectedSha256: moduleSha256() }), MathEngineLoadError);
+  await assert.rejects(loadMathEngine({ bytes: truncated }, { expectedSha256: sha256Hex(truncated) }), (error: unknown) => error instanceof MathEngineLoadError && /cannot be compiled/.test(error.message));
+  await assert.rejects(loadMathEngine({ bytes }, { expectedSha256: "not a digest" }), MathEngineLoadError);
+  await assert.rejects(loadMathEngine({ path: "/nonexistent/calibra_math_engine.wasm" }), MathEngineLoadError);
+});
+
+test("a module that does not have the engine's interface is refused", async () => {
+  const importsEnvF = new Uint8Array([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00, 0x01, 0x04, 0x01, 0x60, 0x00, 0x00, 0x02, 0x09, 0x01, 0x03, 0x65, 0x6e, 0x76, 0x01, 0x66, 0x00, 0x00]);
+  const module = await WebAssembly.compile(importsEnvF);
+  await assert.rejects(loadMathEngine({ module, sha256: "0".repeat(64) }), (error: unknown) => error instanceof MathEngineLoadError && /imports env\.f/.test(error.message));
+});
+
+test("formula.check leaves the tree out when options.tree is false, and the fingerprints do not change", async () => {
+  const engine = await testEngine();
+  const full = engine.checkFormula({ formula: "a * (b + 1)" });
+  const bare = engine.checkFormula({ formula: "a * (b + 1)" }, { tree: false });
+  assert.equal(full.tree.kind, "binary");
+  assert.equal("tree" in bare, false);
+  assert.equal(bare.normalForm, full.normalForm);
+  assert.equal(bare.inputFingerprint, full.inputFingerprint);
+  assert.equal(bare.resultFingerprint, full.resultFingerprint);
+  assert.equal(engine.checkFormula({ formula: "x" }, { tree: true }).tree.kind, "variable");
+  const [withTree, withoutTree] = engine.batch([
+    { op: "formula.check", input: { formula: "x + 1" } },
+    { op: "formula.check", input: { formula: "x + 1" }, options: { tree: false } },
+  ]);
+  assert.ok(withTree.ok && withTree.result.tree.kind === "binary");
+  assert.ok(withoutTree.ok && !("tree" in withoutTree.result));
+});
+
+test("ERR_UNKNOWN_IDENTIFIER lists every unknown name, in UTF-16 order, and the first", async () => {
+  const engine = await testEngine();
+  const unknown = refusal(() => engine.evaluateFormula({ formula: "b + a + c * zz + a", values: { c: 1 } }));
+  assert.deepEqual(unknown.detail, { code: "ERR_UNKNOWN_IDENTIFIER", path: "input.formula", params: { identifier: "a", identifiers: ["a", "b", "zz"] }, message: unknown.message });
+  const steps = engine.evaluateSteps({ values: { x: 1 }, steps: [{ name: "y", formula: "x + later + Z" }, { name: "later", formula: "1" }] });
+  const first = steps.steps[0];
+  assert.ok(first !== undefined && "error" in first);
+  assert.deepEqual(first.error.params, { identifier: "Z", identifiers: ["Z", "later"] });
+});
+
+function modelWithMetadata(metadata: unknown): unknown {
+  return { formula: "x", quantities: { x: { estimate: 1, uncertainty: { kind: "standard", standardUncertainty: 1 }, metadata } }, coverageProbability: "0.95" };
+}
+
+function workExceededLine(params: string): string {
+  return `{"ok":false,"error":{"code":"ERR_WORK_EXCEEDED","path":"options.monteCarlo","params":${params},"message":"m"}}`;
+}
+
+test("a metadata value is text, a boolean or null: the client refuses a number before any call, the engine names it too", async () => {
+  const engine = await testEngine();
+  const model = modelWithMetadata;
+  for (const value of [3, 3n, Number.NaN]) {
+    const refused = refusal(() => Reflect.apply(engine.evaluateModel, undefined, [model({ note: "n", page: value })]));
+    assert.deepEqual(refused.detail, { code: "CLIENT_METADATA_NUMBER", path: "input.quantities.x.metadata.page", params: {} });
+  }
+  const batched: unknown = Reflect.apply(engine.batch, undefined, [[{ op: "model.evaluate", input: model({ page: 3 }) }]]);
+  assert.ok(Array.isArray(batched));
+  const [outcome]: unknown[] = batched;
+  assert.ok(typeof outcome === "object" && outcome !== null && Reflect.get(outcome, "ok") === false);
+  assert.equal(Reflect.get(Reflect.get(outcome, "error"), "code"), "CLIENT_METADATA_NUMBER");
+  const accepted = engine.evaluateModel({ formula: "x", quantities: { x: { estimate: 1, uncertainty: { kind: "standard", standardUncertainty: 1 }, metadata: { page: "3", checked: false, note: null } } }, coverageProbability: "0.95" });
+  assert.deepEqual({ ...accepted.budget[0]?.metadata }, { page: "3", checked: false, note: null });
+  const values = engine.evaluateFormula({ formula: "metadata", values: { metadata: 3 } });
+  assert.equal(values.value, "3", "a value named metadata is not metadata");
+  const raw = engine.raw('{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"estimate":1,"uncertainty":{"kind":"standard","standardUncertainty":1},"metadata":{"page":3}}},"coverageProbability":"0.95"}}');
+  assert.ok(!raw.ok);
+  assert.deepEqual(raw.error.detail, { code: "ERR_WRONG_TYPE", path: "input.quantities.x.metadata.page", params: { expected: "metadata value", found: "number" }, message: raw.error.message });
+});
+
+test("every error of a Type A series is at its observations field, never at one element", async () => {
+  const engine = await testEngine();
+  const alone = refusal(() => engine.typeA({ observations: ["9e4931", "-9e4931"] }));
+  assert.equal(alone.code, "ERR_RESULT_RANGE");
+  assert.equal(alone.path, "input.observations");
+  const inModel = refusal(() => engine.evaluateModel({ formula: "x", quantities: { x: { uncertainty: { kind: "typeA", observations: ["9e4931", "-9e4931"] } } }, coverageProbability: "0.95" }));
+  assert.equal(inModel.path, "input.quantities.x.uncertainty.observations");
+});
+
+test("a Type A source's default degrees of freedom is one input with the default written out", async () => {
+  const engine = await testEngine();
+  const model = (degreesOfFreedom?: number) =>
+    engine.evaluateModel({ formula: "x", quantities: { x: { uncertainty: { kind: "typeA", observations: [1, 2, 4] }, ...(degreesOfFreedom === undefined ? {} : { degreesOfFreedom }) } }, coverageProbability: "0.95" });
+  assert.equal(model().inputFingerprint, model(2).inputFingerprint);
+  assert.notEqual(model().inputFingerprint, model(3).inputFingerprint);
+});
+
+test("Monte Carlo that is not reported: DIAG_MONTE_CARLO_UNAVAILABLE with its reason, no monteCarlo, the GUM result stands", async () => {
+  const engine = await testEngine();
+  const run = { monteCarlo: { kind: "fixed", trials: 10_000, seed: 1 } } as const;
+  const cases = [
+    { reason: "precision", input: { formula: "x", quantities: { x: { estimate: "1", uncertainty: { kind: "standard", standardUncertainty: "1e-15" } } }, coverageProbability: "0.95" } },
+    { reason: "undefined", input: { formula: "sqrt(-abs(x - 1))", quantities: { x: { estimate: "1", uncertainty: { kind: "standard", standardUncertainty: "1" }, sensitivity: 1 } }, coverageProbability: "0.95" } },
+    { reason: "overflow", input: { formula: "x", quantities: { x: { estimate: "1e308", uncertainty: { kind: "standard", standardUncertainty: "1e300" } } }, coverageProbability: "0.95" } },
+  ] as const satisfies readonly { reason: string; input: ModelInput }[];
+  for (const { reason, input } of cases) {
+    const result = engine.evaluateModel(input, run);
+    assert.equal(result.monteCarlo, undefined, reason);
+    const diagnostic = result.diagnostics.find((item) => item.code === "DIAG_MONTE_CARLO_UNAVAILABLE");
+    assert.ok(diagnostic !== undefined && diagnostic.code === "DIAG_MONTE_CARLO_UNAVAILABLE");
+    assert.equal(diagnostic.severity, "warning");
+    assert.equal(diagnostic.params.reason, reason);
+    assert.ok(result.expandedUncertainty !== "");
+  }
+});
+
+test("the decoders hold the module to the new rules: ERR_WORK_EXCEEDED's shapes, no run beside DIAG_MONTE_CARLO_UNAVAILABLE, no number in metadata, the tree as asked", async () => {
+  const engine = await testEngine();
+  const module = { sha256: "0".repeat(64), verified: true };
+  const refusalLine = workExceededLine;
+  for (const params of ['{"maximumTrials":"1000"}', '{"trials":"17"}', "{}"]) assert.equal(decodeEnvelope(refusalLine(params)).ok, false);
+  assert.throws(() => decodeEnvelope(refusalLine('{"maximumTrials":"1000","trials":"17"}')), MathEngineDecodeError);
+  assert.throws(() => decodeEnvelope('{"ok":false,"error":{"code":"ERR_MONTE_CARLO_UNDEFINED","path":"options.monteCarlo","params":{"trials":"1"},"message":"m"}}'), MathEngineDecodeError);
+  const withRun = engine.raw('{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"estimate":1,"uncertainty":{"kind":"standard","standardUncertainty":1},"metadata":{"a":"b"}}},"coverageProbability":"0.95"},"options":{"monteCarlo":{"kind":"fixed","trials":1000,"seed":1}}}');
+  assert.ok(withRun.ok);
+  const members = structuredClone(withRun.result);
+  const at = { parent: undefined, key: "result" };
+  decodeResult("model.evaluate", members, at, module);
+  const unavailable = { ...members, diagnostics: [...(Array.isArray(members.diagnostics) ? members.diagnostics : []), { code: "DIAG_MONTE_CARLO_UNAVAILABLE", severity: "warning", params: { reason: "precision" } }] };
+  assert.throws(() => decodeResult("model.evaluate", unavailable, at, module), (error: unknown) => error instanceof MathEngineDecodeError && error.path === "result.monteCarlo");
+  const budget = Array.isArray(members.budget) ? members.budget : [];
+  const numeric = { ...members, budget: budget.map((entry: unknown) => ({ ...(typeof entry === "object" ? entry : {}), metadata: { a: 3 } })) };
+  assert.throws(() => decodeResult("model.evaluate", numeric, at, module), (error: unknown) => error instanceof MathEngineDecodeError && error.path === "result.budget[0].metadata.a");
+  const check = engine.raw('{"op":"formula.check","input":{"formula":"x"}}');
+  const bare = engine.raw('{"op":"formula.check","input":{"formula":"x"},"options":{"tree":false}}');
+  assert.ok(check.ok && bare.ok);
+  assert.throws(() => decodeResult("formula.check", bare.result, at, module), (error: unknown) => error instanceof MathEngineDecodeError && error.path === "result.tree");
+  assert.throws(() => decodeResult("formula.check", check.result, at, module, { tree: false }), (error: unknown) => error instanceof MathEngineDecodeError && error.path === "result.tree");
+  assert.equal("tree" in decodeResult("formula.check", bare.result, at, module, { tree: false }), false);
+});

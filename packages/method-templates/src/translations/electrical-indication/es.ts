@@ -139,5 +139,6 @@ export const es: TemplateTranslation = {
   "governance.omitted.6.ref": "cg-15 Tablas 1–2",
   "governance.omitted.6.component":
     "Tensión/corriente AC, reactancia y fase: método solo DC; AC pospuesto para la v1.",
-  "governance.workedExample.source": "Motor (modo decimal)",
+  "governance.workedExample.source":
+    "Recalculado de forma independiente: packages/method-templates/reference/independent-reference.py (fracciones exactas y mpmath, sin código del producto) a partir de las fórmulas y las entradas del ejemplo; la prueba verifica con él cada número declarado",
 };

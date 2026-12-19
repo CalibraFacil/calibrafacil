@@ -34,8 +34,8 @@ for the preparation.
   action, in red (**Set the calibration date**); one with a warning is amber; **No deviations from
   the method** is dashed while it is empty.
 - **The readings table**, in **Grid** or **Cards** (a phone opens on **Cards**).
-- **Results**, **Acceptance criteria**, **Calculation traceability** and **Calculation context**
-  are closed lines at the end; each opens its content.
+- **Results**, **Acceptance criteria**, **Calculation traceability** (once there is an official
+  result) and **Calculation details** are closed lines at the end; each opens its content.
 - **Live result, on the right:** the result for the point you are filling in (on narrow screens, a
   **Point result** button opens the same panel).
 - **Bottom bar:** what is missing to submit, **Save draft**, **Send for review** and, when there
@@ -110,18 +110,112 @@ methods](../metodos/visao-geral.mdx)). Tables have one row per calibration point
   performed**; without it the calibration cannot be submitted.
 - **Points.** The submission progress counts the points that have every required reading filled in.
 
+## Typing numbers
+
+Each number is read by the rules of the interface language. In English, the point is the decimal
+separator and the comma groups thousands: `100.0006`, `1,000.5` and `1000.5` are read as you would
+expect, and a comma followed by a number of digits other than three is refused. In Portuguese it is
+the other way round: the comma is decimal and the point groups thousands.
+
+When a text can be read two ways, it is **refused**, never guessed. In English, `100,000` can be a
+hundred (with a decimal comma) or a hundred thousand (with a thousands comma): the field gets a red
+border, the value does not enter the calculation and, right below the field, the explanation
+appears with the two possible readings, each on a button (**100.000** and **100000**): one tap
+picks the reading and the value enters the calculation. The explanation stays visible while the
+text is in the field, on a tablet too, and a screen reader announces it as the field's description.
+The same holds for every number field of the execution (readings, standards, environmental
+conditions) and for the numbers of the method builder. When you paste values from a spreadsheet,
+the same refusal appears at once, as a notice, and nothing is pasted:
+
+![The bench with the indication 100,000 refused (red border), the point result waiting for readings and the notice: Value not read in column "Indication in the error test (I)": “100,000” is ambiguous: did you mean 100.000 or 100000? Use a point (.) as the decimal separator.](./execucao-numero-ambiguo.en.webp)
+
+Fix it by tapping one of the readings, or by writing the number unambiguously (`100.000` or
+`100000`). What you type is shown as
+typed: the system neither adds nor drops digits, and the value kept is the exact decimal written
+(`100.0006` is 100.0006, not a nearby binary number). Environment readings (temperature, humidity,
+pressure) follow the same rules.
+
 ## Live result
 
-As you fill in the readings, the **Live result** panel calculates the current point with the
-method and the standards you chose: the formula results, the **Acceptance criteria** (**Met**,
-**Not met**, **Warning**, **Pending**), the verdict of the method's decision rule and the
-**Uncertainty budget** (**View uncertainty budget**). The standards and the environment are in the
-pills above the table.
+As you fill in the readings, the engine calculates the current point in the browser itself, with
+the method and the standards you chose. The **Point result** panel on the right shows the main
+result, $U$ and $k$, the **Acceptance criteria** (**Met**, **Not met**, **Warning**, **Pending**),
+the verdict of the method's decision rule and **View uncertainty budget**. The **Results** line at
+the end of the page lists each of the method's formulas with its value. A measurement model appears
+the same way: its result, the expanded uncertainty, the coverage factor, the effective degrees of
+freedom and the combined uncertainty are lines of **Results** (one per point when the model is per
+row), the point panel shows the result with $U$, $k$ and $\nu_{\text{eff}}$, and the engine's
+remarks on the model (for example, the second-order assessment's) appear with the result:
 
-It is a **preview**: the server recalculates the official result on submission. If a formula uses
-a value the method does not supply, the panel says which. How the method calculates is covered in
-[Formulas](../metodos/formulas.mdx), [Acceptance criteria and uncertainty](../metodos/criterios-de-aceitacao.mdx)
-and [Uncertainty calculations](../incerteza/motor-matematico.mdx).
+![The bench with the 100 g point filled in and, on the right, the point result: +0.0007 g, U = 0.0018 g, k = 2.00, indication error; at the end, the Results line with 17 formulas and the Local preview mark](./execucao-resultados.en.webp)
+
+The mark beside **Results** says where the numbers come from: **Local preview** (calculated now, in
+the browser), **Preview (not saved)** (there is an official result, but you changed readings since)
+or **Official** (the result the server calculated and stored). The preview and the official
+calculation are the same calculation, in the same engine and with the same bytes: on submission the
+server redoes the arithmetic and reaches the same numbers, digit for digit.
+
+**Waiting for readings.** While a value a formula needs is missing, the formula shows **Waiting for
+readings** instead of a number, and the description of **Results** counts how many are like that
+("3 waiting for readings; the values appear as you fill them in."). It is not an error: it is the
+normal state of a half-filled point. A refused value (above) counts as missing, so the point goes
+back to waiting.
+
+## Engine messages
+
+When a point's data do not allow a calculation, the formula shows **Error** and the engine's
+sentence, written for the technician and in the interface language: "The values entered lead to a
+division by zero; check the readings.", "The value -0.2 is outside the domain of sqrt; check the
+readings.", "This calculation needs at least 2 readings.". The other formulas are still
+calculated. A formula that depends on one that failed says "Depends on “x”, which could not be
+calculated.".
+
+A measurement model's messages appear under **Calculation details** (below). For example, with the
+coverage factor $k$ of a standard's certificate typed as 0:
+
+![Calculation details with one note: A value that must be greater than zero (uncertainty, coverage factor or divisor) is zero or negative; check the standard's values.](./execucao-mensagem-motor.en.webp)
+
+## Calculation details
+
+The **Calculation details** line says which engine calculates ("Engine 1.0.0 (contract 1.0)"), how
+many engine calls the preview made and the engine's **notes** on the propagation and on the data,
+each with the model's key and, for a model per point, the point. In the worked example of
+[Uncertainty calculations](../incerteza/motor-matematico.mdx#worked-example), with two correlated
+weights:
+
+![Calculation details with three notes for the model Indication error (E): covariance terms in the combined uncertainty: 1; some quantities are correlated and the Welch-Satterthwaite formula is applied all the same; relationships are declared and the second-order assessment does not apply and was not made](./execucao-detalhes-calculo.en.webp)
+
+A blue note is information; an amber one asks for attention. The ones a technician may meet:
+
+- **The second-order assessment.** "The second-order terms would raise the combined uncertainty by
+  …" (the model is nonlinear over the range of the uncertainties), or the assessment **withheld**:
+  "The second-order assessment did not reach the precision it needs and was not made." In both
+  cases the calibration's result is the first-order one and still stands; tell whoever is
+  responsible for the method, who decides (see
+  [Second-order assessment](../incerteza/motor-matematico.mdx#second-order-assessment)).
+- **The method's coefficients and coverage.** "“x” uses the sensitivity coefficient stated in the
+  method, not the derivative.", "The coverage factor is fixed by the method: k = 2." These are the
+  method's choices, recorded for the reviewer.
+- **The result itself.** "The combined uncertainty is zero: no quantity contributes any
+  uncertainty.", "The effective degrees of freedom (0.8) came out below 1." Check the readings and the
+  standards.
+
+With none, the line says **No notes from the engine.**
+
+## Calculation traceability
+
+Once the server has calculated the official result (on saving and on submission), the
+**Calculation traceability** line shows the identifiers that tie the calibration to the
+calculation: the fingerprint of the **Method**, the **Inputs** and the **Result**, the **Engine
+version**, the **Engine contract** and the **Engine module (SHA-256)**, with the number of engine
+calls recorded:
+
+![Calculation traceability with the fingerprints of the method, inputs and result, engine version 1.0.0, contract 1.0 and the module's SHA-256](./execucao-rastreabilidade.en.webp)
+
+The certificate prints the same identifiers (see
+[Layout and numbering](../certificados/layout-e-numeracao.mdx#uncertainty-and-calculation-provenance)).
+Because the method, the inputs and the engine are recorded, anyone can redo the calculation and
+check it by the result fingerprint.
 
 ## Saving, and not losing readings
 

@@ -51,9 +51,125 @@ the next approvals, not to certificates already issued.
   calibration date. The statement of conformity is printed only when the method declares the specification
   and the decision rule.
 - If the method does not carry what the layout needs to build the results table (for example, an
-  expanded-uncertainty formula over a table of points), issuance **is blocked** with a list of what is
-  missing, instead of producing a document that only looks complete. See
+  expanded-uncertainty formula over a table of points), the calibration **is not approved**: the
+  approval is refused with a list of what is missing, and the calibration stays in review to be sent
+  back and corrected, instead of producing a document that only looks complete. See
   [Issuing a certificate](./emissao.mdx).
+- A method that declares results in more than one table of points (voltage and current, for example)
+  has one results table for each, titled with the table's label, in the order of the method's inputs.
+  The point of each row is the column the table declares as identifying the point (the nominal volume of
+  glassware, the nominal load of a balance), in that column's unit.
+
+### What the certificate checks before it is issued
+
+Each relation the uncertainty sentence states is checked on the recorded numbers, point by point, when
+the calibration is submitted for review and again at approval, before the data are frozen:
+
+1. **$U = k \cdot u_c$.** The recorded expanded uncertainty is the coverage factor times the recorded
+   combined standard uncertainty, to a relative $10^{-12}$ (the three numbers are exact decimals or
+   34-digit roundings of formulas of each other, whose difference is near $10^{-33}$; a $U$ written as
+   2 times $u_c$ beside a $k$ of 2.37 is 18 % off). The method therefore declares the output that
+   computes $u_c$ (the **Combined standard uncertainty** role).
+2. **$k$ is the factor of the stated probability at the printed $\nu_{\text{eff}}$.** The coverage factor of
+   the method's probability at the degrees of freedom as the certificate prints them, rounded to two
+   decimals, must be the printed $k$; at ∞, the normal factor; at >100, a value between the normal
+   factor and the t factor at 100 degrees. With a fixed factor, the recorded $k$ must be the declared
+   factor, and no probability is stated.
+3. **The printed $\nu_{\text{eff}}$ is the one that makes the sentence true** (see
+   [Rounding the results](../incerteza/motor-matematico.mdx#rounding-the-results)): the truncated
+   integer or, for a model with few degrees of freedom, the fraction with the fewest decimals that
+   reproduces $k$.
+
+What was checked is frozen with the calibration, and the certificate prints that $k$ and that
+$\nu_{\text{eff}}$ without recomputing anything. A point that fails refuses the submission or the approval,
+and the message names the table, the point, the relation and the two numbers:
+
+| Refusal | What to correct |
+| :--- | :--- |
+| $U$ is not $k$ times $u_c$ | Write the formula of $U$ as $k$'s formula times $u_c$'s, or declare the $u_c$ role on the right output |
+| $k$ is not the declared fixed factor | Use `coverage_factor` in the formula of $k$ |
+| $k$ is not the factor of the probability at those degrees of freedom | Compute $k$ with `student_t_inverse_2t(1 - coverage_probability, ν)` and, where $\nu$ is infinite, with `normal_coverage_factor` |
+| The method declares no $u_c$ | Declare the output that computes $u_c$ as **Combined standard uncertainty** |
+
+What the certificate cannot check is that a role sits on the right formula when two quantities have
+the same dimension: a "primary result" declared on the mean instead of the error, for example. That is
+the method author's responsibility (see [Formulas](../metodos/formulas.mdx)).
+
+Where the results tables have the same $k$ and the same degrees of freedom, the sentence is printed once;
+where they differ, there is one sentence per table, each headed by its table's title, never one sentence
+that merges them.
+
+## Uncertainty and calculation provenance
+
+The certificate's **Measurement uncertainty** section is one sentence, built from what the
+calibration's calculation recorded. It never assumes a coverage: it states the one the method
+declared and the engine used.
+
+**A declared probability.** The method (or the measurement model) declared a coverage probability,
+and the certificate writes it with the digits declared (0.9545 becomes "95.45 %"), together with
+$k$ and the effective degrees of freedom:
+
+![Section 8. Measurement uncertainty of a certificate in English: coverage factor k = 2.37, t-distribution with ν(eff) = 8 effective degrees of freedom, coverage probability of approximately 95.45 %](./certificado-abrangencia-probabilidade.en.webp)
+
+> The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the
+> combined standard uncertainty by the coverage factor k = 2.37, which for a t-distribution with
+> ν(eff) = 8 effective degrees of freedom corresponds to a coverage probability of approximately
+> 95.45 %.
+
+The sentence follows what the calculation recorded, never the value of $k$: only with
+$\nu_{\text{eff}} = \infty$ does it speak of "a normal distribution" ("with ν(eff) = ∞ effective
+degrees of freedom"); a $k$ = 2.00 computed with a large but finite $\nu_{\text{eff}}$ keeps the
+t-distribution, written "with more than 100 effective degrees of freedom (ν(eff) > 100)" when
+$\nu_{\text{eff}}$ exceeds 100; with $k$ or $\nu_{\text{eff}}$ different per point, "stated for
+each point in the results table". With different probabilities across models, the coverage is "a
+coverage probability recorded for each point in the calculation".
+
+The $k$ and $\nu_{\text{eff}}$ of the table and the sentence are the outputs the method declares
+with those roles (see [Formulas](../metodos/formulas.mdx)), or the ones the engine returns with a
+measurement model's result; the certificate does not guess them by name or by the shape of the
+formula. When the method states a probability and the result row does not declare $k$ or
+$\nu_{\text{eff}}$, or the calculation did not record them for a point, issuing is refused and
+the calibration's card says which role is missing and in which table.
+
+**A fixed factor.** The method fixed $k$; the certificate states the factor alone, with no
+probability:
+
+![Section 8. Measurement uncertainty with the coverage factor k = 2.00 and no probability](./certificado-abrangencia-fator.en.webp)
+
+> The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the
+> combined standard uncertainty by the coverage factor k = 2.00.
+
+**Neither.** A calculation that recorded neither the probability nor a fixed factor has no
+certificate: issuing is refused, and the calibration's card says "The calculation did not record
+the coverage of the uncertainty: neither a coverage probability nor a fixed coverage factor.
+Declare the coverage in the method and run the calibration again." (see [Issuing](./emissao.mdx)).
+There is no fallback "approximately 95 %". Since the compiler already refuses a method that
+computes an expanded uncertainty without declaring its coverage (see
+[Formulas](../metodos/formulas.mdx#the-methods-coverage)), this only happens to a calibration
+executed with a method that did not record its coverage.
+
+The sentences exist in every certificate language (see [Certificate language](./idioma.mdx)); in
+Portuguese, for example, "…pelo fator de abrangência k = 2,37, o qual para uma distribuição t com
+ν(eff) = 8 graus de liberdade efetivos corresponde a uma probabilidade de abrangência de
+aproximadamente 95,45 %."
+
+**Provenance.** At the end of the certificate, below the declarations, one line ties the document
+to the calculation that produced it:
+
+![The certificate's provenance line: engine 1.0.0, module SHA-256, method and result, each with its identifier](./certificado-proveniencia.en.webp)
+
+- **engine**: the math engine's version;
+- **module SHA-256**: the digest of the module that computed; when the application could not check
+  the module's bytes against that digest before running it, the line says "(not verified)";
+- **method**: the fingerprint of the compiled method;
+- **result**: the fingerprint of the execution's result.
+
+What each one proves is in
+[Uncertainty calculations](../incerteza/motor-matematico.mdx#fingerprints-and-what-they-prove).
+
+The certificate's numbers are rounded for display from the exact decimal text the engine recorded,
+by the rules in [Rounding the results](../incerteza/motor-matematico.mdx#rounding-the-results);
+the calibration record uses the same formatter.
 
 ## Identity and accreditation mark
 

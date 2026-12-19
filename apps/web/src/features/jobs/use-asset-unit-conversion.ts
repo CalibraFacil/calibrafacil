@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import {
   canonicalUnitFor,
-  convertUnitValue,
+  convertDecimal,
   resolveDisplayUnit,
   unitKind,
 } from '@calibra-facil/shared/units'
@@ -20,29 +20,27 @@ export function useAssetUnitConversion(
     [assetBaseMeasurementUnit],
   )
   const convertValueToDisplayUnit = useCallback(
-    (value: number, unit?: string | null) => {
+    (value: number | string, unit?: string | null): string => {
       const kind = unitKind(assetBaseMeasurementUnit)
       if (kind == null || unitKind(unit) !== kind) {
-        return value
+        return String(value)
       }
 
-      return convertUnitValue(value, unit, assetBaseMeasurementUnit) ?? value
+      return (
+        convertDecimal(value, unit, assetBaseMeasurementUnit) ?? String(value)
+      )
     },
     [assetBaseMeasurementUnit],
   )
   const convertCanonicalValueToDisplayUnit = useCallback(
     (value: unknown, unit?: string | null) => {
       const kind = unitKind(assetBaseMeasurementUnit)
-      if (
-        typeof value !== 'number' ||
-        kind == null ||
-        unitKind(unit) !== kind
-      ) {
+      if (kind == null || unitKind(unit) !== kind) {
         return value
       }
 
       return (
-        convertUnitValue(
+        convertDecimal(
           value,
           canonicalUnitFor(kind),
           assetBaseMeasurementUnit,

@@ -22,9 +22,11 @@ export const nl: TemplateTranslation = {
   "formula.media.label": "Gemiddelde aanwijzing",
   "formula.erro.label": "Aanwijsfout (E)",
   "formula.desvio_padrao.label": "Experimentele standaarddeviatie",
+  "formula.var_repetibilidade.label": "Variantie door herhaalbaarheid (type A)",
   "formula.u_repetibilidade.label": "Onzekerheid door herhaalbaarheid (type A)",
   "formula.u_resolucao.label": "Onzekerheid door de resolutie",
   "formula.u_referencia.label": "Onzekerheid van het referentienormaal",
+  "formula.var_combinada.label": "Gecombineerde variantie",
   "formula.u_combinada.label": "Gecombineerde standaardonzekerheid",
   "formula.veff.label":
     "Effectief aantal vrijheidsgraden (Welch–Satterthwaite)",
@@ -142,5 +144,6 @@ export const nl: TemplateTranslation = {
   "governance.omitted.7.ref": "cg-04 v3.0 (elektromagnetische effecten)",
   "governance.omitted.7.component":
     "Elektromagnetische effecten (EMC) — kunnen de meting aanzienlijk beïnvloeden",
-  "governance.workedExample.source": "Rekenmotor (decimale modus)",
+  "governance.workedExample.source":
+    "Onafhankelijk herberekend: packages/method-templates/reference/independent-reference.py (exacte breuken en mpmath, zonder code van het product) uit de formules en de invoer van het voorbeeld; de test toetst elk opgegeven getal eraan",
 };

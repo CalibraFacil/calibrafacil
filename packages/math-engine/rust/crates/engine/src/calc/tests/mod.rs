@@ -1,0 +1,14 @@
+//! The tests of the calculation layer, through `handle`.
+
+#![allow(
+    clippy::arithmetic_side_effects,
+    reason = "test code: offsets into the text of a response"
+)]
+
+mod bounds;
+mod diagnostics;
+mod errors;
+mod fuzz;
+mod monte_carlo;
+mod probe;
+mod review;

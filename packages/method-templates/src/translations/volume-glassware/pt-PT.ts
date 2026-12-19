@@ -5,6 +5,8 @@ export const ptPT: TemplateTranslation = {
   description:
     "Calibração gravimétrica de material volumétrico de vidro (balões, pipetas, buretas) a 20 °C: pesa-se o recipiente vazio e cheio de água; a massa de água é convertida em volume pela equação da ISO 4787 / EURAMET cg-19 Eq. (1), com a massa volúmica da água dada pela fórmula de Tanaka (Eq. 2). A incerteza é propagada pelo motor GUM a partir das incertezas de entrada (EA-4/02 / cg-19). Rascunho pendente de revisão metrológica.",
   "field.determinacoes.label": "Determinações gravimétricas",
+  "field.determinacoes.column.volume_nominal.label":
+    "Volume nominal do material volumétrico",
   "field.determinacoes.column.I_L.label": "Pesagem do recipiente cheio (I_L)",
   "field.determinacoes.column.I_E.label": "Pesagem do recipiente vazio (I_E)",
   "field.determinacoes.column.t_w.label": "Temperatura da água (t_w)",
@@ -104,5 +106,5 @@ export const ptPT: TemplateTranslation = {
   "governance.omitted.1.ref": "cg-19 (evaporação)",
   "governance.omitted.1.component": "evaporação",
   "governance.workedExample.source":
-    "Motor (modo decimal); k = 2,1059 derivado de ν_eff = 17,43 (Welch–Satterthwaite, t de Student 95 %)",
+    "Recalculado de forma independente: packages/method-templates/reference/independent-reference.py (frações exatas e mpmath, sem código do produto) a partir das fórmulas e das entradas do exemplo; o teste confere cada número declarado com ele; k da distribuição t de Student a 95 % com o ν_eff real de Welch–Satterthwaite",
 };

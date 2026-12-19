@@ -15,22 +15,28 @@ export function massCompositionItemFromOption(
   return { ...item, quantity }
 }
 
+function heuristicNumber(
+  value: string | null | undefined,
+  unit: string,
+  targetUnit: MassUnit,
+): number | null {
+  if (value == null) return null
+  const converted = convertMassValue(value, unit, targetUnit)
+  return converted === null ? null : Number(converted)
+}
+
 export function optionValueIn(
   option: MassCompositionOption,
   targetUnit: MassUnit,
 ): number | null {
-  return convertMassValue(option.value, option.unit, targetUnit)
+  return heuristicNumber(option.value, option.unit, targetUnit)
 }
 
 function optionUncertaintyIn(
   option: MassCompositionOption,
   targetUnit: MassUnit,
 ): number {
-  const converted = convertMassValue(
-    option.uncertainty,
-    option.unit,
-    targetUnit,
-  )
+  const converted = heuristicNumber(option.uncertainty, option.unit, targetUnit)
   return converted == null ? Number.POSITIVE_INFINITY : Math.abs(converted)
 }
 
@@ -89,13 +95,8 @@ function optionMaxErrorIn(
   option: MassCompositionOption,
   targetUnit: MassUnit,
 ): number | null {
-  if (option.maxError == null) return null
-  const converted = convertMassValue(
-    Math.abs(option.maxError),
-    option.unit,
-    targetUnit,
-  )
-  return converted == null ? null : converted
+  const converted = heuristicNumber(option.maxError, option.unit, targetUnit)
+  return converted == null ? null : Math.abs(converted)
 }
 
 function byCoarsestClass(

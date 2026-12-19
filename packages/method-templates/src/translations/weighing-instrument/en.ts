@@ -5,6 +5,8 @@ export const en: TemplateTranslation = {
   description:
     "Calibration of non-automatic weighing instruments (electronic balances) by error of indication E = indication − m_ref (conventional mass of the reference weights), following EURAMET cg-18. Uncertainty combining repeatability (Type A), rounding error at zero and at load, eccentricity, uncertainty of the reference weights, air buoyancy and drift, summed in quadrature; coverage factor k from Welch–Satterthwaite and Student's t at 95.45% (Appendix B3). Convection deferred ({{verify}}). Draft pending metrological review.",
   "field.pontos_pesagem.label": "Weighing calibration points",
+  "field.pontos_pesagem.column.carga_nominal.label":
+    "Nominal load of the point",
   "field.pontos_pesagem.column.m_ref.label":
     "Conventional mass of the reference weights (m_ref)",
   "field.pontos_pesagem.column.indicacao.label":
@@ -32,11 +34,16 @@ export const en: TemplateTranslation = {
   "formula.erro.label": "Error of indication (E)",
   "formula.desvio_padrao.label":
     "Experimental standard deviation (repeatability)",
+  "formula.var_repetibilidade.label": "Repeatability variance (Type A)",
   "formula.u_repetibilidade.label": "Repeatability uncertainty (Type A)",
+  "formula.var_res_zero.label": "Variance of the rounding error at zero",
   "formula.u_res_zero.label": "Uncertainty of the rounding error at zero",
+  "formula.var_res_carga.label": "Variance of the rounding error at load",
   "formula.u_res_carga.label": "Uncertainty of the rounding error at load",
+  "formula.var_excentricidade.label": "Eccentricity variance",
   "formula.u_excentricidade.label": "Eccentricity uncertainty",
   "formula.u_referencia.label": "Uncertainty of the reference weights",
+  "formula.var_combinada.label": "Combined variance",
   "formula.u_combinada.label": "Combined standard uncertainty",
   "formula.veff.label": "Effective degrees of freedom (Welch–Satterthwaite)",
   "formula.fator_k.label": "Coverage factor (k)",
@@ -110,5 +117,6 @@ export const en: TemplateTranslation = {
   "governance.omitted.1.ref": "cg-18 (scale interval)",
   "governance.omitted.1.component":
     "Single scale interval: the template uses one d (resolucao column) both at zero (d₀) and at load (d_L), that is, it assumes d₀ = d_L. On a multi-interval instrument d_I varies with the load (cg-18 note on multi-interval instruments) — enter the d of the interval of each point.",
-  "governance.workedExample.source": "EURAMET cg-18 Appendix H1 (100 g)",
+  "governance.workedExample.source":
+    "EURAMET cg-18 v4.0, Appendix H1/A, option 1, load of 99.9999 g; the digits the guide prints (error, contributions, u(E), ν(eff), k and U(E)) and the other stated numbers are checked against the independent reference packages/method-templates/reference/independent-reference.py",
 };

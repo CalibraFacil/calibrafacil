@@ -70,6 +70,7 @@ export const ptBR = {
   columnReferenceValue: "VVC",
   columnIndication: "Indicação",
   columnError: "Erro",
+  columnMeasuredValue: "Valor medido",
   pointFallback: "Ponto {n}",
 
   sectionRepeatability: "Repetibilidade",
@@ -90,22 +91,23 @@ export const ptBR = {
     "uma probabilidade de abrangência de aproximadamente {percent} %",
   coverageProbabilityPerPoint:
     "uma probabilidade de abrangência registrada para cada ponto no cálculo",
-  coverageNoFactor:
-    "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k, indicado para cada ponto na tabela de resultados, correspondendo a {probability}.",
   coveragePerPointStudent:
     "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k, indicado para cada ponto na tabela de resultados, o qual para uma distribuição t com os graus de liberdade efetivos ν(eff) indicados na tabela de resultados corresponde a {probability}.",
   coveragePerPointNormal:
     "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k, indicado para cada ponto na tabela de resultados, o qual corresponde a {probability}.",
-  coverageNormal:
-    "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k = {k}, o qual para uma distribuição normal corresponde a {probability}.",
-  coverageStudent:
-    "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k = {k}, o qual para uma distribuição t corresponde a {probability}.",
   coverageInfiniteDof:
     "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k = {k}, com ν(eff) = ∞ graus de liberdade efetivos, o qual para uma distribuição normal corresponde a {probability}.",
   coverageStudentDof:
     "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k = {k}, o qual para uma distribuição t com ν(eff) = {dof} graus de liberdade efetivos corresponde a {probability}.",
+  coverageStudentDofAbove:
+    "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k = {k}, o qual para uma distribuição t com mais de {cap} graus de liberdade efetivos (ν(eff) > {cap}) corresponde a {probability}.",
   coverageStudentPerPointDof:
     "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k = {k}, o qual para uma distribuição t com os graus de liberdade efetivos ν(eff) indicados para cada ponto na tabela de resultados corresponde a {probability}.",
+  coverageFactorStated:
+    "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k = {k}.",
+  coverageFactorPerPoint:
+    "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k, indicado para cada ponto na tabela de resultados.",
+  coverageStatementForTable: "{table}: {statement}",
 
   sectionMethodDeviations: "Desvios em relação ao método",
   sectionConformity: "Declaração de conformidade",
@@ -143,6 +145,8 @@ export const ptBR = {
   provenanceEngine: "motor {version}",
   provenanceMethod: "método {fingerprint}",
   provenanceResult: "resultado {fingerprint}",
+  provenanceModule: "módulo SHA-256 {sha256}",
+  provenanceModuleUnverified: "módulo SHA-256 {sha256} (não verificado)",
 } as const;
 
 export type CertificateMessageKey = keyof typeof ptBR;

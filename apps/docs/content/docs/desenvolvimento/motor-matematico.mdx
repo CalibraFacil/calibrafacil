@@ -1,107 +1,155 @@
 ---
-title: "Motor matemático: versões e dossiês"
-description: "Por que o código do motor é fixado por hash e como publicar uma nova versão com o seu dossiê."
+title: "Motor matemático: o módulo, a fixação e as versões"
+description: "Como o motor vira um único módulo WebAssembly fixado por hash, como ele é conferido e como publicar uma nova versão."
 ---
 
 `packages/math-engine` calcula as fórmulas dos métodos e propaga a incerteza conforme o GUM.
-Os resultados que ele produz vão para certificados de calibração, então cada versão do motor
-tem um dossiê de validação, e o código de cada versão é fixado por hash. Esta página é para
-quem vai mexer no pacote. O que o motor calcula, do ponto de vista do laboratório, está em
+Os resultados que ele produz vão para certificados de calibração, então o motor é um único
+módulo WebAssembly, compilado de forma reproduzível a partir do código-fonte e fixado pelo seu
+SHA-256, e cada versão tem um dossiê de validação. Esta página é para quem vai mexer no pacote.
+O que o motor calcula, do ponto de vista do laboratório, está em
 [Cálculos de incerteza](../incerteza/motor-matematico.mdx) e em
 [Validação e referências](../incerteza/validacao.mdx).
 
 A versão atual é <EngineVersion /> (<EngineDossierLink>dossiê desta versão</EngineDossierLink>).
 
-## Versão e dossiê
+## O pacote
 
-- `ENGINE_VERSION` (`packages/math-engine/src/engine/options.ts`) e o `version` do
-  `package.json` do pacote são sempre iguais. Certificados e dossiês citam essa versão, por
-  isso ela não é derivada do hash.
-- Cada versão tem um diretório
-  [`validation/math-engine/v<versão>/`](https://github.com/CalibraFacil/calibrafacil/tree/main/validation/math-engine)
-  com o `dossier.tex` (a fonte LaTeX do dossiê, em português; o PDF não é versionado, gere-o
-  com `make`), um `Makefile`, um `README.md` e o `manifest.json`, que os testes leem.
-- O dossiê tem também uma **revisão** (`\docRevision`), independente da versão: uma revisão
-  registra mudanças no documento que não alteram nenhum resultado já validado. Qualquer
-  mudança de resultado exige versão nova e diretório novo.
+| Caminho                            | O que é                                                                                           |
+| :--------------------------------- | :------------------------------------------------------------------------------------------------ |
+| `rust/crates/engine`               | o motor, em Rust: sem dependências, sem `unsafe`, sem relógio, sem entrada e saída                |
+| `rust/crates/module`               | o programa que o módulo é: uma requisição por linha na entrada padrão, uma linha de resposta cada |
+| `rust/SPEC.md`, `rust/PROTOCOL.md` | o que o motor calcula, e as requisições e respostas (os testes leem as tabelas deles)             |
+| `rust/oracle/`                     | uma implementação independente em Python e os 36 651 casos com as respostas esperadas             |
+| `wasm/`                            | o módulo, o `.sha256` e o registro de build, versionados                                          |
+| `src/`                             | o cliente TypeScript, a única entrada do pacote: `@calibra-facil/math-engine`                     |
+| `test/`                            | os testes do cliente, a execução do oráculo, as sondas de pilha e de memória                      |
 
-O `manifest.json` guarda:
+As aplicações importam `@calibra-facil/math-engine` (e `@calibra-facil/math-engine/worker` para
+um worker, `@calibra-facil/math-engine/wasm` para a URL do módulo). O carregamento é assíncrono e
+acontece uma vez; cada chamada depois disso é síncrona e roda numa instância nova do módulo. O
+[README do pacote](https://github.com/CalibraFacil/calibrafacil/blob/main/packages/math-engine/README.md)
+tem a linha de carregamento de cada ambiente (navegador, desktop, Bun, Node, Deno, Workers) e a
+Content-Security-Policy de que uma página precisa.
 
-| Campo                | O que é                                                                                  |
-| :------------------- | :--------------------------------------------------------------------------------------- |
-| `engineVersion`      | a versão validada                                                                        |
-| `referenceFormula`   | uma fórmula de referência e o `fingerprint` que ela produz com as opções do motor       |
-| `engineOptions`      | as opções de produção que esse fingerprint autentica                                     |
-| `sourcePin`          | o SHA-256 de cada arquivo-fonte do motor e o hash da lista inteira                       |
-| `propagationGoldens` | cinco modelos de medição com valor, `u_c`, `ν_eff`, `k`, `U`, sensibilidades e fingerprint |
+## A fixação
 
-## Os testes que travam o motor
+`wasm/calibra_math_engine.wasm.sha256` e `src/module-digest.generated.ts` guardam o SHA-256 do
+módulo. O cliente calcula o hash dos bytes antes de compilá-los e recusa qualquer outro módulo, e
+cada resultado registra o digest com que rodou (`build.moduleSha256`). As imagens da API e do worker
+e todos os jobs da CI fora do workflow do próprio motor não têm toolchain Rust: o módulo versionado
+é o que vai para produção, e o build do desktop confere que o renderer leva exatamente esse módulo.
 
-Em `packages/math-engine/src/audit/` e `src/gum/`:
+O build faz parte da identidade do motor. `rust/build-wasm.mjs` confere a toolchain contra
+`rust/build-pins.json`, recusa qualquer configuração do cargo que não controla, dá ao cargo um
+ambiente montado do zero, remapeia todos os caminhos da máquina e confere a interface do módulo
+(cinco importações WASI, três exportações), o teto de memória (1 GiB) e a pilha (1 MiB).
 
-- **`engine-dossier-gate.spec.ts`**: `ENGINE_VERSION` é igual ao `\docVersion` do dossiê mais
-  recente e ao `engineVersion` do manifesto, e a fórmula de referência reproduz o fingerprint
-  fixado.
-- **`engine-source-pin.spec.ts`**: `ENGINE_VERSION` é igual ao `version` do pacote; o SHA-256
-  de cada arquivo `.ts` de `src/` (fora os testes e o mecanismo do próprio gate) é igual ao
-  `sourcePin` do manifesto (com quebras de linha normalizadas, e a lista por arquivo diz qual
-  mudou); e os cinco modelos de
-  referência reproduzem os resultados gravados até o último dígito.
-- **`gum/ea-4-02-examples.spec.ts`**: os exemplos resolvidos do EA-4/02 M:2022 como oráculo
-  externo, comparados a meia unidade do último dígito publicado.
+## Como conferir
+
+Os comandos que compilam precisam da toolchain Rust fixada
+([`rust/README.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/packages/math-engine/rust/README.md)):
+
+```bash title="Terminal"
+pnpm --filter @calibra-facil/math-engine wasm:check      # recompila e compara: digest, bytes, registro de build, constante
+pnpm --filter @calibra-facil/math-engine wasm:reproduce  # três builds de outros caminhos, outros homes e um ambiente hostil
+pnpm --filter @calibra-facil/math-engine rust:test       # a suíte do próprio motor
+pnpm --filter @calibra-facil/math-engine test            # os testes do cliente e o manifesto do dossiê, no Node
+pnpm --filter @calibra-facil/math-engine test:runtimes   # os testes e o corpus do oráculo no Node, no Bun e no Deno
+validation/math-engine/v1.0.0/verify.sh                  # as provas rápidas contra o que o dossiê atual declara
+```
+
+As provas que precisam continuar verdes:
+
+- **A suíte do motor**: testes unitários e de propriedades de cada camada, as tabelas do
+  `PROTOCOL.md` contra o código, a ausência de `unsafe` e de dependências.
+- **O oráculo**: os 36 651 casos de `rust/oracle/` respondidos sem nenhuma diferença, no programa
+  nativo e pelo cliente.
+- **Identidade entre runtimes**: Node, Bun, Deno e o programa nativo dão os mesmos bytes para o
+  corpus inteiro.
+- **A fixação**: `wasm:check` e `wasm:reproduce`.
+- **O dossiê**: `test/dossier.test.ts` falha quando o digest ou o tamanho do módulo, a versão do
+  motor ou do contrato, a toolchain, o `Cargo.lock` ou a contagem de casos do oráculo diferem do
+  `manifest.json` do dossiê da versão atual.
 
 <Aside type="caution">
-  Qualquer mudança de byte no código do motor quebra o `engine-source-pin.spec.ts`: um
-  comentário, uma linha em branco, uma reformatação. Nunca inclua `packages/math-engine` numa
-  varredura de formatação ou de lint em vários pacotes.
+  Uma mudança nos crates, na toolchain ou nos argumentos de link muda o módulo.
+  Recompile com `wasm:build` e versione `wasm/` junto com
+  `src/module-digest.generated.ts` na mesma mudança; `wasm:check` falha até isso
+  ser feito, e `test/dossier.test.ts` falha até que o manifesto de um dossiê
+  declare o módulo novo.
 </Aside>
+
+## Integração contínua
+
+A toolchain Rust fixada só é instalada num workflow,
+[`.github/workflows/math-engine.yml`](https://github.com/CalibraFacil/calibrafacil/blob/main/.github/workflows/math-engine.yml).
+Ele roda num pull request para a `main` e num push na `main` que mexam em `packages/math-engine/`,
+`validation/math-engine/`, `.deno-version` ou no próprio workflow, todo domingo às 03:41 UTC, e à
+mão.
+
+- **`proofs`**, em toda execução: `cargo fmt --check`, `cargo clippy` com avisos como erros, a
+  suíte do motor (`cargo test --release`), os números de segunda ordem dentro dos seus limites de
+  erro, o programa nativo contra o oráculo, `wasm:check`, `test:runtimes` (Node, Bun e Deno), os
+  testes do cliente com o teste do manifesto do dossiê, e as sondas de pilha e de memória
+  (`wasm:stack`, `wasm:memory`).
+- **`long-proofs`**, toda semana (e à mão, quando pedido): com uma semente tirada da semana ISO,
+  para que cada semana varra argumentos novos, regera as referências com o mpmath fixado por hash e
+  compara as funções arredondadas (100 000 argumentos cada, sem nenhum caso indeciso) e a estatística
+  (10 000 cada); roda os outros testes longos (os diferenciais, os argumentos mais difíceis, as
+  formas hostis), o teste aleatório, as requisições aleatórias pelo módulo contra as respostas
+  nativas, a identidade entre nativo, Node, Bun e Deno, a sonda dos piores casos, `wasm:reproduce`,
+  e um módulo com teto de memória de 32 MiB que precisa parar numa requisição maior sem afetar a
+  chamada seguinte.
+
+O dossiê de validação da 1.0.0 foi escrito antes de o workflow rodar no GitHub; os passos dele foram
+rodados localmente, como estão escritos.
 
 ## Publicar uma versão nova
 
-Quando uma mudança altera o código do motor, de propósito:
+Uma mudança nos crates, na toolchain ou nos argumentos de link muda o módulo, e uma mudança de
+resultado numérico é uma versão nova do motor:
 
 <Steps>
 
-1. **A versão.** Suba `ENGINE_VERSION` em `src/engine/options.ts` e o `version` de
-   `packages/math-engine/package.json`, juntos.
+1. **A versão.** Quando um resultado numérico muda, suba o `version` do workspace em
+   `packages/math-engine/rust/Cargo.toml` e o de `packages/math-engine/package.json`, juntos.
+   `info` e cada resultado a informam como `build.engineVersion`; certificados e dossiês citam essa
+   versão.
 
-2. **O diretório do dossiê.** Crie `validation/math-engine/v<nova>/` com o `dossier.tex`
-   (o `\docVersion` com a versão nova), o `Makefile`, o `README.md` e um `manifest.json` copiado
-   da versão anterior **sem** os membros `sourcePin` e `propagationGoldens`, com
-   `engineVersion` e `fingerprint` atualizados.
-
-3. **O pin.** Grave o hash do código e os resultados de referência no manifesto novo:
+2. **O módulo.** Recompile e fixe:
 
    ```bash title="Terminal"
-   pnpm --filter @calibra-facil/math-engine run engine:pin
+   pnpm --filter @calibra-facil/math-engine wasm:build
    ```
 
-   O script escreve no manifesto do dossiê mais recente. Um manifesto que já tem pin é
-   imutável: se o código não bate mais com ele, o script se recusa e manda subir a versão.
-   `engine:pin:check` só confere, sem escrever.
+   Versione os três arquivos de `wasm/` junto com `src/module-digest.generated.ts`. `wasm:check` e
+   `wasm:reproduce` precisam passar; rode também `rust:test` e `test:runtimes`.
 
-4. **A revisão.** Compare os resultados numéricos com os da versão anterior e registre a
-   diferença e o motivo no dossiê. Rode os testes do pacote
-   (`pnpm --filter @calibra-facil/math-engine test`).
+3. **O dossiê.** Crie `validation/math-engine/v<versão>/` com o seu próprio `dossier.tex` e
+   `manifest.json`; `test/dossier.test.ts` falha até que eles declarem a versão, o digest e o
+   tamanho do módulo, a toolchain, o `Cargo.lock` e as contagens do oráculo. O diretório da versão
+   anterior continua sendo o registro daquela versão: só muda por uma revisão do documento, que não
+   altera nenhum resultado declarado.
+
+4. **A revisão.** Compare os resultados com os da versão anterior e registre cada diferença e o
+   motivo no dossiê e no pull request.
 
 </Steps>
 
-Uma mudança no motor é uma das áreas de revisão mais rígida do projeto
-([Como contribuir](./contribuindo.mdx#áreas-que-pedem-cuidado-extra)). Explique no pull request
-o que muda nos resultados e por quê.
+O motor passa por uma das revisões mais rigorosas do projeto
+([Como contribuir](./contribuindo.mdx#áreas-que-pedem-cuidado-extra)).
 
-## O que é exato e o que é float64
+## O que é exato e o que é binary64
 
-No modo `decimal`, são exatos (racionais de precisão arbitrária sobre `BigInt`): a avaliação
-das fórmulas com `+ − × ÷` e potências inteiras, os coeficientes de sensibilidade simbólicos,
-a média e a soma dos quadrados dos desvios do Tipo A, e o texto canônico de cada valor.
+Todo resultado do cálculo GUM é exato ou arredondado corretamente. Os resultados racionais (a
+avaliação de fórmulas com `+ − × ÷` e potências inteiras, as derivadas exatas usadas como
+coeficientes de sensibilidade, as somas do Tipo A, `u_c²` e `ν_eff`, que é informado arredondado
+corretamente) são exatos. Os irracionais
+(raízes quadradas, as funções elementares, os quantis da normal e da t de Student, `u_c`, `k` e
+`U`) são arredondados uma vez, corretamente, para 34 algarismos significativos. Os resultados
+trafegam como texto decimal, nunca como número JavaScript.
 
-Tudo o que vem depois de uma raiz quadrada ou de um quantil é **IEEE-754 binary64**: o desvio
-padrão do Tipo A e a incerteza da média, os divisores do Tipo B (√3, √6, √2), a variância
-combinada `u_c²`, `u_c`, o `ν_eff` de Welch–Satterthwaite, o fator de abrangência `k` da
-t de Student e `U = k·u_c`. O último dígito desses resultados reflete a precisão dupla, e o
-dossiê declara isso como limitação. Funções transcendentais e a diferenciação numérica também
-usam `Math` do JavaScript, cujo último dígito pode variar entre motores JavaScript.
-
-O modelo numérico completo está no
-[README do pacote](https://github.com/CalibraFacil/calibrafacil/blob/main/packages/math-engine/README.md).
+Dois resultados são calculados em binary64 IEEE-754 e identificados como tal: a avaliação de
+segunda ordem da Emenda 1 do GUM e o Monte Carlo (JCGM 101). Os dois usam as funções elementares
+do próprio motor, então também dão os mesmos bits em todo runtime.

@@ -1,0 +1,106 @@
+---
+title: "Diagnósticos do compilador"
+description: "O painel Compilação do editor de métodos: o que cada erro e aviso do compilador quer dizer e o que fazer, incluindo a abrangência, os graus de liberdade truncados, o modelo de medição e as mensagens do motor sobre uma expressão."
+---
+
+**Compilar**, na barra de baixo do editor do método, manda o rascunho ao compilador e mostra o
+resultado no painel **Compilação**, à direita: o **Fingerprint** do método compilado, os
+diagnósticos e as **Fórmulas normalizadas**. Cada diagnóstico tem a gravidade (**Erro**,
+**Aviso** ou **Informação**), o código, uma frase no idioma da interface e, abaixo, onde está
+(`coverage`, `formulas.fator_k`). **Detalhe técnico** abre o texto original do compilador.
+
+![O painel Compilação com o fingerprint não gerado, um erro METHOD_COVERAGE_UNDECLARED ("O método calcula uma incerteza expandida, mas não declara a abrangência…") e um aviso FORMULA_TRUNCATED_ARGUMENT_ROUNDED ("“fator_k” trunca para inteiro (student_t_inverse_2t) um valor calculado com uma função arredondada…")](./metodo-compilacao.webp)
+
+A figura é o modelo de tacômetro escrito como antes da versão 1.0 do motor: sem a abrangência
+declarada e com $\nu_{\text{eff}}$ calculado de $u_c^4$. Os dois diagnósticos dizem o que mudar
+(veja [Fórmulas](./formulas.mdx#a-abrangência-do-método)).
+
+Um **erro** impede que o método compile: não há fingerprint, e o método não pode ser enviado para
+aprovação. Um **aviso** não impede nada, mas aponta um cálculo que pode dar um número diferente do
+que o autor espera; resolva-o ou registre por que ele não se aplica.
+
+## A abrangência
+
+| Código                       | O que diz                                                                                                                               | O que fazer                                                                                                                                                         |
+| :--------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `METHOD_COVERAGE_UNDECLARED` | O método calcula uma incerteza expandida, mas não declara a abrangência: escolha uma probabilidade de abrangência ou um fator de abrangência fixo. | Em **Fórmulas → Abrangência**, escolha **Probabilidade de abrangência** ou **Fator de abrangência fixo**. O erro aparece quando uma fórmula tem o papel de incerteza expandida ou de fator de abrangência, ou chama `student_t_inverse_2t` |
+| `METHOD_COVERAGE_NOT_READ`   | As fórmulas não leem a abrangência declarada: use student_t_inverse_2t(1 - coverage_probability, ν), ou coverage_factor quando o fator é fixo. | Uma fórmula escreve a probabilidade como número (`student_t_inverse_2t(0.0455, veff)`), chama o quantil t com um fator fixo declarado, ou nenhuma fórmula lê `coverage_probability` / `coverage_factor`. Leia a declaração pelo nome, uma vez |
+| `METHOD_COVERAGE_NAME_TAKEN` | “coverage_probability” é o nome pelo qual as fórmulas leem a abrangência declarada; renomeie a chave que o usa.                        | Um campo, variável ou fórmula tem a chave `coverage_probability`, `coverage_factor` ou `normal_coverage_factor`. Renomeie-o                                                                  |
+| `METHOD_NORMAL_COVERAGE_WITHOUT_PROBABILITY` | normal_coverage_factor é o fator de abrangência normal da probabilidade declarada, mas o método não declara uma probabilidade de abrangência. | Declare uma probabilidade em **Fórmulas → Abrangência**, ou, com um fator fixo, use `coverage_factor` |
+
+## Os papéis dos resultados
+
+O compilador confere os papéis declarados (veja [Fórmulas](./formulas.mdx)), porque é por eles que
+o certificado escreve cada número:
+
+| Código                                                 | O que diz                                                                                                                         | O que fazer                                                                                                     |
+| :----------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
+| `REPORTING_ROLE_DUPLICATED`                            | “a” e “b” declaram o mesmo papel (…) para a mesma linha de resultado; cada papel tem uma só saída por linha.                      | Deixe o papel numa só saída; a outra vira **Componente de incerteza** ou **Auxiliar**                           |
+| `REPORTING_EXPANDED_UNCERTAINTY_MISSING`               | “x” declara o papel …, mas a linha de resultado dele não declara a incerteza expandida.                                           | Declare a incerteza expandida da mesma tabela e fase, ou tire o papel                                           |
+| `REPORTING_RESULT_VALUE_MISSING`                       | “x” é a incerteza expandida de uma linha de resultado que não declara o valor…                                                    | Marque o resultado como **Resultado principal (erro)**, **Valor medido** ou **Indicação média**                 |
+| `REPORTING_COVERAGE_FACTOR_MISSING`                    | O método declara uma probabilidade de abrangência, mas a linha de resultado de “x” não declara qual saída é o fator de abrangência k. | Dê o papel **Fator de abrangência (k)** à fórmula que calcula k                                                 |
+| `REPORTING_DEGREES_OF_FREEDOM_MISSING`                 | O fator de abrangência “x” só corresponde à probabilidade declarada para os seus graus de liberdade…                              | Dê o papel **Graus de liberdade efetivos (ν_eff)** à fórmula que os calcula                                      |
+| `REPORTING_T_QUANTILE_NOT_DECLARED_DEGREES_OF_FREEDOM` | “x” calcula o quantil t com “a” graus de liberdade, mas a linha declara “b” como os graus de liberdade efetivos.                   | O segundo argumento de `student_t_inverse_2t` é a saída declarada como ν_eff, pelo nome                         |
+| `REPORTING_T_QUANTILE_OUTSIDE_COVERAGE_FACTOR`         | “x” calcula um quantil t, mas não está declarada como o fator de abrangência da sua linha de resultado.                           | Calcule o quantil t só na fórmula do fator de abrangência                                                       |
+| `REPORTING_COMBINED_UNCERTAINTY_MISSING`               | O certificado confere que “x” é o fator de abrangência vezes a incerteza-padrão combinada: declare a saída que calcula u_c…        | Dê o papel **Incerteza-padrão combinada (u_c)** à fórmula que calcula u_c na mesma tabela e fase                |
+| `REPORTING_COVERAGE_FACTOR_LITERAL`                    | “x” escreve o número 2 como fator de abrangência, mas o método declara uma probabilidade…                                         | Onde os graus de liberdade são infinitos, use `normal_coverage_factor`; nos demais casos, `student_t_inverse_2t(1 - coverage_probability, ν)` |
+| `REPORTING_EXPANDED_UNCERTAINTY_NOT_K_TIMES_UC`        | Aviso: “U” não está escrita como “k” * “u_c”. O certificado recusa todo ponto em que U difere de k · u_c.                         | Escreva $U$ como a fórmula de $k$ vezes a de $u_c$. Se a forma for outra mas o número for o mesmo, o certificado aceita |
+| `REPORTING_ROLE_UNIT_MISMATCH`                         | “x” declara … na unidade …, mas a linha de resultado pede …                                                                       | Dê ao resultado, a $U$ e a $u_c$ a mesma unidade, e nenhuma a $k$ e a $\nu_{\text{eff}}$                        |
+| `METHOD_CERTIFICATE_TABLE_MISSING`                     | Aviso: toda calibração aprovada emite um certificado, e a tabela de resultados dele precisa de uma tabela de pontos com o valor do resultado e a sua incerteza expandida. | Declare os papéis nas fórmulas de uma tabela ou num modelo de medição. Sem isso, a aprovação de uma calibração desse método é recusada |
+
+## Fórmulas e critérios
+
+| Código                                                                                                         | O que diz                                                                                                         | O que fazer                                                                                                     |
+| :------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
+| `FORMULA_TRUNCATED_ARGUMENT_ROUNDED` (aviso)                                                                   | “fator_k” trunca para inteiro (student_t_inverse_2t) um valor calculado com uma função arredondada…              | Escreva o argumento com quadrados e produtos das entradas (veja [Graus de liberdade a partir das variâncias](./formulas.mdx#graus-de-liberdade-a-partir-das-variâncias)) |
+| `FORMULA_COMPILE_FAILED`, `ACCEPTANCE_CRITERION_COMPILE_FAILED`, `MEASUREMENT_MODEL_COMPILE_FAILED`            | A frase do motor sobre a expressão (tabela abaixo), ou “x” não compila: confira a expressão.                     | Corrija a expressão na posição indicada                                                                         |
+| `UNKNOWN_FORMULA_VARIABLE`, `UNKNOWN_ACCEPTANCE_CRITERION_VARIABLE`, `UNKNOWN_MEASUREMENT_MODEL_VARIABLE`      | “x” usa um nome que o método não declara.                                                                         | Confira a grafia, ou crie o campo, a variável ou a fórmula                                                      |
+| `NON_NUMERIC_FORMULA_VARIABLE`, `NON_NUMERIC_ACCEPTANCE_CRITERION_VARIABLE`                                    | “x” usa um campo que não é numérico.                                                                              | Use um campo do tipo número                                                                                     |
+| `DUPLICATE_METHOD_KEY`, `DUPLICATE_TABLE_COLUMN_KEY`, `ROW_FORMULA_VARIABLE_COLLISION`                         | O nome “x” é usado por mais de uma definição do método; use nomes distintos.                                      | Renomeie uma das duas                                                                                           |
+| `FORMULA_CYCLE`                                                                                                | As fórmulas dependem umas das outras em ciclo, a partir de “x”.                                                  | Quebre o ciclo: uma fórmula não pode depender, mesmo indiretamente, de si mesma                                 |
+| `TABLE_COLUMN_BINDING_REQUIRES_AGGREGATE`, `ROW_FORMULA_OUTPUT_REQUIRES_AGGREGATE`, `ROW_MEASUREMENT_MODEL_OUTPUT_REQUIRES_AGGREGATE` | “x” usa uma coluna de tabela fora da linha: use média, desvio-padrão, mínimo ou máximo.      | Use `mean`, `std`, `min` ou `max`, ou mude o escopo para a linha da tabela                                      |
+| `ROW_FORMULA_CROSS_TABLE_BINDING`, `ROW_FORMULA_CROSS_TABLE_DEPENDENCY`                                        | “x” mistura linhas de tabelas diferentes.                                                                         | Uma fórmula de linha lê uma tabela só                                                                           |
+| `VARIABLE_BINDING_TABLE_UNKNOWN`, `ROW_FORMULA_TABLE_UNKNOWN`                                                  | “x” se refere a uma tabela que o método não tem.                                                                  | Escolha uma tabela que existe                                                                                   |
+| `METHOD_AGGREGATE_INVALID`, `METHOD_AGGREGATE_TOO_FEW_VALUES`                                                  | A agregação em “x” é inválida ou tem valores de menos.                                                            | `std` precisa de ao menos dois valores; confira o argumento                                                     |
+| `DIMENSIONAL_ERROR`                                                                                            | As unidades de “x” não são coerentes.                                                                             | **Detalhe técnico** diz quais dimensões não combinam (veja [Campos de entrada](./campos-de-entrada.mdx#unidades)) |
+
+## O modelo de medição
+
+| Código                                   | O que diz                                                                                          | O que fazer                                                                                                     |
+| :--------------------------------------- | :------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
+| `MEASUREMENT_MODEL_QUANTITY_UNUSED`      | Uma grandeza do modelo “x” não aparece na expressão.                                               | Remova a grandeza, ou informe a **Sensibilidade** dela (veja [Modelo de medição](./modelo-de-medicao.mdx#coeficientes-de-sensibilidade-informados)) |
+| `MEASUREMENT_MODEL_NON_SMOOTH_QUANTITY`  | Uma grandeza do modelo “x” aparece numa função sem derivada: informe o coeficiente de sensibilidade. | Informe a **Sensibilidade** da grandeza que está dentro de `abs`, `floor`, `ceil`, `round`, `min`, `max`, `if_zero` ou `student_t_inverse_2t` |
+| `UNCERTAINTY_PARAMS_NOT_GUM_MODELED`     | Há componentes de incerteza Tipo B configurados, mas nenhum modelo de medição os usa.              | Declare as fontes num modelo de medição ou num orçamento em fórmulas e remova os componentes do formato antigo |
+
+## As mensagens do motor sobre uma expressão
+
+Quando o problema está na própria expressão, o diagnóstico traz a frase do motor:
+
+| Do motor                 | A frase                                                                                                                  |
+| :----------------------- | :----------------------------------------------------------------------------------------------------------------------- |
+| `ERR_FORMULA_SYNTAX`     | Erro de sintaxe na posição 12: ) não era esperado. (ou: A expressão termina antes do esperado)                           |
+| `ERR_UNKNOWN_FUNCTION`   | A função “sen” não existe no motor de cálculo.                                                                           |
+| `ERR_WRONG_ARITY`        | Número de argumentos de student_t_inverse_2t: 1; a função pede exatamente 2.                                            |
+| `ERR_UNKNOWN_IDENTIFIER` | A expressão usa “x”, que não é uma entrada, uma variável nem um resultado anterior do método.                            |
+| `ERR_FORMULA_LIMIT`      | A expressão é longa demais para o motor (máximo de 2000 caracteres), e as outras de limite                               |
+| `ERR_INVALID_NUMBER`     | Um número do método não está escrito como decimal (algarismos, ponto decimal e expoente opcional).                      |
+| `ERR_UNUSED_QUANTITY`    | A grandeza “x” não aparece na expressão do modelo; remova-a ou informe um coeficiente de sensibilidade explícito.        |
+| `ERR_UNKNOWN_SYMBOL`, `ERR_SELF_RELATIONSHIP`, `ERR_DUPLICATE_RELATIONSHIP` | A relação cita “x”, que não é uma grandeza do modelo. / Uma relação liga “x” a ela mesma. / O par “a” e “b” tem mais de uma relação. |
+| `ERR_NON_DIFFERENTIABLE_MODEL` | floor não é derivável em relação a “x”: informe um coeficiente de sensibilidade explícito para essa grandeza.     |
+
+## Os cenários de prévia
+
+Para publicar, o método precisa de ao menos um cenário de prévia que passe (`PREVIEW_REQUIRED`,
+`POSITIVE_PREVIEW_REQUIRED`). Um cenário que não passa (`PREVIEW_FAILED`) traz a causa:
+um valor que não é decimal, fora do mínimo ou do máximo, leituras ou linhas de menos ou de mais,
+ou um resultado que não arredonda para o valor esperado escrito
+(`PREVIEW_EXPECTED_VALUE_MISMATCH`). O valor esperado é comparado no número de casas em que foi
+escrito: `2,37` confere com 2,3664…, `2,36` não.
+
+## Na execução
+
+Os mesmos códigos aparecem na execução de uma calibração quando os dados de um ponto não permitem
+um cálculo, com a frase escrita para o técnico (veja
+[Execução na bancada](../calibracoes/execucao.mdx#mensagens-do-motor)). Um método compilado para
+outro contrato do motor não é executado (`ENGINE_CONTRACT_MISMATCH`, veja
+[Ciclo de vida dos métodos](./ciclo-de-vida.mdx#motor-matemático-e-recompilação)).

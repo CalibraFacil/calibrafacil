@@ -1,19 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
-
-vi.mock('@calibra-facil/math-engine', () => ({
-  METHOD_ENGINE_OPTIONS: {
-    numericMode: 'decimal',
-    rejectUnusedInputs: true,
-    maxExponentMagnitude: 12,
-    maxSignificantDigits: 24,
-  },
-  createCalculationEngine: () => ({
-    evaluateFormula: () => {
-      throw new Error('math engine is not used by detail model tests')
-    },
-  }),
-  isCalculationEngineError: () => false,
-}))
+import { describe, expect, it } from 'vitest'
+import { plainDecimalText } from '@calibra-facil/shared/decimal'
 
 import {
   buildAcceptanceItems,
@@ -27,10 +13,36 @@ import {
   formatDateTime,
   formatExpandedUncertainty,
   formatReviewValue,
-  numericValues,
+  decimalValues,
   reviewColumnDisplayLabel,
 } from './detail-model'
 import { formatCoverageFactor } from './detail-model/verdict'
+import { recordResults } from './detail-model/reported-results'
+
+const ROW = { kind: 'table_row', tableKey: 'pontos_indicacao' }
+
+function phased(
+  outputKey: string,
+  role: string,
+  phase: 'before' | 'after' | null,
+  unit?: string,
+) {
+  return {
+    outputKey,
+    scope: ROW,
+    ...(unit ? { unit } : {}),
+    reporting: { role, ...(phase ? { phase } : {}) },
+  }
+}
+
+const PHASED_FORMULAS = [
+  phased('erro_indicacao_antes', 'primary_result', 'before'),
+  phased('erro_indicacao_apos', 'primary_result', 'after'),
+  phased('margem_conformidade_antes', 'conformity_margin', 'before'),
+  phased('margem_conformidade_apos', 'conformity_margin', 'after'),
+  phased('incerteza_expandida_antes', 'expanded_uncertainty', 'before'),
+  phased('incerteza_expandida_apos', 'expanded_uncertainty', 'after'),
+]
 
 describe('job detail model', () => {
   it('formats dates', () => {
@@ -58,7 +70,9 @@ describe('job detail model', () => {
       }),
     ).toBe('Peso 1 g')
     expect(formatReviewValue(1.25, 'g')).toBe('1,25 g')
-    expect(numericValues([[1, '2,5'], 'x', 3])).toEqual([1, 2.5, 3])
+    expect(
+      decimalValues([[1, '2.5'], 'x', '2,5', 3]).map(plainDecimalText),
+    ).toEqual(['1', '2.5', '3'])
   })
 
   it('builds adjustment summary rows from indication data and results', () => {
@@ -75,14 +89,37 @@ describe('job detail model', () => {
             apos_leitura_3: 10.1,
           },
         ],
-        displayReviewResults: {
-          erro_indicacao_antes: [0.2],
-          erro_indicacao_apos: [0.05],
-          margem_conformidade_antes: ['-0,1'],
-          margem_conformidade_apos: ['0,2'],
-          incerteza_expandida_antes: [0.03],
-          incerteza_expandida_apos: ['0,02'],
-        },
+        columns: [
+          { key: 'valor_padrao', label: 'Padrão', type: 'number' },
+          ...['antes_leitura_1', 'antes_leitura_2', 'antes_leitura_3'].map(
+            (key) => ({
+              key,
+              label: key,
+              type: 'number' as const,
+              phase: 'before',
+            }),
+          ),
+          ...['apos_leitura_1', 'apos_leitura_2', 'apos_leitura_3'].map(
+            (key) => ({
+              key,
+              label: key,
+              type: 'number' as const,
+              phase: 'after',
+            }),
+          ),
+        ],
+        pointKey: 'valor_padrao',
+        record: recordResults(
+          { formulas: PHASED_FORMULAS },
+          {
+            erro_indicacao_antes: ['0.2'],
+            erro_indicacao_apos: ['0.05'],
+            margem_conformidade_antes: ['-0.1'],
+            margem_conformidade_apos: ['0.2'],
+            incerteza_expandida_antes: ['0.03'],
+            incerteza_expandida_apos: ['0.02'],
+          },
+        ),
         uncertaintyComparable: { before: false, after: true },
       }),
     ).toEqual([
@@ -91,12 +128,12 @@ describe('job detail model', () => {
         point: '10 g',
         beforeReadings: [10.1, 10.2, 10.3],
         afterReadings: [10, 10, 10.1],
-        beforeError: 0.2,
-        afterError: 0.05,
-        beforeMargin: -0.1,
-        afterMargin: 0.2,
+        beforeError: '0.2',
+        afterError: '0.05',
+        beforeMargin: '-0.1',
+        afterMargin: '0.2',
         beforeUncertainty: null,
-        afterUncertainty: 0.02,
+        afterUncertainty: '0.02',
       },
     ])
   })
@@ -133,6 +170,10 @@ describe('job detail model', () => {
         margem_conformidade_antes: [0.1, 0.2],
         maior_desvio_excentricidade_apos: [0.2, 0.4],
       },
+      record: recordResults(
+        { formulas: PHASED_FORMULAS },
+        { margem_conformidade_antes: ['0.1', '0.2'] },
+      ),
     })
 
     expect(items).toMatchObject([
@@ -159,9 +200,24 @@ describe('job detail model', () => {
             label: 'Pontos de indicação',
             type: 'table',
             columns: [
-              { key: 'valor_padrao', label: 'Padrão', type: 'number' },
-              { key: 'antes_leitura_1', label: 'Antes 1', type: 'number' },
-              { key: 'apos_leitura_1', label: 'Após 1', type: 'number' },
+              {
+                key: 'valor_padrao',
+                label: 'Padrão',
+                type: 'number',
+                quantityKind: 'reference',
+              },
+              {
+                key: 'antes_leitura_1',
+                label: 'Antes 1',
+                type: 'number',
+                phase: 'before',
+              },
+              {
+                key: 'apos_leitura_1',
+                label: 'Após 1',
+                type: 'number',
+                phase: 'after',
+              },
             ],
           },
           {
@@ -172,7 +228,11 @@ describe('job detail model', () => {
         ],
         formulas: [
           { outputKey: 'resultado_auxiliar', label: 'Auxiliar' },
-          { outputKey: 'erro_indicacao_antes', label: 'Erro antes' },
+          {
+            ...phased('erro_indicacao_antes', 'primary_result', 'before'),
+            label: 'Erro antes',
+          },
+          phased('margem_conformidade_antes', 'conformity_margin', 'before'),
         ],
         validations: [
           {
@@ -227,11 +287,15 @@ describe('job detail model', () => {
     ])
     expect(
       model.orderedReviewFormulas.map((formula) => formula.outputKey),
-    ).toEqual(['erro_indicacao_antes', 'resultado_auxiliar'])
+    ).toEqual([
+      'erro_indicacao_antes',
+      'margem_conformidade_antes',
+      'resultado_auxiliar',
+    ])
     expect(model.adjustmentSummaryRows[0]).toMatchObject({
       point: 10,
-      beforeError: 0.2,
-      beforeMargin: 0.1,
+      beforeError: '0.2',
+      beforeMargin: '0.1',
     })
     expect(model.quickAlertItems).toEqual([
       expect.objectContaining({ status: 'ok', message: 'Margem antes' }),
@@ -322,55 +386,79 @@ describe('job detail model', () => {
     expect(model.measurementFields.map((field) => field.key)).toEqual([
       'pontos_indicacao',
     ])
-    expect(model.displayResults?.erro).toBe(0.01)
+    expect(model.displayResults?.erro).toBe('0.01')
     expect(model.validations).toEqual([
       expect.objectContaining({ message: 'Erro dentro da tolerância' }),
     ])
   })
 
-  it('formats the worst-case expanded uncertainty from stored results', () => {
+  it('formats the worst-case expanded uncertainty of the declared U, as-left first', () => {
     expect(
       formatExpandedUncertainty(
-        { incerteza_expandida_apos: [0.4, '0,9', -0.2] },
-        [{ outputKey: 'incerteza_expandida_apos', unit: 'mg' }],
+        recordResults(
+          {
+            formulas: [
+              phased(
+                'incerteza_expandida_apos',
+                'expanded_uncertainty',
+                'after',
+                'mg',
+              ),
+              phased(
+                'incerteza_expandida_antes',
+                'expanded_uncertainty',
+                'before',
+                'mg',
+              ),
+            ],
+          },
+          {
+            incerteza_expandida_apos: ['0.4', '0.9', '-0.2'],
+            incerteza_expandida_antes: ['5'],
+          },
+        ),
         () => 'mg',
       ),
     ).toBe('±0,90 mg')
     expect(
-      formatExpandedUncertainty(
-        { incerteza_expandida_antes: [1.5] },
-        [{ outputKey: 'incerteza_expandida_antes' }],
-        () => undefined,
-      ),
-    ).toBe('±1,5')
-    expect(formatExpandedUncertainty({}, [], () => undefined)).toBeNull()
+      formatExpandedUncertainty(recordResults({}, {}), () => undefined),
+    ).toBeNull()
   })
 
-  it('reads U and k of the compiled catalog methods (u_expandida, fator_k)', () => {
-    const results = {
-      u_expandida: ['0.0012', '0.0031'],
-      fator_k: ['2.00', '2.00'],
-    }
-    expect(
-      formatExpandedUncertainty(
-        results,
-        [{ outputKey: 'u_expandida', unit: 'kg' }],
-        (unit) => unit ?? undefined,
-      ),
-    ).toBe('±0,0031 kg')
-    expect(formatCoverageFactor(results)).toBe('k = 2,00')
+  it('reads U and k by their declared roles, whatever their keys', () => {
+    const record = recordResults(
+      {
+        formulas: [
+          phased('qualquer_u', 'expanded_uncertainty', null, 'kg'),
+          phased('qualquer_k', 'coverage_factor', null),
+        ],
+      },
+      { qualquer_u: ['0.0012', '0.0031'], qualquer_k: ['2.00', '2.00'] },
+    )
+    expect(formatExpandedUncertainty(record, (unit) => unit ?? undefined)).toBe(
+      '±0,0031 kg',
+    )
+    expect(formatCoverageFactor(record)).toBe('k = 2,00')
+  })
+
+  it('reads nothing from a key named like U when no role is declared', () => {
+    const record = recordResults(
+      { formulas: [{ outputKey: 'incerteza_expandida_apos', scope: ROW }] },
+      { incerteza_expandida_apos: ['0.5'] },
+    )
+    expect(formatExpandedUncertainty(record, () => undefined)).toBeNull()
   })
 
   it('derives the approval verdict from criteria and tolerance margins', () => {
-    const row = (afterMargin: number | null, beforeMargin: number | null) => ({
-      key: `${afterMargin}-${beforeMargin}`,
+    const row = (after: number | null, before: number | null) => ({
+      key: `${after}-${before}`,
       point: 10,
       beforeReadings: [],
       afterReadings: [],
       beforeError: null,
       afterError: null,
-      beforeMargin,
-      afterMargin,
+      beforeMargin: before === null ? null : String(before),
+      afterMargin: after === null ? null : String(after),
       beforeUncertainty: null,
       afterUncertainty: null,
     })

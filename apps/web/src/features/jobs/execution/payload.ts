@@ -1,5 +1,6 @@
+import { isReadingOutsideRange } from '@calibra-facil/shared/environment-readings'
 import { t } from '@lingui/core/macro'
-import { toRecord, toRecordArray } from '@calibra-facil/shared/record'
+import { toRecordArray } from '@calibra-facil/shared/record'
 import {
   validateCalibrationLocationForSubmit,
   validateCalibrationPhasesForSubmit,
@@ -10,8 +11,6 @@ import type {
 } from '@/features/methods/runtime/types'
 import { applyTableWeighingRangeResolvers } from '@/features/methods/runtime/table-input-renderer'
 import { collectMassCompositionStandardIds } from '@/features/methods/runtime/mass-composition-utils'
-
-import { isNumericString } from '@/features/methods/runtime/paste'
 import {
   type CalibrationLocationSnapshot,
   type CalibrationPhaseBlock,
@@ -47,33 +46,14 @@ export function normalizeExecutionFormData({
       continue
     }
 
-    if (Array.isArray(value)) {
-      const normalizedRows = value.map((row) => {
-        if (typeof row === 'object' && row !== null) {
-          const normalizedRow: Record<string, unknown> = {}
-          for (const [cellKey, cellValue] of Object.entries(toRecord(row))) {
-            normalizedRow[cellKey] =
-              typeof cellValue === 'string' && isNumericString(cellValue)
-                ? parseFloat(cellValue)
-                : cellValue
-          }
-          return normalizedRow
-        }
-        return row
-      })
-      normalized[key] =
-        field.type === 'table'
-          ? applyTableWeighingRangeResolvers(
-              displayField ?? field,
-              toRecordArray(normalizedRows),
-              displayAssetSpecifications,
-            )
-          : normalizedRows
-    } else if (typeof value === 'string' && isNumericString(value)) {
-      normalized[key] = parseFloat(value)
-    } else {
-      normalized[key] = value
-    }
+    normalized[key] =
+      Array.isArray(value) && field.type === 'table'
+        ? applyTableWeighingRangeResolvers(
+            displayField ?? field,
+            toRecordArray(value),
+            displayAssetSpecifications,
+          )
+        : value
   }
 
   return normalized
@@ -202,41 +182,36 @@ export function buildEnvironmentWarnings({
   envLimits: EffectiveLimits | null
 }) {
   const warnings: string[] = []
-  if (envLimits && environment.temperature != null) {
-    if (
-      envLimits.temperatureMin != null &&
-      envLimits.temperatureMax != null &&
-      (environment.temperature < envLimits.temperatureMin ||
-        environment.temperature > envLimits.temperatureMax)
-    ) {
-      const min = envLimits.temperatureMin
-      const max = envLimits.temperatureMax
-      warnings.push(t`Temperatura fora da faixa (${min} – ${max} °C)`)
-    }
+  if (!envLimits) return warnings
+  if (
+    isReadingOutsideRange(environment.temperature, {
+      min: envLimits.temperatureMin,
+      max: envLimits.temperatureMax,
+    })
+  ) {
+    const min = envLimits.temperatureMin ?? ''
+    const max = envLimits.temperatureMax ?? ''
+    warnings.push(t`Temperatura fora da faixa (${min} – ${max} °C)`)
   }
-  if (envLimits && environment.humidity != null) {
-    if (
-      envLimits.humidityMin != null &&
-      envLimits.humidityMax != null &&
-      (environment.humidity < envLimits.humidityMin ||
-        environment.humidity > envLimits.humidityMax)
-    ) {
-      const min = envLimits.humidityMin
-      const max = envLimits.humidityMax
-      warnings.push(t`Umidade fora da faixa (${min} – ${max} %RH)`)
-    }
+  if (
+    isReadingOutsideRange(environment.humidity, {
+      min: envLimits.humidityMin,
+      max: envLimits.humidityMax,
+    })
+  ) {
+    const min = envLimits.humidityMin ?? ''
+    const max = envLimits.humidityMax ?? ''
+    warnings.push(t`Umidade fora da faixa (${min} – ${max} %RH)`)
   }
-  if (envLimits && environment.pressure != null) {
-    if (
-      envLimits.pressureMin != null &&
-      envLimits.pressureMax != null &&
-      (environment.pressure < envLimits.pressureMin ||
-        environment.pressure > envLimits.pressureMax)
-    ) {
-      const min = envLimits.pressureMin
-      const max = envLimits.pressureMax
-      warnings.push(t`Pressão fora da faixa (${min} – ${max} hPa)`)
-    }
+  if (
+    isReadingOutsideRange(environment.pressure, {
+      min: envLimits.pressureMin,
+      max: envLimits.pressureMax,
+    })
+  ) {
+    const min = envLimits.pressureMin ?? ''
+    const max = envLimits.pressureMax ?? ''
+    warnings.push(t`Pressão fora da faixa (${min} – ${max} hPa)`)
   }
   return warnings
 }

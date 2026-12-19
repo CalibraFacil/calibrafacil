@@ -33,8 +33,9 @@ preparação.
   vermelho (**Definir data da calibração**); a que tem alerta fica em amarelo; **Sem desvios do
   método** fica tracejada enquanto está vazia.
 - **A tabela de leituras**, em **Grade** ou **Cartões** (o celular abre em **Cartões**).
-- **Resultados**, **Critérios de aceitação**, **Rastreabilidade do cálculo** e **Contexto de
-  cálculo** ficam em linhas fechadas no fim; cada uma abre o seu conteúdo.
+- **Resultados**, **Critérios de aceitação**, **Rastreabilidade do cálculo** (quando já há um
+  resultado oficial) e **Detalhes do cálculo** ficam em linhas fechadas no fim; cada uma abre o seu
+  conteúdo.
 - **Resultado ao vivo, à direita:** o resultado do ponto que você está preenchendo (em telas
   estreitas, um botão **Resultado do ponto** abre o mesmo painel).
 - **Barra de baixo:** o que falta para enviar, **Salvar rascunho**, **Enviar para revisão** e,
@@ -110,18 +111,108 @@ têm uma linha por ponto de calibração.
   calibração não é enviada.
 - **Pontos.** O progresso do envio conta os pontos com todas as leituras obrigatórias preenchidas.
 
+## Digitar os números
+
+Cada número é lido pelas regras do idioma da interface. Em português, a vírgula é o separador
+decimal e o ponto agrupa milhares: `100,0006`, `1.000,5` e `1000,5` são lidos como se espera, e
+um ponto seguido de outra quantidade de algarismos que não três (`100.0006`) é lido como separador
+decimal. Em inglês é o contrário: o ponto é decimal e a vírgula agrupa milhares.
+
+Quando um texto pode ser lido de dois jeitos, ele é **recusado**, nunca adivinhado. Em português,
+`100.000` pode ser cem (com o ponto decimal) ou cem mil (com o ponto de milhar): o campo fica com a
+borda vermelha, o valor não entra no cálculo e, logo abaixo do campo, aparece a explicação com as
+duas leituras possíveis, cada uma num botão (**100,000** e **100000**): um toque escolhe a leitura
+e o valor entra no cálculo. A explicação fica visível enquanto o texto estiver no campo, também num
+tablet, e é anunciada pelo leitor de tela como a descrição do campo. O mesmo vale para todos os
+campos de número da execução (leituras, padrões, condições ambientais) e para os números do
+construtor de métodos. Ao colar valores de uma planilha, a mesma recusa aparece na hora, como aviso,
+e nada é colado:
+
+![A bancada com a indicação 100.000 recusada (borda vermelha), o resultado do ponto aguardando as leituras e o aviso: Valor não lido na coluna "Indicação no ensaio de erro (I)": “100.000” é ambíguo: quis dizer 100,000 ou 100000? Use a vírgula como separador decimal.](./execucao-numero-ambiguo.webp)
+
+Corrija tocando numa das leituras, ou escrevendo o número sem ambiguidade (`100,000` ou
+`100000`). O que você digita aparece
+como digitado: o sistema não acrescenta nem tira algarismos, e o valor guardado é o decimal exato
+escrito (`100,0006` é 100,0006, não um número binário próximo). As leituras de ambiente
+(temperatura, umidade, pressão) seguem as mesmas regras.
+
 ## Resultado ao vivo
 
-À medida que você preenche, o painel **Resultado ao vivo** calcula o ponto atual com o método e os
-padrões escolhidos: os resultados das fórmulas, os **Critérios de aceitação** (**Atendido**,
-**Não atendido**, **Aviso**, **Aguardando**), o veredito da regra de decisão do método e o
-**Orçamento de incerteza** (**Ver orçamento de incerteza**). Os padrões e o ambiente ficam nas
-etiquetas acima da tabela.
+À medida que você preenche, o motor calcula o ponto atual no próprio navegador, com o método e os
+padrões escolhidos. O painel **Resultado do ponto**, à direita, mostra o resultado principal, $U$
+e $k$, os **Critérios de aceitação** (**Atendido**, **Não atendido**, **Aviso**, **Aguardando**), o
+veredito da regra de decisão do método e **Ver orçamento de incerteza**. A linha **Resultados**, no
+fim da página, lista cada fórmula do método com o seu valor. Um modelo de medição aparece da mesma
+forma: o seu resultado, a incerteza expandida, o fator de abrangência, os graus de liberdade
+efetivos e a incerteza combinada são linhas de **Resultados** (uma por ponto quando o modelo é por
+linha), o painel do ponto mostra o resultado com $U$, $k$ e $\nu_{\text{eff}}$, e as observações
+do motor sobre o modelo (por exemplo, a da avaliação de segunda ordem) aparecem junto do resultado:
 
-É uma **prévia**: o resultado oficial é recalculado pelo servidor no envio. Se uma fórmula usa um
-valor que o método não fornece, o painel diz qual. Como o método calcula é assunto de [Fórmulas](../metodos/formulas.mdx),
-[Critérios de aceitação e incerteza](../metodos/criterios-de-aceitacao.mdx) e [Cálculos de
-incerteza](../incerteza/motor-matematico.mdx).
+![A bancada com o ponto de 100 g preenchido e, à direita, o resultado do ponto: +0,0007 g, U = 0,0018 g, k = 2,00, erro de indicação; no fim, a linha Resultados com 17 fórmulas e a marca Prévia local](./execucao-resultados.webp)
+
+A marca ao lado de **Resultados** diz de onde vêm os números: **Prévia local** (calculados agora,
+no navegador), **Prévia (não salva)** (há um resultado oficial, mas você mudou leituras depois) ou
+**Oficial** (o resultado que o servidor calculou e guardou). A prévia e o cálculo oficial são o
+mesmo cálculo, no mesmo motor e com os mesmos bytes: no envio, o servidor refaz a conta e chega aos
+mesmos números, algarismo por algarismo.
+
+**Aguardando leituras.** Enquanto falta um valor de que uma fórmula precisa, ela mostra **Aguardando
+leituras** em vez de um número, e a descrição de **Resultados** conta quantas estão assim ("3
+aguardando leituras; os valores aparecem conforme você preenche."). Não é um erro: é o estado normal
+de um ponto pela metade. Um valor recusado (acima) conta como ausente, e por isso o ponto volta a
+aguardar.
+
+## Mensagens do motor
+
+Quando os dados de um ponto não permitem um cálculo, a fórmula mostra **Erro** e a frase do motor,
+escrita para o técnico e no idioma da interface: "Os valores informados levam a uma divisão por
+zero; confira as leituras.", "O valor -0,2 está fora do domínio de sqrt; confira as leituras.", "São
+necessárias ao menos 2 leituras para este cálculo.". O cálculo das outras fórmulas continua. Uma
+fórmula que depende de outra que falhou diz "Depende de “x”, que não pôde ser calculado.".
+
+As mensagens de um modelo de medição aparecem em **Detalhes do cálculo** (abaixo). Por exemplo, com
+o fator $k$ do certificado de um padrão digitado como 0:
+
+![Detalhes do cálculo com uma observação: Um valor que precisa ser maior que zero (incerteza, fator de abrangência ou divisor) é zero ou negativo; confira os valores do padrão.](./execucao-mensagem-motor.webp)
+
+## Detalhes do cálculo
+
+A linha **Detalhes do cálculo** diz qual motor calcula ("Motor 1.0.0 (contrato 1.0)"), quantas
+chamadas ao motor a prévia fez e as **observações** do motor sobre a propagação e sobre os dados,
+cada uma com a chave do modelo e, num modelo por ponto, o ponto. No exemplo resolvido de
+[Cálculos de incerteza](../incerteza/motor-matematico.mdx#exemplo-resolvido), com dois pesos
+correlacionados:
+
+![Detalhes do cálculo com três observações do modelo Erro de indicação (E): termos de covariância na incerteza combinada: 1; há grandezas correlacionadas e a fórmula de Welch-Satterthwaite é aplicada assim mesmo; há relações declaradas e a avaliação de segunda ordem não se aplica e não foi feita](./execucao-detalhes-calculo.webp)
+
+Uma observação em azul é informação; uma em amarelo pede atenção. As que um técnico pode encontrar:
+
+- **Avaliação de segunda ordem.** "Os termos de segunda ordem aumentariam a incerteza combinada
+  em …" (o modelo é não linear no alcance das incertezas), ou a avaliação **retida**: "A avaliação
+  de segunda ordem não alcançou a precisão necessária e não foi feita." Nos dois casos o resultado
+  da calibração é o de primeira ordem e continua válido; avise o responsável pelo método, que
+  decide (veja [Avaliação de segunda ordem](../incerteza/motor-matematico.mdx#avaliação-de-segunda-ordem)).
+- **Coeficientes e abrangência do método.** "“x” usa o coeficiente de sensibilidade informado no
+  método, não a derivada.", "O fator de abrangência é fixo pelo método: k = 2." São escolhas do
+  método, registradas para o revisor.
+- **O resultado em si.** "A incerteza combinada é zero: nenhuma grandeza contribui com incerteza.",
+  "Os graus de liberdade efetivos (0,8) ficaram abaixo de 1." Confira as leituras e os padrões.
+
+Sem nenhuma, a linha diz **Nenhuma observação do motor.**
+
+## Rastreabilidade do cálculo
+
+Depois que o servidor calculou o resultado oficial (ao salvar e ao enviar), a linha
+**Rastreabilidade do cálculo** mostra os identificadores que ligam a calibração ao cálculo: o
+fingerprint do **Método**, das **Entradas** e do **Resultado**, a **Versão do motor**, o **Contrato
+do motor** e o **Módulo do motor (SHA-256)**, com o número de chamadas ao motor registradas:
+
+![Rastreabilidade do cálculo com os fingerprints do método, das entradas e do resultado, a versão do motor 1.0.0, o contrato 1.0 e o SHA-256 do módulo](./execucao-rastreabilidade.webp)
+
+O certificado imprime os mesmos identificadores (veja
+[Layout e numeração](../certificados/layout-e-numeracao.mdx#incerteza-e-proveniência-do-cálculo)).
+Como o método, as entradas e o motor estão registrados, o cálculo pode ser refeito por qualquer
+pessoa e conferido pelo fingerprint do resultado.
 
 ## Salvar e não perder leituras
 

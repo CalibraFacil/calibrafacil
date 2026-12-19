@@ -7,6 +7,8 @@ import {
   ENVIRONMENT_FIELDS,
   FORMULA_REPORTING_GROUPS,
   FORMULA_REPORTING_ROLES,
+  MEASUREMENT_MODEL_REPORTING_ROLES,
+  REPORTING_PHASES,
   MASS_COMPOSITION_OPTION_SOURCES,
   MASS_COMPOSITION_QUANTITY_MODES,
   MASS_COMPOSITION_UNCERTAINTY_MODES,
@@ -87,6 +89,7 @@ const methodTableColumnSchema = z.object({
           certifiedValue: z.string().optional(),
           compositionLabel: z.string().optional(),
           expandedUncertainty: z.string().optional(),
+          expandedUncertaintySquares: z.string().optional(),
           maxError: z.string().optional(),
           drift: z.string().optional(),
           buoyancy: z.string().optional(),
@@ -206,6 +209,23 @@ const formulaReportingSchema = z.object({
   includeInCertificate: z.boolean().optional(),
   role: z.enum(FORMULA_REPORTING_ROLES).optional(),
   group: z.enum(FORMULA_REPORTING_GROUPS).optional(),
+  phase: z.enum(REPORTING_PHASES).optional(),
+});
+
+const measurementModelReportingSchema = z.object({
+  includeInCertificate: z.boolean().optional(),
+  role: z.enum(MEASUREMENT_MODEL_REPORTING_ROLES).optional(),
+  phase: z.enum(REPORTING_PHASES).optional(),
+});
+
+const compiledMeasurementModelSnapshotSchema = z.object({
+  key: z.string(),
+  label: z.string().optional(),
+  measurand: z.string().optional(),
+  scope: formulaScopeSchema.optional(),
+  outputUnit: z.string().optional(),
+  reporting: measurementModelReportingSchema.optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 const methodFormulaSchema = z.object({
@@ -222,8 +242,9 @@ export const compiledMethodSnapshotSchema = z.object({
   methodFingerprint: z.string(),
   engine: z
     .object({
-      version: z.string().optional(),
-      optionsFingerprint: z.string().optional(),
+      engineVersion: z.string(),
+      contractVersion: z.string(),
+      moduleSha256: z.string(),
     })
     .optional(),
   formulas: z
@@ -233,7 +254,7 @@ export const compiledMethodSnapshotSchema = z.object({
         label: z.string().optional(),
         expression: z.string(),
         scope: formulaScopeSchema.optional(),
-        normalizedFormula: z.string().optional(),
+        normalForm: z.string().optional(),
         formulaFingerprint: z.string().optional(),
         variables: z.array(z.string()).optional(),
         outputUnit: z.string().optional(),
@@ -250,13 +271,13 @@ export const compiledMethodSnapshotSchema = z.object({
         expression: z.string(),
         severity: z.enum(ACCEPTANCE_CRITERION_SEVERITIES),
         message: z.string(),
-        normalizedFormula: z.string().optional(),
+        normalForm: z.string().optional(),
         criterionFingerprint: z.string().optional(),
         metadata: z.record(z.string(), z.unknown()).optional(),
       }),
     )
     .optional(),
-  measurementModels: z.array(z.unknown()).optional(),
+  measurementModels: z.array(compiledMeasurementModelSnapshotSchema).optional(),
 });
 export type CompiledMethodSnapshot = z.infer<
   typeof compiledMethodSnapshotSchema
@@ -319,7 +340,8 @@ export const jobMethodSnapshotSchema = z.object({
   compiledMethod: z.unknown().optional(),
   methodFingerprint: nullableString.optional(),
   engineVersion: nullableString.optional(),
-  engineOptionsFingerprint: nullableString.optional(),
+  engineContractVersion: nullableString.optional(),
+  engineModuleSha256: nullableString.optional(),
   normalizedMethodJson: nullableString.optional(),
   publicationEvidence: z.unknown().optional(),
   dataFields: z.array(methodInputFieldSchema),

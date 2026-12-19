@@ -4,11 +4,8 @@ import {
   canonicalUnitFor,
   unitKind,
 } from "./registry";
-import {
-  convertUnitDelta,
-  convertUnitValue,
-  parseNumericValue,
-} from "./convert";
+import { convertDecimal, type ConversionMode } from "./convert";
+import { canonicalTextOf } from "../decimal";
 import { toRecord } from "@calibra-facil/shared/record";
 
 export type SpecificationFieldLike = {
@@ -40,9 +37,9 @@ export type MethodFormulaLike = {
 
 export type UnitConversionTrace = {
   fieldPath: string;
-  originalValue: number;
+  originalValue: string;
   originalUnit: string;
-  normalizedValue: number;
+  normalizedValue: string;
   normalizedUnit: string;
   reason: string;
 };
@@ -82,8 +79,6 @@ export function dominantKindForAssetType(
   return best;
 }
 
-type ConvertMode = "absolute" | "delta";
-
 const DELTA_QUANTITY_KINDS: ReadonlySet<string> = new Set([
   "correction",
   "error",
@@ -95,34 +90,77 @@ const DELTA_QUANTITY_KINDS: ReadonlySet<string> = new Set([
   "span",
 ]);
 
-function conversionModeForQuantityKind(
+export function conversionModeForQuantityKind(
   quantityKind: string | null | undefined,
-): ConvertMode {
+): ConversionMode {
   return quantityKind && DELTA_QUANTITY_KINDS.has(quantityKind)
     ? "delta"
     : "absolute";
 }
 
-function denormalize(
-  value: number,
-  canonical: MeasurementUnit,
-  displayUnit: string,
-  mode: ConvertMode,
-): number | null {
-  return mode === "delta"
-    ? convertUnitDelta(value, canonical, displayUnit)
-    : convertUnitValue(value, canonical, displayUnit);
+type Converted = { original: string; converted: string };
+
+function convertedValue(
+  value: unknown,
+  fromUnit: string,
+  toUnit: string,
+  mode: ConversionMode,
+): Converted | null {
+  const original = canonicalTextOf(value);
+  if (original === null) return null;
+  const converted = convertDecimal(original, fromUnit, toUnit, mode);
+  return converted === null ? null : { original, converted };
 }
 
-function normalizeToCanonical(
-  value: number,
-  displayUnit: string,
-  canonical: MeasurementUnit,
-  mode: ConvertMode,
-): number | null {
-  return mode === "delta"
-    ? convertUnitDelta(value, displayUnit, canonical)
-    : convertUnitValue(value, displayUnit, canonical);
+function traced(
+  fieldPath: string,
+  conversion: Converted,
+  originalUnit: string,
+  normalizedUnit: MeasurementUnit,
+  reason: string,
+): UnitConversionTrace {
+  return {
+    fieldPath,
+    originalValue: conversion.original,
+    originalUnit,
+    normalizedValue: conversion.converted,
+    normalizedUnit,
+    reason,
+  };
+}
+
+const RANGE_FIELDS: ReadonlyArray<{
+  key: "min" | "max" | "resolution";
+  mode: ConversionMode;
+}> = [
+  { key: "min", mode: "absolute" },
+  { key: "max", mode: "absolute" },
+  { key: "resolution", mode: "delta" },
+];
+
+function convertRanges(
+  value: unknown,
+  fromUnit: string,
+  toUnit: string,
+  onConverted: (path: string, conversion: Converted) => void,
+): unknown {
+  if (!Array.isArray(value)) return value;
+  return value.map((item, index) => {
+    if (!item || typeof item !== "object") return item;
+    const range = toRecord(item);
+    const nextRange: Record<string, unknown> = {
+      ...range,
+      rangeUnit: toUnit,
+      resolutionUnit: toUnit,
+    };
+    for (const { key, mode } of RANGE_FIELDS) {
+      const conversion = convertedValue(range[key], fromUnit, toUnit, mode);
+      if (conversion === null) continue;
+      nextRange[key] = conversion.converted;
+      onConverted(`[${index}].${key}`, conversion);
+    }
+    return nextRange;
+  });
 }
 
 export function normalizeRangeSpecsForStorage(
@@ -134,63 +172,20 @@ export function normalizeRangeSpecsForStorage(
   if (!baseUnit || !baseKind || !Array.isArray(value)) {
     return { value, conversions: [] };
   }
-
   const canonical = canonicalUnitFor(baseKind);
   const conversions: UnitConversionTrace[] = [];
-  const nextRanges = value.map((item, index) => {
-    if (!item || typeof item !== "object") {
-      return item;
-    }
-
-    const range = toRecord(item);
-    const nextRange: Record<string, unknown> = {
-      ...range,
-      rangeUnit: canonical,
-      resolutionUnit: canonical,
-    };
-
-    const fields: Array<{
-      key: "min" | "max" | "resolution";
-      mode: ConvertMode;
-    }> = [
-      { key: "min", mode: "absolute" },
-      { key: "max", mode: "absolute" },
-      { key: "resolution", mode: "delta" },
-    ];
-
-    for (const { key, mode } of fields) {
-      const numericValue = parseNumericValue(range[key]);
-      if (numericValue == null) {
-        nextRange[key] = range[key];
-        continue;
-      }
-
-      const normalizedValue = normalizeToCanonical(
-        numericValue,
+  const next = convertRanges(value, baseUnit, canonical, (path, conversion) =>
+    conversions.push(
+      traced(
+        `${fieldPath}${path}`,
+        conversion,
         baseUnit,
         canonical,
-        mode,
-      );
-      if (normalizedValue == null) {
-        nextRange[key] = range[key];
-        continue;
-      }
-
-      nextRange[key] = normalizedValue;
-      conversions.push({
-        fieldPath: `${fieldPath}[${index}].${key}`,
-        originalValue: numericValue,
-        originalUnit: baseUnit,
-        normalizedValue,
-        normalizedUnit: canonical,
-        reason: "asset_specification",
-      });
-    }
-
-    return nextRange;
-  });
-
-  return { value: nextRanges, conversions };
+        "asset_specification",
+      ),
+    ),
+  );
+  return { value: next, conversions };
 }
 
 export function normalizeRangeSpecsForDisplay(
@@ -198,44 +193,8 @@ export function normalizeRangeSpecsForDisplay(
   baseUnit: string | null | undefined,
 ): unknown {
   const baseKind = unitKind(baseUnit);
-  if (!baseUnit || !baseKind || !Array.isArray(value)) {
-    return value;
-  }
-
-  const canonical = canonicalUnitFor(baseKind);
-  return value.map((item) => {
-    if (!item || typeof item !== "object") {
-      return item;
-    }
-
-    const range = toRecord(item);
-    const nextRange: Record<string, unknown> = {
-      ...range,
-      rangeUnit: baseUnit,
-      resolutionUnit: baseUnit,
-    };
-
-    const fields: Array<{
-      key: "min" | "max" | "resolution";
-      mode: ConvertMode;
-    }> = [
-      { key: "min", mode: "absolute" },
-      { key: "max", mode: "absolute" },
-      { key: "resolution", mode: "delta" },
-    ];
-
-    for (const { key, mode } of fields) {
-      const numericValue = parseNumericValue(range[key]);
-      if (numericValue == null) {
-        nextRange[key] = range[key];
-        continue;
-      }
-      const displayValue = denormalize(numericValue, canonical, baseUnit, mode);
-      nextRange[key] = displayValue ?? range[key];
-    }
-
-    return nextRange;
-  });
+  if (!baseUnit || !baseKind || !Array.isArray(value)) return value;
+  return convertRanges(value, canonicalUnitFor(baseKind), baseUnit, () => {});
 }
 
 export function normalizeSpecificationsForStorage(
@@ -250,17 +209,12 @@ export function normalizeSpecificationsForStorage(
   if (!specifications || !definition?.length || !baseUnit || !baseKind) {
     return { specifications, conversions: [] };
   }
-
   const canonical = canonicalUnitFor(baseKind);
   const nextSpecifications: Record<string, unknown> = { ...specifications };
   const conversions: UnitConversionTrace[] = [];
-
   for (const field of definition) {
     const rawValue = specifications[field.key];
-    if (rawValue === undefined) {
-      continue;
-    }
-
+    if (rawValue === undefined) continue;
     if (field.type === "weighing_ranges") {
       const normalized = normalizeRangeSpecsForStorage(
         rawValue,
@@ -271,32 +225,19 @@ export function normalizeSpecificationsForStorage(
       conversions.push(...normalized.conversions);
       continue;
     }
-
-    if (field.type !== "number" || unitKind(field.unit) !== baseKind) {
-      continue;
-    }
-
-    const numericValue = parseNumericValue(rawValue);
-    if (numericValue == null) {
-      continue;
-    }
-
-    const normalizedValue = convertUnitValue(numericValue, baseUnit, canonical);
-    if (normalizedValue == null) {
-      continue;
-    }
-
-    nextSpecifications[field.key] = normalizedValue;
-    conversions.push({
-      fieldPath: field.key,
-      originalValue: numericValue,
-      originalUnit: baseUnit,
-      normalizedValue,
-      normalizedUnit: canonical,
-      reason: "asset_specification",
-    });
+    if (field.type !== "number" || unitKind(field.unit) !== baseKind) continue;
+    const conversion = convertedValue(
+      rawValue,
+      baseUnit,
+      canonical,
+      "absolute",
+    );
+    if (conversion === null) continue;
+    nextSpecifications[field.key] = conversion.converted;
+    conversions.push(
+      traced(field.key, conversion, baseUnit, canonical, "asset_specification"),
+    );
   }
-
   return { specifications: nextSpecifications, conversions };
 }
 
@@ -309,16 +250,11 @@ export function denormalizeSpecificationsForDisplay(
   if (!specifications || !definition?.length || !baseUnit || !baseKind) {
     return specifications;
   }
-
   const canonical = canonicalUnitFor(baseKind);
   const nextSpecifications: Record<string, unknown> = { ...specifications };
-
   for (const field of definition) {
     const rawValue = specifications[field.key];
-    if (rawValue === undefined) {
-      continue;
-    }
-
+    if (rawValue === undefined) continue;
     if (field.type === "weighing_ranges") {
       nextSpecifications[field.key] = normalizeRangeSpecsForDisplay(
         rawValue,
@@ -326,30 +262,76 @@ export function denormalizeSpecificationsForDisplay(
       );
       continue;
     }
-
-    if (field.type !== "number" || unitKind(field.unit) !== baseKind) {
-      continue;
-    }
-
-    const numericValue = parseNumericValue(rawValue);
-    if (numericValue == null) {
-      continue;
-    }
-
-    const displayValue = convertUnitValue(numericValue, canonical, baseUnit);
-    if (displayValue == null) {
-      continue;
-    }
-
-    nextSpecifications[field.key] = displayValue;
+    if (field.type !== "number" || unitKind(field.unit) !== baseKind) continue;
+    const conversion = convertedValue(
+      rawValue,
+      canonical,
+      baseUnit,
+      "absolute",
+    );
+    if (conversion !== null)
+      nextSpecifications[field.key] = conversion.converted;
   }
-
   return nextSpecifications;
+}
+
+type Direction = "storage" | "display";
+
+function convertMethodData(
+  data: Record<string, unknown>,
+  fields: readonly MethodInputFieldLike[],
+  baseUnit: string,
+  canonical: MeasurementUnit,
+  direction: Direction,
+  onConverted: (path: string, conversion: Converted) => void,
+): Record<string, unknown> {
+  const baseKind = unitKind(baseUnit);
+  const [from, to] =
+    direction === "storage" ? [baseUnit, canonical] : [canonical, baseUnit];
+  const next: Record<string, unknown> = { ...data };
+  for (const field of fields) {
+    if (field.source === "asset_spec") continue;
+    const raw = data[field.key];
+    if (raw === undefined) continue;
+    if (field.type === "number" && unitKind(field.unit) === baseKind) {
+      const conversion = convertedValue(
+        raw,
+        from,
+        to,
+        conversionModeForQuantityKind(field.quantityKind),
+      );
+      if (conversion === null) continue;
+      next[field.key] = conversion.converted;
+      onConverted(field.key, conversion);
+      continue;
+    }
+    if (field.type !== "table" || !Array.isArray(raw) || !field.columns)
+      continue;
+    const columns = field.columns;
+    next[field.key] = raw.map((row, rowIndex) => {
+      if (!row || typeof row !== "object") return row;
+      const nextRow = toRecord(row);
+      for (const column of columns) {
+        if (unitKind(column.unit) !== baseKind) continue;
+        const conversion = convertedValue(
+          nextRow[column.key],
+          from,
+          to,
+          conversionModeForQuantityKind(column.quantityKind),
+        );
+        if (conversion === null) continue;
+        nextRow[column.key] = conversion.converted;
+        onConverted(`${field.key}[${rowIndex}].${column.key}`, conversion);
+      }
+      return nextRow;
+    });
+  }
+  return next;
 }
 
 export function normalizeMethodDataForStorage(
   data: Record<string, unknown> | null | undefined,
-  fields: MethodInputFieldLike[] | null | undefined,
+  fields: readonly MethodInputFieldLike[] | null | undefined,
   baseUnit: string | null | undefined,
 ): {
   data: Record<string, unknown> | null | undefined;
@@ -359,216 +341,59 @@ export function normalizeMethodDataForStorage(
   if (!data || !fields?.length || !baseUnit || !baseKind) {
     return { data, conversions: [] };
   }
-
   const canonical = canonicalUnitFor(baseKind);
-  const nextData: Record<string, unknown> = { ...data };
   const conversions: UnitConversionTrace[] = [];
-
-  for (const field of fields) {
-    if (field.source === "asset_spec") {
-      continue;
-    }
-
-    const rawValue = data[field.key];
-    if (rawValue === undefined) {
-      continue;
-    }
-
-    if (field.type === "number" && unitKind(field.unit) === baseKind) {
-      const numericValue = parseNumericValue(rawValue);
-      if (numericValue == null) {
-        continue;
-      }
-
-      const normalizedValue = normalizeToCanonical(
-        numericValue,
-        baseUnit,
-        canonical,
-        conversionModeForQuantityKind(field.quantityKind),
-      );
-      if (normalizedValue == null) {
-        continue;
-      }
-
-      nextData[field.key] = normalizedValue;
-      conversions.push({
-        fieldPath: field.key,
-        originalValue: numericValue,
-        originalUnit: baseUnit,
-        normalizedValue,
-        normalizedUnit: canonical,
-        reason: "job_input",
-      });
-      continue;
-    }
-
-    if (field.type !== "table" || !Array.isArray(rawValue) || !field.columns) {
-      continue;
-    }
-
-    nextData[field.key] = rawValue.map((row, rowIndex) => {
-      if (!row || typeof row !== "object") {
-        return row;
-      }
-
-      const nextRow = toRecord(row);
-
-      for (const column of field.columns ?? []) {
-        if (unitKind(column.unit) !== baseKind) {
-          continue;
-        }
-
-        const numericValue = parseNumericValue(nextRow[column.key]);
-        if (numericValue == null) {
-          continue;
-        }
-
-        const normalizedValue = normalizeToCanonical(
-          numericValue,
-          baseUnit,
-          canonical,
-          conversionModeForQuantityKind(column.quantityKind),
-        );
-        if (normalizedValue == null) {
-          continue;
-        }
-
-        nextRow[column.key] = normalizedValue;
-        conversions.push({
-          fieldPath: `${field.key}[${rowIndex}].${column.key}`,
-          originalValue: numericValue,
-          originalUnit: baseUnit,
-          normalizedValue,
-          normalizedUnit: canonical,
-          reason: "job_input",
-        });
-      }
-
-      return nextRow;
-    });
-  }
-
-  return { data: nextData, conversions };
+  const next = convertMethodData(
+    data,
+    fields,
+    baseUnit,
+    canonical,
+    "storage",
+    (path, conversion) =>
+      conversions.push(
+        traced(path, conversion, baseUnit, canonical, "job_input"),
+      ),
+  );
+  return { data: next, conversions };
 }
 
 export function denormalizeMethodDataForDisplay(
   data: Record<string, unknown> | null | undefined,
-  fields: MethodInputFieldLike[] | null | undefined,
+  fields: readonly MethodInputFieldLike[] | null | undefined,
   baseUnit: string | null | undefined,
 ): Record<string, unknown> | null | undefined {
   const baseKind = unitKind(baseUnit);
-  if (!data || !fields?.length || !baseUnit || !baseKind) {
-    return data;
-  }
-
-  const canonical = canonicalUnitFor(baseKind);
-  const nextData: Record<string, unknown> = { ...data };
-
-  for (const field of fields) {
-    if (field.source === "asset_spec") {
-      continue;
-    }
-
-    const rawValue = data[field.key];
-    if (rawValue === undefined) {
-      continue;
-    }
-
-    if (field.type === "number" && unitKind(field.unit) === baseKind) {
-      const numericValue = parseNumericValue(rawValue);
-      if (numericValue == null) {
-        continue;
-      }
-
-      const displayValue = denormalize(
-        numericValue,
-        canonical,
-        baseUnit,
-        conversionModeForQuantityKind(field.quantityKind),
-      );
-      if (displayValue != null) {
-        nextData[field.key] = displayValue;
-      }
-      continue;
-    }
-
-    if (field.type !== "table" || !Array.isArray(rawValue) || !field.columns) {
-      continue;
-    }
-
-    nextData[field.key] = rawValue.map((row) => {
-      if (!row || typeof row !== "object") {
-        return row;
-      }
-
-      const nextRow = toRecord(row);
-
-      for (const column of field.columns ?? []) {
-        if (unitKind(column.unit) !== baseKind) {
-          continue;
-        }
-
-        const numericValue = parseNumericValue(nextRow[column.key]);
-        if (numericValue == null) {
-          continue;
-        }
-
-        const displayValue = denormalize(
-          numericValue,
-          canonical,
-          baseUnit,
-          conversionModeForQuantityKind(column.quantityKind),
-        );
-        if (displayValue != null) {
-          nextRow[column.key] = displayValue;
-        }
-      }
-
-      return nextRow;
-    });
-  }
-
-  return nextData;
+  if (!data || !fields?.length || !baseUnit || !baseKind) return data;
+  return convertMethodData(
+    data,
+    fields,
+    baseUnit,
+    canonicalUnitFor(baseKind),
+    "display",
+    () => {},
+  );
 }
 
 export function denormalizeMethodResultsForDisplay(
   results: Record<string, unknown> | null | undefined,
-  formulas: MethodFormulaLike[] | null | undefined,
+  formulas: readonly MethodFormulaLike[] | null | undefined,
   baseUnit: string | null | undefined,
 ): Record<string, unknown> | null | undefined {
   const baseKind = unitKind(baseUnit);
-  if (!results || !formulas?.length || !baseUnit || !baseKind) {
-    return results;
-  }
-
+  if (!results || !formulas?.length || !baseUnit || !baseKind) return results;
   const canonical = canonicalUnitFor(baseKind);
-  const formulaMap = new Map(
+  const units = new Map(
     formulas.map((formula) => [formula.outputKey, formula]),
   );
-  const nextResults: Record<string, unknown> = { ...results };
-
-  const denormalizeResultValue = (value: unknown): unknown => {
-    if (Array.isArray(value)) {
-      return value.map((item) => denormalizeResultValue(item));
-    }
-
-    const numericValue = parseNumericValue(value);
-    if (numericValue == null) {
-      return value;
-    }
-
-    const displayValue = convertUnitValue(numericValue, canonical, baseUnit);
-    return displayValue ?? value;
-  };
-
-  for (const [key, rawValue] of Object.entries(results)) {
-    const formula = formulaMap.get(key);
-    if (!formula || unitKind(formula.unit) !== baseKind) {
-      continue;
-    }
-
-    nextResults[key] = denormalizeResultValue(rawValue);
+  const display = (value: unknown): unknown =>
+    Array.isArray(value)
+      ? value.map(display)
+      : (convertDecimal(value, canonical, baseUnit, "absolute") ?? value);
+  const next: Record<string, unknown> = { ...results };
+  for (const [key, value] of Object.entries(results)) {
+    const formula = units.get(key);
+    if (!formula || unitKind(formula.unit) !== baseKind) continue;
+    next[key] = display(value);
   }
-
-  return nextResults;
+  return next;
 }

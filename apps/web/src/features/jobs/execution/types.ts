@@ -118,9 +118,9 @@ export interface ReferenceStandardCertificateDocument {
 }
 
 export interface EnvironmentalSnapshotData {
-  temperature: number | null
-  humidity: number | null
-  pressure: number | null
+  temperature: string | null
+  humidity: string | null
+  pressure: string | null
   recordedAt: string
   recordedBy: string
   limits: {
@@ -162,9 +162,9 @@ export type CalibrationPhaseBlock = {
 }
 
 export type EnvironmentalFormData = {
-  temperature: number | null
-  humidity: number | null
-  pressure: number | null
+  temperature: string | null
+  humidity: string | null
+  pressure: string | null
 }
 
 export type AddressData = AddressLike
@@ -221,7 +221,8 @@ export interface JobData {
     compiledMethod?: unknown
     methodFingerprint?: string | null
     engineVersion?: string | null
-    engineOptionsFingerprint?: string | null
+    engineContractVersion?: string | null
+    engineModuleSha256?: string | null
     normalizedMethodJson?: string | null
     publicationEvidence?: unknown
     dataFields: MethodInputField[]
@@ -242,10 +243,11 @@ export interface JobData {
 
 export interface OfficialCompiledExecution {
   methodFingerprint?: string
-  engineVersion?: string
-  engineOptionsFingerprint?: string
   inputFingerprint?: string
-  calculationFingerprint?: string
   resultFingerprint?: string
+  engineVersion?: string
+  contractVersion?: string
+  moduleSha256?: string
+  calls?: number
   diagnostics?: Array<unknown>
 }

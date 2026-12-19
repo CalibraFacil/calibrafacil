@@ -1,11 +1,12 @@
-import { useState, type ComponentProps } from 'react'
+import { useId, useState, type ComponentProps } from 'react'
 import { Input } from '@calibra-facil/ui/input'
 import {
   formatNumberInput,
   isPartialNumberInput,
   parseNumberInput,
 } from '@calibra-facil/shared/number-input'
-import { numberFieldRefusal } from '@/lib/number-input'
+import { numberFieldRefusalDetail } from '@/lib/number-input'
+import { NumberRefusalNotice } from './number-refusal-notice'
 
 type DecimalInputProps = Omit<
   ComponentProps<typeof Input>,
@@ -26,29 +27,47 @@ export function DecimalInput({
   const [refused, setRefused] = useState<string | null>(null)
   const shown =
     draft ?? (value === null ? (refused ?? '') : formatNumberInput(value))
-  const refusal = numberFieldRefusal(shown)
+  const refusal = numberFieldRefusalDetail(shown)
+  const generatedId = useId()
+  const noticeId = `${generatedId}-refusal`
 
   return (
-    <Input
-      {...props}
-      type="text"
-      inputMode="decimal"
-      value={shown}
-      aria-invalid={refusal ? true : props['aria-invalid']}
-      title={refusal ?? title}
-      onChange={(event) => {
-        const text = event.target.value
-        if (!isPartialNumberInput(text)) return
-        setDraft(text)
-        setRefused(null)
-        onValueChange(parseNumberInput(text))
-      }}
-      onBlur={(event) => {
-        const text = draft ?? refused
-        setRefused(text !== null && numberFieldRefusal(text) ? text : null)
-        setDraft(null)
-        onBlur?.(event)
-      }}
-    />
+    <div className="flex min-w-0 flex-col gap-1">
+      <Input
+        {...props}
+        type="text"
+        inputMode="decimal"
+        value={shown}
+        aria-invalid={refusal ? true : props['aria-invalid']}
+        aria-describedby={[props['aria-describedby'], noticeId]
+          .filter(Boolean)
+          .join(' ')}
+        title={title}
+        onChange={(event) => {
+          const text = event.target.value
+          if (!isPartialNumberInput(text)) return
+          setDraft(text)
+          setRefused(null)
+          onValueChange(parseNumberInput(text))
+        }}
+        onBlur={(event) => {
+          const text = draft ?? refused
+          setRefused(
+            text !== null && numberFieldRefusalDetail(text) ? text : null,
+          )
+          setDraft(null)
+          onBlur?.(event)
+        }}
+      />
+      <NumberRefusalNotice
+        id={noticeId}
+        refusal={refusal}
+        onUse={(suggestion) => {
+          setDraft(null)
+          setRefused(null)
+          onValueChange(parseNumberInput(suggestion))
+        }}
+      />
+    </div>
   )
 }

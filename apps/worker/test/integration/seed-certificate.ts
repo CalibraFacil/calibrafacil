@@ -58,9 +58,20 @@ function issuableMethodSnapshot(methodId: number): MethodSnapshot {
         },
       },
       {
+        outputKey: "u_combinada",
+        label: "Incerteza-padrão combinada",
+        expression: "u_combinada",
+        unit: "g",
+        scope: { kind: "table_row", tableKey: POINTS_TABLE_KEY },
+        reporting: {
+          role: "combined_standard_uncertainty",
+          group: "uncertainty_budget",
+        },
+      },
+      {
         outputKey: "fator_k",
         label: "Fator de abrangência",
-        expression: "2",
+        expression: "coverage_factor",
         scope: { kind: "table_row", tableKey: POINTS_TABLE_KEY },
         reporting: {
           includeInCertificate: true,
@@ -81,7 +92,19 @@ const ISSUABLE_DATA = {
 const ISSUABLE_RESULTS = {
   erro: ["-0.52", "-1.04"],
   u_expandida: ["0.12", "0.13"],
+  u_combinada: ["0.06", "0.065"],
   fator_k: ["2", "2"],
+  __compiledExecution: {
+    coverage: { kind: "factor", factor: "2" },
+    engine: {
+      engineVersion: "1.0.0-test",
+      contractVersion: "1.0",
+      moduleSha256: "0".repeat(64),
+      moduleVerified: true,
+    },
+    resultFingerprint: "cf-sha256:issuable",
+    measurementModelResults: [],
+  },
 };
 
 export type SeededIssuableJob = {

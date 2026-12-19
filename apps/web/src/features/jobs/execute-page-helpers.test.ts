@@ -242,9 +242,8 @@ describe('REQ-SPLIT-2 execute-page helpers moved out of the page', () => {
       overrides: Partial<ValidationResult>,
     ): ValidationResult {
       return {
-        leftExpression: 'a',
-        operator: '<=',
-        rightExpression: 'b',
+        key: 'a',
+        expression: 'a <= b',
         message: 'm',
         severity: 'warning',
         ...overrides,
@@ -259,7 +258,7 @@ describe('REQ-SPLIT-2 execute-page helpers moved out of the page', () => {
       expect(
         countExecutionIssues({
           formulaResults: {
-            ok: { value: 1 },
+            ok: { value: '1' },
             bad: { error: 'division by zero' },
             worse: { error: 'unknown variable' },
             waiting: { error: 'x', errorCode: 'AWAITING_INPUT' },
@@ -286,16 +285,16 @@ describe('REQ-SPLIT-2 execute-page helpers moved out of the page', () => {
     const empty = { temperature: null, humidity: null, pressure: null }
 
     it('REQ-SPLIT-2 out-of-limit warnings win over recorded values', () => {
-      expect(getEnvironmentStatus(1, { ...empty, temperature: 30 })).toBe(
+      expect(getEnvironmentStatus(1, { ...empty, temperature: '30' })).toBe(
         'Fora do limite',
       )
     })
 
     it('without limits, any recorded condition is registered', () => {
-      expect(getEnvironmentStatus(0, { ...empty, temperature: 21 })).toBe(
+      expect(getEnvironmentStatus(0, { ...empty, temperature: '21' })).toBe(
         'Registrado',
       )
-      expect(getEnvironmentStatus(0, { ...empty, humidity: 0 })).toBe(
+      expect(getEnvironmentStatus(0, { ...empty, humidity: '0' })).toBe(
         'Registrado',
       )
       expect(getEnvironmentStatus(0, empty)).toBe('Pendente')
@@ -311,12 +310,12 @@ describe('REQ-SPLIT-2 execute-page helpers moved out of the page', () => {
         pressureMax: null,
       }
       expect(
-        getEnvironmentStatus(0, { ...empty, temperature: 21 }, limits),
+        getEnvironmentStatus(0, { ...empty, temperature: '21' }, limits),
       ).toBe('Incompleto')
       expect(
         getEnvironmentStatus(
           0,
-          { ...empty, temperature: 21, humidity: 50 },
+          { ...empty, temperature: '21', humidity: '50' },
           limits,
         ),
       ).toBe('Registrado')
@@ -355,7 +354,7 @@ describe('REQ-SPLIT-2 execute-page helpers moved out of the page', () => {
       for (const envLimits of [null, noLimits]) {
         expect(
           isEnvironmentStepComplete({
-            environment: { ...empty, temperature: 21 },
+            environment: { ...empty, temperature: '21' },
             envLimits,
             envWarningCount: 0,
           }),
@@ -373,14 +372,14 @@ describe('REQ-SPLIT-2 execute-page helpers moved out of the page', () => {
     it('with limits, a single measurement does not check the step off', () => {
       expect(
         isEnvironmentStepComplete({
-          environment: { ...empty, temperature: 21 },
+          environment: { ...empty, temperature: '21' },
           envLimits: tempAndPressureLimits,
           envWarningCount: 0,
         }),
       ).toBe(false)
       expect(
         isEnvironmentStepComplete({
-          environment: { ...empty, temperature: 21, pressure: 1013 },
+          environment: { ...empty, temperature: '21', pressure: '1013' },
           envLimits: tempAndPressureLimits,
           envWarningCount: 0,
         }),
@@ -390,7 +389,7 @@ describe('REQ-SPLIT-2 execute-page helpers moved out of the page', () => {
     it('an out-of-limit condition keeps the step open', () => {
       expect(
         isEnvironmentStepComplete({
-          environment: { temperature: 30, humidity: 50, pressure: null },
+          environment: { temperature: '30', humidity: '50', pressure: null },
           envLimits: null,
           envWarningCount: 1,
         }),

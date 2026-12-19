@@ -126,11 +126,11 @@ describe('MethodBuilder workflow', () => {
         },
       ],
       fingerprint: 'fp-method-123',
-      normalizedFormulas: [
+      normalForms: [
         {
           outputKey: 'result',
           expression: 'measurement + 1',
-          normalizedExpression: 'measurement + 1',
+          normalForm: 'measurement + 1',
           scope: { kind: 'scalar' },
         },
       ],
@@ -188,7 +188,7 @@ describe('MethodBuilder workflow', () => {
     apiMocks.compileMethodDraft.mockResolvedValue({
       diagnostics: [],
       fingerprint: 'fp-ok',
-      normalizedFormulas: [],
+      normalForms: [],
     })
 
     renderBuilder()
@@ -215,7 +215,7 @@ describe('MethodBuilder workflow', () => {
           ]),
         },
       ],
-      normalizedFormulas: [],
+      normalForms: [],
     })
 
     renderBuilder()

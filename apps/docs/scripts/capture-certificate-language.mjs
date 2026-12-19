@@ -169,7 +169,7 @@ function certificateJob(text) {
         formula("u", "expanded_uncertainty", "calibration_result", {
           unit: "g",
         }),
-        formula("veff", "auxiliary", "uncertainty_budget"),
+        formula("veff", "effective_degrees_of_freedom", "uncertainty_budget"),
         {
           ...formula("k", "coverage_factor", "uncertainty_budget"),
           expression: "student_t(veff)",
@@ -205,7 +205,9 @@ function certificateJob(text) {
       k: ["2", "2", "2.07"],
       __compiledExecution: {
         resultFingerprint: "rfp-7c41",
-        measurementModelResults: [{ result: { coverageProbability: 0.9545 } }],
+        measurementModelResults: [
+          { result: { coverageProbability: "0.9545", coverageFactor: "2.07" } },
+        ],
       },
     },
   };

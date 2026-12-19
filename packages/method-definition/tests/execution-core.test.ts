@@ -6,7 +6,6 @@ import {
   buildOfficialExecutionInputs,
   buildOfficialExecutionResults,
   COMPILED_EXECUTION_KEY,
-  createMethodExecutionEngine,
   isCalibrationLocationSnapshot,
   isCalibrationPhaseSnapshot,
   runOfficialExecution,
@@ -14,6 +13,7 @@ import {
   fingerprintJson,
   type MethodDraft,
 } from "../src";
+import { engine } from "./support";
 
 describe("calibration location and phase snapshots", () => {
   it("records the location trimmed, stamped with who and when", () => {
@@ -106,9 +106,9 @@ describe("official execution inputs", () => {
       ],
       assetSpecifications: { capacity: 200 },
       environmental: {
-        temperature: 20,
-        humidity: 50,
-        pressure: 1013,
+        temperature: "20",
+        humidity: "50",
+        pressure: "1013",
         recordedBy: "ignored",
       },
       standards: [
@@ -123,8 +123,8 @@ describe("official execution inputs", () => {
     expect(inputs).toMatchObject({
       indication: "10",
       nominal: 200,
-      environment: { temperature: 20, humidity: 50, pressure: 1013 },
-      standards: [{ certifiedValues: [{ value: 1000, unit: "g" }] }],
+      environment: { temperature: "20", humidity: "50", pressure: "1013" },
+      standards: [{ certifiedValues: [{ value: "1000", unit: "g" }] }],
     });
     expect(inputs).not.toHaveProperty("missing");
     expect(inputs.environment).not.toHaveProperty("recordedBy");
@@ -162,23 +162,30 @@ describe("official execution results", () => {
     measurementModels: [],
     acceptanceCriteria: [],
     previewScenarios: [],
+    metadata: {},
   };
 
   it("runs the method and stores its outputs next to the engine envelope", () => {
-    const engine = createMethodExecutionEngine();
     const compiled = compileMethodDraft(draft, { engine });
     if (!compiled.ok) throw new Error("compile failed");
 
     const { execution, results } = runOfficialExecution(compiled.method, {
       data: { indication: "10.03", reference: "10" },
+      engine,
     });
 
     expect(execution.ok).toBe(true);
     expect(results.error).toBe("0.03");
-    expect(results[COMPILED_EXECUTION_KEY]).toMatchObject({
+    expect(results[COMPILED_EXECUTION_KEY]).toEqual({
       methodFingerprint: execution.methodFingerprint,
+      engine: execution.engine,
+      calls: execution.calls,
+      inputFingerprint: execution.inputFingerprint,
       resultFingerprint: execution.resultFingerprint,
-      canonicalResultJson: execution.canonicalResultJson,
+      formulaResults: execution.formulaResults,
+      measurementModelResults: [],
+      acceptanceCriteriaResults: [],
+      diagnostics: [],
     });
     expect(results).toEqual(buildOfficialExecutionResults(execution));
     expect(Object.keys(results).at(-1)).toBe(COMPILED_EXECUTION_KEY);

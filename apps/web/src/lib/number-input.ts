@@ -10,10 +10,14 @@ import {
   type NumberInputRefusal,
   type NumberInputResult,
 } from '@calibra-facil/shared/number-input'
+import {
+  readDecimalInput,
+  type DecimalInputResult,
+} from '@calibra-facil/shared/decimal'
 
 export function numberRefusalMessage(
   text: string,
-  result: NumberInputResult,
+  result: NumberInputResult | DecimalInputResult,
   options: Pick<NumberInputOptions, 'grouping' | 'locale'> = {},
 ): string | null {
   if (result.ok) return null
@@ -92,4 +96,33 @@ export function numberFieldRefusal(
   return isSeparatorRefusal(result)
     ? numberRefusalMessage(text, result, options)
     : null
+}
+
+export type FieldRefusal = {
+  message: string
+  suggestions: readonly string[]
+}
+
+export function decimalFieldRefusalDetail(text: string): FieldRefusal | null {
+  const result = readDecimalInput(text)
+  if (result.ok || !isSeparatorRefusal(result)) return null
+  const message = numberRefusalMessage(text, result, { grouping: true })
+  if (message === null) return null
+  return {
+    message,
+    suggestions:
+      result.reason === 'ambiguous' ? (result.suggestions ?? []) : [],
+  }
+}
+
+export function numberFieldRefusalDetail(text: string): FieldRefusal | null {
+  const result = readNumberInput(text)
+  if (result.ok || !isSeparatorRefusal(result)) return null
+  const message = numberRefusalMessage(text, result)
+  if (message === null) return null
+  return {
+    message,
+    suggestions:
+      result.reason === 'ambiguous' ? (result.suggestions ?? []) : [],
+  }
 }

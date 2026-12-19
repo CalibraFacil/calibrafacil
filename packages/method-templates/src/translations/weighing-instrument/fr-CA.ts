@@ -5,6 +5,7 @@ export const frCA: TemplateTranslation = {
   description:
     "Étalonnage d’instruments de pesage à fonctionnement non automatique (balances électroniques) par erreur d’indication E = indication − m_ref (masse conventionnelle des poids étalons), selon l’EURAMET cg-18. Incertitude combinant la répétabilité (type A), l’arrondissage au zéro et en charge, l’excentration, l’incertitude des poids étalons, la poussée de l’air et la dérive, par somme quadratique; facteur d’élargissement k par Welch–Satterthwaite + loi de Student à 95,45 % (annexe B3). Convection reportée ({{verify}}). Brouillon en attente de revue métrologique.",
   "field.pontos_pesagem.label": "Points d’étalonnage de pesage",
+  "field.pontos_pesagem.column.carga_nominal.label": "Charge nominale du point",
   "field.pontos_pesagem.column.m_ref.label":
     "Masse conventionnelle des poids étalons (m_ref)",
   "field.pontos_pesagem.column.indicacao.label":
@@ -30,11 +31,16 @@ export const frCA: TemplateTranslation = {
   "formula.media_repetibilidade.label": "Moyenne de l’essai de répétabilité",
   "formula.erro.label": "Erreur d’indication (E)",
   "formula.desvio_padrao.label": "Écart-type expérimental (répétabilité)",
+  "formula.var_repetibilidade.label": "Variance de répétabilité (type A)",
   "formula.u_repetibilidade.label": "Incertitude de répétabilité (type A)",
+  "formula.var_res_zero.label": "Variance d’arrondissage au zéro",
   "formula.u_res_zero.label": "Incertitude d’arrondissage au zéro",
+  "formula.var_res_carga.label": "Variance d’arrondissage en charge",
   "formula.u_res_carga.label": "Incertitude d’arrondissage en charge",
+  "formula.var_excentricidade.label": "Variance d’excentration",
   "formula.u_excentricidade.label": "Incertitude d’excentration",
   "formula.u_referencia.label": "Incertitude des poids étalons de référence",
+  "formula.var_combinada.label": "Variance composée",
   "formula.u_combinada.label": "Incertitude-type composée",
   "formula.veff.label":
     "Nombre effectif de degrés de liberté (Welch–Satterthwaite)",
@@ -109,5 +115,6 @@ export const frCA: TemplateTranslation = {
   "governance.omitted.1.ref": "cg-18 (échelon)",
   "governance.omitted.1.component":
     "Échelon unique : le modèle utilise un seul d (colonne resolucao) au zéro (d₀) comme en charge (d_L), c’est-à-dire qu’il suppose d₀ = d_L. Pour un instrument à échelons multiples, d_I varie avec la charge (note de la cg-18 sur les instruments à échelons multiples) — saisissez le d de l’étendue de chaque point.",
-  "governance.workedExample.source": "EURAMET cg-18 annexe H1 (100 g)",
+  "governance.workedExample.source":
+    "EURAMET cg-18 v4.0, annexe H1/A, option 1, charge de 99,9999 g; les chiffres que le guide imprime (erreur, contributions, u(E), ν(eff), k et U(E)) et les autres nombres déclarés sont vérifiés par rapport à la référence indépendante packages/method-templates/reference/independent-reference.py",
 };

@@ -1,0 +1,353 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  checkStatedCoverage,
+  formatCoverageFactor,
+  formatStatedDegreesOfFreedom,
+  reportedCoverageFactorText,
+  type CoverageFactorOf,
+  type CoverageFacts,
+} from "./report";
+import { withFormatLocale } from "../format";
+
+const QUANTILES: Readonly<Record<string, string>> = {
+  "0.95|1": "12.70620473617470464602167997884209",
+  "0.95|1.0001": "12.70320282045148123987056403003607",
+  "0.95|2": "4.302652729749463852320943892621175",
+  "0.95|2.1": "4.112152758173881116151621375145098",
+  "0.95|2.12": "4.077487993217486772813219293274486",
+  "0.95|2.124": "4.070680238986944735731382310311322",
+  "0.95|17": "2.109815577833317085929555082302789",
+  "0.95|100": "1.983971518523552286595184867990339",
+  "0.95|Infinity": "1.959963984540054235524594430520552",
+  "0.9545|2": "4.526550760081991160832494975507102",
+  "0.9545|8": "2.366419499743067783254442152733751",
+  "0.9545|99": "2.025570485252747258069865487922794",
+  "0.9545|100": "2.025311652764198415319165904981659",
+  "0.9545|Infinity": "2.000002443899603898866069517828118",
+};
+
+const calls: string[] = [];
+
+const tableQuantile: CoverageFactorOf = (probability, degreesOfFreedom) => {
+  const key = `${probability}|${degreesOfFreedom}`;
+  calls.push(key);
+  const known = QUANTILES[key];
+  if (known === undefined) throw new Error(`no reference quantile for ${key}`);
+  return known;
+};
+
+function atProbability(
+  p: string,
+  facts: Omit<CoverageFacts, "coverage">,
+): CoverageFacts {
+  return { coverage: { kind: "probability", probability: p }, ...facts };
+}
+
+function consistent(k: string, nu: string, uc = "0.5") {
+  return {
+    coverageFactor: k,
+    combinedStandardUncertainty: uc,
+    expandedUncertainty: String(Number(k) * Number(uc)),
+    effectiveDegreesOfFreedom: nu,
+  };
+}
+
+describe("the coverage factor is written by one rule", () => {
+  it("rounds half away from zero to two decimals and localizes", () => {
+    expect(reportedCoverageFactorText("2.005")).toBe("2.01");
+    expect(reportedCoverageFactorText("4.069538241017733")).toBe("4.07");
+    expect(withFormatLocale("pt-BR", () => formatCoverageFactor("2"))).toBe(
+      "2,00",
+    );
+    expect(
+      withFormatLocale("pt-BR", () => formatStatedDegreesOfFreedom("2.124")),
+    ).toBe("2,124");
+    expect(formatStatedDegreesOfFreedom(">100")).toBe(">100");
+    expect(formatStatedDegreesOfFreedom("∞")).toBe("∞");
+  });
+});
+
+describe("U = k · u_c on the recorded numbers", () => {
+  it("accepts the 34-digit rounding of a product", () => {
+    const result = checkStatedCoverage(
+      atProbability("0.9545", {
+        coverageFactor: "2.366419499743067783254442152733751",
+        combinedStandardUncertainty: "0.8164965809277260327324280249019638",
+        expandedUncertainty: "1.932173430580914698012726541866933",
+        effectiveDegreesOfFreedom: "8",
+      }),
+      tableQuantile,
+    );
+    expect(result).toEqual({
+      ok: true,
+      stated: { coverageFactor: "2.37", effectiveDegreesOfFreedom: "8" },
+    });
+  });
+
+  it("refuses U written as 2·u_c beside the t factor", () => {
+    const result = checkStatedCoverage(
+      atProbability("0.9545", {
+        coverageFactor: "2.366419499743067783254442152733751",
+        combinedStandardUncertainty: "0.8164965809277260327324280249019638",
+        expandedUncertainty: "1.632993161855452065464856049803928",
+        effectiveDegreesOfFreedom: "8",
+      }),
+      tableQuantile,
+    );
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.failure.relation).toBe("expanded_uncertainty");
+  });
+
+  it("refuses a difference of one part in 10^11 and accepts one in 10^13", () => {
+    const facts = (expanded: string) =>
+      atProbability("0.9545", {
+        coverageFactor: "2",
+        combinedStandardUncertainty: "1",
+        expandedUncertainty: expanded,
+        effectiveDegreesOfFreedom: "Infinity",
+      });
+    expect(checkStatedCoverage(facts("2.00000000002"), tableQuantile).ok).toBe(
+      false,
+    );
+    expect(
+      checkStatedCoverage(facts("2.0000000000002"), tableQuantile).ok,
+    ).toBe(true);
+  });
+
+  it("says which number is missing", () => {
+    const result = checkStatedCoverage(
+      atProbability("0.95", {
+        coverageFactor: "2",
+        combinedStandardUncertainty: null,
+        expandedUncertainty: "1",
+        effectiveDegreesOfFreedom: "Infinity",
+      }),
+      tableQuantile,
+    );
+    expect(result).toEqual({
+      ok: false,
+      failure: {
+        relation: "uncomputed",
+        role: "combined_standard_uncertainty",
+      },
+    });
+  });
+});
+
+describe("k is the factor of the stated probability at the printed ν", () => {
+  it("prints ν as an integer where the truncated integer reproduces k", () => {
+    const result = checkStatedCoverage(
+      atProbability(
+        "0.95",
+        consistent("2.105879166842251656710082876042968", "17.4275950245537"),
+      ),
+      tableQuantile,
+    );
+    expect(result).toEqual({
+      ok: true,
+      stated: { coverageFactor: "2.11", effectiveDegreesOfFreedom: "17" },
+    });
+  });
+
+  it("prints the fewest decimals of a small non-integer ν that reproduce k", () => {
+    const result = checkStatedCoverage(
+      atProbability(
+        "0.95",
+        consistent(
+          "4.069538241017733622656568450647819",
+          "2.124673366985367991440372636000348",
+        ),
+      ),
+      tableQuantile,
+    );
+    expect(result).toEqual({
+      ok: true,
+      stated: { coverageFactor: "4.07", effectiveDegreesOfFreedom: "2.124" },
+    });
+  });
+
+  it("goes to the fourth decimal just above one degree of freedom, where k moves fastest", () => {
+    const result = checkStatedCoverage(
+      atProbability(
+        "0.95",
+        consistent("12.70170238250122677837081124470486", "1.00015"),
+      ),
+      tableQuantile,
+    );
+    expect(result).toEqual({
+      ok: true,
+      stated: { coverageFactor: "12.70", effectiveDegreesOfFreedom: "1.0001" },
+    });
+  });
+
+  it("refuses k = 2 at 95 % with infinite degrees of freedom", () => {
+    const result = checkStatedCoverage(
+      atProbability("0.95", consistent("2", "1000000000")),
+      tableQuantile,
+    );
+    expect(result).toEqual({
+      ok: false,
+      failure: {
+        relation: "coverage_factor",
+        coverageFactor: "2.00",
+        expectedCoverageFactor: "1.96",
+        probability: "0.95",
+        effectiveDegreesOfFreedom: "∞",
+      },
+    });
+  });
+
+  it("accepts k = 2 at 95.45 % with infinite degrees of freedom", () => {
+    const result = checkStatedCoverage(
+      atProbability("0.9545", consistent("2", "Infinity")),
+      tableQuantile,
+    );
+    expect(result).toEqual({
+      ok: true,
+      stated: { coverageFactor: "2.00", effectiveDegreesOfFreedom: "∞" },
+    });
+  });
+
+  it("refuses k = max(3, t) at ν = 8 after trying every truncation", () => {
+    calls.length = 0;
+    const result = checkStatedCoverage(
+      atProbability("0.9545", consistent("3", "8")),
+      tableQuantile,
+    );
+    expect(result).toEqual({
+      ok: false,
+      failure: {
+        relation: "coverage_factor",
+        coverageFactor: "3.00",
+        expectedCoverageFactor: "2.37",
+        probability: "0.9545",
+        effectiveDegreesOfFreedom: "8",
+      },
+    });
+    expect(calls).toEqual(["0.9545|8"]);
+  });
+
+  it("prints > 100 when k lies between the normal and the t-at-100 factors", () => {
+    for (const nu of ["100.1", "820.125", "999999"]) {
+      expect(
+        checkStatedCoverage(
+          atProbability("0.9545", consistent("2.003055793866822", nu)),
+          tableQuantile,
+        ),
+      ).toEqual({
+        ok: true,
+        stated: { coverageFactor: "2.00", effectiveDegreesOfFreedom: ">100" },
+      });
+    }
+    expect(
+      checkStatedCoverage(
+        atProbability("0.9545", consistent("2.025311652764198", "100")),
+        tableQuantile,
+      ),
+    ).toEqual({
+      ok: true,
+      stated: { coverageFactor: "2.03", effectiveDegreesOfFreedom: "100" },
+    });
+    expect(
+      checkStatedCoverage(
+        atProbability("0.9545", consistent("2.025337299961497", "99.9")),
+        tableQuantile,
+      ),
+    ).toEqual({
+      ok: true,
+      stated: { coverageFactor: "2.03", effectiveDegreesOfFreedom: "99" },
+    });
+  });
+
+  it("refuses > 100 with a k outside that interval", () => {
+    const result = checkStatedCoverage(
+      atProbability("0.9545", consistent("2.2", "150")),
+      tableQuantile,
+    );
+    expect(result).toEqual({
+      ok: false,
+      failure: {
+        relation: "coverage_factor",
+        coverageFactor: "2.20",
+        expectedCoverageFactor: "2.03",
+        probability: "0.9545",
+        effectiveDegreesOfFreedom: ">100",
+      },
+    });
+  });
+
+  it("refuses when the engine has no factor for the stated ν", () => {
+    const result = checkStatedCoverage(
+      atProbability("0.95", consistent("5", "3")),
+      tableQuantile,
+    );
+    expect(result.ok).toBe(false);
+  });
+});
+
+function factor(
+  declared: string | null,
+  facts: Omit<CoverageFacts, "coverage">,
+): CoverageFacts {
+  return { coverage: { kind: "factor", factor: declared }, ...facts };
+}
+
+describe("a fixed coverage factor", () => {
+  it("prints the declared factor and states no probability", () => {
+    expect(
+      checkStatedCoverage(
+        factor("2", {
+          coverageFactor: null,
+          combinedStandardUncertainty: "0.0025819888974716112567861769331883",
+          expandedUncertainty: "0.005163977794943222513572353866376532",
+          effectiveDegreesOfFreedom: null,
+        }),
+        tableQuantile,
+      ),
+    ).toEqual({
+      ok: true,
+      stated: { coverageFactor: "2.00", effectiveDegreesOfFreedom: null },
+    });
+  });
+
+  it("refuses U = 3·u_c beside a declared factor of 2", () => {
+    const result = checkStatedCoverage(
+      factor("2", {
+        coverageFactor: null,
+        combinedStandardUncertainty: "1",
+        expandedUncertainty: "3",
+        effectiveDegreesOfFreedom: null,
+      }),
+      tableQuantile,
+    );
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.failure).toEqual({
+      relation: "expanded_uncertainty",
+      expandedUncertainty: "3",
+      coverageFactorTimesCombined: "2",
+    });
+  });
+
+  it("refuses a recorded factor that is not the declared one", () => {
+    const result = checkStatedCoverage(
+      factor("2", {
+        coverageFactor: "2.5",
+        combinedStandardUncertainty: "1",
+        expandedUncertainty: "2.5",
+        effectiveDegreesOfFreedom: null,
+      }),
+      tableQuantile,
+    );
+    expect(result).toEqual({
+      ok: false,
+      failure: {
+        relation: "declared_factor",
+        coverageFactor: "2.5",
+        declaredFactor: "2",
+      },
+    });
+  });
+});

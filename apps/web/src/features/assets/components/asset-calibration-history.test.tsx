@@ -21,11 +21,6 @@ vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => vi.fn(),
 }))
 
-vi.mock('@/features/methods/runtime/math-runtime', () => ({
-  normalizeMethodValidations: (validations: unknown) =>
-    Array.isArray(validations) ? validations : [],
-}))
-
 vi.mock('@/features/jobs/queries', () => ({
   getJobCertificateDownloadUrl: vi.fn(),
   jobDetailQueryOptions: ({ id }: { id: string }) => ({

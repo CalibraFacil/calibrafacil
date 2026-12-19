@@ -75,6 +75,7 @@ const voltageColumns = [
 const dataFields = [
   {
     key: "pontos_tensao",
+    pointColumn: "valor_referencia",
     label: "Pontos de calibração de tensão DC",
     type: "table",
     required: true,
@@ -143,12 +144,15 @@ const formulas = [
       "sqrt(u_repetibilidade ^ 2 + u_resolucao ^ 2 + u_referencia ^ 2)",
     scope: ROW_SCOPE,
     unit: "V",
-    reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
+    reporting: {
+      role: "combined_standard_uncertainty",
+      group: "uncertainty_budget",
+    },
   },
   {
     outputKey: "u_expandida",
     label: "Incerteza expandida (U)",
-    expression: "2 * u_combinada",
+    expression: "coverage_factor * u_combinada",
     scope: ROW_SCOPE,
     unit: "V",
     reporting: {
@@ -379,12 +383,13 @@ const governance: MetrologyGovernance = {
   ],
   workedExample: {
     scenarioKey: "ponto_10V",
-    provenance: "engine_characterization",
-    source: "Motor (modo decimal)",
+    provenance: "independent_reference",
+    source:
+      "Recalculado de forma independente: packages/method-templates/reference/independent-reference.py (frações exatas e mpmath, sem código do produto) a partir das fórmulas e das entradas do exemplo; o teste confere cada número declarado com ele",
     expected: {
-      erro: 0.002,
-      u_combinada: 0.0025819888974716113,
-      u_expandida: 0.0051639777949432225,
+      erro: "0.002",
+      u_combinada: "0.0025819888974716113",
+      u_expandida: "0.0051639777949432225",
     },
   },
   reviewStatus: "draft_pending_revalidation",
@@ -392,7 +397,7 @@ const governance: MetrologyGovernance = {
 
 export const electricalIndicationTemplate = defineTemplate({
   key: "electrical-indication",
-  templateVersion: 3,
+  templateVersion: 4,
   discipline: "voltage",
   defaultAccreditedScope: false,
   citations: ["EURAMET cg-15 v2.0", "EA-4/02 M:2022"],
@@ -402,6 +407,7 @@ export const electricalIndicationTemplate = defineTemplate({
     description: methodDescription,
     dataFields,
     formulas,
+    coverage: { kind: "factor", factor: "2" },
     certificateContent,
     previewScenarios,
     governance,

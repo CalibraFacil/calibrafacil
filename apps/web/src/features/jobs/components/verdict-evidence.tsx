@@ -1,8 +1,8 @@
+import { formatGroupedAtDecimalPlaces } from '@calibra-facil/shared/decimal'
 import { useId } from 'react'
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { DECISION_RULE_LABELS } from '@calibra-facil/shared/decision-rule'
-import { formatNumber } from '@calibra-facil/shared/format'
 import { translateUiText } from '@calibra-facil/shared/ui-text'
 import {
   DetailsItem,
@@ -237,13 +237,15 @@ export function environmentReadings(
   if (!snapshot) return null
   const parts = [
     snapshot.temperature != null
-      ? `${formatNumber(snapshot.temperature, { decimals: 1 })} °C`
+      ? `${formatGroupedAtDecimalPlaces(snapshot.temperature, 1)} °C`
       : null,
     snapshot.humidity != null
-      ? humidityReading(formatNumber(snapshot.humidity, { decimals: 0 }))
+      ? humidityReading(
+          formatGroupedAtDecimalPlaces(snapshot.humidity, 0) ?? '',
+        )
       : null,
     snapshot.pressure != null
-      ? `${formatNumber(snapshot.pressure, { decimals: 0 })} hPa`
+      ? `${formatGroupedAtDecimalPlaces(snapshot.pressure, 0)} hPa`
       : null,
   ].filter((part) => part !== null)
   return parts.length > 0 ? parts.join(' · ') : null

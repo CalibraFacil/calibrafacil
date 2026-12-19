@@ -1,11 +1,12 @@
-import { createCalculationEngine } from "@calibra-facil/math-engine";
-import type { FormulaAstNode } from "@calibra-facil/math-engine";
+import type { SyntaxNode } from "@calibra-facil/math-engine";
 import {
   parseUnitExpression,
   rational,
   type Rational,
 } from "@calibra-facil/shared/units";
 
+import type { MethodEngine } from "../engine";
+import { parseAggregates, replaceAggregates } from "../expression";
 import {
   concreteExpr,
   dimensionlessExpr,
@@ -70,63 +71,51 @@ const PRESERVING = new Set(["abs", "floor", "ceil", "round"]);
 
 const HALF: Rational = rational(1, 2);
 
-function parseDecimalToRational(raw: string): Rational | null {
-  if (!/^\d+(\.\d+)?$/.test(raw)) return null;
-  const dot = raw.indexOf(".");
-  if (dot === -1) {
-    const value = Number(raw);
-    return Number.isSafeInteger(value) ? rational(value) : null;
+const CANONICAL_LITERAL = /^([0-9]+)(?:\.([0-9]+))?(?:E([+-][0-9]+))?$/;
+
+function literalRational(value: string): Rational | null {
+  const match = CANONICAL_LITERAL.exec(value);
+  if (!match) return null;
+  const fraction = match[2] ?? "";
+  const exponent = Number(match[3] ?? "0") - fraction.length;
+  const digits = Number(`${match[1] ?? ""}${fraction}`);
+  if (!Number.isSafeInteger(digits) || Math.abs(exponent) > 15) return null;
+  const scale = 10 ** Math.abs(exponent);
+  if (!Number.isSafeInteger(scale)) return null;
+  if (exponent >= 0) {
+    const numerator = digits * scale;
+    return Number.isSafeInteger(numerator) ? rational(numerator) : null;
   }
-  const fraction = raw.slice(dot + 1);
-  const digits = raw.slice(0, dot) + fraction;
-  const numerator = Number(digits);
-  const denominator = 10 ** fraction.length;
-  if (!Number.isSafeInteger(numerator) || !Number.isSafeInteger(denominator)) {
-    return null;
-  }
-  return rational(numerator, denominator);
+  return rational(digits, scale);
 }
 
-function numericLiteralRational(node: FormulaAstNode): Rational | null {
-  if (node.kind === "NumberLiteral") return parseDecimalToRational(node.raw);
-  if (
-    node.kind === "UnaryExpression" &&
-    node.argument.kind === "NumberLiteral"
-  ) {
-    const value = parseDecimalToRational(node.argument.raw);
-    if (!value) return null;
-    return node.operator === "-" ? rational(-value.n, value.d) : value;
+function numericLiteralRational(node: SyntaxNode): Rational | null {
+  if (node.kind === "literal") return literalRational(node.value);
+  if (node.kind === "negate" && node.operand.kind === "literal") {
+    const value = literalRational(node.operand.value);
+    return value ? rational(-value.n, value.d) : null;
   }
   return null;
 }
 
-function needsParens(node: FormulaAstNode): boolean {
-  return node.kind === "BinaryExpression" || node.kind === "UnaryExpression";
+function needsParens(node: SyntaxNode): boolean {
+  return node.kind === "binary" || node.kind === "negate";
 }
 
-function formatAst(node: FormulaAstNode): string {
+function formatAst(node: SyntaxNode): string {
+  const operand = (child: SyntaxNode) =>
+    needsParens(child) ? `(${formatAst(child)})` : formatAst(child);
   switch (node.kind) {
-    case "NumberLiteral":
-      return node.raw;
-    case "Variable":
+    case "literal":
+      return node.value;
+    case "variable":
       return node.name;
-    case "UnaryExpression":
-      return `${node.operator}${
-        needsParens(node.argument)
-          ? `(${formatAst(node.argument)})`
-          : formatAst(node.argument)
-      }`;
-    case "BinaryExpression": {
-      const left = needsParens(node.left)
-        ? `(${formatAst(node.left)})`
-        : formatAst(node.left);
-      const right = needsParens(node.right)
-        ? `(${formatAst(node.right)})`
-        : formatAst(node.right);
-      return `${left} ${node.operator} ${right}`;
-    }
-    case "CallExpression":
-      return `${node.functionName}(${node.args.map(formatAst).join(", ")})`;
+    case "negate":
+      return `-${operand(node.operand)}`;
+    case "binary":
+      return `${operand(node.left)} ${node.operator} ${operand(node.right)}`;
+    case "call":
+      return `${node.function}(${node.arguments.map(formatAst).join(", ")})`;
   }
 }
 
@@ -173,7 +162,7 @@ function addDiagnostic(
 
 function inferBinary(
   ctx: InferenceContext,
-  node: Extract<FormulaAstNode, { kind: "BinaryExpression" }>,
+  node: Extract<SyntaxNode, { kind: "binary" }>,
 ): DimExpr {
   const left = infer(ctx, node.left);
   if (node.operator === "*") return mulExpr(left, infer(ctx, node.right));
@@ -224,12 +213,12 @@ function inferBinary(
 
 function inferCall(
   ctx: InferenceContext,
-  node: Extract<FormulaAstNode, { kind: "CallExpression" }>,
+  node: Extract<SyntaxNode, { kind: "call" }>,
 ): DimExpr {
-  const fn = node.functionName;
+  const fn = node.function;
 
   if (TRANSCENDENTAL.has(fn)) {
-    const arg = node.args[0];
+    const arg = node.arguments[0];
     const argDim = arg ? infer(ctx, arg) : dimensionlessExpr();
     if (!unify(argDim, dimensionlessExpr()).ok) {
       addDiagnostic(
@@ -244,19 +233,19 @@ function inferCall(
   }
 
   if (fn === "sqrt") {
-    const arg = node.args[0];
+    const arg = node.arguments[0];
     const argDim = arg ? infer(ctx, arg) : dimensionlessExpr();
     return powExpr(argDim, HALF);
   }
 
   if (PRESERVING.has(fn)) {
-    const arg = node.args[0];
+    const arg = node.arguments[0];
     return arg ? infer(ctx, arg) : dimensionlessExpr();
   }
 
   if (fn === "min" || fn === "max") {
     let acc: DimExpr | null = null;
-    for (const arg of node.args) {
+    for (const arg of node.arguments) {
       const argDim = infer(ctx, arg);
       if (acc === null) {
         acc = argDim;
@@ -279,7 +268,7 @@ function inferCall(
   }
 
   if (fn === "student_t_inverse_2t") {
-    for (const arg of node.args) {
+    for (const arg of node.arguments) {
       const argDim = infer(ctx, arg);
       if (!unify(argDim, dimensionlessExpr()).ok) {
         addDiagnostic(
@@ -295,9 +284,9 @@ function inferCall(
   }
 
   if (fn === "if_zero") {
-    if (node.args[0]) infer(ctx, node.args[0]);
-    const thenNode = node.args[1];
-    const elseNode = node.args[2];
+    if (node.arguments[0]) infer(ctx, node.arguments[0]);
+    const thenNode = node.arguments[1];
+    const elseNode = node.arguments[2];
     const thenDim = thenNode ? infer(ctx, thenNode) : dimensionlessExpr();
     const elseDim = elseNode ? infer(ctx, elseNode) : dimensionlessExpr();
     const result = unify(thenDim, elseDim);
@@ -314,21 +303,21 @@ function inferCall(
     return result.dim;
   }
 
-  for (const arg of node.args) infer(ctx, arg);
+  for (const arg of node.arguments) infer(ctx, arg);
   return fresh(ctx);
 }
 
-function infer(ctx: InferenceContext, node: FormulaAstNode): DimExpr {
+function infer(ctx: InferenceContext, node: SyntaxNode): DimExpr {
   switch (node.kind) {
-    case "NumberLiteral":
+    case "literal":
       return fresh(ctx);
-    case "Variable":
+    case "variable":
       return resolveSymbol(ctx, node.name);
-    case "UnaryExpression":
-      return infer(ctx, node.argument);
-    case "BinaryExpression":
+    case "negate":
+      return infer(ctx, node.operand);
+    case "binary":
       return inferBinary(ctx, node);
-    case "CallExpression":
+    case "call":
       return inferCall(ctx, node);
   }
 }
@@ -339,18 +328,42 @@ function unitDimExpr(unit: string | null | undefined): DimExpr | null {
   return parsed.ok ? concreteExpr(parsed.dimension) : null;
 }
 
-const engine = createCalculationEngine();
+function dimensionalText(expression: string): string | null {
+  const parsed = parseAggregates(expression, () => true);
+  if (!parsed.ok) return null;
+  return replaceAggregates(expression, parsed.calls, (call) => {
+    const items = call.items.map((item) =>
+      item.kind === "name" ? item.name : `(${item.value})`,
+    );
+    return items.length === 1
+      ? `(${items[0] ?? "0"})`
+      : `min(${items.join(",")})`;
+  });
+}
 
-function parseAst(expression: string): FormulaAstNode | null {
-  try {
-    return engine.compileFormula(expression).ast;
-  } catch {
-    return null;
-  }
+function parseTrees(
+  formulas: readonly DimensionalFormulaInput[],
+  engine: MethodEngine,
+): (SyntaxNode | null)[] {
+  const texts = formulas.map((formula) => dimensionalText(formula.expression));
+  const requests = texts.flatMap((text) =>
+    text === null
+      ? []
+      : [{ op: "formula.check" as const, input: { formula: text } }],
+  );
+  const outcomes = requests.length === 0 ? [] : engine.batch(requests);
+  let next = 0;
+  return texts.map((text) => {
+    if (text === null) return null;
+    const outcome = outcomes[next];
+    next += 1;
+    return outcome?.ok ? outcome.result.tree : null;
+  });
 }
 
 export function checkMethodDimensions(
   input: CheckMethodDimensionsInput,
+  engine: MethodEngine,
 ): DimensionalDiagnostic[] {
   const diagnostics: DimensionalDiagnostic[] = [];
   const symbols = new Map<string, DimExpr>();
@@ -370,9 +383,10 @@ export function checkMethodDimensions(
   for (const field of input.fields) declare(field);
   for (const quantity of input.quantities ?? []) declare(quantity);
 
-  for (const formula of input.formulas) {
-    const ast = parseAst(formula.expression);
-    if (!ast) continue;
+  const trees = parseTrees(input.formulas, engine);
+  input.formulas.forEach((formula, index) => {
+    const ast = trees[index];
+    if (!ast) return;
 
     const ctx: InferenceContext = {
       symbols,
@@ -406,7 +420,7 @@ export function checkMethodDimensions(
     });
     symbols.set(formula.id, symbolDim);
     if (formula.resultSymbol) symbols.set(formula.resultSymbol, symbolDim);
-  }
+  });
 
   return diagnostics;
 }

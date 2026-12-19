@@ -7,13 +7,13 @@ import {
 import {
   parseCompiledMethod,
   reconcileCompiledMethodEngine,
-  type CalculationEngineLike,
+  type MethodEngine,
 } from "@calibra-facil/method-definition";
 
 export async function reconcileMethodSnapshotEngine(params: {
   methodSnapshot: MethodSnapshot;
   organizationId: string;
-  engine: CalculationEngineLike;
+  engine: MethodEngine;
   executor: Pick<OrgExecutor, "select">;
 }): Promise<{ methodSnapshot: MethodSnapshot; adopted: boolean }> {
   const { methodSnapshot, organizationId, engine } = params;
@@ -54,8 +54,9 @@ export async function reconcileMethodSnapshotEngine(params: {
       ...methodSnapshot,
       compiledMethod: adopted,
       methodFingerprint: adopted.methodFingerprint,
-      engineVersion: adopted.engine.version,
-      engineOptionsFingerprint: adopted.engine.optionsFingerprint,
+      engineVersion: adopted.engine.engineVersion,
+      engineContractVersion: adopted.engine.contractVersion,
+      engineModuleSha256: adopted.engine.moduleSha256,
       normalizedMethodJson: adopted.normalizedMethodJson,
       ...(current?.publicationEvidence === undefined
         ? {}

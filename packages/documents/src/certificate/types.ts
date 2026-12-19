@@ -72,6 +72,7 @@ export type CertificateResultRow = {
   point: string;
   referenceValue?: string | null;
   indication?: string | null;
+  measuredValue?: string | null;
   error?: string | null;
   expandedUncertainty?: string | null;
   coverageFactor?: string | null;
@@ -142,6 +143,7 @@ export type CalibrationCertificateData = {
   secondary?: {
     resultTableTitles: string[];
     uncertaintyStatement: string;
+    uncertaintyStatements?: string[];
     traceabilityStatementText?: string | null;
     supersedesText?: string | null;
     placeAndDateText?: string | null;
@@ -169,6 +171,7 @@ export type CalibrationCertificateData = {
   repeatability?: CertificateRepeatability | null;
   eccentricity?: CertificateEccentricity | null;
   uncertaintyStatement: string;
+  uncertaintyStatements?: string[];
 
   standards: CertificateStandard[];
   traceabilityStatementText?: string | null;
@@ -183,6 +186,8 @@ export type CalibrationCertificateData = {
 
   provenance?: {
     engineVersion?: string | null;
+    engineModuleSha256?: string | null;
+    engineModuleVerified?: boolean | null;
     methodFingerprint?: string | null;
     resultFingerprint?: string | null;
   } | null;

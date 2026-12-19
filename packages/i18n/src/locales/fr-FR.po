@@ -36,6 +36,10 @@ msgid "A classificação tributária tem 6 dígitos (ex.: 000001)"
 msgstr "La classification fiscale a 6 chiffres (ex. : 000001)"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "A coluna que identifica o ponto precisa ser uma coluna da tabela"
+msgstr "La colonne qui identifie le point doit être une colonne du tableau"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "A comunicar"
 msgstr "À signaler"
 
@@ -3916,6 +3920,10 @@ msgid "Informe a frequência em meses"
 msgstr "Indiquez la fréquence en mois"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Informe a probabilidade de abrangência ou o fator de abrangência, um dos dois"
+msgstr "Indiquez la probabilité de couverture ou le facteur d’élargissement, l’un des deux"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Informe a quantidade"
 msgstr "Indiquez la quantité"
 
@@ -5070,6 +5078,10 @@ msgstr "Reddition de comptes"
 msgctxt "asset type hidrometro"
 msgid "Princípio de Medição"
 msgstr "Principe de mesure"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Probabilidade de abrangência deve ser um decimal entre 0 e 1"
+msgstr "La probabilité de couverture doit être un nombre décimal entre 0 et 1"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Produção"

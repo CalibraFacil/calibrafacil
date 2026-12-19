@@ -1,19 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
-
-vi.mock('@calibra-facil/math-engine', () => ({
-  METHOD_ENGINE_OPTIONS: {
-    numericMode: 'decimal',
-    rejectUnusedInputs: true,
-    maxExponentMagnitude: 12,
-    maxSignificantDigits: 24,
-  },
-  createCalculationEngine: () => ({
-    evaluateFormula: () => {
-      throw new Error('math engine is not used by repeatability table tests')
-    },
-  }),
-  isCalculationEngineError: () => false,
-}))
+import { describe, expect, it } from 'vitest'
 
 import { buildRepeatabilityGroups } from './repeatability-table'
 import type { ReviewMethodColumn } from '../detail-model'

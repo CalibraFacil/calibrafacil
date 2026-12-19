@@ -22,9 +22,11 @@ export const pl: TemplateTranslation = {
   "formula.media.label": "Średnie wskazanie",
   "formula.erro.label": "Błąd wskazania (E)",
   "formula.desvio_padrao.label": "Odchylenie standardowe eksperymentalne",
+  "formula.var_repetibilidade.label": "Wariancja powtarzalności (typ A)",
   "formula.u_repetibilidade.label": "Niepewność powtarzalności (typ A)",
   "formula.u_resolucao.label": "Niepewność rozdzielczości",
   "formula.u_referencia.label": "Niepewność wzorca odniesienia",
+  "formula.var_combinada.label": "Wariancja złożona",
   "formula.u_combinada.label": "Niepewność standardowa złożona",
   "formula.veff.label": "Efektywna liczba stopni swobody (Welch–Satterthwaite)",
   "formula.fator_k.label": "Współczynnik rozszerzenia (k)",
@@ -116,5 +118,6 @@ export const pl: TemplateTranslation = {
   "governance.omitted.2.ref": "EA-4/02 M:2022 (stroboskop)",
   "governance.omitted.2.component":
     "Kwantyzacja stroboskopu — krok przestrajania częstotliwości przy odczycie optycznym stroboskopem",
-  "governance.workedExample.source": "Silnik obliczeniowy (tryb dziesiętny)",
+  "governance.workedExample.source":
+    "Przeliczone niezależnie: packages/method-templates/reference/independent-reference.py (dokładne ułamki i mpmath, bez kodu produktu) na podstawie wzorów i danych wejściowych przykładu; test porównuje z nim każdą podaną liczbę",
 };

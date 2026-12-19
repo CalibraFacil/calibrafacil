@@ -5,6 +5,8 @@ export const pl: TemplateTranslation = {
   description:
     "Grawimetryczne wzorcowanie szklanych naczyń miarowych (kolb, pipet, biuret) w temperaturze 20 °C: waży się naczynie puste i napełnione wodą; masę wody przelicza się na objętość według równania ISO 4787 / EURAMET cg-19 równ. (1), z gęstością wody ze wzoru Tanaki (równ. 2). Niepewność jest propagowana przez silnik obliczeniowy GUM od niepewności wielkości wejściowych (EA-4/02 / cg-19). Wersja robocza do przeglądu metrologicznego.",
   "field.determinacoes.label": "Pomiary grawimetryczne",
+  "field.determinacoes.column.volume_nominal.label":
+    "Pojemność nominalna naczynia miarowego",
   "field.determinacoes.column.I_L.label": "Ważenie naczynia napełnionego (I_L)",
   "field.determinacoes.column.I_E.label": "Ważenie naczynia pustego (I_E)",
   "field.determinacoes.column.t_w.label": "Temperatura wody (t_w)",
@@ -104,5 +106,5 @@ export const pl: TemplateTranslation = {
   "governance.omitted.1.ref": "cg-19 (parowanie)",
   "governance.omitted.1.component": "parowanie",
   "governance.workedExample.source":
-    "Silnik obliczeniowy (tryb dziesiętny); k = 2.1059 wyznaczone z ν_eff = 17.43 (Welch–Satterthwaite, rozkład t-Studenta 95 %)",
+    "Przeliczone niezależnie: packages/method-templates/reference/independent-reference.py (dokładne ułamki i mpmath, bez kodu produktu) na podstawie wzorów i danych wejściowych przykładu; test porównuje z nim każdą podaną liczbę; k z rozkładu t-Studenta dla 95 % z rzeczywistym ν_eff według Welcha–Satterthwaite’a",
 };

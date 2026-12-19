@@ -36,6 +36,10 @@ msgid "A classificação tributária tem 6 dígitos (ex.: 000001)"
 msgstr "The tax classification has 6 digits (e.g. 000001)"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "A coluna que identifica o ponto precisa ser uma coluna da tabela"
+msgstr "The column that identifies the point must be a column of the table"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "A comunicar"
 msgstr "To communicate"
 
@@ -3916,6 +3920,10 @@ msgid "Informe a frequência em meses"
 msgstr "Enter the frequency in months"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Informe a probabilidade de abrangência ou o fator de abrangência, um dos dois"
+msgstr "Give the coverage probability or the coverage factor, one of the two"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Informe a quantidade"
 msgstr "Enter the quantity"
 
@@ -5070,6 +5078,10 @@ msgstr "Report to the authority"
 msgctxt "asset type hidrometro"
 msgid "Princípio de Medição"
 msgstr "Measuring principle"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Probabilidade de abrangência deve ser um decimal entre 0 e 1"
+msgstr "The coverage probability must be a decimal between 0 and 1"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Produção"

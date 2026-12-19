@@ -1,7 +1,8 @@
 import type { CertificateJobData } from "@calibra-facil/certificate-data";
 import { describe, expect, it } from "vitest";
 
-import { buildCertificateLayoutData } from "./layout-data";
+import { buildCheckedLayoutData } from "./checked-layout-fixture";
+import { recordedExecution } from "./recorded-execution-fixture";
 
 function massJob(
   overrides: Partial<CertificateJobData> = {},
@@ -90,14 +91,15 @@ function massJob(
           expression: "x",
           scope: { kind: "table_row", tableKey: "pontos" },
           reporting: {
-            role: "auxiliary",
+            role: "effective_degrees_of_freedom",
             group: "uncertainty_budget",
             phase: "before",
           },
         },
         {
           outputKey: "k_apos",
-          expression: "if_zero(u_rep, 2, student_t(veff_apos))",
+          expression:
+            "if_zero(u_rep, normal_coverage_factor, student_t(veff_apos))",
           scope: { kind: "table_row", tableKey: "pontos" },
           reporting: {
             role: "coverage_factor",
@@ -141,6 +143,26 @@ function massJob(
             phase: "after",
           },
         },
+        {
+          outputKey: "k_depois",
+          expression: "x",
+          scope: { kind: "table_row", tableKey: "pontos" },
+          reporting: {
+            role: "coverage_factor",
+            group: "uncertainty_budget",
+            phase: "after",
+          },
+        },
+        {
+          outputKey: "veff_depois",
+          expression: "x",
+          scope: { kind: "table_row", tableKey: "pontos" },
+          reporting: {
+            role: "effective_degrees_of_freedom",
+            group: "uncertainty_budget",
+            phase: "after",
+          },
+        },
       ],
     },
     standardsSnapshot: [
@@ -173,17 +195,20 @@ function massJob(
       erro_apos: ["-500.4", "-1000.4"],
       u_apos: ["290.56691857412756", "296.16977678124834"],
       veff_apos: ["1000000000", "12"],
-      k_apos: ["2", "2.179"],
+      k_apos: ["2", "2.231351317083424"],
       erro_antes: ["-1.2", "-2.3"],
       u_antes: ["12.345", "13.456"],
+      k_depois: ["2", "2"],
+      veff_depois: ["Infinity", "Infinity"],
       dispersao: ["0.5"],
       desvio_exc: ["-500"],
+      ...recordedExecution(),
     },
     ...overrides,
   };
 }
 
-function unwrap(result: ReturnType<typeof buildCertificateLayoutData>) {
+function unwrap(result: ReturnType<typeof buildCheckedLayoutData>) {
   if (!result.ok)
     throw new Error(`expected ok: ${JSON.stringify(result.reasons)}`);
   return result.data;
@@ -191,7 +216,7 @@ function unwrap(result: ReturnType<typeof buildCertificateLayoutData>) {
 
 describe("buildCertificateLayoutData", () => {
   it("orders the tables by DECLARED phase, not by output-key spelling", () => {
-    const data = unwrap(buildCertificateLayoutData(massJob()));
+    const data = unwrap(buildCheckedLayoutData(massJob()));
     expect(data.resultTables.map((table) => table.title)).toEqual([
       "Resultados antes do ajuste",
       "Resultados após o ajuste",
@@ -202,7 +227,7 @@ describe("buildCertificateLayoutData", () => {
   });
 
   it("applies the A.6.3 rounding rule across the whole row", () => {
-    const data = unwrap(buildCertificateLayoutData(massJob()));
+    const data = unwrap(buildCheckedLayoutData(massJob()));
     const row = data.resultTables[0]?.rows[0];
     expect(row?.expandedUncertainty).toBe("290");
     expect(row?.error).toBe("-500");
@@ -210,7 +235,7 @@ describe("buildCertificateLayoutData", () => {
   });
 
   it("prints ν = ∞ rather than the engine's sentinel", () => {
-    const data = unwrap(buildCertificateLayoutData(massJob()));
+    const data = unwrap(buildCheckedLayoutData(massJob()));
     expect(data.resultTables[0]?.rows[0]?.effectiveDegreesOfFreedom).toBe("∞");
     expect(data.resultTables[0]?.rows[1]?.effectiveDegreesOfFreedom).toBe("12");
   });
@@ -218,7 +243,7 @@ describe("buildCertificateLayoutData", () => {
   it("prints ν_eff truncated (GUM G.4.1), the ν its k was computed with", () => {
     const job = massJob();
     const data = unwrap(
-      buildCertificateLayoutData({
+      buildCheckedLayoutData({
         ...job,
         results: {
           ...job.results,
@@ -246,7 +271,7 @@ describe("buildCertificateLayoutData", () => {
   it("never prints a signed zero for an error that rounds to zero", () => {
     const job = massJob();
     const data = unwrap(
-      buildCertificateLayoutData({
+      buildCheckedLayoutData({
         ...job,
         results: {
           ...job.results,
@@ -264,9 +289,13 @@ describe("buildCertificateLayoutData", () => {
   it("prints ∞ for an engine's Infinity, not a dash", () => {
     const job = massJob();
     const data = unwrap(
-      buildCertificateLayoutData({
+      buildCheckedLayoutData({
         ...job,
-        results: { ...job.results, veff_apos: ["Infinity", "1314.2"] },
+        results: {
+          ...job.results,
+          veff_apos: ["Infinity", "1314.2"],
+          k_apos: ["2", "2.0016"],
+        },
       }),
     );
     expect(
@@ -285,7 +314,7 @@ describe("buildCertificateLayoutData", () => {
       quantityKind: "resolution",
     });
     const data = unwrap(
-      buildCertificateLayoutData({
+      buildCheckedLayoutData({
         ...job,
         data: {
           ...job.data,
@@ -305,7 +334,7 @@ describe("buildCertificateLayoutData", () => {
   it("labels a point at the asset's division when the row records none", () => {
     const job = massJob();
     const data = unwrap(
-      buildCertificateLayoutData({
+      buildCheckedLayoutData({
         ...job,
         assetSnapshot: {
           assetId: 1,
@@ -334,7 +363,7 @@ describe("buildCertificateLayoutData", () => {
   });
 
   it("labels rows from the declared reference column", () => {
-    const data = unwrap(buildCertificateLayoutData(massJob()));
+    const data = unwrap(buildCheckedLayoutData(massJob()));
     expect(data.resultTables[0]?.rows.map((row) => row.point)).toEqual([
       "500 g",
       "1000 g",
@@ -349,7 +378,7 @@ describe("buildCertificateLayoutData", () => {
         if (formula.reporting) delete formula.reporting.phase;
         return formula;
       });
-    const data = unwrap(buildCertificateLayoutData(job));
+    const data = unwrap(buildCheckedLayoutData(job));
     expect(data.resultTables).toHaveLength(1);
     expect(data.resultTables[0]?.title).toBe("Resultados da calibração");
   });
@@ -363,7 +392,7 @@ describe("buildCertificateLayoutData", () => {
     if (!indication?.reporting) throw new Error("fixture must have one");
     indication.reporting.role = "primary_result";
 
-    const result = buildCertificateLayoutData(job);
+    const result = buildCheckedLayoutData(job);
     expect(result.ok).toBe(false);
     if (result.ok) throw new Error("unreachable");
     expect(result.reasons).toHaveLength(1);
@@ -379,21 +408,19 @@ describe("buildCertificateLayoutData", () => {
     job.methodSnapshot.formulas = (job.methodSnapshot.formulas ?? []).filter(
       (formula) => formula.reporting?.role !== "expanded_uncertainty",
     );
-    const result = buildCertificateLayoutData(job);
+    const result = buildCheckedLayoutData(job);
     expect(result.ok).toBe(false);
     if (result.ok) throw new Error("unreachable");
     expect(result.reasons).toEqual([{ gap: "no_results_table" }]);
   });
 
   it("refuses to build without an approver or an approval date", () => {
-    const noApprover = buildCertificateLayoutData(
-      massJob({ approverName: null }),
-    );
+    const noApprover = buildCheckedLayoutData(massJob({ approverName: null }));
     expect(noApprover).toEqual({
       ok: false,
       reasons: [{ gap: "missing_approver" }],
     });
-    const noDate = buildCertificateLayoutData(massJob({ approvedAt: null }));
+    const noDate = buildCheckedLayoutData(massJob({ approvedAt: null }));
     expect(noDate).toEqual({
       ok: false,
       reasons: [{ gap: "missing_approval_date" }],
@@ -401,13 +428,13 @@ describe("buildCertificateLayoutData", () => {
   });
 
   it("prints the repeatability dispersion the method computed", () => {
-    const data = unwrap(buildCertificateLayoutData(massJob()));
+    const data = unwrap(buildCheckedLayoutData(massJob()));
     expect(data.repeatability?.rows[0]?.value).toBe("0,5");
     expect(data.repeatability?.rows[0]?.readings).toHaveLength(3);
   });
 
   it("formats block values exactly like the results table", () => {
-    const data = unwrap(buildCertificateLayoutData(massJob()));
+    const data = unwrap(buildCheckedLayoutData(massJob()));
     expect(data.eccentricity?.rows[0]?.before).toBe("499500");
     expect(data.repeatability?.rows[0]?.readings[0]).toBe("999000");
     expect(data.eccentricity?.rows[0]?.before).not.toContain(".");
@@ -418,25 +445,25 @@ describe("buildCertificateLayoutData", () => {
       ...massJob(),
       approverSignatureUrl: "data:image/png;base64,SIG",
     };
-    const data = unwrap(buildCertificateLayoutData(frozen));
+    const data = unwrap(buildCheckedLayoutData(frozen));
     expect(data.signatory).toEqual(
-      unwrap(buildCertificateLayoutData(massJob())).signatory,
+      unwrap(buildCheckedLayoutData(massJob())).signatory,
     );
     expect(JSON.stringify(data)).not.toContain("data:image/png;base64,SIG");
   });
 
   it("never invents a conformity verdict", () => {
-    const data = unwrap(buildCertificateLayoutData(massJob()));
+    const data = unwrap(buildCheckedLayoutData(massJob()));
     expect(data.conformity).toBeNull();
   });
 
   it("prints a standard's validity on the calendar day that was typed, not the evening before", () => {
-    const data = unwrap(buildCertificateLayoutData(massJob()));
+    const data = unwrap(buildCheckedLayoutData(massJob()));
     expect(data.standards[0]?.validUntilText).toBe("01/01/2027");
   });
 
   it("states traceability from the standards' calibrating bodies only", () => {
-    const data = unwrap(buildCertificateLayoutData(massJob()));
+    const data = unwrap(buildCheckedLayoutData(massJob()));
     expect(data.traceabilityStatementText).toContain("RBC Padrões");
 
     const unattributed = massJob();
@@ -453,14 +480,13 @@ describe("buildCertificateLayoutData", () => {
       },
     ];
     expect(
-      unwrap(buildCertificateLayoutData(unattributed))
-        .traceabilityStatementText,
+      unwrap(buildCheckedLayoutData(unattributed)).traceabilityStatementText,
     ).toBeNull();
   });
 
   it("suppresses the seal when the scope was overridden at approval", () => {
     const data = unwrap(
-      buildCertificateLayoutData(
+      buildCheckedLayoutData(
         massJob({ scopeOverrideJustification: "Fora do escopo acreditado." }),
       ),
     );
@@ -469,7 +495,7 @@ describe("buildCertificateLayoutData", () => {
 
   it("carries the §7.8.2.1 g/h/n fields the XLSX layout never printed", () => {
     const data = unwrap(
-      buildCertificateLayoutData(
+      buildCheckedLayoutData(
         massJob({
           methodDeviations: "Ponto de 2000 kg não executado.",
           serviceOrder: {
@@ -489,7 +515,7 @@ describe("buildCertificateLayoutData", () => {
 describe("certificate date block (REQ-FMT-2)", () => {
   it("REQ-FMT-2: prints moments in São Paulo, calendar days as named, numbers in pt-BR", () => {
     const data = unwrap(
-      buildCertificateLayoutData(
+      buildCheckedLayoutData(
         massJob({
           performedAt: new Date("2026-06-26T01:30:00Z"),
           approvedAt: new Date("2026-06-27T02:30:00Z"),
@@ -499,9 +525,9 @@ describe("certificate date block (REQ-FMT-2)", () => {
             accessories: null,
           },
           environmentalSnapshot: {
-            temperature: 21.46,
-            humidity: 55,
-            pressure: 1013.25,
+            temperature: "21.46",
+            humidity: "55",
+            pressure: "1013.25",
             recordedAt: "2026-06-25T12:00:00.000Z",
             recordedBy: "Fulano de Tal",
             limits: null,
@@ -530,9 +556,9 @@ describe("certificate date block (REQ-FMT-2)", () => {
       {
         "coverageFactors": [
           "2,00",
-          "2,18",
-          null,
-          null,
+          "2,23",
+          "2,00",
+          "2,00",
         ],
         "dates": {
           "issuedAtText": "26/06/2026",

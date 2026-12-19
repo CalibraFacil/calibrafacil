@@ -2,13 +2,8 @@ import os from "node:os";
 import path from "node:path";
 import { mkdtempSync, rmSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  compileMethodDraft,
-  fingerprintJson,
-  createMethodExecutionEngine,
-} from "@calibra-facil/method-definition";
+import { compileMethodDraft } from "@calibra-facil/method-definition";
 import { buildJobRow } from "@calibra-facil/contracts/fixtures";
-import { ENGINE_VERSION } from "@calibra-facil/math-engine";
 import {
   applySyncBootstrap,
   currentLocalDbSchemaVersion,
@@ -24,6 +19,7 @@ import {
 } from "./test-support";
 import type { LocalServerConfig } from "./bootstrap";
 import { toRecord } from "@calibra-facil/shared/record";
+import { testMethodEngine } from "./test-engine";
 
 const tempDirectories: string[] = [];
 
@@ -109,7 +105,9 @@ describe("local server", () => {
       unitId: null,
       userId: null,
     };
-    const app = createLocalServer(config, database);
+    const app = createLocalServer(config, database, {
+      engine: testMethodEngine,
+    });
 
     applySyncBootstrap(database, {
       serverTime: "2026-01-15T10:00:00.000Z",
@@ -185,7 +183,9 @@ WHERE name = 'Balanca de campo'
     const dbPath = createTempDatabasePath();
     const database = openLocalDatabase({ filePath: dbPath });
     const now = new Date("2026-01-15T10:00:00.000Z").toISOString();
-    const app = createLocalServer(createConfig(dbPath), database);
+    const app = createLocalServer(createConfig(dbPath), database, {
+      engine: testMethodEngine,
+    });
 
     database
       .prepare(
@@ -305,7 +305,9 @@ INSERT INTO services (
     const dbPath = createTempDatabasePath();
     const database = openLocalDatabase({ filePath: dbPath });
     const now = new Date("2026-01-15T10:00:00.000Z").toISOString();
-    const app = createLocalServer(createConfig(dbPath), database);
+    const app = createLocalServer(createConfig(dbPath), database, {
+      engine: testMethodEngine,
+    });
 
     database
       .prepare(
@@ -333,7 +335,8 @@ INSERT INTO published_methods (
   version,
   method_fingerprint,
   engine_version,
-  engine_options_fingerprint,
+  engine_contract_version,
+  engine_module_sha256,
   normalized_method_json,
   compiled_method_json,
   publication_evidence_json,
@@ -347,7 +350,8 @@ INSERT INTO published_methods (
   2,
   'fingerprint',
   'engine',
-  'options',
+  '1.0',
+  'module',
   '{}',
   '{}',
   '{}',
@@ -389,8 +393,9 @@ INSERT INTO published_methods (
       compiledMethod: {},
       methodFingerprint: "fingerprint",
       methodEngine: {
-        version: "engine",
-        optionsFingerprint: "options",
+        engineVersion: "engine",
+        contractVersion: "1.0",
+        moduleSha256: "module",
       },
     });
 
@@ -401,7 +406,9 @@ INSERT INTO published_methods (
     const dbPath = createTempDatabasePath();
     const database = openLocalDatabase({ filePath: dbPath });
     const now = new Date("2026-01-15T10:00:00.000Z").toISOString();
-    const app = createLocalServer(createConfig(dbPath), database);
+    const app = createLocalServer(createConfig(dbPath), database, {
+      engine: testMethodEngine,
+    });
 
     database
       .prepare(
@@ -518,11 +525,9 @@ INSERT INTO reference_standards (
           expect(new Headers(init?.headers).get("authorization")).toBe(
             "Bearer cloud-token",
           );
-
           if (url === "https://api.example.test/api/sync/push") {
             expect(init?.method).toBe("POST");
             const body = parseSyncPushBody(init?.body);
-
             return Response.json({
               accepted: body.events.map((event) => ({
                 eventId: event.eventId,
@@ -534,7 +539,6 @@ INSERT INTO reference_standards (
               newCursor: `cursor:${body.clientBatchId}`,
             });
           }
-
           if (url.startsWith("https://api.example.test/api/sync/pull")) {
             expect(init?.method).toBe("GET");
             return Response.json({
@@ -543,7 +547,6 @@ INSERT INTO reference_standards (
               events: [],
             });
           }
-
           expect(url).toBe("https://api.example.test/api/sync/bootstrap");
           return Response.json({
             serverTime: now,
@@ -552,9 +555,7 @@ INSERT INTO reference_standards (
               name: "User One",
               email: "user@example.com",
             },
-            organization: {
-              id: "org-1",
-            },
+            organization: { id: "org-1" },
             activeUnits: [
               {
                 id: 1,
@@ -574,7 +575,10 @@ INSERT INTO reference_standards (
               offlineCertificatePublication: false,
             },
             syncCursor: "cursor-after-bootstrap",
-            page: { nextToken: null, rowCount: 0 },
+            page: {
+              nextToken: null,
+              rowCount: 0,
+            },
             publishedMethods: [],
             assetTypes: [],
             customers: [],
@@ -585,6 +589,7 @@ INSERT INTO reference_standards (
             jobs: [],
           });
         },
+        engine: testMethodEngine,
       },
     );
 
@@ -920,7 +925,10 @@ LIMIT 1
         });
       },
     };
-    let app = createLocalServer(config, database, syncOptions);
+    let app = createLocalServer(config, database, {
+      ...syncOptions,
+      engine: testMethodEngine,
+    });
 
     database
       .prepare(
@@ -1051,7 +1059,10 @@ INSERT INTO assets (
 
     database.close();
     database = openLocalDatabase({ filePath: dbPath });
-    app = createLocalServer(config, database, syncOptions);
+    app = createLocalServer(config, database, {
+      ...syncOptions,
+      engine: testMethodEngine,
+    });
 
     const reopenedListResponse = await app.request(
       "/api/service-orders?query=Acme",
@@ -1129,7 +1140,9 @@ WHERE service_order_number = 'OS-2026-0009'
   it("REQ-OFF-3: serves no cloud-only surface (Q13 keeps field capture, intake and reference reads)", async () => {
     const dbPath = createTempDatabasePath();
     const database = openLocalDatabase({ filePath: dbPath });
-    const app = createLocalServer(createConfig(dbPath), database);
+    const app = createLocalServer(createConfig(dbPath), database, {
+      engine: testMethodEngine,
+    });
 
     const removed = [
       ["GET", "/api/dashboard/stats"],
@@ -1184,7 +1197,9 @@ WHERE service_order_number = 'OS-2026-0009'
   it("serves the offline session snapshot captured during sync bootstrap", async () => {
     const dbPath = createTempDatabasePath();
     const database = openLocalDatabase({ filePath: dbPath });
-    const app = createLocalServer(createConfig(dbPath), database);
+    const app = createLocalServer(createConfig(dbPath), database, {
+      engine: testMethodEngine,
+    });
 
     applySyncBootstrap(
       database,
@@ -1267,6 +1282,7 @@ WHERE service_order_number = 'OS-2026-0009'
         bootstrapToken: "local-test-token",
       },
       database,
+      { engine: testMethodEngine },
     );
 
     const unauthorized = await app.request("/api/local/app-info");
@@ -1396,7 +1412,10 @@ WHERE service_order_number = 'OS-2026-0009'
         cloudProxyToken: "proxy-token",
       },
       database,
-      { fetch: fetchMock },
+      {
+        fetch: fetchMock,
+        engine: testMethodEngine,
+      },
     );
 
     const response = await app.request("/api/local/sync/start", {
@@ -1413,7 +1432,9 @@ WHERE service_order_number = 'OS-2026-0009'
     const dbPath = createTempDatabasePath();
     const database = openLocalDatabase({ filePath: dbPath });
     const now = new Date("2026-01-15T10:00:00.000Z").toISOString();
-    const app = createLocalServer(createConfig(dbPath), database);
+    const app = createLocalServer(createConfig(dbPath), database, {
+      engine: testMethodEngine,
+    });
 
     database
       .prepare(
@@ -1503,7 +1524,10 @@ INSERT INTO sync_conflicts (
       database,
       {
         fetch: async (input, init) => {
-          fetchCalls.push({ url: String(input), init });
+          fetchCalls.push({
+            url: String(input),
+            init,
+          });
           expect(String(input)).toBe(
             "https://api.example.test/api/sync/conflicts/conflict%3Ajob%3A1/resolve",
           );
@@ -1514,7 +1538,6 @@ INSERT INTO sync_conflicts (
           expect(await new Request("https://local.test", init).json()).toEqual({
             status: "discarded_by_user",
           });
-
           return Response.json({
             data: {
               id: "conflict:job:1",
@@ -1523,6 +1546,7 @@ INSERT INTO sync_conflicts (
             },
           });
         },
+        engine: testMethodEngine,
       },
     );
 
@@ -1594,20 +1618,17 @@ INSERT INTO sync_conflicts (
             expect(new Headers(init?.headers).get("authorization")).toBe(
               "Bearer cloud-token",
             );
-
             return Response.json({
               cursor: "cursor-after-pull",
               hasMore: false,
               events: [],
             });
           }
-
           expect(url).toBe("https://api.example.test/api/sync/bootstrap");
           expect(init?.method).toBe("POST");
           expect(new Headers(init?.headers).get("authorization")).toBe(
             "Bearer cloud-token",
           );
-
           return Response.json({
             serverTime: "2026-01-15T10:00:00.000Z",
             user: {
@@ -1615,9 +1636,7 @@ INSERT INTO sync_conflicts (
               name: "User One",
               email: "user@example.com",
             },
-            organization: {
-              id: "org-1",
-            },
+            organization: { id: "org-1" },
             activeUnits: [
               {
                 id: 1,
@@ -1637,7 +1656,10 @@ INSERT INTO sync_conflicts (
               offlineCertificatePublication: false,
             },
             syncCursor: "cursor-1",
-            page: { nextToken: null, rowCount: 0 },
+            page: {
+              nextToken: null,
+              rowCount: 0,
+            },
             publishedMethods: [],
             assetTypes: [],
             customers: [
@@ -1684,6 +1706,7 @@ INSERT INTO sync_conflicts (
             serviceOrders: [],
           });
         },
+        engine: testMethodEngine,
       },
     );
 
@@ -1827,7 +1850,10 @@ INSERT INTO sync_conflicts (
         });
       },
     };
-    let app = createLocalServer(config, database, syncOptions);
+    let app = createLocalServer(config, database, {
+      ...syncOptions,
+      engine: testMethodEngine,
+    });
     const compiledMethod = compileLocalTestMethod();
 
     database
@@ -1904,7 +1930,8 @@ INSERT INTO published_methods (
   version,
   method_fingerprint,
   engine_version,
-  engine_options_fingerprint,
+  engine_contract_version,
+  engine_module_sha256,
   normalized_method_json,
   compiled_method_json,
   publication_evidence_json,
@@ -1918,7 +1945,8 @@ INSERT INTO published_methods (
   1,
   @methodFingerprint,
   @engineVersion,
-  @engineOptionsFingerprint,
+  @engineContractVersion,
+  @engineModuleSha256,
   @normalizedMethodJson,
   @compiledMethodJson,
   '{}',
@@ -1928,8 +1956,9 @@ INSERT INTO published_methods (
       )
       .run({
         methodFingerprint: compiledMethod.methodFingerprint,
-        engineVersion: compiledMethod.engine.version,
-        engineOptionsFingerprint: compiledMethod.engine.optionsFingerprint,
+        engineVersion: compiledMethod.engine.engineVersion,
+        engineContractVersion: compiledMethod.engine.contractVersion,
+        engineModuleSha256: compiledMethod.engine.moduleSha256,
         normalizedMethodJson: JSON.stringify({
           dataFields: [
             { kind: "scalar", key: "indication", label: "Indication" },
@@ -2094,8 +2123,9 @@ INSERT INTO environmental_limits (
         methodVersion: 1,
         compiledMethod,
         methodFingerprint: compiledMethod.methodFingerprint,
-        engineVersion: compiledMethod.engine.version,
-        engineOptionsFingerprint: compiledMethod.engine.optionsFingerprint,
+        engineVersion: compiledMethod.engine.engineVersion,
+        engineContractVersion: compiledMethod.engine.contractVersion,
+        engineModuleSha256: compiledMethod.engine.moduleSha256,
         publicationEvidence: {},
         ...normalizedMethod,
         accreditedScope: false,
@@ -2123,9 +2153,9 @@ INSERT INTO environmental_limits (
           data: { indication: "10.03", reference: "10" },
           selectedStandardIds: [999],
           environment: {
-            temperature: 20,
-            humidity: 50,
-            pressure: 1013,
+            temperature: "20",
+            humidity: "50",
+            pressure: "1013",
           },
           calibrationLocation: {
             type: "customer_site",
@@ -2279,7 +2309,10 @@ INSERT INTO environmental_limits (
 
     database.close();
     database = openLocalDatabase({ filePath: dbPath });
-    app = createLocalServer(config, database, syncOptions);
+    app = createLocalServer(config, database, {
+      ...syncOptions,
+      engine: testMethodEngine,
+    });
 
     const reopenedDetailResponse = await app.request(`/api/jobs/${createdId}`);
     expect(reopenedDetailResponse.status).toBe(200);
@@ -2293,9 +2326,9 @@ INSERT INTO environmental_limits (
         },
       },
       environmentalSnapshot: {
-        temperature: 20,
-        humidity: 50,
-        pressure: 1013,
+        temperature: "20",
+        humidity: "50",
+        pressure: "1013",
         withinLimits: true,
         limits: {
           temperature: { min: 18, max: 22 },
@@ -2386,7 +2419,6 @@ WHERE calibration_jobs.remote_id = @remoteId
 });
 
 function compileLocalTestMethod() {
-  const engine = createMethodExecutionEngine();
   const result = compileMethodDraft(
     {
       id: "mass_error",
@@ -2427,15 +2459,7 @@ function compileLocalTestMethod() {
         },
       ],
     },
-    {
-      engine,
-      engineMetadata: {
-        packageName: "@calibra-facil/math-engine",
-        version: ENGINE_VERSION,
-        optionsFingerprint: fingerprintJson(engine.options, "engine-options"),
-      },
-      requirePublishable: true,
-    },
+    { engine: testMethodEngine, requirePublishable: true },
   );
 
   if (!result.ok) {

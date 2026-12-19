@@ -1,0 +1,113 @@
+{
+ "decimal_crosscheck": {
+  "sqrt": {
+   "arguments": 100002,
+   "disagreements": 0,
+   "examples": []
+  },
+  "exp": {
+   "arguments": 100002,
+   "disagreements": 0,
+   "examples": []
+  },
+  "log": {
+   "arguments": 100002,
+   "disagreements": 0,
+   "examples": []
+  },
+  "log10": {
+   "arguments": 100002,
+   "disagreements": 0,
+   "examples": []
+  }
+ },
+ "closed_forms_nu1_nu2": {
+  "checks": 600,
+  "failures": []
+ },
+ "second_order_exact30_identities": {
+  "assessments": 2159,
+  "failures": []
+ },
+ "small_nu_coverage_factor_rows": {
+  "rows": 49,
+  "accepted_and_bracketed": 32,
+  "refused_with_tail_bound": 17,
+  "failures": []
+ },
+ "welch_satterthwaite_two_forms_equal": {
+  "models": 3004,
+  "differences": 0
+ },
+ "student_t_cdf_closed_forms_and_roundtrip": {
+  "checks": 500,
+  "failures": []
+ },
+ "series_vs_betainc_relative_difference": "9.6197e-86",
+ "textbook": [
+  {
+   "label": "sum of two standard uncertainties",
+   "formula": "a + b",
+   "uc2": "1/4",
+   "nu_eff": "3125/128",
+   "nu_eff_text": "24.4140625",
+   "uc2_equal": true,
+   "nu_eff_equal": true,
+   "exactTypes": "uc2 and nu_eff exact fractions"
+  },
+  {
+   "label": "product",
+   "formula": "x1 * x2",
+   "uc2": "1/4",
+   "nu_eff": "21875/1847",
+   "nu_eff_text": "11.84353004872766648619382782891175",
+   "uc2_equal": true,
+   "nu_eff_equal": true,
+   "exactTypes": "uc2 and nu_eff exact fractions"
+  },
+  {
+   "label": "quotient with a square",
+   "formula": "x1 / x2^2",
+   "uc2": "9/1600",
+   "nu_eff": "108/7",
+   "nu_eff_text": "15.42857142857142857142857142857143",
+   "uc2_equal": true,
+   "nu_eff_equal": true,
+   "exactTypes": "uc2 and nu_eff exact fractions"
+  },
+  {
+   "label": "correlated difference",
+   "formula": "x1 - x2",
+   "uc2": "1/100",
+   "nu_eff": "64/7",
+   "nu_eff_text": "9.142857142857142857142857142857143",
+   "uc2_equal": true,
+   "nu_eff_equal": true,
+   "exactTypes": "uc2 exact given the rounded covariance; nu_eff equal to 1e-30 (hand form uses rho, the oracle the covariance)"
+  },
+  {
+   "label": "mixed sources",
+   "formula": "2 * x1 + 3 * x2 + x3",
+   "uc2": "803/1200",
+   "nu_eff": "77377080/6920359",
+   "nu_eff_text": "11.18107890067552853833160967516281",
+   "uc2_equal": true,
+   "nu_eff_equal": true,
+   "exactTypes": "uc2 and nu_eff exact fractions"
+  }
+ ],
+ "first_order_vs_sympy_at_130_digits": {
+  "models": 800,
+  "worst_relative_difference": "2.0877e-126",
+  "worst_case": "gen-00341",
+  "above_1e-90": []
+ },
+ "gum_table_g2": {
+  "cells": 168,
+  "match": 167,
+  "explained": [
+   "t_p(nu) nu=35 p=0.90"
+  ]
+ },
+ "seconds": 50.0
+}

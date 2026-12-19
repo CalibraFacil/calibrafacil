@@ -17,10 +17,9 @@ import React from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import {
-  buildCertificateLayoutData,
-  type FrozenSealForLayout,
-} from "./layout-data";
+import { type FrozenSealForLayout } from "./layout-data";
+import { buildCheckedLayoutData } from "./checked-layout-fixture";
+import { recordedExecution } from "./recorded-execution-fixture";
 
 const QR = "data:image/png;base64,R09MREVO";
 
@@ -114,9 +113,9 @@ function goldenJob(
       capturedAt: "2026-06-25T12:00:00.000Z",
     },
     environmentalSnapshot: {
-      temperature: 21.4,
-      humidity: 55,
-      pressure: 1013.25,
+      temperature: "21.4",
+      humidity: "55",
+      pressure: "1013.25",
       recordedAt: "2026-06-25T12:00:00.000Z",
       recordedBy: "user-1",
       limits: null,
@@ -213,7 +212,7 @@ function goldenJob(
           expression: "x",
           scope: { kind: "table_row", tableKey: "pontos" },
           reporting: {
-            role: "auxiliary",
+            role: "effective_degrees_of_freedom",
             group: "uncertainty_budget",
             phase: "before",
           },
@@ -247,6 +246,26 @@ function goldenJob(
           reporting: {
             role: "expanded_uncertainty",
             group: "calibration_result",
+            phase: "after",
+          },
+        },
+        {
+          outputKey: "veff_apos",
+          expression: "x",
+          scope: { kind: "table_row", tableKey: "pontos" },
+          reporting: {
+            role: "effective_degrees_of_freedom",
+            group: "uncertainty_budget",
+            phase: "after",
+          },
+        },
+        {
+          outputKey: "k_apos",
+          expression: "x",
+          scope: { kind: "table_row", tableKey: "pontos" },
+          reporting: {
+            role: "coverage_factor",
+            group: "uncertainty_budget",
             phase: "after",
           },
         },
@@ -314,9 +333,11 @@ function goldenJob(
       k_antes: ["2.2", "2"],
       erro_apos: ["-0.012", "0.021"],
       u_apos: ["0.0105", "0.0121"],
+      veff_apos: ["Infinity", "Infinity"],
+      k_apos: ["2", "2"],
       dispersao: ["0.125"],
       desvio_exc: ["0.75"],
-      __compiledExecution: { resultFingerprint: "rfp-5678" },
+      ...recordedExecution({ resultFingerprint: "rfp-5678" }),
     },
     ...overrides,
   };
@@ -353,6 +374,7 @@ function normalJob(): CertificateJobData {
       u_antes: ["0.0313"],
       veff_antes: ["1000000000"],
       k_antes: ["2"],
+      ...recordedExecution(),
     },
   };
 }
@@ -429,7 +451,7 @@ function renderGolden(
   typography: CertificateTypography = "si",
   textRevision: CertificateTextRevision = "before-1.7",
 ): string {
-  const layout = buildCertificateLayoutData(scenario.job, {
+  const layout = buildCheckedLayoutData(scenario.job, {
     contentRules: scenario.contentRules,
     firstIssuance: scenario.firstIssuance,
     accredited: scenario.accredited,
@@ -477,7 +499,7 @@ describe("golden pt-BR certificates (unchanged by the certificate languages)", (
   }
 
   it("a pt-BR certificate's layout data carries no language key (its hash is unchanged)", () => {
-    const layout = buildCertificateLayoutData(goldenJob(), {
+    const layout = buildCheckedLayoutData(goldenJob(), {
       contentRules: "current",
       firstIssuance: true,
       language: "pt-BR",
@@ -622,7 +644,7 @@ describe("the bilingual certificate (fr-CA+en)", () => {
     expect(html).toContain('<td class="num">2,20</td>');
     expect(html).not.toMatch(/<td class="num">\d+\.\d+<\/td>/);
     expect(html).toMatch(
-      /lang="en">The reported measurement uncertainty is the expanded uncertainty[^<]*approximately 95 %\./,
+      /lang="en">Results before adjustment: The reported measurement uncertainty is the expanded uncertainty[^<]*approximately 95,45 %\./,
     );
   });
 
@@ -723,7 +745,7 @@ function renderScope(
   language: CertificateLanguage,
   textRevision: CertificateTextRevision = "before-1.7",
 ): string {
-  const layout = buildCertificateLayoutData(scenario.job, {
+  const layout = buildCheckedLayoutData(scenario.job, {
     contentRules: "current",
     accreditationRules: "scope",
     textRevision,
@@ -856,7 +878,7 @@ describe("layout 1.3.0: what each certificate says about accreditation", () => {
 
   it("a Cgcre certificate inside the scope is the 1.2.0 certificate", () => {
     const layout = (accreditationRules: "legacy" | "scope") => {
-      const built = buildCertificateLayoutData(goldenJob(), {
+      const built = buildCheckedLayoutData(goldenJob(), {
         contentRules: "current",
         accreditationRules,
         seal: { verdict: "inside" },
@@ -910,7 +932,7 @@ describe("layout 1.5.0: the German certificate", () => {
     expect(html).toContain("erweiterte Messunsicherheit");
     expect(html).toContain("Erweiterungsfaktor k ergibt");
     expect(html).toContain('<td class="num">2,20</td>');
-    expect(html).toContain("Überdeckungswahrscheinlichkeit von etwa 95 %");
+    expect(html).toContain("Überdeckungswahrscheinlichkeit von etwa 95,45 %");
     expect(html).not.toMatch(/Eichschein|geeicht/);
   });
 
@@ -979,7 +1001,7 @@ describe("layout 1.5.0: the French-of-France certificate", () => {
     expect(html).toContain("1\u202f013,3 hPa");
     expect(html).toContain("26/06/2026");
     expect(html).toContain("Canoas/RS, le 26 juin 2026");
-    expect(html).toContain("environ 95\u00a0%");
+    expect(html).toContain("environ 95,45\u00a0%");
     expect(html).toContain("Certificat d’étalonnage");
     expect(html).toContain(
       'Page <span class="pageNumber"></span> sur <span class="totalPages"></span>',
@@ -1076,7 +1098,7 @@ describe("layout 1.6.0: the Italian certificate", () => {
       "fattore di copertura k, indicato per ciascun punto",
     );
     expect(html).toContain('<td class="num">2,20</td>');
-    expect(html).toContain("probabilità di copertura di circa il 95 %");
+    expect(html).toContain("probabilità di copertura di circa il 95,45 %");
     expect(html).not.toMatch(/calibrazion|tracciabilit/);
     expect(html.match(/verificazion/g)).toEqual(["verificazion"]);
     expect(html).toContain("non sostituisce la verificazione periodica");
@@ -1112,7 +1134,7 @@ describe("layout 1.6.0: the Dutch certificate", () => {
     expect(html).toContain("uitgebreide meetonzekerheid");
     expect(html).toContain("dekkingsfactor k die voor elk meetpunt");
     expect(html).toContain('<td class="num">2,20</td>');
-    expect(html).toContain("dekkingswaarschijnlijkheid van ongeveer 95 %");
+    expect(html).toContain("dekkingswaarschijnlijkheid van ongeveer 95,45 %");
     expect(html).not.toMatch(/\b(?:ge)?ijk/);
     expect(html.match(/keuring/g)).toEqual(["keuring"]);
   });
@@ -1147,7 +1169,7 @@ describe("layout 1.6.0: the Polish certificate", () => {
     );
     expect(html).toContain('<td class="num">2,20</td>');
     expect(html).toContain(
-      "prawdopodobieństwu rozszerzenia wynoszącemu około 95 %",
+      "prawdopodobieństwu rozszerzenia wynoszącemu około 95,45 %",
     );
     expect(html).not.toMatch(/sprawdzeni|kalibrac/);
     expect(html.match(/legalizac/g)).toEqual(["legalizac"]);
@@ -1180,7 +1202,9 @@ describe("layout 1.6.0: the European Portuguese certificate", () => {
     expect(html).toContain("incerteza expandida");
     expect(html).toContain("fator de expansão k, indicado para cada ponto");
     expect(html).toContain('<td class="num">2,20</td>');
-    expect(html).toContain("probabilidade de expansão de aproximadamente 95 %");
+    expect(html).toContain(
+      "probabilidade de expansão de aproximadamente 95,45 %",
+    );
     expect(html).toContain("Humidade relativa");
     expect(html).not.toContain("abrangência");
   });

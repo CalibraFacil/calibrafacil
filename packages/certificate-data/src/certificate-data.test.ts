@@ -16,9 +16,9 @@ function goldenJob(): CertificateJobData {
     performedAt: new Date("2026-06-10T12:00:00Z"),
     approvedAt: new Date("2026-06-12T15:30:00Z"),
     environmentalSnapshot: {
-      temperature: 20.4,
-      humidity: 55.2,
-      pressure: 1013.6,
+      temperature: "20.4",
+      humidity: "55.2",
+      pressure: "1013.6",
       recordedAt: "2026-06-10T12:05:00Z",
       recordedBy: "tech-1",
       limits: null,
@@ -85,6 +85,15 @@ function goldenJob(): CertificateJobData {
           unit: "mg",
           reporting: {
             role: "expanded_uncertainty",
+            group: "uncertainty_budget",
+          },
+        },
+        {
+          outputKey: "veff",
+          expression: "uc ^ 4",
+          label: "Graus de liberdade efetivos",
+          reporting: {
+            role: "effective_degrees_of_freedom",
             group: "uncertainty_budget",
           },
         },

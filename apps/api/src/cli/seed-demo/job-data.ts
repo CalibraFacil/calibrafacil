@@ -153,6 +153,7 @@ function buildWeighing(specs: Specs, rng: Rng): ExecutionData {
       resolution,
     );
     return {
+      carga_nominal: nominal,
       m_ref: reference,
       indicacao: indication,
       incerteza_padrao: Number(

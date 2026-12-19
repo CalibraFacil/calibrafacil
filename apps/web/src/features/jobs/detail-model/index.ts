@@ -10,7 +10,6 @@ export {
 export {
   PHASE_DISPLAY_LABELS,
   PRIORITY_REVIEW_FIELD_KEYS,
-  PRIORITY_REVIEW_FORMULA_KEYS,
   REVIEW_ACTION_BUTTON_CLASS,
   REVIEW_SURFACE_CLASS,
   formatCapturedReviewValue,
@@ -23,7 +22,7 @@ export {
 export {
   arrayValueAt,
   jobCloudCommandTarget,
-  numericValues,
+  decimalValues,
 } from './job-values'
 export {
   buildJobReviewModel,

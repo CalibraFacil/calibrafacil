@@ -50,7 +50,7 @@ describe('MeasurementNumberCell', () => {
     const input = getInput()
     fireEvent.focus(input)
     fireEvent.change(input, { target: { value: '500.5' } })
-    expect(onCommit).toHaveBeenLastCalledWith(500500)
+    expect(onCommit).toHaveBeenLastCalledWith('500500')
   })
 
   it('does not convert when display unit equals the column unit', () => {
@@ -66,7 +66,7 @@ describe('MeasurementNumberCell', () => {
     const input = getInput()
     fireEvent.focus(input)
     fireEvent.change(input, { target: { value: '250' } })
-    expect(onCommit).toHaveBeenLastCalledWith(250)
+    expect(onCommit).toHaveBeenLastCalledWith('250')
   })
 
   it('blocks more decimal places than the resolution allows', () => {
@@ -86,7 +86,7 @@ describe('MeasurementNumberCell', () => {
     expect(input.value).toBe('500.5')
     fireEvent.change(input, { target: { value: '500.55' } })
     expect(input.value).toBe('500.5')
-    expect(onCommit).toHaveBeenLastCalledWith(500500)
+    expect(onCommit).toHaveBeenLastCalledWith('500500')
   })
 
   it('accepts a comma as the decimal separator', () => {
@@ -102,7 +102,7 @@ describe('MeasurementNumberCell', () => {
     const input = getInput()
     fireEvent.focus(input)
     fireEvent.change(input, { target: { value: '1,5' } })
-    expect(onCommit).toHaveBeenLastCalledWith(1500)
+    expect(onCommit).toHaveBeenLastCalledWith('1500')
   })
 
   it('strips floating-point noise from converted commits', () => {
@@ -118,7 +118,7 @@ describe('MeasurementNumberCell', () => {
     const input = getInput()
     fireEvent.focus(input)
     fireEvent.change(input, { target: { value: '1.3' } })
-    expect(onCommit).toHaveBeenLastCalledWith(0.0013)
+    expect(onCommit).toHaveBeenLastCalledWith('0.0013')
   })
 
   describe('focus and blur without typing leave the stored value alone', () => {
@@ -206,7 +206,7 @@ describe('MeasurementNumberCell', () => {
       fireEvent.focus(input)
       fireEvent.change(input, { target: { value: '1234.5' } })
       fireEvent.blur(input)
-      expect(onCommit).toHaveBeenLastCalledWith(1234.5)
+      expect(onCommit).toHaveBeenLastCalledWith('1234.5')
     })
   })
 
@@ -251,10 +251,10 @@ describe('MeasurementNumberCell', () => {
     const input = getInput()
     fireEvent.focus(input)
     fireEvent.change(input, { target: { value: '7.5' } })
-    expect(onCommit).toHaveBeenLastCalledWith(75)
+    expect(onCommit).toHaveBeenLastCalledWith('75')
   })
 
-  it('applies affine conversion for an absolute temperature reading (°C → °F)', () => {
+  it('shows a reading stored in °C in °F, converted by the exact rational factor', () => {
     render(
       <MeasurementNumberCell
         value={100}
@@ -266,7 +266,7 @@ describe('MeasurementNumberCell', () => {
     expect(getInput().value).toBe('212')
   })
 
-  it('commits an absolute temperature entry in °F back to canonical °C', () => {
+  it('commits a °F entry in °C, converted exactly', () => {
     const onCommit = vi.fn()
     render(
       <MeasurementNumberCell
@@ -279,7 +279,7 @@ describe('MeasurementNumberCell', () => {
     const input = getInput()
     fireEvent.focus(input)
     fireEvent.change(input, { target: { value: '32' } })
-    expect(onCommit).toHaveBeenLastCalledWith(0)
+    expect(onCommit).toHaveBeenLastCalledWith('0')
   })
 
   it('derives display decimals from a delta-converted resolution (0.1 °C in °F)', () => {
@@ -308,8 +308,8 @@ describe('MeasurementNumberCell', () => {
     const options: MeasurementPickerOption[] = [
       {
         label: '500 kg',
-        value: 500,
-        uncertainty: 0.01,
+        value: '500',
+        uncertainty: '0.01',
         unit: 'kg',
         standardName: 'JP01',
       },
@@ -325,7 +325,7 @@ describe('MeasurementNumberCell', () => {
     )
     fireEvent.click(screen.getByTitle('Inserir valor certificado'))
     fireEvent.click(screen.getByText('500 kg'))
-    expect(onCommit).toHaveBeenLastCalledWith(500000)
+    expect(onCommit).toHaveBeenLastCalledWith('500000')
   })
 })
 
@@ -379,7 +379,7 @@ describe('MeasurementNumberCell never stores the rounded text over the precise v
     expect(input.value).toBe('1,235')
     fireEvent.focus(input)
     fireEvent.change(input, { target: { value: '1,23' } })
-    expect(stored.value).toBe(1.23)
+    expect(stored.value).toBe('1.23')
     fireEvent.change(input, { target: { value: '1,235' } })
     expect(stored.value).toBe(1.23456)
     fireEvent.blur(input)
@@ -387,7 +387,7 @@ describe('MeasurementNumberCell never stores the rounded text over the precise v
     expect(input.value).toBe('1,235')
   })
 
-  it('the same number typed another way ("1.235") is not a new reading', () => {
+  it('refuses "1.235" as ambiguous and keeps the reading when the shown number comes back', () => {
     const stored = store(1.23456)
     render(
       <StoredCell initial={1.23456} onStore={stored.set} maxDecimals={3} />,
@@ -397,6 +397,9 @@ describe('MeasurementNumberCell never stores the rounded text over the precise v
     fireEvent.change(input, { target: { value: '' } })
     expect(stored.value).toBeNull()
     fireEvent.change(input, { target: { value: '1.235' } })
+    expect(stored.value).toBeNull()
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+    fireEvent.change(input, { target: { value: '1,235' } })
     fireEvent.blur(input)
     expect(stored.value).toBe(1.23456)
   })
@@ -443,7 +446,7 @@ describe('MeasurementNumberCell never stores the rounded text over the precise v
     const input = getInput()
     fireEvent.focus(input)
     fireEvent.change(input, { target: { value: '1,236' } })
-    expect(stored.value).toBe(1.236)
+    expect(stored.value).toBe('1.236')
     fireEvent.keyDown(input, { key: 'Escape' })
     expect(stored.value).toBe(1.23456)
     expect(input.value).toBe('1,235')
@@ -458,7 +461,7 @@ describe('MeasurementNumberCell never stores the rounded text over the precise v
     fireEvent.focus(input)
     fireEvent.change(input, { target: { value: '1,236' } })
     fireEvent.blur(input)
-    expect(stored.value).toBe(1.236)
+    expect(stored.value).toBe('1.236')
   })
 })
 
@@ -480,13 +483,13 @@ describe('MeasurementNumberCell in en', () => {
     expect(input.value).toBe('1234.5')
     fireEvent.focus(input)
     fireEvent.change(input, { target: { value: '0.25' } })
-    expect(onCommit).toHaveBeenLastCalledWith(0.25)
+    expect(onCommit).toHaveBeenLastCalledWith('0.25')
   })
 
-  it('reads a value stored by a pt-BR session the same way', () => {
+  it('shows a stored decimal text with the locale separator', () => {
     render(
       <MeasurementNumberCell
-        value="1,5"
+        value="1.5"
         onCommit={() => {}}
         columnUnit="g"
         displayUnit="g"
@@ -515,8 +518,75 @@ describe('MeasurementNumberCell in en', () => {
     expect(input.getAttribute('aria-invalid')).toBe('true')
     fireEvent.blur(input)
     expect(input.value).toBe('1,5')
-    expect(input.getAttribute('title')).toBe(
-      '“1,5”: use o ponto como separador decimal, sem separador de milhar',
+    expect(refusalOf(input)?.textContent).toContain(
+      '“1,5”: use o ponto como separador decimal e a vírgula só para milhares',
     )
+  })
+})
+
+function refusalOf(input: HTMLElement): HTMLElement | null {
+  const id = input.getAttribute('aria-describedby')
+  return id ? document.getElementById(id) : null
+}
+
+describe('an ambiguous number is refused in words the operator sees, with taps that settle it', () => {
+  function Host({ onCommit }: { onCommit: (value: unknown) => void }) {
+    const [value, setValue] = useState<unknown>(null)
+    return (
+      <MeasurementNumberCell
+        value={value}
+        onCommit={(next) => {
+          setValue(next)
+          onCommit(next)
+        }}
+        columnUnit="g"
+        displayUnit="g"
+        aria-label="Leitura 1"
+      />
+    )
+  }
+
+  function typeAmbiguous(onCommit = vi.fn()) {
+    render(<Host onCommit={onCommit} />)
+    const input = screen.getByRole('textbox', { name: 'Leitura 1' })
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: '1.000' } })
+    return { input, onCommit }
+  }
+
+  it('marks the field invalid and describes it with a visible, polite message, not a tooltip', () => {
+    const { input } = typeAmbiguous()
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+    expect(input.getAttribute('title')).toBeNull()
+    const notice = refusalOf(input)
+    expect(notice).not.toBeNull()
+    expect(notice?.getAttribute('aria-live')).toBe('polite')
+    expect(notice?.textContent).toContain('“1.000” é ambíguo')
+    fireEvent.blur(input)
+    expect(refusalOf(input)?.textContent).toContain('“1.000” é ambíguo')
+  })
+
+  it('offers each reading as a button: 1000 stores one thousand', () => {
+    const { input, onCommit } = typeAmbiguous()
+    fireEvent.click(screen.getByRole('button', { name: 'Usar 1000' }))
+    expect(onCommit).toHaveBeenLastCalledWith('1000')
+    expect(input.getAttribute('aria-invalid')).toBeNull()
+    expect(refusalOf(input)?.textContent).toBe('')
+  })
+
+  it('offers each reading as a button: 1,000 stores one, with the digits written', () => {
+    const { onCommit } = typeAmbiguous()
+    fireEvent.click(screen.getByRole('button', { name: 'Usar 1,000' }))
+    expect(onCommit).toHaveBeenLastCalledWith('1.000')
+  })
+
+  it('says nothing for a number that reads one way', () => {
+    render(<Host onCommit={vi.fn()} />)
+    const input = screen.getByRole('textbox', { name: 'Leitura 1' })
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: '1,5' } })
+    expect(input.getAttribute('aria-invalid')).toBeNull()
+    expect(refusalOf(input)?.textContent).toBe('')
+    expect(screen.queryByRole('button')).toBeNull()
   })
 })

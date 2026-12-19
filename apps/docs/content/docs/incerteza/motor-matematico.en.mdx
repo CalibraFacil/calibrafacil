@@ -1,48 +1,149 @@
 ---
 title: "Uncertainty calculations"
-description: "How the engine propagates uncertainty by the GUM: Type A and B, sensitivities, u_c, effective degrees of freedom, k, U and rounding on the certificate."
+description: "How the engine propagates uncertainty by the GUM, with an example worked by hand and in the application: Type A and B, sensitivities, correlations, u_c, effective degrees of freedom, k, U, what is exact and what is rounded, the second-order assessment, rounding on the certificate and the fingerprints."
 ---
 
-CalibraFácil calculates measurement uncertainty with the **GUM (JCGM 100:2008)** method, using
-first-order propagation. The calculation is done by the `@calibra-facil/math-engine` package,
-version <EngineVersion /> in this documentation. This page describes what the engine does, so
-technical managers, quality managers and assessors can check the results on the certificates.
+CalibraFácil computes measurement uncertainty by the method of the **GUM (JCGM 100:2008)**, with
+first-order propagation. The calculation is done by the math engine, version <EngineVersion /> in
+this documentation: a single WebAssembly module, the same bytes in the browser, on the server and
+in the desktop application. This page describes what the engine does, so that technical managers,
+quality managers and assessors can check a certificate's result with pencil and calculator.
 
 <Aside type="note">
-  The engine's verification (method, scope, tolerances and reference cases) is described in
-  [Validation and references](./validacao.mdx), and each version's dossier lives in the
-  repository: <EngineDossierLink>dossier of the version in use</EngineDossierLink>.
+  How the engine is verified, and where each version's evidence is kept, is in
+  [Validation and references](./validacao.mdx).
 </Aside>
 
 ## Two paths to the uncertainty
 
-A method reaches the expanded uncertainty in one of two ways (see
-[Acceptance criteria and uncertainty](../metodos/criterios-de-aceitacao.mdx)):
+A method reaches the expanded uncertainty in one of two ways:
 
 - **Budget in formulas**: the author writes each component, the combined uncertainty,
-  $\nu_{\text{eff}}$, $k$ and $U$ as formulas. The engine evaluates the expressions; the
-  methodology is the one the author wrote.
-- **GUM model**: the author declares the model $Y = f(X_1, \ldots, X_N)$ and the uncertainty
-  sources of each input quantity, and the engine does all the propagation described below.
+  $\nu_{\text{eff}}$, $k$ and $U$ as formulas (see [Formulas](../metodos/formulas.mdx)). The engine
+  evaluates the expressions; the methodology is the one the author wrote. This is the path of the
+  catalog's mass, weighing, force, tachometer and multimeter templates.
+- **Measurement model (GUM)**: the author declares the model $Y = f(X_1, \ldots, X_N)$, the
+  uncertainty source of each quantity and the relationships between them, and the engine does all
+  the propagation described below (see [Measurement model](../metodos/modelo-de-medicao.mdx)).
+  This is the path of the catalog's volume and humidity templates.
 
-## What is exact and what is floating point
+On both paths the numbers come from the same engine, with the same rules of exactness.
 
-The engine works in decimal mode, with arbitrary-precision rational numbers:
+## Worked example
 
-- **Exact**: evaluating the formula with `+`, `-`, `*`, `/` and integer powers, the symbolic
-  sensitivity coefficients, the Type A mean and sum of squared deviations, and the text of every
-  value.
-- **Double precision (IEEE-754 binary64)**: everything computed after a square root or a
-  quantile. That includes the Type A standard deviation and standard uncertainty of the mean,
-  the Type B divisors ($\sqrt{3}$, $\sqrt{6}$, $\sqrt{2}$), $u_c^2$ (summed in double precision
-  from the exact sensitivities), $u_c$, $\nu_{\text{eff}}$, $k$ and $U$, plus the transcendental
-  functions. The last digit of those results reflects double precision (a relative error of the
-  order of $10^{-16}$ per operation).
+The example is the indication error of a balance at the 200 g point, with two 100 g weights from
+the same set. The measurement model is
 
-Nothing is rounded during the calculation. Rounding only happens when the number is written out
-(see [Rounding the results](#rounding-the-results)).
+$$
+E = I - (m_A + m_B) + \delta I
+$$
 
-## GUM propagation
+with $I$ the indication (mean of five readings), $m_A$ and $m_B$ the conventional masses of the
+weights and $\delta I$ the correction for the rounding of the indication (estimate zero).
+
+| Quantity   | Source                             | Data                                                     |
+| :--------- | :--------------------------------- | :------------------------------------------------------- |
+| $I$        | Type A (observations)              | 200.0012; 200.0014; 200.0011; 200.0013; 200.0015 g       |
+| $m_A$      | Normal (expanded uncertainty and k) | 100.00005 g, $U$ = 0.00016 g, $k$ = 2                    |
+| $m_B$      | Normal (expanded uncertainty and k) | 99.99998 g, $U$ = 0.00016 g, $k$ = 2                     |
+| $\delta I$ | Rectangular                        | half-width $a$ = 0.00005 g (half the resolution)         |
+
+The two weights were calibrated together against the same reference, so their errors are not
+independent: the model declares the correlation $r(m_A, m_B) = 1$. The coverage probability is
+95.45 %. This is the model in the figure in [Measurement model](../metodos/modelo-de-medicao.mdx),
+and the calibration with these numbers appears in execution as in
+[Execution at the bench](../calibracoes/execucao.mdx#calculation-details).
+
+**1. The input variances.** Each source becomes an exact variance:
+
+- $I$: the mean is 200.0013 g; the deviations are −0.0001, 0.0001, −0.0002, 0 and 0.0002 g, so
+  $s^2 = 10 \times 10^{-8} / 4 = 2.5 \times 10^{-8}$ g² and
+  $u^2(I) = s^2/5 = 5 \times 10^{-9}$ g², with $\nu = 5 - 1 = 4$;
+- $m_A$ and $m_B$: $u = U/k = 0.00008$ g, $u^2 = 6.4 \times 10^{-9}$ g², with $\nu = \infty$;
+- $\delta I$: $u^2 = a^2/3 = 8.333\ldots \times 10^{-10}$ g², with $\nu = \infty$;
+- the covariance: $u(m_A, m_B) = r \cdot u(m_A)\, u(m_B) = 6.4 \times 10^{-9}$ g².
+
+**2. The sensitivity coefficients.** Differentiating the model: $c_I = 1$, $c_{m_A} = -1$,
+$c_{m_B} = -1$, $c_{\delta I} = 1$.
+
+**3. The estimate.** $E = 200.0013 - (100.00005 + 99.99998) + 0 = 0.00127$ g.
+
+**4. The combined uncertainty.** With the covariance term:
+
+$$
+u_c^2 = 5 \times 10^{-9} + 6.4 \times 10^{-9} + 6.4 \times 10^{-9}
++ 2\,(-1)(-1)\, 6.4 \times 10^{-9} + 8.333\ldots \times 10^{-10}
+= 3.14333\ldots \times 10^{-8}\ \text{g}^2
+$$
+
+and $u_c = 1.772945 \times 10^{-4}$ g. Without the correlation, $u_c$ would be
+$1.37 \times 10^{-4}$ g: declaring the correlation raises the uncertainty, as it should when the
+two weights err together.
+
+**5. The effective degrees of freedom.** Only $I$ has a finite $\nu$, and the correlation is
+between quantities with $\nu = \infty$, so every other term vanishes:
+
+$$
+\nu_{\text{eff}} = \frac{(u_c^2)^2}{\left[c_I^2\, u^2(I)\right]^2 / 4}
+= \frac{(3.14333\ldots \times 10^{-8})^2}{(5 \times 10^{-9})^2 / 4} = 158.0887\ldots
+$$
+
+**6. The coverage factor and the expanded uncertainty.** $k$ is the Student's t quantile at
+$\nu = 158.0887$ (not truncated) for 95.45 %: $k = 2.015940$. Then
+$U = k \cdot u_c = 3.574150 \times 10^{-4}$ g.
+
+The engine returns exactly these numbers, to 34 significant digits:
+
+| Result             | The engine's value                       |
+| :----------------- | :--------------------------------------- |
+| $E$                | 0.00127                                  |
+| $u_c^2$            | 3.143333333333333333333333333333333E-8   |
+| $u_c$              | 0.0001772944819596293395405942275953199  |
+| $\nu_{\text{eff}}$ | 158.0887111111111111111111111111111      |
+| $k$                | 2.015939666335376468988005250836318      |
+| $U$                | 0.0003574149788047985935679442062247531  |
+
+and the budget, quantity by quantity, with each one's share of $u_c^2$ (the covariance split
+equally between $m_A$ and $m_B$): $I$ 15.9 %, $m_A$ 40.7 %, $m_B$ 40.7 %, $\delta I$ 2.7 %.
+
+By the rules of [Rounding the results](#rounding-the-results), these numbers are written
+$E$ = 0.00127 g, $U$ = 0.00036 g, $k$ = 2.02, $u_c$ = 0.000177 g and $\nu_{\text{eff}}$ = >100.
+With the same model and no correlation, the second-order assessment would also be made; with the
+correlation declared, the result carries the note that it does not apply (see
+[Second-order assessment](#second-order-assessment)).
+
+## What is exact and what is rounded
+
+Every number of a result is exact or correctly rounded to 34 significant digits, never a
+floating-point approximation:
+
+- **Exact** (rational numbers of any size): the numbers typed, the evaluation of a formula with
+  `+`, `-`, `*`, `/` and integer powers, `abs`, `floor`, `ceil`, `round`, `min`, `max` and
+  `if_zero`, the Type A mean and variance, the Type B variances, the covariances, the sensitivity
+  coefficients of a rational model, $u_c^2$ and $\nu_{\text{eff}}$ before it is written. In exact
+  decimal, `0.1 + 0.2` is `0.3`.
+- **Correctly rounded to 34 digits**: whatever is irrational. The roots (the $u$ of a variance,
+  $u_c$, `sqrt`), `exp`, `log`, `log10`, the trigonometric functions, a power with a non-integer
+  exponent, `pi()`, the t quantile behind $k$, and $U = k \cdot u_c$. "Correctly rounded" means
+  the 34 digits are those of the exact mathematical value at the exact argument: the engine
+  computes with a rigorous error bound and raises the precision until the bound decides the last
+  digit. If even the maximum precision does not decide it, the calculation is refused
+  (`ERR_ROUNDING_UNDECIDED`), never guessed.
+
+An exact case is exact: `sqrt(4)` is 2, and `sqrt(1/9)` is one third, which stays one third (twice
+it is two thirds, not twice 0.333…). A chain of two irrational functions is the correct rounding
+of the second at the rounded value of the first: `sqrt(2)^2` gives $2 - 2.2 \times 10^{-34}$.
+That error is far below anything a measurement resolves, but it is not zero; that is why the
+compiler warns when such a value passes through `floor`, `ceil`, `round` or the $\nu$ of
+`student_t_inverse_2t` (see
+[Formulas](../metodos/formulas.mdx#degrees-of-freedom-from-the-variances)).
+
+**For a certificate result**, this means the printed digits are the rounding, by the presentation
+rules, of a number whose first 34 digits are the true ones. No digit of the certificate depends on
+the computer, the browser or the order of operations, and the record and the PDF round the same
+decimal text.
+
+## Propagation by the GUM
 
 ### Type A: repeated observations
 
@@ -51,42 +152,40 @@ With $n \ge 2$ observations $x_1, \ldots, x_n$:
 $$
 \bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i
 \qquad
-s = \sqrt{\frac{1}{n-1} \sum_{i=1}^{n} (x_i - \bar{x})^2}
+s^2 = \frac{1}{n-1} \sum_{i=1}^{n} (x_i - \bar{x})^2
 \qquad
-u_A = \frac{s}{\sqrt{n}}
+u^2 = \frac{s^2}{n}
 $$
 
-with $\nu_A = n - 1$ degrees of freedom, unless the method gives another value.
+with $\nu = n - 1$ degrees of freedom, unless the method states another value. The estimate is the
+mean, unless the method states one.
 
 ### Type B: other information
 
-The value entered is turned into a standard uncertainty by the distribution's divisor:
+| Source                                 | Input                               | Variance      | Degrees of freedom |
+| :------------------------------------- | :---------------------------------- | :------------ | :----------------- |
+| Stated standard uncertainty            | $u$                                 | $u^2$         | stated, or ∞       |
+| Normal (expanded uncertainty and $k$)  | $U$ and the certificate's $k$       | $(U/k)^2$     | stated, or ∞       |
+| Rectangular                            | half-width $a$, or the limits       | $a^2/3$       | stated, or ∞       |
+| Triangular                             | half-width $a$, or the limits       | $a^2/6$       | stated, or ∞       |
+| U-shaped (arcsine)                     | half-width $a$, or the limits       | $a^2/2$       | stated, or ∞       |
+| Stated divisor                         | half-width $a$ and the divisor $d$  | $(a/d)^2$     | stated, or ∞       |
 
-| Distribution              | Input                                       | Standard uncertainty |
-| :------------------------ | :------------------------------------------ | :------------------- |
-| Normal                    | $U$ and the certificate's $k$               | $u = U/k$            |
-| Rectangular (uniform)     | half-width $a$, or lower and upper limits   | $u = a/\sqrt{3}$     |
-| Triangular                | half-width $a$, or the limits               | $u = a/\sqrt{6}$     |
-| U-shaped (arcsine)        | half-width $a$, or the limits               | $u = a/\sqrt{2}$     |
-| Custom                    | half-width $a$ and the divisor $d$          | $u = a/d$            |
-| Any                       | the standard uncertainty $u$                | $u$                  |
-
-With limits, $a = (\text{upper} - \text{lower})/2$. With no degrees of freedom given, a Type B
-component counts with $\nu = \infty$. The engine also accepts the spellings `uniform` and
-`arcsine`; the method's GUM models use `normal`, `rectangular`, `triangular`, `u_shaped` and
-`custom`.
+With limits, $a = (\text{upper} - \text{lower})/2$. The engine keeps the variance, never a rounded
+standard uncertainty: $a^2/3$ is exact, and only $u_c$ is a root.
 
 ### Sensitivity coefficients
 
-$c_i = \partial f / \partial x_i$ is derived **symbolically** from the model expression and
-evaluated with exact arithmetic at each quantity's estimate. When the symbolic derivative does
-not exist or is not finite at that point, the engine falls back to numerical differentiation,
-with the `SENSITIVITY_NUMERICAL_FALLBACK` diagnostic, over an interval of $\pm u(x)$ around the
-estimate (JCGM 100, 5.1.3, note 2). The author can also enter the coefficient.
+$c_i = \partial f / \partial x_i$ comes from automatic differentiation over the model's
+expression, at each quantity's estimate: exact where the model is rational, correctly rounded at
+each irrational function. There is no numerical differentiation and no step. Where a derivative
+does not exist although the function does ($\sqrt{x}$ at 0, `asin` or `acos` at ±1, a power with a
+zero base), the model is refused, naming the function and the quantity.
 
-Non-smooth functions (`abs`, `floor`, `ceil`, `round`, `min`, `max`, `if_zero`) break the
-differentiability that first-order propagation assumes. The engine refuses the model unless
-every quantity has an explicit coefficient and the model declares that it accepts this setup.
+`abs`, `floor`, `ceil`, `round`, `min`, `max`, `if_zero` and `student_t_inverse_2t` have no
+derivative the engine will invent: a quantity that appears inside one of them needs a stated
+sensitivity coefficient. A stated coefficient replaces the computed one, on any quantity, and the
+result carries the note that it was used.
 
 ### Combined uncertainty
 
@@ -95,9 +194,11 @@ u_c^2(y) = \sum_{i=1}^{N} \sum_{j=1}^{N} c_i\, c_j\, u(x_i, x_j)
 = \sum_{i=1}^{N} c_i^2\, u^2(x_i) + 2 \sum_{i=1}^{N-1} \sum_{j=i+1}^{N} c_i\, c_j\, u(x_i, x_j)
 $$
 
-The model can declare **correlations** $r(x_i, x_j) \in [-1, 1]$ or **covariances**
-$u(x_i, x_j)$. The correlation matrix is checked to be positive semidefinite before use. With no
-correlations, the cross terms vanish and the expression is the sum of squares.
+A model can declare **correlations** $r \in [-1, 1]$, with $u(x_i, x_j) = r \cdot u(x_i)\, u(x_j)$,
+or **covariances** $u(x_i, x_j)$ directly. A covariance larger than the uncertainties allow is
+refused, and the set of correlations is checked to be positive semidefinite: correlations that
+contradict each other (for example $r = 0.9$ between $a$ and $b$, $0.9$ between $b$ and $c$ and
+$-0.9$ between $a$ and $c$) are refused, naming the quantity.
 
 ### Effective degrees of freedom
 
@@ -107,11 +208,14 @@ $$
 \nu_{\text{eff}} = \frac{u_c^4(y)}{\displaystyle\sum_{i=1}^{N} \frac{\left[ c_i\, u(x_i) \right]^4}{\nu_i}}
 $$
 
-Components with $\nu_i = \infty$ drop out of the denominator; with no finite component,
-$\nu_{\text{eff}} = \infty$. The engine returns $\nu_{\text{eff}}$ as a real number, not
-truncated. With correlations it uses the Welch-Satterthwaite generalization for correlated
-components (Castrup, 2010, rev. 2020, Eq. 46), which reduces to G.2b when every correlation is
-zero; the model can ask for the diagonal-only form instead.
+Terms with $\nu_i = \infty$ vanish; with no finite term, $\nu_{\text{eff}} = \infty$. With
+correlations declared, the engine uses the generalization for correlated quantities (Castrup,
+2010, Eq. 46), which reduces to G.2b when every correlation is zero, and the result carries a note
+saying so. The generalization assumes that the uncertainties of correlated quantities were
+estimated independently; an uncertainty that is one estimate used twice should be one quantity in
+the model.
+
+$\nu_{\text{eff}}$ is computed exactly and used without truncation.
 
 ### Coverage factor and expanded uncertainty
 
@@ -119,17 +223,13 @@ $$
 U = k \cdot u_c
 $$
 
-The factor $k$ is not fixed at 2. In a GUM model, $k$ is the Student's t quantile with
-$\nu_{\text{eff}}$ degrees of freedom for the model's coverage probability $p$, so that
-$P(\lvert t \rvert \le k) = p$. Any $p$ between 0 and 1 is accepted; a new model starts at
-95.45 %, and the engine uses 95 % when the model declares none. The model can also fix $k$ (the
-catalogue's humidity template uses $k = 2$, because every input is Type B).
+The factor $k$ is not fixed at 2. In a measurement model, $k$ is the quantile of Student's t
+distribution with $\nu_{\text{eff}}$ degrees of freedom, **real, not truncated**, for the declared
+coverage probability $p$, so that $P(\lvert t \rvert \le k) = p$; with $\nu_{\text{eff}} = \infty$
+it is the quantile of the normal distribution. The method declares $p$, or fixes $k$: one of the
+two, always. There is no default probability the engine assumes.
 
-On the formula path, `student_t_inverse_2t(0.0455, veff)` drops the fractional part of $\nu$
-before computing the quantile, as spreadsheets do. The row's $k$ is then the t-table value at
-the whole $\nu$ that is printed.
-
-$k$ as the engine computes it (rounded to two decimals):
+$k$ computed by the engine (rounded to two places):
 
 | $\nu_{\text{eff}}$ | $k$ for $p$ = 95.45 % | $k$ for $p$ = 95 % |
 | :----------------- | :-------------------- | :----------------- |
@@ -144,102 +244,163 @@ $k$ as the engine computes it (rounded to two decimals):
 | 100                | 2.03                  | 1.98               |
 | $\infty$           | 2.00                  | 1.96               |
 
-With $\nu = \infty$, the usual probabilities give: 95 % → 1.96; 95.45 % → 2.00; 99 % → 2.58;
+With $\nu = \infty$ the usual probabilities give: 95 % → 1.96; 95.45 % → 2.00; 99 % → 2.58;
 99.73 % → 3.00. For finite $\nu$, $k$ is always larger, which keeps the expanded uncertainty from
-being understated when there are few readings.
+being underestimated with few readings. 95.45 % is not exactly "two standard deviations": with
+$\nu = \infty$ the engine gives $k = 2.0000024$, which the certificate writes 2.00.
 
-## Example: an additive model
+In a budget written as formulas, `student_t_inverse_2t(1 - coverage_probability, veff)` drops the
+fractional part of $\nu$ before computing the quantile, as a spreadsheet's `TINV` does, so that
+the budget reproduces the laboratory's spreadsheet. The $k$ of that path is the t table's at the
+integer $\nu$.
 
-The dossier's first reference case: $y = a + b_1 + b_2$, with $a$ the mean of five readings
-(0.1835, 0.1835, 0.197, 0.2105, 0.2105), $b_1$ rectangular with half-width 0.065 and $\nu = 24$,
-$b_2$ triangular with half-width 0.041 and $\nu = \infty$, and $p$ = 95.45 %.
+A zero combined uncertainty is not refused: the result has $\nu_{\text{eff}} = \infty$, $U = 0$
+and the note "The combined uncertainty is zero: no quantity contributes any uncertainty." Nor is a $\nu_{\text{eff}}$ below 1, with its
+note.
 
-| Quantity | Estimate | Standard uncertainty                | $\nu$    | Contribution |
-| :------- | :------- | :---------------------------------- | :------- | :----------- |
-| $a$      | 0.197    | $0.0135/\sqrt{5} = 0.006037$        | 4        | 2.1 %        |
-| $b_1$    | 0        | $0.065/\sqrt{3} = 0.037528$         | 24       | 81.6 %       |
-| $b_2$    | 0        | $0.041/\sqrt{6} = 0.016738$         | $\infty$ | 16.2 %       |
+## Second-order assessment
 
-All sensitivities are 1. The engine gives $u_c = 0.041533$, $\nu_{\text{eff}} = 35.86$,
-$k = 2.0722$ (the t quantile at $\nu = 35.86$) and $U = 0.086062$. On the certificate, by the
-rules below: $y$ = 0,197, $U$ = 0,086, $k$ = 2,07, $\nu_{\text{eff}}$ = 35 and $u_c$ = 0,0415
-(on a Portuguese certificate, with a decimal comma; an English one prints 0.197, 0.086, 2.07).
+First-order propagation only holds where the model is approximately linear over the range of the
+uncertainties. For $y = x^2$ at $x = 0.1$ with $u(x) = 0.1$, the first order gives
+$u_c = 2x \cdot u = 0.02$, but $y$ spreads more than that.
 
-In a second case from the dossier, $L = L_0\,(1 + \alpha\,(T - 20)) + \delta l$, the symbolic
-sensitivities are $c_{L_0} = 1 + \alpha\,(T - 20)$, $c_\alpha = L_0\,(T - 20)$ and
-$c_T = L_0\,\alpha$. With $U = 0.0010289$, the certificate writes $U$ = 0,0010 (the trailing zero
-stays, because it is one of the two significant digits) and the result on the same place:
-100,0043.
+For every model without declared relationships, the engine also computes the second-order terms
+of the Taylor series that Amendment 1:2026 to the GUM gives (4.1.4, Note 1, and the note to GUM
+5.1.2): the shift of the estimate and the second-order variance, using the kurtosis of each
+source's distribution (3 for normal, 9/5 for rectangular, 12/5 for triangular, 3/2 for U-shaped,
+Student's t's for a normal, Type A or standard-uncertainty source with finite $\nu$ above 4). In
+the $y = x^2$ example, the engine reports the second-order variance 0.0006, $u_2 = 0.0244949$ and
+a relative increase of 0.224745 (22 %) over $u_c$.
+
+This assessment is **reported beside the result and never enters it**: $u_c$, $k$, $U$ and the
+certificate are the first-order ones. It is computed in double-precision floating point (IEEE 754
+binary64), so each of its figures has six digits at most and is never written finer than the
+rounding error the engine bounds for it.
+
+When it appears, in execution, under
+[Calculation details](../calibracoes/execucao.mdx#calculation-details):
+
+- **"The second-order terms would raise the combined uncertainty by … (relative); the first-order
+  approximation may not be enough."**: an increase above 5 %. The model is nonlinear over the
+  range of the uncertainties. The laboratory decides: accept the first order with a recorded
+  justification, revise the model (linearize around another estimate, change the variable) or
+  evaluate it by Monte Carlo outside the system. A decrease is not flagged.
+- **"The model stops being defined within one standard uncertainty of the estimate of …"**: the
+  model does not exist one uncertainty away (for example $\sqrt{x}$ at $x = 0.01$ with
+  $u = 0.02$). The first order does not describe that case; revise the model.
+- **"Relationships between quantities are declared (…); the second-order assessment does not
+  apply and was not made."**: with correlations or covariances the formula does not hold, and
+  nothing is computed.
+- **"The second-order assessment did not reach the precision it needs and was not made."** (or
+  "overflowed the numeric range", or "could not be made: the model is not defined at the
+  estimates"): the assessment is
+  **withheld**. Before believing double precision, the engine checks the value and the first-order
+  terms it computes against the exact ones; if they differ by more than one part in $10^9$, double
+  precision cannot hold the model (a periodic function of a huge argument, a cancellation such as
+  $(x + 10^{17}) - 10^{17}$) and no assessment is reported. The first-order result still stands;
+  only the check is missing.
+- **"The second-order assessment assumed the kurtosis of the normal distribution for …"**: a
+  stated-divisor source, or one with 4 degrees of freedom or fewer, has no known kurtosis, and the
+  engine used 3.
+
+The engine can also propagate the distributions by **Monte Carlo** (JCGM 101:2008), in double
+precision, with reproducible draws and the validation of the GUM interval of clause 8. The
+application **does not request that run** in calibrations or when compiling methods: no
+calibration result carries Monte Carlo today.
 
 ## Rounding the results
 
-The calibration record and the certificate write numbers with the same formatter, so the two
-never disagree on a digit. The values the engine stored do not change.
+The calibration record and the certificate write numbers with the same formatter, from the same
+exact decimal text, so the two never disagree by a digit. The values the engine stored do not
+change. Rounding is to nearest, with halves away from zero.
 
-1. **Expanded uncertainty $U$**: two significant digits, rounded to nearest, keeping the trailing
-   zero ($U$ = 0.000899841 becomes 0.00090, never 0.0009). NIT-DICLA-021 Rev. 10, A.6.3 ("at
-   most two significant digits"); ILAC-P14 says the same.
-2. **Result** (the error of indication, a mean, the reference value next to it): rounded to the
+1. **Expanded uncertainty $U$**: two significant digits, keeping the trailing zero
+   ($U$ = 0.000899841 becomes 0.00090, never 0.0009), as NIT-DICLA-021 and ILAC-P14 require.
+2. **Result** (the indication error, a mean, the reference value beside it): rounded at the
    decimal place of $U$'s last significant digit, zeros kept ($E$ = 0.000094 with $U$ = 0.00090
-   becomes 0.00009). NIT-DICLA-021 A.6.3; GUM 7.2.6. Without $U$, the value keeps its own digits,
-   at most six decimals.
-3. **Reading** (what the instrument displayed): at the instrument's resolution (a 0.0001 g
-   balance that read 10 shows 10.0000), never with more decimals, and rounded to $U$'s place when
-   that is coarser. Without the resolution, the reading keeps its own digits.
-4. **Combined standard uncertainty $u_c$**, where it is shown next to $U$: three significant
-   digits, one more than $U$, so that $k \cdot u_c$ reproduces the stated $U$. GUM 7.2.6.
-5. **Effective degrees of freedom $\nu_{\text{eff}}$**: the integer the t table is entered with,
-   the fraction **truncated**, never rounded (138.74 becomes 138). GUM G.4.1 and G.6.4. From
-   $10^6$ up it prints ∞ (methods use $10^9$ for a budget with no Type A term).
-6. **Coverage factor $k$**: two decimals (2.02), as in NIT-DICLA-021 A.6.2's "k = XX".
+   becomes 0.00009). Without $U$, the value keeps its own digits, with at most six places.
+3. **Reading** (what the instrument showed): at the instrument's resolution (a 0.0001 g balance
+   that read 10 shows 10.0000), rounded at $U$'s place when that is coarser. Without the
+   resolution, the reading keeps its own digits.
+4. **Combined uncertainty $u_c$**, when it appears beside $U$: three significant digits, one more
+   than $U$.
+5. **Effective degrees of freedom $\nu_{\text{eff}}$**: written so that the certificate's
+   sentence is true, that is, so that the coverage factor of the stated probability at the
+   printed $\nu$, rounded to two decimals, is the printed $k$. From $10^6$ it is written ∞, and
+   $k$ must be the normal factor; above 100, >100, and $k$ must lie between the normal factor
+   and the t factor at 100 degrees; below that, the **truncated** integer (35.86 becomes 35),
+   which is the $\nu$ of a formula that calls `student_t_inverse_2t`, since that function
+   truncates. A measurement model computes $k$ at the real, non-integer $\nu$: where the integer
+   does not reproduce $k$ (at small $\nu$, near 2, $k$ moves a lot from one integer to the
+   next), the $\nu$ is printed truncated to the fewest decimals, one to four, that reproduce it
+   (2.1247 becomes 2.124). If none does, the certificate is not issued (see
+   [Layout and numbering](../certificados/layout-e-numeracao.mdx)).
+6. **Coverage factor $k$**: two decimal places (2.02).
 
-Numbers are written without a thousands separator (a column of results is read digit by
-digit), and a value that rounds to zero has no sign. The certificate uses its language's
-decimal separator (a comma in Portuguese, French and Spanish, a point in English, see
-[Certificate language](../certificados/idioma.mdx)); the digits are the same in all of them.
-The record follows the interface language. To know what each number is, the formatter
-uses the formula's **Role** (see [Formulas](../metodos/formulas.mdx)).
+Numbers are written without a thousands separator, and a value that rounds to zero is written
+without a sign. The certificate uses its language's decimal separator (a comma in Portuguese,
+French, Spanish and German; a point in English, see
+[Certificate language](../certificados/idioma.mdx)); the record follows the interface language.
+To know what each number is, the formatter uses the formula's **Role** (see
+[Formulas](../metodos/formulas.mdx)).
 
-## Determinism and auditability
+## Fingerprints and what they prove
 
-Every calculation produces, besides the value, the canonical JSON of the normalized formula, the
-inputs and the result, and a **SHA-256 fingerprint** over it (`sha256:...`). The compiled method
-has its own fingerprint, and each calibration stores the engine version, the method fingerprint
-and the result fingerprint. The certificate prints all three in its footer ("motor ...",
-"método ...", "resultado ..."). That makes it possible to redo a calibration's calculation and
-tie it to the dossier of the engine version (see
-[Metrological traceability](../conceitos/rastreabilidade.mdx)).
+Every calculation produces two **SHA-256 fingerprints** over canonical JSON text (RFC 8785):
 
-Exact decimal arithmetic is reproducible bit for bit anywhere. Transcendental functions and the
-t quantile depend on JavaScript's `Math` implementation, so the last digit of a formula that uses
-them can differ between JavaScript engines: the result is deterministic within each runtime.
+- the **input** one: the engine's contract version, the operation, the formula's normal form and
+  every number as the exact value the engine read (`"0.50"`, `0.5` and `"5e-1"` are the same
+  input);
+- the **result** one: the input fingerprint and every number of the result, with the code and the
+  parameters of each note.
+
+Neither contains a sentence or the engine's build version: a new version that computes the same
+numbers gives the same fingerprints. Beside them, each result records the engine version, the
+SHA-256 of the module that computed it, and whether that digest was checked against the module's
+bytes before it ran.
+
+The calibration also keeps the fingerprint of the compiled method and the fingerprints of the
+whole execution (the inputs and results of every engine call). The certificate prints the engine
+version, the module digest, the method fingerprint and the result fingerprint (see
+[Layout and numbering](../certificados/layout-e-numeracao.mdx#uncertainty-and-calculation-provenance)).
+
+What this proves: recomputing with the same method and the same inputs, anyone gets the same
+result fingerprint, number for number; a different digit in any input or result gives another
+fingerprint. And the module digest says exactly which program computed, which ties the calibration
+to that version's validation dossier. The fingerprint does not prove that the method is
+metrologically right: that is the laboratory's validation of the method.
+
+A calculation has a work limit for exact arithmetic, counted on the request itself, and always
+ends. Ordinary models use a tiny fraction of it; one that would hold the server for long is
+refused (`ERR_WORK_EXCEEDED`). A model has at most 256 quantities.
 
 ## Units
 
-The engine does no dimensional algebra: to it, units are labels. Unit consistency is checked
-earlier, by the method compiler, on every save and at approval (see
-[Input fields](../metodos/campos-de-entrada.mdx#units)).
+The engine does no dimensional algebra: units are labels to it. Unit coherence is checked earlier,
+by the method compiler, on every save and at approval (see
+[Input fields](../metodos/campos-de-entrada.mdx#units)). The application's unit conversions are
+exact, in decimal, and environment readings are kept as the decimal typed.
 
 ## Declared limitations
 
-1. **First-order propagation.** Strongly non-linear models around the operating point may need
-   the Monte Carlo method (GUM Supplement 1), which the engine does not implement.
-2. **Non-Gaussian outputs.** The engine derives $k$ from the t distribution, or uses a fixed
-   $k$. It does not convolve dominant distributions as in EA-4/02 examples S9 to S11
-   (rectangular or trapezoidal result); in those cases the lab fixes $k$, as the catalogue's
-   multimeter template does.
-3. **Non-smooth functions** only enter propagation with explicit sensitivity coefficients.
-4. **Double precision** for $u_c$, $\nu_{\text{eff}}$, $k$, $U$ and the transcendental functions.
-5. **Correlated components** estimated from the same series of observations are not covered by
-   the Welch-Satterthwaite generalization: model them as one quantity or give $\nu$.
+1. **First-order propagation.** The result is the first-order one. The second-order assessment is
+   reported beside it and does not change $u_c$, $k$ or $U$.
+2. **Non-Gaussian outputs.** The engine derives $k$ from the t distribution, or uses a fixed $k$.
+   It does not convolve a dominant distribution (a rectangular or trapezoidal result); in that case
+   the laboratory fixes $k$, as the catalog's multimeter template does.
+3. **Non-smooth functions** only enter propagation with stated sensitivity coefficients.
+4. **The second-order assessment** is only made for independent quantities, and not when double
+   precision cannot hold the model.
+5. **Monte Carlo** exists in the engine, but the application does not run it for calibrations.
+6. **Correlations** estimated from the same series of observations are not covered by the
+   Welch-Satterthwaite generalization: model them as a single quantity or state $\nu$.
 
 ## References
 
-- **JCGM 100:2008 (GUM)**: §5 (combined uncertainty), §5.1.3 (sensitivity coefficients), §6
-  (expanded uncertainty), 7.2.6 (digits of the result), Annex F (divisors), Annex G (G.2b,
-  G.4.1, G.6.4 and Table G.2).
-- **EA-4/02 M:2022**, *Evaluation of the Uncertainty of Measurement in Calibration*.
-- **NIT-DICLA-021 Rev. 10** (Cgcre/Inmetro), A.6.2 and A.6.3; **ILAC-P14**.
-- **Castrup, H.**, *A Welch-Satterthwaite Relation for Correlated Errors* (2010, rev. 2020).
+- **JCGM 100:2008 (GUM)** and its **Amendment 1:2026** (nonlinearity).
+- **JCGM 101:2008** (GUM Supplement 1, Monte Carlo).
+- **EA-4/02 M:2022**, _Evaluation of the Uncertainty of Measurement in Calibration_.
+- **NIT-DICLA-021** (Cgcre/Inmetro) and **ILAC-P14**, for the presentation of the result.
+- **Castrup, H.**, _A Welch-Satterthwaite Relation for Correlated Errors_ (2010, rev. 2020).
 
-The full list, with how each document is used, is in [Validation and references](./validacao.mdx).
+The full list, with what each document is used for, is in [Validation and references](./validacao.mdx).

@@ -22,9 +22,11 @@ export const it: TemplateTranslation = {
   "formula.media.label": "Indicazione media",
   "formula.erro.label": "Errore di indicazione (E)",
   "formula.desvio_padrao.label": "Scarto tipo sperimentale",
+  "formula.var_repetibilidade.label": "Varianza di ripetibilità (categoria A)",
   "formula.u_repetibilidade.label": "Incertezza di ripetibilità (categoria A)",
   "formula.u_resolucao.label": "Incertezza della risoluzione",
   "formula.u_referencia.label": "Incertezza del campione di riferimento",
+  "formula.var_combinada.label": "Varianza composta",
   "formula.u_combinada.label": "Incertezza tipo composta",
   "formula.veff.label": "Gradi di libertà effettivi (Welch–Satterthwaite)",
   "formula.fator_k.label": "Fattore di copertura (k)",
@@ -117,5 +119,6 @@ export const it: TemplateTranslation = {
   "governance.omitted.2.ref": "EA-4/02 M:2022 (stroboscopio)",
   "governance.omitted.2.component":
     "Quantizzazione dello stroboscopio: passo di scansione in frequenza nel rilevamento ottico con stroboscopio",
-  "governance.workedExample.source": "Motore (modalità decimale)",
+  "governance.workedExample.source":
+    "Ricalcolato in modo indipendente: packages/method-templates/reference/independent-reference.py (frazioni esatte e mpmath, senza codice del prodotto) a partire dalle formule e dagli input dell’esempio; il test confronta con esso ogni numero dichiarato",
 };

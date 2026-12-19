@@ -1,4 +1,7 @@
 import type { AuditFact } from "@calibra-facil/contracts/audit-facts";
+import type { CertificateLayoutGap } from "@calibra-facil/contracts/certificate-render-failure";
+import { engineCoverageFactorOf } from "@calibra-facil/method-definition";
+import { methodEngine } from "../../../lib/method-engine";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 import { canPerformCalibrationAction } from "@calibra-facil/auth/access";
 import type { OrgDb } from "@calibra-facil/db/for-org";
@@ -51,6 +54,8 @@ import {
 import type { StandardsRefusal } from "./standards-judgement";
 import {
   CertificateImagesChangedError,
+  CertificateLayoutRefusedError,
+  certificateResultGapsOfJob,
   type CertificateImageKeys,
   discardUnreleasedCertificateInput,
   findCertificateImageKeys,
@@ -93,6 +98,7 @@ export type ApproveJobResult =
   | { status: "not_authorized_signatory" }
   | { status: "signatory_roster_empty" }
   | { status: "standards_refused"; refusal: StandardsRefusal }
+  | { status: "certificate_refused"; gaps: CertificateLayoutGap[] }
   | {
       status: "dispatch_failed";
     }
@@ -176,6 +182,7 @@ async function evaluateRelease(
 
   const asFound = buildAsFoundReliabilityVerdict({
     results: existing.results,
+    method: existing.methodSnapshot,
     decisionRule: existing.methodSnapshot?.certificateContent?.decisionRuleKind,
   });
 
@@ -330,6 +337,17 @@ export async function approveJob(
         };
       }
 
+      const certificateGaps = certificateResultGapsOfJob(
+        existing,
+        engineCoverageFactorOf(methodEngine()),
+      );
+      if (certificateGaps.length > 0) {
+        return {
+          kind: "refused",
+          result: { status: "certificate_refused", gaps: certificateGaps },
+        };
+      }
+
       if (
         existing.environmentalSnapshot &&
         !existing.environmentalSnapshot.withinLimits &&
@@ -440,10 +458,16 @@ export async function approveJob(
         return null;
       }
 
-      const frozen = await freezeCertificateInput(tx, updated, images, {
-        pointsTotal: evaluation.scopeCompliance.pointsTotal,
-        matchedScopeLineIds: evaluation.scopeCompliance.matchedScopeLineIds,
-      });
+      const frozen = await freezeCertificateInput(
+        tx,
+        updated,
+        images,
+        {
+          pointsTotal: evaluation.scopeCompliance.pointsTotal,
+          matchedScopeLineIds: evaluation.scopeCompliance.matchedScopeLineIds,
+        },
+        engineCoverageFactorOf(methodEngine()),
+      );
 
       await appendJobEvent(tx, {
         action: "approve",
@@ -528,11 +552,17 @@ export async function approveJob(
     },
   ).catch((error: unknown) => {
     if (error instanceof CertificateImagesChangedError) return null;
+    if (error instanceof CertificateLayoutRefusedError) {
+      return { refused: error.gaps };
+    }
     throw error;
   });
 
   if (!outcome) {
     return { status: "concurrent_approval" };
+  }
+  if ("refused" in outcome) {
+    return { status: "certificate_refused", gaps: [...outcome.refused] };
   }
   const { updated, staged, effects, ootEventId, dateAdvance } = outcome;
 

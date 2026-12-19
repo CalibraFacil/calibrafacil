@@ -13,7 +13,8 @@ import React from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { buildCertificateLayoutData } from "./layout-data";
+import { buildCheckedLayoutData } from "./checked-layout-fixture";
+import { recordedExecution } from "./recorded-execution-fixture";
 
 const QR = "data:image/png;base64,R09MREVO";
 
@@ -136,11 +137,26 @@ function brazilianJob(
           scope: { kind: "table_row", tableKey: "pontos" },
           reporting: { role: "coverage_factor", group: "uncertainty_budget" },
         },
+        {
+          outputKey: "veff",
+          expression: "x",
+          scope: { kind: "table_row", tableKey: "pontos" },
+          reporting: {
+            role: "effective_degrees_of_freedom",
+            group: "uncertainty_budget",
+          },
+        },
       ],
     },
     standardsSnapshot: [],
     data: { pontos: [{ carga_nominal: "500" }] },
-    results: { erro: ["0.41"], u: ["0.031"], k: ["2"] },
+    results: {
+      erro: ["0.41"],
+      u: ["0.031"],
+      k: ["2"],
+      veff: ["Infinity"],
+      ...recordedExecution(),
+    },
     ...overrides,
   };
 }
@@ -287,7 +303,7 @@ function render(
     language?: CertificateLanguage;
   } = {},
 ): string {
-  const layout = buildCertificateLayoutData(job, {
+  const layout = buildCheckedLayoutData(job, {
     contentRules: options.contentRules ?? "current",
     firstIssuance: options.firstIssuance ?? true,
     accredited: false,
@@ -305,7 +321,7 @@ function layoutOf(
   job: CertificateJobData,
   contentRules: CertificateContentRules = "current",
 ) {
-  const layout = buildCertificateLayoutData(job, {
+  const layout = buildCheckedLayoutData(job, {
     contentRules,
     firstIssuance: true,
     accredited: false,

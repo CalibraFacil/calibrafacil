@@ -14,13 +14,13 @@ const FORMULAS: ReviewFormula[] = [
     outputKey: 'u_combinada',
     expression: 'sqrt(u_repetibilidade ^ 2 + u_res_zero ^ 2)',
     unit: 'g',
-    reporting: { role: 'uncertainty_component' },
+    reporting: { role: 'combined_standard_uncertainty' },
   },
   {
     outputKey: 'veff',
     expression:
       'if_zero(u_repetibilidade, 1000000000, (u_combinada ^ 4) / ((u_repetibilidade ^ 4) / 4))',
-    reporting: { role: 'auxiliary' },
+    reporting: { role: 'effective_degrees_of_freedom' },
   },
   {
     outputKey: 'fator_k',
@@ -39,7 +39,7 @@ const FORMULAS: ReviewFormula[] = [
 describe('the uncertainty budget as the record lists it', () => {
   const kinds = reportedResultKinds(FORMULAS)
 
-  it('knows U, u_c and ν_eff by the method roles, nothing else', () => {
+  it('knows U, u_c and ν_eff by their declared roles, nothing else', () => {
     expect(Object.fromEntries(kinds)).toEqual({
       u_expandida: 'expanded_uncertainty',
       u_combinada: 'combined_uncertainty',

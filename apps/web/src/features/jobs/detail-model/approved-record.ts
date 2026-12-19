@@ -1,3 +1,4 @@
+import { signOfDecimal } from '@calibra-facil/shared/decimal'
 import { t } from '@lingui/core/macro'
 import {
   denormalizeMethodDataForDisplay,
@@ -5,7 +6,7 @@ import {
   denormalizeSpecificationsForDisplay,
   resolveDisplayUnit,
 } from '@calibra-facil/shared/units'
-import { normalizeMethodValidations } from '@/features/methods/runtime/math-runtime'
+import { normalizeMethodValidations } from '@/features/methods/runtime/method-validations'
 import {
   formatWeighingRangeSpec,
   isWeighingRangeSpecArray,
@@ -21,8 +22,10 @@ import {
   formatCapturedReviewValue,
   formatReviewValue,
 } from './display'
-import { numericValues } from './job-values'
+import { decimalValues } from './job-values'
 import { formatCoverageFactor, formatExpandedUncertainty } from './verdict'
+import { preferredResultSet } from '@calibra-facil/shared/measurement-report'
+import { AS_LEFT_FIRST, recordResults } from './reported-results'
 
 type AssetSpecDefinition = {
   key: string
@@ -215,16 +218,20 @@ export function buildApprovedJobRecordModel(job: ApprovedJobRecordData) {
   const { measurementFields, nonAssetDataFields } =
     getApprovedReviewMeasurementFields(methodSnapshot.dataFields)
 
-  const aposMargins = numericValues(displayResults?.margem_conformidade_apos)
-  const pointsTotal = aposMargins.length
-  const pointsWithin = aposMargins.filter((margin) => margin >= 0).length
-  const expandedUncertainty = formatExpandedUncertainty(
-    displayResults,
-    methodSnapshot.formulas,
-    displayUnitFor,
-  )
+  const record = recordResults(methodSnapshot, displayResults)
+  const asLeftMargin = preferredResultSet(
+    record.sets,
+    AS_LEFT_FIRST,
+    (set) => set.outputs.conformity_margin !== undefined,
+  )?.outputs.conformity_margin
+  const asLeftMargins = decimalValues(record.valuesOf(asLeftMargin))
+  const pointsTotal = asLeftMargins.length
+  const pointsWithin = asLeftMargins.filter(
+    (margin) => signOfDecimal(margin) >= 0,
+  ).length
+  const expandedUncertainty = formatExpandedUncertainty(record, displayUnitFor)
   const coverageFactor = expandedUncertainty
-    ? formatCoverageFactor(displayResults)
+    ? formatCoverageFactor(record)
     : null
 
   return {

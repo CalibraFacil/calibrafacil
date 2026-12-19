@@ -58,6 +58,7 @@ import {
 import { jobNextStep } from './peek-model'
 import { JobAmendmentBanner } from './components/job-amendment-banner'
 import { approveCommandLabel } from './approve-command'
+import { certificateRefusalText } from './render-failure-text'
 import { CertificateProgressButton } from './components/certificate-progress-button'
 import { JobCertificateRendering } from './components/job-certificate-panel'
 import {
@@ -201,7 +202,9 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
       if (isScopeViolationError(mutationError)) {
         setScopeViolationBlocked(true)
       }
-      toast.error(mutationError.message)
+      toast.error(
+        certificateRefusalText(mutationError) ?? mutationError.message,
+      )
     },
   })
 

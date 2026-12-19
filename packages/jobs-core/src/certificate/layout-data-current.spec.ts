@@ -6,7 +6,8 @@ import {
 } from "@calibra-facil/certificate-data";
 import { describe, expect, it } from "vitest";
 
-import { buildCertificateLayoutData } from "./layout-data";
+import { buildCheckedLayoutData } from "./checked-layout-fixture";
+import { recordedExecution } from "./recorded-execution-fixture";
 
 const VERIFIED_STANDARD: StandardSnapshot = {
   id: 1,
@@ -92,7 +93,10 @@ function job(overrides: Partial<CertificateJobData> = {}): CertificateJobData {
           outputKey: "veff",
           expression: "x",
           scope: { kind: "table_row", tableKey: "pontos" },
-          reporting: { role: "auxiliary", group: "uncertainty_budget" },
+          reporting: {
+            role: "effective_degrees_of_freedom",
+            group: "uncertainty_budget",
+          },
         },
         {
           outputKey: "k",
@@ -112,12 +116,13 @@ function job(overrides: Partial<CertificateJobData> = {}): CertificateJobData {
       u: ["0.31", "0.42"],
       veff: ["1000000000", "1000000000"],
       k: ["2", "2"],
+      ...recordedExecution(),
     },
     ...overrides,
   };
 }
 
-function unwrap(result: ReturnType<typeof buildCertificateLayoutData>) {
+function unwrap(result: ReturnType<typeof buildCheckedLayoutData>) {
   if (!result.ok)
     throw new Error(`expected ok: ${JSON.stringify(result.reasons)}`);
   return result.data;
@@ -138,7 +143,7 @@ function isFrozen(
 function renderCurrent(source: CertificateJobData) {
   const input = frozen(source);
   return unwrap(
-    buildCertificateLayoutData(input.job, {
+    buildCheckedLayoutData(input.job, {
       contentRules: certificateContentRulesFor(input.layout.version),
       accredited: input.seal.accredited,
       verificationUrl: input.verificationUrl,
@@ -151,8 +156,9 @@ describe("REQ-C1-1: the coverage sentence on the certificate comes from the froz
     expect(renderCurrent(job()).uncertaintyStatement).toBe(
       "A incerteza de medição relatada é a incerteza expandida, obtida " +
         "multiplicando-se a incerteza padrão combinada pelo fator de " +
-        "abrangência k = 2,00, o qual para uma distribuição normal corresponde " +
-        "a uma probabilidade de abrangência de aproximadamente 95 %.",
+        "abrangência k = 2,00, com ν(eff) = ∞ graus de liberdade efetivos, o " +
+        "qual para uma distribuição normal corresponde a uma probabilidade de " +
+        "abrangência de aproximadamente 95,45 %.",
     );
   });
 
@@ -164,6 +170,7 @@ describe("REQ-C1-1: the coverage sentence on the certificate comes from the froz
           u: ["0.31", "0.42"],
           veff: ["8.2", "8.3"],
           k: ["2.306", "2.306"],
+          ...recordedExecution({ coverageProbability: "0.95" }),
         },
       }),
     ).uncertaintyStatement;
@@ -180,6 +187,7 @@ describe("REQ-C1-1: the coverage sentence on the certificate comes from the froz
           u: ["0.31", "0.42"],
           veff: ["1000000000", "1000000000"],
           k: ["2.576", "2.576"],
+          ...recordedExecution({ coverageProbability: "0.99" }),
         },
       }),
     ).uncertaintyStatement;
@@ -194,11 +202,10 @@ describe("REQ-C1-1: the coverage sentence on the certificate comes from the froz
           u: ["0.31", "0.42"],
           veff: ["1000000000", "1000000000"],
           k: ["2.576", "2.576"],
-          __compiledExecution: {
-            measurementModelResults: [
-              { key: "m", result: { coverageProbability: 0.99 } },
-            ],
-          },
+          ...recordedExecution({
+            coverageProbability: "0.99",
+            coverageFactor: "2.575829303548900384158",
+          }),
         },
       }),
     ).uncertaintyStatement;
@@ -250,7 +257,7 @@ describe("REQ-C1-2: the signatory's title is the authorized-signatory record's",
   });
 
   it("the legacy rules still print what they always printed", () => {
-    const data = unwrap(buildCertificateLayoutData(job({ signatory })));
+    const data = unwrap(buildCheckedLayoutData(job({ signatory })));
     expect(data.signatory.role).toBe("Gerente Técnico");
   });
 });
@@ -300,7 +307,7 @@ describe("REQ-C2-1: the calibrating body on the certificate", () => {
 
   it("is not printed for an input frozen before it was modelled", () => {
     const data = unwrap(
-      buildCertificateLayoutData(job({ calibratingBody: unitBody })),
+      buildCheckedLayoutData(job({ calibratingBody: unitBody })),
     );
     expect(data.calibratingBody).toBeUndefined();
     expect(data.lab.cnpj).toBe("11.111.111/0001-11");
@@ -357,7 +364,7 @@ describe("REQ-C2-2: the SI-traceability sentence (golden, both cases)", () => {
       standardsSnapshot: [{ ...VERIFIED_STANDARD, calibrationProvider: null }],
     };
     const data = unwrap(
-      buildCertificateLayoutData(tampered, { contentRules: "current" }),
+      buildCheckedLayoutData(tampered, { contentRules: "current" }),
     );
     expect(data.traceabilityStatementText).toContain("rastreáveis ao Sistema");
   });
@@ -383,7 +390,7 @@ describe("existing certificates re-render byte-identically from their frozen inp
     const input = legacyFrozen();
     expect(certificateContentRulesFor(input.layout.version)).toBe("legacy");
     const data = unwrap(
-      buildCertificateLayoutData(input.job, {
+      buildCheckedLayoutData(input.job, {
         contentRules: certificateContentRulesFor(input.layout.version),
         accredited: input.seal.accredited,
       }),
@@ -391,9 +398,9 @@ describe("existing certificates re-render byte-identically from their frozen inp
     expect(data.uncertaintyStatement).toBe(
       "A incerteza de medição relatada é a incerteza expandida, obtida " +
         "multiplicando-se a incerteza padrão combinada pelo fator de " +
-        "abrangência k = 2,00, que para uma distribuição t com os graus de " +
-        "liberdade efetivos indicados corresponde a uma probabilidade de " +
-        "abrangência de aproximadamente 95 %.",
+        "abrangência k = 2,00, com ν(eff) = ∞ graus de liberdade efetivos, o " +
+        "qual para uma distribuição normal corresponde a uma probabilidade de " +
+        "abrangência de aproximadamente 95,45 %.",
     );
     expect(data.traceabilityStatementText).toBe(
       "As medições realizadas são metrologicamente rastreáveis ao Sistema " +
@@ -412,8 +419,8 @@ describe("existing certificates re-render byte-identically from their frozen inp
       contentRules: "legacy",
       accredited: input.seal.accredited,
     } as const;
-    const plain = buildCertificateLayoutData(input.job, options);
-    const withNewFields = buildCertificateLayoutData(
+    const plain = buildCheckedLayoutData(input.job, options);
+    const withNewFields = buildCheckedLayoutData(
       {
         ...input.job,
         signatory: {
@@ -445,9 +452,9 @@ describe("REQ-C2-2: the FIRST issuance of an input frozen under the legacy rules
     return job({ standardsSnapshot: [freeText] });
   }
 
-  it("a re-render of an already-issued certificate reproduces the free-text sentence, the profile title and the fixed coverage sentence", () => {
+  it("a re-render of an already-issued certificate reproduces the free-text sentence and the profile title, and states the recorded coverage", () => {
     const data = unwrap(
-      buildCertificateLayoutData(legacyJob(), {
+      buildCheckedLayoutData(legacyJob(), {
         contentRules: "legacy",
         firstIssuance: false,
       }),
@@ -455,13 +462,13 @@ describe("REQ-C2-2: the FIRST issuance of an input frozen under the legacy rules
     expect(data.traceabilityStatementText).toContain(FREE_TEXT_TRACEABILITY);
     expect(data.signatory.role).toBe("Gerente Técnico");
     expect(data.uncertaintyStatement).toContain(
-      "que para uma distribuição t com os graus de liberdade efetivos indicados",
+      "o qual para uma distribuição normal corresponde a uma probabilidade de abrangência de aproximadamente 95,45 %",
     );
   });
 
   it("a first issuance omits the traceability sentence (no verified decision exists for such an input)", () => {
     const data = unwrap(
-      buildCertificateLayoutData(legacyJob(), {
+      buildCheckedLayoutData(legacyJob(), {
         contentRules: "legacy",
         firstIssuance: true,
       }),
@@ -472,7 +479,7 @@ describe("REQ-C2-2: the FIRST issuance of an input frozen under the legacy rules
 
   it("a first issuance borrows no title from the lab profile and builds the coverage sentence from the frozen result", () => {
     const data = unwrap(
-      buildCertificateLayoutData(legacyJob(), {
+      buildCheckedLayoutData(legacyJob(), {
         contentRules: "legacy",
         firstIssuance: true,
       }),
@@ -487,7 +494,7 @@ describe("REQ-C2-2: the FIRST issuance of an input frozen under the legacy rules
 
   it("a verified frozen decision is still honoured on a first issuance", () => {
     const data = unwrap(
-      buildCertificateLayoutData(
+      buildCheckedLayoutData(
         {
           ...legacyJob(),
           traceability: {

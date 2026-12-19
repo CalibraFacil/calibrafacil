@@ -474,7 +474,8 @@ INSERT INTO published_methods (
   version,
   method_fingerprint,
   engine_version,
-  engine_options_fingerprint,
+  engine_contract_version,
+  engine_module_sha256,
   normalized_method_json,
   compiled_method_json,
   publication_evidence_json,
@@ -489,7 +490,8 @@ INSERT INTO published_methods (
   @version,
   @methodFingerprint,
   @engineVersion,
-  @engineOptionsFingerprint,
+  @engineContractVersion,
+  @engineModuleSha256,
   @normalizedMethodJson,
   @compiledMethodJson,
   @publicationEvidenceJson,
@@ -501,7 +503,8 @@ ON CONFLICT(id) DO UPDATE SET
   version = excluded.version,
   method_fingerprint = excluded.method_fingerprint,
   engine_version = excluded.engine_version,
-  engine_options_fingerprint = excluded.engine_options_fingerprint,
+  engine_contract_version = excluded.engine_contract_version,
+  engine_module_sha256 = excluded.engine_module_sha256,
   normalized_method_json = excluded.normalized_method_json,
   compiled_method_json = excluded.compiled_method_json,
   publication_evidence_json = excluded.publication_evidence_json,
@@ -520,10 +523,11 @@ ON CONFLICT(id) DO UPDATE SET
           version: getNumber(row, "version") ?? 1,
           methodFingerprint: getString(row, "methodFingerprint") ?? String(id),
           engineVersion:
-            getNestedString(row.methodEngine, "version") ?? "unknown",
-          engineOptionsFingerprint:
-            getNestedString(row.methodEngine, "optionsFingerprint") ??
-            "unknown",
+            getNestedString(row.methodEngine, "engineVersion") ?? "unknown",
+          engineContractVersion:
+            getNestedString(row.methodEngine, "contractVersion") ?? "unknown",
+          engineModuleSha256:
+            getNestedString(row.methodEngine, "moduleSha256") ?? "unknown",
           normalizedMethodJson: JSON.stringify(row),
           compiledMethodJson: JSON.stringify(row.compiledMethod ?? null),
           publicationEvidenceJson: JSON.stringify(

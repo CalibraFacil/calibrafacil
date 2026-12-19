@@ -72,6 +72,7 @@ export const nl: CertificateMessages = {
   columnReferenceValue: "Conventionele waarde",
   columnIndication: "Aanwijzing",
   columnError: "Meetfout",
+  columnMeasuredValue: "Meetwaarde",
   pointFallback: "Meetpunt {n}",
 
   sectionRepeatability: "Herhaalbaarheid",
@@ -92,22 +93,23 @@ export const nl: CertificateMessages = {
     "een dekkingswaarschijnlijkheid van ongeveer {percent} %",
   coverageProbabilityPerPoint:
     "een voor elk meetpunt in de berekening vastgelegde dekkingswaarschijnlijkheid",
-  coverageNoFactor:
-    "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k die voor elk meetpunt in de resultatentabel is vermeld, overeenkomend met {probability}.",
   coveragePerPointStudent:
     "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k die voor elk meetpunt in de resultatentabel is vermeld en die voor een t-verdeling met het in de resultatentabel vermelde effectieve aantal vrijheidsgraden ν(eff) overeenkomt met {probability}.",
   coveragePerPointNormal:
     "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k die voor elk meetpunt in de resultatentabel is vermeld en die overeenkomt met {probability}.",
-  coverageNormal:
-    "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k = {k}, die voor een normale verdeling overeenkomt met {probability}.",
-  coverageStudent:
-    "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k = {k}, die voor een t-verdeling overeenkomt met {probability}.",
   coverageInfiniteDof:
     "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k = {k}, bij ν(eff) = ∞ effectieve vrijheidsgraden, die voor een normale verdeling overeenkomt met {probability}.",
   coverageStudentDof:
     "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k = {k}, die voor een t-verdeling met ν(eff) = {dof} effectieve vrijheidsgraden overeenkomt met {probability}.",
+  coverageStudentDofAbove:
+    "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k = {k}, die voor een t-verdeling met meer dan {cap} effectieve vrijheidsgraden (ν(eff) > {cap}) overeenkomt met {probability}.",
   coverageStudentPerPointDof:
     "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k = {k}, die voor een t-verdeling met het voor elk meetpunt in de resultatentabel vermelde effectieve aantal vrijheidsgraden ν(eff) overeenkomt met {probability}.",
+  coverageFactorStated:
+    "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k = {k}.",
+  coverageFactorPerPoint:
+    "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k die voor elk meetpunt in de resultatentabel is vermeld.",
+  coverageStatementForTable: "{table}: {statement}",
 
   sectionMethodDeviations: "Afwijkingen van de methode",
   sectionConformity: "Conformiteitsverklaring",
@@ -145,4 +147,6 @@ export const nl: CertificateMessages = {
   provenanceEngine: "rekenkern {version}",
   provenanceMethod: "methode {fingerprint}",
   provenanceResult: "resultaat {fingerprint}",
+  provenanceModule: "module SHA-256 {sha256}",
+  provenanceModuleUnverified: "module SHA-256 {sha256} (niet geverifieerd)",
 };

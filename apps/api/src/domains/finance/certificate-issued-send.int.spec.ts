@@ -20,7 +20,6 @@ import {
   automaticSendRule,
 } from "@calibra-facil/db/schema";
 import { processBackgroundJob, type Env } from "@calibra-facil/jobs-core";
-import { ENGINE_VERSION } from "@calibra-facil/math-engine";
 import { asc, eq } from "drizzle-orm";
 import { loginAs } from "../../../test/integration/setup";
 import { truncateAll } from "../../../test/integration/db";
@@ -43,6 +42,11 @@ import {
 } from "./certificate-issued-send";
 import { financeRouter } from "./routes/index";
 import { setCustomerTaxId } from "../../../test/integration/seed";
+import { STUB_ENGINE_IDENTITY } from "../../../test/integration/executable-method";
+import {
+  certifiableMethodSnapshot,
+  certifiableReviewJob,
+} from "../../../test/integration/certifiable-job";
 
 const mocks = vi.hoisted(() => ({
   enqueue: vi.fn(async () => ({ messageId: "test-job" })),
@@ -109,9 +113,9 @@ async function lab(): Promise<BillingLab> {
         name: "Método de teste",
         version: 1,
         status: "PUBLISHED",
-        dataFields: [],
+        dataFields: certifiableMethodSnapshot().dataFields,
         variableBindings: [],
-        formulas: [],
+        formulas: certifiableMethodSnapshot().formulas,
         measurementModels: [],
         validations: [],
         uncertaintyParams: [],
@@ -119,15 +123,9 @@ async function lab(): Promise<BillingLab> {
         compiledMethod: {
           methodFingerprint: "test-fp-autosend-0001",
           normalizedMethodJson: "{}",
-          engine: {
-            version: ENGINE_VERSION,
-            optionsFingerprint: "test-opts-autosend-0001",
-          },
+          engine: STUB_ENGINE_IDENTITY,
         },
-        methodEngine: {
-          version: ENGINE_VERSION,
-          optionsFingerprint: "test-opts-autosend-0001",
-        },
+        methodEngine: STUB_ENGINE_IDENTITY,
         publicationEvidence: { publishedAt: "2026-01-01T00:00:00.000Z" },
         createdBy: a.userId,
       })
@@ -211,6 +209,11 @@ async function openForReview(a: BillingLab, serviceOrderId: number) {
   });
   expect(res.status).toBe(201);
   const created = jobCreateResponseSchema.parse(await res.json());
+  const { data, results, performedAt } = certifiableReviewJob();
+  await db
+    .update(calibrationJob)
+    .set({ data, results, performedAt })
+    .where(eq(calibrationJob.id, created.id));
   await setJobStatus(created.id, "REVIEW");
   return created.id;
 }

@@ -1,18 +1,33 @@
+import { recordedCoverage } from "@calibra-facil/certificate-data";
+import {
+  formatCoveragePercent,
+  REPORTED_DEGREES_OF_FREEDOM_CAP,
+} from "@calibra-facil/shared/decimal";
 import {
   certificateMessages,
   fillMessage,
   type CertificateMessages,
 } from "@calibra-facil/documents";
-import { formatNumber } from "@calibra-facil/shared/format";
-import { formatCoverageFactorValue } from "@calibra-facil/shared/measurement-report";
-import { isRecord } from "@calibra-facil/shared/record";
 
-const DEFAULT_COVERAGE_PROBABILITY = 0.95;
+const COVERAGE_UNRECORDED = "coverage_unrecorded";
+
+const INFINITE_DOF = "∞";
+
+const ABOVE_CAP_PREFIX = ">";
 
 export type CoverageRowFacts = {
   coverageFactor?: string | null;
   effectiveDegreesOfFreedom?: string | null;
 };
+
+export type CertificateCoverage =
+  | { kind: "probability"; probability: string }
+  | { kind: "factor" }
+  | { kind: "per_point" };
+
+export type CertificateCoverageResult =
+  | { ok: true; coverage: CertificateCoverage }
+  | { ok: false; code: typeof COVERAGE_UNRECORDED };
 
 function uniqueNonNull(
   values: ReadonlyArray<string | null | undefined>,
@@ -26,64 +41,50 @@ function uniqueNonNull(
   ];
 }
 
-export function formatCoveragePercent(probability: number): string {
-  return formatNumber(Math.round(probability * 10000) / 100, {
-    maxDecimals: 2,
-  });
+function hasFactor(row: CoverageRowFacts): boolean {
+  return row.coverageFactor !== null && row.coverageFactor !== undefined;
 }
 
-export type FrozenCoverageProbability =
-  | { kind: "recorded"; value: number }
-  | { kind: "unrecorded" }
-  | { kind: "conflict" };
-
-export function frozenCoverageProbability(
+export function certificateCoverage(
   results: Record<string, unknown> | null | undefined,
-): FrozenCoverageProbability {
-  const compiled = results?.__compiledExecution;
-  if (!isRecord(compiled)) return { kind: "unrecorded" };
-  const models = compiled.measurementModelResults;
-  if (!Array.isArray(models)) return { kind: "unrecorded" };
-
-  const found = new Set<number>();
-  for (const model of models) {
-    if (!isRecord(model)) continue;
-    const entries = Array.isArray(model.result) ? model.result : [model.result];
-    for (const entry of entries) {
-      if (!isRecord(entry)) continue;
-      const probability = entry.coverageProbability;
-      if (
-        typeof probability === "number" &&
-        Number.isFinite(probability) &&
-        probability > 0 &&
-        probability < 1
-      ) {
-        found.add(probability);
-      }
-    }
+): CertificateCoverageResult {
+  const recorded = recordedCoverage(results);
+  switch (recorded.kind) {
+    case "probability":
+    case "factor":
+    case "per_point":
+      return { ok: true, coverage: recorded };
+    case "no_model":
+    case "unreadable":
+      return { ok: false, code: COVERAGE_UNRECORDED };
   }
-  if (found.size === 0) return { kind: "unrecorded" };
-  const [only] = [...found];
-  return found.size === 1 && only !== undefined
-    ? { kind: "recorded", value: only }
-    : { kind: "conflict" };
+}
+
+function factorOnlyStatement(
+  rows: readonly CoverageRowFacts[],
+  m: CertificateMessages,
+): string {
+  const factors = uniqueNonNull(rows.map((row) => row.coverageFactor));
+  const [k] = factors;
+  return factors.length === 1 && k !== undefined && rows.every(hasFactor)
+    ? fillMessage(m.coverageFactorStated, { k })
+    : m.coverageFactorPerPoint;
 }
 
 export function buildCoverageStatement(params: {
   rows: readonly CoverageRowFacts[];
-  probability: FrozenCoverageProbability;
+  coverage: CertificateCoverage;
   messages?: CertificateMessages;
 }): string {
   const m = params.messages ?? certificateMessages(null);
+  const { coverage } = params;
+  if (coverage.kind === "factor") return factorOnlyStatement(params.rows, m);
+
   const probability =
-    params.probability.kind === "conflict"
+    coverage.kind === "per_point"
       ? m.coverageProbabilityPerPoint
       : fillMessage(m.coverageProbabilityApproximate, {
-          percent: formatCoveragePercent(
-            params.probability.kind === "recorded"
-              ? params.probability.value
-              : DEFAULT_COVERAGE_PROBABILITY,
-          ),
+          percent: formatCoveragePercent(coverage.probability) ?? "",
         });
   const sentence = (
     template: string,
@@ -93,41 +94,25 @@ export function buildCoverageStatement(params: {
   const dofs = uniqueNonNull(
     params.rows.map((row) => row.effectiveDegreesOfFreedom),
   );
+  const everyDofInfinite =
+    dofs.length > 0 && dofs.every((dof) => dof === INFINITE_DOF);
 
-  const someMissingFactor = params.rows.some(
-    (row) => row.coverageFactor === null || row.coverageFactor === undefined,
-  );
-  const someMissingDof = params.rows.some(
-    (row) =>
-      row.effectiveDegreesOfFreedom === null ||
-      row.effectiveDegreesOfFreedom === undefined,
-  );
-
-  if (factors.length === 0) {
-    return sentence(m.coverageNoFactor);
+  const [k] = factors;
+  if (factors.length !== 1 || k === undefined) {
+    return everyDofInfinite
+      ? sentence(m.coveragePerPointNormal)
+      : sentence(m.coveragePerPointStudent);
   }
-
-  if (factors.length > 1 || someMissingFactor) {
-    const finiteDof = dofs.some((dof) => dof !== "∞");
-    return finiteDof
-      ? sentence(m.coveragePerPointStudent)
-      : sentence(m.coveragePerPointNormal);
+  const [dof] = dofs;
+  if (dofs.length !== 1 || dof === undefined) {
+    return sentence(m.coverageStudentPerPointDof, { k });
   }
-
-  const [k = ""] = factors;
-  if (k === formatCoverageFactorValue(2)) {
-    return sentence(m.coverageNormal, { k });
+  if (dof === INFINITE_DOF) return sentence(m.coverageInfiniteDof, { k });
+  if (dof.startsWith(ABOVE_CAP_PREFIX)) {
+    return sentence(m.coverageStudentDofAbove, {
+      k,
+      cap: String(REPORTED_DEGREES_OF_FREEDOM_CAP),
+    });
   }
-
-  if (dofs.length === 0) {
-    return sentence(m.coverageStudent, { k });
-  }
-  const [dof = ""] = dofs;
-  if (dofs.length === 1 && !someMissingDof && dof === "∞") {
-    return sentence(m.coverageInfiniteDof, { k });
-  }
-  if (dofs.length === 1 && !someMissingDof) {
-    return sentence(m.coverageStudentDof, { k, dof });
-  }
-  return sentence(m.coverageStudentPerPointDof, { k });
+  return sentence(m.coverageStudentDof, { k, dof });
 }

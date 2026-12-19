@@ -19,6 +19,7 @@ import {
 import type { LocalServerConfig } from "./bootstrap";
 import { createLocalServerRuntime } from "./server";
 import { createAssetStub, seedSyncedReferenceData } from "./test-support";
+import { testMethodEngine } from "./test-engine";
 
 const tempDirectories: string[] = [];
 
@@ -137,7 +138,10 @@ async function setup(
   const runtime = createLocalServerRuntime(
     createConfig(dbPath, overrides),
     database,
-    { fetch: cloud.fetchImpl },
+    {
+      fetch: cloud.fetchImpl,
+      engine: testMethodEngine,
+    },
   );
   const created = await createAssetStub(runtime.app, "Balanca Protocolo");
   expect(created.status, await created.clone().text()).toBe(201);

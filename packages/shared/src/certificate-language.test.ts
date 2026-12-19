@@ -17,11 +17,11 @@ import {
   withFormatLocale,
 } from "./format";
 import {
-  formatCoverageFactorValue,
+  formatCoverageFactor,
   formatExpandedUncertainty,
   formatOnReportGrid,
   reportGrid,
-} from "./measurement-report";
+} from "./decimal";
 
 const DAY = "2026-06-26T00:00:00.000Z";
 
@@ -137,7 +137,7 @@ describe("certificate languages", () => {
       inLanguage(language, () => [
         formatOnReportGrid(1001.6234, grid),
         formatExpandedUncertainty(0.04213),
-        formatCoverageFactorValue(2.179),
+        formatCoverageFactor(2.179),
         formatNumber(1013.25, { maxDecimals: 1 }),
       ]);
     expect(row("pt-BR")).toEqual(["1001,623", "0,042", "2,18", "1.013,3"]);

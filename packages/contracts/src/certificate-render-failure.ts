@@ -1,6 +1,22 @@
 import { SIGNING_LAPSE_KINDS } from "@calibra-facil/schemas/notification-payloads";
 import { z } from "zod";
 
+export const CERTIFICATE_REQUIRED_ROLES = [
+  "result_value",
+  "expanded_uncertainty",
+  "combined_standard_uncertainty",
+  "coverage_factor",
+  "effective_degrees_of_freedom",
+] as const;
+export type CertificateRequiredRole =
+  (typeof CERTIFICATE_REQUIRED_ROLES)[number];
+
+const resultRowOf = {
+  tableKey: z.string(),
+  phase: z.enum(["before", "after"]).nullable(),
+  row: z.number().int(),
+};
+
 export const certificateLayoutGapSchema = z.discriminatedUnion("gap", [
   z.object({ gap: z.literal("no_results_table") }),
   z.object({
@@ -11,6 +27,39 @@ export const certificateLayoutGapSchema = z.discriminatedUnion("gap", [
   z.object({ gap: z.literal("missing_approval_date") }),
   z.object({ gap: z.literal("missing_approver") }),
   z.object({ gap: z.literal("invalid_dates") }),
+  z.object({ gap: z.literal("coverage_unrecorded") }),
+  z.object({
+    gap: z.literal("result_role_undeclared"),
+    role: z.enum(CERTIFICATE_REQUIRED_ROLES),
+    tableKey: z.string(),
+  }),
+  z.object({
+    gap: z.literal("result_role_uncomputed"),
+    role: z.enum(CERTIFICATE_REQUIRED_ROLES),
+    tableKey: z.string(),
+    row: z.number().int(),
+  }),
+  z.object({ gap: z.literal("coverage_unchecked") }),
+  z.object({
+    gap: z.literal("expanded_uncertainty_not_k_times_uc"),
+    ...resultRowOf,
+    expandedUncertainty: z.string(),
+    coverageFactorTimesCombined: z.string(),
+  }),
+  z.object({
+    gap: z.literal("coverage_factor_not_declared"),
+    ...resultRowOf,
+    coverageFactor: z.string(),
+    declaredFactor: z.string(),
+  }),
+  z.object({
+    gap: z.literal("coverage_factor_not_of_probability"),
+    ...resultRowOf,
+    coverageFactor: z.string(),
+    expectedCoverageFactor: z.string(),
+    probability: z.string(),
+    effectiveDegreesOfFreedom: z.string(),
+  }),
 ]);
 export type CertificateLayoutGap = z.infer<typeof certificateLayoutGapSchema>;
 

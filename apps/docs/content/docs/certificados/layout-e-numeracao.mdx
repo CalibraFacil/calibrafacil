@@ -44,8 +44,123 @@ para as próximas aprovações, não para os certificados já emitidos.
   calibração. A declaração de conformidade só sai quando o método declara a especificação e a regra de
   decisão.
 - Se o método não traz o que o layout precisa para montar a tabela de resultados (por exemplo, uma fórmula
-  de incerteza expandida sobre uma tabela de pontos), a emissão **é bloqueada** com a lista do que falta,
-  em vez de gerar um documento que só parece completo. Veja [Emissão](./emissao.mdx).
+  de incerteza expandida sobre uma tabela de pontos), a calibração **não é aprovada**: a aprovação é
+  recusada com a lista do que falta, e a calibração fica em revisão para ser devolvida e corrigida, em vez
+  de gerar um documento que só parece completo. Veja [Emissão](./emissao.mdx).
+- Um método que declara resultados em mais de uma tabela de pontos (tensão e corrente, por exemplo) tem
+  uma tabela de resultados para cada uma, com o rótulo da tabela como título, na ordem das entradas do
+  método. O ponto de cada linha é a coluna que a tabela declara como identificação do ponto (o volume
+  nominal de uma vidraria, a carga nominal de uma balança), na unidade dessa coluna.
+
+### O que o certificado confere antes de ser emitido
+
+Cada relação que a frase de incerteza afirma é conferida nos números registrados, ponto a ponto, quando a
+calibração é enviada para revisão e de novo na aprovação, antes de os dados serem congelados:
+
+1. **$U = k \cdot u_c$.** A incerteza expandida registrada é o fator de abrangência vezes a incerteza-padrão
+   combinada registrada, com folga relativa de $10^{-12}$ (os três números são decimais exatos ou
+   arredondamentos a 34 algarismos de fórmulas uns dos outros, cuja diferença fica perto de $10^{-33}$; um
+   $U$ escrito como 2 vezes $u_c$ ao lado de um $k$ = 2,37 difere em 18 %). Por isso o método declara a
+   saída que calcula $u_c$ (o papel **Incerteza-padrão combinada**).
+2. **$k$ é o fator da probabilidade declarada com o $\nu_{\text{eff}}$ impresso.** O fator de abrangência da
+   probabilidade do método com os graus de liberdade como o certificado os imprime, arredondado a duas
+   casas, tem de ser o $k$ impresso; com ∞, o fator da distribuição normal; com >100, um valor entre o
+   fator normal e o fator t com 100 graus. Com um fator fixo, o $k$ registrado tem de ser o fator
+   declarado, e nenhuma probabilidade é afirmada.
+3. **O $\nu_{\text{eff}}$ impresso é o que torna a frase verdadeira** (veja
+   [Arredondamento dos resultados](../incerteza/motor-matematico.mdx#arredondamento-dos-resultados)): o
+   inteiro truncado, ou, para um modelo com poucos graus de liberdade, a fração com o menor número de
+   casas que reproduz o $k$.
+
+O que foi conferido é congelado com a calibração, e o certificado imprime esse $k$ e esse
+$\nu_{\text{eff}}$, sem recalcular nada. Um ponto que não passa recusa o envio ou a aprovação, e a
+mensagem diz qual tabela, qual ponto, qual relação e os dois números:
+
+| Recusa | O que corrigir |
+| :--- | :--- |
+| $U$ não é $k$ vezes $u_c$ | Escreva a fórmula de $U$ como a de $k$ vezes a de $u_c$, ou declare o papel de $u_c$ na saída certa |
+| $k$ não é o fator fixo declarado | Use `coverage_factor` na fórmula de $k$ |
+| $k$ não é o fator da probabilidade com esses graus de liberdade | Calcule $k$ com `student_t_inverse_2t(1 - coverage_probability, ν)` e, onde $\nu$ é infinito, com `normal_coverage_factor` |
+| O método não declara $u_c$ | Declare a saída que calcula $u_c$ como **Incerteza-padrão combinada** |
+
+O que o certificado não pode conferir é que o papel esteja na fórmula certa quando duas grandezas têm a
+mesma dimensão: o "resultado principal" declarado na média em vez do erro, por exemplo. Isso é
+responsabilidade de quem escreve o método (veja [Fórmulas](../metodos/formulas.mdx)).
+
+Quando as tabelas de resultados têm o mesmo $k$ e os mesmos graus de liberdade, a frase sai uma vez; quando
+diferem, sai uma frase por tabela, cada uma com o título da sua tabela, nunca uma frase que junte as duas.
+
+## Incerteza e proveniência do cálculo
+
+A seção **Incerteza de medição** do certificado é uma frase só, montada a partir do que o cálculo
+da calibração registrou. Ela nunca supõe uma abrangência: declara a que o método declarou e o
+motor usou.
+
+**Probabilidade declarada.** O método (ou o modelo de medição) declarou uma probabilidade de
+abrangência, e o certificado a escreve com os algarismos declarados (0,9545 vira "95,45 %"),
+junto com o $k$ e os graus de liberdade efetivos:
+
+![A seção 8. Incerteza de medição de um certificado em português: fator de abrangência k = 2,37, distribuição t com ν(eff) = 8 graus de liberdade efetivos, probabilidade de abrangência de aproximadamente 95,45 %](./certificado-abrangencia-probabilidade.webp)
+
+> A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza
+> padrão combinada pelo fator de abrangência k = 2,37, o qual para uma distribuição t com
+> ν(eff) = 8 graus de liberdade efetivos corresponde a uma probabilidade de abrangência de
+> aproximadamente 95,45 %.
+
+A frase segue o que o cálculo registrou, nunca o valor de $k$: só com
+$\nu_{\text{eff}} = \infty$ ela fala de "uma distribuição normal" ("com ν(eff) = ∞ graus de
+liberdade efetivos"); um $k$ = 2,00 calculado com $\nu_{\text{eff}}$ grande mas finito fica com a
+distribuição t, escrita "com mais de 100 graus de liberdade efetivos (ν(eff) > 100)" quando
+$\nu_{\text{eff}}$ passa de 100; com $k$ ou $\nu_{\text{eff}}$ diferentes por ponto, "indicado para
+cada ponto na tabela de resultados". Com probabilidades diferentes entre os modelos, a abrangência
+é "uma probabilidade de abrangência registrada para cada ponto no cálculo".
+
+O $k$ e o $\nu_{\text{eff}}$ da tabela e da frase são as saídas que o método declara com esses papéis
+(veja [Fórmulas](../metodos/formulas.mdx)), ou os que o motor devolve com o resultado de um modelo
+de medição; o certificado não os adivinha pelo nome nem pela forma da fórmula. Quando o método
+declara uma probabilidade e a linha de resultado não declara o $k$ ou o $\nu_{\text{eff}}$, ou o
+cálculo não os registrou para um ponto, a emissão é recusada e o cartão da calibração diz qual
+papel falta e em que tabela.
+
+**Fator fixo.** O método fixou $k$; o certificado declara só o fator, sem nenhuma probabilidade:
+
+![A seção 8. Incerteza de medição com o fator de abrangência k = 2,00 e nenhuma probabilidade](./certificado-abrangencia-fator.webp)
+
+> A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza
+> padrão combinada pelo fator de abrangência k = 2,00.
+
+**Nenhuma das duas.** Um cálculo que não registrou nem a probabilidade nem um fator fixo não tem
+certificado: a emissão é recusada, e o cartão da calibração diz "O cálculo não registrou a
+abrangência da incerteza: nem a probabilidade de abrangência nem um fator de abrangência fixo.
+Declare a abrangência no método e reexecute a calibração." (veja [Emissão](./emissao.mdx)). Não
+existe um "aproximadamente 95 %" de reserva. Como o compilador já recusa um método que calcula
+uma incerteza expandida sem declarar a abrangência (veja
+[Fórmulas](../metodos/formulas.mdx#a-abrangência-do-método)), isso só acontece com uma calibração
+executada com um método que não registrava a abrangência.
+
+As frases existem em todos os idiomas do certificado (veja [Idioma do certificado](./idioma.mdx));
+em inglês, por exemplo, "…by the coverage factor k = 2.37, which for a t-distribution with
+ν(eff) = 8 effective degrees of freedom corresponds to a coverage probability of approximately
+95.45 %."
+
+**Proveniência.** No fim do certificado, abaixo das declarações, uma linha liga o documento ao
+cálculo que o produziu:
+
+![A linha de proveniência do certificado: motor 1.0.0, módulo SHA-256, método e resultado, cada um com o seu identificador](./certificado-proveniencia.webp)
+
+- **motor**: a versão do motor matemático;
+- **módulo SHA-256**: o digest do módulo que calculou; quando a aplicação não pôde conferir os
+  bytes do módulo contra esse digest antes de rodar, a linha diz "(não verificado)";
+- **método**: o fingerprint do método compilado;
+- **resultado**: o fingerprint do resultado da execução.
+
+O que cada um prova está em
+[Cálculos de incerteza](../incerteza/motor-matematico.mdx#fingerprints-e-o-que-eles-provam).
+
+Os números do certificado são arredondados para exibição a partir do texto decimal exato que o
+motor registrou, pelas regras de
+[Arredondamento dos resultados](../incerteza/motor-matematico.mdx#arredondamento-dos-resultados);
+o registro da calibração usa o mesmo formatador.
 
 ## Identidade e selo de acreditação
 

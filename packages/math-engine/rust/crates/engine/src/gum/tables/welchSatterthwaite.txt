@@ -1,0 +1,3386 @@
+case ws:welchSatterthwaite-00000
+op ws
+names a b c d e
+t 61/25000 3
+t -91/100 -
+t 122667017283/2500000000 -
+t -787/1000 -
+t 131/5 4/5
+r 0 2 -1
+r 0 4 3/10
+r 0 3 -2/5
+r 1 2 7/10
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00001
+op ws
+names a b c d
+t 17/2 -
+t -663/1000 -
+t 1/5 -
+t -242/25 -
+r 0 3 -1/5
+expect ok
+x combinedVariance 199.343969
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00002
+op ws
+names a b c d e
+t 60 1
+t 459/50 5/2
+t -586134565017/1000000000000 2
+t 925899788111/10000000000 29/4
+t 146/5 -
+expect ok
+x combinedVariance 13110.160129968254637283420289
+x effectiveDegreesOfFreedom 7.440519889936749498248176636859774
+end
+case ws:welchSatterthwaite-00003
+op ws
+names a b c
+t 4 5
+t -37/20 50
+t 292/5 5/2
+r 0 2 0
+expect ok
+x combinedVariance 3429.9825
+x effectiveDegreesOfFreedom 2.528527188397546004545996213699411
+end
+case ws:welchSatterthwaite-00004
+op ws
+names a b c
+t 27193288071/400000000000 -
+t -92/125 24
+t 43359/500 -
+r 0 1 1
+expect ok
+x combinedVariance 7520.45777041812442244313150625
+x effectiveDegreesOfFreedom 5615254229.844022497278940379964345
+end
+case ws:welchSatterthwaite-00005
+op ws
+names a b c d e f
+t -847529839467/100000000000 -
+t -31/5 5
+t 462206705679/10000000000 -
+t 8 50
+t 1170525161/5000000000 5
+t 9/10 2
+expect ok
+x combinedVariance 2311.4858757911345506316589
+x effectiveDegreesOfFreedom 14143.23793470482356158850431113524
+end
+case ws:welchSatterthwaite-00006
+op ws
+names a b
+t -762997620399/100000000000 4/5
+t 37931/5000 10
+r 0 1 3/10
+expect ok
+x combinedVariance 81.0374520262282872919201
+x effectiveDegreesOfFreedom 2.89755200905361112917770687662829
+end
+case ws:welchSatterthwaite-00007
+op ws
+names a b c
+t -10568200171/625000000 29/4
+t -1/100 3
+t 542907481589/10000000000 5
+r 0 1 -3/5
+expect ok
+x combinedVariance 3233.20087463689107850617
+x effectiveDegreesOfFreedom 5.97757179638262600374386215616287
+end
+case ws:welchSatterthwaite-00008
+op ws
+names a b c
+t 9/100 1
+t -265149409649/1000000000000 2
+t -46/5 -
+expect ok
+x combinedVariance 84.718404209437213214303201
+x effectiveDegreesOfFreedom 2829068.517024371018405729111797981
+end
+case ws:welchSatterthwaite-00009
+op ws
+names a
+t 6 50
+expect ok
+x combinedVariance 36
+x effectiveDegreesOfFreedom 50
+end
+case ws:welchSatterthwaite-00010
+op ws
+names a b c
+t 11/50 -
+t 1674/625 -
+t 597/10 10
+expect ok
+x combinedVariance 3571.31222656
+x effectiveDegreesOfFreedom 10.04056880759989444801004240313695
+end
+case ws:welchSatterthwaite-00011
+op ws
+names a b c d
+t -83/100 -
+t -9/10 -
+t -5 5/2
+t -36859/5000 -
+expect ok
+x combinedVariance 80.84233524
+x effectiveDegreesOfFreedom 26.1419326682261834304
+end
+case ws:welchSatterthwaite-00012
+op ws
+names a b
+t 3/50 inf
+t -1/10 2
+r 0 1 7/10
+expect ok
+x combinedVariance 0.0052
+x effectiveDegreesOfFreedom 1.607609988109393579072532699167658
+end
+case ws:welchSatterthwaite-00013
+op ws
+names a b
+t 9/125 4/5
+t -379/10 10
+r 0 1 1
+expect ok
+x combinedVariance 1430.957584
+x effectiveDegreesOfFreedom 9.961569420873190329995717799422744
+end
+case ws:welchSatterthwaite-00014
+op ws
+names a b
+t 1/200 5
+t -121376325319/1250000000000 -
+expect ok
+x combinedVariance 0.00945361590268398108912704
+x effectiveDegreesOfFreedom 714966.8290838357008491612753173086
+end
+case ws:welchSatterthwaite-00015
+op ws
+names a b
+t 39/10 -
+t -1 -
+r 0 1 1
+expect ok
+x combinedVariance 8.41
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00016
+op ws
+names a b c d
+t -18 -
+t 1/10 50
+t 3 4/5
+t 79/10 -
+r 2 3 -1
+r 0 2 7/10
+r 1 2 -1/5
+r 1 3 -2/5
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00017
+op ws
+names a b c
+t 1/2 4/5
+t -1651/1000 5/2
+t 36/5 inf
+expect ok
+x combinedVariance 54.815801
+x effectiveDegreesOfFreedom 985.1319371012487476188342495963818
+end
+case ws:welchSatterthwaite-00018
+op ws
+names a b c
+t -71096609211/5000000000 50
+t 5043/1250 4/5
+t -60 4/5
+expect ok
+x combinedVariance 3818.46549701206600170084
+x effectiveDegreesOfFreedom 0.8999780798418008985704483976812797
+end
+case ws:welchSatterthwaite-00019
+op ws
+names a b c
+t 357/1000 4/5
+t -398/5 4/5
+t -102977811499/250000000000 5/2
+expect ok
+x combinedVariance 6336.457119874577977226032016
+x effectiveDegreesOfFreedom 0.8000750296285511264294946281720643
+end
+case ws:welchSatterthwaite-00020
+op ws
+names a b c
+t 47/100 2
+t -18359/2500 -
+t -50 4/5
+r 1 2 7/10
+expect ok
+x combinedVariance 3068.20136096
+x effectiveDegreesOfFreedom 0.9907771429094392042848974101672767
+end
+case ws:welchSatterthwaite-00021
+op ws
+names a b c
+t -386454124231/5000000000 -
+t 763/1000 24
+t -3 -
+expect ok
+x combinedVariance 5983.45377440596725365444
+x effectiveDegreesOfFreedom 2535227694.025744377828547422214597
+end
+case ws:welchSatterthwaite-00022
+op ws
+names a b c d e f
+t 12289/10000 5
+t -231/25 -
+t 937/10 -
+t -123529220211/2500000000000 -
+t 80233/10000 5/2
+t 17171/20000 50
+expect ok
+x combinedVariance 8931.69068771741935003694152336
+x effectiveDegreesOfFreedom 48114.15821525810350574687677696377
+end
+case ws:welchSatterthwaite-00023
+op ws
+names a b c d e f
+t -83/10 50
+t 50 50
+t 193/25 2
+t -23013/250 -
+t 334862911449/500000000000 2
+t -7 5/2
+r 4 5 -2/5
+r 0 5 3/10
+r 0 3 -3/5
+expect ok
+x combinedVariance 10273.280181286085203261118404
+x effectiveDegreesOfFreedom 803.1028940140266608007460164248064
+end
+case ws:welchSatterthwaite-00024
+op ws
+names a b c d
+t -38/5 4/5
+t 9/2 10
+t -1/10 -
+t 251/10000 100
+r 0 3 9/10
+r 2 3 -1/5
+expect ok
+x combinedVariance 77.67826601
+x effectiveDegreesOfFreedom 1.441270236162151597412382794851339
+end
+case ws:welchSatterthwaite-00025
+op ws
+names a b c d
+t 1/50 10
+t 7426/125 10
+t 8287/2500000 -
+t -8/125 -
+r 0 3 -2/5
+r 0 2 7/10
+r 0 1 9/10
+r 2 3 1
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00026
+op ws
+names a b c d e f
+t 25 29/4
+t 47977/10000 5/2
+t 79 29/4
+t -281727112233/50000000000 24
+t -7/100 -
+t -84/25 100
+r 0 2 -1/5
+expect ok
+x combinedVariance 6142.0604915968581512985156
+x effectiveDegreesOfFreedom 7.987610370037264829378690643254812
+end
+case ws:welchSatterthwaite-00027
+op ws
+names a b c d e
+t 83/100 -
+t 3/50 1
+t -102/125 50
+t 601/100 -
+t 14 100
+expect ok
+x combinedVariance 233.478456
+x effectiveDegreesOfFreedom 141.8964216505123092238813775180526
+end
+case ws:welchSatterthwaite-00028
+op ws
+names a b c d
+t -332966636121/10000000000 100
+t 994/625 4/5
+t 279/10 5/2
+t 3381/200 5/2
+expect ok
+x combinedVariance 2175.38620485734421926641
+x effectiveDegreesOfFreedom 16.46957790930868407202953107373408
+end
+case ws:welchSatterthwaite-00029
+op ws
+names a b
+t 7 1
+t 94367/10000 -
+expect ok
+x combinedVariance 138.05130689
+x effectiveDegreesOfFreedom 7.9375940583244321
+end
+case ws:welchSatterthwaite-00030
+op ws
+names a b c d e
+t 1/25 -
+t -53/10 -
+t -6087/125000 -
+t -121/10000 -
+t 30 -
+expect ok
+x combinedVariance 928.094117710416
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00031
+op ws
+names a b
+t -182520948449/2500000000 5/2
+t -1/250 inf
+r 0 1 1/10
+expect ok
+x combinedVariance 5330.28188233910616089616
+x effectiveDegreesOfFreedom 2.500027409049520281363396426406938
+end
+case ws:welchSatterthwaite-00032
+op ws
+names a b c d e f
+t 617/1000 50
+t 57 inf
+t 32052067921/2000000000 24
+t -9/100 inf
+t -51/100 5
+t 12633/200000 24
+r 3 5 -1/5
+r 1 3 9/10
+expect ok
+x combinedVariance 3497.25491726032431556025
+x effectiveDegreesOfFreedom 4449.989535335631496380778544545849
+end
+case ws:welchSatterthwaite-00033
+op ws
+names a b c d e
+t 207/25 2
+t -49259/100000 24
+t -20519/25000 -
+t 116973797973/2000000000000 -
+t 811/100000 50
+r 0 1 -1/5
+r 1 4 -2/5
+expect ok
+x combinedVariance 71.11283237907305705472718225
+x effectiveDegreesOfFreedom 2.101460163589610782229988752857606
+end
+case ws:welchSatterthwaite-00034
+op ws
+names a b c d
+t 21653/10000 1
+t 1/500 5/2
+t -87/10 -
+t 66354499961/2500000000000 3
+r 2 3 1/10
+r 0 3 -1/5
+expect ok
+x combinedVariance 80.31006144137106736784024336
+x effectiveDegreesOfFreedom 294.8435217592654465527784256669038
+end
+case ws:welchSatterthwaite-00035
+op ws
+names a b c d
+t 47/10 10
+t 34051/500 10
+t -94 100
+t 69/100 -
+expect ok
+x combinedVariance 13496.448504
+x effectiveDegreesOfFreedom 62.13062023488510461252819291940368
+end
+case ws:welchSatterthwaite-00036
+op ws
+names a b c
+t -7737167999/400000000 -
+t -47/10000 3
+t -951446892011/10000000000 5
+r 0 2 -1
+r 1 2 1
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00037
+op ws
+names a
+t 70 -
+expect ok
+x combinedVariance 4900
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00038
+op ws
+names a b c d
+t 259/10 5/2
+t -494412832453/10000000000 29/4
+t 20687/2500 2
+t -87/25 24
+r 0 1 3/10
+r 0 2 -1
+r 1 2 7/10
+r 1 3 3/10
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00039
+op ws
+names a b c d
+t -4053/10000 100
+t -206427451749/1000000000000 100
+t -43931/500 -
+t 28657/1000000 4/5
+r 0 3 1/2
+r 1 3 3/10
+r 2 3 7/10
+r 0 1 -1
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00040
+op ws
+names a b
+t -9/10 10
+t -70 inf
+r 0 1 -2/5
+expect ok
+x combinedVariance 4850.41
+x effectiveDegreesOfFreedom 395487.9909160305215188273243946052
+end
+case ws:welchSatterthwaite-00041
+op ws
+names a b
+t -3626/625 3
+t 79/10 -
+r 0 1 1/10
+expect ok
+x combinedVariance 86.90203456
+x effectiveDegreesOfFreedom 26.79987555521231991971008037932108
+end
+case ws:welchSatterthwaite-00042
+op ws
+names a
+t 3629/50000 inf
+expect ok
+x combinedVariance 0.0052678564
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00043
+op ws
+names a b c
+t -3/10 -
+t -1/100 5/2
+t -60 24
+expect ok
+x combinedVariance 3600.0901
+x effectiveDegreesOfFreedom 24.00120134836650739850853061846371
+end
+case ws:welchSatterthwaite-00044
+op ws
+names a
+t 249/10 29/4
+expect ok
+x combinedVariance 620.01
+x effectiveDegreesOfFreedom 7.25
+end
+case ws:welchSatterthwaite-00045
+op ws
+names a b
+t 1/20 -
+t 992002503331/1000000000000 3
+expect ok
+x combinedVariance 0.986568966614970666095561
+x effectiveDegreesOfFreedom 3.015262196098192814458010958180728
+end
+case ws:welchSatterthwaite-00046
+op ws
+names a b
+t -803/10 2
+t -3353/250 29/4
+expect ok
+x combinedVariance 6627.971744
+x effectiveDegreesOfFreedom 2.112690522785890272301833865118065
+end
+case ws:welchSatterthwaite-00047
+op ws
+names a b c d e f
+t -34121/10000 2
+t 252425606803/50000000000 4/5
+t 239096180313/100000000000 3
+t 469/5000 5
+t -31 -
+t -2401/1000 -
+expect ok
+x combinedVariance 1009.6201989819717648301205
+x effectiveDegreesOfFreedom 1144.442454181588461205251524119832
+end
+case ws:welchSatterthwaite-00048
+op ws
+names a b c d e f
+t -41/500 -
+t 37/50 100
+t -426505155183/5000000000 100
+t -6 50
+t -63 5/2
+t 96987/1000000 -
+r 1 4 7/10
+r 1 5 -1
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00049
+op ws
+names a b c d
+t 124196186367/2000000000000 100
+t -286/5 29/4
+t -23/1000 5
+t -13/100 10
+expect ok
+x combinedVariance 3271.86128517317702664916467225
+x effectiveDegreesOfFreedom 7.250094330881968490863263269864305
+end
+case ws:welchSatterthwaite-00050
+op ws
+names a
+t -57573/10000 -
+expect ok
+x combinedVariance 33.14650329
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00051
+op ws
+names a b c d e f
+t 67/25 -
+t 29973/1000 -
+t 24521/1000 -
+t -23/10 -
+t 4/5 5
+t -28 -
+r 1 5 -1
+r 0 5 1/2
+r 0 2 -2/5
+r 0 3 -1/5
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00052
+op ws
+names a b c d e
+t -491/1000 -
+t -1/100 5/2
+t -19/5 4/5
+t -2/25 1
+t 4/5 5
+r 0 3 0
+r 2 4 7/10
+expect ok
+x combinedVariance 11.071581
+x effectiveDegreesOfFreedom 0.643495832751945146024787294026185
+end
+case ws:welchSatterthwaite-00053
+op ws
+names a b c d e f
+t -44 4/5
+t 50 4/5
+t -94229/100000 3
+t -4727/100 4/5
+t -839/10000 5
+t 919/100 1
+r 1 5 1/2
+r 3 5 -2/5
+r 4 5 1/10
+r 0 4 1
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00054
+op ws
+names a
+t -207/10000 -
+expect ok
+x combinedVariance 0.00042849
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00055
+op ws
+names a b c d e
+t -94/625 3
+t 14/5 inf
+t 80 10
+t 9239/125 -
+t -82 -
+r 2 4 1/10
+r 0 4 -1
+r 3 4 -1
+r 2 3 7/10
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00056
+op ws
+names a b c d
+t 80 -
+t 37/1000 24
+t -151/2 -
+t -1 -
+expect ok
+x combinedVariance 12101.251369
+x effectiveDegreesOfFreedom 1875274767054369.917986768479335553
+end
+case ws:welchSatterthwaite-00057
+op ws
+names a b c d e f
+t -113/500 5
+t 28/5 -
+t -30 -
+t -20 29/4
+t 286415395137/10000000000 -
+t -2812/125 3
+expect ok
+x combinedVariance 2657.81887771483843248769
+x effectiveDegreesOfFreedom 65.74960874172461047434733164820479
+end
+case ws:welchSatterthwaite-00058
+op ws
+names a b
+t -1/25 -
+t 21/10 -
+expect ok
+x combinedVariance 4.4116
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00059
+op ws
+names a
+t -7 5
+expect ok
+x combinedVariance 49
+x effectiveDegreesOfFreedom 5
+end
+case ws:welchSatterthwaite-00060
+op ws
+names a
+t 32959/500 24
+expect ok
+x combinedVariance 4345.182724
+x effectiveDegreesOfFreedom 24
+end
+case ws:welchSatterthwaite-00061
+op ws
+names a b c d e f
+t -102486231019/500000000000 50
+t 14591/200 -
+t -39/50 29/4
+t 5517/2500000 50
+t -1/2 5/2
+t -17/10 -
+expect ok
+x combinedVariance 5326.222443580160159351113444
+x effectiveDegreesOfFreedom 372827434.085405430290456891365626
+end
+case ws:welchSatterthwaite-00062
+op ws
+names a b c d
+t -57783/10000 -
+t 46149/5000 -
+t 6101/20000 10
+t 8513/10000 3
+expect ok
+x combinedVariance 119.3957261225
+x effectiveDegreesOfFreedom 81026.19697592397461436611944293472
+end
+case ws:welchSatterthwaite-00063
+op ws
+names a b c d e
+t 951/10 5/2
+t 19383/25000 -
+t -19101/2000000 5
+t 154163390707/2500000000 29/4
+t -219/25 100
+r 1 2 1/10
+r 1 4 3/10
+r 0 1 7/10
+r 2 3 1/2
+expect ok
+x combinedVariance 13022.52558475520080217584
+x effectiveDegreesOfFreedom 4.83339344517413995087371394701438
+end
+case ws:welchSatterthwaite-00064
+op ws
+names a b c
+t -20 -
+t -7 -
+t 7 3
+r 0 2 -2/5
+r 1 2 0
+expect ok
+x combinedVariance 610
+x effectiveDegreesOfFreedom 101.2517006802721088435374149659864
+end
+case ws:welchSatterthwaite-00065
+op ws
+names a b c d e f
+t -80153757919/5000000000 50
+t 15 1
+t 40 -
+t -83/10 inf
+t 341444519647/500000000000 5/2
+t 1193/2000 4/5
+expect ok
+x combinedVariance 2151.697146031494090698458436
+x effectiveDegreesOfFreedom 89.12706039923013700593092980320915
+end
+case ws:welchSatterthwaite-00066
+op ws
+names a b c
+t 79/10 -
+t 16171/2000 24
+t -992888999821/100000000000 3
+expect ok
+x combinedVariance 226.3681668465545738032041
+x effectiveDegreesOfFreedom 14.99369204647767776055961771515218
+end
+case ws:welchSatterthwaite-00067
+op ws
+names a b c
+t 9329/1000 50
+t 11/5 24
+t 18/25 100
+expect ok
+x combinedVariance 92.388641
+x effectiveDegreesOfFreedom 55.9847594758611054356679087107196
+end
+case ws:welchSatterthwaite-00068
+op ws
+names a
+t -262542849593/500000000000 -
+expect ok
+x combinedVariance 0.275714991489650481062596
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00069
+op ws
+names a b c d e
+t 132059131933/10000000000 100
+t 6869/250 5/2
+t 14/5 5
+t 3/5 -
+t 1/5 5/2
+r 1 3 1/10
+expect ok
+x combinedVariance 940.86383926897500316489
+x effectiveDegreesOfFreedom 3.860868880967224461231550391979858
+end
+case ws:welchSatterthwaite-00070
+op ws
+names a b c d e f
+t 70 1
+t 504327819901/10000000000000 3
+t -493/5000 29/4
+t -40962154167/5000000000 29/4
+t -16323/250 50
+t -43221/5000000 -
+r 0 3 3/10
+r 1 2 -2/5
+r 0 5 3/10
+expect ok
+x combinedVariance 8885.73235384277929859847649801
+x effectiveDegreesOfFreedom 3.47535329016676373094883288698766
+end
+case ws:welchSatterthwaite-00071
+op ws
+names a b c d e f
+t 5653/5000 3
+t 2/5 1
+t 118084964311/125000000000 50
+t -696097218517/100000000000 24
+t 227/100 -
+t 4677/125000 -
+expect ok
+x combinedVariance 55.940109842731533965031044
+x effectiveDegreesOfFreedom 31.7968302671984414678894775803209
+end
+case ws:welchSatterthwaite-00072
+op ws
+names a
+t 44/5 10
+expect ok
+x combinedVariance 77.44
+x effectiveDegreesOfFreedom 10
+end
+case ws:welchSatterthwaite-00073
+op ws
+names a b
+t 2919/1250 inf
+t 713438116379/10000000000000 29/4
+expect ok
+x combinedVariance 5.45824897945902415548071641
+x effectiveDegreesOfFreedom 8337185.365544415192985886567384343
+end
+case ws:welchSatterthwaite-00074
+op ws
+names a b c d e
+t -74973802437/2500000000 5/2
+t 4 50
+t 3963/4000 -
+t 3/50 4/5
+t 117061520553/50000000000 1
+r 0 1 1/2
+r 0 4 -1/5
+expect ok
+x combinedVariance 829.9647812066707171658788
+x effectiveDegreesOfFreedom 2.360549386385093939141407692949751
+end
+case ws:welchSatterthwaite-00075
+op ws
+names a b c d e f
+t 279/5000 2
+t 47/5 29/4
+t 90212003169/12500000000 29/4
+t -216732919363/5000000000 inf
+t 80 4/5
+t 185820100057/10000000000000 50
+expect ok
+x combinedVariance 8419.37430765632972763806443249
+x effectiveDegreesOfFreedom 1.384450288918553119317177683879474
+end
+case ws:welchSatterthwaite-00076
+op ws
+names a
+t 15261/1000 29/4
+expect ok
+x combinedVariance 232.898121
+x effectiveDegreesOfFreedom 7.25
+end
+case ws:welchSatterthwaite-00077
+op ws
+names a b c d e
+t 29/2 -
+t 477/1000 24
+t -31/1000 -
+t -627/5000 3
+t -15359/1000000 -
+expect ok
+x combinedVariance 210.494451058881
+x effectiveDegreesOfFreedom 19784848.66102860693839930351869968
+end
+case ws:welchSatterthwaite-00078
+op ws
+names a b
+t -6 4/5
+t -80 29/4
+r 0 1 -2/5
+expect ok
+x combinedVariance 6052
+x effectiveDegreesOfFreedom 6.84693391143079767038259618317365
+end
+case ws:welchSatterthwaite-00079
+op ws
+names a b c d e
+t -19/1000 29/4
+t -36123/500 10
+t -2039/2000 10
+t -1/4 100
+t -40 -
+expect ok
+x combinedVariance 6820.58675725
+x effectiveDegreesOfFreedom 17.07608196030185895780488854380922
+end
+case ws:welchSatterthwaite-00080
+op ws
+names a b c d e
+t 153711360609/200000000000 -
+t -4/5 2
+t 102103228559/50000000000 -
+t -168/25 4/5
+t -107/500 3
+expect ok
+x combinedVariance 50.604903272375308207864425
+x effectiveDegreesOfFreedom 1.004530397295865658682115266457714
+end
+case ws:welchSatterthwaite-00081
+op ws
+names a b c d e
+t 77851/1000 -
+t 2/5 4/5
+t -406340218163/500000000000 -
+t 22 29/4
+t -6 100
+r 1 3 1
+expect ok
+x combinedVariance 6599.198650491587017740378276
+x effectiveDegreesOfFreedom 1295.466296778107760739733068135718
+end
+case ws:welchSatterthwaite-00082
+op ws
+names a b c d
+t 95907561693/10000000000 -
+t -120393910167/100000000000 2
+t 5 29/4
+t 40 1
+expect ok
+x combinedVariance 1718.4320732594959768592789
+x effectiveDegreesOfFreedom 1.153479742496043324496397997815605
+end
+case ws:welchSatterthwaite-00083
+op ws
+names a b
+t -69650170331/12500000000 -
+t -8/125 3
+r 0 1 1
+expect ok
+x combinedVariance 31.7646495978682409571904
+x effectiveDegreesOfFreedom 23265.1242171886530448171875
+end
+case ws:welchSatterthwaite-00084
+op ws
+names a b
+t 48003/500 3
+t 659/10000 -
+r 0 1 7/10
+expect ok
+x combinedVariance 9226.01389237
+x effectiveDegreesOfFreedom 3.00288507919876250861480599314843
+end
+case ws:welchSatterthwaite-00085
+op ws
+names a b c d
+t 119929337947/2500000000 5
+t 6 -
+t -41129315381/1000000000 -
+t 2/5 24
+r 0 3 9/10
+expect ok
+x combinedVariance 4063.60760910341664313044
+x effectiveDegreesOfFreedom 15.35862332745543137826571053008282
+end
+case ws:welchSatterthwaite-00086
+op ws
+names a b c d e f
+t -58690208189/1250000000 29/4
+t -4 5
+t -60 inf
+t -27/10 3
+t 233021844399/5000000000 3
+t 9 3
+r 0 3 9/10
+r 1 4 1/10
+expect ok
+x combinedVariance 8271.66717687108680906948
+x effectiveDegreesOfFreedom 29.81910507123362402969106814991296
+end
+case ws:welchSatterthwaite-00087
+op ws
+names a b c d e
+t 43/100 1
+t -219/25 2
+t -77977/1000 1
+t -48601/10000 5/2
+t -1/100 -
+r 0 3 3/10
+r 1 4 -2/5
+r 3 4 -1
+r 0 2 9/10
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00088
+op ws
+names a b c d e
+t 51217/10000 -
+t -359/100 1
+t -52903/1000000 2
+t -1/125 -
+t 249062742789/500000000000 -
+expect ok
+x combinedVariance 39.370902616791318285994084
+x effectiveDegreesOfFreedom 9.331961502519416643074709250812529
+end
+case ws:welchSatterthwaite-00089
+op ws
+names a b c d e
+t 2749/500000 -
+t 33273/1000 -
+t -59682227377/100000000000 10
+t -187518406951/250000000000 5/2
+t -269/1000 3
+expect ok
+x combinedVariance 1108.083727501599046351875316
+x effectiveDegreesOfFreedom 8705362.442693718211607487139302819
+end
+case ws:welchSatterthwaite-00090
+op ws
+names a
+t 52169/1000 24
+expect ok
+x combinedVariance 2721.604561
+x effectiveDegreesOfFreedom 24
+end
+case ws:welchSatterthwaite-00091
+op ws
+names a b c d
+t -18 10
+t 85101/1000000 5/2
+t 59 50
+t 3/50 -
+expect ok
+x combinedVariance 3805.010842180201
+x effectiveDegreesOfFreedom 57.2608428676038089911069321254032
+end
+case ws:welchSatterthwaite-00092
+op ws
+names a b c d e f
+t 999/10 4/5
+t 3/5 50
+t -21977/50000 -
+t 51/5000 1
+t 193/100 -
+t 22/5 29/4
+expect ok
+x combinedVariance 10003.6481994516
+x effectiveDegreesOfFreedom 0.8037938417533227173639592839641253
+end
+case ws:welchSatterthwaite-00093
+op ws
+names a
+t -5 -
+expect ok
+x combinedVariance 25
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00094
+op ws
+names a b c d
+t -737/10000 -
+t 248903637257/250000000000 -
+t -3377/250 -
+t 20 100
+r 0 3 -1/5
+r 1 2 0
+r 2 3 3/10
+r 0 2 3/10
+expect ok
+x combinedVariance 422.553667780236227815744784
+x effectiveDegreesOfFreedom 175.1905378560486375824829200970764
+end
+case ws:welchSatterthwaite-00095
+op ws
+names a b c
+t -96/5 -
+t -10 1
+t 11847/2000 -
+expect ok
+x combinedVariance 503.72785225
+x effectiveDegreesOfFreedom 25.37417491323978300625
+end
+case ws:welchSatterthwaite-00096
+op ws
+names a b c d
+t 453/1000 inf
+t 80 -
+t 51/50 24
+t 431859211951/100000000000 29/4
+expect ok
+x combinedVariance 6419.8958468946938741226401
+x effectiveDegreesOfFreedom 858256.5875294543314665693778758905
+end
+case ws:welchSatterthwaite-00097
+op ws
+names a b c d e
+t -2267/200 2
+t -2/5 3
+t 9/10 100
+t -87/100 2
+t 2421/1000 -
+r 0 3 -1
+r 2 4 -2/5
+expect ok
+x combinedVariance 114.604346
+x effectiveDegreesOfFreedom 1.852737192643496580154640601206937
+end
+case ws:welchSatterthwaite-00098
+op ws
+names a b c
+t -231/25 -
+t -389/100 -
+t 36257/10000 -
+r 0 1 1
+r 0 2 1
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00099
+op ws
+names a
+t 950530849973/1000000000000 -
+expect ok
+x combinedVariance 0.903508896750393834100729
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00100
+op ws
+names a b c d
+t 17/10 100
+t -1/25 10
+t 49/5 4/5
+t -449708834527/100000000000 3
+expect ok
+x combinedVariance 119.1554035851632667313729
+x effectiveDegreesOfFreedom 1.217039803831856095479598692965428
+end
+case ws:welchSatterthwaite-00101
+op ws
+names a
+t -267/1000 4/5
+expect ok
+x combinedVariance 0.071289
+x effectiveDegreesOfFreedom 0.8
+end
+case ws:welchSatterthwaite-00102
+op ws
+names a b c d
+t -76 5
+t 276935392347/100000000000 5/2
+t 83547/1000000 10
+t -1 50
+r 2 3 9/10
+r 1 2 -1/5
+r 0 2 1/10
+r 0 1 -3/5
+expect ok
+x combinedVariance 6035.7285315902140233808409
+x effectiveDegreesOfFreedom 5.223916095952684514548518421681291
+end
+case ws:welchSatterthwaite-00103
+op ws
+names a b
+t 38/5 10
+t -181/2500 -
+expect ok
+x combinedVariance 57.76524176
+x effectiveDegreesOfFreedom 10.00181509620729744246898044060435
+end
+case ws:welchSatterthwaite-00104
+op ws
+names a b c
+t -2/25 inf
+t -33 4/5
+t 19/10 1
+expect ok
+x combinedVariance 1092.6164
+x effectiveDegreesOfFreedom 0.8053150944132825688458064539312226
+end
+case ws:welchSatterthwaite-00105
+op ws
+names a b c d e
+t 50 -
+t -199641210461/20000000000 100
+t 917/100 inf
+t -9008/125 100
+t 202/5 -
+expect ok
+x combinedVariance 9509.1105282858332395813025
+x effectiveDegreesOfFreedom 335.1556022334867345825794078733852
+end
+case ws:welchSatterthwaite-00106
+op ws
+names a b c d e
+t -31633/500 100
+t 63392949743/5000000000 1
+t -18143/2000 24
+t 20 4/5
+t -147/25 -
+expect ok
+x combinedVariance 4680.19991133474095064196
+x effectiveDegreesOfFreedom 56.69854103335553332609119234987237
+end
+case ws:welchSatterthwaite-00107
+op ws
+names a b c d e
+t -20 -
+t 6277/5000 -
+t -98/125 5/2
+t 39/10 10
+t -70 50
+expect ok
+x combinedVariance 5317.40068516
+x effectiveDegreesOfFreedom 58.87834034388285353367634856096556
+end
+case ws:welchSatterthwaite-00108
+op ws
+names a b c d e f
+t -471/100 -
+t -581/10 -
+t -86/5 5/2
+t 60 5
+t 3473/200 -
+t 70 2
+expect ok
+x combinedVariance 12495.177325
+x effectiveDegreesOfFreedom 10.6704049649700756532546791147378
+end
+case ws:welchSatterthwaite-00109
+op ws
+names a
+t -8729/500 -
+expect ok
+x combinedVariance 304.781764
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00110
+op ws
+names a b c d e
+t -851215502403/10000000000 3
+t 9783/200000 50
+t -270307354359/100000000000 5/2
+t -43/100 5
+t 7086/125 5/2
+r 0 1 1
+r 1 2 9/10
+r 3 4 0
+r 1 3 7/10
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00111
+op ws
+names a b c
+t 17/10000 -
+t 1 -
+t -2 100
+r 0 2 -1/5
+r 0 1 -3/5
+expect ok
+x combinedVariance 4.99932289
+x effectiveDegreesOfFreedom 156.1545864182374524041202246445464
+end
+case ws:welchSatterthwaite-00112
+op ws
+names a b c d e f
+t -69/1250 24
+t -5181/100000 100
+t -1/2 10
+t -167/2 -
+t -86533/1000 50
+t 33/20 -
+r 2 5 1
+r 1 5 -1
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00113
+op ws
+names a b c
+t -32071226353/2000000000000 24
+t 8333/1250 4/5
+t -645816860549/10000000000 -
+r 1 2 -1
+r 0 1 0
+expect ok
+x combinedVariance 5076.29002362732579215443015225
+x effectiveDegreesOfFreedom 91.3805353504464041934169167192653
+end
+case ws:welchSatterthwaite-00114
+op ws
+names a b
+t 349510663979/10000000000000 -
+t 4/25 1
+r 0 1 1/2
+expect ok
+x combinedVariance 0.03241374766601441448112441
+x effectiveDegreesOfFreedom 1.302991399911868096979676275421961
+end
+case ws:welchSatterthwaite-00115
+op ws
+names a
+t 875430092031/100000000000 -
+expect ok
+x combinedVariance 76.6377846033405129704961
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00116
+op ws
+names a b c
+t -4/125 -
+t 387/1000 50
+t -221/50 -
+expect ok
+x combinedVariance 19.687193
+x effectiveDegreesOfFreedom 863960.2111918763386914671002074864
+end
+case ws:welchSatterthwaite-00117
+op ws
+names a b c
+t 379/5000 5/2
+t 53/125 inf
+t -91/10 -
+r 0 2 -1
+expect ok
+x combinedVariance 84.37508164
+x effectiveDegreesOfFreedom 36791.04568959125828595229628997273
+end
+case ws:welchSatterthwaite-00118
+op ws
+names a b
+t 7/25 2
+t 5 -
+expect ok
+x combinedVariance 25.0784
+x effectiveDegreesOfFreedom 204643.2952936276551436901291128696
+end
+case ws:welchSatterthwaite-00119
+op ws
+names a b c
+t 989/10 4/5
+t 33/10 inf
+t -31/50 -
+r 1 2 -2/5
+r 0 2 -3/5
+expect ok
+x combinedVariance 9867.7028
+x effectiveDegreesOfFreedom 0.8081202363013215215729417491355384
+end
+case ws:welchSatterthwaite-00120
+op ws
+names a b
+t -51 -
+t 28 -
+r 0 1 3/10
+expect ok
+x combinedVariance 2528.2
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00121
+op ws
+names a b c d e
+t 2 2
+t 318976439287/10000000000 50
+t 32 24
+t 94 5/2
+t 263558997929/50000000000 -
+expect ok
+x combinedVariance 10909.2450263578674211993064
+x effectiveDegreesOfFreedom 3.80297347977935306489599414113353
+end
+case ws:welchSatterthwaite-00122
+op ws
+names a b
+t 9/2 29/4
+t 46168716363/10000000000 4/5
+r 0 1 -1/5
+expect ok
+x combinedVariance 33.25513476073143947769
+x effectiveDegreesOfFreedom 2.72851043751789992602680809424619
+end
+case ws:welchSatterthwaite-00123
+op ws
+names a b c d e f
+t 130759653647/25000000000 2
+t -16637078093/1000000000000 29/4
+t -49311/1000 50
+t -40 1
+t -1/5 -
+t 110980832069/2000000000000 -
+expect ok
+x combinedVariance 4058.97501621365259511619623925
+x effectiveDegreesOfFreedom 6.150646788476680987824664863685635
+end
+case ws:welchSatterthwaite-00124
+op ws
+names a b c d e
+t -185454488059/500000000000 -
+t -7/10 3
+t 1/200 24
+t 7/1000 inf
+t 7/25 10
+expect ok
+x combinedVariance 0.706047468564903094349924
+x effectiveDegreesOfFreedom 6.181220782151574847026268537717883
+end
+case ws:welchSatterthwaite-00125
+op ws
+names a b c
+t -181/20 3
+t 11143/2500 -
+t 7/1000 100
+r 0 2 -3/5
+expect ok
+x combinedVariance 101.84520084
+x effectiveDegreesOfFreedom 4.634523236588001303685011045093901
+end
+case ws:welchSatterthwaite-00126
+op ws
+names a b c
+t 396637831469/50000000000 100
+t 919/10 inf
+t 227259109579/250000000000 -
+r 0 1 0
+r 1 2 1/2
+expect ok
+x combinedVariance 8592.905423668398977552100256
+x effectiveDegreesOfFreedom 1864590.816625951789963227318565433
+end
+case ws:welchSatterthwaite-00127
+op ws
+names a b c d
+t 53 -
+t -32906087163/1250000000 1
+t -9 5/2
+t 80 29/4
+r 1 3 1/2
+expect ok
+x combinedVariance 7877.00918789053016868416
+x effectiveDegreesOfFreedom 14.94321872195793307719306575932852
+end
+case ws:welchSatterthwaite-00128
+op ws
+names a b
+t 53/100 5/2
+t 42/5 -
+expect ok
+x combinedVariance 70.8409
+x effectiveDegreesOfFreedom 159002.7627216262227866716870619168
+end
+case ws:welchSatterthwaite-00129
+op ws
+names a
+t 80 2
+expect ok
+x combinedVariance 6400
+x effectiveDegreesOfFreedom 2
+end
+case ws:welchSatterthwaite-00130
+op ws
+names a b c d
+t 2/25 10
+t -737504056127/100000000000 1
+t -93/10000 -
+t 849619157597/10000000000 inf
+r 0 2 3/10
+r 1 2 1
+r 0 1 0
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00131
+op ws
+names a
+t -7/25 5/2
+expect ok
+x combinedVariance 0.0784
+x effectiveDegreesOfFreedom 2.5
+end
+case ws:welchSatterthwaite-00132
+op ws
+names a b c
+t 238/625 4/5
+t 7/125 5
+t -78830211861/25000000000 1
+expect ok
+x combinedVariance 10.0908683232802321333136
+x effectiveDegreesOfFreedom 1.029747802670114446756013637414949
+end
+case ws:welchSatterthwaite-00133
+op ws
+names a b c
+t -6 29/4
+t -777/100 1
+t -170556954019/25000000000 24
+r 0 1 -3/5
+r 1 2 7/10
+r 0 2 1/2
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00134
+op ws
+names a b c d e
+t -31121/500000 10
+t -196505420207/20000000000 5
+t 10 inf
+t -905081917857/10000000000 -
+t -19/1000 -
+r 1 3 -2/5
+r 0 3 0
+r 3 4 0
+r 1 4 1/2
+expect ok
+x combinedVariance 7677.0456355986487467860165
+x effectiveDegreesOfFreedom 4390.339790602730837056254049457474
+end
+case ws:welchSatterthwaite-00135
+op ws
+names a b c
+t -2/5 4/5
+t -432099399081/50000000000000 5/2
+t 20483/25000 -
+expect ok
+x combinedVariance 0.8313599463562744645214578244
+x effectiveDegreesOfFreedom 21.59872850678356339574371184335986
+end
+case ws:welchSatterthwaite-00136
+op ws
+names a b c d e
+t -818380181201/10000000000 -
+t -19/2 5
+t 45620235231/6250000000 2
+t -40 5
+t -49449/10000 -
+expect ok
+x combinedVariance 8465.4421159166293427820516
+x effectiveDegreesOfFreedom 139.1397774446291795143159795933565
+end
+case ws:welchSatterthwaite-00137
+op ws
+names a
+t 23927/10000000 -
+expect ok
+x combinedVariance 0.00000572501329
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00138
+op ws
+names a b c d
+t -429/50 4/5
+t 29/5 -
+t -81/10 inf
+t -862840821051/1000000000000 inf
+r 2 3 1
+r 0 3 0
+expect ok
+x combinedVariance 187.588915583498163804744601
+x effectiveDegreesOfFreedom 5.194636721347116828490725265796386
+end
+case ws:welchSatterthwaite-00139
+op ws
+names a b
+t -70 10
+t -54697759331/50000000000 3
+r 0 1 -3/5
+expect ok
+x combinedVariance 4809.3045022742527990270244
+x effectiveDegreesOfFreedom 9.813543782521005031963319936636608
+end
+case ws:welchSatterthwaite-00140
+op ws
+names a b c d e f
+t -8573/2000 -
+t -17/50 -
+t 30 5
+t 1484/25 -
+t -229/1000 -
+t 161730886281/500000000000 3
+expect ok
+x combinedVariance 4442.256350768308951016043844
+x effectiveDegreesOfFreedom 121.8125990212996641895683271183045
+end
+case ws:welchSatterthwaite-00141
+op ws
+names a b c d
+t -9/200 10
+t 5 5
+t 933153664147/1000000000000 4/5
+t -207/100 -
+expect ok
+x combinedVariance 30.157700760910972073237609
+x effectiveDegreesOfFreedom 7.22114096566916037741595182256245
+end
+case ws:welchSatterthwaite-00142
+op ws
+names a
+t 3997/5000 -
+expect ok
+x combinedVariance 0.63904036
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00143
+op ws
+names a b c d
+t -29429/500000 100
+t 10 4/5
+t 40 -
+t -39/5 -
+r 1 3 3/10
+r 2 3 -2/5
+r 1 2 -3/5
+r 0 3 1/2
+expect ok
+x combinedVariance 1484.102556664164
+x effectiveDegreesOfFreedom 65.99540555321942950835875380233707
+end
+case ws:welchSatterthwaite-00144
+op ws
+names a b c
+t -57997/10000 50
+t -128425131359/25000000000 24
+t 841942211507/10000000000 10
+expect ok
+x combinedVariance 7148.6922182463014804094996
+x effectiveDegreesOfFreedom 10.16996831428979713256993692944025
+end
+case ws:welchSatterthwaite-00145
+op ws
+names a
+t -1613/1000 10
+expect ok
+x combinedVariance 2.601769
+x effectiveDegreesOfFreedom 10
+end
+case ws:welchSatterthwaite-00146
+op ws
+names a b
+t 105/2 10
+t 301627988711/100000000000 2
+expect ok
+x combinedVariance 2765.3479443573843143441521
+x effectiveDegreesOfFreedom 10.06557743510980491889654759161913
+end
+case ws:welchSatterthwaite-00147
+op ws
+names a b c d e
+t -351962227531/5000000000 inf
+t 40 3
+t -256602246143/10000000000000 -
+t -25 3
+t -10 3
+r 0 2 1/10
+r 2 4 7/10
+r 1 2 7/10
+expect ok
+x combinedVariance 7279.38057054923102349867549649
+x effectiveDegreesOfFreedom 53.73518435406278035072247814174597
+end
+case ws:welchSatterthwaite-00148
+op ws
+names a b
+t 80 100
+t 472/5 -
+r 0 1 -3/5
+expect ok
+x combinedVariance 6248.96
+x effectiveDegreesOfFreedom 1118.123662976168136610996434603115
+end
+case ws:welchSatterthwaite-00149
+op ws
+names a
+t 2/25 1
+expect ok
+x combinedVariance 0.0064
+x effectiveDegreesOfFreedom 1
+end
+case ws:welchSatterthwaite-00150
+op ws
+names a b c d e f
+t 200992948457/50000000000 -
+t 3/10 2
+t -6 4/5
+t -22593/5000000 50
+t -13/100 -
+t 5 100
+expect ok
+x combinedVariance 77.2661865495212634723396
+x effectiveDegreesOfFreedom 3.671052246667972942300505893721474
+end
+case ws:welchSatterthwaite-00151
+op ws
+names a b c d e
+t -22903212307/125000000000 24
+t 61/10 1
+t 833370459653/100000000000 10
+t 964738569833/100000000000 -
+t -406647742871/500000000000 29/4
+r 0 3 9/10
+r 0 1 9/10
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00152
+op ws
+names a b c d e f
+t -21623/10000 10
+t 19/5 10
+t -4345083633/250000000 50
+t -10449/250000 -
+t 82949/100000 -
+t 1/20 29/4
+expect ok
+x combinedVariance 321.883870299947659024
+x effectiveDegreesOfFreedom 56.06450724634899934874952072787723
+end
+case ws:welchSatterthwaite-00153
+op ws
+names a b c d e
+t -126873396041/20000000000 50
+t -152422265183/250000000000 24
+t -53/50 -
+t 28/5 10
+t 454635226957/100000000000 -
+expect ok
+x combinedVariance 93.766786267241644516563224
+x effectiveDegreesOfFreedom 67.249928343957277063116159610625
+end
+case ws:welchSatterthwaite-00154
+op ws
+names a b c d e f
+t -31/100 -
+t 3 50
+t -381/50 2
+t -801808081177/10000000000000 -
+t 41914301571/250000000000 -
+t 72881/10000 1
+r 0 5 1/10
+r 4 5 7/10
+r 1 4 0
+r 0 2 -1
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00155
+op ws
+names a b c d
+t -9/2000 -
+t -619/100 24
+t 63959596383/50000000000 2
+t 404840641689/50000000000 3
+r 1 2 -1/5
+r 1 3 3/10
+r 0 2 1
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00156
+op ws
+names a b c d e
+t 9/10 inf
+t 41/10000 -
+t -59103/100000 1
+t 484413750161/100000000000 -
+t 141/5 inf
+r 2 3 -3/5
+expect ok
+x combinedVariance 823.3006381104962427125921
+x effectiveDegreesOfFreedom 158627.8002300703729610245227043549
+end
+case ws:welchSatterthwaite-00157
+op ws
+names a b c d
+t -9/2 5/2
+t -6139/100 4/5
+t 30 5
+t -85587399713/125000000000 -
+expect ok
+x combinedVariance 4689.450912991336501278871616
+x effectiveDegreesOfFreedom 1.227424158252458949661594356358249
+end
+case ws:welchSatterthwaite-00158
+op ws
+names a b c d e f
+t 4 -
+t 381/1000 24
+t 5 5/2
+t -573/10 1
+t -817/31250 24
+t -7/100 5/2
+expect ok
+x combinedVariance 3324.440744508736
+x effectiveDegreesOfFreedom 1.02520008436660291285215277858193
+end
+case ws:welchSatterthwaite-00159
+op ws
+names a b c d e
+t 112115107267/10000000000 5
+t 2 -
+t -70 10
+t -24/5 -
+t 267/100 5
+r 1 3 0
+expect ok
+x combinedVariance 5059.86687277490916209289
+x effectiveDegreesOfFreedom 10.64910179521179023307846680637232
+end
+case ws:welchSatterthwaite-00160
+op ws
+names a b c d e f
+t 182781335053/25000000000000 3
+t -23/10000 -
+t 34314335501/500000000000 -
+t -89/1000 -
+t 23277/1000 -
+t 24683/1000 3
+r 3 4 1/10
+r 2 4 -1
+r 0 1 -1
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00161
+op ws
+names a b c d e f
+t 71/100 29/4
+t 71 -
+t -7 100
+t -21059/250 -
+t -21/50 100
+t 55/2 inf
+r 2 4 3/10
+r 1 2 0
+r 2 5 3/10
+r 1 5 1/10
+expect ok
+x combinedVariance 13219.398196
+x effectiveDegreesOfFreedom 262649105.3746397169229371664606074
+end
+case ws:welchSatterthwaite-00162
+op ws
+names a b c
+t 7099/125 2
+t -61521/10000 29/4
+t 3/10 -
+r 0 2 3/10
+expect ok
+x combinedVariance 3273.49215841
+x effectiveDegreesOfFreedom 2.05358232625971475305542284805973
+end
+case ws:welchSatterthwaite-00163
+op ws
+names a b c d e f
+t -43 50
+t -51/10 inf
+t -454028659167/50000000000000 5/2
+t -48451198523/500000000 10
+t 403/5 50
+t 366117760497/50000000000 -
+expect ok
+x combinedVariance 17815.0615215379743255843448535556
+x effectiveDegreesOfFreedom 32.61907467485718494242482372412938
+end
+case ws:welchSatterthwaite-00164
+op ws
+names a b c d e
+t 14221/500 1
+t -9 5/2
+t -57 -
+t -10 inf
+t 51 -
+r 2 3 -2/5
+expect ok
+x combinedVariance 6383.947364
+x effectiveDegreesOfFreedom 62.02972390560180687510873195144479
+end
+case ws:welchSatterthwaite-00165
+op ws
+names a b
+t 578093842943/10000000000 10
+t 91557/100000 50
+expect ok
+x combinedVariance 3342.76318091095950901249
+x effectiveDegreesOfFreedom 10.00501718346639268930103952391977
+end
+case ws:welchSatterthwaite-00166
+op ws
+names a b
+t -9169/100 5/2
+t 90 100
+r 0 1 3/10
+expect ok
+x combinedVariance 11555.7961
+x effectiveDegreesOfFreedom 9.272513343387609326214163336662322
+end
+case ws:welchSatterthwaite-00167
+op ws
+names a b c d e
+t 759/1000 2
+t -60 10
+t 89/100 3
+t 64957/100000 2
+t 277/50 3
+expect ok
+x combinedVariance 3632.4817221849
+x effectiveDegreesOfFreedom 10.17879836618633297165988815534298
+end
+case ws:welchSatterthwaite-00168
+op ws
+names a
+t 53/10000 -
+expect ok
+x combinedVariance 0.00002809
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00169
+op ws
+names a b c
+t -44 -
+t 173/1000 5/2
+t -129/20000 3
+r 0 1 0
+expect ok
+x combinedVariance 1936.0299706025
+x effectiveDegreesOfFreedom 10461140838.74070299852556786162011
+end
+case ws:welchSatterthwaite-00170
+op ws
+names a b
+t 79/1000 50
+t -432364187261/10000000000 50
+r 0 1 0
+expect ok
+x combinedVariance 1869.39414525865074682121
+x effectiveDegreesOfFreedom 50.00033385259344584520828397478145
+end
+case ws:welchSatterthwaite-00171
+op ws
+names a b c
+t -19/10 3
+t 191/5000 -
+t 801/10 100
+expect ok
+x combinedVariance 6419.62145924
+x effectiveDegreesOfFreedom 100.1115517218625779119436286021403
+end
+case ws:welchSatterthwaite-00172
+op ws
+names a b c d e
+t -12 10
+t -269/10000 5
+t -84 -
+t 597/1000 5/2
+t 489/5 29/4
+r 1 4 1/2
+r 0 4 9/10
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00173
+op ws
+names a b c
+t 3/5 5
+t 219581331689/100000000000 50
+t -11 4/5
+r 1 2 1/2
+expect ok
+x combinedVariance 102.0276496368414635592721
+x effectiveDegreesOfFreedom 0.7017806308396086944708825408146351
+end
+case ws:welchSatterthwaite-00174
+op ws
+names a b
+t 8 4/5
+t 9/10 100
+r 0 1 0
+expect ok
+x combinedVariance 64.81
+x effectiveDegreesOfFreedom 0.8203770932628693559207335554818638
+end
+case ws:welchSatterthwaite-00175
+op ws
+names a b c d
+t -1/250 10
+t -883/100 4/5
+t 629902204707/10000000000 -
+t -43037/100000 4/5
+expect ok
+x combinedVariance 4045.92200928429332955849
+x effectiveDegreesOfFreedom 2154.168820764568059586726071224843
+end
+case ws:welchSatterthwaite-00176
+op ws
+names a b
+t 3/10 1
+t 8/5 inf
+r 0 1 1/10
+expect ok
+x combinedVariance 2.746
+x effectiveDegreesOfFreedom 395.9523209409787859693341734929637
+end
+case ws:welchSatterthwaite-00177
+op ws
+names a b
+t -155633021553/5000000000 100
+t -111/12500 1
+r 0 1 -1/5
+expect ok
+x combinedVariance 968.75501306455125007236
+x effectiveDegreesOfFreedom 99.98857186680905524700318557419417
+end
+case ws:welchSatterthwaite-00178
+op ws
+names a b c
+t 9/2000 -
+t 3/5 -
+t -206430712429/50000000000 4/5
+r 0 1 0
+r 1 2 1
+expect ok
+x combinedVariance 12.4511387652817980320164
+x effectiveDegreesOfFreedom 0.584374359833319352476865394427492
+end
+case ws:welchSatterthwaite-00179
+op ws
+names a b c d e
+t -154927179467/2500000000 2
+t 990907567357/10000000000 -
+t 3397560011/40000000000 inf
+t 4 2
+t 90 5
+expect ok
+x combinedVariance 21775.374235103446860758805625
+x effectiveDegreesOfFreedom 23.13413196320021561402883775067405
+end
+case ws:welchSatterthwaite-00180
+op ws
+names a b c d
+t -971826791471/10000000000 5/2
+t 17470821743/1000000000 -
+t -40 -
+t -899/10 2
+expect ok
+x combinedVariance 19431.71273858386674148741
+x effectiveDegreesOfFreedom 5.525297018620971213295267746351182
+end
+case ws:welchSatterthwaite-00181
+op ws
+names a b c
+t 50017/10000 29/4
+t -31/50 -
+t -76 5/2
+r 0 2 1
+expect ok
+x combinedVariance 5041.14300289
+x effectiveDegreesOfFreedom 2.178103017784478170636381257949883
+end
+case ws:welchSatterthwaite-00182
+op ws
+names a b c d e
+t -96 10
+t -79 inf
+t -2/25 2
+t -1/10 4/5
+t -38/5 inf
+r 1 3 -2/5
+r 0 3 -1
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00183
+op ws
+names a b c d
+t 53 -
+t -7 -
+t -92 50
+t 60 -
+r 1 2 9/10
+expect ok
+x combinedVariance 16081.2
+x effectiveDegreesOfFreedom 158.0972153201764259058090267784778
+end
+case ws:welchSatterthwaite-00184
+op ws
+names a
+t -77 24
+expect ok
+x combinedVariance 5929
+x effectiveDegreesOfFreedom 24
+end
+case ws:welchSatterthwaite-00185
+op ws
+names a
+t 91500632777/20000000000 100
+expect ok
+x combinedVariance 20.9309144964785168293225
+x effectiveDegreesOfFreedom 100
+end
+case ws:welchSatterthwaite-00186
+op ws
+names a b c
+t 13/10 4/5
+t 453237353329/50000000000 29/4
+t 20 5/2
+expect ok
+x combinedVariance 483.8596393810707149528964
+x effectiveDegreesOfFreedom 3.605461713408964376018343415677541
+end
+case ws:welchSatterthwaite-00187
+op ws
+names a b c d e f
+t -39/5000 24
+t -10597/10000 5/2
+t 81887823759/200000000000 -
+t 592352161617/10000000000 2
+t 40 -
+t -3/500 50
+expect ok
+x combinedVariance 5110.101535045324506669142025
+x effectiveDegreesOfFreedom 4.24198480403875125196242151569841
+end
+case ws:welchSatterthwaite-00188
+op ws
+names a b c d
+t 293842989247/50000000000 3
+t 1 5/2
+t 122366167911/250000000000 -
+t -7/20 3
+expect ok
+x combinedVariance 35.899556596632591788466336
+x effectiveDegreesOfFreedom 3.237993457327001321689352049924972
+end
+case ws:welchSatterthwaite-00189
+op ws
+names a
+t 9/100 -
+expect ok
+x combinedVariance 0.0081
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00190
+op ws
+names a b c
+t -9/10 3
+t -40 29/4
+t 4/5 10
+expect ok
+x combinedVariance 1601.45
+x effectiveDegreesOfFreedom 7.26314123828414413545262498659868
+end
+case ws:welchSatterthwaite-00191
+op ws
+names a
+t -147/50 10
+expect ok
+x combinedVariance 8.6436
+x effectiveDegreesOfFreedom 10
+end
+case ws:welchSatterthwaite-00192
+op ws
+names a b c d
+t 10264397847/1562500000 100
+t 9/100 inf
+t 122418990787/10000000000 100
+t -47537/5000 10
+r 0 3 7/10
+r 0 2 7/10
+r 1 3 -3/5
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00193
+op ws
+names a b
+t -15733/200 inf
+t -1 29/4
+r 0 1 9/10
+expect ok
+x combinedVariance 6330.779225
+x effectiveDegreesOfFreedom 56366.56912208320480305036550031918
+end
+case ws:welchSatterthwaite-00194
+op ws
+names a b c d e
+t 31 -
+t 19/2 4/5
+t -357418486351/100000000000 5
+t 963/100 29/4
+t 73/50 3
+expect ok
+x combinedVariance 1158.8932974385439973295201
+x effectiveDegreesOfFreedom 117.7923338638597621249112892298613
+end
+case ws:welchSatterthwaite-00195
+op ws
+names a b c d e f
+t 41/5 3
+t -19/25 50
+t 80 10
+t -8827/250000 5/2
+t -416803596463/500000000000 10
+t 30 2
+expect ok
+x combinedVariance 7368.513747606961965384441476
+x effectiveDegreesOfFreedom 12.05883595766314528940765486462606
+end
+case ws:welchSatterthwaite-00196
+op ws
+names a b c
+t -545248259423/100000000000 50
+t 1028907633/3906250000 50
+t 11/125 inf
+r 0 2 7/10
+expect ok
+x combinedVariance 29.134944331284586579279204
+x effectiveDegreesOfFreedom 49.12331277099004299877264124045334
+end
+case ws:welchSatterthwaite-00197
+op ws
+names a b c d
+t -8872499049/12500000000 29/4
+t -69859/1000 -
+t 659/1000 -
+t 1 2
+expect ok
+x combinedVariance 4882.2179779319968377881664
+x effectiveDegreesOfFreedom 44552444.37242127279951170501896796
+end
+case ws:welchSatterthwaite-00198
+op ws
+names a b c d
+t -91528180829/500000000000 -
+t -4813/25000 -
+t -361928041491/10000000000 -
+t 60 10
+r 2 3 0
+r 0 2 9/10
+expect ok
+x combinedVariance 4921.915227239376302122693004
+x effectiveDegreesOfFreedom 18.69232214824910591192790991611565
+end
+case ws:welchSatterthwaite-00199
+op ws
+names a b c d e
+t -914588679811/10000000000 4/5
+t -39/2000 inf
+t 15693/25000 3
+t -387/10000 inf
+t -521210639461/10000000000 5
+expect ok
+x combinedVariance 11081.72574959612409366242
+x effectiveDegreesOfFreedom 1.380808635242954969151115493131652
+end
+case ws:welchSatterthwaite-00200
+op ws
+names a b c d e
+t -163/25000 3
+t 6 2
+t 37983/500 2
+t -1/20 24
+t 1/10 -
+expect ok
+x combinedVariance 5806.8456985104
+x effectiveDegreesOfFreedom 2.024960845952169239649209259432634
+end
+case ws:welchSatterthwaite-00201
+op ws
+names a b c d
+t 27/5 100
+t -8 100
+t 80 -
+t 6407/250 -
+r 1 3 9/10
+r 0 3 -3/5
+r 2 3 0
+r 0 1 -1
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00202
+op ws
+names a b c d e f
+t 589/10 -
+t 227/5000 inf
+t 30 29/4
+t 52742194657/50000000000 1
+t -339807900687/5000000000000 -
+t 3/5 -
+expect ok
+x combinedVariance 4370.68937557526952398126247876
+x effectiveDegreesOfFreedom 170.9810814501001756039856541558214
+end
+case ws:welchSatterthwaite-00203
+op ws
+names a
+t -17/10 50
+expect ok
+x combinedVariance 2.89
+x effectiveDegreesOfFreedom 50
+end
+case ws:welchSatterthwaite-00204
+op ws
+names a b c
+t 39/10 1
+t -20391/500000 -
+t -91/125 -
+expect ok
+x combinedVariance 15.741647171524
+x effectiveDegreesOfFreedom 1.071129350922498345436441110882015
+end
+case ws:welchSatterthwaite-00205
+op ws
+names a b c d e f
+t -611/100000 -
+t 90 24
+t -937/10 24
+t -93024928761/2000000000000 -
+t -9/10 5/2
+t 38565279753/125000000000 24
+r 0 2 1/2
+expect ok
+x combinedVariance 16881.16989371279808499267335625
+x effectiveDegreesOfFreedom 47.92901119446928665128413706734124
+end
+case ws:welchSatterthwaite-00206
+op ws
+names a
+t -81 5
+expect ok
+x combinedVariance 6561
+x effectiveDegreesOfFreedom 5
+end
+case ws:welchSatterthwaite-00207
+op ws
+names a b
+t 759/10 3
+t 22571/250000 -
+r 0 1 9/10
+expect ok
+x combinedVariance 5773.152751280656
+x effectiveDegreesOfFreedom 3.00642841892504497173050219483565
+end
+case ws:welchSatterthwaite-00208
+op ws
+names a b c d e f
+t 62723/1000 -
+t 24769/100000 100
+t 697/100 100
+t 493/50 29/4
+t 43931/1000000 4/5
+t 119314800701/5000000000 5/2
+expect ok
+x combinedVariance 4649.47937592163500365604
+x effectiveDegreesOfFreedom 164.979442623173132515343061968765
+end
+case ws:welchSatterthwaite-00209
+op ws
+names a b c d e
+t 167/20000 10
+t 629879748617/100000000000 29/4
+t 8/5 -
+t -2/5 -
+t -607/100 10
+r 1 4 0
+r 1 3 1/2
+expect ok
+x combinedVariance 76.7203004998135113412689
+x effectiveDegreesOfFreedom 17.34738418444526469418901889433137
+end
+case ws:welchSatterthwaite-00210
+op ws
+names a b
+t 24489/2500000 -
+t 49551/5000 10
+expect ok
+x combinedVariance 98.21215999377936
+x effectiveDegreesOfFreedom 10.00001954013026233325835933087601
+end
+case ws:welchSatterthwaite-00211
+op ws
+names a b
+t 60 1
+t -583/10000 24
+r 0 1 7/10
+expect ok
+x combinedVariance 3595.10619889
+x effectiveDegreesOfFreedom 0.9986410634517082294567301908266739
+end
+case ws:welchSatterthwaite-00212
+op ws
+names a b c d e
+t -267/100000 5/2
+t -211429246417/25000000000 24
+t -26031/5000000 5/2
+t -21/50 inf
+t -11/5 -
+r 1 2 3/10
+r 0 1 0
+expect ok
+x combinedVariance 76.5665740487799601902224
+x effectiveDegreesOfFreedom 27.4934296083023797676704093892293
+end
+case ws:welchSatterthwaite-00213
+op ws
+names a b c d
+t 132/5 3
+t 172895628167/25000000000 1
+t 188560993603/2000000000 -
+t -493/1000 1
+r 0 1 1/10
+r 1 2 -1/5
+r 2 3 -1
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00214
+op ws
+names a b c d e
+t -480706139/200000000 -
+t 397164479939/50000000000 -
+t -11/2000 -
+t -18143/200 5/2
+t 12209/10000 29/4
+expect ok
+x combinedVariance 8299.5746615118937164024884
+x effectiveDegreesOfFreedom 2.542934982864701534769569537415456
+end
+case ws:welchSatterthwaite-00215
+op ws
+names a b c d e
+t 28/5 4/5
+t 7/5000 100
+t 3/100 1
+t 163/2000 5/2
+t 95/2 3
+r 1 3 1
+r 1 4 0
+r 2 4 7/10
+r 0 1 1
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00216
+op ws
+names a
+t 1/10 2
+expect ok
+x combinedVariance 0.01
+x effectiveDegreesOfFreedom 2
+end
+case ws:welchSatterthwaite-00217
+op ws
+names a b c d
+t 9/125 -
+t 51059/1000000 24
+t 179987446363/2500000000000 -
+t -482385495067/1000000000000 29/4
+r 0 1 -1/5
+r 1 2 3/10
+r 0 2 9/10
+r 1 3 1
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00218
+op ws
+names a b c d
+t -973552626813/100000000000 1
+t 10 10
+t -6 10
+t -42741/5000 5
+expect ok
+x combinedVariance 303.8521949574492446536969
+x effectiveDegreesOfFreedom 8.25753814640803669394102096764637
+end
+case ws:welchSatterthwaite-00219
+op ws
+names a
+t 7/10 -
+expect ok
+x combinedVariance 0.49
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00220
+op ws
+names a b c d e
+t -6/5 -
+t 1/5 10
+t 763/10 5/2
+t -721/10 4/5
+t -2667/40 -
+r 1 4 -1
+expect ok
+x combinedVariance 15493.805625
+x effectiveDegreesOfFreedom 5.071343072630982886463953778847348
+end
+case ws:welchSatterthwaite-00221
+op ws
+names a b c d e f
+t 84 2
+t 30 4/5
+t -11063/1000 1
+t -254/5 24
+t -161/100 -
+t 281/100 5/2
+r 1 4 -3/5
+expect ok
+x combinedVariance 10727.478169
+x effectiveDegreesOfFreedom 4.3814810555406858975890162297092
+end
+case ws:welchSatterthwaite-00222
+op ws
+names a b c d e f
+t 70 2
+t 79897/1000 1
+t -9591/200 10
+t -89550728097/2000000000 29/4
+t -22599/250 50
+t 3353/4000 29/4
+expect ok
+x combinedVariance 23760.18533873820631035225
+x effectiveDegreesOfFreedom 10.23226553714853484367737000746384
+end
+case ws:welchSatterthwaite-00223
+op ws
+names a b c d
+t 88 -
+t -721/100000 -
+t -1 -
+t 38 4/5
+expect ok
+x combinedVariance 9189.0000519841
+x effectiveDegreesOfFreedom 32.39605357362351136898376041083172
+end
+case ws:welchSatterthwaite-00224
+op ws
+names a b c
+t 73 4/5
+t 43/50 -
+t 7/2 -
+expect ok
+x combinedVariance 5341.9896
+x effectiveDegreesOfFreedom 0.8039048020335670790314090228334917
+end
+case ws:welchSatterthwaite-00225
+op ws
+names a b c d
+t 1/25 -
+t 1/100 100
+t -47261/1000 50
+t -19/2500 24
+r 0 1 1/10
+r 1 2 -2/5
+r 2 3 -1
+r 0 2 -1
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00226
+op ws
+names a b c d
+t 53/1250 10
+t 111/100 1
+t 124074064797/10000000000 -
+t 43 -
+r 1 2 -3/5
+expect ok
+x combinedVariance 1987.65096788154114651209
+x effectiveDegreesOfFreedom 79912.97553853402501751678453395815
+end
+case ws:welchSatterthwaite-00227
+op ws
+names a
+t -20 -
+expect ok
+x combinedVariance 400
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00228
+op ws
+names a b c d e f
+t -167/5 -
+t -61/25 4/5
+t 361/1000 inf
+t 70 24
+t -2 5/2
+t 72311/1000 4/5
+expect ok
+x combinedVariance 11254.524642
+x effectiveDegreesOfFreedom 3.600775257406650278003069737001874
+end
+case ws:welchSatterthwaite-00229
+op ws
+names a b c d e f
+t 101/20000 100
+t 87/1000 4/5
+t -9/250 2
+t 53/10 24
+t 101/100000 100
+t 77/10 4/5
+expect ok
+x combinedVariance 87.3888915226
+x effectiveDegreesOfFreedom 1.725052165886795601573431455249545
+end
+case ws:welchSatterthwaite-00230
+op ws
+names a b c d e f
+t 23/5 1
+t -96 4/5
+t -87616867239/100000000000 inf
+t 41317/50000 1
+t -53/10 -
+t 3/2 2
+expect ok
+x combinedVariance 9268.9505093380776551483121
+x effectiveDegreesOfFreedom 0.8092157697900827683655447358729272
+end
+case ws:welchSatterthwaite-00231
+op ws
+names a b c d e f
+t -3/125 24
+t 33/50 -
+t -5 5
+t 60 -
+t 32789/100000 29/4
+t 7 -
+r 3 5 -2/5
+r 1 4 -2/5
+r 0 4 -3/5
+expect ok
+x combinedVariance 3338.3800051641
+x effectiveDegreesOfFreedom 89158.18276036527396744545109685832
+end
+case ws:welchSatterthwaite-00232
+op ws
+names a b c
+t -94 -
+t -34731/100000 -
+t 11/20 -
+r 0 1 1/10
+r 0 2 1/10
+r 1 2 1/10
+expect ok
+x combinedVariance 8832.5743481361
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00233
+op ws
+names a b c d e f
+t 97363629179/125000000000 50
+t 80 -
+t 41/2 1
+t 203/25000 -
+t -90 -
+t -219/25 inf
+r 2 5 1/2
+r 1 3 0
+r 3 5 0
+r 0 5 0
+expect ok
+x combinedVariance 14818.014365216761972493698624
+x effectiveDegreesOfFreedom 2010.676474646172098915903398268571
+end
+case ws:welchSatterthwaite-00234
+op ws
+names a b c
+t 174151320243/100000000000 -
+t -543163452371/10000000000 1
+t -99/10 5/2
+expect ok
+x combinedVariance 3051.3082281500738493743149
+x effectiveDegreesOfFreedom 1.069198459586661002610595221049631
+end
+case ws:welchSatterthwaite-00235
+op ws
+names a b
+t -568300335883/1000000000000 100
+t 148/5 4/5
+r 0 1 7/10
+expect ok
+x combinedVariance 852.932599352773210617389689
+x effectiveDegreesOfFreedom 0.7789402427855638025377406476229603
+end
+case ws:welchSatterthwaite-00236
+op ws
+names a b c
+t 38501/50000 10
+t 3/10 100
+t -31 3
+r 0 2 1/2
+r 0 1 -3/5
+expect ok
+x combinedVariance 937.5351036004
+x effectiveDegreesOfFreedom 2.927400876099893027321408535643773
+end
+case ws:welchSatterthwaite-00237
+op ws
+names a b c d e f
+t 50 5/2
+t -53646800979/2500000000 5/2
+t -6 -
+t 27354994877/25000000000000 -
+t 1 100
+t -934297167509/10000000000 1
+r 0 1 9/10
+expect ok
+x combinedVariance 9795.3038189515469015544839922064
+x effectiveDegreesOfFreedom 1.240988420509940047120985781902181
+end
+case ws:welchSatterthwaite-00238
+op ws
+names a b c d
+t -81/20000 3
+t 75907686039/5000000000 3
+t 708561007879/1000000000000 29/4
+t -81/10000 5
+expect ok
+x combinedVariance 230.981212706202324680918641
+x effectiveDegreesOfFreedom 3.013080418644855152249034952889052
+end
+case ws:welchSatterthwaite-00239
+op ws
+names a b c
+t -509592765219/100000000000 10
+t 9 4/5
+t 66 4/5
+r 1 2 1
+r 0 2 -3/5
+r 0 1 1
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00240
+op ws
+names a
+t 1/25 3
+expect ok
+x combinedVariance 0.0016
+x effectiveDegreesOfFreedom 3
+end
+case ws:welchSatterthwaite-00241
+op ws
+names a b c d
+t 447/5000 1
+t -69061/1000 -
+t -55610528657/5000000000 3
+t 11/100 10
+r 0 3 -1/5
+r 0 2 -1/5
+r 1 3 9/10
+expect ok
+x combinedVariance 4879.86276416139559294596
+x effectiveDegreesOfFreedom 4649.365274598702478728219816496151
+end
+case ws:welchSatterthwaite-00242
+op ws
+names a b
+t 4/5 4/5
+t 1189097617/20000000 50
+expect ok
+x combinedVariance 3535.5228568876967225
+x effectiveDegreesOfFreedom 50.01800443197712358447558837369756
+end
+case ws:welchSatterthwaite-00243
+op ws
+names a b c d e
+t -43/20000 5
+t 80199/1000000 3
+t 181/5000 -
+t -880061583409/100000000000 inf
+t 3/10 29/4
+expect ok
+x combinedVariance 77.5485860013366264061281
+x effectiveDegreesOfFreedom 5317080.425148456091631150975068961
+end
+case ws:welchSatterthwaite-00244
+op ws
+names a b c d
+t -11893/50000 inf
+t -114/5 29/4
+t -23/25 3
+t -145732051081/10000000000000 3
+expect ok
+x combinedVariance 520.74318975790712275193268561
+x effectiveDegreesOfFreedom 7.275168126963438899218560453658047
+end
+case ws:welchSatterthwaite-00245
+op ws
+names a b
+t -12/25 4/5
+t 70 -
+expect ok
+x combinedVariance 4900.2304
+x effectiveDegreesOfFreedom 361874547.4820987654320987654320988
+end
+case ws:welchSatterthwaite-00246
+op ws
+names a b
+t -2/5 100
+t -3/100 -
+r 0 1 1/2
+expect ok
+x combinedVariance 0.1729
+x effectiveDegreesOfFreedom 108.4860284511540136449412106256351
+end
+case ws:welchSatterthwaite-00247
+op ws
+names a b c d e
+t 31274541637/1000000000 -
+t 32591/50000 5/2
+t -8/5 50
+t 49/5 5/2
+t 371423277157/500000000000 -
+expect ok
+x combinedVariance 1077.673644920102822321010596
+x effectiveDegreesOfFreedom 314.764903720676711035741308559477
+end
+case ws:welchSatterthwaite-00248
+op ws
+names a b c
+t 1/2 2
+t 14999/10000 100
+t -68107/100000 -
+expect ok
+x combinedVariance 2.9635563549
+x effectiveDegreesOfFreedom 107.2868946188049831118841760673588
+end
+case ws:welchSatterthwaite-00249
+op ws
+names a b c d
+t -363/5 -
+t 301237355481/100000000000 1
+t -24094081257/500000000 -
+t 37163/5000000 3
+r 0 3 -1/5
+r 1 3 3/10
+expect ok
+x combinedVariance 7602.1627327175462847537361
+x effectiveDegreesOfFreedom 700766.2698110088943665026452209516
+end
+case ws:welchSatterthwaite-00250
+op ws
+names a
+t -90 -
+expect ok
+x combinedVariance 8100
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00251
+op ws
+names a b
+t 4553/250 29/4
+t -7/250 50
+r 0 1 1/2
+expect ok
+x combinedVariance 331.167792
+x effectiveDegreesOfFreedom 7.238882832980386627982514878742334
+end
+case ws:welchSatterthwaite-00252
+op ws
+names a b c
+t 46473/10000 -
+t 154729520621/25000000000 4/5
+t -1/50 5
+r 0 2 0
+expect ok
+x combinedVariance 59.9037565725671427610256
+x effectiveDegreesOfFreedom 1.956434972080672694115111640898748
+end
+case ws:welchSatterthwaite-00253
+op ws
+names a b
+t -11/1000 5/2
+t 1/50 -
+r 0 1 -1
+expect ok
+x combinedVariance 0.000961
+x effectiveDegreesOfFreedom 19.85537190082644628099173553719008
+end
+case ws:welchSatterthwaite-00254
+op ws
+names a b
+t 3/10 29/4
+t 82013/1000 100
+expect ok
+x combinedVariance 6726.222169
+x effectiveDegreesOfFreedom 100.0026759003366745322328626967191
+end
+case ws:welchSatterthwaite-00255
+op ws
+names a b c d e f
+t 79 10
+t 4 5
+t -67/1000 10
+t -191/250 3
+t -29/400 2
+t -47/100 -
+expect ok
+x combinedVariance 6257.81434125
+x effectiveDegreesOfFreedom 10.05382361896579396648138810740988
+end
+case ws:welchSatterthwaite-00256
+op ws
+names a b
+t 81/100 -
+t -11166/125 inf
+r 0 1 -1
+expect ok
+x combinedVariance 8124.859044
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00257
+op ws
+names a b c d e
+t 56/125 inf
+t -969/1000 4/5
+t -80 4/5
+t 90 29/4
+t 993/100 1
+r 2 4 3/10
+r 1 3 7/10
+r 1 4 1/2
+r 0 3 1/10
+expect ok
+x combinedVariance 13999.452395
+x effectiveDegreesOfFreedom 3.472284645860848469578679832865029
+end
+case ws:welchSatterthwaite-00258
+op ws
+names a b c d
+t -386127559061/50000000000 5/2
+t -50 29/4
+t 60862006743/62500000000 -
+t -122/25 10
+r 0 2 0
+r 1 3 -1/5
+r 2 3 -2/5
+r 1 2 3/10
+expect ok
+x combinedVariance 2461.388388968502123512508944
+x effectiveDegreesOfFreedom 7.384847350713323162922002196850753
+end
+case ws:welchSatterthwaite-00259
+op ws
+names a b c d e
+t -45489/10000 -
+t 338/5 -
+t 32/5 3
+t 4/5 -
+t -995460863223/1000000000000 29/4
+expect ok
+x combinedVariance 4633.043433540208680313947729
+x effectiveDegreesOfFreedom 38373.28083262149268801235625576728
+end
+case ws:welchSatterthwaite-00260
+op ws
+names a b
+t -170772217453/10000000000 3
+t 79/100 1
+r 0 1 3/10
+expect ok
+x combinedVariance 284.16099943087497807209
+x effectiveDegreesOfFreedom 2.927470976568407309350637754370478
+end
+case ws:welchSatterthwaite-00261
+op ws
+names a b c d e f
+t 3/50 -
+t 11703/250 29/4
+t 39/5 4/5
+t -109/10000 29/4
+t -139/10000 50
+t 313/5 100
+expect ok
+x combinedVariance 6170.96725602
+x effectiveDegreesOfFreedom 46.40899508464478855160987923828992
+end
+case ws:welchSatterthwaite-00262
+op ws
+names a b c d e f
+t 229/10 -
+t 108652990037/1250000000 -
+t -956155144877/100000000000 50
+t -12669/1000 2
+t -211/25000 50
+t -29359/10000 -
+expect ok
+x combinedVariance 8340.4586432985452932106729
+x effectiveDegreesOfFreedom 5331.391202582886051921939972709492
+end
+case ws:welchSatterthwaite-00263
+op ws
+names a b c d e
+t 46/5 100
+t -1/5 -
+t 757/1000 24
+t 48331/500 3
+t -70 5
+r 0 3 3/10
+r 2 3 0
+r 2 4 0
+r 1 4 -3/5
+expect ok
+x combinedVariance 14845.569533
+x effectiveDegreesOfFreedom 6.195447164559788014859609891126847
+end
+case ws:welchSatterthwaite-00264
+op ws
+names a b c d e
+t 119/1250 5
+t -7 1
+t 242026158801/25000000000 1
+t 323/500 5/2
+t 423/10000 24
+expect ok
+x combinedVariance 143.1508268003469916121616
+x effectiveDegreesOfFreedom 1.832109746037702049048315674840213
+end
+case ws:welchSatterthwaite-00265
+op ws
+names a b c d
+t -53/10 100
+t -15873/2500 1
+t 8 inf
+t 90 24
+expect ok
+x combinedVariance 8232.40234064
+x effectiveDegreesOfFreedom 24.7762192389231019693889504799305
+end
+case ws:welchSatterthwaite-00266
+op ws
+names a b c d
+t -12/5 29/4
+t 387/100 inf
+t -38014339003/20000000000 10
+t 56993/10000 5/2
+r 1 2 1
+expect ok
+x combinedVariance 42.1200962204265175850225
+x effectiveDegreesOfFreedom 4.145003194411305581756455497729809
+end
+case ws:welchSatterthwaite-00267
+op ws
+names a b
+t 80463/1000000 5/2
+t 8199/200 -
+expect ok
+x combinedVariance 1680.596499294369
+x effectiveDegreesOfFreedom 168454274006.6267664886720586997778
+end
+case ws:welchSatterthwaite-00268
+op ws
+names a
+t -59/100 -
+expect ok
+x combinedVariance 0.3481
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00269
+op ws
+names a b
+t -49/25 -
+t -16639/200 -
+r 0 1 -2/5
+expect ok
+x combinedVariance 6794.799865
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00270
+op ws
+names a b c
+t 50 5/2
+t -579/31250 50
+t -136/25 24
+expect ok
+x combinedVariance 2529.593943286784
+x effectiveDegreesOfFreedom 2.559500847788204241137976905039772
+end
+case ws:welchSatterthwaite-00271
+op ws
+names a b c
+t 553/100 -
+t -129/10 -
+t -115692860473/25000000000000 -
+expect ok
+x combinedVariance 196.9909214157407430800732539664
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00272
+op ws
+names a b c d e f
+t -7/5000 5/2
+t -90053/10000000 50
+t 7/20 -
+t 73 2
+t 7 24
+t -37/10 4/5
+r 0 4 9/10
+r 2 3 1/10
+r 0 5 1/10
+expect ok
+x combinedVariance 5396.90597905542809
+x effectiveDegreesOfFreedom 2.049281869551098199223844700762242
+end
+case ws:welchSatterthwaite-00273
+op ws
+names a b
+t 21/50 5
+t -659/10000 2
+r 0 1 -1
+expect ok
+x combinedVariance 0.23609881
+x effectiveDegreesOfFreedom 6.276946541395530491159611232826591
+end
+case ws:welchSatterthwaite-00274
+op ws
+names a b c d
+t -123/5 5/2
+t -53 5/2
+t -75329/100000 29/4
+t -11637/10000 50
+expect ok
+x combinedVariance 3416.0816435141
+x effectiveDegreesOfFreedom 3.533377147586401160916928956433138
+end
+case ws:welchSatterthwaite-00275
+op ws
+names a b c d e f
+t -109924637703/2500000000000 -
+t 37862108273/625000000000 29/4
+t -373/5 -
+t -17/10 -
+t -5681332823/200000000 24
+t -13/200 10
+expect ok
+x combinedVariance 6374.99839435104635847456746768
+x effectiveDegreesOfFreedom 1497.926336384089025746768232157812
+end
+case ws:welchSatterthwaite-00276
+op ws
+names a b c d
+t -69293/100000 -
+t -96436619361/10000000000000 10
+t -71527/1000 4/5
+t 9 50
+expect ok
+x combinedVariance 5197.59197398511553778400048321
+x effectiveDegreesOfFreedom 0.825681531971179886978665568581853
+end
+case ws:welchSatterthwaite-00277
+op ws
+names a b c
+t 82/5 5/2
+t -173/10 3
+t -201/100 -
+r 0 1 1/10
+r 1 2 1/2
+r 0 2 -1
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00278
+op ws
+names a b c d
+t -9260591711/250000000000 1
+t -589/1000 4/5
+t 22143/1000000 5/2
+t 1/2 5
+expect ok
+x combinedVariance 0.598783449390405470520336
+x effectiveDegreesOfFreedom 2.200388291060778538365333101316921
+end
+case ws:welchSatterthwaite-00279
+op ws
+names a b c
+t -8/25 -
+t 6671600993/15625000000 inf
+t 72027/10000 10
+r 1 2 7/10
+r 0 1 1/2
+r 0 2 0
+expect ok
+x combinedVariance 56.332564152160681568456704
+x effectiveDegreesOfFreedom 10.86981124464501244268619469684348
+end
+case ws:welchSatterthwaite-00280
+op ws
+names a b c d
+t -70 5
+t 77/500 inf
+t -38/5 3
+t 50 2
+r 0 2 7/10
+expect ok
+x combinedVariance 8202.583716
+x effectiveDegreesOfFreedom 7.68858683100375706977899967635979
+end
+case ws:welchSatterthwaite-00281
+op ws
+names a b c d e f
+t 3119/250 5/2
+t -12/5 100
+t 2657/625 inf
+t 17/25 -
+t -3/5 29/4
+t 19/10 10
+r 0 2 7/10
+r 2 5 -3/5
+r 0 1 -2/5
+r 1 3 -1
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00282
+op ws
+names a b c d e
+t -188281572781/20000000000 10
+t 2 1
+t 1959/125 -
+t 96278776177/12500000000 -
+t -9689731669/125000000 5/2
+r 1 3 1/10
+expect ok
+x combinedVariance 6409.6604273117606575950081
+x effectiveDegreesOfFreedom 2.844320704745022918504333943037396
+end
+case ws:welchSatterthwaite-00283
+op ws
+names a
+t -19 100
+expect ok
+x combinedVariance 361
+x effectiveDegreesOfFreedom 100
+end
+case ws:welchSatterthwaite-00284
+op ws
+names a
+t 124589446943/12500000000000 1
+expect ok
+x combinedVariance 0.0000993441938532007170895936
+x effectiveDegreesOfFreedom 1
+end
+case ws:welchSatterthwaite-00285
+op ws
+names a
+t 314/5 -
+expect ok
+x combinedVariance 3943.84
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00286
+op ws
+names a b c d e
+t 683/100 -
+t 9/50 inf
+t -2703/2000 4/5
+t 34133/500 -
+t -18029/5000 3
+expect ok
+x combinedVariance 4721.75640189
+x effectiveDegreesOfFreedom 368394.9339629654731967529703338907
+end
+case ws:welchSatterthwaite-00287
+op ws
+names a
+t -179/10 10
+expect ok
+x combinedVariance 320.41
+x effectiveDegreesOfFreedom 10
+end
+case ws:welchSatterthwaite-00288
+op ws
+names a b c d
+t 73/20 -
+t -56663/1000000 2
+t 1/10 2
+t 10 1
+expect ok
+x combinedVariance 113.335710695569
+x effectiveDegreesOfFreedom 1.284498324802412927898568174030253
+end
+case ws:welchSatterthwaite-00289
+op ws
+names a
+t 6 -
+expect ok
+x combinedVariance 36
+x effectiveDegreesOfFreedom Infinity
+end
+case ws:welchSatterthwaite-00290
+op ws
+names a b
+t -30127/50000 5/2
+t -119/100 24
+expect ok
+x combinedVariance 1.7791544516
+x effectiveDegreesOfFreedom 23.22724399174577084387070823499911
+end
+case ws:welchSatterthwaite-00291
+op ws
+names a b c
+t 3/50 5/2
+t 1/10 -
+t -1/20 inf
+r 0 2 -1
+expect ok
+x combinedVariance 0.0221
+x effectiveDegreesOfFreedom 28.03087695133149678604224058769513
+end
+case ws:welchSatterthwaite-00292
+op ws
+names a b c d
+t 93/1000 -
+t -691/10000 29/4
+t -90 100
+t 1/100 24
+expect ok
+x combinedVariance 8100.01352381
+x effectiveDegreesOfFreedom 100.000333921033964895319213217561
+end
+case ws:welchSatterthwaite-00293
+op ws
+names a b c
+t 2 2
+t 880391021441/100000000000000 4/5
+t -221/25 2
+r 0 2 -1
+r 0 1 1
+r 1 2 1
+expect error ERR_COVARIANCE_NOT_PSD symbol=a
+end
+case ws:welchSatterthwaite-00294
+op ws
+names a b c d e
+t 183/20 3
+t -1/100 24
+t 1477/3125 -
+t -4/625 24
+t -162780227417/2500000000 5
+expect ok
+x combinedVariance 4323.53041959843815870224
+x effectiveDegreesOfFreedom 5.196588059100911395372781528280704
+end
+case ws:welchSatterthwaite-00295
+op ws
+names a b c d
+t -15389/500 -
+t -29499/500 4/5
+t 36483/10000 100
+t 137/2000 5
+expect ok
+x combinedVariance 4441.36407314
+x effectiveDegreesOfFreedom 1.302487392908202819556215730795904
+end
+case ws:welchSatterthwaite-00296
+op ws
+names a b c
+t -809/25000 5/2
+t -13/25 -
+t 43/100 -
+r 1 2 3/10
+expect ok
+x combinedVariance 0.3221871696
+x effectiveDegreesOfFreedom 236658.6812348969418302098783684888
+end
+case ws:welchSatterthwaite-00297
+op ws
+names a b c d e
+t -29/100 -
+t 4 10
+t -232879891989/10000000000 3
+t -7 50
+t -640284883663/10000000000 5
+expect ok
+x combinedVariance 4707.0618634014975067369
+x effectiveDegreesOfFreedom 6.404451706807699798103663281995301
+end
+case ws:welchSatterthwaite-00298
+op ws
+names a b c
+t 798112161167/10000000000 3
+t 51/5 100
+t 3/100 100
+r 1 2 -1
+expect ok
+x combinedVariance 6473.25911802659382801889
+x effectiveDegreesOfFreedom 3.09819015299445002244616137701475
+end
+case ws:welchSatterthwaite-00299
+op ws
+names a b c d e
+t -29/10 5/2
+t 83/5 5/2
+t 62733245283/5000000000 10
+t 57/1000 24
+t 9 1
+r 2 4 9/10
+expect ok
+x combinedVariance 725.64736626640167000356
+x effectiveDegreesOfFreedom 7.418333057933975768417085005157376
+end

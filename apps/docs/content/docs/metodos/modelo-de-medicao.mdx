@@ -1,0 +1,133 @@
+---
+title: "Modelo de medição"
+description: "O editor de modelos GUM: a expressão do modelo, a abrangência, as grandezas e a fonte de incerteza de cada uma (Tipo A, normal, retangular, triangular, em U, divisor), correlações e covariâncias, coeficientes de sensibilidade informados e graus de liberdade."
+---
+
+Um **modelo de medição** declara o mensurando como função das grandezas de entrada,
+$Y = f(X_1, \ldots, X_N)$, e o que se sabe sobre a incerteza de cada uma. O motor faz a
+propagação pelo GUM: sensibilidades, incerteza combinada, graus de liberdade efetivos, $k$ e $U$
+(veja [Cálculos de incerteza](../incerteza/motor-matematico.mdx)). É a alternativa a escrever o
+orçamento de incerteza em [fórmulas](./formulas.mdx).
+
+Os modelos ficam na seção **Modelos GUM** do editor do método (**Adicionar modelo**). Um método
+pode ter mais de um.
+
+![O editor de um modelo de medição: chave e_balanca, Abrangência em Probabilidade de abrangência 0,9545, escopo por ponto da tabela pontos, mensurando E e a expressão I - (m_A + m_B) + dI; a grandeza I do Tipo A com cinco leituras como fontes das observações, m_A e m_B normais com a incerteza expandida u_pesos e o k do certificado k_pesos, dI retangular com semiamplitude meia_d, e a correlação 1 entre m_A e m_B](./metodo-modelo-medicao.webp)
+
+A figura é o modelo do exemplo resolvido em
+[Cálculos de incerteza](../incerteza/motor-matematico.mdx#exemplo-resolvido): o erro de indicação
+de uma balança medido com dois pesos do mesmo jogo.
+
+## O modelo
+
+| Campo                       | O que é                                                                                                                                                                                             |
+| :-------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Chave**                   | O nome do modelo no método. Só os critérios de aceitação podem ler o resultado de um modelo, por esta chave                                                                                         |
+| **Rótulo**                  | O nome do modelo para as pessoas                                                                                                                                                                    |
+| **Abrangência**             | **Probabilidade de abrangência** (um modelo novo vem com 0,9545) ou **Fator de abrangência fixo** (vem com 2)                                                                                       |
+| **Escopo**                  | **Uma vez por calibração**, ou **Uma vez por linha de uma tabela**: um cálculo por ponto da **Tabela** escolhida                                                                                    |
+| **O resultado do modelo é** | **Resultado principal (erro)**, **Valor medido** ou **Não relatado**: o papel do resultado no certificado e na bancada (veja [Fórmulas](./formulas.mdx)); com **Fase**, de que fase da tabela ele é |
+| **Mensurando**              | O símbolo do resultado ($E$, $V_0$)                                                                                                                                                                 |
+| **Expressão do modelo**     | $f(X_1, \ldots, X_N)$, na linguagem das [fórmulas](./formulas.mdx#a-linguagem)                                                                                                                      |
+
+A **Abrangência** do modelo é obrigatória e vale só para ele: com uma probabilidade, $k$ é o
+quantil t de Student para $\nu_{\text{eff}}$; com um fator fixo, $k$ é esse fator e o resultado
+traz a observação "O fator de abrangência é fixo pelo método". Um fator fixo é a escolha certa
+quando a saída não é aproximadamente normal, por exemplo dominada por uma componente retangular,
+e o laboratório adota um $k$ justificado. A probabilidade é guardada como decimal exato: 0,9545 é
+9545/10000.
+
+## Grandezas
+
+Cada símbolo da expressão é uma grandeza (**Quantidades**, **Adicionar**), com:
+
+| Campo                  | O que é                                                                                                                  |
+| :--------------------- | :----------------------------------------------------------------------------------------------------------------------- |
+| **Símbolo**            | O nome na expressão                                                                                                      |
+| **Fonte**              | De onde vem a estimativa: um campo, uma coluna da tabela do escopo, uma fórmula ou uma constante                         |
+| **Incerteza**          | O tipo da fonte de incerteza (abaixo). Uma grandeza tem uma fonte só                                                     |
+| **Unidade**            | A unidade da grandeza, conferida pela verificação dimensional                                                            |
+| **Sensibilidade**      | Vazio: o motor deriva $c_i = \partial f / \partial x_i$. Preenchido: esse coeficiente substitui a derivada (veja abaixo) |
+| **Graus de liberdade** | Vazio: infinitos (ou $n - 1$ no Tipo A). Preenchido: o $\nu$ da grandeza. `Infinity` também é aceito                     |
+
+Os campos de valor de uma fonte (incerteza, $k$, semiamplitude, limites, divisor) aceitam um
+número ou o nome de um campo, de uma coluna ou de uma fórmula do método. Assim, a incerteza do
+padrão pode vir da linha do ponto: no exemplo, `u_pesos` e `k_pesos` são colunas da tabela,
+preenchidas a partir do certificado dos pesos. Um número é digitado como número da interface
+(0,00016 em português) e guardado como decimal exato.
+
+## As fontes de incerteza
+
+| Fonte                                | O que informar                                                                     | Variância | Quando usar                                                                                                                                |
+| :----------------------------------- | :--------------------------------------------------------------------------------- | :-------- | :----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Incerteza-padrão informada**       | **Incerteza-padrão** $u$                                                           | $u^2$     | A incerteza-padrão já é conhecida, por exemplo de outra avaliação                                                                          |
+| **Tipo A (observações)**             | as **Observações**: **Série de um campo repetido** ou **Valores de várias fontes** | $s^2/n$   | Leituras repetidas do mesmo mensurando, na mesma calibração                                                                                |
+| **Normal (incerteza expandida e k)** | **Incerteza expandida** $U$ e **k do certificado**                                 | $(U/k)^2$ | O certificado de calibração de um padrão ($U$ com o seu $k$)                                                                               |
+| **Retangular**                       | **Semiamplitude** $a$, ou **Limites inferior e superior**                          | $a^2/3$   | Só se conhecem limites, sem valor mais provável: a resolução de um indicador digital, uma especificação ±a                                 |
+| **Triangular**                       | semiamplitude ou limites                                                           | $a^2/6$   | Limites conhecidos e valores perto do centro mais prováveis que perto dos limites                                                          |
+| **Em U**                             | semiamplitude ou limites                                                           | $a^2/2$   | O valor fica mais tempo perto dos limites: uma grandeza que oscila senoidalmente, como a temperatura de um banho com controle liga-desliga |
+| **Divisor informado**                | **Divisor** $d$ e semiamplitude ou limites                                         | $(a/d)^2$ | Outra distribuição com divisor conhecido, que não é nenhuma das acima                                                                      |
+
+Com **Limites inferior e superior**, a semiamplitude é a metade da distância entre eles, e a
+estimativa continua sendo a da **Fonte** (os limites não a mudam). O limite superior não pode ser
+menor que o inferior.
+
+**Tipo A.** A estimativa é a média das observações, e a **Fonte** mostra **Média das
+observações**. As observações vêm de **Série de um campo repetido** (um campo com várias leituras,
+pelo **Campo repetido**) ou de **Valores de várias fontes** (uma lista, em **Fontes das
+observações**, de campos, colunas do ponto, fórmulas ou constantes; **Observação** acrescenta
+uma). São precisas ao menos duas. A incerteza é o desvio-padrão da média, $s/\sqrt{n}$, com
+$\nu = n - 1$, salvo quando **Graus de liberdade** informa outro valor. Use o Tipo A quando as
+leituras repetidas fazem parte desta calibração; uma repetibilidade avaliada antes (num estudo do
+método) entra como **Incerteza-padrão informada**, com os seus graus de liberdade.
+
+**Normal.** O $k$ é o do certificado do padrão, não o desta calibração. Sem **Graus de
+liberdade**, a grandeza entra com $\nu = \infty$; se o certificado declara $\nu_{\text{eff}}$,
+informe-o.
+
+**Graus de liberdade de uma fonte do Tipo B.** Uma fonte do Tipo B entra com $\nu = \infty$, salvo
+quando o laboratório informa outro valor (por exemplo, quando a própria semiamplitude é incerta).
+
+## Correlações e covariâncias
+
+Em **Correlações e covariâncias** (**Adicionar**), cada linha liga duas grandezas:
+
+| Campo                        | O que é                                                              |
+| :--------------------------- | :------------------------------------------------------------------- |
+| **Tipo**                     | **Correlação** ou **Covariância**                                    |
+| **Símbolo A**, **Símbolo B** | As duas grandezas; embaixo de cada símbolo aparece o rótulo dela     |
+| **Coeficiente**              | Com correlação: $r$, entre −1 e 1                                    |
+| **Covariância**              | Com covariância: $u(x_A, x_B)$, na unidade de $x_A$ vezes a de $x_B$ |
+
+Declare uma correlação quando as duas estimativas partilham um efeito: dois pesos calibrados
+juntos contra a mesma referência ($r = 1$ no exemplo), duas leituras corrigidas pelo mesmo padrão.
+O motor recusa uma relação de uma grandeza com ela mesma, um par com duas relações, um símbolo que
+não é grandeza do modelo, um coeficiente fora de [−1, 1], uma covariância maior do que as
+incertezas permitem e um conjunto de correlações incompatíveis entre si. Com relações declaradas,
+os graus de liberdade efetivos usam a generalização de Welch-Satterthwaite para grandezas
+correlacionadas, e a avaliação de segunda ordem não é feita (as duas coisas aparecem como
+observações do motor na execução).
+
+## Coeficientes de sensibilidade informados
+
+Sem **Sensibilidade**, o motor deriva o coeficiente da expressão, exatamente. Informe um
+coeficiente em dois casos, que o compilador exige:
+
+- **Uma grandeza que a expressão não usa.** Ela é uma componente do orçamento que a equação não
+  mostra (uma correção de valor zero cuja incerteza entra com $c = 1$, por exemplo). Sem
+  coeficiente, o compilador recusa com `MEASUREMENT_MODEL_QUANTITY_UNUSED`.
+- **Uma grandeza dentro de uma função sem derivada**: `abs`, `floor`, `ceil`, `round`, `min`,
+  `max`, `if_zero` ou `student_t_inverse_2t`. O motor não inventa derivada; sem coeficiente, o
+  compilador recusa com `MEASUREMENT_MODEL_NON_SMOOTH_QUANTITY`.
+
+Um coeficiente informado em qualquer outra grandeza substitui a derivada; o resultado traz a
+observação "… usa o coeficiente de sensibilidade informado no método, não a derivada", para que o
+revisor saiba.
+
+## O que acontece depois
+
+O compilador confere o modelo a cada **Compilar** (veja
+[Diagnósticos do compilador](./diagnosticos.mdx)). Na execução da calibração, o motor calcula o
+modelo a cada leitura, no navegador, e de novo no servidor no envio, com o mesmo resultado; as
+observações do motor sobre o modelo aparecem em
+[Detalhes do cálculo](../calibracoes/execucao.mdx#detalhes-do-cálculo).

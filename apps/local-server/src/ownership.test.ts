@@ -15,6 +15,7 @@ import {
   resolveLocalServerDbPath,
 } from "./bootstrap";
 import type { LocalServerConfig } from "./bootstrap";
+import { testMethodEngine } from "./test-engine";
 
 const tempDirectories: string[] = [];
 
@@ -61,7 +62,10 @@ describe("local server database ownership", () => {
   it("claims a fresh database for the configured account", () => {
     const dbPath = createTempDatabasePath();
 
-    const instance = createLocalServerFromConfig(createConfig(dbPath));
+    const instance = createLocalServerFromConfig(
+      createConfig(dbPath),
+      testMethodEngine,
+    );
 
     expect(readLocalDatabaseOwner(instance.database)).toMatchObject({
       userId: "user-ana",
@@ -80,6 +84,7 @@ describe("local server database ownership", () => {
     expect(() =>
       createLocalServerFromConfig(
         createConfig(dbPath, { userId: "user-bruno" }),
+        testMethodEngine,
       ),
     ).toThrow(LocalDatabaseOwnershipError);
   });
@@ -95,16 +100,17 @@ describe("local server database ownership", () => {
     expect(() =>
       createLocalServerFromConfig(
         createConfig(dbPath, { organizationId: "org-2" }),
+        testMethodEngine,
       ),
     ).toThrow(LocalDatabaseOwnershipError);
   });
 
   it("starts again for the owning account", () => {
     const dbPath = createTempDatabasePath();
-    createLocalServerFromConfig(createConfig(dbPath));
+    createLocalServerFromConfig(createConfig(dbPath), testMethodEngine);
 
     expect(() =>
-      createLocalServerFromConfig(createConfig(dbPath)),
+      createLocalServerFromConfig(createConfig(dbPath), testMethodEngine),
     ).not.toThrow();
   });
 
@@ -113,6 +119,7 @@ describe("local server database ownership", () => {
 
     const instance = createLocalServerFromConfig(
       createConfig(dbPath, { userId: null, organizationId: null }),
+      testMethodEngine,
     );
 
     expect(readLocalDatabaseOwner(instance.database)).toBeNull();
@@ -192,6 +199,7 @@ describe("packaged builds require a partition", () => {
           userId: null,
           organizationId: null,
         }),
+        testMethodEngine,
       ),
     ).toThrow(LocalServerPartitionRequiredError);
   });
@@ -205,6 +213,7 @@ describe("packaged builds require a partition", () => {
           requirePartition: true,
           organizationId: null,
         }),
+        testMethodEngine,
       ),
     ).toThrow(LocalServerPartitionRequiredError);
   });
@@ -215,6 +224,7 @@ describe("packaged builds require a partition", () => {
     expect(() =>
       createLocalServerFromConfig(
         createConfig(dbPath, { requirePartition: true, userId: null }),
+        testMethodEngine,
       ),
     ).toThrow(LocalServerPartitionRequiredError);
   });
@@ -225,6 +235,7 @@ describe("packaged builds require a partition", () => {
     expect(() =>
       createLocalServerFromConfig(
         createConfig(dbPath, { requirePartition: true }),
+        testMethodEngine,
       ),
     ).not.toThrow();
   });
@@ -235,6 +246,7 @@ describe("packaged builds require a partition", () => {
     expect(() =>
       createLocalServerFromConfig(
         createConfig(dbPath, { userId: null, organizationId: null }),
+        testMethodEngine,
       ),
     ).not.toThrow();
   });

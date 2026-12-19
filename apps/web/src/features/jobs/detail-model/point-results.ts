@@ -1,24 +1,31 @@
 import { t } from '@lingui/core/macro'
 import {
-  formatCoverageFactorValue,
+  formatCoverageFactor,
+  formatEffectiveDegreesOfFreedom,
   formatExpandedUncertainty,
-  formatNominalPoint,
   formatOnReportGrid,
   formatReading,
   reportGrid,
+  readReportValue,
   resolutionDecimalPlaces,
+  signOfDecimal,
   type ReportGrid,
-} from '@calibra-facil/shared/measurement-report'
-import { parseNumericValue } from '@calibra-facil/shared/units'
+} from '@calibra-facil/shared/decimal'
 
+import {
+  reportedPointLabel,
+  preferredResultSet,
+  resultValueOutput,
+  type ReportedOutput,
+} from '@calibra-facil/shared/measurement-report'
 import { alignDecimalColumn } from '@/components/record/decimal-align'
 import { formatPointLabel, formatReviewValue } from './display'
-import type {
-  AdjustmentSummaryRow,
-  ReviewFormula,
-  ReviewMethodColumn,
-  ReviewMethodField,
-} from './types'
+import type { AdjustmentSummaryRow, ReviewMethodField } from './types'
+import {
+  AS_LEFT_FIRST,
+  reportedRowSet,
+  type RecordResults,
+} from './reported-results'
 import type { JobPointDecision } from './verdict'
 
 type PointResultColumn = {
@@ -41,29 +48,13 @@ export type PointResultsTable = {
 
 type PointResultsInput = {
   dataFields: ReadonlyArray<ReviewMethodField>
-  formulas: ReadonlyArray<ReviewFormula>
+  record: RecordResults
   displayData: Record<string, unknown> | null | undefined
-  displayResults: Record<string, unknown> | null | undefined
   displayUnitFor: (unit?: string | null) => string | undefined
   adjustmentRows: ReadonlyArray<AdjustmentSummaryRow>
   pointDecisions: ReadonlyArray<JobPointDecision>
   assetResolution?: number | null
 }
-
-const ERROR_KEYS = ['erro_indicacao_apos', 'erro', 'erro_indicacao'] as const
-
-const UNCERTAINTY_KEYS = [
-  { u: 'incerteza_expandida_apos', k: 'fator_k_apos' },
-  { u: 'u_expandida', k: 'fator_k' },
-  { u: 'incerteza_expandida_antes', k: 'fator_k_antes' },
-] as const
-
-const NOMINAL_KEYS = new Set([
-  'ponto',
-  'nominal',
-  'carga_nominal',
-  'valor_nominal',
-])
 
 function rowsOf(value: unknown): Record<string, unknown>[] {
   if (!Array.isArray(value)) return []
@@ -74,61 +65,38 @@ function rowsOf(value: unknown): Record<string, unknown>[] {
   )
 }
 
-function listOf(value: unknown): unknown[] {
-  return Array.isArray(value) ? value : []
-}
-
 function formatCoverage(value: unknown): string {
-  return formatCoverageFactorValue(parseNumericValue(value)) ?? '-'
+  return formatCoverageFactor(value) ?? '-'
 }
 
 function formatUncertainty(value: unknown): string {
-  return (
-    formatExpandedUncertainty(parseNumericValue(value)) ??
-    formatReviewValue(value)
-  )
+  return formatExpandedUncertainty(value) ?? formatReviewValue(value)
 }
 
 function onGrid(value: unknown, grid: ReportGrid | null): string {
-  const parsed = parseNumericValue(value)
-  if (grid === null || parsed === null) return formatReviewValue(value)
-  return formatOnReportGrid(parsed, grid) ?? formatReviewValue(value)
+  if (grid === null) return formatReviewValue(value)
+  return formatOnReportGrid(value, grid) ?? formatReviewValue(value)
 }
 
 function reading(
   value: unknown,
-  resolution: number | null,
+  resolution: unknown,
   grid: ReportGrid | null,
 ): string {
-  const parsed = parseNumericValue(value)
-  if (parsed === null || (resolution === null && grid === null)) {
-    return formatReviewValue(value)
-  }
-  return formatReading(parsed, { resolution, grid }) ?? formatReviewValue(value)
+  if (resolution == null && grid === null) return formatReviewValue(value)
+  return formatReading(value, { resolution, grid }) ?? formatReviewValue(value)
 }
 
 function signed(formatted: string, value: unknown): string {
-  const parsed = parseNumericValue(value)
-  if (parsed == null || parsed <= 0 || /^[0,.]+$/.test(formatted)) {
+  const exact = readReportValue(value)
+  if (
+    exact == null ||
+    signOfDecimal(exact) <= 0 ||
+    /^[0,.]+$/.test(formatted)
+  ) {
     return formatted
   }
   return `+${formatted}`
-}
-
-function findColumn(
-  columns: ReadonlyArray<ReviewMethodColumn>,
-  exact: ReadonlyArray<string>,
-  contains: string,
-): ReviewMethodColumn | undefined {
-  return (
-    columns.find((column) => exact.includes(column.key)) ??
-    columns.find(
-      (column) =>
-        column.type === 'number' &&
-        column.key.includes(contains) &&
-        !/^(k|u)_|incerteza|fator/.test(column.key),
-    )
-  )
 }
 
 export function alignColumnDecimals(
@@ -171,124 +139,150 @@ function buildPointResultsRaw(
     return adjustmentPointResults(input, decisions)
   }
 
-  const results = input.displayResults ?? {}
-  const uncertainty = UNCERTAINTY_KEYS.find(
-    ({ u }) => listOf(results[u]).length > 0,
+  const record = input.record
+  const set =
+    reportedRowSet(record) ??
+    preferredResultSet(
+      record.sets,
+      AS_LEFT_FIRST,
+      (candidate) =>
+        candidate.tableKey !== null && resultValueOutput(candidate) !== null,
+    )
+  if (!set || set.tableKey === null) return null
+  const outputs = set.outputs
+  const series = (output: ReportedOutput | null | undefined) =>
+    output ? record.valuesOf(output) : []
+  const uncertaintyValues = series(outputs.expanded_uncertainty)
+  const count = Math.max(
+    uncertaintyValues.length,
+    series(resultValueOutput(set)).length,
   )
-  const errorKey = ERROR_KEYS.find((key) => listOf(results[key]).length > 0)
-  const count = listOf(
-    uncertainty ? results[uncertainty.u] : errorKey ? results[errorKey] : null,
-  ).length
   if (count === 0) return null
 
-  const table = input.dataFields.find(
-    (field) =>
-      field.type === 'table' &&
-      rowsOf(input.displayData?.[field.key]).length === count,
-  )
+  const table = input.dataFields.find((field) => field.key === set.tableKey)
   if (!table) return null
   const rows = rowsOf(input.displayData?.[table.key])
+  if (rows.length !== count) return null
   const columns = table.columns ?? []
-  const nominal = columns.find((column) => NOMINAL_KEYS.has(column.key))
-  const reference = findColumn(
-    columns,
-    ['m_ref', 'valor_referencia', 'referencia', 'valor_padrao'],
-    'ref',
+  const indicationColumns = columns.filter(
+    (column) => column.quantityKind === 'indication',
   )
-  const indication = findColumn(
-    columns,
-    ['indicacao', 'valor_indicado', 'leitura', 'media_leituras'],
-    'indic',
-  )
+  const [singleIndication] =
+    indicationColumns.length === 1 ? indicationColumns : []
   const resolutionColumn = columns.find(
     (column) => column.quantityKind === 'resolution',
   )
   const resolutionOf = (row: Record<string, unknown>) => {
     if (!resolutionColumn) return null
-    const value = parseNumericValue(row[resolutionColumn.key])
+    const value = row[resolutionColumn.key]
     return resolutionDecimalPlaces(value) === null ? null : value
   }
-  const formulaUnit = (key: string | undefined) =>
-    key
-      ? input.displayUnitFor(
-          input.formulas.find((formula) => formula.outputKey === key)?.unit,
-        )
-      : undefined
-  const pointUnit =
-    input.displayUnitFor((reference ?? indication ?? nominal)?.unit) ??
-    undefined
+  const unitOf = (output: ReportedOutput | undefined) =>
+    input.displayUnitFor(output?.unit)
+
+  const computed = (output: ReportedOutput | undefined) =>
+    output && series(output).length === count ? output : undefined
+  const referenceOutput = computed(outputs.reference_value)
+  const indicationOutput = computed(outputs.mean_indication)
+  const errorOutput = computed(outputs.primary_result)
+  const measuredOutput = computed(outputs.measured_value)
+  const factorOutput = outputs.coverage_factor
+  const dofOutput = outputs.effective_degrees_of_freedom
+  const referenceValues = series(referenceOutput)
+  const indicationValues = series(indicationOutput)
+  const errorValues = series(errorOutput)
+  const measuredValues = series(measuredOutput)
+  const factorValues = series(factorOutput)
+  const dofValues = series(dofOutput)
 
   const outColumns: PointResultColumn[] = [
     { key: 'point', label: t`Ponto`, numeric: false },
   ]
-  if (reference) {
+  if (referenceOutput) {
     outColumns.push({
       key: 'reference',
-      label: reference.key === 'm_ref' ? t`Massa de referência` : t`Referência`,
-      unit: input.displayUnitFor(reference.unit),
+      label: t`Referência`,
+      unit: unitOf(referenceOutput),
       numeric: true,
     })
   }
-  if (indication) {
+  if (indicationOutput || singleIndication) {
     outColumns.push({
       key: 'indication',
       label: t`Indicação`,
-      unit: input.displayUnitFor(indication.unit),
+      unit: indicationOutput
+        ? unitOf(indicationOutput)
+        : input.displayUnitFor(singleIndication?.unit),
       numeric: true,
     })
   }
-  if (errorKey) {
+  if (measuredOutput) {
+    outColumns.push({
+      key: 'measured',
+      label: t`Valor medido`,
+      unit: unitOf(measuredOutput),
+      numeric: true,
+    })
+  }
+  if (errorOutput) {
     outColumns.push({
       key: 'error',
       label: t`Erro E`,
-      unit: formulaUnit(errorKey),
+      unit: unitOf(errorOutput),
       numeric: true,
     })
   }
-  if (uncertainty) {
+  if (outputs.expanded_uncertainty) {
     outColumns.push({
       key: 'uncertainty',
       label: t`Incerteza U`,
-      unit: formulaUnit(uncertainty.u),
+      unit: unitOf(outputs.expanded_uncertainty),
       numeric: true,
     })
-    if (listOf(results[uncertainty.k]).length === count) {
-      outColumns.push({ key: 'k', label: 'k', numeric: true })
-    }
+  }
+  if (factorValues.length === count) {
+    outColumns.push({ key: 'k', label: 'k', numeric: true })
+  }
+  if (dofValues.length === count) {
+    outColumns.push({ key: 'dof', label: 'ν_eff', numeric: true })
   }
 
   return {
     columns: outColumns,
     rows: rows.map((row, index) => {
-      const pointValue = nominal
-        ? row[nominal.key]
-        : reference
-          ? row[reference.key]
-          : null
-      const uncertaintyValue = uncertainty
-        ? listOf(results[uncertainty.u])[index]
-        : undefined
-      const grid = reportGrid(parseNumericValue(uncertaintyValue))
-      const pointText = formatNominalPoint(parseNumericValue(pointValue), {
-        resolution: resolutionOf(row) ?? input.assetResolution,
-        grid,
-      })
+      const uncertaintyValue = uncertaintyValues[index]
+      const grid = reportGrid(uncertaintyValue)
       const pointLabel =
-        pointText === null
-          ? `${index + 1}`
-          : `${pointText}${pointUnit ? ` ${pointUnit}` : ''}`
+        reportedPointLabel(table, row, {
+          grid,
+          fallbackResolution: input.assetResolution,
+          unitText: (unit) => input.displayUnitFor(unit) ?? null,
+        }) ?? `${index + 1}`
       const cells: Record<string, string> = { point: pointLabel }
-      if (reference) cells.reference = onGrid(row[reference.key], grid)
-      if (indication) {
-        cells.indication = reading(row[indication.key], resolutionOf(row), grid)
+      if (referenceOutput)
+        cells.reference = onGrid(referenceValues[index], grid)
+      if (indicationOutput) {
+        cells.indication = onGrid(indicationValues[index], grid)
+      } else if (singleIndication) {
+        cells.indication = reading(
+          row[singleIndication.key],
+          resolutionOf(row),
+          grid,
+        )
       }
-      if (errorKey) {
-        const error = listOf(results[errorKey])[index]
+      if (measuredOutput) cells.measured = onGrid(measuredValues[index], grid)
+      if (errorOutput) {
+        const error = errorValues[index]
         cells.error = signed(onGrid(error, grid), error)
       }
-      if (uncertainty) {
+      if (outputs.expanded_uncertainty) {
         cells.uncertainty = formatUncertainty(uncertaintyValue)
-        cells.k = formatCoverage(listOf(results[uncertainty.k])[index])
+      }
+      if (factorValues.length === count) {
+        cells.k = formatCoverage(factorValues[index])
+      }
+      if (dofValues.length === count) {
+        cells.dof = formatEffectiveDegreesOfFreedom(dofValues[index]) ?? '-'
       }
       return { key: String(index), cells }
     }),

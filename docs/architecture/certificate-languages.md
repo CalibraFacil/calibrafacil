@@ -132,7 +132,7 @@ the same formatters as before, in the certificate's language (`CERTIFICATE_FORMA
 - Units and symbols are SI and do not change: U, k, ν(eff), ∞, g, °C, hPa, %.
 - **The degree sign (layout 1.2.0).** pt-BR certificates printed "ºC" with the masculine ordinal
   indicator (U+00BA). From layout 1.2.0 every certificate prints the degree sign "°C" (U+00B0).
-  An input frozen under an earlier layout re-renders the bytes it was issued with: the render
+  An input frozen under an earlier layout keeps that layout's typography: the render
   reads the typography from the frozen layout version (`certificateTypographyFor`) and records
   the revision it actually produced (`renderedLayoutVersionFor`: 1.2.0; 1.1.0 for an input
   frozen under 1.1; 1.0.0 for a re-render of a pre-1.1 certificate). The template's other
@@ -184,8 +184,9 @@ page, the running header and footer) for an amendment under the current rules, a
 unaccredited certificate, the eccentricity diagram and a legacy re-render
 (`packages/jobs-core/src/certificate/__golden__/pt-BR`), plus the template with every optional
 block (`packages/documents/src/certificate/__golden__/pt-BR`). They still match under the
-typography of the inputs frozen before layout 1.2.0: every re-render of an issued pt-BR
-certificate prints what was issued. `__golden__/pt-BR@1.2.0` pins a pt-BR certificate frozen
+typography of the inputs frozen before layout 1.2.0: a re-render of a pt-BR certificate keeps the
+words and typography of its frozen layout version (what the calculation recorded is printed under
+the current rules: see the last section). `__golden__/pt-BR@1.2.0` pins a pt-BR certificate frozen
 now, and a test requires it to be the older file with exactly "ºC" replaced by "°C". A pt-BR
 certificate's layout data carries no `language` key, so `layoutDataSha256` of a re-render is
 unchanged. Rules only other languages use live in a second stylesheet a pt-BR certificate does
@@ -222,7 +223,7 @@ body's name and the number print as stored.
 `de`, `de+en`, `fr-FR` and `fr-FR+en` arrived with **layout 1.5.0**. A certificate frozen under an
 earlier layout cannot name them: `isCertificateInput` refuses such an input as corrupt
 (`certificateLanguageAllowedIn`). Layout 1.5.0 changes nothing else, so an input frozen under 1.4.0
-re-renders the bytes it was issued with, and a pt-BR, en, fr-CA, es, es-MX or fr-CA+en certificate
+re-renders with the words and rules of 1.4.0, and a pt-BR, en, fr-CA, es, es-MX or fr-CA+en certificate
 frozen under 1.5.0 prints what 1.4.0 printed (the 1.3.0 and 1.4.0 goldens still match; only the
 version string in the frozen input differs).
 
@@ -254,7 +255,7 @@ version string in the frozen input differs).
 `it`, `it+en`, `nl`, `nl+en`, `pl`, `pl+en`, `pt-PT` and `pt-PT+en` arrived with **layout 1.6.0**, the
 same way the German and French-of-France ones arrived with 1.5.0: an input frozen under an earlier
 layout that names one is refused as corrupt (`certificateLanguageAllowedIn`), an input frozen under
-1.5.0 re-renders the bytes it was issued with, and every language 1.5.0 knew prints what 1.5.0 printed
+1.5.0 re-renders with the words and rules of 1.5.0, and every language 1.5.0 knew prints what 1.5.0 printed
 under 1.6.0 (the 1.3.0, 1.4.0 and 1.5.0 goldens still match; only the version string in the frozen
 input differs).
 
@@ -324,6 +325,42 @@ so a concept reads the same on the screen and on the certificate.
   a test requires each to be the earlier certificate with only the term replaced. The capacity and scale
   interval labels print only when the item has a capacity and a scale interval, which the golden scenarios do not
   carry; `messages.spec.ts` pins them.
+
+## What the calculation recorded, checked before it is stated (every layout)
+
+The coverage statement, the result columns and the provenance line follow what the execution
+recorded, not the layout version: the sentence names the probability the method stated or only the
+coverage factor it fixed, says "normal distribution" only for ν(eff) = ∞, and has a variant for
+more than 100 effective degrees of freedom (`coverageStudentDofAbove`); the results tables carry the
+k and ν(eff) columns and a measured-value column (`columnMeasuredValue`) when the method declares
+those roles; the provenance names the engine module's SHA-256 (`provenanceModule`,
+`provenanceModuleUnverified`).
+
+- **Checked, then frozen.** When a calibration is submitted for review and again at approval, the
+  API checks the statement on the recorded numbers (`checkStatedCoverage`,
+  `packages/shared/src/decimal/report.ts`; `withStatedCoverage` in `packages/jobs-core`): U is k
+  times u_c on every row, and k is the coverage factor of the stated probability at ν(eff) as it
+  will be printed. What passes is frozen with the certificate input as `job.statedCoverage` (k and
+  ν(eff) text per table and row) and printed as is; the worker needs no engine. What fails is a
+  refusal with a gap that names the table, the point, the relation and both numbers.
+- **ν(eff) as printed.** The truncated integer where it reproduces k, otherwise the fewest
+  decimals (up to four) that do, written in the language's number format (`2,124` in pt-BR, de,
+  it, nl, pl and pt-PT, `2.124` in en and es-MX); ∞ and "> 100" as before.
+- **Several result tables.** Every table that declares results is printed with its title; the
+  coverage sentence is printed once when every table yields the same sentence, otherwise once per
+  table, prefixed by the table's title (`coverageStatementForTable`), so tables with different k or
+  ν(eff) are never merged.
+- **Re-rendering.** A certificate re-renders from its frozen input under the current rules: the
+  words, typography, accreditation and mark rules come from the frozen layout version, and the
+  coverage sentence, the columns and the provenance from what the calculation recorded and the
+  check froze. A re-render is not promised to be byte-identical to a PDF issued under earlier rules,
+  and an input frozen before the check existed has no `statedCoverage` and is refused
+  (`coverage_unchecked`): the calibration is returned and approved again. The project keeps no
+  legacy rendering; the stored PDF and its SHA-256 remain what was issued.
+
+These sentences exist in every certificate language, and the words from before layout 1.7.0
+(`messages/before-layout-1-7.ts`) carry them in their earlier terms. No layout version was added for
+them, so the goldens of every layout version show them.
 
 ## Code
 

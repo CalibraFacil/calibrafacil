@@ -1,0 +1,925 @@
+import json
+import re
+import zlib
+from decimal import Decimal
+from fractions import Fraction
+
+import mpmath
+from mpmath import mp, mpf
+
+import formula as F
+import jsonread
+import model
+import rn34
+from rn34 import OracleError
+
+RFC_NUMBER = re.compile(r"^-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?$")
+SYMBOL = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+KIND_TO_INTERNAL = {
+    "standard": "standardUncertainty",
+    "typeA": "typeA",
+    "normal": "normal",
+    "rectangular": "rectangular",
+    "triangular": "triangular",
+    "uShaped": "uShaped",
+    "custom": "custom",
+}
+KIND_TO_WIRE = {v: k for k, v in KIND_TO_INTERNAL.items()}
+METADATA_FIELDS = {"unit", "source", "certificateId", "calibrationDate", "notes", "metadata"}
+OPS = [
+    "info",
+    "formula.check",
+    "formula.evaluate",
+    "formula.evaluateSteps",
+    "model.evaluate",
+    "uncertainty.typeA",
+    "uncertainty.typeB",
+    "statistics.coverageFactor",
+    "statistics.studentTQuantile",
+    "statistics.studentTCdf",
+    "statistics.normalQuantile",
+    "statistics.welchSatterthwaite",
+]
+OPTIONS_ALLOWED = {"formula.check": {"formulaLimits", "tree"}, "formula.evaluate": {"formulaLimits"}, "formula.evaluateSteps": {"formulaLimits"}, "model.evaluate": {"formulaLimits", "secondOrder", "monteCarlo"}}
+MAX_STEPS = 4096
+MAX_STEP_VALUES = 16384
+MAX_METADATA_ENTRIES = 32
+TEXT_FIELDS = {"unit": 256, "source": 256, "certificateId": 256, "calibrationDate": 256, "notes": 4096}
+FORMULA_LIMITS = {"maxExpressionLength", "maxAstDepth", "maxAstNodes", "maxIdentifierLength", "maxNumberLiteralLength", "maxSignificantDigits", "maxExponentMagnitude"}
+
+
+Num = jsonread.Num
+
+
+def type_name(v):
+    if isinstance(v, dict):
+        return "object"
+    if isinstance(v, list):
+        return "array"
+    if isinstance(v, bool):
+        return "boolean"
+    if v is None:
+        return "null"
+    if isinstance(v, Num):
+        return "number"
+    return "string"
+
+
+def member_path(parent, key):
+    """PROTOCOL 1: a member is `.key` when it is a symbol, else `["key"]` (JSON string syntax)."""
+    if SYMBOL.match(key):
+        return f"{parent}.{key}" if parent else key
+    return f"{parent}[{json.dumps(key, ensure_ascii=False)}]"
+
+
+def at(path, fn):
+    try:
+        return fn()
+    except OracleError as e:
+        if e.path is None:
+            e.path = path
+        raise
+
+
+def text_value(value, path):
+    if not isinstance(value, str) or isinstance(value, Num):
+        fail("ERR_WRONG_TYPE", path, expected="string", found=type_name(value))
+    return value
+
+
+def fail(code, path, **params):
+    raise OracleError(code, path, **params)
+
+
+def obj(value, path):
+    if not isinstance(value, dict):
+        fail("ERR_WRONG_TYPE", path, expected="object", found=type_name(value))
+    return value
+
+
+def fields(value, allowed, path):
+    obj(value, path)
+    for key in value:
+        if key not in allowed:
+            fail("ERR_UNKNOWN_FIELD", f"{path}.{key}" if path else key, field=key)
+
+
+def required(value, name, path):
+    if name not in value:
+        fail("ERR_MISSING_FIELD", f"{path}.{name}", field=name)
+
+
+def decimal_value(value, path):
+    if not isinstance(value, str):
+        fail("ERR_WRONG_TYPE", path, expected="decimal", found=type_name(value))
+    if not RFC_NUMBER.match(value):
+        fail("ERR_INVALID_NUMBER", path, reason="syntax")
+    if len(value) > 512:
+        fail("ERR_INVALID_NUMBER", path, reason="too_long", maximum="512")
+    d = Decimal(value)
+    if d != 0:
+        if d.adjusted() > 4931:
+            fail("ERR_INVALID_NUMBER", path, reason="exponent", maximum="4931")
+        if d.normalize().as_tuple().exponent < -4932:
+            fail("ERR_INVALID_NUMBER", path, reason="exponent", minimum="-4932")
+    return value, Fraction(d)
+
+
+def dof_value(value, path):
+    if isinstance(value, str) and not isinstance(value, Num) and value == "Infinity":
+        return "Infinity"
+    return positive(value, path)
+
+
+def positive(value, path):
+    text, q = decimal_value(value, path)
+    if q <= 0:
+        fail("ERR_NOT_POSITIVE", path)
+    return text
+
+
+def non_negative(value, path):
+    text, q = decimal_value(value, path)
+    if q < 0:
+        fail("ERR_NEGATIVE_VALUE", path)
+    return text
+
+
+def probability(value, path):
+    text, q = decimal_value(value, path)
+    if not (0 < q < 1):
+        fail("ERR_INVALID_PROBABILITY", path)
+    return text
+
+
+def symbol(value, path):
+    if not isinstance(value, str):
+        fail("ERR_WRONG_TYPE", path, expected="string")
+    if value == "":
+        fail("ERR_INVALID_IDENTIFIER", path, reason="empty")
+    if len(value.encode("utf-8")) > 256:
+        fail("ERR_INVALID_IDENTIFIER", path, reason="too_long", maximum="256")
+    if not re.match(r"[A-Za-z_]", value):
+        fail("ERR_INVALID_IDENTIFIER", path, reason="first_character")
+    if not SYMBOL.match(value):
+        fail("ERR_INVALID_IDENTIFIER", path, reason="character")
+    return value
+
+
+def exact_text(q):
+    d = Decimal(q.numerator) / Decimal(q.denominator)
+    return format(d, "f")
+
+
+def read_bound(src, path, kind):
+    has_half = "halfWidth" in src
+    has_limits = "limits" in src
+    if has_half and has_limits:
+        second = "limits" if list(src).index("halfWidth") < list(src).index("limits") else "halfWidth"
+        fail("ERR_EXCLUSIVE_FIELDS", f"{path}.{second}", fields=["halfWidth", "limits"])
+    if not has_half and not has_limits:
+        fail("ERR_MISSING_ONE_OF", path, fields=["halfWidth", "limits"])
+    if has_half:
+        return {"halfWidth": non_negative(src["halfWidth"], f"{path}.halfWidth")}
+    lim = obj(src["limits"], f"{path}.limits")
+    fields(lim, {"lower", "upper"}, f"{path}.limits")
+    required(lim, "lower", f"{path}.limits")
+    required(lim, "upper", f"{path}.limits")
+    lo_t, lo = decimal_value(lim["lower"], f"{path}.limits.lower")
+    hi_t, hi = decimal_value(lim["upper"], f"{path}.limits.upper")
+    if hi < lo:
+        fail("ERR_INVALID_LIMITS", f"{path}.limits")
+    try:
+        rn34.check_size(hi - lo)
+        rn34.check_size((hi - lo) / 2)
+    except OracleError:
+        fail("ERR_RESULT_RANGE", f"{path}.limits")
+    if kind == "custom":
+        return {"halfWidth": exact_text((hi - lo) / 2)}
+    return {"lower": lo_t, "upper": hi_t}
+
+
+def read_source(src, path, allow_typea=True):
+    obj(src, path)
+    if "kind" not in src:
+        fail("ERR_MISSING_FIELD", f"{path}.kind", field="kind")
+    kind = text_value(src["kind"], f"{path}.kind")
+    if kind not in KIND_TO_INTERNAL:
+        fail("ERR_UNKNOWN_VARIANT", f"{path}.kind", value=kind, allowed=[k for k in KIND_TO_INTERNAL if allow_typea or k != "typeA"])
+    if kind == "standard":
+        fields(src, {"kind", "standardUncertainty"}, path)
+        required(src, "standardUncertainty", path)
+        return {"kind": "standardUncertainty", "u": non_negative(src["standardUncertainty"], f"{path}.standardUncertainty")}
+    if kind == "typeA":
+        fields(src, {"kind", "observations"}, path)
+        required(src, "observations", path)
+        obs = src["observations"]
+        if not isinstance(obs, list):
+            fail("ERR_WRONG_TYPE", f"{path}.observations", expected="array", found=type_name(obs))
+        if len(obs) < 2:
+            fail("ERR_TOO_FEW_ITEMS", f"{path}.observations", minimum="2")
+        if len(obs) > 10000:
+            fail("ERR_COLLECTION_TOO_LARGE", f"{path}.observations[10000]", maximum="10000", scope="array")
+        return {"kind": "typeA", "observations": [decimal_value(o, f"{path}.observations[{i}]")[0] for i, o in enumerate(obs)]}
+    if kind == "normal":
+        fields(src, {"kind", "expandedUncertainty", "coverageFactor"}, path)
+        required(src, "expandedUncertainty", path)
+        required(src, "coverageFactor", path)
+        return {
+            "kind": "normal",
+            "expandedUncertainty": non_negative(src["expandedUncertainty"], f"{path}.expandedUncertainty"),
+            "coverageFactor": positive(src["coverageFactor"], f"{path}.coverageFactor"),
+        }
+    allowed = {"kind", "halfWidth", "limits"} | ({"divisor"} if kind == "custom" else set())
+    fields(src, allowed, path)
+    out = {"kind": KIND_TO_INTERNAL[kind]}
+    if kind == "custom":
+        required(src, "divisor", path)
+    out.update(read_bound(src, path, kind))
+    if kind == "custom":
+        out["divisor"] = positive(src["divisor"], f"{path}.divisor")
+    return out
+
+
+def short_text(value, path, limit):
+    text_value(value, path)
+    if len(value.encode("utf-8")) > limit:
+        fail("ERR_STRING_TOO_LONG", path, maximum=str(limit))
+
+
+def read_metadata(value, path):
+    """PROTOCOL 4.1: a flat object of at most 32 entries, each a string of at most 4096 bytes, a boolean or null; a
+    number is `ERR_WRONG_TYPE` (`expected` `metadata value`), so that no response holds a JSON number."""
+    obj(value, path)
+    for index, (key, item) in enumerate(value.items()):
+        p = member_path(path, key)
+        if index >= MAX_METADATA_ENTRIES:
+            fail("ERR_COLLECTION_TOO_LARGE", p, maximum=str(MAX_METADATA_ENTRIES), scope="object")
+        if item is None or isinstance(item, bool):
+            continue
+        if isinstance(item, str) and not isinstance(item, Num):
+            if len(item.encode("utf-8")) > 4096:
+                fail("ERR_STRING_TOO_LONG", p, maximum="4096")
+            continue
+        fail("ERR_WRONG_TYPE", p, expected="metadata value", found=type_name(item))
+
+
+def read_quantity(sym, spec, path):
+    """The members in document order (a fault at a token is found there, PROTOCOL 2.2), then what is missing, found
+    where the quantity ends: `uncertainty`, then the estimate a source other than Type A needs."""
+    fields(spec, {"estimate", "uncertainty", "degreesOfFreedom", "sensitivity"} | METADATA_FIELDS, path)
+    out = {}
+    for key in spec:
+        if key == "estimate":
+            out["estimate"] = decimal_value(spec["estimate"], f"{path}.estimate")[0]
+        elif key == "uncertainty":
+            out["source"] = read_source(spec["uncertainty"], f"{path}.uncertainty")
+        elif key == "degreesOfFreedom":
+            out["degreesOfFreedom"] = dof_value(spec["degreesOfFreedom"], f"{path}.degreesOfFreedom")
+        elif key == "sensitivity":
+            out["sensitivity"] = decimal_value(spec["sensitivity"], f"{path}.sensitivity")[0]
+        elif key in TEXT_FIELDS:
+            short_text(spec[key], f"{path}.{key}", TEXT_FIELDS[key])
+        elif key == "metadata":
+            read_metadata(spec[key], f"{path}.metadata")
+    if "uncertainty" not in spec:
+        fail("ERR_MISSING_FIELD", f"{path}.uncertainty", field="uncertainty")
+    if "estimate" not in spec and out["source"]["kind"] != "typeA":
+        fail("ERR_MISSING_FIELD", f"{path}.estimate", field="estimate")
+    return {key: out[key] for key in ("estimate", "source", "degreesOfFreedom", "sensitivity") if key in out}
+
+
+def read_relationships(items, names, path, unknown=None):
+    """The entries of `relationships`. A symbol that names no quantity is found where `input` ends (PROTOCOL 2.2, rule 3),
+    after every check of an entry and after a missing coverage member: the first one is appended to `unknown` (a list)
+    for the caller to raise there; without a list it is raised at once."""
+    if not isinstance(items, list):
+        fail("ERR_WRONG_TYPE", path, expected="array", found=type_name(items))
+    corr, cov, seen = [], [], set()
+    for i, item in enumerate(items):
+        ip = f"{path}[{i}]"
+        fields(item, {"kind", "between", "value"}, ip)
+        for need in ("kind", "between", "value"):
+            required(item, need, ip)
+        if item["kind"] not in ("correlation", "covariance"):
+            fail("ERR_UNKNOWN_VARIANT", f"{ip}.kind", value=str(item["kind"]), allowed=["correlation", "covariance"])
+        pair = item["between"]
+        if not isinstance(pair, list):
+            fail("ERR_WRONG_TYPE", f"{ip}.between", expected="array", found=type_name(pair))
+        if len(pair) < 2:
+            fail("ERR_TOO_FEW_ITEMS", f"{ip}.between", minimum="2")
+        if len(pair) > 2:
+            fail("ERR_COLLECTION_TOO_LARGE", f"{ip}.between[2]", maximum="2", scope="array")
+        a, b = (symbol(pair[0], f"{ip}.between[0]"), symbol(pair[1], f"{ip}.between[1]"))
+        text, q = decimal_value(item["value"], f"{ip}.value")
+        for j, s in enumerate((a, b)):
+            if s not in names:
+                if unknown is None:
+                    fail("ERR_UNKNOWN_SYMBOL", f"{ip}.between[{j}]", symbol=s)
+                if not unknown:
+                    unknown.append((f"{ip}.between[{j}]", s))
+        if a == b:
+            fail("ERR_SELF_RELATIONSHIP", f"{ip}.between", symbol=a)
+        if item["kind"] == "correlation" and not (-1 <= q <= 1):
+            fail("ERR_INVALID_CORRELATION", f"{ip}.value")
+        key = frozenset((a, b))
+        if key in seen:
+            fail("ERR_DUPLICATE_RELATIONSHIP", ip, first=min(a, b), second=max(a, b))
+        seen.add(key)
+        (corr if item["kind"] == "correlation" else cov).append({"a": a, "b": b, "r" if item["kind"] == "correlation" else "covariance": text})
+    return corr, cov
+
+
+def read_model(inp):
+    fields(inp, {"formula", "quantities", "relationships", "coverageProbability", "coverageFactor"}, "input")
+    required(inp, "formula", "input")
+    required(inp, "quantities", "input")
+    text_value(inp["formula"], "input.formula")
+    qs = obj(inp["quantities"], "input.quantities")
+    if not qs:
+        fail("ERR_TOO_FEW_ITEMS", "input.quantities", minimum="1")
+    if len(qs) > 256:
+        fail("ERR_COLLECTION_TOO_LARGE", "input.quantities", maximum="256", scope="object")
+    case = {"formula": inp["formula"], "quantities": {}}
+    for sym, spec in qs.items():
+        symbol(sym, f'input.quantities["{sym}"]')
+        case["quantities"][sym] = read_quantity(sym, spec, f"input.quantities.{sym}")
+    unknown = []
+    if "relationships" in inp:
+        corr, cov = read_relationships(inp["relationships"], qs, "input.relationships", unknown)
+        if corr:
+            case["correlations"] = corr
+        if cov:
+            case["covariances"] = cov
+    if "coverageProbability" in inp and "coverageFactor" in inp:
+        second = "coverageFactor" if list(inp).index("coverageProbability") < list(inp).index("coverageFactor") else "coverageProbability"
+        fail("ERR_EXCLUSIVE_FIELDS", f"input.{second}", fields=["coverageProbability", "coverageFactor"])
+    if "coverageProbability" in inp:
+        case["coverageProbability"] = probability(inp["coverageProbability"], "input.coverageProbability")
+    if "coverageFactor" in inp:
+        case["coverageFactor"] = positive(inp["coverageFactor"], "input.coverageFactor")
+    if "coverageProbability" not in inp and "coverageFactor" not in inp:
+        fail("ERR_MISSING_ONE_OF", "input", fields=["coverageProbability", "coverageFactor"])
+    if unknown:
+        where, name = unknown[0]
+        fail("ERR_UNKNOWN_SYMBOL", where, symbol=name)
+    check_covariances(inp, case)
+    return case
+
+
+def check_covariances(inp, case):
+    rels = inp.get("relationships", [])
+    for i, item in enumerate(rels):
+        if item["kind"] != "covariance":
+            continue
+        a, b = item["between"]
+        qa = model.read_quantity(a, case["quantities"][a], "q")
+        qb = model.read_quantity(b, case["quantities"][b], "q")
+        c = Fraction(Decimal(item["value"]))
+        if c * c > qa.variance * qb.variance or ((qa.variance == 0 or qb.variance == 0) and c != 0):
+            fail("ERR_INVALID_COVARIANCE", f"input.relationships[{i}]", first=min(a, b), second=max(a, b))
+
+
+def wire_model_result(r, second_order):
+    out = {
+        "value": r["estimate"],
+        "combinedVariance": r["combinedVariance"],
+        "combinedStandardUncertainty": r["standardUncertainty"],
+        "effectiveDegreesOfFreedom": r["effectiveDegreesOfFreedom"],
+        "coverageFactor": r["coverage"]["factor"],
+    }
+    if r["coverage"]["probability"] is not None:
+        out["coverageProbability"] = r["coverage"]["probability"]
+    out["expandedUncertainty"] = r["expandedUncertainty"]
+    budget = []
+    for row in sorted(r["budget"], key=lambda x: x["symbol"].encode("utf-16-be")):
+        budget.append(
+            {
+                "symbol": row["symbol"],
+                "kind": KIND_TO_WIRE[row["kind"]],
+                "estimate": row["estimate"],
+                "variance": row["variance"],
+                "standardUncertainty": row["standardUncertainty"],
+                "degreesOfFreedom": row["degreesOfFreedom"],
+                "sensitivity": row["sensitivity"],
+                "contribution": row["contribution"],
+                "share": row["share"],
+            }
+        )
+    out["budget"] = budget
+    so = r["secondOrder"]
+    if second_order and so.get("available"):
+        out["secondOrder"] = {
+            "estimateShift": so["estimateShift"],
+            "variance": so["variance"],
+            "standardUncertainty": so["standardUncertainty"],
+            "relativeIncrease": so["relativeIncrease"],
+        }
+    return out
+
+
+def check_options(op, options):
+    if options is None:
+        return {}
+    allowed = OPTIONS_ALLOWED.get(op)
+    if allowed is None:
+        fail("ERR_UNKNOWN_FIELD", "options", field="options")
+    fields(options, allowed, "options")
+    for flag in ("secondOrder", "tree"):
+        if flag in options and not isinstance(options[flag], bool):
+            fail("ERR_WRONG_TYPE", f"options.{flag}", expected="boolean", found=type_name(options[flag]))
+    if "monteCarlo" in options:
+        fail("ERR_UNKNOWN_FIELD", "options.monteCarlo", field="monteCarlo")
+    if "formulaLimits" in options:
+        fl = obj(options["formulaLimits"], "options.formulaLimits")
+        fields(fl, FORMULA_LIMITS, "options.formulaLimits")
+        limits = {}
+        for name, v in fl.items():
+            p = f"options.formulaLimits.{name}"
+            text, q = decimal_value(v, p)
+            if q.denominator != 1:
+                fail("ERR_NOT_AN_INTEGER", p)
+            lo, hi = F.LIMIT_BOUNDS[name]
+            if not (lo <= q <= hi):
+                fail("ERR_OUT_OF_RANGE", p, minimum=str(lo), maximum=str(hi))
+            limits[name] = int(q)
+        options = dict(options, _limits=limits)
+    return options
+
+
+def op_model(inp, options):
+    case = read_model(inp)
+    case["_limits"] = options.get("_limits", {})
+    r = model.evaluate_case(case)
+    so = r["secondOrder"]
+    if so.get("available"):
+        SIDE["secondOrder"] = {"binary64Stable": so["binary64Stable"], "precisionRefusal": so["precisionRefusal"], "exact30": so["exact30"]}
+    out = wire_model_result(r, options.get("secondOrder", True))
+    for entry in out["budget"]:
+        spec = inp["quantities"][entry["symbol"]]
+        for key in ("unit", "source", "certificateId", "calibrationDate", "notes"):
+            if key in spec:
+                entry[key] = str(spec[key])
+        if spec.get("metadata"):
+            entry["metadata"] = {str(k): (str(v) if isinstance(v, str) else v) for k, v in spec["metadata"].items()}
+    return out
+
+
+def op_formula_evaluate(inp, options):
+    fields(inp, {"formula", "values"}, "input")
+    required(inp, "formula", "input")
+    required(inp, "values", "input")
+    text_value(inp["formula"], "input.formula")
+    vals = obj(inp["values"], "input.values")
+    if len(vals) > 256:
+        fail("ERR_COLLECTION_TOO_LARGE", "input.values", maximum="256", scope="object")
+    env = {}
+    for s, v in vals.items():
+        symbol(s, f'input.values["{s}"]')
+        env[s] = decimal_value(v, f"input.values.{s}")[1]
+    ast = F.parse(inp["formula"], options.get("_limits"))
+    used = F.variables(ast)
+    unknown_identifiers([v for v in used if v not in env])
+    for s in env:
+        if s not in used:
+            fail("ERR_UNUSED_QUANTITY", f"input.values.{s}", symbol=s)
+    return {"value": rn34.text(F.ev(ast, env))}
+
+
+SIDE = {}
+
+
+def unknown_identifiers(names, path="input.formula"):
+    """`ERR_UNKNOWN_IDENTIFIER` for the names of a formula that are not known, if any: `identifiers` is every one of
+    them in UTF-16 order, `identifier` the first (PROTOCOL 6)."""
+    names = sorted(set(names), key=model.utf16_key)
+    if names:
+        raise OracleError("ERR_UNKNOWN_IDENTIFIER", path, identifier=names[0], identifiers=names)
+
+
+def op_formula_check(inp, options):
+    fields(inp, {"formula", "variables"}, "input")
+    required(inp, "formula", "input")
+    text_value(inp["formula"], "input.formula")
+    allowed = None
+    if "variables" in inp:
+        vs = inp["variables"]
+        if not isinstance(vs, list):
+            fail("ERR_WRONG_TYPE", "input.variables", expected="array", found=type_name(vs))
+        if len(vs) > 256:
+            fail("ERR_COLLECTION_TOO_LARGE", "input.variables[256]", maximum="256", scope="array")
+        allowed = set()
+        for i, v in enumerate(vs):
+            symbol(v, f"input.variables[{i}]")
+            if v in allowed:
+                fail("ERR_DUPLICATE_ITEM", f"input.variables[{i}]", item=v)
+            allowed.add(v)
+    ast = F.parse(inp["formula"], options.get("_limits"))
+    used = F.variables(ast)
+    if allowed is not None:
+        unknown_identifiers([v for v in used if v not in allowed])
+    nodes, depth = F.tree_stats(ast)
+    out = {
+        "variables": sorted(used, key=lambda s: s.encode("utf-16-be")),
+        "nodeCount": str(nodes),
+        "depth": str(depth),
+        "normalForm": F.normal_form(ast),
+    }
+    if options.get("tree", True):
+        out["tree"] = F.tree_json(ast)
+    return out
+
+
+def step_error(e, index):
+    err = translate(e)
+    err["path"] = f"input.steps[{index}].formula"
+    return err
+
+
+def op_evaluate_steps(inp, options):
+    fields(inp, {"values", "steps"}, "input")
+    required(inp, "values", "input")
+    required(inp, "steps", "input")
+    seen = set()
+    env = {}
+    steps = []
+    for key in inp:
+        if key == "values":
+            vals = obj(inp["values"], "input.values")
+            if len(vals) > MAX_STEP_VALUES:
+                fail("ERR_COLLECTION_TOO_LARGE", member_path("input.values", list(vals)[MAX_STEP_VALUES]), maximum=str(MAX_STEP_VALUES), scope="object")
+            for s, v in vals.items():
+                symbol(s, f'input.values["{s}"]')
+                if s in seen:
+                    fail("ERR_DUPLICATE_ITEM", f"input.values.{s}", item=s)
+                seen.add(s)
+                env[s] = decimal_value(v, f"input.values.{s}")[1]
+        else:
+            raw = inp["steps"]
+            if not isinstance(raw, list):
+                fail("ERR_WRONG_TYPE", "input.steps", expected="array", found=type_name(raw))
+            if len(raw) > MAX_STEPS:
+                fail("ERR_COLLECTION_TOO_LARGE", f"input.steps[{MAX_STEPS}]", maximum=str(MAX_STEPS), scope="array")
+            for i, st in enumerate(raw):
+                p = f"input.steps[{i}]"
+                fields(st, {"name", "formula"}, p)
+                required(st, "name", p)
+                required(st, "formula", p)
+                name = symbol(st["name"], f"{p}.name")
+                if name in seen:
+                    fail("ERR_DUPLICATE_ITEM", f"{p}.name", item=name)
+                seen.add(name)
+                text_value(st["formula"], f"{p}.formula")
+                steps.append((name, st["formula"]))
+            if not raw:
+                fail("ERR_TOO_FEW_ITEMS", "input.steps", minimum="1")
+    limits = options.get("_limits")
+    ctx = dict(env)
+    failed = set()
+    out = []
+    for i, (name, text) in enumerate(steps):
+        try:
+            ast = F.parse(text, limits)
+            names = sorted(F.variables(ast), key=model.utf16_key)
+            unknown_identifiers([v for v in names if v not in ctx and v not in failed], "formula")
+            for v in names:
+                if v in failed:
+                    raise OracleError("ERR_DEPENDENCY_FAILED", None, step=v)
+            value = F.ev(ast, ctx)
+            ctx[name] = value
+            out.append({"name": name, "value": rn34.text(value)})
+        except OracleError as e:
+            failed.add(name)
+            out.append({"name": name, "error": step_error(e, i)})
+    return {"steps": out}
+
+
+def op_type_a(inp, options):
+    fields(inp, {"observations"}, "input")
+    required(inp, "observations", "input")
+    src = read_source({"kind": "typeA", "observations": inp["observations"]}, "input")
+    return at("input.observations", lambda: type_a_result(src))
+
+
+def type_a_result(src):
+    """PROTOCOL 6: every calculation error of a series (its mean, its variance, their text) is at its `observations`
+    field, never at one element."""
+    xs = [Fraction(Decimal(o)) for o in src["observations"]]
+    n = len(xs)
+    mean = rn34.check_size(sum(xs) / n)
+    s2 = rn34.check_size(sum((x - mean) ** 2 for x in xs) / (n - 1))
+    vm = rn34.check_size(s2 / n)
+    return {
+        "count": str(n),
+        "mean": rn34.text(mean),
+        "sampleVariance": rn34.text(s2),
+        "sampleStandardDeviation": rn34.text(rn34.f_sqrt(s2)),
+        "varianceOfMean": rn34.text(vm),
+        "standardUncertainty": rn34.text(rn34.f_sqrt(vm)),
+        "degreesOfFreedom": str(n - 1),
+    }
+
+
+def op_type_b(inp, options):
+    src = read_source(inp, "input", allow_typea=False)
+    if src["kind"] == "typeA":
+        fail("ERR_UNKNOWN_VARIANT", "input.kind", value="typeA", allowed=[k for k in KIND_TO_INTERNAL if k != "typeA"])
+    q = at("input", lambda: model.read_quantity("x", {"estimate": "0", "source": src}, "input"))
+    out = {}
+    if src["kind"] in ("rectangular", "triangular", "uShaped", "custom"):
+        if "halfWidth" in src:
+            a = Fraction(Decimal(src["halfWidth"]))
+        else:
+            a = (Fraction(Decimal(src["upper"])) - Fraction(Decimal(src["lower"]))) / 2
+        out["halfWidth"] = rn34.text(a)
+    out["variance"] = rn34.text(q.variance)
+    out["standardUncertainty"] = rn34.text(rn34.f_sqrt(q.variance))
+    return out
+
+
+def op_coverage_factor(inp, options):
+    fields(inp, {"coverageProbability", "degreesOfFreedom"}, "input")
+    required(inp, "coverageProbability", "input")
+    p = Fraction(Decimal(probability(inp["coverageProbability"], "input.coverageProbability")))
+    nu = None
+    if "degreesOfFreedom" in inp:
+        d = dof_value(inp["degreesOfFreedom"], "input.degreesOfFreedom")
+        nu = None if d == "Infinity" else Fraction(Decimal(d))
+    return {"coverageFactor": rn34.text(at("input.coverageProbability", lambda: rn34.quantile_rn34(p, nu)))}
+
+
+def op_t_quantile(inp, options):
+    fields(inp, {"cumulativeProbability", "degreesOfFreedom"}, "input")
+    required(inp, "cumulativeProbability", "input")
+    required(inp, "degreesOfFreedom", "input")
+    P = Fraction(Decimal(probability(inp["cumulativeProbability"], "input.cumulativeProbability")))
+    d = dof_value(inp["degreesOfFreedom"], "input.degreesOfFreedom")
+    nu = None if d == "Infinity" else Fraction(Decimal(d))
+    return {"quantile": rn34.text(at("input.cumulativeProbability", lambda: rn34.quantile_one_sided(P, nu)))}
+
+
+def op_normal_quantile(inp, options):
+    fields(inp, {"cumulativeProbability"}, "input")
+    required(inp, "cumulativeProbability", "input")
+    P = Fraction(Decimal(probability(inp["cumulativeProbability"], "input.cumulativeProbability")))
+    return {"quantile": rn34.text(at("input.cumulativeProbability", lambda: rn34.quantile_one_sided(P, None)))}
+
+
+def op_t_cdf(inp, options):
+    fields(inp, {"t", "degreesOfFreedom"}, "input")
+    required(inp, "t", "input")
+    required(inp, "degreesOfFreedom", "input")
+    t = decimal_value(inp["t"], "input.t")[1]
+    d = dof_value(inp["degreesOfFreedom"], "input.degreesOfFreedom")
+    nu = None if d == "Infinity" else Fraction(Decimal(d))
+    return {"cdf": rn34.text(at("input.t", lambda: rn34.student_t_cdf(t, nu)))}
+
+
+def op_welch(inp, options):
+    fields(inp, {"terms", "correlations"}, "input")
+    required(inp, "terms", "input")
+    terms = obj(inp["terms"], "input.terms")
+    if not terms:
+        fail("ERR_TOO_FEW_ITEMS", "input.terms", minimum="1")
+    names = list(terms)
+    b, dofs = [], []
+    for s in names:
+        symbol(s, f'input.terms["{s}"]')
+        t = terms[s]
+        fields(t, {"scaledUncertainty", "degreesOfFreedom"}, f"input.terms.{s}")
+        required(t, "scaledUncertainty", f"input.terms.{s}")
+        b.append(decimal_value(t["scaledUncertainty"], f"input.terms.{s}.scaledUncertainty")[1])
+        d = dof_value(t["degreesOfFreedom"], f"input.terms.{s}.degreesOfFreedom") if "degreesOfFreedom" in t else "Infinity"
+        dofs.append(None if d == "Infinity" else Fraction(Decimal(d)))
+    n = len(names)
+    idx = {s: i for i, s in enumerate(names)}
+    rho = {}
+    for i, item in enumerate(inp.get("correlations", [])):
+        ip = f"input.correlations[{i}]"
+        fields(item, {"between", "value"}, ip)
+        required(item, "between", ip)
+        required(item, "value", ip)
+        a, c = item["between"]
+        for j, s in enumerate((a, c)):
+            if s not in terms:
+                fail("ERR_UNKNOWN_SYMBOL", f"{ip}.between[{j}]", symbol=s)
+        if a == c:
+            fail("ERR_SELF_RELATIONSHIP", f"{ip}.between", symbol=a)
+        r = decimal_value(item["value"], f"{ip}.value")[1]
+        if not (-1 <= r <= 1):
+            fail("ERR_INVALID_CORRELATION", f"{ip}.value")
+        key = frozenset((a, c))
+        if key in rho:
+            fail("ERR_DUPLICATE_RELATIONSHIP", ip, first=min(a, c), second=max(a, c))
+        rho[key] = (a, c, r)
+    active = sorted((s for s in names if b[idx[s]] != 0), key=model.utf16_key)
+    entries = {}
+    pos = {s: i for i, s in enumerate(active)}
+    for a, c, r in rho.values():
+        if a in pos and c in pos:
+            entries[(pos[a], pos[c])] = r
+    if len(active) > 1:
+        failing, _ = model.leading_failure(active, entries)
+        if failing is not None:
+            fail("ERR_COVARIANCE_NOT_PSD", "input.correlations", symbol=failing)
+    V = [[Fraction(0)] * n for _ in range(n)]
+    for i in range(n):
+        V[i][i] = b[i] * b[i]
+    for a, c, r in rho.values():
+        V[idx[a]][idx[c]] = V[idx[c]][idx[a]] = r * b[idx[a]] * b[idx[c]]
+    ones = [Fraction(1)] * n
+    uc2 = sum(V[i][j] for i in range(n) for j in range(n))
+    if uc2 < 0:
+        for i in sorted(range(n), key=lambda k: model.utf16_key(names[k])):
+            if sum(V[i][j] for j in range(n)) < 0:
+                fail("ERR_COVARIANCE_NOT_PSD", "input.correlations", symbol=names[i])
+    if uc2 == 0:
+        nu_eff = None
+    else:
+        den = model.welch(ones, V, dofs)
+        nu_eff = None if den == 0 else uc2 * uc2 / den
+    return {"combinedVariance": rn34.text(uc2), "effectiveDegreesOfFreedom": "Infinity" if nu_eff is None else rn34.text(nu_eff)}
+
+
+HANDLERS = {
+    "formula.check": op_formula_check,
+    "model.evaluate": op_model,
+    "formula.evaluate": op_formula_evaluate,
+    "formula.evaluateSteps": op_evaluate_steps,
+    "uncertainty.typeA": op_type_a,
+    "uncertainty.typeB": op_type_b,
+    "statistics.coverageFactor": op_coverage_factor,
+    "statistics.studentTQuantile": op_t_quantile,
+    "statistics.studentTCdf": op_t_cdf,
+    "statistics.normalQuantile": op_normal_quantile,
+    "statistics.welchSatterthwaite": op_welch,
+}
+
+CODE_MAP = {
+    "ERR_PARSE": "ERR_FORMULA_SYNTAX",
+    "ERR_ARITY": "ERR_WRONG_ARITY",
+    "ERR_MISSING_QUANTITY": "ERR_UNKNOWN_IDENTIFIER",
+    "ERR_NONSMOOTH": "ERR_NON_DIFFERENTIABLE_MODEL",
+    "ERR_NOT_POSITIVE_SEMIDEFINITE": "ERR_COVARIANCE_NOT_PSD",
+    "ERR_AMBIGUOUS_COVERAGE": "ERR_EXCLUSIVE_FIELDS",
+}
+
+
+def translate(e):
+    code = CODE_MAP.get(e.code, e.code)
+    path = e.path
+    p = dict(e.params)
+    if e.code == "ERR_LIMIT":
+        code = "ERR_FORMULA_LIMIT"
+        path = "input.formula"
+    if path in (None, "formula"):
+        path = "input.formula"
+    if code == "ERR_UNKNOWN_FUNCTION":
+        p = {"function": p["function"]}
+    elif code == "ERR_WRONG_ARITY":
+        lo, hi = p["minimum"], p["maximum"]
+        p = {"function": p["function"], "minimum": lo, "found": p["found"]}
+        if hi is not None:
+            p["maximum"] = hi
+    elif code == "ERR_DIVISION_BY_ZERO":
+        p = {}
+    elif code == "ERR_UNKNOWN_IDENTIFIER":
+        first = p.get("identifier", p.get("symbol", ""))
+        p = {"identifier": first, "identifiers": list(p.get("identifiers", [first]))}
+    elif code == "ERR_RESULT_RANGE":
+        p = {}
+    if "fields" in p and isinstance(p["fields"], str):
+        p["fields"] = p["fields"].split(",")
+    out = {}
+    for k, v in p.items():
+        out[k] = [str(x) for x in v] if isinstance(v, list) else str(v)
+    return {"code": code, "path": path, "params": out}
+
+
+TOKEN_CODES = {
+    "ERR_WRONG_TYPE",
+    "ERR_UNKNOWN_FIELD",
+    "ERR_UNKNOWN_OPERATION",
+    "ERR_UNKNOWN_VARIANT",
+    "ERR_INVALID_NUMBER",
+    "ERR_INVALID_IDENTIFIER",
+    "ERR_NEGATIVE_VALUE",
+    "ERR_NOT_POSITIVE",
+    "ERR_INVALID_PROBABILITY",
+    "ERR_INVALID_CORRELATION",
+    "ERR_INVALID_LIMITS",
+    "ERR_NOT_AN_INTEGER",
+    "ERR_OUT_OF_RANGE",
+    "ERR_COLLECTION_TOO_LARGE",
+    "ERR_DUPLICATE_ITEM",
+    "ERR_EXCLUSIVE_FIELDS",
+    "ERR_SELF_RELATIONSHIP",
+    "ERR_DUPLICATE_RELATIONSHIP",
+}
+
+
+def parse_json(text):
+    root, err = jsonread.read(text)
+    if err is not None:
+        raise err
+    return root
+
+
+def run_request(req, partial=False):
+    obj(req, "")
+    fields(req, {"op", "options", "input"}, "")
+    if "op" not in req:
+        fail("ERR_MISSING_FIELD", "op", field="op")
+    op = req["op"]
+    text_value(op, "op")
+    if op == "info" and partial:
+        return None
+    if op not in OPS or op not in HANDLERS:
+        fail("ERR_UNKNOWN_OPERATION", "op", value=op, allowed=OPS)
+    options = check_options(op, req.get("options")) if "options" in req else {}
+    if "input" not in req:
+        fail("ERR_MISSING_FIELD", "input", field="input")
+    SIDE.clear()
+    return {"ok": True, "result": HANDLERS[op](req["input"], options)}
+
+
+def handle_text(text):
+    root, err = jsonread.read(text)
+    try:
+        if err is not None:
+            if root is not None:
+                try:
+                    run_request(root, partial=True)
+                except OracleError as e2:
+                    if e2.code in TOKEN_CODES:
+                        raise e2
+            raise err
+        return run_request(root)
+    except OracleError as e:
+        return {"ok": False, "error": translate(e)}
+
+
+def case_to_request(case, options=None):
+    inp = {"formula": case["formula"], "quantities": {}}
+    for sym, spec in case["quantities"].items():
+        src = spec["source"]
+        kind = KIND_TO_WIRE[src["kind"]]
+        u = {"kind": kind}
+        if kind == "standard":
+            u["standardUncertainty"] = src["u"]
+        elif kind == "typeA":
+            u["observations"] = list(src["observations"])
+        elif kind == "normal":
+            u["expandedUncertainty"] = src["expandedUncertainty"]
+            u["coverageFactor"] = src["coverageFactor"]
+        else:
+            if "halfWidth" in src:
+                u["halfWidth"] = src["halfWidth"]
+            else:
+                u["limits"] = {"lower": src["lower"], "upper": src["upper"]}
+            if kind == "custom":
+                u["divisor"] = src["divisor"]
+        q = {}
+        if "estimate" in spec:
+            q["estimate"] = spec["estimate"]
+        q["uncertainty"] = u
+        dof = spec.get("degreesOfFreedom")
+        if dof is not None:
+            q["degreesOfFreedom"] = dof
+        if "sensitivity" in spec:
+            q["sensitivity"] = spec["sensitivity"]
+        inp["quantities"][sym] = q
+    rel = []
+    for item in case.get("correlations", []):
+        rel.append({"kind": "correlation", "between": [item["a"], item["b"]], "value": item["r"]})
+    for item in case.get("covariances", []):
+        rel.append({"kind": "covariance", "between": [item["a"], item["b"]], "value": item["covariance"]})
+    if rel:
+        inp["relationships"] = rel
+    if "coverageProbability" in case:
+        inp["coverageProbability"] = case["coverageProbability"]
+    if "coverageFactor" in case:
+        inp["coverageFactor"] = case["coverageFactor"]
+    return {"op": "model.evaluate", "options": options if options is not None else {}, "input": inp}
+
+
+NUMERIC_KEYS = {"estimate", "standardUncertainty", "halfWidth", "expandedUncertainty", "coverageFactor", "divisor", "degreesOfFreedom", "sensitivity", "value", "lower", "upper", "coverageProbability", "cumulativeProbability", "t", "scaledUncertainty"}
+
+
+def bare_marked(x, key=None, in_numbers=False):
+    if isinstance(x, dict):
+        return {k: bare_marked(v, k) for k, v in x.items()}
+    if isinstance(x, list):
+        return [bare_marked(v, key, in_numbers or key == "observations") for v in x]
+    if isinstance(x, str) and (key in NUMERIC_KEYS or in_numbers) and RFC_NUMBER.match(x) and zlib.crc32(x.encode()) % 6 == 0:
+        return "@@NUM@@" + x
+    return x
+
+
+def dumps_request(req):
+    s = json.dumps(bare_marked(req), separators=(",", ":"))
+    return re.sub(r'"@@NUM@@([^"]*)"', r"\1", s)
+
+
+def formula_request(formula, values):
+    return {"op": "formula.evaluate", "input": {"formula": formula, "values": values}}

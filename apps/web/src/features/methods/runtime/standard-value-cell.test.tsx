@@ -15,10 +15,10 @@ const FORCE_OPTION: StandardCertifiedValueOption = {
   certificateNumber: 'CERT-FORCE-1',
   certifiedValueIndex: 0,
   nominal: '100 N',
-  value: 100.02,
-  uncertainty: 0.05,
+  value: '100.02',
+  uncertainty: '0.05',
   coverageFactor: 2.1,
-  drift: 0.01,
+  drift: '0.01',
   unit: 'N',
   optionLabel: '100 N - Célula de carga (CERT-FORCE-1)',
 }
@@ -100,10 +100,10 @@ describe('TableInputRenderer standard_value branch', () => {
     const lastRows = calls.at(-1)
     expect(lastRows?.[0]).toEqual({
       ponto: '100 N',
-      valor_padrao: 100.02,
-      incerteza_padrao: 0.05,
-      k_referencia: 2.1,
-      deriva: 0.01,
+      valor_padrao: '100.02',
+      incerteza_padrao: '0.05',
+      k_referencia: '2.1',
+      deriva: '0.01',
     })
   })
 
@@ -118,7 +118,7 @@ describe('TableInputRenderer standard_value branch', () => {
     )
 
     const input = screen.getAllByRole('textbox')[1]
-    expect(input).toHaveProperty('value', '100,123456789')
+    expect(input).toHaveProperty('value', '100,123456789012')
     fireEvent.focus(input)
     fireEvent.blur(input)
     expect(calls).toEqual([])
@@ -134,7 +134,7 @@ describe('TableInputRenderer standard_value branch', () => {
 
     const inputs = screen.getAllByRole('textbox')
     fireEvent.change(inputs[1], { target: { value: '42' } })
-    expect(calls.at(-1)?.[0]?.valor_padrao).toBe(42)
+    expect(calls.at(-1)?.[0]?.valor_padrao).toBe('42')
   })
 })
 
@@ -181,10 +181,10 @@ describe('StandardValueCell never stores the shown text over the precise value',
     render(<StoredStandardCell initial={PRECISE} onStore={stored.set} />)
     const input = screen.getAllByRole('textbox')[0]
     if (!(input instanceof HTMLInputElement)) throw new Error('no input')
-    expect(input.value).toBe('0,123456789012')
+    expect(input.value).toBe('0,123456789012345')
     fireEvent.focus(input)
-    fireEvent.change(input, { target: { value: '0,12345678901' } })
-    fireEvent.change(input, { target: { value: '0,123456789012' } })
+    fireEvent.change(input, { target: { value: '0,12345678901234' } })
+    fireEvent.change(input, { target: { value: '0,123456789012345' } })
     expect(stored.value).toBe(PRECISE)
     fireEvent.blur(input)
     expect(stored.value).toBe(PRECISE)
@@ -196,8 +196,8 @@ describe('StandardValueCell never stores the shown text over the precise value',
     const input = screen.getAllByRole('textbox')[0]
     if (!(input instanceof HTMLInputElement)) throw new Error('no input')
     fireEvent.focus(input)
-    fireEvent.change(input, { target: { value: '0,12345678901' } })
-    fireEvent.change(input, { target: { value: '0,123456789012' } })
+    fireEvent.change(input, { target: { value: '0,12345678901234' } })
+    fireEvent.change(input, { target: { value: '0,123456789012345' } })
     fireEvent.keyDown(input, { key: 'Escape' })
     expect(stored.value).toBe(PRECISE)
   })

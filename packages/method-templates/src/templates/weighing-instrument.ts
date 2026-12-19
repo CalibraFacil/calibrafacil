@@ -14,6 +14,13 @@ const ROW_SCOPE = { kind: "table_row", tableKey: "pontos_pesagem" } as const;
 
 const weighingColumns = [
   {
+    key: "carga_nominal",
+    label: "Carga nominal do ponto",
+    type: "number",
+    unit: "g",
+    quantityKind: "other",
+  },
+  {
     key: "m_ref",
     label: "Massa convencional dos padrões (m_ref)",
     type: "number",
@@ -125,6 +132,7 @@ const weighingColumns = [
 const dataFields = [
   {
     key: "pontos_pesagem",
+    pointColumn: "carga_nominal",
     label: "Pontos de calibração de pesagem",
     type: "table",
     required: true,
@@ -171,26 +179,50 @@ const formulas = [
     reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
   },
   {
+    outputKey: "var_res_zero",
+    label: "Variância de arredondamento no zero",
+    expression: "(resolucao ^ 2) / 12",
+    scope: ROW_SCOPE,
+    unit: "g²",
+    reporting: { role: "auxiliary", group: "raw_calculation" },
+  },
+  {
     outputKey: "u_res_zero",
     label: "Incerteza de arredondamento no zero",
-    expression: "(resolucao / 2) / sqrt(3)",
+    expression: "sqrt(var_res_zero)",
     scope: ROW_SCOPE,
     unit: "g",
     reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
+  },
+  {
+    outputKey: "var_res_carga",
+    label: "Variância de arredondamento na carga",
+    expression: "(resolucao ^ 2) / 12",
+    scope: ROW_SCOPE,
+    unit: "g²",
+    reporting: { role: "auxiliary", group: "raw_calculation" },
   },
   {
     outputKey: "u_res_carga",
     label: "Incerteza de arredondamento na carga",
-    expression: "(resolucao / 2) / sqrt(3)",
+    expression: "sqrt(var_res_carga)",
     scope: ROW_SCOPE,
     unit: "g",
     reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
   },
   {
+    outputKey: "var_excentricidade",
+    label: "Variância de excentricidade",
+    expression:
+      "((indicacao * excentricidade_max / (2 * carga_excentricidade)) ^ 2) / 3",
+    scope: ROW_SCOPE,
+    unit: "g²",
+    reporting: { role: "auxiliary", group: "raw_calculation" },
+  },
+  {
     outputKey: "u_excentricidade",
     label: "Incerteza de excentricidade",
-    expression:
-      "indicacao * excentricidade_max / (2 * carga_excentricidade * sqrt(3))",
+    expression: "sqrt(var_excentricidade)",
     scope: ROW_SCOPE,
     unit: "g",
     reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
@@ -204,27 +236,50 @@ const formulas = [
     reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
   },
   {
+    outputKey: "var_repetibilidade",
+    label: "Variância de repetibilidade (Tipo A)",
+    expression:
+      "((rep_1 - media_repetibilidade) ^ 2 + (rep_2 - media_repetibilidade) ^ 2 + (rep_3 - media_repetibilidade) ^ 2 + (rep_4 - media_repetibilidade) ^ 2 + (rep_5 - media_repetibilidade) ^ 2) / 4",
+    scope: ROW_SCOPE,
+    unit: "g²",
+    reporting: { role: "auxiliary", group: "raw_calculation" },
+  },
+  {
+    outputKey: "var_combinada",
+    label: "Variância combinada",
+    expression:
+      "var_repetibilidade + var_res_zero + var_res_carga + var_excentricidade + u_referencia ^ 2 + u_empuxo ^ 2 + u_deriva ^ 2",
+    scope: ROW_SCOPE,
+    unit: "g²",
+    reporting: { role: "auxiliary", group: "raw_calculation" },
+  },
+  {
     outputKey: "u_combinada",
     label: "Incerteza-padrão combinada",
-    expression:
-      "sqrt(u_repetibilidade ^ 2 + u_res_zero ^ 2 + u_res_carga ^ 2 + u_excentricidade ^ 2 + u_referencia ^ 2 + u_empuxo ^ 2 + u_deriva ^ 2)",
+    expression: "sqrt(var_combinada)",
     scope: ROW_SCOPE,
     unit: "g",
-    reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
+    reporting: {
+      role: "combined_standard_uncertainty",
+      group: "uncertainty_budget",
+    },
   },
   {
     outputKey: "veff",
     label: "Graus de liberdade efetivos (Welch–Satterthwaite)",
     expression:
-      "if_zero(u_repetibilidade, 1000000000, (u_combinada ^ 4) / ((u_repetibilidade ^ 4) / 4))",
+      "if_zero(var_repetibilidade, 1000000000, (var_combinada ^ 2) / ((var_repetibilidade ^ 2) / 4))",
     scope: ROW_SCOPE,
-    reporting: { role: "auxiliary", group: "uncertainty_budget" },
+    reporting: {
+      role: "effective_degrees_of_freedom",
+      group: "uncertainty_budget",
+    },
   },
   {
     outputKey: "fator_k",
     label: "Fator de abrangência (k)",
     expression:
-      "if_zero(u_repetibilidade, 2, student_t_inverse_2t(0.0455, veff))",
+      "if_zero(var_repetibilidade, normal_coverage_factor, student_t_inverse_2t(1 - coverage_probability, veff))",
     scope: ROW_SCOPE,
     reporting: {
       includeInCertificate: true,
@@ -302,6 +357,7 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
     inputs: {
       pontos_pesagem: [
         {
+          carga_nominal: 100,
           m_ref: 99.9999,
           indicacao: 100.0006,
           incerteza_padrao: 0.00005,
@@ -326,10 +382,10 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
         u_res_zero: [0.00002886751345948129],
         u_excentricidade: [0.00005773537332912409],
         u_referencia: [0.000025],
-        u_combinada: [0.0009001344566230759],
+        u_combinada: ["0.0009001344566230758"],
         veff: [15538.27605641553],
-        fator_k: [2.0001633529712803],
-        u_expandida: [0.0018004159528841929],
+        fator_k: ["2.000163352964666"],
+        u_expandida: ["0.001800415952878239"],
       },
     },
   },
@@ -419,10 +475,11 @@ const governance: MetrologyGovernance = {
   workedExample: {
     scenarioKey: "ponto_100g_h1",
     provenance: "cited_guide_table",
-    source: "EURAMET cg-18 Apêndice H1 (100 g)",
+    source:
+      "EURAMET cg-18 v4.0, Apêndice H1/A, opção 1, carga de 99,9999 g; os dígitos que o guia imprime (erro, contribuições, u(E), ν(eff), k e U(E)) e os demais números declarados são conferidos com a referência independente packages/method-templates/reference/independent-reference.py",
     expected: {
-      erro: 0.0007,
-      u_expandida: 0.0018004159528841929,
+      erro: "0.0007",
+      u_expandida: "0.001800415952878239",
     },
   },
   reviewStatus: "draft_pending_revalidation",
@@ -430,7 +487,7 @@ const governance: MetrologyGovernance = {
 
 export const weighingInstrumentTemplate = defineTemplate({
   key: "weighing-instrument",
-  templateVersion: 3,
+  templateVersion: 4,
   discipline: "mass",
   defaultAccreditedScope: false,
   citations: ["EURAMET cg-18 v4.0", "EA-4/02 M:2022", "UKAS LAB 14 ed.8"],
@@ -440,6 +497,7 @@ export const weighingInstrumentTemplate = defineTemplate({
     description: methodDescription,
     dataFields,
     formulas,
+    coverage: { kind: "probability", probability: "0.9545" },
     certificateContent,
     previewScenarios,
     governance,

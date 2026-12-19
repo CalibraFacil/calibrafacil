@@ -3,18 +3,21 @@ import { plural, t } from '@lingui/core/macro'
 import { formatCalibrationValue } from '@calibra-facil/shared/calibration-format'
 import {
   decidePoint,
-  isDecisionRuleKind,
   type DecisionRuleKind,
 } from '@calibra-facil/shared/decision-rule'
-import { formatNumber } from '@calibra-facil/shared/format'
 import {
-  formatNominalPoint,
+  formatCoverageFactor,
   formatOnReportGrid,
   reportGrid,
+  signOfDecimal,
+  toExactDecimal,
   type ReportGrid,
-} from '@calibra-facil/shared/measurement-report'
-import { parseNumericValue } from '@calibra-facil/shared/units'
+} from '@calibra-facil/shared/decimal'
 import { toRecordArray } from '@calibra-facil/shared/record'
+import {
+  pointColumnKeyOf,
+  reportedPointLabel,
+} from '@calibra-facil/shared/measurement-report'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import type { FocusStep } from '@calibra-facil/ui/focus-shell'
 
@@ -607,8 +610,11 @@ export function benchIncompletePoints(
 
 type FormulaRole =
   | 'primary_result'
+  | 'measured_value'
+  | 'mean_indication'
   | 'expanded_uncertainty'
   | 'coverage_factor'
+  | 'effective_degrees_of_freedom'
   | 'conformity_margin'
   | 'conformity_verdict'
 
@@ -617,11 +623,7 @@ function roleOf(formula: MethodFormula): string | undefined {
 }
 
 function phaseOf(formula: MethodFormula): 'before' | 'after' | null {
-  const reporting = formula.reporting
-  const phase =
-    reporting && 'phase' in reporting
-      ? reporting.phase
-      : formula.metadata?.phase
+  const phase = formula.reporting?.phase ?? formula.metadata?.phase
   return phase === 'before' || phase === 'after' ? phase : null
 }
 
@@ -649,7 +651,11 @@ export function pointValueText(
   rowIndex: number,
 ): string | null {
   if (!result || result.error || isAwaitingInputResult(result)) return null
-  const display = result.displayValue ?? result.valueText
+  if (result.displayValues) {
+    const part = result.displayValues[rowIndex]
+    return part !== undefined && part !== '' && part !== '-' ? part : null
+  }
+  const display = result.displayValue
   if (display) {
     const parts = splitPerPoint(display)
     if (parts) {
@@ -666,29 +672,38 @@ export function pointValueText(
   return null
 }
 
-function withSign(text: string) {
-  const numeric = parseNumericValue(text)
-  return numeric !== null && numeric > 0 && !/^[+-]/.test(text)
-    ? `+${text}`
-    : text
+function pointRawValue(
+  result: FormulaResult | undefined,
+  rowIndex: number,
+): string | null {
+  if (!result || result.error || isAwaitingInputResult(result)) return null
+  if (!Array.isArray(result.value)) return null
+  const item = result.value[rowIndex]
+  return item === undefined || item === '' ? null : item
 }
 
-function onGrid(value: number, grid: ReportGrid): string {
+function withSign(text: string) {
+  return /^\d/.test(text) && /[1-9]/.test(text) ? `+${text}` : text
+}
+
+function onGrid(value: unknown, grid: ReportGrid): string {
   return formatOnReportGrid(value, grid) ?? String(value)
 }
 
-function textOnGrid(text: string, grid: ReportGrid | null): string {
-  const value = parseNumericValue(text)
-  return grid && value !== null ? onGrid(value, grid) : text
+function textOnGrid(
+  text: string,
+  raw: string | null,
+  grid: ReportGrid | null,
+): string {
+  return grid && raw !== null ? onGrid(raw, grid) : text
 }
 
 function withUnit(text: string, unit: string | undefined) {
   return `${text}${unit ? ` ${unit}` : ''}`
 }
 
-function coverageFactorText(text: string): string {
-  const value = parseNumericValue(text)
-  return value === null ? text : formatNumber(value, { decimals: 2 })
+function coverageFactorText(text: string, raw: string | null): string {
+  return formatCoverageFactor(raw) ?? text
 }
 
 export type BenchDecision = {
@@ -771,13 +786,18 @@ export function verdictFromText(text: string): Omit<BenchDecision, 'source'> {
   }
 }
 
+function isNonNegative(value: unknown): boolean {
+  const exact = toExactDecimal(value)
+  return exact !== null && signOfDecimal(exact) >= 0
+}
+
 export function decisionFromMargin({
   margin,
   expandedUncertainty,
   rule,
 }: {
-  margin: number
-  expandedUncertainty: number | null
+  margin: string | number
+  expandedUncertainty: string | number | null
   rule: DecisionRuleKind | null
 }): Omit<BenchDecision, 'source' | 'detail'> {
   const undeclared =
@@ -813,7 +833,7 @@ export function decisionFromMargin({
       })
     case 'fail':
       return withNote(
-        rule === 'guarded_acceptance' && margin >= 0
+        rule === 'guarded_acceptance' && isNonNegative(margin)
           ? {
               tone: 'critical',
               label: t`Não conforme`,
@@ -834,18 +854,18 @@ export type BenchPointReadout = {
   title: string
   waiting: boolean
   value?: { label: string; text: string; unit?: string }
-  uncertainty?: { value: string; unit?: string; k?: string }
+  uncertainty?: {
+    value: string
+    unit?: string
+    k?: string
+    degreesOfFreedom?: string
+  }
   decision?: BenchDecision
+  notes: string[]
   budget: Array<{ key: string; label: string; text: string; unit?: string }>
 }
 
 type UnitFor = (unit?: string | null) => string | undefined
-
-const MARGIN_OUTPUT_KEYS = new Set([
-  'margem_conformidade',
-  'margem_conformidade_apos',
-  'margem_conformidade_antes',
-])
 
 export function benchPointReadout({
   point,
@@ -869,6 +889,8 @@ export function benchPointReadout({
   )
   const valueOf = (formula: MethodFormula) =>
     pointValueText(results[formula.outputKey], point.rowIndex)
+  const rawOf = (formula: MethodFormula) =>
+    pointRawValue(results[formula.outputKey], point.rowIndex)
 
   const phaseRank = (formula: MethodFormula) => {
     const phase = phaseOf(formula)
@@ -890,26 +912,23 @@ export function benchPointReadout({
         .filter((formula) => valueOf(formula) !== null),
     )
 
-  const primary = byRole('primary_result')
+  const primary =
+    byRole('primary_result') ??
+    byRole('measured_value') ??
+    byRole('mean_indication')
   const phase = primary ? phaseOf(primary) : undefined
   const pickSamePhase = (role: FormulaRole) =>
     (phase !== undefined ? byRole(role, phase) : undefined) ?? byRole(role)
 
   const expanded = pickSamePhase('expanded_uncertainty')
   const coverage = pickSamePhase('coverage_factor')
+  const degrees = pickSamePhase('effective_degrees_of_freedom')
   const verdictFormula = pickSamePhase('conformity_verdict')
-  const marginFormula =
-    pickSamePhase('conformity_margin') ??
-    best(
-      rowFormulas
-        .filter((formula) => MARGIN_OUTPUT_KEYS.has(formula.outputKey))
-        .filter((formula) => valueOf(formula) !== null),
-    )
+  const marginFormula = pickSamePhase('conformity_margin')
 
   const expandedText = expanded ? valueOf(expanded) : null
   const expandedUnit = expanded ? displayUnitFor(expanded.unit) : undefined
-  const expandedValue =
-    expandedText === null ? null : parseNumericValue(expandedText)
+  const expandedValue = expanded ? rawOf(expanded) : null
   const grid = reportGrid(expandedValue)
 
   const nominal = nominalOf(field, rows[point.rowIndex], displayUnitFor, grid)
@@ -924,7 +943,7 @@ export function benchPointReadout({
     decision = { ...verdictFromText(verdictText), source: 'verdict' }
   } else if (marginFormula) {
     const marginText = valueOf(marginFormula)
-    const margin = marginText === null ? null : parseNumericValue(marginText)
+    const margin = rawOf(marginFormula)
     if (margin !== null && marginText !== null) {
       const marginUnit = displayUnitFor(marginFormula.unit)
       const sameUnit = expanded !== undefined && expandedUnit === marginUnit
@@ -937,7 +956,7 @@ export function benchPointReadout({
         detail: [
           marginDetail(
             withUnit(
-              withSign(textOnGrid(marginText, sameUnit ? grid : null)),
+              withSign(textOnGrid(marginText, margin, sameUnit ? grid : null)),
               marginUnit,
             ),
           ),
@@ -971,6 +990,10 @@ export function benchPointReadout({
   const primaryUnit = primary ? displayUnitFor(primary.unit) : undefined
   const valueGrid = primaryUnit === expandedUnit ? grid : null
   const coverageText = coverage ? valueOf(coverage) : null
+  const degreesText = degrees ? valueOf(degrees) : null
+  const notes = primary
+    ? [...(results[primary.outputKey]?.rowNotes?.[point.rowIndex] ?? [])]
+    : []
   return {
     title,
     waiting: primaryText === null && expandedText === null && !decision,
@@ -978,7 +1001,7 @@ export function benchPointReadout({
       primary && primaryText !== null
         ? {
             label: primary.label || primary.outputKey,
-            text: withSign(textOnGrid(primaryText, valueGrid)),
+            text: withSign(textOnGrid(primaryText, rawOf(primary), valueGrid)),
             unit: primaryUnit,
           }
         : undefined,
@@ -990,10 +1013,15 @@ export function benchPointReadout({
             k:
               coverageText === null
                 ? undefined
-                : coverageFactorText(coverageText),
+                : coverageFactorText(
+                    coverageText,
+                    coverage ? rawOf(coverage) : null,
+                  ),
+            ...(degreesText === null ? {} : { degreesOfFreedom: degreesText }),
           }
         : undefined,
     decision,
+    notes,
     budget,
   }
 }
@@ -1009,26 +1037,14 @@ function nominalOf(
   grid: ReportGrid | null,
 ): string | null {
   if (!field || !row) return null
-  const columns = field.columns ?? []
-  const column = columns.find(
-    (candidate) =>
-      candidate.role === 'standard_value' ||
-      /(^|_)(valor_padrao|nominal)$/.test(candidate.key),
-  )
-  const value = column ? row[column.key] : undefined
-  if (!column || !hasValue(value)) return null
-  const resolutionColumn = columns.find(
-    (candidate) => candidate.quantityKind === 'resolution',
-  )
-  const formatted =
-    formatNominalPoint(parseNumericValue(value), {
-      resolution: resolutionColumn
-        ? parseNumericValue(row[resolutionColumn.key])
-        : null,
+  const pointKey = pointColumnKeyOf(field)
+  if (!pointKey || !hasValue(row[pointKey])) return null
+  return (
+    reportedPointLabel(field, row, {
       grid,
-    }) ?? formatCalibrationValue(value)
-  const unit = displayUnitFor(column.unit)
-  return `${formatted}${unit ? ` ${unit}` : ''}`
+      unitText: (unit) => displayUnitFor(unit) ?? null,
+    }) ?? formatCalibrationValue(row[pointKey])
+  )
 }
 
 export function decisionRuleStatementOf(methodSnapshot: object): string | null {
@@ -1043,24 +1059,6 @@ export function decisionRuleStatementOf(methodSnapshot: object): string | null {
     typeof content.decisionRuleStatement === 'string'
   ) {
     return content.decisionRuleStatement.trim() || null
-  }
-  return null
-}
-
-export function decisionRuleKindOf(
-  methodSnapshot: object,
-): DecisionRuleKind | null {
-  const content =
-    'certificateContent' in methodSnapshot
-      ? methodSnapshot.certificateContent
-      : null
-  if (
-    content &&
-    typeof content === 'object' &&
-    'decisionRuleKind' in content &&
-    isDecisionRuleKind(content.decisionRuleKind)
-  ) {
-    return content.decisionRuleKind
   }
   return null
 }

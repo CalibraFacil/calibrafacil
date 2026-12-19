@@ -14,11 +14,6 @@ vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children?: ReactNode }) => <a>{children}</a>,
 }))
 
-vi.mock('@/features/methods/runtime/math-runtime', () => ({
-  normalizeMethodValidations: (validations: unknown) =>
-    Array.isArray(validations) ? validations : [],
-}))
-
 vi.mock('@/features/review/queries', () => ({
   useLastApprovedCalibration: () => ({
     isLoading: false,

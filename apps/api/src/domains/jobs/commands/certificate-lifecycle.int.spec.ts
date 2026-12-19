@@ -108,8 +108,8 @@ async function seedApprovedOriginal() {
         capturedAt: "2026-03-10T14:00:00.000Z",
       },
       environmentalSnapshot: {
-        temperature: 20.4,
-        humidity: 48,
+        temperature: "20.4",
+        humidity: "48",
         pressure: null,
         recordedAt: "2026-02-01T10:00:00.000Z",
         recordedBy: TECH,

@@ -1,0 +1,18 @@
+[package]
+name = "calibra-math-engine-module"
+description = "The math engine as a program: JSON Lines on stdin, one response line each on stdout. Built for wasm32-wasip1 it is the shipped WebAssembly module; built natively it is the driver."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "calibra-math-engine-module"
+path = "src/main.rs"
+
+[dependencies]
+calibra-math-engine.workspace = true
+
+[lints]
+workspace = true

@@ -55,6 +55,7 @@ fs.copyFileSync(
 );
 
 validateRendererAssets();
+validateRendererEngineModule();
 validateRendererBuildManifest();
 validateLocalServerBundle();
 
@@ -127,6 +128,34 @@ function validateRendererAssets() {
         `Desktop renderer asset reference is missing: ${reference}`,
       );
     }
+  }
+}
+
+function validateRendererEngineModule() {
+  const pinned = fs
+    .readFileSync(
+      path.join(
+        root,
+        "packages/math-engine/wasm/calibra_math_engine.wasm.sha256",
+      ),
+      "utf8",
+    )
+    .trim()
+    .split(/\s+/)[0];
+  const assetsDir = path.join(rendererOutDir, "assets");
+  const modules = fs
+    .readdirSync(assetsDir)
+    .filter((name) => /^calibra_math_engine-.*\.wasm$/.test(name));
+  if (modules.length !== 1) {
+    throw new Error(
+      `Desktop renderer must carry exactly one math engine module, found ${modules.length}`,
+    );
+  }
+  const digest = sha256(fs.readFileSync(path.join(assetsDir, modules[0])));
+  if (digest !== pinned) {
+    throw new Error(
+      `Desktop renderer math engine module ${modules[0]} is not the pinned module (${digest} != ${pinned})`,
+    );
   }
 }
 

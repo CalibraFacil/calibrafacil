@@ -41,6 +41,7 @@ const humidityColumns = [
 const dataFields = [
   {
     key: "pontos_umidade",
+    pointColumn: "ponto_orvalho",
     label: "Pontos de calibração de umidade",
     type: "table",
     required: true,
@@ -73,15 +74,13 @@ const formulas = [
     unit: "%RH",
     reporting: {
       includeInCertificate: true,
-      role: "auxiliary",
+      role: "reference_value",
       group: "calibration_result",
     },
   },
 ];
 
-const MAGNUS_APPROX_HALF_WIDTH = 0.00597;
-const MAGNUS_APPROX_STANDARD_UNCERTAINTY =
-  MAGNUS_APPROX_HALF_WIDTH / Math.sqrt(3);
+const MAGNUS_APPROX_HALF_WIDTH = "0.00597";
 
 const measurementModels = [
   {
@@ -92,9 +91,7 @@ const measurementModels = [
     expression: `leitura_ur - c_aprox * 100 * (${e_w("ponto_orvalho")}) / (${e_w("temperatura")})`,
     outputUnit: "%RH",
     coverageFactor: 2,
-    correlations: [],
-    covariances: [],
-    options: { allowNonSmoothWithExplicitSensitivities: false },
+    reporting: { includeInCertificate: true, role: "primary_result" },
     quantities: [
       {
         symbol: "leitura_ur",
@@ -105,7 +102,7 @@ const measurementModels = [
         },
         unit: "%RH",
         uncertainty: {
-          kind: "direct_standard_uncertainty",
+          kind: "standard",
           standardUncertainty: 0.2,
         },
       },
@@ -118,7 +115,7 @@ const measurementModels = [
         },
         unit: "°C",
         uncertainty: {
-          kind: "direct_standard_uncertainty",
+          kind: "standard",
           standardUncertainty: 0.1,
         },
       },
@@ -131,7 +128,7 @@ const measurementModels = [
         },
         unit: "°C",
         uncertainty: {
-          kind: "direct_standard_uncertainty",
+          kind: "standard",
           standardUncertainty: 0.2,
         },
       },
@@ -140,9 +137,8 @@ const measurementModels = [
         unit: "1",
         source: { kind: "constant", value: 1 },
         uncertainty: {
-          kind: "direct_standard_uncertainty",
-          standardUncertainty: MAGNUS_APPROX_STANDARD_UNCERTAINTY,
-          degreesOfFreedom: "Infinity",
+          kind: "rectangular",
+          halfWidth: MAGNUS_APPROX_HALF_WIDTH,
         },
       },
     ],
@@ -218,9 +214,11 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
       },
       measurementModels: {
         erro_ur: {
-          estimate: [0.5456392589068291],
+          estimate: ["0.5456392589068289"],
           standardUncertainty: [0.770290122291377],
           expandedUncertainty: [1.540580244582754],
+          coverageFactor: ["2"],
+          effectiveDegreesOfFreedom: ["Infinity"],
         },
       },
     },
@@ -359,12 +357,16 @@ const governance: MetrologyGovernance = {
   ],
   workedExample: {
     scenarioKey: "ponto_23C_orvalho12C",
-    provenance: "engine_characterization",
-    source: "Motor (modo decimal)",
+    provenance: "independent_reference",
+    source:
+      "Recalculado de forma independente: packages/method-templates/reference/independent-reference.py (frações exatas e mpmath, sem código do produto) a partir das fórmulas e das entradas do exemplo; o teste confere cada número declarado com ele",
     expected: {
-      ur_referencia: 49.95436074109317,
-      estimate: 0.5456392589068291,
-      expandedUncertainty: 1.540580244582754,
+      ur_referencia: "49.95436074109317",
+      "erro_ur.estimate": "0.5456392589068289",
+      "erro_ur.standardUncertainty": "0.770290122291377",
+      "erro_ur.coverageFactor": "2",
+      "erro_ur.effectiveDegreesOfFreedom": "Infinity",
+      "erro_ur.expandedUncertainty": "1.540580244582754",
     },
   },
   reviewStatus: "draft_pending_revalidation",
@@ -372,7 +374,7 @@ const governance: MetrologyGovernance = {
 
 export const humidityMagnusTemplate = defineTemplate({
   key: "humidity-magnus",
-  templateVersion: 2,
+  templateVersion: 3,
   discipline: "humidity",
   defaultAccreditedScope: false,
   citations: ["WMO No. 8 (CIMO Guide) Annex 4.B", "EA-4/02"],

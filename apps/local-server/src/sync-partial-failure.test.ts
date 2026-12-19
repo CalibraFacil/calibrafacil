@@ -10,6 +10,7 @@ import {
 import { createLocalCustomer } from "@calibra-facil/local-db/legacy-outbox-fixtures";
 import type { LocalServerConfig } from "./bootstrap";
 import { createLocalServer } from "./server";
+import { testMethodEngine } from "./test-engine";
 
 const tempDirectories: string[] = [];
 
@@ -244,19 +245,16 @@ describe("local sync partial-failure / conflict reconciliation", () => {
     const app = createLocalServer(createConfig(dbPath), database, {
       fetch: async (input, init) => {
         const url = String(input);
-
         if (url === "https://api.example.test/api/sync/push") {
           pushCount += 1;
           const events = parsePushEvents(init?.body);
           expect(events).toHaveLength(3);
-
           const accept = events.find((e) => e.eventId === accepted.eventId);
           const reject = events.find((e) => e.eventId === rejected.eventId);
           const conflict = events.find((e) => e.eventId === conflicted.eventId);
           if (!accept || !reject || !conflict) {
             throw new Error("Expected all three local events in the batch");
           }
-
           return Response.json({
             accepted: [
               {
@@ -288,17 +286,15 @@ describe("local sync partial-failure / conflict reconciliation", () => {
             newCursor: "cursor-after-push",
           });
         }
-
         if (url === "https://api.example.test/api/sync/bootstrap") {
           return bootstrapResponse();
         }
-
         if (url.startsWith("https://api.example.test/api/sync/pull")) {
           return emptyPullResponse();
         }
-
         throw new Error(`Unexpected URL ${url}`);
       },
+      engine: testMethodEngine,
     });
 
     const response = await app.request("/api/local/sync/retry", {
@@ -361,6 +357,7 @@ describe("local sync partial-failure / conflict reconciliation", () => {
         }
         throw new Error(`Unexpected URL ${url}`);
       },
+      engine: testMethodEngine,
     });
 
     await app.request("/api/local/sync/retry", { method: "POST" });
@@ -386,11 +383,9 @@ describe("local sync partial-failure / conflict reconciliation", () => {
     const app = createLocalServer(createConfig(dbPath), database, {
       fetch: async (input, init) => {
         const url = String(input);
-
         if (url === "https://api.example.test/api/sync/push") {
           const events = parsePushEvents(init?.body);
           for (const event of events) pushedEventIds.push(event.eventId);
-
           if (conflictOnNextPush) {
             const [event] = events;
             if (!event) throw new Error("Expected an event in first push");
@@ -412,7 +407,6 @@ describe("local sync partial-failure / conflict reconciliation", () => {
               newCursor: "cursor-after-conflict",
             });
           }
-
           return Response.json({
             accepted: events.map((event) => ({
               eventId: event.eventId,
@@ -425,23 +419,23 @@ describe("local sync partial-failure / conflict reconciliation", () => {
             newCursor: "cursor-after-resync",
           });
         }
-
         if (url.startsWith("https://api.example.test/api/sync/conflicts/")) {
           return Response.json({
-            data: { id: "conflict-row-1", resolvedAt: "2026-01-15T11:00:00Z" },
+            data: {
+              id: "conflict-row-1",
+              resolvedAt: "2026-01-15T11:00:00Z",
+            },
           });
         }
-
         if (url === "https://api.example.test/api/sync/bootstrap") {
           return bootstrapResponse();
         }
-
         if (url.startsWith("https://api.example.test/api/sync/pull")) {
           return emptyPullResponse();
         }
-
         throw new Error(`Unexpected URL ${url}`);
       },
+      engine: testMethodEngine,
     });
 
     await app.request("/api/local/sync/retry", { method: "POST" });
@@ -481,11 +475,9 @@ describe("local sync partial-failure / conflict reconciliation", () => {
     const app = createLocalServer(createConfig(dbPath), database, {
       fetch: async (input, init) => {
         const url = String(input);
-
         if (url === "https://api.example.test/api/sync/push") {
           const events = parsePushEvents(init?.body);
           for (const event of events) pushedEventIds.push(event.eventId);
-
           if (conflictOnNextPush) {
             const [event] = events;
             if (!event) throw new Error("Expected an event in first push");
@@ -507,7 +499,6 @@ describe("local sync partial-failure / conflict reconciliation", () => {
               newCursor: "cursor-after-conflict",
             });
           }
-
           return Response.json({
             accepted: events.map((event) => ({
               eventId: event.eventId,
@@ -520,23 +511,23 @@ describe("local sync partial-failure / conflict reconciliation", () => {
             newCursor: "cursor-after-resync",
           });
         }
-
         if (url.startsWith("https://api.example.test/api/sync/conflicts/")) {
           return Response.json({
-            data: { id: "conflict-row-2", resolvedAt: "2026-01-15T11:00:00Z" },
+            data: {
+              id: "conflict-row-2",
+              resolvedAt: "2026-01-15T11:00:00Z",
+            },
           });
         }
-
         if (url === "https://api.example.test/api/sync/bootstrap") {
           return bootstrapResponse();
         }
-
         if (url.startsWith("https://api.example.test/api/sync/pull")) {
           return emptyPullResponse();
         }
-
         throw new Error(`Unexpected URL ${url}`);
       },
+      engine: testMethodEngine,
     });
 
     await app.request("/api/local/sync/retry", { method: "POST" });
@@ -574,13 +565,11 @@ describe("local sync partial-failure / conflict reconciliation", () => {
     const app = createLocalServer(createConfig(dbPath), database, {
       fetch: async (input, init) => {
         const url = String(input);
-
         if (url === "https://api.example.test/api/sync/push") {
           pushCount += 1;
           const events = parsePushEvents(init?.body);
           const [event] = events;
           if (!event) throw new Error("Expected an event in push");
-
           return Response.json({
             accepted: [],
             rejected: [],
@@ -597,7 +586,6 @@ describe("local sync partial-failure / conflict reconciliation", () => {
             newCursor: "cursor-after-conflict",
           });
         }
-
         if (url.startsWith("https://api.example.test/api/sync/conflicts/")) {
           return Response.json({
             data: {
@@ -606,17 +594,15 @@ describe("local sync partial-failure / conflict reconciliation", () => {
             },
           });
         }
-
         if (url === "https://api.example.test/api/sync/bootstrap") {
           return bootstrapResponse();
         }
-
         if (url.startsWith("https://api.example.test/api/sync/pull")) {
           return emptyPullResponse();
         }
-
         throw new Error(`Unexpected URL ${url}`);
       },
+      engine: testMethodEngine,
     });
 
     await app.request("/api/local/sync/retry", { method: "POST" });
@@ -705,7 +691,6 @@ INSERT INTO outbox (
       fetch: async (input, init) => {
         const url = String(input);
         requestedUrls.push(url);
-
         if (url === "https://api.example.test/api/sync/push") {
           const events = parsePushEvents(init?.body);
           expect(events.map((event) => event.operation)).toEqual([
@@ -724,17 +709,15 @@ INSERT INTO outbox (
             conflicts: [],
           });
         }
-
         if (url === "https://api.example.test/api/sync/bootstrap") {
           return bootstrapResponse();
         }
-
         if (url.startsWith("https://api.example.test/api/sync/pull")) {
           return emptyPullResponse();
         }
-
         throw new Error(`Unexpected URL ${url}`);
       },
+      engine: testMethodEngine,
     });
 
     const response = await app.request("/api/local/sync/retry", {

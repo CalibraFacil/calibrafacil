@@ -1,4 +1,10 @@
 import {
+  measurementModelForEditing,
+  methodCoverageForEditing,
+  methodCoverageForSaving,
+  measurementModelForSaving,
+} from './measurement-model-forms'
+import {
   emptyMethodDraft,
   type MethodRecordData,
   type MethodDraft,
@@ -22,7 +28,12 @@ export function methodDataToDraft(
     inputs: method.dataFields ?? [],
     variables: method.variableBindings ?? [],
     formulas: method.formulas ?? [],
-    measurementModels: method.measurementModels ?? [],
+    measurementModels: (method.measurementModels ?? []).map(
+      measurementModelForEditing,
+    ),
+    ...(method.coverage
+      ? { coverage: methodCoverageForEditing(method.coverage) }
+      : {}),
     validations: method.validations ?? [],
     uncertainty: method.uncertaintyParams ?? [],
     certificate: method.certificateContent ?? {
@@ -42,7 +53,8 @@ export function draftToMethodSavePayload(
     dataFields: draft.inputs,
     variableBindings: draft.variables,
     formulas: draft.formulas,
-    measurementModels: draft.measurementModels,
+    measurementModels: draft.measurementModels.map(measurementModelForSaving),
+    coverage: draft.coverage ? methodCoverageForSaving(draft.coverage) : null,
     validations: draft.validations,
     uncertaintyParams: draft.uncertainty,
     certificateContent: draft.certificate,

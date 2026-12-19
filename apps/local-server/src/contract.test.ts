@@ -27,17 +27,13 @@ import {
   buildMassCompositionProfile,
   buildStandardRecord,
 } from "@calibra-facil/contracts/fixtures";
-import {
-  compileMethodDraft,
-  fingerprintJson,
-  createMethodExecutionEngine,
-} from "@calibra-facil/method-definition";
-import { ENGINE_VERSION } from "@calibra-facil/math-engine";
+import { compileMethodDraft } from "@calibra-facil/method-definition";
 import { applySyncBootstrap, openLocalDatabase } from "@calibra-facil/local-db";
 import { createLocalServer } from "./server";
 
 import { asBootstrapPage } from "./test-support";
 import type { LocalServerConfig } from "./bootstrap";
+import { testMethodEngine } from "./test-engine";
 
 const tempDirectories: string[] = [];
 
@@ -82,7 +78,6 @@ const JOB_DETAIL_GAPS = [
 ];
 
 function compiledMassErrorMethod() {
-  const engine = createMethodExecutionEngine();
   const result = compileMethodDraft(
     {
       id: "mass_error",
@@ -123,15 +118,7 @@ function compiledMassErrorMethod() {
         },
       ],
     },
-    {
-      engine,
-      engineMetadata: {
-        packageName: "@calibra-facil/math-engine",
-        version: ENGINE_VERSION,
-        optionsFingerprint: fingerprintJson(engine.options, "engine-options"),
-      },
-      requirePublishable: true,
-    },
+    { engine: testMethodEngine, requirePublishable: true },
   );
   if (!result.ok) {
     throw new Error(result.diagnostics[0]?.message ?? "method did not compile");
@@ -153,8 +140,9 @@ function cloudBootstrap(): SyncBootstrapResponse {
     uncertaintyParams: [],
     compiledMethod: compiled,
     methodFingerprint: compiled.methodFingerprint,
-    engineVersion: compiled.engine.version,
-    engineOptionsFingerprint: compiled.engine.optionsFingerprint,
+    engineVersion: compiled.engine.engineVersion,
+    engineContractVersion: compiled.engine.contractVersion,
+    engineModuleSha256: compiled.engine.moduleSha256,
     normalizedMethodJson: compiled.normalizedMethodJson,
   };
 
@@ -192,8 +180,9 @@ function cloudBootstrap(): SyncBootstrapResponse {
         compiledMethod: compiled,
         methodFingerprint: compiled.methodFingerprint,
         methodEngine: {
-          version: compiled.engine.version,
-          optionsFingerprint: compiled.engine.optionsFingerprint,
+          engineVersion: compiled.engine.engineVersion,
+          contractVersion: compiled.engine.contractVersion,
+          moduleSha256: compiled.engine.moduleSha256,
         },
         publicationEvidence: { publishedAt: NOW },
         createdAt: NOW,
@@ -339,7 +328,10 @@ function bootLocalServer(
     localServerRunId: "local-server-test-run",
   };
   const database = openLocalDatabase({ filePath: dbPath });
-  const app = createLocalServer(config, database, options.cloud);
+  const app = createLocalServer(config, database, {
+    ...options.cloud,
+    engine: testMethodEngine,
+  });
   applySyncBootstrap(database, cloudBootstrap());
   return { app, database };
 }
@@ -444,7 +436,7 @@ describe("local-server answers with the cloud's contract schemas (P2-15 REQ-TC-4
     const worksheet = {
       data: { indication: "10.03", reference: "10" },
       selectedStandardIds: [111],
-      environment: { temperature: 21, humidity: 50, pressure: 1013 },
+      environment: { temperature: "21", humidity: "50", pressure: "1013" },
       calibrationLocation: { type: "lab", addressText: "Laboratório" },
     };
 
@@ -747,7 +739,7 @@ describe("local-server answers with the cloud's contract schemas (P2-15 REQ-TC-4
     await post(app, "/api/jobs/12345/execute", {
       data: { indication: "10.03", reference: "10" },
       selectedStandardIds: [111],
-      environment: { temperature: 21, humidity: 50, pressure: 1013 },
+      environment: { temperature: "21", humidity: "50", pressure: "1013" },
       calibrationLocation: { type: "lab", addressText: "Laboratório" },
     });
     await post(app, "/api/service-orders", {

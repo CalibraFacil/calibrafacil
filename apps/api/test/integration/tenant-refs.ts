@@ -10,6 +10,7 @@ import {
   user,
 } from "@calibra-facil/db/schema";
 import { withStatusRepair } from "./state-fixtures";
+import { certifiableReviewJob } from "./certifiable-job";
 
 export async function seedExtraMember(params: {
   orgId: string;
@@ -110,17 +111,8 @@ export async function seedJobForOrg(params: {
       serviceId: svc.id,
       createdBy: params.createdBy,
       status: "DRAFT",
-      methodSnapshot: {
-        methodId: 1,
-        methodName: "Test",
-        methodVersion: 1,
-        dataFields: [],
-        variableBindings: [],
-        formulas: [],
-        measurementModels: [],
-        validations: [],
-        uncertaintyParams: [],
-      },
+      ...certifiableReviewJob(),
+      performedAt: null,
       certificateName: `JOB-${params.orgId}`,
     })
     .returning({ id: calibrationJob.id });

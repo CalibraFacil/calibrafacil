@@ -5,6 +5,8 @@ export const de: TemplateTranslation = {
   description:
     "Gravimetrische Kalibrierung von Volumenmessgeräten aus Glas (Messkolben, Pipetten, Büretten) bei 20 °C: Das Gefäß wird leer und mit Wasser gefüllt gewogen; die Wassermasse wird mit der Gleichung nach ISO 4787 / EURAMET cg-19 Gl. (1) in das Volumen umgerechnet, mit der Dichte des Wassers nach der Tanaka-Formel (Gl. 2). Die Messunsicherheit wird vom GUM-Rechenkern aus den Unsicherheiten der Eingangsgrößen fortgepflanzt (EA-4/02 / cg-19). Entwurf, metrologische Prüfung ausstehend.",
   "field.determinacoes.label": "Gravimetrische Bestimmungen",
+  "field.determinacoes.column.volume_nominal.label":
+    "Nennvolumen des Volumenmessgeräts",
   "field.determinacoes.column.I_L.label": "Wägung des gefüllten Gefäßes (I_L)",
   "field.determinacoes.column.I_E.label": "Wägung des leeren Gefäßes (I_E)",
   "field.determinacoes.column.t_w.label": "Wassertemperatur (t_w)",
@@ -104,5 +106,5 @@ export const de: TemplateTranslation = {
   "governance.omitted.1.ref": "cg-19 (Verdunstung)",
   "governance.omitted.1.component": "Verdunstung",
   "governance.workedExample.source":
-    "Rechenkern (Dezimalmodus); k = 2,1059 abgeleitet aus ν_eff = 17,43 (Welch–Satterthwaite, Student-t 95 %)",
+    "Unabhängig nachgerechnet: packages/method-templates/reference/independent-reference.py (exakte Brüche und mpmath, ohne Produktcode) aus den Formeln und Eingaben des Beispiels; der Test prüft jede angegebene Zahl daran; k aus der Student-t-Verteilung für 95 % mit dem tatsächlichen ν_eff nach Welch–Satterthwaite",
 };

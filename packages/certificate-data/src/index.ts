@@ -1,15 +1,24 @@
 export {
   certificateImageContextFromJob,
   type CertificateJobData,
+  type CertificateStatedCoverage,
   type MethodFormula,
   type StandardSnapshot,
+  type StatedCoverageRow,
+  type StatedCoverageTable,
 } from "./certificate-data.js";
 export { renderEccentricityIndicatorSvgMarkup } from "./eccentricity-indicator.js";
-export { formatDecimalPtBr, fractionDigitsOf } from "./decimal-format.js";
 export {
-  formatAtDecimals,
-  roundMeasurementForReport,
-} from "./reporting-rounding.js";
+  RECORDED_EXECUTION_KEY,
+  recordedCoverage,
+  recordedDeclaredCoverage,
+  recordedDeclaredCoverageFactor,
+  recordedExecutionEngine,
+  recordedResultFingerprint,
+  type RecordedCoverage,
+  type RecordedDeclaredCoverage,
+  type RecordedExecutionEngine,
+} from "./recorded-execution.js";
 export {
   assembleCertificateJobData,
   buildCertificateInput,

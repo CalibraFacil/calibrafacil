@@ -2,7 +2,10 @@ import { useMemo } from 'react'
 import { t } from '@lingui/core/macro'
 import { apiRouteParam } from '@/lib/route-identifiers'
 import { Spinner } from '@calibra-facil/ui/spinner'
-import { createMethodCalculationEngine } from '@/features/methods/runtime/math-runtime'
+import {
+  MethodEngineLoadFailure,
+  useMethodEvaluator,
+} from '@/features/methods/runtime/method-engine'
 import { type SyncConflictReturnSearch } from '@/runtime/sync-conflict-return-search'
 import {
   useActiveReferenceStandardsData,
@@ -32,7 +35,7 @@ export function ExecuteJobPage({
   UnsavedChangesGate = NoUnsavedChangesGate,
 }: ExecuteJobPageProps) {
   const apiJobId = apiRouteParam(id)
-  const engine = useMemo(() => createMethodCalculationEngine(), [])
+  const evaluator = useMethodEvaluator()
 
   const {
     data: job,
@@ -76,7 +79,21 @@ export function ExecuteJobPage({
     )
   }
 
-  if (jobLoading || !job) {
+  if (evaluator.isError) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background p-6">
+        <div className="w-full max-w-lg">
+          <MethodEngineLoadFailure
+            error={evaluator.error}
+            retrying={evaluator.isFetching}
+            onRetry={() => void evaluator.refetch()}
+          />
+        </div>
+      </div>
+    )
+  }
+
+  if (jobLoading || !job || evaluator.isPending) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <Spinner className="size-8" />
@@ -90,7 +107,7 @@ export function ExecuteJobPage({
       job={job}
       standardsData={standardsWithProfiles}
       envLimits={envLimits}
-      engine={engine}
+      evaluator={evaluator.data}
       jobId={id}
       conflictReturn={conflictReturn}
       draftScope={draftScope}

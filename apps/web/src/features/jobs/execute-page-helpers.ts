@@ -12,13 +12,13 @@ import {
 } from '@calibra-facil/shared'
 import { validateCalibrationLocationForSubmit } from '@calibra-facil/schemas'
 import type {
+  FormulaResult,
   MethodInputField,
   ValidationResult,
 } from '@/features/methods/runtime/types'
 import {
   canSubmitExecution,
   defaultCalibrationPhases,
-  evaluateExecutionFormulaResults,
   DEFAULT_PHASE_MODE,
   formatLabAddress,
   phaseBlockKey,
@@ -280,7 +280,7 @@ export function countExecutionIssues({
   envWarningCount,
   missingNotPerformedPhaseReasonCount,
 }: {
-  formulaResults: ReturnType<typeof evaluateExecutionFormulaResults>
+  formulaResults: Record<string, FormulaResult>
   validationResults: ValidationResult[]
   envWarningCount: number
   missingNotPerformedPhaseReasonCount: number

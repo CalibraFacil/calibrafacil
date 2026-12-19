@@ -5,6 +5,7 @@ import { db } from "@calibra-facil/db";
 import {
   appQueueJob,
   asset,
+  certificateInput,
   assetAuditLog,
   assetOotAuditLog,
   assetOotEvent,
@@ -34,6 +35,12 @@ import { syncRouter } from "../../sync/routes";
 import { publicApiRouter } from "../../public-api/routes/public-api";
 import { approveJob } from "./approve-job";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
+import {
+  certifiableJobResults,
+  certifiableMethodSnapshot,
+  certifiableReviewJob,
+  withConformityMargins,
+} from "../../../../test/integration/certifiable-job";
 
 const mocks = vi.hoisted(() => {
   const scope: {
@@ -194,17 +201,7 @@ async function seedReviewJob(
     createdBy: MAKER,
     technicianId: MAKER,
     status: "REVIEW",
-    methodSnapshot: {
-      methodId: 1,
-      methodName: "Test Method",
-      methodVersion: 1,
-      dataFields: [],
-      variableBindings: [],
-      formulas: [],
-      measurementModels: [],
-      validations: [],
-      uncertaintyParams: [],
-    },
+    ...certifiableReviewJob(),
     certificateName: "cert",
     ...overrides,
   });
@@ -374,6 +371,99 @@ describe("approval policy — one policy across every entry point", () => {
       expect(await releaseAuditRows(jobId)).toHaveLength(1);
     },
   );
+
+  eachEntryPoint(
+    "H2: a REVIEW job whose certificate would state U = k · u_c falsely is refused and stays in review",
+    async (entry) => {
+      const jobId = await seedReviewJob(fixture, {
+        results: { ...certifiableJobResults(), u_expandida: ["0.15"] },
+      });
+
+      await expect(entry.approve(jobId, CHECKER)).resolves.toEqual({
+        approved: false,
+        code: "certificate_refused",
+      });
+
+      expect(await readJob(jobId)).toMatchObject({
+        status: "REVIEW",
+        approvedBy: null,
+      });
+      expect(await releaseAuditRows(jobId)).toHaveLength(0);
+      const frozen = await db
+        .select({ id: certificateInput.id })
+        .from(certificateInput)
+        .where(eq(certificateInput.jobId, jobId));
+      expect(frozen).toHaveLength(0);
+    },
+  );
+
+  eachEntryPoint(
+    "H2: a REVIEW job whose method declares no results table is refused before approval, not after it",
+    async (entry) => {
+      const jobId = await seedReviewJob(fixture, {
+        methodSnapshot: {
+          ...certifiableMethodSnapshot(),
+          formulas: [],
+        },
+      });
+
+      await expect(entry.approve(jobId, CHECKER)).resolves.toEqual({
+        approved: false,
+        code: "certificate_refused",
+      });
+      expect((await readJob(jobId)).status).toBe("REVIEW");
+    },
+  );
+
+  it("H2: the refusal names the row and the two numbers, and the approved input carries the checked coverage", async () => {
+    const refusedId = await seedReviewJob(fixture, {
+      results: { ...certifiableJobResults(), u_expandida: ["0.15"] },
+    });
+    loginPerRequestHeader(ORG);
+    const refused = await jobsRouter.request(`/${refusedId}/approve`, {
+      method: "POST",
+      headers: { ...JSON_HEADERS, "x-test-user-id": CHECKER },
+      body: JSON.stringify({}),
+    });
+    expect(refused.status).toBe(422);
+    const body: { code?: string; details?: { gaps?: unknown } } =
+      await refused.json();
+    expect(body.code).toBe("certificate_refused");
+    expect(body.details?.gaps).toEqual([
+      {
+        gap: "expanded_uncertainty_not_k_times_uc",
+        tableKey: "pontos",
+        phase: null,
+        row: 0,
+        expandedUncertainty: "0.15",
+        coverageFactorTimesCombined: "0.1",
+      },
+    ]);
+
+    const approvedId = await seedReviewJob(fixture);
+    await expect(cloud.approve(approvedId, CHECKER)).resolves.toEqual({
+      approved: true,
+    });
+    const [frozen] = await db
+      .select({ input: certificateInput.input })
+      .from(certificateInput)
+      .where(eq(certificateInput.jobId, approvedId));
+    expect(frozen?.input).toMatchObject({
+      job: {
+        statedCoverage: {
+          tables: [
+            {
+              tableKey: "pontos",
+              phase: null,
+              rows: [
+                { coverageFactor: "2.00", effectiveDegreesOfFreedom: null },
+              ],
+            },
+          ],
+        },
+      },
+    });
+  });
 
   eachEntryPoint(
     "REQ-APPROVAL-001: the executing technician cannot approve their own work when another approver exists",
@@ -1138,7 +1228,7 @@ async function ootRows(jobId: number) {
 
 function nonConformingJob(fixture: Fixture) {
   return seedReviewJob(fixture, {
-    results: { margem_conformidade_antes: [0.2, -0.1] },
+    ...withConformityMargins([0.2, -0.1]),
     performedAt: new Date("2026-03-01T10:00:00.000Z"),
   });
 }
@@ -1197,7 +1287,7 @@ describe("post-approval effects are atomic with the approval (roadmap 2 B2, Q39)
 
   it("B2: a conforming approval writes the date advance but no OOT event and no customer alert", async () => {
     const jobId = await seedReviewJob(fixture, {
-      results: { margem_conformidade_antes: [0.2, 0.1] },
+      ...withConformityMargins([0.2, 0.1]),
     });
 
     await expect(cloud.approve(jobId, CHECKER)).resolves.toEqual({
@@ -1411,9 +1501,9 @@ describe("approval completion (real Postgres)", () => {
   it("REQ-APPROVAL-004: a justification given with the approval is persisted into the environmental snapshot, and the job is released", async () => {
     const jobId = await seedReviewJob(fixture, {
       environmentalSnapshot: {
-        temperature: 30,
-        humidity: 50,
-        pressure: 1013,
+        temperature: "30",
+        humidity: "50",
+        pressure: "1013",
         recordedAt: "2026-02-01T10:00:00.000Z",
         recordedBy: MAKER,
         limits: { temperature: { min: 18, max: 25 } },
@@ -1442,7 +1532,7 @@ describe("approval completion (real Postgres)", () => {
     expect(row?.status).toBe("GENERATING_PDF");
     expect(row?.environmentalSnapshot).toMatchObject({
       withinLimits: false,
-      temperature: 30,
+      temperature: "30",
       outOfLimitsJustification: "Estufa em manutenção",
     });
   });

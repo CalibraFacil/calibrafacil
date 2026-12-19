@@ -56,7 +56,7 @@ describe("readNumberInput in pt-BR, no grouping: what it always accepted", () =>
     expect(parseMeasurementInput(text)).toBe(value);
   });
 
-  it.each(["1.234,5", "1,2,3", "abc", "1 000", "--1", "1e", "−1"])(
+  it.each(["1.234,5", "1,2,3", "abc", "1 000", "--1", "1e"])(
     "%j is not a number",
     (text) => {
       expect(readNumberInput(text)).toEqual(refused("invalid"));

@@ -324,6 +324,7 @@ describe("extractScopeEvaluationPoints", () => {
       unit: "g",
       scope: { kind: "table_row", tableKey: "pontos_indicacao" },
       reporting: {
+        phase: "before",
         role: "expanded_uncertainty",
         group: "calibration_result",
       },
@@ -333,6 +334,7 @@ describe("extractScopeEvaluationPoints", () => {
       unit: "g",
       scope: { kind: "table_row", tableKey: "pontos_indicacao" },
       reporting: {
+        phase: "after",
         role: "expanded_uncertainty",
         group: "calibration_result",
       },
@@ -342,19 +344,28 @@ describe("extractScopeEvaluationPoints", () => {
       unit: "g",
       scope: { kind: "table_row", tableKey: "pontos_indicacao" },
       reporting: {
-        role: "expanded_uncertainty",
+        phase: "after",
+        role: "combined_standard_uncertainty",
         group: "uncertainty_budget",
       },
     },
     {
       outputKey: "fator_k_antes",
       scope: { kind: "table_row", tableKey: "pontos_indicacao" },
-      reporting: { role: "coverage_factor", group: "uncertainty_budget" },
+      reporting: {
+        phase: "before",
+        role: "coverage_factor",
+        group: "uncertainty_budget",
+      },
     },
     {
       outputKey: "fator_k_apos",
       scope: { kind: "table_row", tableKey: "pontos_indicacao" },
-      reporting: { role: "coverage_factor", group: "uncertainty_budget" },
+      reporting: {
+        phase: "after",
+        role: "coverage_factor",
+        group: "uncertainty_budget",
+      },
     },
   ];
 
@@ -364,7 +375,12 @@ describe("extractScopeEvaluationPoints", () => {
       type: "table",
       weighingRangeResolver: { pointColumn: "carga_nominal", pointUnit: "g" },
       columns: [
-        { key: "carga_nominal", type: "number", unit: "g" },
+        {
+          key: "carga_nominal",
+          type: "number",
+          unit: "g",
+          quantityKind: "reference",
+        },
         { key: "valor_padrao", type: "number", unit: "g" },
       ],
     },
@@ -387,25 +403,25 @@ describe("extractScopeEvaluationPoints", () => {
         fator_k_antes: [2.1, 2.2],
         fator_k_apos: [2.0, 2.65],
       },
-      formulas,
+      method: { formulas },
       dataFields,
     });
     expect(points).toEqual([
       {
-        value: 100,
+        value: "100",
         unit: "g",
-        expandedUncertainty: 0.02,
+        expandedUncertainty: "0.02",
         uncertaintyUnit: "g",
-        coverageFactor: 2.0,
+        coverageFactor: "2",
         tableKey: "pontos_indicacao",
         rowIndex: 0,
       },
       {
-        value: 200,
+        value: "200",
         unit: "g",
-        expandedUncertainty: 0.03,
+        expandedUncertainty: "0.03",
         uncertaintyUnit: "g",
-        coverageFactor: 2.65,
+        coverageFactor: "2.65",
         tableKey: "pontos_indicacao",
         rowIndex: 1,
       },
@@ -419,41 +435,43 @@ describe("extractScopeEvaluationPoints", () => {
         incerteza_expandida_antes: [0.05, 0.06],
         fator_k_antes: [2.1, 2.2],
       },
-      formulas,
+      method: { formulas },
       dataFields,
     });
-    expect(points.map((p) => p.expandedUncertainty)).toEqual([0.05, 0.06]);
-    expect(points.map((p) => p.coverageFactor)).toEqual([2.1, 2.2]);
+    expect(points.map((p) => p.expandedUncertainty)).toEqual(["0.05", "0.06"]);
+    expect(points.map((p) => p.coverageFactor)).toEqual(["2.1", "2.2"]);
   });
 
-  it("falls back to well-known keys when the snapshot has no reporting roles", () => {
+  it("finds no point when no output declares the expanded uncertainty, whatever its key", () => {
     const points = extractScopeEvaluationPoints({
       data,
       results: { incerteza_expandida_apos: [0.02, 0.03] },
-      formulas: [
-        {
-          outputKey: "incerteza_expandida_apos",
-          unit: "g",
-          scope: { kind: "table_row", tableKey: "pontos_indicacao" },
-        },
-      ],
+      method: {
+        formulas: [
+          {
+            outputKey: "incerteza_expandida_apos",
+            unit: "g",
+            scope: { kind: "table_row", tableKey: "pontos_indicacao" },
+          },
+        ],
+      },
       dataFields,
     });
-    expect(points).toHaveLength(2);
+    expect(points).toEqual([]);
   });
 
   it("tolerates comma-decimal strings in rows and results", () => {
     const points = extractScopeEvaluationPoints({
       data: { pontos_indicacao: [{ carga_nominal: "100,5" }] },
       results: { incerteza_expandida_apos: ["0,02"] },
-      formulas,
+      method: { formulas },
       dataFields,
     });
     expect(points).toEqual([
       {
-        value: 100.5,
+        value: "100.5",
         unit: "g",
-        expandedUncertainty: 0.02,
+        expandedUncertainty: "0.02",
         uncertaintyUnit: "g",
         coverageFactor: null,
         tableKey: "pontos_indicacao",
@@ -466,7 +484,7 @@ describe("extractScopeEvaluationPoints", () => {
     const points = extractScopeEvaluationPoints({
       data,
       results: { erro_indicacao_apos: [0.001, 0.002] },
-      formulas,
+      method: { formulas },
       dataFields,
     });
     expect(points.length).toBeGreaterThan(0);
@@ -477,7 +495,7 @@ describe("extractScopeEvaluationPoints", () => {
     const points = extractScopeEvaluationPoints({
       data,
       results: { erro_indicacao_apos: [0.001, 0.002] },
-      formulas: [],
+      method: { formulas: [] },
       dataFields,
     });
     expect(points).toEqual([]);
@@ -487,7 +505,7 @@ describe("extractScopeEvaluationPoints", () => {
     const points = extractScopeEvaluationPoints({
       data: {},
       results: { incerteza_expandida_apos: [0.02] },
-      formulas,
+      method: { formulas },
       dataFields,
     });
     expect(points).toEqual([]);
@@ -539,7 +557,14 @@ describe("extractScopeEvaluationPoints — stored-canonical unit labeling", () =
     {
       key: "pontos_indicacao",
       type: "table",
-      columns: [{ key: "carga_nominal", type: "number", unit: "kg" }],
+      columns: [
+        {
+          key: "carga_nominal",
+          type: "number",
+          unit: "kg",
+          quantityKind: "reference",
+        },
+      ],
     },
   ];
 
@@ -547,15 +572,15 @@ describe("extractScopeEvaluationPoints — stored-canonical unit labeling", () =
     const points = extractScopeEvaluationPoints({
       data: { pontos_indicacao: [{ carga_nominal: 200000 }] },
       results: { incerteza_expandida_apos: [2] },
-      formulas: kgFormulas,
+      method: { formulas: kgFormulas },
       dataFields: kgDataFields,
       fallbackUnit: "kg",
     });
     expect(points).toEqual([
       {
-        value: 200000,
+        value: "200000",
         unit: "g",
-        expandedUncertainty: 2,
+        expandedUncertainty: "2",
         uncertaintyUnit: "g",
         coverageFactor: null,
         tableKey: "pontos_indicacao",
@@ -584,7 +609,7 @@ describe("extractScopeEvaluationPoints — stored-canonical unit labeling", () =
     const points = extractScopeEvaluationPoints({
       data: { pontos_indicacao: [{ carga_nominal: 200 }] },
       results: { incerteza_expandida_apos: [0.002] },
-      formulas: kgFormulas,
+      method: { formulas: kgFormulas },
       dataFields: kgDataFields,
     });
     expect(points[0]?.unit).toBe("kg");
@@ -603,29 +628,47 @@ describe("extractScopeEvaluationPoints — sparse result series stay row-aligned
         ],
       },
       results: { incerteza_expandida_apos: [null, 0.02, 0.03] },
-      formulas: [
-        {
-          outputKey: "incerteza_expandida_apos",
-          unit: "g",
-          scope: { kind: "table_row", tableKey: "pontos_indicacao" },
-          reporting: {
-            role: "expanded_uncertainty",
-            group: "calibration_result",
+      method: {
+        formulas: [
+          {
+            outputKey: "incerteza_expandida_apos",
+            unit: "g",
+            scope: { kind: "table_row", tableKey: "pontos_indicacao" },
+            reporting: {
+              role: "expanded_uncertainty",
+              group: "calibration_result",
+            },
           },
-        },
-      ],
+        ],
+      },
       dataFields: [
         {
           key: "pontos_indicacao",
           type: "table",
-          columns: [{ key: "carga_nominal", type: "number", unit: "g" }],
+          columns: [
+            {
+              key: "carga_nominal",
+              type: "number",
+              unit: "g",
+              quantityKind: "reference",
+            },
+          ],
         },
       ],
     });
     expect(points).toHaveLength(3);
-    expect(points[0]).toMatchObject({ value: 100, expandedUncertainty: null });
-    expect(points[1]).toMatchObject({ value: 200, expandedUncertainty: 0.02 });
-    expect(points[2]).toMatchObject({ value: 500, expandedUncertainty: 0.03 });
+    expect(points[0]).toMatchObject({
+      value: "100",
+      expandedUncertainty: null,
+    });
+    expect(points[1]).toMatchObject({
+      value: "200",
+      expandedUncertainty: "0.02",
+    });
+    expect(points[2]).toMatchObject({
+      value: "500",
+      expandedUncertainty: "0.03",
+    });
   });
 });
 
@@ -645,7 +688,14 @@ describe("Q52 — a point without an uncertainty is not evaluated, never dropped
     {
       key: "pontos_indicacao",
       type: "table",
-      columns: [{ key: "carga_nominal", type: "number", unit: "g" }],
+      columns: [
+        {
+          key: "carga_nominal",
+          type: "number",
+          unit: "g",
+          quantityKind: "reference",
+        },
+      ],
     },
   ];
 
@@ -655,10 +705,10 @@ describe("Q52 — a point without an uncertainty is not evaluated, never dropped
         pontos_indicacao: [{ carga_nominal: 100 }, { carga_nominal: 200 }],
       },
       results: { incerteza_expandida_apos: [0.02] },
-      formulas,
+      method: { formulas },
       dataFields,
     });
-    expect(points.map((p) => p.expandedUncertainty)).toEqual([0.02, null]);
+    expect(points.map((p) => p.expandedUncertainty)).toEqual(["0.02", null]);
   });
 
   it("a row without a measurement point is still not a point", () => {
@@ -667,18 +717,21 @@ describe("Q52 — a point without an uncertainty is not evaluated, never dropped
         pontos_indicacao: [{ carga_nominal: "" }, { carga_nominal: 200 }],
       },
       results: { incerteza_expandida_apos: [0.02, 0.03] },
-      formulas,
+      method: { formulas },
       dataFields,
     });
     expect(points).toHaveLength(1);
-    expect(points[0]).toMatchObject({ value: 200, expandedUncertainty: 0.03 });
+    expect(points[0]).toMatchObject({
+      value: "200",
+      expandedUncertainty: "0.03",
+    });
   });
 
   it("a table whose declared U formula produced nothing is still evaluated", () => {
     const points = extractScopeEvaluationPoints({
       data: { pontos_indicacao: [{ carga_nominal: 100 }] },
       results: { incerteza_expandida_apos: [null] },
-      formulas,
+      method: { formulas },
       dataFields,
     });
     expect(points).toHaveLength(1);
@@ -734,40 +787,56 @@ describe("extractScopeEvaluationPoints — every uncertainty-bearing table is ev
         incerteza_expandida_apos: [0.02],
         incerteza_expandida_faixa_2_apos: [5],
       },
-      formulas: [
-        {
-          outputKey: "incerteza_expandida_apos",
-          unit: "g",
-          scope: { kind: "table_row", tableKey: "pontos_indicacao" },
-          reporting: {
-            role: "expanded_uncertainty",
-            group: "calibration_result",
+      method: {
+        formulas: [
+          {
+            outputKey: "incerteza_expandida_apos",
+            unit: "g",
+            scope: { kind: "table_row", tableKey: "pontos_indicacao" },
+            reporting: {
+              role: "expanded_uncertainty",
+              group: "calibration_result",
+            },
           },
-        },
-        {
-          outputKey: "incerteza_expandida_faixa_2_apos",
-          unit: "g",
-          scope: { kind: "table_row", tableKey: "pontos_faixa_2" },
-          reporting: {
-            role: "expanded_uncertainty",
-            group: "calibration_result",
+          {
+            outputKey: "incerteza_expandida_faixa_2_apos",
+            unit: "g",
+            scope: { kind: "table_row", tableKey: "pontos_faixa_2" },
+            reporting: {
+              role: "expanded_uncertainty",
+              group: "calibration_result",
+            },
           },
-        },
-      ],
+        ],
+      },
       dataFields: [
         {
           key: "pontos_indicacao",
           type: "table",
-          columns: [{ key: "carga_nominal", type: "number", unit: "g" }],
+          columns: [
+            {
+              key: "carga_nominal",
+              type: "number",
+              unit: "g",
+              quantityKind: "reference",
+            },
+          ],
         },
         {
           key: "pontos_faixa_2",
           type: "table",
-          columns: [{ key: "carga_nominal", type: "number", unit: "g" }],
+          columns: [
+            {
+              key: "carga_nominal",
+              type: "number",
+              unit: "g",
+              quantityKind: "reference",
+            },
+          ],
         },
       ],
     });
-    expect(points.map((p) => p.value).sort((a, b) => a - b)).toEqual([
+    expect(points.map((p) => Number(p.value)).sort((a, b) => a - b)).toEqual([
       100, 5000,
     ]);
   });
@@ -779,36 +848,47 @@ describe("extractScopeEvaluationPoints — every uncertainty-bearing table is ev
         incerteza_expandida_antes: [0.09],
         incerteza_expandida_apos: [0.02],
       },
-      formulas: [
-        {
-          outputKey: "incerteza_expandida_antes",
-          unit: "g",
-          scope: { kind: "table_row", tableKey: "pontos_indicacao" },
-          reporting: {
-            role: "expanded_uncertainty",
-            group: "calibration_result",
+      method: {
+        formulas: [
+          {
+            outputKey: "incerteza_expandida_antes",
+            unit: "g",
+            scope: { kind: "table_row", tableKey: "pontos_indicacao" },
+            reporting: {
+              phase: "before",
+              role: "expanded_uncertainty",
+              group: "calibration_result",
+            },
           },
-        },
-        {
-          outputKey: "incerteza_expandida_apos",
-          unit: "g",
-          scope: { kind: "table_row", tableKey: "pontos_indicacao" },
-          reporting: {
-            role: "expanded_uncertainty",
-            group: "calibration_result",
+          {
+            outputKey: "incerteza_expandida_apos",
+            unit: "g",
+            scope: { kind: "table_row", tableKey: "pontos_indicacao" },
+            reporting: {
+              phase: "after",
+              role: "expanded_uncertainty",
+              group: "calibration_result",
+            },
           },
-        },
-      ],
+        ],
+      },
       dataFields: [
         {
           key: "pontos_indicacao",
           type: "table",
-          columns: [{ key: "carga_nominal", type: "number", unit: "g" }],
+          columns: [
+            {
+              key: "carga_nominal",
+              type: "number",
+              unit: "g",
+              quantityKind: "reference",
+            },
+          ],
         },
       ],
     });
     expect(points).toHaveLength(1);
-    expect(points[0]?.expandedUncertainty).toBe(0.02);
+    expect(points[0]?.expandedUncertainty).toBe("0.02");
   });
 });
 
@@ -994,5 +1074,62 @@ describe("evaluateScopeComplianceWithLines", () => {
       atDate: AT_DATE,
     });
     expect(matchedScopeLineIds).toEqual([]);
+  });
+});
+
+describe("scope compliance compares exact decimals", () => {
+  const line: AccreditedScopeLineLike = {
+    id: 9,
+    quantityKind: "mass",
+    rangeMin: 0,
+    rangeMax: 200,
+    rangeUnit: "g",
+    cmcType: "fixed",
+    cmcA: 0.12,
+    cmcB: null,
+    cmcUnit: "mg",
+    coverageFactor: 2,
+  };
+  const statusAt = (overrides: Partial<ScopeEvaluationPoint>) =>
+    evaluateScopeCompliance({
+      scopeLines: [line],
+      points: [
+        {
+          value: "200",
+          unit: "g",
+          expandedUncertainty: "0.00012",
+          uncertaintyUnit: "g",
+          coverageFactor: "2",
+          ...overrides,
+        },
+      ],
+      atDate: AT_DATE,
+    }).status;
+
+  it("passes U equal to the capability, in another unit", () => {
+    expect(statusAt({})).toBe("PASS");
+  });
+
+  it("refuses U one unit in the last place below the capability, and passes one above", () => {
+    expect(statusAt({ expandedUncertainty: "0.00011" })).toBe("U_BELOW_CMC");
+    expect(statusAt({ expandedUncertainty: "0.00013" })).toBe("PASS");
+  });
+
+  it("compares U at the reported two digits after bringing k to 2 exactly", () => {
+    expect(
+      statusAt({
+        expandedUncertainty: "0.000124",
+        coverageFactor: "2.0000000000000000000000000000000001",
+      }),
+    ).toBe("PASS");
+    expect(
+      statusAt({ expandedUncertainty: "0.000113", coverageFactor: "2" }),
+    ).toBe("U_BELOW_CMC");
+  });
+
+  it("takes the range bounds exactly: 200 g is in, 200.000000000000000001 g is out", () => {
+    expect(statusAt({ value: "200" })).toBe("PASS");
+    expect(statusAt({ value: "200.000000000000000001" })).toBe("OUT_OF_SCOPE");
+    expect(statusAt({ value: "200000", unit: "mg" })).toBe("PASS");
   });
 });

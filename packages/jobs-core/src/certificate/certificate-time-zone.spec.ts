@@ -7,7 +7,8 @@ import {
 } from "@calibra-facil/certificate-data";
 import { setLabTimeZone } from "@calibra-facil/shared/calendar-date";
 import { afterEach, describe, expect, it } from "vitest";
-import { buildCertificateLayoutData } from "./layout-data";
+import { buildCheckedLayoutData } from "./checked-layout-fixture";
+import { recordedExecution } from "./recorded-execution-fixture";
 
 const PERFORMED_AT = "2026-10-16T02:30:00.000Z";
 const APPROVED_AT = "2026-10-17T03:30:00.000Z";
@@ -83,6 +84,21 @@ function job(lab: Partial<CertificateJobData["lab"]> = {}): CertificateJobData {
             group: "calibration_result",
           },
         },
+        {
+          outputKey: "k",
+          expression: "2",
+          scope: { kind: "table_row", tableKey: "pontos" },
+          reporting: { role: "coverage_factor", group: "uncertainty_budget" },
+        },
+        {
+          outputKey: "veff",
+          expression: "x",
+          scope: { kind: "table_row", tableKey: "pontos" },
+          reporting: {
+            role: "effective_degrees_of_freedom",
+            group: "uncertainty_budget",
+          },
+        },
       ],
     },
     standardsSnapshot: [
@@ -101,12 +117,18 @@ function job(lab: Partial<CertificateJobData["lab"]> = {}): CertificateJobData {
       },
     ],
     data: { pontos: [{ carga_nominal: "500" }] },
-    results: { erro: ["-0.52"], u: ["0.12"] },
+    results: {
+      erro: ["-0.52"],
+      u: ["0.12"],
+      k: ["2"],
+      veff: ["Infinity"],
+      ...recordedExecution(),
+    },
   };
 }
 
 function render(input: CertificateInput) {
-  const result = buildCertificateLayoutData(input.job, {
+  const result = buildCheckedLayoutData(input.job, {
     qrCodeDataUrl: null,
     accredited: input.seal.accredited,
     verificationUrl: input.verificationUrl,

@@ -1,227 +1,399 @@
-import { formatNumber } from "./format";
-import { roundToSignificantDigits } from "./scope-compliance";
+import {
+  formatNominalPoint,
+  readReportValue,
+  type ReportGrid,
+} from "./decimal/report";
+import { isRecord } from "./record";
 
-export const EXPANDED_UNCERTAINTY_SIGNIFICANT_DIGITS = 2;
+export type ReportedPhase = "before" | "after";
 
-export const COMBINED_UNCERTAINTY_SIGNIFICANT_DIGITS =
-  EXPANDED_UNCERTAINTY_SIGNIFICANT_DIGITS + 1;
+type ReportingLike = {
+  role?: string | null;
+  group?: string | null;
+  phase?: string | null;
+  includeInCertificate?: boolean | null;
+} | null;
 
-export const INFINITE_DEGREES_OF_FREEDOM = 1e6;
-
-export const REPORTED_DEGREES_OF_FREEDOM_CAP = 100;
-
-const MAX_NATURAL_DECIMALS = 6;
-
-const MAX_RESOLUTION_DECIMALS = 12;
-
-function isUsable(value: number | null | undefined): value is number {
-  return typeof value === "number" && Number.isFinite(value);
-}
-
-export function decimalPlacesOf(value: number): number {
-  if (!Number.isFinite(value) || Number.isInteger(value)) return 0;
-  const exponential = Math.abs(value).toExponential();
-  const eIndex = exponential.indexOf("e");
-  const mantissa = exponential.slice(0, eIndex);
-  const exponent = Number(exponential.slice(eIndex + 1));
-  const dotIndex = mantissa.indexOf(".");
-  const fractionLength = dotIndex === -1 ? 0 : mantissa.length - dotIndex - 1;
-  return Math.max(0, fractionLength - exponent);
-}
-
-export function formatAtDecimalPlaces(value: number, decimals: number): string {
-  const text = formatNumber(value, { decimals, grouping: false });
-  return /^-0(?:[.,]0*)?$/.test(text) ? text.slice(1) : text;
-}
-
-function roundToExponent(value: number, exponent: number): number {
-  if (exponent <= 0) return value;
-  const step = 10 ** exponent;
-  return Math.round(value / step) * step;
-}
-
-function lastSignificantExponent(value: number, digits: number): number {
-  return Math.floor(Math.log10(Math.abs(value))) - (digits - 1);
-}
-
-export type ReportGrid = {
-  uncertainty: number;
-  exponent: number;
-  decimals: number;
-};
-
-export function reportGrid(
-  expandedUncertainty: number | null | undefined,
-): ReportGrid | null {
-  if (!isUsable(expandedUncertainty) || expandedUncertainty === 0) return null;
-  const uncertainty = roundToSignificantDigits(
-    Math.abs(expandedUncertainty),
-    EXPANDED_UNCERTAINTY_SIGNIFICANT_DIGITS,
-  );
-  const exponent = lastSignificantExponent(
-    uncertainty,
-    EXPANDED_UNCERTAINTY_SIGNIFICANT_DIGITS,
-  );
-  return { uncertainty, exponent, decimals: Math.max(0, -exponent) };
-}
-
-export function formatExpandedUncertainty(
-  expandedUncertainty: number | null | undefined,
-): string | null {
-  const grid = reportGrid(expandedUncertainty);
-  return grid ? formatAtDecimalPlaces(grid.uncertainty, grid.decimals) : null;
-}
-
-export function formatNaturalValue(value: number): string {
-  const capFactor = 10 ** MAX_NATURAL_DECIMALS;
-  const capped = Math.round(value * capFactor) / capFactor;
-  return formatAtDecimalPlaces(capped, decimalPlacesOf(capped));
-}
-
-export function formatOnReportGrid(
-  value: number | null | undefined,
-  grid: ReportGrid | null,
-): string | null {
-  if (!isUsable(value)) return null;
-  if (!grid) return formatNaturalValue(value);
-  return formatAtDecimalPlaces(
-    roundToExponent(value, grid.exponent),
-    grid.decimals,
-  );
-}
-
-export function resolutionDecimalPlaces(
-  resolution: number | null | undefined,
-): number | null {
-  if (!isUsable(resolution) || resolution <= 0) return null;
-  const decimals = decimalPlacesOf(resolution);
-  return decimals > MAX_RESOLUTION_DECIMALS ? null : decimals;
-}
-
-export function formatReading(
-  value: number | null | undefined,
-  options: { resolution?: number | null; grid?: ReportGrid | null } = {},
-): string | null {
-  if (!isUsable(value)) return null;
-  const grid = options.grid ?? null;
-  const recorded = Math.min(decimalPlacesOf(value), MAX_NATURAL_DECIMALS);
-  const resolutionDecimals = resolutionDecimalPlaces(options.resolution);
-  if (resolutionDecimals === null) {
-    return grid && grid.decimals < recorded
-      ? formatOnReportGrid(value, grid)
-      : formatNaturalValue(value);
-  }
-  let decimals = Math.max(resolutionDecimals, recorded);
-  if (grid) decimals = Math.min(decimals, grid.decimals);
-  const rounded =
-    grid && grid.exponent > 0 ? roundToExponent(value, grid.exponent) : value;
-  return formatAtDecimalPlaces(rounded, decimals);
-}
-
-export function formatCombinedUncertainty(
-  combinedUncertainty: number | null | undefined,
-): string | null {
-  if (!isUsable(combinedUncertainty)) return null;
-  if (combinedUncertainty === 0) return "0";
-  const digits = COMBINED_UNCERTAINTY_SIGNIFICANT_DIGITS;
-  const rounded = roundToSignificantDigits(combinedUncertainty, digits);
-  const exponent = lastSignificantExponent(rounded, digits);
-  return formatAtDecimalPlaces(rounded, Math.max(0, -exponent));
-}
-
-function degreesOfFreedomOf(value: unknown): number | null {
-  if (typeof value === "number") return Number.isNaN(value) ? null : value;
-  if (typeof value !== "string") return null;
-  const trimmed = value.trim();
-  if (/^(?:\+?infinity|infinito|∞)$/i.test(trimmed)) {
-    return Number.POSITIVE_INFINITY;
-  }
-  if (!/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:e[+-]?\d+)?$/i.test(trimmed)) {
-    return null;
-  }
-  const parsed = Number(trimmed.replace(",", "."));
-  return Number.isFinite(parsed) ? parsed : null;
-}
-
-export function formatEffectiveDegreesOfFreedom(
-  effectiveDegreesOfFreedom: unknown,
-): string | null {
-  const dof = degreesOfFreedomOf(effectiveDegreesOfFreedom);
-  if (dof === null) return null;
-  if (dof >= INFINITE_DEGREES_OF_FREEDOM) return "∞";
-  if (dof > REPORTED_DEGREES_OF_FREEDOM_CAP) {
-    return `>${REPORTED_DEGREES_OF_FREEDOM_CAP}`;
-  }
-  if (!(dof > 0)) return null;
-  return String(Math.trunc(dof));
-}
-
-export function formatNominalPoint(
-  value: number | null | undefined,
-  options: { resolution?: number | null; grid?: ReportGrid | null } = {},
-): string | null {
-  if (!isUsable(value)) return null;
-  const decimals = resolutionDecimalPlaces(options.resolution);
-  if (decimals !== null) return formatAtDecimalPlaces(value, decimals);
-  return formatOnReportGrid(value, options.grid ?? null);
-}
-
-export function formatCoverageFactorValue(
-  coverageFactor: number | null | undefined,
-): string | null {
-  return isUsable(coverageFactor)
-    ? formatAtDecimalPlaces(coverageFactor, 2)
-    : null;
-}
+type ScopeLike = { kind?: string; tableKey?: string } | null;
 
 export type ReportedFormulaLike = {
   outputKey: string;
-  expression?: string | null;
-  reporting?: { role?: string | null } | null;
+  label?: string | null;
+  unit?: string | null;
+  scope?: ScopeLike;
+  reporting?: ReportingLike;
 };
 
-function referencesKey(expression: string, key: string): boolean {
-  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(?<![\\w.])${escaped}(?![\\w.])`).test(expression);
+export type ReportedModelLike = {
+  key: string;
+  label?: string | null;
+  outputUnit?: string | null;
+  scope?: ScopeLike;
+  reporting?: ReportingLike;
+};
+
+export type ReportedMethodLike = {
+  formulas?: ReadonlyArray<ReportedFormulaLike> | null;
+  measurementModels?: ReadonlyArray<ReportedModelLike> | null;
+};
+
+export const RESULT_VALUE_ROLES = [
+  "primary_result",
+  "measured_value",
+  "mean_indication",
+] as const;
+
+export const RESULT_ROW_ROLES = [
+  ...RESULT_VALUE_ROLES,
+  "reference_value",
+  "expanded_uncertainty",
+  "combined_standard_uncertainty",
+  "coverage_factor",
+  "effective_degrees_of_freedom",
+  "conformity_margin",
+  "conformity_verdict",
+] as const;
+
+export type ResultRowRole = (typeof RESULT_ROW_ROLES)[number];
+
+export const MODEL_SUPPLIED_ROLES = [
+  "expanded_uncertainty",
+  "combined_standard_uncertainty",
+  "coverage_factor",
+  "effective_degrees_of_freedom",
+] as const satisfies readonly ResultRowRole[];
+
+export type ModelField =
+  | "value"
+  | "expandedUncertainty"
+  | "combinedStandardUncertainty"
+  | "coverageFactor"
+  | "effectiveDegreesOfFreedom";
+
+export type ReportedOutput = {
+  role: ResultRowRole;
+  key: string;
+  label: string;
+  unit: string | null;
+  includeInCertificate: boolean;
+  source: { kind: "formula" } | { kind: "model"; field: ModelField };
+};
+
+export type ReportedResultSet = {
+  tableKey: string | null;
+  phase: ReportedPhase | null;
+  outputs: Partial<Record<ResultRowRole, ReportedOutput>>;
+  ambiguous: string[];
+};
+
+const MODEL_FIELD_OF_ROLE: Readonly<
+  Record<(typeof MODEL_SUPPLIED_ROLES)[number], ModelField>
+> = {
+  expanded_uncertainty: "expandedUncertainty",
+  combined_standard_uncertainty: "combinedStandardUncertainty",
+  coverage_factor: "coverageFactor",
+  effective_degrees_of_freedom: "effectiveDegreesOfFreedom",
+};
+
+function isResultRowRole(value: unknown): value is ResultRowRole {
+  return RESULT_ROW_ROLES.some((role) => role === value);
 }
 
-export function effectiveDegreesOfFreedomKeys(
-  formulas: ReadonlyArray<ReportedFormulaLike>,
-): Set<string> {
-  const coverage = formulas.filter(
-    (formula) => formula.reporting?.role === "coverage_factor",
-  );
-  const keys = new Set<string>();
-  for (const formula of formulas) {
-    if (formula.reporting?.role !== "auxiliary") continue;
-    if (
-      coverage.some((factor) =>
-        referencesKey(factor.expression ?? "", formula.outputKey),
-      )
-    ) {
-      keys.add(formula.outputKey);
+function isModelValueRole(
+  value: unknown,
+): value is "primary_result" | "measured_value" {
+  return value === "primary_result" || value === "measured_value";
+}
+
+export function reportedPhaseOf(
+  reporting: ReportingLike | undefined,
+): ReportedPhase | null {
+  const phase = reporting?.phase;
+  return phase === "before" || phase === "after" ? phase : null;
+}
+
+export function reportedTableKeyOf(
+  scope: ScopeLike | undefined,
+): string | null {
+  return scope?.kind === "table_row" && scope.tableKey ? scope.tableKey : null;
+}
+
+function setKey(tableKey: string | null, phase: ReportedPhase | null): string {
+  return `${tableKey ?? ""}\u0000${phase ?? ""}`;
+}
+
+export function reportedResultSets(
+  method: ReportedMethodLike,
+): ReportedResultSet[] {
+  const sets = new Map<string, ReportedResultSet>();
+  const setFor = (tableKey: string | null, phase: ReportedPhase | null) => {
+    const key = setKey(tableKey, phase);
+    const known = sets.get(key);
+    if (known) return known;
+    const created: ReportedResultSet = {
+      tableKey,
+      phase,
+      outputs: {},
+      ambiguous: [],
+    };
+    sets.set(key, created);
+    return created;
+  };
+  const claim = (set: ReportedResultSet, output: ReportedOutput) => {
+    const existing = set.outputs[output.role];
+    if (existing) {
+      set.ambiguous.push(`${existing.key} + ${output.key}`);
+      return;
+    }
+    set.outputs[output.role] = output;
+  };
+
+  for (const model of method.measurementModels ?? []) {
+    const role = model.reporting?.role;
+    if (!isModelValueRole(role)) continue;
+    const set = setFor(
+      reportedTableKeyOf(model.scope),
+      reportedPhaseOf(model.reporting),
+    );
+    const base = {
+      key: model.key,
+      label: model.label || model.key,
+      unit: model.outputUnit ?? null,
+      includeInCertificate: model.reporting?.includeInCertificate !== false,
+    };
+    claim(set, { ...base, role, source: { kind: "model", field: "value" } });
+    for (const supplied of MODEL_SUPPLIED_ROLES) {
+      claim(set, {
+        ...base,
+        role: supplied,
+        unit:
+          supplied === "coverage_factor" ||
+          supplied === "effective_degrees_of_freedom"
+            ? null
+            : base.unit,
+        source: { kind: "model", field: MODEL_FIELD_OF_ROLE[supplied] },
+      });
     }
   }
-  return keys;
-}
 
-export function combinedUncertaintyKeys(
-  formulas: ReadonlyArray<ReportedFormulaLike>,
-): Set<string> {
-  const expanded = formulas.filter(
-    (formula) => formula.reporting?.role === "expanded_uncertainty",
-  );
-  const keys = new Set<string>();
-  for (const formula of formulas) {
+  for (const formula of method.formulas ?? []) {
     const role = formula.reporting?.role;
-    if (role === "coverage_factor" || role === "expanded_uncertainty") continue;
-    if (
-      expanded.some((uncertainty) =>
-        referencesKey(uncertainty.expression ?? "", formula.outputKey),
-      )
-    ) {
-      keys.add(formula.outputKey);
-    }
+    if (!isResultRowRole(role)) continue;
+    claim(
+      setFor(
+        reportedTableKeyOf(formula.scope),
+        reportedPhaseOf(formula.reporting),
+      ),
+      {
+        role,
+        key: formula.outputKey,
+        label: formula.label || formula.outputKey,
+        unit: formula.unit ?? null,
+        includeInCertificate: formula.reporting?.includeInCertificate !== false,
+        source: { kind: "formula" },
+      },
+    );
   }
-  return keys;
+
+  return [...sets.values()];
+}
+
+export function resultValueOutput(
+  set: ReportedResultSet,
+): ReportedOutput | null {
+  for (const role of RESULT_VALUE_ROLES) {
+    const output = set.outputs[role];
+    if (output) return output;
+  }
+  return null;
+}
+
+export function preferredResultSet(
+  sets: readonly ReportedResultSet[],
+  phases: ReadonlyArray<ReportedPhase | null>,
+  predicate: (set: ReportedResultSet) => boolean = () => true,
+): ReportedResultSet | null {
+  for (const phase of phases) {
+    const found = sets.find((set) => set.phase === phase && predicate(set));
+    if (found) return found;
+  }
+  return null;
+}
+
+export type ModelResultLike = {
+  key: string;
+  result: unknown;
+};
+
+export type ReportedResultSource = {
+  outputs: Readonly<Record<string, unknown>>;
+  models: ReadonlyArray<ModelResultLike>;
+};
+
+const RECORDED_EXECUTION_KEY = "__compiledExecution";
+
+function modelEntries(value: unknown): ModelResultLike[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry) =>
+    isRecord(entry) && typeof entry.key === "string"
+      ? [{ key: entry.key, result: entry.result }]
+      : [],
+  );
+}
+
+export function recordedResultSource(
+  results: Readonly<Record<string, unknown>> | null | undefined,
+): ReportedResultSource {
+  const envelope = results?.[RECORDED_EXECUTION_KEY];
+  return {
+    outputs: results ?? {},
+    models: modelEntries(
+      isRecord(envelope) ? envelope.measurementModelResults : undefined,
+    ),
+  };
+}
+
+function textOf(value: unknown): string | null {
+  if (typeof value === "string") return value.trim() === "" ? null : value;
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  return null;
+}
+
+export function reportedValues(
+  output: ReportedOutput,
+  source: ReportedResultSource,
+): Array<string | null> {
+  if (output.source.kind === "formula") {
+    const value = source.outputs[output.key];
+    if (value === undefined || value === null) return [];
+    return (Array.isArray(value) ? value : [value]).map(textOf);
+  }
+  const field = output.source.field;
+  const model = source.models.find((entry) => entry.key === output.key);
+  if (!model) return [];
+  const rows = Array.isArray(model.result) ? model.result : [model.result];
+  return rows.map((row) => (isRecord(row) ? textOf(row[field]) : null));
+}
+
+export function reportedValueKinds(
+  method: ReportedMethodLike,
+): ReadonlyMap<string, ResultRowRole> {
+  const kinds = new Map<string, ResultRowRole>();
+  for (const formula of method.formulas ?? []) {
+    const role = formula.reporting?.role;
+    if (isResultRowRole(role)) kinds.set(formula.outputKey, role);
+  }
+  return kinds;
+}
+
+export type PointColumnFieldLike = {
+  pointColumn?: string | null;
+  columns?: ReadonlyArray<{
+    key: string;
+    quantityKind?: string | null;
+    unit?: string | null;
+  }> | null;
+  weighingRangeResolver?: { pointColumn?: string | null } | null;
+};
+
+export function pointColumnKeyOf(
+  field: PointColumnFieldLike | null | undefined,
+): string | null {
+  if (!field) return null;
+  const columns = field.columns ?? [];
+  const declared = [
+    field.pointColumn ?? null,
+    field.weighingRangeResolver?.pointColumn ?? null,
+  ].find((key) => key !== null && columns.some((column) => column.key === key));
+  if (declared) return declared;
+  return (
+    columns.find((column) => column.quantityKind === "reference")?.key ?? null
+  );
+}
+
+export type PointLabelOptions = {
+  grid?: ReportGrid | null;
+  fallbackResolution?: unknown;
+  unitText?: (unit: string | null) => string | null;
+};
+
+function ownValue(row: object, key: string): unknown {
+  return Object.getOwnPropertyDescriptor(row, key)?.value;
+}
+
+export function reportedPointLabel(
+  field: PointColumnFieldLike | null | undefined,
+  row: unknown,
+  options: PointLabelOptions = {},
+): string | null {
+  if (!field || !isRecord(row)) return null;
+  const columns = field.columns ?? [];
+  const pointKey = pointColumnKeyOf(field);
+  const column = columns.find((candidate) => candidate.key === pointKey);
+  if (!column) return null;
+  const resolutionColumn = columns.find(
+    (candidate) => candidate.quantityKind === "resolution",
+  );
+  const rowResolution = resolutionColumn
+    ? ownValue(row, resolutionColumn.key)
+    : undefined;
+  const resolution =
+    readReportValue(rowResolution) !== null
+      ? rowResolution
+      : options.fallbackResolution;
+  const formatted = formatNominalPoint(ownValue(row, column.key), {
+    resolution,
+    grid: options.grid ?? null,
+  });
+  if (formatted === null) return null;
+  const ownUnit = column.unit ?? null;
+  const unit = options.unitText ? options.unitText(ownUnit) : ownUnit;
+  return unit ? `${formatted} ${unit}` : formatted;
+}
+
+export function pointColumnUnitOf(
+  field: PointColumnFieldLike | null | undefined,
+): string | null {
+  const pointKey = pointColumnKeyOf(field);
+  return (
+    field?.columns?.find((column) => column.key === pointKey)?.unit ?? null
+  );
+}
+
+function textField(value: unknown): string | null {
+  return typeof value === "string" ? value : null;
+}
+
+export function reportedModelsOf(value: unknown): ReportedModelLike[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry) => {
+    if (!isRecord(entry) || typeof entry.key !== "string") return [];
+    const reporting = isRecord(entry.reporting) ? entry.reporting : null;
+    const scope = isRecord(entry.scope) ? entry.scope : null;
+    return [
+      {
+        key: entry.key,
+        label: textField(entry.label),
+        outputUnit: textField(entry.outputUnit),
+        scope: scope
+          ? {
+              ...(typeof scope.kind === "string" ? { kind: scope.kind } : {}),
+              ...(typeof scope.tableKey === "string"
+                ? { tableKey: scope.tableKey }
+                : {}),
+            }
+          : null,
+        reporting: reporting
+          ? {
+              role: textField(reporting.role),
+              phase: textField(reporting.phase),
+              includeInCertificate:
+                typeof reporting.includeInCertificate === "boolean"
+                  ? reporting.includeInCertificate
+                  : null,
+            }
+          : null,
+      },
+    ];
+  });
 }

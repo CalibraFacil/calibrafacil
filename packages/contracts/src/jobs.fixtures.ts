@@ -186,9 +186,9 @@ export function buildJobDetail(overrides: Partial<JobDetail> = {}): JobDetail {
       },
     ],
     environmentalSnapshot: {
-      temperature: 21.4,
-      humidity: 48,
-      pressure: 1012,
+      temperature: "21.4",
+      humidity: "48",
+      pressure: "1012",
       recordedAt: "2026-05-19T11:00:00.000Z",
       recordedBy: "user-1",
       limits: { temperature: { min: 18, max: 25 } },

@@ -12,8 +12,8 @@ export const es: TemplateTranslation = {
   "field.pontos_indicacao.column.divisao.label": "División utilizada",
   "field.pontos_indicacao.column.erro_maximo_pesos.label":
     "Error máximo de las pesas",
-  "field.pontos_indicacao.column.incerteza_pesos.label":
-    "Incertidumbre de las pesas",
+  "field.pontos_indicacao.column.incerteza_pesos_quadrados.label":
+    "Suma de los cuadrados de las incertidumbres de las pesas",
   "field.pontos_indicacao.column.efeito_empuxo.label": "Efecto del empuje",
   "field.pontos_indicacao.column.deriva_pesos.label": "Deriva de las pesas",
   "field.pontos_indicacao.column.antes_leitura_1.label": "Lectura 1",
@@ -44,6 +44,8 @@ export const es: TemplateTranslation = {
   "formula.media_indicacao_antes.label": "Media por punto antes del ajuste",
   "formula.erro_indicacao_antes.label": "Error de indicación antes del ajuste",
   "formula.u_resolucao.label": "Incertidumbre por resolución",
+  "formula.var_repetibilidade_indicacao_antes.label":
+    "Varianza por repetibilidad de la indicación antes del ajuste",
   "formula.u_repetibilidade_indicacao_antes.label":
     "Incertidumbre por repetibilidad antes del ajuste",
   "formula.u_erro_pesos.label": "Incertidumbre por error máximo de las pesas",
@@ -52,6 +54,7 @@ export const es: TemplateTranslation = {
   "formula.u_deriva.label": "Incertidumbre por deriva de las pesas",
   "formula.u_excentricidade_antes.label":
     "Incertidumbre por excentricidad antes del ajuste",
+  "formula.var_combinada_antes.label": "Varianza combinada antes del ajuste",
   "formula.u_combinada_antes.label": "Incertidumbre combinada antes del ajuste",
   "formula.veff_antes.label": "Grados de libertad efectivos antes del ajuste",
   "formula.fator_k_antes.label": "Factor de cobertura antes del ajuste",
@@ -59,10 +62,13 @@ export const es: TemplateTranslation = {
     "Incertidumbre expandida antes del ajuste",
   "formula.media_indicacao_apos.label": "Media por punto después del ajuste",
   "formula.erro_indicacao_apos.label": "Error de indicación después del ajuste",
+  "formula.var_repetibilidade_indicacao_apos.label":
+    "Varianza por repetibilidad de la indicación después del ajuste",
   "formula.u_repetibilidade_indicacao_apos.label":
     "Incertidumbre por repetibilidad después del ajuste",
   "formula.u_excentricidade_apos.label":
     "Incertidumbre por excentricidad después del ajuste",
+  "formula.var_combinada_apos.label": "Varianza combinada después del ajuste",
   "formula.u_combinada_apos.label":
     "Incertidumbre combinada después del ajuste",
   "formula.veff_apos.label": "Grados de libertad efectivos después del ajuste",

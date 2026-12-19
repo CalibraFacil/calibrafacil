@@ -1,3 +1,10 @@
+import {
+  isStrictDecimalText,
+  leadingDigitExponent,
+  parseStrictDecimal,
+  signOfDecimal,
+} from "./decimal/exact";
+
 export const MASS_UNITS = ["mg", "g", "kg"] as const;
 
 export const METHOD_TABLE_COLUMN_TYPES = ["text", "number"] as const;
@@ -60,15 +67,33 @@ export const STANDARD_CHANNEL_PROPERTIES = [
   "drift",
 ] as const;
 
+export const MEASUREMENT_MODEL_REPORTING_ROLES = [
+  "primary_result",
+  "measured_value",
+  "auxiliary",
+] as const;
+
 export const FORMULA_REPORTING_ROLES = [
   "primary_result",
+  "measured_value",
+  "mean_indication",
+  "reference_value",
   "expanded_uncertainty",
+  "combined_standard_uncertainty",
   "coverage_factor",
+  "effective_degrees_of_freedom",
   "conformity_margin",
   "conformity_verdict",
   "uncertainty_component",
   "auxiliary",
 ] as const;
+
+export type FormulaReportingRole = (typeof FORMULA_REPORTING_ROLES)[number];
+
+export type MeasurementModelReportingRole =
+  (typeof MEASUREMENT_MODEL_REPORTING_ROLES)[number];
+
+export const REPORTING_PHASES = ["before", "after"] as const;
 
 export const FORMULA_REPORTING_GROUPS = [
   "calibration_result",
@@ -111,12 +136,52 @@ export const METHOD_QUANTITY_KINDS = [
   "other",
 ] as const;
 
-export const GUM_TYPE_B_DISTRIBUTIONS = [
+export const METHOD_UNCERTAINTY_KINDS = [
+  "standard",
+  "typeA",
   "normal",
   "rectangular",
   "triangular",
-  "u_shaped",
+  "uShaped",
   "custom",
 ] as const;
 
+export const METHOD_BOUNDED_UNCERTAINTY_KINDS = [
+  "rectangular",
+  "triangular",
+  "uShaped",
+  "custom",
+] as const;
+
+export const METHOD_QUANTITY_RELATIONSHIP_KINDS = [
+  "correlation",
+  "covariance",
+] as const;
+
 export const CERTIFICATE_SECTION_DISPLAYS = ["full", "hidden"] as const;
+
+export { isStrictDecimalText };
+
+export function strictDecimalTextOf(value: unknown): string | null {
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? String(value) : null;
+  }
+  if (typeof value === "string" && isStrictDecimalText(value)) return value;
+  return null;
+}
+
+export function isDecimalStrictlyBetweenZeroAndOne(value: unknown): boolean {
+  const text = strictDecimalTextOf(value);
+  const exact = text === null ? null : parseStrictDecimal(text);
+  return (
+    exact !== null &&
+    signOfDecimal(exact) > 0 &&
+    leadingDigitExponent(exact) < 0
+  );
+}
+
+export function isPositiveDecimal(value: unknown): boolean {
+  const text = strictDecimalTextOf(value);
+  const exact = text === null ? null : parseStrictDecimal(text);
+  return exact !== null && signOfDecimal(exact) > 0;
+}

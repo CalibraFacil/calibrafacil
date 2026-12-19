@@ -57,6 +57,7 @@ export function buildTemplateSourceDraft(
       ...(source.measurementModels
         ? { measurementModels: source.measurementModels }
         : {}),
+      coverage: source.coverage ?? null,
       validations: [],
       metadata: {
         validationStatus: "pending_revalidation",
@@ -109,6 +110,7 @@ function templateInLanguage(
       formulas: MethodFormulaSchema.array().parse(localized.formulas),
       measurementModels:
         MethodMeasurementModelSchema.array().parse(measurementModels),
+      coverage: localized.coverage ?? null,
       validations: [],
       uncertaintyParams: [],
       certificateContent: MethodCertificateContentSchema.parse(

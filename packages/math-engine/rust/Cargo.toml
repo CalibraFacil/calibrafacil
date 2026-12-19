@@ -1,0 +1,75 @@
+[workspace]
+resolver = "3"
+members = ["crates/engine", "crates/module"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+calibra-math-engine = { path = "crates/engine" }
+# Test oracles only. The engine has no dependency: its SHA-256, its big
+# integers and its binary64 functions are its own (`sha256`, `bigint`,
+# `binary64`), each checked against one of these by a differential test. All
+# are MIT OR Apache-2.0 and have no proc macros.
+sha2 = { version = "=0.11.3", default-features = false }
+dashu-int = { version = "=0.6.3", default-features = false }
+num-bigint = { version = "=0.4.8", default-features = false }
+num-integer = { version = "=0.1.47", default-features = false }
+libm = { version = "=0.2.16", default-features = false }
+
+# The rules of README.md, as lints. Rule 1 (no platform libm, no fused
+# multiply-add) is `disallowed_methods` with the list in clippy.toml; rule 3
+# (no panics) is the unwrap/expect/panic/indexing/arithmetic group; rule 4
+# (float/integer casts only in `binary64`) is the `as`/`cast_*` group, allowed
+# in that one module; rule 6 is `unsafe_code`, forbidden here and again by an
+# attribute at the root of every crate (`crates/module/tests/no_unsafe.rs`
+# checks both).
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+unused_qualifications = "warn"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+unreachable = "deny"
+todo = "deny"
+unimplemented = "deny"
+indexing_slicing = "deny"
+arithmetic_side_effects = "deny"
+as_conversions = "deny"
+cast_possible_truncation = "deny"
+cast_possible_wrap = "deny"
+cast_sign_loss = "deny"
+cast_precision_loss = "deny"
+cast_lossless = "deny"
+fn_to_numeric_cast_any = "deny"
+disallowed_methods = "deny"
+disallowed_types = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+exit = "deny"
+mem_forget = "deny"
+allow_attributes_without_reason = "deny"
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+lto = "fat"
+panic = "abort"
+strip = true
+debug = false
+overflow-checks = true
+incremental = false
+
+[profile.dev]
+overflow-checks = true
+
+[profile.test]
+overflow-checks = true

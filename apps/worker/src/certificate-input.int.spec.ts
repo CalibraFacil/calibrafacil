@@ -35,7 +35,10 @@ import { seedOrg, setLabAccreditation } from "../test/integration/seed";
 import { setJobStatus } from "../test/integration/job-fixtures";
 import { seedIssuableJob } from "../test/integration/seed-certificate";
 import { seedServiceOrder } from "../test/integration/seed-service-order";
-import { buildCertificateLayoutData } from "@calibra-facil/jobs-core/certificate/layout-data";
+import {
+  buildCertificateLayoutData,
+  buildCheckedCertificateLayoutData,
+} from "@calibra-facil/jobs-core/certificate/layout-data";
 import { utcTimestampTypes } from "@calibra-facil/jobs-core";
 import { fetchCertificateJobData } from "@calibra-facil/jobs-core/certificate/fetch-job-data";
 import { isRecord } from "@calibra-facil/shared/record";
@@ -210,7 +213,7 @@ async function freezeJob(jobId: number, organizationId: string) {
     readTestImage,
   );
   const frozen = await db.transaction((tx) =>
-    freezeCertificateInput(tx, row, images),
+    freezeCertificateInput(tx, row, images, {}, () => null),
   );
   await recordApproval(jobId, organizationId, frozen.sha256);
   return frozen;
@@ -674,7 +677,7 @@ describe("REQ-CIN-4: re-rendering the same frozen input is reproducible", () => 
   });
 });
 
-describe("roadmap 2 C1/C2: certificates already issued re-render as they always did", () => {
+describe("roadmap 2 C1/C2: an issued certificate re-renders from what it froze and what its calculation recorded, under the current rules", () => {
   async function downgradeToPreC1C2Input(jobId: number) {
     const [row] = await db
       .select()
@@ -713,6 +716,7 @@ describe("roadmap 2 C1/C2: certificates already issued re-render as they always 
   const FREE_TEXT_SENTENCE = "rastreáveis ao Sistema Internacional";
   const OLD_COVERAGE =
     "que para uma distribuição t com os graus de liberdade efetivos indicados corresponde a uma probabilidade de abrangência de aproximadamente 95 %.";
+  const FIXED_COVERAGE = "pelo fator de abrangência k = 2,00.";
 
   async function seedFreeTextStandards(jobId: number) {
     await db.execute(
@@ -789,12 +793,12 @@ describe("roadmap 2 C1/C2: certificates already issued re-render as they always 
     expect(html).not.toContain(FREE_TEXT_SENTENCE);
     expect(html).not.toContain("Gerente Técnica Original");
     expect(html).not.toContain(OLD_COVERAGE);
-    expect(html).toContain("o qual para uma distribuição normal");
+    expect(html).toContain(FIXED_COVERAGE);
     expect(html).not.toContain("Laboratório calibrador");
     expect(layoutVersion).toBe("1.1.0");
   });
 
-  it("REQ-C2-2 [HIGH RISK] a RE-render of an already-issued 1.0.0 certificate is byte-identical to what it was issued with", async () => {
+  it("REQ-C2-2 [HIGH RISK] a RE-render of an already-issued 1.0.0 certificate keeps the words of its frozen layout and states the coverage its calculation recorded, as its frozen input builds it today", async () => {
     const { org, job } = await seedPreC1C2Job("frozen");
     await markAlreadyIssued(job.jobId, org.orgId);
     const [row] = await db
@@ -809,7 +813,8 @@ describe("roadmap 2 C1/C2: certificates already issued re-render as they always 
     expect(html).toContain(FREE_TEXT_SENTENCE);
     expect(html).toContain("calibrados por Laboratório RBC.");
     expect(html).toContain("Gerente Técnica Original");
-    expect(html).toContain(OLD_COVERAGE);
+    expect(html).not.toContain(OLD_COVERAGE);
+    expect(html).toContain(FIXED_COVERAGE);
     expect(html).not.toContain("Laboratório calibrador");
     expect(layoutVersion).toBe("1.0.0");
 
@@ -843,7 +848,7 @@ describe("roadmap 2 C1/C2: certificates already issued re-render as they always 
     expect(layoutVersion).toBe("1.1.0");
   });
 
-  it("REQ-C2-2 [HIGH RISK] a RE-render through the legacy live read of an already-issued certificate reproduces it", async () => {
+  it("REQ-C2-2 [HIGH RISK] a RE-render through the legacy live read of an already-issued certificate keeps the words of layout 1.0.0 and states the coverage its calculation recorded", async () => {
     const { org, job } = await seedPreC1C2Job("legacy_live");
     await markAlreadyIssued(job.jobId, org.orgId);
 
@@ -851,7 +856,8 @@ describe("roadmap 2 C1/C2: certificates already issued re-render as they always 
 
     expect(html).toContain(FREE_TEXT_SENTENCE);
     expect(html).toContain("Gerente Técnica Original");
-    expect(html).toContain(OLD_COVERAGE);
+    expect(html).not.toContain(OLD_COVERAGE);
+    expect(html).toContain(FIXED_COVERAGE);
     expect(layoutVersion).toBe("1.0.0");
   });
 
@@ -869,7 +875,7 @@ describe("roadmap 2 C1/C2: certificates already issued re-render as they always 
     const html = rendered[0] ?? "";
     expect(html).toContain("Signatária Autorizada Original");
     expect(html).toContain("Laboratório calibrador");
-    expect(html).toContain("o qual para uma distribuição");
+    expect(html).toContain(FIXED_COVERAGE);
     expect(html).not.toContain(
       "graus de liberdade efetivos indicados corresponde",
     );
@@ -936,9 +942,9 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
               amendment_reason = 'erro de digitação',
               method_deviations = 'Desvio documentado',
               environmental_snapshot = ${JSON.stringify({
-                temperature: 21.5,
-                humidity: 48,
-                pressure: 1013,
+                temperature: "21.5",
+                humidity: "48",
+                pressure: "1013",
                 recordedAt: "2026-01-01T00:00:00.000Z",
                 recordedBy: USER_ID,
                 limits: null,
@@ -975,8 +981,23 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
 
     const { input } = await freezeJob(job.jobId, org.orgId);
 
-    const { signatory, calibratingBody, traceability, ...assembled } =
-      input.job;
+    const {
+      signatory,
+      calibratingBody,
+      traceability,
+      statedCoverage,
+      ...assembled
+    } = input.job;
+    expect(statedCoverage?.tables).toEqual([
+      {
+        tableKey: "pontos",
+        phase: null,
+        rows: [
+          { coverageFactor: "2.00", effectiveDegreesOfFreedom: null },
+          { coverageFactor: "2.00", effectiveDegreesOfFreedom: null },
+        ],
+      },
+    ]);
     const {
       accreditationBodyCode,
       accreditations,
@@ -1014,7 +1035,7 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
     expect(input.job.lab.logo).toBe(dataUrl(LOGO_BYTES));
     expect(input.job).not.toHaveProperty("approverSignatureUrl");
 
-    const fromLegacy = buildCertificateLayoutData(legacy, {
+    const fromLegacy = buildCheckedCertificateLayoutData(legacy, () => null, {
       qrCodeDataUrl: null,
     });
     const fromFrozen = buildCertificateLayoutData(input.job, {
@@ -1060,7 +1081,7 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
       traceabilityStatementText: null,
       signatory: { ...fromLegacy.data.signatory, role: null },
     });
-    expect(currentData.uncertaintyStatement).not.toBe(
+    expect(currentData.uncertaintyStatement).toBe(
       fromLegacy.data.uncertaintyStatement,
     );
     expect(canonicalJson(withoutBody(fromFrozen.data))).toBe(

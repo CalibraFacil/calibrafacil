@@ -1,80 +1,103 @@
-import { formatCalibrationValue } from "@calibra-facil/shared";
-import { formatExpandedUncertainty as formatUncertaintyDigits } from "@calibra-facil/shared/measurement-report";
-import { parseNumericValue } from "@calibra-facil/shared/units";
-
-type CertificateConformity = "CONFORMING" | "NON_CONFORMING" | "UNKNOWN";
+import {
+  absoluteDecimal,
+  compareDecimals,
+  formatExpandedUncertainty as formatReportedUncertainty,
+  readReportValue,
+  type ExactDecimal,
+} from "@calibra-facil/shared/decimal";
+import {
+  decidePoints,
+  decisionRuleKindOf,
+  type PointsConformity,
+} from "@calibra-facil/shared/decision-rule";
+import {
+  preferredResultSet,
+  recordedResultSource,
+  reportedResultSets,
+  reportedValues,
+  type ReportedMethodLike,
+  type ReportedOutput,
+  type ReportedResultSource,
+} from "@calibra-facil/shared/measurement-report";
 
 export type PortalCertificateVerdict = {
-  conformity: CertificateConformity;
+  conformity: PointsConformity;
   pointsTotal: number;
   pointsWithin: number;
   expandedUncertainty: string | null;
 };
 
-type FormulaLike = {
-  outputKey?: string | null;
-  unit?: string | null;
-};
-
-function numericValues(value: unknown): number[] {
-  if (Array.isArray(value)) {
-    return value.flatMap((item) => numericValues(item));
-  }
-  const parsed = parseNumericValue(value);
-  return parsed === null ? [] : [parsed];
+function decimalValues(values: ReadonlyArray<string | null>): ExactDecimal[] {
+  return values.flatMap((value) => {
+    const parsed = readReportValue(value);
+    return parsed === null ? [] : [parsed];
+  });
 }
 
-const UNCERTAINTY_OUTPUT_KEYS = [
-  "incerteza_expandida_apos",
-  "incerteza_expandida_antes",
-] as const;
-
-const MARGIN_OUTPUT_KEY = "margem_conformidade_apos";
-
 function formatExpandedUncertainty(
-  results: Record<string, unknown> | null,
-  formulas: FormulaLike[],
+  output: ReportedOutput | undefined,
+  source: ReportedResultSource,
 ): string | null {
-  const unitByOutputKey = new Map(
-    formulas
-      .filter((formula) => typeof formula.outputKey === "string")
-      .map((formula) => [formula.outputKey, formula.unit ?? null] as const),
+  if (!output) return null;
+  const magnitudes = decimalValues(reportedValues(output, source)).map(
+    absoluteDecimal,
   );
-
-  for (const key of UNCERTAINTY_OUTPUT_KEYS) {
-    const values = numericValues(results?.[key]);
-    if (values.length === 0) continue;
-    const max = Math.max(...values.map((value) => Math.abs(value)));
-    const unit = unitByOutputKey.get(key);
-    const text = formatUncertaintyDigits(max) ?? formatCalibrationValue(max);
-    return `±${text}${unit ? ` ${unit}` : ""}`;
-  }
-
-  return null;
+  const [first, ...rest] = magnitudes;
+  if (first === undefined) return null;
+  const max = rest.reduce(
+    (largest, value) => (compareDecimals(value, largest) > 0 ? value : largest),
+    first,
+  );
+  const text = formatReportedUncertainty(max);
+  if (text === null) return null;
+  return `±${text}${output.unit ? ` ${output.unit}` : ""}`;
 }
 
 export function buildPortalCertificateVerdict(input: {
   results: Record<string, unknown> | null | undefined;
-  formulas: FormulaLike[] | null | undefined;
+  method:
+    | (ReportedMethodLike & { certificateContent?: unknown })
+    | null
+    | undefined;
 }): PortalCertificateVerdict {
-  const results = input.results ?? null;
-  const formulas = input.formulas ?? [];
-
-  const margins = numericValues(results?.[MARGIN_OUTPUT_KEY]);
-  const pointsTotal = margins.length;
-  const pointsWithin = margins.filter((margin) => margin >= 0).length;
-
-  const conformity: CertificateConformity =
-    pointsTotal === 0
-      ? "UNKNOWN"
-      : pointsWithin === pointsTotal
-        ? "CONFORMING"
-        : "NON_CONFORMING";
+  const source = recordedResultSource(input.results);
+  const sets = reportedResultSets(input.method ?? {});
+  const asLeft = preferredResultSet(
+    sets,
+    ["after", null],
+    (set) => set.outputs.conformity_margin !== undefined,
+  );
+  const reported = preferredResultSet(
+    sets,
+    ["after", null, "before"],
+    (set) =>
+      set.tableKey !== null &&
+      set.outputs.expanded_uncertainty !== undefined &&
+      reportedValues(set.outputs.expanded_uncertainty, source).some(
+        (value) => value !== null,
+      ),
+  );
+  const marginOutput = asLeft?.outputs.conformity_margin;
+  const uncertaintyOutput = asLeft?.outputs.expanded_uncertainty;
+  const margins = marginOutput
+    ? decimalValues(reportedValues(marginOutput, source))
+    : [];
+  const uncertainties = uncertaintyOutput
+    ? decimalValues(reportedValues(uncertaintyOutput, source))
+    : [];
+  const { conformity, pointsTotal, pointsWithin } = decidePoints(
+    decisionRuleKindOf(input.method) ?? "simple_acceptance",
+    margins,
+    uncertainties,
+  );
 
   return {
     conformity,
     pointsTotal,
     pointsWithin,
-    expandedUncertainty: formatExpandedUncertainty(results, formulas),
+    expandedUncertainty: formatExpandedUncertainty(
+      reported?.outputs.expanded_uncertainty,
+      source,
+    ),
   };
 }

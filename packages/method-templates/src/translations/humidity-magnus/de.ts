@@ -113,5 +113,6 @@ export const de: TemplateTranslation = {
   "governance.omitted.1.ref": "WMO No. 8 Anhang 4.B",
   "governance.omitted.1.component":
     "Term für den Temperaturgradienten (Annahme t_d ≈ t_água)",
-  "governance.workedExample.source": "Rechenkern (Dezimalmodus)",
+  "governance.workedExample.source":
+    "Unabhängig nachgerechnet: packages/method-templates/reference/independent-reference.py (exakte Brüche und mpmath, ohne Produktcode) aus den Formeln und Eingaben des Beispiels; der Test prüft jede angegebene Zahl daran",
 };

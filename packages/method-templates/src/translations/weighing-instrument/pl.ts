@@ -5,6 +5,8 @@ export const pl: TemplateTranslation = {
   description:
     "Wzorcowanie wag nieautomatycznych (wag elektronicznych) przez wyznaczenie błędu wskazania E = wskazanie − m_ref (masa umowna wzorców) zgodnie z EURAMET cg-18. Niepewność łączy metodą pierwiastka z sumy kwadratów powtarzalność (typ A), zaokrąglenie przy zerze i przy obciążeniu, mimośrodowość, niepewność wzorców, wypór powietrza i dryf; współczynnik rozszerzenia k wyznacza się ze wzoru Welch–Satterthwaite’a i rozkładu t-Studenta dla 95,45% (Załącznik B3). Konwekcja odłożona ({{verify}}). Wersja robocza do przeglądu metrologicznego.",
   "field.pontos_pesagem.label": "Punkty wzorcowania wagi",
+  "field.pontos_pesagem.column.carga_nominal.label":
+    "Obciążenie nominalne punktu",
   "field.pontos_pesagem.column.m_ref.label": "Masa umowna wzorców (m_ref)",
   "field.pontos_pesagem.column.indicacao.label":
     "Wskazanie w badaniu błędu (I)",
@@ -31,11 +33,16 @@ export const pl: TemplateTranslation = {
   "formula.erro.label": "Błąd wskazania (E)",
   "formula.desvio_padrao.label":
     "Odchylenie standardowe eksperymentalne (powtarzalność)",
+  "formula.var_repetibilidade.label": "Wariancja powtarzalności (typ A)",
   "formula.u_repetibilidade.label": "Niepewność powtarzalności (typ A)",
+  "formula.var_res_zero.label": "Wariancja zaokrąglenia przy zerze",
   "formula.u_res_zero.label": "Niepewność zaokrąglenia przy zerze",
+  "formula.var_res_carga.label": "Wariancja zaokrąglenia przy obciążeniu",
   "formula.u_res_carga.label": "Niepewność zaokrąglenia przy obciążeniu",
+  "formula.var_excentricidade.label": "Wariancja mimośrodowości",
   "formula.u_excentricidade.label": "Niepewność mimośrodowości",
   "formula.u_referencia.label": "Niepewność wzorców odniesienia",
+  "formula.var_combinada.label": "Wariancja złożona",
   "formula.u_combinada.label": "Niepewność standardowa złożona",
   "formula.veff.label": "Efektywna liczba stopni swobody (Welch–Satterthwaite)",
   "formula.fator_k.label": "Współczynnik rozszerzenia (k)",
@@ -109,5 +116,6 @@ export const pl: TemplateTranslation = {
   "governance.omitted.1.ref": "cg-18 (działka elementarna)",
   "governance.omitted.1.component":
     "Jedna działka elementarna: szablon używa jednego d (kolumna resolucao) zarówno przy zerze (d₀), jak i przy obciążeniu (d_L), czyli zakłada d₀ = d_L. W wadze wielodziałkowej d_I zmienia się z obciążeniem (uwaga w cg-18 o wagach wielodziałkowych) — podaj d podzakresu ważenia właściwego dla każdego punktu.",
-  "governance.workedExample.source": "EURAMET cg-18 Załącznik H1 (100 g)",
+  "governance.workedExample.source":
+    "EURAMET cg-18 v4.0, Załącznik H1/A, wariant 1, obciążenie 99,9999 g; cyfry podane w przewodniku (błąd, udziały, u(E), ν(eff), k i U(E)) oraz pozostałe podane liczby sprawdza się względem niezależnego odniesienia packages/method-templates/reference/independent-reference.py",
 };

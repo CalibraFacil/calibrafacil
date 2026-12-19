@@ -1,10 +1,4 @@
 import {
-  createCalculationEngine,
-  METHOD_ENGINE_OPTIONS,
-  normalizeEngineOptions,
-  type CalculationEngineOptions,
-} from "@calibra-facil/math-engine";
-import {
   isCalibrationPhaseMode,
   normalizeStandardsForOfficialExecution,
   type CalibrationLocationInput,
@@ -14,33 +8,13 @@ import {
   type NormalizableStandardSnapshot,
 } from "@calibra-facil/shared";
 import { isRecord, toRecord } from "@calibra-facil/shared/record";
+import type { MethodEngine } from "./engine";
 import { executeCompiledMethod } from "./execute";
-import { fingerprintJson } from "./fingerprint";
-import {
-  METHOD_ENGINE_PACKAGE_NAME,
-  type CalculationEngineLike,
-  type CalibrationPhaseSnapshot,
-  type CompiledMethod,
-  type CompiledMethodExecutionResult,
-  type EngineMetadata,
+import type {
+  CalibrationPhaseSnapshot,
+  CompiledMethod,
+  CompiledMethodExecutionResult,
 } from "./types";
-
-export function createMethodExecutionEngine(
-  options: CalculationEngineOptions = METHOD_ENGINE_OPTIONS,
-): CalculationEngineLike {
-  return createCalculationEngine(options);
-}
-
-export function methodEngineMetadata(
-  options: CalculationEngineOptions = METHOD_ENGINE_OPTIONS,
-): EngineMetadata {
-  const normalized = normalizeEngineOptions(options);
-  return {
-    packageName: METHOD_ENGINE_PACKAGE_NAME,
-    version: normalized.engineVersion,
-    optionsFingerprint: fingerprintJson(normalized, "engine-options"),
-  };
-}
 
 export function buildCalibrationLocationSnapshot(
   input: CalibrationLocationInput | undefined,
@@ -115,12 +89,11 @@ export const COMPILED_EXECUTION_KEY = "__compiledExecution";
 export type CompiledExecutionEnvelope = Pick<
   CompiledMethodExecutionResult,
   | "methodFingerprint"
-  | "engineVersion"
-  | "engineOptionsFingerprint"
+  | "engine"
+  | "coverage"
+  | "calls"
   | "inputFingerprint"
-  | "calculationFingerprint"
   | "resultFingerprint"
-  | "canonicalResultJson"
   | "formulaResults"
   | "measurementModelResults"
   | "acceptanceCriteriaResults"
@@ -132,12 +105,11 @@ export function buildOfficialExecutionResults(
 ): Record<string, unknown> {
   const envelope: CompiledExecutionEnvelope = {
     methodFingerprint: execution.methodFingerprint,
-    engineVersion: execution.engineVersion,
-    engineOptionsFingerprint: execution.engineOptionsFingerprint,
+    engine: execution.engine,
+    ...(execution.coverage ? { coverage: execution.coverage } : {}),
+    calls: execution.calls,
     inputFingerprint: execution.inputFingerprint,
-    calculationFingerprint: execution.calculationFingerprint,
     resultFingerprint: execution.resultFingerprint,
-    canonicalResultJson: execution.canonicalResultJson,
     formulaResults: execution.formulaResults,
     measurementModelResults: execution.measurementModelResults,
     acceptanceCriteriaResults: execution.acceptanceCriteriaResults,
@@ -197,7 +169,7 @@ export function runOfficialExecution(
   compiledMethod: CompiledMethod,
   sources: OfficialExecutionSources & {
     calibrationPhases?: CalibrationPhaseSnapshot | null;
-    engine?: CalculationEngineLike;
+    engine: MethodEngine;
   },
 ): {
   execution: CompiledMethodExecutionResult;
@@ -209,7 +181,7 @@ export function runOfficialExecution(
       inputs: buildOfficialExecutionInputs(sources),
       calibrationPhases: sources.calibrationPhases ?? undefined,
     },
-    { engine: sources.engine ?? createMethodExecutionEngine() },
+    { engine: sources.engine },
   );
   return { execution, results: buildOfficialExecutionResults(execution) };
 }

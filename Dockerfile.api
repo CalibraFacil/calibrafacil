@@ -19,6 +19,7 @@ COPY --from=build /repo/package.json ./
 COPY --from=build /repo/node_modules ./node_modules
 COPY --from=build /repo/packages ./packages
 COPY --from=build /repo/apps/api ./apps/api
+RUN test -s packages/math-engine/wasm/calibra_math_engine.wasm
 
 WORKDIR /repo/apps/api
 USER bun
