@@ -150,7 +150,12 @@ pub struct McCheck {
     pub d_low: String,
     pub d_high: String,
     pub delta: String,
-    pub validated: bool,
+    /// The standard errors of the run's two endpoints, which are those of
+    /// `d_low` and `d_high`.
+    pub standard_error_low: String,
+    pub standard_error_high: String,
+    /// `validated`, `notValidated` or `inconclusive` (SPEC 7).
+    pub verdict: &'static str,
 }
 
 /// What a Monte Carlo run reports (SPEC.md, section 7), to 6 significant digits.
@@ -163,6 +168,11 @@ pub struct MonteCarloResult {
     /// request stated, or the model's own (PROTOCOL.md 4.4). `None` for a
     /// fixed number of trials.
     pub trial_cap: Option<u64>,
+    /// For the adaptive procedure: the tolerance its stopping test aimed at
+    /// (δ/5, δ from the GUM u_c) and the one it reached. `None` for a fixed
+    /// number of trials, and `tolerance` also where δ does not exist.
+    pub tolerance: Option<String>,
+    pub achieved_tolerance: Option<String>,
     /// The seed used, as decimal text.
     pub seed: String,
     /// `None` where the mean does not exist (a t input with two degrees of freedom or fewer).

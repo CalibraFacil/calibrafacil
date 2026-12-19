@@ -139,7 +139,9 @@ fn check(value: &McCheck) -> Canon {
         ("dLow", text(&value.d_low)),
         ("dHigh", text(&value.d_high)),
         ("delta", text(&value.delta)),
-        ("validated", Canon::Bool(value.validated)),
+        ("standardErrorLow", text(&value.standard_error_low)),
+        ("standardErrorHigh", text(&value.standard_error_high)),
+        ("verdict", Canon::str(value.verdict)),
     ])
 }
 
@@ -151,6 +153,12 @@ fn monte_carlo(result: &MonteCarloResult) -> Canon {
     if let Some(cap) = result.trial_cap {
         members.push(member("trialCap", count(cap)));
     }
+    push_opt(&mut members, "tolerance", &result.tolerance);
+    push_opt(
+        &mut members,
+        "achievedTolerance",
+        &result.achieved_tolerance,
+    );
     members.push(member("seed", text(&result.seed)));
     push_opt(&mut members, "mean", &result.mean);
     push_opt(

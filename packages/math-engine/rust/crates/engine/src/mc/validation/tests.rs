@@ -176,3 +176,59 @@ fn both_endpoints_must_be_within_delta_and_equality_counts() {
     let second = GumInterval::from_coverage_factor(10.0, 1.0, 1.96);
     assert!(close(second.low(), 8.04) && close(second.high(), 11.96));
 }
+
+#[test]
+fn the_verdict_has_three_values_and_the_letter_of_8_1_3_is_kept() {
+    let gum = GumInterval::new(0.0, 1.0);
+    let at =
+        |low: f64, high: f64, s: f64| validate_with_errors(gum, &interval(low, high), 0.05, s, s);
+    // Both differences well inside δ: validated.
+    let inside = at(-1.01, 1.01, 0.005);
+    assert_eq!(inside.verdict, Verdict::Validated);
+    assert!(inside.validated);
+    // One difference well beyond: not validated, whatever the other.
+    let beyond = at(-1.2, 1.0, 0.005);
+    assert_eq!(beyond.verdict, Verdict::NotValidated);
+    assert!(!beyond.validated);
+    // Within two standard errors of δ on either side: inconclusive, while
+    // 8.1.3 to the letter says yes for one and no for the other.
+    let below = at(-1.045, 1.0, 0.005);
+    assert_eq!(below.verdict, Verdict::Inconclusive);
+    assert!(below.validated);
+    let above = at(-1.055, 1.0, 0.005);
+    assert_eq!(above.verdict, Verdict::Inconclusive);
+    assert!(!above.validated);
+    // With no error the verdict is the letter of 8.1.3, except exactly at δ.
+    assert_eq!(at(-1.04, 1.0, 0.0).verdict, Verdict::Validated);
+    assert_eq!(at(-1.06, 1.0, 0.0).verdict, Verdict::NotValidated);
+    assert_eq!(
+        validate_gum_interval(gum, &interval(-1.5, 1.5), 0.5).verdict,
+        Verdict::Inconclusive
+    );
+    assert_eq!(Verdict::NotValidated.as_str(), "notValidated");
+}
+
+#[test]
+fn the_standard_error_of_an_order_statistic() {
+    // A uniform grid on [0, 1): the quantile of probability a is a, the
+    // density is 1, and the standard error √(a(1 − a)/M).
+    let m = 1_000_000_u64;
+    let sorted: Vec<f64> = (0..m)
+        .map(|i| binary64::u64_to_f64(i) / binary64::u64_to_f64(m))
+        .collect();
+    for (rank, a) in [(25_000_u64, 0.025), (975_000, 0.975), (500_000, 0.5)] {
+        let s = order_statistic_standard_error(&sorted, rank).unwrap();
+        let expected = (a * (1.0 - a) / 1.0e6_f64).sqrt();
+        assert!(
+            (s / expected - 1.0).abs() < 0.01,
+            "{rank}: {s} against {expected}"
+        );
+    }
+    // The ranks are kept inside the sample; outside it there is none.
+    assert!(order_statistic_standard_error(&sorted, 1).unwrap() >= 0.0);
+    assert!(order_statistic_standard_error(&sorted, m).unwrap() >= 0.0);
+    assert_eq!(order_statistic_standard_error(&sorted, 0), None);
+    assert_eq!(order_statistic_standard_error(&sorted, m + 1), None);
+    // A constant sample has no spread.
+    assert_eq!(order_statistic_standard_error(&[2.0; 100], 50), Some(0.0));
+}

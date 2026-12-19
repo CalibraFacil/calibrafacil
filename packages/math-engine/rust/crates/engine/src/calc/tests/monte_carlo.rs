@@ -133,9 +133,17 @@ fn assert_same(response: &str, report: &McReport) {
         member(response, "againstGum", "delta"),
         Some(six(gum.delta).as_str())
     );
-    let validated = format!(r#""validated":{}"#, gum.validated);
+    assert_eq!(
+        member(response, "againstGum", "standardErrorLow"),
+        Some(six(gum.standard_error_low).as_str())
+    );
+    assert_eq!(
+        member(response, "againstGum", "standardErrorHigh"),
+        Some(six(gum.standard_error_high).as_str())
+    );
+    let verdict = format!(r#""verdict":"{}""#, gum.verdict.as_str());
     let against = &response[response.find(r#""againstGum""#).unwrap()..];
-    assert!(against.contains(&validated));
+    assert!(against.contains(&verdict));
 }
 
 fn standard_quantity(symbol: &str, estimate: &str, u: &str) -> String {
@@ -178,7 +186,7 @@ fn table_2_four_gaussian_inputs() {
     assert!((report.standard_uncertainty.unwrap() - 2.0).abs() < 0.01);
     assert!((report.shortest.low + 3.92).abs() < 0.05);
     assert!((report.shortest.high - 3.92).abs() < 0.05);
-    assert!(response.contains(r#""validated":true"#));
+    assert!(response.contains(r#""verdict":"validated""#));
     assert_eq!(
         response,
         run(
@@ -474,7 +482,7 @@ fn a_model_that_fixes_k_is_validated_at_the_runs_own_probability() {
     // k = 2 covers 95.45 % of a normal output: validated.
     assert!(response.contains(r#""againstGum":{"#), "{response}");
     let against = &response[response.find(r#""againstGum""#).unwrap()..];
-    assert!(against.contains(r#""validated":true"#), "{response}");
+    assert!(against.contains(r#""verdict":"validated""#), "{response}");
     // The same run at 99 % is not covered by k = 2.
     let wide = handle(
         request(r#","coverageFactor":2"#)
@@ -484,7 +492,7 @@ fn a_model_that_fixes_k_is_validated_at_the_runs_own_probability() {
         &BUILD,
     );
     let against = &wide[wide.find(r#""againstGum""#).unwrap()..];
-    assert!(against.contains(r#""validated":false"#), "{wide}");
+    assert!(against.contains(r#""verdict":"notValidated""#), "{wide}");
 }
 
 #[test]
@@ -510,9 +518,14 @@ fn a_quantity_the_formula_does_not_use_enters_the_run_as_its_linear_term() {
         .parse()
         .unwrap();
     assert!((sd - 0.37_f64.sqrt()).abs() < 0.005, "{sd}");
+    // At 2·10^5 trials an endpoint's standard error (0.003) is more than half
+    // of δ = 0.005, so the verdict cannot be more than inconclusive; without
+    // the term (u(y) = 0.1 against u_c = 0.608) it would be notValidated.
     let against = &response[response.find(r#""againstGum""#).unwrap()..];
-    assert!(against.contains(r#""validated":true"#), "{response}");
-    // Without the term the run would see u(y) = 0.1 against u_c = 0.608.
+    assert!(
+        against.contains(r#""verdict":"inconclusive""#),
+        "{response}"
+    );
     let formula_only = Formula::parse("a", &FormulaLimits::DEFAULT).unwrap();
     let model = McModel::new(
         &formula_only,

@@ -83,6 +83,7 @@ diagnostic_codes! {
     SecondOrderVarianceNegative, "DIAG_SECOND_ORDER_VARIANCE_NEGATIVE", Warning;
     SecondOrderRatioUndefined, "DIAG_SECOND_ORDER_RATIO_UNDEFINED", Info;
     MonteCarloNotValidated, "DIAG_MONTE_CARLO_NOT_VALIDATED", Warning;
+    MonteCarloValidationInconclusive, "DIAG_MONTE_CARLO_VALIDATION_INCONCLUSIVE", Warning;
     MonteCarloNotStabilized, "DIAG_MONTE_CARLO_NOT_STABILIZED", Warning;
     MonteCarloMomentsUndefined, "DIAG_MONTE_CARLO_MOMENTS_UNDEFINED", Info;
     MonteCarloUndefinedDraws, "DIAG_MONTE_CARLO_UNDEFINED_DRAWS", Warning;

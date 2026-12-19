@@ -224,7 +224,7 @@ fn cases() -> Vec<(String, DiagnosticCode, &'static str)> {
                 P,
             ),
             DiagnosticCode::MonteCarloNotValidated,
-            r#"{"against":"gum","dLow":"2.92275","dHigh":"3.83083","delta":"0.05"}"#,
+            r#"{"against":"gum","dLow":"2.92275","dHigh":"3.83083","delta":"0.05","standardErrorLow":"0.000117587","standardErrorHigh":"0.0474307"}"#,
         ),
         (
             request(
@@ -234,7 +234,20 @@ fn cases() -> Vec<(String, DiagnosticCode, &'static str)> {
                 P,
             ),
             DiagnosticCode::MonteCarloNotValidated,
-            r#"{"against":"secondOrder","dLow":"2.80374","dHigh":"1.94984","delta":"0.05"}"#,
+            r#"{"against":"secondOrder","dLow":"2.80374","dHigh":"1.94984","delta":"0.05","standardErrorLow":"0.000117587","standardErrorHigh":"0.0474307"}"#,
+        ),
+        (
+            // 10^4 trials of a normal output: d_low = 0.044 is below δ =
+            // 0.05, which 8.1.3 to the letter calls validated, but within
+            // two standard errors (0.024) of it.
+            request(
+                r#""monteCarlo":{"kind":"fixed","trials":10000,"seed":7}"#,
+                "a",
+                std::slice::from_ref(&a1),
+                P,
+            ),
+            DiagnosticCode::MonteCarloValidationInconclusive,
+            r#"{"against":"gum","dLow":"0.0438557","dHigh":"0.00177807","delta":"0.05","standardErrorLow":"0.0240996","standardErrorHigh":"0.0236698"}"#,
         ),
         (
             request(
@@ -313,7 +326,7 @@ fn the_table_drives_every_diagnostic_of_the_protocol() {
         .map(|code| code.as_str())
         .collect();
     assert!(missing.is_empty(), "not driven: {missing:?}");
-    assert_eq!(DiagnosticCode::ALL.len(), 22);
+    assert_eq!(DiagnosticCode::ALL.len(), 23);
 }
 
 #[test]

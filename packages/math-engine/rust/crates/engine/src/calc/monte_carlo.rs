@@ -82,6 +82,7 @@ use crate::mc::cost::WORK_LIMIT;
 use crate::mc::{
     AdaptiveOptions, Distribution, DomainPolicy, GumInterval, InputSpec, IntervalKind, McError,
     McModel, McOptions, Probability, Procedure, ProcedureOutcome, Validation, ValidationRequest,
+    Verdict,
 };
 use crate::protocol::limits::MC_MAX_TRIALS;
 use crate::protocol::{
@@ -99,6 +100,10 @@ use super::sampled;
 /// The significant digits of u(y) that fix δ for a run of a fixed number of
 /// trials.
 pub const FIXED_RUN_DIGITS: u32 = 2;
+
+/// The adaptive run aims at δ/5, as JCGM 101 8.2 recommends for results
+/// that validate a GUM interval.
+pub const VALIDATION_DIVISOR: f64 = 5.0;
 
 /// The seed derived from an input fingerprint: its first 64 bits.
 pub fn derived_seed(fingerprint: &str) -> Outcome<u64> {
@@ -293,7 +298,9 @@ fn check(validation: &Validation) -> Outcome<McCheck> {
         d_low: six_digits(validation.d_low, "calc.mcLow")?,
         d_high: six_digits(validation.d_high, "calc.mcHigh")?,
         delta: six_digits(validation.delta, "calc.mcDelta")?,
-        validated: validation.validated,
+        standard_error_low: six_digits(validation.standard_error_low, "calc.mcErrorLow")?,
+        standard_error_high: six_digits(validation.standard_error_high, "calc.mcErrorHigh")?,
+        verdict: validation.verdict.as_str(),
     })
 }
 
@@ -740,10 +747,20 @@ pub fn run(
                     cap
                 }
             };
+            // JCGM 101 8.2: results that validate a GUM interval are
+            // obtained to δ/5, as far as the cap allows; δ is formed from the
+            // exact GUM u_c, known before the first draw, so that it cannot
+            // jump tenfold when the run's u(y) crosses a power of ten (SPEC
+            // 7). With u_c zero (a first order that vanishes) the run's own
+            // u(y) is the basis, as 7.9.2 has it.
+            let reference = nearest_f64(&solved.gum.combined.combined_standard_uncertainty);
             let options = AdaptiveOptions {
                 ndig: u32::try_from(*significant_digits)
                     .map_err(|_| internal_error("calc.mcDigits"))?,
                 max_trials: cap,
+                tolerance_divisor: VALIDATION_DIVISOR,
+                reference_uncertainty: (reference.is_finite() && reference > 0.0)
+                    .then_some(reference),
                 ..AdaptiveOptions::default()
             };
             (Procedure::Adaptive(options), options.ndig, Some(cap))
@@ -768,9 +785,13 @@ pub fn run(
         Ok(report) => report,
         Err(error) => return Ok(not_reported(mc_outcome(&error)?, diagnostics)),
     };
-    let stabilized = match report.procedure {
-        ProcedureOutcome::Fixed => None,
-        ProcedureOutcome::Adaptive(outcome) => Some(outcome.stabilized),
+    let (stabilized, tolerance, achieved_tolerance) = match report.procedure {
+        ProcedureOutcome::Fixed => (None, None, None),
+        ProcedureOutcome::Adaptive(outcome) => (
+            Some(outcome.stabilized),
+            optional(outcome.test_tolerance, "calc.mcTolerance")?,
+            optional(outcome.achieved_tolerance, "calc.mcAchieved")?,
+        ),
     };
     if let ProcedureOutcome::Adaptive(outcome) = report.procedure
         && !outcome.stabilized
@@ -820,23 +841,37 @@ pub fn run(
     let against_gum = validation.and_then(|v| v.gum.as_ref());
     let against_second = validation.and_then(|v| v.second_order.as_ref());
     for (against, outcome) in [("gum", against_gum), ("secondOrder", against_second)] {
-        if let Some(outcome) = outcome
-            && !outcome.validated
-        {
-            diagnostics.push(Diagnostic::new(
-                DiagnosticCode::MonteCarloNotValidated,
-                Params::new()
-                    .text("against", against)
-                    .text("dLow", six_digits(outcome.d_low, "calc.mcLow")?)
-                    .text("dHigh", six_digits(outcome.d_high, "calc.mcHigh")?)
-                    .text("delta", six_digits(outcome.delta, "calc.mcDelta")?),
-            ));
-        }
+        let Some(outcome) = outcome else {
+            continue;
+        };
+        let code = match outcome.verdict {
+            Verdict::Validated => continue,
+            Verdict::NotValidated => DiagnosticCode::MonteCarloNotValidated,
+            Verdict::Inconclusive => DiagnosticCode::MonteCarloValidationInconclusive,
+        };
+        diagnostics.push(Diagnostic::new(
+            code,
+            Params::new()
+                .text("against", against)
+                .text("dLow", six_digits(outcome.d_low, "calc.mcLow")?)
+                .text("dHigh", six_digits(outcome.d_high, "calc.mcHigh")?)
+                .text("delta", six_digits(outcome.delta, "calc.mcDelta")?)
+                .text(
+                    "standardErrorLow",
+                    six_digits(outcome.standard_error_low, "calc.mcErrorLow")?,
+                )
+                .text(
+                    "standardErrorHigh",
+                    six_digits(outcome.standard_error_high, "calc.mcErrorHigh")?,
+                ),
+        ));
     }
     Ok(Some(MonteCarloResult {
         trials: report.trials,
         stabilized,
         trial_cap,
+        tolerance,
+        achieved_tolerance,
         seed: seed.to_string(),
         mean: optional(report.mean, "calc.mcMean")?,
         standard_deviation: optional(report.standard_uncertainty, "calc.mcDeviation")?,
