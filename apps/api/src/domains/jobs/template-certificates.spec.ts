@@ -30,7 +30,7 @@ import {
 } from "@calibra-facil/shared/certificate-language";
 import {
   formatCoverageFactor,
-  formatCoveragePercent,
+  approximateCoveragePercent,
   formatExpandedUncertainty,
   reportedCoverageFactorText,
 } from "@calibra-facil/shared/decimal";
@@ -117,14 +117,8 @@ function statedProbability(method: CompiledMethod): string | null {
   const model = method.measurementModels.find(
     (item) => item.reporting?.role && item.reporting.role !== "auxiliary",
   );
-  if (model) {
-    return model.coverage.kind === "probability"
-      ? model.coverage.probability
-      : null;
-  }
-  return method.coverage?.kind === "probability"
-    ? method.coverage.probability
-    : null;
+  if (model) return model.coverage.probability;
+  return method.coverage?.probability ?? null;
 }
 
 function certificateJob(
@@ -236,11 +230,10 @@ describe("the certificate of each template's worked example states what the engi
       });
       const probability = statedProbability(method);
       const statement = layout.data.uncertaintyStatement;
-      if (probability === null) {
-        expect(statement).not.toContain("%");
-      } else {
-        expect(statement).toContain(`${formatCoveragePercent(probability)} %`);
-      }
+      expect(probability).not.toBeNull();
+      expect(statement).toContain(
+        `aproximadamente ${approximateCoveragePercent(probability)} %`,
+      );
     });
   }
 });
@@ -353,10 +346,16 @@ describe("each template's worked example in each language", () => {
         });
 
         const statement = layout.data.uncertaintyStatement ?? "";
-        const opening =
-          certificateMessages(language).coverageFactorStated.split("{k}")[0];
-        expect(opening).toBeDefined();
-        expect(statement.startsWith(opening ?? "")).toBe(true);
+        const messages = certificateMessages(language);
+        const openings = [
+          messages.coverageStudentDof,
+          messages.coverageInfiniteDof,
+          messages.coverageStudentDofAbove,
+          messages.coverageFactorStated,
+        ].map((sentence) => sentence.split("{k}")[0] ?? "");
+        expect(openings.some((opening) => statement.startsWith(opening))).toBe(
+          true,
+        );
         if (language !== "pt-BR") {
           const texts = [
             statement,
@@ -514,7 +513,7 @@ describe("the reviewer's adversarial cases: what the certificate states is true"
     const [row] = data.resultTables.flatMap((table) => table.rows);
     expect(row?.coverageFactor).toBe("2,00");
     expect(row?.effectiveDegreesOfFreedom).toBe("∞");
-    expect(data.uncertaintyStatement).toContain("95,45 %");
+    expect(data.uncertaintyStatement).toContain("aproximadamente 95 %");
   });
 
   it("B: the force template at 95 % with zero repeatability prints k = 1,96, the normal factor of 95 %", () => {
@@ -722,15 +721,35 @@ describe("the reviewer's role cases: a relation the numbers do not satisfy is re
 
   it("R8: a fixed factor of 2 with U = 3·u_c is refused", () => {
     const result = attempt(frequency, inputs, (draft) => {
-      draft.coverage = { kind: "factor", factor: "2" };
+      draft.coverage = { kind: "factor", factor: "2", probability: "0.9545" };
       draft.formulas = draft.formulas.filter(
-        (formula) => !["fator_k", "veff"].includes(formula.key),
+        (formula) => formula.key !== "fator_k",
       );
       formulaOf(draft, "u_expandida").expression =
         "3 * u_combinada + 0 * coverage_factor";
     });
     expect(gapsOf(result)).toEqual([
       expect.objectContaining({ gap: "expanded_uncertainty_not_k_times_uc" }),
+    ]);
+  });
+
+  it("R8b: a fixed factor of 2 is refused where t at ν(eff) = 8 is 2,37", () => {
+    const result = attempt(frequency, inputs, (draft) => {
+      draft.coverage = { kind: "factor", factor: "2", probability: "0.9545" };
+      draft.formulas = draft.formulas.filter(
+        (formula) => formula.key !== "fator_k",
+      );
+      formulaOf(draft, "u_expandida").expression =
+        "coverage_factor * u_combinada";
+    });
+    expect(gapsOf(result)).toEqual([
+      expect.objectContaining({
+        gap: "fixed_coverage_factor_below_t",
+        coverageFactor: "2.00",
+        requiredCoverageFactor: "2.37",
+        probability: "0.9545",
+        effectiveDegreesOfFreedom: "8",
+      }),
     ]);
   });
 

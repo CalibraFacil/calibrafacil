@@ -96,7 +96,7 @@ export const frCA: CertificateMessages = {
   coveragePerPointStudent:
     "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k, indiqué pour chaque point dans le tableau des résultats, qui, pour une loi de Student avec les degrés de liberté effectifs ν(eff) indiqués dans le tableau des résultats, correspond à {probability}.",
   coveragePerPointNormal:
-    "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k, indiqué pour chaque point dans le tableau des résultats, qui correspond à {probability}.",
+    "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k, indiqué pour chaque point dans le tableau des résultats, qui, pour une loi normale, correspond à {probability}.",
   coverageInfiniteDof:
     "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k = {k}, avec ν(eff) = ∞ degrés de liberté effectifs, qui, pour une loi normale, correspond à {probability}.",
   coverageStudentDof:
@@ -106,9 +106,9 @@ export const frCA: CertificateMessages = {
   coverageStudentPerPointDof:
     "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k = {k}, qui, pour une loi de Student avec les degrés de liberté effectifs ν(eff) indiqués pour chaque point dans le tableau des résultats, correspond à {probability}.",
   coverageFactorStated:
-    "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k = {k}.",
+    "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k = {k}, de sorte que la probabilité de couverture corresponde à environ {percent} %.",
   coverageFactorPerPoint:
-    "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k, indiqué pour chaque point dans le tableau des résultats.",
+    "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k, indiqué pour chaque point dans le tableau des résultats, de sorte que la probabilité de couverture corresponde à environ {percent} %.",
   coverageStatementForTable: "{table} : {statement}",
 
   sectionMethodDeviations: "Écarts par rapport à la méthode",

@@ -1158,6 +1158,7 @@ export const UI_TEXT_MESSAGES = [
   msg`Técnico é obrigatório`,
   msg`Título deve ter pelo menos 3 caracteres`,
   msg`Título deve ter pelo menos 5 caracteres`,
+  msg`Um fator de abrangência fixo declara a probabilidade de abrangência que ele dá`,
   msg`Uma faixa tem no máximo 5.000 números`,
   msg`Umidade`,
   msg`Unidade e obrigatoria`,

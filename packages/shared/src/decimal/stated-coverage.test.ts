@@ -25,6 +25,7 @@ const QUANTILES: Readonly<Record<string, string>> = {
   "0.9545|99": "2.025570485252747258069865487922794",
   "0.9545|100": "2.025311652764198415319165904981659",
   "0.9545|Infinity": "2.000002443899603898866069517828118",
+  "0.95|0.5": "87.94166917469573",
 };
 
 const calls: string[] = [];
@@ -347,25 +348,105 @@ describe("k is the factor of the stated probability at the printed ν", () => {
 function factor(
   declared: string | null,
   facts: Omit<CoverageFacts, "coverage">,
+  probability = "0.9545",
 ): CoverageFacts {
-  return { coverage: { kind: "factor", factor: declared }, ...facts };
+  return {
+    coverage: { kind: "factor", factor: declared, probability },
+    ...facts,
+  };
+}
+
+function fixedTwoAt(nu: string | null, probability: string) {
+  return checkStatedCoverage(
+    factor(
+      "2",
+      {
+        coverageFactor: null,
+        combinedStandardUncertainty: "1",
+        expandedUncertainty: "2",
+        effectiveDegreesOfFreedom: nu,
+      },
+      probability,
+    ),
+    tableQuantile,
+  );
 }
 
 describe("a fixed coverage factor", () => {
-  it("prints the declared factor and states no probability", () => {
+  it("prints the declared factor where the normal distribution gives the stated probability", () => {
     expect(
       checkStatedCoverage(
         factor("2", {
           coverageFactor: null,
           combinedStandardUncertainty: "0.0025819888974716112567861769331883",
           expandedUncertainty: "0.005163977794943222513572353866376532",
-          effectiveDegreesOfFreedom: null,
+          effectiveDegreesOfFreedom: "Infinity",
         }),
         tableQuantile,
       ),
     ).toEqual({
       ok: true,
-      stated: { coverageFactor: "2.00", effectiveDegreesOfFreedom: null },
+      stated: { coverageFactor: "2.00", effectiveDegreesOfFreedom: "∞" },
+    });
+  });
+
+  it("is refused where the record has no effective degrees of freedom", () => {
+    expect(fixedTwoAt(null, "0.9545")).toEqual({
+      ok: false,
+      failure: { relation: "uncomputed", role: "effective_degrees_of_freedom" },
+    });
+  });
+
+  it("is refused where t at the effective degrees of freedom is larger", () => {
+    expect(fixedTwoAt("8.7", "0.9545")).toEqual({
+      ok: false,
+      failure: {
+        relation: "fixed_coverage_factor",
+        coverageFactor: "2.00",
+        requiredCoverageFactor: "2.37",
+        probability: "0.9545",
+        effectiveDegreesOfFreedom: "8",
+      },
+    });
+    expect(fixedTwoAt("17", "0.95")).toMatchObject({
+      ok: false,
+      failure: { requiredCoverageFactor: "2.11" },
+    });
+    expect(fixedTwoAt("0.5", "0.95")).toMatchObject({
+      ok: false,
+      failure: {
+        requiredCoverageFactor: "87.94",
+        effectiveDegreesOfFreedom: "0.5",
+      },
+    });
+  });
+
+  it("is accepted where t at the effective degrees of freedom is not larger", () => {
+    expect(fixedTwoAt("100.9", "0.95")).toEqual({
+      ok: true,
+      stated: { coverageFactor: "2.00", effectiveDegreesOfFreedom: ">100" },
+    });
+    expect(fixedTwoAt("Infinity", "0.95")).toEqual({
+      ok: true,
+      stated: { coverageFactor: "2.00", effectiveDegreesOfFreedom: "∞" },
+    });
+    expect(
+      checkStatedCoverage(
+        factor(
+          "2.11",
+          {
+            coverageFactor: null,
+            combinedStandardUncertainty: "1",
+            expandedUncertainty: "2.11",
+            effectiveDegreesOfFreedom: "17",
+          },
+          "0.95",
+        ),
+        tableQuantile,
+      ),
+    ).toEqual({
+      ok: true,
+      stated: { coverageFactor: "2.11", effectiveDegreesOfFreedom: "17" },
     });
   });
 

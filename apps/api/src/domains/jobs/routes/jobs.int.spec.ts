@@ -886,6 +886,15 @@ function scopeGuardMethodSnapshot(
         scope: { kind: "table_row", tableKey: "pontos_indicacao" },
         reporting: { role: "coverage_factor", group: "uncertainty_budget" },
       },
+      {
+        outputKey: "veff_apos",
+        expression: "1",
+        scope: { kind: "table_row", tableKey: "pontos_indicacao" },
+        reporting: {
+          role: "effective_degrees_of_freedom",
+          group: "uncertainty_budget",
+        },
+      },
       ...(secondTable
         ? [
             {
@@ -924,6 +933,15 @@ function scopeGuardMethodSnapshot(
               scope: { kind: "table_row", tableKey: "pontos_extra" },
               reporting: {
                 role: "coverage_factor",
+                group: "uncertainty_budget",
+              },
+            },
+            {
+              outputKey: "veff_extra_apos",
+              expression: "1",
+              scope: { kind: "table_row", tableKey: "pontos_extra" },
+              reporting: {
+                role: "effective_degrees_of_freedom",
                 group: "uncertainty_budget",
               },
             },
@@ -1040,16 +1058,21 @@ async function seedScopeGuardWorld(params: {
           ? [params.reportedU, params.reportedU]
           : [params.reportedU],
       fator_k_apos: params.secondPoint !== undefined ? [2, 2] : [2],
+      veff_apos:
+        params.secondPoint !== undefined
+          ? ["Infinity", "Infinity"]
+          : ["Infinity"],
       ...(params.unresolvableSecondTable
         ? {
             erro_extra_apos: [0.001],
             u_c_extra_apos: [0.01],
             incerteza_expandida_extra_apos: [0.02],
             fator_k_extra_apos: [2],
+            veff_extra_apos: ["Infinity"],
           }
         : {}),
       __compiledExecution: {
-        coverage: { kind: "factor", factor: "2" },
+        coverage: { kind: "factor", factor: "2", probability: "0.9545" },
         measurementModelResults: [],
       },
     },

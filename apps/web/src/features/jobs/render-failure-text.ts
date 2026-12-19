@@ -134,6 +134,16 @@ function layoutGapText(gap: CertificateLayoutGap): string {
       const dof = formatStatedDegreesOfFreedom(gap.effectiveDegreesOfFreedom)
       return t`No ${where}, o certificado diria que k = ${factor} corresponde a ${percent} % com ν(eff) = ${dof}, mas o fator dessa probabilidade com esses graus de liberdade é ${expected}. Calcule k com student_t_inverse_2t(1 - coverage_probability, ν) e, onde ν não é finito, com normal_coverage_factor; publique o método e reexecute a calibração.`
     }
+    case 'fixed_coverage_factor_below_t': {
+      const where = resultRowText(gap)
+      const factor = decimalText(gap.coverageFactor)
+      const required = gap.requiredCoverageFactor
+        ? decimalText(gap.requiredCoverageFactor)
+        : '—'
+      const percent = formatCoveragePercent(gap.probability) ?? gap.probability
+      const dof = formatStatedDegreesOfFreedom(gap.effectiveDegreesOfFreedom)
+      return t`No ${where}, o método fixa k = ${factor} e declara que ele dá ${percent} %, mas com ν(eff) = ${dof} graus de liberdade efetivos o fator dessa probabilidade é ${required}: o k fixo daria uma probabilidade menor. Declare a probabilidade de abrangência no método e calcule k com student_t_inverse_2t(1 - coverage_probability, ν), ou reduza a parcela do Tipo A com mais leituras; publique o método e reexecute a calibração.`
+    }
   }
 }
 

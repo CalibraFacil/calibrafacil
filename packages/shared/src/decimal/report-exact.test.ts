@@ -5,6 +5,7 @@ import { parseDecimal, sameDecimalValue } from "./exact";
 import {
   formatAtDecimalPlaces,
   formatCoverageFactor,
+  approximateCoveragePercent,
   formatCoveragePercent,
   formatEffectiveDegreesOfFreedom,
   formatNominalPoint,
@@ -183,6 +184,16 @@ describe("the stated coverage probability", () => {
     expect(isProbabilityText("1")).toBe(false);
     expect(isProbabilityText("0")).toBe(false);
     expect(isProbabilityText(0.95)).toBe(false);
+  });
+
+  it("states the whole percent a certificate calls approximate, never above the probability", () => {
+    expect(approximateCoveragePercent("0.9545")).toBe("95");
+    expect(approximateCoveragePercent("0.95")).toBe("95");
+    expect(approximateCoveragePercent("0.9973002039367398")).toBe("99");
+    expect(approximateCoveragePercent("0.6827")).toBe("68");
+    expect(approximateCoveragePercent("0.999")).toBe("99");
+    expect(approximateCoveragePercent("0")).toBeNull();
+    expect(approximateCoveragePercent("x")).toBeNull();
   });
 
   it("prints as a percentage, exactly as stated", () => {

@@ -96,7 +96,7 @@ export const it: CertificateMessages = {
   coveragePerPointStudent:
     "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k, indicato per ciascun punto nella tabella dei risultati, che per una distribuzione t con i gradi di libertà effettivi ν(eff) indicati nella tabella dei risultati corrisponde a {probability}.",
   coveragePerPointNormal:
-    "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k, indicato per ciascun punto nella tabella dei risultati, che corrisponde a {probability}.",
+    "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k, indicato per ciascun punto nella tabella dei risultati, che per una distribuzione normale corrisponde a {probability}.",
   coverageInfiniteDof:
     "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k = {k}, con ν(eff) = ∞ gradi di libertà effettivi, che per una distribuzione normale corrisponde a {probability}.",
   coverageStudentDof:
@@ -106,9 +106,9 @@ export const it: CertificateMessages = {
   coverageStudentPerPointDof:
     "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k = {k}, che per una distribuzione t con i gradi di libertà effettivi ν(eff) indicati per ciascun punto nella tabella dei risultati corrisponde a {probability}.",
   coverageFactorStated:
-    "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k = {k}.",
+    "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k = {k}, in modo che la probabilità di copertura corrisponda a circa il {percent} %.",
   coverageFactorPerPoint:
-    "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k, indicato per ciascun punto nella tabella dei risultati.",
+    "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k, indicato per ciascun punto nella tabella dei risultati, in modo che la probabilità di copertura corrisponda a circa il {percent} %.",
   coverageStatementForTable: "{table}: {statement}",
 
   sectionMethodDeviations: "Scostamenti dal metodo",

@@ -97,11 +97,23 @@ export function certificateInputs(): Record<string, unknown> {
 }
 
 export function certifiable(draft: MethodDraft): MethodDraft {
-  const coverage = draft.coverage ?? { kind: "factor", factor: "2" };
+  const coverage = draft.coverage ?? {
+    kind: "factor",
+    factor: "2",
+    probability: "0.9545",
+  };
   const row = () => ({
     kind: "table_row" as const,
     tableKey: CERTIFICATE_TABLE,
   });
+  const degreesFormula: MethodDraft["formulas"][number] = {
+    key: "certificate_dof",
+    label: "Graus de liberdade efetivos",
+    required: true,
+    expression: "1000000000",
+    scope: row(),
+    reporting: { role: "effective_degrees_of_freedom" },
+  };
   const factorFormulas: MethodDraft["formulas"] =
     coverage.kind === "probability"
       ? [
@@ -113,16 +125,9 @@ export function certifiable(draft: MethodDraft): MethodDraft {
             scope: row(),
             reporting: { role: "coverage_factor" },
           },
-          {
-            key: "certificate_dof",
-            label: "Graus de liberdade efetivos",
-            required: true,
-            expression: "1000000000",
-            scope: row(),
-            reporting: { role: "effective_degrees_of_freedom" },
-          },
+          degreesFormula,
         ]
-      : [];
+      : [degreesFormula];
   const factor =
     coverage.kind === "probability" ? "certificate_k" : "coverage_factor";
   return {

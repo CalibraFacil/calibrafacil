@@ -1,6 +1,11 @@
 import { errorDiagnostic } from "./diagnostics";
 import { engineCoverageFactorOf, type MethodEngine } from "./engine";
-import { INFINITE_DEGREES_OF_FREEDOM_ARGUMENT } from "@calibra-facil/shared/decimal";
+import {
+  INFINITE_DEGREES_OF_FREEDOM_ARGUMENT,
+  compareDecimalText,
+  reportedCoverageFactorText,
+} from "@calibra-facil/shared/decimal";
+import { readDecimal } from "./decimal";
 import { callArgumentTexts, mentionsIdentifier } from "./expression";
 import type { MethodNamespace } from "./namespace";
 import {
@@ -45,6 +50,58 @@ export function coverageBindings(
   const normal = normalCoverageFactor(coverage.probability, engine);
   if (normal !== null) bindings.set(NORMAL_COVERAGE_FACTOR_NAME, normal);
   return bindings;
+}
+
+type FixedFactorClaim = {
+  path: string;
+  factor: unknown;
+  probability: unknown;
+};
+
+function fixedFactorClaims(draft: MethodDraft): FixedFactorClaim[] {
+  const claims: FixedFactorClaim[] = [];
+  if (draft.coverage?.kind === "factor") {
+    claims.push({
+      path: "coverage",
+      factor: draft.coverage.factor,
+      probability: draft.coverage.probability,
+    });
+  }
+  for (const model of draft.measurementModels) {
+    if (model.coverageFactor === undefined) continue;
+    claims.push({
+      path: `measurementModels.${model.key}.coverageFactor`,
+      factor: model.coverageFactor,
+      probability: model.coverageFactorProbability,
+    });
+  }
+  return claims;
+}
+
+export function validateFixedCoverageFactors(
+  draft: MethodDraft,
+  engine: MethodEngine,
+): MethodDiagnostic[] {
+  const diagnostics: MethodDiagnostic[] = [];
+  for (const claim of fixedFactorClaims(draft)) {
+    const factor = readDecimal(claim.factor);
+    const probability = readDecimal(claim.probability);
+    if (!factor.ok || !probability.ok) continue;
+    const normal = normalCoverageFactor(probability.text, engine);
+    const stated = reportedCoverageFactorText(factor.text);
+    const needed = normal === null ? null : reportedCoverageFactorText(normal);
+    if (stated === null || needed === null) continue;
+    if (compareDecimalText(stated, needed) >= 0) continue;
+    diagnostics.push(
+      errorDiagnostic(
+        "METHOD_COVERAGE_FACTOR_BELOW_NORMAL",
+        `The fixed coverage factor ${stated} is below ${needed}, the factor of a normal distribution for the stated probability ${probability.text}: no number of degrees of freedom makes the statement true`,
+        claim.path,
+        { factor: stated, normalFactor: needed, probability: probability.text },
+      ),
+    );
+  }
+  return diagnostics;
 }
 
 function mentionedAnywhere(draft: MethodDraft, name: string): boolean {

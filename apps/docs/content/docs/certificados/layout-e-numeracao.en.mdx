@@ -74,7 +74,14 @@ the calibration is submitted for review and again at approval, before the data a
    the method's probability at the degrees of freedom as the certificate prints them, rounded to two
    decimals, must be the printed $k$; at ∞, the normal factor; at >100, a value between the normal
    factor and the t factor at 100 degrees. With a fixed factor, the recorded $k$ must be the declared
-   factor, and no probability is stated.
+   factor, and it must give the probability the method declares for it: the t factor of that
+   probability at the recorded $\nu_{\text{eff}}$ (the truncated integer, as EA-4/02 Table E.1),
+   rounded to two decimals, may not exceed the fixed $k$. EA-4/02 and NIT-DICLA-021 admit $k = 2$
+   only when the uncertainty is sufficiently reliable (EA-4/02 5.3, NIT-DICLA-021 A.5.3), and the
+   GUM (G.6.6) when
+   $\nu_{\text{eff}}$ is large; at 95.45 % with $k = 2$, that takes an output without a significant
+   Type A component. A method with a fixed factor therefore declares the output that computes
+   $\nu_{\text{eff}}$.
 3. **The printed $\nu_{\text{eff}}$ is the one that makes the sentence true** (see
    [Rounding the results](../incerteza/motor-matematico.mdx#rounding-the-results)): the truncated
    integer or, for a model with few degrees of freedom, the fraction with the fewest decimals that
@@ -88,6 +95,7 @@ and the message names the table, the point, the relation and the two numbers:
 | :--- | :--- |
 | $U$ is not $k$ times $u_c$ | Write the formula of $U$ as $k$'s formula times $u_c$'s, or declare the $u_c$ role on the right output |
 | $k$ is not the declared fixed factor | Use `coverage_factor` in the formula of $k$ |
+| The fixed $k$ is smaller than the t factor of the declared probability at those degrees of freedom | Declare the coverage probability and compute $k$ with `student_t_inverse_2t(1 - coverage_probability, ν)`, or reduce the Type A contribution with more readings |
 | $k$ is not the factor of the probability at those degrees of freedom | Compute $k$ with `student_t_inverse_2t(1 - coverage_probability, ν)` and, where $\nu$ is infinite, with `normal_coverage_factor` |
 | The method declares no $u_c$ | Declare the output that computes $u_c$ as **Combined standard uncertainty** |
 
@@ -105,20 +113,25 @@ The certificate's **Measurement uncertainty** section is one sentence, built fro
 calibration's calculation recorded. It never assumes a coverage: it states the one the method
 declared and the engine used.
 
+The sentences in English follow the explanatory note of ILAC-P14 (5.2); those in Brazilian
+Portuguese are NIT-DICLA-021's (A.6.1.1 for a fixed factor, A.6.2 for the t factor). The
+probability is written as the word "approximately" asks: the whole percent, truncated, of the
+declared probability (0.9545 and 0.95 become "approximately 95 %", 0.9973 becomes "99 %"), never
+above it.
+
 **A declared probability.** The method (or the measurement model) declared a coverage probability,
-and the certificate writes it with the digits declared (0.9545 becomes "95.45 %"), together with
-$k$ and the effective degrees of freedom:
+and the certificate writes it together with $k$ and the effective degrees of freedom:
 
-![Section 8. Measurement uncertainty of a certificate in English: coverage factor k = 2.37, t-distribution with ν(eff) = 8 effective degrees of freedom, coverage probability of approximately 95.45 %](./certificado-abrangencia-probabilidade.en.webp)
+![Section 8. Measurement uncertainty of a certificate in English: coverage factor k = 2.37, t-distribution with ν(eff) = 8 effective degrees of freedom, coverage probability of approximately 95 %](./certificado-abrangencia-probabilidade.en.webp)
 
-> The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the
-> combined standard uncertainty by the coverage factor k = 2.37, which for a t-distribution with
-> ν(eff) = 8 effective degrees of freedom corresponds to a coverage probability of approximately
-> 95.45 %.
+> The reported expanded measurement uncertainty is stated as the standard measurement uncertainty
+> multiplied by the coverage factor k = 2.37, which for a t-distribution with ν(eff) = 8 effective
+> degrees of freedom corresponds to a coverage probability of approximately 95 %.
 
 The sentence follows what the calculation recorded, never the value of $k$: only with
 $\nu_{\text{eff}} = \infty$ does it speak of "a normal distribution" ("with ν(eff) = ∞ effective
-degrees of freedom"); a $k$ = 2.00 computed with a large but finite $\nu_{\text{eff}}$ keeps the
+degrees of freedom", and also where $k$ differs by point and every $\nu_{\text{eff}}$ is
+infinite); a $k$ = 2.00 computed with a large but finite $\nu_{\text{eff}}$ keeps the
 t-distribution, written "with more than 100 effective degrees of freedom (ν(eff) > 100)" when
 $\nu_{\text{eff}}$ exceeds 100; with $k$ or $\nu_{\text{eff}}$ different per point, "stated for
 each point in the results table". With different probabilities across models, the coverage is "a
@@ -131,13 +144,15 @@ formula. When the method states a probability and the result row does not declar
 $\nu_{\text{eff}}$, or the calculation did not record them for a point, issuing is refused and
 the calibration's card says which role is missing and in which table.
 
-**A fixed factor.** The method fixed $k$; the certificate states the factor alone, with no
-probability:
+**A fixed factor.** The method fixed $k$ and declared the probability it gives; the certificate
+states both, as ILAC-P14 (5.2) and NIT-DICLA-021 (A.6.1.1) require, after checking that the fixed
+$k$ gives that probability at the recorded degrees of freedom:
 
-![Section 8. Measurement uncertainty with the coverage factor k = 2.00 and no probability](./certificado-abrangencia-fator.en.webp)
+![Section 8. Measurement uncertainty with the coverage factor k = 2.00 and a coverage probability of approximately 95 %](./certificado-abrangencia-fator.en.webp)
 
-> The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the
-> combined standard uncertainty by the coverage factor k = 2.00.
+> The reported expanded measurement uncertainty is stated as the standard measurement uncertainty
+> multiplied by the coverage factor k = 2.00 such that the coverage probability corresponds to
+> approximately 95 %.
 
 **Neither.** A calculation that recorded neither the probability nor a fixed factor has no
 certificate: issuing is refused, and the calibration's card says "The calculation did not record
@@ -151,7 +166,7 @@ executed with a method that did not record its coverage.
 The sentences exist in every certificate language (see [Certificate language](./idioma.mdx)); in
 Portuguese, for example, "…pelo fator de abrangência k = 2,37, o qual para uma distribuição t com
 ν(eff) = 8 graus de liberdade efetivos corresponde a uma probabilidade de abrangência de
-aproximadamente 95,45 %."
+aproximadamente 95 %."
 
 **Provenance.** At the end of the certificate, below the declarations, one line ties the document
 to the calculation that produced it:

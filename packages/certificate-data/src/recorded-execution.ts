@@ -17,7 +17,7 @@ export type RecordedExecutionEngine = {
 
 export type RecordedCoverage =
   | { kind: "probability"; probability: string }
-  | { kind: "factor" }
+  | { kind: "factor"; probability: string }
   | { kind: "per_point" }
   | { kind: "no_model" }
   | { kind: "unreadable" };
@@ -58,15 +58,35 @@ export function recordedResultFingerprint(
 
 type ModelCoverage =
   | { kind: "probability"; probability: string }
-  | { kind: "factor" };
+  | { kind: "factor"; probability: string };
 
-function modelCoverageOf(entry: unknown): ModelCoverage | null {
+function modelCoverageOf(
+  entry: unknown,
+  claimed: unknown,
+): ModelCoverage | null {
   if (!isRecord(entry)) return null;
   if (readReportValue(entry.coverageFactor) === null) return null;
-  if (entry.coverageProbability === undefined) return { kind: "factor" };
+  if (entry.coverageProbability === undefined) {
+    return isProbabilityText(claimed)
+      ? { kind: "factor", probability: claimed }
+      : null;
+  }
   return isProbabilityText(entry.coverageProbability)
     ? { kind: "probability", probability: entry.coverageProbability }
     : null;
+}
+
+export function recordedModelFactorProbability(
+  results: Record<string, unknown> | null | undefined,
+  modelKey: string,
+): string | null {
+  const models = envelopeOf(results)?.measurementModelResults;
+  if (!Array.isArray(models)) return null;
+  const model = models.find(
+    (entry) => isRecord(entry) && entry.key === modelKey,
+  );
+  const claimed = isRecord(model) ? model.coverageFactorProbability : null;
+  return isProbabilityText(claimed) ? claimed : null;
 }
 
 export function recordedCoverage(
@@ -82,22 +102,18 @@ export function recordedCoverage(
     if (!isRecord(model)) continue;
     const entries = Array.isArray(model.result) ? model.result : [model.result];
     for (const entry of entries) {
-      const coverage = modelCoverageOf(entry);
+      const coverage = modelCoverageOf(entry, model.coverageFactorProbability);
       if (coverage === null) return { kind: "unreadable" };
       coverages.push(coverage);
     }
   }
   const [first] = coverages;
   if (first === undefined) return declaredCoverage(envelope.coverage);
-  if (coverages.some((item) => item.kind === "factor")) {
-    return { kind: "factor" };
-  }
+  const kinds = new Set(coverages.map((item) => item.kind));
   const probabilities = new Set(
-    coverages.map((item) =>
-      item.kind === "probability" ? canonicalProbability(item.probability) : "",
-    ),
+    coverages.map((item) => canonicalProbability(item.probability)),
   );
-  return probabilities.size === 1 && first.kind === "probability"
+  return kinds.size === 1 && probabilities.size === 1
     ? first
     : { kind: "per_point" };
 }
@@ -114,7 +130,7 @@ export function recordedDeclaredCoverageFactor(
 
 export type RecordedDeclaredCoverage =
   | { kind: "probability"; probability: string }
-  | { kind: "factor"; factor: string };
+  | { kind: "factor"; factor: string; probability: string };
 
 export function recordedDeclaredCoverage(
   results: Record<string, unknown> | null | undefined,
@@ -128,7 +144,8 @@ export function recordedDeclaredCoverage(
     return { kind: "probability", probability: declared.probability };
   }
   const factor = recordedDeclaredCoverageFactor(results);
-  return factor === null ? null : { kind: "factor", factor };
+  if (factor === null || !isProbabilityText(declared.probability)) return null;
+  return { kind: "factor", factor, probability: declared.probability };
 }
 
 function declaredCoverage(declared: unknown): RecordedCoverage {
@@ -139,9 +156,10 @@ function declaredCoverage(declared: unknown): RecordedCoverage {
       : { kind: "unreadable" };
   }
   if (declared.kind === "factor") {
-    return readReportValue(declared.factor) === null
+    return readReportValue(declared.factor) === null ||
+      !isProbabilityText(declared.probability)
       ? { kind: "unreadable" }
-      : { kind: "factor" };
+      : { kind: "factor", probability: declared.probability };
   }
   return { kind: "unreadable" };
 }

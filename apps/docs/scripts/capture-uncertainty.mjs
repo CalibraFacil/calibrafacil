@@ -823,13 +823,11 @@ function withCoverage(product, coverage) {
   return {
     ...product,
     coverage,
-    formulas: product.formulas
-      .filter((formula) => formula.outputKey !== "veff")
-      .map((formula) =>
-        formula.outputKey === "fator_k"
-          ? { ...formula, expression: "coverage_factor" }
-          : formula,
-      ),
+    formulas: product.formulas.map((formula) =>
+      formula.outputKey === "fator_k"
+        ? { ...formula, expression: "coverage_factor" }
+        : formula,
+    ),
   };
 }
 
@@ -851,10 +849,14 @@ function frequencyRow() {
   );
 }
 
-function certificateJob(locale, product) {
+function steadyFrequencyRow() {
+  const row = frequencyRow();
+  return { ...row, leitura_2: row.leitura_1, leitura_3: row.leitura_1 };
+}
+
+function certificateJob(locale, product, row = frequencyRow()) {
   const party = CERTIFICATE_PARTIES[locale];
   const compiled = compiledOf(product);
-  const row = frequencyRow();
   const execution = definition.executeCompiledMethod(
     compiled,
     { inputs: { pontos_rotacao: [row] } },
@@ -958,7 +960,8 @@ async function captureCertificates(browser) {
     },
     {
       name: "certificado-abrangencia-fator",
-      coverage: { kind: "factor", factor: "2" },
+      coverage: { kind: "factor", factor: "2", probability: "0.9545" },
+      row: steadyFrequencyRow(),
     },
   ];
   for (const locale of LOCALES) {
@@ -966,7 +969,7 @@ async function captureCertificates(browser) {
       if (ONLY && !ONLY.has(variant.name)) continue;
       const product = withCoverage(frequencyProduct(locale), variant.coverage);
       const layout = buildCheckedCertificateLayoutData(
-        certificateJob(locale, product),
+        certificateJob(locale, product, variant.row),
         definition.engineCoverageFactorOf(engine),
         {
           contentRules: "current",

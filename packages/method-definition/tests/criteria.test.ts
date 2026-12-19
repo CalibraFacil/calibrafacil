@@ -94,6 +94,7 @@ describe("acceptance criteria evaluated through the plan", () => {
             measurand: "y",
             expression: "x",
             coverageFactor: 2,
+            coverageFactorProbability: "0.9545",
             quantities: [
               {
                 symbol: "x",
@@ -300,6 +301,7 @@ describe("criteria and models that read series and statistics", () => {
             scope: { kind: "table_row", tableKey: "points" },
             expression: "q",
             coverageFactor: 2,
+            coverageFactorProbability: "0.9545",
             quantities: [
               {
                 symbol: "q",
@@ -318,6 +320,7 @@ describe("criteria and models that read series and statistics", () => {
             measurand: "m",
             expression: "m",
             coverageFactor: 2,
+            coverageFactorProbability: "0.9545",
             quantities: [
               {
                 symbol: "m",

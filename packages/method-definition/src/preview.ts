@@ -17,6 +17,7 @@ import { missingFailure, type StepOutcome } from "./worksheet";
 import type {
   AcceptanceCriterionPreviewResult,
   CalibrationPhaseSnapshot,
+  CompiledMeasurementModelDefinition,
   CompiledMethod,
   EngineCallRecord,
   ExpectedFigure,
@@ -41,6 +42,14 @@ export type MethodEvaluation = {
 type Expected = MethodPreviewScenario["expected"];
 
 const INFINITE_FIGURE = "Infinity";
+
+function claimedCoverage(
+  model: CompiledMeasurementModelDefinition,
+): Pick<MeasurementModelPreviewResult, "coverageFactorProbability"> {
+  return model.coverage.kind === "factor"
+    ? { coverageFactorProbability: model.coverage.probability }
+    : {};
+}
 
 function rowOutcomes(
   evaluation: PlanEvaluation,
@@ -197,7 +206,11 @@ export function evaluateCompiledMethod(
     if (results.length !== outcomes.length) continue;
     const expectedModel = expected?.measurementModels?.[model.key];
     if (rowScoped) {
-      measurementModelResults.push({ key: model.key, result: results });
+      measurementModelResults.push({
+        key: model.key,
+        result: results,
+        ...claimedCoverage(model),
+      });
       outputs[model.key] = results.map((result) => result.value);
       validateExpected(
         results.map((result) => result.value),
@@ -233,7 +246,11 @@ export function evaluateCompiledMethod(
     }
     const [result] = results;
     if (!result) continue;
-    measurementModelResults.push({ key: model.key, result });
+    measurementModelResults.push({
+      key: model.key,
+      result,
+      ...claimedCoverage(model),
+    });
     outputs[model.key] = result.value;
     validateExpected(
       result.value,

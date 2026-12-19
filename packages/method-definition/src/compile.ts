@@ -4,7 +4,11 @@ import type {
   Outcome,
   SyntaxNode,
 } from "@calibra-facil/math-engine";
-import { coverageBindings, validateCoverage } from "./coverage";
+import {
+  coverageBindings,
+  validateCoverage,
+  validateFixedCoverageFactors,
+} from "./coverage";
 import { validateInputRoles } from "./input-roles";
 import { validateReportingRoles } from "./reporting-roles";
 import { splitComparison } from "./criteria";
@@ -438,6 +442,7 @@ export function compileMethodDraft(
   diagnostics.push(...validateReportingRoles(draft, publishing));
   diagnostics.push(...validateInputRoles(draft, publishing));
   const coverage = coverageBindings(draft, engine);
+  diagnostics.push(...validateFixedCoverageFactors(draft, engine));
 
   const formulaJobs = draft.formulas.map((formula) =>
     prepareExpression(
@@ -1223,7 +1228,11 @@ function finishModel(
             kind: "probability",
             probability: probabilityText(model.coverageProbability),
           }
-        : { kind: "factor", factor: valueAt("coverageFactor") };
+        : {
+            kind: "factor",
+            factor: valueAt("coverageFactor"),
+            probability: probabilityText(model.coverageFactorProbability),
+          };
     const compiled = {
       key: model.key,
       label: model.label,

@@ -360,6 +360,13 @@ const MethodCoverageSchema = z.discriminatedUnion("kind", [
       factor: z.string().trim().refine(isPositiveDecimal, {
         message: "coverage.factor must be positive decimal text",
       }),
+      probability: z
+        .string()
+        .trim()
+        .refine(isDecimalStrictlyBetweenZeroAndOne, {
+          message:
+            "coverage.probability must be decimal text strictly between 0 and 1: the probability the fixed factor is stated to give",
+        }),
     })
     .strict(),
 ]);
@@ -383,6 +390,7 @@ const MethodMeasurementModelSchema = z.union([
   }).strict(),
   MeasurementModelBaseSchema.extend({
     coverageFactor: MethodValueSchema,
+    coverageFactorProbability: ProbabilitySchema,
   }).strict(),
 ]);
 
@@ -761,7 +769,11 @@ const CompiledMeasurementModelSchema = z
         })
         .strict(),
       z
-        .object({ kind: z.literal("factor"), factor: CompiledValueSchema })
+        .object({
+          kind: z.literal("factor"),
+          factor: CompiledValueSchema,
+          probability: DecimalTextSchema,
+        })
         .strict(),
     ]),
     outputUnit: z.string().optional(),

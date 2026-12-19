@@ -693,7 +693,7 @@ describe("the bilingual certificate (fr-CA+en)", () => {
     expect(html).toContain('<td class="num">2,20</td>');
     expect(html).not.toMatch(/<td class="num">\d+\.\d+<\/td>/);
     expect(html).toMatch(
-      /lang="en">Results before adjustment: The reported measurement uncertainty is the expanded uncertainty[^<]*approximately 95,45 %\./,
+      /lang="en">Results before adjustment: The reported expanded measurement uncertainty is stated as the standard measurement uncertainty[^<]*approximately 95 %\./,
     );
   });
 
@@ -981,7 +981,7 @@ describe("layout 1.5.0: the German certificate", () => {
     expect(html).toContain("erweiterte Messunsicherheit");
     expect(html).toContain("Erweiterungsfaktor k ergibt");
     expect(html).toContain('<td class="num">2,20</td>');
-    expect(html).toContain("Überdeckungswahrscheinlichkeit von etwa 95,45 %");
+    expect(html).toContain("Überdeckungswahrscheinlichkeit von etwa 95 %");
     expect(html).not.toMatch(/Eichschein|geeicht/);
   });
 
@@ -1050,7 +1050,7 @@ describe("layout 1.5.0: the French-of-France certificate", () => {
     expect(html).toContain("1\u202f013,2 hPa");
     expect(html).toContain("26/06/2026");
     expect(html).toContain("Canoas/RS, le 26 juin 2026");
-    expect(html).toContain("environ 95,45\u00a0%");
+    expect(html).toContain("environ 95\u00a0%");
     expect(html).toContain("Certificat d’étalonnage");
     expect(html).toContain(
       'Page <span class="pageNumber"></span> sur <span class="totalPages"></span>',
@@ -1147,7 +1147,7 @@ describe("layout 1.6.0: the Italian certificate", () => {
       "fattore di copertura k, indicato per ciascun punto",
     );
     expect(html).toContain('<td class="num">2,20</td>');
-    expect(html).toContain("probabilità di copertura di circa il 95,45 %");
+    expect(html).toContain("probabilità di copertura di circa il 95 %");
     expect(html).not.toMatch(/calibrazion|tracciabilit/);
     expect(html.match(/verificazion/g)).toEqual(["verificazion"]);
     expect(html).toContain("non sostituisce la verificazione periodica");
@@ -1183,7 +1183,7 @@ describe("layout 1.6.0: the Dutch certificate", () => {
     expect(html).toContain("uitgebreide meetonzekerheid");
     expect(html).toContain("dekkingsfactor k die voor elk meetpunt");
     expect(html).toContain('<td class="num">2,20</td>');
-    expect(html).toContain("dekkingswaarschijnlijkheid van ongeveer 95,45 %");
+    expect(html).toContain("dekkingswaarschijnlijkheid van ongeveer 95 %");
     expect(html).not.toMatch(/\b(?:ge)?ijk/);
     expect(html.match(/keuring/g)).toEqual(["keuring"]);
   });
@@ -1218,7 +1218,7 @@ describe("layout 1.6.0: the Polish certificate", () => {
     );
     expect(html).toContain('<td class="num">2,20</td>');
     expect(html).toContain(
-      "prawdopodobieństwu rozszerzenia wynoszącemu około 95,45 %",
+      "prawdopodobieństwu rozszerzenia wynoszącemu około 95 %",
     );
     expect(html).not.toMatch(/sprawdzeni|kalibrac/);
     expect(html.match(/legalizac/g)).toEqual(["legalizac"]);
@@ -1251,9 +1251,7 @@ describe("layout 1.6.0: the European Portuguese certificate", () => {
     expect(html).toContain("incerteza expandida");
     expect(html).toContain("fator de expansão k, indicado para cada ponto");
     expect(html).toContain('<td class="num">2,20</td>');
-    expect(html).toContain(
-      "probabilidade de expansão de aproximadamente 95,45 %",
-    );
+    expect(html).toContain("probabilidade de expansão de aproximadamente 95 %");
     expect(html).toContain("Humidade relativa");
     expect(html).not.toContain("abrangência");
   });

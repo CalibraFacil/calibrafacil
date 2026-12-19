@@ -205,15 +205,15 @@ const GOLDEN = {
   inputSha256:
     "1aaa65de48f3750909f16c55350816b66e1b67ea1cf7b7c72427a7b03f8ef24f",
   accreditedHtml:
-    "8ecbca298d3dd4e2234495cdfbebdd22d98e7c13e717a53b672fa44d3a6bc4f9",
+    "f5be5d292ef1a04f7be78ddaf8e99ad7cf9b480d83808fb303be1533eaa030f2",
   accreditedHeader:
     "5016cff2cb584a49431f57f02d511b0d638fb24d834b34904c408eb23af0e4e5",
   reRenderHtml:
-    "8ecbca298d3dd4e2234495cdfbebdd22d98e7c13e717a53b672fa44d3a6bc4f9",
+    "f5be5d292ef1a04f7be78ddaf8e99ad7cf9b480d83808fb303be1533eaa030f2",
   withheldHtmlLayout120:
-    "f2c5df649a6d685e8a0977645b53c1c7e1e0e7c2dde3eb26f9fc37b530ecbfc3",
+    "2e3059973cf6bed7ec555c958b1abfa40459e0002f91fddc27cdba07fddd845c",
   withheldHtml:
-    "0477d13e9127efea09e57672c04a51d77bfbe787cfbbcc0a10bb08d607537b81",
+    "cc6e6b626880525f96dfc085d1ca92bfb8955baacb589fcf66b833e1889b5eb1",
   withheldHeader:
     "f6a99c2fa24a69d9c5497a538c04aa1915cc65a03d9e3fee2aec211eb99b3efe",
 };
@@ -404,12 +404,12 @@ describe("an input frozen before the signatory's expiry became a calendar day", 
   it("renders the same bytes, sealed and re-rendered", () => {
     const sealed = render(stored, { firstIssuance: true });
     expect(sha256(sealed.html)).toBe(
-      "feaa5708d070ac888878e21cea9fe8b4f8705fa00c19c5e8127bd787b17ca327",
+      "f274ed65db49a565f69214aa953dd26362b0091305450512fff0df667ca65383",
     );
     expect(sha256(sealed.header)).toBe(GOLDEN.accreditedHeader);
     const again = render(stored, { firstIssuance: false });
     expect(sha256(again.html)).toBe(
-      "feaa5708d070ac888878e21cea9fe8b4f8705fa00c19c5e8127bd787b17ca327",
+      "f274ed65db49a565f69214aa953dd26362b0091305450512fff0df667ca65383",
     );
   });
 

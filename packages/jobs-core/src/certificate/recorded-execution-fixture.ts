@@ -10,6 +10,7 @@ export function recordedExecution(
   options: {
     coverageProbability?: string;
     coverageFactor?: string;
+    coverageFactorProbability?: string;
     resultFingerprint?: string;
   } = {},
 ): { __compiledExecution: Record<string, unknown> } {
@@ -17,11 +18,12 @@ export function recordedExecution(
   const fixedFactor =
     options.coverageProbability === undefined &&
     options.coverageFactor !== undefined;
+  const claimed = options.coverageFactorProbability ?? "0.9545";
   return {
     __compiledExecution: {
       engine: { ...FIXTURE_ENGINE },
       coverage: fixedFactor
-        ? { kind: "factor", factor: coverageFactor }
+        ? { kind: "factor", factor: coverageFactor, probability: claimed }
         : {
             kind: "probability",
             probability: options.coverageProbability ?? "0.9545",
@@ -30,6 +32,7 @@ export function recordedExecution(
       measurementModelResults: [
         {
           key: "u",
+          ...(fixedFactor ? { coverageFactorProbability: claimed } : {}),
           result:
             options.coverageProbability === undefined &&
             options.coverageFactor !== undefined

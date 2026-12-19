@@ -193,7 +193,7 @@ export type MethodDraftMeasurementModel = MethodMeasurementModel
 
 export type MethodDraftCoverage =
   | { kind: 'probability'; probability: string }
-  | { kind: 'factor'; factor: string }
+  | { kind: 'factor'; factor: string; probability: string }
 
 export type MethodDraftCertificateContent = {
   procedureCode?: string

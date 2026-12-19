@@ -95,14 +95,19 @@ mathematical notation: `-2^2` is `-4`, `(-2)^2` is `4` and `2^-2` is `0.25`.
 
 A method that calculates an expanded uncertainty with formulas declares its coverage once, at the
 top of the **Formulas** section, in the **Coverage** field: a **coverage probability** (the catalogue uses 0.9545) or a **fixed
-coverage factor** (for example $k = 2$ by laboratory policy). Formulas read the declaration by
+coverage factor** (for example $k = 2$ by laboratory policy), declared with the probability it gives
+(**Probability k gives**, 0.9545 for $k = 2$). Formulas read the declaration by
 name: `coverage_probability` for a probability, `coverage_factor` for a factor. With a
 probability, `normal_coverage_factor` is the coverage factor of the normal distribution for that
 probability, computed by the engine when the method is compiled (1.959963984540054… for 0.95;
 2.000002443899604… for 0.9545): the $k$ of a point with no Type A component, whose degrees of freedom
 are infinite. The number
-exists in one place, and the certificate states exactly the same coverage: "95.45 %" for the
-probability, the $k$ alone for a fixed factor.
+exists in one place, and the certificate states exactly the same coverage: "approximately 95 %" for
+0.9545, with the computed $k$ or with the fixed factor. A fixed factor below the normal factor of
+its probability does not compile, and a method with a fixed factor declares the output that computes
+$\nu_{\text{eff}}$: at each point, the certificate checks that the t factor of the probability at that
+$\nu_{\text{eff}}$ does not exceed the fixed $k$ (see
+[Layout and numbering](../certificados/layout-e-numeracao.mdx#what-the-certificate-checks-before-it-is-issued)).
 
 ![The coverage block at the top of the Formulas section: Coverage set to Coverage probability and Probability (p) 0.9545, with the sentence that formulas read coverage_probability or coverage_factor and that the certificate states the same coverage](./metodo-abrangencia.en.webp)
 

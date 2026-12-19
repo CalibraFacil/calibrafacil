@@ -53,6 +53,8 @@ function normalizeCoverage(coverage: MethodCoverage): MethodCoverage {
     : {
         kind: "factor",
         factor: canonicalTextOf(coverage.factor) ?? coverage.factor,
+        probability:
+          canonicalTextOf(coverage.probability) ?? coverage.probability,
       };
 }
 
@@ -200,7 +202,13 @@ function normalizeMeasurementModel(
         ...common,
         coverageProbability: normalizeMethodValue(model.coverageProbability),
       }
-    : { ...common, coverageFactor: normalizeMethodValue(model.coverageFactor) };
+    : {
+        ...common,
+        coverageFactor: normalizeMethodValue(model.coverageFactor),
+        coverageFactorProbability: normalizeMethodValue(
+          model.coverageFactorProbability,
+        ),
+      };
 }
 
 function normalizeRelationship(

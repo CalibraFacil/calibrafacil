@@ -863,6 +863,14 @@ export const MethodMeasurementModelSchema = z
       })
       .optional(),
     coverageFactor: z.union([z.string().min(1), z.number()]).optional(),
+    coverageFactorProbability: z
+      .union([z.string(), z.number()])
+      .refine(isDecimalStrictlyBetweenZeroAndOne, {
+        message: uiText(
+          "Probabilidade de abrangência deve ser um decimal entre 0 e 1",
+        ),
+      })
+      .optional(),
     outputUnit: z.string().optional(),
     reporting: MethodMeasurementModelReportingSchema.optional(),
     metadata: z.record(z.string(), z.unknown()).optional(),
@@ -877,6 +885,17 @@ export const MethodMeasurementModelSchema = z
         "Informe a probabilidade de abrangência ou o fator de abrangência, um dos dois",
       ),
       path: ["coverageProbability"],
+    },
+  )
+  .refine(
+    (model) =>
+      (model.coverageFactor === undefined) ===
+      (model.coverageFactorProbability === undefined),
+    {
+      message: uiText(
+        "Um fator de abrangência fixo declara a probabilidade de abrangência que ele dá",
+      ),
+      path: ["coverageFactorProbability"],
     },
   );
 
@@ -1121,6 +1140,11 @@ export const MethodCoverageSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("factor"),
     factor: z.string().refine(isPositiveDecimal),
+    probability: z.string().refine(isDecimalStrictlyBetweenZeroAndOne, {
+      message: uiText(
+        "Probabilidade de abrangência deve ser um decimal entre 0 e 1",
+      ),
+    }),
   }),
 ]);
 

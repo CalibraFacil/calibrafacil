@@ -35,11 +35,12 @@ import {
   parseUncertaintyKind,
   relationshipKindLabel,
   switchCoverageMode,
+  withClaimedProbability,
   typeAModeLabel,
   uncertaintyForKind,
   uncertaintyKindLabel,
   withBoundMode,
-  withCoverage,
+  withCoverageValue,
   withTypeAMode,
 } from './measurement-model-forms'
 import type {
@@ -184,12 +185,12 @@ export function MeasurementModelEditor({
       <CoverageChoice
         mode={coverage.mode}
         value={valueText(coverage.value)}
+        claim={coverage.mode === 'factor' ? valueText(coverage.claimed) : ''}
         onModeChange={(mode) => {
           if (mode) onChange(switchCoverageMode(model, mode))
         }}
-        onValueChange={(text) =>
-          onChange(withCoverage(model, coverage.mode, text))
-        }
+        onValueChange={(text) => onChange(withCoverageValue(model, text))}
+        onClaimChange={(text) => onChange(withClaimedProbability(model, text))}
       />
       <div className="grid gap-3 md:grid-cols-3">
         <Field label={t`Escopo`}>

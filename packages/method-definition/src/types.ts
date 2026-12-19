@@ -281,9 +281,11 @@ export type MethodMeasurementModel =
   | (MethodMeasurementModelCommon & {
       coverageProbability: MethodValue;
       coverageFactor?: never;
+      coverageFactorProbability?: never;
     })
   | (MethodMeasurementModelCommon & {
       coverageFactor: MethodValue;
+      coverageFactorProbability: MethodValue;
       coverageProbability?: never;
     });
 
@@ -325,7 +327,7 @@ type MethodMetadata = SafeMetadata & {
 
 export type MethodCoverage =
   | { kind: "probability"; probability: string }
-  | { kind: "factor"; factor: string };
+  | { kind: "factor"; factor: string; probability: string };
 
 export const COVERAGE_PROBABILITY_NAME = "coverage_probability";
 
@@ -471,7 +473,7 @@ export type CompiledRelationship = {
 
 export type CompiledCoverage =
   | { kind: "probability"; probability: DecimalText }
-  | { kind: "factor"; factor: CompiledValue };
+  | { kind: "factor"; factor: CompiledValue; probability: DecimalText };
 
 export type NormalizedAcceptanceCriterion = MethodAcceptanceCriterion & {
   normalForm: string;
@@ -544,6 +546,7 @@ export type FormulaPreviewResult = {
 export type MeasurementModelPreviewResult = {
   key: string;
   result: ModelResult | ModelResult[];
+  coverageFactorProbability?: DecimalText;
 };
 
 export type AcceptanceCriterionPreviewResult = {

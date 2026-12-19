@@ -168,6 +168,14 @@ export function publishedMassErrorMethodDraft(): MethodDraft {
         reporting: { role: "combined_standard_uncertainty" },
       },
       {
+        key: "point_dof",
+        label: "Effective degrees of freedom",
+        expression: "1000000000 + 0 * reading",
+        scope: pointsRow(),
+        required: true,
+        reporting: { role: "effective_degrees_of_freedom" },
+      },
+      {
         key: "point_u",
         label: "Expanded uncertainty",
         expression: "coverage_factor * point_uc",
@@ -177,7 +185,7 @@ export function publishedMassErrorMethodDraft(): MethodDraft {
         reporting: { role: "expanded_uncertainty", includeInCertificate: true },
       },
     ],
-    coverage: { kind: "factor", factor: "2" },
+    coverage: { kind: "factor", factor: "2", probability: "0.9545" },
     measurementModels: [],
     acceptanceCriteria: [],
     previewScenarios: [

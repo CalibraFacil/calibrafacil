@@ -27351,6 +27351,10 @@ msgstr "En el {where}, el certificado diría que k = {factor} corresponde al {pe
 msgid "No {where}, o fator de abrangência calculado (k = {factor}) não é o fator fixo declarado no método (k = {declared}). Use coverage_factor na fórmula de k, publique o método e reexecute a calibração."
 msgstr "En el {where}, el factor de cobertura calculado (k = {factor}) no es el factor fijo que declara el método (k = {declared}). Use coverage_factor en la fórmula de k, publique el método y vuelva a ejecutar la calibración."
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "No {where}, o método fixa k = {factor} e declara que ele dá {percent} %, mas com ν(eff) = {dof} graus de liberdade efetivos o fator dessa probabilidade é {required}: o k fixo daria uma probabilidade menor. Declare a probabilidade de abrangência no método e calcule k com student_t_inverse_2t(1 - coverage_probability, ν), ou reduza a parcela do Tipo A com mais leituras; publique o método e reexecute a calibração."
+msgstr "En el {where}, el método fija k = {factor} y declara que da el {percent} %, pero con ν(eff) = {dof} grados de libertad efectivos el factor de esa probabilidad es {required}: el k fijo daría una probabilidad menor. Declare la probabilidad de cobertura en el método y calcule k con student_t_inverse_2t(1 - coverage_probability, ν), o reduzca la contribución tipo A con más lecturas; publique el método y vuelva a ejecutar la calibración."
+
 #: apps/web/src/features/settings/finance-policy-queries.ts
 msgid "No aniversário do contrato"
 msgstr "En el aniversario del contrato"
@@ -29212,6 +29216,14 @@ msgstr "El factor de cobertura lo fija el método: k = {k}."
 #: apps/web/src/features/jobs/render-failure-text.ts
 msgid "O fator de abrangência e os graus de liberdade não foram conferidos na aprovação. Devolva a calibração e aprove-a de novo."
 msgstr "El factor de cobertura y los grados de libertad no se verificaron en la aprobación. Devuelva la calibración y apruébela de nuevo."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O fator de abrangência fixo k = {factor} é menor que {normal}, o fator de uma distribuição normal para a probabilidade declarada: nenhum número de graus de liberdade torna verdadeira a frase do certificado. Aumente k ou declare uma probabilidade menor."
+msgstr "El factor de cobertura fijo k = {factor} es menor que {normal}, el factor de una distribución normal para la probabilidad declarada: ningún número de grados de libertad hace verdadera la frase del certificado. Aumente k o declare una probabilidad menor."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O fator de abrangência fixo só dá a probabilidade declarada quando os graus de liberdade efetivos são grandes o bastante, e o certificado confere isso em cada ponto: declare a saída da linha de {field} que os calcula como graus de liberdade efetivos."
+msgstr "Un factor de cobertura fijo solo da la probabilidad declarada cuando los grados de libertad efectivos son suficientemente grandes, y el certificado lo comprueba en cada punto: declare la salida de la fila de {field} que los calcula como grados de libertad efectivos."
 
 #: apps/web/src/features/jobs/render-failure-text.ts
 msgid "o fator de abrangência k"
@@ -33794,6 +33806,10 @@ msgstr "Probabilidad (p)"
 #: apps/web/src/features/methods/builder/measurement-model-forms.ts
 msgid "Probabilidade de abrangência"
 msgstr "Probabilidad de cobertura"
+
+#: apps/web/src/features/methods/builder/coverage-choice.tsx
+msgid "Probabilidade que k dá (p)"
+msgstr "Probabilidad que da k (p)"
 
 #: apps/web/src/features/quality/capa-detail-page.tsx
 msgid "Problema detectado em <0>{detectedOn}</0>."

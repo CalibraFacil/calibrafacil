@@ -9,8 +9,12 @@ import {
 } from "./coverage-statement";
 
 const BASE =
-  "A incerteza de medição relatada é a incerteza expandida, obtida " +
-  "multiplicando-se a incerteza padrão combinada pelo fator de abrangência k";
+  "A incerteza expandida de medição relatada é declarada como a incerteza " +
+  "padrão de medição multiplicada pelo fator de abrangência k";
+
+const FIXED =
+  "A incerteza expandida de medição relatada é declarada como a incerteza " +
+  "padrão da medição multiplicada pelo fator de abrangência k";
 
 const P95 = {
   kind: "probability",
@@ -28,8 +32,8 @@ describe("REQ-C1-1: the coverage sentence (golden)", () => {
         coverage: P95,
       }),
     ).toBe(
-      `${BASE} = 2,00, com ν(eff) = ∞ graus de liberdade efetivos, o qual ` +
-        "para uma distribuição normal corresponde a uma probabilidade de " +
+      `${BASE} = 2,00, o qual para uma distribuição normal, com ν(eff) = ∞ ` +
+        "graus de liberdade efetivos, corresponde a uma probabilidade de " +
         "abrangência de aproximadamente 95 %.",
     );
   });
@@ -70,8 +74,8 @@ describe("REQ-C1-1: the coverage sentence (golden)", () => {
         coverage: { kind: "probability", probability: "0.99" },
       }),
     ).toBe(
-      `${BASE} = 2,58, com ν(eff) = ∞ graus de liberdade efetivos, o qual ` +
-        "para uma distribuição normal corresponde a uma probabilidade de " +
+      `${BASE} = 2,58, o qual para uma distribuição normal, com ν(eff) = ∞ ` +
+        "graus de liberdade efetivos, corresponde a uma probabilidade de " +
         "abrangência de aproximadamente 99 %.",
     );
   });
@@ -104,8 +108,8 @@ describe("REQ-C1-1: the coverage sentence (golden)", () => {
       }),
     ).toBe(
       `${BASE}, indicado para cada ponto na tabela de resultados, o qual ` +
-        "corresponde a uma probabilidade de abrangência registrada para cada " +
-        "ponto no cálculo.",
+        "para uma distribuição normal corresponde a uma probabilidade de " +
+        "abrangência registrada para cada ponto no cálculo.",
     );
   });
 
@@ -143,6 +147,15 @@ describe("REQ-C1-1: the certificate states the coverage the calculation recorded
     coverageProbability,
   });
   const fixed = (coverageFactor: string) => ({ value: "1", coverageFactor });
+  const fixedModel = (
+    key: string,
+    coverageFactor: string,
+    claimed = "0.9545",
+  ) => ({
+    key,
+    coverageFactorProbability: claimed,
+    result: fixed(coverageFactor),
+  });
   const ROW = { coverageFactor: "2,00", effectiveDegreesOfFreedom: "∞" };
 
   it("prints the probability the model stated, exactly, with a decimal comma", () => {
@@ -156,7 +169,7 @@ describe("REQ-C1-1: the certificate states the coverage the calculation recorded
     if (!coverage.ok) return;
     expect(
       buildCoverageStatement({ rows: [ROW], coverage: coverage.coverage }),
-    ).toContain("aproximadamente 95,45 %");
+    ).toContain("aproximadamente 95 %");
   });
 
   it("reads a probability stated by every row of a row-scoped model", () => {
@@ -172,28 +185,38 @@ describe("REQ-C1-1: the certificate states the coverage the calculation recorded
     });
   });
 
-  it("states k and no probability when the model fixed k", () => {
-    const coverage = certificateCoverage(
-      envelope([{ key: "m", result: fixed("2") }]),
-    );
-    expect(coverage).toEqual({ ok: true, coverage: { kind: "factor" } });
+  it("states k with the probability the model declared for it (NIT-DICLA-021 A.6.1.1)", () => {
+    const coverage = certificateCoverage(envelope([fixedModel("m", "2")]));
+    expect(coverage).toEqual({
+      ok: true,
+      coverage: { kind: "factor", probability: "0.9545" },
+    });
     if (!coverage.ok) return;
     const text = buildCoverageStatement({
       rows: [ROW],
       coverage: coverage.coverage,
     });
-    expect(text).toBe(`${BASE} = 2,00.`);
-    expect(text).not.toContain("probabilidade");
-    expect(text).not.toContain("95");
+    expect(text).toBe(
+      `${FIXED} = 2,00, de tal forma que a probabilidade de abrangência ` +
+        "corresponda a aproximadamente 95 %.",
+    );
   });
 
-  it("refers to the table for k fixed per point, still inventing no probability", () => {
+  it("refuses a model that fixed k without the probability it gives", () => {
+    expect(
+      certificateCoverage(envelope([{ key: "m", result: fixed("2") }])),
+    ).toEqual({ ok: false, code: "coverage_unrecorded" });
+  });
+
+  it("refers to the table for k fixed per point, with the probability", () => {
     const text = buildCoverageStatement({
       rows: [ROW, { coverageFactor: "3,00", effectiveDegreesOfFreedom: "∞" }],
-      coverage: { kind: "factor" },
+      coverage: { kind: "factor", probability: "0.95" },
     });
     expect(text).toBe(
-      `${BASE}, indicado para cada ponto na tabela de resultados.`,
+      `${FIXED}, indicado para cada ponto na tabela de resultados, de tal ` +
+        "forma que a probabilidade de abrangência corresponda a " +
+        "aproximadamente 95 %.",
     );
   });
 
@@ -202,10 +225,10 @@ describe("REQ-C1-1: the certificate states the coverage the calculation recorded
       certificateCoverage(
         envelope([
           { key: "a", result: stated("0.95") },
-          { key: "b", result: fixed("2") },
+          fixedModel("b", "2", "0.95"),
         ]),
       ),
-    ).toEqual({ ok: true, coverage: { kind: "factor" } });
+    ).toEqual({ ok: true, coverage: { kind: "per_point" } });
   });
 
   it("asserts no number when the models state different probabilities", () => {
@@ -236,21 +259,27 @@ describe("REQ-C1-1: the certificate states the coverage the calculation recorded
     if (!coverage.ok) return;
     expect(
       buildCoverageStatement({ rows: [ROW, ROW], coverage: coverage.coverage }),
-    ).toContain("aproximadamente 95,45 %");
+    ).toContain("aproximadamente 95 %");
   });
 
-  it("states the factor alone when a method without models fixed k, and no probability", () => {
+  it("states the factor with its declared probability when a method without models fixed k", () => {
     const coverage = certificateCoverage(
-      envelope([], { kind: "factor", factor: "2" }),
+      envelope([], { kind: "factor", factor: "2", probability: "0.9545" }),
     );
-    expect(coverage).toEqual({ ok: true, coverage: { kind: "factor" } });
+    expect(coverage).toEqual({
+      ok: true,
+      coverage: { kind: "factor", probability: "0.9545" },
+    });
     if (!coverage.ok) return;
     const statement = buildCoverageStatement({
       rows: [ROW, ROW],
       coverage: coverage.coverage,
     });
     expect(statement).toContain("2,00");
-    expect(statement).not.toContain("%");
+    expect(statement).toContain("aproximadamente 95 %");
+    expect(
+      certificateCoverage(envelope([], { kind: "factor", factor: "2" })),
+    ).toEqual({ ok: false, code: "coverage_unrecorded" });
   });
 
   it("refuses a method without models that declared nothing, even with k in every row", () => {
@@ -317,11 +346,11 @@ describe("the coverage sentence in the certificate's language", () => {
       }),
     );
     expect(sentence).toBe(
-      "The reported measurement uncertainty is the expanded uncertainty, " +
-        "obtained by multiplying the combined standard uncertainty by the " +
-        "coverage factor k = 2.00, with ν(eff) = ∞ effective degrees of " +
-        "freedom, which for a normal distribution corresponds to a coverage " +
-        "probability of approximately 95.45 %.",
+      "The reported expanded measurement uncertainty is stated as the " +
+        "standard measurement uncertainty multiplied by the coverage factor " +
+        "k = 2.00, which for a normal distribution, with ν(eff) = ∞ effective " +
+        "degrees of freedom, corresponds to a coverage probability of " +
+        "approximately 95 %.",
     );
   });
 

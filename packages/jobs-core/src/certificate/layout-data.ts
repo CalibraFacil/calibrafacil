@@ -180,20 +180,19 @@ function tableCoverage(
   const coverages = Array.from({ length: rowCount }, (_, index) =>
     rowCoverageOf(job, set, index),
   );
-  if (coverages.some((coverage) => coverage?.kind !== "probability")) {
-    return { kind: "factor" };
-  }
+  const kinds = new Set(coverages.map((coverage) => coverage?.kind ?? null));
   const probabilities = new Set(
     coverages.map((coverage) =>
-      coverage?.kind === "probability"
-        ? (canonicalTextOf(coverage.probability) ?? "")
-        : "",
+      coverage ? (canonicalTextOf(coverage.probability) ?? "") : "",
     ),
   );
   const [first] = coverages;
-  return probabilities.size === 1 && first?.kind === "probability"
+  if (first == null || kinds.size !== 1 || probabilities.size !== 1) {
+    return { kind: "per_point" };
+  }
+  return first.kind === "probability"
     ? { kind: "probability", probability: first.probability }
-    : { kind: "per_point" };
+    : { kind: "factor", probability: first.probability };
 }
 
 function buildResultTable(

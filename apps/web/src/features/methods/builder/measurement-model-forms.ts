@@ -118,28 +118,54 @@ export function parseTypeAMode(value: string | null): TypeAMode | null {
   return pick(TYPE_A_MODES, value)
 }
 
-export function coverageOf(model: MethodDraftMeasurementModel): {
-  mode: CoverageMode
-  value: MethodDraftValue
-} {
+export type ModelCoverage =
+  | { mode: 'probability'; value: MethodDraftValue }
+  | { mode: 'factor'; value: MethodDraftValue; claimed: MethodDraftValue }
+
+export function coverageOf(model: MethodDraftMeasurementModel): ModelCoverage {
   return model.coverageFactor !== undefined
-    ? { mode: 'factor', value: model.coverageFactor }
+    ? {
+        mode: 'factor',
+        value: model.coverageFactor,
+        claimed: model.coverageFactorProbability,
+      }
     : { mode: 'probability', value: model.coverageProbability ?? '' }
 }
 
 export function withCoverage(
   model: MethodDraftMeasurementModel,
-  mode: CoverageMode,
-  value: MethodDraftValue,
+  coverage: ModelCoverage,
 ): MethodDraftMeasurementModel {
   const {
     coverageProbability: _probability,
     coverageFactor: _factor,
+    coverageFactorProbability: _claimed,
     ...rest
   } = model
-  return mode === 'factor'
-    ? { ...rest, coverageFactor: value }
-    : { ...rest, coverageProbability: value }
+  return coverage.mode === 'factor'
+    ? {
+        ...rest,
+        coverageFactor: coverage.value,
+        coverageFactorProbability: coverage.claimed,
+      }
+    : { ...rest, coverageProbability: coverage.value }
+}
+
+export function withCoverageValue(
+  model: MethodDraftMeasurementModel,
+  text: string,
+): MethodDraftMeasurementModel {
+  return withCoverage(model, { ...coverageOf(model), value: text })
+}
+
+export function withClaimedProbability(
+  model: MethodDraftMeasurementModel,
+  text: string,
+): MethodDraftMeasurementModel {
+  const current = coverageOf(model)
+  return current.mode === 'factor'
+    ? withCoverage(model, { ...current, claimed: text })
+    : model
 }
 
 export function switchCoverageMode(
@@ -150,12 +176,13 @@ export function switchCoverageMode(
   if (current.mode === mode) return model
   return withCoverage(
     model,
-    mode,
-    localized(
-      mode === 'factor'
-        ? DEFAULT_COVERAGE_FACTOR
-        : DEFAULT_COVERAGE_PROBABILITY,
-    ),
+    mode === 'factor'
+      ? {
+          mode,
+          value: localized(DEFAULT_COVERAGE_FACTOR),
+          claimed: localized(DEFAULT_COVERAGE_PROBABILITY),
+        }
+      : { mode, value: localized(DEFAULT_COVERAGE_PROBABILITY) },
   )
 }
 
@@ -416,8 +443,13 @@ function mapModel(
           }
         : {}),
     },
-    coverage.mode,
-    map(coverage.value),
+    coverage.mode === 'factor'
+      ? {
+          mode: 'factor',
+          value: map(coverage.value),
+          claimed: map(coverage.claimed),
+        }
+      : { mode: 'probability', value: map(coverage.value) },
   )
 }
 
@@ -452,7 +484,11 @@ export function methodCoverageWithMode(
   if (mode === null) return undefined
   if (coverage?.kind === mode) return coverage
   return mode === 'factor'
-    ? { kind: 'factor', factor: localized(DEFAULT_COVERAGE_FACTOR) }
+    ? {
+        kind: 'factor',
+        factor: localized(DEFAULT_COVERAGE_FACTOR),
+        probability: localized(DEFAULT_COVERAGE_PROBABILITY),
+      }
     : {
         kind: 'probability',
         probability: localized(DEFAULT_COVERAGE_PROBABILITY),
@@ -464,8 +500,21 @@ export function methodCoverageWithValue(
   text: string,
 ): MethodDraftCoverage {
   return coverage.kind === 'factor'
-    ? { kind: 'factor', factor: text }
+    ? { ...coverage, factor: text }
     : { kind: 'probability', probability: text }
+}
+
+export function methodCoverageClaim(coverage: MethodDraftCoverage): string {
+  return coverage.kind === 'factor' ? coverage.probability : ''
+}
+
+export function methodCoverageWithClaim(
+  coverage: MethodDraftCoverage,
+  text: string,
+): MethodDraftCoverage {
+  return coverage.kind === 'factor'
+    ? { ...coverage, probability: text }
+    : coverage
 }
 
 function mapCoverage(
@@ -473,7 +522,11 @@ function mapCoverage(
   map: (text: string) => string,
 ): MethodDraftCoverage {
   return coverage.kind === 'factor'
-    ? { kind: 'factor', factor: map(coverage.factor) }
+    ? {
+        kind: 'factor',
+        factor: map(coverage.factor),
+        probability: map(coverage.probability),
+      }
     : { kind: 'probability', probability: map(coverage.probability) }
 }
 

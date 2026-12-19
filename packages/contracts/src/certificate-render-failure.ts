@@ -82,6 +82,14 @@ export const certificateLayoutGapSchema = z.discriminatedUnion("gap", [
     probability: z.string(),
     effectiveDegreesOfFreedom: z.string(),
   }),
+  z.object({
+    gap: z.literal("fixed_coverage_factor_below_t"),
+    ...resultRowOf,
+    coverageFactor: z.string(),
+    requiredCoverageFactor: z.string(),
+    probability: z.string(),
+    effectiveDegreesOfFreedom: z.string(),
+  }),
 ]);
 export type CertificateLayoutGap = z.infer<typeof certificateLayoutGapSchema>;
 export type CertificateReportedPoint = z.infer<typeof reportedPointSchema>;

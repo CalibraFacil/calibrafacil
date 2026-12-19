@@ -77,6 +77,7 @@ export {
   formatAtDecimalPlaces,
   formatCombinedUncertainty,
   formatCoverageFactor,
+  approximateCoveragePercent,
   formatCoveragePercent,
   formatEffectiveDegreesOfFreedom,
   formatExpandedUncertainty,

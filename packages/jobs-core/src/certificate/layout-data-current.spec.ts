@@ -156,11 +156,11 @@ function renderCurrent(source: CertificateJobData) {
 describe("REQ-C1-1: the coverage sentence on the certificate comes from the frozen result", () => {
   it("k = 2, ν_eff = ∞", () => {
     expect(renderCurrent(job()).uncertaintyStatement).toBe(
-      "A incerteza de medição relatada é a incerteza expandida, obtida " +
-        "multiplicando-se a incerteza padrão combinada pelo fator de " +
-        "abrangência k = 2,00, com ν(eff) = ∞ graus de liberdade efetivos, o " +
-        "qual para uma distribuição normal corresponde a uma probabilidade de " +
-        "abrangência de aproximadamente 95,45 %.",
+      "A incerteza expandida de medição relatada é declarada como a incerteza " +
+        "padrão de medição multiplicada pelo fator de abrangência k = 2,00, o " +
+        "qual para uma distribuição normal, com ν(eff) = ∞ graus de liberdade " +
+        "efetivos, corresponde a uma probabilidade de abrangência de " +
+        "aproximadamente 95 %.",
     );
   });
 
@@ -193,7 +193,9 @@ describe("REQ-C1-1: the coverage sentence on the certificate comes from the froz
         },
       }),
     ).uncertaintyStatement;
-    expect(text).toContain("k = 2,58, com ν(eff) = ∞");
+    expect(text).toContain(
+      "k = 2,58, o qual para uma distribuição normal, com ν(eff) = ∞",
+    );
   });
 
   it("the probability is the one the frozen calculation recorded, not a constant", () => {
@@ -398,11 +400,11 @@ describe("existing certificates re-render byte-identically from their frozen inp
       }),
     );
     expect(data.uncertaintyStatement).toBe(
-      "A incerteza de medição relatada é a incerteza expandida, obtida " +
-        "multiplicando-se a incerteza padrão combinada pelo fator de " +
-        "abrangência k = 2,00, com ν(eff) = ∞ graus de liberdade efetivos, o " +
-        "qual para uma distribuição normal corresponde a uma probabilidade de " +
-        "abrangência de aproximadamente 95,45 %.",
+      "A incerteza expandida de medição relatada é declarada como a incerteza " +
+        "padrão de medição multiplicada pelo fator de abrangência k = 2,00, o " +
+        "qual para uma distribuição normal, com ν(eff) = ∞ graus de liberdade " +
+        "efetivos, corresponde a uma probabilidade de abrangência de " +
+        "aproximadamente 95 %.",
     );
     expect(data.traceabilityStatementText).toBe(
       "As medições realizadas são metrologicamente rastreáveis ao Sistema " +
@@ -464,7 +466,7 @@ describe("REQ-C2-2: the FIRST issuance of an input frozen under the legacy rules
     expect(data.traceabilityStatementText).toContain(FREE_TEXT_TRACEABILITY);
     expect(data.signatory.role).toBe("Gerente Técnico");
     expect(data.uncertaintyStatement).toContain(
-      "o qual para uma distribuição normal corresponde a uma probabilidade de abrangência de aproximadamente 95,45 %",
+      "o qual para uma distribuição normal, com ν(eff) = ∞ graus de liberdade efetivos, corresponde a uma probabilidade de abrangência de aproximadamente 95 %",
     );
   });
 

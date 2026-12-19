@@ -92,21 +92,21 @@ export const ptBR = {
   coverageProbabilityPerPoint:
     "uma probabilidade de abrangência registrada para cada ponto no cálculo",
   coveragePerPointStudent:
-    "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k, indicado para cada ponto na tabela de resultados, o qual para uma distribuição t com os graus de liberdade efetivos ν(eff) indicados na tabela de resultados corresponde a {probability}.",
+    "A incerteza expandida de medição relatada é declarada como a incerteza padrão de medição multiplicada pelo fator de abrangência k, indicado para cada ponto na tabela de resultados, o qual para uma distribuição t com os graus de liberdade efetivos ν(eff) indicados na tabela de resultados corresponde a {probability}.",
   coveragePerPointNormal:
-    "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k, indicado para cada ponto na tabela de resultados, o qual corresponde a {probability}.",
+    "A incerteza expandida de medição relatada é declarada como a incerteza padrão de medição multiplicada pelo fator de abrangência k, indicado para cada ponto na tabela de resultados, o qual para uma distribuição normal corresponde a {probability}.",
   coverageInfiniteDof:
-    "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k = {k}, com ν(eff) = ∞ graus de liberdade efetivos, o qual para uma distribuição normal corresponde a {probability}.",
+    "A incerteza expandida de medição relatada é declarada como a incerteza padrão de medição multiplicada pelo fator de abrangência k = {k}, o qual para uma distribuição normal, com ν(eff) = ∞ graus de liberdade efetivos, corresponde a {probability}.",
   coverageStudentDof:
-    "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k = {k}, o qual para uma distribuição t com ν(eff) = {dof} graus de liberdade efetivos corresponde a {probability}.",
+    "A incerteza expandida de medição relatada é declarada como a incerteza padrão de medição multiplicada pelo fator de abrangência k = {k}, o qual para uma distribuição t com ν(eff) = {dof} graus de liberdade efetivos corresponde a {probability}.",
   coverageStudentDofAbove:
-    "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k = {k}, o qual para uma distribuição t com mais de {cap} graus de liberdade efetivos (ν(eff) > {cap}) corresponde a {probability}.",
+    "A incerteza expandida de medição relatada é declarada como a incerteza padrão de medição multiplicada pelo fator de abrangência k = {k}, o qual para uma distribuição t com mais de {cap} graus de liberdade efetivos (ν(eff) > {cap}) corresponde a {probability}.",
   coverageStudentPerPointDof:
-    "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k = {k}, o qual para uma distribuição t com os graus de liberdade efetivos ν(eff) indicados para cada ponto na tabela de resultados corresponde a {probability}.",
+    "A incerteza expandida de medição relatada é declarada como a incerteza padrão de medição multiplicada pelo fator de abrangência k = {k}, o qual para uma distribuição t com os graus de liberdade efetivos ν(eff) indicados para cada ponto na tabela de resultados corresponde a {probability}.",
   coverageFactorStated:
-    "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k = {k}.",
+    "A incerteza expandida de medição relatada é declarada como a incerteza padrão da medição multiplicada pelo fator de abrangência k = {k}, de tal forma que a probabilidade de abrangência corresponda a aproximadamente {percent} %.",
   coverageFactorPerPoint:
-    "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k, indicado para cada ponto na tabela de resultados.",
+    "A incerteza expandida de medição relatada é declarada como a incerteza padrão da medição multiplicada pelo fator de abrangência k, indicado para cada ponto na tabela de resultados, de tal forma que a probabilidade de abrangência corresponda a aproximadamente {percent} %.",
   coverageStatementForTable: "{table}: {statement}",
 
   sectionMethodDeviations: "Desvios em relação ao método",

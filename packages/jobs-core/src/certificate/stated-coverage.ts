@@ -1,6 +1,7 @@
 import type { CertificateLayoutGap } from "@calibra-facil/contracts/certificate-render-failure";
 import {
   recordedDeclaredCoverage,
+  recordedModelFactorProbability,
   type CertificateJobData,
   type CertificateStatedCoverage,
   type StatedCoverageRow,
@@ -94,15 +95,15 @@ export function rowCoverageOf(
       index,
     );
     const probability = entry?.coverageProbability;
-    return isProbabilityText(probability)
-      ? { kind: "probability", probability }
-      : { kind: "factor", factor: null };
+    if (isProbabilityText(probability)) {
+      return { kind: "probability", probability };
+    }
+    const claimed = recordedModelFactorProbability(job.results, expanded.key);
+    return claimed === null
+      ? null
+      : { kind: "factor", factor: null, probability: claimed };
   }
-  const declared = recordedDeclaredCoverage(job.results);
-  if (declared === null) return null;
-  return declared.kind === "probability"
-    ? declared
-    : { kind: "factor", factor: declared.factor };
+  return recordedDeclaredCoverage(job.results);
 }
 
 function valuesOf(
@@ -146,10 +147,13 @@ function checkSet(
       gaps.push({ gap: "coverage_unrecorded" });
       return;
     }
-    if (coverage.kind === "probability") {
+    {
       const missing = (
         [
-          ["coverage_factor", outputs.coverage_factor],
+          [
+            "coverage_factor",
+            coverage.kind === "probability" ? outputs.coverage_factor : true,
+          ],
           [
             "effective_degrees_of_freedom",
             outputs.effective_degrees_of_freedom,
@@ -212,6 +216,16 @@ function checkSet(
           ...at,
           coverageFactor: failure.coverageFactor,
           expectedCoverageFactor: failure.expectedCoverageFactor,
+          probability: failure.probability,
+          effectiveDegreesOfFreedom: failure.effectiveDegreesOfFreedom,
+        });
+        return;
+      case "fixed_coverage_factor":
+        gaps.push({
+          gap: "fixed_coverage_factor_below_t",
+          ...at,
+          coverageFactor: failure.coverageFactor,
+          requiredCoverageFactor: failure.requiredCoverageFactor,
           probability: failure.probability,
           effectiveDegreesOfFreedom: failure.effectiveDegreesOfFreedom,
         });

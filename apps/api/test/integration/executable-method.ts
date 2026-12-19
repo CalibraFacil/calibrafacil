@@ -103,6 +103,14 @@ export function executableMethodSnapshot(): MethodSnapshot & {
           reporting: { role: "combined_standard_uncertainty" },
         },
         {
+          key: "nu_eff",
+          label: "Graus de liberdade efetivos",
+          expression: "1000000000",
+          scope: pointsRow(),
+          required: true,
+          reporting: { role: "effective_degrees_of_freedom" },
+        },
+        {
           key: "u_expandida",
           label: "Incerteza expandida",
           expression: "coverage_factor * u_c",
@@ -115,7 +123,7 @@ export function executableMethodSnapshot(): MethodSnapshot & {
           },
         },
       ],
-      coverage: { kind: "factor", factor: "2" },
+      coverage: { kind: "factor", factor: "2", probability: "0.9545" },
     },
     { engine: testMethodEngine },
   );
@@ -162,6 +170,12 @@ export function executableMethodSnapshot(): MethodSnapshot & {
         unit: "g",
         scope: pointsRow(),
         reporting: { role: "combined_standard_uncertainty" },
+      },
+      {
+        outputKey: "nu_eff",
+        expression: "1000000000",
+        scope: pointsRow(),
+        reporting: { role: "effective_degrees_of_freedom" },
       },
       {
         outputKey: "u_expandida",

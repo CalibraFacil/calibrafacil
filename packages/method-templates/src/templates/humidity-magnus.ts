@@ -93,6 +93,7 @@ const measurementModels = [
     expression: `leitura_ur - c_aprox * 100 * (${e_w("ponto_orvalho")}) / (${e_w("temperatura")})`,
     outputUnit: "%RH",
     coverageFactor: 2,
+    coverageFactorProbability: "0.9545",
     reporting: { includeInCertificate: true, role: "primary_result" },
     quantities: [
       {

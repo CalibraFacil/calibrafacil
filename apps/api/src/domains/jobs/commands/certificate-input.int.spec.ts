@@ -248,8 +248,9 @@ async function seedReviewJob(
       u_c: ["0.06"],
       u_expandida: ["0.12"],
       fator_k: ["2"],
+      nu_eff: ["Infinity"],
       __compiledExecution: {
-        coverage: { kind: "factor", factor: "2" },
+        coverage: { kind: "factor", factor: "2", probability: "0.9545" },
         engine: {
           engineVersion: "1.4.0",
           contractVersion: "1.0",

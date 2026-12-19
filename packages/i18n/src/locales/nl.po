@@ -5919,6 +5919,10 @@ msgid "Ultrassônico (estático)"
 msgstr "Ultrasoon (statisch)"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Um fator de abrangência fixo declara a probabilidade de abrangência que ele dá"
+msgstr "Een vaste dekkingsfactor vermeldt de dekkingswaarschijnlijkheid die hij geeft"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Uma faixa tem no máximo 5.000 números"
 msgstr "Een bereik bevat hoogstens 5.000 nummers"
 

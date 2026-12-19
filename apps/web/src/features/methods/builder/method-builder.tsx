@@ -80,6 +80,8 @@ import {
   methodCoverageValue,
   methodCoverageWithMode,
   methodCoverageWithValue,
+  methodCoverageClaim,
+  methodCoverageWithClaim,
 } from './measurement-model-forms'
 import { SectionCard } from './section-card'
 import type {
@@ -604,12 +606,20 @@ export function MethodBuilder({
                   value={
                     draft.coverage ? methodCoverageValue(draft.coverage) : ''
                   }
+                  claim={
+                    draft.coverage ? methodCoverageClaim(draft.coverage) : ''
+                  }
                   onModeChange={(mode) =>
                     setCoverage(methodCoverageWithMode(draft.coverage, mode))
                   }
                   onValueChange={(text) => {
                     if (draft.coverage) {
                       setCoverage(methodCoverageWithValue(draft.coverage, text))
+                    }
+                  }}
+                  onClaimChange={(text) => {
+                    if (draft.coverage) {
+                      setCoverage(methodCoverageWithClaim(draft.coverage, text))
                     }
                   }}
                 />

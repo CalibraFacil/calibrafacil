@@ -221,7 +221,7 @@ describe("the method declares which output is which, and the compiler checks it"
             expression: "normal_coverage_factor * coverage_factor + 0 * x",
           },
         ],
-        coverage: { kind: "factor", factor: "2" },
+        coverage: { kind: "factor", factor: "2", probability: "0.9545" },
         acceptanceCriteria: [],
         previewScenarios: [],
       }),

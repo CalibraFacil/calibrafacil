@@ -53,6 +53,7 @@ function directModel(): MethodMeasurementModel {
     measurand: "y",
     expression: "x",
     coverageFactor: 2,
+    coverageFactorProbability: "0.9545",
     quantities: [
       {
         symbol: "x",
@@ -1578,6 +1579,7 @@ describe("compileMethodDraft", () => {
                 measurand: "x",
                 expression: "x",
                 coverageFactor: 2,
+                coverageFactorProbability: "0.9545",
                 quantities: [
                   {
                     symbol: "x",
@@ -1687,6 +1689,7 @@ describe("compileMethodDraft", () => {
             measurand: "x",
             expression: "x",
             coverageFactor: 2,
+            coverageFactorProbability: "0.9545",
             quantities: [
               {
                 symbol: "x",
@@ -1904,6 +1907,7 @@ describe("compileMethodDraft", () => {
             measurand: "q",
             expression: "q",
             coverageFactor: 2,
+            coverageFactorProbability: "0.9545",
             quantities: [
               {
                 symbol: "q",

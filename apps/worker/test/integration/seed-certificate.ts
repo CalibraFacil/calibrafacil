@@ -70,6 +70,16 @@ function issuableMethodSnapshot(methodId: number): MethodSnapshot {
         },
       },
       {
+        outputKey: "nu_eff",
+        label: "Graus de liberdade efetivos",
+        expression: "1000000000",
+        scope: { kind: "table_row", tableKey: POINTS_TABLE_KEY },
+        reporting: {
+          role: "effective_degrees_of_freedom",
+          group: "uncertainty_budget",
+        },
+      },
+      {
         outputKey: "fator_k",
         label: "Fator de abrangência",
         expression: "coverage_factor",
@@ -95,8 +105,9 @@ const ISSUABLE_RESULTS = {
   u_expandida: ["0.12", "0.13"],
   u_combinada: ["0.06", "0.065"],
   fator_k: ["2", "2"],
+  nu_eff: ["1000000000", "1000000000"],
   __compiledExecution: {
-    coverage: { kind: "factor", factor: "2" },
+    coverage: { kind: "factor", factor: "2", probability: "0.9545" },
     engine: {
       engineVersion: "1.0.0-test",
       contractVersion: "1.0",

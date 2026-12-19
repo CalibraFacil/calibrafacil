@@ -321,6 +321,16 @@ export function validateReportingRoles(
         ),
       );
     }
+    if (draft.coverage?.kind === "factor" && !degrees) {
+      diagnostics.push(
+        errorDiagnostic(
+          "REPORTING_FIXED_FACTOR_DEGREES_OF_FREEDOM_MISSING",
+          `The fixed coverage factor gives the stated probability only where the effective degrees of freedom are large enough; declare the formula that computes them as effective_degrees_of_freedom`,
+          pathOf(draft, expanded.key),
+          rowDetails(set),
+        ),
+      );
+    }
     const kFormula = coverageFactor
       ? formulaByKey.get(coverageFactor.key)
       : undefined;

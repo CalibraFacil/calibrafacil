@@ -68,6 +68,7 @@ const draft: MethodDraft = {
       measurand: "c",
       expression: "w + 0 * k",
       coverageFactor: 2,
+      coverageFactorProbability: "0.9545",
       quantities: [
         {
           symbol: "w",

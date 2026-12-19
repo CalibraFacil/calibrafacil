@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro'
+import { formatCoverageFactor } from '@calibra-facil/shared/decimal'
 import {
   isAwaitingInput,
   isMethodDiagnosticCode,
@@ -133,6 +134,8 @@ function codeText(
       return t`O método declara uma probabilidade de abrangência, mas a linha de resultado de ${field} não declara qual saída é o fator de abrangência k.`
     case 'REPORTING_DEGREES_OF_FREEDOM_MISSING':
       return t`O fator de abrangência ${field} só corresponde à probabilidade declarada para os seus graus de liberdade: declare a saída que os calcula como graus de liberdade efetivos.`
+    case 'REPORTING_FIXED_FACTOR_DEGREES_OF_FREEDOM_MISSING':
+      return t`O fator de abrangência fixo só dá a probabilidade declarada quando os graus de liberdade efetivos são grandes o bastante, e o certificado confere isso em cada ponto: declare a saída da linha de ${field} que os calcula como graus de liberdade efetivos.`
     case 'REPORTING_T_QUANTILE_NOT_DECLARED_DEGREES_OF_FREEDOM': {
       const declared = named('declared')
       const written = named('written')
@@ -140,6 +143,13 @@ function codeText(
     }
     case 'REPORTING_T_QUANTILE_OUTSIDE_COVERAGE_FACTOR':
       return t`${field} calcula um quantil t, mas não está declarada como o fator de abrangência da sua linha de resultado.`
+    case 'METHOD_COVERAGE_FACTOR_BELOW_NORMAL': {
+      const factor =
+        formatCoverageFactor(detailText(diagnostic, 'factor')) ?? ''
+      const normal =
+        formatCoverageFactor(detailText(diagnostic, 'normalFactor')) ?? ''
+      return t`O fator de abrangência fixo k = ${factor} é menor que ${normal}, o fator de uma distribuição normal para a probabilidade declarada: nenhum número de graus de liberdade torna verdadeira a frase do certificado. Aumente k ou declare uma probabilidade menor.`
+    }
     case 'METHOD_NORMAL_COVERAGE_WITHOUT_PROBABILITY':
       return t`normal_coverage_factor é o fator de abrangência normal da probabilidade declarada, mas o método não declara uma probabilidade de abrangência.`
     case 'METHOD_CERTIFICATE_TABLE_MISSING':

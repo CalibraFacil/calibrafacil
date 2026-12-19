@@ -148,7 +148,7 @@ describe("a method states its coverage once, as data", () => {
       codes(
         budget(
           RATIONAL_VEFF,
-          { kind: "factor", factor: "2" },
+          { kind: "factor", factor: "2", probability: "0.9545" },
           "student_t_inverse_2t(1 - coverage_probability, veff)",
           VARIANCES,
         ),
@@ -214,8 +214,12 @@ describe("a method states its coverage once, as data", () => {
     );
   });
 
-  it("lets a fixed coverage factor be read by name", () => {
-    const draft = validDraft({
+  const fixedFactorDraft = (
+    factor: string,
+    probability: string,
+    degrees: boolean,
+  ) =>
+    validDraft({
       inputs: readings,
       formulas: [
         ...common,
@@ -225,6 +229,17 @@ describe("a method states its coverage once, as data", () => {
           label: "u combinada",
           expression: "sqrt(u_rep ^ 2 + u_res ^ 2 + u_ref ^ 2)",
         },
+        ...(degrees
+          ? [
+              {
+                required: true,
+                key: "nu",
+                label: "graus de liberdade efetivos",
+                expression: "1000000000",
+                reporting: { role: "effective_degrees_of_freedom" as const },
+              },
+            ]
+          : []),
         {
           required: true,
           key: "U",
@@ -233,12 +248,43 @@ describe("a method states its coverage once, as data", () => {
           reporting: { role: "expanded_uncertainty" },
         },
       ],
-      coverage: { kind: "factor", factor: "2" },
+      coverage: { kind: "factor", factor, probability },
       acceptanceCriteria: [],
       previewScenarios: [],
     });
-    const compiled = compileMethodDraft(draft, { engine });
+
+  it("lets a fixed coverage factor be read by name", () => {
+    const compiled = compileMethodDraft(fixedFactorDraft("2", "0.9545", true), {
+      engine,
+    });
     expect(compiled.ok).toBe(true);
+  });
+
+  it("refuses a fixed coverage factor whose rows compute no effective degrees of freedom", () => {
+    const compiled = compileMethodDraft(
+      fixedFactorDraft("2", "0.9545", false),
+      { engine },
+    );
+    expect(compiled.ok).toBe(false);
+    expect(compiled.diagnostics.map((item) => item.code)).toContain(
+      "REPORTING_FIXED_FACTOR_DEGREES_OF_FREEDOM_MISSING",
+    );
+  });
+
+  it("refuses a fixed coverage factor below the normal factor of its stated probability", () => {
+    const below = compileMethodDraft(fixedFactorDraft("2", "0.99", true), {
+      engine,
+    });
+    expect(below.ok).toBe(false);
+    expect(
+      below.diagnostics.find(
+        (item) => item.code === "METHOD_COVERAGE_FACTOR_BELOW_NORMAL",
+      )?.details,
+    ).toEqual({ factor: "2.00", normalFactor: "2.58", probability: "0.99" });
+    const equal = compileMethodDraft(fixedFactorDraft("1.96", "0.95", true), {
+      engine,
+    });
+    expect(equal.ok).toBe(true);
   });
 });
 

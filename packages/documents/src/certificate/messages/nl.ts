@@ -96,7 +96,7 @@ export const nl: CertificateMessages = {
   coveragePerPointStudent:
     "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k die voor elk meetpunt in de resultatentabel is vermeld en die voor een t-verdeling met het in de resultatentabel vermelde effectieve aantal vrijheidsgraden ν(eff) overeenkomt met {probability}.",
   coveragePerPointNormal:
-    "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k die voor elk meetpunt in de resultatentabel is vermeld en die overeenkomt met {probability}.",
+    "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k die voor elk meetpunt in de resultatentabel is vermeld en die voor een normale verdeling overeenkomt met {probability}.",
   coverageInfiniteDof:
     "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k = {k}, bij ν(eff) = ∞ effectieve vrijheidsgraden, die voor een normale verdeling overeenkomt met {probability}.",
   coverageStudentDof:
@@ -106,9 +106,9 @@ export const nl: CertificateMessages = {
   coverageStudentPerPointDof:
     "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k = {k}, die voor een t-verdeling met het voor elk meetpunt in de resultatentabel vermelde effectieve aantal vrijheidsgraden ν(eff) overeenkomt met {probability}.",
   coverageFactorStated:
-    "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k = {k}.",
+    "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k = {k}, zodanig dat de dekkingswaarschijnlijkheid overeenkomt met ongeveer {percent} %.",
   coverageFactorPerPoint:
-    "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k die voor elk meetpunt in de resultatentabel is vermeld.",
+    "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k die voor elk meetpunt in de resultatentabel is vermeld, zodanig dat de dekkingswaarschijnlijkheid overeenkomt met ongeveer {percent} %.",
   coverageStatementForTable: "{table}: {statement}",
 
   sectionMethodDeviations: "Afwijkingen van de methode",

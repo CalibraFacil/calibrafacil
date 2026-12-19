@@ -1,6 +1,6 @@
 import { recordedCoverage } from "@calibra-facil/certificate-data";
 import {
-  formatCoveragePercent,
+  approximateCoveragePercent,
   REPORTED_DEGREES_OF_FREEDOM_CAP,
 } from "@calibra-facil/shared/decimal";
 import {
@@ -22,7 +22,7 @@ export type CoverageRowFacts = {
 
 export type CertificateCoverage =
   | { kind: "probability"; probability: string }
-  | { kind: "factor" }
+  | { kind: "factor"; probability: string }
   | { kind: "per_point" };
 
 export type CertificateCoverageResult =
@@ -60,15 +60,17 @@ export function certificateCoverage(
   }
 }
 
-function factorOnlyStatement(
+function fixedFactorStatement(
   rows: readonly CoverageRowFacts[],
+  probability: string,
   m: CertificateMessages,
 ): string {
+  const percent = approximateCoveragePercent(probability) ?? "";
   const factors = uniqueNonNull(rows.map((row) => row.coverageFactor));
   const [k] = factors;
   return factors.length === 1 && k !== undefined && rows.every(hasFactor)
-    ? fillMessage(m.coverageFactorStated, { k })
-    : m.coverageFactorPerPoint;
+    ? fillMessage(m.coverageFactorStated, { k, percent })
+    : fillMessage(m.coverageFactorPerPoint, { percent });
 }
 
 export function buildCoverageStatement(params: {
@@ -78,13 +80,15 @@ export function buildCoverageStatement(params: {
 }): string {
   const m = params.messages ?? certificateMessages(null);
   const { coverage } = params;
-  if (coverage.kind === "factor") return factorOnlyStatement(params.rows, m);
+  if (coverage.kind === "factor") {
+    return fixedFactorStatement(params.rows, coverage.probability, m);
+  }
 
   const probability =
     coverage.kind === "per_point"
       ? m.coverageProbabilityPerPoint
       : fillMessage(m.coverageProbabilityApproximate, {
-          percent: formatCoveragePercent(coverage.probability) ?? "",
+          percent: approximateCoveragePercent(coverage.probability) ?? "",
         });
   const sentence = (
     template: string,

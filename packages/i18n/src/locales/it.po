@@ -5919,6 +5919,10 @@ msgid "Ultrassônico (estático)"
 msgstr "A ultrasuoni (statico)"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Um fator de abrangência fixo declara a probabilidade de abrangência que ele dá"
+msgstr "Un fattore di copertura fisso dichiara la probabilità di copertura che dà"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Uma faixa tem no máximo 5.000 números"
 msgstr "Un intervallo contiene al massimo 5.000 numeri"
 

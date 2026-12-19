@@ -24,7 +24,7 @@ de uma balança medido com dois pesos do mesmo jogo.
 | :-------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Chave**                   | O nome do modelo no método. Só os critérios de aceitação podem ler o resultado de um modelo, por esta chave                                                                                         |
 | **Rótulo**                  | O nome do modelo para as pessoas                                                                                                                                                                    |
-| **Abrangência**             | **Probabilidade de abrangência** (um modelo novo vem com 0,9545) ou **Fator de abrangência fixo** (vem com 2)                                                                                       |
+| **Abrangência**             | **Probabilidade de abrangência** (um modelo novo vem com 0,9545) ou **Fator de abrangência fixo** (vem com 2, e a **Probabilidade que k dá** com 0,9545)                                           |
 | **Escopo**                  | **Uma vez por calibração**, ou **Uma vez por linha de uma tabela**: um cálculo por ponto da **Tabela** escolhida                                                                                    |
 | **O resultado do modelo é** | **Resultado principal (erro)**, **Valor medido** ou **Não relatado**: o papel do resultado no certificado e na bancada (veja [Fórmulas](./formulas.mdx)); com **Fase**, de que fase da tabela ele é |
 | **Mensurando**              | O símbolo do resultado ($E$, $V_0$)                                                                                                                                                                 |
@@ -32,10 +32,13 @@ de uma balança medido com dois pesos do mesmo jogo.
 
 A **Abrangência** do modelo é obrigatória e vale só para ele: com uma probabilidade, $k$ é o
 quantil t de Student para $\nu_{\text{eff}}$; com um fator fixo, $k$ é esse fator e o resultado
-traz a observação "O fator de abrangência é fixo pelo método". Um fator fixo é a escolha certa
-quando a saída não é aproximadamente normal, por exemplo dominada por uma componente retangular,
-e o laboratório adota um $k$ justificado. A probabilidade é guardada como decimal exato: 0,9545 é
-9545/10000.
+traz a observação "O fator de abrangência é fixo pelo método". O fator fixo declara a probabilidade
+que dá, e o certificado só o aceita onde o fator t dessa probabilidade com o $\nu_{\text{eff}}$ do
+modelo não passa dele: é a escolha para uma saída aproximadamente normal com graus de liberdade
+efetivos grandes (todas as entradas do Tipo B, por exemplo). Um $k$ menor que o da distribuição t,
+como 1,65 para uma saída dominada por uma componente retangular, pede a distribuição real da saída
+(Monte Carlo), que a aplicação ainda não oferece. A probabilidade é guardada como decimal exato:
+0,9545 é 9545/10000.
 
 ## Grandezas
 

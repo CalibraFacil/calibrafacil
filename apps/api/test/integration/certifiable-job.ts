@@ -59,6 +59,12 @@ export function certifiableMethodSnapshot(): MethodSnapshot {
         reporting: { role: "combined_standard_uncertainty" },
       },
       {
+        outputKey: "nu_eff",
+        expression: "x",
+        scope: rowScope(),
+        reporting: { role: "effective_degrees_of_freedom" },
+      },
+      {
         outputKey: "u_expandida",
         expression: "coverage_factor * u_c",
         unit: "g",
@@ -80,9 +86,10 @@ export function certifiableJobResults(): Record<string, unknown> {
   return {
     erro: ["0.1"],
     u_c: ["0.05"],
+    nu_eff: ["Infinity"],
     u_expandida: ["0.1"],
     __compiledExecution: {
-      coverage: { kind: "factor", factor: "2" },
+      coverage: { kind: "factor", factor: "2", probability: "0.9545" },
       measurementModelResults: [],
     },
   };
@@ -164,6 +171,13 @@ export function certifiableExecutableMethodSnapshot(
           reporting: { role: "combined_standard_uncertainty" },
         },
         {
+          key: "nu_eff",
+          label: "Graus de liberdade efetivos",
+          expression: "1000000000",
+          scope: rowScope(),
+          reporting: { role: "effective_degrees_of_freedom" },
+        },
+        {
           key: "u_expandida",
           label: "Incerteza expandida",
           expression: options.expandedUncertainty ?? "coverage_factor * u_c",
@@ -175,7 +189,7 @@ export function certifiableExecutableMethodSnapshot(
           },
         },
       ],
-      coverage: { kind: "factor", factor: "2" },
+      coverage: { kind: "factor", factor: "2", probability: "0.9545" },
       measurementModels: [],
       acceptanceCriteria: [],
       previewScenarios: [],

@@ -96,7 +96,7 @@ export const de: CertificateMessages = {
   coveragePerPointStudent:
     "Angegeben ist die erweiterte Messunsicherheit, die sich aus der kombinierten Standardunsicherheit durch Multiplikation mit dem für jeden Messpunkt in der Ergebnistabelle angegebenen Erweiterungsfaktor k ergibt, der bei einer t-Verteilung mit der in der Ergebnistabelle angegebenen effektiven Anzahl der Freiheitsgrade ν(eff) {probability} entspricht.",
   coveragePerPointNormal:
-    "Angegeben ist die erweiterte Messunsicherheit, die sich aus der kombinierten Standardunsicherheit durch Multiplikation mit dem für jeden Messpunkt in der Ergebnistabelle angegebenen Erweiterungsfaktor k ergibt, der {probability} entspricht.",
+    "Angegeben ist die erweiterte Messunsicherheit, die sich aus der kombinierten Standardunsicherheit durch Multiplikation mit dem für jeden Messpunkt in der Ergebnistabelle angegebenen Erweiterungsfaktor k ergibt, der bei einer Normalverteilung {probability} entspricht.",
   coverageInfiniteDof:
     "Angegeben ist die erweiterte Messunsicherheit, die sich aus der kombinierten Standardunsicherheit durch Multiplikation mit dem Erweiterungsfaktor k = {k} bei ν(eff) = ∞ effektiven Freiheitsgraden ergibt, der bei einer Normalverteilung {probability} entspricht.",
   coverageStudentDof:
@@ -106,9 +106,9 @@ export const de: CertificateMessages = {
   coverageStudentPerPointDof:
     "Angegeben ist die erweiterte Messunsicherheit, die sich aus der kombinierten Standardunsicherheit durch Multiplikation mit dem Erweiterungsfaktor k = {k} ergibt, der bei einer t-Verteilung mit der für jeden Messpunkt in der Ergebnistabelle angegebenen effektiven Anzahl der Freiheitsgrade ν(eff) {probability} entspricht.",
   coverageFactorStated:
-    "Angegeben ist die erweiterte Messunsicherheit, die sich aus der kombinierten Standardunsicherheit durch Multiplikation mit dem Erweiterungsfaktor k = {k} ergibt.",
+    "Angegeben ist die erweiterte Messunsicherheit, die sich aus der kombinierten Standardunsicherheit durch Multiplikation mit dem Erweiterungsfaktor k = {k} ergibt, sodass die Überdeckungswahrscheinlichkeit etwa {percent} % beträgt.",
   coverageFactorPerPoint:
-    "Angegeben ist die erweiterte Messunsicherheit, die sich aus der kombinierten Standardunsicherheit durch Multiplikation mit dem für jeden Messpunkt in der Ergebnistabelle angegebenen Erweiterungsfaktor k ergibt.",
+    "Angegeben ist die erweiterte Messunsicherheit, die sich aus der kombinierten Standardunsicherheit durch Multiplikation mit dem für jeden Messpunkt in der Ergebnistabelle angegebenen Erweiterungsfaktor k ergibt, sodass die Überdeckungswahrscheinlichkeit etwa {percent} % beträgt.",
   coverageStatementForTable: "{table}: {statement}",
 
   sectionMethodDeviations: "Abweichungen vom Verfahren",

@@ -96,7 +96,7 @@ export const ptPT: CertificateMessages = {
   coveragePerPointStudent:
     "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k, indicado para cada ponto na tabela de resultados, o qual, para uma distribuição t com os graus de liberdade efetivos ν(eff) indicados na tabela de resultados, corresponde a {probability}.",
   coveragePerPointNormal:
-    "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k, indicado para cada ponto na tabela de resultados, o qual corresponde a {probability}.",
+    "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k, indicado para cada ponto na tabela de resultados, o qual, para uma distribuição normal, corresponde a {probability}.",
   coverageInfiniteDof:
     "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k = {k}, com ν(eff) = ∞ graus de liberdade efetivos, o qual, para uma distribuição normal, corresponde a {probability}.",
   coverageStudentDof:
@@ -106,9 +106,9 @@ export const ptPT: CertificateMessages = {
   coverageStudentPerPointDof:
     "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k = {k}, o qual, para uma distribuição t com os graus de liberdade efetivos ν(eff) indicados para cada ponto na tabela de resultados, corresponde a {probability}.",
   coverageFactorStated:
-    "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k = {k}.",
+    "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k = {k}, de modo que a probabilidade de expansão corresponda a aproximadamente {percent} %.",
   coverageFactorPerPoint:
-    "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k, indicado para cada ponto na tabela de resultados.",
+    "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k, indicado para cada ponto na tabela de resultados, de modo que a probabilidade de expansão corresponda a aproximadamente {percent} %.",
   coverageStatementForTable: "{table}: {statement}",
 
   sectionMethodDeviations: "Desvios em relação ao método",
