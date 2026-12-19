@@ -19,6 +19,10 @@ import {
   syncRouter,
 } from "./";
 import { emptyCompiledMethodSnapshot } from "../../../../test/integration/executable-method";
+import {
+  certifiableExecutableMethodSnapshot,
+  certifiableWorksheet,
+} from "../../../../test/integration/certifiable-job";
 
 const { compiledMethod: EMPTY_COMPILED, ...EMPTY_SNAPSHOT } =
   emptyCompiledMethodSnapshot();
@@ -912,7 +916,6 @@ describe("syncRouter", () => {
       occurredAt: string,
       extraPayload: Record<string, unknown> = {},
     ) {
-      const compiledMethod = EMPTY_COMPILED;
       mocks.selectResults.push(
         [{ details: { remoteEntityId: 42 } }],
         [
@@ -924,11 +927,7 @@ describe("syncRouter", () => {
             performedAt: null,
             data: null,
             results: null,
-            methodSnapshot: {
-              ...EMPTY_SNAPSHOT,
-              dataFields: [],
-              compiledMethod,
-            },
+            methodSnapshot: certifiableExecutableMethodSnapshot(),
             assetSnapshot: { id: 10, specifications: {} },
             standardsSnapshot: null,
             environmentalSnapshot: null,
@@ -971,7 +970,7 @@ describe("syncRouter", () => {
               payload: {
                 ...SUBMIT_RECORD,
                 status: "REVIEW",
-                data: {},
+                data: certifiableWorksheet(),
                 results: null,
                 ...extraPayload,
               },

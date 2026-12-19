@@ -575,7 +575,7 @@ async function runJobExecutionIn(
         assetSnapshot: nextAssetSnapshot,
       },
       engineCoverageFactorOf(command.engine),
-    ).filter((gap) => gap.gap !== "no_results_table");
+    );
     if (gaps.length > 0) {
       return {
         status: "certificate_refused",
