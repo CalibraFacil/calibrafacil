@@ -690,21 +690,3 @@ fn atan_series(y: &Ball, work: &mut Work) -> Step<Ball> {
     }
     Err(not_converged())
 }
-
-/// `atan(T)` for any ball: `atan_small` when `|mid| <= 1`, else
-/// `atan T = sign(T)·π/2 − atan(1/T)`.
-pub fn atan_ball(t: &Ball, work: &mut Work) -> Step<Ball> {
-    let prec = t.prec();
-    if int::compare(&t.mid().abs(), &pow2(prec, work)?, work)?.is_le() {
-        return atan_small(t, work);
-    }
-    let one = Ball::one(prec, work)?;
-    let inverse = atan_small(&one.div(t, work)?, work)?;
-    let half_pi = consts::pi(prec, work)?.scale_down(1, work)?;
-    let signed = if t.mid().is_negative() {
-        half_pi.neg()
-    } else {
-        half_pi
-    };
-    Ok(signed.sub(&inverse, work)?)
-}

@@ -394,12 +394,6 @@ fn limits_canon(limits: &FormulaLimits) -> Canon {
     )
 }
 
-/// The formula limits as a JSON object of decimal texts.
-#[must_use]
-pub fn formula_limits_canon(limits: &FormulaLimits) -> Canon {
-    limits_canon(limits)
-}
-
 /// The response to `info`.
 #[must_use]
 pub fn info_json(build: &Build<'_>) -> String {

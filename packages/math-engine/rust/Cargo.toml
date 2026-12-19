@@ -30,6 +30,9 @@ libm = { version = "=0.2.16", default-features = false }
 # checks both).
 [workspace.lints.rust]
 unsafe_code = "forbid"
+# `--cfg engine_dead_code` makes the tools' modules private, for the dead-code
+# check of the weekly workflow (crates/engine/src/lib.rs).
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(engine_dead_code)"] }
 missing_debug_implementations = "warn"
 unused_qualifications = "warn"
 

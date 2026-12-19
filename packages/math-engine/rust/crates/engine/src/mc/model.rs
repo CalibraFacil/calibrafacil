@@ -39,7 +39,6 @@ pub struct Workspace {
 #[derive(Clone, Debug)]
 pub struct McModel {
     program: Program,
-    symbols: Vec<String>,
     units: Vec<Unit>,
     heaviest_tail: Vec<(String, f64)>,
 }
@@ -121,7 +120,6 @@ impl McModel {
         }
         Ok(McModel {
             program,
-            symbols,
             units,
             heaviest_tail,
         })
@@ -157,12 +155,6 @@ impl McModel {
     #[must_use]
     pub fn trials_within(&self, limit: u64) -> u64 {
         limit.checked_div(self.trial_cost()).unwrap_or(u64::MAX)
-    }
-
-    /// The symbols of the quantities, in input order.
-    #[must_use]
-    pub fn symbols(&self) -> &[String] {
-        &self.symbols
     }
 
     /// The compiled program.

@@ -6,7 +6,10 @@
 
 use crate::real::Exact;
 
-/// The severity a code has.
+/// The severity a code has. The protocol layer writes the code and the
+/// severity a response carries (`protocol::DiagnosticCode`); this layer's
+/// own names for them are what its tests check against PROTOCOL.md.
+#[cfg(test)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Severity {
     /// A fact of how the result was obtained.
@@ -51,6 +54,7 @@ pub enum Diagnostic {
     },
 }
 
+#[cfg(test)]
 impl Diagnostic {
     /// The stable code.
     #[must_use]

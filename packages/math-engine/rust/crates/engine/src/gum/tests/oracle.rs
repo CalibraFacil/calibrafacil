@@ -141,13 +141,13 @@ impl Tally {
 fn bound(fields: &[&str]) -> (Bound, usize) {
     match fields[0] {
         "h" => (Bound::HalfWidth(exact(fields[1])), 2),
-        "l" => (
-            Bound::Limits {
-                lower: exact(fields[1]),
-                upper: exact(fields[2]),
-            },
-            3,
-        ),
+        // Limits, as the request layer turns them into a half-width.
+        "l" => {
+            let mut work = Work::default();
+            let width = exact(fields[2]).sub(&exact(fields[1]), &mut work).unwrap();
+            let half = width.div(&Exact::from_i64(2), &mut work).unwrap();
+            (Bound::HalfWidth(half), 3)
+        }
         other => panic!("bound {other}"),
     }
 }

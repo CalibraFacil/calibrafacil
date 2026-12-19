@@ -25,15 +25,35 @@
 
 #![forbid(unsafe_code)]
 
-pub mod bigint;
-pub mod binary64;
+// What the crate exports, and what only its own layers see.
+//
+// The program (`crates/module`) needs `calc` and `protocol`; the tools built
+// outside the crate need `real`, `bigint` and `stats` (the oracle drivers of
+// `oracle/`) and `formula`, `mc` and `second_order` (the cost probes of
+// `mc/probe` and `second_order/probe`). Nothing outside needs `gum`, `tree`,
+// `binary64` or `sha256`: they are the crate's own, so the compiler's
+// dead-code lint sees every item in them.
+//
+// The other modules are public for those tools, which hides their dead code
+// from the lint. Built with `--cfg engine_dead_code` (the weekly workflow:
+// `RUSTFLAGS="--cfg engine_dead_code -D dead_code" cargo check --lib
+// --profile test`), every module but the program's two is private, and an
+// item that neither the crate nor its tests use is an error.
+macro_rules! tool_modules {
+    ($($name:ident),*) => {
+        $(
+            #[cfg(not(engine_dead_code))]
+            pub mod $name;
+            #[cfg(engine_dead_code)]
+            pub(crate) mod $name;
+        )*
+    };
+}
+
 pub mod calc;
-pub mod formula;
-pub mod gum;
-pub mod mc;
 pub mod protocol;
-pub mod real;
-pub mod second_order;
-pub mod sha256;
-pub mod stats;
-pub mod tree;
+tool_modules!(bigint, formula, mc, real, second_order, stats);
+pub(crate) mod binary64;
+pub(crate) mod gum;
+pub(crate) mod sha256;
+pub(crate) mod tree;

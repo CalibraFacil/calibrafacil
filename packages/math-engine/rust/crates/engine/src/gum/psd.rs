@@ -269,12 +269,8 @@ impl Component {
 
 /// Decides that `R + ε·I` is positive semidefinite, `R` the matrix of `n`
 /// quantities with unit diagonal and the given entries (each pair at most
-/// once; a zero entry is no relationship).
-pub fn decide(n: usize, entries: &[Entry], work: &mut Work) -> Result<Verdict, GumError> {
-    decide_with_route(n, entries, work).map(|(verdict, _)| verdict)
-}
-
-/// [`decide`], with how each component was decided.
+/// once; a zero entry is no relationship), and how each component was
+/// decided.
 pub fn decide_with_route(
     n: usize,
     entries: &[Entry],

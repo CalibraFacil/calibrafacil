@@ -232,12 +232,6 @@ impl Work {
         self.spent
     }
 
-    /// The limit this budget was created with.
-    #[must_use]
-    pub fn limit(&self) -> u64 {
-        self.limit
-    }
-
     /// Spends `units`; fails once the total passes the limit.
     pub fn charge(&mut self, units: u64) -> Result<(), RealError> {
         self.spent = self.spent.saturating_add(units);

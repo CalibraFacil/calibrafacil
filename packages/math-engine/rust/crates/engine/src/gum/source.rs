@@ -60,15 +60,14 @@ impl Dof {
     }
 }
 
-/// The bound of a rectangular, triangular, U-shaped or custom source.
+/// The bound of a rectangular, triangular, U-shaped or custom source: its
+/// half-width. Limits are turned into their half-width `(upper − lower)/2`,
+/// exactly, by the request layer, which also refuses `upper < lower`
+/// (`ERR_INVALID_LIMITS`): a bound and the limits that give it are one input
+/// (SPEC 9), and this layer sees only the half-width.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Bound {
     HalfWidth(Exact),
-    /// `a = (upper − lower)/2`, `upper >= lower`.
-    Limits {
-        lower: Exact,
-        upper: Exact,
-    },
 }
 
 /// A Type B source (PROTOCOL 4.5, every kind but `typeA`).
@@ -260,23 +259,11 @@ pub fn type_a(
     })
 }
 
-fn half_width(bound: &Bound, site: Site, work: &mut Work) -> Result<Exact, GumError> {
+fn half_width(bound: &Bound, site: Site) -> Result<Exact, GumError> {
     match bound {
         Bound::HalfWidth(a) => {
             require_non_negative(a, site, Field::HalfWidth)?;
             Ok(a.clone())
-        }
-        Bound::Limits { lower, upper } => {
-            if upper.compare(lower, work).at(site)? == Ordering::Less {
-                return Err(GumError::InvalidLimits { site });
-            }
-            let width = upper.sub(lower, work).at(site)?;
-            width
-                .mul(
-                    &Exact::ratio(BigInt::one(), BigInt::from_u64(2), work).at(site)?,
-                    work,
-                )
-                .at(site)
         }
     }
 }
@@ -288,7 +275,7 @@ fn bound_variance(
     site: Site,
     work: &mut Work,
 ) -> Result<(Exact, Exact), GumError> {
-    let a = half_width(bound, site, work)?;
+    let a = half_width(bound, site)?;
     let a2 = a.mul(&a, work).at(site)?;
     let d = Exact::integer(BigInt::from_u64(divisor)).at(site)?;
     Ok((a.clone(), a2.div(&d, work).at(site)?))
@@ -329,7 +316,7 @@ fn type_b_variance(
             Ok((Some(a), v))
         }
         TypeBSource::Custom { bound, divisor } => {
-            let a = half_width(bound, site, work)?;
+            let a = half_width(bound, site)?;
             require_positive(divisor, site, Field::Divisor)?;
             let u = a.div(divisor, work).at(site)?;
             Ok((Some(a), u.mul(&u, work).at(site)?))

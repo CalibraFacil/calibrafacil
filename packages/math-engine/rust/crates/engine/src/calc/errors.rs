@@ -222,11 +222,6 @@ pub fn gum_error(error: &GumError, base: Base<'_>) -> ProtocolError {
             base.field(*site, *field),
             Params::new(),
         ),
-        GumError::InvalidLimits { site } => ProtocolError::new(
-            ErrorCode::InvalidLimits,
-            field_path(&field_path(&base.source(*site), "limits"), "upper"),
-            Params::new(),
-        ),
         GumError::TooFewObservations { site, .. } => ProtocolError::new(
             ErrorCode::TooFewItems,
             field_path(&base.source(*site), "observations"),

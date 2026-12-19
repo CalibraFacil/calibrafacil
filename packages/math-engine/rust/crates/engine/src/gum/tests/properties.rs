@@ -28,6 +28,10 @@ fn mul(a: &Exact, b: &Exact) -> Exact {
 fn div(a: &Exact, b: &Exact) -> Exact {
     a.div(b, &mut big_work()).unwrap()
 }
+fn plus_one(a: &Exact) -> Exact {
+    a.add(&Exact::one(), &mut Work::default()).unwrap()
+}
+
 fn int(n: i64) -> Exact {
     Exact::from_i64(n)
 }
@@ -56,10 +60,7 @@ fn random_source(rng: &mut SplitMix) -> Source {
             bound: Bound::HalfWidth(rng.positive(5, -6, 0)),
         }),
         4 => b(TypeBSource::Triangular {
-            bound: Bound::Limits {
-                lower: int(-1),
-                upper: rng.positive(4, -3, 0),
-            },
+            bound: Bound::HalfWidth(div(&plus_one(&rng.positive(4, -3, 0)), &int(2))),
         }),
         5 => b(TypeBSource::UShaped {
             bound: Bound::HalfWidth(rng.positive(4, -5, 0)),
@@ -647,7 +648,7 @@ fn psd_singular_and_zero_pivots() {
         .collect();
     let mut work = Work::default();
     assert_eq!(
-        psd::decide(n, &chain, &mut work).unwrap(),
+        psd::decide_with_route(n, &chain, &mut work).unwrap().0,
         Verdict::Accepted
     );
     println!("chain of 256: {} units", work.spent());
@@ -659,7 +660,9 @@ fn psd_singular_and_zero_pivots() {
             ..e.clone()
         })
         .collect();
-    let verdict = psd::decide(n, &more, &mut Work::default()).unwrap();
+    let verdict = psd::decide_with_route(n, &more, &mut Work::default())
+        .unwrap()
+        .0;
     assert!(matches!(verdict, Verdict::Rejected { .. }), "{verdict:?}");
 }
 

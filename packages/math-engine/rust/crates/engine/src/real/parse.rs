@@ -19,7 +19,6 @@
 //! read. A value they let through may still exceed the size cap of exact
 //! values (`ERR_RESULT_RANGE`).
 
-use crate::bigint::BigInt;
 
 use super::error::{NumberLimit, RealError};
 use super::exact::{Exact, MAX_EXACT_BITS};
@@ -247,10 +246,4 @@ pub fn parse_decimal(
     work: &mut Work,
 ) -> Result<Exact, RealError> {
     parse(text, limits, Grammar::DecimalText, work)
-}
-
-/// An integer of decimal digits with an optional minus sign, for tests and
-/// tables (`"-123"`).
-pub fn parse_integer(text: &str) -> Option<BigInt> {
-    BigInt::parse_decimal(text)
 }

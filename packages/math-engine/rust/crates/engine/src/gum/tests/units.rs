@@ -91,10 +91,7 @@ fn sources_give_their_variances() {
         ),
         (
             TypeBSource::UShaped {
-                bound: Bound::Limits {
-                    lower: exact("-1"),
-                    upper: exact("3"),
-                },
+                bound: Bound::HalfWidth(exact("2")),
             },
             "2",
             "1.414213562373095048801688724209698",
@@ -160,18 +157,6 @@ fn sources_refuse_what_is_out_of_range() {
             site: Site::Source,
             field: Field::SourceCoverageFactor
         }
-    );
-    assert_eq!(
-        refuse(
-            TypeBSource::Rectangular {
-                bound: Bound::Limits {
-                    lower: exact("2"),
-                    upper: exact("1")
-                }
-            },
-            &mut work
-        ),
-        GumError::InvalidLimits { site: Site::Source }
     );
     assert_eq!(
         refuse(

@@ -211,11 +211,6 @@ pub fn parse_digits(digits: &str, work: &mut Work) -> Result<BigInt, RealError> 
     BigInt::parse_decimal(digits).ok_or_else(|| RealError::internal("digits that do not parse"))
 }
 
-/// `|a|`.
-pub fn abs(a: &BigInt) -> BigInt {
-    a.abs()
-}
-
 /// `a` from a `usize`.
 pub fn of_usize(n: usize) -> BigInt {
     BigInt::from_u64(u64::try_from(n).unwrap_or(u64::MAX))

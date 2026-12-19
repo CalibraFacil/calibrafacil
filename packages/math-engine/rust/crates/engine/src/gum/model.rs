@@ -304,7 +304,8 @@ pub(super) fn combination_diagnostics(
     Ok(out)
 }
 
-/// [`prepare`] then [`Prepared::finish`].
+/// [`prepare`] then [`Prepared::finish`] (the tests' entry).
+#[cfg(test)]
 pub fn evaluate(
     quantities: &[Quantity],
     relationships: &[Relationship],

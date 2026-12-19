@@ -59,18 +59,17 @@ pub mod welch;
 #[cfg(test)]
 mod tests;
 
-pub use combine::{
-    Combined, Coverage, DofRule, Expanded, Quantiles, combine, coverage_dof, expand,
-};
-pub use diagnostic::{Diagnostic, Severity};
+pub use combine::{Coverage, DofRule, Quantiles, coverage_dof};
+pub use diagnostic::Diagnostic;
 pub use error::{Field, GumError, Site};
-pub use model::{BudgetEntry, GumResult, Prepared, Quantity, ResolvedQuantity, evaluate, prepare};
-pub use psd::{Route, Verdict};
-pub use relation::{Covariance, Covariances, Relationship, RelationshipKind, relate};
-pub use source::{
-    Bound, Dof, Resolved, Source, TypeASummary, TypeBSource, TypeBSummary, resolve_source,
-};
-pub use welch::{Term, TermCorrelation, WelchSatterthwaite, welch_satterthwaite};
+pub use model::{GumResult, Prepared, Quantity, prepare};
+pub use relation::{Relationship, RelationshipKind};
+pub use source::{Bound, Dof, Source, TypeASummary, TypeBSource, TypeBSummary};
+pub use welch::{Term, TermCorrelation, welch_satterthwaite};
+
+// What only the tests of this layer use.
+#[cfg(test)]
+pub use {combine::combine, diagnostic::Severity, model::evaluate, psd::Route, relation::relate};
 
 use crate::real::{Exact, Work};
 

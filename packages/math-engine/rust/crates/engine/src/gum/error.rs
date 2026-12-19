@@ -72,7 +72,6 @@ pub enum GumError {
     /// divisor that is not above zero.
     NotPositive { site: Site, field: Field },
     /// `ERR_INVALID_LIMITS`: `limits.upper` below `limits.lower`.
-    InvalidLimits { site: Site },
     /// `ERR_TOO_FEW_ITEMS`: a Type A series of fewer than two observations.
     TooFewObservations { site: Site, found: usize },
     /// `ERR_MISSING_FIELD`: a quantity whose source is not Type A and that
@@ -136,7 +135,6 @@ impl GumError {
         match self {
             GumError::NegativeValue { .. } => "ERR_NEGATIVE_VALUE",
             GumError::NotPositive { .. } => "ERR_NOT_POSITIVE",
-            GumError::InvalidLimits { .. } => "ERR_INVALID_LIMITS",
             GumError::TooFewObservations { .. } => "ERR_TOO_FEW_ITEMS",
             GumError::MissingEstimate { .. } => "ERR_MISSING_FIELD",
             GumError::InvalidProbability => "ERR_INVALID_PROBABILITY",
