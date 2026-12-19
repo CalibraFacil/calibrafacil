@@ -23,6 +23,7 @@ import {
 } from "@calibra-facil/shared/format";
 import { certificateVerificationUrl } from "@calibra-facil/shared/public-urls";
 import type {
+  MeasurementUnit,
   MethodTableColumnRole,
   MethodTableRole,
 } from "@calibra-facil/shared";
@@ -185,7 +186,7 @@ type MethodInputField = {
     enabled?: boolean;
     assetSpecKey?: string;
     pointColumn?: string;
-    pointUnit?: "mg" | "g" | "kg";
+    pointUnit?: MeasurementUnit;
     targetColumns?: {
       rangeLabel?: string;
       rangeMin?: string;
