@@ -6,6 +6,7 @@
 )]
 
 mod bounds;
+mod coverage_rule;
 mod diagnostics;
 mod errors;
 mod fuzz;

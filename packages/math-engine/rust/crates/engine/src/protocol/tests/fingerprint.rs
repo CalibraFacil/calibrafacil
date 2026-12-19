@@ -41,7 +41,7 @@ fn the_canonical_document_of_a_small_request() {
     let text = input_canonical_json(&request, None).unwrap();
     assert_eq!(
         text,
-        r#"{"contract":"1.0","input":{"cumulativeProbability":"0.975"},"op":"statistics.normalQuantile"}"#
+        r#"{"contract":"1.1","input":{"cumulativeProbability":"0.975"},"op":"statistics.normalQuantile"}"#
     );
     assert_eq!(
         input_fingerprint(&request, None).unwrap(),
@@ -49,7 +49,7 @@ fn the_canonical_document_of_a_small_request() {
     );
     assert_eq!(
         sha256_hex(&text),
-        "42e7d1f0873128374b02e4caab64edb1d7d900b46754b5d79f38260dd0c01a9f",
+        "cce0e3622afa71085bf4129c497b5b08881fa5a8b24646c51c2d609636e8ae47",
         "computed independently with Python's hashlib"
     );
 }
@@ -66,7 +66,7 @@ fn the_canonical_document_of_a_model() {
     assert_eq!(
         text,
         concat!(
-            r#"{"contract":"1.0","formula":"(a * b)","input":{"coverageFactor":"2","quantities":{"a":{"degreesOfFreedom":"2","uncertainty":{"kind":"typeA","observations":["1","1.5","2"]}},"#,
+            r#"{"contract":"1.1","formula":"(a * b)","input":{"coverageFactor":"2","quantities":{"a":{"degreesOfFreedom":"2","uncertainty":{"kind":"typeA","observations":["1","1.5","2"]}},"#,
             r#""b":{"degreesOfFreedom":"10","estimate":"2.5","uncertainty":{"halfWidth":"1","kind":"rectangular"}}},"#,
             r#""relationships":[{"between":["a","b"],"kind":"covariance","value":"0.001"}]},"#,
             r#""op":"model.evaluate","options":{"secondOrder":true}}"#
@@ -83,12 +83,12 @@ fn spelling_does_not_change_the_input_fingerprint() {
         (r#""estimate": "100.0""#, r#""estimate": 1.00E+2"#),
         (r#""estimate": "100.0""#, r#""estimate": "100.00000""#),
         (
-            r#""coverageProbability": "0.9545""#,
-            r#""coverageProbability": 0.9545"#,
+            r#""coverageProbability": "0.9545","degreesOfFreedomRule":"fractional""#,
+            r#""coverageProbability": 0.9545,"degreesOfFreedomRule":"fractional""#,
         ),
         (
-            r#""coverageProbability": "0.9545""#,
-            r#""coverageProbability": "9.545e-1""#,
+            r#""coverageProbability": "0.9545","degreesOfFreedomRule":"fractional""#,
+            r#""coverageProbability": "9.545e-1","degreesOfFreedomRule":"fractional""#,
         ),
         (r#""estimate": "0.00385""#, r#""estimate": 3.85e-3"#),
         (r#""estimate": 20"#, r#""estimate": "20.0""#),
@@ -106,7 +106,7 @@ fn layout_does_not_change_the_input_fingerprint() {
     let compact: String = MODEL.split('\n').map(str::trim).collect();
     assert!(compact.len() < MODEL.len());
     assert_eq!(input_of(&compact), reference);
-    let reordered = r#"{"input":{"coverageProbability":"0.9545","relationships":[{"value":"1e-9","between":["t","alpha"],"kind":"covariance"},{"value":"0.25","between":["t","r"],"kind":"correlation"}],"quantities":{"t":{"uncertainty":{"divisor":"1.7","limits":{"upper":"0.1","lower":"-0.1"},"kind":"custom"},"estimate":20},"alpha":{"uncertainty":{"halfWidth":"0.00001","kind":"rectangular"},"sensitivity":"-2","estimate":"0.00385"},"i":{"uncertainty":{"observations":["1.01","1.02","1.00","1.03"],"kind":"typeA"}},"r":{"degreesOfFreedom":"50","uncertainty":{"coverageFactor":2,"expandedUncertainty":"0.02","kind":"normal"},"metadata":{"x":null,"ok":true,"n":"3","lab":"L1"},"notes":"n","calibrationDate":"2026-03-01","certificateId":"C-17","source":"cert 17","unit":"ohm","estimate":"100.0"}},"formula":"r * i / (1 + alpha * t)"},"options":{"monteCarlo":{"seed":"18446744073709551615","maxTrials":2000000,"significantDigits":2,"kind":"adaptive"},"secondOrder":true,"formulaLimits":{"maxAstDepth":128}},"op":"model.evaluate"}"#;
+    let reordered = r#"{"input":{"coverageProbability":"0.9545","degreesOfFreedomRule":"fractional","relationships":[{"value":"1e-9","between":["t","alpha"],"kind":"covariance"},{"value":"0.25","between":["t","r"],"kind":"correlation"}],"quantities":{"t":{"uncertainty":{"divisor":"1.7","limits":{"upper":"0.1","lower":"-0.1"},"kind":"custom"},"estimate":20},"alpha":{"uncertainty":{"halfWidth":"0.00001","kind":"rectangular"},"sensitivity":"-2","estimate":"0.00385"},"i":{"uncertainty":{"observations":["1.01","1.02","1.00","1.03"],"kind":"typeA"}},"r":{"degreesOfFreedom":"50","uncertainty":{"coverageFactor":2,"expandedUncertainty":"0.02","kind":"normal"},"metadata":{"x":null,"ok":true,"n":"3","lab":"L1"},"notes":"n","calibrationDate":"2026-03-01","certificateId":"C-17","source":"cert 17","unit":"ohm","estimate":"100.0"}},"formula":"r * i / (1 + alpha * t)"},"options":{"monteCarlo":{"seed":"18446744073709551615","maxTrials":2000000,"significantDigits":2,"kind":"adaptive"},"secondOrder":true,"formulaLimits":{"maxAstDepth":128}},"op":"model.evaluate"}"#;
     assert_eq!(input_of(reordered), reference);
     let escaped = changed("\"formula\": \"r * i", "\"f\\u006frmula\": \"r * i");
     assert_eq!(input_of(&escaped), reference);
@@ -133,10 +133,10 @@ fn what_is_not_a_number_does_not_change_the_input_fingerprint() {
 
 #[test]
 fn explicit_defaults_are_the_defaults_and_formula_limits_are_no_part_of_a_fingerprint() {
-    let plain = r#"{"op":"model.evaluate","input":{"formula":"a","coverageProbability":"0.95","quantities":{"a":{"estimate":1,"uncertainty":{"kind":"standard","standardUncertainty":1}}}}}"#;
-    let spelled = r#"{"op":"model.evaluate","options":{"secondOrder":true,"formulaLimits":{"maxExpressionLength":2000,"maxAstDepth":256,"maxAstNodes":512,"maxIdentifierLength":96,"maxNumberLiteralLength":128,"maxSignificantDigits":128,"maxExponentMagnitude":12}},"input":{"formula":"a","coverageProbability":"0.95","relationships":[],"quantities":{"a":{"estimate":1,"degreesOfFreedom":"Infinity","uncertainty":{"kind":"standard","standardUncertainty":1}}}}}"#;
+    let plain = r#"{"op":"model.evaluate","input":{"formula":"a","coverageProbability":"0.95","degreesOfFreedomRule":"fractional","quantities":{"a":{"estimate":1,"uncertainty":{"kind":"standard","standardUncertainty":1}}}}}"#;
+    let spelled = r#"{"op":"model.evaluate","options":{"secondOrder":true,"formulaLimits":{"maxExpressionLength":2000,"maxAstDepth":256,"maxAstNodes":512,"maxIdentifierLength":96,"maxNumberLiteralLength":128,"maxSignificantDigits":128,"maxExponentMagnitude":12}},"input":{"formula":"a","coverageProbability":"0.95","degreesOfFreedomRule":"fractional","relationships":[],"quantities":{"a":{"estimate":1,"degreesOfFreedom":"Infinity","uncertainty":{"kind":"standard","standardUncertainty":1}}}}}"#;
     assert_eq!(input_of(plain), input_of(spelled));
-    let lowered = r#"{"op":"model.evaluate","options":{"formulaLimits":{"maxAstNodes":8,"maxExponentMagnitude":0}},"input":{"formula":"a","coverageProbability":"0.95","quantities":{"a":{"estimate":1,"uncertainty":{"kind":"standard","standardUncertainty":1}}}}}"#;
+    let lowered = r#"{"op":"model.evaluate","options":{"formulaLimits":{"maxAstNodes":8,"maxExponentMagnitude":0}},"input":{"formula":"a","coverageProbability":"0.95","degreesOfFreedomRule":"fractional","quantities":{"a":{"estimate":1,"uncertainty":{"kind":"standard","standardUncertainty":1}}}}}"#;
     assert_eq!(input_of(plain), input_of(lowered));
     let text = input_canonical_json(&accepted(lowered), Some("a")).unwrap();
     assert!(!text.contains("limits") && !text.contains("max"), "{text}");
@@ -201,11 +201,11 @@ fn every_value_the_engine_reads_changes_the_input_fingerprint() {
         (r#""kind": "correlation""#, r#""kind": "covariance""#),
         (r#""between": ["r", "t"]"#, r#""between": ["r", "i"]"#),
         (
-            r#""coverageProbability": "0.9545""#,
-            r#""coverageProbability": "0.95""#,
+            r#""coverageProbability": "0.9545","degreesOfFreedomRule":"fractional""#,
+            r#""coverageProbability": "0.95","degreesOfFreedomRule":"fractional""#,
         ),
         (
-            r#""coverageProbability": "0.9545""#,
+            r#""coverageProbability": "0.9545","degreesOfFreedomRule":"fractional""#,
             r#""coverageFactor": "2""#,
         ),
         (r#""secondOrder": true"#, r#""secondOrder": false"#),
@@ -242,7 +242,7 @@ fn the_operation_and_the_contract_are_in_the_fingerprint() {
         input_fingerprint(&b, None).unwrap()
     );
     let text = input_canonical_json(&a, None).unwrap();
-    assert!(text.contains(r#""contract":"1.0""#));
+    assert!(text.contains(r#""contract":"1.1""#));
     assert!(text.contains(r#""op":"statistics.studentTQuantile""#));
 }
 

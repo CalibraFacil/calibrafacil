@@ -48,11 +48,11 @@ pub use handle::{Calculator, handle, internal_error, respond};
 pub use limits::{CONTRACT_VERSION, FormulaLimits, Limit};
 pub use path::{field_path, index_path};
 pub use request::{
-    Bound, Coverage, CoverageFactorRequest, Dof, FormulaCheckRequest, FormulaEvaluateRequest,
-    FormulaEvaluateStepsRequest, MetaValue, ModelOptions, ModelRequest, MonteCarlo,
-    NormalQuantileRequest, Operation, Quantity, QuantityMeta, Relationship, RelationshipKind,
-    Request, Step, StudentTCdfRequest, StudentTQuantileRequest, TypeARequest, TypeBRequest,
-    Uncertainty, UncertaintyKind, WelchSatterthwaiteRequest, WelchTerm,
+    Bound, Coverage, CoverageFactorRequest, Dof, DofRule, FormulaCheckRequest,
+    FormulaEvaluateRequest, FormulaEvaluateStepsRequest, MetaValue, ModelOptions, ModelRequest,
+    MonteCarlo, NormalQuantileRequest, Operation, Quantity, QuantityMeta, Relationship,
+    RelationshipKind, Request, Step, StudentTCdfRequest, StudentTQuantileRequest, TypeARequest,
+    TypeBRequest, Uncertainty, UncertaintyKind, WelchSatterthwaiteRequest, WelchTerm,
 };
 pub use response::{
     BudgetEntry, CdfResult, CoverageFactorResult, Evaluated, FormulaCheckResult,

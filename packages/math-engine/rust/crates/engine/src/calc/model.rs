@@ -33,7 +33,7 @@ use crate::real::{Exact, Work};
 use crate::second_order::SecondOrder;
 
 use super::convert;
-use super::errors::{Base, eval_error, gum_diagnostic, gum_error, real_error};
+use super::errors::{Base, below_one, eval_error, gum_diagnostic, gum_error, real_error};
 use super::formula_ops::{parse, unknown_identifier};
 use super::quantiles::Statistics;
 use super::stats_ops::{observations, type_b_source};
@@ -253,18 +253,26 @@ fn evaluate_keeping(
         });
     }
     let coverage = match &request.coverage {
-        crate::protocol::Coverage::Probability(p) => Coverage::Probability(
+        crate::protocol::Coverage::Probability(p, rule) => Coverage::Probability(
             convert::exact(p, work)
                 .map_err(|error| real_error(&error, "input.coverageProbability"))?,
+            match rule {
+                crate::protocol::DofRule::Truncated => gum::DofRule::Truncated,
+                crate::protocol::DofRule::Fractional => gum::DofRule::Fractional,
+            },
         ),
         crate::protocol::Coverage::Factor(k) => Coverage::Factor(
             convert::exact(k, work).map_err(|error| real_error(&error, "input.coverageFactor"))?,
         ),
     };
     let coverage_statistics = Statistics;
-    let result = prepared
-        .finish(&sensitivities, &coverage, &coverage_statistics, work)
-        .map_err(|error| gum_error(&error, base))?;
+    let result = match prepared.finish(&sensitivities, &coverage, &coverage_statistics, work) {
+        Ok(result) => result,
+        Err(gum::GumError::DegreesOfFreedomBelowOne { degrees_of_freedom }) => {
+            return Err(below_one(&degrees_of_freedom, work));
+        }
+        Err(error) => return Err(gum_error(&error, base)),
+    };
     let solved = Solved {
         request,
         formula: &formula,
@@ -340,6 +348,10 @@ fn evaluate_keeping(
     };
     let effective = convert::dof_text(&combined.effective_degrees_of_freedom, work)
         .map_err(|error| real_error(&error, "input"))?;
+    let coverage_degrees_of_freedom = match &expanded.coverage_degrees_of_freedom {
+        Some(nu) => Some(convert::dof_text(nu, work).map_err(|error| real_error(&error, "input"))?),
+        None => None,
+    };
     let body = ModelResult {
         value: convert::text(&solved.value, work)
             .map_err(|error| real_error(&error, formula_path))?,
@@ -348,6 +360,7 @@ fn evaluate_keeping(
         effective_degrees_of_freedom: effective,
         coverage_factor: text(&expanded.coverage_factor, work)?,
         coverage_probability,
+        coverage_degrees_of_freedom,
         expanded_uncertainty: text(&expanded.expanded_uncertainty, work)?,
         budget,
         second_order: second_order_result,

@@ -86,6 +86,7 @@ fn cases() -> Vec<(Vec<u8>, ErrorCode, String, String)> {
         (model("sqrt(a)", &A.replace(r#""estimate":1"#, r#""estimate":0"#), "").into_bytes(), ErrorCode::DerivativeUndefined, s("input.quantities.a"), s(r#"{"function":"sqrt","quantity":"a"}"#)),
         (model("a+b", &two, r#","relationships":[{"kind":"covariance","between":["a","b"],"value":2}]"#).into_bytes(), ErrorCode::InvalidCovariance, s("input.relationships[0]"), s(r#"{"first":"a","second":"b"}"#)),
         (model("a+b+c", &three, r#","relationships":[{"kind":"correlation","between":["a","b"],"value":0.9},{"kind":"correlation","between":["a","c"],"value":0.9},{"kind":"correlation","between":["b","c"],"value":-0.9}]"#).into_bytes(), ErrorCode::CovarianceNotPsd, s("input.relationships"), s(r#"{"symbol":"c"}"#)),
+        (br#"{"op":"statistics.coverageFactor","input":{"coverageProbability":"0.95","degreesOfFreedom":"0.75","degreesOfFreedomRule":"truncated"}}"#.to_vec(), ErrorCode::DegreesOfFreedomBelowOne, s("input.degreesOfFreedomRule"), s(r#"{"degreesOfFreedom":"0.75"}"#)),
     ]
 }
 
@@ -172,7 +173,7 @@ fn work_exceeded_is_at_the_place_the_budget_ran_out() {
             "input.formula",
         ),
         (
-            &br#"{"op":"statistics.coverageFactor","input":{"coverageProbability":"0.95","degreesOfFreedom":"7.5"}}"#[..],
+            &br#"{"op":"statistics.coverageFactor","input":{"coverageProbability":"0.95","degreesOfFreedomRule":"fractional","degreesOfFreedom":"7.5"}}"#[..],
             "input.coverageProbability",
         ),
     ] {
@@ -259,5 +260,5 @@ fn the_table_drives_every_code_of_the_protocol() {
         .map(|code| code.as_str())
         .collect();
     assert!(missing.is_empty(), "not driven: {missing:?}");
-    assert_eq!(ErrorCode::ALL.len(), 48);
+    assert_eq!(ErrorCode::ALL.len(), 49);
 }

@@ -229,8 +229,9 @@ fn input_members(request: &Request) -> Vec<(&'static str, Canon)> {
                 ("relationships", relationships_canon(&model.relationships)),
             ];
             match &model.coverage {
-                Coverage::Probability(probability) => {
+                Coverage::Probability(probability, rule) => {
                     members.push(("coverageProbability", number(probability)));
+                    members.push(("degreesOfFreedomRule", Canon::str(rule.name())));
                 }
                 Coverage::Factor(factor) => members.push(("coverageFactor", number(factor))),
             }
@@ -250,6 +251,7 @@ fn input_members(request: &Request) -> Vec<(&'static str, Canon)> {
                     number(&coverage.coverage_probability),
                 ),
                 ("degreesOfFreedom", dof(&coverage.degrees_of_freedom)),
+                ("degreesOfFreedomRule", Canon::str(coverage.rule.name())),
             ]
         }
         Request::StatisticsStudentTQuantile(quantile) => vec![

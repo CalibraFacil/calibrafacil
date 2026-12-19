@@ -22,8 +22,8 @@ use std::collections::BTreeMap;
 
 use super::support::{TableQuantiles, dof_of, dof_text, exact, text};
 use crate::gum::{
-    self, Bound, Coverage, GumError, Quantity, Relationship, RelationshipKind, Source, Term,
-    TermCorrelation, TypeBSource,
+    self, Bound, Coverage, DofRule, GumError, Quantity, Relationship, RelationshipKind, Source,
+    Term, TermCorrelation, TypeBSource,
 };
 use crate::real::{Exact, Work};
 
@@ -231,13 +231,13 @@ pub fn run_model(block: &Block<'_>, tally: &mut Tally) {
         .collect();
     let cover = block.first("cover").unwrap();
     let coverage = if cover[1] == "p" {
-        Coverage::Probability(exact(cover[2]))
+        Coverage::Probability(exact(cover[2]), DofRule::Fractional)
     } else {
         Coverage::Factor(exact(cover[2]))
     };
     let expected = block.expected();
     let mut quantiles = TableQuantiles::default();
-    if let (Coverage::Probability(p), Some(nu), Some(k)) = (
+    if let (Coverage::Probability(p, _), Some(nu), Some(k)) = (
         &coverage,
         expected.get("effectiveDegreesOfFreedom"),
         expected.get("coverageFactor"),

@@ -197,6 +197,11 @@ fn model(result: &ModelResult, full: bool) -> Vec<(String, Canon)> {
         "coverageProbability",
         &result.coverage_probability,
     );
+    push_opt(
+        &mut members,
+        "coverageDegreesOfFreedom",
+        &result.coverage_degrees_of_freedom,
+    );
     members.push(member(
         "expandedUncertainty",
         text(&result.expanded_uncertainty),
@@ -309,9 +314,13 @@ pub fn body_members(
             ));
             members
         }
-        ResultBody::CoverageFactor(result) => {
-            vec![member("coverageFactor", text(&result.coverage_factor))]
-        }
+        ResultBody::CoverageFactor(result) => vec![
+            member("coverageFactor", text(&result.coverage_factor)),
+            member(
+                "coverageDegreesOfFreedom",
+                text(&result.coverage_degrees_of_freedom),
+            ),
+        ],
         ResultBody::Quantile(result) => vec![member("quantile", text(&result.quantile))],
         ResultBody::Cdf(result) => vec![member("cdf", text(&result.cdf))],
         ResultBody::WelchSatterthwaite(result) => vec![

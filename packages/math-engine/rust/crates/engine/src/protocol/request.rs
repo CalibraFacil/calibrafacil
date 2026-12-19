@@ -286,11 +286,50 @@ pub(super) fn ordered<'s>(first: &'s str, second: &'s str) -> (&'s str, &'s str)
     }
 }
 
+/// The degrees of freedom a coverage factor is taken at (SPEC.md 4.3,
+/// PROTOCOL.md 4.4): stated wherever a coverage probability is, with no
+/// default, because the two give different numbers.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DofRule {
+    /// ν truncated to the next lower integer (EA-4/02 M:2022 E2 c),
+    /// NIT-DICLA-021 E.2 c), GUM G.6.4): `k` is the one a table at integer
+    /// degrees of freedom gives.
+    Truncated,
+    /// ν as it is, its fraction kept (GUM G.6.4 allows interpolation; the
+    /// engine computes the quantile at the real ν exactly).
+    Fractional,
+}
+
+impl DofRule {
+    /// The rule's names, in the order of the protocol's table.
+    pub const NAMES: &'static [&'static str] = &["truncated", "fractional"];
+
+    /// The name on the wire.
+    #[must_use]
+    pub fn name(self) -> &'static str {
+        match self {
+            DofRule::Truncated => "truncated",
+            DofRule::Fractional => "fractional",
+        }
+    }
+
+    /// The rule a name names.
+    #[must_use]
+    pub fn from_name(name: &str) -> Option<DofRule> {
+        match name {
+            "truncated" => Some(DofRule::Truncated),
+            "fractional" => Some(DofRule::Fractional),
+            _ => None,
+        }
+    }
+}
+
 /// How the coverage factor is obtained: the model states exactly one, there is no default.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Coverage {
-    /// The two-sided Student's t quantile at this probability.
-    Probability(Decimal),
+    /// The two-sided Student's t quantile at this probability, at the
+    /// degrees of freedom the rule gives.
+    Probability(Decimal, DofRule),
     /// A coverage factor the model fixes.
     Factor(Decimal),
 }
@@ -452,6 +491,8 @@ pub struct CoverageFactorRequest {
     pub coverage_probability: Decimal,
     /// Absent is infinite, where the factor is the normal quantile.
     pub degrees_of_freedom: Dof,
+    /// Whether `degrees_of_freedom` is truncated to an integer first.
+    pub rule: DofRule,
 }
 
 /// `statistics.studentTQuantile`.

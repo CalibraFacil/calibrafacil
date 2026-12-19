@@ -193,6 +193,9 @@ pub struct ModelResult {
     pub coverage_factor: String,
     /// `None` where the model fixes the coverage factor.
     pub coverage_probability: Option<String>,
+    /// The degrees of freedom the coverage factor was taken at (`Infinity`
+    /// when infinite); `None` where the model fixes the coverage factor.
+    pub coverage_degrees_of_freedom: Option<String>,
     pub expanded_uncertainty: String,
     /// One entry per quantity, in the UTF-16 order of the symbols.
     pub budget: Vec<BudgetEntry>,
@@ -225,6 +228,8 @@ pub struct TypeBResult {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CoverageFactorResult {
     pub coverage_factor: String,
+    /// The degrees of freedom the factor was taken at, after the rule.
+    pub coverage_degrees_of_freedom: String,
 }
 
 /// `statistics.studentTQuantile` and `statistics.normalQuantile`.

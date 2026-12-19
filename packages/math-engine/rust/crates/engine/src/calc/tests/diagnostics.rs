@@ -22,7 +22,7 @@ fn request(options: &str, formula: &str, quantities: &[String], rest: &str) -> S
 }
 
 const K: &str = r#","coverageFactor":2"#;
-const P: &str = r#","coverageProbability":0.95"#;
+const P: &str = r#","coverageProbability":0.95,"degreesOfFreedomRule":"fractional""#;
 
 /// A request and a diagnostic its response must hold, as written.
 fn cases() -> Vec<(String, DiagnosticCode, &'static str)> {

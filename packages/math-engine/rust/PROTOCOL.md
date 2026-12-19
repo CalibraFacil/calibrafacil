@@ -1,4 +1,4 @@
-# The engine's wire protocol, version 1.0
+# The engine's wire protocol, version 1.1
 
 What a request and a response look like, which errors and diagnostics exist, how fingerprints are made, and which limits hold. [`SPEC.md`](./SPEC.md) says what the engine computes; this file says how it is asked and how it answers (SPEC sections 5, 8, 9 and 10, and the data of sections 3, 4, 6 and 7). Where the two differ, SPEC wins and this file is wrong. The code is `crates/engine/src/v1/protocol/`; tests there read the tables of this file and fail when the code and the file disagree.
 
@@ -138,6 +138,7 @@ What the calculation does (the request layer documents it; the calculation layer
 | `input.quantities` | object symbol → quantity (4.1), 1 to 256 | yes | |
 | `input.relationships` | array of at most 32 640 entries | no | each entry below |
 | `input.coverageProbability` | decimal | exactly one of the two | strictly between 0 and 1; the probability of the coverage interval |
+| `input.degreesOfFreedomRule` | `truncated` or `fractional` | with `coverageProbability` | the degrees of freedom k is taken at (SPEC 4.3): `truncated`, the reported ν_eff truncated to the next lower integer (EA-4/02 M:2022 E2 c), NIT-DICLA-021 E.2 c), GUM G.6.4), refused below 1 (`ERR_DEGREES_OF_FREEDOM_BELOW_ONE`); `fractional`, the reported ν_eff itself. There is no default; another text is `ERR_UNKNOWN_VARIANT` (`value`, `allowed`). Missing beside `coverageProbability` is `ERR_MISSING_FIELD`, found where `input` ends; beside `coverageFactor` it is `ERR_EXCLUSIVE_FIELDS` at the second of the two, `fields` = `["coverageFactor", "degreesOfFreedomRule"]` |
 | `input.coverageFactor` | decimal | exactly one of the two | greater than 0; the model fixes k, used as given. Neither, or both, is an error: there is no default |
 | `options.formulaLimits` | object | no | |
 | `options.secondOrder` | boolean | no | default `true`: the assessment of SPEC section 6 |
@@ -206,6 +207,7 @@ A **bound** is exactly one of `halfWidth` (decimal ≥ 0) or `limits` (`{ "lower
 | --- | --- | --- | --- | --- |
 | `statistics.coverageFactor` | `coverageProbability` | decimal | yes | strictly between 0 and 1 |
 | | `degreesOfFreedom` | decimal or `"Infinity"` | no | greater than 0; absent or `Infinity`: the normal quantile |
+| | `degreesOfFreedomRule` | `truncated` or `fractional` | yes | as for `model.evaluate` (4.4), applied to `degreesOfFreedom`: `truncated` takes k at its integer part and refuses one below 1; infinite stays infinite |
 | `statistics.studentTQuantile` | `cumulativeProbability` | decimal | yes | strictly between 0 and 1 |
 | | `degreesOfFreedom` | decimal or `"Infinity"` | yes | greater than 0 |
 | `statistics.studentTCdf` | `t` | decimal | yes | any |
@@ -228,10 +230,10 @@ Every value is a string produced by the number layer (RN34 text, SPEC section 2.
 | `formula.check` | `variables` (in UTF-16 order), `nodeCount`, `depth`, `normalForm` (string, 8.1), `tree` (below; absent when `options.tree` is `false`) |
 | `formula.evaluate` | `value` |
 | `formula.evaluateSteps` | `steps`: one entry per step, in the order of the request (below) |
-| `model.evaluate` | `value`, `combinedVariance` (u_c², exact, written by the text rule), `combinedStandardUncertainty`, `effectiveDegreesOfFreedom` (`Infinity` when infinite), `coverageFactor`, `coverageProbability` (absent when the model fixes k), `expandedUncertainty`, `budget`, `secondOrder` (absent when not made), `monteCarlo` (absent when not asked, and absent with `DIAG_MONTE_CARLO_UNAVAILABLE` when it is not reported) |
+| `model.evaluate` | `value`, `combinedVariance` (u_c², exact, written by the text rule), `combinedStandardUncertainty`, `effectiveDegreesOfFreedom` (`Infinity` when infinite), `coverageFactor`, `coverageProbability` (absent when the model fixes k), `coverageDegreesOfFreedom` (the degrees of freedom k was taken at, after the rule: an integer under `truncated`, the reported ν_eff under `fractional`, `Infinity` when infinite; absent when the model fixes k), `expandedUncertainty`, `budget`, `secondOrder` (absent when not made), `monteCarlo` (absent when not asked, and absent with `DIAG_MONTE_CARLO_UNAVAILABLE` when it is not reported) |
 | `uncertainty.typeA` | `count`, `mean`, `sampleVariance`, `sampleStandardDeviation`, `varianceOfMean`, `standardUncertainty`, `degreesOfFreedom` |
 | `uncertainty.typeB` | `halfWidth` (absent for a standard or normal source), `variance`, `standardUncertainty` |
-| `statistics.coverageFactor` | `coverageFactor` |
+| `statistics.coverageFactor` | `coverageFactor`, `coverageDegreesOfFreedom` (the degrees of freedom after the rule, `Infinity` when infinite) |
 | `statistics.studentTQuantile`, `statistics.normalQuantile` | `quantile` |
 | `statistics.studentTCdf` | `cdf` |
 | `statistics.welchSatterthwaite` | `combinedVariance`, `effectiveDegreesOfFreedom` (`Infinity` when infinite) |
@@ -256,7 +258,7 @@ A **budget** entry (one per quantity, in the UTF-16 order of the symbols): `symb
 
 ## 6. Error codes
 
-One enum, `ErrorCode`, 48 codes. **Request** codes are raised by the request layer, always at a path of the request. **Calculation** codes are raised by the formula, number, model, statistics and Monte Carlo layers through the same `ProtocolError` (a code, the path of the field the error is about, parameters), so that every refusal of the engine has one shape; in a worksheet they are also the outcome of one step (4.3.1). Each parameter is written `name` (kind), the kind being **decimal** (canonical decimal text, section 1), **text**, **list of text**, **boolean** or **one of** a closed list of texts, with when it is absent; a parameter whose absence is not stated is always present. A name has one meaning in every code: `maximum` and `minimum` are the greatest and least values allowed (a count of bytes, of entries or of arguments; a bound on an integer), `limit` is the name of a formula limit (section 9).
+One enum, `ErrorCode`, 49 codes. **Request** codes are raised by the request layer, always at a path of the request. **Calculation** codes are raised by the formula, number, model, statistics and Monte Carlo layers through the same `ProtocolError` (a code, the path of the field the error is about, parameters), so that every refusal of the engine has one shape; in a worksheet they are also the outcome of one step (4.3.1). Each parameter is written `name` (kind), the kind being **decimal** (canonical decimal text, section 1), **text**, **list of text**, **boolean** or **one of** a closed list of texts, with when it is absent; a parameter whose absence is not stated is always present. A name has one meaning in every code: `maximum` and `minimum` are the greatest and least values allowed (a count of bytes, of entries or of arguments; a bound on an integer), `limit` is the name of a formula limit (section 9).
 
 | Code | Layer | When | Parameters |
 | --- | --- | --- | --- |
@@ -306,6 +308,7 @@ One enum, `ErrorCode`, 48 codes. **Request** codes are raised by the request lay
 | `ERR_DERIVATIVE_UNDEFINED` | calculation | a rule of the SPEC 4.2 table has no value at the estimate where the function has one: `sqrt` at 0, `asin` or `acos` at ±1, a power at a zero base, a power of a base that is not positive in the quantities of its exponent; an error of the value itself comes first; the path is the quantity | `function` (text), `quantity` (text) |
 | `ERR_INVALID_COVARIANCE` | calculation | a covariance whose square exceeds the product of the two variances, or that is not zero when either variance is (SPEC 4.1); the path is the relationship | `first` (text), `second` (text) |
 | `ERR_COVARIANCE_NOT_PSD` | calculation | the matrix of correlations, over the quantities whose variance is not zero, has an eigenvalue below −10⁻³⁰; or the combined variance is below zero (SPEC 4.1; for `statistics.welchSatterthwaite`, 4.7). The path is the list of relationships, `input.relationships` (`input.correlations` for `statistics.welchSatterthwaite`): the fault is of the relationships together, not of one entry | `symbol` (text): for the matrix, the quantity of the smallest index m, in budget order, for which the matrix of the quantities up to m already fails; for the variance, the first quantity whose contribution is negative |
+| `ERR_DEGREES_OF_FREEDOM_BELOW_ONE` | calculation | the truncated rule (4.4, 4.7) meets degrees of freedom below 1: no t table has a lower integer, and taking 1 would understate k (SPEC 4.3). The path is `input.degreesOfFreedomRule` | `degreesOfFreedom` (decimal: the reported ν_eff, or the degrees of freedom given) |
 | `ERR_DEPENDENCY_FAILED` | calculation | a step of a worksheet names an earlier step that failed (4.3.1); the path is the step's formula | `step` (text: the failed name) |
 | `ERR_INTERNAL` | calculation | a check the engine's own code should make impossible failed; never a panic | `site` (text) |
 
@@ -373,7 +376,7 @@ One enum, `ErrorCode`, 48 codes. **Request** codes are raised by the request lay
 | `ERR_INVALID_COVARIANCE` | the relationship, `input.relationships[i]` |
 | `ERR_COVARIANCE_NOT_PSD` | `input.relationships` (`input.correlations` for `statistics.welchSatterthwaite`) |
 | the combination (u_c², the contributions, the shares, ν_eff) and the text of the result | `input` |
-| the coverage factor and U | `input.coverageProbability` (`input.coverageFactor` when the model fixes k); a coverage factor outside the range of SPEC 2.2 (a ν_eff too small for any interval, SPEC 4.3) at `input` |
+| the coverage factor and U | `input.coverageProbability` (`input.coverageFactor` when the model fixes k); a coverage factor outside the range of SPEC 2.2 (a ν_eff too small for any interval, SPEC 4.3) at `input`; the truncated rule below 1 degree of freedom at `input.degreesOfFreedomRule` |
 | a statistics operation | the input it computes from: `input.coverageProbability`, `input.cumulativeProbability`, `input.t`; `input.observations` for `uncertainty.typeA`; `input` for `uncertainty.typeB` |
 | the second-order assessment's work limit | `options.secondOrder` (`ERR_WORK_EXCEEDED`) |
 | Monte Carlo | `options.monteCarlo`, or the option or input named in 4.4 |
@@ -427,7 +430,7 @@ SHA-256, as 64 lower-case hex digits, of the canonical JSON of this document (me
 
 | Member | Written for | Value |
 | --- | --- | --- |
-| `contract` | every operation | `"1.0"` |
+| `contract` | every operation | `"1.1"` |
 | `op` | every operation | the operation name |
 | `formula` | `formula.check`, `formula.evaluate`, `model.evaluate` | the formula's normal form, a string produced by the formula layer (below). A worksheet has no `formula` member: its normal forms are in its steps |
 | `options` | `model.evaluate` | `secondOrder` (boolean, resolved), `monteCarlo` when asked: `kind`, and `trials`, `significantDigits`, `seed`, `coverageProbability` and `maxTrials` when given (an absent `maxTrials` is the model's own cap and stays absent: the model that determines it is in this document; section 1), as decimal text |
@@ -449,10 +452,10 @@ So `(a+b)+c` is `a+b+c`, `a+(b+c)` is `a+(b+c)`, `-(2^2)` is `-2^2`, `(-2)^2` is
 | `formula.check` | `variables`: the sorted names, when given |
 | `formula.evaluate` | `values`: symbol → number |
 | `formula.evaluateSteps` | `values`: symbol → number; `steps`: the array of `{ name, formula }` in the order given, `formula` the step's normal form; a step whose formula is not read (it does not parse, breaks a formula limit, or comes when the work budget is spent: during the reading of its literals or at an earlier step) is `{ name, text }` instead, `text` the formula as the request wrote it (its escapes decoded, nothing else changed) |
-| `model.evaluate` | `quantities`: symbol → `{ estimate?, uncertainty, degreesOfFreedom?, sensitivity? }` (`degreesOfFreedom` is always written, as a number or `Infinity`: the default is resolved, `n − 1` for a Type A source that states none and `Infinity` for every other); `relationships`: array of `{ kind, between: [low, high], value }`, `between` in UTF-16 order and the array sorted by it (a relationship is a set of pairs); `coverageProbability` or `coverageFactor`, as stated |
+| `model.evaluate` | `quantities`: symbol → `{ estimate?, uncertainty, degreesOfFreedom?, sensitivity? }` (`degreesOfFreedom` is always written, as a number or `Infinity`: the default is resolved, `n − 1` for a Type A source that states none and `Infinity` for every other); `relationships`: array of `{ kind, between: [low, high], value }`, `between` in UTF-16 order and the array sorted by it (a relationship is a set of pairs); `coverageProbability` with `degreesOfFreedomRule` (the rule's name), or `coverageFactor`, as stated |
 | `uncertainty.typeA` | `observations`: the array of numbers **in the order given** (a series is a sequence; reordering it is a different input) |
 | `uncertainty.typeB` | `uncertainty` |
-| `statistics.coverageFactor` | `coverageProbability`, `degreesOfFreedom` (resolved: absent is `Infinity`) |
+| `statistics.coverageFactor` | `coverageProbability`, `degreesOfFreedom` (resolved: absent is `Infinity`), `degreesOfFreedomRule` |
 | `statistics.studentTQuantile` | `cumulativeProbability`, `degreesOfFreedom` |
 | `statistics.studentTCdf` | `t`, `degreesOfFreedom` |
 | `statistics.normalQuantile` | `cumulativeProbability` |
@@ -463,10 +466,10 @@ An uncertainty source is `{ kind, … }` with the members of its variant as in 4
 A worked example. The request `{"op":"statistics.normalQuantile","input":{"cumulativeProbability":"0.975"}}` has the canonical input document
 
 ```
-{"contract":"1.0","input":{"cumulativeProbability":"0.975"},"op":"statistics.normalQuantile"}
+{"contract":"1.1","input":{"cumulativeProbability":"0.975"},"op":"statistics.normalQuantile"}
 ```
 
-and the input fingerprint `42e7d1f0873128374b02e4caab64edb1d7d900b46754b5d79f38260dd0c01a9f`.
+and the input fingerprint `cce0e3622afa71085bf4129c497b5b08881fa5a8b24646c51c2d609636e8ae47`.
 
 A worked example of a worksheet. The request
 
@@ -479,16 +482,16 @@ A worked example of a worksheet. The request
 whose formulas have the normal forms `m*g`, `w/2` and `bad*2`, and whose third formula does not parse, has the canonical input document
 
 ```
-{"contract":"1.0","input":{"steps":[{"formula":"m*g","name":"w"},{"formula":"w/2","name":"half"},{"name":"bad","text":"w +"},{"formula":"bad*2","name":"after"}],"values":{"g":"9.81","m":"2.5"}},"op":"formula.evaluateSteps"}
+{"contract":"1.1","input":{"steps":[{"formula":"m*g","name":"w"},{"formula":"w/2","name":"half"},{"name":"bad","text":"w +"},{"formula":"bad*2","name":"after"}],"values":{"g":"9.81","m":"2.5"}},"op":"formula.evaluateSteps"}
 ```
 
-and the input fingerprint `0771f9228bc30284a0db5495787c8567a923a6d2b4edef0911e3a8796928905c`. Its result (`w` = 24.525, `half` = 12.2625, `bad` refused with `ERR_FORMULA_SYNTAX` at position 3 where the formula ends, `after` refused with `ERR_DEPENDENCY_FAILED` because it names `bad`; no diagnostic) has the canonical result document
+and the input fingerprint `0631c760587aa24e3b874478f4f9a89219da7f9dbd51376e8a0553be098c50fa`. Its result (`w` = 24.525, `half` = 12.2625, `bad` refused with `ERR_FORMULA_SYNTAX` at position 3 where the formula ends, `after` refused with `ERR_DEPENDENCY_FAILED` because it names `bad`; no diagnostic) has the canonical result document
 
 ```
-{"diagnostics":[],"inputFingerprint":"0771f9228bc30284a0db5495787c8567a923a6d2b4edef0911e3a8796928905c","result":{"steps":[{"name":"w","value":"24.525"},{"name":"half","value":"12.2625"},{"error":{"code":"ERR_FORMULA_SYNTAX","params":{"found":"","position":"3"}},"name":"bad"},{"error":{"code":"ERR_DEPENDENCY_FAILED","params":{"step":"bad"}},"name":"after"}]}}
+{"diagnostics":[],"inputFingerprint":"0631c760587aa24e3b874478f4f9a89219da7f9dbd51376e8a0553be098c50fa","result":{"steps":[{"name":"w","value":"24.525"},{"name":"half","value":"12.2625"},{"error":{"code":"ERR_FORMULA_SYNTAX","params":{"found":"","position":"3"}},"name":"bad"},{"error":{"code":"ERR_DEPENDENCY_FAILED","params":{"step":"bad"}},"name":"after"}]}}
 ```
 
-and the result fingerprint `9afb4a70ab98cb0c19015d586108acfdd8e712f0994193cff19bba477dcb0e45`. All three digests were computed independently with Python's `hashlib` and an RFC 8785 writer of a few lines; the tests assert them.
+and the result fingerprint `6e3104ed14eddbf43ea3b58a288b204d2ba5b83abe68e355335fe070543dc43c`. All three digests were computed independently with Python's `hashlib` and an RFC 8785 writer of a few lines; the tests assert them.
 
 ### 8.2 `resultFingerprint`
 

@@ -4,7 +4,7 @@
 //! step.
 
 /// The version of the contract of SPEC.md that these requests and responses follow.
-pub const CONTRACT_VERSION: &str = "1.0";
+pub const CONTRACT_VERSION: &str = "1.1";
 
 /// The request text, in bytes.
 pub const MAX_REQUEST_BYTES: usize = 16_777_216;

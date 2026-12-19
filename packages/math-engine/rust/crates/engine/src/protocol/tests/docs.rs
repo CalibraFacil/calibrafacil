@@ -40,7 +40,7 @@ fn every_error_code_is_a_row_of_the_table_with_its_layer() {
             code.as_str()
         );
     }
-    assert_eq!(ErrorCode::ALL.len(), 48);
+    assert_eq!(ErrorCode::ALL.len(), 49);
 }
 
 #[test]
@@ -200,7 +200,7 @@ fn the_pinned_worksheet_of_the_document_is_what_the_code_computes() {
     assert!(DOC.contains(&text), "{text}");
     let fingerprint = crate::protocol::steps_input_fingerprint(worksheet, &forms).unwrap();
     assert!(DOC.contains(&fingerprint), "{fingerprint}");
-    assert!(DOC.contains("9afb4a70ab98cb0c19015d586108acfdd8e712f0994193cff19bba477dcb0e45"));
+    assert!(DOC.contains("6e3104ed14eddbf43ea3b58a288b204d2ba5b83abe68e355335fe070543dc43c"));
 }
 
 #[test]

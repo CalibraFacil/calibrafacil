@@ -1,6 +1,6 @@
-# The engine's contract, version 1
+# The engine's contract, version 1.1
 
-What the engine computes, to which digit, and what it promises: the specification engine 1.0.0 implements and is tested against. The wire protocol that carries it is [`PROTOCOL.md`](./PROTOCOL.md); the code, its rules and its proofs are described in [`README.md`](./README.md).
+What the engine computes, to which digit, and what it promises: the specification engine 1.1.0 implements and is tested against. The wire protocol that carries it is [`PROTOCOL.md`](./PROTOCOL.md); the code, its rules and its proofs are described in [`README.md`](./README.md).
 
 Normative references: JCGM 100:2008 (GUM) with Amendment 1:2026 (nonlinearity); JCGM 101:2008 (Monte Carlo); EA-4/02 M:2022; IEEE 754-2019 (decimal128 precision, round-half-even, and the decimal-to-text conversion of the General Decimal Arithmetic specification); FIPS 180-4 (SHA-256); RFC 8785 (JSON Canonicalization Scheme).
 
@@ -118,11 +118,15 @@ A derivative that is exactly zero multiplies nothing: a term whose factor u′ i
   ν_eff = (u_c²)² / [ Σ_i v_i²/ν_i + Σ_{i<j} w_ij² (1/ν_i + 1/ν_j + 1/(2 ν_i ν_j)) + 2 Σ_{i<j} w_ij (v_i/ν_i + v_j/ν_j) + 2 Σ_i (1/ν_i) Σ_{j<k; j,k≠i} w_ij w_ik ]
 
   which is G.2b when every w_ij is zero, and equals Σ_i g_i²/ν_i + ½ Σ_{i<j} w_ij²/(ν_i ν_j) with g_i the contribution of quantity i (the form the engine evaluates). A term with ν = ∞ is zero. A denominator of zero gives ν_eff = ∞. The relation takes the uncertainties of correlated inputs as estimated independently of each other: two fully correlated inputs of equal uncertainty and ν degrees of freedom each give close to 2ν, not ν, because two independent estimates of one standard deviation carry twice the information of one. An uncertainty that is one estimate used twice is one quantity, and the model should say so.
-- k = the two-sided Student's t quantile at the coverage probability p and at the reported ν_eff (real, not truncated), RN34; or the value the model fixes, used as given. A model states exactly one of the two: there is no default coverage probability. p is exact (`"0.9545"` is 9545/10000), so 1 − p is exact.
+- k = the two-sided Student's t quantile at the coverage probability p and at the degrees of freedom the model's **rule** gives, RN34; or the value the model fixes, used as given. A model states exactly one of the two: there is no default coverage probability. p is exact (`"0.9545"` is 9545/10000), so 1 − p is exact. A model that states p states the rule too, with no default, because the two rules give different numbers:
+  - `truncated`: the reported ν_eff truncated to the next lower integer. This is what EA-4/02 M:2022 Appendix E prescribes (E2 c): "If ν_eff is not an integer, which will usually be the case, truncate ν_eff to the next lower integer"), as does NIT-DICLA-021 (E.2 c), a requirement for laboratories accredited by Cgcre), and it is the second choice GUM G.6.4 allows ("either interpolate or truncate ν_eff to the next lower integer"). k is then the value a table at integer degrees of freedom gives (EA-4/02 Table E.1, GUM Table G.2), and the certificate can print that integer beside it. The reported ν_eff is what is truncated, so that a reader who truncates the printed ν_eff finds the same integer (an exact ν_eff within 10⁻³⁴ below an integer is reported, and truncated, as that integer). Infinite degrees of freedom stay infinite. Below 1 there is no lower integer in any table (both tables start at 1, and a spreadsheet's `TINV` refuses ν < 1); taking 1 instead would understate k, which grows as ν falls below 1. So the rule refuses: `ERR_DEGREES_OF_FREEDOM_BELOW_ONE`, with the ν_eff, and the laboratory can choose the fractional rule for that model or revise its budget.
+  - `fractional`: the reported ν_eff itself, its fraction kept (the quantile at the real ν is computed exactly, which is what interpolation in GUM G.6.4 approximates).
+
+  The result reports ν_eff as before (RN34 of the exact value, not truncated) and, separately, the degrees of freedom k was taken at (`coverageDegreesOfFreedom`). `statistics.coverageFactor` takes the same rule, applied to the degrees of freedom it is given. `student_t_inverse_2t` in a formula keeps its own rule (section 3: ν truncated towards zero, as `TINV`).
 - U = RN34(k · u_c).
 - The budget: for each quantity its estimate, variance, standard uncertainty, sensitivity, contribution c_i Σ_j c_j u(x_i, x_j) and its share of u_c².
 
-A result with u_c = 0 has ν_eff = ∞, the normal coverage factor (unless one is fixed), U = 0 and null shares; it and a result with ν_eff below 1 are returned with a diagnostic, not refused. The one exception is a ν_eff so small that the coverage factor leaves the range of section 2.2: that is `ERR_RESULT_RANGE`, since no interval can be stated.
+A result with u_c = 0 has ν_eff = ∞, the normal coverage factor (unless one is fixed), U = 0 and null shares; it and a result with ν_eff below 1 under the fractional rule are returned with a diagnostic, not refused. The one exception is a ν_eff so small that the coverage factor leaves the range of section 2.2: that is `ERR_RESULT_RANGE`, since no interval can be stated.
 
 ## 5. Diagnostics
 
@@ -168,7 +172,7 @@ Operations: `info`; `formula.check` (parse, limits, variables, the normal form a
 
 Two SHA-256 digests over RFC 8785 canonical JSON, in which every number is decimal text:
 
-- `inputFingerprint`: the contract version of this document, the operation, the formula's normal form (of a worksheet: each step's, or the text as written of a step whose formula cannot be read), every input as the exact value the engine read (not as it was written: `"0.50"` and `0.5` are one input; a half-width and the limits that give it are one input, the half-width), and the options that affect a number.
+- `inputFingerprint`: the contract version of this document (`1.1`), the operation, the formula's normal form (of a worksheet: each step's, or the text as written of a step whose formula cannot be read), every input as the exact value the engine read (not as it was written: `"0.50"` and `0.5` are one input; a half-width and the limits that give it are one input, the half-width), the rule for the degrees of freedom of the coverage factor, and the options that affect a number.
 - `resultFingerprint`: the input fingerprint and every number of the result, with the code and parameters of every diagnostic and of every step of a worksheet that failed.
 
 Neither contains a sentence, the engine's build version, or anything that can change without a number changing. A new engine build that computes the same numbers produces the same fingerprints. The build that ran is recorded beside them: the engine version and the SHA-256 of the module.

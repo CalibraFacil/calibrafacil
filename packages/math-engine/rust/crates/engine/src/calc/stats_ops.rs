@@ -3,16 +3,16 @@
 
 use crate::gum::{self, Site, Term, TermCorrelation, TypeBSource};
 use crate::protocol::{
-    CdfResult, CoverageFactorRequest, CoverageFactorResult, Dof, Evaluated, NormalQuantileRequest,
-    Outcome, QuantileResult, ResultBody, StudentTCdfRequest, StudentTQuantileRequest, TypeARequest,
-    TypeAResult, TypeBRequest, TypeBResult, Uncertainty, WelchSatterthwaiteRequest,
-    WelchSatterthwaiteResult, field_path, index_path, internal_error,
+    CdfResult, CoverageFactorRequest, CoverageFactorResult, Dof, DofRule, Evaluated,
+    NormalQuantileRequest, Outcome, QuantileResult, ResultBody, StudentTCdfRequest,
+    StudentTQuantileRequest, TypeARequest, TypeAResult, TypeBRequest, TypeBResult, Uncertainty,
+    WelchSatterthwaiteRequest, WelchSatterthwaiteResult, field_path, index_path, internal_error,
 };
 use crate::real::{Exact, Work};
 use crate::stats;
 
 use super::convert;
-use super::errors::{Base, gum_diagnostic, gum_error, real_error};
+use super::errors::{Base, below_one, gum_diagnostic, gum_error, real_error};
 
 fn exact_at(value: &crate::protocol::Decimal, path: &str, work: &mut Work) -> Outcome<Exact> {
     convert::exact(value, work).map_err(|error| real_error(&error, path))
@@ -150,12 +150,30 @@ const NU: &str = "input.degreesOfFreedom";
 pub fn coverage_factor(request: &CoverageFactorRequest, work: &mut Work) -> Outcome<Evaluated> {
     let path = "input.coverageProbability";
     let p = exact_at(&request.coverage_probability, path, work)?;
-    let degrees = nu(&request.degrees_of_freedom, NU, work)?;
-    let k = stats::coverage_factor(&p, degrees.as_ref(), work)
+    let given = match nu(&request.degrees_of_freedom, NU, work)? {
+        Some(value) => gum::Dof::Finite(value),
+        None => gum::Dof::Infinite,
+    };
+    let rule = match request.rule {
+        DofRule::Truncated => gum::DofRule::Truncated,
+        DofRule::Fractional => gum::DofRule::Fractional,
+    };
+    let degrees = match gum::coverage_dof(&given, rule, work) {
+        Ok(degrees) => degrees,
+        Err(gum::GumError::DegreesOfFreedomBelowOne { degrees_of_freedom }) => {
+            return Err(below_one(&degrees_of_freedom, work));
+        }
+        Err(gum::GumError::Real { error, .. }) => return Err(real_error(&error, NU)),
+        Err(_) => return Err(internal_error("calc.coverageDegreesOfFreedom")),
+    };
+    let k = stats::coverage_factor(&p, degrees.finite(), work)
         .map_err(|error| real_error(&error, path))?;
+    let coverage_degrees_of_freedom =
+        convert::dof_text(&degrees, work).map_err(|error| real_error(&error, NU))?;
     Ok(evaluated(ResultBody::CoverageFactor(
         CoverageFactorResult {
             coverage_factor: text_at(&k.value, path, work)?,
+            coverage_degrees_of_freedom,
         },
     )))
 }

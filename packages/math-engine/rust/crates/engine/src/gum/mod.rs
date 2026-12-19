@@ -59,7 +59,9 @@ pub mod welch;
 #[cfg(test)]
 mod tests;
 
-pub use combine::{Combined, Coverage, Expanded, Quantiles, combine, expand};
+pub use combine::{
+    Combined, Coverage, DofRule, Expanded, Quantiles, combine, coverage_dof, expand,
+};
 pub use diagnostic::{Diagnostic, Severity};
 pub use error::{Field, GumError, Site};
 pub use model::{BudgetEntry, GumResult, Prepared, Quantity, ResolvedQuantity, evaluate, prepare};

@@ -377,6 +377,7 @@ impl Calculator for Mock {
                         effective_degrees_of_freedom: s("Infinity"),
                         coverage_factor: s("2"),
                         coverage_probability: Some(s("0.9545")),
+                        coverage_degrees_of_freedom: Some(s("Infinity")),
                         expanded_uncertainty: s("0.4"),
                         budget,
                         second_order: None,
@@ -408,6 +409,7 @@ impl Calculator for Mock {
                 None,
                 ResultBody::CoverageFactor(CoverageFactorResult {
                     coverage_factor: s("2"),
+                    coverage_degrees_of_freedom: s("Infinity"),
                 }),
             ),
             Request::StatisticsStudentTQuantile(_) | Request::StatisticsNormalQuantile(_) => (
@@ -552,7 +554,7 @@ pub fn valid_requests() -> Vec<(&'static str, String)> {
         ),
         (
             "statistics.coverageFactor",
-            r#"{"op":"statistics.coverageFactor","input":{"coverageProbability":"0.9545","degreesOfFreedom":"8"}}"#.into(),
+            r#"{"op":"statistics.coverageFactor","input":{"coverageProbability":"0.9545","degreesOfFreedomRule":"fractional","degreesOfFreedom":"8"}}"#.into(),
         ),
         (
             "statistics.studentTQuantile",
@@ -596,7 +598,7 @@ pub const MODEL: &str = r#"{
       { "kind": "correlation", "between": ["r", "t"], "value": "0.25" },
       { "kind": "covariance", "between": ["alpha", "t"], "value": "1e-9" }
     ],
-    "coverageProbability": "0.9545"
+    "coverageProbability": "0.9545","degreesOfFreedomRule":"fractional"
   }
 }"#;
 

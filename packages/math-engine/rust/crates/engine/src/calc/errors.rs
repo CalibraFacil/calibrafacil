@@ -283,6 +283,9 @@ pub fn gum_error(error: &GumError, base: Base<'_>) -> ProtocolError {
             base.relationships(),
             Params::new().text("symbol", base.symbol(*quantity)),
         ),
+        GumError::DegreesOfFreedomBelowOne { .. } => {
+            internal_error("calc.degreesOfFreedomBelowOne")
+        }
         GumError::UnknownQuantity { .. } => internal_error("calc.relationshipIndex"),
         GumError::LengthMismatch { .. } => internal_error("calc.budgetLength"),
         GumError::Internal { what } => internal_error(what),
@@ -298,6 +301,20 @@ pub fn gum_error(error: &GumError, base: Base<'_>) -> ProtocolError {
                 mapped
             }
         }
+    }
+}
+
+/// `ERR_DEGREES_OF_FREEDOM_BELOW_ONE` at the rule (SPEC 4.3), with the
+/// degrees of freedom that were to be truncated; their text needs the
+/// calculation's budget, which [`gum_error`] has not.
+pub fn below_one(degrees_of_freedom: &Exact, work: &mut Work) -> ProtocolError {
+    match crate::real::to_text(degrees_of_freedom, work) {
+        Ok(text) => ProtocolError::new(
+            ErrorCode::DegreesOfFreedomBelowOne,
+            "input.degreesOfFreedomRule",
+            Params::new().text("degreesOfFreedom", text),
+        ),
+        Err(error) => real_error(&error, "input"),
     }
 }
 

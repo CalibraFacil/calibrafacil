@@ -30,7 +30,7 @@ fn every_operation_is_answered_with_a_well_formed_success() {
         assert_eq!(parsed.get("ok"), Some(&J::Bool(true)), "{name}: {response}");
         let result = parsed.get("result").unwrap();
         if name == "info" {
-            assert_eq!(result.get("contractVersion").and_then(J::str), Some("1.0"));
+            assert_eq!(result.get("contractVersion").and_then(J::str), Some("1.1"));
             assert_eq!(
                 result.get("engineVersion").and_then(J::str),
                 Some("1.0.0-test")

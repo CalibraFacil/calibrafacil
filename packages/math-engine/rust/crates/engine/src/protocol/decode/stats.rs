@@ -10,7 +10,7 @@ use crate::protocol::request::{
 };
 
 use super::common::{
-    Budget, check_symbol, dof, open_probability, relationships, required, symbol_path,
+    Budget, check_symbol, dof, dof_rule, open_probability, relationships, required, symbol_path,
 };
 use super::model::{observation_series, uncertainty};
 
@@ -42,12 +42,18 @@ pub(super) fn type_b(reader: &mut Reader<'_>) -> Outcome<Request> {
 pub(super) fn coverage_factor(reader: &mut Reader<'_>) -> Outcome<Request> {
     let mut probability = None;
     let mut degrees_of_freedom = None;
+    let mut rule = None;
     reader.object(
-        &["coverageProbability", "degreesOfFreedom"],
+        &[
+            "coverageProbability",
+            "degreesOfFreedom",
+            "degreesOfFreedomRule",
+        ],
         |reader, name| {
             match name {
                 "coverageProbability" => probability = Some(open_probability(reader)?),
                 "degreesOfFreedom" => degrees_of_freedom = Some(dof(reader)?),
+                "degreesOfFreedomRule" => rule = Some(dof_rule(reader)?),
                 _ => return Err(reader.internal("decode.coverageFactor")),
             }
             Ok(())
@@ -56,6 +62,7 @@ pub(super) fn coverage_factor(reader: &mut Reader<'_>) -> Outcome<Request> {
     Ok(Request::StatisticsCoverageFactor(CoverageFactorRequest {
         coverage_probability: required(reader, probability, "coverageProbability")?,
         degrees_of_freedom: degrees_of_freedom.unwrap_or(Dof::Infinite),
+        rule: required(reader, rule, "degreesOfFreedomRule")?,
     }))
 }
 

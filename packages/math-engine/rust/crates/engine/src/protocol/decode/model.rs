@@ -13,8 +13,8 @@ use crate::protocol::request::{
 };
 
 use super::common::{
-    Budget, check_symbol, dof, exclusive, non_negative, positive, relationships as list, required,
-    symbol_path, variant,
+    Budget, check_symbol, dof, dof_rule, exclusive, non_negative, positive, relationships as list,
+    required, symbol_path, variant,
 };
 
 pub(super) const KINDS_ALL: &[&str] = &[
@@ -275,6 +275,7 @@ const MODEL_FIELDS: &[&str] = &[
     "quantities",
     "relationships",
     "coverageProbability",
+    "degreesOfFreedomRule",
     "coverageFactor",
 ];
 
@@ -287,6 +288,7 @@ pub(super) fn model_input(reader: &mut Reader<'_>) -> Outcome<Request> {
     let mut quantities = None;
     let mut relationships = Vec::new();
     let mut probability = None;
+    let mut rule = None;
     let mut factor = None;
     reader.object(MODEL_FIELDS, |reader, name| {
         match name {
@@ -312,9 +314,24 @@ pub(super) fn model_input(reader: &mut Reader<'_>) -> Outcome<Request> {
                 }
                 probability = Some(super::common::open_probability(reader)?);
             }
+            "degreesOfFreedomRule" => {
+                if factor.is_some() {
+                    return Err(exclusive(
+                        reader,
+                        ["coverageFactor", "degreesOfFreedomRule"],
+                    ));
+                }
+                rule = Some(dof_rule(reader)?);
+            }
             "coverageFactor" => {
                 if probability.is_some() {
                     return Err(exclusive(reader, ["coverageProbability", "coverageFactor"]));
+                }
+                if rule.is_some() {
+                    return Err(exclusive(
+                        reader,
+                        ["coverageFactor", "degreesOfFreedomRule"],
+                    ));
                 }
                 factor = Some(positive(reader)?);
             }
@@ -327,9 +344,14 @@ pub(super) fn model_input(reader: &mut Reader<'_>) -> Outcome<Request> {
     // missing alternative, then the cross-references.
     let formula = required(reader, formula, "formula")?;
     let quantities = required(reader, quantities, "quantities")?;
+    // The rule belongs to a probability (SPEC 4.3): required with one, and
+    // refused with a fixed factor where the reader meets the second of the
+    // two (above).
     let coverage = match (probability, factor) {
         (_, Some(factor)) => Coverage::Factor(factor),
-        (Some(probability), None) => Coverage::Probability(probability),
+        (Some(probability), None) => {
+            Coverage::Probability(probability, required(reader, rule, "degreesOfFreedomRule")?)
+        }
         (None, None) => {
             return Err(reader.error(
                 ErrorCode::MissingOneOf,

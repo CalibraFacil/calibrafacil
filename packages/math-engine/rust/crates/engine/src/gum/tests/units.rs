@@ -3,7 +3,7 @@
 
 use super::support::{FixedQuantiles, TableQuantiles, exact, text};
 use crate::gum::{
-    self, Bound, Coverage, Diagnostic, Dof, Field, GumError, Quantity, Relationship,
+    self, Bound, Coverage, Diagnostic, Dof, DofRule, Field, GumError, Quantity, Relationship,
     RelationshipKind, Severity, Site, Source, Term, TermCorrelation, TypeBSource,
 };
 use crate::real::{Exact, Work};
@@ -371,7 +371,7 @@ fn zero_combined_uncertainty() {
         ],
         &[corr(0, 1, "1")],
         &[exact("4"), exact("0")],
-        &Coverage::Probability(exact("0.95")),
+        &Coverage::Probability(exact("0.95"), DofRule::Fractional),
         &quantiles,
         &mut Work::default(),
     )
@@ -445,7 +445,13 @@ fn effective_degrees_of_freedom_below_one_and_infinite() {
 fn coverage_is_validated() {
     let one = [q("0", standard("1"), None)];
     assert_eq!(
-        run(&one, &[], &["1"], Coverage::Probability(exact("1"))).unwrap_err(),
+        run(
+            &one,
+            &[],
+            &["1"],
+            Coverage::Probability(exact("1"), DofRule::Fractional)
+        )
+        .unwrap_err(),
         GumError::InvalidProbability
     );
     assert_eq!(

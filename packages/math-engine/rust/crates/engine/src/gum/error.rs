@@ -8,7 +8,7 @@
 
 use std::fmt;
 
-use crate::real::RealError;
+use crate::real::{Exact, RealError};
 
 /// The field of a source or of the model an error is about.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -110,6 +110,10 @@ pub enum GumError {
     /// order, whose addition makes the leading block of the matrix not
     /// positive semidefinite (`psd.rs`).
     CovarianceNotPsd { quantity: usize },
+    /// The truncated rule (SPEC 4.3) at degrees of freedom below 1: no
+    /// integer of a t table is at most them. `degrees_of_freedom` is the
+    /// value that was to be truncated (the reported ν_eff).
+    DegreesOfFreedomBelowOne { degrees_of_freedom: Exact },
     /// `ERR_COVARIANCE_NOT_PSD` as well: the matrix of correlations passed,
     /// but the covariances (whose scales are rounded roots) give a negative
     /// u_c². `quantity` is the first quantity whose contribution is negative.
@@ -144,6 +148,7 @@ impl GumError {
             GumError::CovarianceNotPsd { .. } | GumError::NegativeCombinedVariance { .. } => {
                 "ERR_COVARIANCE_NOT_PSD"
             }
+            GumError::DegreesOfFreedomBelowOne { .. } => "ERR_DEGREES_OF_FREEDOM_BELOW_ONE",
             GumError::LengthMismatch { .. } | GumError::Internal { .. } => "ERR_INTERNAL",
             GumError::Real { error, .. } => error.code(),
         }

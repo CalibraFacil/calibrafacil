@@ -574,7 +574,7 @@ fn binary64_holds(
 /// more than 18 decimal places, so both parts fit 64 bits.
 fn probability(solved: &Solved<'_>, asked: &MonteCarlo, work: &mut Work) -> Outcome<Probability> {
     let (p, path) = match (&solved.request.coverage, asked.coverage_probability()) {
-        (crate::protocol::Coverage::Probability(p), None) => (p, "input.coverageProbability"),
+        (crate::protocol::Coverage::Probability(p, _), None) => (p, "input.coverageProbability"),
         (crate::protocol::Coverage::Factor(_), Some(p)) => {
             (p, "options.monteCarlo.coverageProbability")
         }

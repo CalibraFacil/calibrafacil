@@ -61,11 +61,22 @@ pub trait Quantiles {
     ) -> Result<Exact, RealError>;
 }
 
+/// The degrees of freedom the coverage factor is taken at (SPEC 4.3).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DofRule {
+    /// The reported ν_eff truncated to the next lower integer; below 1 it
+    /// is refused ([`GumError::DegreesOfFreedomBelowOne`]).
+    Truncated,
+    /// The reported ν_eff itself.
+    Fractional,
+}
+
 /// How a model states its coverage: exactly one of the two (SPEC 4.3).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Coverage {
-    /// The coverage probability, strictly between 0 and 1.
-    Probability(Exact),
+    /// The coverage probability, strictly between 0 and 1, and the rule for
+    /// the degrees of freedom.
+    Probability(Exact, DofRule),
     /// The coverage factor the model fixes, above 0, used as given.
     Factor(Exact),
 }
@@ -93,6 +104,9 @@ pub struct Expanded {
     pub coverage_factor: Exact,
     /// Absent when the model fixes k.
     pub coverage_probability: Option<Exact>,
+    /// The degrees of freedom k was taken at: the reported ν_eff, or its
+    /// integer part under the truncated rule. Absent when the model fixes k.
+    pub coverage_degrees_of_freedom: Option<Dof>,
     /// `RN34(k · u_c)`.
     pub expanded_uncertainty: Exact,
 }
@@ -250,7 +264,7 @@ pub fn expand(
     work: &mut Work,
 ) -> Result<Expanded, GumError> {
     let site = Site::Coverage;
-    let (coverage_factor, coverage_probability) = match coverage {
+    let (coverage_factor, coverage_probability, coverage_degrees_of_freedom) = match coverage {
         Coverage::Factor(k) => {
             if !k.is_positive() {
                 return Err(GumError::NotPositive {
@@ -258,18 +272,19 @@ pub fn expand(
                     field: Field::CoverageFactor,
                 });
             }
-            (k.clone(), None)
+            (k.clone(), None, None)
         }
-        Coverage::Probability(p) => {
+        Coverage::Probability(p, rule) => {
             let inside =
                 p.is_positive() && p.compare(&Exact::one(), work).at(site)? == Ordering::Less;
             if !inside {
                 return Err(GumError::InvalidProbability);
             }
-            let nu = combined.effective_degrees_of_freedom.finite();
+            let nu = coverage_dof(&combined.effective_degrees_of_freedom, *rule, work)?;
             (
-                quantiles.coverage_factor(p, nu, work).at(site)?,
+                quantiles.coverage_factor(p, nu.finite(), work).at(site)?,
                 Some(p.clone()),
+                Some(nu),
             )
         }
     };
@@ -283,6 +298,35 @@ pub fn expand(
     Ok(Expanded {
         coverage_factor,
         coverage_probability,
+        coverage_degrees_of_freedom,
         expanded_uncertainty,
     })
+}
+
+/// The degrees of freedom of the coverage factor under `rule`, from the
+/// reported ν (RN34 of the exact ν_eff, or infinite).
+///
+/// The truncated rule is EA-4/02 M:2022 E2 c) ("If ν_eff is not an integer,
+/// which will usually be the case, truncate ν_eff to the next lower
+/// integer"), NIT-DICLA-021 E.2 c) and the second choice of GUM G.6.4. It
+/// truncates the value the result reports, so that a reader who truncates
+/// the printed ν_eff finds the same integer. Infinite stays infinite. Below
+/// 1 there is no lower integer in any t table (EA-4/02 Table E.1 and GUM
+/// Table G.2 start at 1, and a spreadsheet's `TINV` refuses ν < 1); taking 1
+/// instead would understate k, since k grows as ν falls below 1, so the
+/// rule refuses: [`GumError::DegreesOfFreedomBelowOne`].
+pub fn coverage_dof(reported: &Dof, rule: DofRule, work: &mut Work) -> Result<Dof, GumError> {
+    let site = Site::Coverage;
+    match (rule, reported) {
+        (DofRule::Fractional, _) | (DofRule::Truncated, Dof::Infinite) => Ok(reported.clone()),
+        (DofRule::Truncated, Dof::Finite(nu)) => {
+            let truncated = nu.floor(work).at(site)?;
+            if truncated.compare(&Exact::one(), work).at(site)? == Ordering::Less {
+                return Err(GumError::DegreesOfFreedomBelowOne {
+                    degrees_of_freedom: nu.clone(),
+                });
+            }
+            Ok(Dof::Finite(truncated))
+        }
+    }
 }

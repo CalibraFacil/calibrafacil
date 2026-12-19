@@ -146,7 +146,7 @@ fn standard_quantity(symbol: &str, estimate: &str, u: &str) -> String {
 
 fn run(options: &str, formula: &str, quantities: &[String], rest: &str) -> String {
     let request = format!(
-        r#"{{"op":"model.evaluate","options":{{"monteCarlo":{options}}},"input":{{"formula":"{formula}","quantities":{{{}}}{rest},"coverageProbability":0.95}}}}"#,
+        r#"{{"op":"model.evaluate","options":{{"monteCarlo":{options}}},"input":{{"formula":"{formula}","quantities":{{{}}}{rest},"coverageProbability":0.95,"degreesOfFreedomRule":"fractional"}}}}"#,
         quantities.join(",")
     );
     handle(request.as_bytes(), &Engine::new(), &BUILD)
@@ -445,7 +445,7 @@ fn without_a_stated_cap_a_run_has_the_models_own_and_a_model_too_dear_for_ten_ba
         .collect::<Vec<_>>()
         .join("+");
     let request = format!(
-        r#"{{"op":"model.evaluate","options":{{"secondOrder":false,"formulaLimits":{{"maxExpressionLength":20000,"maxAstNodes":10000,"maxAstDepth":512}},"monteCarlo":{{"kind":"adaptive","significantDigits":1}}}},"input":{{"formula":"{formula}","quantities":{{{}}},"coverageProbability":0.95}}}}"#,
+        r#"{{"op":"model.evaluate","options":{{"secondOrder":false,"formulaLimits":{{"maxExpressionLength":20000,"maxAstNodes":10000,"maxAstDepth":512}},"monteCarlo":{{"kind":"adaptive","significantDigits":1}}}},"input":{{"formula":"{formula}","quantities":{{{}}},"coverageProbability":0.95,"degreesOfFreedomRule":"fractional"}}}}"#,
         quantities.join(",")
     );
     let dear = handle(request.as_bytes(), &Engine::new(), &BUILD);
