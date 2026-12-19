@@ -1,7 +1,10 @@
 import {
   FORMULA_REPORTING_GROUPS,
   FORMULA_REPORTING_ROLES,
+  METHOD_TABLE_COLUMN_ROLES,
+  METHOD_TABLE_ROLES,
 } from "@calibra-facil/shared";
+import { acceptanceCriterionKey } from "@calibra-facil/shared/measurement-report";
 import { isRecord, toRecord } from "@calibra-facil/shared/record";
 import { parseMethodDraft } from "./normalize";
 import type { MethodDraft } from "./types";
@@ -141,10 +144,17 @@ export function methodInputToDefinitionInput(
 
   if (record.type === "table") {
     const metadata = methodInputExecutionMetadata(record);
+    const tableRole = METHOD_TABLE_ROLES.find(
+      (role) => role === record.tableRole,
+    );
     return {
       kind: "table",
       key,
       label,
+      ...(tableRole ? { role: tableRole } : {}),
+      ...(typeof record.pointColumn === "string" && record.pointColumn
+        ? { pointColumn: record.pointColumn }
+        : {}),
       required,
       ...(metadata ? { metadata } : {}),
       columns: Array.isArray(record.columns)
@@ -253,18 +263,6 @@ function methodInputExecutionMetadata(
     metadata.eccentricityIndicatorVariant = safeMetadataString(
       eccentricityIndicator.variant,
     );
-    metadata.eccentricityIndicatorPointColumn = safeMetadataString(
-      eccentricityIndicator.pointColumn,
-    );
-    metadata.eccentricityIndicatorLoadPoints = Array.isArray(
-      eccentricityIndicator.loadPoints,
-    )
-      ? eccentricityIndicator.loadPoints
-          .filter((item): item is string => typeof item === "string")
-          .map((item) => item.trim())
-          .filter(Boolean)
-          .join(",")
-      : null;
   }
 
   return Object.keys(metadata).length > 0 ? metadata : undefined;
@@ -279,9 +277,7 @@ function objectRecord(value: unknown): Record<string, unknown> | null {
 function methodTableColumnRoleToDefinitionRole(
   role: unknown,
 ): DefinitionTableColumn["role"] {
-  return role === "standard_value" || role === "mass_standard_composition"
-    ? role
-    : undefined;
+  return METHOD_TABLE_COLUMN_ROLES.find((known) => known === role);
 }
 
 function methodTableColumnPhaseToDefinitionPhase(
@@ -651,7 +647,7 @@ export function methodValidationToAcceptanceCriterion(
   if (!expression) return null;
 
   return {
-    key: `criterion_${index + 1}`,
+    key: acceptanceCriterionKey(index),
     label:
       typeof record.message === "string"
         ? record.message

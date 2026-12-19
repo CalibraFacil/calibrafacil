@@ -9,10 +9,30 @@ export const MASS_UNITS = ["mg", "g", "kg"] as const;
 
 export const METHOD_TABLE_COLUMN_TYPES = ["text", "number"] as const;
 
+export const METHOD_TABLE_ROLES = [
+  "calibration_points",
+  "repeatability",
+  "eccentricity",
+] as const;
+
+export type MethodTableRole = (typeof METHOD_TABLE_ROLES)[number];
+
 export const METHOD_TABLE_COLUMN_ROLES = [
   "standard_value",
   "mass_standard_composition",
+  "reading",
+  "position",
+  "condition",
 ] as const;
+
+export type MethodTableColumnRole = (typeof METHOD_TABLE_COLUMN_ROLES)[number];
+
+export const TABLE_ROLE_OF_COLUMN_ROLE: Readonly<
+  Partial<Record<MethodTableColumnRole, MethodTableRole>>
+> = {
+  position: "eccentricity",
+  condition: "repeatability",
+};
 
 export const METHOD_COLUMN_PHASES = ["before", "after", "always"] as const;
 

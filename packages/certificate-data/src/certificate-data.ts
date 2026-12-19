@@ -23,6 +23,10 @@ import {
 } from "@calibra-facil/shared/format";
 import { certificateVerificationUrl } from "@calibra-facil/shared/public-urls";
 import type {
+  MethodTableColumnRole,
+  MethodTableRole,
+} from "@calibra-facil/shared";
+import type {
   CalibrationProviderFacts,
   FrozenAccreditation,
   FrozenCalibratingBody,
@@ -171,6 +175,7 @@ type MethodInputField = {
   allowOverride?: boolean;
   phaseBlockKey?: string;
   phaseBlockLabel?: string;
+  tableRole?: MethodTableRole;
   pointColumn?: string;
   eccentricityIndicator?: {
     enabled?: boolean;
@@ -204,7 +209,7 @@ type MethodInputField = {
       | "uncertainty"
       | "resolution"
       | "other";
-    role?: "standard_value" | "mass_standard_composition";
+    role?: MethodTableColumnRole;
     phase?: "before" | "after" | "always";
     massComposition?: {
       targetUnit?: "mg" | "g" | "kg";

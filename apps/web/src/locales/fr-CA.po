@@ -1501,6 +1501,10 @@ msgstr "{first} à {last} ({count})"
 msgid "{first} e {second} declaram o mesmo papel ({role}) para a mesma linha de resultado; cada papel tem uma só saída por linha."
 msgstr "{first} et {second} déclarent le même rôle ({role}) pour la même ligne de résultat; chaque rôle n’a qu’une sortie par ligne."
 
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{first} e {second} declaram registrar o mesmo ensaio, {role}; o método tem uma tabela para cada ensaio."
+msgstr "{first} et {second} déclarent enregistrer le même essai, {role}; la méthode a un tableau pour chaque essai."
+
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "{fn} não é derivável em relação a {quantity}: informe um coeficiente de sensibilidade explícito para essa grandeza."
 msgstr "{fn} n’est pas dérivable par rapport à {quantity} : indiquez un coefficient de sensibilité explicite pour cette grandeur."
@@ -2887,6 +2891,14 @@ msgstr "{when} ({period}) — {note}"
 msgid "{when}, IP {ipAddress}"
 msgstr "{when}, IP {ipAddress}"
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "{where}, antes do ajuste"
+msgstr "{where}, avant l’ajustage"
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "{where}, após o ajuste"
+msgstr "{where}, après l’ajustage"
+
 #: apps/web/src/features/finance/margin-dashboards-page.tsx
 msgid "% da margem"
 msgstr "% de la marge"
@@ -3371,6 +3383,18 @@ msgstr "Le collage atteindrait la colonne « {columnLabel} », qui n’est pas
 #: apps/web/src/features/methods/runtime/table-input-renderer.tsx
 msgid "A colagem chegaria às leituras \"{sectionTitle}\", fora desta visualização. Nada foi colado."
 msgstr "Le collage atteindrait les lectures « {sectionTitle} », hors de cet affichage. Rien n’a été collé."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "A coluna {column} declara o papel {role}, que só existe numa tabela que registra {expected}."
+msgstr "La colonne {column} déclare le rôle {role}, qui n’existe que dans un tableau qui enregistre {expected}."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "A coluna {column} é declarada como leitura, mas não é numérica."
+msgstr "La colonne {column} est déclarée comme une lecture, mais elle n’est pas numérique."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "A coluna de ponto declarada para a tabela {table} não é uma coluna dela."
+msgstr "La colonne de point déclarée pour le tableau {table} n’est pas une de ses colonnes."
 
 #: apps/web/src/features/notifications/notification-text.ts
 msgid "A competência de {technician} ({scope}) expirou. Atribuições com este escopo estão bloqueadas."
@@ -4132,6 +4156,26 @@ msgstr "La demande a été approuvée et reste approuvée, dans « Prêt pour l
 #: apps/web/src/features/nfse/blocker-text.ts
 msgid "A soma das notas preparadas não fecha com o total do documento de cobrança. Nada foi preparado: confira os itens e o desconto do documento."
 msgstr "La somme des notes préparées ne correspond pas au total du document de facturation. Rien n’a été préparé : vérifiez les articles et la remise du document."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "A tabela {table} é declarada como ensaio de excentricidade, mas nenhuma coluna dela é declarada como a posição da carga."
+msgstr "Le tableau {table} est déclaré comme l’essai d’excentration, mais aucune de ses colonnes n’est déclarée comme la position de la charge."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "A tabela {table} registra {role}, mas nenhuma coluna dela é declarada como leitura; o certificado imprime as leituras dessa tabela."
+msgstr "Le tableau {table} enregistre {role}, mais aucune de ses colonnes n’est déclarée comme une lecture; le certificat imprime les lectures de ce tableau."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "A tabela {table} tem mais de uma coluna com o papel {role}; declare-o numa só."
+msgstr "Le tableau {table} a plus d’une colonne avec le rôle {role}; déclarez-le sur une seule colonne."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "A tabela {table} traz as linhas de resultado do certificado: declare a coluna que identifica cada ponto, que rotula o ponto no certificado e é comparada com o escopo acreditado."
+msgstr "Le tableau {table} contient les lignes de résultat du certificat : déclarez la colonne qui identifie chaque point, qui nomme le point sur le certificat et qui est comparée à la portée accréditée."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "A tabela {table} traz as linhas de resultado do certificado: declare-a como a tabela de pontos de calibração."
+msgstr "Le tableau {table} contient les lignes de résultat du certificat : déclarez-le comme le tableau des points d’étalonnage."
 
 #: apps/web/src/features/methods/runtime/paste.ts
 msgid "A tabela não possui colunas definidas."
@@ -6015,6 +6059,7 @@ msgstr "Avant cela : {blockedBy}."
 
 #: apps/web/src/features/jobs/detail-model/display.ts
 #: apps/web/src/features/methods/builder/formula-editor.tsx
+#: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 #: apps/web/src/features/methods/runtime/table-input-renderer.tsx
 msgid "Antes do ajuste"
@@ -6024,6 +6069,10 @@ msgstr "Avant l’ajustage"
 #: apps/web/src/features/methods/runtime/table-input-renderer.tsx
 msgid "Antes e após"
 msgstr "Avant et après"
+
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Antes e após o ajuste"
+msgstr "Avant et après l’ajustage"
 
 #: apps/web/src/features/jobs/components/review-evidence-main.tsx
 msgid "Antes e depois do ajuste"
@@ -6252,6 +6301,7 @@ msgstr "Après la livraison du BT"
 
 #: apps/web/src/features/jobs/detail-model/display.ts
 #: apps/web/src/features/methods/builder/formula-editor.tsx
+#: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 #: apps/web/src/features/methods/runtime/table-input-renderer.tsx
 msgid "Após o ajuste"
@@ -7892,6 +7942,10 @@ msgstr "Les règlements et les retards dans Omie mettent à jour les versements 
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "baixas registradas"
 msgstr "paiements enregistrés"
+
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Balança rodoviária (pontos 1 a 4)"
+msgstr "Pont-bascule routier (points 1 à 4)"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Balanças a partir de 3000 kg: 3 anos, até 31 de dezembro"
@@ -10889,6 +10943,10 @@ msgstr "Colonne d’un tableau"
 msgid "Coluna do ponto"
 msgstr "Colonne du point"
 
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Coluna que identifica o ponto"
+msgstr "Colonne qui identifie le point"
+
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Coluna: {table} / {columnName}"
 msgstr "Colonne : {table} / {columnName}"
@@ -11352,6 +11410,10 @@ msgstr "Comportement d’exportation"
 msgid "Composição dos pesos"
 msgstr "Composition des poids"
 
+#: apps/web/src/features/methods/reporting-roles.ts
+msgid "Composição dos pesos padrão"
+msgstr "Composition des poids étalons"
+
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 msgid "Composição selecionada"
 msgstr "Composition sélectionnée"
@@ -11499,6 +11561,10 @@ msgstr "état apparent"
 #: apps/web/src/features/service-orders/new-page.tsx
 msgid "Condição aparente *"
 msgstr "État apparent *"
+
+#: apps/web/src/features/methods/reporting-roles.ts
+msgid "Condição do ensaio"
+msgstr "Condition de l’essai"
 
 #: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
 msgid "Condição na entrada"
@@ -16330,6 +16396,10 @@ msgstr "Essai"
 msgid "Ensaio {ptRound} registrado com sucesso"
 msgstr "Essai {ptRound} enregistré"
 
+#: apps/web/src/features/methods/reporting-roles.ts
+msgid "Ensaio de excentricidade"
+msgstr "Essai d’excentration"
+
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 #: apps/web/src/features/proficiency-tests/types.ts
 msgid "Ensaio de proficiência"
@@ -16338,6 +16408,10 @@ msgstr "Essai d’aptitude"
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 msgid "Ensaio de proficiência indisponível offline"
 msgstr "Essai d’aptitude indisponible hors ligne"
+
+#: apps/web/src/features/methods/reporting-roles.ts
+msgid "Ensaio de repetibilidade"
+msgstr "Essai de répétabilité"
 
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 msgid "Ensaio registrado"
@@ -19750,6 +19824,10 @@ msgstr "Famille"
 msgid "Fase"
 msgstr "Phase"
 
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Fase do ajuste"
+msgstr "Phase de l’ajustage"
+
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "fases"
 msgstr "phases"
@@ -22969,6 +23047,7 @@ msgid "Lei nº 12.741, de 2012, art. 1º"
 msgstr "Lei nº 12.741, de 2012, art. 1º"
 
 #: apps/web/src/features/jobs/components/repeatability-table.tsx
+#: apps/web/src/features/methods/reporting-roles.ts
 #: apps/web/src/features/spc/components/control-chart.tsx
 msgid "Leitura"
 msgstr "Lecture"
@@ -26645,6 +26724,7 @@ msgstr "aucun en vigueur"
 msgid "nenhum vinculado"
 msgstr "aucun lié"
 
+#: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/quality/nc-new-page.tsx
 msgid "Nenhuma"
 msgstr "Aucune"
@@ -26791,6 +26871,14 @@ msgstr "Aucune carte reçue"
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 msgid "Nenhuma cobrança ainda"
 msgstr "Aucune facturation pour l’instant"
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "Nenhuma coluna da tabela {table} é declarada como a posição da carga, que o certificado imprime em cada linha do ensaio de excentricidade. Declare-a no método, publique-o e reexecute a calibração."
+msgstr "Aucune colonne du tableau {table} n’est déclarée comme la position de la charge, que le certificat imprime sur chaque ligne de l’essai d’excentration. Déclarez-la dans la méthode, publiez la méthode et relancez l’étalonnage."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "Nenhuma coluna da tabela {table} é declarada como leitura, e o certificado imprime as leituras dessa tabela. Declare o papel das colunas no método, publique-o e reexecute a calibração."
+msgstr "Aucune colonne du tableau {table} n’est déclarée comme une lecture, et le certificat imprime les lectures de ce tableau. Déclarez le rôle de ses colonnes dans la méthode, publiez la méthode et relancez l’étalonnage."
 
 #: apps/web/src/features/review/review-model.ts
 msgid "Nenhuma competência aguarda avaliação."
@@ -27334,6 +27422,10 @@ msgstr "Nº de série {serialNumber} · certificat {certificateNumber}"
 #: apps/web/src/features/certificates/components/columns.tsx
 msgid "Nº do certificado"
 msgstr "N° du certificat"
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "No ensaio de excentricidade cada posição tem uma leitura antes do ajuste e uma após: declare a fase de {column} e não repita a fase de outra leitura."
+msgstr "Dans l’essai d’excentration, chaque position a une lecture avant l’ajustage et une après : déclarez la phase de {column} et ne répétez pas la phase d’une autre lecture."
 
 #: apps/web/src/features/jobs/components/execute-location-card.tsx
 #: apps/web/src/features/service-orders/create-dialog/intake-model.ts
@@ -28464,8 +28556,8 @@ msgid "O cálculo excede o limite de trabalho do motor; reduza o número de leit
 msgstr "Le calcul dépasse la limite de travail du moteur; réduisez le nombre de lectures ou avisez le responsable de la méthode."
 
 #: apps/web/src/features/jobs/render-failure-text.ts
-msgid "O cálculo não registrou {role} para o ponto {point} da tabela {table}. Complete as leituras desse ponto e reexecute a calibração."
-msgstr "Le calcul n’a pas enregistré {role} pour le point {point} du tableau {table}. Complétez les lectures de ce point et relancez l’étalonnage."
+msgid "O cálculo não registrou {role} para o {where}. Complete as leituras desse ponto e reexecute a calibração."
+msgstr "Le calcul n’a pas enregistré {role} pour le {where}. Complétez les lectures de ce point et relancez l’étalonnage."
 
 #: apps/web/src/features/jobs/render-failure-text.ts
 msgid "O cálculo não registrou a abrangência da incerteza: nem a probabilidade de abrangência nem um fator de abrangência fixo. Declare a abrangência no método e reexecute a calibração."
@@ -29530,6 +29622,10 @@ msgstr "Le motif peut contenir au plus 2000 caractères."
 msgid "O motor de cálculo encontrou uma falha interna. Salve as leituras e avise o suporte."
 msgstr "Le moteur de calcul a rencontré une erreur interne. Enregistrez les lectures et avisez le soutien technique."
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O motor de cálculo não conseguiu concluir este cálculo. Confira as leituras e as fórmulas; se persistir, avise quem administra o sistema."
+msgstr "Le moteur de calcul n’a pas pu terminer ce calcul. Vérifiez les lectures et les formules; si le problème persiste, avertissez la personne qui administre le système."
+
 #: apps/web/src/features/nfse/blocker-text.ts
 msgid "O município do cliente não foi reconhecido: confira a cidade e a UF no cadastro do cliente, que precisam ser as da tabela do IBGE."
 msgstr "La municipalité du client n’a pas été reconnue : vérifiez la ville et l’État dans la fiche du client, qui doivent être ceux de la table de l’IBGE."
@@ -29841,6 +29937,10 @@ msgstr "Quoi"
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "O que a autorização permite"
 msgstr "Ce que l’autorisation permet"
+
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "O que a tabela registra"
+msgstr "Ce que le tableau enregistre"
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "O que acontece na emissão quando a unidade não tem certificado ativo."
@@ -31466,6 +31566,10 @@ msgstr "Autre point"
 msgid "Outro: preencher fabricante e modelo à mão"
 msgstr "Autre: saisir le fabricant et le modèle à la main"
 
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Outros dados"
+msgstr "Autres données"
+
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Outros setores: frequência só recomendada, sem data legal"
 msgstr "Autres secteurs : fréquence seulement recommandée, aucune échéance légale"
@@ -32796,6 +32900,10 @@ msgstr "Plan de participation indisponible hors ligne"
 msgid "Plano em dia"
 msgstr "Plan à jour"
 
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Plataforma circular (pontos A a E)"
+msgstr "Plateau circulaire (points A à E)"
+
 #: apps/web/src/features/finance/einvoice-delivery/display.ts
 msgid "Plataforma credenciada (França)"
 msgstr "Plateforme agréée (France)"
@@ -32898,14 +33006,6 @@ msgstr "Point {point} · {nominal}"
 msgid "ponto {point} da tabela {table}"
 msgstr "point {point} du tableau {table}"
 
-#: apps/web/src/features/jobs/render-failure-text.ts
-msgid "ponto {point} da tabela {table}, antes do ajuste"
-msgstr "point {point} du tableau {table}, avant ajustage"
-
-#: apps/web/src/features/jobs/render-failure-text.ts
-msgid "ponto {point} da tabela {table}, após o ajuste"
-msgstr "point {point} du tableau {table}, après ajustage"
-
 #: apps/web/src/features/jobs/components/scope-assessment.tsx
 msgid "Ponto {point}: incerteza {reported} menor que a CMC {cmc}."
 msgstr "Point {point} : incertitude {reported} inférieure à la CMC {cmc}."
@@ -32952,6 +33052,10 @@ msgstr "Point précédent"
 msgid "Ponto calibrado fora do escopo da acreditação."
 msgstr "Point étalonné hors de la portée d’accréditation."
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "ponto da linha {row} da tabela {table}"
+msgstr "point de la ligne {row} du tableau {table}"
+
 #: apps/web/src/features/methods/runtime/table-input-renderer.tsx
 msgid "Ponto de carga definido pelo método"
 msgstr "Point de charge défini par la méthode"
@@ -32996,6 +33100,10 @@ msgstr "Points étalonnés"
 #: apps/web/src/features/jobs/verdict-presentation.ts
 msgid "Pontos com veredito condicional, avisos ou condições ambientais exigem atenção."
 msgstr "Des points avec verdict conditionnel, des avertissements ou des conditions ambiantes exigent votre attention."
+
+#: apps/web/src/features/methods/reporting-roles.ts
+msgid "Pontos de calibração"
+msgstr "Points d’étalonnage"
 
 #: apps/web/src/features/review/components/point-map.tsx
 msgid "Pontos de medição"
@@ -33200,6 +33308,10 @@ msgstr "portugais"
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "Posição"
 msgstr "Position"
+
+#: apps/web/src/features/methods/reporting-roles.ts
+msgid "Posição da carga"
+msgstr "Position de la charge"
 
 #: apps/web/src/components/eccentricity-indicator.tsx
 msgid "Posição do indicador"
@@ -38254,6 +38366,10 @@ msgstr "Aucun événement hors tolérance."
 msgid "Sem expiração"
 msgstr "Sans expiration"
 
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Sem fase"
+msgstr "Sans phase"
+
 #: apps/web/src/features/methods/builder/formula-editor.tsx
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Sem fase (tabela única)"
@@ -41662,6 +41778,10 @@ msgstr "Quelqu’un"
 msgid "Um valor aparece assim: {sample}. Os separadores seguem o idioma de quem lê."
 msgstr "Un montant s’affiche ainsi : {sample}. Les séparateurs suivent la langue du lecteur."
 
+#: apps/web/src/features/methods/runtime/method-names.ts
+msgid "um valor do método"
+msgstr "une valeur de la méthode"
+
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "Um valor que precisa ser maior que zero (incerteza, fator de abrangência ou divisor) é zero ou negativo; confira os valores do padrão."
 msgstr "Une valeur qui doit être supérieure à zéro (incertitude, facteur d’élargissement ou diviseur) est nulle ou négative; vérifiez les valeurs de l’étalon."
@@ -42545,6 +42665,7 @@ msgstr "Valeur du laboratoire"
 
 #: apps/web/src/features/methods/builder/enum-labels.ts
 #: apps/web/src/features/methods/builder/variable-editor.tsx
+#: apps/web/src/features/methods/reporting-roles.ts
 msgid "Valor do padrão"
 msgstr "Valeur de l’étalon"
 

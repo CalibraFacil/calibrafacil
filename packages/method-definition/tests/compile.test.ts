@@ -8,7 +8,12 @@ import {
   type MethodEngine,
   type MethodMeasurementModel,
 } from "../src";
-import { engine, validDraft } from "./support";
+import {
+  certificateInputs,
+  compileForPublication,
+  engine,
+  validDraft,
+} from "./support";
 
 function compiled(result: CompileMethodResult) {
   if (!result.ok) {
@@ -61,7 +66,7 @@ function directModel(): MethodMeasurementModel {
 describe("compileMethodDraft", () => {
   it("compiles, previews, fingerprints and freezes a valid method", () => {
     const result = compiled(
-      compileMethodDraft(validDraft(), { engine, requirePublishable: true }),
+      compileForPublication(validDraft(), { engine, requirePublishable: true }),
     );
     expect(result.method.methodFingerprint).toMatch(/^method:[0-9a-f]{64}$/);
     expect(result.method.formulas[0]?.normalForm).toBe("indication-reference");
@@ -192,12 +197,15 @@ describe("compileMethodDraft", () => {
       ],
     });
     const result = compiled(
-      compileMethodDraft(draft, { engine, requirePublishable: true }),
+      compileForPublication(draft, { engine, requirePublishable: true }),
     );
     const execution = executeCompiledMethod(
       result.method,
       {
-        inputs: { points: [{ nominal: 10, after_reading: 10.1 }] },
+        inputs: {
+          points: [{ nominal: 10, after_reading: 10.1 }],
+          ...certificateInputs(),
+        },
         calibrationPhases: { blocks: { indication: { mode: "after_only" } } },
       },
       { engine },
@@ -270,9 +278,7 @@ describe("compileMethodDraft", () => {
         },
       ],
     });
-    const result = compiled(
-      compileMethodDraft(draft, { engine, requirePublishable: true }),
-    );
+    const result = compiled(compileMethodDraft(draft, { engine }));
     const preview = result.previewResults[0];
     expect(preview?.passed).toBe(true);
     expect(preview?.formulaResults).toEqual([]);
@@ -282,7 +288,7 @@ describe("compileMethodDraft", () => {
 
   it("aggregates repeated observations exactly", () => {
     const result = compiled(
-      compileMethodDraft(
+      compileForPublication(
         validDraft({
           inputs: [
             {
@@ -319,7 +325,7 @@ describe("compileMethodDraft", () => {
 
   it("uses scalar default values when preview inputs omit them", () => {
     const result = compiled(
-      compileMethodDraft(
+      compileForPublication(
         validDraft({
           inputs: [
             {
@@ -362,11 +368,17 @@ describe("compileMethodDraft", () => {
 
   it("executes a compiled method as the official calculation artifact", () => {
     const result = compiled(
-      compileMethodDraft(validDraft(), { engine, requirePublishable: true }),
+      compileForPublication(validDraft(), { engine, requirePublishable: true }),
     );
     const execution = executeCompiledMethod(
       result.method,
-      { inputs: { indication: "10.03", reference: "10" } },
+      {
+        inputs: {
+          indication: "10.03",
+          reference: "10",
+          ...certificateInputs(),
+        },
+      },
       { engine },
     );
     expect(execution.ok).toBe(true);
@@ -384,7 +396,7 @@ describe("compileMethodDraft", () => {
 
   it("rejects official execution when a blocking criterion fails", () => {
     const result = compiled(
-      compileMethodDraft(validDraft(), { engine, requirePublishable: true }),
+      compileForPublication(validDraft(), { engine, requirePublishable: true }),
     );
     const execution = executeCompiledMethod(
       result.method,
@@ -465,13 +477,13 @@ describe("compileMethodDraft", () => {
   it("requires a passing positive preview to publish", () => {
     expect(
       codes(
-        compileMethodDraft(validDraft({ previewScenarios: [] }), {
+        compileForPublication(validDraft({ previewScenarios: [] }), {
           engine,
           requirePublishable: true,
         }),
       ),
     ).toContain("PREVIEW_REQUIRED");
-    const onlyFailure = compileMethodDraft(
+    const onlyFailure = compileForPublication(
       validDraft({
         previewScenarios: [
           {
@@ -515,9 +527,10 @@ describe("compileMethodDraft", () => {
         ],
       });
     expect(
-      compileMethodDraft(draft(0.3), { engine, requirePublishable: true }).ok,
+      compileForPublication(draft(0.3), { engine, requirePublishable: true })
+        .ok,
     ).toBe(true);
-    const below = compileMethodDraft(
+    const below = compileForPublication(
       validDraft({
         inputs: [
           {
@@ -602,7 +615,7 @@ describe("compileMethodDraft", () => {
   });
 
   it("compares acceptance criteria exactly beyond binary64", () => {
-    const result = compileMethodDraft(
+    const result = compileForPublication(
       validDraft({
         inputs: [
           { kind: "scalar", key: "large_left", label: "Left", required: true },
@@ -640,7 +653,7 @@ describe("compileMethodDraft", () => {
   });
 
   it("refuses invalid select values in publishable previews", () => {
-    const result = compileMethodDraft(
+    const result = compileForPublication(
       validDraft({
         inputs: [
           {
@@ -736,7 +749,7 @@ describe("compileMethodDraft", () => {
             },
           ],
         }),
-        { engine, requirePublishable: true },
+        { engine },
       ),
     );
     expect(
@@ -812,7 +825,7 @@ describe("compileMethodDraft", () => {
       ),
     ).toContain("TABLE_COLUMN_BINDING_REQUIRES_AGGREGATE");
     const result = compiled(
-      compileMethodDraft(
+      compileForPublication(
         validDraft({
           inputs: [
             table("measurements", ["value"], { required: true }),
@@ -943,7 +956,7 @@ describe("compileMethodDraft", () => {
 
   it("executes table-row formulas row by row and aggregates them in criteria", () => {
     const result = compiled(
-      compileMethodDraft(
+      compileForPublication(
         validDraft({
           inputs: [
             {
@@ -1032,7 +1045,7 @@ describe("compileMethodDraft", () => {
   });
 
   it("reports row-indexed diagnostics, and a later row of a dependent formula is not shifted", () => {
-    const result = compileMethodDraft(
+    const result = compileForPublication(
       validDraft({
         inputs: [table("measurements", ["reading"])],
         formulas: [
@@ -1134,7 +1147,7 @@ describe("compileMethodDraft", () => {
   });
 
   it("refuses publishable previews with too few observations or an empty required table", () => {
-    const observations = compileMethodDraft(
+    const observations = compileForPublication(
       validDraft({
         inputs: [
           {
@@ -1171,7 +1184,7 @@ describe("compileMethodDraft", () => {
       { engine, requirePublishable: true },
     );
     expect(codes(observations)).toContain("PREVIEW_FAILED");
-    const empty = compileMethodDraft(
+    const empty = compileForPublication(
       validDraft({
         inputs: [
           table("measurements", ["value"], { required: true }),
@@ -1268,7 +1281,7 @@ describe("compileMethodDraft", () => {
       { engine },
     );
     expect(codes(nonSmooth)).toContain("MEASUREMENT_MODEL_NON_SMOOTH_QUANTITY");
-    const explicit = compileMethodDraft(
+    const explicit = compileForPublication(
       validDraft({
         formulas: [],
         acceptanceCriteria: [],
@@ -1405,7 +1418,7 @@ describe("compileMethodDraft", () => {
             },
           ],
         }),
-        { engine, requirePublishable: true },
+        { engine },
       ),
     );
     const preview = result.previewResults[0];
@@ -1595,7 +1608,7 @@ describe("compileMethodDraft", () => {
   });
 
   it("keeps a global series available to every row of a row model", () => {
-    const result = compileMethodDraft(
+    const result = compileForPublication(
       validDraft({
         inputs: [
           {
@@ -1701,21 +1714,23 @@ describe("compileMethodDraft", () => {
         ],
       });
     expect(
-      compileMethodDraft(draft("0.1732"), { engine, requirePublishable: true })
-        .ok,
-    ).toBe(true);
-    expect(
-      compileMethodDraft(draft("0.17320508075688773"), {
+      compileForPublication(draft("0.1732"), {
         engine,
         requirePublishable: true,
       }).ok,
     ).toBe(true);
-    const wrong = compileMethodDraft(draft("0.1733"), {
+    expect(
+      compileForPublication(draft("0.17320508075688773"), {
+        engine,
+        requirePublishable: true,
+      }).ok,
+    ).toBe(true);
+    const wrong = compileForPublication(draft("0.1733"), {
       engine,
       requirePublishable: true,
     });
     expect(codes(wrong)).toContain("PREVIEW_EXPECTED_VALUE_MISMATCH");
-    const binary64 = compileMethodDraft(draft("0.17320508075688772"), {
+    const binary64 = compileForPublication(draft("0.17320508075688772"), {
       engine,
       requirePublishable: true,
     });
@@ -1724,7 +1739,7 @@ describe("compileMethodDraft", () => {
 
   it("evaluates row aggregates of a whole column and of the current row", () => {
     const result = compiled(
-      compileMethodDraft(
+      compileForPublication(
         validDraft({
           inputs: [
             table("measurements", [
@@ -1791,7 +1806,7 @@ describe("compileMethodDraft", () => {
   });
 
   it("aggregates series from another table, from observations and from row outputs in criteria", () => {
-    const result = compileMethodDraft(
+    const result = compileForPublication(
       validDraft({
         inputs: [
           table("measurements", ["reading"]),
@@ -1864,7 +1879,7 @@ describe("compileMethodDraft", () => {
   });
 
   it("uses explicit row table-column sources over global name collisions", () => {
-    const result = compileMethodDraft(
+    const result = compileForPublication(
       validDraft({
         inputs: [
           { kind: "scalar", key: "x", label: "Global x", required: true },
@@ -1923,7 +1938,7 @@ describe("compileMethodDraft", () => {
   });
 
   it("does not let a placeholder collide with a method key", () => {
-    const result = compileMethodDraft(
+    const result = compileForPublication(
       validDraft({
         inputs: [
           { kind: "scalar", key: "g1", label: "g1", required: true },

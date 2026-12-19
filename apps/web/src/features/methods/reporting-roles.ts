@@ -3,6 +3,8 @@ import { msg } from '@lingui/core/macro'
 import type {
   FormulaReportingRole,
   MeasurementModelReportingRole,
+  MethodTableColumnRole,
+  MethodTableRole,
 } from '@calibra-facil/shared'
 
 const REPORTING_ROLE_LABELS: Readonly<
@@ -42,4 +44,37 @@ export function modelReportingRoleLabel(
   role: MeasurementModelReportingRole,
 ): string {
   return i18n._(MODEL_REPORTING_ROLE_LABELS[role])
+}
+
+const TABLE_ROLE_LABELS: Readonly<Record<MethodTableRole, MessageDescriptor>> =
+  {
+    calibration_points: msg`Pontos de calibração`,
+    repeatability: msg`Ensaio de repetibilidade`,
+    eccentricity: msg`Ensaio de excentricidade`,
+  }
+
+const COLUMN_ROLE_LABELS: Readonly<
+  Record<MethodTableColumnRole, MessageDescriptor>
+> = {
+  standard_value: msg`Valor do padrão`,
+  mass_standard_composition: msg`Composição dos pesos padrão`,
+  reading: msg`Leitura`,
+  position: msg`Posição da carga`,
+  condition: msg`Condição do ensaio`,
+}
+
+function isTableRole(role: string): role is MethodTableRole {
+  return Object.hasOwn(TABLE_ROLE_LABELS, role)
+}
+
+function isColumnRole(role: string): role is MethodTableColumnRole {
+  return Object.hasOwn(COLUMN_ROLE_LABELS, role)
+}
+
+export function tableRoleLabel(role: string): string {
+  return isTableRole(role) ? i18n._(TABLE_ROLE_LABELS[role]) : role
+}
+
+export function columnRoleLabel(role: string): string {
+  return isColumnRole(role) ? i18n._(COLUMN_ROLE_LABELS[role]) : role
 }

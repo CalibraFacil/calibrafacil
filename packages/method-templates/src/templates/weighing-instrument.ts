@@ -66,6 +66,7 @@ const weighingColumns = [
   },
   {
     key: "rep_1",
+    role: "reading",
     label: "Repetibilidade — leitura 1",
     type: "number",
     unit: "g",
@@ -73,6 +74,7 @@ const weighingColumns = [
   },
   {
     key: "rep_2",
+    role: "reading",
     label: "Repetibilidade — leitura 2",
     type: "number",
     unit: "g",
@@ -80,6 +82,7 @@ const weighingColumns = [
   },
   {
     key: "rep_3",
+    role: "reading",
     label: "Repetibilidade — leitura 3",
     type: "number",
     unit: "g",
@@ -87,6 +90,7 @@ const weighingColumns = [
   },
   {
     key: "rep_4",
+    role: "reading",
     label: "Repetibilidade — leitura 4",
     type: "number",
     unit: "g",
@@ -94,6 +98,7 @@ const weighingColumns = [
   },
   {
     key: "rep_5",
+    role: "reading",
     label: "Repetibilidade — leitura 5",
     type: "number",
     unit: "g",
@@ -132,6 +137,7 @@ const weighingColumns = [
 const dataFields = [
   {
     key: "pontos_pesagem",
+    tableRole: "calibration_points",
     pointColumn: "carga_nominal",
     label: "Pontos de calibração de pesagem",
     type: "table",

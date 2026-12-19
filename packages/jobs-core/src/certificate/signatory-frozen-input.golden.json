@@ -61,6 +61,8 @@
           "key": "pontos",
           "label": "Pontos",
           "type": "table",
+          "tableRole": "calibration_points",
+          "pointColumn": "carga_nominal",
           "columns": [
             {
               "key": "carga_nominal",
@@ -153,22 +155,10 @@
       ]
     },
     "results": {
-      "erro": [
-        "-0.4",
-        "-1.4"
-      ],
-      "u": [
-        "0.31",
-        "0.42"
-      ],
-      "k": [
-        "2",
-        "2"
-      ],
-      "veff": [
-        "Infinity",
-        "Infinity"
-      ],
+      "erro": ["-0.4", "-1.4"],
+      "u": ["0.31", "0.42"],
+      "k": ["2", "2"],
+      "veff": ["Infinity", "Infinity"],
       "__compiledExecution": {
         "engine": {
           "engineVersion": "1.0.0",

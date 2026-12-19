@@ -67,6 +67,8 @@ export function setDraftInputType(
     source: type === 'table' ? 'manual' : (input.source ?? 'manual'),
     assetSpecKey: type === 'table' ? undefined : input.assetSpecKey,
     allowOverride: type === 'table' ? undefined : input.allowOverride,
+    tableRole: type === 'table' ? input.tableRole : undefined,
+    pointColumn: type === 'table' ? input.pointColumn : undefined,
     eccentricityIndicator:
       type === 'table' ? input.eccentricityIndicator : undefined,
     weighingRangeResolver:

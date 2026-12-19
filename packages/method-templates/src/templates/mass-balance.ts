@@ -78,6 +78,8 @@ const rowScope = (tableKey: string) => ({ kind: "table_row", tableKey });
 const dataFields = [
   {
     key: "pontos_indicacao",
+    tableRole: "calibration_points",
+    pointColumn: "carga_nominal",
     type: "table",
     label: "Resultados de indicação",
     required: true,
@@ -165,6 +167,7 @@ const dataFields = [
       },
       {
         key: "antes_leitura_1",
+        role: "reading",
         type: "number",
         unit: "g",
         label: "Leitura 1",
@@ -172,6 +175,7 @@ const dataFields = [
       },
       {
         key: "antes_leitura_2",
+        role: "reading",
         type: "number",
         unit: "g",
         label: "Leitura 2",
@@ -179,6 +183,7 @@ const dataFields = [
       },
       {
         key: "antes_leitura_3",
+        role: "reading",
         type: "number",
         unit: "g",
         label: "Leitura 3",
@@ -186,6 +191,7 @@ const dataFields = [
       },
       {
         key: "apos_leitura_1",
+        role: "reading",
         type: "number",
         unit: "g",
         label: "Leitura 1",
@@ -193,6 +199,7 @@ const dataFields = [
       },
       {
         key: "apos_leitura_2",
+        role: "reading",
         type: "number",
         unit: "g",
         label: "Leitura 2",
@@ -200,6 +207,7 @@ const dataFields = [
       },
       {
         key: "apos_leitura_3",
+        role: "reading",
         type: "number",
         unit: "g",
         label: "Leitura 3",
@@ -209,15 +217,17 @@ const dataFields = [
   },
   {
     key: "repetibilidade",
+    tableRole: "repeatability",
     type: "table",
     label: "Repetibilidade",
     required: true,
     phaseBlockKey: "repeatability",
     phaseBlockLabel: "Repetibilidade",
     columns: [
-      { key: "condicao", type: "text", label: "Condição" },
+      { key: "condicao", role: "condition", type: "text", label: "Condição" },
       {
         key: "leitura_1",
+        role: "reading",
         type: "number",
         unit: "g",
         label: "Leitura 1",
@@ -225,6 +235,7 @@ const dataFields = [
       },
       {
         key: "leitura_2",
+        role: "reading",
         type: "number",
         unit: "g",
         label: "Leitura 2",
@@ -232,6 +243,7 @@ const dataFields = [
       },
       {
         key: "leitura_3",
+        role: "reading",
         type: "number",
         unit: "g",
         label: "Leitura 3",
@@ -239,6 +251,7 @@ const dataFields = [
       },
       {
         key: "leitura_4",
+        role: "reading",
         type: "number",
         unit: "g",
         label: "Leitura 4",
@@ -246,6 +259,7 @@ const dataFields = [
       },
       {
         key: "leitura_5",
+        role: "reading",
         type: "number",
         unit: "g",
         label: "Leitura 5",
@@ -253,6 +267,7 @@ const dataFields = [
       },
       {
         key: "apos_leitura_1",
+        role: "reading",
         type: "number",
         unit: "g",
         label: "Leitura 1",
@@ -260,6 +275,7 @@ const dataFields = [
       },
       {
         key: "apos_leitura_2",
+        role: "reading",
         type: "number",
         unit: "g",
         label: "Leitura 2",
@@ -267,6 +283,7 @@ const dataFields = [
       },
       {
         key: "apos_leitura_3",
+        role: "reading",
         type: "number",
         unit: "g",
         label: "Leitura 3",
@@ -274,6 +291,7 @@ const dataFields = [
       },
       {
         key: "apos_leitura_4",
+        role: "reading",
         type: "number",
         unit: "g",
         label: "Leitura 4",
@@ -281,6 +299,7 @@ const dataFields = [
       },
       {
         key: "apos_leitura_5",
+        role: "reading",
         type: "number",
         unit: "g",
         label: "Leitura 5",
@@ -290,6 +309,7 @@ const dataFields = [
   },
   {
     key: "excentricidade",
+    tableRole: "eccentricity",
     type: "table",
     label: "Excentricidade",
     required: true,
@@ -298,13 +318,12 @@ const dataFields = [
     eccentricityIndicator: {
       enabled: true,
       variant: "circular_platform",
-      pointColumn: "posicao",
-      loadPoints: ["A", "B", "C", "D", "E"],
     },
     columns: [
-      { key: "posicao", type: "text", label: "Posição" },
+      { key: "posicao", role: "position", type: "text", label: "Posição" },
       {
         key: "antes",
+        role: "reading",
         type: "number",
         unit: "g",
         label: "Antes do ajuste",
@@ -312,6 +331,7 @@ const dataFields = [
       },
       {
         key: "apos",
+        role: "reading",
         type: "number",
         unit: "g",
         label: "Após o ajuste",

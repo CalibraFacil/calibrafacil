@@ -14,6 +14,7 @@ import type {
   METHOD_INPUT_FIELD_TYPES,
   METHOD_TABLE_COLUMN_ROLES,
   METHOD_TABLE_COLUMN_TYPES,
+  MethodTableRole,
   METHOD_VALIDATION_OPERATORS,
   METHOD_VALIDATION_SEVERITIES,
   STANDARD_CHANNEL_PROPERTIES,
@@ -30,8 +31,6 @@ type EccentricityIndicatorVariant =
 interface EccentricityIndicatorConfig {
   enabled?: boolean
   variant?: EccentricityIndicatorVariant
-  pointColumn?: string
-  loadPoints?: string[]
 }
 
 interface WeighingRangeResolverConfig {
@@ -104,6 +103,8 @@ export interface MethodInputField {
   allowOverride?: boolean
   phaseBlockKey?: string
   phaseBlockLabel?: string
+  tableRole?: MethodTableRole
+  pointColumn?: string
   eccentricityIndicator?: EccentricityIndicatorConfig
   weighingRangeResolver?: WeighingRangeResolverConfig
 }

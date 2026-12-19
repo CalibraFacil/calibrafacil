@@ -70,6 +70,8 @@ function goldenJob(
           key: "pontos",
           label: "Pontos",
           type: "table",
+          tableRole: "calibration_points",
+          pointColumn: "carga_nominal",
           columns: [
             {
               key: "carga_nominal",
@@ -189,19 +191,19 @@ function render(
 
 const GOLDEN = {
   inputSha256Layout110:
-    "edd576ae6de798591f103382f1793e49234133175a30e24d5566f6626b540988",
+    "d8f37302b72e5b881b606ba85fe610e232f27b5e28912fb5d8446589a4187e0f",
   inputSha256Layout120:
-    "e520bcc1158234fbcf0f8817a2080af788b6b7525609dbd647c7ec3981061d98",
+    "45ae3abf5bd515b46b3f979f7d9337716966df4f60a13a43cb12b97dac8c9fcf",
   inputSha256Layout130:
-    "71d6dac720b867a26b7b60a02a8421244300b8946ed2aa3621ec1170a8aad704",
+    "3a06363600793af287a0673db11c3e2bc77e12ce6dfb9429babbd405373be541",
   inputSha256Layout140:
-    "89791ceebc293a528abfc47cac6f506148a7345e841d528f0ad92d4898b8cfaa",
+    "baa55415f3bfec304699352b84d9a876962f4274bbc3f125a21e4a96ec3997e4",
   inputSha256Layout150:
-    "2b11c50ef40d26f146e9c98ea12b35e52d1b1eb5e456fb7dd971b0d8d3819d83",
+    "d7c1eef8e0b32bbd67a75fa363a7756d98ddbaf74af07755a95b4d58d573ebd5",
   inputSha256Layout160:
-    "e5ddd83b86b18ed16835af2ac4b12c0a4ea675be5ff92e1b6986ae59ff22e4be",
+    "5228839fbee5ee4f513b661ffc8296ed237846fa8dc5324e3c45a0372dfda2ad",
   inputSha256:
-    "619be698d2767d417c009848c3c4518a529944e0a5c8955c3781a293b074773b",
+    "1aaa65de48f3750909f16c55350816b66e1b67ea1cf7b7c72427a7b03f8ef24f",
   accreditedHtml:
     "8ecbca298d3dd4e2234495cdfbebdd22d98e7c13e717a53b672fa44d3a6bc4f9",
   accreditedHeader:
@@ -391,10 +393,10 @@ describe("an input frozen before the signatory's expiry became a calendar day", 
 
   it("is the stored input, unchanged", () => {
     expect(sha256(bytes)).toBe(
-      "f437101a14322564e71ee90dc2caaf679b86c1de46db1afbcf219ca912bf2f9a",
+      "c51016e4ff889363b96f1348ca7b5bbed9302701bd6846b290d0d74dc15d1a78",
     );
     expect(certificateInputSha256(stored)).toBe(
-      "997e48ce528d8cc96b9645ebaefb6f857b57aacdab620e2afe7a6d30aa76439a",
+      "00fd7401983b32d363b22418753b59067ac8bf2105e77e6746bbe78f1151d673",
     );
     expect(stored.job.signatory?.title).toBe("Signatária Autorizada — Massa");
   });

@@ -4,6 +4,8 @@ import type { CalibrationPhaseMode } from "@calibra-facil/shared/calibration-rec
 import type {
   FormulaReportingRole,
   MeasurementModelReportingRole,
+  MethodTableColumnRole,
+  MethodTableRole,
 } from "@calibra-facil/shared";
 import type {
   EngineFailure,
@@ -103,7 +105,7 @@ type TableColumn = {
   label: string;
   type: "text" | "number";
   unit?: string;
-  role?: "standard_value" | "mass_standard_composition";
+  role?: MethodTableColumnRole;
   quantityKind?: QuantityKind;
   phase?: CalibrationPhase | "always";
   includeInCertificate?: boolean;
@@ -139,6 +141,8 @@ export type TableInput = {
   kind: "table";
   key: string;
   label: string;
+  role?: MethodTableRole;
+  pointColumn?: string;
   minRows?: number;
   maxRows?: number;
   columns: TableColumn[];

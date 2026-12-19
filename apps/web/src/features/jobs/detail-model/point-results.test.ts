@@ -11,6 +11,8 @@ const NAWI_TABLE: ReviewMethodField = {
   key: 'pontos_pesagem',
   label: 'Pontos de calibração de pesagem',
   type: 'table',
+  tableRole: 'calibration_points',
+  pointColumn: 'm_ref',
   columns: [
     {
       key: 'm_ref',

@@ -51,6 +51,7 @@ const voltageColumns = [
   },
   {
     key: "leitura_1",
+    role: "reading",
     label: "Leitura 1",
     type: "number",
     unit: "V",
@@ -58,6 +59,7 @@ const voltageColumns = [
   },
   {
     key: "leitura_2",
+    role: "reading",
     label: "Leitura 2",
     type: "number",
     unit: "V",
@@ -65,6 +67,7 @@ const voltageColumns = [
   },
   {
     key: "leitura_3",
+    role: "reading",
     label: "Leitura 3",
     type: "number",
     unit: "V",
@@ -75,6 +78,7 @@ const voltageColumns = [
 const dataFields = [
   {
     key: "pontos_tensao",
+    tableRole: "calibration_points",
     pointColumn: "valor_referencia",
     label: "Pontos de calibração de tensão DC",
     type: "table",

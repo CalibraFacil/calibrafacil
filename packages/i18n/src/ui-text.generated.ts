@@ -1138,6 +1138,7 @@ export const UI_TEXT_MESSAGES = [
   msg`Suspensa`,
   msg`Só peças, serviços e serviços externos podem ser opcionais.`,
   msg`Só um identificador pode ser o principal`,
+  msg`Só uma tabela declara o que ela registra`,
   msg`Tabela é obrigatória`,
   msg`Tag é obrigatória`,
   msg`Temperatura`,

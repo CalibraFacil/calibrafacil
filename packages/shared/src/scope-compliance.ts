@@ -434,6 +434,7 @@ export type ScopeDataFieldLike = {
   key: string;
   type?: string;
   unit?: string | null;
+  pointColumn?: string | null;
   columns?:
     | readonly {
         key: string;
@@ -443,7 +444,6 @@ export type ScopeDataFieldLike = {
       }[]
     | null;
   weighingRangeResolver?: {
-    pointColumn?: string | null;
     pointUnit?: string | null;
   } | null;
 };

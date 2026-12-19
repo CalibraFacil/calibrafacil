@@ -31,6 +31,7 @@ const humidityColumns = [
   },
   {
     key: "leitura_ur",
+    role: "reading",
     label: "Umidade relativa indicada",
     type: "number",
     unit: "%RH",
@@ -41,6 +42,7 @@ const humidityColumns = [
 const dataFields = [
   {
     key: "pontos_umidade",
+    tableRole: "calibration_points",
     pointColumn: "ponto_orvalho",
     label: "Pontos de calibração de umidade",
     type: "table",

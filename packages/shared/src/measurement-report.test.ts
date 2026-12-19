@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  columnWithRole,
+  declaredTable,
+  declaredTables,
   pointColumnKeyOf,
+  readingColumnInPhase,
+  readingColumns,
+  tableRoleOf,
+  reportedPoint,
   preferredResultSet,
   recordedResultSource,
   reportedResultSets,
@@ -165,14 +172,14 @@ describe("a measurement model reports its value with the engine's own U, u_c, k 
 });
 
 describe("the column that labels a point is the declared one", () => {
-  it("the weighing range resolver's point column first, then the reference column", () => {
+  it("only the table's declared point column, never a resolver's or a reference column", () => {
     expect(
       pointColumnKeyOf({
+        pointColumn: "carga_nominal",
         columns: [
           { key: "valor_padrao", quantityKind: "reference" },
           { key: "carga_nominal", quantityKind: "reference" },
         ],
-        weighingRangeResolver: { pointColumn: "carga_nominal" },
       }),
     ).toBe("carga_nominal");
     expect(
@@ -182,12 +189,76 @@ describe("the column that labels a point is the declared one", () => {
           { key: "valor_referencia", quantityKind: "reference" },
         ],
       }),
-    ).toBe("valor_referencia");
+    ).toBeNull();
+    expect(
+      pointColumnKeyOf({
+        pointColumn: "missing",
+        columns: [{ key: "nominal" }],
+      }),
+    ).toBeNull();
+  });
+
+  it("states the point as the certificate rounds it, in canonical digits the reader localizes", () => {
+    const field = {
+      pointColumn: "nominal",
+      columns: [
+        { key: "nominal", unit: "V" },
+        { key: "resolution", quantityKind: "resolution" },
+      ],
+    };
+    expect(
+      reportedPoint(field, { nominal: "10", resolution: "0.001" }),
+    ).toEqual({ value: "10.000", unit: "V" });
+    expect(reportedPoint(field, { nominal: "x" })).toBeNull();
   });
 
   it("no name pattern makes a column a point label", () => {
     expect(
       pointColumnKeyOf({ columns: [{ key: "valor_padrao" }, { key: "x" }] }),
     ).toBeNull();
+  });
+});
+
+describe("a table declares what it records, and its columns their roles", () => {
+  const fields = [
+    { key: "rep", tableRole: "repeatability", columns: [] },
+    { key: "free", columns: [] },
+    { key: "points", tableRole: "calibration_points", columns: [] },
+    { key: "ecc", tableRole: "eccentricity", columns: [] },
+  ];
+
+  it("orders the declared tables points, eccentricity, repeatability, and leaves the rest out", () => {
+    expect(declaredTables(fields).map((field) => field.key)).toEqual([
+      "points",
+      "ecc",
+      "rep",
+    ]);
+    expect(declaredTable(fields, "eccentricity")?.key).toBe("ecc");
+    expect(tableRoleOf({ key: "x", tableRole: "nonsense" })).toBeNull();
+  });
+
+  it("reads the readings of a phase with the unphased ones, and one reading per phase", () => {
+    const field = {
+      key: "rep",
+      columns: [
+        { key: "cond", role: "condition" },
+        { key: "a1", role: "reading", phase: "before" },
+        { key: "always", role: "reading", phase: "always" },
+        { key: "b1", role: "reading", phase: "after" },
+        { key: "leitura_9" },
+      ],
+    };
+    expect(readingColumns(field, "before").map((c) => c.key)).toEqual([
+      "a1",
+      "always",
+    ]);
+    expect(readingColumns(field, null).map((c) => c.key)).toEqual([
+      "a1",
+      "always",
+      "b1",
+    ]);
+    expect(readingColumnInPhase(field, "after")?.key).toBe("b1");
+    expect(columnWithRole(field, "condition")?.key).toBe("cond");
+    expect(columnWithRole(field, "position")).toBeNull();
   });
 });

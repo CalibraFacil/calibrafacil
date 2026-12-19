@@ -60,6 +60,8 @@ function job(overrides: Partial<CertificateJobData> = {}): CertificateJobData {
           key: "pontos",
           label: "Pontos",
           type: "table",
+          tableRole: "calibration_points",
+          pointColumn: "carga_nominal",
           columns: [
             {
               key: "carga_nominal",

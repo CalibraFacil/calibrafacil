@@ -86,6 +86,11 @@ function written(value: ExactDecimal, decimals: number): string {
   );
 }
 
+export function formatAsRecorded(value: unknown): string | null {
+  const exact = toExactDecimal(value);
+  return exact === null ? null : written(exact, Math.max(0, -exact.exponent));
+}
+
 export function decimalPlacesOf(value: unknown): number {
   const exact = readReportValue(value);
   return exact === null ? 0 : fractionDigitsOf(exact);
@@ -215,15 +220,36 @@ export function resolutionDecimalPlaces(resolution: unknown): number | null {
   return decimals > MAX_RESOLUTION_DECIMALS ? null : decimals;
 }
 
-export function formatNominalPoint(
+export function nominalPointDecimalText(
   value: unknown,
   options: { resolution?: unknown; grid?: ReportGrid | null } = {},
 ): string | null {
   const exact = readReportValue(value);
   if (exact === null) return null;
   const decimals = resolutionDecimalPlaces(options.resolution);
-  if (decimals !== null) return written(exact, decimals);
-  return formatOnReportGrid(exact, options.grid ?? null);
+  if (decimals !== null) {
+    return fixedDecimalText(exact, decimals, REPORT_ROUNDING);
+  }
+  const grid = options.grid ?? null;
+  if (grid) {
+    return fixedDecimalText(
+      roundToExponent(exact, grid.exponent, REPORT_ROUNDING),
+      grid.decimals,
+      REPORT_ROUNDING,
+    );
+  }
+  const rounded = normalizedDecimal(
+    roundToFractionDigits(exact, NATURAL_REPORT_DECIMALS, REPORT_ROUNDING),
+  );
+  return fixedDecimalText(rounded, fractionDigitsOf(rounded), REPORT_ROUNDING);
+}
+
+export function formatNominalPoint(
+  value: unknown,
+  options: { resolution?: unknown; grid?: ReportGrid | null } = {},
+): string | null {
+  const text = nominalPointDecimalText(value, options);
+  return text === null ? null : localizeDecimalText(text);
 }
 
 export function formatReading(

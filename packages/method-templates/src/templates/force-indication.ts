@@ -64,6 +64,7 @@ const forceColumns = [
   },
   {
     key: "leitura_1",
+    role: "reading",
     label: "Leitura 1",
     type: "number",
     unit: "N",
@@ -71,6 +72,7 @@ const forceColumns = [
   },
   {
     key: "leitura_2",
+    role: "reading",
     label: "Leitura 2",
     type: "number",
     unit: "N",
@@ -78,6 +80,7 @@ const forceColumns = [
   },
   {
     key: "leitura_3",
+    role: "reading",
     label: "Leitura 3",
     type: "number",
     unit: "N",
@@ -88,6 +91,7 @@ const forceColumns = [
 const dataFields = [
   {
     key: "pontos_forca",
+    tableRole: "calibration_points",
     pointColumn: "valor_referencia",
     label: "Pontos de calibração de força",
     type: "table",

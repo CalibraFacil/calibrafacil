@@ -1,8 +1,10 @@
 import {
-  formatNominalPoint,
+  localizeDecimalText,
+  nominalPointDecimalText,
   readReportValue,
   type ReportGrid,
 } from "./decimal/report";
+import type { MethodTableColumnRole, MethodTableRole } from "./method-model";
 import { isRecord } from "./record";
 
 export type ReportedPhase = "before" | "after";
@@ -142,7 +144,7 @@ export function reportedResultSets(
   const claim = (set: ReportedResultSet, output: ReportedOutput) => {
     const existing = set.outputs[output.role];
     if (existing) {
-      set.ambiguous.push(`${existing.key} + ${output.key}`);
+      set.ambiguous.push(`${existing.label} + ${output.label}`);
       return;
     }
     set.outputs[output.role] = output;
@@ -259,6 +261,31 @@ function textOf(value: unknown): string | null {
   return null;
 }
 
+export function acceptanceCriterionKey(index: number): string {
+  return `criterion_${index + 1}`;
+}
+
+export function recordedCriterionOutcomes(
+  results: Readonly<Record<string, unknown>> | null | undefined,
+): ReadonlyMap<string, boolean> {
+  const envelope = results?.[RECORDED_EXECUTION_KEY];
+  const entries = isRecord(envelope)
+    ? envelope.acceptanceCriteriaResults
+    : undefined;
+  const outcomes = new Map<string, boolean>();
+  if (!Array.isArray(entries)) return outcomes;
+  for (const entry of entries) {
+    if (
+      isRecord(entry) &&
+      typeof entry.key === "string" &&
+      typeof entry.passed === "boolean"
+    ) {
+      outcomes.set(entry.key, entry.passed);
+    }
+  }
+  return outcomes;
+}
+
 export function reportedValues(
   output: ReportedOutput,
   source: ReportedResultSource,
@@ -286,6 +313,101 @@ export function reportedValueKinds(
   return kinds;
 }
 
+export type DeclaredColumnLike = {
+  key: string;
+  label?: string | null;
+  type?: string | null;
+  unit?: string | null;
+  role?: string | null;
+  phase?: string | null;
+  quantityKind?: string | null;
+};
+
+export type DeclaredTableLike = {
+  key: string;
+  label?: string | null;
+  type?: string | null;
+  tableRole?: string | null;
+  columns?: ReadonlyArray<DeclaredColumnLike> | null;
+};
+
+const TABLE_ROLE_ORDER: readonly MethodTableRole[] = [
+  "calibration_points",
+  "eccentricity",
+  "repeatability",
+];
+
+export function tableRoleOf(
+  field: DeclaredTableLike | null | undefined,
+): MethodTableRole | null {
+  const role = field?.tableRole;
+  return TABLE_ROLE_ORDER.find((candidate) => candidate === role) ?? null;
+}
+
+export function declaredTables<T extends DeclaredTableLike>(
+  fields: ReadonlyArray<T> | null | undefined,
+): T[] {
+  return [...(fields ?? [])]
+    .filter((field) => tableRoleOf(field) !== null)
+    .sort(
+      (left, right) =>
+        TABLE_ROLE_ORDER.indexOf(tableRoleOf(left) ?? "calibration_points") -
+        TABLE_ROLE_ORDER.indexOf(tableRoleOf(right) ?? "calibration_points"),
+    );
+}
+
+export function declaredTable<T extends DeclaredTableLike>(
+  fields: ReadonlyArray<T> | null | undefined,
+  role: MethodTableRole,
+): T | null {
+  return (fields ?? []).find((field) => tableRoleOf(field) === role) ?? null;
+}
+
+type ColumnOf<T extends DeclaredTableLike> = NonNullable<T["columns"]>[number];
+
+export function columnsWithRole<T extends DeclaredTableLike>(
+  field: T | null | undefined,
+  role: MethodTableColumnRole,
+): Array<ColumnOf<T>> {
+  return (field?.columns ?? []).filter((column) => column.role === role);
+}
+
+export function columnWithRole<T extends DeclaredTableLike>(
+  field: T | null | undefined,
+  role: MethodTableColumnRole,
+): ColumnOf<T> | null {
+  return columnsWithRole(field, role)[0] ?? null;
+}
+
+function phaseOfColumn(column: DeclaredColumnLike): ReportedPhase | null {
+  return column.phase === "before" || column.phase === "after"
+    ? column.phase
+    : null;
+}
+
+export function readingColumns<T extends DeclaredTableLike>(
+  field: T | null | undefined,
+  phase: ReportedPhase | null,
+): Array<ColumnOf<T>> {
+  const readings = columnsWithRole(field, "reading");
+  if (phase === null) return readings;
+  return readings.filter((column) => {
+    const own = phaseOfColumn(column);
+    return own === null || own === phase;
+  });
+}
+
+export function readingColumnInPhase<T extends DeclaredTableLike>(
+  field: T | null | undefined,
+  phase: ReportedPhase,
+): ColumnOf<T> | null {
+  return (
+    columnsWithRole(field, "reading").find(
+      (column) => phaseOfColumn(column) === phase,
+    ) ?? null
+  );
+}
+
 export type PointColumnFieldLike = {
   pointColumn?: string | null;
   columns?: ReadonlyArray<{
@@ -293,22 +415,16 @@ export type PointColumnFieldLike = {
     quantityKind?: string | null;
     unit?: string | null;
   }> | null;
-  weighingRangeResolver?: { pointColumn?: string | null } | null;
 };
 
 export function pointColumnKeyOf(
   field: PointColumnFieldLike | null | undefined,
 ): string | null {
-  if (!field) return null;
-  const columns = field.columns ?? [];
-  const declared = [
-    field.pointColumn ?? null,
-    field.weighingRangeResolver?.pointColumn ?? null,
-  ].find((key) => key !== null && columns.some((column) => column.key === key));
-  if (declared) return declared;
-  return (
-    columns.find((column) => column.quantityKind === "reference")?.key ?? null
-  );
+  const declared = field?.pointColumn ?? null;
+  if (declared === null) return null;
+  return (field?.columns ?? []).some((column) => column.key === declared)
+    ? declared
+    : null;
 }
 
 export type PointLabelOptions = {
@@ -321,11 +437,13 @@ function ownValue(row: object, key: string): unknown {
   return Object.getOwnPropertyDescriptor(row, key)?.value;
 }
 
-export function reportedPointLabel(
+export type ReportedPoint = { value: string; unit: string | null };
+
+export function reportedPoint(
   field: PointColumnFieldLike | null | undefined,
   row: unknown,
-  options: PointLabelOptions = {},
-): string | null {
+  options: Omit<PointLabelOptions, "unitText"> = {},
+): ReportedPoint | null {
   if (!field || !isRecord(row)) return null;
   const columns = field.columns ?? [];
   const pointKey = pointColumnKeyOf(field);
@@ -341,14 +459,29 @@ export function reportedPointLabel(
     readReportValue(rowResolution) !== null
       ? rowResolution
       : options.fallbackResolution;
-  const formatted = formatNominalPoint(ownValue(row, column.key), {
+  const value = nominalPointDecimalText(ownValue(row, column.key), {
     resolution,
     grid: options.grid ?? null,
   });
-  if (formatted === null) return null;
-  const ownUnit = column.unit ?? null;
-  const unit = options.unitText ? options.unitText(ownUnit) : ownUnit;
+  return value === null ? null : { value, unit: column.unit ?? null };
+}
+
+export function reportedPointText(
+  point: ReportedPoint,
+  unitText?: (unit: string | null) => string | null,
+): string {
+  const formatted = localizeDecimalText(point.value);
+  const unit = unitText ? unitText(point.unit) : point.unit;
   return unit ? `${formatted} ${unit}` : formatted;
+}
+
+export function reportedPointLabel(
+  field: PointColumnFieldLike | null | undefined,
+  row: unknown,
+  options: PointLabelOptions = {},
+): string | null {
+  const point = reportedPoint(field, row, options);
+  return point === null ? null : reportedPointText(point, options.unitText);
 }
 
 export function pointColumnUnitOf(

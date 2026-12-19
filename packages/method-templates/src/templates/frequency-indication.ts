@@ -65,6 +65,7 @@ const tachometerColumns = [
   },
   {
     key: "leitura_1",
+    role: "reading",
     label: "Leitura 1",
     type: "number",
     unit: "rpm",
@@ -72,6 +73,7 @@ const tachometerColumns = [
   },
   {
     key: "leitura_2",
+    role: "reading",
     label: "Leitura 2",
     type: "number",
     unit: "rpm",
@@ -79,6 +81,7 @@ const tachometerColumns = [
   },
   {
     key: "leitura_3",
+    role: "reading",
     label: "Leitura 3",
     type: "number",
     unit: "rpm",
@@ -89,6 +92,7 @@ const tachometerColumns = [
 const dataFields = [
   {
     key: "pontos_rotacao",
+    tableRole: "calibration_points",
     pointColumn: "valor_referencia",
     label: "Pontos de calibração de rotação",
     type: "table",

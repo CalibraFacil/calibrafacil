@@ -2,7 +2,13 @@ import {
   loadMathEngine,
   type MathEngineRequest,
 } from "@calibra-facil/math-engine";
-import type { MethodDraft, MethodEngine } from "../src";
+import {
+  compileMethodDraft,
+  type CompileMethodOptions,
+  type CompileMethodResult,
+  type MethodDraft,
+  type MethodEngine,
+} from "../src";
 
 export const engine = await loadMathEngine();
 
@@ -78,4 +84,108 @@ export function validDraft(overrides: Partial<MethodDraft> = {}): MethodDraft {
     metadata: { validationStatus: "pending_revalidation" },
     ...overrides,
   };
+}
+
+const CERTIFICATE_TABLE = "certificate_points";
+
+const certificateRows = [{ nominal: "10", reading: "10.01" }];
+
+export function certificateInputs(): Record<string, unknown> {
+  return {
+    [CERTIFICATE_TABLE]: certificateRows.map((entry) => ({ ...entry })),
+  };
+}
+
+export function certifiable(draft: MethodDraft): MethodDraft {
+  const coverage = draft.coverage ?? { kind: "factor", factor: "2" };
+  const row = () => ({
+    kind: "table_row" as const,
+    tableKey: CERTIFICATE_TABLE,
+  });
+  const factorFormulas: MethodDraft["formulas"] =
+    coverage.kind === "probability"
+      ? [
+          {
+            key: "certificate_k",
+            label: "Fator de abrangência",
+            expression: "normal_coverage_factor",
+            scope: row(),
+            reporting: { role: "coverage_factor" },
+          },
+          {
+            key: "certificate_dof",
+            label: "Graus de liberdade efetivos",
+            expression: "1000000000",
+            scope: row(),
+            reporting: { role: "effective_degrees_of_freedom" },
+          },
+        ]
+      : [];
+  const factor =
+    coverage.kind === "probability" ? "certificate_k" : "coverage_factor";
+  return {
+    ...draft,
+    coverage,
+    inputs: [
+      ...draft.inputs,
+      {
+        kind: "table",
+        key: CERTIFICATE_TABLE,
+        label: "Pontos de calibração",
+        role: "calibration_points",
+        pointColumn: "nominal",
+        columns: [
+          { key: "nominal", label: "Ponto", type: "number", unit: "g" },
+          {
+            key: "reading",
+            label: "Leitura",
+            type: "number",
+            unit: "g",
+            role: "reading",
+          },
+        ],
+      },
+    ],
+    formulas: [
+      ...draft.formulas,
+      {
+        key: "certificate_error",
+        label: "Erro",
+        expression: "reading - nominal",
+        outputUnit: "g",
+        scope: row(),
+        reporting: { role: "primary_result", includeInCertificate: true },
+      },
+      {
+        key: "certificate_uc",
+        label: "Incerteza-padrão combinada",
+        expression: "0.01 + 0 * reading",
+        outputUnit: "g",
+        scope: row(),
+        reporting: { role: "combined_standard_uncertainty" },
+      },
+      ...factorFormulas,
+      {
+        key: "certificate_u",
+        label: "Incerteza expandida",
+        expression: `${factor} * certificate_uc`,
+        outputUnit: "g",
+        scope: row(),
+        reporting: { role: "expanded_uncertainty", includeInCertificate: true },
+      },
+    ],
+    previewScenarios: draft.previewScenarios.map((scenario) => ({
+      ...scenario,
+      inputs: { ...scenario.inputs, ...certificateInputs() },
+    })),
+  };
+}
+
+export function compileForPublication(
+  draft: MethodDraft,
+  options: Omit<CompileMethodOptions, "requirePublishable"> & {
+    requirePublishable: true;
+  },
+): CompileMethodResult {
+  return compileMethodDraft(certifiable(draft), options);
 }

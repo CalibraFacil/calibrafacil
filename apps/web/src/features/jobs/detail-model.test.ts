@@ -96,6 +96,7 @@ describe('job detail model', () => {
               key,
               label: key,
               type: 'number' as const,
+              role: 'reading',
               phase: 'before',
             }),
           ),
@@ -104,6 +105,7 @@ describe('job detail model', () => {
               key,
               label: key,
               type: 'number' as const,
+              role: 'reading',
               phase: 'after',
             }),
           ),
@@ -138,7 +140,7 @@ describe('job detail model', () => {
     ])
   })
 
-  it('summarizes acceptance statuses from review validation expressions', () => {
+  it('reads each criterion’s outcome from the recorded execution, never from its text', () => {
     const items = buildAcceptanceItems({
       validations: [
         {
@@ -163,17 +165,14 @@ describe('job detail model', () => {
           severity: 'warning',
         },
       ],
-      displayReviewData: {
-        tolerancia_maxima: 0.3,
+      results: {
+        __compiledExecution: {
+          acceptanceCriteriaResults: [
+            { key: 'criterion_1', passed: true },
+            { key: 'criterion_2', passed: false },
+          ],
+        },
       },
-      displayReviewResults: {
-        margem_conformidade_antes: [0.1, 0.2],
-        maior_desvio_excentricidade_apos: [0.2, 0.4],
-      },
-      record: recordResults(
-        { formulas: PHASED_FORMULAS },
-        { margem_conformidade_antes: ['0.1', '0.2'] },
-      ),
     })
 
     expect(items).toMatchObject([
@@ -199,6 +198,8 @@ describe('job detail model', () => {
             key: 'pontos_indicacao',
             label: 'Pontos de indicação',
             type: 'table',
+            tableRole: 'calibration_points',
+            pointColumn: 'valor_padrao',
             columns: [
               {
                 key: 'valor_padrao',
@@ -210,12 +211,14 @@ describe('job detail model', () => {
                 key: 'antes_leitura_1',
                 label: 'Antes 1',
                 type: 'number',
+                role: 'reading',
                 phase: 'before',
               },
               {
                 key: 'apos_leitura_1',
                 label: 'Após 1',
                 type: 'number',
+                role: 'reading',
                 phase: 'after',
               },
             ],
@@ -272,6 +275,9 @@ describe('job detail model', () => {
         margem_conformidade_antes: [0.1],
         erro_indicacao_antes: [0.2],
         resultado_auxiliar: 5,
+        __compiledExecution: {
+          acceptanceCriteriaResults: [{ key: 'criterion_1', passed: true }],
+        },
       },
       environmentalSnapshot: { withinLimits: false },
     })
@@ -334,6 +340,8 @@ describe('job detail model', () => {
             key: 'pontos_indicacao',
             label: 'Pontos de indicação',
             type: 'table',
+            tableRole: 'calibration_points',
+            pointColumn: 'valor_padrao',
           },
           {
             key: 'observacoes',
@@ -548,20 +556,33 @@ describe('reviewColumnDisplayLabel', () => {
         key: 'apos_leitura_1',
         label: 'Leitura 1',
         type: 'number',
+        role: 'reading',
         phase: 'after',
       }),
     ).toBe('Após o ajuste · Leitura 1')
   })
 
-  it('passes through labels that already mention the phase', () => {
+  it('names an eccentricity reading by its phase, and never reads the label for one', () => {
+    expect(
+      reviewColumnDisplayLabel(
+        {
+          key: 'antes',
+          label: 'Antes do ajuste',
+          type: 'number',
+          role: 'reading',
+          phase: 'before',
+        },
+        'eccentricity',
+      ),
+    ).toBe('Antes do ajuste')
     expect(
       reviewColumnDisplayLabel({
-        key: 'antes',
-        label: 'Antes do ajuste',
+        key: 'before',
+        label: 'Before adjustment',
         type: 'number',
         phase: 'before',
       }),
-    ).toBe('Antes do ajuste')
+    ).toBe('Antes do ajuste · Before adjustment')
     expect(
       reviewColumnDisplayLabel({
         key: 'leitura_1',

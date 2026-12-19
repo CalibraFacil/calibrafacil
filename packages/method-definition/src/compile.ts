@@ -5,6 +5,7 @@ import type {
   SyntaxNode,
 } from "@calibra-facil/math-engine";
 import { coverageBindings, validateCoverage } from "./coverage";
+import { validateInputRoles } from "./input-roles";
 import { validateReportingRoles } from "./reporting-roles";
 import { splitComparison } from "./criteria";
 import {
@@ -433,7 +434,9 @@ export function compileMethodDraft(
 
   validateNamespace(context);
   diagnostics.push(...validateCoverage(draft, context.namespace));
-  diagnostics.push(...validateReportingRoles(draft));
+  const publishing = { publishing: options.requirePublishable === true };
+  diagnostics.push(...validateReportingRoles(draft, publishing));
+  diagnostics.push(...validateInputRoles(draft, publishing));
   const coverage = coverageBindings(draft, engine);
 
   const formulaJobs = draft.formulas.map((formula) =>

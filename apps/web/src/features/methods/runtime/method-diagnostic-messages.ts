@@ -9,7 +9,12 @@ import {
   type MethodDiagnosticCode,
 } from '@calibra-facil/method-definition'
 
-import { reportingRoleLabel } from '@/features/methods/reporting-roles'
+import {
+  columnRoleLabel,
+  reportingRoleLabel,
+  tableRoleLabel,
+} from '@/features/methods/reporting-roles'
+import { namedItem, type MethodNameOf } from './method-names'
 import {
   engineErrorText,
   isEngineErrorDetail,
@@ -29,12 +34,16 @@ export function isAwaitingDiagnostic(
   return AWAITING_CODES.has(diagnostic.code) || isAwaitingInput(diagnostic)
 }
 
-function causeText(cause: CalculationCause, audience: EngineAudience): string {
+function causeText(
+  cause: CalculationCause,
+  audience: EngineAudience,
+  nameOf?: MethodNameOf,
+): string {
   if (cause.kind === 'missing') {
-    const name = `“${cause.name}”`
+    const name = namedItem(cause.name, nameOf)
     return t`Aguardando o valor de ${name}.`
   }
-  return engineErrorText(cause.error, audience)
+  return engineErrorText(cause.error, audience, nameOf)
 }
 
 function detailText(diagnostic: MethodDiagnostic, key: string): string {
@@ -44,17 +53,19 @@ function detailText(diagnostic: MethodDiagnostic, key: string): string {
     : ''
 }
 
-function fieldOf(path: string | undefined): string {
+function fieldOf(path: string | undefined, nameOf?: MethodNameOf): string {
   if (!path) return ''
   const [, field = ''] = path.split('.')
-  return `“${field}”`
+  return namedItem(field, nameOf)
 }
 
 function codeText(
   code: MethodDiagnosticCode,
   diagnostic: MethodDiagnostic,
+  nameOf?: MethodNameOf,
 ): string {
-  const field = fieldOf(diagnostic.path)
+  const field = fieldOf(diagnostic.path, nameOf)
+  const named = (key: string) => namedItem(detailText(diagnostic, key), nameOf)
   switch (code) {
     case 'METHOD_SHAPE_INVALID':
       return t`O método está num formato que o compilador não lê.`
@@ -108,8 +119,8 @@ function codeText(
       return t`As fórmulas não leem a abrangência declarada: use student_t_inverse_2t(1 - coverage_probability, ν), ou coverage_factor quando o fator é fixo.`
     case 'REPORTING_ROLE_DUPLICATED': {
       const role = reportingRoleLabel(detailText(diagnostic, 'role'))
-      const first = `“${detailText(diagnostic, 'first')}”`
-      const second = `“${detailText(diagnostic, 'second')}”`
+      const first = named('first')
+      const second = named('second')
       return t`${first} e ${second} declaram o mesmo papel (${role}) para a mesma linha de resultado; cada papel tem uma só saída por linha.`
     }
     case 'REPORTING_EXPANDED_UNCERTAINTY_MISSING': {
@@ -123,8 +134,8 @@ function codeText(
     case 'REPORTING_DEGREES_OF_FREEDOM_MISSING':
       return t`O fator de abrangência ${field} só corresponde à probabilidade declarada para os seus graus de liberdade: declare a saída que os calcula como graus de liberdade efetivos.`
     case 'REPORTING_T_QUANTILE_NOT_DECLARED_DEGREES_OF_FREEDOM': {
-      const declared = `“${detailText(diagnostic, 'declared')}”`
-      const written = `“${detailText(diagnostic, 'written')}”`
+      const declared = named('declared')
+      const written = named('written')
       return t`${field} calcula o quantil t com ${written} graus de liberdade, mas a linha declara ${declared} como os graus de liberdade efetivos.`
     }
     case 'REPORTING_T_QUANTILE_OUTSIDE_COVERAGE_FACTOR':
@@ -140,8 +151,8 @@ function codeText(
       return t`${field} escreve o número ${literal} como fator de abrangência, mas o método declara uma probabilidade: onde os graus de liberdade são infinitos use normal_coverage_factor; nos demais casos, student_t_inverse_2t(1 - coverage_probability, ν).`
     }
     case 'REPORTING_EXPANDED_UNCERTAINTY_NOT_K_TIMES_UC': {
-      const factor = `“${detailText(diagnostic, 'factor')}”`
-      const combined = `“${detailText(diagnostic, 'combined')}”`
+      const factor = named('factor')
+      const combined = named('combined')
       return t`${field} não está escrita como ${factor} * ${combined}. O certificado recusa todo ponto em que U difere de k · u_c.`
     }
     case 'REPORTING_ROLE_UNIT_MISMATCH': {
@@ -149,6 +160,52 @@ function codeText(
       const unit = detailText(diagnostic, 'unit') || '—'
       const expected = detailText(diagnostic, 'expected') || '—'
       return t`${field} declara ${role} na unidade ${unit}, mas a linha de resultado pede ${expected}: o erro, U e u_c de um ponto têm a mesma unidade, e k e ν(eff) não têm unidade.`
+    }
+    case 'INPUT_TABLE_ROLE_DUPLICATED': {
+      const role = `“${tableRoleLabel(detailText(diagnostic, 'role'))}”`
+      const first = named('first')
+      const second = named('second')
+      return t`${first} e ${second} declaram registrar o mesmo ensaio, ${role}; o método tem uma tabela para cada ensaio.`
+    }
+    case 'INPUT_COLUMN_ROLE_OUTSIDE_TABLE_ROLE': {
+      const role = `“${columnRoleLabel(detailText(diagnostic, 'role'))}”`
+      const expected = `“${tableRoleLabel(detailText(diagnostic, 'expected'))}”`
+      const column = named('column')
+      return t`A coluna ${column} declara o papel ${role}, que só existe numa tabela que registra ${expected}.`
+    }
+    case 'INPUT_COLUMN_ROLE_DUPLICATED': {
+      const role = `“${columnRoleLabel(detailText(diagnostic, 'role'))}”`
+      const table = named('table')
+      return t`A tabela ${table} tem mais de uma coluna com o papel ${role}; declare-o numa só.`
+    }
+    case 'INPUT_READING_NOT_NUMBER': {
+      const column = named('column')
+      return t`A coluna ${column} é declarada como leitura, mas não é numérica.`
+    }
+    case 'INPUT_TABLE_READINGS_MISSING': {
+      const table = named('table')
+      const role = `“${tableRoleLabel(detailText(diagnostic, 'role'))}”`
+      return t`A tabela ${table} registra ${role}, mas nenhuma coluna dela é declarada como leitura; o certificado imprime as leituras dessa tabela.`
+    }
+    case 'INPUT_ECCENTRICITY_POSITION_MISSING': {
+      const table = named('table')
+      return t`A tabela ${table} é declarada como ensaio de excentricidade, mas nenhuma coluna dela é declarada como a posição da carga.`
+    }
+    case 'INPUT_ECCENTRICITY_READING_PHASE': {
+      const column = named('column')
+      return t`No ensaio de excentricidade cada posição tem uma leitura antes do ajuste e uma após: declare a fase de ${column} e não repita a fase de outra leitura.`
+    }
+    case 'INPUT_RESULTS_TABLE_ROLE_MISSING': {
+      const table = named('table')
+      return t`A tabela ${table} traz as linhas de resultado do certificado: declare-a como a tabela de pontos de calibração.`
+    }
+    case 'INPUT_POINT_COLUMN_MISSING': {
+      const table = named('table')
+      return t`A tabela ${table} traz as linhas de resultado do certificado: declare a coluna que identifica cada ponto, que rotula o ponto no certificado e é comparada com o escopo acreditado.`
+    }
+    case 'INPUT_POINT_COLUMN_UNKNOWN': {
+      const table = named('table')
+      return t`A coluna de ponto declarada para a tabela ${table} não é uma coluna dela.`
     }
     case 'PREVIEW_REQUIRED':
     case 'POSITIVE_PREVIEW_REQUIRED':
@@ -218,10 +275,11 @@ function codeText(
 export function methodDiagnosticText(
   diagnostic: MethodDiagnostic,
   audience: EngineAudience,
+  nameOf?: MethodNameOf,
 ): string {
   const cause = rootCauseOf(diagnostic)
-  if (cause) return causeText(cause, audience)
-  return codeText(diagnostic.code, diagnostic)
+  if (cause) return causeText(cause, audience, nameOf)
+  return codeText(diagnostic.code, diagnostic, nameOf)
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

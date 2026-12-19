@@ -373,7 +373,7 @@ describe("extractScopeEvaluationPoints", () => {
     {
       key: "pontos_indicacao",
       type: "table",
-      weighingRangeResolver: { pointColumn: "carga_nominal", pointUnit: "g" },
+      pointColumn: "carga_nominal",
       columns: [
         {
           key: "carga_nominal",
@@ -557,6 +557,7 @@ describe("extractScopeEvaluationPoints — stored-canonical unit labeling", () =
     {
       key: "pontos_indicacao",
       type: "table",
+      pointColumn: "carga_nominal",
       columns: [
         {
           key: "carga_nominal",
@@ -645,6 +646,7 @@ describe("extractScopeEvaluationPoints — sparse result series stay row-aligned
         {
           key: "pontos_indicacao",
           type: "table",
+          pointColumn: "carga_nominal",
           columns: [
             {
               key: "carga_nominal",
@@ -688,6 +690,7 @@ describe("Q52 — a point without an uncertainty is not evaluated, never dropped
     {
       key: "pontos_indicacao",
       type: "table",
+      pointColumn: "carga_nominal",
       columns: [
         {
           key: "carga_nominal",
@@ -813,6 +816,7 @@ describe("extractScopeEvaluationPoints — every uncertainty-bearing table is ev
         {
           key: "pontos_indicacao",
           type: "table",
+          pointColumn: "carga_nominal",
           columns: [
             {
               key: "carga_nominal",
@@ -825,6 +829,7 @@ describe("extractScopeEvaluationPoints — every uncertainty-bearing table is ev
         {
           key: "pontos_faixa_2",
           type: "table",
+          pointColumn: "carga_nominal",
           columns: [
             {
               key: "carga_nominal",
@@ -876,6 +881,7 @@ describe("extractScopeEvaluationPoints — every uncertainty-bearing table is ev
         {
           key: "pontos_indicacao",
           type: "table",
+          pointColumn: "carga_nominal",
           columns: [
             {
               key: "carga_nominal",

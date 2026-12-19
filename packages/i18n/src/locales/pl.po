@@ -5581,6 +5581,10 @@ msgid "Só um identificador pode ser o principal"
 msgstr "Tylko jeden identyfikator może być główny"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Só uma tabela declara o que ela registra"
+msgstr "Tylko tabela deklaruje, co rejestruje"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Sob consulta"
 msgstr "Na zapytanie"
 

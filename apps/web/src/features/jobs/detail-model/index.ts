@@ -9,7 +9,8 @@ export {
 } from './approved-record'
 export {
   PHASE_DISPLAY_LABELS,
-  PRIORITY_REVIEW_FIELD_KEYS,
+  isPriorityReviewField,
+  priorityReviewFields,
   REVIEW_ACTION_BUTTON_CLASS,
   REVIEW_SURFACE_CLASS,
   formatCapturedReviewValue,

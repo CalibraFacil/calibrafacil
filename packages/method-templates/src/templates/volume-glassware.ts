@@ -65,6 +65,7 @@ const determinationColumns = [
 const dataFields = [
   {
     key: "determinacoes",
+    tableRole: "calibration_points",
     pointColumn: "volume_nominal",
     label: "Determinações gravimétricas",
     type: "table",

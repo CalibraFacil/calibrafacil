@@ -1,5 +1,5 @@
 import { plural, t } from '@lingui/core/macro'
-import { foldText } from '@calibra-facil/shared/text'
+import { columnWithRole } from '@calibra-facil/shared/measurement-report'
 import { type ClipboardEvent, type FocusEvent, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import {
@@ -267,17 +267,6 @@ function getMeasurementColumnGroup(
 ): MeasurementColumnGroup {
   if (column.phase === 'before') return 'before'
   if (column.phase === 'after') return 'after'
-
-  const text = foldText(`${column.key} ${column.label}`)
-
-  if (text.includes('antes') && text.includes('leitura')) {
-    return 'before'
-  }
-
-  if (text.includes('apos') && text.includes('leitura')) {
-    return 'after'
-  }
-
   return 'other'
 }
 
@@ -294,13 +283,7 @@ function isColumnPhaseActive(
 }
 
 function getEccentricityPointColumn(field: MethodInputField) {
-  const configured = field.eccentricityIndicator?.pointColumn?.trim()
-  if (configured) return configured
-
-  return field.columns?.find((column) => {
-    const text = foldText(`${column.key} ${column.label}`)
-    return text.includes('posicao') || text.includes('ponto')
-  })?.key
+  return columnWithRole(field, 'position')?.key
 }
 
 function getEccentricityLoadPoints(field: MethodInputField) {
@@ -310,14 +293,8 @@ function getEccentricityLoadPoints(field: MethodInputField) {
   const pointColumn = getEccentricityPointColumn(field)
   if (!pointColumn) return null
 
-  const configuredPoints = eccentricity.loadPoints
-    ?.map((point) => point.trim())
-    .filter(Boolean)
   const variant = eccentricity.variant ?? 'circular_platform'
-  const loadPoints =
-    configuredPoints && configuredPoints.length > 0
-      ? configuredPoints
-      : DEFAULT_ECCENTRICITY_LOAD_POINTS[variant]
+  const loadPoints = DEFAULT_ECCENTRICITY_LOAD_POINTS[variant]
 
   return loadPoints.length > 0 ? { pointColumn, loadPoints } : null
 }
@@ -1874,9 +1851,7 @@ export function TableInputRenderer({
       : planColumnFit({ availableWidth, columnWidths })
   const rowColumns = columns.slice(0, fittedCount)
   const subRowColumns = columns.slice(fittedCount)
-  const subRowLabel = subRowColumns.every((col) =>
-    foldText(col.label).includes('leitura'),
-  )
+  const subRowLabel = subRowColumns.every((col) => col.role === 'reading')
     ? t`mais leituras`
     : t`mais campos`
   const fittedWidths = (() => {

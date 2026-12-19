@@ -9,7 +9,7 @@ import {
   type CriterionOperator,
   type MethodDiagnostic,
 } from "../src";
-import { engine, validDraft } from "./support";
+import { compileForPublication, engine, validDraft } from "./support";
 
 describe("splitComparison", () => {
   it.each([
@@ -54,7 +54,7 @@ describe("criterionHolds", () => {
 
 describe("acceptance criteria evaluated through the plan", () => {
   it("compares the two sides of a criterion exactly as the engine computed them", () => {
-    const result = compileMethodDraft(
+    const result = compileForPublication(
       validDraft({
         acceptanceCriteria: [
           {
@@ -255,7 +255,7 @@ describe("isAwaitingInput", () => {
 
 describe("criteria and models that read series and statistics", () => {
   it("aggregates a row model in a late criterion and feeds a model from a table statistic", () => {
-    const result = compileMethodDraft(
+    const result = compileForPublication(
       validDraft({
         inputs: [
           {

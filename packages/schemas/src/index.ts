@@ -28,6 +28,7 @@ import {
   METHOD_INPUT_FIELD_SOURCES,
   METHOD_INPUT_FIELD_TYPES,
   METHOD_TABLE_COLUMN_ROLES,
+  METHOD_TABLE_ROLES,
   METHOD_TABLE_COLUMN_TYPES,
   METHOD_VALIDATION_OPERATORS,
   METHOD_VALIDATION_SEVERITIES,
@@ -711,6 +712,7 @@ export const MethodInputFieldSchema = z
     allowOverride: z.boolean().optional().default(false),
     phaseBlockKey: z.string().optional(),
     phaseBlockLabel: z.string().optional(),
+    tableRole: z.enum(METHOD_TABLE_ROLES).optional(),
     pointColumn: z.string().min(1).optional(),
     eccentricityIndicator: EccentricityIndicatorConfigSchema.optional(),
     weighingRangeResolver: WeighingRangeResolverConfigSchema.optional(),
@@ -770,6 +772,10 @@ export const MethodInputFieldSchema = z
       path: ["pointColumn"],
     },
   )
+  .refine((data) => data.tableRole === undefined || data.type === "table", {
+    message: uiText("Só uma tabela declara o que ela registra"),
+    path: ["tableRole"],
+  })
   .refine((data) => data.source !== "asset_spec" || !data.columns, {
     message: uiText(
       "Campos de especificação do instrumento não aceitam colunas",

@@ -3,6 +3,8 @@ import type { MethodStatus } from '@calibra-facil/schemas/machines'
 import type { DecisionRuleKind } from '@calibra-facil/shared/decision-rule'
 import {
   METHOD_QUANTITY_KINDS,
+  type MethodTableRole,
+  type METHOD_COLUMN_PHASES,
   type ECCENTRICITY_INDICATOR_VARIANTS,
   type ENVIRONMENT_FIELDS,
   type FORMULA_REPORTING_GROUPS,
@@ -43,6 +45,7 @@ export type MethodDraftTableColumn = {
   type: (typeof METHOD_TABLE_COLUMN_TYPES)[number]
   unit?: string
   role?: (typeof METHOD_TABLE_COLUMN_ROLES)[number]
+  phase?: (typeof METHOD_COLUMN_PHASES)[number]
   quantityKind?: MethodDraftQuantityKind
   includeInCertificate?: boolean
   massComposition?: {
@@ -65,8 +68,6 @@ export type MethodDraftTableColumn = {
 interface MethodDraftEccentricityIndicatorConfig {
   enabled?: boolean
   variant?: (typeof ECCENTRICITY_INDICATOR_VARIANTS)[number]
-  pointColumn?: string
-  loadPoints?: string[]
 }
 
 interface MethodDraftWeighingRangeResolverConfig {
@@ -97,6 +98,7 @@ export type MethodDraftInput = {
   source?: (typeof METHOD_INPUT_FIELD_SOURCES)[number]
   assetSpecKey?: string
   allowOverride?: boolean
+  tableRole?: MethodTableRole
   pointColumn?: string
   eccentricityIndicator?: MethodDraftEccentricityIndicatorConfig
   weighingRangeResolver?: MethodDraftWeighingRangeResolverConfig

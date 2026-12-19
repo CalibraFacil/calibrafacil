@@ -16,7 +16,8 @@ import {
 } from './approved-record'
 import { pointColumnKeyOf } from '@calibra-facil/shared/measurement-report'
 import {
-  PRIORITY_REVIEW_FIELD_KEYS,
+  isPriorityReviewField,
+  priorityReviewFields,
   orderByReportedRole,
   reportedResultKinds,
 } from './display'
@@ -161,13 +162,11 @@ export function buildJobReviewModel(
     !!displayReviewResults &&
     Object.keys(displayReviewResults).length > 0
   const criticalReviewFields = [
-    ...reviewDataFields.filter((field) =>
-      PRIORITY_REVIEW_FIELD_KEYS.includes(field.key),
-    ),
+    ...priorityReviewFields(reviewDataFields),
     ...reviewDataFields.filter(
       (field) =>
         field.type === 'table' &&
-        !PRIORITY_REVIEW_FIELD_KEYS.includes(field.key) &&
+        !isPriorityReviewField(field) &&
         hasTableRows(displayReviewData?.[field.key]),
     ),
   ]
@@ -214,9 +213,7 @@ export function buildJobReviewModel(
   })
   const acceptanceItems = buildAcceptanceItems({
     validations: reviewValidations,
-    displayReviewData,
-    displayReviewResults,
-    record,
+    results: job?.results,
   })
   const environmentalWarning =
     job?.environmentalSnapshot && !job.environmentalSnapshot.withinLimits

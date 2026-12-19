@@ -30,13 +30,15 @@ function isEmptyReading(value: unknown): boolean {
 
 function ReadingsColumnLabel({
   column,
+  tableRole,
   unit,
 }: {
   column: ReviewMethodColumn
+  tableRole: string | null
   unit: string | undefined
 }) {
-  const full = reviewColumnDisplayLabel(column)
-  const short = reviewColumnShortLabel(column)
+  const full = reviewColumnDisplayLabel(column, tableRole)
+  const short = reviewColumnShortLabel(column, tableRole)
   return (
     <>
       <Tooltip>
@@ -67,11 +69,13 @@ function ReadingsColumnLabel({
 
 export function ReviewReadingsTable({
   label,
+  tableRole = null,
   columns,
   value,
   displayUnit,
 }: {
   label: string
+  tableRole?: string | null
   columns: readonly ReviewMethodColumn[]
   value: unknown
   displayUnit: (unit?: string | null) => string | undefined
@@ -88,7 +92,11 @@ export function ReviewReadingsTable({
                 numeric={column.type === 'number'}
                 className="h-auto min-w-20 whitespace-normal py-2 align-bottom"
               >
-                <ReadingsColumnLabel column={column} unit={unit} />
+                <ReadingsColumnLabel
+                  column={column}
+                  tableRole={tableRole}
+                  unit={unit}
+                />
               </TableHead>
             )
           })}

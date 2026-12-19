@@ -284,6 +284,7 @@ describe("the tachometer: ν_eff is the one its k was computed with", () => {
       gap: "result_role_undeclared",
       role: "effective_degrees_of_freedom",
       tableKey: "pontos_rotacao",
+      tableLabel: "Pontos de calibração de rotação",
     });
   });
 });
@@ -693,8 +694,10 @@ describe("the reviewer's role cases: a relation the numbers do not satisfy is re
       {
         gap: "coverage_factor_not_of_probability",
         tableKey: "pontos_rotacao",
+        tableLabel: "Pontos de calibração de rotação",
         phase: null,
         row: 0,
+        point: { value: "1500", unit: "rpm" },
         coverageFactor: "2.60",
         expectedCoverageFactor: "2.37",
         probability: "0.9545",
@@ -891,6 +894,54 @@ describe("the mass-balance method certifies the same numbers in each language", 
         ];
         expect(texts.filter((text) => PORTUGUESE.test(text))).toEqual([]);
       }
+    });
+  }
+});
+
+describe("the mass-balance certificate prints repeatability and eccentricity from the columns the method declares", () => {
+  for (const language of LANGUAGES) {
+    it(language, () => {
+      const layout = massBalanceCertificate(language);
+      if (!layout.ok) throw new Error(JSON.stringify(layout.reasons));
+      const { repeatability, eccentricity } = layout.data;
+      const conditions = MASS_BALANCE_DATA.repetibilidade.map(
+        (row) => row.condicao,
+      );
+      expect(repeatability?.unit).toBe("g");
+      expect(repeatability?.rows.map((row) => row.phase)).toEqual(conditions);
+      expect(
+        repeatability?.rows.map((row) => row.readings.map(sameNumber)),
+      ).toEqual(
+        MASS_BALANCE_DATA.repetibilidade.map((row) =>
+          [
+            row.leitura_1,
+            row.leitura_2,
+            row.leitura_3,
+            row.leitura_4,
+            row.leitura_5,
+          ].map(sameNumber),
+        ),
+      );
+      expect(repeatability?.rows.every((row) => row.value !== null)).toBe(true);
+      expect(eccentricity?.unit).toBe("g");
+      expect(eccentricity?.rows.map((row) => row.position)).toEqual([
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+      ]);
+      expect(
+        eccentricity?.rows.map((row) => [
+          sameNumber(row.before),
+          sameNumber(row.after),
+        ]),
+      ).toEqual(
+        MASS_BALANCE_DATA.excentricidade.map((row) => [
+          sameNumber(row.antes),
+          sameNumber(row.apos),
+        ]),
+      );
     });
   }
 });

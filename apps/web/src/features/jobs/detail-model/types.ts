@@ -18,6 +18,7 @@ export type ReviewMethodColumn = {
   unit?: string | null
   phase?: string | null
   quantityKind?: string | null
+  role?: string | null
 }
 
 export type ReviewMethodField = {
@@ -27,10 +28,11 @@ export type ReviewMethodField = {
   unit?: string | null
   source?: string | null
   assetSpecKey?: string | null
+  tableRole?: string | null
+  pointColumn?: string | null
   weighingRangeResolver?: {
     enabled?: boolean
     assetSpecKey?: string
-    pointColumn?: string
   } | null
   columns?: ReviewMethodColumn[] | null
 }

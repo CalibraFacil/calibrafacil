@@ -23,6 +23,31 @@ import { recordedExecution } from "./recorded-execution-fixture";
 
 const QR = "data:image/png;base64,R09MREVO";
 
+const ECCENTRICITY_COLUMNS = [
+  {
+    key: "posicao",
+    label: "Posição",
+    type: "text" as const,
+    role: "position" as const,
+  },
+  {
+    key: "antes",
+    label: "Antes",
+    type: "number" as const,
+    unit: "g",
+    role: "reading" as const,
+    phase: "before" as const,
+  },
+  {
+    key: "apos",
+    label: "Após",
+    type: "number" as const,
+    unit: "g",
+    role: "reading" as const,
+    phase: "after" as const,
+  },
+];
+
 function goldenJob(
   overrides: Partial<CertificateJobData> = {},
 ): CertificateJobData {
@@ -151,6 +176,8 @@ function goldenJob(
           key: "pontos",
           label: "Pontos",
           type: "table",
+          tableRole: "calibration_points",
+          pointColumn: "carga_nominal",
           columns: [
             {
               key: "carga_nominal",
@@ -160,6 +187,34 @@ function goldenJob(
               quantityKind: "reference",
             },
           ],
+        },
+        {
+          key: "repeticoes",
+          label: "Repetibilidade",
+          type: "table",
+          tableRole: "repeatability",
+          columns: [
+            {
+              key: "condicao",
+              label: "Condição",
+              type: "text",
+              role: "condition",
+            },
+            ...["leitura_1", "leitura_2", "leitura_3"].map((key) => ({
+              key,
+              label: key,
+              type: "number" as const,
+              unit: "g",
+              role: "reading" as const,
+            })),
+          ],
+        },
+        {
+          key: "excentric",
+          label: "Excentricidade",
+          type: "table",
+          tableRole: "eccentricity",
+          columns: ECCENTRICITY_COLUMNS,
         },
       ],
       formulas: [
@@ -385,23 +440,17 @@ function diagramJob(): CertificateJobData {
     ...base,
     methodSnapshot: {
       ...base.methodSnapshot,
-      dataFields: [
-        ...(base.methodSnapshot.dataFields ?? []),
-        {
-          key: "excentric",
-          label: "Excentricidade",
-          type: "table",
-          eccentricityIndicator: {
-            enabled: true,
-            variant: "circular_platform",
-          },
-          columns: [
-            { key: "posicao", label: "Posição", type: "text" },
-            { key: "antes", label: "Antes", type: "number", unit: "g" },
-            { key: "apos", label: "Após", type: "number", unit: "g" },
-          ],
-        },
-      ],
+      dataFields: (base.methodSnapshot.dataFields ?? []).map((field) =>
+        field.key === "excentric"
+          ? {
+              ...field,
+              eccentricityIndicator: {
+                enabled: true,
+                variant: "circular_platform",
+              },
+            }
+          : field,
+      ),
     },
   };
 }

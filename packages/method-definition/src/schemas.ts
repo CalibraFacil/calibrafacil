@@ -15,6 +15,7 @@ import {
   METHOD_QUANTITY_KINDS,
   METHOD_QUANTITY_RELATIONSHIP_KINDS,
   METHOD_TABLE_COLUMN_ROLES,
+  METHOD_TABLE_ROLES,
   METHOD_TABLE_COLUMN_TYPES,
 } from "@calibra-facil/shared";
 import { CALIBRATION_PHASE_MODES } from "@calibra-facil/shared/calibration-record";
@@ -148,6 +149,8 @@ const TableInputSchema = z
     kind: z.literal("table"),
     key: SafeKeySchema,
     label: z.string().trim().min(1),
+    role: z.enum(METHOD_TABLE_ROLES).optional(),
+    pointColumn: SafeKeySchema.optional(),
     minRows: z.number().int().min(0).optional(),
     maxRows: z.number().int().min(1).optional(),
     columns: z.array(TableColumnSchema).min(1),

@@ -28,26 +28,12 @@ export type RepeatabilityGroup = {
   readings: RepeatabilityReading[]
 }
 
-const AFTER_PREFIX = /^ap[óo]s\s+/i
-const READING_TOKEN = /leitura\s*\d+/i
-
 function isAfterColumn(column: ReviewMethodColumn): boolean {
-  if (column.phase === 'after') return true
-  if (column.phase === 'before') return false
-  return (
-    column.key.toLowerCase().startsWith('apos') ||
-    AFTER_PREFIX.test(column.label)
-  )
+  return column.phase === 'after'
 }
 
-function readingLabel(rawLabel: string, index: number): string {
-  const match = rawLabel.match(READING_TOKEN)
-  if (!match) {
-    const reading = index + 1
-    return t`Leitura ${reading}`
-  }
-  const token = match[0].toLowerCase().replace(/\s+/g, ' ')
-  return token.charAt(0).toUpperCase() + token.slice(1)
+function isReading(column: ReviewMethodColumn): boolean {
+  return column.role === 'reading'
 }
 
 function toRows(value: unknown): Array<Record<string, unknown>> {
@@ -62,8 +48,10 @@ export function buildRepeatabilityGroups(
   columns: ReviewMethodColumn[],
   value: unknown,
 ): RepeatabilityGroup[] {
-  const conditionColumns = columns.filter((column) => column.type !== 'number')
-  const readingColumns = columns.filter((column) => column.type === 'number')
+  const conditionColumns = columns.filter(
+    (column) => column.role === 'condition',
+  )
+  const readingColumns = columns.filter(isReading)
   const beforeColumns = readingColumns.filter(
     (column) => !isAfterColumn(column),
   )
@@ -77,11 +65,9 @@ export function buildRepeatabilityGroups(
     for (let index = 0; index < pairCount; index += 1) {
       const beforeColumn = beforeColumns[index]
       const afterColumn = afterColumns[index]
+      const reading = index + 1
       readings.push({
-        label: readingLabel(
-          beforeColumn?.label ?? afterColumn?.label ?? '',
-          index,
-        ),
+        label: t`Leitura ${reading}`,
         before: beforeColumn ? row[beforeColumn.key] : undefined,
         after: afterColumn ? row[afterColumn.key] : undefined,
       })
@@ -114,10 +100,10 @@ export function RepeatabilityTable({
   if (groups.length === 0) return null
 
   const beforeColumn = columns.find(
-    (column) => column.type === 'number' && !isAfterColumn(column),
+    (column) => isReading(column) && !isAfterColumn(column),
   )
   const afterColumn = columns.find(
-    (column) => column.type === 'number' && isAfterColumn(column),
+    (column) => isReading(column) && isAfterColumn(column),
   )
   const beforeHeader = PHASE_DISPLAY_LABELS.before
   const afterHeader = PHASE_DISPLAY_LABELS.after

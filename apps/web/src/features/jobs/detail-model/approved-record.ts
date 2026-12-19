@@ -17,7 +17,8 @@ import {
   type ReviewMethodField,
 } from './types'
 import {
-  PRIORITY_REVIEW_FIELD_KEYS,
+  isPriorityReviewField,
+  priorityReviewFields,
   formatDateTime,
   formatCapturedReviewValue,
   formatReviewValue,
@@ -114,11 +115,7 @@ export function buildReviewSupportContextItems({
 }): ReviewContextItem[] {
   return dataFields
     .filter((field) => field.source !== 'asset_spec')
-    .filter(
-      (field) =>
-        !excludePriorityFields ||
-        !PRIORITY_REVIEW_FIELD_KEYS.includes(field.key),
-    )
+    .filter((field) => !excludePriorityFields || !isPriorityReviewField(field))
     .filter((field) => !excludeTableFields || field.type !== 'table')
     .map((field) => {
       const value = displayData?.[field.key]
@@ -139,9 +136,7 @@ export function getApprovedReviewMeasurementFields(
   const nonAssetDataFields = dataFields.filter(
     (field) => field.source !== 'asset_spec',
   )
-  const priorityMeasurementFields = nonAssetDataFields.filter((field) =>
-    PRIORITY_REVIEW_FIELD_KEYS.includes(field.key),
-  )
+  const priorityMeasurementFields = priorityReviewFields(nonAssetDataFields)
 
   return {
     nonAssetDataFields,

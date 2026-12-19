@@ -327,11 +327,11 @@ describe('readings grid keyboard model (point table)', () => {
   it('skips calculated cells (disabled) when moving', () => {
     const field: MethodInputField = {
       ...POINT_TABLE,
-      eccentricityIndicator: {
-        enabled: true,
-        variant: 'road_scale',
-        pointColumn: 'carga',
-      },
+      tableRole: 'eccentricity',
+      columns: (POINT_TABLE.columns ?? []).map((column) =>
+        column.key === 'carga' ? { ...column, role: 'position' } : column,
+      ),
+      eccentricityIndicator: { enabled: true, variant: 'road_scale' },
     }
     render(<Harness field={field} initial={pointRows(4)} />)
     expect(cellInput(0, 0).disabled).toBe(true)

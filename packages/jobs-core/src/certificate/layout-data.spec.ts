@@ -41,6 +41,8 @@ function massJob(
           key: "pontos",
           label: "Pontos",
           type: "table",
+          tableRole: "calibration_points",
+          pointColumn: "carga_nominal",
           columns: [
             {
               key: "carga_nominal",
@@ -48,6 +50,57 @@ function massJob(
               type: "number",
               unit: "g",
               quantityKind: "reference",
+            },
+          ],
+        },
+        {
+          key: "repeticoes",
+          label: "Repetibilidade",
+          type: "table",
+          tableRole: "repeatability",
+          columns: [
+            {
+              key: "condicao",
+              label: "Condição",
+              type: "text",
+              role: "condition",
+            },
+            ...["leitura_1", "leitura_2", "leitura_3"].map((key) => ({
+              key,
+              label: key,
+              type: "number" as const,
+              unit: "g",
+              role: "reading" as const,
+            })),
+          ],
+        },
+        {
+          key: "excentric",
+          label: "Excentricidade",
+          type: "table",
+          tableRole: "eccentricity",
+          columns: [
+            {
+              key: "posicao",
+              label: "Posição",
+              type: "text",
+              role: "position",
+            },
+            {
+              key: "antes",
+              label: "Antes",
+              type: "number",
+              unit: "g",
+              role: "reading",
+              phase: "before",
+            },
+            {
+              key: "apos",
+              label: "Após",
+              type: "number",
+              unit: "g",
+              role: "reading",
+              phase: "after",
             },
           ],
         },

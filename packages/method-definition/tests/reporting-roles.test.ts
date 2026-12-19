@@ -16,6 +16,8 @@ const inputs: MethodDraft["inputs"] = [
     kind: "table",
     key: "pontos",
     label: "Pontos",
+    role: "calibration_points",
+    pointColumn: "ref",
     columns: [
       { key: "ref", label: "Referência", type: "number" },
       { key: "l1", label: "Leitura 1", type: "number" },
