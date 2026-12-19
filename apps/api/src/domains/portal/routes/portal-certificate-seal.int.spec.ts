@@ -1,3 +1,4 @@
+import { minimalMethodSnapshot } from "../../../../test/integration/executable-method";
 import { beforeEach, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -58,7 +59,7 @@ async function seedCertificate(options: {
     customerId: ctx.customerId,
     assetId: ast.id,
     serviceId,
-    methodSnapshot: { accreditedScope: true },
+    methodSnapshot: { ...minimalMethodSnapshot(), accreditedScope: true },
     status: "APPROVED",
     createdBy: ctx.portalUserId,
     performedAt: APPROVED_AT,

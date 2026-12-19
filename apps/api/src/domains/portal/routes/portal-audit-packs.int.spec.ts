@@ -135,8 +135,8 @@ async function seedApprovedCertificate(params: {
       tx.insert(certificateRelease).values({
         organizationId: params.labOrgId,
         calibrationJobId: jobRow.id,
-        status: params.releaseStatus,
-      }),
+        status: params.releaseStatus ?? "RELEASED",
+      } satisfies typeof certificateRelease.$inferInsert),
     );
   }
   return jobRow.id;

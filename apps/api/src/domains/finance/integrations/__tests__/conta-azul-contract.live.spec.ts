@@ -192,6 +192,7 @@ describe.skipIf(!LIVE)("Conta Azul live contract (sandbox)", () => {
     let status: ContaAzulProtocolStatusResponse | undefined;
     for (let attempt = 0; attempt < 12; attempt += 1) {
       status = await client.getProtocol(protocolId);
+      if (!status) throw new Error("expected status");
       if (status.status && status.status !== "PENDING") break;
       await sleep(2_000);
     }

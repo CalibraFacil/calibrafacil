@@ -55,7 +55,7 @@ async function seedApprovedOriginal() {
     userId: OWNER,
     role: "owner",
     unitId: org.unitId,
-    unitRole: "admin",
+    unitRole: "unit_admin",
   });
   await seedExtraMember({
     orgId: ORG,
@@ -83,7 +83,7 @@ async function seedApprovedOriginal() {
           id: 77,
           name: "Massa padrão 1 kg",
           certificateNumber: "PAD-0001",
-          calibrationDate: "2026-02-01",
+          calibrationDate: new Date("2026-02-01T00:00:00.000Z"),
           nextCalibrationDate: null,
           uncertainty: 0.01,
           uncertaintyUnit: "g",

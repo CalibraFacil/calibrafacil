@@ -164,7 +164,6 @@ describe("engine calls per request: a fresh instance per call costs ~0.4 ms on B
       id: 1,
       version: 1,
       status: "PUBLISHED",
-      name: template.defaultName,
       ...template.productDefinition,
     };
     const draft = productFormatToMethodDraft(record);

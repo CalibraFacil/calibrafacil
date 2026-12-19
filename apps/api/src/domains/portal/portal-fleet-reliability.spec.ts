@@ -13,6 +13,7 @@ function row(overrides: Partial<FleetJobRow>): FleetJobRow {
     asFoundConformity: "CONFORMING",
     assetId: 1,
     assetPublicId: "pub-1",
+    assetTypeSlug: "balanca-digital",
     assetTag: "EQ-1",
     assetName: "Balança",
     assetTypeId: 10,

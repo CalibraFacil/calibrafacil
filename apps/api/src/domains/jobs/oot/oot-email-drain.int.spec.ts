@@ -66,7 +66,7 @@ async function seedOwed(
         ncNumber: `NC-2026-${String(sequence).padStart(4, "0")}`,
         organizationId: lab.orgId,
         jobId,
-        type: "calibration",
+        type: "out_of_tolerance",
         description: "Desvio",
         detectedBy: lab.userId,
         detectedAt: new Date("2026-03-11T12:00:00.000Z"),

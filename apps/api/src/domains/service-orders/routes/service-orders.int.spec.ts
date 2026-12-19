@@ -802,6 +802,7 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
       .select({ count: sql<number>`count(*)::int` })
       .from(serviceOrderQuote)
       .where(eq(serviceOrderQuote.serviceOrderId, orderId));
+    if (!row) throw new Error("expected row");
     expect(row.count).toBe(0);
   });
 
@@ -886,6 +887,7 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
       .select({ diagnosis: serviceOrderEvaluation.diagnosis })
       .from(serviceOrderEvaluation)
       .where(eq(serviceOrderEvaluation.id, evaluationId));
+    if (!row) throw new Error("expected row");
     expect(row.diagnosis).toBe("Diagnóstico original");
   });
 
@@ -916,6 +918,7 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
       .select({ diagnosis: serviceOrderEvaluation.diagnosis })
       .from(serviceOrderEvaluation)
       .where(eq(serviceOrderEvaluation.id, evaluationId));
+    if (!row) throw new Error("expected row");
     expect(row.diagnosis).toBe("Diagnóstico revisado");
 
     const events = await db
@@ -982,6 +985,7 @@ describe("serviceOrdersRouter — state-machine transition enforcement (real gra
       .select({ totalApprovedCents: serviceOrder.totalApprovedCents })
       .from(serviceOrder)
       .where(eq(serviceOrder.id, orderId));
+    if (!order) throw new Error("expected order");
     expect(order.totalApprovedCents).toBe(45000);
   });
 

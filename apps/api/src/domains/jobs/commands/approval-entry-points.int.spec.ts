@@ -547,6 +547,12 @@ describe("approval policy — one policy across every entry point", () => {
     async (entry) => {
       const jobId = await seedReviewJob(fixture, {
         environmentalSnapshot: {
+          temperature: "30",
+          humidity: "50",
+          pressure: null,
+          recordedAt: "2026-06-25T12:00:00.000Z",
+          recordedBy: "tech",
+          limits: null,
           withinLimits: false,
           outOfLimitsJustification: null,
         },

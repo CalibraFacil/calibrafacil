@@ -32,7 +32,7 @@ function columnPath(table: TableInput, column: string): string {
   return `inputs.${table.key}.columns.${column}`;
 }
 
-export function certificateResultTables(draft: MethodDraft): Set<string> {
+function certificateResultTables(draft: MethodDraft): Set<string> {
   const sets: ReportedResultSet[] = reportedResultSets({
     formulas: draft.formulas.map((formula) => ({
       outputKey: formula.key,

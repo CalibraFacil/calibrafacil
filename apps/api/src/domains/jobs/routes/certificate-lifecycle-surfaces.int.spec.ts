@@ -1,3 +1,4 @@
+import { minimalMethodSnapshot } from "../../../../test/integration/executable-method";
 import { and, eq, sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@calibra-facil/db";
@@ -76,7 +77,7 @@ async function seedWorld() {
     customerId: ctx.customerId,
     assetId: ast.id,
     serviceId,
-    methodSnapshot: { accreditedScope: false },
+    methodSnapshot: { ...minimalMethodSnapshot(), accreditedScope: false },
     createdBy: ctx.portalUserId,
     performedAt: APPROVED_AT,
     approvedAt: APPROVED_AT,

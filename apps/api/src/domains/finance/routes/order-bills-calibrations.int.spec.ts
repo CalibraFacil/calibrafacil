@@ -315,7 +315,9 @@ async function closeThroughRoute(serviceOrderId: number) {
   return { status: res.status, body: await res.json() };
 }
 
-async function withSlowDocumentInsert<T>(work: () => Promise<T>): Promise<T> {
+async function withSlowDocumentInsert<T>(
+  work: () => T | Promise<T>,
+): Promise<T> {
   await db.execute(sql`
     CREATE OR REPLACE FUNCTION obc_test_slow_document() RETURNS trigger AS $$
     BEGIN

@@ -20,7 +20,10 @@ import { loginAs } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg } from "../../../../test/integration/seed";
 import { seedJobForOrg } from "../../../../test/integration/tenant-refs";
-import { executableMethodSnapshot } from "../../../../test/integration/executable-method";
+import {
+  executableMethodSnapshot,
+  executablePoints,
+} from "../../../../test/integration/executable-method";
 import {
   auditActions,
   changeJobBeforeNextTransaction,
@@ -42,7 +45,7 @@ vi.mock("@calibra-facil/notifications", () => ({
 
 const ORG = "org-sp";
 const TECHNICIAN = "user-sp-tech";
-const DATA = { indication: "10", reference: "9" };
+const DATA = { indication: "10", reference: "9", ...executablePoints() };
 const LOCATION = {
   type: "customer_site",
   addressText: "Rua de Teste, 123",

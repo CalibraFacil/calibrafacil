@@ -26,7 +26,9 @@ describe("startCronScheduler", () => {
   });
 
   it("runs a job through the dispatcher with the cron secret", async () => {
-    const dispatch = vi.fn(async () => new Response(null, { status: 200 }));
+    const dispatch = vi.fn(
+      async (_request: Request) => new Response(null, { status: 200 }),
+    );
     vi.spyOn(console, "info").mockImplementation(() => {});
 
     jobs = startCronScheduler({
@@ -37,7 +39,9 @@ describe("startCronScheduler", () => {
     await jobs[0]?.trigger();
 
     expect(dispatch).toHaveBeenCalledTimes(1);
-    const request: Request = dispatch.mock.calls[0]?.[0];
+    const [call] = dispatch.mock.calls;
+    if (!call) throw new Error("expected a dispatch");
+    const [request] = call;
     expect(new URL(request.url).pathname).toBe("/api/cron/queue-backstop");
     expect(request.headers.get("authorization")).toBe("Bearer cron-secret");
   });

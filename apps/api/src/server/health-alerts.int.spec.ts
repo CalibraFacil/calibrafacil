@@ -51,8 +51,8 @@ describe("readHealthAlerts (roadmap 2 G2)", () => {
     );
     await withStatusRepair((tx) =>
       tx.insert(appQueueJob).values({
-        type: "PDF_GENERATION",
-        payload: { type: "PDF_GENERATION", jobId: 1 },
+        type: "CERTIFICATE",
+        payload: { type: "CERTIFICATE", jobId: 1 },
         status: "FAILED",
       }),
     );

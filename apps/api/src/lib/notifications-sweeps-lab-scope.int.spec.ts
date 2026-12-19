@@ -1,3 +1,4 @@
+import { normalizeContaAzulConnectionConfig } from "@calibra-facil/shared";
 import { DEFAULT_NOTIFICATION_PREFERENCES } from "@calibra-facil/schemas";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq, inArray } from "drizzle-orm";
@@ -70,7 +71,7 @@ import {
 } from "../../test/integration/identity-fixtures";
 import { withStatusRepair } from "../../test/integration/state-fixtures";
 
-async function asApp<T>(run: () => Promise<T>): Promise<T> {
+async function asApp<T>(run: () => T | Promise<T>): Promise<T> {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set");
   assertHarnessWorkerDb(url);
@@ -382,9 +383,13 @@ describe("notifications, digests, drains and sweeps as calibra_app (P2-18h)", ()
         integrationId: `int-${lab.orgId}`,
         organizationId: lab.orgId,
         credentialType: "oauth2",
-        config: {
-          enabledTargets: { customers: true },
+        config: normalizeContaAzulConnectionConfig({
+          enabledTargets: {
+            ...normalizeContaAzulConnectionConfig().enabledTargets,
+            customers: true,
+          },
           schedules: {
+            ...normalizeContaAzulConnectionConfig().schedules,
             customer: {
               frequency: "daily",
               lastScheduledRunAt: null,
@@ -392,12 +397,12 @@ describe("notifications, digests, drains and sweeps as calibra_app (P2-18h)", ()
               nextScheduledRunAt: "2026-05-24T11:59:00.000Z",
             },
           },
-        },
+        }),
         encryptedSecret: "dummy-encrypted",
         secretIv: "dummy-iv",
         createdBy: lab.userId,
         updatedBy: lab.userId,
-      });
+      } satisfies typeof integrationConnection.$inferInsert);
     }
     const dispatched: Array<{ organizationId: string; integrationId: string }> =
       [];
@@ -488,15 +493,17 @@ describe("notifications, digests, drains and sweeps as calibra_app (P2-18h)", ()
         integrationId: `int-${lab.orgId}`,
         organizationId: lab.orgId,
         credentialType: "oauth2",
-        config: {
-          enabledTargets: { paymentStatusPolling: paymentPolling },
-          polling: {},
-        },
+        config: normalizeContaAzulConnectionConfig({
+          enabledTargets: {
+            ...normalizeContaAzulConnectionConfig().enabledTargets,
+            paymentStatusPolling: paymentPolling,
+          },
+        }),
         encryptedSecret: "dummy-encrypted",
         secretIv: "dummy-iv",
         createdBy: lab.userId,
         updatedBy: lab.userId,
-      });
+      } satisfies typeof integrationConnection.$inferInsert);
     }
 
     const result = await asApp(() =>

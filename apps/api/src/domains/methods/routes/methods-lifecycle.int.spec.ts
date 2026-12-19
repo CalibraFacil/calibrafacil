@@ -1,3 +1,4 @@
+import { MethodInputFieldSchema } from "@calibra-facil/schemas";
 import { beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -29,7 +30,7 @@ async function seedMethod(params: {
         description: "",
         version: params.version ?? 1,
         status: params.status,
-        dataFields: [
+        dataFields: MethodInputFieldSchema.array().parse([
           {
             key: "x",
             type: "number",
@@ -38,7 +39,7 @@ async function seedMethod(params: {
             unit: "mm",
             defaultValue: 0,
           },
-        ],
+        ]),
         formulas: [],
         validations: [],
         accreditedScope: false,
@@ -280,8 +281,12 @@ describe("methods router: lifecycle handlers (P2-18d)", () => {
     await twoLabs();
 
     const [portuguese, german] = await Promise.all([
-      methodsRouter.request("/templates").then((res) => res.json()),
-      methodsRouter.request("/templates?language=de").then((res) => res.json()),
+      Promise.resolve(methodsRouter.request("/templates")).then((res) =>
+        res.json(),
+      ),
+      Promise.resolve(methodsRouter.request("/templates?language=de")).then(
+        (res) => res.json(),
+      ),
     ]);
 
     const versions = (

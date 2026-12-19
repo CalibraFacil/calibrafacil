@@ -166,6 +166,7 @@ describe("summarizeRevenueLeakage", () => {
   ): RevenueLeakageAlertItem {
     return {
       serviceOrderId: 1,
+      serviceOrderPublicId: "service-order-1",
       serviceOrderNumber: "OS-1",
       customer: { id: 10, name: "Cliente A" },
       unit: { id: 1, name: "Sede" },

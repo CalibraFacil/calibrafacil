@@ -7,9 +7,13 @@ import {
   methodAuditLog,
   user,
   member,
-  type MethodInputField,
-  type MethodFormula,
 } from "@calibra-facil/db/schema";
+import {
+  MethodFormulaSchema,
+  MethodInputFieldSchema,
+  type MethodFormula,
+  type MethodInputField,
+} from "@calibra-facil/schemas";
 import { and, eq } from "drizzle-orm";
 import { loginAs, logout } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
@@ -18,7 +22,7 @@ import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
-const MINIMAL_DATA_FIELDS = [
+const MINIMAL_DATA_FIELDS = MethodInputFieldSchema.array().parse([
   {
     key: "x",
     type: "number",
@@ -27,7 +31,7 @@ const MINIMAL_DATA_FIELDS = [
     unit: "mm",
     defaultValue: 0.0,
   },
-] as const;
+]);
 
 async function seedMethod(params: {
   orgId: string;
@@ -604,27 +608,29 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
     });
   });
 
-  const DIMENSIONALLY_BAD_DATA_FIELDS: MethodInputField[] = [
-    {
-      key: "massa",
-      label: "Massa",
-      type: "number",
-      required: true,
-      unit: "g",
-      defaultValue: 0.0,
-    },
-    {
-      key: "tensao",
-      label: "Tensão",
-      type: "number",
-      required: true,
-      unit: "V",
-      defaultValue: 0.0,
-    },
-  ];
-  const DIMENSIONALLY_BAD_FORMULAS: MethodFormula[] = [
-    { outputKey: "erro", expression: "massa + tensao", unit: "g" },
-  ];
+  const DIMENSIONALLY_BAD_DATA_FIELDS: MethodInputField[] =
+    MethodInputFieldSchema.array().parse([
+      {
+        key: "massa",
+        label: "Massa",
+        type: "number",
+        required: true,
+        unit: "g",
+        defaultValue: 0.0,
+      },
+      {
+        key: "tensao",
+        label: "Tensão",
+        type: "number",
+        required: true,
+        unit: "V",
+        defaultValue: 0.0,
+      },
+    ]);
+  const DIMENSIONALLY_BAD_FORMULAS: MethodFormula[] =
+    MethodFormulaSchema.array().parse([
+      { outputKey: "erro", expression: "massa + tensao", unit: "g" },
+    ]);
   const DIMENSIONALLY_BAD_FORMULA = {
     dataFields: DIMENSIONALLY_BAD_DATA_FIELDS,
     formulas: DIMENSIONALLY_BAD_FORMULAS,

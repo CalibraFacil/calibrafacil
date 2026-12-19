@@ -31,6 +31,7 @@ const record: GenericConnectionRecord = {
   integration: {
     id: "integration-omie",
     organizationId: "org-1",
+    unitId: null,
     type: "financial_erp",
     provider: "omie",
     name: "Omie",
@@ -47,7 +48,7 @@ const record: GenericConnectionRecord = {
     id: "connection-omie",
     integrationId: "integration-omie",
     organizationId: "org-1",
-    credentialType: "api_key",
+    credentialType: "bearer",
     config: normalizeOmieConnectionConfig({}),
     encryptedSecret: "",
     secretIv: "",

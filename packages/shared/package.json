@@ -94,7 +94,7 @@
   },
   "scripts": {
     "test": "vitest run --passWithNoTests",
-    "check-types": "node ../../scripts/typecheck.mjs --noEmit",
+    "check-types": "node ../../scripts/typecheck.mjs --noEmit && node ../../scripts/typecheck.mjs -p tsconfig.spec.json --noEmit",
     "lint": "oxlint"
   },
   "keywords": [],

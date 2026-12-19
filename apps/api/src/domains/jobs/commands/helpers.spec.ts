@@ -1,8 +1,6 @@
 import { toRecord } from "@calibra-facil/shared/record";
 import { describe, it, expect } from "vitest";
 import type {
-  MethodSnapshot,
-  MethodInputField,
   AssetSnapshot,
   EnvironmentalLimitsSnapshot,
 } from "@calibra-facil/db/schema";
@@ -15,6 +13,7 @@ import {
   hasSpecificationValue,
   findMissingRequiredAssetSpecs,
   stripAssetSpecData,
+  type StoredInputFields,
 } from "./helpers";
 
 describe("decodeRouteIdentifier", () => {
@@ -81,7 +80,7 @@ describe("methodInputFieldsFromSnapshot", () => {
         { key: "1bad", label: "D", type: "number" },
         { key: "e", label: "E", type: "matrix" },
       ],
-    } satisfies Partial<MethodSnapshot>;
+    } satisfies StoredInputFields;
 
     const fields = methodInputFieldsFromSnapshot(snapshot);
     expect(fields.map((f) => f.key)).toEqual(["a", "b"]);
@@ -213,7 +212,7 @@ describe("findMissingRequiredAssetSpecs", () => {
         required: true,
       },
     ],
-  } satisfies Partial<MethodSnapshot>;
+  } satisfies StoredInputFields;
 
   it("flags a required asset-spec field whose value is missing", () => {
     const assetSnapshot = {
@@ -266,8 +265,8 @@ describe("stripAssetSpecData", () => {
         type: "number",
         source: "manual",
       },
-    ] satisfies MethodInputField[],
-  } satisfies Partial<MethodSnapshot>;
+    ],
+  } satisfies StoredInputFields;
 
   it("removes keys backed by asset_spec fields, keeping the rest", () => {
     const result = stripAssetSpecData(
@@ -282,7 +281,7 @@ describe("stripAssetSpecData", () => {
       dataFields: [
         { key: "reading", label: "Leitura", type: "number", source: "manual" },
       ],
-    } satisfies Partial<MethodSnapshot>;
+    } satisfies StoredInputFields;
     const data = { reading: 1 };
     expect(stripAssetSpecData(data, noSpecSnapshot)).toBe(data);
   });

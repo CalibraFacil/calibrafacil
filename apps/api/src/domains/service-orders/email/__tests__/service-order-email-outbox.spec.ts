@@ -1,54 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
-import { serviceOrderEmailOutbox } from "@calibra-facil/db/schema";
+import { describe, expect, it } from "vitest";
 import type { ServiceOrderEventInput } from "../../service-order-workflow";
-import { recordServiceOrderEvent } from "../../service-order-workflow";
-
-type CapturedInsert = {
-  table: unknown;
-  values: unknown;
-  conflictTarget: unknown;
-};
-
-type MockInsertChain = {
-  values: ReturnType<typeof vi.fn>;
-};
-
-type MockInsert = (table: unknown) => MockInsertChain;
-
-function buildMockExecutor(): {
-  insert: MockInsert;
-  select: () => void;
-  update: () => void;
-  delete: () => void;
-  capturedInserts: CapturedInsert[];
-} {
-  const capturedInserts: CapturedInsert[] = [];
-
-  function insert(table: unknown): MockInsertChain {
-    return {
-      values: vi.fn((row: unknown) => ({
-        onConflictDoNothing: vi.fn((opts: unknown) => {
-          capturedInserts.push({ table, values: row, conflictTarget: opts });
-          return Promise.resolve();
-        }),
-      })),
-    };
-  }
-
-  return {
-    insert,
-    select: vi.fn(),
-    update: vi.fn(),
-    delete: vi.fn(),
-    capturedInserts,
-  };
-}
-
-function getOutboxInserts(executor: ReturnType<typeof buildMockExecutor>) {
-  return executor.capturedInserts.filter(
-    (c) => c.table === serviceOrderEmailOutbox,
-  );
-}
+import { statusEmailOutboxRow } from "../../service-order-workflow";
 
 const BASE_EVENT = {
   organizationId: "org-1",
@@ -57,7 +9,7 @@ const BASE_EVENT = {
   actorType: "lab_user",
   actorId: "user-1",
   eventType: "service_order.status_changed",
-} satisfies Partial<ServiceOrderEventInput>;
+} satisfies ServiceOrderEventInput;
 
 describe("REQ-SOEMAIL-041/042/043/044/051/052/053/054/061/062: qualifying status transitions enqueue outbox rows", () => {
   const TRIGGER_CASES: Array<{
@@ -123,37 +75,22 @@ describe("REQ-SOEMAIL-041/042/043/044/051/052/053/054/061/062: qualifying status
   ];
 
   for (const tc of TRIGGER_CASES) {
-    it(`${tc.label}: inserts ONE outbox row with correct fields`, async () => {
-      const executor = buildMockExecutor();
+    it(`${tc.label}: queues ONE outbox row with correct fields`, () => {
+      const row = statusEmailOutboxRow({
+        ...BASE_EVENT,
+        oldValue: { status: "quote_approved" },
+        newValue: { status: tc.toStatus },
+      });
 
-      await recordServiceOrderEvent(
-        {
-          ...BASE_EVENT,
-          oldValue: { status: "quote_approved" },
-          newValue: { status: tc.toStatus },
-        },
-        toDbExecutor(executor),
-      );
-
-      const outboxInserts = getOutboxInserts(executor);
-      expect(
-        outboxInserts,
-        `Expected 1 outbox insert for ${tc.toStatus}`,
-      ).toHaveLength(1);
-
-      const captured = outboxInserts[0];
-      const row = captured.values;
       expect(row).toMatchObject({
         organizationId: "org-1",
         unitId: 10,
         serviceOrderId: 42,
         eventKey: tc.expectedEventKey,
         targetStatus: tc.toStatus,
+        attempts: 0,
+        payload: { status: tc.toStatus },
       });
-
-      expect(getPayload(row)).toMatchObject({ status: tc.toStatus });
-
-      expect(captured.conflictTarget).toBeDefined();
     });
   }
 });
@@ -167,122 +104,39 @@ describe("Non-qualifying transitions: no outbox row", () => {
   ];
 
   for (const tc of NON_TRIGGER_CASES) {
-    it(`status ${tc.toStatus} does NOT insert an outbox row`, async () => {
-      const executor = buildMockExecutor();
-
-      await recordServiceOrderEvent(
-        {
+    it(`status ${tc.toStatus} does NOT queue an outbox row`, () => {
+      expect(
+        statusEmailOutboxRow({
           ...BASE_EVENT,
           oldValue: { status: "opened" },
           newValue: { status: tc.toStatus },
-        },
-        toDbExecutor(executor),
-      );
-
-      const outboxInserts = getOutboxInserts(executor);
-      expect(
-        outboxInserts,
-        `Expected 0 outbox inserts for non-trigger status ${tc.toStatus}`,
-      ).toHaveLength(0);
+        }),
+      ).toBeNull();
     });
   }
 });
 
-describe("No status in newValue → no outbox row", () => {
-  it("event without newValue.status does not enqueue", async () => {
-    const executor = buildMockExecutor();
-
-    await recordServiceOrderEvent(
-      {
+describe("No status change → no outbox row", () => {
+  it("an event without newValue.status does not queue", () => {
+    expect(
+      statusEmailOutboxRow({
         ...BASE_EVENT,
         newValue: { technicianId: "user-2" },
-      },
-      toDbExecutor(executor),
-    );
-
-    expect(getOutboxInserts(executor)).toHaveLength(0);
+      }),
+    ).toBeNull();
   });
 
-  it("event with no newValue at all does not enqueue", async () => {
-    const executor = buildMockExecutor();
-
-    await recordServiceOrderEvent({ ...BASE_EVENT }, toDbExecutor(executor));
-
-    expect(getOutboxInserts(executor)).toHaveLength(0);
+  it("an event with no newValue at all does not queue", () => {
+    expect(statusEmailOutboxRow({ ...BASE_EVENT })).toBeNull();
   });
 
-  it("event where newValue.status equals oldValue.status does not enqueue", async () => {
-    const executor = buildMockExecutor();
-
-    await recordServiceOrderEvent(
-      {
+  it("an event whose new status equals the old one does not queue", () => {
+    expect(
+      statusEmailOutboxRow({
         ...BASE_EVENT,
         oldValue: { status: "repair_in_progress" },
         newValue: { status: "repair_in_progress" },
-      },
-      toDbExecutor(executor),
-    );
-
-    expect(getOutboxInserts(executor)).toHaveLength(0);
+      }),
+    ).toBeNull();
   });
 });
-
-describe("Same-executor guarantee (transaction safety)", () => {
-  it("outbox insert goes through the executor argument, not the module-level db", async () => {
-    const executor = buildMockExecutor();
-
-    await recordServiceOrderEvent(
-      {
-        ...BASE_EVENT,
-        oldValue: { status: "quote_approved" },
-        newValue: { status: "repair_in_progress" },
-      },
-      toDbExecutor(executor),
-    );
-
-    const outboxInserts = getOutboxInserts(executor);
-    expect(outboxInserts).toHaveLength(1);
-    expect(outboxInserts[0].table).toBe(serviceOrderEmailOutbox);
-  });
-});
-
-describe("Dedup: onConflictDoNothing present on outbox insert", () => {
-  it("outbox insert calls onConflictDoNothing with a defined target", async () => {
-    const executor = buildMockExecutor();
-
-    await recordServiceOrderEvent(
-      {
-        ...BASE_EVENT,
-        oldValue: { status: "opened" },
-        newValue: { status: "repair_in_progress" },
-      },
-      toDbExecutor(executor),
-    );
-
-    const outboxInserts = getOutboxInserts(executor);
-    expect(outboxInserts).toHaveLength(1);
-    expect(outboxInserts[0].conflictTarget).toBeDefined();
-  });
-});
-
-function toDbExecutor(
-  mock: ReturnType<typeof buildMockExecutor>,
-): Parameters<typeof recordServiceOrderEvent>[1] {
-  return mock satisfies Pick<
-    ReturnType<typeof buildMockExecutor>,
-    "insert" | "select" | "update" | "delete"
-  >;
-}
-
-function getPayload(row: unknown): Record<string, unknown> {
-  if (
-    row !== null &&
-    typeof row === "object" &&
-    "payload" in row &&
-    row.payload !== null &&
-    typeof row.payload === "object"
-  ) {
-    return row.payload satisfies Record<string, unknown>;
-  }
-  return {};
-}

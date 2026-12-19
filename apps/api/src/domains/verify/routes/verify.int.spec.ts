@@ -1,3 +1,4 @@
+import { minimalMethodSnapshot } from "../../../../test/integration/executable-method";
 import { beforeEach, describe, expect, it } from "vitest";
 import { insertJobs } from "../../../../test/integration/job-fixtures";
 import { verifyRouter } from "./verify";
@@ -208,7 +209,10 @@ async function seedVerifiableCert(params: {
     customerId: lab.customerId,
     assetId: lab.assetId,
     serviceId: lab.serviceId,
-    methodSnapshot: { accreditedScope: methodAccreditedScope },
+    methodSnapshot: {
+      ...minimalMethodSnapshot(),
+      accreditedScope: methodAccreditedScope,
+    },
     status,
     verificationToken: token,
     createdBy: userId,

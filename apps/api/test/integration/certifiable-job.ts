@@ -1,4 +1,9 @@
+import type { MethodSnapshot } from "@calibra-facil/db/schema";
 import { compileMethodDraft } from "@calibra-facil/method-definition";
+import {
+  MethodFormulaSchema,
+  MethodInputFieldSchema,
+} from "@calibra-facil/schemas";
 import { testMethodEngine } from "../method-engine";
 
 const TABLE_KEY = "pontos";
@@ -22,12 +27,12 @@ const INDICATION_COLUMN = {
   quantityKind: "indication",
 } as const;
 
-export function certifiableMethodSnapshot() {
+export function certifiableMethodSnapshot(): MethodSnapshot {
   return {
     methodId: 1,
     methodName: "Test",
     methodVersion: 1,
-    dataFields: [
+    dataFields: MethodInputFieldSchema.array().parse([
       {
         key: TABLE_KEY,
         label: "Pontos",
@@ -36,9 +41,9 @@ export function certifiableMethodSnapshot() {
         pointColumn: "nominal",
         columns: [{ ...NOMINAL_COLUMN }],
       },
-    ],
+    ]),
     variableBindings: [],
-    formulas: [
+    formulas: MethodFormulaSchema.array().parse([
       {
         outputKey: "erro",
         expression: "x",
@@ -60,7 +65,7 @@ export function certifiableMethodSnapshot() {
         scope: rowScope(),
         reporting: { role: "expanded_uncertainty", includeInCertificate: true },
       },
-    ],
+    ]),
     measurementModels: [],
     validations: [],
     uncertaintyParams: [],
@@ -99,13 +104,15 @@ export function withConformityMargins(margins: readonly number[]) {
       ...method,
       formulas: [
         ...method.formulas,
-        {
-          outputKey: "margem_conformidade_antes",
-          expression: "x",
-          unit: "g",
-          scope: rowScope(),
-          reporting: { role: "conformity_margin" },
-        },
+        ...MethodFormulaSchema.array().parse([
+          {
+            outputKey: "margem_conformidade_antes",
+            expression: "x",
+            unit: "g",
+            scope: rowScope(),
+            reporting: { role: "conformity_margin" },
+          },
+        ]),
       ],
     },
     results: {
@@ -183,12 +190,12 @@ export function certifiableExecutableMethodSnapshot(
   const method = certifiableMethodSnapshot();
   return {
     ...method,
-    dataFields: [
-      {
-        ...method.dataFields[0],
+    dataFields: MethodInputFieldSchema.array().parse(
+      method.dataFields.map((field) => ({
+        ...field,
         columns: [{ ...NOMINAL_COLUMN }, { ...INDICATION_COLUMN }],
-      },
-    ],
+      })),
+    ),
     compiledMethod: compiled.method,
     methodFingerprint: compiled.method.methodFingerprint,
     engineVersion: compiled.method.engine.engineVersion,

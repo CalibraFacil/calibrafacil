@@ -1,3 +1,4 @@
+import type { CalibrationLocationSnapshot } from "@calibra-facil/shared/calibration-record";
 import { CURRENT_DESKTOP_BUILD } from "../../../../test/integration/desktop-build";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
@@ -7,7 +8,10 @@ import { loginAs } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg } from "../../../../test/integration/seed";
 import { seedJobForOrg } from "../../../../test/integration/tenant-refs";
-import { executableMethodSnapshot } from "../../../../test/integration/executable-method";
+import {
+  executableMethodSnapshot,
+  executablePoints,
+} from "../../../../test/integration/executable-method";
 import { jobRow } from "../../../../test/integration/job-cas";
 import { syncRouter } from "./";
 
@@ -21,7 +25,7 @@ vi.mock("@calibra-facil/notifications", () => ({
 
 const ORG = "org-p112";
 const TECHNICIAN = "user-p112-tech";
-const DATA = { indication: "10", reference: "9" };
+const DATA = { indication: "10", reference: "9", ...executablePoints() };
 const RECORDED = {
   recordedAt: "2026-03-20T15:00:00.000Z",
   recordedBy: TECHNICIAN,
@@ -30,7 +34,7 @@ const LOCATION = {
   type: "customer_site",
   addressText: "Rua de Teste, 123",
   ...RECORDED,
-};
+} satisfies CalibrationLocationSnapshot;
 
 let sequence = 0;
 

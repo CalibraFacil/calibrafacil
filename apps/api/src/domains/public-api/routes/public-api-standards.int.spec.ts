@@ -21,7 +21,10 @@ import {
   seedCustomer,
   seedOrg,
 } from "../../../../test/integration/seed";
-import { executableMethodSnapshot } from "../../../../test/integration/executable-method";
+import {
+  executableMethodSnapshot,
+  executablePoints,
+} from "../../../../test/integration/executable-method";
 import { jobsRouter } from "../../jobs/routes/jobs";
 import { publicApiRouter } from "./public-api";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
@@ -126,7 +129,7 @@ async function saveCloudDraft(world: World, performedAt: Date) {
     method: "POST",
     headers: JSON_HEADERS,
     body: JSON.stringify({
-      data: { indication: "10", reference: "9" },
+      data: { indication: "10", reference: "9", ...executablePoints() },
       selectedStandardIds: [world.standardId],
       performedAt: performedAt.toISOString(),
     }),
@@ -143,7 +146,7 @@ function publicSubmit(world: World, key: string) {
       "idempotency-key": key,
     },
     body: JSON.stringify({
-      data: { indication: "10", reference: "9" },
+      data: { indication: "10", reference: "9", ...executablePoints() },
       calibrationLocation: { type: "lab", addressText: "Laboratório" },
     }),
   });
@@ -224,7 +227,7 @@ describe("a standard that is inactive or deleted after the draft was saved is re
       method: "POST",
       headers: JSON_HEADERS,
       body: JSON.stringify({
-        data: { indication: "10", reference: "9" },
+        data: { indication: "10", reference: "9", ...executablePoints() },
         calibrationLocation: { type: "lab", addressText: "Laboratório" },
       }),
     });

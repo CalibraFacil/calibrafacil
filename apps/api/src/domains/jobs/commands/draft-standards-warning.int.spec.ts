@@ -23,7 +23,10 @@ import { loginAs } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedApiKey, seedOrg } from "../../../../test/integration/seed";
 import { seedJobForOrg } from "../../../../test/integration/tenant-refs";
-import { executableMethodSnapshot } from "../../../../test/integration/executable-method";
+import {
+  executableMethodSnapshot,
+  executablePoints,
+} from "../../../../test/integration/executable-method";
 import { jobRow } from "../../../../test/integration/job-cas";
 import { jobsRouter } from "../routes/jobs";
 import { publicApiRouter } from "../../public-api/routes/public-api";
@@ -42,8 +45,16 @@ const JSON_HEADERS = { "content-type": "application/json" };
 const ORG = "org-p111";
 const TECHNICIAN = "user-p111-tech";
 const LOCATION = { type: "lab", addressText: "Laboratório" } as const;
-const FIRST_READING = { indication: "10", reference: "9" };
-const SECOND_READING = { indication: "11", reference: "9" };
+const FIRST_READING = {
+  indication: "10",
+  reference: "9",
+  ...executablePoints(),
+};
+const SECOND_READING = {
+  indication: "11",
+  reference: "9",
+  ...executablePoints(),
+};
 
 async function seedWorld(status: JobStatus = "IN_PROGRESS") {
   const org = await seedOrg({ orgId: ORG, userId: TECHNICIAN, role: "admin" });
@@ -77,7 +88,11 @@ type World = Awaited<ReturnType<typeof seedWorld>>;
 let standardSequence = 0;
 async function addStandard(
   world: World,
-  options: { name?: string; validThrough?: Date; status?: string } = {},
+  options: {
+    name?: string;
+    validThrough?: Date;
+    status?: (typeof referenceStandard.$inferInsert)["status"];
+  } = {},
 ) {
   standardSequence += 1;
   const [standard] = await withStatusRepair((tx) =>
@@ -99,7 +114,7 @@ async function addStandard(
         status: options.status ?? "ACTIVE",
         referenceValue: 1,
         uncertainty: 0.01,
-      })
+      } satisfies typeof referenceStandard.$inferInsert)
       .returning({
         id: referenceStandard.id,
         name: referenceStandard.name,
@@ -727,7 +742,12 @@ describe("desktop sync apply of a draft save (REQ-P111-1, REQ-P111-2, REQ-P111-3
       .where(eq(jobAuditLog.jobId, world.jobId));
     const judged = audit
       .map((row) => row.changes)
-      .find((changes) => changes && "standardsJudgedAt" in changes);
+      .find(
+        (changes) =>
+          typeof changes === "object" &&
+          changes !== null &&
+          "standardsJudgedAt" in changes,
+      );
     expect(judged).toMatchObject({
       standardsJudgedAt: { standardIds: [valid.id] },
       standardsWarnings: [warningFor("standard_expired", [stale])],

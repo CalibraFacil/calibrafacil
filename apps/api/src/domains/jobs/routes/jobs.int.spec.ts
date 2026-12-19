@@ -1,3 +1,8 @@
+import type { MethodSnapshot } from "@calibra-facil/db/schema";
+import {
+  MethodFormulaSchema,
+  MethodInputFieldSchema,
+} from "@calibra-facil/schemas";
 import { insertJobs } from "../../../../test/integration/job-fixtures";
 import { changeJobBeforeNextTransaction } from "../../../../test/integration/job-cas";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -811,13 +816,13 @@ function scopeGuardMethodSnapshot(
     unresolvableSecondTable?: boolean;
     accreditedScope?: boolean;
   } = {},
-) {
+): MethodSnapshot {
   const secondTable = options.unresolvableSecondTable === true;
   return {
     methodId: 1,
     methodName: "Massa - Balanças",
     methodVersion: 1,
-    dataFields: [
+    dataFields: MethodInputFieldSchema.array().parse([
       {
         key: "pontos_indicacao",
         label: "Pontos de indicação",
@@ -845,9 +850,9 @@ function scopeGuardMethodSnapshot(
             },
           ]
         : []),
-    ],
+    ]),
     variableBindings: [],
-    formulas: [
+    formulas: MethodFormulaSchema.array().parse([
       {
         outputKey: "erro_apos",
         expression: "1",
@@ -924,7 +929,7 @@ function scopeGuardMethodSnapshot(
             },
           ]
         : []),
-    ],
+    ]),
     measurementModels: [],
     validations: [],
     uncertaintyParams: [],
@@ -1757,7 +1762,7 @@ describe("jobsRouter — status guards (cancel allow-list, compare-and-set)", ()
     const { id } = await seedFixtureJob(
       "IN_PROGRESS",
       "JOB-CAS-SUBMIT-001",
-      executableMethodSnapshot(),
+      certifiableExecutableMethodSnapshot(),
     );
     changeStatusBeforeNextTransaction(id, "GENERATING_PDF");
 
@@ -1766,7 +1771,7 @@ describe("jobsRouter — status guards (cancel allow-list, compare-and-set)", ()
       headers: JSON_HEADERS,
       body: JSON.stringify({
         calibrationLocation: { type: "lab", addressText: "Laboratório" },
-        data: { indication: "10", reference: "9", marcador: "submit-perdido" },
+        data: { ...certifiableWorksheet(), marcador: "submit-perdido" },
       }),
     });
 
@@ -1830,7 +1835,7 @@ describe("jobsRouter — status guards (cancel allow-list, compare-and-set)", ()
     const { id } = await seedFixtureJob(
       "IN_PROGRESS",
       "JOB-CAS-CTRL-002",
-      executableMethodSnapshot(),
+      certifiableExecutableMethodSnapshot(),
     );
 
     const res = await jobsRouter.request(`/${id}/submit`, {
@@ -1838,7 +1843,7 @@ describe("jobsRouter — status guards (cancel allow-list, compare-and-set)", ()
       headers: JSON_HEADERS,
       body: JSON.stringify({
         calibrationLocation: { type: "lab", addressText: "Laboratório" },
-        data: { indication: "10", reference: "9", marcador: "submit-ok" },
+        data: { ...certifiableWorksheet(), marcador: "submit-ok" },
       }),
     });
 
@@ -1924,7 +1929,7 @@ describe("jobsRouter — reference standard validity at the performed date (REQ-
       serviceId: fixture.serviceId,
       createdBy: fixture.userId,
       status,
-      methodSnapshot: executableMethodSnapshot(),
+      methodSnapshot: certifiableExecutableMethodSnapshot(),
     });
     const [standard] = await withStatusRepair((tx) =>
       tx
@@ -1961,7 +1966,7 @@ describe("jobsRouter — reference standard validity at the performed date (REQ-
       headers: JSON_HEADERS,
       body: JSON.stringify({
         calibrationLocation: { type: "lab", addressText: "Laboratório" },
-        data: { indication: "10", reference: "9" },
+        data: certifiableWorksheet(),
         selectedStandardIds: [standardId],
         performedAt: performedAt.toISOString(),
         ...(backdateReason ? { backdateReason } : {}),
@@ -1975,7 +1980,7 @@ describe("jobsRouter — reference standard validity at the performed date (REQ-
       headers: JSON_HEADERS,
       body: JSON.stringify({
         calibrationLocation: { type: "lab", addressText: "Laboratório" },
-        data: { indication: "10", reference: "9" },
+        data: certifiableWorksheet(),
         ...(backdateReason ? { backdateReason } : {}),
       }),
     });
@@ -1986,7 +1991,7 @@ describe("jobsRouter — reference standard validity at the performed date (REQ-
       method: "POST",
       headers: JSON_HEADERS,
       body: JSON.stringify({
-        data: { indication: "10", reference: "9" },
+        data: certifiableWorksheet(),
         selectedStandardIds: [standardId],
         performedAt: performedAt.toISOString(),
       }),
@@ -2037,7 +2042,7 @@ describe("jobsRouter — reference standard validity at the performed date (REQ-
       headers: JSON_HEADERS,
       body: JSON.stringify({
         calibrationLocation: { type: "lab", addressText: "Laboratório" },
-        data: { indication: "10", reference: "9" },
+        data: certifiableWorksheet(),
         performedAt: lastEvening.toISOString(),
       }),
     });
@@ -2129,7 +2134,7 @@ describe("jobsRouter — reference standard validity at the performed date (REQ-
       method: "POST",
       headers: JSON_HEADERS,
       body: JSON.stringify({
-        data: { indication: "10", reference: "9" },
+        data: certifiableWorksheet(),
         selectedStandardIds: [standardId, standardId],
         performedAt: lastEvening.toISOString(),
       }),
@@ -2153,7 +2158,7 @@ describe("jobsRouter — reference standard validity at the performed date (REQ-
       method: "POST",
       headers: JSON_HEADERS,
       body: JSON.stringify({
-        data: { indication: "10", reference: "9" },
+        data: certifiableWorksheet(),
         selectedStandardIds: [standardId],
       }),
     });

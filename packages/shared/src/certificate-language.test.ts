@@ -226,10 +226,7 @@ describe("withFormatLocale", () => {
   });
 
   it("refuses an async render, whose awaits would resume outside the scope", () => {
-    const asyncRender: () => never = Reflect.get(
-      { render: async () => 1 },
-      "render",
-    );
+    const asyncRender: () => unknown = async () => 1;
     expect(() => withFormatLocale("en-CA", asyncRender)).toThrow(
       "withFormatLocale takes a synchronous render",
     );

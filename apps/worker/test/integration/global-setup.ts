@@ -2,7 +2,7 @@ import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { setTimeout as sleep } from "node:timers/promises";
-import type { GlobalSetupContext } from "vitest/node";
+import type { TestProject } from "vitest/node";
 import { assertEphemeralTestDb } from "./guard";
 
 const CONTAINER = `cf-worker-int-pg-${process.pid}`;
@@ -33,7 +33,7 @@ function tryExec(cmd: string) {
   }
 }
 
-export async function setup({ provide }: GlobalSetupContext) {
+export async function setup({ provide }: TestProject) {
   let url = process.env.TEST_DATABASE_URL;
 
   if (!url) {

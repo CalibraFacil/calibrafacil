@@ -28,7 +28,10 @@ import {
   seedExtraMember,
   seedJobForOrg,
 } from "../../../../test/integration/tenant-refs";
-import { executableMethodSnapshot } from "../../../../test/integration/executable-method";
+import {
+  executableMethodSnapshot,
+  executablePoints,
+} from "../../../../test/integration/executable-method";
 import { auditActions, jobRow } from "../../../../test/integration/job-cas";
 import { jobsRouter } from "../routes/jobs";
 import { publicApiRouter } from "../../public-api/routes/public-api";
@@ -75,7 +78,7 @@ const JSON_HEADERS = { "content-type": "application/json" };
 const ORG = "org-sub";
 const TECHNICIAN = "user-sub-tech";
 const DAY_MS = 24 * 60 * 60 * 1000;
-const DATA = { indication: "10", reference: "9" };
+const DATA = { indication: "10", reference: "9", ...executablePoints() };
 
 async function seedWorld(options: { status: JobStatus }) {
   const org = await seedOrg({ orgId: ORG, userId: TECHNICIAN, role: "admin" });

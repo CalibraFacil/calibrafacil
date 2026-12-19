@@ -46,6 +46,7 @@ function getTemplateProps(
   input: OrcamentoAprovadoEmailDispatchInput,
 ): Parameters<typeof mockOrcamentoAprovadoEmail>[0] {
   const call = mockSendSOEmail.mock.calls[0];
+  if (!call) throw new Error("expected call");
   const emailInput = call[0];
   const ctx = {
     serviceOrder: {
@@ -64,7 +65,9 @@ function getTemplateProps(
     brand: { name: "Lab Acme", isWhiteLabel: true },
   };
   emailInput.renderEmail(ctx);
-  return mockOrcamentoAprovadoEmail.mock.calls[0][0];
+  const [firstCall] = mockOrcamentoAprovadoEmail.mock.calls;
+  if (!firstCall) throw new Error("expected a call");
+  return firstCall[0];
 }
 
 describe("REQ-SOEMAIL-031: orçamento aprovado email dispatched on quote approval", () => {
@@ -89,6 +92,7 @@ describe("REQ-SOEMAIL-031: orçamento aprovado email dispatched on quote approva
     await dispatchOrcamentoAprovadoEmail(input);
     const call = mockSendSOEmail.mock.calls[0];
     expect(call).toBeDefined();
+    if (!call) throw new Error("expected call");
     expect(call[0].subject("pt-BR")).toContain("OS-2026-099");
   });
 

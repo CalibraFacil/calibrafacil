@@ -108,6 +108,7 @@ export function certifiable(draft: MethodDraft): MethodDraft {
           {
             key: "certificate_k",
             label: "Fator de abrangência",
+            required: true,
             expression: "normal_coverage_factor",
             scope: row(),
             reporting: { role: "coverage_factor" },
@@ -115,6 +116,7 @@ export function certifiable(draft: MethodDraft): MethodDraft {
           {
             key: "certificate_dof",
             label: "Graus de liberdade efetivos",
+            required: true,
             expression: "1000000000",
             scope: row(),
             reporting: { role: "effective_degrees_of_freedom" },
@@ -149,6 +151,7 @@ export function certifiable(draft: MethodDraft): MethodDraft {
     formulas: [
       ...draft.formulas,
       {
+        required: true,
         key: "certificate_error",
         label: "Erro",
         expression: "reading - nominal",
@@ -157,6 +160,7 @@ export function certifiable(draft: MethodDraft): MethodDraft {
         reporting: { role: "primary_result", includeInCertificate: true },
       },
       {
+        required: true,
         key: "certificate_uc",
         label: "Incerteza-padrão combinada",
         expression: "0.01 + 0 * reading",
@@ -166,6 +170,7 @@ export function certifiable(draft: MethodDraft): MethodDraft {
       },
       ...factorFormulas,
       {
+        required: true,
         key: "certificate_u",
         label: "Incerteza expandida",
         expression: `${factor} * certificate_uc`,

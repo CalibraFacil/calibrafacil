@@ -141,7 +141,7 @@ describe("isAwaitingInput", () => {
   const unknown = {
     code: "ERR_UNKNOWN_IDENTIFIER" as const,
     path: "input.steps[0].formula",
-    params: { identifier: "x" },
+    params: { identifier: "x", identifiers: ["x"] },
     message: "x",
   };
   const domain = {

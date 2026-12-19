@@ -175,7 +175,7 @@ async function seedLab(params: {
         ncNumber: `NC-${label}`,
         organizationId: ctx.labOrgId,
         jobId: job.id,
-        type: "calibration",
+        type: "work",
         description: `Desvio ${label}`,
         detectedBy: ctx.portalUserId,
         detectedAt: new Date("2026-03-11T12:00:00.000Z"),

@@ -11,6 +11,8 @@ const ENV = {
   API_URL: "https://api.calibra.example",
   SITE_URL: "https://www.calibra.example",
   VERIFY_URL: "https://verify.calibra.example",
+  BETTER_AUTH_SECRET: "test-secret-for-cors-only-0123456789",
+  DATABASE_URL: "postgres://unused@localhost/unused",
 };
 
 function app() {

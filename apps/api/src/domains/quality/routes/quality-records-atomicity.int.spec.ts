@@ -35,7 +35,7 @@ const UNSATISFACTORY_POINT = {
   scoreType: "en",
 };
 
-async function withFailingUpdates<T>(table: string, run: () => Promise<T>) {
+async function withFailingUpdates<T>(table: string, run: () => T | Promise<T>) {
   await db.execute(
     sql.raw(`create or replace function p218d_fail_update() returns trigger
       language plpgsql as $$ begin raise exception 'p218d: forced failure' using errcode = 'XX000'; end $$`),

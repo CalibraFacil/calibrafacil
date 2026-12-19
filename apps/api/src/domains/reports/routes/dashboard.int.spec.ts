@@ -606,7 +606,7 @@ describe("dashboardRouter — overdue CAPAs", () => {
     ];
     await withStatusRepair((tx) =>
       tx.insert(correctiveAction).values(
-        rows.map((row) => ({
+        rows.map((row): typeof correctiveAction.$inferInsert => ({
           ...row,
           organizationId: org.orgId,
           source: "nc_detection",
@@ -642,7 +642,7 @@ describe("dashboardRouter — overdue CAPAs", () => {
     ];
     await withStatusRepair((tx) =>
       tx.insert(correctiveAction).values(
-        rows.map((row) => ({
+        rows.map((row): typeof correctiveAction.$inferInsert => ({
           ...row,
           status: "OPEN",
           organizationId: org.orgId,

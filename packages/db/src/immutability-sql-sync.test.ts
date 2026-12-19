@@ -43,11 +43,12 @@ describe("immutability SQL: migration 0115 and schema-extras.sql", () => {
       "../drizzle/0142_platform_event_log_append_only.sql",
     );
     const methodColumns = normalized("../drizzle/0197_job_method_columns.sql");
-    const shared = [
+    const replacements: ReadonlyArray<readonly [string, string]> = [
       [appendOnlyFunction(migration), appendOnlyFunction(later)],
       [jobGuardFunction(migration), jobGuardFunction(methodColumns)],
       [platformTrigger(migration), platformTrigger(later)],
-    ].reduce(
+    ];
+    const shared = replacements.reduce(
       (text, [old, current]) => text.replace(old, () => current),
       migration.slice(
         migration.indexOf("CREATE OR REPLACE FUNCTION calibra_append_only"),

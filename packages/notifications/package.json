@@ -10,7 +10,7 @@
   "scripts": {
     "build": "node ../../scripts/typecheck.mjs",
     "typecheck": "node ../../scripts/typecheck.mjs",
-    "check-types": "node ../../scripts/typecheck.mjs --noEmit",
+    "check-types": "node ../../scripts/typecheck.mjs --noEmit && node ../../scripts/typecheck.mjs -p tsconfig.spec.json --noEmit",
     "test": "vitest",
     "test:run": "vitest run",
     "lint": "oxlint"

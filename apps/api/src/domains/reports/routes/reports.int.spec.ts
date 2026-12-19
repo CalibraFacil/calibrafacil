@@ -1,3 +1,4 @@
+import { minimalMethodSnapshot } from "../../../../test/integration/executable-method";
 import { beforeEach, describe, expect, it } from "vitest";
 import { insertJobs } from "../../../../test/integration/job-fixtures";
 import { reportsRouter } from "./reports";
@@ -107,7 +108,7 @@ async function seedCalibrationJob(params: {
     assetId: params.assetId,
     serviceId: params.serviceId,
     createdBy: params.createdBy,
-    methodSnapshot: {},
+    methodSnapshot: minimalMethodSnapshot(),
     status: params.status ?? "DRAFT",
     approvedAt: params.approvedAt ?? null,
     rejectedAt: params.rejectedAt ?? null,

@@ -36,6 +36,7 @@ function makeAgreement(
 ): ActiveCommercialAgreementSummary {
   return {
     id: 10,
+    publicId: "agreement-10",
     agreementCode: "CTR-10",
     title: "Contrato padrão",
     effectiveFrom: "2026-01-01T00:00:00.000Z",
@@ -98,6 +99,7 @@ describe("syncComplianceWithActiveAgreement", () => {
         },
         {
           id: 99,
+          publicId: "agreement-99",
           agreementCode: "CTR-99",
           title: "Contrato financeiro",
           effectiveFrom: "2026-04-09T00:00:00.000Z",
@@ -132,6 +134,7 @@ describe("syncComplianceWithActiveAgreement", () => {
         },
         {
           id: 99,
+          publicId: "agreement-99",
           agreementCode: null,
           title: "Contrato sem código",
           effectiveFrom: "2026-04-09T00:00:00.000Z",

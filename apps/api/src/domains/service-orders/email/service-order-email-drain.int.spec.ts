@@ -647,10 +647,7 @@ describe("REQ-SOEMAIL-073: each B/C/D namespace sends its own mail from the payl
 });
 
 describe("REQ-SOEMAIL-074: a key the ledger already holds sends nothing", () => {
-  it.each([
-    ["nova_os", "nova_os"],
-    ["orcamento_sent:42", "orcamento_sent:42"],
-  ] as const)(
+  it.each(["nova_os", "orcamento_sent:42"] as const)(
     "%s: no second mail, and the row is marked done",
     async (eventKey) => {
       await db.insert(serviceOrderEmailLog).values({

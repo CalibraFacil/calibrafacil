@@ -64,7 +64,7 @@ async function seedBillingContext(tag: string) {
         assetId: assetRow.id,
         openedByUserId: org.userId,
         serviceOrderNumber: `OS-${tag}`,
-        status: "ready_for_delivery",
+        status: "ready_for_pickup",
         claimedDefect: "Defeito de teste",
         intakeCondition: "Condição de teste",
         intakeType: "counter",

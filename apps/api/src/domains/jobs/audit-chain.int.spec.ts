@@ -183,7 +183,7 @@ describe("audit hash chain (migration 0131)", () => {
                 jobId: writer + 1,
                 action: "update",
                 actor: { kind: "user", userId: target.userId },
-                changes: { writer: { old: n, new: n + 1 } },
+                changes: { dueDate: { old: n, new: n + 1 } },
               });
               await tx.execute(sql`select pg_sleep(0.01)`);
             }

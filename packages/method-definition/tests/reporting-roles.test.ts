@@ -35,6 +35,7 @@ function row(
   phase?: "before" | "after",
 ): MethodFormula {
   return {
+    required: true,
     key,
     label: key,
     expression,
@@ -189,6 +190,7 @@ describe("the method declares which output is which, and the compiler checks it"
         inputs: [{ kind: "scalar", key: "x", label: "x", required: true }],
         formulas: [
           {
+            required: true,
             key: "z",
             label: "z",
             expression: "normal_coverage_factor + 0 * x",
@@ -213,6 +215,7 @@ describe("the method declares which output is which, and the compiler checks it"
         inputs: [{ kind: "scalar", key: "x", label: "x", required: true }],
         formulas: [
           {
+            required: true,
             key: "z",
             label: "z",
             expression: "normal_coverage_factor * coverage_factor + 0 * x",
@@ -274,7 +277,9 @@ describe("the method declares which output is which, and the compiler checks it"
     const result = compileMethodDraft(
       validDraft({
         inputs: [{ kind: "scalar", key: "x", label: "x", required: true }],
-        formulas: [{ key: "y", label: "y", expression: "2 * x" }],
+        formulas: [
+          { required: true, key: "y", label: "y", expression: "2 * x" },
+        ],
         acceptanceCriteria: [],
         previewScenarios: [],
       }),

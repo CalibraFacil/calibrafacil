@@ -39,8 +39,12 @@ export function r2EnvFromUnknown(value: unknown): R2Env {
   };
 }
 
+export type StoredInputFields = Pick<Partial<MethodSnapshot>, "methodId"> & {
+  dataFields?: unknown;
+};
+
 export function methodInputFieldsFromSnapshot(
-  methodSnapshot: MethodSnapshot | null | undefined,
+  methodSnapshot: StoredInputFields | null | undefined,
 ): MethodInputField[] {
   const dataFields: unknown = methodSnapshot?.dataFields;
   if (!Array.isArray(dataFields)) return [];
@@ -78,8 +82,8 @@ export function hasSpecificationValue(
 }
 
 export function findMissingRequiredAssetSpecs(
-  methodSnapshot: MethodSnapshot | null | undefined,
-  assetSnapshot: AssetSnapshot | null | undefined,
+  methodSnapshot: StoredInputFields | null | undefined,
+  assetSnapshot: Pick<AssetSnapshot, "specifications"> | null | undefined,
 ) {
   const fields = methodInputFieldsFromSnapshot(methodSnapshot);
   return fields.filter(
@@ -92,7 +96,7 @@ export function findMissingRequiredAssetSpecs(
 
 export function stripAssetSpecData(
   data: Record<string, unknown> | null | undefined,
-  methodSnapshot: MethodSnapshot | null | undefined,
+  methodSnapshot: StoredInputFields | null | undefined,
 ) {
   if (!data) {
     return data;

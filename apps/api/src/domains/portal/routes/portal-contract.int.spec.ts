@@ -1,3 +1,5 @@
+import type { MethodSnapshot } from "@calibra-facil/db/schema";
+import { MethodFormulaSchema } from "@calibra-facil/schemas";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
 import {
@@ -82,14 +84,16 @@ function send(method: string, path: string, body: unknown) {
   });
 }
 
-function methodSnapshot() {
+function methodSnapshot(): MethodSnapshot {
   return {
     methodId: 1,
     methodName: "Erro de indicação",
     methodVersion: 2,
     dataFields: [],
     variableBindings: [],
-    formulas: [{ outputKey: "erro", label: "Erro", unit: "g" }],
+    formulas: MethodFormulaSchema.array().parse([
+      { outputKey: "erro", label: "Erro", expression: "x", unit: "g" },
+    ]),
     measurementModels: [],
     validations: [],
     uncertaintyParams: [],

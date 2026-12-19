@@ -1,5 +1,5 @@
 import { execSync } from "node:child_process";
-import { beforeEach, inject, vi } from "vitest";
+import { beforeEach, inject, vi, type Mock } from "vitest";
 import { assertEphemeralTestDb } from "./guard";
 import { installTenantSqlGuard } from "./tenant-sql-guard";
 import { installReportProbes } from "./app-role-mode";
@@ -56,7 +56,7 @@ const { getSessionMock, portalGetSessionMock } = vi.hoisted(() => ({
   portalGetSessionMock: vi.fn(),
 }));
 
-export const labGetSessionMock = getSessionMock;
+export const labGetSessionMock: Mock = getSessionMock;
 
 vi.mock("@calibra-facil/auth", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@calibra-facil/auth")>();

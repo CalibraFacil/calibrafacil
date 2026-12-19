@@ -2,7 +2,7 @@ import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { setTimeout as sleep } from "node:timers/promises";
-import type { GlobalSetupContext } from "vitest/node";
+import type { TestProject } from "vitest/node";
 import { assertEphemeralTestDb } from "./guard";
 
 const CONTAINER = `cf-api-int-pg-${process.pid}`;
@@ -52,7 +52,7 @@ function pgEnvFromUrl(rawUrl: string): Record<string, string> {
   };
 }
 
-export async function setup({ provide }: GlobalSetupContext) {
+export async function setup({ provide }: TestProject) {
   let baseUrl: string;
 
   const externalUrl = process.env.TEST_DATABASE_URL;

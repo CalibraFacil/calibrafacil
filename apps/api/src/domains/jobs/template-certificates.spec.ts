@@ -165,6 +165,7 @@ function certificateJob(
       formulas,
       measurementModels: template.productDefinition.measurementModels,
     },
+    standardsSnapshot: [],
     data,
     results,
   };

@@ -247,6 +247,7 @@ describe("legal invoice plan", () => {
       channel: "holded" as const,
       environment: "production" as const,
       status: "ACTIVE",
+      hasCertificate: false,
       config: holded,
     };
     expect(offeredChannels("ES", [connection])).toContain("holded");
@@ -263,6 +264,9 @@ describe("legal invoice plan", () => {
       sellerCountry: "ES",
       customerName: "Cliente",
       taxCents: 0,
+      customerId: null,
+      correctionReason: null,
+      originals: {},
     };
     const plan = planChannel(deliverySubject, "holded", connection, false);
     expect(plan.option.block).toBeNull();

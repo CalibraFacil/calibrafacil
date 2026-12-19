@@ -70,7 +70,10 @@ function request(path: string, method = "GET", body?: unknown) {
 function createBody(host = hostname) {
   return { hostname: host, fromLocalPart: "os" };
 }
-async function setupOrg(orgId = "org-a", role = "admin") {
+async function setupOrg(
+  orgId = "org-a",
+  role: NonNullable<Parameters<typeof seedOrg>[0]>["role"] = "admin",
+) {
   const org = await seedOrg({ orgId, role });
   loginAs({ userId: org.userId, organizationId: org.orgId });
   return org;

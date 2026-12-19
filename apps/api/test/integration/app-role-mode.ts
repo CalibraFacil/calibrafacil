@@ -11,6 +11,7 @@ import { POLICY_NAME, rlsTables } from "@calibra-facil/db/rls-sql";
 import {
   createTransactionScopeRunner,
   currentTransactionScope,
+  type OpenTransaction,
 } from "@calibra-facil/db/testing";
 import { assertHarnessWorkerDb } from "./guard";
 import {
@@ -157,7 +158,7 @@ export function appRoleDatabase<
   M extends {
     db: object;
     setQueryObserver: (observer: QueryObserver | null) => void;
-    getDb: () => { transaction: (callback: never) => unknown };
+    getDb: () => { transaction: OpenTransaction };
     runInTransactionScope: unknown;
   },
 >(actual: M): M {
@@ -176,7 +177,9 @@ export function appRoleDatabase<
     },
   });
   const runInTransactionScope = createTransactionScopeRunner((callback) =>
-    (context.getStore() ? appPool().db : actual.getDb()).transaction(callback),
+    context.getStore()
+      ? appPool().db.transaction(callback)
+      : actual.getDb().transaction(callback),
   );
   return {
     ...actual,

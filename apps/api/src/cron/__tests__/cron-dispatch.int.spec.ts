@@ -138,11 +138,12 @@ describe("cron dispatch: the gate", () => {
     await seedAuthRows();
     const before = await surviving();
 
-    for (const headers of [
+    const attempts: Array<Record<string, string>> = [
       { authorization: "Bearer wrong" },
       { "x-cron-secret": "wrong" },
       {},
-    ]) {
+    ];
+    for (const headers of attempts) {
       // oxlint-disable-next-line eslint/no-await-in-loop
       const response = await GET(
         request("/api/cron/auth-maintenance", headers),

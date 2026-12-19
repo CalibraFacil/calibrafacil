@@ -181,8 +181,9 @@ describe("integration routes: laboratory scope (P2-18h)", () => {
       .select({ config: integrationConnection.config })
       .from(integrationConnection)
       .where(eq(integrationConnection.integrationId, integrationA));
+    if (!connection) throw new Error("expected the connection");
     expect(
-      normalizeGenericFinancialErpConfig(connection?.config).schedules.customer
+      normalizeGenericFinancialErpConfig(connection.config).schedules.customer
         .mode,
     ).toBe("scheduled");
   });

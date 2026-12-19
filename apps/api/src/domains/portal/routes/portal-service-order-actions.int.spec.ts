@@ -68,7 +68,7 @@ async function seedWorld() {
         customerId: ctx.customerId,
         status: "ISSUED",
         exportStatus: "EXPORTED",
-        issuedAt: new Date("2026-05-01T12:00:00.000Z"),
+        issueDate: new Date("2026-05-01T00:00:00.000Z"),
         dueDate: new Date("2099-12-31T00:00:00.000Z"),
         currency: "BRL",
         subtotalCents: 25_000,
@@ -76,7 +76,7 @@ async function seedWorld() {
         totalCents: 25_000,
         createdBy: ctx.portalUserId,
         updatedBy: ctx.portalUserId,
-      })
+      } satisfies typeof billingDocument.$inferInsert)
       .returning({ id: billingDocument.id }),
   );
   if (!document) throw new Error("billing document not seeded");

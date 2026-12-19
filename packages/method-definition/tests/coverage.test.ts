@@ -19,18 +19,25 @@ const readings: MethodDraft["inputs"] = [
 
 const common: MethodFormula[] = [
   {
+    required: true,
     key: "m",
     label: "Média",
     expression: "(l1 + l2 + l3) / 3",
     reporting: { role: "mean_indication" },
   },
   {
+    required: true,
     key: "u_rep",
     label: "u repetibilidade",
     expression:
       "sqrt(((l1 - m) ^ 2 + (l2 - m) ^ 2 + (l3 - m) ^ 2) / 2) / sqrt(3)",
   },
-  { key: "u_res", label: "u resolução", expression: "(d / 2) / sqrt(3)" },
+  {
+    required: true,
+    key: "u_res",
+    label: "u resolução",
+    expression: "(d / 2) / sqrt(3)",
+  },
 ];
 
 function budget(
@@ -45,23 +52,27 @@ function budget(
       ...common,
       ...extra,
       {
+        required: true,
         key: "u_c",
         label: "u combinada",
         expression: "sqrt(u_rep ^ 2 + u_res ^ 2 + u_ref ^ 2)",
       },
       {
+        required: true,
         key: "veff",
         label: "ν efetivo",
         expression: veff,
         reporting: { role: "effective_degrees_of_freedom" },
       },
       {
+        required: true,
         key: "k",
         label: "k",
         expression: k,
         reporting: { role: "coverage_factor" },
       },
       {
+        required: true,
         key: "U",
         label: "U",
         expression: "k * u_c",
@@ -78,11 +89,13 @@ const ROUNDED_VEFF = "(u_c ^ 4) / ((u_rep ^ 4) / 2)";
 
 const VARIANCES: MethodFormula[] = [
   {
+    required: true,
     key: "var_rep",
     label: "variância de repetibilidade",
     expression: "((l1 - m) ^ 2 + (l2 - m) ^ 2 + (l3 - m) ^ 2) / 6",
   },
   {
+    required: true,
     key: "var_c",
     label: "variância combinada",
     expression: "var_rep + (d ^ 2) / 12 + u_ref ^ 2",
@@ -207,11 +220,13 @@ describe("a method states its coverage once, as data", () => {
       formulas: [
         ...common,
         {
+          required: true,
           key: "u_c",
           label: "u combinada",
           expression: "sqrt(u_rep ^ 2 + u_res ^ 2 + u_ref ^ 2)",
         },
         {
+          required: true,
           key: "U",
           label: "U",
           expression: "coverage_factor * u_c",
