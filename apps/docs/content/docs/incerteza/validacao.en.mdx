@@ -180,6 +180,10 @@ request path. Their reports are not in the repository. What the dossier says of 
 commit messages that fixed the findings and from the regression tests that hold each fix; the
 reviewers' independence from the authors cannot be shown from the repository.
 
+The engine was written by AI agents directed by one engineer, and both reviews were made by
+further AI agents, each given the code and the contract but not the authors' reasoning. No
+metrologist and no numerical analyst has reviewed the engine, its contract or the dossier.
+
 - **The numerics review** found no wrong digit and found two defects of cost: the decision that the
   correlation matrix is positive semidefinite could spend the whole work limit on one tiny
   correlation, and the hardest arguments were not decided within the limit. Both were fixed. A third
@@ -228,7 +232,8 @@ The dossier declares:
    independent references of the sweeps are the guard against it.
 8. **The sweeps' references are generated, not stored**, and depend in their last digit on the
    mpmath version; how many statistics cases are left out as undecided depends on the machine.
-9. **The reviews' reports are not in the repository.**
+9. **The reviews' reports are not in the repository**, and no human expert has reviewed the
+   engine: it was written and reviewed by AI agents.
 10. **What the engine does not check:** units, which the method compiler checks, and whether the
     model and its inputs describe the measurement well, which is the laboratory's judgement.
 

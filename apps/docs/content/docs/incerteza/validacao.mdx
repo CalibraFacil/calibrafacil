@@ -184,6 +184,10 @@ das requisições. Os relatórios não estão no repositório. O que o dossiê d
 dos commits que corrigiram os achados e dos testes de regressão que seguram cada correção; a
 independência dos revisores em relação aos autores não pode ser mostrada pelo repositório.
 
+O motor foi escrito por agentes de IA dirigidos por um engenheiro, e as duas revisões foram feitas
+por outros agentes de IA, que receberam o código e o contrato, mas não o raciocínio dos autores.
+Nenhum metrologista e nenhum analista numérico revisou o motor, o seu contrato ou o dossiê.
+
 - **A revisão numérica** não achou nenhum algarismo errado e achou dois defeitos de custo: a decisão
   de que a matriz de correlação é semidefinida positiva podia gastar todo o limite de trabalho numa
   correlação minúscula, e os argumentos mais difíceis não eram decididos dentro do limite. Os dois
@@ -232,7 +236,8 @@ O dossiê declara:
    referências independentes das varreduras são a proteção contra isso.
 8. **As referências das varreduras são geradas, não guardadas**, e dependem da versão do mpmath no
    último algarismo; quantos casos de estatística ficam de fora por indecisão depende da máquina.
-9. **Os relatórios das revisões não estão no repositório.**
+9. **Os relatórios das revisões não estão no repositório**, e nenhum especialista humano revisou o
+   motor: ele foi escrito e revisado por agentes de IA.
 10. **O que o motor não confere:** as unidades, que o compilador do método confere, e se o modelo e
     as entradas descrevem bem a medição, que é julgamento do laboratório.
 

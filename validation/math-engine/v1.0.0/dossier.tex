@@ -959,6 +959,11 @@ path. Their reports are not in the repository. What this section states comes fr
 messages that fixed the findings and from the regression tests that hold each fix (cited), not from
 the reports; the reviewers' independence from the authors cannot be shown from the repository.
 
+The engine was written by AI agents (language-model sessions) directed by one engineer, and both
+reviews were made by further AI agents, each given the code and the contract but not the authors'
+reasoning. No metrologist and no numerical analyst has reviewed the engine, its contract or this
+dossier. A reader should weigh every statement of review here accordingly.
+
 \subsection{The numerics review}
 Commit \code{27cb258f7} records ``no wrong digit found'' and two defects of cost, both fixed there:
 \begin{enumerate}
@@ -1087,6 +1092,8 @@ sweeps (at real and integer degrees of freedom), not in the function sweeps, and
     for this release; the dossier's references were made with Python 3.12, which forks, and are not
     affected). The statistics references leave out a case mpmath cannot decide in 120~s, so how many
     are left out depends on the machine.
+  \item \textbf{No human expert has reviewed the engine.} It was written and reviewed by AI agents
+    (Section~\ref{sec:reviews}); a review by a metrologist and by a numerical analyst is outstanding.
   \item \textbf{The reviews' reports are not in the repository} (Section~\ref{sec:reviews}).
   \item \textbf{What the engine does not check.} Units are labels: dimensional consistency is checked by
     the method compiler, outside the engine. Whether a model is the right model of a measurement, and
