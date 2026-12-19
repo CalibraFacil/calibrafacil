@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { defineConfig } from "vitest/config";
+import { contentSecurityPolicyForApi } from "../../packages/config/src/content-security-policy";
 
 import tanstackRouter from "@tanstack/router-plugin/vite";
 import viteReact from "@vitejs/plugin-react";
@@ -44,6 +45,7 @@ export default defineConfig({
     exclude: ["better-auth"],
   },
   plugins: [
+    contentSecurityPolicyForApi(),
     viteTsConfigPaths({
       projects: ["./tsconfig.json"],
     }),

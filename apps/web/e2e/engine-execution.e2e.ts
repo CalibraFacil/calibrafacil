@@ -21,6 +21,7 @@ import {
   routeJson,
 } from './helpers'
 import { PREVIEW_API_URL } from './preview-api-url'
+import { withApiOrigin } from '@calibra-facil/config/content-security-policy'
 
 const JOB_PUBLIC_ID = fixturePublicId(7)
 const PREVIEW_DIR = new URL('../node_modules/.cache/e2e-dist/', import.meta.url)
@@ -32,15 +33,7 @@ const PRODUCTION_CSP = (
 ).replace(/^\s*Content-Security-Policy:\s*/, '')
 
 function deployedPolicy(appOrigin: string): string {
-  const apiOrigin = new URL(PREVIEW_API_URL || '/', appOrigin).origin
-  if (apiOrigin === appOrigin) return PRODUCTION_CSP
-  return PRODUCTION_CSP.split(';')
-    .map((directive) =>
-      directive.trim().startsWith('connect-src ')
-        ? `${directive} ${apiOrigin}`
-        : directive,
-    )
-    .join(';')
+  return withApiOrigin(PRODUCTION_CSP, PREVIEW_API_URL, appOrigin)
 }
 
 const engine = await loadMathEngine()

@@ -5,6 +5,7 @@ import { lingui } from '@lingui/vite-plugin'
 import viteTsConfigPaths from 'vite-tsconfig-paths'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { contentSecurityPolicyForApi } from '@calibra-facil/config/content-security-policy'
 import path from 'node:path'
 import fs from 'node:fs'
 
@@ -41,6 +42,7 @@ export default defineConfig({
     exclude: ['better-auth'],
   },
   plugins: [
+    contentSecurityPolicyForApi(),
     viteTsConfigPaths({
       projects: ['./tsconfig.json'],
     }),
