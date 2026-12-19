@@ -16,6 +16,8 @@ import {
   answerAttachmentUpload,
   createAssetStub,
   seedSyncedReferenceData,
+  publishedMassErrorMethodDraft,
+  certificatePoints,
 } from "./test-support";
 import type { LocalServerConfig } from "./bootstrap";
 import { toRecord } from "@calibra-facil/shared/record";
@@ -2150,7 +2152,11 @@ INSERT INTO environmental_limits (
       {
         method: "POST",
         body: JSON.stringify({
-          data: { indication: "10.03", reference: "10" },
+          data: {
+            indication: "10.03",
+            reference: "10",
+            ...certificatePoints(),
+          },
           selectedStandardIds: [999],
           environment: {
             temperature: "20",
@@ -2171,7 +2177,11 @@ INSERT INTO environmental_limits (
       app.request(`/api/jobs/${createdId}/submit`, {
         method: "POST",
         body: JSON.stringify({
-          data: { indication: "10.03", reference: "10" },
+          data: {
+            indication: "10.03",
+            reference: "10",
+            ...certificatePoints(),
+          },
           ...extra,
         }),
         headers: { "Content-Type": "application/json" },
@@ -2318,7 +2328,11 @@ INSERT INTO environmental_limits (
     expect(reopenedDetailResponse.status).toBe(200);
     await expect(reopenedDetailResponse.json()).resolves.toMatchObject({
       status: "REVIEW",
-      data: { indication: "10.03", reference: "10" },
+      data: {
+        indication: "10.03",
+        reference: "10",
+        ...certificatePoints(),
+      },
       results: {
         error: expect.anything(),
         __compiledExecution: {
@@ -2419,48 +2433,10 @@ WHERE calibration_jobs.remote_id = @remoteId
 });
 
 function compileLocalTestMethod() {
-  const result = compileMethodDraft(
-    {
-      id: "mass_error",
-      version: 1,
-      status: "published",
-      name: "Mass error",
-      inputs: [
-        {
-          kind: "scalar",
-          key: "indication",
-          label: "Indication",
-          required: true,
-        },
-        {
-          kind: "scalar",
-          key: "reference",
-          label: "Reference",
-          required: true,
-        },
-      ],
-      formulas: [
-        {
-          key: "error",
-          label: "Error",
-          expression: "indication - reference",
-          outputKind: "error",
-          required: true,
-        },
-      ],
-      measurementModels: [],
-      acceptanceCriteria: [],
-      previewScenarios: [
-        {
-          key: "nominal",
-          label: "Nominal",
-          inputs: { indication: "10.03", reference: "10" },
-          expected: { formulas: { error: "0.03" } },
-        },
-      ],
-    },
-    { engine: testMethodEngine, requirePublishable: true },
-  );
+  const result = compileMethodDraft(publishedMassErrorMethodDraft(), {
+    engine: testMethodEngine,
+    requirePublishable: true,
+  });
 
   if (!result.ok) {
     throw new Error(

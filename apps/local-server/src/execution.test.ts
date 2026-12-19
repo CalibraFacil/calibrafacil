@@ -1,3 +1,7 @@
+import {
+  publishedMassErrorMethodDraft,
+  certificatePoints,
+} from "./test-support";
 import { describe, expect, it } from "vitest";
 import {
   compileMethodDraft,
@@ -9,46 +13,11 @@ import { testMethodEngine } from "./test-engine";
 
 function compiledMethod(name = "Mass error"): CompiledMethod {
   const result = compileMethodDraft(
+    { ...publishedMassErrorMethodDraft(), name },
     {
-      id: "mass_error",
-      version: 1,
-      status: "published",
-      name,
-      inputs: [
-        {
-          kind: "scalar",
-          key: "indication",
-          label: "Indication",
-          required: true,
-        },
-        {
-          kind: "scalar",
-          key: "reference",
-          label: "Reference",
-          required: true,
-        },
-      ],
-      formulas: [
-        {
-          key: "error",
-          label: "Error",
-          expression: "indication - reference",
-          outputKind: "error",
-          required: true,
-        },
-      ],
-      measurementModels: [],
-      acceptanceCriteria: [],
-      previewScenarios: [
-        {
-          key: "nominal",
-          label: "Nominal",
-          inputs: { indication: "10.03", reference: "10" },
-          expected: { formulas: { error: "0.03" } },
-        },
-      ],
+      engine: testMethodEngine,
+      requirePublishable: true,
     },
-    { engine: testMethodEngine, requirePublishable: true },
   );
   if (!result.ok) {
     throw new Error(result.diagnostics[0]?.message ?? "compile failed");
@@ -80,7 +49,11 @@ function execute(params: {
       ],
     },
     assetSnapshot: { specifications: {} },
-    data: { indication: "10.03", reference: "10" },
+    data: {
+      indication: "10.03",
+      reference: "10",
+      ...certificatePoints(),
+    },
     currentCompiledMethod: params.currentCompiledMethod,
     requireSuccess: true,
   });
