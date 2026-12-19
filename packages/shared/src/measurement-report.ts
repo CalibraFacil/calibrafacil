@@ -1,4 +1,5 @@
 import {
+  isProbabilityText,
   localizeDecimalText,
   nominalPointDecimalText,
   readReportValue,
@@ -225,6 +226,7 @@ export function preferredResultSet(
 export type ModelResultLike = {
   key: string;
   result: unknown;
+  coverageFactorProbability?: unknown;
 };
 
 export type ReportedResultSource = {
@@ -238,7 +240,13 @@ function modelEntries(value: unknown): ModelResultLike[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((entry) =>
     isRecord(entry) && typeof entry.key === "string"
-      ? [{ key: entry.key, result: entry.result }]
+      ? [
+          {
+            key: entry.key,
+            result: entry.result,
+            coverageFactorProbability: entry.coverageFactorProbability,
+          },
+        ]
       : [],
   );
 }
@@ -253,6 +261,32 @@ export function recordedResultSource(
       isRecord(envelope) ? envelope.measurementModelResults : undefined,
     ),
   };
+}
+
+function probabilityTextOf(value: unknown): string | null {
+  return isProbabilityText(value) ? value : null;
+}
+
+export function recordedRowProbability(
+  results: Readonly<Record<string, unknown>> | null | undefined,
+  output: ReportedOutput,
+  index: number,
+): string | null {
+  const envelope = results?.[RECORDED_EXECUTION_KEY];
+  if (output.source.kind === "formula") {
+    const coverage = isRecord(envelope) ? envelope.coverage : undefined;
+    return isRecord(coverage) ? probabilityTextOf(coverage.probability) : null;
+  }
+  const model = recordedResultSource(results).models.find(
+    (entry) => entry.key === output.key,
+  );
+  if (!model) return null;
+  const rows = Array.isArray(model.result) ? model.result : [model.result];
+  const row = rows[index];
+  const stated = isRecord(row) ? row.coverageProbability : undefined;
+  return stated === undefined
+    ? probabilityTextOf(model.coverageFactorProbability)
+    : probabilityTextOf(stated);
 }
 
 function textOf(value: unknown): string | null {

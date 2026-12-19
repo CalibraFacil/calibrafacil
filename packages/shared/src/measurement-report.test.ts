@@ -14,6 +14,8 @@ import {
   reportedResultSets,
   reportedValues,
   resultValueOutput,
+  recordedRowProbability,
+  type ReportedOutput,
 } from "./measurement-report";
 
 const ROW = { kind: "table_row", tableKey: "pontos" };
@@ -260,5 +262,79 @@ describe("a table declares what it records, and its columns their roles", () => 
     expect(readingColumnInPhase(field, "after")?.key).toBe("b1");
     expect(columnWithRole(field, "condition")?.key).toBe("cond");
     expect(columnWithRole(field, "position")).toBeNull();
+  });
+});
+
+describe("the probability a row's uncertainty is stated at", () => {
+  const formulaOutput: ReportedOutput = {
+    role: "expanded_uncertainty",
+    key: "u_expandida",
+    label: "U",
+    unit: "g",
+    includeInCertificate: true,
+    source: { kind: "formula" },
+  };
+  const modelOutput: ReportedOutput = {
+    ...formulaOutput,
+    key: "erro",
+    source: { kind: "model", field: "expandedUncertainty" },
+  };
+
+  it("is the method's declaration for a formula, fixed factor or not", () => {
+    const envelope = (coverage: unknown) => ({
+      __compiledExecution: { coverage },
+    });
+    expect(
+      recordedRowProbability(
+        envelope({ kind: "probability", probability: "0.95" }),
+        formulaOutput,
+        0,
+      ),
+    ).toBe("0.95");
+    expect(
+      recordedRowProbability(
+        envelope({ kind: "factor", factor: "2", probability: "0.9545" }),
+        formulaOutput,
+        3,
+      ),
+    ).toBe("0.9545");
+    expect(recordedRowProbability({}, formulaOutput, 0)).toBeNull();
+  });
+
+  it("is the row's for a model, or the claim of a model that fixed k", () => {
+    const results = (model: Record<string, unknown>) => ({
+      __compiledExecution: { measurementModelResults: [model] },
+    });
+    expect(
+      recordedRowProbability(
+        results({
+          key: "erro",
+          result: [
+            { coverageProbability: "0.95" },
+            { coverageProbability: "0.99" },
+          ],
+        }),
+        modelOutput,
+        1,
+      ),
+    ).toBe("0.99");
+    expect(
+      recordedRowProbability(
+        results({
+          key: "erro",
+          coverageFactorProbability: "0.9545",
+          result: { coverageFactor: "2" },
+        }),
+        modelOutput,
+        0,
+      ),
+    ).toBe("0.9545");
+    expect(
+      recordedRowProbability(
+        results({ key: "erro", result: { coverageFactor: "2" } }),
+        modelOutput,
+        0,
+      ),
+    ).toBeNull();
   });
 });

@@ -509,11 +509,16 @@ export type JobCertificateLanguage = z.infer<
 
 const scopeComplianceFindingSchema = z.object({
   kind: z.enum(["out_of_scope", "u_below_cmc", "not_evaluated"]),
+  reason: z
+    .enum(["no_uncertainty", "incompatible_unit", "coverage_probability"])
+    .nullable()
+    .optional(),
   pointValue: z.number(),
   pointUnit: z.string(),
-  reportedU: nullableNumber,
-  cmcValue: nullableNumber,
+  reportedU: nullableString,
+  cmcValue: nullableString,
   cmcUnit: nullableString,
+  coveragePercent: nullableString.optional(),
   scopeLineId: nullableNumber,
   message: z.string(),
   tableKey: nullableString.optional(),

@@ -33019,6 +33019,10 @@ msgid "ponto {point} da tabela {table}"
 msgstr "Messpunkt {point} der Tabelle {table}"
 
 #: apps/web/src/features/jobs/components/scope-assessment.tsx
+msgid "Ponto {point}: a incerteza foi declarada a aproximadamente {percent} %, e a CMC a aproximadamente 95 %; as duas não se comparam sem converter a incerteza, o que só uma avaliação do laboratório pode fazer."
+msgstr "Punkt {point}: Die Messunsicherheit ist für etwa {percent} % angegeben, die CMC für etwa 95 %; beide lassen sich nicht vergleichen, ohne die Messunsicherheit umzurechnen, was nur eine Bewertung durch das Labor leisten kann."
+
+#: apps/web/src/features/jobs/components/scope-assessment.tsx
 msgid "Ponto {point}: incerteza {reported} menor que a CMC {cmc}."
 msgstr "Messpunkt {point}: Messunsicherheit {reported} kleiner als die CMC {cmc}."
 

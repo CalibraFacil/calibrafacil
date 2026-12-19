@@ -30,7 +30,13 @@ A point is inside the scope when one line in force covers, at the same time:
 2. the calibration's **instrument type** (or the line applies to any type);
 3. the calibration's **method**, in any version (or the line applies to any method);
 4. the reported **uncertainty**: it cannot be smaller than the line's **CMC** (the smallest uncertainty
-   the laboratory may state).
+   the laboratory may state). The $U$ as the certificate prints it (two significant digits, the only
+   rounding) is compared with the CMC as the scope states it, exactly, without rescaling either by a
+   coverage factor: the CMC is an expanded uncertainty at approximately 95 % (ILAC-P14 4.3,
+   NIT-DICLA-021 A.8.4), and so is $U$ when the method declares that probability. A point stated at
+   another probability (99 %, for example) is not compared and stays **not verified**, with the
+   reason: converting $U$ to 95 % would mean assuming the output's distribution, which only an
+   evaluation by the laboratory can justify.
 
 An uncertainty **smaller than the CMC** puts the point **outside the scope**: Cgcre treats stating an
 uncertainty below the CMC as a service outside the scope of accreditation, and the other bodies forbid
@@ -44,7 +50,7 @@ The outcome of a calibration is one of these:
 | **Inside the scope of accreditation**  | Every point is inside the scope.                                                                                           | Carries the accreditation symbol.            |
 | **Some points outside the scope**      | Some points are inside and others outside.                                                                                 | Follows the body's rule (below).             |
 | **Outside the scope of accreditation** | No point is inside, or the unit has no lines.                                                                              | No symbol and no reference to accreditation. |
-| **Scope not verified**                 | A point could not be compared (no uncertainty, or a unit incompatible with the CMC).                                       | No symbol.                                   |
+| **Scope not verified**                 | A point could not be compared (no uncertainty, a unit incompatible with the CMC, or another coverage probability).        | No symbol.                                   |
 | **No accreditation**                   | Accreditation is not active in **Settings → General**, the body or number is missing, or the date is outside the validity. | No symbol and no reference to accreditation. |
 
 ### Some points outside the scope
@@ -83,7 +89,9 @@ The scope belongs to each **unit**: pick a unit in the unit selector. Administra
 administrators enter the lines.
 
 Copy each line from the scope your accreditation body published (Cgcre, in Brazil): one line per
-quantity, range, instrument type and method, with the CMC stated at k=2. Ranges with a stepped CMC go
+quantity, range, instrument type and method, with the CMC as the scope states it (an expanded
+uncertainty at approximately 95 %; the line's coverage factor is for information only and does not
+enter the comparison). Ranges with a stepped CMC go
 in as separate lines.
 
 ![The New scope line dialog: quantity Mass, instrument type Scale, Only the chosen methods with one method ticked, range 0 to 200 kg and the CMC](./scope-line-dialog.en.webp)
