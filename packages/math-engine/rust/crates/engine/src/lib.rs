@@ -39,20 +39,35 @@
 // `RUSTFLAGS="--cfg engine_dead_code -D dead_code" cargo check --lib
 // --profile test`), every module but the program's two is private, and an
 // item that neither the crate nor its tests use is an error.
-macro_rules! tool_modules {
+pub mod calc;
+pub mod protocol;
+
+#[cfg(not(engine_dead_code))]
+pub mod bigint;
+#[cfg(not(engine_dead_code))]
+pub mod formula;
+#[cfg(not(engine_dead_code))]
+pub mod mc;
+#[cfg(not(engine_dead_code))]
+pub mod real;
+#[cfg(not(engine_dead_code))]
+pub mod second_order;
+#[cfg(not(engine_dead_code))]
+pub mod stats;
+
+// The same modules, private, for the dead-code check. Declared through a
+// macro so that tools that walk the module declarations (cargo-mutants)
+// see each file once.
+macro_rules! private_for_the_dead_code_check {
     ($($name:ident),*) => {
         $(
-            #[cfg(not(engine_dead_code))]
-            pub mod $name;
             #[cfg(engine_dead_code)]
             pub(crate) mod $name;
         )*
     };
 }
+private_for_the_dead_code_check!(bigint, formula, mc, real, second_order, stats);
 
-pub mod calc;
-pub mod protocol;
-tool_modules!(bigint, formula, mc, real, second_order, stats);
 pub(crate) mod binary64;
 pub(crate) mod gum;
 pub(crate) mod sha256;

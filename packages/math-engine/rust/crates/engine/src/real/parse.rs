@@ -19,7 +19,6 @@
 //! read. A value they let through may still exceed the size cap of exact
 //! values (`ERR_RESULT_RANGE`).
 
-
 use super::error::{NumberLimit, RealError};
 use super::exact::{Exact, MAX_EXACT_BITS};
 use super::int;
