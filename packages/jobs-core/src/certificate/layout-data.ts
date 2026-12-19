@@ -389,6 +389,20 @@ export function certificateResultGaps(
         gaps.push({ gap: "ambiguous_formulas", columns: built.ambiguous });
       }
       gaps.push(...built.gaps);
+      if (
+        coverage.ok &&
+        built.built.length === 0 &&
+        built.ambiguous.length === 0 &&
+        built.gaps.length === 0
+      ) {
+        const [first] = certificateResultSets(job);
+        const tableKey = first?.tableKey ?? "";
+        gaps.push({
+          gap: "no_result_points",
+          tableKey,
+          tableLabel: tableLabelOf(job, tableKey),
+        });
+      }
       gaps.push(...inputBlockGaps(job));
       return gaps.filter((gap) => !APPROVAL_GAPS.has(gap.gap));
     },

@@ -161,6 +161,27 @@ describe("no job reaches a state it cannot leave", () => {
     );
   });
 
+  it("a job with no point is refused at submission, as the certificate would refuse it at approval", () => {
+    expect(
+      certificateResultGapsOfJob(
+        {
+          methodSnapshot: CERTIFIABLE.methodSnapshot,
+          data: { pontos: [] },
+          results: {
+            ...CERTIFIABLE.results,
+            erro: [],
+            u_c: [],
+            u_expandida: [],
+          },
+          assetSnapshot: ASSET,
+        },
+        coverageFactorOf,
+      ),
+    ).toEqual([
+      { gap: "no_result_points", tableKey: "pontos", tableLabel: "Pontos" },
+    ]);
+  });
+
   it("and such a method is not published in the first place", () => {
     const published = compileMethodDraft(
       {
