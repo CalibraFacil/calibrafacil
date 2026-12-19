@@ -156,10 +156,14 @@ impl Dist {
         {
             return Ok(ball.with_prec(prec, work)?);
         }
-        // Computed once per calculation at no less than 184 bits, which
+        // Computed once per calculation at no less than 208 bits, which
         // covers every precision a typical quantile search and a first Ziv
-        // attempt ask for; a higher request recomputes it.
-        let inner = prec.max(176).saturating_add(8);
+        // attempt ask for; a higher request recomputes it. The search's last
+        // step asks for 160 bits plus its guard, and the series add 16 and
+        // 8 more, so 193 bits are common: at 184 (1.0.0) the constant was
+        // computed twice per coverage factor, each time 115k to 208k units
+        // at a non-integer ν.
+        let inner = prec.max(200).saturating_add(8);
         if let Some(nu) = &self.nu
             && let Some(value) = super::gamma::closed_log_norm(&nu.num, &nu.den, inner, work)?
         {
