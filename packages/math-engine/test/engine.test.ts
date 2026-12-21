@@ -43,11 +43,11 @@ const MODEL = {
 
 test("the identity and info of the loaded module", async () => {
   const engine = await testEngine();
-  assert.equal(engine.identity.contractVersion, "1.1");
+  assert.equal(engine.identity.contractVersion, "1.2");
   assert.equal(engine.identity.moduleSha256, moduleSha256());
   assert.equal(engine.identity.verified, true);
-  assert.match(engine.identity.engineVersion, /^1\.1\.0/);
-  assert.equal(engine.info().operations.length, 12);
+  assert.match(engine.identity.engineVersion, /^1\.2\.0/);
+  assert.equal(engine.info().operations.length, 13);
   assert.equal(engine.info().limits.requestBytes, "16777216");
 });
 
@@ -122,6 +122,38 @@ test("a single call throws the refusal, typed by its code", async () => {
   assert.equal(negative.path, "input.standardUncertainty");
 });
 
+test("model.evaluateJoint: results that share an influence, with their covariance (GUM-6 10.5)", async () => {
+  const engine = await testEngine();
+  const quantities: Record<string, { estimate: string; uncertainty: { kind: "standard"; standardUncertainty: string } }> = {
+    RS: { estimate: "1000", uncertainty: { kind: "standard", standardUncertainty: "0.1" } },
+  };
+  const measurands = [];
+  for (let i = 1; i <= 10; i += 1) {
+    quantities[`a${i}`] = { estimate: "1", uncertainty: { kind: "standard", standardUncertainty: "0" } };
+    measurands.push({ name: `R${i}`, formula: `a${i}*RS` });
+  }
+  measurands.push({ name: "Rref", formula: measurands.map((m) => m.name).join("+") });
+  const result = engine.evaluateJoint({ quantities, measurands, coverageProbability: "0.95", degreesOfFreedomRule: "truncated" }, { secondOrder: false });
+  const last = result.measurands.at(-1);
+  assert.equal(last?.name, "Rref");
+  assert.equal(last?.combinedStandardUncertainty, "1");
+  assert.equal(result.covariance.length, 11);
+  assert.equal(result.correlation[0]?.[1], "1");
+  assert.match(result.inputFingerprint, /^[0-9a-f]{64}$/);
+});
+
+test("the new sources of contract 1.2 through model.evaluate and uncertainty.typeB", async () => {
+  const engine = await testEngine();
+  const trapezoid = engine.typeB({ kind: "trapezoidal", halfWidth: 1, beta: "0.5" });
+  assert.equal(trapezoid.variance, "0.2083333333333333333333333333333333");
+  const stated = engine.evaluateModel(
+    { formula: "I", quantities: { I: { estimate: "100.0002", degreesOfFreedom: 9, uncertainty: { kind: "typeA", standardDeviation: "0.0003", averagedReadings: 3 } } }, coverageProbability: "0.95", degreesOfFreedomRule: "truncated" },
+    { secondOrder: false },
+  );
+  assert.equal(stated.combinedVariance, "3E-8");
+  assert.equal(stated.budget[0]?.kind, "typeA");
+});
+
 test("a batch answers every request in order and throws for none of their refusals", async () => {
   const engine = await testEngine();
   const outcomes = engine.batch([
@@ -137,7 +169,7 @@ test("a batch answers every request in order and throws for none of their refusa
   assert.ok(!zero.ok && zero.error.code === "ERR_DIVISION_BY_ZERO");
   assert.ok(!nan.ok && nan.error.code === "CLIENT_NOT_FINITE" && nan.error.path === "input.observations[1]");
   assert.ok(half.ok && half.result.quantile === "0");
-  assert.ok(info.ok && info.result.contractVersion === "1.1");
+  assert.ok(info.ok && info.result.contractVersion === "1.2");
   assert.deepEqual(engine.batch([]), []);
 });
 

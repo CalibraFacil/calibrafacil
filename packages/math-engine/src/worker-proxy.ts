@@ -125,6 +125,7 @@ export function createMathEngineWorker(engine: MathEngine, worker: WorkerLike): 
     evaluateFormula: (input, options) => call("formula.evaluate", input, options),
     evaluateSteps: (input, options) => call("formula.evaluateSteps", input, options),
     evaluateModel: (input, options) => call("model.evaluate", input, options),
+    evaluateJoint: (input, options) => call("model.evaluateJoint", input, options),
     typeA: (input) => call("uncertainty.typeA", input),
     typeB: (input) => call("uncertainty.typeB", input),
     coverageFactor: (input) => call("statistics.coverageFactor", input),

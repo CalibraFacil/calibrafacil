@@ -14,6 +14,10 @@ import { canonicalDecimalText } from "../../src/decimal.ts";
 import type { DecimalInput } from "../../src/decimal.ts";
 import type {
   FormulaLimitsOption,
+  InfluencesSource,
+  JointInput,
+  JointOptions,
+  JointQuantity,
   MathEngineRequest,
   DegreesOfFreedomRule,
   MetadataValue,
@@ -22,6 +26,7 @@ import type {
   MonteCarloOption,
   Quantity,
   Relationship,
+  TypeASource,
   TypeBSource,
   UncertaintySource,
 } from "../../src/types.ts";
@@ -122,8 +127,20 @@ function typeBSource(value: Lossless | undefined): TypeBSource {
   const kind = value instanceof LosslessObject ? value.members.get("kind") : undefined;
   switch (kind) {
     case "standard": {
-      const map = members(value, ["kind", "standardUncertainty"]);
-      return { kind, standardUncertainty: decimalOf(map.get("standardUncertainty")) };
+      const map = members(value, ["kind"], ["standardUncertainty", "variance"]);
+      const root = map.get("standardUncertainty");
+      const square = map.get("variance");
+      if (root !== undefined && square === undefined) return { kind, standardUncertainty: decimalOf(root) };
+      if (square !== undefined && root === undefined) return { kind, variance: decimalOf(square) };
+      return no("not one of a standard uncertainty and a variance");
+    }
+    case "trapezoidal": {
+      const map = members(value, ["kind", "beta"], ["halfWidth", "limits"]);
+      return { kind, beta: decimalOf(map.get("beta")), ...bound(map) };
+    }
+    case "curvilinearTrapezoid": {
+      const map = members(value, ["kind", "limitHalfWidth"], ["halfWidth", "limits"]);
+      return { kind, limitHalfWidth: decimalOf(map.get("limitHalfWidth")), ...bound(map) };
     }
     case "normal": {
       const map = members(value, ["kind", "expandedUncertainty", "coverageFactor"]);
@@ -144,11 +161,30 @@ function typeBSource(value: Lossless | undefined): TypeBSource {
   }
 }
 
-function source(value: Lossless | undefined): UncertaintySource {
-  if (value instanceof LosslessObject && value.members.get("kind") === "typeA") {
-    const map = members(value, ["kind", "observations"]);
-    return { kind: "typeA", observations: list(map.get("observations")).map(decimalOf) };
+function typeASource(value: Lossless | undefined): TypeASource {
+  const map = members(value, ["kind"], ["observations", "standardDeviation", "variance", "averagedReadings"]);
+  const observations = map.get("observations");
+  const root = map.get("standardDeviation");
+  const square = map.get("variance");
+  const readings = map.get("averagedReadings");
+  if (observations !== undefined && root === undefined && square === undefined) {
+    return { kind: "typeA", observations: list(observations).map(decimalOf), ...(readings === undefined ? {} : { averagedReadings: decimalOf(readings) }) };
   }
+  if (readings === undefined || observations !== undefined) return no("a stated Type A source without its readings, or with a series");
+  if (root !== undefined && square === undefined) return { kind: "typeA", standardDeviation: decimalOf(root), averagedReadings: decimalOf(readings) };
+  if (square !== undefined && root === undefined) return { kind: "typeA", variance: decimalOf(square), averagedReadings: decimalOf(readings) };
+  return no("not one spread of a Type A source");
+}
+
+function influencesSource(value: Lossless | undefined): InfluencesSource {
+  const map = members(value, ["kind", "sensitivities"]);
+  return { kind: "influences", sensitivities: record(map.get("sensitivities"), decimalOf) };
+}
+
+function source(value: Lossless | undefined): UncertaintySource {
+  const kind = value instanceof LosslessObject ? value.members.get("kind") : undefined;
+  if (kind === "typeA") return typeASource(value);
+  if (kind === "influences") return influencesSource(value);
   return typeBSource(value);
 }
 
@@ -173,9 +209,60 @@ function quantity(value: Lossless): Quantity {
   };
   const uncertainty = source(map.get("uncertainty"));
   const estimate = map.get("estimate");
-  if (uncertainty.kind === "typeA") return estimate === undefined ? { ...common, uncertainty } : { ...common, uncertainty, estimate: decimalOf(estimate) };
+  if (uncertainty.kind === "typeA" && uncertainty.observations !== undefined) {
+    return estimate === undefined ? { ...common, uncertainty } : { ...common, uncertainty, estimate: decimalOf(estimate) };
+  }
   if (estimate === undefined) no("an estimate is required");
+  if (uncertainty.kind === "typeA") {
+    const dof = map.get("degreesOfFreedom");
+    if (dof === undefined) no("a stated Type A source without its degrees of freedom");
+    return { ...common, uncertainty, estimate: decimalOf(estimate), degreesOfFreedom: decimalOf(dof) };
+  }
+  if (uncertainty.kind === "influences") {
+    if (map.get("degreesOfFreedom") !== undefined || map.get("sensitivity") !== undefined) no("a stated result with degrees of freedom or a sensitivity");
+    const { degreesOfFreedom: _dof, sensitivity: _sensitivity, ...rest } = common;
+    return { ...rest, uncertainty, estimate: decimalOf(estimate) };
+  }
   return { ...common, uncertainty, estimate: decimalOf(estimate) };
+}
+
+function jointQuantity(value: Lossless): JointQuantity {
+  const quantityOf = quantity(value);
+  if (quantityOf.sensitivity !== undefined) no("a quantity of a joint evaluation with a sensitivity");
+  const { sensitivity: _sensitivity, ...rest } = quantityOf;
+  return rest;
+}
+
+function jointInput(value: Lossless | undefined): JointInput {
+  const map = members(value, ["quantities", "measurands"], ["relationships", "coverageProbability", "degreesOfFreedomRule", "coverageFactor"]);
+  const common = {
+    quantities: record(map.get("quantities"), jointQuantity),
+    measurands: list(map.get("measurands")).map((item) => {
+      const fields = members(item, ["name", "formula"]);
+      return { name: text(fields.get("name")), formula: text(fields.get("formula")) };
+    }),
+    ...optionalMember(map, "relationships", (item) => list(item).map(relationship)),
+  };
+  const probability = map.get("coverageProbability");
+  const factor = map.get("coverageFactor");
+  if (probability !== undefined && factor === undefined) {
+    return { ...common, coverageProbability: decimalOf(probability), degreesOfFreedomRule: ruleOf(map.get("degreesOfFreedomRule")) };
+  }
+  if (factor !== undefined && probability === undefined) {
+    if (map.get("degreesOfFreedomRule") !== undefined) no("the rule beside a fixed factor");
+    return { ...common, coverageFactor: decimalOf(factor) };
+  }
+  return no("not one coverage");
+}
+
+function jointOptions(value: Lossless | undefined): JointOptions {
+  const map = members(value, [], ["formulaLimits", "secondOrder"]);
+  const limits = map.get("formulaLimits");
+  const second = map.get("secondOrder");
+  return {
+    ...(limits === undefined ? {} : { formulaLimits: formulaLimits(limits) }),
+    ...(second === undefined ? {} : { secondOrder: flag(second) }),
+  };
 }
 
 function relationship(value: Lossless): Relationship {
@@ -285,10 +372,15 @@ function request(value: Lossless): MathEngineRequest {
       const map = members(value, ["op", "input"], ["options"]);
       return { op, input: modelInput(map.get("input")), ...withOptions(map, modelOptions) };
     }
+    case "model.evaluateJoint": {
+      const map = members(value, ["op", "input"], ["options"]);
+      return { op, input: jointInput(map.get("input")), ...withOptions(map, jointOptions) };
+    }
     case "uncertainty.typeA": {
       const map = members(value, ["op", "input"]);
-      const input = members(map.get("input"), ["observations"]);
-      return { op, input: { observations: list(input.get("observations")).map(decimalOf) } };
+      const input = members(map.get("input"), ["observations"], ["averagedReadings"]);
+      const readings = input.get("averagedReadings");
+      return { op, input: { observations: list(input.get("observations")).map(decimalOf), ...(readings === undefined ? {} : { averagedReadings: decimalOf(readings) }) } };
     }
     case "uncertainty.typeB": {
       const map = members(value, ["op", "input"]);

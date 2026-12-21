@@ -217,9 +217,18 @@ export function comparable(result: unknown): unknown {
       if (isRecord(step) && isRecord(step.error)) delete step.error.message;
     }
   }
-  if (isRecord(copy) && Array.isArray(copy.diagnostics)) {
-    const dominant = copy.diagnostics.find((diagnostic: unknown) => isRecord(diagnostic) && diagnostic.code === "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION");
-    if (isRecord(dominant)) copy.dominantNonNormalContribution = dominant.params;
+  const lift = (target: Record<string, unknown>): void => {
+    if (!Array.isArray(target.diagnostics)) return;
+    const dominant = target.diagnostics.find((diagnostic: unknown) => isRecord(diagnostic) && diagnostic.code === "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION");
+    if (isRecord(dominant)) target.dominantNonNormalContribution = dominant.params;
+  };
+  if (isRecord(copy)) lift(copy);
+  if (isRecord(copy) && Array.isArray(copy.measurands)) {
+    for (const measurand of copy.measurands) {
+      if (!isRecord(measurand)) continue;
+      lift(measurand);
+      delete measurand.diagnostics;
+    }
   }
   return copy;
 }

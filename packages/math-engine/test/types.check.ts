@@ -7,6 +7,7 @@
 import { loadMathEngine } from "../src/index.ts";
 import type {
   ClientErrorCode,
+  JointInput,
   Diagnostic,
   DiagnosticCode,
   ErrorCode,
@@ -32,6 +33,41 @@ export function sourcesThatMustNotCompile(module: WebAssembly.Module): void {
   // @ts-expect-error a compiled module has no bytes to verify: its digest must be stated
   void loadMathEngine({ module });
   void loadMathEngine({ module, sha256: "0".repeat(64) });
+}
+
+export function contract12ShapesThatMustNotCompile(): void {
+  // @ts-expect-error a standard uncertainty and its variance at once
+  const both: UncertaintySource = { kind: "standard", standardUncertainty: 1, variance: 1 };
+  void both;
+  // @ts-expect-error a stated Type A source without the readings it averages
+  const noReadings: UncertaintySource = { kind: "typeA", standardDeviation: "0.1" };
+  void noReadings;
+  // @ts-expect-error a stated Type A quantity without its degrees of freedom
+  const noDof: Quantity = { estimate: 1, uncertainty: { kind: "typeA", standardDeviation: "0.1", averagedReadings: 3 } };
+  void noDof;
+  // @ts-expect-error a series and a stated standard deviation at once
+  const seriesAndS: UncertaintySource = { kind: "typeA", observations: [1, 2], standardDeviation: 1, averagedReadings: 2 };
+  void seriesAndS;
+  // @ts-expect-error a trapezoid without its beta
+  const noBeta: TypeBSource = { kind: "trapezoidal", halfWidth: 1 };
+  void noBeta;
+  // @ts-expect-error a stated result with degrees of freedom of its own
+  const statedDof: Quantity = { estimate: 1, degreesOfFreedom: 3, uncertainty: { kind: "influences", sensitivities: { x: 1 } } };
+  void statedDof;
+  // @ts-expect-error a stated result is not a Type B source
+  const statedTypeB: TypeBSource = { kind: "influences", sensitivities: { x: 1 } };
+  void statedTypeB;
+  const joint: JointInput = {
+    quantities: { x: { estimate: 1, uncertainty: { kind: "standard", variance: "0.02" } } },
+    measurands: [{ name: "a", formula: "2*x" }],
+    coverageFactor: 2,
+  };
+  void joint;
+  // @ts-expect-error a quantity of a joint evaluation with an explicit sensitivity
+  const jointSensitivity: JointInput = { quantities: { x: { estimate: 1, sensitivity: 2, uncertainty: { kind: "standard", standardUncertainty: 1 } } }, measurands: [{ name: "a", formula: "x" }], coverageFactor: 2 };
+  void jointSensitivity;
+  const fine: Quantity = { estimate: 1, degreesOfFreedom: 9, uncertainty: { kind: "typeA", variance: "9e-8", averagedReadings: 3 } };
+  void fine;
 }
 
 export function requestsThatMustNotCompile(engine: MathEngine): void {
@@ -296,6 +332,7 @@ export function describeRefusal(error: MathEngineError): string {
       return "";
     case "ERR_UNKNOWN_SYMBOL":
     case "ERR_SELF_RELATIONSHIP":
+    case "ERR_DERIVED_QUANTITY":
     case "ERR_UNUSED_QUANTITY":
     case "ERR_COVARIANCE_NOT_PSD":
       return detail.params.symbol;

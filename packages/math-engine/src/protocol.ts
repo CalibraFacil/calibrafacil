@@ -10,15 +10,16 @@
 // to PROTOCOL.md is one edit here.
 
 /** The contract version of SPEC.md the module answers (`info.contractVersion`, the `contract` member of every input fingerprint). */
-export const CONTRACT_VERSION = "1.1";
+export const CONTRACT_VERSION = "1.2";
 
-/** The twelve operations, in the order `info` lists them, with the `options` members each accepts and whether it has an `input`. */
+/** The thirteen operations, in the order `info` lists them, with the `options` members each accepts and whether it has an `input`. */
 export const OPERATIONS = {
   info: { options: [], input: false },
   "formula.check": { options: ["formulaLimits", "tree"], input: true },
   "formula.evaluate": { options: ["formulaLimits"], input: true },
   "formula.evaluateSteps": { options: ["formulaLimits"], input: true },
   "model.evaluate": { options: ["formulaLimits", "secondOrder", "monteCarlo"], input: true },
+  "model.evaluateJoint": { options: ["formulaLimits", "secondOrder"], input: true },
   "uncertainty.typeA": { options: [], input: true },
   "uncertainty.typeB": { options: [], input: true },
   "statistics.coverageFactor": { options: [], input: true },
@@ -31,7 +32,7 @@ export const OPERATIONS = {
 export type Operation = keyof typeof OPERATIONS;
 
 /** The variants of an uncertainty source (PROTOCOL 4.5), in the order of its table. */
-export const UNCERTAINTY_KINDS = ["standard", "typeA", "normal", "rectangular", "triangular", "uShaped", "custom"] as const;
+export const UNCERTAINTY_KINDS = ["standard", "typeA", "normal", "rectangular", "triangular", "uShaped", "custom", "trapezoidal", "curvilinearTrapezoid", "influences"] as const;
 
 export type UncertaintyKind = (typeof UNCERTAINTY_KINDS)[number];
 
@@ -55,6 +56,9 @@ export const BOUNDARY_LIMITS = {
   metadataEntries: 32,
   steps: 4096,
   stepValues: 16384,
+  measurands: 64,
+  averagedReadings: 1000000000,
+  composedNodes: 65536,
   monteCarloMinTrials: 1000,
   monteCarloMaxTrials: 10000000,
   monteCarloMaxSignificantDigits: 4,
@@ -128,7 +132,7 @@ const JSON_SYNTAX_REASONS = [
   "invalid_number",
 ] as const;
 
-/** The 49 error codes of PROTOCOL 6, in the order of its table, with the layer that raises each and its parameters. */
+/** The 50 error codes of PROTOCOL 6, in the order of its table, with the layer that raises each and its parameters. */
 export const ERROR_CODES = {
   ERR_REQUEST_TOO_LARGE: { layer: "request", params: { maximum: "decimal" } },
   ERR_JSON_SYNTAX: { layer: "request", params: { offset: "decimal", reason: { oneOf: JSON_SYNTAX_REASONS } } },
@@ -170,6 +174,7 @@ export const ERROR_CODES = {
   ERR_UNKNOWN_SYMBOL: { layer: "request", params: { symbol: "text" } },
   ERR_SELF_RELATIONSHIP: { layer: "request", params: { symbol: "text" } },
   ERR_DUPLICATE_RELATIONSHIP: { layer: "request", params: { first: "text", second: "text" } },
+  ERR_DERIVED_QUANTITY: { layer: "request", params: { symbol: "text" } },
   ERR_FORMULA_SYNTAX: { layer: "calculation", params: { position: "decimal", found: "text" } },
   ERR_FORMULA_LIMIT: { layer: "calculation", params: { limit: { oneOf: LIMIT_NAMES }, maximum: "decimal" } },
   ERR_UNKNOWN_IDENTIFIER: { layer: "calculation", params: { identifier: "text", identifiers: "list" } },

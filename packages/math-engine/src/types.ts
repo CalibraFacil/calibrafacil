@@ -1,4 +1,4 @@
-// The requests and results of the twelve operations, member for member as
+// The requests and results of the thirteen operations, member for member as
 // PROTOCOL sections 4 and 5 name them.
 //
 // Requests: a number is a `DecimalInput` (number, bigint or decimal text);
@@ -33,21 +33,36 @@ export interface FormulaOptions {
 
 // ---------------------------------------------------------------- uncertainty sources (PROTOCOL 4.5)
 
-/** A bound of a rectangular, triangular, U-shaped or custom source: exactly one of a half-width and two limits. */
+/** A bound of a rectangular, triangular, U-shaped, custom, trapezoidal or curvilinear trapezoidal source: exactly one of a half-width and two limits. */
 export type Bound =
   | { readonly halfWidth: DecimalInput; readonly limits?: never }
   | { readonly limits: { readonly lower: DecimalInput; readonly upper: DecimalInput }; readonly halfWidth?: never };
 
-export interface StandardSource {
-  readonly kind: "standard";
-  readonly standardUncertainty: DecimalInput;
-}
+/** A standard uncertainty, or its variance (one input when they are one number; a variance keeps exact what no decimal root holds). */
+export type StandardSource =
+  | { readonly kind: "standard"; readonly standardUncertainty: DecimalInput; readonly variance?: never }
+  | { readonly kind: "standard"; readonly variance: DecimalInput; readonly standardUncertainty?: never };
 
-export interface TypeASource {
+/** A Type A series. `averagedReadings`: the readings averaged now (default the observations' count); other than it, the series is a separate repeatability test and the quantity states its estimate. */
+export interface TypeASeriesSource {
   readonly kind: "typeA";
   /** 2 to 10 000 observations. */
   readonly observations: readonly DecimalInput[];
+  readonly averagedReadings?: DecimalInput;
+  readonly standardDeviation?: never;
+  readonly variance?: never;
 }
+
+/**
+ * A Type A evaluation stated by the standard deviation of one reading (or its variance), of an earlier or a pooled
+ * series (JCGM 101 6.4.9.6, EURAMET cg-18 7.1.1), and the readings averaged now: variance s²/m. The quantity states its
+ * estimate and the degrees of freedom of s.
+ */
+export type TypeAStatedSource =
+  | { readonly kind: "typeA"; readonly standardDeviation: DecimalInput; readonly averagedReadings: DecimalInput; readonly variance?: never; readonly observations?: never }
+  | { readonly kind: "typeA"; readonly variance: DecimalInput; readonly averagedReadings: DecimalInput; readonly standardDeviation?: never; readonly observations?: never };
+
+export type TypeASource = TypeASeriesSource | TypeAStatedSource;
 
 export interface NormalSource {
   readonly kind: "normal";
@@ -59,12 +74,34 @@ export type RectangularSource = { readonly kind: "rectangular" } & Bound;
 export type TriangularSource = { readonly kind: "triangular" } & Bound;
 export type UShapedSource = { readonly kind: "uShaped" } & Bound;
 export type CustomSource = { readonly kind: "custom"; readonly divisor: DecimalInput } & Bound;
+/** JCGM 101 6.4.4 (GUM 4.3.9): `beta` from 0 to 1, the ratio of the top's half-width to the base's; variance a²(1 + β²)/6. */
+export type TrapezoidalSource = { readonly kind: "trapezoidal"; readonly beta: DecimalInput } & Bound;
+/** JCGM 101 6.4.3: limits each known to within ± `limitHalfWidth` (at most the half-width); variance a²/3 + d²/9. */
+export type CurvilinearTrapezoidSource = { readonly kind: "curvilinearTrapezoid"; readonly limitHalfWidth: DecimalInput } & Bound;
 
 /** A Type B source: the whole `input` of `uncertainty.typeB`. */
-export type TypeBSource = StandardSource | NormalSource | RectangularSource | TriangularSource | UShapedSource | CustomSource;
+export type TypeBSource =
+  | StandardSource
+  | NormalSource
+  | RectangularSource
+  | TriangularSource
+  | UShapedSource
+  | CustomSource
+  | TrapezoidalSource
+  | CurvilinearTrapezoidSource;
+
+/**
+ * A result of an earlier evaluation, stated by its sensitivities to elementary quantities of the same request (SPEC
+ * 4.1): it is `estimate + Σ c_i·(X_i − x_i)`; its variance, degrees of freedom and relationships are computed.
+ */
+export interface InfluencesSource {
+  readonly kind: "influences";
+  /** 1 to 256 entries, each naming a quantity of the request with a source of its own. */
+  readonly sensitivities: Readonly<Record<SymbolName, DecimalInput>>;
+}
 
 /** One source of one quantity, tagged by `kind`. */
-export type UncertaintySource = TypeASource | TypeBSource;
+export type UncertaintySource = TypeASource | TypeBSource | InfluencesSource;
 
 // ---------------------------------------------------------------- the model (PROTOCOL 4.1, 4.4)
 
@@ -89,10 +126,21 @@ interface QuantityCommon {
   readonly metadata?: Readonly<Record<string, MetadataValue>>;
 }
 
-/** An input quantity: an estimate (optional for Type A, whose estimate is the mean) and one uncertainty source. */
+type QuantityMetadata = Omit<QuantityCommon, "degreesOfFreedom" | "sensitivity">;
+
+/**
+ * An input quantity: an estimate (optional for a Type A series whose readings are the ones averaged, whose estimate is
+ * the mean) and one uncertainty source. A Type A source stated by its standard deviation needs its degrees of freedom;
+ * a stated result (`influences`) has neither degrees of freedom nor an explicit sensitivity.
+ */
 export type Quantity =
   | (QuantityCommon & { readonly estimate: DecimalInput; readonly uncertainty: TypeBSource })
-  | (QuantityCommon & { readonly estimate?: DecimalInput; readonly uncertainty: TypeASource });
+  | (QuantityCommon & { readonly estimate?: DecimalInput; readonly uncertainty: TypeASeriesSource })
+  | (QuantityCommon & { readonly estimate: DecimalInput; readonly degreesOfFreedom: DegreesOfFreedomInput; readonly uncertainty: TypeAStatedSource })
+  | (QuantityMetadata & { readonly estimate: DecimalInput; readonly uncertainty: InfluencesSource; readonly degreesOfFreedom?: never; readonly sensitivity?: never });
+
+/** A quantity of `model.evaluateJoint`: no explicit sensitivity, which belongs to one formula. */
+export type JointQuantity = Quantity extends infer Q ? (Q extends Quantity ? Omit<Q, "sensitivity"> & { readonly sensitivity?: never } : never) : never;
 
 export interface Relationship {
   readonly kind: "correlation" | "covariance";
@@ -152,6 +200,31 @@ export type MonteCarloOption =
       readonly trials?: never;
     });
 
+/** One measurand of `model.evaluateJoint`: a name and a formula that may name the quantities and the measurands before it. */
+export interface Measurand {
+  readonly name: SymbolName;
+  readonly formula: string;
+}
+
+interface JointCommon {
+  /** 1 to 256 quantities, none with a `sensitivity`. */
+  readonly quantities: Readonly<Record<SymbolName, JointQuantity>>;
+  readonly relationships?: readonly Relationship[];
+  /** 1 to 64, evaluated in order. */
+  readonly measurands: readonly Measurand[];
+}
+
+/** Several measurands over one table of quantities (SPEC 4.4), one coverage for all. */
+export type JointInput =
+  | (JointCommon & { readonly coverageProbability: DecimalInput; readonly degreesOfFreedomRule: DegreesOfFreedomRule; readonly coverageFactor?: never })
+  | (JointCommon & { readonly coverageFactor: DecimalInput; readonly coverageProbability?: never; readonly degreesOfFreedomRule?: never });
+
+/** The options of `model.evaluateJoint`: no Monte Carlo run (SPEC 4.4). */
+export interface JointOptions extends FormulaOptions {
+  /** The second-order assessment of SPEC 6, for each measurand. Default `true`. */
+  readonly secondOrder?: boolean;
+}
+
 export interface ModelOptions extends FormulaOptions {
   /** The second-order assessment of SPEC 6. Default `true`. */
   readonly secondOrder?: boolean;
@@ -195,6 +268,8 @@ export interface FormulaEvaluateStepsInput {
 
 export interface TypeAInput {
   readonly observations: readonly DecimalInput[];
+  /** The readings averaged now: `varianceOfMean` is s²/m (default the observations' count). */
+  readonly averagedReadings?: DecimalInput;
 }
 
 export interface CoverageFactorInput {
@@ -419,6 +494,21 @@ export interface ModelResult extends Provenance {
   readonly monteCarlo?: MonteCarloResult;
 }
 
+/** One measurand of a joint evaluation: its name, its result as `model.evaluate` gives it (no Monte Carlo), and its own diagnostics. */
+export type MeasurandResult = { readonly name: string; readonly diagnostics: readonly Diagnostic[] } & Omit<
+  ModelResult,
+  "monteCarlo" | "diagnostics" | "inputFingerprint" | "resultFingerprint" | "build"
+>;
+
+export interface JointResult extends Provenance {
+  /** One per measurand, in the order of the request. */
+  readonly measurands: readonly MeasurandResult[];
+  /** The covariances of the results, rows and columns in the order of the measurands; u_c² on the diagonal; exact. */
+  readonly covariance: readonly (readonly DecimalText[])[];
+  /** Their correlation coefficients; `null` in the row and column of a measurand whose variance is zero. */
+  readonly correlation: readonly (readonly (DecimalText | null)[])[];
+}
+
 export interface TypeAResult extends Provenance {
   readonly count: DecimalText;
   readonly mean: DecimalText;
@@ -464,6 +554,7 @@ export interface OperationTypes {
   "formula.evaluate": { input: FormulaEvaluateInput; options: FormulaOptions; result: FormulaEvaluateResult };
   "formula.evaluateSteps": { input: FormulaEvaluateStepsInput; options: FormulaOptions; result: FormulaEvaluateStepsResult };
   "model.evaluate": { input: ModelInput; options: ModelOptions; result: ModelResult };
+  "model.evaluateJoint": { input: JointInput; options: JointOptions; result: JointResult };
   "uncertainty.typeA": { input: TypeAInput; options: undefined; result: TypeAResult };
   "uncertainty.typeB": { input: TypeBSource; options: undefined; result: TypeBResult };
   "statistics.coverageFactor": { input: CoverageFactorInput; options: undefined; result: CoverageFactorResult };

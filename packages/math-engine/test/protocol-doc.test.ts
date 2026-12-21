@@ -154,7 +154,7 @@ test("the error codes are the rows of section 6, in order, with their layer and 
     table.map((cells) => unquote(cells[0])),
     Object.keys(ERROR_CODES),
   );
-  assert.equal(table.length, 49);
+  assert.equal(table.length, 50);
   const reasons = rows(section("6"))
     .filter((cells) => cells.length === 2 && /^`[a-z_]+`$/.test(cells[0] ?? ""))
     .map((cells) => unquote(cells[0]));

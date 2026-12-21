@@ -38,6 +38,8 @@ import type {
   FormulaEvaluateResult,
   FormulaEvaluateStepsResult,
   InfoResult,
+  JointResult,
+  MeasurandResult,
   MetadataValue,
   ModelResult,
   MonteCarloInterval,
@@ -198,6 +200,11 @@ export const MEMBERS = {
   model: {
     required: ["value", "combinedVariance", "combinedStandardUncertainty", "effectiveDegreesOfFreedom", "coverageFactor", "expandedUncertainty", "budget"],
     optional: ["coverageProbability", "coverageDegreesOfFreedom", "secondOrder", "monteCarlo"],
+  },
+  joint: { required: ["measurands", "covariance", "correlation"] },
+  measurand: {
+    required: ["name", "value", "combinedVariance", "combinedStandardUncertainty", "effectiveDegreesOfFreedom", "coverageFactor", "expandedUncertainty", "budget", "diagnostics"],
+    optional: ["coverageProbability", "coverageDegreesOfFreedom", "secondOrder"],
   },
   budget: {
     required: ["symbol", "kind", "estimate", "variance", "standardUncertainty", "degreesOfFreedom", "sensitivity", "contribution", "share"],
@@ -589,6 +596,50 @@ function decodeModel(members: Members, path: Path, module: ModuleRecord): ModelR
   return decoded;
 }
 
+function measurand(value: unknown, path: Path): MeasurandResult {
+  const members = shaped(value, path, MEMBERS.measurand);
+  const budgetPath = child(path, "budget");
+  const diagnosticsPath = child(path, "diagnostics");
+  return {
+    name: text(members.name, child(path, "name")),
+    value: decimal(members.value, child(path, "value")),
+    combinedVariance: decimal(members.combinedVariance, child(path, "combinedVariance")),
+    combinedStandardUncertainty: decimal(members.combinedStandardUncertainty, child(path, "combinedStandardUncertainty")),
+    effectiveDegreesOfFreedom: degreesOfFreedom(members.effectiveDegreesOfFreedom, child(path, "effectiveDegreesOfFreedom")),
+    coverageFactor: decimal(members.coverageFactor, child(path, "coverageFactor")),
+    ...optional(members, "coverageProbability", path, decimal),
+    ...optional(members, "coverageDegreesOfFreedom", path, degreesOfFreedom),
+    expandedUncertainty: decimal(members.expandedUncertainty, child(path, "expandedUncertainty")),
+    budget: array(members.budget, budgetPath).map((item, index) => budgetEntry(item, child(budgetPath, index))),
+    ...optional(members, "secondOrder", path, secondOrder),
+    diagnostics: array(members.diagnostics, diagnosticsPath).map((item, index) => decodeDiagnostic(item, child(diagnosticsPath, index))),
+  };
+}
+
+/** A square matrix of the order of the measurands. */
+function matrix<T>(value: unknown, path: Path, order: number, cell: (value: unknown, path: Path) => T): readonly (readonly T[])[] {
+  const rows = array(value, path);
+  if (rows.length !== order) fail(path, `expected ${order} rows, found ${rows.length}`);
+  return rows.map((row, index) => {
+    const rowPath = child(path, index);
+    const cells = array(row, rowPath);
+    if (cells.length !== order) fail(rowPath, `expected ${order} cells, found ${cells.length}`);
+    return cells.map((item, column) => cell(item, child(rowPath, column)));
+  });
+}
+
+function decodeJoint(members: Members, path: Path, module: ModuleRecord): JointResult {
+  result(members, path, MEMBERS.joint);
+  const measurandsPath = child(path, "measurands");
+  const measurands = array(members.measurands, measurandsPath).map((item, index) => measurand(item, child(measurandsPath, index)));
+  return {
+    measurands,
+    covariance: matrix(members.covariance, child(path, "covariance"), measurands.length, decimal),
+    correlation: matrix(members.correlation, child(path, "correlation"), measurands.length, nullableDecimal),
+    ...provenance(members, path, module),
+  };
+}
+
 function decodeTypeA(members: Members, path: Path, module: ModuleRecord): TypeAResult {
   result(members, path, MEMBERS.typeA);
   return {
@@ -650,6 +701,7 @@ export const RESULT_DECODERS: { readonly [O in Operation]: ResultDecoder<O> } = 
   "formula.evaluate": decodeFormulaEvaluate,
   "formula.evaluateSteps": decodeSteps,
   "model.evaluate": decodeModel,
+  "model.evaluateJoint": decodeJoint,
   "uncertainty.typeA": decodeTypeA,
   "uncertainty.typeB": decodeTypeB,
   "statistics.coverageFactor": decodeCoverageFactor,
