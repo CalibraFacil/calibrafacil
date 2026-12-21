@@ -143,9 +143,15 @@ def decide(evaluate):
 
 
 def upper_tail(t, nu):
-    """P(T > t) for t > 0 (nu None: normal)."""
+    """P(T > t) for t > 0 (nu None: normal); below t = 1 as ½ − P(0 < T <= t),
+    where the tail is above 0.15 and the subtraction loses nothing, and
+    where the tail's own x = ν/(ν + t²) is within 10^−846 of 1 at t =
+    10^−423 (Arb's series take minutes there). Above 1 the tail is taken
+    itself: there it can be tiny, and ½ − P(0 < T <= t) would cancel."""
     if nu is None:
         return (arb(q(t)) / arb(2).sqrt()).erfc() / 2
+    if t < 1:
+        return arb(fmpq(1, 2)) - central(t, nu)
     x = q(nu) / (q(nu) + q(t * t))
     return arb(x).beta_lower(arb(q(nu / 2)), arb(fmpq(1, 2)), regularized=True) / 2
 
@@ -163,7 +169,7 @@ def central(t, nu):
 def cdf(t, nu):
     if t == 0:
         return arb(fmpq(1, 2))
-    if nu is None or t * t < nu:
+    if abs(t) < 1:
         h = central(abs(t), nu)
         return arb(fmpq(1, 2)) + h if t > 0 else arb(fmpq(1, 2)) - h
     tail = upper_tail(abs(t), nu)
