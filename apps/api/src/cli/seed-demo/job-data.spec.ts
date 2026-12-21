@@ -6,6 +6,7 @@ import {
   displayDigitsResolution,
   e2MpeMg,
   hasExactStandardDeviation,
+  limitRows,
   roundTo,
   weighingLoads,
   withSpread,
@@ -135,5 +136,22 @@ describe("displayDigitsResolution", () => {
     expect(displayDigitsResolution("7½")).toBe(1e-6);
     expect(displayDigitsResolution(undefined)).toBe(1e-4);
     expect(displayDigitsResolution("¾")).toBe(1e-4);
+  });
+});
+
+describe("a calibration left in progress", () => {
+  it("fills only its first points and keeps the repeatability and eccentricity tests the method requires", () => {
+    const { data } = buildExecutionData(
+      "weighing-instrument",
+      { capacity: 220, resolution: 0.0001 },
+      createRng(3),
+    );
+    const partial = limitRows(data, { final: "IN_PROGRESS", filledPoints: 2 });
+    expect(partial.pontos_pesagem).toHaveLength(2);
+    expect(Object.keys(partial).toSorted()).toEqual(
+      Object.keys(data).toSorted(),
+    );
+    expect(partial.repetibilidade).toEqual(data.repetibilidade);
+    expect(limitRows(data, { final: "APPROVED", filledPoints: 2 })).toBe(data);
   });
 });

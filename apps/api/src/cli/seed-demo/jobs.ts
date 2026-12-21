@@ -16,7 +16,7 @@ import {
 import { createRng } from "./prng";
 import type { SeededAsset } from "./assets";
 import type { SeedContext } from "./context";
-import { buildExecutionData } from "./job-data";
+import { buildExecutionData, limitRows } from "./job-data";
 import {
   buildJobPlan,
   DEMO_PLAN,
@@ -36,23 +36,6 @@ function standardKeysFor(
   specs: SeededAsset["specifications"],
 ) {
   return buildExecutionData(templateKey, specs, createRng(0)).standardKeys;
-}
-
-function limitRows(
-  data: Record<string, unknown>,
-  planned: PlannedJob,
-): Record<string, unknown> {
-  const key = Object.keys(data)[0];
-  const rows = key ? data[key] : undefined;
-  if (
-    planned.final === "IN_PROGRESS" &&
-    planned.filledPoints &&
-    key &&
-    Array.isArray(rows)
-  ) {
-    return { [key]: rows.slice(0, planned.filledPoints) };
-  }
-  return data;
 }
 
 function calculationErrors(body: unknown): unknown[] {

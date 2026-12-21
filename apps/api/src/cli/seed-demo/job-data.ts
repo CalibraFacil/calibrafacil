@@ -1,6 +1,7 @@
 import type { DemoTemplateKey } from "./methods";
 import type { StandardKey } from "./standards";
 import type { Rng } from "./prng";
+import type { PlannedJob } from "./job-plan";
 
 export type ExecutionData = {
   data: Record<string, unknown>;
@@ -320,4 +321,21 @@ export function buildExecutionData(
     case "frequency-indication":
       return buildFrequency(specs, rng);
   }
+}
+
+export function limitRows(
+  data: Record<string, unknown>,
+  planned: Pick<PlannedJob, "final" | "filledPoints">,
+): Record<string, unknown> {
+  const key = Object.keys(data)[0];
+  const rows = key ? data[key] : undefined;
+  if (
+    planned.final === "IN_PROGRESS" &&
+    planned.filledPoints &&
+    key &&
+    Array.isArray(rows)
+  ) {
+    return { ...data, [key]: rows.slice(0, planned.filledPoints) };
+  }
+  return data;
 }
