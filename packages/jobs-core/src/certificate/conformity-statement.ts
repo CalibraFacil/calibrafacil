@@ -132,9 +132,7 @@ function ruleText(record: ConformityRecord, m: CertificateMessages): string {
   return sentences.join(" ");
 }
 
-function statesConformanceProbability(
-  record: ConformityRecord,
-): boolean {
+function statesConformanceProbability(record: ConformityRecord): boolean {
   return (
     record.rule.conformanceProbabilityOnCertificate ||
     (record.ilacBound !== null && !record.claimHolds)
