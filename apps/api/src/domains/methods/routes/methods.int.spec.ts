@@ -11,9 +11,11 @@ import {
 import {
   MethodFormulaSchema,
   MethodInputFieldSchema,
+  MethodMeasurementModelSchema,
   type MethodCoverage,
   type MethodFormula,
   type MethodInputField,
+  type MethodMeasurementModel,
 } from "@calibra-facil/schemas";
 import { and, eq } from "drizzle-orm";
 import { loginAs, logout } from "../../../../test/integration/setup";
@@ -102,6 +104,80 @@ const CERTIFIABLE_METHOD = {
   coverage: { kind: "factor", factor: "2", probability: "0.9545" },
 } as const;
 
+const DOUBTED_METHOD = {
+  dataFields: MethodInputFieldSchema.array().parse([
+    {
+      key: "pontos",
+      label: "Pontos",
+      type: "table",
+      tableRole: "calibration_points",
+      pointColumn: "nominal",
+      columns: [
+        {
+          key: "nominal",
+          label: "Nominal",
+          type: "number",
+          unit: "g",
+          quantityKind: "reference",
+        },
+        {
+          key: "indicacao",
+          label: "Indicação",
+          type: "number",
+          unit: "g",
+          quantityKind: "indication",
+        },
+      ],
+    },
+  ]),
+  measurementModels: MethodMeasurementModelSchema.array().parse([
+    {
+      key: "erro",
+      label: "Erro de indicação (E)",
+      scope: POINTS_ROW,
+      measurand: "E",
+      expression: "indicacao - nominal + delta * delta / nominal",
+      outputUnit: "g",
+      coverageProbability: "0.9545",
+      degreesOfFreedomRule: "truncated",
+      dominantContributionCoverage: "distribution_factor",
+      reporting: { includeInCertificate: true, role: "primary_result" },
+      quantities: [
+        {
+          symbol: "indicacao",
+          unit: "g",
+          source: {
+            kind: "table_column",
+            tableKey: "pontos",
+            columnKey: "indicacao",
+          },
+          uncertainty: { kind: "standard", standardUncertainty: 0.01 },
+        },
+        {
+          symbol: "nominal",
+          unit: "g",
+          source: {
+            kind: "table_column",
+            tableKey: "pontos",
+            columnKey: "nominal",
+          },
+          uncertainty: { kind: "standard", standardUncertainty: 0 },
+        },
+        {
+          symbol: "delta",
+          unit: "g",
+          source: { kind: "constant", value: 0 },
+          uncertainty: { kind: "standard", standardUncertainty: 1 },
+        },
+      ],
+    },
+  ]),
+};
+
+const DOUBTED_SAMPLE = {
+  pontos: [{ nominal: "10", indicacao: "10.1" }],
+} as const;
+
 async function seedMethod(params: {
   orgId: string;
   createdBy: string;
@@ -112,6 +188,7 @@ async function seedMethod(params: {
   assetTypeId?: number | null;
   dataFields?: MethodInputField[];
   formulas?: MethodFormula[];
+  measurementModels?: MethodMeasurementModel[];
   coverage?: MethodCoverage;
 }): Promise<number> {
   const name = `Método Teste ${params.nameSuffix ?? params.orgId}`;
@@ -127,6 +204,7 @@ async function seedMethod(params: {
         status: params.status,
         dataFields: params.dataFields ?? MINIMAL_DATA_FIELDS,
         formulas: params.formulas ?? [],
+        measurementModels: params.measurementModels ?? [],
         coverage: params.coverage ?? null,
         validations: [],
         accreditedScope: false,
@@ -1031,5 +1109,130 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
     expect(row?.status).toBe("TECHNICAL_REVIEWED");
     expect(row?.status).not.toBe("PUBLISHED");
     expect(row?.publishedAt).toBeNull();
+  });
+});
+
+describe("approval of a method version whose first-order interval is in doubt", () => {
+  beforeEach(async () => {
+    await truncateAll();
+  });
+
+  async function doubtedWorld(orgId: string) {
+    const org = await seedOrgWithPro({
+      orgId,
+      userId: `user-admin-${orgId}`,
+      role: "admin",
+    });
+    const approverId = `user-owner-${orgId}`;
+    await seedExtraMember({ userId: approverId, orgId, role: "owner" });
+    const methodId = await seedMethod({
+      orgId,
+      createdBy: org.userId,
+      status: "TECHNICAL_REVIEWED",
+      technicalReviewedBy: org.userId,
+      assetTypeId: await seedAssetType(),
+      nameSuffix: orgId,
+      ...DOUBTED_METHOD,
+    });
+    return { org, approverId, methodId };
+  }
+
+  function post(methodId: number, action: string, sampleData: unknown) {
+    return methodsRouter.request(`/${methodId}/${action}`, {
+      method: "POST",
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ sampleData }),
+    });
+  }
+
+  async function stored(methodId: number) {
+    const [row] = await db
+      .select({
+        status: calibrationMethod.status,
+        publishedAt: calibrationMethod.publishedAt,
+        monteCarloValidation: calibrationMethod.monteCarloValidation,
+      })
+      .from(calibrationMethod)
+      .where(eq(calibrationMethod.id, methodId));
+    return row;
+  }
+
+  it("a doubted method is not approved or published without a current Monte Carlo validation, and a validation of other data is not current", async () => {
+    const { org, approverId, methodId } = await doubtedWorld("org-mc-req");
+
+    loginAs({ userId: approverId, organizationId: "org-mc-req" });
+    for (const action of ["quality-approve", "publish"]) {
+      const refused = await post(methodId, action, DOUBTED_SAMPLE);
+      expect(refused.status, action).toBe(400);
+      expect((await refused.json()).code, action).toBe(
+        "method_monte_carlo_validation_required",
+      );
+    }
+
+    loginAs({ userId: org.userId, organizationId: "org-mc-req" });
+    const validated = await post(methodId, "monte-carlo-validation", {
+      pontos: [{ nominal: "20", indicacao: "20.1" }],
+    });
+    expect(validated.status).toBe(200);
+
+    loginAs({ userId: approverId, organizationId: "org-mc-req" });
+    const stale = await post(methodId, "quality-approve", DOUBTED_SAMPLE);
+    expect(stale.status).toBe(400);
+    expect((await stale.json()).code).toBe(
+      "method_monte_carlo_validation_required",
+    );
+    expect(await stored(methodId)).toMatchObject({
+      status: "TECHNICAL_REVIEWED",
+      publishedAt: null,
+    });
+  });
+
+  it("a Monte Carlo validation that shows the GUM interval shorter refuses approval and publication (method_monte_carlo_optimistic), and the record stays with the method", async () => {
+    const { org, approverId, methodId } = await doubtedWorld("org-mc-opt");
+
+    loginAs({ userId: org.userId, organizationId: "org-mc-opt" });
+    const validated = await post(
+      methodId,
+      "monte-carlo-validation",
+      DOUBTED_SAMPLE,
+    );
+    expect(validated.status).toBe(200);
+    const record = (await stored(methodId))?.monteCarloValidation;
+    expect(record).toMatchObject({
+      verdict: "optimistic",
+      ranBy: org.userId,
+      runs: [
+        {
+          modelKey: "erro",
+          row: 0,
+          outcome: { kind: "run", assessment: { outcome: "optimistic" } },
+        },
+      ],
+    });
+
+    loginAs({ userId: approverId, organizationId: "org-mc-opt" });
+    for (const action of ["quality-approve", "publish"]) {
+      const refused = await post(methodId, action, DOUBTED_SAMPLE);
+      expect(refused.status, action).toBe(400);
+      expect((await refused.json()).code, action).toBe(
+        "method_monte_carlo_optimistic",
+      );
+    }
+    expect(await stored(methodId)).toMatchObject({
+      status: "TECHNICAL_REVIEWED",
+      publishedAt: null,
+      monteCarloValidation: { verdict: "optimistic" },
+    });
+
+    const [audit] = await db
+      .select({ changes: methodAuditLog.changes })
+      .from(methodAuditLog)
+      .where(
+        and(
+          eq(methodAuditLog.methodId, methodId),
+          eq(methodAuditLog.action, "monte_carlo_validation"),
+        ),
+      );
+    expect(audit?.changes).toMatchObject({ verdict: "optimistic", runs: 1 });
   });
 });
