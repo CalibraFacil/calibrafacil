@@ -35,7 +35,7 @@
 //! delta`, `notValidated` when either `d − 2s > delta`, and `inconclusive`
 //! otherwise (some `d` within two standard errors of `delta`). The factor 2
 //! is 7.9.4's own (its NOTE 6: about 95 %). With `s = 0` the verdict is the
-//! test of 8.1.3 itself (`inconclusive` only at `d = delta` exactly), and the
+//! test of 8.1.3 itself (`d <= delta` validated, `d > delta` not), and the
 //! letter of 8.1.3 is kept as [`Validation::validated`].
 //!
 //! ## The standard error of an endpoint
@@ -212,7 +212,7 @@ pub fn validate_with_errors(
     let ends = [(d_low, standard_error_low), (d_high, standard_error_high)];
     let verdict = if ends.iter().any(|(d, s)| *d - 2.0 * s > delta) {
         Verdict::NotValidated
-    } else if ends.iter().all(|(d, s)| *d + 2.0 * s < delta) {
+    } else if ends.iter().all(|(d, s)| *d + 2.0 * s <= delta) {
         Verdict::Validated
     } else {
         Verdict::Inconclusive

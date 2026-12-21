@@ -198,11 +198,19 @@ fn the_verdict_has_three_values_and_the_letter_of_8_1_3_is_kept() {
     let above = at(-1.055, 1.0, 0.005);
     assert_eq!(above.verdict, Verdict::Inconclusive);
     assert!(!above.validated);
-    // With no error the verdict is the letter of 8.1.3, except exactly at δ.
+    // With no error the verdict is the letter of 8.1.3, at δ itself too.
     assert_eq!(at(-1.04, 1.0, 0.0).verdict, Verdict::Validated);
     assert_eq!(at(-1.06, 1.0, 0.0).verdict, Verdict::NotValidated);
+    let at_delta = validate_gum_interval(gum, &interval(-1.5, 1.5), 0.5);
+    assert_eq!(at_delta.verdict, Verdict::Validated);
+    assert!(at_delta.validated);
+    // d + 2s exactly δ is validated, d − 2s exactly δ is not refused.
     assert_eq!(
-        validate_gum_interval(gum, &interval(-1.5, 1.5), 0.5).verdict,
+        validate_with_errors(gum, &interval(-1.25, 1.25), 0.5, 0.125, 0.125).verdict,
+        Verdict::Validated
+    );
+    assert_eq!(
+        validate_with_errors(gum, &interval(-1.75, 1.75), 0.5, 0.125, 0.125).verdict,
         Verdict::Inconclusive
     );
     assert_eq!(Verdict::NotValidated.as_str(), "notValidated");

@@ -39,9 +39,11 @@
 //! standard deviation of the average of the h batch values of each of them
 //! (7.9.4 g, h) is below the numerical tolerance delta of 7.9.2, divided by
 //! `tolerance_divisor` (5 for the results used to validate a GUM interval,
-//! 8.2). delta is formed from `reference_uncertainty` when one is given (the
-//! calculation layer gives the exact GUM u_c, known before the first draw),
-//! else from the u(y) of all the trials so far. Which endpoints are tested is
+//! 8.2). delta is formed from the u(y) of all the trials so far and, when a
+//! `reference_uncertainty` is given (the calculation layer gives the exact
+//! GUM u_c, known before the first draw), it is the finer of that and the
+//! reference's delta, so that it cannot jump tenfold coarser when u(y)
+//! crosses a power of ten (`reached`). Which endpoints are tested is
 //! an option; the default is the endpoints of both intervals the report
 //! gives, so that "stabilized" holds for every number reported.
 //!
@@ -126,8 +128,8 @@ pub struct AdaptiveOptions {
     pub max_trials: u64,
     /// Which endpoints the stabilization test looks at.
     pub endpoints: StabilizationEndpoints,
-    /// The value delta of the test is formed from; `None` is the u(y) of the
-    /// trials so far (7.9.2 to the letter).
+    /// A value whose delta bounds that of the u(y) of the trials so far
+    /// (7.9.2 to the letter) from above; `None`: u(y) alone.
     pub reference_uncertainty: Option<f64>,
     /// The test of 7.9.4 k) is not made before this many batches have been
     /// run. The standard's procedure tests from the second batch (g needs at
@@ -247,7 +249,8 @@ pub struct StandardErrors {
 /// The value whose significant digits delta of 7.9.2 is taken from.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum ToleranceBasis {
-    /// A value given before the run (the GUM u_c).
+    /// A value given before the run (the GUM u_c); delta is the finer of
+    /// its own and that of u(y).
     Reference(f64),
     StandardUncertainty,
     HalfLengthOfSymmetricInterval,
@@ -716,14 +719,16 @@ impl McModel {
             Some(moments.mean)
         };
         if let ProcedureOutcome::Adaptive(outcome) = &mut procedure {
-            let basis = match outcome.tolerance_basis {
-                ToleranceBasis::Reference(value) => Some(value),
-                ToleranceBasis::StandardUncertainty => standard_uncertainty,
+            let of = |value: Option<f64>| value.and_then(|v| numerical_tolerance(v, outcome.ndig));
+            let unscaled = match outcome.tolerance_basis {
+                ToleranceBasis::Reference(value) => {
+                    finer(of(Some(value)), of(standard_uncertainty))
+                }
+                ToleranceBasis::StandardUncertainty => of(standard_uncertainty),
                 ToleranceBasis::HalfLengthOfSymmetricInterval => {
-                    Some((summary.symmetric.high - summary.symmetric.low) / 2.0)
+                    of(Some((summary.symmetric.high - summary.symmetric.low) / 2.0))
                 }
             };
-            let unscaled = basis.and_then(|value| numerical_tolerance(value, outcome.ndig));
             outcome.delta = unscaled;
             outcome.test_tolerance = unscaled.map(|value| value / outcome.tolerance_divisor);
         }
@@ -824,13 +829,27 @@ fn achieved_tolerance(
     Some(2.0 * tested.into_iter().fold(0.0, binary64::max))
 }
 
+/// The finer of two tolerances (either may be absent).
+fn finer(a: Option<f64>, b: Option<f64>) -> Option<f64> {
+    match (a, b) {
+        (Some(a), Some(b)) => Some(binary64::min(a, b)),
+        (a, None) => a,
+        (None, b) => b,
+    }
+}
+
 /// The test of 7.9.4 k): the achieved tolerance at most delta of 7.9.2,
 /// divided by the options' divisor when `divided` (the test that ends the
-/// run) and undivided otherwise (whether the run stabilized). delta is formed
-/// from the reference uncertainty when the options give one and the moments
-/// exist, else from u(y) over all the trials so far, or, where the standard
-/// deviation does not exist, the mean over the batches of the half-length of
-/// the symmetric interval.
+/// run) and undivided otherwise (whether the run stabilized). Where the
+/// moments exist, delta is formed from u(y) over all the trials so far
+/// (7.9.2 to the letter) and, when the options give a reference uncertainty
+/// (the exact GUM u_c), it is the finer of that and the delta of the
+/// reference: the reference fixes it so that it cannot jump tenfold coarser
+/// when the run's u(y) crosses a power of ten, and u(y) keeps it fine enough
+/// for the run's own validation (whose delta is u(y)'s, 8.1.3) when u_c is
+/// far above u(y). Where the standard deviation does not exist, delta is
+/// formed from the mean over the batches of the half-length of the symmetric
+/// interval.
 fn reached(
     adaptive: &AdaptiveOptions,
     moments_exist: bool,
@@ -842,12 +861,20 @@ fn reached(
     let Some(achieved) = achieved else {
         return false;
     };
-    let basis = match (moments_exist, adaptive.reference_uncertainty) {
-        (true, Some(reference)) => reference,
-        (true, None) => running.standard_deviation().unwrap_or(0.0),
-        (false, _) => mean_half_length(&estimates.symmetric_low, &estimates.symmetric_high),
+    let tolerance = if moments_exist {
+        let running_delta =
+            numerical_tolerance(running.standard_deviation().unwrap_or(0.0), adaptive.ndig);
+        match adaptive.reference_uncertainty {
+            Some(reference) => finer(numerical_tolerance(reference, adaptive.ndig), running_delta),
+            None => running_delta,
+        }
+    } else {
+        numerical_tolerance(
+            mean_half_length(&estimates.symmetric_low, &estimates.symmetric_high),
+            adaptive.ndig,
+        )
     };
-    match numerical_tolerance(basis, adaptive.ndig) {
+    match tolerance {
         Some(delta) => {
             let tolerance = if divided {
                 delta / adaptive.tolerance_divisor
