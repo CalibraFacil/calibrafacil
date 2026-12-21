@@ -27348,8 +27348,12 @@ msgid "No {where}, o fator de abrangência calculado (k = {factor}) não é o fa
 msgstr "W {where} obliczony współczynnik rozszerzenia (k = {factor}) nie jest stałym współczynnikiem zadeklarowanym w metodzie (k = {declared}). Użyj coverage_factor we wzorze k, opublikuj metodę i wykonaj wzorcowanie ponownie."
 
 #: apps/web/src/features/jobs/render-failure-text.ts
-msgid "No {where}, o método fixa k = {factor} e declara que ele dá {percent} %, mas com ν(eff) = {dof} graus de liberdade efetivos o fator dessa probabilidade é {required}: o k fixo daria uma probabilidade menor. Declare a probabilidade de abrangência no método e calcule k com student_t_inverse_2t(1 - coverage_probability, ν), ou reduza a parcela do Tipo A com mais leituras; publique o método e reexecute a calibração."
-msgstr "W {where} metoda ustala k = {factor} i deklaruje, że daje on {percent} %, ale przy ν(eff) = {dof} efektywnych stopniach swobody współczynnik tego prawdopodobieństwa wynosi {required}: stały k dałby mniejsze prawdopodobieństwo. Zadeklaruj w metodzie prawdopodobieństwo rozszerzenia i oblicz k za pomocą student_t_inverse_2t(1 - coverage_probability, ν) albo zmniejsz udział typu A, wykonując więcej odczytów; opublikuj metodę i wykonaj wzorcowanie ponownie."
+msgid "No {where}, o método fixa k = {factor} e declara que ele dá {percent} %, mas o fator de uma distribuição normal para essa probabilidade é {required}. Aumente k ou declare uma probabilidade menor; publique o método e reexecute a calibração."
+msgstr "W {where} metoda ustala k = {factor} i deklaruje, że daje on {percent} %, ale współczynnik rozkładu normalnego dla tego prawdopodobieństwa wynosi {required}. Zwiększ k albo zadeklaruj mniejsze prawdopodobieństwo; opublikuj metodę i wykonaj wzorcowanie ponownie."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "No {where}, o método fixa k = {factor} e declara que ele dá {percent} %, mas ν(eff) = {dof} fica abaixo de {reliable}, os graus de liberdade de uma avaliação do Tipo A com dez leituras, a partir dos quais um fator fixo vale; com ν(eff) = {dof}, o fator dessa probabilidade é {required}. Calcule k com student_t_inverse_2t(1 - coverage_probability, ν), ou faça mais leituras; publique o método e reexecute a calibração."
+msgstr "W {where} metoda ustala k = {factor} i deklaruje, że daje on {percent} %, ale ν(eff) = {dof} jest mniejsze niż {reliable}, czyli liczba stopni swobody oceny typu A z dziesięciu odczytów, od której stały współczynnik jest ważny; przy ν(eff) = {dof} współczynnik tego prawdopodobieństwa wynosi {required}. Oblicz k za pomocą student_t_inverse_2t(1 - coverage_probability, ν) albo wykonaj więcej odczytów; opublikuj metodę i wykonaj wzorcowanie ponownie."
 
 #: apps/web/src/features/settings/finance-policy-queries.ts
 msgid "No aniversário do contrato"

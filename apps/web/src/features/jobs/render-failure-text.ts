@@ -10,6 +10,7 @@ import {
   type SigningFailureCause,
 } from '@calibra-facil/contracts/certificate-render-failure'
 import {
+  FIXED_FACTOR_RELIABLE_DEGREES_OF_FREEDOM,
   formatCoveragePercent,
   formatDecimalValue,
   formatStatedDegreesOfFreedom,
@@ -134,7 +135,7 @@ function layoutGapText(gap: CertificateLayoutGap): string {
       const dof = formatStatedDegreesOfFreedom(gap.effectiveDegreesOfFreedom)
       return t`No ${where}, o certificado diria que k = ${factor} corresponde a ${percent} % com ν(eff) = ${dof}, mas o fator dessa probabilidade com esses graus de liberdade é ${expected}. Calcule k com student_t_inverse_2t(1 - coverage_probability, ν) e, onde ν não é finito, com normal_coverage_factor; publique o método e reexecute a calibração.`
     }
-    case 'fixed_coverage_factor_below_t': {
+    case 'fixed_coverage_factor_too_small': {
       const where = resultRowText(gap)
       const factor = decimalText(gap.coverageFactor)
       const required = gap.requiredCoverageFactor
@@ -142,7 +143,10 @@ function layoutGapText(gap: CertificateLayoutGap): string {
         : '—'
       const percent = formatCoveragePercent(gap.probability) ?? gap.probability
       const dof = formatStatedDegreesOfFreedom(gap.effectiveDegreesOfFreedom)
-      return t`No ${where}, o método fixa k = ${factor} e declara que ele dá ${percent} %, mas com ν(eff) = ${dof} graus de liberdade efetivos o fator dessa probabilidade é ${required}: o k fixo daria uma probabilidade menor. Declare a probabilidade de abrangência no método e calcule k com student_t_inverse_2t(1 - coverage_probability, ν), ou reduza a parcela do Tipo A com mais leituras; publique o método e reexecute a calibração.`
+      const reliable = FIXED_FACTOR_RELIABLE_DEGREES_OF_FREEDOM
+      return gap.basis === 'normal'
+        ? t`No ${where}, o método fixa k = ${factor} e declara que ele dá ${percent} %, mas o fator de uma distribuição normal para essa probabilidade é ${required}. Aumente k ou declare uma probabilidade menor; publique o método e reexecute a calibração.`
+        : t`No ${where}, o método fixa k = ${factor} e declara que ele dá ${percent} %, mas ν(eff) = ${dof} fica abaixo de ${reliable}, os graus de liberdade de uma avaliação do Tipo A com dez leituras, a partir dos quais um fator fixo vale; com ν(eff) = ${dof}, o fator dessa probabilidade é ${required}. Calcule k com student_t_inverse_2t(1 - coverage_probability, ν), ou faça mais leituras; publique o método e reexecute a calibração.`
     }
   }
 }

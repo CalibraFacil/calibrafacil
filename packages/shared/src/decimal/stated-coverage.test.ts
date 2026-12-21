@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  FIXED_FACTOR_RELIABLE_DEGREES_OF_FREEDOM,
   checkStatedCoverage,
   formatCoverageFactor,
   formatStatedDegreesOfFreedom,
@@ -26,6 +27,7 @@ const QUANTILES: Readonly<Record<string, string>> = {
   "0.9545|100": "2.025311652764198415319165904981659",
   "0.9545|Infinity": "2.000002443899603898866069517828118",
   "0.95|0.5": "87.94166917469573",
+  "0.99|Infinity": "2.575829303548900751065645060164201",
 };
 
 const calls: string[] = [];
@@ -397,31 +399,42 @@ describe("a fixed coverage factor", () => {
     });
   });
 
-  it("is refused where t at the effective degrees of freedom is larger", () => {
+  it("is refused below the degrees of freedom of ten readings, where t at ν(eff) is larger", () => {
     expect(fixedTwoAt("8.7", "0.9545")).toEqual({
       ok: false,
       failure: {
         relation: "fixed_coverage_factor",
+        basis: "student_t",
         coverageFactor: "2.00",
         requiredCoverageFactor: "2.37",
         probability: "0.9545",
         effectiveDegreesOfFreedom: "8",
       },
     });
-    expect(fixedTwoAt("17", "0.95")).toMatchObject({
+    expect(fixedTwoAt("8.999", "0.9545")).toMatchObject({
       ok: false,
-      failure: { requiredCoverageFactor: "2.11" },
+      failure: { basis: "student_t", effectiveDegreesOfFreedom: "8" },
     });
     expect(fixedTwoAt("0.5", "0.95")).toMatchObject({
       ok: false,
       failure: {
+        basis: "student_t",
         requiredCoverageFactor: "87.94",
         effectiveDegreesOfFreedom: "0.5",
       },
     });
   });
 
-  it("is accepted where t at the effective degrees of freedom is not larger", () => {
+  it("is accepted from the degrees of freedom of ten readings, as EA-4/02 5.3 admits k = 2", () => {
+    expect(FIXED_FACTOR_RELIABLE_DEGREES_OF_FREEDOM).toBe(9);
+    expect(fixedTwoAt("9", "0.9545")).toEqual({
+      ok: true,
+      stated: { coverageFactor: "2.00", effectiveDegreesOfFreedom: "9" },
+    });
+    expect(fixedTwoAt("17", "0.95")).toEqual({
+      ok: true,
+      stated: { coverageFactor: "2.00", effectiveDegreesOfFreedom: "17" },
+    });
     expect(fixedTwoAt("100.9", "0.95")).toEqual({
       ok: true,
       stated: { coverageFactor: "2.00", effectiveDegreesOfFreedom: ">100" },
@@ -430,23 +443,44 @@ describe("a fixed coverage factor", () => {
       ok: true,
       stated: { coverageFactor: "2.00", effectiveDegreesOfFreedom: "∞" },
     });
+  });
+
+  it("is refused below the normal factor of its probability, at any degrees of freedom", () => {
+    expect(fixedTwoAt("Infinity", "0.99")).toEqual({
+      ok: false,
+      failure: {
+        relation: "fixed_coverage_factor",
+        basis: "normal",
+        coverageFactor: "2.00",
+        requiredCoverageFactor: "2.58",
+        probability: "0.99",
+        effectiveDegreesOfFreedom: "∞",
+      },
+    });
+    expect(fixedTwoAt("40.5", "0.99")).toMatchObject({
+      ok: false,
+      failure: { basis: "normal", effectiveDegreesOfFreedom: "40" },
+    });
+  });
+
+  it("is accepted below ten readings where t at ν(eff) is no larger than the fixed factor", () => {
     expect(
       checkStatedCoverage(
         factor(
-          "2.11",
+          "2.37",
           {
             coverageFactor: null,
             combinedStandardUncertainty: "1",
-            expandedUncertainty: "2.11",
-            effectiveDegreesOfFreedom: "17",
+            expandedUncertainty: "2.37",
+            effectiveDegreesOfFreedom: "8",
           },
-          "0.95",
+          "0.9545",
         ),
         tableQuantile,
       ),
     ).toEqual({
       ok: true,
-      stated: { coverageFactor: "2.11", effectiveDegreesOfFreedom: "17" },
+      stated: { coverageFactor: "2.37", effectiveDegreesOfFreedom: "8" },
     });
   });
 

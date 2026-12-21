@@ -357,6 +357,10 @@ export const COVERAGE_RELATION_RELATIVE_TOLERANCE_EXPONENT = -12;
 
 export const INFINITE_DEGREES_OF_FREEDOM_ARGUMENT = "Infinity";
 
+export const FIXED_FACTOR_RELIABLE_DEGREES_OF_FREEDOM = 9;
+
+export type FixedFactorBasis = "normal" | "student_t";
+
 export type CoverageFactorOf = (
   probability: string,
   degreesOfFreedom: string,
@@ -404,6 +408,7 @@ export type CoverageRelationFailure =
     }
   | {
       relation: "fixed_coverage_factor";
+      basis: FixedFactorBasis;
       coverageFactor: string;
       requiredCoverageFactor: string;
       probability: string;
@@ -444,10 +449,28 @@ function roundedFactorAt(
   return factor === null ? null : reportedCoverageFactorText(factor);
 }
 
-function fixedFactorDegreesOfFreedom(reading: DegreesOfFreedomReading): string {
-  if (reading.kind === "infinite") return INFINITE_DEGREES_OF_FREEDOM_ARGUMENT;
+function fixedFactorBasis(reading: DegreesOfFreedomReading): {
+  basis: FixedFactorBasis;
+  degreesOfFreedom: string;
+} {
+  if (reading.kind === "infinite") {
+    return {
+      basis: "normal",
+      degreesOfFreedom: INFINITE_DEGREES_OF_FREEDOM_ARGUMENT,
+    };
+  }
   const whole = truncateToInteger(reading.value);
-  return whole >= 1n ? whole.toString() : canonicalDecimalText(reading.value);
+  if (whole >= BigInt(FIXED_FACTOR_RELIABLE_DEGREES_OF_FREEDOM)) {
+    return {
+      basis: "normal",
+      degreesOfFreedom: INFINITE_DEGREES_OF_FREEDOM_ARGUMENT,
+    };
+  }
+  return {
+    basis: "student_t",
+    degreesOfFreedom:
+      whole >= 1n ? whole.toString() : canonicalDecimalText(reading.value),
+  };
 }
 
 function checkFixedFactor(
@@ -456,7 +479,7 @@ function checkFixedFactor(
   reading: DegreesOfFreedomReading,
   coverageFactorOf: CoverageFactorOf,
 ): CoverageRelationFailure | null {
-  const degreesOfFreedom = fixedFactorDegreesOfFreedom(reading);
+  const { basis, degreesOfFreedom } = fixedFactorBasis(reading);
   const required = roundedFactorAt(
     coverageFactorOf,
     probability,
@@ -469,13 +492,16 @@ function checkFixedFactor(
   }
   return {
     relation: "fixed_coverage_factor",
+    basis,
     coverageFactor: stated,
     requiredCoverageFactor: required ?? "",
     probability,
     effectiveDegreesOfFreedom:
       reading.kind === "infinite"
         ? INFINITE_DEGREES_OF_FREEDOM_SYMBOL
-        : degreesOfFreedom,
+        : basis === "normal"
+          ? canonicalDecimalText(truncatedDegreesOfFreedom(reading.value, 0))
+          : degreesOfFreedom,
   };
 }
 

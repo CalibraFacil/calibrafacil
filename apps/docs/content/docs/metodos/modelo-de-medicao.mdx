@@ -33,9 +33,10 @@ de uma balança medido com dois pesos do mesmo jogo.
 A **Abrangência** do modelo é obrigatória e vale só para ele: com uma probabilidade, $k$ é o
 quantil t de Student para $\nu_{\text{eff}}$; com um fator fixo, $k$ é esse fator e o resultado
 traz a observação "O fator de abrangência é fixo pelo método". O fator fixo declara a probabilidade
-que dá, e o certificado só o aceita onde o fator t dessa probabilidade com o $\nu_{\text{eff}}$ do
-modelo não passa dele: é a escolha para uma saída aproximadamente normal com graus de liberdade
-efetivos grandes (todas as entradas do Tipo B, por exemplo). Um $k$ menor que o da distribuição t,
+que dá, e o certificado o aceita a partir de 9 graus de liberdade efetivos (os de dez leituras) ou,
+abaixo disso, só onde o fator t dessa probabilidade com o $\nu_{\text{eff}}$ do modelo não passa dele:
+é a escolha para uma saída aproximadamente normal com graus de liberdade efetivos grandes (todas as
+entradas do Tipo B, por exemplo). Um $k$ menor que o da distribuição t,
 como 1,65 para uma saída dominada por uma componente retangular, pede a distribuição real da saída
 (Monte Carlo), que a aplicação ainda não oferece. A probabilidade é guardada como decimal exato:
 0,9545 é 9545/10000.

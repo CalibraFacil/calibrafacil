@@ -27348,8 +27348,12 @@ msgid "No {where}, o fator de abrangência calculado (k = {factor}) não é o fa
 msgstr "Bij {where} is de berekende dekkingsfactor (k = {factor}) niet de vaste factor die de methode opgeeft (k = {declared}). Gebruik coverage_factor in de formule van k, publiceer de methode en voer de kalibratie opnieuw uit."
 
 #: apps/web/src/features/jobs/render-failure-text.ts
-msgid "No {where}, o método fixa k = {factor} e declara que ele dá {percent} %, mas com ν(eff) = {dof} graus de liberdade efetivos o fator dessa probabilidade é {required}: o k fixo daria uma probabilidade menor. Declare a probabilidade de abrangência no método e calcule k com student_t_inverse_2t(1 - coverage_probability, ν), ou reduza a parcela do Tipo A com mais leituras; publique o método e reexecute a calibração."
-msgstr "Bij {where} legt de methode k = {factor} vast en verklaart dat die {percent} % geeft, maar bij ν(eff) = {dof} effectieve vrijheidsgraden is de factor van die waarschijnlijkheid {required}: de vaste k zou een lagere waarschijnlijkheid geven. Geef in de methode de dekkingswaarschijnlijkheid op en bereken k met student_t_inverse_2t(1 - coverage_probability, ν), of verklein de type-A-bijdrage met meer aflezingen; publiceer de methode en voer de kalibratie opnieuw uit."
+msgid "No {where}, o método fixa k = {factor} e declara que ele dá {percent} %, mas o fator de uma distribuição normal para essa probabilidade é {required}. Aumente k ou declare uma probabilidade menor; publique o método e reexecute a calibração."
+msgstr "Bij {where} legt de methode k = {factor} vast en verklaart dat die {percent} % geeft, maar de factor van een normale verdeling voor die waarschijnlijkheid is {required}. Verhoog k of geef een lagere waarschijnlijkheid op; publiceer de methode en voer de kalibratie opnieuw uit."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "No {where}, o método fixa k = {factor} e declara que ele dá {percent} %, mas ν(eff) = {dof} fica abaixo de {reliable}, os graus de liberdade de uma avaliação do Tipo A com dez leituras, a partir dos quais um fator fixo vale; com ν(eff) = {dof}, o fator dessa probabilidade é {required}. Calcule k com student_t_inverse_2t(1 - coverage_probability, ν), ou faça mais leituras; publique o método e reexecute a calibração."
+msgstr "Bij {where} legt de methode k = {factor} vast en verklaart dat die {percent} % geeft, maar ν(eff) = {dof} ligt onder {reliable}, de vrijheidsgraden van een type-A-evaluatie uit tien aflezingen, vanaf waar een vaste factor geldt; bij ν(eff) = {dof} is de factor van die waarschijnlijkheid {required}. Bereken k met student_t_inverse_2t(1 - coverage_probability, ν) of doe meer aflezingen; publiceer de methode en voer de kalibratie opnieuw uit."
 
 #: apps/web/src/features/settings/finance-policy-queries.ts
 msgid "No aniversário do contrato"

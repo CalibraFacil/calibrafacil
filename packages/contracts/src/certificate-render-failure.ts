@@ -83,8 +83,9 @@ export const certificateLayoutGapSchema = z.discriminatedUnion("gap", [
     effectiveDegreesOfFreedom: z.string(),
   }),
   z.object({
-    gap: z.literal("fixed_coverage_factor_below_t"),
+    gap: z.literal("fixed_coverage_factor_too_small"),
     ...resultRowOf,
+    basis: z.enum(["normal", "student_t"]),
     coverageFactor: z.string(),
     requiredCoverageFactor: z.string(),
     probability: z.string(),

@@ -33,9 +33,10 @@ of a balance measured with two weights from the same set.
 The model's **Coverage** is required and applies to it alone: with a probability, $k$ is the
 Student's t quantile for $\nu_{\text{eff}}$; with a fixed factor, $k$ is that factor and the result
 carries the note "The coverage factor is fixed by the method". The fixed factor declares the
-probability it gives, and the certificate accepts it only where the t factor of that probability at
-the model's $\nu_{\text{eff}}$ does not exceed it: it is the choice for an approximately normal output
-with large effective degrees of freedom (every input Type B, for example). A $k$ below the
+probability it gives, and the certificate accepts it from 9 effective degrees of freedom (those of
+ten readings), or below that only where the t factor of that probability at the model's
+$\nu_{\text{eff}}$ does not exceed it: it is the choice for an approximately normal output with large
+effective degrees of freedom (every input Type B, for example). A $k$ below the
 t-distribution's, such as 1.65 for an output dominated by a rectangular component, needs the actual
 distribution of the output (Monte Carlo), which the application does not offer yet. The probability
 is kept as an exact decimal: 0.9545 is 9545/10000.

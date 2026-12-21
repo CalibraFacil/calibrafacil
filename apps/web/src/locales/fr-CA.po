@@ -27348,8 +27348,12 @@ msgid "No {where}, o fator de abrangência calculado (k = {factor}) não é o fa
 msgstr "Au {where}, le facteur d’élargissement calculé (k = {factor}) n’est pas le facteur fixe déclaré par la méthode (k = {declared}). Utilisez coverage_factor dans la formule de k, publiez la méthode et relancez l’étalonnage."
 
 #: apps/web/src/features/jobs/render-failure-text.ts
-msgid "No {where}, o método fixa k = {factor} e declara que ele dá {percent} %, mas com ν(eff) = {dof} graus de liberdade efetivos o fator dessa probabilidade é {required}: o k fixo daria uma probabilidade menor. Declare a probabilidade de abrangência no método e calcule k com student_t_inverse_2t(1 - coverage_probability, ν), ou reduza a parcela do Tipo A com mais leituras; publique o método e reexecute a calibração."
-msgstr "Au {where}, la méthode fixe k = {factor} et déclare qu’il donne {percent} %, mais avec ν(eff) = {dof} degrés de liberté effectifs le facteur de cette probabilité est {required} : le k fixe donnerait une probabilité plus faible. Déclarez la probabilité de couverture dans la méthode et calculez k avec student_t_inverse_2t(1 - coverage_probability, ν), ou réduisez la contribution de type A avec plus de lectures; publiez la méthode et relancez l’étalonnage."
+msgid "No {where}, o método fixa k = {factor} e declara que ele dá {percent} %, mas o fator de uma distribuição normal para essa probabilidade é {required}. Aumente k ou declare uma probabilidade menor; publique o método e reexecute a calibração."
+msgstr "Au {where}, la méthode fixe k = {factor} et déclare qu’il donne {percent} %, mais le facteur d’une loi normale pour cette probabilité est {required}. Augmentez k ou déclarez une probabilité plus faible; publiez la méthode et relancez l’étalonnage."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "No {where}, o método fixa k = {factor} e declara que ele dá {percent} %, mas ν(eff) = {dof} fica abaixo de {reliable}, os graus de liberdade de uma avaliação do Tipo A com dez leituras, a partir dos quais um fator fixo vale; com ν(eff) = {dof}, o fator dessa probabilidade é {required}. Calcule k com student_t_inverse_2t(1 - coverage_probability, ν), ou faça mais leituras; publique o método e reexecute a calibração."
+msgstr "Au {where}, la méthode fixe k = {factor} et déclare qu’il donne {percent} %, mais ν(eff) = {dof} est inférieur à {reliable}, les degrés de liberté d’une évaluation de type A sur dix lectures, à partir desquels un facteur fixe est valable; avec ν(eff) = {dof}, le facteur de cette probabilité est {required}. Calculez k avec student_t_inverse_2t(1 - coverage_probability, ν), ou faites plus de lectures; publiez la méthode et relancez l’étalonnage."
 
 #: apps/web/src/features/settings/finance-policy-queries.ts
 msgid "No aniversário do contrato"

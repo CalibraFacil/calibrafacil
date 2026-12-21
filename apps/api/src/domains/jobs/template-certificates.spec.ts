@@ -733,7 +733,7 @@ describe("the reviewer's role cases: a relation the numbers do not satisfy is re
     ]);
   });
 
-  it("R8b: a fixed factor of 2 is refused where t at ν(eff) = 8 is 2,37", () => {
+  it("R8b: a fixed factor of 2 is refused below the reliable ν(eff), where t at ν(eff) = 8 is 2,37", () => {
     const result = attempt(frequency, inputs, (draft) => {
       draft.coverage = { kind: "factor", factor: "2", probability: "0.9545" };
       draft.formulas = draft.formulas.filter(
@@ -744,7 +744,8 @@ describe("the reviewer's role cases: a relation the numbers do not satisfy is re
     });
     expect(gapsOf(result)).toEqual([
       expect.objectContaining({
-        gap: "fixed_coverage_factor_below_t",
+        gap: "fixed_coverage_factor_too_small",
+        basis: "student_t",
         coverageFactor: "2.00",
         requiredCoverageFactor: "2.37",
         probability: "0.9545",
