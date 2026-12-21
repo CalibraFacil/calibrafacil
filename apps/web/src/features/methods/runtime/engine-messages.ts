@@ -57,6 +57,7 @@ export const OPERATOR_ERROR_REACH = {
   ERR_UNKNOWN_SYMBOL: 'unreachable',
   ERR_SELF_RELATIONSHIP: 'unreachable',
   ERR_DUPLICATE_RELATIONSHIP: 'unreachable',
+  ERR_DERIVED_QUANTITY: 'unreachable',
   ERR_FORMULA_SYNTAX: 'unreachable',
   ERR_FORMULA_LIMIT: 'unreachable',
   ERR_UNKNOWN_IDENTIFIER: 'reachable',
@@ -224,6 +225,7 @@ export function operatorEngineErrorText(
     case 'ERR_UNKNOWN_SYMBOL':
     case 'ERR_SELF_RELATIONSHIP':
     case 'ERR_DUPLICATE_RELATIONSHIP':
+    case 'ERR_DERIVED_QUANTITY':
     case 'ERR_FORMULA_SYNTAX':
     case 'ERR_FORMULA_LIMIT':
     case 'ERR_UNKNOWN_FUNCTION':
@@ -350,6 +352,7 @@ export function authorEngineErrorText(
     case 'ERR_NOT_AN_INTEGER':
     case 'ERR_OUT_OF_RANGE':
     case 'ERR_INVALID_PROBABILITY':
+    case 'ERR_DERIVED_QUANTITY':
       return null
     default: {
       const unhandled: never = detail
