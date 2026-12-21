@@ -10232,6 +10232,10 @@ msgstr "Schlüssel der gefundenen Rechnung"
 msgid "Chave da sequência"
 msgstr "Sequenzschlüssel"
 
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Chave das faixas no cadastro do ativo"
+msgstr "Schlüssel der Bereiche im Anlagendatensatz"
+
 #: apps/web/src/features/settings/registry.ts
 msgid "chave de acesso"
 msgstr "Passkey"

@@ -470,8 +470,7 @@ function TableInputSettings({
                     },
                   })
                 }
-                // oxlint-disable-next-line calibra/no-unlocalized-strings
-                placeholder="assetSpecKey"
+                placeholder={t`Chave das faixas no cadastro do ativo`}
               />
               <Select
                 value={input.weighingRangeResolver.pointUnit ?? 'g'}

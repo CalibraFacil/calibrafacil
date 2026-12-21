@@ -10232,6 +10232,10 @@ msgstr "Sleutel van de gevonden NFS-e"
 msgid "Chave da sequência"
 msgstr "Sleutel van de reeks"
 
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Chave das faixas no cadastro do ativo"
+msgstr "Sleutel van de bereiken in de instrumentgegevens"
+
 #: apps/web/src/features/settings/registry.ts
 msgid "chave de acesso"
 msgstr "passkey"

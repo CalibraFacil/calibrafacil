@@ -10232,6 +10232,10 @@ msgstr "Klucz znalezionej noty"
 msgid "Chave da sequência"
 msgstr "Klucz sekwencji"
 
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Chave das faixas no cadastro do ativo"
+msgstr "Klucz zakresów w rekordzie przyrządu"
+
 #: apps/web/src/features/settings/registry.ts
 msgid "chave de acesso"
 msgstr "klucz dostępu"

@@ -10232,6 +10232,10 @@ msgstr "Key of the note found"
 msgid "Chave da sequência"
 msgstr "Sequence key"
 
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Chave das faixas no cadastro do ativo"
+msgstr "Key of the ranges in the asset record"
+
 #: apps/web/src/features/settings/registry.ts
 msgid "chave de acesso"
 msgstr "passkey"
