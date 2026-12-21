@@ -77,13 +77,24 @@ export function buildCoverageStatement(params: {
   rows: readonly CoverageRowFacts[];
   coverage: CertificateCoverage;
   messages?: CertificateMessages;
+  statesEvaluationGuide?: boolean;
 }): string {
   const m = params.messages ?? certificateMessages(null);
   const { coverage } = params;
   if (coverage.kind === "factor") {
     return fixedFactorStatement(params.rows, coverage.probability, m);
   }
+  const statement = effectiveDegreesStatement(params.rows, coverage, m);
+  return params.statesEvaluationGuide === true
+    ? `${statement} ${m.coverageEvaluationGuide}`
+    : statement;
+}
 
+function effectiveDegreesStatement(
+  rows: readonly CoverageRowFacts[],
+  coverage: Exclude<CertificateCoverage, { kind: "factor" }>,
+  m: CertificateMessages,
+): string {
   const probability =
     coverage.kind === "per_point"
       ? m.coverageProbabilityPerPoint
@@ -94,10 +105,8 @@ export function buildCoverageStatement(params: {
     template: string,
     values: Record<string, string> = {},
   ): string => fillMessage(template, { ...values, probability });
-  const factors = uniqueNonNull(params.rows.map((row) => row.coverageFactor));
-  const dofs = uniqueNonNull(
-    params.rows.map((row) => row.effectiveDegreesOfFreedom),
-  );
+  const factors = uniqueNonNull(rows.map((row) => row.coverageFactor));
+  const dofs = uniqueNonNull(rows.map((row) => row.effectiveDegreesOfFreedom));
   const everyDofInfinite =
     dofs.length > 0 && dofs.every((dof) => dof === INFINITE_DOF);
 

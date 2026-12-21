@@ -35,6 +35,14 @@ describe("accreditation body rules", () => {
     );
   });
 
+  it("asks for the EA-4/02 sentence of NIT-DICLA-021 A.6.2 only with Cgcre", () => {
+    const asking = Object.entries(ACCREDITATION_BODY_RULES)
+      .filter(([, rules]) => rules.statesUncertaintyEvaluationGuide)
+      .map(([code]) => code);
+    expect(asking).toEqual(["cgcre"]);
+    expect(MRA_FALLBACK_RULES.statesUncertaintyEvaluationGuide).toBe(false);
+  });
+
   it("fills the UKAS phrase without variation", () => {
     const statement = ACCREDITATION_BODY_RULES.ukas?.insideStatement ?? null;
     expect(

@@ -205,11 +205,11 @@ const GOLDEN = {
   inputSha256:
     "1aaa65de48f3750909f16c55350816b66e1b67ea1cf7b7c72427a7b03f8ef24f",
   accreditedHtml:
-    "f5be5d292ef1a04f7be78ddaf8e99ad7cf9b480d83808fb303be1533eaa030f2",
+    "6002194cc61b6f253d2c2048415e3ad022ad76af4722e3ca57e98431b45dc4aa",
   accreditedHeader:
     "5016cff2cb584a49431f57f02d511b0d638fb24d834b34904c408eb23af0e4e5",
   reRenderHtml:
-    "f5be5d292ef1a04f7be78ddaf8e99ad7cf9b480d83808fb303be1533eaa030f2",
+    "6002194cc61b6f253d2c2048415e3ad022ad76af4722e3ca57e98431b45dc4aa",
   withheldHtmlLayout120:
     "2e3059973cf6bed7ec555c958b1abfa40459e0002f91fddc27cdba07fddd845c",
   withheldHtml:
@@ -404,12 +404,12 @@ describe("an input frozen before the signatory's expiry became a calendar day", 
   it("renders the same bytes, sealed and re-rendered", () => {
     const sealed = render(stored, { firstIssuance: true });
     expect(sha256(sealed.html)).toBe(
-      "f274ed65db49a565f69214aa953dd26362b0091305450512fff0df667ca65383",
+      "4f0d4966a967becc9d742515e79abdf00b36c245ecb40e34a0194daedf06be9a",
     );
     expect(sha256(sealed.header)).toBe(GOLDEN.accreditedHeader);
     const again = render(stored, { firstIssuance: false });
     expect(sha256(again.html)).toBe(
-      "f274ed65db49a565f69214aa953dd26362b0091305450512fff0df667ca65383",
+      "4f0d4966a967becc9d742515e79abdf00b36c245ecb40e34a0194daedf06be9a",
     );
   });
 

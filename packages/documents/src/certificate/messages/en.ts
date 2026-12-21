@@ -109,6 +109,8 @@ export const en: CertificateMessages = {
     "The reported expanded measurement uncertainty is stated as the standard measurement uncertainty multiplied by the coverage factor k = {k} such that the coverage probability corresponds to approximately {percent} %.",
   coverageFactorPerPoint:
     "The reported expanded measurement uncertainty is stated as the standard measurement uncertainty multiplied by the coverage factor k, stated for each point in the results table, such that the coverage probability corresponds to approximately {percent} %.",
+  coverageEvaluationGuide:
+    "The standard measurement uncertainty was determined in accordance with publication EA-4/02.",
   coverageStatementForTable: "{table}: {statement}",
 
   sectionMethodDeviations: "Deviations from the method",

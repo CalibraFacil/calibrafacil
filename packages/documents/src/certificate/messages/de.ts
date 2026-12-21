@@ -109,6 +109,8 @@ export const de: CertificateMessages = {
     "Angegeben ist die erweiterte Messunsicherheit, die sich aus der kombinierten Standardunsicherheit durch Multiplikation mit dem Erweiterungsfaktor k = {k} ergibt, sodass die Überdeckungswahrscheinlichkeit etwa {percent} % beträgt.",
   coverageFactorPerPoint:
     "Angegeben ist die erweiterte Messunsicherheit, die sich aus der kombinierten Standardunsicherheit durch Multiplikation mit dem für jeden Messpunkt in der Ergebnistabelle angegebenen Erweiterungsfaktor k ergibt, sodass die Überdeckungswahrscheinlichkeit etwa {percent} % beträgt.",
+  coverageEvaluationGuide:
+    "Die Standardmessunsicherheit wurde gemäß der Veröffentlichung EA-4/02 ermittelt.",
   coverageStatementForTable: "{table}: {statement}",
 
   sectionMethodDeviations: "Abweichungen vom Verfahren",

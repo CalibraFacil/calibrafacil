@@ -107,6 +107,8 @@ export const ptBR = {
     "A incerteza expandida de medição relatada é declarada como a incerteza padrão da medição multiplicada pelo fator de abrangência k = {k}, de tal forma que a probabilidade de abrangência corresponda a aproximadamente {percent} %.",
   coverageFactorPerPoint:
     "A incerteza expandida de medição relatada é declarada como a incerteza padrão da medição multiplicada pelo fator de abrangência k, indicado para cada ponto na tabela de resultados, de tal forma que a probabilidade de abrangência corresponda a aproximadamente {percent} %.",
+  coverageEvaluationGuide:
+    "A incerteza padrão da medição foi determinada de acordo com a publicação EA-4/02.",
   coverageStatementForTable: "{table}: {statement}",
 
   sectionMethodDeviations: "Desvios em relação ao método",

@@ -131,6 +131,54 @@ describe("REQ-C1-1: the coverage sentence (golden)", () => {
   });
 });
 
+describe("the sentence NIT-DICLA-021 A.6.2 adds where Appendix E of EA-4/02 was followed", () => {
+  it("follows the t-distribution statement in pt-BR, verbatim", () => {
+    expect(
+      buildCoverageStatement({
+        rows: [{ coverageFactor: "2,31", effectiveDegreesOfFreedom: "8" }],
+        coverage: P95,
+        statesEvaluationGuide: true,
+      }),
+    ).toBe(
+      `${BASE} = 2,31, o qual para uma distribuição t com ν(eff) = 8 graus ` +
+        "de liberdade efetivos corresponde a uma probabilidade de abrangência " +
+        "de aproximadamente 95 %. A incerteza padrão da medição foi " +
+        "determinada de acordo com a publicação EA-4/02.",
+    );
+  });
+
+  it("is written in the certificate's language", () => {
+    const text = withFormatLocale("en-US", () =>
+      buildCoverageStatement({
+        rows: [{ coverageFactor: "2.00", effectiveDegreesOfFreedom: "∞" }],
+        coverage: P95,
+        messages: certificateMessages("en"),
+        statesEvaluationGuide: true,
+      }),
+    );
+    expect(text).toMatch(
+      / The standard measurement uncertainty was determined in accordance with publication EA-4\/02\.$/,
+    );
+  });
+
+  it("is absent where the body does not ask for it, and beside a fixed factor", () => {
+    const rows = [{ coverageFactor: "2,00", effectiveDegreesOfFreedom: "∞" }];
+    expect(buildCoverageStatement({ rows, coverage: P95 })).not.toContain(
+      "EA-4/02",
+    );
+    expect(
+      buildCoverageStatement({
+        rows,
+        coverage: { kind: "factor", probability: "0.9545" },
+        statesEvaluationGuide: true,
+      }),
+    ).toBe(
+      `${FIXED} = 2,00, de tal forma que a probabilidade de abrangência ` +
+        "corresponda a aproximadamente 95 %.",
+    );
+  });
+});
+
 describe("REQ-C1-1: the certificate states the coverage the calculation recorded", () => {
   const envelope = (
     measurementModelResults: unknown[],

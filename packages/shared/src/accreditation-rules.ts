@@ -23,6 +23,7 @@ export type AccreditationBodyRules = {
   insideStatement: VerbatimText | null;
   outsideResultLegend: VerbatimText | null;
   partlyOutsideDisclaimer: VerbatimText | null;
+  statesUncertaintyEvaluationGuide: boolean;
   reviewNote: string | null;
   sources: readonly RuleSource[];
 };
@@ -51,6 +52,7 @@ export const MRA_FALLBACK_RULES: AccreditationBodyRules = {
   insideStatement: null,
   outsideResultLegend: null,
   partlyOutsideDisclaimer: null,
+  statesUncertaintyEvaluationGuide: false,
   reviewNote: null,
   sources: [MRA_SYMBOL_RULES, MRA_UNCERTAINTY_POLICY],
 };
@@ -62,6 +64,7 @@ const MARK_AND_IDENTIFY: Omit<AccreditationBodyRules, "sources"> = {
   insideStatement: null,
   outsideResultLegend: null,
   partlyOutsideDisclaimer: null,
+  statesUncertaintyEvaluationGuide: false,
   reviewNote: null,
 };
 
@@ -78,6 +81,7 @@ export const ACCREDITATION_BODY_RULES: Readonly<
     },
     outsideResultLegend: null,
     partlyOutsideDisclaimer: null,
+    statesUncertaintyEvaluationGuide: true,
     reviewNote: uiText(
       "Com a Cgcre, um certificado com o símbolo só pode conter resultados dentro do escopo. Para emitir com o símbolo os pontos que estão dentro do escopo, registre-os numa calibração separada.",
     ),
@@ -87,7 +91,7 @@ export const ACCREDITATION_BODY_RULES: Readonly<
         clause: "11.5.2 c, 11.5.3, 11.5.7",
         url: "https://www.gov.br/cdtn/pt-br/centrais-de-conteudo/documentos-cgcre-abnt-nbr-iso-iec-17025/nie-cgcre-9",
       },
-      { document: "NIT-DICLA-021 rev. 10 (jul/2020)", clause: "A.6.5" },
+      { document: "NIT-DICLA-021 rev. 10 (jul/2020)", clause: "A.6.2, A.6.5" },
     ],
   },
   ukas: {
@@ -103,6 +107,7 @@ export const ACCREDITATION_BODY_RULES: Readonly<
       text: "Calibrations marked ‘Not UKAS Accredited’ in this Certificate have been included for completeness",
       language: "en",
     },
+    statesUncertaintyEvaluationGuide: false,
     reviewNote: uiText(
       "A UKAS só aceita resultados fora do escopo num certificado acreditado como exceção: quando são uma parte muito pequena da calibração e as funções principais do instrumento estão dentro do escopo.",
     ),
@@ -234,6 +239,7 @@ export const ACCREDITATION_BODY_RULES: Readonly<
     insideStatement: null,
     outsideResultLegend: null,
     partlyOutsideDisclaimer: null,
+    statesUncertaintyEvaluationGuide: false,
     reviewNote: uiText(
       "Com a ACCREDIA, um certificado de calibração acreditado não pode trazer pontos fora da tabela de acreditação. Registre os pontos fora do escopo numa calibração separada.",
     ),
@@ -257,6 +263,7 @@ export const ACCREDITATION_BODY_RULES: Readonly<
     insideStatement: null,
     outsideResultLegend: null,
     partlyOutsideDisclaimer: null,
+    statesUncertaintyEvaluationGuide: false,
     reviewNote: uiText(
       "Com a ema, um informe de calibração acreditado só pode conter calibrações dentro das grandezas, faixas e incertezas acreditadas.",
     ),
@@ -275,6 +282,7 @@ export const ACCREDITATION_BODY_RULES: Readonly<
     insideStatement: null,
     outsideResultLegend: null,
     partlyOutsideDisclaimer: null,
+    statesUncertaintyEvaluationGuide: false,
     reviewNote: null,
     sources: [{ document: "IPAC DRC002, OGC001" }],
   },

@@ -341,12 +341,14 @@ function coverageStatements(
   built: readonly BuiltResultTable[],
   m: CertificateMessages,
   titles: readonly string[],
+  statesEvaluationGuide: boolean,
 ): string[] {
   const sentences = built.map((entry) =>
     buildCoverageStatement({
       rows: entry.coverageRows,
       coverage: entry.coverage,
       messages: m,
+      statesEvaluationGuide,
     }),
   );
   if (new Set(sentences).size <= 1) return sentences.slice(0, 1);
@@ -712,10 +714,24 @@ function buildLayoutDataIn(
 
   if (reasons.length > 0 || !coverage.ok) return { ok: false, reasons };
 
+  const accredited =
+    options.accredited ??
+    isAccreditationSealEligible({
+      lab: job.lab,
+      methodAccreditedScope: job.methodSnapshot?.accreditedScope,
+      scopeOverrideJustification: job.scopeOverrideJustification,
+      atDate: new Date(),
+    });
+
+  const statesEvaluationGuide =
+    accredited &&
+    accreditationBodyRules(job.lab.accreditationBodyCode)
+      .statesUncertaintyEvaluationGuide;
   const statements = coverageStatements(
     built.built,
     m,
     tables.map((table) => table.title),
+    statesEvaluationGuide,
   );
 
   const performedAtText =
@@ -734,15 +750,6 @@ function buildLayoutDataIn(
       reasons: [{ gap: "invalid_dates" }],
     };
   }
-
-  const accredited =
-    options.accredited ??
-    isAccreditationSealEligible({
-      lab: job.lab,
-      methodAccreditedScope: job.methodSnapshot?.accreditedScope,
-      scopeOverrideJustification: job.scopeOverrideJustification,
-      atDate: new Date(),
-    });
 
   const current = options.contentRules === "current";
   const verified =
@@ -922,7 +929,12 @@ function buildLayoutDataIn(
       withFormatLocale(CERTIFICATE_FORMAT_LOCALES[secondLanguage], render);
     const secondTables = buildResultTables(job, m2).built;
     const secondTitles = secondTables.map((entry) => entry.table.title);
-    const secondStatements = coverageStatements(secondTables, m2, secondTitles);
+    const secondStatements = coverageStatements(
+      secondTables,
+      m2,
+      secondTitles,
+      statesEvaluationGuide,
+    );
     data.secondary = {
       resultTableTitles: secondTitles,
       uncertaintyStatement: secondStatements.join(" "),

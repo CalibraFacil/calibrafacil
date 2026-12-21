@@ -109,6 +109,8 @@ export const nl: CertificateMessages = {
     "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k = {k}, zodanig dat de dekkingswaarschijnlijkheid overeenkomt met ongeveer {percent} %.",
   coverageFactorPerPoint:
     "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k die voor elk meetpunt in de resultatentabel is vermeld, zodanig dat de dekkingswaarschijnlijkheid overeenkomt met ongeveer {percent} %.",
+  coverageEvaluationGuide:
+    "De standaardmeetonzekerheid is bepaald volgens publicatie EA-4/02.",
   coverageStatementForTable: "{table}: {statement}",
 
   sectionMethodDeviations: "Afwijkingen van de methode",

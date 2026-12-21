@@ -109,6 +109,8 @@ export const frCA: CertificateMessages = {
     "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k = {k}, de sorte que la probabilité de couverture corresponde à environ {percent} %.",
   coverageFactorPerPoint:
     "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k, indiqué pour chaque point dans le tableau des résultats, de sorte que la probabilité de couverture corresponde à environ {percent} %.",
+  coverageEvaluationGuide:
+    "L'incertitude-type de mesure a été déterminée conformément à la publication EA-4/02.",
   coverageStatementForTable: "{table} : {statement}",
 
   sectionMethodDeviations: "Écarts par rapport à la méthode",

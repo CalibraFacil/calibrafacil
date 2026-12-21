@@ -109,6 +109,8 @@ export const ptPT: CertificateMessages = {
     "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k = {k}, de modo que a probabilidade de expansão corresponda a aproximadamente {percent} %.",
   coverageFactorPerPoint:
     "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k, indicado para cada ponto na tabela de resultados, de modo que a probabilidade de expansão corresponda a aproximadamente {percent} %.",
+  coverageEvaluationGuide:
+    "A incerteza-padrão de medição foi determinada de acordo com a publicação EA-4/02.",
   coverageStatementForTable: "{table}: {statement}",
 
   sectionMethodDeviations: "Desvios em relação ao método",
