@@ -28,6 +28,8 @@
 )]
 
 mod elementary;
+#[cfg(test)]
+mod nan;
 
 pub use elementary::{acos, asin, atan, cos, exp, log, log1p, log10, pow, sin, tan};
 
