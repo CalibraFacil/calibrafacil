@@ -676,7 +676,6 @@ const EccentricityIndicatorConfigSchema = z.object({
 export const WeighingRangeResolverConfigSchema = z.object({
   enabled: z.boolean().optional().default(true),
   assetSpecKey: z.string().min(1).optional(),
-  pointColumn: z.string().min(1).optional(),
   pointUnit: MeasurementUnitSchema.optional(),
   targetColumns: z
     .object({

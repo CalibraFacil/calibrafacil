@@ -74,7 +74,6 @@ interface MethodDraftEccentricityIndicatorConfig {
 interface MethodDraftWeighingRangeResolverConfig {
   enabled?: boolean
   assetSpecKey?: string
-  pointColumn?: string
   pointUnit?: (typeof MASS_UNITS)[number]
   targetColumns?: {
     rangeLabel?: string

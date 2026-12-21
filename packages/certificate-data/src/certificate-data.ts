@@ -185,7 +185,6 @@ type MethodInputField = {
   weighingRangeResolver?: {
     enabled?: boolean;
     assetSpecKey?: string;
-    pointColumn?: string;
     pointUnit?: MeasurementUnit;
     targetColumns?: {
       rangeLabel?: string;

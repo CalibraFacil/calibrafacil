@@ -143,7 +143,6 @@ const methodInputFieldSchema = z.object({
     .object({
       enabled: z.boolean().optional(),
       assetSpecKey: z.string().optional(),
-      pointColumn: z.string().optional(),
       pointUnit: MeasurementUnitSchema.optional(),
       targetColumns: z
         .object({

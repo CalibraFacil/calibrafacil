@@ -232,9 +232,6 @@ function methodInputExecutionMetadata(
     metadata.weighingRangeAssetSpecKey = safeMetadataString(
       weighingRangeResolver.assetSpecKey,
     );
-    metadata.weighingRangePointColumn = safeMetadataString(
-      weighingRangeResolver.pointColumn,
-    );
     metadata.weighingRangePointUnit = safeMetadataString(
       weighingRangeResolver.pointUnit,
     );

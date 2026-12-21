@@ -10940,10 +10940,6 @@ msgid "Coluna de uma tabela"
 msgstr "Colonne d’un tableau"
 
 #: apps/web/src/features/methods/builder/inputs-section.tsx
-msgid "Coluna do ponto"
-msgstr "Colonne du point"
-
-#: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Coluna que identifica o ponto"
 msgstr "Colonne qui identifie le point"
 

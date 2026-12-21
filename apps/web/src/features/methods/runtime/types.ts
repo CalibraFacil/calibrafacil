@@ -36,7 +36,6 @@ interface EccentricityIndicatorConfig {
 interface WeighingRangeResolverConfig {
   enabled?: boolean
   assetSpecKey?: string
-  pointColumn?: string
   pointUnit?: MeasurementUnit
   targetColumns?: {
     rangeLabel?: string

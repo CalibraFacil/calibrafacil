@@ -107,7 +107,6 @@ const dataFields = [
     weighingRangeResolver: {
       enabled: true,
       assetSpecKey: "weighingRanges",
-      pointColumn: "carga_nominal",
       pointUnit: "g",
       targetColumns: {
         resolution: "divisao",

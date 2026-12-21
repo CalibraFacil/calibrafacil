@@ -1,5 +1,8 @@
 import { plural, t } from '@lingui/core/macro'
-import { columnWithRole } from '@calibra-facil/shared/measurement-report'
+import {
+  columnWithRole,
+  pointColumnKeyOf,
+} from '@calibra-facil/shared/measurement-report'
 import { type ClipboardEvent, type FocusEvent, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import {
@@ -436,20 +439,16 @@ function resolveRowWeighingRange(
   const columns = field.columns || []
   const weighingRangeResolver = getWeighingRangeResolver(field)
 
-  if (
-    !weighingRangeResolver?.assetSpecKey ||
-    !weighingRangeResolver.pointColumn
-  ) {
+  const pointColumnKey = pointColumnKeyOf(field)
+  if (!weighingRangeResolver?.assetSpecKey || !pointColumnKey) {
     return null
   }
 
-  const weighingRangePointColumn = columns.find(
-    (col) => col.key === weighingRangeResolver.pointColumn,
-  )
+  const pointColumn = columns.find((col) => col.key === pointColumnKey)
 
   return resolveWeighingRange(
-    row[weighingRangeResolver.pointColumn],
-    weighingRangeResolver.pointUnit ?? weighingRangePointColumn?.unit,
+    row[pointColumnKey],
+    weighingRangeResolver.pointUnit ?? pointColumn?.unit,
     assetSpecifications?.[weighingRangeResolver.assetSpecKey],
   )
 }
@@ -460,12 +459,13 @@ function resolveMassCompositionTarget(
 ): { value: string; unit: MassUnit } | null {
   const columns = field.columns || []
   const resolver = getWeighingRangeResolver(field)
-  if (!resolver?.pointColumn) return null
+  const pointColumnKey = pointColumnKeyOf(field)
+  if (!resolver || !pointColumnKey) return null
 
-  const point = canonicalTextOf(row[resolver.pointColumn])
+  const point = canonicalTextOf(row[pointColumnKey])
   if (point == null) return null
 
-  const pointColumn = columns.find((col) => col.key === resolver.pointColumn)
+  const pointColumn = columns.find((col) => col.key === pointColumnKey)
   const unit = normalizeMassUnit(resolver.pointUnit ?? pointColumn?.unit)
   if (unit == null) return null
 
@@ -515,7 +515,10 @@ function isResolutionConstrainedColumn(
 ): boolean {
   if (col.type !== 'number') return false
   if (col.phase === 'before' || col.phase === 'after') return true
-  return getWeighingRangeResolver(field)?.pointColumn === col.key
+  return (
+    getWeighingRangeResolver(field) !== undefined &&
+    pointColumnKeyOf(field) === col.key
+  )
 }
 
 export function applyTableWeighingRangeResolvers(
@@ -710,7 +713,7 @@ export function TableInputRenderer({
   for (const targetKey of Object.values(
     weighingRangeResolver?.targetColumns ?? {},
   )) {
-    if (targetKey && targetKey !== weighingRangeResolver?.pointColumn) {
+    if (targetKey && targetKey !== pointColumnKeyOf(field)) {
       panelHiddenColumnKeys.add(targetKey)
     }
   }

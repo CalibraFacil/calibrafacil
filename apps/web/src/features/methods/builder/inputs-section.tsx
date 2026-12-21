@@ -473,19 +473,6 @@ function TableInputSettings({
                 // oxlint-disable-next-line calibra/no-unlocalized-strings
                 placeholder="assetSpecKey"
               />
-              <Input
-                value={input.weighingRangeResolver.pointColumn ?? ''}
-                onChange={(event) =>
-                  onChange({
-                    weighingRangeResolver: {
-                      ...input.weighingRangeResolver,
-                      enabled: true,
-                      pointColumn: event.target.value,
-                    },
-                  })
-                }
-                placeholder={t`Coluna do ponto`}
-              />
               <Select
                 value={input.weighingRangeResolver.pointUnit ?? 'g'}
                 onValueChange={(pointUnit) =>
