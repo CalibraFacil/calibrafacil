@@ -273,10 +273,13 @@ fn written(value: f64, bound: f64, site: &'static str) -> Outcome<String> {
         .ok_or_else(|| internal_error(site))
 }
 
-/// The assessment, its diagnostics pushed onto `diagnostics`.
+/// The assessment, its diagnostics pushed onto `diagnostics`, charged to
+/// `work_left` (the work left of the request's second-order limit; an
+/// assessment that needs more is refused).
 pub fn assess(
     solved: &Solved<'_>,
     work: &mut Work,
+    work_left: &mut u64,
     diagnostics: &mut Vec<Diagnostic>,
 ) -> Outcome<Assessment> {
     let mut inputs = Vec::with_capacity(solved.symbols.len());
@@ -369,12 +372,15 @@ pub fn assess(
         }
     }
     let options = Options {
-        work_limit: second_order::DEFAULT_WORK_LIMIT,
+        work_limit: *work_left,
         left_out_variance: 0.0,
         first_order_variance: Some(first_order_variance),
     };
     let assessment = match second_order::assess(solved.formula, &inputs, &options) {
-        Ok(assessment) => assessment,
+        Ok(assessment) => {
+            *work_left = work_left.saturating_sub(assessment.work);
+            assessment
+        }
         Err(SecondOrderError::WorkExceeded { .. }) => {
             return Err(ProtocolError::new(
                 ErrorCode::WorkExceeded,

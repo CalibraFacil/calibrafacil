@@ -38,7 +38,10 @@
 //!
 //! # Cost
 //!
-//! Each measurand costs what `model.evaluate` of its composed formula costs.
+//! Each measurand costs what `model.evaluate` of its composed formula costs,
+//! except that the measurands' second-order assessments share the request's
+//! one second-order work limit (80 million units, about a second): without
+//! that, 64 measurands could each spend a whole limit.
 //! The covariances are `n` sparse products `w_l = U c_l` (the variances and
 //! the declared covariances: at most 256 + 2·32 640 exact products each) and
 //! `n²` dot products of at most 256 terms, each exact operation charged by
@@ -60,7 +63,8 @@ use super::convert;
 use super::errors::real_error;
 use super::formula_ops::{parse, unknown_identifier};
 use super::model::{
-    compose, core, elementary_request, is_stated, stated_results, table, used_names,
+    SecondOrderState, compose, core, elementary_request, is_stated, stated_results, table,
+    used_names,
 };
 
 fn formula_path(index: usize) -> String {
@@ -157,6 +161,9 @@ pub fn evaluate(joint: &JointRequest, work: &mut Work) -> Outcome<Evaluated> {
     }
     // 5. Each measurand.
     let nobody = Request::Info;
+    // The measurands' second-order assessments draw on the request's one
+    // second-order work limit in turn (SPEC 4.4).
+    let mut second_order = SecondOrderState::default();
     let mut measurands = Vec::with_capacity(composed.len());
     let mut sensitivities: Vec<Vec<Exact>> = Vec::with_capacity(composed.len());
     let mut variances: Vec<Exact> = Vec::with_capacity(composed.len());
@@ -174,7 +181,7 @@ pub fn evaluate(joint: &JointRequest, work: &mut Work) -> Outcome<Evaluated> {
             written,
             &formula_path(index),
             work,
-            &mut None,
+            &mut second_order,
         )?;
         let ResultBody::Model(result) = solved.evaluated.body else {
             return Err(internal_error("calc.jointBody"));

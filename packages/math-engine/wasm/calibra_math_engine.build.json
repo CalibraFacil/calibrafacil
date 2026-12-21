@@ -1,7 +1,7 @@
 {
   "module": "calibra_math_engine.wasm",
-  "sha256": "5e902a4b50a9d99d1d2fcc4ca4d0ca35c5611f9bb2517b6bf8ca36d9d36e602b",
-  "bytes": 1695670,
+  "sha256": "a4a6364f574f198fdbeee8928de68817b63b84eb10b22615fe88897d7d8e8582",
+  "bytes": 1695793,
   "target": "wasm32-wasip1",
   "package": "calibra-math-engine-module",
   "toolchain": {

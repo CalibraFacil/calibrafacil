@@ -698,3 +698,57 @@ fn a_stated_result_takes_a_series_mean_as_its_estimate() {
         assert_eq!(stated.get(member), written.get(member), "{member}");
     }
 }
+
+/// The measurands of one request share its one second-order work limit:
+/// `sqrt` of a sum of 256 quantities needs 67 371 520 of the 80 million
+/// units, so one such measurand is assessed and two are refused, at
+/// `options.secondOrder`; without the assessment the two are answered.
+#[test]
+fn the_measurands_share_the_requests_second_order_work_limit() {
+    let symbols: Vec<String> = (0..256).map(|index| format!("q{index}")).collect();
+    let quantities = symbols
+        .iter()
+        .enumerate()
+        .map(|(index, symbol)| {
+            format!(
+                r#""{symbol}":{{"estimate":"1.{index}","uncertainty":{{"kind":"standard","standardUncertainty":"0.001"}}}}"#
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(",");
+    let sum = balanced(&symbols);
+    let request = |options: &str, count: usize| {
+        let measurands = (0..count)
+            .map(|index| format!(r#"{{"name":"m{index}","formula":"sqrt({sum})"}}"#))
+            .collect::<Vec<_>>()
+            .join(",");
+        format!(
+            r#"{{"op":"model.evaluateJoint","options":{{"formulaLimits":{{"maxExpressionLength":5000}}{options}}},"input":{{"quantities":{{{quantities}}},"measurands":[{measurands}],"coverageFactor":2}}}}"#
+        )
+    };
+    let one = ok(&request("", 1));
+    assert!(text(&one, &["measurands", "0", "secondOrder", "variance"]).len() > 1);
+    let two = call(&request("", 2));
+    let error = two.get("error").cloned().unwrap_or(J::Null);
+    assert_eq!(
+        (
+            error.get("code").and_then(J::str),
+            error.get("path").and_then(J::str)
+        ),
+        (Some("ERR_WORK_EXCEEDED"), Some("options.secondOrder"))
+    );
+    let without = ok(&request(r#","secondOrder":false"#, 2));
+    assert!(!text(&without, &["measurands", "1", "combinedVariance"]).is_empty());
+}
+
+/// The sum of `terms` as a balanced tree, `(a+b)+(c+d)`: 256 terms are 9
+/// levels deep, where the sum written in a row is 256.
+fn balanced(terms: &[String]) -> String {
+    match terms {
+        [one] => one.clone(),
+        _ => {
+            let (left, right) = terms.split_at(terms.len() / 2);
+            format!("({})+({})", balanced(left), balanced(right))
+        }
+    }
+}

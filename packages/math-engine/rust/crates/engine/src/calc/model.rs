@@ -148,7 +148,25 @@ fn text(value: &Exact, work: &mut Work) -> Outcome<String> {
 
 /// `model.evaluate`.
 pub fn evaluate(whole: &Request, request: &ModelRequest, work: &mut Work) -> Outcome<Evaluated> {
-    evaluate_keeping(whole, request, work, &mut None)
+    evaluate_keeping(whole, request, work, &mut SecondOrderState::default())
+}
+
+/// What the second-order assessments of one request share: the work left of
+/// the request's one second-order limit (SPEC 6 and 4.4: the measurands of a
+/// joint evaluation draw on it in turn), and the numbers of the last
+/// assessment with their bounds (the tests' entry to the bounds).
+pub struct SecondOrderState {
+    pub work_left: u64,
+    pub kept: Option<SecondOrder>,
+}
+
+impl Default for SecondOrderState {
+    fn default() -> Self {
+        SecondOrderState {
+            work_left: crate::second_order::DEFAULT_WORK_LIMIT,
+            kept: None,
+        }
+    }
 }
 
 /// `model.evaluate`, and the second-order layer's numbers with their bounds
@@ -159,16 +177,16 @@ pub fn evaluate_with_second_order(
     request: &ModelRequest,
     work: &mut Work,
 ) -> (Outcome<Evaluated>, Option<SecondOrder>) {
-    let mut kept = None;
-    let outcome = evaluate_keeping(whole, request, work, &mut kept);
-    (outcome, kept)
+    let mut state = SecondOrderState::default();
+    let outcome = evaluate_keeping(whole, request, work, &mut state);
+    (outcome, state.kept)
 }
 
 fn evaluate_keeping(
     whole: &Request,
     request: &ModelRequest,
     work: &mut Work,
-    kept: &mut Option<SecondOrder>,
+    state: &mut SecondOrderState,
 ) -> Outcome<Evaluated> {
     let formula_path = "input.formula";
     let formula = parse(
@@ -195,8 +213,16 @@ fn evaluate_keeping(
         ));
     }
     if !has_influences(&request.quantities) {
-        return core(whole, request, &formula, &formula, formula_path, work, kept)
-            .map(|solved| solved.evaluated);
+        return core(
+            whole,
+            request,
+            &formula,
+            &formula,
+            formula_path,
+            work,
+            state,
+        )
+        .map(|solved| solved.evaluated);
     }
     let elementary = elementary_request(request);
     let linear = stated_results(request, &elementary, work)?;
@@ -208,7 +234,7 @@ fn evaluate_keeping(
         &formula,
         formula_path,
         work,
-        kept,
+        state,
     )
     .map(|solved| solved.evaluated)
 }
@@ -502,7 +528,7 @@ pub fn core(
     written: &Formula,
     formula_path: &str,
     work: &mut Work,
-    kept: &mut Option<SecondOrder>,
+    state: &mut SecondOrderState,
 ) -> Outcome<Core> {
     let formula = composed;
     let used: BTreeSet<&str> = formula.variables().collect();
@@ -612,11 +638,16 @@ pub fn core(
         ));
         None
     } else {
-        Some(second::assess(&solved, work, &mut diagnostics)?)
+        Some(second::assess(
+            &solved,
+            work,
+            &mut state.work_left,
+            &mut diagnostics,
+        )?)
     };
     let (second_order_result, second_order_numbers) = match second_order {
         Some(assessed) => {
-            *kept = assessed.computed;
+            state.kept = assessed.computed;
             (assessed.result, assessed.numbers)
         }
         None => (None, None),
