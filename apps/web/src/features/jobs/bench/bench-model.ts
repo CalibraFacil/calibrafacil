@@ -16,7 +16,13 @@ import {
 import { toRecordArray } from '@calibra-facil/shared/record'
 import {
   pointColumnKeyOf,
+  preferredResultSet,
+  RESULT_VALUE_ROLES,
   reportedPointLabel,
+  reportedResultSets,
+  type ReportedPhase,
+  type ReportedResultSet,
+  type ResultRowRole,
 } from '@calibra-facil/shared/measurement-report'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import type { FocusStep } from '@calibra-facil/ui/focus-shell'
@@ -608,24 +614,6 @@ export function benchIncompletePoints(
     })
 }
 
-type FormulaRole =
-  | 'primary_result'
-  | 'measured_value'
-  | 'mean_indication'
-  | 'expanded_uncertainty'
-  | 'coverage_factor'
-  | 'effective_degrees_of_freedom'
-  | 'conformity_margin'
-
-function roleOf(formula: MethodFormula): string | undefined {
-  return formula.reporting?.role
-}
-
-function phaseOf(formula: MethodFormula): 'before' | 'after' | null {
-  const phase = formula.reporting?.phase ?? formula.metadata?.phase
-  return phase === 'before' || phase === 'after' ? phase : null
-}
-
 function groupOf(formula: MethodFormula): string | undefined {
   return formula.reporting?.group
 }
@@ -635,6 +623,12 @@ function isRowFormulaOf(formula: MethodFormula, fieldKey: string) {
     formula.scope?.kind === 'table_row' && formula.scope.tableKey === fieldKey
   )
 }
+
+const PHASE_PREFERENCE: ReadonlyArray<ReportedPhase | null> = [
+  'after',
+  'before',
+  null,
+]
 
 export function pointValueText(
   result: FormulaResult | undefined,
@@ -801,33 +795,40 @@ export function benchPointReadout({
   const rawOf = (formula: MethodFormula) =>
     pointRawValue(results[formula.outputKey], point.rowIndex)
 
-  const phaseRank = (formula: MethodFormula) => {
-    const phase = phaseOf(formula)
-    return phase === 'after' ? 0 : phase === 'before' ? 1 : 2
+  const formulaByKey = new Map(
+    rowFormulas.map((formula) => [formula.outputKey, formula]),
+  )
+  const sets = reportedResultSets({ formulas: rowFormulas }).filter(
+    (set) => set.tableKey === point.fieldKey,
+  )
+  const withValue = (
+    set: ReportedResultSet,
+    role: ResultRowRole,
+  ): MethodFormula | undefined => {
+    const output = set.outputs[role]
+    const formula = output ? formulaByKey.get(output.key) : undefined
+    return formula && valueOf(formula) !== null ? formula : undefined
   }
-  const rank = (formula: MethodFormula) =>
-    phaseRank(formula) * 2 + Number(groupOf(formula) === 'uncertainty_budget')
-  const best = (candidates: MethodFormula[]) =>
-    candidates.reduce<MethodFormula | undefined>(
-      (chosen, formula) =>
-        chosen === undefined || rank(formula) < rank(chosen) ? formula : chosen,
-      undefined,
+  const resultOf = (set: ReportedResultSet) =>
+    RESULT_VALUE_ROLES.map((role) => withValue(set, role)).find(
+      (formula) => formula !== undefined,
     )
-  const byRole = (role: FormulaRole, phase?: 'before' | 'after' | null) =>
-    best(
-      rowFormulas
-        .filter((formula) => roleOf(formula) === role)
-        .filter((formula) => phase === undefined || phaseOf(formula) === phase)
-        .filter((formula) => valueOf(formula) !== null),
-    )
-
-  const primary =
-    byRole('primary_result') ??
-    byRole('measured_value') ??
-    byRole('mean_indication')
-  const phase = primary ? phaseOf(primary) : undefined
-  const pickSamePhase = (role: FormulaRole) =>
-    (phase !== undefined ? byRole(role, phase) : undefined) ?? byRole(role)
+  const primarySet = preferredResultSet(
+    sets,
+    PHASE_PREFERENCE,
+    (set) => resultOf(set) !== undefined,
+  )
+  const primary = primarySet ? resultOf(primarySet) : undefined
+  const searchOrder = [
+    ...(primarySet ? [primarySet] : []),
+    ...PHASE_PREFERENCE.flatMap((phase) =>
+      sets.filter((set) => set !== primarySet && set.phase === phase),
+    ),
+  ]
+  const pickSamePhase = (role: ResultRowRole) =>
+    searchOrder
+      .map((set) => withValue(set, role))
+      .find((formula) => formula !== undefined)
 
   const expanded = pickSamePhase('expanded_uncertainty')
   const coverage = pickSamePhase('coverage_factor')
