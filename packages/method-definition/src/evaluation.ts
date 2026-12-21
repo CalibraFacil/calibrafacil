@@ -6,6 +6,7 @@ import {
   type ModelResult,
   type Quantity,
   type Relationship,
+  type TypeAStatedSource,
   type TypeBSource,
   type UncertaintySource,
 } from "@calibra-facil/math-engine";
@@ -472,10 +473,14 @@ function typeBSource(
   const uncertainty = quantity.uncertainty;
   switch (uncertainty.kind) {
     case "standard":
-      return {
-        kind: "standard",
-        standardUncertainty: builder.decimal(uncertainty.standardUncertainty),
-      };
+      return "variance" in uncertainty
+        ? { kind: "standard", variance: builder.decimal(uncertainty.variance) }
+        : {
+            kind: "standard",
+            standardUncertainty: builder.decimal(
+              uncertainty.standardUncertainty,
+            ),
+          };
     case "normal":
       return {
         kind: "normal",
@@ -486,6 +491,18 @@ function typeBSource(
       return {
         kind: "custom",
         divisor: builder.decimal(uncertainty.divisor),
+        ...builder.bound(uncertainty.bound),
+      };
+    case "trapezoidal":
+      return {
+        kind: "trapezoidal",
+        beta: builder.decimal(uncertainty.beta),
+        ...builder.bound(uncertainty.bound),
+      };
+    case "curvilinearTrapezoid":
+      return {
+        kind: "curvilinearTrapezoid",
+        limitHalfWidth: builder.decimal(uncertainty.limitHalfWidth),
         ...builder.bound(uncertainty.bound),
       };
     case "rectangular":
@@ -515,6 +532,23 @@ function engineQuantity(
     ? builder.decimal(quantity.estimate)
     : undefined;
   const uncertainty = quantity.uncertainty;
+  if (uncertainty.kind === "typeA" && "spread" in uncertainty) {
+    const averagedReadings = builder.decimal(uncertainty.averagedReadings);
+    const spread = builder.decimal(uncertainty.spread.value);
+    const degreesOfFreedom = quantity.degreesOfFreedom
+      ? builder.decimal(quantity.degreesOfFreedom)
+      : "Infinity";
+    const source: TypeAStatedSource =
+      uncertainty.spread.kind === "variance"
+        ? { kind: "typeA", variance: spread, averagedReadings }
+        : { kind: "typeA", standardDeviation: spread, averagedReadings };
+    return {
+      ...common,
+      estimate: estimate ?? "0",
+      degreesOfFreedom,
+      uncertainty: source,
+    };
+  }
   if (uncertainty.kind === "typeA") {
     const source: UncertaintySource = {
       kind: "typeA",

@@ -244,16 +244,48 @@ export type MethodTypeAObservations =
   | { kind: "series"; inputKey: string }
   | { kind: "values"; sources: QuantitySource[] };
 
+export type MethodTypeASpread =
+  | { standardDeviation: MethodValue; variance?: never; pooled?: never }
+  | { variance: MethodValue; standardDeviation?: never; pooled?: never }
+  | { pooled: string; standardDeviation?: never; variance?: never };
+
 export type MethodUncertainty =
-  | { kind: "standard"; standardUncertainty: MethodValue }
-  | { kind: "typeA"; observations: MethodTypeAObservations }
+  | { kind: "standard"; standardUncertainty: MethodValue; variance?: never }
+  | { kind: "standard"; variance: MethodValue; standardUncertainty?: never }
+  | {
+      kind: "typeA";
+      observations: MethodTypeAObservations;
+      averagedReadings?: never;
+      standardDeviation?: never;
+      variance?: never;
+      pooled?: never;
+    }
+  | ({
+      kind: "typeA";
+      averagedReadings: MethodValue;
+      observations?: never;
+    } & MethodTypeASpread)
   | {
       kind: "normal";
       expandedUncertainty: MethodValue;
       coverageFactor: MethodValue;
     }
   | ({ kind: "rectangular" | "triangular" | "uShaped" } & MethodBound)
-  | ({ kind: "custom"; divisor: MethodValue } & MethodBound);
+  | ({ kind: "custom"; divisor: MethodValue } & MethodBound)
+  | ({ kind: "trapezoidal"; beta: MethodValue } & MethodBound)
+  | ({
+      kind: "curvilinearTrapezoid";
+      limitHalfWidth: MethodValue;
+    } & MethodBound);
+
+export type MethodPooledRepeatability = {
+  key: string;
+  label: string;
+  unit?: string;
+  standardDeviation: MethodValue;
+  degreesOfFreedom: MethodValue;
+  basis: string;
+};
 
 export type MethodQuantity = {
   symbol: string;
@@ -363,6 +395,7 @@ export type MethodDraft = {
   formulas: MethodFormula[];
   coverage?: MethodCoverage;
   measurementModels: MethodMeasurementModel[];
+  pooledRepeatabilities?: MethodPooledRepeatability[];
   acceptanceCriteria: MethodAcceptanceCriterion[];
   previewScenarios: MethodPreviewScenario[];
   metadata: MethodMetadata;
@@ -456,8 +489,14 @@ export type PlanSeries =
   | { kind: "rowSteps"; table: string; name: string }
   | { kind: "rowModels"; table: string; name: string };
 
+export type CompiledTypeASpread = {
+  kind: "standardDeviation" | "variance";
+  value: CompiledValue;
+};
+
 export type CompiledUncertainty =
   | { kind: "standard"; standardUncertainty: CompiledValue }
+  | { kind: "standard"; variance: CompiledValue }
   | {
       kind: "typeA";
       observations:
@@ -465,12 +504,24 @@ export type CompiledUncertainty =
         | { kind: "values"; values: CompiledValue[] };
     }
   | {
+      kind: "typeA";
+      spread: CompiledTypeASpread;
+      averagedReadings: CompiledValue;
+      pooled?: string;
+    }
+  | {
       kind: "normal";
       expandedUncertainty: CompiledValue;
       coverageFactor: CompiledValue;
     }
   | { kind: "rectangular" | "triangular" | "uShaped"; bound: CompiledBound }
-  | { kind: "custom"; divisor: CompiledValue; bound: CompiledBound };
+  | { kind: "custom"; divisor: CompiledValue; bound: CompiledBound }
+  | { kind: "trapezoidal"; beta: CompiledValue; bound: CompiledBound }
+  | {
+      kind: "curvilinearTrapezoid";
+      limitHalfWidth: CompiledValue;
+      bound: CompiledBound;
+    };
 
 export type CompiledQuantity = {
   symbol: string;
@@ -545,6 +596,7 @@ export type CompiledMethod = {
   inputs: MethodInput[];
   formulas: CompiledFormulaDefinition[];
   measurementModels: CompiledMeasurementModelDefinition[];
+  pooledRepeatabilities?: MethodPooledRepeatability[];
   acceptanceCriteria: NormalizedAcceptanceCriterion[];
   coverage?: MethodCoverage;
   plan: EvaluationPlan;

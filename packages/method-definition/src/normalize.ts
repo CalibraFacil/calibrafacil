@@ -9,6 +9,7 @@ import type {
   MethodFormula,
   MethodInput,
   MethodMeasurementModel,
+  MethodPooledRepeatability,
   MethodPreviewScenario,
   MethodQuantity,
   MethodQuantityRelationship,
@@ -35,6 +36,13 @@ function normalizeMethodDraft(draft: MethodDraft): MethodDraft {
     formulas: draft.formulas.map(normalizeFormula),
     ...(draft.coverage ? { coverage: normalizeCoverage(draft.coverage) } : {}),
     measurementModels: draft.measurementModels.map(normalizeMeasurementModel),
+    ...(draft.pooledRepeatabilities && draft.pooledRepeatabilities.length > 0
+      ? {
+          pooledRepeatabilities: draft.pooledRepeatabilities.map(
+            normalizePooledRepeatability,
+          ),
+        }
+      : {}),
     acceptanceCriteria: draft.acceptanceCriteria.map(
       normalizeAcceptanceCriterion,
     ),
@@ -260,13 +268,43 @@ function normalizeUncertainty(
 ): MethodUncertainty {
   switch (uncertainty.kind) {
     case "standard":
-      return {
-        kind: "standard",
-        standardUncertainty: normalizeMethodValue(
-          uncertainty.standardUncertainty,
-        ),
-      };
+      return uncertainty.variance !== undefined
+        ? {
+            kind: "standard",
+            variance: normalizeMethodValue(uncertainty.variance),
+          }
+        : {
+            kind: "standard",
+            standardUncertainty: normalizeMethodValue(
+              uncertainty.standardUncertainty,
+            ),
+          };
     case "typeA":
+      if (uncertainty.observations === undefined) {
+        const averagedReadings = normalizeMethodValue(
+          uncertainty.averagedReadings,
+        );
+        if (uncertainty.pooled !== undefined) {
+          return {
+            kind: "typeA",
+            pooled: uncertainty.pooled.trim(),
+            averagedReadings,
+          };
+        }
+        return uncertainty.variance !== undefined
+          ? {
+              kind: "typeA",
+              variance: normalizeMethodValue(uncertainty.variance),
+              averagedReadings,
+            }
+          : {
+              kind: "typeA",
+              standardDeviation: normalizeMethodValue(
+                uncertainty.standardDeviation,
+              ),
+              averagedReadings,
+            };
+      }
       return {
         kind: "typeA",
         observations:
@@ -302,6 +340,34 @@ function normalizeUncertainty(
             divisor: normalizeMethodValue(uncertainty.divisor),
             halfWidth: normalizeMethodValue(uncertainty.halfWidth),
           };
+    case "trapezoidal": {
+      const beta = normalizeMethodValue(uncertainty.beta);
+      return uncertainty.limits
+        ? {
+            kind: "trapezoidal",
+            beta,
+            limits: normalizeLimits(uncertainty.limits),
+          }
+        : {
+            kind: "trapezoidal",
+            beta,
+            halfWidth: normalizeMethodValue(uncertainty.halfWidth),
+          };
+    }
+    case "curvilinearTrapezoid": {
+      const limitHalfWidth = normalizeMethodValue(uncertainty.limitHalfWidth);
+      return uncertainty.limits
+        ? {
+            kind: "curvilinearTrapezoid",
+            limitHalfWidth,
+            limits: normalizeLimits(uncertainty.limits),
+          }
+        : {
+            kind: "curvilinearTrapezoid",
+            limitHalfWidth,
+            halfWidth: normalizeMethodValue(uncertainty.halfWidth),
+          };
+    }
     default:
       return uncertainty.limits
         ? {
@@ -313,6 +379,19 @@ function normalizeUncertainty(
             halfWidth: normalizeMethodValue(uncertainty.halfWidth),
           };
   }
+}
+
+function normalizePooledRepeatability(
+  pooled: MethodPooledRepeatability,
+): MethodPooledRepeatability {
+  return {
+    key: pooled.key.trim(),
+    label: pooled.label.trim(),
+    ...(pooled.unit ? { unit: pooled.unit.trim() } : {}),
+    standardDeviation: normalizeMethodValue(pooled.standardDeviation),
+    degreesOfFreedom: normalizeMethodValue(pooled.degreesOfFreedom),
+    basis: pooled.basis.trim(),
+  };
 }
 
 function normalizeLimits(limits: { lower: MethodValue; upper: MethodValue }): {

@@ -269,6 +269,9 @@ const MethodUncertaintySchema = z.union([
     })
     .strict(),
   z
+    .object({ kind: z.literal("standard"), variance: MethodValueSchema })
+    .strict(),
+  z
     .object({
       kind: z.literal("typeA"),
       observations: z.discriminatedUnion("kind", [
@@ -282,6 +285,27 @@ const MethodUncertaintySchema = z.union([
           })
           .strict(),
       ]),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("typeA"),
+      standardDeviation: MethodValueSchema,
+      averagedReadings: MethodValueSchema,
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("typeA"),
+      variance: MethodValueSchema,
+      averagedReadings: MethodValueSchema,
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("typeA"),
+      pooled: SafeKeySchema,
+      averagedReadings: MethodValueSchema,
     })
     .strict(),
   z
@@ -307,7 +331,46 @@ const MethodUncertaintySchema = z.union([
       ...LimitsSchema,
     })
     .strict(),
+  z
+    .object({
+      kind: z.literal("trapezoidal"),
+      beta: MethodValueSchema,
+      ...HalfWidthSchema,
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("trapezoidal"),
+      beta: MethodValueSchema,
+      ...LimitsSchema,
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("curvilinearTrapezoid"),
+      limitHalfWidth: MethodValueSchema,
+      ...HalfWidthSchema,
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("curvilinearTrapezoid"),
+      limitHalfWidth: MethodValueSchema,
+      ...LimitsSchema,
+    })
+    .strict(),
 ]);
+
+const MethodPooledRepeatabilitySchema = z
+  .object({
+    key: SafeKeySchema,
+    label: z.string().trim().min(1),
+    unit: z.string().trim().optional(),
+    standardDeviation: MethodValueSchema,
+    degreesOfFreedom: MethodValueSchema,
+    basis: z.string().trim().min(1),
+  })
+  .strict();
 
 const MethodQuantitySchema = z
   .object({
@@ -323,9 +386,12 @@ const MethodQuantitySchema = z
   .strict()
   .refine(
     (quantity) =>
-      quantity.source !== undefined || quantity.uncertainty.kind === "typeA",
+      quantity.source !== undefined ||
+      (quantity.uncertainty.kind === "typeA" &&
+        "observations" in quantity.uncertainty),
     {
-      message: "a quantity needs a source unless its uncertainty is Type A",
+      message:
+        "a quantity needs a source unless its uncertainty is a Type A series whose readings are the ones averaged",
       path: ["source"],
     },
   );
@@ -485,6 +551,7 @@ export const MethodDraftSchema = z
     formulas: z.array(MethodFormulaSchema).default([]),
     coverage: MethodCoverageSchema.optional(),
     measurementModels: z.array(MethodMeasurementModelSchema).default([]),
+    pooledRepeatabilities: z.array(MethodPooledRepeatabilitySchema).optional(),
     acceptanceCriteria: z.array(MethodAcceptanceCriterionSchema).default([]),
     previewScenarios: z.array(MethodPreviewScenarioSchema).default([]),
     metadata: SafeMetadataSchema.default({}),
@@ -690,6 +757,22 @@ const CompiledUncertaintySchema = z.union([
     })
     .strict(),
   z
+    .object({ kind: z.literal("standard"), variance: CompiledValueSchema })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("typeA"),
+      spread: z
+        .object({
+          kind: z.enum(["standardDeviation", "variance"]),
+          value: CompiledValueSchema,
+        })
+        .strict(),
+      averagedReadings: CompiledValueSchema,
+      pooled: z.string().optional(),
+    })
+    .strict(),
+  z
     .object({
       kind: z.literal("typeA"),
       observations: z.discriminatedUnion("kind", [
@@ -717,6 +800,20 @@ const CompiledUncertaintySchema = z.union([
     .object({
       kind: z.literal("custom"),
       divisor: CompiledValueSchema,
+      bound: CompiledBoundSchema,
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("trapezoidal"),
+      beta: CompiledValueSchema,
+      bound: CompiledBoundSchema,
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("curvilinearTrapezoid"),
+      limitHalfWidth: CompiledValueSchema,
       bound: CompiledBoundSchema,
     })
     .strict(),
@@ -827,6 +924,7 @@ const CompiledMethodSchema = z
     inputs: z.array(MethodInputSchema),
     formulas: z.array(CompiledFormulaSchema),
     measurementModels: z.array(CompiledMeasurementModelSchema),
+    pooledRepeatabilities: z.array(MethodPooledRepeatabilitySchema).optional(),
     acceptanceCriteria: z.array(NormalizedAcceptanceCriterionSchema),
     coverage: MethodCoverageSchema.optional(),
     plan: EvaluationPlanSchema,
