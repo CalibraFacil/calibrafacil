@@ -149,6 +149,18 @@ remarks on the model (for example, the second-order assessment's) appear with th
 
 ![The bench with the 100 g point filled in and the repeatability test below it; on the right, the point result: +0.0007 g, U = 0.0018 g, k = 2.00, indication error, ν_eff > 100 and an engine note on the second-order assessment](./execucao-resultados.en.webp)
 
+With a decision rule in the method, the panel gives the point's verdict, the margin to the nearest
+tolerance limit beside $U$ and the rule with its guard band; each point's conformance probability
+shows in the review (see [Acceptance criteria](../metodos/criterios-de-aceitacao.mdx)):
+
+![The point result with a decision rule: +0.00127 g, U = 0.00036 g, k = 2.02, the verdict Pass, the margin +0.00173 g beside U and the rule Guarded acceptance, w = 1 × U (an ILAC-G8 value)](./execucao-veredito.en.webp)
+
+**View uncertainty budget** opens the point's budget: each quantity of the model with its
+contribution $c_i\,u(x_i)$ and the share of $u_c^2$ it accounts for, with the correlation terms
+shared between the correlated quantities:
+
+![The uncertainty budget of point 1, preview calculated on the bench: I 0.000071 g (15.9 % of u_c²), dI 0.000029 g (2.7 %), m_A and m_B 0.00008 g (40.7 % each)](./execucao-orcamento.en.webp)
+
 The mark beside **Results** says where the numbers come from: **Local preview** (calculated now, in
 the browser), **Preview (not saved)** (there is an official result, but you changed readings since)
 or **Official** (the result the server calculated and stored). The preview and the official

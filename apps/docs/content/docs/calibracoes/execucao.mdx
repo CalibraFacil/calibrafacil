@@ -150,6 +150,19 @@ do motor sobre o modelo (por exemplo, a da avaliação de segunda ordem) aparece
 
 ![A bancada com o ponto de 100 g preenchido e o ensaio de repetibilidade abaixo dele; à direita, o resultado do ponto: +0,0007 g, U = 0,0018 g, k = 2,00, erro de indicação, ν_eff > 100 e uma nota do motor sobre a avaliação de segunda ordem](./execucao-resultados.webp)
 
+Com uma regra de decisão no método, o painel diz o veredito do ponto, a margem até o limite de
+tolerância mais próximo ao lado de $U$ e a regra com a sua banda de guarda; a probabilidade de
+conformidade de cada ponto aparece na revisão (veja
+[Critérios de aceitação](../metodos/criterios-de-aceitacao.mdx)):
+
+![O resultado do ponto com regra de decisão: +0,00127 g, U = 0,00036 g, k = 2,02, o veredito Conforme, a margem +0,00173 g ao lado de U e a regra Aceitação com banda de guarda, w = 1 × U (valor da ILAC-G8)](./execucao-veredito.webp)
+
+**Ver orçamento de incerteza** abre o orçamento do ponto: cada grandeza do modelo com a sua
+contribuição $c_i\,u(x_i)$ e a fração de $u_c^2$ que ela responde, com a parte das correlações
+repartida entre as grandezas correlacionadas:
+
+![O orçamento de incerteza do ponto 1, prévia calculada na bancada: I 0,000071 g (15,9 % de u_c²), dI 0,000029 g (2,7 %), m_A e m_B 0,00008 g (40,7 % cada)](./execucao-orcamento.webp)
+
 A marca ao lado de **Resultados** diz de onde vêm os números: **Prévia local** (calculados agora,
 no navegador), **Prévia (não salva)** (há um resultado oficial, mas você mudou leituras depois) ou
 **Oficial** (o resultado que o servidor calculou e guardou). A prévia e o cálculo oficial são o

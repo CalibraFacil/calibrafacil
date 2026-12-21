@@ -509,6 +509,9 @@ function jobWithInputs(product, inputs) {
       compiledMethod: compiledOf(product),
       dataFields: product.dataFields,
       formulas: product.formulas,
+      ...(product.certificateContent
+        ? { certificateContent: product.certificateContent }
+        : {}),
     },
     data: inputs,
     standardsSnapshot: [],
@@ -953,6 +956,59 @@ const SHOTS = [
     },
   },
   {
+    name: "execucao-veredito",
+    dir: OUT_JOBS,
+    async run(browser, locale) {
+      const opened = await openExecution(
+        browser,
+        locale,
+        jobWith(balanceWithDecisionRule(locale), BALANCE_ROW),
+      );
+      const readout = opened.page.locator("aside section").first();
+      return { ...opened, png: await crop(opened.page, readout) };
+    },
+  },
+  {
+    name: "execucao-orcamento",
+    dir: OUT_JOBS,
+    async run(browser, locale) {
+      const opened = await openExecution(
+        browser,
+        locale,
+        jobWith(balanceExample(locale), BALANCE_ROW),
+      );
+      const { page } = opened;
+      await page.setViewportSize({ width: WIDTH, height: 720 });
+      await page
+        .getByText(
+          locale === "en"
+            ? "View uncertainty budget"
+            : "Ver orçamento de incerteza",
+          { exact: true },
+        )
+        .first()
+        .click();
+      await sleep(1200);
+      const dialog = page.getByRole("dialog").first();
+      await dialog.waitFor();
+      const sheet = await dialog.boundingBox();
+      const end = await dialog
+        .getByText(/^(Prévia|Preview):/)
+        .last()
+        .boundingBox();
+      if (!sheet || !end) throw new Error("no budget to capture");
+      const png = await page.screenshot({
+        clip: {
+          x: sheet.x,
+          y: sheet.y,
+          width: sheet.width,
+          height: end.y + end.height + 24 - sheet.y,
+        },
+      });
+      return { ...opened, png };
+    },
+  },
+  {
     name: "execucao-numero-ambiguo",
     dir: OUT_JOBS,
     async run(browser, locale) {
@@ -1174,7 +1230,11 @@ async function captureCertificates(browser) {
   const variants = [
     {
       name: "certificado-abrangencia-probabilidade",
-      coverage: { kind: "probability", probability: "0.9545" },
+      coverage: {
+        kind: "probability",
+        probability: "0.9545",
+        degreesOfFreedomRule: "truncated",
+      },
     },
     {
       name: "certificado-abrangencia-fator",
