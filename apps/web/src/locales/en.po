@@ -30400,7 +30400,7 @@ msgstr "The RFC has 12 characters (legal entity) or 13 (individual)."
 
 #: apps/web/src/features/methods/builder/decision-rule-editor.tsx
 msgid "O risco vale para uma distribuição normal e U a cerca de 95 %; a revisão confere cada ponto."
-msgstr "The risk holds for a normal distribution and U at about 95 %; the review checks each point."
+msgstr "The risk holds for a normal distribution and U at about 95 %; the review checks each point."
 
 #: apps/web/src/features/dashboard/components/home-management.tsx
 msgid "O ritmo aparece aqui conforme calibrações forem aprovadas ou devolvidas na revisão técnica."
@@ -44265,11 +44265,11 @@ msgstr "Volume"
 
 #: apps/web/src/features/methods/builder/decision-rule-editor.tsx
 msgid "w = {multiplier} × U: risco de falsa aceitação de no máximo {bound} %"
-msgstr "w = {multiplier} × U: risk of false acceptance at most {bound} %"
+msgstr "w = {multiplier} × U: risk of false acceptance at most {bound} %"
 
 #: apps/web/src/features/methods/builder/decision-rule-editor.tsx
 msgid "w = {multiplier} × U: risco de falsa rejeição de no máximo {bound} %"
-msgstr "w = {multiplier} × U: risk of false rejection at most {bound} %"
+msgstr "w = {multiplier} × U: risk of false rejection at most {bound} %"
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Website"
