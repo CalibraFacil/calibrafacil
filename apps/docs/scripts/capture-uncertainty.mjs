@@ -680,6 +680,160 @@ function balanceWithDecisionRule(locale) {
   };
 }
 
+const validationRecord = await tsImport(
+  `${root}apps/api/src/domains/methods/validation-record.ts`,
+  import.meta.url,
+);
+const documentsModule = await tsImport(
+  `${root}packages/documents/src/index.ts`,
+  import.meta.url,
+);
+
+function recordScenarios(locale) {
+  return templates.TEMPLATE_REGISTRY["weighing-instrument"]
+    .inLanguage(locale)
+    .previewScenarios.map((scenario) => ({
+      key: scenario.key,
+      label: scenario.label,
+      inputs: scenario.inputs,
+    }));
+}
+
+function publishedRecordVersion(product, version, locale) {
+  const row = {
+    id: METHOD_ID,
+    name: product.name,
+    version,
+    status: "PUBLISHED",
+    templateKey: "weighing-instrument",
+    templateVersion: 6,
+    accreditedScope: false,
+    dataFields: product.dataFields,
+    variableBindings: [],
+    formulas: product.formulas,
+    measurementModels: product.measurementModels,
+    coverage: product.coverage ?? null,
+    validations: [],
+    certificateContent: product.certificateContent ?? null,
+    methodFingerprint: null,
+    publicationEvidence: null,
+    monteCarloValidation: null,
+  };
+  const scenarios = recordScenarios(locale);
+  const compiled = definition.compileMethodDraft(
+    validationRecord.storedDraft(row),
+    {
+      engine,
+      requirePublishable: true,
+      previewScenarios: scenarios,
+      includePreviewScenariosInFingerprint: false,
+    },
+  );
+  if (!compiled.ok) throw new Error("the record example does not compile");
+  return {
+    ...row,
+    compiledMethod: compiled.method,
+    methodFingerprint: compiled.method.methodFingerprint,
+    publicationEvidence: JSON.parse(
+      JSON.stringify({
+        methodFingerprint: compiled.method.methodFingerprint,
+        engineVersion: compiled.method.engine.engineVersion,
+        engineContractVersion: compiled.method.engine.contractVersion,
+        engineModuleSha256: compiled.method.engine.moduleSha256,
+        applicationRelease: "2026.12.21",
+        compiledAt: "2026-12-16T13:00:00.000Z",
+        previewScenarios: scenarios,
+        previewResults: compiled.previewResults,
+        diagnostics: compiled.diagnostics,
+        publicationFingerprint: compiled.method.methodFingerprint.replace(
+          "method:",
+          "publication:",
+        ),
+      }),
+    ),
+  };
+}
+
+function validationRecordHtml(locale) {
+  globalThis.React ??= createRequire(
+    here("../../../packages/documents/package.json"),
+  )("react");
+  const product = weighingProduct(locale);
+  const current = publishedRecordVersion(product, 2, locale);
+  const [scenario] = recordScenarios(locale);
+  const outcome = validationRecord.methodValidationRecordData(
+    {
+      labName: "Laboratório Exemplo de Calibração",
+      timeZone: "America/Sao_Paulo",
+      method: current,
+      previous: publishedRecordVersion(product, 1, locale),
+      previousVersion: 1,
+      events: [
+        ["new_version", "Helena Duarte", "2026-12-15T12:00:00.000Z"],
+        ["request_approval", "Helena Duarte", "2026-12-15T17:40:00.000Z"],
+        ["technical_review", "Rafael Moura", "2026-12-16T13:00:00.000Z"],
+        ["quality_approve", "Carla Nunes", "2026-12-16T15:10:00.000Z"],
+      ]
+        .map(([action, name, at], index) => ({
+          id: index + 1,
+          action,
+          changes: null,
+          performedByName: name,
+          performedAt: new Date(at),
+        }))
+        .concat([
+          {
+            id: 9,
+            action: "laboratory_validation",
+            changes: {
+              methodFingerprint: current.methodFingerprint,
+              validation: {
+                intendedUse:
+                  locale === "en"
+                    ? "Non-automatic weighing instruments of class I and II up to 220 g, in the laboratory."
+                    : "Instrumentos de pesagem não automáticos de classe I e II até 220 g, no laboratório.",
+                requirements:
+                  locale === "en"
+                    ? "U ≤ 0.002 g at 100 g, at about 95 % coverage."
+                    : "U ≤ 0,002 g em 100 g, com abrangência de aproximadamente 95 %.",
+                reference:
+                  locale === "en"
+                    ? "EURAMET cg-18 v4.0, Appendix H1: the guide's own result for this point."
+                    : "EURAMET cg-18 v4.0, Apêndice H1: o resultado do próprio guia para este ponto.",
+                comparisons: [
+                  {
+                    scenarioKey: scenario.key,
+                    resultKey: "erro_indicacao",
+                    row: 0,
+                    referenceValue: "0.0007",
+                    referenceExpandedUncertainty: "0.0018",
+                  },
+                ],
+                statement:
+                  locale === "en"
+                    ? "Fit for the intended use: the result agrees with the guide's within the uncertainties (|Eₙ| ≤ 1)."
+                    : "Adequado ao uso pretendido: o resultado concorda com o do guia dentro das incertezas (|Eₙ| ≤ 1).",
+              },
+            },
+            performedByName: "Carla Nunes",
+            performedAt: new Date("2026-12-16T15:30:00.000Z"),
+          },
+        ]),
+      templateAwaitsValidation: true,
+      templateName: product.name,
+    },
+    engine,
+    (id) => id,
+  );
+  if (!outcome.ok) throw new Error("no record");
+  return {
+    current,
+    html: documentsModule.renderMethodValidationRecordHtml(outcome.data, {
+      language: locale,
+    }),
+  };
+}
+
 function validatedMethodRecord(product) {
   const draft = productToDraft.buildDraftFromProduct({
     ...product,
@@ -905,6 +1059,89 @@ const SHOTS = [
         .first()
         .locator("xpath=ancestor::div[contains(@class,'rounded-md')][1]");
       return { ...opened, png: await crop(opened.page, block) };
+    },
+  },
+  {
+    name: "metodo-registro-validacao",
+    dir: OUT_METHODS,
+    async run(browser, locale) {
+      const { current } = validationRecordHtml(locale);
+      const record = {
+        ...methodRecord(weighingProduct(locale)),
+        ...current,
+        id: METHOD_ID,
+        publicId: fixtures.fixturePublicId(METHOD_ID),
+      };
+      const { context, unmocked } = await newContext(browser, locale, [
+        [
+          new RegExp(
+            `/api/methods/(${METHOD_ID}|${fixtures.fixturePublicId(METHOD_ID)})$`,
+          ),
+          () => record,
+        ],
+        [/\/api\/methods\/[^/]+\/audit$/, () => ({ data: [] })],
+        [/\/api\/asset-types/, () => ({ data: [], total: 0 })],
+      ]);
+      const page = await context.newPage();
+      page.on("pageerror", (error) =>
+        console.error("  page error:", error.message),
+      );
+      page.on("console", (message) => {
+        if (message.type() === "error") {
+          console.error("  console:", message.text());
+        }
+      });
+      await page.goto(
+        `${args.web}/dashboard/methods/${fixtures.fixturePublicId(METHOD_ID)}`,
+        { waitUntil: "load" },
+      );
+      const open = page.getByRole("button", {
+        name:
+          locale === "en"
+            ? "Download the validation record"
+            : "Baixar o registro de validação",
+      });
+      await open.waitFor({ timeout: 60_000 }).catch(async (error) => {
+        await page.screenshot({
+          path: `${args.out ?? "./"}failed-validation-record.png`,
+          fullPage: true,
+        });
+        console.error("  unmocked:", [...unmocked]);
+        throw error;
+      });
+      await page.setViewportSize({ width: 1900, height: HEIGHT });
+      await sleep(1200);
+      const region = page
+        .getByText(
+          locale === "en" ? "Validation record" : "Registro de validação",
+          { exact: true },
+        )
+        .first()
+        .locator("xpath=ancestor::section[1]");
+      await region.scrollIntoViewIfNeeded();
+      return { context, page, unmocked, png: await region.screenshot() };
+    },
+  },
+  {
+    name: "metodo-registro-documento",
+    dir: OUT_METHODS,
+    async run(browser, locale) {
+      const { html } = validationRecordHtml(locale);
+      const context = await browser.newContext({
+        viewport: { width: 900, height: 1300 },
+        deviceScaleFactor: SCALE,
+      });
+      const page = await context.newPage();
+      await page.setContent(html, { waitUntil: "load" });
+      await sleep(300);
+      return {
+        context,
+        page,
+        unmocked: new Set(),
+        png: await page.screenshot({
+          clip: { x: 0, y: 0, width: 900, height: 1300 },
+        }),
+      };
     },
   },
   {

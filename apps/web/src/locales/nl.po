@@ -5285,6 +5285,10 @@ msgstr "Gekwalificeerd certificaat voor elektronische zegels toevoegen"
 msgid "Adicionar certificados"
 msgstr "Certificaten toevoegen"
 
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "Adicionar comparação"
+msgstr "Vergelijking toevoegen"
+
 #: apps/web/src/features/methods/builder/method-builder.tsx
 msgid "Adicionar componente"
 msgstr "Component toevoegen"
@@ -8043,6 +8047,10 @@ msgstr "E-factuur downloaden"
 msgid "Baixar nota de crédito eletrônica"
 msgstr "Elektronische creditnota downloaden"
 
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "Baixar o registro de validação"
+msgstr "Validatieregistratie downloaden"
+
 #: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/review/components/decision-receipt.tsx
@@ -9368,6 +9376,7 @@ msgstr "Externe annulering, verwijdering en inactivering."
 #: apps/web/src/features/marks/pending-page.tsx
 #: apps/web/src/features/marks/receive-page.tsx
 #: apps/web/src/features/methods/builder/method-builder.tsx
+#: apps/web/src/features/methods/components/validation-record-section.tsx
 #: apps/web/src/features/methods/detail-page.tsx
 #: apps/web/src/features/nfse/issue-nfse-dialog.tsx
 #: apps/web/src/features/nfse/link-nfse-dialog.tsx
@@ -9948,6 +9957,10 @@ msgstr "Grondoorzaak"
 #: apps/web/src/features/standards/metrology-kinds.ts
 msgid "Células de carga, dinamômetros e torquímetros."
 msgstr "Krachtopnemers, krachtmeters en koppelmeters."
+
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "Cenário"
+msgstr "Scenario"
 
 #: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
 msgid "Cenário e ponto"
@@ -13909,6 +13922,10 @@ msgstr "Verklaring"
 #: apps/web/src/features/nfse/forms.ts
 msgid "Declaração {series}-{dpsNumber}"
 msgstr "Aangifte {series}-{dpsNumber}"
+
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "Declaração de adequação"
+msgstr "Geschiktheidsverklaring"
 
 #: apps/web/src/features/nfse/nfse-declaration.tsx
 msgid "Declaração de prestação de serviço"
@@ -21617,6 +21634,10 @@ msgstr "Taal van het certificaat: <0>{name}</0> ({source})."
 #: apps/web/src/features/methods/from-template-page.tsx
 msgid "Idioma do método"
 msgstr "Taal van de methode"
+
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "Idioma do registro"
+msgstr "Taal van de registratie"
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/customers/components/customer-create-form.tsx
@@ -29886,6 +29907,10 @@ msgstr "Het model is te duur voor de simulatie binnen de werklimiet van de reken
 msgid "O modelo é caro demais para a simulação: o limite de trabalho do motor permite {allowed} ensaios."
 msgstr "Het model is te duur voor de simulatie: de werklimiet van de rekenkern staat {allowed} trekkingen toe."
 
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "O modelo e o motor não validam o método para o seu uso: registre o uso pretendido, os requisitos, a comparação com um resultado de referência que o laboratório escolheu e a declaração de adequação. O registro fica ligado a esta versão, com o seu nome e a data."
+msgstr "De sjabloon en de rekenkern valideren de methode niet voor uw gebruik: leg het beoogde gebruik, de eisen, de vergelijking met een door het laboratorium gekozen referentieresultaat en de geschiktheidsverklaring vast. De registratie hoort bij deze versie, met uw naam en de datum."
+
 #: apps/web/src/features/settings/privacy-page.tsx
 msgid "O modelo é um ponto de partida: revise com um advogado antes de publicar."
 msgstr "Het model is een vertrekpunt: laat het door een advocaat nakijken voordat u het publiceert."
@@ -30454,6 +30479,10 @@ msgstr "Het vastleggen start de behandeling van afwijkend werk: daarna volgen de
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O registro ao qual esta alteração se refere não existe mais na nuvem."
 msgstr "Het record waarop deze wijziging betrekking heeft, bestaat niet meer in de cloud."
+
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "O registro de validação reúne o que o método mede, os cenários avaliados com o orçamento de incerteza, a validação por Monte Carlo, o que mudou desde a versão anterior, as pessoas e datas e a validação do próprio laboratório. É gerado da evidência guardada desta versão."
+msgstr "De validatieregistratie brengt samen wat de methode meet, de geëvalueerde scenario’s met hun onzekerheidsbudget, de Monte-Carlovalidatie, wat er sinds de vorige versie veranderde, de personen en data en de validatie door het laboratorium zelf. Ze wordt gemaakt uit het bewaarde bewijs van deze versie."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O registro desta calibração está incompleto."
@@ -33377,6 +33406,7 @@ msgstr "Polling, zonder webhooks"
 #: apps/web/src/features/jobs/bench/bench-header.tsx
 #: apps/web/src/features/jobs/components/review-evidence-main.tsx
 #: apps/web/src/features/jobs/detail-model/point-results.ts
+#: apps/web/src/features/methods/components/validation-record-section.tsx
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 #: apps/web/src/features/review/components/calibration-evidence.tsx
 msgid "Ponto"
@@ -35928,6 +35958,14 @@ msgstr "De levering vastleggen"
 msgid "Registrar a revisão técnica de {methodName}?"
 msgstr "De technische beoordeling van {methodName} vastleggen?"
 
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "Registrar a validação"
+msgstr "Validatie vastleggen"
+
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "Registrar a validação do laboratório"
+msgstr "Validatie door het laboratorium vastleggen"
+
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 #: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
 msgid "Registrar aprovação"
@@ -36187,6 +36225,10 @@ msgstr "Overzicht van wijzigingen in conformiteitsgegevens."
 #: apps/web/src/features/proficiency-tests/new-page.tsx
 msgid "Registro de EP indisponível offline"
 msgstr "Registratie van een PT is offline niet beschikbaar"
+
+#: apps/web/src/features/methods/detail-page.tsx
+msgid "Registro de validação"
+msgstr "Validatieregistratie"
 
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "Registro DNS"
@@ -36642,6 +36684,10 @@ msgstr "Codes verwijderen"
 msgid "Remover coluna"
 msgstr "Kolom verwijderen"
 
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "Remover comparação"
+msgstr "Vergelijking verwijderen"
+
 #: apps/web/src/features/methods/builder/method-builder.tsx
 msgid "Remover componente"
 msgstr "Component verwijderen"
@@ -36984,6 +37030,10 @@ msgstr "Vereist kalibratie na reparatie"
 msgid "Requer orçamento"
 msgstr "Offerte vereist"
 
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "Requisitos"
+msgstr "Eisen"
+
 #: apps/web/src/features/customers/compliance-page.tsx
 msgid "Requisitos de qualidade reconhecidos pelo cliente"
 msgstr "Door de klant erkende kwaliteitseisen"
@@ -37126,6 +37176,7 @@ msgstr "Niet-opgeslagen concept herstellen?"
 #: apps/web/src/features/jobs/components/execute-results-panels.tsx
 #: apps/web/src/features/methods/builder/draft-operations.ts
 #: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+#: apps/web/src/features/methods/components/validation-record-section.tsx
 #: apps/web/src/features/proficiency-tests/components/pt-columns.tsx
 #: apps/web/src/features/service-orders/detail-page.tsx
 #: apps/web/src/runtime/sync-conflict-actions.ts
@@ -37147,6 +37198,10 @@ msgstr "Kalibratieresultaat"
 #: apps/web/src/features/reports/trend-chart.tsx
 msgid "Resultado das calibrações"
 msgstr "Resultaat van de kalibraties"
+
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "Resultado de referência e sua origem"
+msgstr "Referentieresultaat en herkomst"
 
 #: apps/web/src/features/jobs/bench/bench-gate-bar.tsx
 #: apps/web/src/features/jobs/bench/bench-result-rail.tsx
@@ -41984,6 +42039,10 @@ msgstr "TXT-records gevonden bij de laatste verificatie"
 msgid "U (expandida)"
 msgstr "U (uitgebreid)"
 
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "U da referência"
+msgstr "U van de referentie"
+
 #: apps/web/src/features/review/components/calibration-evidence.tsx
 msgid "Última atualização"
 msgstr "Laatst bijgewerkt"
@@ -42813,6 +42872,10 @@ msgstr "Gebruiken zoals het is"
 msgid "Uso do CFDI"
 msgstr "Gebruik van de CFDI"
 
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "Uso pretendido"
+msgstr "Beoogd gebruik"
+
 #: apps/web/src/features/customers/compliance-page.tsx
 msgid "Usuário convidado"
 msgstr "Gebruiker uitgenodigd"
@@ -42933,6 +42996,10 @@ msgstr "geldig tot <0>{validUntil}</0>"
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
 msgid "Validação"
 msgstr "Validatie"
+
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "Validação do laboratório registrada"
+msgstr "Validatie door het laboratorium vastgelegd"
 
 #: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
 msgid "Validação por Monte Carlo"
@@ -43154,6 +43221,7 @@ msgstr "Constante waarde"
 msgid "valor de referência"
 msgstr "referentiewaarde"
 
+#: apps/web/src/features/methods/components/validation-record-section.tsx
 #: apps/web/src/features/methods/reporting-roles.ts
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx

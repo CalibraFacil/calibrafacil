@@ -5285,6 +5285,10 @@ msgstr "Qualifiziertes Zertifikat für elektronische Siegel hinzufügen"
 msgid "Adicionar certificados"
 msgstr "Kalibrierscheine hinzufügen"
 
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "Adicionar comparação"
+msgstr "Vergleich hinzufügen"
+
 #: apps/web/src/features/methods/builder/method-builder.tsx
 msgid "Adicionar componente"
 msgstr "Komponente hinzufügen"
@@ -8043,6 +8047,10 @@ msgstr "E-Rechnung herunterladen"
 msgid "Baixar nota de crédito eletrônica"
 msgstr "Elektronische Rechnungskorrektur herunterladen"
 
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "Baixar o registro de validação"
+msgstr "Validierungsaufzeichnung herunterladen"
+
 #: apps/web/src/features/finance/credit-notes/credit-note-detail-page.tsx
 #: apps/web/src/features/finance/document-detail-page.tsx
 #: apps/web/src/features/review/components/decision-receipt.tsx
@@ -9368,6 +9376,7 @@ msgstr "Stornierung, Löschung und Deaktivierung im Remote-System."
 #: apps/web/src/features/marks/pending-page.tsx
 #: apps/web/src/features/marks/receive-page.tsx
 #: apps/web/src/features/methods/builder/method-builder.tsx
+#: apps/web/src/features/methods/components/validation-record-section.tsx
 #: apps/web/src/features/methods/detail-page.tsx
 #: apps/web/src/features/nfse/issue-nfse-dialog.tsx
 #: apps/web/src/features/nfse/link-nfse-dialog.tsx
@@ -9948,6 +9957,10 @@ msgstr "Grundursache"
 #: apps/web/src/features/standards/metrology-kinds.ts
 msgid "Células de carga, dinamômetros e torquímetros."
 msgstr "Kraftaufnehmer, Kraftmessgeräte und Drehmomentschlüssel."
+
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "Cenário"
+msgstr "Szenario"
 
 #: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
 msgid "Cenário e ponto"
@@ -13909,6 +13922,10 @@ msgstr "Erklärung"
 #: apps/web/src/features/nfse/forms.ts
 msgid "Declaração {series}-{dpsNumber}"
 msgstr "Erklärung {series}-{dpsNumber}"
+
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "Declaração de adequação"
+msgstr "Eignungserklärung"
 
 #: apps/web/src/features/nfse/nfse-declaration.tsx
 msgid "Declaração de prestação de serviço"
@@ -21617,6 +21634,10 @@ msgstr "Sprache des Kalibrierscheins: <0>{name}</0> ({source})."
 #: apps/web/src/features/methods/from-template-page.tsx
 msgid "Idioma do método"
 msgstr "Sprache der Methode"
+
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "Idioma do registro"
+msgstr "Sprache der Aufzeichnung"
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/customers/components/customer-create-form.tsx
@@ -29886,6 +29907,10 @@ msgstr "Das Modell ist für die Simulation innerhalb der Arbeitsgrenze des Reche
 msgid "O modelo é caro demais para a simulação: o limite de trabalho do motor permite {allowed} ensaios."
 msgstr "Das Modell ist für die Simulation zu aufwendig: Die Arbeitsgrenze des Rechenkerns erlaubt {allowed} Versuche."
 
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "O modelo e o motor não validam o método para o seu uso: registre o uso pretendido, os requisitos, a comparação com um resultado de referência que o laboratório escolheu e a declaração de adequação. O registro fica ligado a esta versão, com o seu nome e a data."
+msgstr "Vorlage und Rechenmodul validieren die Methode nicht für Ihren Zweck: Zeichnen Sie den vorgesehenen Verwendungszweck, die Anforderungen, den Vergleich mit einem vom Laboratorium gewählten Referenzergebnis und die Eignungserklärung auf. Die Aufzeichnung ist an diese Version gebunden, mit Ihrem Namen und dem Datum."
+
 #: apps/web/src/features/settings/privacy-page.tsx
 msgid "O modelo é um ponto de partida: revise com um advogado antes de publicar."
 msgstr "Die Vorlage ist ein Ausgangspunkt: Lassen Sie sie vor der Veröffentlichung von einer Anwältin oder einem Anwalt prüfen."
@@ -30454,6 +30479,10 @@ msgstr "Mit der Erfassung beginnt die Behandlung nichtkonformer Arbeit: Danach f
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O registro ao qual esta alteração se refere não existe mais na nuvem."
 msgstr "Der Datensatz, auf den sich diese Änderung bezieht, existiert in der Cloud nicht mehr."
+
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "O registro de validação reúne o que o método mede, os cenários avaliados com o orçamento de incerteza, a validação por Monte Carlo, o que mudou desde a versão anterior, as pessoas e datas e a validação do próprio laboratório. É gerado da evidência guardada desta versão."
+msgstr "Die Validierungsaufzeichnung fasst zusammen, was die Methode misst, die ausgewerteten Szenarien mit ihrem Messunsicherheitsbudget, die Monte-Carlo-Validierung, was sich seit der vorigen Version geändert hat, Personen und Daten sowie die Validierung durch das Laboratorium selbst. Sie wird aus dem gespeicherten Nachweis dieser Version erzeugt."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "O registro desta calibração está incompleto."
@@ -33377,6 +33406,7 @@ msgstr "Polling, keine Webhooks"
 #: apps/web/src/features/jobs/bench/bench-header.tsx
 #: apps/web/src/features/jobs/components/review-evidence-main.tsx
 #: apps/web/src/features/jobs/detail-model/point-results.ts
+#: apps/web/src/features/methods/components/validation-record-section.tsx
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 #: apps/web/src/features/review/components/calibration-evidence.tsx
 msgid "Ponto"
@@ -35928,6 +35958,14 @@ msgstr "Auslieferung erfassen"
 msgid "Registrar a revisão técnica de {methodName}?"
 msgstr "Technische Prüfung von {methodName} protokollieren?"
 
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "Registrar a validação"
+msgstr "Validierung aufzeichnen"
+
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "Registrar a validação do laboratório"
+msgstr "Validierung durch das Laboratorium aufzeichnen"
+
 #: apps/web/src/features/assets/components/legal-metrology-properties.tsx
 #: apps/web/src/features/service-orders/components/quote-manual-approval-dialog.tsx
 msgid "Registrar aprovação"
@@ -36187,6 +36225,10 @@ msgstr "Protokoll der Änderungen an Konformitätsdaten."
 #: apps/web/src/features/proficiency-tests/new-page.tsx
 msgid "Registro de EP indisponível offline"
 msgstr "Erfassung von Eignungsprüfungen offline nicht verfügbar"
+
+#: apps/web/src/features/methods/detail-page.tsx
+msgid "Registro de validação"
+msgstr "Validierungsaufzeichnung"
 
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "Registro DNS"
@@ -36642,6 +36684,10 @@ msgstr "Codes entfernen"
 msgid "Remover coluna"
 msgstr "Spalte entfernen"
 
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "Remover comparação"
+msgstr "Vergleich entfernen"
+
 #: apps/web/src/features/methods/builder/method-builder.tsx
 msgid "Remover componente"
 msgstr "Komponente entfernen"
@@ -36984,6 +37030,10 @@ msgstr "Erfordert Kalibrierung nach Reparatur"
 msgid "Requer orçamento"
 msgstr "Erfordert ein Angebot"
 
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "Requisitos"
+msgstr "Anforderungen"
+
 #: apps/web/src/features/customers/compliance-page.tsx
 msgid "Requisitos de qualidade reconhecidos pelo cliente"
 msgstr "Vom Kunden bestätigte Qualitätsanforderungen"
@@ -37126,6 +37176,7 @@ msgstr "Nicht gespeicherten Entwurf wiederherstellen?"
 #: apps/web/src/features/jobs/components/execute-results-panels.tsx
 #: apps/web/src/features/methods/builder/draft-operations.ts
 #: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+#: apps/web/src/features/methods/components/validation-record-section.tsx
 #: apps/web/src/features/proficiency-tests/components/pt-columns.tsx
 #: apps/web/src/features/service-orders/detail-page.tsx
 #: apps/web/src/runtime/sync-conflict-actions.ts
@@ -37147,6 +37198,10 @@ msgstr "Kalibrierergebnis"
 #: apps/web/src/features/reports/trend-chart.tsx
 msgid "Resultado das calibrações"
 msgstr "Ergebnisse der Kalibrierungen"
+
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "Resultado de referência e sua origem"
+msgstr "Referenzergebnis und seine Herkunft"
 
 #: apps/web/src/features/jobs/bench/bench-gate-bar.tsx
 #: apps/web/src/features/jobs/bench/bench-result-rail.tsx
@@ -41984,6 +42039,10 @@ msgstr "Bei der letzten Prüfung gefundene TXT-Einträge"
 msgid "U (expandida)"
 msgstr "U (erweitert)"
 
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "U da referência"
+msgstr "U der Referenz"
+
 #: apps/web/src/features/review/components/calibration-evidence.tsx
 msgid "Última atualização"
 msgstr "Zuletzt aktualisiert"
@@ -42813,6 +42872,10 @@ msgstr "Verwendung im Ist-Zustand"
 msgid "Uso do CFDI"
 msgstr "Verwendung des CFDI"
 
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "Uso pretendido"
+msgstr "Vorgesehener Verwendungszweck"
+
 #: apps/web/src/features/customers/compliance-page.tsx
 msgid "Usuário convidado"
 msgstr "Benutzer eingeladen"
@@ -42933,6 +42996,10 @@ msgstr "gültig bis <0>{validUntil}</0>"
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
 msgid "Validação"
 msgstr "Validierung"
+
+#: apps/web/src/features/methods/components/validation-record-section.tsx
+msgid "Validação do laboratório registrada"
+msgstr "Validierung durch das Laboratorium aufgezeichnet"
 
 #: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
 msgid "Validação por Monte Carlo"
@@ -43154,6 +43221,7 @@ msgstr "Konstanter Wert"
 msgid "valor de referência"
 msgstr "Referenzwert"
 
+#: apps/web/src/features/methods/components/validation-record-section.tsx
 #: apps/web/src/features/methods/reporting-roles.ts
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx

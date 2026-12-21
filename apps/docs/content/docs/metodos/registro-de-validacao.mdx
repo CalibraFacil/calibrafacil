@@ -1,0 +1,63 @@
+---
+title: "Registro de validação do método"
+description: "O documento que reúne a validação de uma versão do método, para guardar e mostrar ao avaliador, e a validação que só o laboratório pode registrar."
+---
+
+A ISO/IEC 17025 pede que o laboratório valide os métodos que desenvolve ou modifica e guarde o
+registro: o procedimento usado, os requisitos, as características de desempenho determinadas,
+os resultados e uma declaração de validade (7.2.2.4). Um método configurado no CalibraFácil,
+mesmo vindo de um modelo, é um método do laboratório. O **Registro de validação** reúne num só
+documento o que o produto já guarda de cada versão e deixa espaço, como dado, para o que só o
+laboratório pode declarar.
+
+![A seção Registro de validação na página do método](./metodo-registro-validacao.webp)
+
+## Onde fica
+
+Na página do método, a seção **Registro de validação** aparece quando a versão já tem
+evidência de revisão técnica ou de publicação (depois de **Solicitar aprovação**). Escolha o
+**Idioma do registro** (os dez idiomas dos documentos impressos) e clique em
+**Baixar o registro de validação**: o arquivo HTML abre no navegador e imprime em A4.
+
+## O que o registro contém
+
+![O início de um registro de validação](./metodo-registro-documento.webp)
+
+1. **Identificação do software**: a versão da aplicação na publicação, a versão e o contrato do
+   motor, o SHA-256 do módulo, a impressão digital do método e a da publicação, e como
+   verificá-los.
+2. **Procedimento de validação usado**: o que o motor e o compilador verificaram.
+3. **O que o método mede**: cada função de medição com as grandezas de entrada, a avaliação de
+   cada uma, a distribuição, os graus de liberdade, a abrangência declarada, a regra dos graus
+   de liberdade, o tratamento de uma contribuição dominante e a regra de decisão.
+4. **Cenários avaliados**: as entradas de cada cenário de prévia, o resultado, $u_c$,
+   $\nu_\text{eff}$, $k$ e $U$, o orçamento de incerteza como o motor o declara, e cada
+   diagnóstico com o que foi feito dele.
+5. **Validação por Monte Carlo**, ponto a ponto, quando houve.
+6. **O que mudou desde a versão anterior**: os cenários desta versão avaliados também na versão
+   anterior, com o mesmo motor, e cada valor, $u_c$, $\nu_\text{eff}$, $k$ e $U$ que mudou. Assim
+   a mudança fica documentada e validada antes do uso (7.2.2.2, 7.11.2).
+7. **Pessoas e datas** de cada passo.
+8. **A validação pelo laboratório**.
+
+Os números são os do motor, com seis algarismos significativos. Gerado duas vezes da mesma
+versão, o registro é o mesmo documento, byte a byte.
+
+## A validação que só o laboratório faz
+
+O modelo e o motor não sabem para que o laboratório usa o método. Quem tem o papel de
+**Administrador** ou **Proprietário** clica em **Registrar a validação do laboratório** e
+informa:
+
+- o **Uso pretendido**: o que o método mede, em que faixa e para quê;
+- os **Requisitos**: por exemplo a incerteza alvo;
+- o **Resultado de referência e sua origem**: um resultado que o laboratório escolheu (o exemplo
+  de um guia, uma comparação interlaboratorial, um padrão de valor conhecido);
+- uma ou mais **comparações**: o cenário, o resultado, o ponto, o valor de referência e a sua
+  incerteza expandida, se houver; o registro calcula a diferença e
+  $E_n = (y - y_\text{ref}) / \sqrt{U^2 + U_\text{ref}^2}$;
+- a **Declaração de adequação**.
+
+O registro fica ligado à impressão digital desta versão, com o nome de quem registrou e a data,
+na trilha de auditoria do método. Uma nova versão pede uma nova validação. Sem ela, o registro de
+validação diz, num quadro, que não declara o método adequado ao uso.

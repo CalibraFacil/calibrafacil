@@ -4793,6 +4793,10 @@ msgid "O PDF do DANFSe tem no máximo 2 MB"
 msgstr "Plik PDF DANFSe ma najwyżej 2 MB"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "O ponto é o número da linha na tabela do cenário, a partir de 1"
+msgstr "Punkt to numer wiersza w tabeli scenariusza, od 1"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "O provedor está fora do ar. O CalibraFácil tenta de novo sozinho."
 msgstr "Dostawca jest niedostępny. CalibraFácil spróbuje ponownie sam."
 

@@ -999,6 +999,7 @@ export const UI_TEXT_MESSAGES = [
   msg`O método estava marcado como fora do escopo da acreditação.`,
   msg`O número de acreditação aceita letras, números, espaços e os separadores . , - / ( ) # :`,
   msg`O orçamento precisa de ao menos um item que não seja opcional.`,
+  msg`O ponto é o número da linha na tabela do cenário, a partir de 1`,
   msg`O provedor está fora do ar. O CalibraFácil tenta de novo sozinho.`,
   msg`O provedor não encontrou este envio.`,
   msg`O provedor pediu para esperar. O CalibraFácil tenta de novo sozinho.`,

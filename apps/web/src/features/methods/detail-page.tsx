@@ -75,6 +75,11 @@ import { formatInstant } from '@calibra-facil/shared/format'
 import { methodKeys } from '@/features/methods/keys'
 import { pageHeaderFocusTarget } from '@/shared/page-header-focus'
 import { MonteCarloValidationSection } from '@/features/methods/components/monte-carlo-validation-section'
+import { ValidationRecordSection } from '@/features/methods/components/validation-record-section'
+import {
+  measurementModelOptions,
+  previewScenarioOptions,
+} from '@/features/methods/validation-record-form'
 import {
   correlatedModelKeys,
   declaresMeasurementModels,
@@ -133,6 +138,10 @@ export function MethodDetailPage({ id }: { id: string }) {
   const monteCarloAvailability = useOperationAvailability(
     'methods',
     'validateMonteCarlo',
+  )
+  const validationRecordAvailability = useOperationAvailability(
+    'methods',
+    'validationRecord',
   )
 
   const revisionsQuery = useQuery({
@@ -511,6 +520,24 @@ export function MethodDetailPage({ id }: { id: string }) {
             pending={monteCarloMutation.isPending}
             onRun={() => monteCarloMutation.mutate()}
           />
+        ) : null}
+
+        {method.methodFingerprint &&
+        previewScenarioOptions(method.publicationEvidence).length > 0 ? (
+          <RecordSection title={t`Registro de validação`}>
+            <ValidationRecordSection
+              methodId={method.id ?? id}
+              scenarios={previewScenarioOptions(method.publicationEvidence)}
+              results={measurementModelOptions(method.compiledMethod)}
+              canRecord={isManager && method.status !== 'ARCHIVED'}
+              disabledReason={offline(validationRecordAvailability)}
+              onRecorded={() =>
+                queryClient.invalidateQueries({
+                  queryKey: methodKeys.audit(id),
+                })
+              }
+            />
+          </RecordSection>
         ) : null}
 
         {revisions.length > 1 ? (

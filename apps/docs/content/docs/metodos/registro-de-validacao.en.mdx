@@ -1,0 +1,62 @@
+---
+title: "Method validation record"
+description: "The document that brings together the validation of a method version, to keep and show to an assessor, and the validation only the laboratory can record."
+---
+
+ISO/IEC 17025 asks the laboratory to validate the methods it develops or modifies and to keep
+the record: the procedure used, the requirements, the performance characteristics determined,
+the results and a statement of validity (7.2.2.4). A method configured in CalibraFácil, even one
+taken from a template, is the laboratory's method. The **Validation record** brings together in
+one document what the product already keeps for each version, and leaves room, as data, for what
+only the laboratory can state.
+
+![The Validation record section on the method page](./metodo-registro-validacao.en.webp)
+
+## Where it is
+
+On the method page, the **Validation record** section appears once the version has technical
+review or publication evidence (after **Request approval**). Choose the **Record language** (the
+ten languages of printed documents) and click **Download the validation record**: the HTML file
+opens in the browser and prints on A4.
+
+## What the record contains
+
+![The beginning of a validation record](./metodo-registro-documento.en.webp)
+
+1. **Software identity**: the application release at publication, the engine's version and
+   contract, the module's SHA-256, the method and publication fingerprints, and how to verify
+   them.
+2. **Validation procedure used**: what the engine and the compiler checked.
+3. **What the method measures**: each measurement function with its input quantities, the
+   evaluation of each, its distribution, its degrees of freedom, the declared coverage, the
+   degrees-of-freedom rule, the treatment of a dominant contribution and the decision rule.
+4. **Scenarios evaluated**: each preview scenario's inputs, the result, $u_c$,
+   $\nu_\text{eff}$, $k$ and $U$, the uncertainty budget as the engine states it, and each
+   diagnostic with what was done about it.
+5. **Monte Carlo validation**, point by point, where there was one.
+6. **What changed since the previous version**: this version's scenarios evaluated on the
+   previous version too, with the same engine, and every value, $u_c$, $\nu_\text{eff}$, $k$ and
+   $U$ that moved. The change is thereby documented and validated before use (7.2.2.2, 7.11.2).
+7. **People and dates** of each step.
+8. **The validation by the laboratory**.
+
+The numbers are the engine's, to six significant digits. Generated twice from the same version,
+the record is the same document, byte for byte.
+
+## The validation only the laboratory can do
+
+The template and the engine do not know what the laboratory uses the method for. Someone with
+the **Administrator** or **Owner** role clicks **Record the laboratory's validation** and enters:
+
+- the **Intended use**: what the method measures, over which range and for what;
+- the **Requirements**: for example the target uncertainty;
+- the **Reference result and its source**: a result the laboratory chose (a guide's example, an
+  interlaboratory comparison, a standard of known value);
+- one or more **comparisons**: the scenario, the result, the point, the reference value and its
+  expanded uncertainty, if any; the record computes the difference and
+  $E_n = (y - y_\text{ref}) / \sqrt{U^2 + U_\text{ref}^2}$;
+- the **Statement of fitness**.
+
+The record is bound to this version's fingerprint, with the name of who recorded it and the date,
+in the method's audit trail. A new version needs a new validation. Without one, the validation
+record says, in a box, that it does not state the method fit for use.

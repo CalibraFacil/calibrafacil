@@ -1280,7 +1280,14 @@ const LaboratoryValidationDecimalSchema = z
 export const LaboratoryMethodValidationComparisonSchema = z.object({
   scenarioKey: z.string().trim().min(1, uiText("Escolha o cenário comparado")),
   resultKey: z.string().trim().min(1, uiText("Escolha o resultado comparado")),
-  row: z.number().int().min(0).nullable(),
+  row: z
+    .number()
+    .int()
+    .min(
+      0,
+      uiText("O ponto é o número da linha na tabela do cenário, a partir de 1"),
+    )
+    .nullable(),
   referenceValue: LaboratoryValidationDecimalSchema,
   referenceExpandedUncertainty: LaboratoryValidationDecimalSchema.nullable(),
 });
