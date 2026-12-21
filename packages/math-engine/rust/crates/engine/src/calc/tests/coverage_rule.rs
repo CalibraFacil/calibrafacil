@@ -182,3 +182,77 @@ fn a_fixed_factor_reports_no_degrees_of_freedom_of_its_own() {
     assert!(response.starts_with(r#"{"ok":true"#), "{response}");
     assert!(!response.contains("coverageDegreesOfFreedom"), "{response}");
 }
+
+/// EA-4/02 M:2022 Table E.1 ("Coverage factors k for different effective
+/// degrees of freedom ν_eff for approximately 95 % coverage (95.45 %)"),
+/// read with its own rule, E2 c): ν_eff is truncated to the next lower
+/// integer. Each degree of freedom is given with a fraction (ν + 0.7), so
+/// that the truncation is exercised, and k is compared with the table's two
+/// decimals (half away from zero, as the table prints).
+#[test]
+fn ea_4_02_table_e1_is_reproduced_by_the_truncated_rule() {
+    let table: [(&str, &str); 27] = [
+        ("1", "13.97"),
+        ("2", "4.53"),
+        ("3", "3.31"),
+        ("4", "2.87"),
+        ("5", "2.65"),
+        ("6", "2.52"),
+        ("7", "2.43"),
+        ("8", "2.37"),
+        ("9", "2.32"),
+        ("10", "2.28"),
+        ("11", "2.25"),
+        ("12", "2.23"),
+        ("13", "2.21"),
+        ("14", "2.20"),
+        ("15", "2.18"),
+        ("16", "2.17"),
+        ("17", "2.16"),
+        ("18", "2.15"),
+        ("19", "2.14"),
+        ("20", "2.13"),
+        ("25", "2.11"),
+        ("30", "2.09"),
+        ("35", "2.07"),
+        ("40", "2.06"),
+        ("45", "2.06"),
+        ("50", "2.05"),
+        ("Infinity", "2.00"),
+    ];
+    for (nu, printed) in table {
+        let given = if nu == "Infinity" {
+            nu.to_owned()
+        } else {
+            format!("{nu}.7")
+        };
+        let response = call(&format!(
+            r#"{{"op":"statistics.coverageFactor","input":{{"coverageProbability":"0.9545","degreesOfFreedom":"{given}","degreesOfFreedomRule":"truncated"}}}}"#
+        ));
+        assert_eq!(
+            member(&response, "coverageDegreesOfFreedom"),
+            Some(nu),
+            "{response}"
+        );
+        let k = member(&response, "coverageFactor").unwrap_or_else(|| panic!("{response}"));
+        assert_eq!(two_decimals(k), printed, "ν = {nu}: k = {k}");
+    }
+}
+
+/// A positive decimal text rounded to two decimals, half away from zero,
+/// exactly (on its digits).
+fn two_decimals(text: &str) -> String {
+    let (whole, fraction) = text.split_once('.').unwrap_or((text, ""));
+    let digits: Vec<u32> = fraction
+        .chars()
+        .chain(std::iter::repeat('0'))
+        .take(3)
+        .map(|c| c.to_digit(10).unwrap())
+        .collect();
+    let mut hundredths =
+        whole.parse::<u64>().unwrap() * 100 + u64::from(digits[0] * 10 + digits[1]);
+    if digits[2] >= 5 {
+        hundredths += 1;
+    }
+    format!("{}.{:02}", hundredths / 100, hundredths % 100)
+}
