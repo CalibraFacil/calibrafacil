@@ -16,7 +16,7 @@ export type MonteCarloRunner = (
   requests: readonly MonteCarloRequest[],
 ) => Promise<Array<MonteCarloEngineOutcome | undefined>>;
 
-export function inThreadMonteCarloRunner(
+function inThreadMonteCarloRunner(
   engine: MethodEngine,
 ): MonteCarloRunner {
   return async (requests) =>

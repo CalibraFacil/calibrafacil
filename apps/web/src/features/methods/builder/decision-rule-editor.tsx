@@ -41,7 +41,7 @@ function bandLabel(band: IlacGuardBand): string {
     : t`w = ${multiplier} × U: risco de falsa aceitação de no máximo ${bound} %`
 }
 
-export function withDecisionRuleKind(
+function withDecisionRuleKind(
   current: MethodDraftDecisionRule | undefined,
   kind: DecisionRuleKind,
 ): MethodDraftDecisionRule {

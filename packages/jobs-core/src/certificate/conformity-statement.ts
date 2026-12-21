@@ -132,7 +132,7 @@ function ruleText(record: ConformityRecord, m: CertificateMessages): string {
   return sentences.join(" ");
 }
 
-export function statesConformanceProbability(
+function statesConformanceProbability(
   record: ConformityRecord,
 ): boolean {
   return (
