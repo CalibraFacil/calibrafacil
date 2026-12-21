@@ -74,6 +74,12 @@ import { useOperationAvailability } from '@/runtime/use-operation-availability'
 import { formatInstant } from '@calibra-facil/shared/format'
 import { methodKeys } from '@/features/methods/keys'
 import { pageHeaderFocusTarget } from '@/shared/page-header-focus'
+import { MonteCarloValidationSection } from '@/features/methods/components/monte-carlo-validation-section'
+import {
+  declaresMeasurementModels,
+  firstOrderInDoubt,
+  readMonteCarloValidation,
+} from '@/features/methods/monte-carlo-model'
 
 type ReturnToDraftMutation = {
   mutate: (reason: string, options?: { onSuccess?: () => void }) => void
@@ -122,6 +128,10 @@ export function MethodDetailPage({ id }: { id: string }) {
     'createNewVersion',
   )
   const archiveAvailability = useOperationAvailability('methods', 'archive')
+  const monteCarloAvailability = useOperationAvailability(
+    'methods',
+    'validateMonteCarlo',
+  )
 
   const revisionsQuery = useQuery({
     ...methodsListQueryOptions({
@@ -159,6 +169,22 @@ export function MethodDetailPage({ id }: { id: string }) {
       queryClient.invalidateQueries({ queryKey: methodKeys.all })
       toast.success(t`Método aprovado e publicado`)
       closePendingSign()
+    },
+    onError: (mutationError) => toast.error(mutationError.message),
+  })
+
+  const monteCarloMutation = useMutation({
+    mutationFn: async () => {
+      if (!method) throw new Error(t`Método não carregado`)
+      return calibraApi.methods.validateMonteCarlo({
+        params: { id: method.id ?? id },
+        body: {},
+      })
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: methodKeys.detail(id) })
+      queryClient.invalidateQueries({ queryKey: methodKeys.audit(id) })
+      toast.success(t`Validação por Monte Carlo registrada`)
     },
     onError: (mutationError) => toast.error(mutationError.message),
   })
@@ -419,6 +445,16 @@ export function MethodDetailPage({ id }: { id: string }) {
 
   const methodName = method.name
   const version = method.version
+  const monteCarloValidation = readMonteCarloValidation(
+    method.monteCarloValidation,
+  )
+  const canRunMonteCarlo =
+    isManager &&
+    (method.status === 'PENDING_APPROVAL' ||
+      method.status === 'TECHNICAL_REVIEWED')
+  const showsMonteCarlo =
+    declaresMeasurementModels(method.compiledMethod) &&
+    (canRunMonteCarlo || monteCarloValidation !== null)
 
   return (
     <>
@@ -451,6 +487,22 @@ export function MethodDetailPage({ id }: { id: string }) {
             <MethodSpecPreview method={method} />
           </div>
         </RecordSection>
+
+        {showsMonteCarlo ? (
+          <MonteCarloValidationSection
+            validation={monteCarloValidation}
+            stale={
+              monteCarloValidation !== null &&
+              monteCarloValidation.methodFingerprint !==
+                method.methodFingerprint
+            }
+            required={firstOrderInDoubt(method.publicationEvidence)}
+            canRun={canRunMonteCarlo}
+            disabledReason={offline(monteCarloAvailability)}
+            pending={monteCarloMutation.isPending}
+            onRun={() => monteCarloMutation.mutate()}
+          />
+        ) : null}
 
         {revisions.length > 1 ? (
           <RecordSection title={t`Revisões`}>

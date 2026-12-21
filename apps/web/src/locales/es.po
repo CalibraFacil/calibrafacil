@@ -397,6 +397,11 @@ msgstr "{0} calculó {providerTax} de impuesto; el documento muestra {ourTax}. R
 msgid "{0} não está nesta fila"
 msgstr "{0} no está en esta cola"
 
+#. placeholder {0}: run.model
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "{0}, ponto {point}"
+msgstr "{0}, punto {point}"
+
 #: apps/web/src/components/record/audit-log-timeline.ts
 msgid "{accepted, plural, =0 {reconhecimentos registrados} one {reconhecimentos registrados (# item a verificar)} other {reconhecimentos registrados (# itens a verificar)}}"
 msgstr "{accepted, plural, =0 {reconocimientos registrados} one {reconocimientos registrados (# punto por verificar)} other {reconocimientos registrados (# puntos por verificar)}}"
@@ -1798,6 +1803,10 @@ msgstr "{lots, plural, =0 {ningún lote abierto} one {# lote abierto} other {# l
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "{low} a {high}"
 msgstr "{low} a {high}"
+
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "{low} e {high} (δ = {delta})"
+msgstr "{low} y {high} (δ = {delta})"
 
 #: apps/web/src/features/assets/list-page.tsx
 msgid "{maintenanceCount} em manutenção"
@@ -3594,6 +3603,10 @@ msgstr "La descripción del servicio está vacía."
 msgid "A determinar"
 msgstr "Por determinar"
 
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "A diferença entre os extremos está a menos de dois erros-padrão de δ: o sorteio não decide se o intervalo de primeira ordem passa ou não. O método pode ser aprovado, e este resultado fica no registro para quem revisa; se o ponto pesa, reduza a incerteza da simulação revendo o modelo e valide de novo."
+msgstr "La diferencia entre los extremos está a menos de dos errores estándar de δ: el sorteo no decide si el intervalo de primer orden pasa o no. El método puede aprobarse, y este resultado queda en el registro para quien revisa; si el punto pesa, revise el modelo para reducir la incertidumbre de la simulación y valide de nuevo."
+
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "A ema pede esta data ao lado de cada número."
 msgstr "La ema pide esta fecha junto a cada número."
@@ -4165,6 +4178,18 @@ msgstr "La serie tiene hasta 25 caracteres."
 msgid "A sessão conectada em {pendingWhen} sai da sua conta agora e precisará entrar de novo. As demais sessões continuam abertas."
 msgstr "La sesión iniciada en {pendingWhen} se cierra ahora en su cuenta y tendrá que iniciar sesión de nuevo. Las demás sesiones siguen abiertas."
 
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "A simulação não pôde ser feita."
+msgstr "No se pudo hacer la simulación."
+
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "A simulação parou no limite de ensaios antes de estabilizar."
+msgstr "La simulación se detuvo en el límite de ensayos antes de estabilizarse."
+
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "A simulação roda no servidor, fora da tela; pode levar alguns segundos por ponto."
+msgstr "La simulación se ejecuta en el servidor, fuera de la pantalla; puede tardar unos segundos por punto."
+
 #: apps/web/src/features/settings/integrations/failure-text.ts
 msgid "A sincronização não pôde ser colocada na fila. Tente de novo."
 msgstr "No se pudo poner la sincronización en cola. Inténtelo de nuevo."
@@ -4280,6 +4305,10 @@ msgstr "la URL de callback"
 #: apps/web/src/features/settings/integrations/event-text.ts
 msgid "A validação da conexão falhou."
 msgstr "La validación de la conexión falló."
+
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "A validação registrada é de outra versão deste método. Valide de novo."
+msgstr "La validación registrada es de otra versión de este método. Valide de nuevo."
 
 #: apps/web/src/features/customers/due-model.ts
 msgid "A validade da qualificação passou. A qualidade renova a qualificação do cliente."
@@ -5633,6 +5662,10 @@ msgstr "Aún no sincronizado"
 msgid "Ainda não transmitida ao SdI"
 msgstr "Aún no transmitida al SdI"
 
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "Ainda não validado."
+msgstr "Aún no validado."
+
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Ainda não válido"
 msgstr "Aún no válido"
@@ -5698,6 +5731,10 @@ msgstr "Alertas por tipo"
 #: apps/web/src/app/router/route-boundaries.tsx
 msgid "Algo deu errado ao carregar esta página"
 msgstr "Algo salió mal al cargar esta página"
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Algum ponto não pôde ser simulado: veja o motivo na tabela. Sem todos os pontos, a validação não conta para a aprovação."
+msgstr "Algún punto no pudo simularse: vea el motivo en la tabla. Sin todos los puntos, la validación no cuenta para la aprobación."
 
 #: apps/web/src/shared/country/identifier-labels.ts
 msgid "Alguns números verdadeiros do Reino Unido falham nesta conta. Confirme no serviço da HMRC antes de faturar."
@@ -9838,6 +9875,10 @@ msgstr "Causa raíz"
 msgid "Células de carga, dinamômetros e torquímetros."
 msgstr "Celdas de carga, dinamómetros y torquímetros."
 
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "Cenário e ponto"
+msgstr "Escenario y punto"
+
 #: apps/web/src/features/methods/builder/diagnostics.ts
 msgid "Cenários de preview"
 msgstr "Escenarios de vista previa"
@@ -11242,6 +11283,10 @@ msgstr "Cómo firmas calibraciones y revisiones."
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Como você entra na sua conta."
 msgstr "Cómo inicia sesión en su cuenta."
+
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "Compara o intervalo y ± U de cada ponto dos cenários da prévia com o da propagação de distribuições da JCGM 101. Os diagnósticos deste método não a exigem para aprovar."
+msgstr "Compara el intervalo y ± U de cada punto de los escenarios de la vista previa con el de la propagación de distribuciones de la JCGM 101. Los diagnósticos de este método no la exigen para aprobar."
 
 #: apps/web/src/features/proficiency-tests/new-page.tsx
 msgid "Comparação de resultados entre laboratórios participantes."
@@ -14763,6 +14808,10 @@ msgstr "Sugerencia: pegue (Ctrl+V) una matriz de la hoja de cálculo, una fila p
 msgid "Diferença"
 msgstr "Diferencia"
 
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "Diferença dos extremos"
+msgstr "Diferencia de los extremos"
+
 #: apps/web/src/features/settings/portal-domain-page.tsx
 #: apps/web/src/features/sync/conflicts-page.tsx
 msgid "Diferente"
@@ -15666,6 +15715,10 @@ msgstr "Abiertas por técnico"
 msgid "Em aberto por técnico (parcial)"
 msgstr "Abiertas por técnico (parcial)"
 
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Em algum ponto, um extremo de y ± U se afasta do de Monte Carlo por mais de δ, além do que o sorteio explica: o intervalo de primeira ordem não vale para este modelo. Revise o modelo antes de aprovar: inclua os termos de ordem superior da não linearidade, tome k da distribuição da contribuição dominante, ou reescreva a equação; depois valide de novo. O método não pode ser aprovado com este resultado."
+msgstr "En algún punto, un extremo de y ± U se aleja del de Monte Carlo más que δ, más de lo que explica el sorteo: el intervalo de primer orden no vale para este modelo. Revise el modelo antes de aprobar: incluya los términos de orden superior de la no linealidad, tome k de la distribución de la contribución dominante o reescriba la ecuación; después valide de nuevo. El método no puede aprobarse con este resultado."
+
 #: apps/web/src/features/intake/model.ts
 #: apps/web/src/features/requests/detail-page.tsx
 #: apps/web/src/features/requests/list-page.tsx
@@ -16480,6 +16533,10 @@ msgstr "Ensayo registrado"
 #: apps/web/src/features/proficiency-tests/list-page.tsx
 msgid "ensaios"
 msgstr "ensayos"
+
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "Ensaios"
+msgstr "Ensayos"
 
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
@@ -20115,6 +20172,13 @@ msgstr "¿Cerrar la CAPA?"
 msgid "Feita até um ano depois do vencimento, a nova verificação conta a partir do vencimento anterior."
 msgstr "Hecha hasta un año después del vencimiento, la nueva verificación cuenta desde el vencimiento anterior."
 
+#. placeholder {0}: formatInstant(validation.ranAt, 'date-time')
+#. placeholder {1}: validation.engineVersion
+#. placeholder {2}: validation.significantDigits
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "Feita em {0}, com o motor {1}, à tolerância de {2} algarismos significativos de u(y)."
+msgstr "Hecha el {0}, con el motor {1}, a la tolerancia de {2} cifras significativas de u(y)."
+
 #: apps/web/src/features/quality/capa-detail-page.tsx
 msgid "Feita por um gerente técnico, independente de quem implementou."
 msgstr "La realiza un gerente técnico, independiente de quien la implementó."
@@ -21810,9 +21874,11 @@ msgid "Incompletas"
 msgstr "Incompletas"
 
 #: apps/web/src/features/jobs/execute-page-helpers.ts
+#: apps/web/src/features/methods/monte-carlo-model.ts
 msgid "Incompleto"
 msgstr "Incompleto"
 
+#: apps/web/src/features/methods/monte-carlo-model.ts
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
 msgid "Inconclusivo"
 msgstr "No concluyente"
@@ -24629,6 +24695,10 @@ msgstr "Momento del envío de {target}"
 msgid "Montar o orçamento"
 msgstr "Armar la cotización"
 
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "Monte Carlo"
+msgstr "Monte Carlo"
+
 #: apps/web/src/features/methods/builder/method-builder.tsx
 msgid "Monte o rascunho por seções, compile as fórmulas e confira o resultado no preview antes de enviar para revisão."
 msgstr "Arme el borrador por secciones, compile las fórmulas y revise el resultado en la vista previa antes de enviarlo a revisión."
@@ -26144,6 +26214,10 @@ msgstr "No se usan en {name}"
 msgid "Não vale mais como evidência de calibração; o registro continua para auditoria."
 msgstr "Ya no es válido como evidencia de calibración; el registro se conserva para auditoría."
 
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Não validado"
+msgstr "No validado"
+
 #: apps/web/src/features/settings/authentication-page.tsx
 #: apps/web/src/features/settings/domain-setup.tsx
 msgid "Não verificado"
@@ -27311,6 +27385,10 @@ msgstr "Ninguna sucursal en este grupo"
 #: apps/web/src/features/reports/page.tsx
 msgid "Nenhuma unidade para comparar"
 msgstr "Ninguna sucursal para comparar"
+
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "Nenhuma validação registrada."
+msgstr "Ninguna validación registrada."
 
 #: apps/web/src/features/visits/list-page.tsx
 msgid "Nenhuma visita"
@@ -29667,9 +29745,25 @@ msgstr "El modelo {field} declara una probabilidad de cobertura, pero no dice qu
 msgid "O modelo deixa de estar definido a menos de uma incerteza-padrão da estimativa de {quantity}."
 msgstr "El modelo deja de estar definido a menos de una incertidumbre estándar de la estimación de {quantity}."
 
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "O modelo é caro demais para a simulação dentro do limite de trabalho do motor."
+msgstr "El modelo es demasiado costoso para la simulación dentro del límite de trabajo del motor."
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "O modelo é caro demais para a simulação: o limite de trabalho do motor permite {allowed} ensaios."
+msgstr "El modelo es demasiado costoso para la simulación: el límite de trabajo del motor permite {allowed} ensayos."
+
 #: apps/web/src/features/settings/privacy-page.tsx
 msgid "O modelo é um ponto de partida: revise com um advogado antes de publicar."
 msgstr "El modelo es un punto de partida: hágalo revisar por un abogado antes de publicarlo."
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "O modelo fica indefinido em quase todos os ensaios."
+msgstr "El modelo queda indefinido en casi todos los ensayos."
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "O modelo não cabe na aritmética de ponto flutuante da simulação: o resultado GUM vale, sem verificação."
+msgstr "El modelo no cabe en la aritmética de coma flotante de la simulación: el resultado GUM vale, sin verificación."
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "O modelo não tem aprovação registrada ou o instrumento tem mais de 10 anos."
@@ -29750,6 +29844,11 @@ msgstr "El motor de cálculo encontró una falla interna. Guarde las lecturas y 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "O motor de cálculo não conseguiu concluir este cálculo. Confira as leituras e as fórmulas; se persistir, avise quem administra o sistema."
 msgstr "El motor de cálculo no pudo completar este cálculo. Revise las lecturas y las fórmulas; si persiste, avise a quien administra el sistema."
+
+#. placeholder {0}: String(outcome.code)
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "O motor recusou a simulação ({0})."
+msgstr "El motor rechazó la simulación ({0})."
 
 #: apps/web/src/features/nfse/blocker-text.ts
 msgid "O município do cliente não foi reconhecido: confira a cidade e a UF no cadastro do cliente, que precisam ser as da tabela do IBGE."
@@ -31404,6 +31503,10 @@ msgstr "Los datos listados se anonimizan o eliminan y no se pueden recuperar. Lo
 msgid "Os dados que a fatura eletrônica leva além do documento: a conta para pagamento e, se precisar, o endereço Peppol. Formatos deste país: {formats}."
 msgstr "Lo que la factura electrónica lleva además del documento: la cuenta para el pago y, si hace falta, el ID de Peppol. Formatos de este país: {formats}."
 
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "Os diagnósticos da prévia põem em dúvida o intervalo de primeira ordem (não linearidade significativa ou uma contribuição não normal dominante). A aprovação pede esta validação: a propagação de distribuições da JCGM 101 compara o intervalo y ± U de cada ponto com o de Monte Carlo."
+msgstr "Los diagnósticos de la vista previa ponen en duda el intervalo de primer orden (no linealidad significativa o una contribución no normal dominante). La aprobación exige esta validación: la propagación de distribuciones de la JCGM 101 compara el intervalo y ± U de cada punto con el de Monte Carlo."
+
 #: apps/web/src/features/settings/security-page.tsx
 msgid "Os dispositivos conectados à sua conta. Encerre os que você não reconhece."
 msgstr "Los dispositivos conectados a su cuenta. Cierre la sesión de los que no reconozca."
@@ -31455,6 +31558,10 @@ msgstr "Los establecimientos de Correos de Francia siguen otro cálculo."
 #: apps/web/src/features/assets/components/asset-oot-events.tsx
 msgid "os eventos"
 msgstr "los eventos"
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Os extremos do intervalo y ± U coincidem com os do intervalo de Monte Carlo dentro da tolerância δ em todos os pontos: o cálculo de primeira ordem vale para este método, nestes cenários e em problemas parecidos."
+msgstr "Los extremos del intervalo y ± U coinciden con los del intervalo de Monte Carlo dentro de la tolerancia δ en todos los puntos: el cálculo de primer orden vale para este método, en estos escenarios y en problemas parecidos."
 
 #: apps/web/src/features/finance/components/einvoice-dialog.tsx
 msgid "Os formatos aceitos no país do laboratório para {title}. O arquivo é gerado dos dados congelados na emissão; o envio ao cliente ou à plataforma continua por sua conta."
@@ -33289,6 +33396,10 @@ msgstr "Puntos incompletos"
 #: apps/web/src/features/jobs/components/verdict-evidence.tsx
 msgid "Pontos na tolerância"
 msgstr "Puntos dentro de tolerancia"
+
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "Pontos validados"
+msgstr "Puntos validados"
 
 #: apps/web/src/features/settings/retention-page.tsx
 msgid "por {placedBy} em {placedAt}"
@@ -36865,6 +36976,7 @@ msgstr "¿Restaurar el borrador sin guardar?"
 #: apps/web/src/features/jobs/bench/bench-model.ts
 #: apps/web/src/features/jobs/components/execute-results-panels.tsx
 #: apps/web/src/features/methods/builder/draft-operations.ts
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
 #: apps/web/src/features/proficiency-tests/components/pt-columns.tsx
 #: apps/web/src/features/service-orders/detail-page.tsx
 #: apps/web/src/runtime/sync-conflict-actions.ts
@@ -38848,6 +38960,10 @@ msgstr "No hay reglas registradas para este país"
 #: apps/web/src/features/quality/components/capa-columns.tsx
 msgid "Sem responsável"
 msgstr "Sin responsable"
+
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "Sem resultado"
+msgstr "Sin resultado"
 
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
 msgid "Sem resultado satisfatório"
@@ -41995,6 +42111,10 @@ msgstr "Un monto se muestra así: {sample}. Los separadores siguen el idioma de 
 msgid "um valor do método"
 msgstr "un valor del método"
 
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Um valor do modelo sai do alcance da aritmética de ponto flutuante da simulação."
+msgstr "Un valor del modelo sale del alcance de la aritmética de coma flotante de la simulación."
+
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "Um valor que precisa ser maior que zero (incerteza, fator de abrangência ou divisor) é zero ou negativo; confira os valores do padrão."
 msgstr "Un valor que debe ser mayor que cero (incertidumbre, factor de cobertura o divisor) es cero o negativo; revise los valores del patrón."
@@ -42650,6 +42770,14 @@ msgstr "válida hasta <0>{validUntil}</0>"
 msgid "Validação"
 msgstr "Validación"
 
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "Validação por Monte Carlo"
+msgstr "Validación por Monte Carlo"
+
+#: apps/web/src/features/methods/detail-page.tsx
+msgid "Validação por Monte Carlo registrada"
+msgstr "Validación por Monte Carlo registrada"
+
 #: apps/web/src/features/sync/conflicts-page.tsx
 msgid "Validação recusada"
 msgstr "Validación rechazada"
@@ -42701,6 +42829,10 @@ msgstr "Validez de los resultados en riesgo"
 msgid "Validade não informada"
 msgstr "Validez no informada"
 
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Validado"
+msgstr "Validado"
+
 #: apps/web/src/components/sign-in-code-step.tsx
 msgid "Validando código..."
 msgstr "Validando código..."
@@ -42710,6 +42842,7 @@ msgstr "Validando código..."
 msgid "Validando..."
 msgstr "Validando..."
 
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
 msgid "Validando…"
 msgstr "Validando…"
@@ -42721,6 +42854,14 @@ msgstr "Validar"
 #: apps/web/src/features/settings/integrations/conta-azul-card.tsx
 msgid "Validar conexão"
 msgstr "Validar conexión"
+
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "Validar de novo"
+msgstr "Validar de nuevo"
+
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "Validar por Monte Carlo"
+msgstr "Validar por Monte Carlo"
 
 #: apps/web/src/features/customers/components/customer-tax-exemptions.tsx
 #: apps/web/src/features/settings/certificates-page.tsx
@@ -44181,6 +44322,10 @@ msgstr "XML en el estándar europeo, sintaxis CII, aceptado por las plataformas 
 #: apps/web/src/features/finance/einvoice-display.ts
 msgid "XML no padrão europeu, sintaxe UBL, aceito pelas plataformas de faturação francesas."
 msgstr "XML en el estándar europeo, sintaxis UBL, aceptado por las plataformas de facturación francesas."
+
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "y ± U"
+msgstr "y ± U"
 
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "Zebra da bancada"

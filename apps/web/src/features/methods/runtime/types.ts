@@ -236,6 +236,7 @@ export interface MethodData {
     moduleSha256?: string
   } | null
   methodCompiledAt?: string | null
+  monteCarloValidation?: unknown
   publicationEvidence?: {
     publicationFingerprint?: string
     previewResults?: Array<unknown>

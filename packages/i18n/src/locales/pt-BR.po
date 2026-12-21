@@ -2214,6 +2214,10 @@ msgid "Erro ao submeter"
 msgstr "Erro ao submeter"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao validar o método por Monte Carlo"
+msgstr "Erro ao validar o método por Monte Carlo"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao verificar"
 msgstr "Erro ao verificar"
 

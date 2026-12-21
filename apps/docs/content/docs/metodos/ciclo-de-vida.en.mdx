@@ -9,13 +9,13 @@ CalibraFácil that means each revision is approved by two people: the **technica
 
 ## The statuses
 
-| Status               | What it means                                                         | Editable | Used in new calibrations |
-| :------------------- | :-------------------------------------------------------------------- | :------- | :----------------------- |
-| **Draft**            | Being edited; it cannot be used in calibrations yet                   | Yes      | No                       |
-| **In approval**      | Frozen for review, waiting for an administrator's technical review    | No       | No                       |
-| **Technical review** | Technical review done, waiting for the quality approval to publish    | No       | No                       |
-| **Published**        | Published and released for use in calibrations                        | No       | Yes                      |
-| **Archived**         | Replaced by a new revision or taken out of use                        | No       | No                       |
+| Status               | What it means                                                      | Editable | Used in new calibrations |
+| :------------------- | :----------------------------------------------------------------- | :------- | :----------------------- |
+| **Draft**            | Being edited; it cannot be used in calibrations yet                | Yes      | No                       |
+| **In approval**      | Frozen for review, waiting for an administrator's technical review | No       | No                       |
+| **Technical review** | Technical review done, waiting for the quality approval to publish | No       | No                       |
+| **Published**        | Published and released for use in calibrations                     | No       | Yes                      |
+| **Archived**         | Replaced by a new revision or taken out of use                     | No       | No                       |
 
 ```text title="Diagram: the lifecycle of a revision"
            Send for review        Review technically        Approve quality
@@ -34,15 +34,15 @@ reload and try again).
 
 ## Who does each step
 
-| Step                              | Button                                                 | Who can                                    |
-| :-------------------------------- | :----------------------------------------------------- | :----------------------------------------- |
-| Create and edit the draft         | **New from template**, **Blank method**, **Edit draft** | Administrator, Owner                      |
-| Send for review                   | **Send for review** (in the editor)                    | Administrator, Owner                       |
-| Technical review                  | **Review technically**                                 | Administrator                              |
-| Quality approval and publication  | **Approve quality**                                    | Owner who did not do the technical review  |
-| Return to draft                   | **Return to draft**                                    | Administrator, Owner                       |
-| New revision                      | **New revision** (on the method) or **New version** (in the list) | Administrator, Owner            |
-| Archive                           | **Archive method** / **Archive**                       | Administrator, Owner                       |
+| Step                             | Button                                                            | Who can                                   |
+| :------------------------------- | :---------------------------------------------------------------- | :---------------------------------------- |
+| Create and edit the draft        | **New from template**, **Blank method**, **Edit draft**           | Administrator, Owner                      |
+| Send for review                  | **Send for review** (in the editor)                               | Administrator, Owner                      |
+| Technical review                 | **Review technically**                                            | Administrator                             |
+| Quality approval and publication | **Approve quality**                                               | Owner who did not do the technical review |
+| Return to draft                  | **Return to draft**                                               | Administrator, Owner                      |
+| New revision                     | **New revision** (on the method) or **New version** (in the list) | Administrator, Owner                      |
+| Archive                          | **Archive method** / **Archive**                                  | Administrator, Owner                      |
 
 On the method record, a button your role cannot use shows as disabled, with the reason.
 Because the technical review belongs to the Administrator and the approval to the Owner,
@@ -85,6 +85,44 @@ and who published) and the method becomes **Published**. If another revision wit
 was published, it is archived at the same moment.
 
 </Steps>
+
+## Monte Carlo validation
+
+The GUM's first-order calculation assumes a nearly linear model and a nearly normal output. When a
+method's preview shows that this is in doubt (the engine reports second-order terms that raise
+$u_c$ by more than 5 %, or a rectangular, triangular or U-shaped contribution that dominates
+$u_c$), the review asks for a **Monte Carlo validation** before approval. JCGM 101:2008 8.1.1 says
+that "any cases of doubt should be validated", and GUM Amendment 1 (2026), in note 1 to 4.1.4,
+that when the nonlinearity is significant a Monte Carlo method is applied or the higher-order
+terms are included. ISO/IEC 17025 7.2.2.1 asks the laboratory to validate the methods it develops,
+as extensively as necessary: a method whose preview puts its own interval in doubt is not approved
+without that check.
+
+From **In approval** or **Technical review**, an Administrator or the Owner opens the method and
+clicks **Validate by Monte Carlo**. For each measurement model and each point of the preview
+scenarios, the server runs the JCGM 101 propagation of distributions (the adaptive procedure of
+7.9, to $\delta/5$ as 8.2 asks), with the same request that gave the GUM result, in a separate
+thread: the screen stays free. The record stays with the method version: the fingerprint of the
+method and of the scenarios, each point's request, the seed, the trials, the tolerance asked for
+and reached, the Monte Carlo interval beside $y \pm U$, the endpoint differences ($d_{low}$,
+$d_{high}$) against $\delta$, and the engine version. The tolerance $\delta$ is that of two
+significant digits of $u(y)$, the digits the certificate prints. A stored request reproduces the
+stored result byte for byte.
+
+| Result            | What it means                                                                                       | What to do                                                                                                                                                              |
+| :---------------- | :-------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Validated**     | The endpoints of $y \pm U$ agree with Monte Carlo's within $\delta$ at every point (JCGM 101 8.1.3) | Nothing: the first-order calculation holds for the method                                                                                                               |
+| **Not validated** | At some point an endpoint is further than $\delta$, beyond two standard errors of the draws         | The method is not approved. Revise the model (higher-order terms, $k$ from the dominant distribution, another form of the equation) and validate again (JCGM 101 8.1.1) |
+| **Inconclusive**  | The difference is within two standard errors of $\delta$: the draws cannot tell                     | Approval is allowed and the result stays on record for the reviewer                                                                                                     |
+| **Incomplete**    | Some point could not be simulated (the engine's work limit, arithmetic out of range)                | It does not count for approval: the reason shows in the table                                                                                                           |
+
+Approval refuses a method in doubt without a current validation
+(`method_monte_carlo_validation_required`) and a method not validated
+(`method_monte_carlo_not_validated`). Editing the draft clears the record; a validation of another
+fingerprint shows as one of another version. The JCGM 101 clause 9 examples set up as methods give
+the published results: 9.2 with normal inputs, validated; 9.2 with one wide rectangular input, not
+validated; 9.3, the mass calibration, not validated at first order and validated at second order,
+at the published $\delta = 0.005$ mg; 9.4, the comparison loss at $x_1 = 0$, not validated.
 
 ## Return to draft
 

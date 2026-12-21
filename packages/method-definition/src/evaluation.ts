@@ -57,6 +57,7 @@ export type ModelOutcome =
   | {
       readonly ok: true;
       readonly result: ModelResult;
+      readonly request: ModelInput;
       readonly dominant?: DominantDistributionCoverage;
     }
   | { readonly ok: false; readonly failure: StepFailure };
@@ -629,7 +630,11 @@ function evaluateModels(
       };
       return;
     }
-    target[slot.index] = { ok: true, result: outcome.result };
+    target[slot.index] = {
+      ok: true,
+      result: outcome.result,
+      request: request.input,
+    };
     const model = method.measurementModels.find(
       (item) => item.key === slot.key,
     );
@@ -648,7 +653,12 @@ function evaluateModels(
     const target = results.get(retake.slot.key);
     if (!target) return;
     target[retake.slot.index] = outcome.ok
-      ? { ok: true, result: outcome.result, dominant: retake.dominant }
+      ? {
+          ok: true,
+          result: outcome.result,
+          request: retake.request.input,
+          dominant: retake.dominant,
+        }
       : { ok: false, failure: ownFailure(engineFailureOf(outcome.error)) };
   });
   return results;

@@ -2214,6 +2214,10 @@ msgid "Erro ao submeter"
 msgstr "Nie udało się przekazać"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao validar o método por Monte Carlo"
+msgstr "Błąd walidacji metody metodą Monte Carlo"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao verificar"
 msgstr "Nie udało się sprawdzić"
 

@@ -68,6 +68,7 @@ export const calibrationMethod = pgTable(
     methodEngine: jsonb("method_engine").$type<unknown>(),
     methodCompiledAt: timestamp("method_compiled_at"),
     publicationEvidence: jsonb("publication_evidence").$type<unknown>(),
+    monteCarloValidation: jsonb("monte_carlo_validation").$type<unknown>(),
     parentId: integer("parent_id"),
     templateKey: text("template_key"),
     templateVersion: integer("template_version"),

@@ -9,6 +9,7 @@ export * from "./engine";
 export * from "./execute";
 export * from "./execution-core";
 export * from "./fingerprint";
+export * from "./monte-carlo-validation";
 export * from "./normalize";
 export * from "./preview";
 export * from "./schemas";

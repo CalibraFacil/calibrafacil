@@ -36,7 +36,12 @@ import {
   type MethodEngine,
   type MethodPreviewResult,
   declaresToleranceLimits,
+  methodEngineIdentity,
+  monteCarloApprovalProblem,
+  monteCarloSlots,
+  monteCarloValidationRecord,
 } from "@calibra-facil/method-definition";
+import { monteCarloRunner } from "../../../lib/monte-carlo-runner";
 import { eq, and, count, desc, ne, inArray } from "drizzle-orm";
 import {
   conflict,
@@ -168,6 +173,7 @@ function buildPublicationEvidence(params: {
   certificateContent: unknown;
   uncertaintyParams: unknown;
   measurementModels: unknown;
+  monteCarloValidation?: unknown;
 }) {
   const evidenceBase = {
     methodId: String(params.methodId),
@@ -186,6 +192,7 @@ function buildPublicationEvidence(params: {
     diagnostics: params.diagnostics,
     certificateContent: params.certificateContent ?? null,
     uncertaintyParams: params.uncertaintyParams ?? [],
+    monteCarloValidation: params.monteCarloValidation ?? null,
     measurementModels: params.measurementModels ?? [],
   };
   return {
@@ -362,6 +369,32 @@ function assertConformityDeclared(method: {
     throw invalid(
       "method_tolerance_limits_undeclared",
       "O método declara uma regra de decisão e nenhum limite de tolerância nos resultados",
+    );
+  }
+}
+
+function assertMonteCarloValidated(params: {
+  stored: unknown;
+  compiledMethod: CompiledMethod;
+  previewResults: MethodPreviewResult[];
+  previewScenarios: MethodDraft["previewScenarios"] | undefined;
+}): void {
+  const problem = monteCarloApprovalProblem({
+    stored: params.stored,
+    methodFingerprint: params.compiledMethod.methodFingerprint,
+    previewResults: params.previewResults,
+    previewScenarios: params.previewScenarios ?? [],
+  });
+  if (problem === "not_validated") {
+    throw invalid(
+      "method_monte_carlo_not_validated",
+      "A validação por Monte Carlo não validou o intervalo de primeira ordem deste método (JCGM 101 8.1.3): revise o modelo antes de aprovar",
+    );
+  }
+  if (problem === "validation_required") {
+    throw invalid(
+      "method_monte_carlo_validation_required",
+      "Os diagnósticos do método põem em dúvida o intervalo de primeira ordem: valide o método por Monte Carlo antes de aprovar",
     );
   }
 }
@@ -760,6 +793,7 @@ mount(methodsRouter, PREFIX, methodEndpoints.get, async (c, { params }) => {
         methodEngine: calibrationMethod.methodEngine,
         methodCompiledAt: calibrationMethod.methodCompiledAt,
         publicationEvidence: calibrationMethod.publicationEvidence,
+        monteCarloValidation: calibrationMethod.monteCarloValidation,
         parentId: calibrationMethod.parentId,
         createdAt: calibrationMethod.createdAt,
         createdByName: user.name,
@@ -1122,6 +1156,7 @@ mount(
         updateData.methodEngine = null;
         updateData.methodCompiledAt = null;
         updateData.publicationEvidence = null;
+        updateData.monteCarloValidation = null;
 
         const [updated] = await ctx.o
           .update(calibrationMethod)
@@ -1146,6 +1181,101 @@ mount(
       },
     );
     return result;
+  },
+);
+
+mount(
+  methodsRouter,
+  PREFIX,
+  methodEndpoints.validateMonteCarlo,
+  async (c, { params }) => {
+    const member = c.get("member");
+    const session = c.get("session");
+    const existing = await withOrg(
+      member.organizationId,
+      requestActor(c),
+      async (ctx) =>
+        await requireLabMethod(params.id, member.organizationId, ctx.o),
+    );
+    if (existing.status === "PUBLISHED" || existing.status === "ARCHIVED") {
+      throw invalid(
+        "method_not_editable",
+        "A validação por Monte Carlo é feita antes da aprovação do método",
+      );
+    }
+    const body = toRecord(await c.req.json().catch(() => ({})));
+    const previewScenarios = resolvePublicationPreviewScenarios(
+      isRecord(body.sampleData) ? body.sampleData : undefined,
+      existing.publicationEvidence,
+      existing.methodFingerprint,
+    );
+    if (!previewScenarios || previewScenarios.length === 0) {
+      throw invalid(
+        "method_monte_carlo_no_scenarios",
+        "Não há cenário de pré-visualização para validar: envie o método para aprovação ou informe os dados de exemplo",
+      );
+    }
+    const compileResult = compileDraftWithEngine(
+      methodRecordToDraft(existing),
+      methodEngine(),
+      {
+        requirePublishable: true,
+        previewScenarios,
+        includePreviewScenariosInFingerprint: false,
+      },
+    );
+    if (!compileResult.ok) {
+      throw methodCompileFailure(compileResult.diagnostics);
+    }
+    const { slots, failures } = monteCarloSlots(
+      compileResult.method,
+      previewScenarios,
+      methodEngine(),
+    );
+    const outcomes = await monteCarloRunner()(
+      slots.map((slot) => slot.request),
+    );
+    const record = monteCarloValidationRecord({
+      method: compileResult.method,
+      scenarios: previewScenarios,
+      engine: methodEngineIdentity(methodEngine()),
+      slots,
+      failures,
+      outcomes,
+      ranBy: session.user.id,
+      ranAt: new Date().toISOString(),
+    });
+    return await withOrg(
+      member.organizationId,
+      requestActor(c),
+      async (ctx) => {
+        const [updated] = await ctx.o
+          .update(calibrationMethod)
+          .set({ monteCarloValidation: record })
+          .where(
+            and(
+              eq(calibrationMethod.id, existing.id),
+              eq(calibrationMethod.status, existing.status),
+            ),
+          )
+          .returning();
+        if (!updated) {
+          throw conflict(
+            "status_transition_conflict",
+            "O método mudou de status durante a validação. Recarregue e tente novamente.",
+          );
+        }
+        await ctx.audit("method", existing.id, {
+          action: "monte_carlo_validation",
+          changes: {
+            methodFingerprint: record.methodFingerprint,
+            verdict: record.verdict,
+            runs: record.runs.length,
+          },
+        });
+        return updated;
+      },
+    );
   },
 );
 
@@ -1410,6 +1540,12 @@ mount(
         }
         assertDimensionallyCoherent(existing, methodEngine());
         assertConformityDeclared(existing);
+        assertMonteCarloValidated({
+          stored: existing.monteCarloValidation,
+          compiledMethod: compileResult.method,
+          previewResults: compileResult.previewResults,
+          previewScenarios,
+        });
         const publicationEvidence = buildPublicationEvidence({
           methodId: existing.id,
           version: existing.version,
@@ -1426,6 +1562,7 @@ mount(
           certificateContent: existing.certificateContent,
           uncertaintyParams: existing.uncertaintyParams,
           measurementModels: existing.measurementModels,
+          monteCarloValidation: existing.monteCarloValidation,
         });
 
         await ctx.o
@@ -1533,6 +1670,7 @@ mount(
             methodEngine: null,
             methodCompiledAt: null,
             publicationEvidence: null,
+            monteCarloValidation: null,
           })
           .where(
             and(
@@ -1640,6 +1778,12 @@ mount(
         }
         assertDimensionallyCoherent(existing, methodEngine());
         assertConformityDeclared(existing);
+        assertMonteCarloValidated({
+          stored: existing.monteCarloValidation,
+          compiledMethod: compileResult.method,
+          previewResults: compileResult.previewResults,
+          previewScenarios,
+        });
         const publicationEvidence = buildPublicationEvidence({
           methodId: existing.id,
           version: existing.version,
@@ -1656,6 +1800,7 @@ mount(
           certificateContent: existing.certificateContent,
           uncertaintyParams: existing.uncertaintyParams,
           measurementModels: existing.measurementModels,
+          monteCarloValidation: existing.monteCarloValidation,
         });
 
         await ctx.o

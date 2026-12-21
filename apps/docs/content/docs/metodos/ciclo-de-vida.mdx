@@ -9,13 +9,13 @@ CalibraFácil isso é a aprovação de cada revisão por duas pessoas: a **revis
 
 ## Os status
 
-| Status              | O que significa                                                                    | Editável | Usado em calibrações novas |
-| :------------------ | :--------------------------------------------------------------------------------- | :------- | :------------------------- |
-| **Rascunho**        | Em edição; ainda não pode ser usado em calibrações                                 | Sim      | Não                        |
-| **Em aprovação**    | Congelado para revisão, aguardando a revisão técnica de um administrador           | Não      | Não                        |
-| **Revisão técnica** | Revisão técnica feita, aguardando a aprovação da qualidade para publicar           | Não      | Não                        |
-| **Publicado**       | Publicado e liberado para uso nas calibrações                                      | Não      | Sim                        |
-| **Arquivado**       | Substituído por uma revisão nova ou retirado de uso                                | Não      | Não                        |
+| Status              | O que significa                                                          | Editável | Usado em calibrações novas |
+| :------------------ | :----------------------------------------------------------------------- | :------- | :------------------------- |
+| **Rascunho**        | Em edição; ainda não pode ser usado em calibrações                       | Sim      | Não                        |
+| **Em aprovação**    | Congelado para revisão, aguardando a revisão técnica de um administrador | Não      | Não                        |
+| **Revisão técnica** | Revisão técnica feita, aguardando a aprovação da qualidade para publicar | Não      | Não                        |
+| **Publicado**       | Publicado e liberado para uso nas calibrações                            | Não      | Sim                        |
+| **Arquivado**       | Substituído por uma revisão nova ou retirado de uso                      | Não      | Não                        |
 
 ```text title="Diagrama: ciclo de vida de uma revisão"
             Enviar para revisão      Revisar tecnicamente      Aprovar qualidade
@@ -33,15 +33,15 @@ Recarregue e tente novamente."
 
 ## Quem faz cada passo
 
-| Passo                              | Botão                                                  | Quem pode                                  |
-| :--------------------------------- | :----------------------------------------------------- | :----------------------------------------- |
-| Criar e editar o rascunho          | **Novo a partir de modelo**, **Método em branco**, **Editar rascunho** | Administrador, Proprietário |
-| Enviar para revisão                | **Enviar para revisão** (no editor)                    | Administrador, Proprietário                |
-| Revisão técnica                    | **Revisar tecnicamente**                               | Administrador                              |
-| Aprovação da qualidade e publicação | **Aprovar qualidade**                                 | Proprietário, que não fez a revisão técnica |
-| Retornar para rascunho             | **Retornar para rascunho**                             | Administrador, Proprietário                |
-| Nova revisão                       | **Nova revisão** (no método) ou **Nova versão** (na lista) | Administrador, Proprietário            |
-| Arquivar                           | **Arquivar método** / **Arquivar**                     | Administrador, Proprietário                |
+| Passo                               | Botão                                                                  | Quem pode                                   |
+| :---------------------------------- | :--------------------------------------------------------------------- | :------------------------------------------ |
+| Criar e editar o rascunho           | **Novo a partir de modelo**, **Método em branco**, **Editar rascunho** | Administrador, Proprietário                 |
+| Enviar para revisão                 | **Enviar para revisão** (no editor)                                    | Administrador, Proprietário                 |
+| Revisão técnica                     | **Revisar tecnicamente**                                               | Administrador                               |
+| Aprovação da qualidade e publicação | **Aprovar qualidade**                                                  | Proprietário, que não fez a revisão técnica |
+| Retornar para rascunho              | **Retornar para rascunho**                                             | Administrador, Proprietário                 |
+| Nova revisão                        | **Nova revisão** (no método) ou **Nova versão** (na lista)             | Administrador, Proprietário                 |
+| Arquivar                            | **Arquivar método** / **Arquivar**                                     | Administrador, Proprietário                 |
 
 Na página do método, um botão que o seu papel não pode usar aparece desabilitado, com o motivo.
 Como a revisão técnica é do Administrador e a aprovação é do Proprietário, publicar um método
@@ -83,6 +83,44 @@ dados de exemplo, quem revisou e quem publicou) e o método passa a **Publicado*
 outra revisão publicada com o mesmo nome, ela é arquivada no mesmo momento.
 
 </Steps>
+
+## Validação por Monte Carlo
+
+O cálculo de primeira ordem da GUM supõe um modelo quase linear e uma saída quase normal. Quando
+a prévia do método mostra que isso está em dúvida (o motor relata termos de segunda ordem que
+aumentam $u_c$ em mais de 5 %, ou uma contribuição retangular, triangular ou em U que domina
+$u_c$), a revisão pede a **validação por Monte Carlo** antes da aprovação. A JCGM 101:2008 8.1.1
+diz que "any cases of doubt should be validated", e a Emenda 1 da GUM (2026), na nota 1 de 4.1.4,
+que, quando a não linearidade é significativa, se aplica Monte Carlo ou se incluem os termos de
+ordem superior. A ISO/IEC 17025 7.2.2.1 pede que o laboratório valide os métodos que ele mesmo
+desenvolve, tão extensamente quanto necessário: um método cuja prévia põe em dúvida o próprio
+intervalo não é aprovado sem essa verificação.
+
+Em **Em aprovação** ou **Revisão técnica**, o Administrador ou o Proprietário abre o método e
+clica em **Validar por Monte Carlo**. Para cada modelo de medição e cada ponto dos cenários da
+prévia, o servidor roda a propagação de distribuições da JCGM 101 (o procedimento adaptativo de
+7.9, até $\delta/5$ como pede 8.2), com a mesma requisição que deu o resultado GUM, num processo à
+parte: a tela continua livre. O registro fica na versão do método: a impressão digital do método
+e dos cenários, a requisição de cada ponto, a semente, os ensaios, a tolerância pedida e a
+alcançada, o intervalo de Monte Carlo ao lado de $y \pm U$, as diferenças dos extremos
+($d_{low}$, $d_{high}$) contra $\delta$ e a versão do motor. A tolerância $\delta$ é a de dois
+algarismos significativos de $u(y)$, os que o certificado imprime. Uma requisição gravada repete,
+byte a byte, o resultado gravado.
+
+| Resultado        | O que significa                                                                                                 | O que fazer                                                                                                                                                  |
+| :--------------- | :-------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Validado**     | Os extremos de $y \pm U$ coincidem com os de Monte Carlo dentro de $\delta$ em todos os pontos (JCGM 101 8.1.3) | Nada: o cálculo de primeira ordem vale para o método                                                                                                         |
+| **Não validado** | Em algum ponto um extremo se afasta por mais de $\delta$, além de dois erros-padrão do sorteio                  | O método não é aprovado. Revise o modelo (termos de ordem superior, $k$ da distribuição dominante, outra forma da equação) e valide de novo (JCGM 101 8.1.1) |
+| **Inconclusivo** | A diferença está a menos de dois erros-padrão de $\delta$: o sorteio não decide                                 | A aprovação é permitida e o resultado fica no registro para quem revisa                                                                                      |
+| **Incompleto**   | Algum ponto não pôde ser simulado (limite de trabalho do motor, aritmética fora de alcance)                     | Não conta para a aprovação: o motivo aparece na tabela                                                                                                       |
+
+A aprovação recusa um método com dúvida e sem validação atual (`method_monte_carlo_validation_required`)
+e um método não validado (`method_monte_carlo_not_validated`). Uma edição do rascunho apaga o
+registro; uma validação de outra impressão digital aparece como de outra versão. Os exemplos da
+cláusula 9 da JCGM 101 montados como métodos dão os resultados publicados: 9.2 com entradas
+normais, validado; 9.2 com uma entrada retangular larga, não validado; 9.3, a calibração de massa,
+não validado na primeira ordem e validado na segunda, no $\delta = 0{,}005$ mg publicado; 9.4,
+a perda por comparação em $x_1 = 0$, não validado.
 
 ## Retornar para rascunho
 

@@ -2214,6 +2214,10 @@ msgid "Erro ao submeter"
 msgstr "Errore nell’invio"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao validar o método por Monte Carlo"
+msgstr "Errore nella validazione del metodo con Monte Carlo"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao verificar"
 msgstr "Errore nella verifica"
 

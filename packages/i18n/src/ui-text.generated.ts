@@ -455,6 +455,7 @@ export const UI_TEXT_MESSAGES = [
   msg`Erro ao salvar os pontos de selagem`,
   msg`Erro ao solicitar aprovação`,
   msg`Erro ao submeter`,
+  msg`Erro ao validar o método por Monte Carlo`,
   msg`Erro ao verificar`,
   msg`Erro ao verificar a emissão da NFS-e`,
   msg`Erro ao verificar a fatura eletrônica`,
