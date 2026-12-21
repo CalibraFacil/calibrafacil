@@ -30,6 +30,7 @@ import {
 } from '@calibra-facil/shared'
 import { columnRoleLabel, tableRoleLabel } from '../reporting-roles'
 
+import { PhaseBlockSettings } from './phase-block-settings'
 import { SectionCard } from './section-card'
 import {
   methodDraftQuantityKinds,
@@ -150,6 +151,7 @@ export function InputsSection({
         <InputEditor
           key={index}
           input={input}
+          inputs={inputs}
           onChange={(patch) => onInputChange(index, patch)}
           onTypeChange={(type) => onInputTypeChange(index, type)}
           onRemove={() =>
@@ -209,11 +211,13 @@ function QuantityKindField({
 
 function InputEditor({
   input,
+  inputs,
   onChange,
   onTypeChange,
   onRemove,
 }: {
   input: MethodDraftInput
+  inputs: readonly MethodDraftInput[]
   onChange: (patch: Partial<MethodDraftInput>) => void
   onTypeChange: (type: MethodDraftInputType) => void
   onRemove: () => void
@@ -361,7 +365,7 @@ function InputEditor({
         </Field>
       )}
       {input.type === 'table' && (
-        <TableInputSettings input={input} onChange={onChange} />
+        <TableInputSettings input={input} inputs={inputs} onChange={onChange} />
       )}
     </div>
   )
@@ -369,9 +373,11 @@ function InputEditor({
 
 function TableInputSettings({
   input,
+  inputs,
   onChange,
 }: {
   input: MethodDraftInput
+  inputs: readonly MethodDraftInput[]
   onChange: (patch: Partial<MethodDraftInput>) => void
 }) {
   const columns = input.columns ?? []
@@ -430,6 +436,17 @@ function TableInputSettings({
           </Select>
         </Field>
       </div>
+      <PhaseBlockSettings
+        key={`${input.key}:${input.phaseBlockKey ?? ''}`}
+        input={input}
+        inputs={inputs}
+        onChange={(next) =>
+          onChange({
+            phaseBlockKey: next.phaseBlockKey,
+            phaseBlockLabel: next.phaseBlockLabel,
+          })
+        }
+      />
       <TableColumnsEditor
         columns={columns}
         onChange={(next) => onChange({ columns: next })}

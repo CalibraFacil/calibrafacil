@@ -85,6 +85,49 @@ function column(key, label, unit, quantityKind) {
   };
 }
 
+function phaseBlockExample(locale) {
+  const en = locale === "en";
+  const phased = (key, label, phase) => ({
+    ...column(key, label, "g", "indication"),
+    role: "reading",
+    phase,
+  });
+  return {
+    name: en
+      ? "Balance: indication before and after adjustment"
+      : "Balança: indicação antes e após o ajuste",
+    description: "",
+    dataFields: [
+      {
+        key: "pontos",
+        label: en ? "Calibration points" : "Pontos de calibração",
+        type: "table",
+        required: true,
+        tableRole: "calibration_points",
+        pointColumn: "nominal",
+        phaseBlockKey: "indicacao",
+        phaseBlockLabel: en ? "Indication" : "Indicação",
+        columns: [
+          column(
+            "nominal",
+            en ? "Nominal load" : "Carga nominal",
+            "g",
+            "reference",
+          ),
+          phased("antes", en ? "Reading before" : "Leitura antes", "before"),
+          phased("apos", en ? "Reading after" : "Leitura após", "after"),
+        ],
+      },
+    ],
+    variableBindings: [],
+    formulas: [],
+    measurementModels: [],
+    validations: [],
+    uncertaintyParams: [],
+    certificateContent: { referenceStandards: [], sections: [] },
+  };
+}
+
 function balanceExample(locale) {
   const en = locale === "en";
   const reading = (n) =>
@@ -844,6 +887,24 @@ const SHOTS = [
       await page.evaluate(() => window.scrollTo(0, 0));
       await sleep(400);
       return { ...opened, png: await panel.screenshot() };
+    },
+  },
+  {
+    name: "metodo-bloco-fases",
+    dir: OUT_METHODS,
+    async run(browser, locale) {
+      const opened = await openBuilder(
+        browser,
+        locale,
+        phaseBlockExample(locale),
+      );
+      const block = opened.page
+        .getByText(locale === "en" ? "Phase block" : "Bloco de fases", {
+          exact: true,
+        })
+        .first()
+        .locator("xpath=ancestor::div[contains(@class,'rounded-md')][1]");
+      return { ...opened, png: await crop(opened.page, block) };
     },
   },
   {

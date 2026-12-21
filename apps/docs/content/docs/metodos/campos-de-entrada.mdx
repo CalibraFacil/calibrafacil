@@ -80,6 +80,28 @@ Nas fórmulas, uma coluna numérica é usada de dois jeitos: dentro de uma fórm
 linha da tabela, pela chave da coluna (um valor por ponto); fora dela, só dentro de uma
 agregação como `mean(...)` (veja [Fórmulas](./formulas.mdx#tabelas-e-pontos)).
 
+### Blocos de fases
+
+Numa calibração com ajuste, o técnico registra o mesmo ensaio antes do ajuste, após o ajuste
+ou nos dois momentos, e escolhe isso na execução, bloco a bloco. Um **Bloco de fases** junta as
+tabelas que se registram juntas (os pontos de indicação, por exemplo) e lhes dá o nome que o
+técnico lê na execução. Na tabela, escolha um bloco existente, **Nenhum: registrada uma vez**
+ou **Novo bloco**, e informe a **Chave do bloco** (começa com uma letra; só letras, números e
+sublinhado) e o **Nome do bloco na execução**; **Aplicar bloco** recusa uma chave que outra
+tabela já usa (para juntar as duas, escolha o bloco na lista). Cada coluna diz a sua **Fase do
+ajuste**.
+
+![O bloco de fases de uma tabela de pontos](./metodo-bloco-fases.webp)
+
+Uma fórmula ou um modelo de medição com escopo de linha escolhe o **Bloco de fases** e a
+**Fase**: só é calculado quando o técnico realiza essa fase, e o certificado o imprime nela. O
+compilador recusa, com uma frase, um item cuja fase não tem bloco, um bloco que nenhuma tabela
+declara, um item impresso numa fase e calculado na outra e um item de uma fase que lê uma
+coluna ou uma fórmula da outra (quando só uma fase é realizada, faltaria o valor); veja
+[Diagnósticos](./diagnosticos.mdx). O modelo de balança por equilíbrio de massa declara três
+blocos (indicação, repetibilidade, excentricidade), e o construtor refaz exatamente o mesmo
+método.
+
 ## Campos lidos do instrumento
 
 Com **Origem** `asset_spec`, o campo não é digitado: o valor vem da especificação do

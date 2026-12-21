@@ -8,6 +8,7 @@ export * from "./diagnostics";
 export * from "./engine";
 export * from "./execute";
 export * from "./execution-core";
+export * from "./phase-blocks";
 export * from "./fingerprint";
 export * from "./monte-carlo-validation";
 export * from "./normalize";

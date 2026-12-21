@@ -69,6 +69,10 @@ Uma tabela declara o que registra e as suas colunas declaram o seu papel (veja
 | `INPUT_RESULTS_TABLE_ROLE_MISSING`     | A tabela “t” traz as linhas de resultado do certificado: declare-a como a tabela de pontos de calibração.            | Em **O que a tabela registra**, escolha **Pontos de calibração**. Num rascunho é um aviso; a publicação é recusada |
 | `INPUT_POINT_COLUMN_MISSING`           | A tabela “t” traz as linhas de resultado do certificado: declare a coluna que identifica cada ponto…                 | Escolha a **Coluna que identifica o ponto**. Num rascunho é um aviso; a publicação é recusada                      |
 | `INPUT_POINT_COLUMN_UNKNOWN`           | A coluna de ponto declarada para a tabela “t” não é uma coluna dela.                                                 | Escolha uma coluna da tabela                                                                                       |
+| `PHASE_WITHOUT_BLOCK`                  | “x” é calculado só antes ou só após o ajuste, mas não pertence a nenhum bloco de fases…                              | Escolha o **Bloco de fases** do item, ou a fase **Nas duas fases**                                                 |
+| `PHASE_BLOCK_UNDECLARED`               | “x” pertence ao bloco de fases “b”, que nenhuma tabela do método declara…                                            | Declare o bloco numa tabela, ou escolha um bloco declarado                                                         |
+| `PHASE_REPORTING_MISMATCH`             | “x” é impresso no certificado como antes do ajuste, mas a execução do bloco “b” o calcula noutra fase…               | Escolha a **Fase** de novo: ela vale para o cálculo e para o certificado                                           |
+| `PHASE_READS_OTHER_PHASE`              | “x” é calculado antes do ajuste, mas lê “y”, registrado após o ajuste…                                               | Faça o item ler a coluna ou a fórmula da sua própria fase                                                          |
 
 ## Fórmulas e critérios
 

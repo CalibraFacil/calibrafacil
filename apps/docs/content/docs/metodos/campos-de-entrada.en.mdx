@@ -80,6 +80,28 @@ In formulas, a numeric column is used in one of two ways: inside a formula scope
 table's rows, by the column key (one value per point); anywhere else, only inside an
 aggregate such as `mean(...)` (see [Formulas](./formulas.mdx#tables-and-points)).
 
+### Phase blocks
+
+In a calibration with adjustment, the technician records the same test before adjustment,
+after adjustment or at both times, and chooses this during execution, block by block. A **Phase
+block** groups the tables that are recorded together (the indication points, for example) and
+gives them the name the technician reads during execution. On the table, choose an existing
+block, **None: recorded once** or **New block**, and enter the **Block key** (starts with a
+letter; only letters, digits and underscores) and the **Block name in execution**; **Apply
+block** refuses a key another table already uses (to put both tables together, choose the block
+from the list). Each column states its **Adjustment phase**.
+
+![The phase block of a points table](./metodo-bloco-fases.en.webp)
+
+A row-scoped formula or measurement model chooses the **Phase block** and the **Phase**: it is
+calculated only when the technician performs that phase, and the certificate prints it there.
+The compiler refuses, in a sentence, an item whose phase has no block, a block no table
+declares, an item printed in one phase and calculated in the other, and an item of one phase
+that reads a column or a formula of the other (when only one phase is performed, the value
+would be missing); see [Diagnostics](./diagnosticos.mdx). The mass-balance template
+declares three blocks (indication, repeatability, eccentricity), and the builder rebuilds
+exactly the same method.
+
 ## Fields read from the instrument
 
 With **Source** set to `asset_spec`, the field is not typed in: its value comes from the

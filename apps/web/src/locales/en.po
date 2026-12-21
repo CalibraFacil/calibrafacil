@@ -1423,6 +1423,26 @@ msgid "{field} é a incerteza expandida de uma linha de resultado que não decla
 msgstr "{field} is the expanded uncertainty of a result row that declares no value: mark the result’s output as main result, measured value or mean indication."
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} é calculado antes do ajuste, mas lê {source}, registrado após o ajuste: quando só uma fase é realizada, falta-lhe o valor."
+msgstr "{field} is calculated before adjustment but reads {source}, recorded after adjustment: when only one phase is performed, it has no value to read."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} é calculado após o ajuste, mas lê {source}, registrado antes do ajuste: quando só uma fase é realizada, falta-lhe o valor."
+msgstr "{field} is calculated after adjustment but reads {source}, recorded before adjustment: when only one phase is performed, it has no value to read."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} é calculado só antes ou só após o ajuste, mas não pertence a nenhum bloco de fases: escolha o bloco cujas fases a execução registra."
+msgstr "{field} is calculated only before or only after adjustment but belongs to no phase block: choose the block whose phases the execution records."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} é impresso no certificado como antes do ajuste, mas a execução do bloco {block} o calcula noutra fase: use a mesma fase nos dois."
+msgstr "{field} is printed on the certificate as before adjustment, but the execution of block {block} calculates it in another phase: use the same phase in both."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} é impresso no certificado como após o ajuste, mas a execução do bloco {block} o calcula noutra fase: use a mesma fase nos dois."
+msgstr "{field} is printed on the certificate as after adjustment, but the execution of block {block} calculates it in another phase: use the same phase in both."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "{field} escreve o número {literal} como fator de abrangência, mas o método declara uma probabilidade: onde os graus de liberdade são infinitos use normal_coverage_factor; nos demais casos, student_t_inverse_2t(1 - coverage_probability, ν)."
 msgstr "{field} writes the number {literal} as a coverage factor, but the method states a probability: where the degrees of freedom are infinite use normal_coverage_factor; otherwise student_t_inverse_2t(1 - coverage_probability, ν)."
 
@@ -1437,6 +1457,10 @@ msgstr "{field} does not compile: check the expression."
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "{field} não está escrita como {factor} * {combined}. O certificado recusa todo ponto em que U difere de k · u_c."
 msgstr "{field} is not written as {factor} * {combined}. The certificate refuses every point where U differs from k · u_c."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} pertence ao bloco de fases {block}, que nenhuma tabela do método declara: declare o bloco numa tabela ou escolha um bloco declarado."
+msgstr "{field} belongs to phase block {block}, which no table of the method declares: declare the block on a table or choose a declared block."
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "{field} se refere a uma tabela que o método não tem."
@@ -3428,6 +3452,10 @@ msgstr "the access key"
 #: apps/web/src/features/nfse/forms.ts
 msgid "A chave de acesso tem 50 caracteres; confira o que foi digitado"
 msgstr "The access key has 50 characters; check what was typed"
+
+#: apps/web/src/features/methods/builder/phase-blocks.ts
+msgid "A chave do bloco começa com uma letra e tem só letras, números e sublinhado."
+msgstr "The block key starts with a letter and has only letters, digits and underscores."
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "A chave para de funcionar na hora e não pode ser reativada. Os sistemas que a usam perdem o acesso à API."
@@ -6167,9 +6195,8 @@ msgid "Antes disso: {blockedBy}."
 msgstr "Before this: {blockedBy}."
 
 #: apps/web/src/features/jobs/detail-model/display.ts
-#: apps/web/src/features/methods/builder/formula-editor.tsx
 #: apps/web/src/features/methods/builder/inputs-section.tsx
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+#: apps/web/src/features/methods/builder/phase-block-settings.tsx
 #: apps/web/src/features/methods/runtime/table-input-renderer.tsx
 msgid "Antes do ajuste"
 msgstr "Before adjustment"
@@ -6342,6 +6369,10 @@ msgstr "Applied to products without their own tax classification."
 msgid "Aplicar"
 msgstr "Apply"
 
+#: apps/web/src/features/methods/builder/phase-block-settings.tsx
+msgid "Aplicar bloco"
+msgstr "Apply block"
+
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 #: apps/web/src/features/settings/integrations/conta-azul-card.tsx
 msgid "Aplicativo Conta Azul"
@@ -6409,9 +6440,8 @@ msgid "Após entrega da OS"
 msgstr "After service order delivery"
 
 #: apps/web/src/features/jobs/detail-model/display.ts
-#: apps/web/src/features/methods/builder/formula-editor.tsx
 #: apps/web/src/features/methods/builder/inputs-section.tsx
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+#: apps/web/src/features/methods/builder/phase-block-settings.tsx
 #: apps/web/src/features/methods/runtime/table-input-renderer.tsx
 msgid "Após o ajuste"
 msgstr "After adjustment"
@@ -8152,6 +8182,10 @@ msgstr "Bindings used by the compiled formulas."
 #: apps/web/src/features/settings/registry.ts
 msgid "biometria"
 msgstr "biometrics"
+
+#: apps/web/src/features/methods/builder/phase-block-settings.tsx
+msgid "Bloco de fases"
+msgstr "Phase block"
 
 #: apps/web/src/features/methods/runtime/table-input-renderer.tsx
 msgid "Bloco marcado como não executado. As leituras deste bloco não são necessárias."
@@ -10365,6 +10399,10 @@ msgstr "API key"
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 msgid "Chave de API (ApiKey)"
 msgstr "API key (ApiKey)"
+
+#: apps/web/src/features/methods/builder/phase-block-settings.tsx
+msgid "Chave do bloco"
+msgstr "Block key"
 
 #: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
@@ -13781,6 +13819,10 @@ msgstr "15 to 255 characters. It goes on the cancellation record."
 msgid "De 15 a 500 caracteres. Fica no histórico, com o seu nome e a chave da nota encontrada."
 msgstr "From 15 to 500 characters. It stays in the history, with your name and the key of the note found."
 
+#: apps/web/src/features/methods/builder/phase-blocks.ts
+msgid "Dê ao bloco o nome que o técnico lê na execução."
+msgstr "Give the block the name the technician reads during execution."
+
 #: apps/web/src/features/marks/lot-page.tsx
 msgid "De onde veio"
 msgstr "Where it came from"
@@ -13808,6 +13850,10 @@ msgstr "Give it a name that identifies the laboratory, enter the CNPJ and, in th
 #: apps/web/src/features/finance/forms.ts
 msgid "Dê um título de pelo menos 3 caracteres."
 msgstr "Give a title of at least 3 characters."
+
+#: apps/web/src/features/methods/builder/phase-blocks.ts
+msgid "Dê uma chave ao bloco de fases."
+msgstr "Give the phase block a key."
 
 #: apps/web/src/features/methods/builder/decision-rule-editor.tsx
 msgid "Decide cada ponto contra os limites de tolerância dos resultados; a probabilidade de conformidade de cada ponto aparece na revisão."
@@ -20001,8 +20047,7 @@ msgstr "Missing"
 msgid "Família"
 msgstr "Family"
 
-#: apps/web/src/features/methods/builder/formula-editor.tsx
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+#: apps/web/src/features/methods/builder/phase-block-settings.tsx
 msgid "Fase"
 msgstr "Phase"
 
@@ -26295,6 +26340,10 @@ msgstr "Not verified"
 msgid "Não vinculado"
 msgstr "Not linked"
 
+#: apps/web/src/features/methods/builder/phase-block-settings.tsx
+msgid "Nas duas fases"
+msgstr "In both phases"
+
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
 msgid "Natureza e magnitude do desvio"
 msgstr "Nature and magnitude of the deviation"
@@ -26946,6 +26995,14 @@ msgstr "none in force"
 #: apps/web/src/features/jobs/board/board-submit-warnings.ts
 msgid "nenhum vinculado"
 msgstr "none linked"
+
+#: apps/web/src/features/methods/builder/phase-block-settings.tsx
+msgid "Nenhum: calculado sempre"
+msgstr "None: always calculated"
+
+#: apps/web/src/features/methods/builder/phase-block-settings.tsx
+msgid "Nenhum: registrada uma vez"
+msgstr "None: recorded once"
 
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/quality/nc-new-page.tsx
@@ -27778,6 +27835,10 @@ msgstr "View name"
 msgid "Nome de quem aprovou pelo cliente"
 msgstr "Name of the person who approved for the customer"
 
+#: apps/web/src/features/methods/builder/phase-block-settings.tsx
+msgid "Nome do bloco na execução"
+msgstr "Block name in execution"
+
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Nome do certificado"
@@ -28278,6 +28339,10 @@ msgstr "New"
 #: apps/web/src/features/methods/list-page.tsx
 msgid "Novo a partir de modelo"
 msgstr "New from template"
+
+#: apps/web/src/features/methods/builder/phase-block-settings.tsx
+msgid "Novo bloco"
+msgstr "New block"
 
 #: apps/web/src/features/methods/builder/draft-operations.ts
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
@@ -31846,6 +31911,10 @@ msgstr "Another active integration already receives that unit's billing, so this
 #: apps/web/src/features/finance/einvoice-delivery/display.ts
 msgid "Outra plataforma credenciada"
 msgstr "Another approved platform"
+
+#: apps/web/src/features/methods/builder/phase-blocks.ts
+msgid "Outra tabela já declara um bloco com esta chave; para juntar as duas tabelas no mesmo bloco, escolha-o na lista."
+msgstr "Another table already declares a block with this key; to put both tables in the same block, choose it from the list."
 
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Outras decisões"
@@ -38739,11 +38808,6 @@ msgstr "No expiry"
 msgid "Sem fase"
 msgstr "No phase"
 
-#: apps/web/src/features/methods/builder/formula-editor.tsx
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
-msgid "Sem fase (tabela única)"
-msgstr "No phase (single table)"
-
 #: apps/web/src/features/settings/integrations-model.ts
 msgid "Sem formatação"
 msgstr "No formatting"
@@ -40680,6 +40744,10 @@ msgstr "Table of points"
 #: apps/web/src/features/methods/runtime/table-input-renderer.tsx
 msgid "Tabela sem colunas definidas."
 msgstr "Table with no columns defined."
+
+#: apps/web/src/features/methods/builder/phase-block-settings.tsx
+msgid "Tabelas do mesmo bloco são registradas antes do ajuste, após o ajuste ou nos dois momentos, como o técnico escolher na execução; cada coluna diz a sua fase."
+msgstr "Tables in the same block are recorded before adjustment, after adjustment or at both times, as the technician chooses during execution; each column states its phase."
 
 #: apps/web/src/features/jobs/detail-model/record-checks.ts
 msgid "Tabelas do método preenchidas"

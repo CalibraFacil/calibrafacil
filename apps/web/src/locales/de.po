@@ -1423,6 +1423,26 @@ msgid "{field} é a incerteza expandida de uma linha de resultado que não decla
 msgstr "{field} ist die erweiterte Messunsicherheit einer Ergebniszeile ohne festgelegten Wert: kennzeichnen Sie die Ausgabe des Ergebnisses als Hauptergebnis, Messwert oder mittlere Anzeige."
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} é calculado antes do ajuste, mas lê {source}, registrado após o ajuste: quando só uma fase é realizada, falta-lhe o valor."
+msgstr "{field} wird vor der Justierung berechnet, liest aber {source}, das nach der Justierung erfasst wird: Wird nur eine Phase durchgeführt, fehlt ihm der Wert."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} é calculado após o ajuste, mas lê {source}, registrado antes do ajuste: quando só uma fase é realizada, falta-lhe o valor."
+msgstr "{field} wird nach der Justierung berechnet, liest aber {source}, das vor der Justierung erfasst wird: Wird nur eine Phase durchgeführt, fehlt ihm der Wert."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} é calculado só antes ou só após o ajuste, mas não pertence a nenhum bloco de fases: escolha o bloco cujas fases a execução registra."
+msgstr "{field} wird nur vor oder nur nach der Justierung berechnet, gehört aber zu keinem Phasenblock: Wählen Sie den Block, dessen Phasen die Durchführung erfasst."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} é impresso no certificado como antes do ajuste, mas a execução do bloco {block} o calcula noutra fase: use a mesma fase nos dois."
+msgstr "{field} steht im Kalibrierschein als vor der Justierung, aber die Durchführung des Blocks {block} berechnet es in einer anderen Phase: Verwenden Sie in beiden dieselbe Phase."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} é impresso no certificado como após o ajuste, mas a execução do bloco {block} o calcula noutra fase: use a mesma fase nos dois."
+msgstr "{field} steht im Kalibrierschein als nach der Justierung, aber die Durchführung des Blocks {block} berechnet es in einer anderen Phase: Verwenden Sie in beiden dieselbe Phase."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "{field} escreve o número {literal} como fator de abrangência, mas o método declara uma probabilidade: onde os graus de liberdade são infinitos use normal_coverage_factor; nos demais casos, student_t_inverse_2t(1 - coverage_probability, ν)."
 msgstr "{field} schreibt die Zahl {literal} als Erweiterungsfaktor, die Methode gibt aber eine Wahrscheinlichkeit an: Wo die Freiheitsgrade unendlich sind, verwenden Sie normal_coverage_factor, sonst student_t_inverse_2t(1 - coverage_probability, ν)."
 
@@ -1437,6 +1457,10 @@ msgstr "{field} lässt sich nicht kompilieren: prüfen Sie den Ausdruck."
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "{field} não está escrita como {factor} * {combined}. O certificado recusa todo ponto em que U difere de k · u_c."
 msgstr "{field} ist nicht als {factor} * {combined} geschrieben. Der Kalibrierschein lehnt jeden Messpunkt ab, bei dem U von k · u_c abweicht."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "{field} pertence ao bloco de fases {block}, que nenhuma tabela do método declara: declare o bloco numa tabela ou escolha um bloco declarado."
+msgstr "{field} gehört zum Phasenblock {block}, den keine Tabelle der Methode deklariert: Deklarieren Sie den Block in einer Tabelle oder wählen Sie einen deklarierten Block."
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "{field} se refere a uma tabela que o método não tem."
@@ -3428,6 +3452,10 @@ msgstr "der Zugriffsschlüssel"
 #: apps/web/src/features/nfse/forms.ts
 msgid "A chave de acesso tem 50 caracteres; confira o que foi digitado"
 msgstr "Der Zugriffsschlüssel hat 50 Zeichen; prüfen Sie Ihre Eingabe"
+
+#: apps/web/src/features/methods/builder/phase-blocks.ts
+msgid "A chave do bloco começa com uma letra e tem só letras, números e sublinhado."
+msgstr "Der Blockschlüssel beginnt mit einem Buchstaben und enthält nur Buchstaben, Ziffern und Unterstriche."
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "A chave para de funcionar na hora e não pode ser reativada. Os sistemas que a usam perdem o acesso à API."
@@ -6167,9 +6195,8 @@ msgid "Antes disso: {blockedBy}."
 msgstr "Vorher: {blockedBy}."
 
 #: apps/web/src/features/jobs/detail-model/display.ts
-#: apps/web/src/features/methods/builder/formula-editor.tsx
 #: apps/web/src/features/methods/builder/inputs-section.tsx
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+#: apps/web/src/features/methods/builder/phase-block-settings.tsx
 #: apps/web/src/features/methods/runtime/table-input-renderer.tsx
 msgid "Antes do ajuste"
 msgstr "Vor der Justierung"
@@ -6342,6 +6369,10 @@ msgstr "Wird auf Produkte ohne eigene steuerliche Einordnung angewendet."
 msgid "Aplicar"
 msgstr "Anwenden"
 
+#: apps/web/src/features/methods/builder/phase-block-settings.tsx
+msgid "Aplicar bloco"
+msgstr "Block übernehmen"
+
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 #: apps/web/src/features/settings/integrations/conta-azul-card.tsx
 msgid "Aplicativo Conta Azul"
@@ -6409,9 +6440,8 @@ msgid "Após entrega da OS"
 msgstr "Nach Auslieferung des SA"
 
 #: apps/web/src/features/jobs/detail-model/display.ts
-#: apps/web/src/features/methods/builder/formula-editor.tsx
 #: apps/web/src/features/methods/builder/inputs-section.tsx
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+#: apps/web/src/features/methods/builder/phase-block-settings.tsx
 #: apps/web/src/features/methods/runtime/table-input-renderer.tsx
 msgid "Após o ajuste"
 msgstr "Nach der Justierung"
@@ -8152,6 +8182,10 @@ msgstr "Von den kompilierten Formeln verwendete Bindungen."
 #: apps/web/src/features/settings/registry.ts
 msgid "biometria"
 msgstr "Biometrie"
+
+#: apps/web/src/features/methods/builder/phase-block-settings.tsx
+msgid "Bloco de fases"
+msgstr "Phasenblock"
 
 #: apps/web/src/features/methods/runtime/table-input-renderer.tsx
 msgid "Bloco marcado como não executado. As leituras deste bloco não são necessárias."
@@ -10365,6 +10399,10 @@ msgstr "API-Schlüssel"
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 msgid "Chave de API (ApiKey)"
 msgstr "API-Schlüssel (ApiKey)"
+
+#: apps/web/src/features/methods/builder/phase-block-settings.tsx
+msgid "Chave do bloco"
+msgstr "Blockschlüssel"
 
 #: apps/web/src/features/service-orders/create-dialog/service-order-create-dialog.tsx
 #: apps/web/src/features/service-orders/new-page.tsx
@@ -13781,6 +13819,10 @@ msgstr "15 bis 255 Zeichen. Wird in den Stornierungsdatensatz übernommen."
 msgid "De 15 a 500 caracteres. Fica no histórico, com o seu nome e a chave da nota encontrada."
 msgstr "15 bis 500 Zeichen. Wird mit Ihrem Namen und dem Schlüssel der gefundenen Rechnung im Verlauf gespeichert."
 
+#: apps/web/src/features/methods/builder/phase-blocks.ts
+msgid "Dê ao bloco o nome que o técnico lê na execução."
+msgstr "Geben Sie dem Block den Namen, den der Techniker bei der Durchführung liest."
+
 #: apps/web/src/features/marks/lot-page.tsx
 msgid "De onde veio"
 msgstr "Herkunft"
@@ -13808,6 +13850,10 @@ msgstr "Geben Sie einen Namen an, der das Labor erkennbar macht, tragen Sie die 
 #: apps/web/src/features/finance/forms.ts
 msgid "Dê um título de pelo menos 3 caracteres."
 msgstr "Geben Sie einen Titel mit mindestens 3 Zeichen ein."
+
+#: apps/web/src/features/methods/builder/phase-blocks.ts
+msgid "Dê uma chave ao bloco de fases."
+msgstr "Geben Sie dem Phasenblock einen Schlüssel."
 
 #: apps/web/src/features/methods/builder/decision-rule-editor.tsx
 msgid "Decide cada ponto contra os limites de tolerância dos resultados; a probabilidade de conformidade de cada ponto aparece na revisão."
@@ -20001,8 +20047,7 @@ msgstr "Fehlend"
 msgid "Família"
 msgstr "Familie"
 
-#: apps/web/src/features/methods/builder/formula-editor.tsx
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+#: apps/web/src/features/methods/builder/phase-block-settings.tsx
 msgid "Fase"
 msgstr "Phase"
 
@@ -26295,6 +26340,10 @@ msgstr "Nicht verifiziert"
 msgid "Não vinculado"
 msgstr "Nicht verknüpft"
 
+#: apps/web/src/features/methods/builder/phase-block-settings.tsx
+msgid "Nas duas fases"
+msgstr "In beiden Phasen"
+
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
 msgid "Natureza e magnitude do desvio"
 msgstr "Art und Ausmaß der Abweichung"
@@ -26946,6 +26995,14 @@ msgstr "keiner gültig"
 #: apps/web/src/features/jobs/board/board-submit-warnings.ts
 msgid "nenhum vinculado"
 msgstr "keine verknüpft"
+
+#: apps/web/src/features/methods/builder/phase-block-settings.tsx
+msgid "Nenhum: calculado sempre"
+msgstr "Keiner: immer berechnet"
+
+#: apps/web/src/features/methods/builder/phase-block-settings.tsx
+msgid "Nenhum: registrada uma vez"
+msgstr "Keiner: einmal erfasst"
 
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/quality/nc-new-page.tsx
@@ -27778,6 +27835,10 @@ msgstr "Name der Ansicht"
 msgid "Nome de quem aprovou pelo cliente"
 msgstr "Name der Person, die für den Kunden freigegeben hat"
 
+#: apps/web/src/features/methods/builder/phase-block-settings.tsx
+msgid "Nome do bloco na execução"
+msgstr "Name des Blocks bei der Durchführung"
+
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Nome do certificado"
@@ -28278,6 +28339,10 @@ msgstr "Neu"
 #: apps/web/src/features/methods/list-page.tsx
 msgid "Novo a partir de modelo"
 msgstr "Neu aus Vorlage"
+
+#: apps/web/src/features/methods/builder/phase-block-settings.tsx
+msgid "Novo bloco"
+msgstr "Neuer Block"
 
 #: apps/web/src/features/methods/builder/draft-operations.ts
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
@@ -31846,6 +31911,10 @@ msgstr "Eine andere aktive Integration übermittelt bereits die Forderungen dies
 #: apps/web/src/features/finance/einvoice-delivery/display.ts
 msgid "Outra plataforma credenciada"
 msgstr "Andere zugelassene Plattform"
+
+#: apps/web/src/features/methods/builder/phase-blocks.ts
+msgid "Outra tabela já declara um bloco com esta chave; para juntar as duas tabelas no mesmo bloco, escolha-o na lista."
+msgstr "Eine andere Tabelle deklariert bereits einen Block mit diesem Schlüssel; um beide Tabellen in denselben Block zu legen, wählen Sie ihn aus der Liste."
 
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Outras decisões"
@@ -38739,11 +38808,6 @@ msgstr "Kein Ablaufdatum"
 msgid "Sem fase"
 msgstr "Keine Phase"
 
-#: apps/web/src/features/methods/builder/formula-editor.tsx
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
-msgid "Sem fase (tabela única)"
-msgstr "Ohne Phase (einzelne Tabelle)"
-
 #: apps/web/src/features/settings/integrations-model.ts
 msgid "Sem formatação"
 msgstr "Ohne Formatierung"
@@ -40680,6 +40744,10 @@ msgstr "Tabelle der Messpunkte"
 #: apps/web/src/features/methods/runtime/table-input-renderer.tsx
 msgid "Tabela sem colunas definidas."
 msgstr "Tabelle ohne definierte Spalten."
+
+#: apps/web/src/features/methods/builder/phase-block-settings.tsx
+msgid "Tabelas do mesmo bloco são registradas antes do ajuste, após o ajuste ou nos dois momentos, como o técnico escolher na execução; cada coluna diz a sua fase."
+msgstr "Tabellen desselben Blocks werden vor der Justierung, nach der Justierung oder zu beiden Zeitpunkten erfasst, wie der Techniker bei der Durchführung wählt; jede Spalte nennt ihre Phase."
 
 #: apps/web/src/features/jobs/detail-model/record-checks.ts
 msgid "Tabelas do método preenchidas"

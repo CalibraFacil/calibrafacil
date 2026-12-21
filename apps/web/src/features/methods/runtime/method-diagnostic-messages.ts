@@ -213,6 +213,24 @@ function codeText(
       const column = named('column')
       return t`No ensaio de excentricidade cada posição tem uma leitura, ou uma antes do ajuste e uma após: declare a fase de ${column} ao lado de outra leitura e não repita a fase de outra leitura.`
     }
+    case 'PHASE_WITHOUT_BLOCK':
+      return t`${field} é calculado só antes ou só após o ajuste, mas não pertence a nenhum bloco de fases: escolha o bloco cujas fases a execução registra.`
+    case 'PHASE_BLOCK_UNDECLARED': {
+      const block = `“${detailText(diagnostic, 'block')}”`
+      return t`${field} pertence ao bloco de fases ${block}, que nenhuma tabela do método declara: declare o bloco numa tabela ou escolha um bloco declarado.`
+    }
+    case 'PHASE_REPORTING_MISMATCH': {
+      const block = `“${detailText(diagnostic, 'blockLabel')}”`
+      return detailText(diagnostic, 'reportingPhase') === 'before'
+        ? t`${field} é impresso no certificado como antes do ajuste, mas a execução do bloco ${block} o calcula noutra fase: use a mesma fase nos dois.`
+        : t`${field} é impresso no certificado como após o ajuste, mas a execução do bloco ${block} o calcula noutra fase: use a mesma fase nos dois.`
+    }
+    case 'PHASE_READS_OTHER_PHASE': {
+      const source = named('source')
+      return detailText(diagnostic, 'phase') === 'before'
+        ? t`${field} é calculado antes do ajuste, mas lê ${source}, registrado após o ajuste: quando só uma fase é realizada, falta-lhe o valor.`
+        : t`${field} é calculado após o ajuste, mas lê ${source}, registrado antes do ajuste: quando só uma fase é realizada, falta-lhe o valor.`
+    }
     case 'INPUT_RESULTS_TABLE_ROLE_MISSING': {
       const table = named('table')
       return t`A tabela ${table} traz as linhas de resultado do certificado: declare-a como a tabela de pontos de calibração.`

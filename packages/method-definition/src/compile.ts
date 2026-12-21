@@ -1,3 +1,4 @@
+import { validatePhaseBlocks } from "./phase-blocks";
 import type { MethodDiagnosticCode } from "./diagnostic-codes";
 import type {
   FormulaCheckResult,
@@ -441,6 +442,7 @@ export function compileMethodDraft(
   const publishing = { publishing: options.requirePublishable === true };
   diagnostics.push(...validateReportingRoles(draft, publishing));
   diagnostics.push(...validateInputRoles(draft, publishing));
+  diagnostics.push(...validatePhaseBlocks(draft));
   const coverage = coverageBindings(draft, engine);
   diagnostics.push(...validateFixedCoverageFactors(draft, engine));
 

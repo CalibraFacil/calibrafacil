@@ -1,4 +1,6 @@
 import { t } from '@lingui/core/macro'
+import { PhaseAssignmentFields } from './phase-block-settings'
+import { declaredPhaseBlocks } from './phase-blocks'
 import { PlusIcon, Trash2Icon } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
@@ -70,14 +72,6 @@ function modelScopeLabel(scope: (typeof measurementModelScopes)[number]) {
     : t`Uma vez por calibração`
 }
 
-function modelPhaseLabel(phase: 'before' | 'after' | undefined) {
-  return phase === 'before'
-    ? t`Antes do ajuste`
-    : phase === 'after'
-      ? t`Após o ajuste`
-      : t`Sem fase (tabela única)`
-}
-
 function parseMeasurementModelScope(
   value: string | null,
 ): (typeof measurementModelScopes)[number] {
@@ -119,6 +113,7 @@ export function MeasurementModelEditor({
     expression?: string
     scope?: MethodDraftMeasurementModel['scope']
     reporting?: MethodDraftMeasurementModel['reporting']
+    metadata?: MethodDraftMeasurementModel['metadata']
     quantities?: MethodDraftMeasurementModelQuantity[]
     relationships?: MethodDraftRelationship[]
   }) {
@@ -288,37 +283,13 @@ export function MeasurementModelEditor({
           </Select>
         </Field>
         {scopeKind === 'table_row' && (
-          <Field label={t`Fase`}>
-            <Select
-              value={model.reporting?.phase ?? 'none'}
-              onValueChange={(value) =>
-                update({
-                  reporting: {
-                    ...model.reporting,
-                    phase:
-                      value === 'before' || value === 'after'
-                        ? value
-                        : undefined,
-                  },
-                })
-              }
-            >
-              <SelectTrigger>
-                <span>{modelPhaseLabel(model.reporting?.phase)}</span>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">
-                  {modelPhaseLabel(undefined)}
-                </SelectItem>
-                <SelectItem value="before">
-                  {modelPhaseLabel('before')}
-                </SelectItem>
-                <SelectItem value="after">
-                  {modelPhaseLabel('after')}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </Field>
+          <PhaseAssignmentFields
+            item={model}
+            blocks={declaredPhaseBlocks(inputs)}
+            onChange={(next) =>
+              update({ metadata: next.metadata, reporting: next.reporting })
+            }
+          />
         )}
       </div>
       <Field label={t`Expressão do modelo`}>

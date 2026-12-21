@@ -113,6 +113,8 @@ export type MethodDraftInput = {
   allowOverride?: boolean
   tableRole?: MethodTableRole
   pointColumn?: string
+  phaseBlockKey?: string
+  phaseBlockLabel?: string
   eccentricityIndicator?: MethodDraftEccentricityIndicatorConfig
   weighingRangeResolver?: MethodDraftWeighingRangeResolverConfig
 }
@@ -173,6 +175,7 @@ export type MethodDraftFormula = {
     group?: (typeof FORMULA_REPORTING_GROUPS)[number]
     phase?: 'before' | 'after'
   }
+  metadata?: Record<string, string | number | boolean | null>
 }
 
 export type MethodDraftValidation = {
