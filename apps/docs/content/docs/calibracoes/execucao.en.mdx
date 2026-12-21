@@ -127,7 +127,7 @@ The same holds for every number field of the execution (readings, standards, env
 conditions) and for the numbers of the method builder. When you paste values from a spreadsheet,
 the same refusal appears at once, as a notice, and nothing is pasted:
 
-![The bench with the indication 100,000 refused (red border), the point result waiting for readings and the notice: Value not read in column "Indication in the error test (I)": “100,000” is ambiguous: did you mean 100.000 or 100000? Use a point (.) as the decimal separator.](./execucao-numero-ambiguo.en.webp)
+![The bench with the indication 100,000 refused (red border), the point result waiting for readings and the notice: Value not read in column "Indication in the error of indication test (I)": “100,000” is ambiguous: did you mean 100.000 or 100000? Use a point (.) as the decimal separator.](./execucao-numero-ambiguo.en.webp)
 
 Fix it by tapping one of the readings, or by writing the number unambiguously (`100.000` or
 `100000`). What you type is shown as
@@ -147,7 +147,7 @@ freedom and the combined uncertainty are lines of **Results** (one per point whe
 row), the point panel shows the result with $U$, $k$ and $\nu_{\text{eff}}$, and the engine's
 remarks on the model (for example, the second-order assessment's) appear with the result:
 
-![The bench with the 100 g point filled in and, on the right, the point result: +0.0007 g, U = 0.0018 g, k = 2.00, indication error; at the end, the Results line with 17 formulas and the Local preview mark](./execucao-resultados.en.webp)
+![The bench with the 100 g point filled in and the repeatability test below it; on the right, the point result: +0.0007 g, U = 0.0018 g, k = 2.00, indication error, ν_eff > 100 and an engine note on the second-order assessment](./execucao-resultados.en.webp)
 
 The mark beside **Results** says where the numbers come from: **Local preview** (calculated now, in
 the browser), **Preview (not saved)** (there is an official result, but you changed readings since)
@@ -177,7 +177,7 @@ coverage factor $k$ of a standard's certificate typed as 0:
 
 ## Calculation details
 
-The **Calculation details** line says which engine calculates ("Engine 1.0.0 (contract 1.0)"), how
+The **Calculation details** line says which engine calculates ("Engine 1.1.0 (contract 1.1)"), how
 many engine calls the preview made and the engine's **notes** on the propagation and on the data,
 each with the model's key and, for a model per point, the point. In the worked example of
 [Uncertainty calculations](../incerteza/motor-matematico.mdx#worked-example), with two correlated
@@ -210,7 +210,7 @@ calculation: the fingerprint of the **Method**, the **Inputs** and the **Result*
 version**, the **Engine contract** and the **Engine module (SHA-256)**, with the number of engine
 calls recorded:
 
-![Calculation traceability with the fingerprints of the method, inputs and result, engine version 1.0.0, contract 1.0 and the module's SHA-256](./execucao-rastreabilidade.en.webp)
+![Calculation traceability with the fingerprints of the method, inputs and result, engine version 1.1.0, contract 1.1 and the module's SHA-256](./execucao-rastreabilidade.en.webp)
 
 The certificate prints the same identifiers (see
 [Layout and numbering](../certificados/layout-e-numeracao.mdx#uncertainty-and-calculation-provenance)).
