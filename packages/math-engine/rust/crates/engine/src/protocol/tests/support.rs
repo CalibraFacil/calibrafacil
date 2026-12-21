@@ -385,6 +385,39 @@ impl Calculator for Mock {
                     })),
                 )
             }
+            Request::ModelEvaluateJoint(joint) => {
+                let n = joint.measurands.len();
+                let measurands = joint
+                    .measurands
+                    .iter()
+                    .map(|measurand| crate::protocol::MeasurandResult {
+                        name: measurand.name.clone(),
+                        normal_form: measurand.formula.clone(),
+                        result: ModelResult {
+                            value: s("3"),
+                            combined_variance: s("0.04"),
+                            combined_standard_uncertainty: s("0.2"),
+                            effective_degrees_of_freedom: s("Infinity"),
+                            coverage_factor: s("2"),
+                            coverage_probability: Some(s("0.9545")),
+                            coverage_degrees_of_freedom: Some(s("Infinity")),
+                            expanded_uncertainty: s("0.4"),
+                            budget: Vec::new(),
+                            second_order: None,
+                            monte_carlo: None,
+                        },
+                        diagnostics: Vec::new(),
+                    })
+                    .collect();
+                (
+                    None,
+                    ResultBody::Joint(Box::new(crate::protocol::JointResult {
+                        measurands,
+                        covariance: vec![vec![s("0.04"); n]; n],
+                        correlation: vec![vec![Some(s("1")); n]; n],
+                    })),
+                )
+            }
             Request::UncertaintyTypeA(type_a) => (
                 None,
                 ResultBody::TypeA(TypeAResult {
@@ -544,6 +577,10 @@ pub fn valid_requests() -> Vec<(&'static str, String)> {
         ),
         ("formula.evaluateSteps", STEPS.into()),
         ("model.evaluate", MODEL.into()),
+        (
+            "model.evaluateJoint",
+            r#"{"op":"model.evaluateJoint","options":{"secondOrder":false},"input":{"quantities":{"a":{"estimate":"1","uncertainty":{"kind":"trapezoidal","halfWidth":"0.2","beta":"0.5"}},"b":{"estimate":"2","uncertainty":{"kind":"typeA","standardDeviation":"0.1","averagedReadings":4},"degreesOfFreedom":9}},"measurands":[{"name":"s","formula":"a+b"},{"name":"d","formula":"s-2*a"}],"coverageProbability":"0.95","degreesOfFreedomRule":"truncated"}}"#.into(),
+        ),
         (
             "uncertainty.typeA",
             r#"{"op":"uncertainty.typeA","input":{"observations":["10.1","10.3",10.2,"10.25"]}}"#.into(),

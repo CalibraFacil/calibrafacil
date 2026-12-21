@@ -40,7 +40,7 @@ fn every_error_code_is_a_row_of_the_table_with_its_layer() {
             code.as_str()
         );
     }
-    assert_eq!(ErrorCode::ALL.len(), 49);
+    assert_eq!(ErrorCode::ALL.len(), 50);
 }
 
 #[test]

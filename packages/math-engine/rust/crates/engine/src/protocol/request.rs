@@ -22,16 +22,18 @@ pub enum Operation {
     StatisticsStudentTCdf,
     StatisticsNormalQuantile,
     StatisticsWelchSatterthwaite,
+    ModelEvaluateJoint,
 }
 
 impl Operation {
     /// Every operation, in the order of SPEC.md, section 8.
-    pub const ALL: [Operation; 12] = [
+    pub const ALL: [Operation; 13] = [
         Operation::Info,
         Operation::FormulaCheck,
         Operation::FormulaEvaluate,
         Operation::FormulaEvaluateSteps,
         Operation::ModelEvaluate,
+        Operation::ModelEvaluateJoint,
         Operation::UncertaintyTypeA,
         Operation::UncertaintyTypeB,
         Operation::StatisticsCoverageFactor,
@@ -50,6 +52,7 @@ impl Operation {
             Operation::FormulaEvaluate => "formula.evaluate",
             Operation::FormulaEvaluateSteps => "formula.evaluateSteps",
             Operation::ModelEvaluate => "model.evaluate",
+            Operation::ModelEvaluateJoint => "model.evaluateJoint",
             Operation::UncertaintyTypeA => "uncertainty.typeA",
             Operation::UncertaintyTypeB => "uncertainty.typeB",
             Operation::StatisticsCoverageFactor => "statistics.coverageFactor",
@@ -135,11 +138,14 @@ pub enum UncertaintyKind {
     Triangular,
     UShaped,
     Custom,
+    Trapezoidal,
+    CurvilinearTrapezoid,
+    Influences,
 }
 
 impl UncertaintyKind {
     /// Every kind, in the order of the table of SPEC.md, section 4.1.
-    pub const ALL: [UncertaintyKind; 7] = [
+    pub const ALL: [UncertaintyKind; 10] = [
         UncertaintyKind::Standard,
         UncertaintyKind::TypeA,
         UncertaintyKind::Normal,
@@ -147,6 +153,9 @@ impl UncertaintyKind {
         UncertaintyKind::Triangular,
         UncertaintyKind::UShaped,
         UncertaintyKind::Custom,
+        UncertaintyKind::Trapezoidal,
+        UncertaintyKind::CurvilinearTrapezoid,
+        UncertaintyKind::Influences,
     ];
 
     /// The value of `kind` in a request.
@@ -160,6 +169,9 @@ impl UncertaintyKind {
             UncertaintyKind::Triangular => "triangular",
             UncertaintyKind::UShaped => "uShaped",
             UncertaintyKind::Custom => "custom",
+            UncertaintyKind::Trapezoidal => "trapezoidal",
+            UncertaintyKind::CurvilinearTrapezoid => "curvilinearTrapezoid",
+            UncertaintyKind::Influences => "influences",
         }
     }
 
@@ -173,13 +185,58 @@ impl UncertaintyKind {
     }
 }
 
+/// A standard deviation, given as itself or as its square (SPEC.md 4.1).
+///
+/// The two are one input when they are one number (SPEC.md 9): the input
+/// fingerprint writes the standard deviation when the square root of the
+/// variance is rational ([`Deviation::canonical`]), and the variance
+/// otherwise, so that `0.1` given as a standard deviation and `0.01` given as
+/// a variance have one fingerprint, while a variance such as `0.02`, whose
+/// root no decimal holds, is kept exact.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Deviation {
+    /// The standard deviation `s` (or a standard uncertainty `u`).
+    Root(Decimal),
+    /// Its square, the variance.
+    Square(Decimal),
+}
+
+impl Deviation {
+    /// The one form the fingerprint holds: the root when it is rational,
+    /// else the variance.
+    #[must_use]
+    pub fn canonical(&self) -> Deviation {
+        match self {
+            Deviation::Root(root) => Deviation::Root(root.clone()),
+            Deviation::Square(square) => match square.exact_root() {
+                Some(root) => Deviation::Root(root),
+                None => Deviation::Square(square.clone()),
+            },
+        }
+    }
+}
+
 /// What is known about the uncertainty of one quantity: one source, one way.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Uncertainty {
-    /// A standard uncertainty `u`: variance `u²`.
-    Standard { standard_uncertainty: Decimal },
-    /// Repeated observations: variance `s²/n`, `n − 1` degrees of freedom unless given.
-    TypeA { observations: Vec<Decimal> },
+    /// A standard uncertainty `u`, or its square: variance `u²`.
+    Standard(Deviation),
+    /// Repeated observations: variance `s²/m`, `n − 1` degrees of freedom
+    /// unless given, with `m` the readings averaged now (`None`: the `n`
+    /// observations themselves; a request that states `n` is resolved to
+    /// `None`, PROTOCOL.md 1).
+    TypeA {
+        observations: Vec<Decimal>,
+        averaged_readings: Option<u64>,
+    },
+    /// A Type A evaluation stated by its standard deviation of one reading
+    /// (or its variance) from an earlier series or a pooled one: variance
+    /// `s²/m`, with `m` the readings averaged now; its degrees of freedom are
+    /// required (JCGM 101 6.4.9.6, EA-4/02 S2).
+    TypeASummary {
+        deviation: Deviation,
+        averaged_readings: u64,
+    },
     /// An expanded uncertainty `U` and its coverage factor `k`: variance `(U/k)²`.
     Normal {
         expanded_uncertainty: Decimal,
@@ -193,6 +250,22 @@ pub enum Uncertainty {
     UShaped(Bound),
     /// Half-width `a` and divisor `d`: variance `(a/d)²`.
     Custom { bound: Bound, divisor: Decimal },
+    /// Half-width `a` of the base and `β`, the ratio of the top's half-width
+    /// to the base's (JCGM 101 6.4.4, GUM 4.3.9): variance `a²(1 + β²)/6`.
+    Trapezoidal { bound: Bound, beta: Decimal },
+    /// Half-width `a` whose limits are each known only to within `±d`
+    /// (JCGM 101 6.4.3): variance `a²/3 + d²/9`.
+    CurvilinearTrapezoid {
+        bound: Bound,
+        limit_half_width: Decimal,
+    },
+    /// A quantity that is a result of an earlier evaluation, stated by its
+    /// sensitivities to elementary quantities of the same request (SPEC.md
+    /// 4.1): it is `estimate + Σ c_i·(X_i − x_i)`, its variance and its
+    /// relationships are computed, never given.
+    Influences {
+        sensitivities: BTreeMap<String, Decimal>,
+    },
 }
 
 impl Uncertainty {
@@ -200,14 +273,31 @@ impl Uncertainty {
     #[must_use]
     pub fn kind(&self) -> UncertaintyKind {
         match self {
-            Uncertainty::Standard { .. } => UncertaintyKind::Standard,
-            Uncertainty::TypeA { .. } => UncertaintyKind::TypeA,
+            Uncertainty::Standard(_) => UncertaintyKind::Standard,
+            Uncertainty::TypeA { .. } | Uncertainty::TypeASummary { .. } => UncertaintyKind::TypeA,
             Uncertainty::Normal { .. } => UncertaintyKind::Normal,
             Uncertainty::Rectangular(_) => UncertaintyKind::Rectangular,
             Uncertainty::Triangular(_) => UncertaintyKind::Triangular,
             Uncertainty::UShaped(_) => UncertaintyKind::UShaped,
             Uncertainty::Custom { .. } => UncertaintyKind::Custom,
+            Uncertainty::Trapezoidal { .. } => UncertaintyKind::Trapezoidal,
+            Uncertainty::CurvilinearTrapezoid { .. } => UncertaintyKind::CurvilinearTrapezoid,
+            Uncertainty::Influences { .. } => UncertaintyKind::Influences,
         }
+    }
+
+    /// Whether the estimate is the mean of the source's own series, so that
+    /// a quantity may leave it out: a series whose readings are the ones
+    /// averaged now.
+    #[must_use]
+    pub fn has_own_mean(&self) -> bool {
+        matches!(
+            self,
+            Uncertainty::TypeA {
+                averaged_readings: None,
+                ..
+            }
+        )
     }
 }
 
@@ -233,11 +323,14 @@ impl Dof {
 /// One input quantity of a model.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Quantity {
-    /// The estimate. Absent only for a Type A source, where it is the exact mean.
+    /// The estimate. Absent only for a Type A series whose readings are the
+    /// ones averaged, where it is the exact mean.
     pub estimate: Option<Decimal>,
     pub uncertainty: Uncertainty,
-    /// The degrees of freedom. `None` only for a Type A source that gives none: `n − 1`.
-    /// For every other source an absent member is resolved to [`Dof::Infinite`].
+    /// The degrees of freedom, resolved: `n − 1` for a Type A series that
+    /// gives none, [`Dof::Infinite`] for every other source that gives none.
+    /// `None` only for an `influences` source, whose degrees of freedom are
+    /// its influences'.
     pub degrees_of_freedom: Option<Dof>,
     /// An explicit sensitivity coefficient.
     pub sensitivity: Option<Decimal>,
@@ -477,6 +570,50 @@ pub struct ModelRequest {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TypeARequest {
     pub observations: Vec<Decimal>,
+    /// The readings averaged now, when not the `n` observations (resolved to
+    /// `None` when the request states `n`).
+    pub averaged_readings: Option<u64>,
+}
+
+/// One named measurand of `model.evaluateJoint`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Measurand {
+    pub name: String,
+    /// The formula as the request wrote it, not yet parsed. It may name the
+    /// quantities and the measurands before it.
+    pub formula: String,
+}
+
+/// The options of `model.evaluateJoint`: those of `model.evaluate` but
+/// Monte Carlo.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct JointOptions {
+    pub limits: FormulaLimits,
+    pub second_order: bool,
+}
+
+impl Default for JointOptions {
+    fn default() -> JointOptions {
+        JointOptions {
+            limits: FormulaLimits::DEFAULT,
+            second_order: true,
+        }
+    }
+}
+
+/// `model.evaluateJoint`: several measurands over one table of quantities,
+/// with the covariance of their results (SPEC.md 4.4).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct JointRequest {
+    pub options: JointOptions,
+    /// The input quantities, by symbol, in UTF-16 order of the symbols. No
+    /// quantity has an explicit sensitivity.
+    pub quantities: BTreeMap<String, Quantity>,
+    pub relationships: Vec<Relationship>,
+    /// One to [`MAX_MEASURANDS`](super::limits::MAX_MEASURANDS), in the order
+    /// they are evaluated; their names are neither quantities' nor repeated.
+    pub measurands: Vec<Measurand>,
+    pub coverage: Coverage,
 }
 
 /// `uncertainty.typeB`: any source but Type A.
@@ -547,6 +684,7 @@ pub enum Request {
     StatisticsStudentTCdf(StudentTCdfRequest),
     StatisticsNormalQuantile(NormalQuantileRequest),
     StatisticsWelchSatterthwaite(WelchSatterthwaiteRequest),
+    ModelEvaluateJoint(Box<JointRequest>),
 }
 
 impl Request {
@@ -566,6 +704,7 @@ impl Request {
             Request::StatisticsStudentTCdf(_) => Operation::StatisticsStudentTCdf,
             Request::StatisticsNormalQuantile(_) => Operation::StatisticsNormalQuantile,
             Request::StatisticsWelchSatterthwaite(_) => Operation::StatisticsWelchSatterthwaite,
+            Request::ModelEvaluateJoint(_) => Operation::ModelEvaluateJoint,
         }
     }
 }

@@ -7,6 +7,7 @@
 //!   formula_ops   formula.check, formula.evaluate, formula.evaluateSteps (formula)
 //!   stats_ops     uncertainty.typeA/typeB, statistics.* (gum, stats)
 //!   model         model.evaluate: formula, gum, stats
+//!   joint         model.evaluateJoint: several measurands over one table, and their covariance
 //!   second        the second-order assessment of a model (second_order)
 //!   monte_carlo   Monte Carlo of a model (mc)
 //!   quantiles     the statistics layer as the formula and uncertainty layers ask for it
@@ -39,6 +40,7 @@
 mod convert;
 mod errors;
 mod formula_ops;
+mod joint;
 mod model;
 mod monte_carlo;
 mod quantiles;
@@ -130,6 +132,7 @@ impl Engine {
             Request::StatisticsWelchSatterthwaite(welch) => {
                 stats_ops::welch_satterthwaite(welch, work)
             }
+            Request::ModelEvaluateJoint(joint) => joint::evaluate(joint, work),
         }
     }
 }

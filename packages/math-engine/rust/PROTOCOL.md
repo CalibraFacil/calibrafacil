@@ -1,4 +1,4 @@
-# The engine's wire protocol, version 1.1
+# The engine's wire protocol, version 1.2
 
 What a request and a response look like, which errors and diagnostics exist, how fingerprints are made, and which limits hold. [`SPEC.md`](./SPEC.md) says what the engine computes; this file says how it is asked and how it answers (SPEC sections 5, 8, 9 and 10, and the data of sections 3, 4, 6 and 7). Where the two differ, SPEC wins and this file is wrong. The code is `crates/engine/src/v1/protocol/`; tests there read the tables of this file and fail when the code and the file disagree.
 
@@ -60,6 +60,7 @@ The reader looks at every byte of a request at most three times (the request; th
 | `formula.evaluate` | `formulaLimits` | formula, values (4.3) |
 | `formula.evaluateSteps` | `formulaLimits` | values, named steps (4.3.1) |
 | `model.evaluate` | `formulaLimits`, `secondOrder`, `monteCarlo` | the model (4.4) |
+| `model.evaluateJoint` | `formulaLimits`, `secondOrder` | several measurands over one table of quantities (4.4.1) |
 | `uncertainty.typeA` | no | observations (4.6) |
 | `uncertainty.typeB` | no | one uncertainty source (4.5) |
 | `statistics.coverageFactor` | no | 4.7 |
@@ -78,10 +79,10 @@ Types: **decimal** is a number as in section 1; **integer** is a decimal that is
 
 | Field | Type | Required | Rule |
 | --- | --- | --- | --- |
-| `estimate` | decimal | unless `uncertainty.kind` is `typeA` | for Type A the estimate is the exact mean unless one is given |
+| `estimate` | decimal | unless the source is Type A `observations` whose readings are the ones averaged | for such a series the estimate is the exact mean unless one is given; a Type A source by its standard deviation or variance, or with `averagedReadings` other than its count, states a separate series, and needs the estimate |
 | `uncertainty` | tagged object (4.5) | yes | one source, one way |
-| `degreesOfFreedom` | decimal or `"Infinity"` | no | greater than 0; absent: `n − 1` for Type A, else infinite |
-| `sensitivity` | decimal | no | an explicit sensitivity coefficient |
+| `degreesOfFreedom` | decimal or `"Infinity"` | no (yes for Type A by its standard deviation or variance) | greater than 0; absent: `n − 1` for Type A `observations`, else infinite. An unknown field on an `influences` source (its degrees of freedom are its influences'), found where the quantity ends |
+| `sensitivity` | decimal | no | an explicit sensitivity coefficient. An unknown field on an `influences` source, found where the quantity ends, and in `model.evaluateJoint`, at its token |
 | `unit` | text(256) | no | carried to the result |
 | `source` | text(256) | no | where the value comes from; carried |
 | `certificateId` | text(256) | no | carried |
@@ -179,27 +180,52 @@ The rules of a run that relate its options to the model need no calculation, so 
 
 **A run that is not reported** (SPEC 7). Binary64 is checked against the exact result before the first draw, and the run is not made, with `DIAG_MONTE_CARLO_UNAVAILABLE` and no `monteCarlo` member (the GUM result, and the second-order assessment, stand), when: binary64 cannot build the model, a literal or a parameter of an input being beyond its range (`overflow`); the value at the estimates or a first-order term disagrees with the exact one (check 1 of section 7, on the quantities the formula differentiates, and on the linear term c·u of each quantity it does not use: `precision`; a value or a term that is not a finite binary64 number: `overflow`); the estimate or u_c is above 2¹⁰¹³ (`overflow`); u_c is not zero and below 2⁻⁹⁶⁹, or the sample cannot resolve it: half a unit in the last place of the estimate, or of an input's estimate times its sensitivity (2⁻⁵³ of each), is more than a hundredth of the smallest δ of the run, ½·u_c·10^−ndig (`precision`). The order: the model is built (`overflow`), the run is priced (`ERR_WORK_EXCEEDED`), binary64 is checked, the trials run. A model undefined in every trial, or in so many that fewer remain than the coverage interval needs, is `DIAG_MONTE_CARLO_UNAVAILABLE` with `undefined` (and no error: the GUM result is returned).
 
+### 4.4.1 `model.evaluateJoint`
+
+Several measurands over one table of quantities, each result as `model.evaluate` gives it, and the covariance and correlation of the results (SPEC 4.4).
+
+| Field | Type | Required | Rule |
+| --- | --- | --- | --- |
+| `input.quantities` | object symbol → quantity (4.1), 1 to 256 | yes | as for `model.evaluate`, with no `sensitivity` member |
+| `input.relationships` | array of at most 32 640 entries | no | as for `model.evaluate` |
+| `input.measurands` | array of 1 to 64 `{ "name": symbol, "formula": text(20000) }` | yes | evaluated in order; a measurand's formula may name the quantities and the measurands before it. A name repeated is `ERR_DUPLICATE_ITEM` at the second (where it is read); a name that is a quantity's is `ERR_DUPLICATE_ITEM` at the measurand's `name`, found where `input` ends |
+| `input.coverageProbability`, `input.degreesOfFreedomRule`, `input.coverageFactor` | as for `model.evaluate` | as for `model.evaluate` | one coverage for every measurand |
+| `options.formulaLimits` | object | no | applies to each measurand's formula on its own |
+| `options.secondOrder` | boolean | no | default `true`: the assessment of SPEC 6, for each measurand |
+
+There is no `monteCarlo` option: a joint Monte Carlo run (JCGM 102 7) is not made by this version (SPEC 4.4).
+
+What the calculation does, in this order: each measurand's formula is read, and a name that is neither a quantity nor an earlier measurand is `ERR_UNKNOWN_IDENTIFIER` at `input.measurands[k].formula`; a quantity that no measurand uses (directly, or through an `influences` quantity one uses) is `ERR_UNUSED_QUANTITY`; the sources and relationships of every quantity are resolved (each refusal at its path, as for `model.evaluate`); each measurand's formula is composed, the earlier measurands and the `influences` quantities written into it (SPEC 4.4), at most `composedNodes` nodes, else `ERR_FORMULA_LIMIT` (`limit` `maxAstNodes`, `maximum` 65536) at its formula; then each measurand is evaluated as `model.evaluate` evaluates its composed formula over its own quantities (those the composed formula uses) and the relationships between them, and its errors are at `input.measurands[k].formula` where `model.evaluate`'s would be at `input.formula`.
+
 ### 4.5 An uncertainty source (`uncertainty` of a quantity; the whole `input` of `uncertainty.typeB`)
 
 A tagged object: the member `kind` names the variant, and the members that variant has are the only members it may have. One source per quantity; the table is SPEC section 4.1.
 
 | `kind` | Fields | Variance |
 | --- | --- | --- |
-| `standard` | `standardUncertainty` (decimal ≥ 0) | u² |
-| `typeA` | `observations`: array of 2 to 10 000 decimals | s²/n, n − 1 degrees of freedom unless given |
+| `standard` | `standardUncertainty` (decimal ≥ 0) or `variance` (decimal ≥ 0) | u², or the variance |
+| `typeA` | `observations`: array of 2 to 10 000 decimals; or `standardDeviation` (decimal ≥ 0) or `variance` (decimal ≥ 0) of one reading, from an earlier or a pooled series; and `averagedReadings` (integer, 1 to 10⁹): the readings averaged now | s²/m, m the readings averaged (n by default for `observations`, required otherwise); n − 1 degrees of freedom for `observations` unless given, given (required) otherwise |
 | `normal` | `expandedUncertainty` (decimal ≥ 0), `coverageFactor` (decimal > 0) | (U/k)² |
 | `rectangular` | a bound (below) | a²/3 |
 | `triangular` | a bound | a²/6 |
 | `uShaped` | a bound | a²/2 |
 | `custom` | a bound, `divisor` (decimal > 0) | (a/d)² |
+| `trapezoidal` | a bound, `beta` (decimal from 0 to 1: the ratio of the top's half-width to the base's) | a²(1 + β²)/6 |
+| `curvilinearTrapezoid` | a bound, `limitHalfWidth` (decimal from 0 to the half-width: each limit is known to within ± this) | a²/3 + d²/9 |
+| `influences` | `sensitivities`: object symbol → decimal, 1 to 256 entries, each naming a quantity of the same request with a source of its own | Σ_i Σ_j c_i c_j u(x_i, x_j), computed (SPEC 4.1) |
 
-A **bound** is exactly one of `halfWidth` (decimal ≥ 0) or `limits` (`{ "lower": decimal, "upper": decimal }`, both required, upper not below lower), from which the half-width is `(upper − lower)/2`, exactly. **The two are one input** (SPEC 9): the input fingerprint holds the half-width whichever was given, and the calculation reads a bound only through its half-width (`Bound::half_width`), so that one fingerprint cannot stand for two computations. The subtraction and the halving are exact decimal arithmetic on the digits read, however far apart the two exponents are (`lower` = `-1e-4900`, `upper` = `1e4900` gives a half-width of 9 801 digits); `-1` and `1` give `1`, `0.1` and `0.3` give `0.1`. `uncertainty.typeB` refuses `typeA` (`ERR_UNKNOWN_VARIANT`, with the allowed kinds). The 100 000 observations of all the series of one request are the cap.
+A **bound** is exactly one of `halfWidth` (decimal ≥ 0) or `limits` (`{ "lower": decimal, "upper": decimal }`, both required, upper not below lower), from which the half-width is `(upper − lower)/2`, exactly. **The two are one input** (SPEC 9): the input fingerprint holds the half-width whichever was given, and the calculation reads a bound only through its half-width (`Bound::half_width`), so that one fingerprint cannot stand for two computations. The subtraction and the halving are exact decimal arithmetic on the digits read, however far apart the two exponents are (`lower` = `-1e-4900`, `upper` = `1e4900` gives a half-width of 9 801 digits); `-1` and `1` give `1`, `0.1` and `0.3` give `0.1`. `uncertainty.typeB` refuses `typeA` and `influences` (`ERR_UNKNOWN_VARIANT`, with the allowed kinds). The 100 000 observations of all the series of one request are the cap.
+
+**One of several members.** `standardUncertainty` and `variance` of a `standard` source, and `observations`, `standardDeviation` and `variance` of a `typeA` one, are alternatives: the second given is `ERR_EXCLUSIVE_FIELDS` at it (`fields` the two), none is `ERR_MISSING_ONE_OF` where the source ends. `averagedReadings` stated as the count of `observations` is that default, resolved: the same input as leaving it out. A standard deviation and its square are one input when they are one number (8.1). `beta` outside [0, 1] is `ERR_OUT_OF_RANGE` at its token (`minimum` `0`, `maximum` `1`); `limitHalfWidth` above the half-width is `ERR_OUT_OF_RANGE` at it, found where the source ends (`minimum` `0`, `maximum` the half-width).
+
+**`influences`** states a result of an earlier evaluation by its estimate (the quantity's `estimate`, required) and its sensitivities to elementary quantities of this request: it is `estimate + Σ c_i·(X_i − x_i)` (SPEC 4.1). Found where `input` ends, after the symbols of the relationships: each key names a quantity (`ERR_UNKNOWN_SYMBOL`) with a source of its own (`ERR_DERIVED_QUANTITY`), at `…uncertainty.sensitivities.<key>`, quantities in budget order and keys in UTF-16 order. A relationship may not name an `influences` quantity either (`ERR_DERIVED_QUANTITY` at its symbol): its relationships are computed from its influences.
 
 ### 4.6 `uncertainty.typeA`
 
 | Field | Type | Required | Rule |
 | --- | --- | --- | --- |
 | `input.observations` | array of 2 to 10 000 decimals | yes | |
+| `input.averagedReadings` | integer, 1 to 10⁹ | no | the readings averaged now: `varianceOfMean` is s²/m (default n, and n is the default resolved) |
 
 ### 4.7 Statistics
 
@@ -226,12 +252,13 @@ Every value is a string produced by the number layer (RN34 text, SPEC section 2.
 
 | `op` | Members of `result` |
 | --- | --- |
-| `info` | `contractVersion`, `engineVersion`, `operations` (all twelve), `limits` (section 10, every value decimal text), `formulaLimits` (`default`, `ceiling`) |
+| `info` | `contractVersion`, `engineVersion`, `operations` (all thirteen), `limits` (section 10, every value decimal text), `formulaLimits` (`default`, `ceiling`) |
 | `formula.check` | `variables` (in UTF-16 order), `nodeCount`, `depth`, `normalForm` (string, 8.1), `tree` (below; absent when `options.tree` is `false`) |
 | `formula.evaluate` | `value` |
 | `formula.evaluateSteps` | `steps`: one entry per step, in the order of the request (below) |
 | `model.evaluate` | `value`, `combinedVariance` (u_c², exact, written by the text rule), `combinedStandardUncertainty`, `effectiveDegreesOfFreedom` (`Infinity` when infinite), `coverageFactor`, `coverageProbability` (absent when the model fixes k), `coverageDegreesOfFreedom` (the degrees of freedom k was taken at, after the rule: an integer under `truncated`, the reported ν_eff under `fractional`, `Infinity` when infinite; absent when the model fixes k), `expandedUncertainty`, `budget`, `secondOrder` (absent when not made), `monteCarlo` (absent when not asked, and absent with `DIAG_MONTE_CARLO_UNAVAILABLE` when it is not reported) |
-| `uncertainty.typeA` | `count`, `mean`, `sampleVariance`, `sampleStandardDeviation`, `varianceOfMean`, `standardUncertainty`, `degreesOfFreedom` |
+| `model.evaluateJoint` | `measurands`: one entry per measurand, in order, `name` then the members of `model.evaluate`'s result but `monteCarlo`, then its own `diagnostics`; `covariance`: the matrix of the results' covariances, an array of rows in the order of the measurands (u_c² on the diagonal), each exact and written by the text rule; `correlation`: the matrix of their correlation coefficients, `null` in the row and column of a measurand whose variance is zero (SPEC 4.4) |
+| `uncertainty.typeA` | `count`, `mean`, `sampleVariance`, `sampleStandardDeviation`, `varianceOfMean` (s²/m), `standardUncertainty`, `degreesOfFreedom` |
 | `uncertainty.typeB` | `halfWidth` (absent for a standard or normal source), `variance`, `standardUncertainty` |
 | `statistics.coverageFactor` | `coverageFactor`, `coverageDegreesOfFreedom` (the degrees of freedom after the rule, `Infinity` when infinite) |
 | `statistics.studentTQuantile`, `statistics.normalQuantile` | `quantile` |
@@ -258,7 +285,7 @@ A **budget** entry (one per quantity, in the UTF-16 order of the symbols): `symb
 
 ## 6. Error codes
 
-One enum, `ErrorCode`, 49 codes. **Request** codes are raised by the request layer, always at a path of the request. **Calculation** codes are raised by the formula, number, model, statistics and Monte Carlo layers through the same `ProtocolError` (a code, the path of the field the error is about, parameters), so that every refusal of the engine has one shape; in a worksheet they are also the outcome of one step (4.3.1). Each parameter is written `name` (kind), the kind being **decimal** (canonical decimal text, section 1), **text**, **list of text**, **boolean** or **one of** a closed list of texts, with when it is absent; a parameter whose absence is not stated is always present. A name has one meaning in every code: `maximum` and `minimum` are the greatest and least values allowed (a count of bytes, of entries or of arguments; a bound on an integer), `limit` is the name of a formula limit (section 9).
+One enum, `ErrorCode`, 50 codes. **Request** codes are raised by the request layer, always at a path of the request. **Calculation** codes are raised by the formula, number, model, statistics and Monte Carlo layers through the same `ProtocolError` (a code, the path of the field the error is about, parameters), so that every refusal of the engine has one shape; in a worksheet they are also the outcome of one step (4.3.1). Each parameter is written `name` (kind), the kind being **decimal** (canonical decimal text, section 1), **text**, **list of text**, **boolean** or **one of** a closed list of texts, with when it is absent; a parameter whose absence is not stated is always present. A name has one meaning in every code: `maximum` and `minimum` are the greatest and least values allowed (a count of bytes, of entries or of arguments; a bound on an integer), `limit` is the name of a formula limit (section 9).
 
 | Code | Layer | When | Parameters |
 | --- | --- | --- | --- |
@@ -274,31 +301,32 @@ One enum, `ErrorCode`, 49 codes. **Request** codes are raised by the request lay
 | `ERR_WRONG_TYPE` | request | a value of another JSON type than the schema's | `expected` (one of `object`, `array`, `string`, `boolean`, `decimal`, `metadata value`), `found` (one of `object`, `array`, `string`, `number`, `boolean`, `null`) |
 | `ERR_UNKNOWN_FIELD` | request | a member the schema does not name at this place | `field` (text) |
 | `ERR_MISSING_FIELD` | request | a required member is absent; the path is the member | `field` (text) |
-| `ERR_MISSING_ONE_OF` | request | none of the alternatives is given: `halfWidth` or `limits` of a bound; `coverageProbability` or `coverageFactor` of a model | `fields` (list of text) |
+| `ERR_MISSING_ONE_OF` | request | none of the alternatives is given: `halfWidth` or `limits` of a bound; `standardUncertainty` or `variance` of a `standard` source; `observations`, `standardDeviation` or `variance` of a `typeA` source; `coverageProbability` or `coverageFactor` of a model | `fields` (list of text) |
 | `ERR_EXCLUSIVE_FIELDS` | request | two members of which one may be given | `fields` (list of text) |
 | `ERR_UNKNOWN_OPERATION` | request | `op` names no operation | `value` (text), `allowed` (list of text) |
 | `ERR_UNKNOWN_VARIANT` | request | a `kind` that is not one of the variants | `value` (text), `allowed` (list of text) |
 | `ERR_INVALID_NUMBER` | request | a string that is not decimal text, a number token or text longer than `numberTokenBytes`, or a number that is not an exact value of the engine: its leading digit above 10^4931 or its last non-zero digit below 10^−4932 (section 1) | `reason` (one of `syntax`, `too_long`, `exponent`), `maximum` (decimal: `numberTokenBytes` for `too_long`, `4931` for an `exponent` of the leading digit; absent otherwise), `minimum` (decimal: `-4932` for an `exponent` of the last digit; absent otherwise) |
 | `ERR_NOT_AN_INTEGER` | request | a whole number was expected | none |
-| `ERR_OUT_OF_RANGE` | request | an integer outside its range (a limit above its ceiling, trials, seed, significant digits) | `minimum` (decimal), `maximum` (decimal) |
+| `ERR_OUT_OF_RANGE` | request | an integer outside its range (a limit above its ceiling, trials, seed, significant digits, averaged readings), or a number outside its range (`beta` of a trapezoid, `limitHalfWidth` of a curvilinear trapezoid, 4.5) | `minimum` (decimal), `maximum` (decimal) |
 | `ERR_COLLECTION_TOO_LARGE` | request | an array or object has more entries than its limit, or the request more observations than `totalObservations`; the path is the first excess entry | `maximum` (decimal), `scope` (one of `array`, `object`, `request`) |
-| `ERR_TOO_FEW_ITEMS` | request | fewer items than needed (two observations, one quantity, one term, one step, two symbols) | `minimum` (decimal) |
+| `ERR_TOO_FEW_ITEMS` | request | fewer items than needed (two observations, one quantity, one term, one step, one measurand, one sensitivity, two symbols) | `minimum` (decimal) |
 | `ERR_INVALID_IDENTIFIER` | request | a symbol that is not `[A-Za-z_][A-Za-z0-9_]*` of at most `identifierBytes` | `reason` (one of `empty`, `too_long`, `first_character`, `character`), `maximum` (decimal: `identifierBytes`; absent unless `too_long`) |
-| `ERR_DUPLICATE_ITEM` | request | a name listed twice in `variables`; in a worksheet, a step name that is a value's name or an earlier step's, at the second of the two names (2.2, rule 7) | `item` (text) |
+| `ERR_DUPLICATE_ITEM` | request | a name listed twice in `variables`; in a worksheet, a step name that is a value's name or an earlier step's, at the second of the two names (2.2, rule 7); a measurand's name that an earlier measurand has, or a quantity (4.4.1) | `item` (text) |
 | `ERR_INVALID_PROBABILITY` | request | a probability not strictly between 0 and 1; or one of more than 18 decimal places that a Monte Carlo run would hold (4.4) | `reason` (one of `precision`; absent for a probability not strictly between 0 and 1) |
 | `ERR_NOT_POSITIVE` | request | a value that must be greater than zero (degrees of freedom, coverage factor, divisor) | none |
 | `ERR_NEGATIVE_VALUE` | request | a value that must not be negative (an uncertainty, a half-width) | none |
 | `ERR_INVALID_LIMITS` | request | `limits.upper` below `limits.lower` | none |
 | `ERR_INVALID_CORRELATION` | request | a correlation outside [-1, 1] | none |
-| `ERR_UNKNOWN_SYMBOL` | request | a relationship names a symbol that is not a quantity (or a term) | `symbol` (text) |
+| `ERR_UNKNOWN_SYMBOL` | request | a relationship, or the `sensitivities` of an `influences` source, names a symbol that is not a quantity (or a term) | `symbol` (text) |
 | `ERR_SELF_RELATIONSHIP` | request | both symbols of a pair are one | `symbol` (text) |
 | `ERR_DUPLICATE_RELATIONSHIP` | request | a pair given twice | `first` (text), `second` (text), in UTF-16 order |
+| `ERR_DERIVED_QUANTITY` | request | a relationship, or the `sensitivities` of an `influences` source, names a quantity whose source is `influences`: only a quantity with a source of its own may stand there (4.5) | `symbol` (text) |
 | `ERR_FORMULA_SYNTAX` | calculation | the formula does not parse; the path is `input.formula` (`input.steps[i].formula` for a step) | `position` (decimal: 0-based, in UTF-16 code units), `found` (text: what is there; empty at the end of the formula) |
-| `ERR_FORMULA_LIMIT` | calculation | a formula limit of section 9 is exceeded | `limit` (one of the names of section 9), `maximum` (decimal) |
+| `ERR_FORMULA_LIMIT` | calculation | a formula limit of section 9 is exceeded; or a formula composed with the measurands and `influences` quantities it names would have more than `composedNodes` nodes (`limit` `maxAstNodes`, `maximum` 65536; 4.4.1) | `limit` (one of the names of section 9), `maximum` (decimal) |
 | `ERR_UNKNOWN_IDENTIFIER` | calculation | the formula uses a name that is not a quantity (not in `variables`; not a value or an earlier step of a worksheet), in every operation | `identifier` (text: the first such name in UTF-16 order), `identifiers` (list of text: every such name of the formula, in UTF-16 order) |
 | `ERR_UNKNOWN_FUNCTION` | calculation | a call of a function that is not in SPEC section 3 | `function` (text) |
 | `ERR_WRONG_ARITY` | calculation | a call with the wrong number of arguments | `function` (text), `minimum` (decimal), `maximum` (decimal; absent when there is none, as for `min` and `max`), `found` (decimal) |
-| `ERR_UNUSED_QUANTITY` | calculation | a quantity (or a value of `formula.evaluate`) the formula does not use and that has no explicit sensitivity (SPEC 4.1); the path is the quantity. Never raised by a worksheet | `symbol` (text) |
+| `ERR_UNUSED_QUANTITY` | calculation | a quantity (or a value of `formula.evaluate`) the formula does not use, directly or through an `influences` quantity it uses, and that has no explicit sensitivity (SPEC 4.1); in `model.evaluateJoint`, one no measurand uses; the path is the quantity. Never raised by a worksheet | `symbol` (text) |
 | `ERR_DOMAIN` | calculation | a function outside its domain (SPEC section 3), including `student_t_inverse_2t` | `function` (text), `argument` (decimal) |
 | `ERR_DIVISION_BY_ZERO` | calculation | `x / 0`, `0 ^ −n` | none |
 | `ERR_WORK_EXCEEDED` | calculation | the work budget of SPEC section 10 is spent; in a worksheet, the step that spends it and every later step. Also the second-order assessment's work limit (path `options.secondOrder`) and a Monte Carlo run that costs more than `monteCarloWork` (path `options.monteCarlo`, 4.4): refused before the first draw, or a fixed run (an adaptive one with too few trials for its interval) that spent the limit while it ran | `maximumTrials` (decimal: the most trials this model may have; only for a Monte Carlo run refused before its first draw, absent otherwise), `trials` (decimal: the trial in which the limit was spent; only for a Monte Carlo run that spent it while it ran, absent otherwise) |
@@ -363,12 +391,13 @@ One enum, `ErrorCode`, 49 codes. **Request** codes are raised by the request lay
 | `ERR_UNKNOWN_SYMBOL` | the symbol in `between` | `input.relationships[0].between[1]` |
 | `ERR_SELF_RELATIONSHIP` | the relationship's `between` | `input.relationships[0].between` |
 | `ERR_DUPLICATE_RELATIONSHIP` | the second relationship of the pair | `input.relationships[1]` |
+| `ERR_DERIVED_QUANTITY` | the symbol in `between`, or the key of `sensitivities` | `input.relationships[0].between[1]` |
 
 **The path of a calculation error** is the field the failed calculation is about:
 
 | Error | Path |
 | --- | --- |
-| reading the formula, and any error of evaluating its value (`ERR_DOMAIN`, `ERR_DIVISION_BY_ZERO`, `ERR_RESULT_RANGE`, `ERR_ROUNDING_UNDECIDED`, `ERR_WORK_EXCEEDED` there) | `input.formula` (`input.steps[i].formula` for a step) |
+| reading the formula, and any error of evaluating its value (`ERR_DOMAIN`, `ERR_DIVISION_BY_ZERO`, `ERR_RESULT_RANGE`, `ERR_ROUNDING_UNDECIDED`, `ERR_WORK_EXCEEDED` there) | `input.formula` (`input.steps[i].formula` for a step, `input.measurands[k].formula` for a measurand) |
 | `ERR_UNKNOWN_IDENTIFIER` | the formula |
 | `ERR_UNUSED_QUANTITY`, `ERR_DERIVATIVE_UNDEFINED`, `ERR_NON_DIFFERENTIABLE_MODEL` | the quantity, `input.quantities.<symbol>` (a value of `formula.evaluate`: `input.values.<symbol>`) |
 | a source's variance | the quantity; the half-width of two limits that is not an exact value (SPEC 4.1): `…uncertainty.limits` (`input.limits` for `uncertainty.typeB`) |
@@ -432,10 +461,10 @@ SHA-256, as 64 lower-case hex digits, of the canonical JSON of this document (me
 
 | Member | Written for | Value |
 | --- | --- | --- |
-| `contract` | every operation | `"1.1"` |
+| `contract` | every operation | `"1.1"` when the document holds nothing contract 1.1 did not define, `"1.2"` otherwise (below) |
 | `op` | every operation | the operation name |
-| `formula` | `formula.check`, `formula.evaluate`, `model.evaluate` | the formula's normal form, a string produced by the formula layer (below). A worksheet has no `formula` member: its normal forms are in its steps |
-| `options` | `model.evaluate` | `secondOrder` (boolean, resolved), `monteCarlo` when asked: `kind`, and `trials`, `significantDigits`, `seed`, `coverageProbability` and `maxTrials` when given (an absent `maxTrials` is the model's own cap and stays absent: the model that determines it is in this document; section 1), as decimal text |
+| `formula` | `formula.check`, `formula.evaluate`, `model.evaluate` | the formula's normal form, a string produced by the formula layer (below). A worksheet and a joint evaluation have no `formula` member: their normal forms are in their steps and measurands |
+| `options` | `model.evaluate`, `model.evaluateJoint` | `secondOrder` (boolean, resolved), `monteCarlo` when asked: `kind`, and `trials`, `significantDigits`, `seed`, `coverageProbability` and `maxTrials` when given (an absent `maxTrials` is the model's own cap and stays absent: the model that determines it is in this document; section 1), as decimal text |
 | `input` | every operation | the exact inputs, below |
 
 **The normal form** is the text of the formula's tree, written by the formula layer: two formulas have the same normal form exactly when they have the same tree. Whitespace, redundant parentheses, unary plus and the spelling of a literal are not in it; everything else is (`a+b` and `b+a`, `x*1` and `x`, `--x` and `x` are different). It is written as follows:
@@ -455,7 +484,8 @@ So `(a+b)+c` is `a+b+c`, `a+(b+c)` is `a+(b+c)`, `-(2^2)` is `-2^2`, `(-2)^2` is
 | `formula.evaluate` | `values`: symbol → number |
 | `formula.evaluateSteps` | `values`: symbol → number; `steps`: the array of `{ name, formula }` in the order given, `formula` the step's normal form; a step whose formula is not read (it does not parse, breaks a formula limit, or comes when the work budget is spent: during the reading of its literals or at an earlier step) is `{ name, text }` instead, `text` the formula as the request wrote it (its escapes decoded, nothing else changed) |
 | `model.evaluate` | `quantities`: symbol → `{ estimate?, uncertainty, degreesOfFreedom?, sensitivity? }` (`degreesOfFreedom` is always written, as a number or `Infinity`: the default is resolved, `n − 1` for a Type A source that states none and `Infinity` for every other); `relationships`: array of `{ kind, between: [low, high], value }`, `between` in UTF-16 order and the array sorted by it (a relationship is a set of pairs); `coverageProbability` with `degreesOfFreedomRule` (the rule's name), or `coverageFactor`, as stated |
-| `uncertainty.typeA` | `observations`: the array of numbers **in the order given** (a series is a sequence; reordering it is a different input) |
+| `model.evaluateJoint` | `quantities` and `relationships` as for `model.evaluate`; `measurands`: the array of `{ name, formula }` in the order given, `formula` its normal form; the coverage as for `model.evaluate` |
+| `uncertainty.typeA` | `observations`: the array of numbers **in the order given** (a series is a sequence; reordering it is a different input); `averagedReadings` when it is not their count |
 | `uncertainty.typeB` | `uncertainty` |
 | `statistics.coverageFactor` | `coverageProbability`, `degreesOfFreedom` (resolved: absent is `Infinity`), `degreesOfFreedomRule` |
 | `statistics.studentTQuantile` | `cumulativeProbability`, `degreesOfFreedom` |
@@ -463,7 +493,9 @@ So `(a+b)+c` is `a+b+c`, `a+(b+c)` is `a+(b+c)`, `-(2^2)` is `-2^2`, `(-2)^2` is
 | `statistics.normalQuantile` | `cumulativeProbability` |
 | `statistics.welchSatterthwaite` | `terms`: symbol → `{ scaledUncertainty, degreesOfFreedom }` (absent resolved to `Infinity`); `correlations`: array of `{ between: [low, high], value }` sorted by pair |
 
-An uncertainty source is `{ kind, … }` with the members of its variant as in 4.5, except that **a bound is always written `halfWidth`**: the half-width given, or the exact `(upper − lower)/2` of the limits given (`limits: { lower: -1, upper: 1 }` and `halfWidth: 1` are one input); an array `observations` in the order given. **Not in the fingerprint**: `unit`, `source`, `certificateId`, `calibrationDate`, `notes`, `metadata`, the order of members and of quantities, whitespace, the spelling of a number or of a string (an escape), whether a bound came as limits, the engine's version, the module's digest.
+**The contract member.** Contract 1.2 adds to 1.1 without changing what any request 1.1 could make computes, so such a request keeps its fingerprint: the member is `"1.1"` unless the document holds something 1.1 did not define, which is any of: the operation `model.evaluateJoint`; a source `trapezoidal`, `curvilinearTrapezoid` or `influences`; a `typeA` source by its standard deviation or variance; `averagedReadings` (written only when it is not the count of the observations); a `standard` source written by its `variance` (below). Then it is `"1.2"`.
+
+An uncertainty source is `{ kind, … }` with the members of its variant as in 4.5, except that **a standard deviation is written as itself when its square root is rational and as its variance otherwise**: `standardUncertainty` of a `standard` source given as `variance` `0.01` is written `standardUncertainty` `0.1`, and `variance` `0.02` is written `variance` (a decimal has a rational root only when it is the square of a decimal, so the root written is exact); the same for `standardDeviation` and `variance` of a `typeA` source. So one number given either way is one input, and a variance whose root no decimal holds is kept exact. **A bound is always written `halfWidth`**: the half-width given, or the exact `(upper − lower)/2` of the limits given (`limits: { lower: -1, upper: 1 }` and `halfWidth: 1` are one input); an array `observations` in the order given. **Not in the fingerprint**: `unit`, `source`, `certificateId`, `calibrationDate`, `notes`, `metadata`, the order of members and of quantities, whitespace, the spelling of a number or of a string (an escape), whether a bound came as limits, the engine's version, the module's digest.
 
 A worked example. The request `{"op":"statistics.normalQuantile","input":{"cumulativeProbability":"0.975"}}` has the canonical input document
 
@@ -554,6 +586,9 @@ Enforced when the request is read, by constants of `limits.rs`; no request or op
 | `metadataEntries` | 32 | free metadata entries of one quantity |
 | `steps` | 4096 | steps of a worksheet |
 | `stepValues` | 16384 | values of a worksheet |
+| `measurands` | 64 | measurands of `model.evaluateJoint` |
+| `averagedReadings` | 1000000000 | the readings a Type A source may say are averaged |
+| `composedNodes` | 65536 | nodes of a formula once the measurands and `influences` quantities it names are written into it (4.4.1); below the 100 000 nodes the binary64 layers read |
 | `monteCarloMinTrials` | 1000 | |
 | `monteCarloMaxTrials` | 10000000 | |
 | `monteCarloMaxSignificantDigits` | 4 | |

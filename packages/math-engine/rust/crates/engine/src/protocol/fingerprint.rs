@@ -21,13 +21,13 @@ use super::canon::{Canon, canonical_json, cmp_utf16};
 use super::decimal::Decimal;
 use super::encode::{body_members, diagnostic_canon};
 use super::error::{ErrorCode, Layer, Outcome, Params, ProtocolError};
-use super::limits::CONTRACT_VERSION;
+use super::limits::{CONTRACT_VERSION, CONTRACT_VERSION_1_1};
 use super::path::{field_path, index_path};
 use super::request::{
-    Bound, Coverage, Dof, FormulaEvaluateStepsRequest, MonteCarlo, Operation, Quantity,
-    Relationship, Request, Uncertainty,
+    Bound, Coverage, Deviation, Dof, FormulaEvaluateStepsRequest, JointRequest, MonteCarlo,
+    Operation, Quantity, Relationship, Request, Uncertainty,
 };
-use super::response::{Evaluated, FormulaEvaluateStepsResult, ResultBody};
+use super::response::{Evaluated, FormulaEvaluateStepsResult, JointResult, ResultBody};
 use super::syntax_tree::check_tree;
 
 pub use crate::sha256::sha256_hex;
@@ -70,46 +70,131 @@ fn bound_members(members: &mut Vec<(&'static str, Canon)>, bound: &Bound) {
     members.push(("halfWidth", number(&bound.half_width())));
 }
 
-fn uncertainty_canon(uncertainty: &Uncertainty) -> Canon {
+/// A standard deviation as the fingerprint holds it: under `root` when its
+/// root is rational, else its square under `square` (SPEC.md 9).
+fn deviation_members(
+    members: &mut Vec<(&'static str, Canon)>,
+    deviation: &Deviation,
+    root: &'static str,
+    square: &'static str,
+) -> bool {
+    match deviation.canonical() {
+        Deviation::Root(value) => {
+            members.push((root, number(&value)));
+            false
+        }
+        Deviation::Square(value) => {
+            members.push((square, number(&value)));
+            true
+        }
+    }
+}
+
+/// The canonical form of a source, and whether it holds anything contract
+/// 1.1 did not define (SPEC.md 9).
+fn uncertainty_canon(uncertainty: &Uncertainty) -> (Canon, bool) {
     let mut members: Vec<(&'static str, Canon)> =
         vec![("kind", Canon::str(uncertainty.kind().name()))];
-    match uncertainty {
-        Uncertainty::Standard {
-            standard_uncertainty,
-        } => {
-            members.push(("standardUncertainty", number(standard_uncertainty)));
+    let newer = match uncertainty {
+        Uncertainty::Standard(deviation) => {
+            deviation_members(&mut members, deviation, "standardUncertainty", "variance")
         }
-        Uncertainty::TypeA { observations } => members.push((
-            "observations",
-            Canon::Array(observations.iter().map(number).collect()),
-        )),
+        Uncertainty::TypeA {
+            observations,
+            averaged_readings,
+        } => {
+            members.push((
+                "observations",
+                Canon::Array(observations.iter().map(number).collect()),
+            ));
+            if let Some(readings) = averaged_readings {
+                members.push(("averagedReadings", whole(*readings)));
+            }
+            averaged_readings.is_some()
+        }
+        Uncertainty::TypeASummary {
+            deviation,
+            averaged_readings,
+        } => {
+            deviation_members(&mut members, deviation, "standardDeviation", "variance");
+            members.push(("averagedReadings", whole(*averaged_readings)));
+            true
+        }
         Uncertainty::Normal {
             expanded_uncertainty,
             coverage_factor,
         } => {
             members.push(("expandedUncertainty", number(expanded_uncertainty)));
             members.push(("coverageFactor", number(coverage_factor)));
+            false
         }
         Uncertainty::Rectangular(bound)
         | Uncertainty::Triangular(bound)
-        | Uncertainty::UShaped(bound) => bound_members(&mut members, bound),
+        | Uncertainty::UShaped(bound) => {
+            bound_members(&mut members, bound);
+            false
+        }
         Uncertainty::Custom { bound, divisor } => {
             bound_members(&mut members, bound);
             members.push(("divisor", number(divisor)));
+            false
         }
-    }
-    object(members)
+        Uncertainty::Trapezoidal { bound, beta } => {
+            bound_members(&mut members, bound);
+            members.push(("beta", number(beta)));
+            true
+        }
+        Uncertainty::CurvilinearTrapezoid {
+            bound,
+            limit_half_width,
+        } => {
+            bound_members(&mut members, bound);
+            members.push(("limitHalfWidth", number(limit_half_width)));
+            true
+        }
+        Uncertainty::Influences { sensitivities } => {
+            members.push(("sensitivities", numbers_by_symbol(sensitivities)));
+            true
+        }
+    };
+    (object(members), newer)
 }
 
-fn quantity_canon(quantity: &Quantity) -> Canon {
+fn quantity_canon(quantity: &Quantity) -> (Canon, bool) {
     let mut members: Vec<(&'static str, Canon)> = Vec::new();
     push_optional(&mut members, "estimate", &quantity.estimate);
-    members.push(("uncertainty", uncertainty_canon(&quantity.uncertainty)));
+    let (source, newer) = uncertainty_canon(&quantity.uncertainty);
+    members.push(("uncertainty", source));
     if let Some(degrees_of_freedom) = &quantity.degrees_of_freedom {
         members.push(("degreesOfFreedom", dof(degrees_of_freedom)));
     }
     push_optional(&mut members, "sensitivity", &quantity.sensitivity);
-    object(members)
+    (object(members), newer)
+}
+
+/// The quantities of a model by symbol, and whether one of them holds
+/// anything contract 1.1 did not define.
+fn quantities_canon(quantities: &BTreeMap<String, Quantity>) -> (Canon, bool) {
+    let mut newer = false;
+    let map = quantities
+        .iter()
+        .map(|(symbol, quantity)| {
+            let (canon, uses) = quantity_canon(quantity);
+            newer = newer || uses;
+            (symbol.clone(), canon)
+        })
+        .collect();
+    (Canon::Object(map), newer)
+}
+
+fn coverage_members(members: &mut Vec<(&'static str, Canon)>, coverage: &Coverage) {
+    match coverage {
+        Coverage::Probability(probability, rule) => {
+            members.push(("coverageProbability", number(probability)));
+            members.push(("degreesOfFreedomRule", Canon::str(rule.name())));
+        }
+        Coverage::Factor(factor) => members.push(("coverageFactor", number(factor))),
+    }
 }
 
 fn pair_canon(low: &str, high: &str) -> Canon {
@@ -198,8 +283,11 @@ fn numbers_by_symbol(values: &BTreeMap<String, Decimal>) -> Canon {
     )
 }
 
-fn input_members(request: &Request) -> Vec<(&'static str, Canon)> {
-    match request {
+/// The members of a request's `input`, and whether they hold anything
+/// contract 1.1 did not define.
+fn input_members(request: &Request) -> (Vec<(&'static str, Canon)>, bool) {
+    let mut newer = false;
+    let members = match request {
         Request::Info => Vec::new(),
         Request::FormulaCheck(check) => {
             let mut members = Vec::new();
@@ -215,34 +303,36 @@ fn input_members(request: &Request) -> Vec<(&'static str, Canon)> {
             vec![("values", numbers_by_symbol(&worksheet.values))]
         }
         Request::ModelEvaluate(model) => {
+            let (quantities, uses) = quantities_canon(&model.quantities);
+            newer = uses;
             let mut members = vec![
-                (
-                    "quantities",
-                    Canon::Object(
-                        model
-                            .quantities
-                            .iter()
-                            .map(|(symbol, quantity)| (symbol.clone(), quantity_canon(quantity)))
-                            .collect(),
-                    ),
-                ),
+                ("quantities", quantities),
                 ("relationships", relationships_canon(&model.relationships)),
             ];
-            match &model.coverage {
-                Coverage::Probability(probability, rule) => {
-                    members.push(("coverageProbability", number(probability)));
-                    members.push(("degreesOfFreedomRule", Canon::str(rule.name())));
-                }
-                Coverage::Factor(factor) => members.push(("coverageFactor", number(factor))),
+            coverage_members(&mut members, &model.coverage);
+            members
+        }
+        Request::ModelEvaluateJoint(_) => {
+            // Its document is written by `joint_input_document`, which has
+            // the measurands' normal forms.
+            newer = true;
+            Vec::new()
+        }
+        Request::UncertaintyTypeA(type_a) => {
+            let mut members = vec![(
+                "observations",
+                Canon::Array(type_a.observations.iter().map(number).collect()),
+            )];
+            if let Some(readings) = type_a.averaged_readings {
+                members.push(("averagedReadings", whole(readings)));
+                newer = true;
             }
             members
         }
-        Request::UncertaintyTypeA(type_a) => vec![(
-            "observations",
-            Canon::Array(type_a.observations.iter().map(number).collect()),
-        )],
         Request::UncertaintyTypeB(type_b) => {
-            vec![("uncertainty", uncertainty_canon(&type_b.uncertainty))]
+            let (source, uses) = uncertainty_canon(&type_b.uncertainty);
+            newer = uses;
+            vec![("uncertainty", source)]
         }
         Request::StatisticsCoverageFactor(coverage) => {
             vec![
@@ -288,7 +378,8 @@ fn input_members(request: &Request) -> Vec<(&'static str, Canon)> {
             ),
             ("correlations", correlations_canon(&welch.correlations)),
         ],
-    }
+    };
+    (members, newer)
 }
 
 /// The steps of a worksheet: `{ name, formula: normal form }`, or `{ name,
@@ -317,9 +408,13 @@ fn input_document(request: &Request, normal_form: Option<&str>) -> Outcome<Canon
     if matches!(request, Request::FormulaEvaluateSteps(_)) {
         return Err(internal("fingerprint.stepForms"));
     }
+    if matches!(request, Request::ModelEvaluateJoint(_)) {
+        return Err(internal("fingerprint.measurandForms"));
+    }
     let operation = request.operation();
+    let (input, newer) = input_members(request);
     let mut members: Vec<(&'static str, Canon)> = vec![
-        ("contract", Canon::str(CONTRACT_VERSION)),
+        ("contract", Canon::str(contract(newer))),
         ("op", Canon::str(operation.name())),
     ];
     if operation.has_formula() {
@@ -336,8 +431,68 @@ fn input_document(request: &Request, normal_form: Option<&str>) -> Outcome<Canon
         }
         members.push(("options", object(options)));
     }
-    members.push(("input", object(input_members(request))));
+    members.push(("input", object(input)));
     Ok(object(members))
+}
+
+/// The contract an input document names (SPEC.md 9): 1.1 for a document
+/// that holds nothing contract 1.1 did not define, so that a request 1.1
+/// could make keeps its fingerprint, and the current contract otherwise.
+fn contract(newer: bool) -> &'static str {
+    if newer {
+        CONTRACT_VERSION
+    } else {
+        CONTRACT_VERSION_1_1
+    }
+}
+
+/// The input document of `model.evaluateJoint`: the options that affect a
+/// number, the quantities, the relationships, the measurands in order as `{
+/// name, formula }` with each formula's normal form, and the coverage.
+fn joint_input_document(joint: &JointRequest, forms: &[&str]) -> Outcome<Canon> {
+    if forms.len() != joint.measurands.len() {
+        return Err(internal("fingerprint.measurandForms"));
+    }
+    let (quantities, _) = quantities_canon(&joint.quantities);
+    let mut input = vec![
+        ("quantities", quantities),
+        ("relationships", relationships_canon(&joint.relationships)),
+        (
+            "measurands",
+            Canon::Array(
+                joint
+                    .measurands
+                    .iter()
+                    .zip(forms)
+                    .map(|(measurand, form)| {
+                        object(vec![
+                            ("name", Canon::str(measurand.name.as_str())),
+                            ("formula", Canon::str(*form)),
+                        ])
+                    })
+                    .collect(),
+            ),
+        ),
+    ];
+    coverage_members(&mut input, &joint.coverage);
+    Ok(object(vec![
+        ("contract", Canon::str(CONTRACT_VERSION)),
+        ("op", Canon::str(Operation::ModelEvaluateJoint.name())),
+        (
+            "options",
+            object(vec![(
+                "secondOrder",
+                Canon::Bool(joint.options.second_order),
+            )]),
+        ),
+        ("input", object(input)),
+    ]))
+}
+
+/// The canonical JSON of the input fingerprint of a joint evaluation, with
+/// the normal form of each measurand's formula.
+pub fn joint_input_canonical_json(joint: &JointRequest, forms: &[&str]) -> Outcome<String> {
+    text_of(&joint_input_document(joint, forms)?, "fingerprint.input")
 }
 
 fn internal(site: &'static str) -> ProtocolError {
@@ -371,7 +526,7 @@ pub fn steps_input_canonical_json(
     forms: &[Option<&str>],
 ) -> Outcome<String> {
     let document = object(vec![
-        ("contract", Canon::str(CONTRACT_VERSION)),
+        ("contract", Canon::str(CONTRACT_VERSION_1_1)),
         ("op", Canon::str(Operation::FormulaEvaluateSteps.name())),
         (
             "input",
@@ -418,6 +573,7 @@ fn body_matches(operation: Operation, body: &ResultBody) -> bool {
                 Operation::StatisticsWelchSatterthwaite,
                 ResultBody::WelchSatterthwaite(_)
             )
+            | (Operation::ModelEvaluateJoint, ResultBody::Joint(_))
     )
 }
 
@@ -508,6 +664,30 @@ fn check_steps(
     Ok(())
 }
 
+/// The results of a joint evaluation belong to its request: one per
+/// measurand, in order, under its name, with a square covariance and
+/// correlation matrix of that order.
+fn check_joint(joint: &JointRequest, result: &JointResult) -> Outcome<()> {
+    let n = joint.measurands.len();
+    if result.measurands.len() != n
+        || result
+            .measurands
+            .iter()
+            .zip(&joint.measurands)
+            .any(|(outcome, asked)| outcome.name != asked.name)
+    {
+        return Err(internal("seal.measurands"));
+    }
+    let covariance_square =
+        result.covariance.len() == n && result.covariance.iter().all(|row| row.len() == n);
+    let correlation_square =
+        result.correlation.len() == n && result.correlation.iter().all(|row| row.len() == n);
+    if !covariance_square || !correlation_square {
+        return Err(internal("seal.matrix"));
+    }
+    Ok(())
+}
+
 /// Both fingerprints of a request that has a result, once the result is
 /// checked to belong to the request (else `ERR_INTERNAL`).
 pub fn seal(request: &Request, evaluated: &Evaluated) -> Outcome<Fingerprints> {
@@ -523,6 +703,15 @@ pub fn seal(request: &Request, evaluated: &Evaluated) -> Outcome<Fingerprints> {
                 .map(|outcome| outcome.normal_form.as_deref())
                 .collect();
             steps_input_fingerprint(worksheet, &forms)?
+        }
+        (Request::ModelEvaluateJoint(joint), ResultBody::Joint(result)) => {
+            check_joint(joint, result)?;
+            let forms: Vec<&str> = result
+                .measurands
+                .iter()
+                .map(|measurand| measurand.normal_form.as_str())
+                .collect();
+            sha256_hex(&joint_input_canonical_json(joint, &forms)?)
         }
         (Request::FormulaCheck(check), ResultBody::FormulaCheck(result)) => {
             if check.tree != result.tree.is_some() {

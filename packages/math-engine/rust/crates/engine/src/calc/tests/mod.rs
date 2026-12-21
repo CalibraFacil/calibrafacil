@@ -11,6 +11,7 @@ mod diagnostics;
 mod dominant;
 mod errors;
 mod fuzz;
+mod joint;
 mod monte_carlo;
 mod probe;
 mod review;

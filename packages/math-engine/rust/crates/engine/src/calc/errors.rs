@@ -129,6 +129,10 @@ pub enum Base<'a> {
     Model {
         symbols: &'a [String],
         fixed_factor: bool,
+        /// The index in the request of each relationship the uncertainty
+        /// layer was given (a joint evaluation gives each measurand those
+        /// between its own quantities).
+        relationships: &'a [usize],
     },
     /// `uncertainty.typeA` and `uncertainty.typeB`: the source is `input`.
     Source,
@@ -190,7 +194,15 @@ impl Base<'_> {
         match site {
             Site::Source => "input".to_owned(),
             Site::Quantity(index) => self.quantity(index),
-            Site::Relationship(index) => index_path(self.relationships(), index),
+            Site::Relationship(index) => {
+                let index = match self {
+                    Base::Model { relationships, .. } => {
+                        relationships.get(index).copied().unwrap_or(index)
+                    }
+                    _ => index,
+                };
+                index_path(self.relationships(), index)
+            }
             Site::Correlations => self.relationships().to_owned(),
             Site::Combination => "input".to_owned(),
             Site::Coverage => self.coverage().to_owned(),

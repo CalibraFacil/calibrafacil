@@ -262,6 +262,29 @@ pub struct WelchSatterthwaiteResult {
     pub effective_degrees_of_freedom: String,
 }
 
+/// One measurand of `model.evaluateJoint`: its result as `model.evaluate`
+/// gives it (without Monte Carlo), and its own diagnostics.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MeasurandResult {
+    pub name: String,
+    /// The normal form of the measurand's formula as written, for the input
+    /// fingerprint; not written in the response.
+    pub normal_form: String,
+    pub result: ModelResult,
+    pub diagnostics: Vec<Diagnostic>,
+}
+
+/// `model.evaluateJoint`: each measurand's result, and the covariance and
+/// correlation matrices of the results, rows and columns in the order of
+/// the measurands. A correlation that does not exist (a variance of zero) is
+/// `None`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct JointResult {
+    pub measurands: Vec<MeasurandResult>,
+    pub covariance: Vec<Vec<String>>,
+    pub correlation: Vec<Vec<Option<String>>>,
+}
+
 /// The result of one operation.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ResultBody {
@@ -275,6 +298,7 @@ pub enum ResultBody {
     Quantile(QuantileResult),
     Cdf(CdfResult),
     WelchSatterthwaite(WelchSatterthwaiteResult),
+    Joint(Box<JointResult>),
 }
 
 /// What the calculation layer hands back for a request that has a result.

@@ -208,6 +208,58 @@ fn distribution(
             mean: nearest_f64(x),
             standard_deviation: u,
         },
+        UncertaintyKind::Trapezoidal => {
+            let (lower, upper) = match limits(work)? {
+                Ok(pair) => pair,
+                Err(reason) => return Ok(Err(reason)),
+            };
+            let beta = match solved
+                .symbols
+                .get(index)
+                .and_then(|symbol| solved.request.quantities.get(symbol))
+                .map(|given| &given.uncertainty)
+            {
+                Some(crate::protocol::Uncertainty::Trapezoidal { beta, .. }) => {
+                    nearest_f64(&super::convert::exact(beta, work).map_err(at)?)
+                }
+                _ => return Err(internal_error("calc.mcBeta")),
+            };
+            Distribution::Trapezoidal { lower, upper, beta }
+        }
+        UncertaintyKind::CurvilinearTrapezoid => {
+            let (lower, upper) = match limits(work)? {
+                Ok(pair) => pair,
+                Err(reason) => return Ok(Err(reason)),
+            };
+            let d = match solved
+                .symbols
+                .get(index)
+                .and_then(|symbol| solved.request.quantities.get(symbol))
+                .map(|given| &given.uncertainty)
+            {
+                Some(crate::protocol::Uncertainty::CurvilinearTrapezoid {
+                    limit_half_width,
+                    ..
+                }) => nearest_f64(&super::convert::exact(limit_half_width, work).map_err(at)?),
+                _ => return Err(internal_error("calc.mcLimitHalfWidth")),
+            };
+            // The request has d ≤ a exactly (JCGM 101 6.4.3.1); the limits
+            // and d rounded to binary64 can break a + d ≤ b − d by a unit in
+            // the last place, which the sampler refuses. A d at most four
+            // units in the last place lower is sampled then; a model whose
+            // rounding needs more has no run.
+            let mut d = d;
+            let mut steps = 0_u32;
+            while lower + d > upper - d && d > 0.0 && steps < 4 {
+                d = f64::from_bits(d.to_bits().saturating_sub(1));
+                steps = steps.saturating_add(1);
+            }
+            if lower + d > upper - d {
+                return Ok(Err(Unavailable::Precision));
+            }
+            Distribution::CurvilinearTrapezoid { lower, upper, d }
+        }
+        UncertaintyKind::Influences => return Err(internal_error("calc.mcInfluences")),
         UncertaintyKind::Standard | UncertaintyKind::Normal | UncertaintyKind::TypeA => {
             match &quantity.resolved.degrees_of_freedom {
                 Dof::Infinite => Distribution::Gaussian {

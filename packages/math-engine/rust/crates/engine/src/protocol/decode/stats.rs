@@ -18,15 +18,22 @@ use super::model::{observation_series, uncertainty};
 pub(super) fn type_a(reader: &mut Reader<'_>) -> Outcome<Request> {
     let mut budget = Budget::default();
     let mut observations = None;
-    reader.object(&["observations"], |reader, name| {
+    let mut averaged = None;
+    reader.object(&["observations", "averagedReadings"], |reader, name| {
         match name {
             "observations" => observations = Some(observation_series(reader, &mut budget)?),
+            "averagedReadings" => {
+                averaged = Some(reader.integer(1, crate::protocol::limits::MAX_AVERAGED_READINGS)?);
+            }
             _ => return Err(reader.internal("decode.typeA")),
         }
         Ok(())
     })?;
+    let observations: Vec<_> = required(reader, observations, "observations")?;
+    let count = u64::try_from(observations.len()).unwrap_or(u64::MAX);
     Ok(Request::UncertaintyTypeA(TypeARequest {
-        observations: required(reader, observations, "observations")?,
+        observations,
+        averaged_readings: averaged.filter(|readings| *readings != count),
     }))
 }
 

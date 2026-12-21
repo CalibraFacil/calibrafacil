@@ -4,7 +4,12 @@
 //! step.
 
 /// The version of the contract of SPEC.md that these requests and responses follow.
-pub const CONTRACT_VERSION: &str = "1.1";
+pub const CONTRACT_VERSION: &str = "1.2";
+
+/// The contract an input fingerprint names when its canonical document holds
+/// nothing that contract 1.1 did not define (SPEC.md 9): a request 1.1 could
+/// make keeps the fingerprint it had, because its computation is unchanged.
+pub const CONTRACT_VERSION_1_1: &str = "1.1";
 
 /// The request text, in bytes.
 pub const MAX_REQUEST_BYTES: usize = 16_777_216;
@@ -45,6 +50,17 @@ pub const MAX_OBSERVATIONS: usize = 10_000;
 pub const MAX_TOTAL_OBSERVATIONS: usize = 100_000;
 /// Relationships (or term correlations) of one request: every pair of 256 quantities.
 pub const MAX_RELATIONSHIPS: usize = 32_640;
+/// Measurands of `model.evaluateJoint`.
+pub const MAX_MEASURANDS: usize = 64;
+/// The readings a Type A source may say are averaged now.
+pub const MAX_AVERAGED_READINGS: u64 = 1_000_000_000;
+/// The nodes of a formula once the measurands it names and the quantities
+/// stated by their influences are written into it (SPEC.md 4.4). The
+/// formula limits hold what a request writes; this holds what the engine
+/// builds from it, below the 100 000 nodes the binary64 layers read
+/// (`second_order::MAX_NODES`, `mc::program::MAX_NODES`) with room for the
+/// linear terms a Monte Carlo run adds (at most 256 of 4 nodes).
+pub const MAX_COMPOSED_NODES: usize = 65_536;
 /// Free metadata entries of one quantity.
 pub const MAX_METADATA_ENTRIES: usize = 32;
 /// Steps of a worksheet (`formula.evaluateSteps`). The request size and the
@@ -81,7 +97,7 @@ pub const MC_WORK_LIMIT: u64 = 500_000_000;
 pub use crate::tree::{FormulaLimits, Limit};
 
 /// Every boundary limit as `(name, value)`, for `info` and for `PROTOCOL.md`.
-pub const BOUNDARY_LIMITS: [(&str, usize); 22] = [
+pub const BOUNDARY_LIMITS: [(&str, usize); 25] = [
     ("requestBytes", MAX_REQUEST_BYTES),
     ("nestingDepth", MAX_NESTING_DEPTH),
     ("keyBytes", MAX_KEY_BYTES),
@@ -100,6 +116,9 @@ pub const BOUNDARY_LIMITS: [(&str, usize); 22] = [
     ("metadataEntries", MAX_METADATA_ENTRIES),
     ("steps", MAX_STEPS),
     ("stepValues", MAX_STEP_VALUES),
+    ("measurands", MAX_MEASURANDS),
+    ("averagedReadings", 1_000_000_000),
+    ("composedNodes", MAX_COMPOSED_NODES),
     ("monteCarloMinTrials", 1_000),
     ("monteCarloMaxTrials", 10_000_000),
     ("monteCarloMaxSignificantDigits", 4),

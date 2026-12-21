@@ -80,7 +80,7 @@ fn the_model_is_read_into_typed_data() {
     let i = &model.quantities["i"];
     assert!(i.estimate.is_none());
     assert!(
-        matches!(&i.uncertainty, Uncertainty::TypeA { observations } if observations.len() == 4)
+        matches!(&i.uncertainty, Uncertainty::TypeA { observations, .. } if observations.len() == 4)
     );
     let t = &model.quantities["t"];
     assert!(matches!(
@@ -237,7 +237,7 @@ fn the_operation() {
     let error = crate::protocol::decode_request(br#"{"op":"nope"}"#).unwrap_err();
     assert_eq!(error.params.get_text("value"), Some("nope"));
     assert!(
-        matches!(error.params.get("allowed"), Some(crate::protocol::Param::List(items)) if items.len() == 12)
+        matches!(error.params.get("allowed"), Some(crate::protocol::Param::List(items)) if items.len() == 13)
     );
     assert!(
         accepted(r#"{"input":{"observations":[1,2]},"op":"uncertainty.typeA"}"#)
@@ -416,8 +416,8 @@ fn bounds() {
     );
     expect(
         &type_b(r#"{"kind":"standard"}"#),
-        "ERR_MISSING_FIELD",
-        "input.standardUncertainty",
+        "ERR_MISSING_ONE_OF",
+        "input",
     );
     expect(
         &type_b(r#"{"kind":"standard","standardUncertainty":"-0.1"}"#),

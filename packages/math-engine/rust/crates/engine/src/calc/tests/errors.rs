@@ -56,8 +56,9 @@ fn cases() -> Vec<(Vec<u8>, ErrorCode, String, String)> {
         (raw(r#"{"op":"formula.evaluate","input":{"values":{}}}"#), ErrorCode::MissingField, s("input.formula"), s(r#"{"field":"formula"}"#)),
         (raw(r#"{"op":"uncertainty.typeB","input":{"kind":"rectangular"}}"#), ErrorCode::MissingOneOf, s("input"), s(r#"{"fields":["halfWidth","limits"]}"#)),
         (raw(r#"{"op":"uncertainty.typeB","input":{"kind":"rectangular","halfWidth":1,"limits":{"lower":0,"upper":1}}}"#), ErrorCode::ExclusiveFields, s("input.limits"), s(r#"{"fields":["halfWidth","limits"]}"#)),
-        (raw(r#"{"op":"formula.explode"}"#), ErrorCode::UnknownOperation, s("op"), s(r#"{"value":"formula.explode","allowed":["info","formula.check","formula.evaluate","formula.evaluateSteps","model.evaluate","uncertainty.typeA","uncertainty.typeB","statistics.coverageFactor","statistics.studentTQuantile","statistics.studentTCdf","statistics.normalQuantile","statistics.welchSatterthwaite"]}"#)),
-        (raw(r#"{"op":"uncertainty.typeB","input":{"kind":"gaussian"}}"#), ErrorCode::UnknownVariant, s("input.kind"), s(r#"{"value":"gaussian","allowed":["standard","normal","rectangular","triangular","uShaped","custom"]}"#)),
+        (raw(r#"{"op":"formula.explode"}"#), ErrorCode::UnknownOperation, s("op"), s(r#"{"value":"formula.explode","allowed":["info","formula.check","formula.evaluate","formula.evaluateSteps","model.evaluate","model.evaluateJoint","uncertainty.typeA","uncertainty.typeB","statistics.coverageFactor","statistics.studentTQuantile","statistics.studentTCdf","statistics.normalQuantile","statistics.welchSatterthwaite"]}"#)),
+        (model("a+q", &format!(r#"{A},"q":{{"estimate":1,"uncertainty":{{"kind":"influences","sensitivities":{{"a":1}}}}}}"#), r#","relationships":[{"kind":"correlation","between":["a","q"],"value":0.5}]"#).into_bytes(), ErrorCode::DerivedQuantity, s("input.relationships[0].between[1]"), s(r#"{"symbol":"q"}"#)),
+        (raw(r#"{"op":"uncertainty.typeB","input":{"kind":"gaussian"}}"#), ErrorCode::UnknownVariant, s("input.kind"), s(r#"{"value":"gaussian","allowed":["standard","normal","rectangular","triangular","uShaped","custom","trapezoidal","curvilinearTrapezoid"]}"#)),
         (raw(r#"{"op":"formula.evaluate","input":{"formula":"x","values":{"x":"1,5"}}}"#), ErrorCode::InvalidNumber, s("input.values.x"), s(r#"{"reason":"syntax"}"#)),
         (raw(r#"{"op":"formula.evaluate","input":{"formula":"x","values":{"x":"1e-4933"}}}"#), ErrorCode::InvalidNumber, s("input.values.x"), s(r#"{"reason":"exponent","minimum":"-4932"}"#)),
         (model("a", A, "").replace(r#""input""#, r#""options":{"monteCarlo":{"kind":"fixed","trials":1000.5}},"input""#).into_bytes(), ErrorCode::NotAnInteger, s("options.monteCarlo.trials"), s("{}")),
@@ -260,5 +261,5 @@ fn the_table_drives_every_code_of_the_protocol() {
         .map(|code| code.as_str())
         .collect();
     assert!(missing.is_empty(), "not driven: {missing:?}");
-    assert_eq!(ErrorCode::ALL.len(), 49);
+    assert_eq!(ErrorCode::ALL.len(), 50);
 }

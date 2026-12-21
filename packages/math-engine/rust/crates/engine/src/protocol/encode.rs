@@ -12,8 +12,8 @@ use super::error::{Param, Params, ProtocolError};
 use super::limits::{BOUNDARY_LIMITS, CONTRACT_VERSION, FormulaLimits};
 use super::request::{MetaValue, Operation, QuantityMeta};
 use super::response::{
-    BudgetEntry, Evaluated, FormulaCheckResult, Interval, McCheck, ModelResult, MonteCarloResult,
-    ResultBody, SecondOrderResult, StepOutcome,
+    BudgetEntry, Evaluated, FormulaCheckResult, Interval, JointResult, McCheck, ModelResult,
+    MonteCarloResult, ResultBody, SecondOrderResult, StepOutcome,
 };
 use super::syntax_tree::tree_json;
 
@@ -233,6 +233,55 @@ fn model(result: &ModelResult, full: bool) -> Vec<(String, Canon)> {
     members
 }
 
+/// The diagnostics of one result, as the response writes them (`full`) or
+/// as the result fingerprint holds them: code and parameters, sorted by
+/// their canonical text so that the order of finding them does not matter.
+fn diagnostics_canon(diagnostics: &[Diagnostic], full: bool) -> Canon {
+    let mut entries: Vec<(String, Canon)> = diagnostics
+        .iter()
+        .map(|diagnostic| {
+            let key = super::canon::canonical_json(&diagnostic_canon(diagnostic, false))
+                .unwrap_or_default();
+            (key, diagnostic_canon(diagnostic, full))
+        })
+        .collect();
+    if !full {
+        entries.sort_by(|left, right| super::canon::cmp_utf16(&left.0, &right.0));
+    }
+    Canon::Array(entries.into_iter().map(|(_, canon)| canon).collect())
+}
+
+fn joint(result: &JointResult, full: bool) -> Vec<(String, Canon)> {
+    let measurands = result
+        .measurands
+        .iter()
+        .map(|measurand| {
+            let mut members = vec![member("name", text(&measurand.name))];
+            members.extend(model(&measurand.result, full));
+            members.push(member(
+                "diagnostics",
+                diagnostics_canon(&measurand.diagnostics, full),
+            ));
+            Canon::Object(members)
+        })
+        .collect();
+    let covariance = result
+        .covariance
+        .iter()
+        .map(|row| Canon::Array(row.iter().map(|cell| text(cell)).collect()))
+        .collect();
+    let correlation = result
+        .correlation
+        .iter()
+        .map(|row| Canon::Array(row.iter().map(nullable).collect()))
+        .collect();
+    vec![
+        member("measurands", Canon::Array(measurands)),
+        member("covariance", Canon::Array(covariance)),
+        member("correlation", Canon::Array(correlation)),
+    ]
+}
+
 fn formula_check(
     result: &FormulaCheckResult,
     normal_form: Option<&str>,
@@ -338,6 +387,7 @@ pub fn body_members(
                 text(&result.effective_degrees_of_freedom),
             ),
         ],
+        ResultBody::Joint(result) => joint(result, full),
     }
 }
 

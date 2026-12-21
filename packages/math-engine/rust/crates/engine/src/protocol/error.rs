@@ -86,6 +86,7 @@ error_codes! {
     UnknownSymbol, "ERR_UNKNOWN_SYMBOL", Request;
     SelfRelationship, "ERR_SELF_RELATIONSHIP", Request;
     DuplicateRelationship, "ERR_DUPLICATE_RELATIONSHIP", Request;
+    DerivedQuantity, "ERR_DERIVED_QUANTITY", Request;
     FormulaSyntax, "ERR_FORMULA_SYNTAX", Calculation;
     FormulaLimit, "ERR_FORMULA_LIMIT", Calculation;
     UnknownIdentifier, "ERR_UNKNOWN_IDENTIFIER", Calculation;
@@ -385,6 +386,10 @@ pub fn render_message(code: ErrorCode, params: &Params) -> String {
             "The pair \"{}\" and \"{}\" is given more than once.",
             text(params, "first"),
             text(params, "second")
+        ),
+        ErrorCode::DerivedQuantity => format!(
+            "\"{}\" is stated by its influences; only a quantity with a source of its own can stand here.",
+            text(params, "symbol")
         ),
         ErrorCode::FormulaSyntax => match params.get_text("found") {
             Some("") => format!(

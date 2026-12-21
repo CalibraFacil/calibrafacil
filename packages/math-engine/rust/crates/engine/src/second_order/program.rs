@@ -277,6 +277,7 @@ impl Program {
                             }
                             let bound = match number {
                                 Number::Binary64(_) => 0.0,
+                                Number::Bounded { bound, .. } => bound,
                                 Number::Decimal(text) => {
                                     if decimal_is(text, value) {
                                         0.0

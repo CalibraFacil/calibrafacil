@@ -64,7 +64,7 @@ pub use diagnostic::Diagnostic;
 pub use error::{Field, GumError, Site};
 pub use model::{GumResult, Prepared, Quantity, prepare};
 pub use relation::{Relationship, RelationshipKind};
-pub use source::{Bound, Dof, Source, TypeASummary, TypeBSource, TypeBSummary};
+pub use source::{Bound, Dof, ReadingVariance, Source, TypeASummary, TypeBSource, TypeBSummary};
 pub use welch::{Term, TermCorrelation, welch_satterthwaite};
 
 // What only the tests of this layer use.

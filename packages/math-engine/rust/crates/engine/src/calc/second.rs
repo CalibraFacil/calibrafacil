@@ -7,6 +7,7 @@
 //! | source | kurtosis |
 //! | --- | --- |
 //! | rectangular, triangular, U-shaped (any ν) | 9/5, 12/5, 3/2 |
+//! | trapezoidal, curvilinear trapezoid (any ν) | the uncertainty layer's exact kurtosis (`gum::source`), then the nearest double |
 //! | standard, normal, Type A with ν infinite | 3 |
 //! | standard, normal, Type A with a finite ν above 4 | 3 + 6/(ν − 4), exact, then the nearest double |
 //! | standard, normal, Type A with ν of 4 or fewer; custom | 3, and `DIAG_SECOND_ORDER_KURTOSIS_ASSUMED` |
@@ -79,13 +80,25 @@ pub fn distance_bound(exact: &Exact, binary: f64, work: &mut Work) -> Result<f64
     })
 }
 
-/// The kurtosis of a quantity, and whether it was assumed.
-fn kurtosis(kind: UncertaintyKind, dof: &Dof, work: &mut Work) -> Result<(f64, bool), RealError> {
+/// The kurtosis of a quantity, and whether it was assumed. `exact` is the
+/// uncertainty layer's exact kurtosis of a trapezoidal or curvilinear
+/// trapezoidal source (`None` at a variance of zero, where none is needed).
+fn kurtosis(
+    kind: UncertaintyKind,
+    dof: &Dof,
+    exact: Option<&Exact>,
+    work: &mut Work,
+) -> Result<(f64, bool), RealError> {
     match kind {
         UncertaintyKind::Rectangular => return Ok((RECTANGULAR_KURTOSIS, false)),
         UncertaintyKind::Triangular => return Ok((TRIANGULAR_KURTOSIS, false)),
         UncertaintyKind::UShaped => return Ok((ARCSINE_KURTOSIS, false)),
-        UncertaintyKind::Custom => return Ok((NORMAL_KURTOSIS, true)),
+        UncertaintyKind::Custom | UncertaintyKind::Influences => {
+            return Ok((NORMAL_KURTOSIS, true));
+        }
+        UncertaintyKind::Trapezoidal | UncertaintyKind::CurvilinearTrapezoid => {
+            return Ok((exact.map_or(NORMAL_KURTOSIS, nearest_f64), false));
+        }
         UncertaintyKind::Standard | UncertaintyKind::Normal | UncertaintyKind::TypeA => {}
     }
     let Dof::Finite(nu) = dof else {
@@ -286,6 +299,7 @@ pub fn assess(
         let (value, kurtosis_assumed) = kurtosis(
             source.uncertainty.kind(),
             &quantity.resolved.degrees_of_freedom,
+            quantity.resolved.kurtosis.as_ref(),
             work,
         )
         .map_err(|error| real_error(&error, &path))?;

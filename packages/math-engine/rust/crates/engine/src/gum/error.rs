@@ -27,6 +27,12 @@ pub enum Field {
     DegreesOfFreedom,
     /// `coverageFactor` of the model.
     CoverageFactor,
+    /// `variance` of a `standard` or `typeA` source.
+    Variance,
+    /// `limitHalfWidth` of a curvilinear trapezoid.
+    LimitHalfWidth,
+    /// `averagedReadings` of a `typeA` source.
+    AveragedReadings,
 }
 
 impl Field {
@@ -40,6 +46,9 @@ impl Field {
             Field::HalfWidth => "halfWidth",
             Field::Divisor => "divisor",
             Field::DegreesOfFreedom => "degreesOfFreedom",
+            Field::Variance => "variance",
+            Field::LimitHalfWidth => "limitHalfWidth",
+            Field::AveragedReadings => "averagedReadings",
         }
     }
 }
