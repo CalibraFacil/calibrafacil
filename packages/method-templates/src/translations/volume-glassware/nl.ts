@@ -30,24 +30,15 @@ export const nl: TemplateTranslation = {
   "certificate.section.1.item.2.definition":
     "Dichtheid van de referentiegewichten (cg-19 §6.3.5).",
   "certificate.section.1.item.3.term": "U",
-  "certificate.section.1.item.3.definition":
-    "Uitgebreide meetonzekerheid U = k·u_c, met k afgeleid uit het effectieve aantal vrijheidsgraden volgens Welch–Satterthwaite (Student-t, 95 %).",
   "certificate.section.2.title": "MEETONZEKERHEID",
-  "certificate.section.2.paragraph.0":
-    "De gecombineerde standaardonzekerheid wordt volgens EA-4/02 voortgeplant vanuit de onzekerheden van de ingangsgrootheden (massa, temperatuur, luchtdichtheid, dichtheid van de referentiegewichten, uitzettingscoëfficiënt), aangevuld met de hulpcomponenten voor de aflezing van de meniscus (cg-19 §6.3.7.1) en voor de herhaalbaarheid (cg-19 §6.3.9).",
-  "certificate.section.2.paragraph.1":
-    "De dekkingsfactor k is niet op 2 vastgezet: het effectieve aantal vrijheidsgraden wordt geschat met de formule van Welch–Satterthwaite (cg-19 §6.7 Vgl. 28 / EA-4/02 Bijlage E) en daaruit wordt de k van Student-t voor 95 % afgeleid; de herhaalbaarheidscomponent, met een eindig aantal vrijheidsgraden (ν = n − 1), maakt ν_eff eindig (vgl. cg-19 §7.1.5).",
   "certificate.section.3.item.0":
     "De resultaten hebben uitsluitend betrekking op het gekalibreerde instrument, op het moment van de kalibratie.",
   "certificate.section.3.item.1":
     "Dit certificaat is niet geldig voor doeleinden van de wettelijke metrologie.",
-  "scenario.balao_100mL_20C.label": "Maatkolf ~100 mL bij 20 °C",
   "scenario.envelope_agua_fria_5C.label":
     "Grensgeval: water van 5 °C (bevestigt dat er geen DOMAIN/EXPONENT error optreedt)",
   "governance.summary":
     "Gravimetrische kalibratie van volumetrisch glaswerk (maatkolf / pipet) bij de referentietemperatuur t0 = 20 °C. De meetvergelijking is uit de geciteerde richtlijn overgenomen en klopt; de onzekerheid wordt door de GUM-rekenmotor voortgeplant (zonder met de hand afgeleide gevoeligheidscoëfficiënten). CONCEPT in afwachting van metrologische beoordeling.",
-  "governance.measurand":
-    "V0 = (I_L − I_E)·[1/(ρ_W − ρ_A)]·(1 − ρ_A/ρ_B)·[1 − γ(t − t0)] + ΔV_men + ΔV_rep (ISO 4787 / cg-19 Vgl. 5 en Vgl. 16)",
   "governance.source.0.title": "EURAMET cg-19",
   "governance.source.0.edition": "v4.1 (12/2025)",
   "governance.source.1.section":
@@ -71,8 +62,6 @@ export const nl: TemplateTranslation = {
   "governance.conformance.3.note":
     "ΔV_rep (herhaalbaarheid, type A, u = s(V0)/√n, ν = n − 1) en ΔV_men (aflezing van de meniscus, type B, ν = ∞). Het voorbeeld uit de cg-19 en ISO 4787 gebruiken n = 10 vullingen → ν = 9.",
   "governance.conformance.4.ref": "cg-19 Vgl. (28) / EA-4/02 Bijlage E",
-  "governance.conformance.4.note":
-    "Dekkingsfactor k NIET op 2 vastgezet: ν_eff geschat via Welch–Satterthwaite en de k van Student-t voor 95 % afgeleid door de rekenmotor. De component ΔV_rep, met eindige ν, maakt ν_eff eindig → k > 1,96 (vgl. het voorbeeld uit de cg-19: ν_eff = 19 → k ≈ 2,15).",
   "governance.conformance.5.ref":
     "EA-4/02 en NIT-DICLA-021 (vrijheidsgraden van k)",
   "governance.conformance.5.note":
@@ -109,10 +98,51 @@ export const nl: TemplateTranslation = {
   "governance.omitted.0.ref": "cg-19 (hantering)",
   "governance.omitted.0.component":
     "hantering van het instrument (zuigerpipetten)",
+  "field.determinacoes.column.t_a.label": "Luchttemperatuur (t_A0)",
+  "field.determinacoes.column.amplitude_t_w.label":
+    "Grootste temperatuurverschil in het water (t_max − t_min)",
+  "field.determinacoes.column.pureza_agua.label":
+    "Grens van het dichtheidsverschil door de zuiverheid van het water (ppm)",
+  "field.determinacoes.column.u_evaporacao.label":
+    "Standaardonzekerheid van de verdamping (u(δV_evap))",
+  "model.volume_v0.quantity.dt_w.label":
+    "Inhomogeniteit van de watertemperatuur",
+  "model.volume_v0.quantity.dt_s.label":
+    "Temperatuurverschil tussen het water en het instrument",
+  "model.volume_v0.quantity.drho_w_form.label":
+    "Formule van de waterdichtheid (Tanaka)",
+  "model.volume_v0.quantity.drho_w_pur.label": "Zuiverheid van het water",
+  "model.volume_v0.quantity.dv_evap.label": "Verdamping",
+  "scenario.balao_1000mL_cg19.label":
+    "Maatkolf van 1000 mL (EURAMET cg-19 v4.1, voorbeeld 1)",
+  "certificate.section.2.paragraph.0":
+    "De gecombineerde standaardonzekerheid wordt volgens EA-4/02 voortgeplant uit de onzekerheden van de ingangsgrootheden van vergelijking (5) van EURAMET cg-19: de wegingen, de watertemperatuur, de inhomogeniteit daarvan en het verschil met de temperatuur van het instrument (cg-19 §6.3.2), de waterdichtheid met de onzekerheid van de formule van Tanaka en die van de zuiverheid van het water (§6.3.3), de luchtdichtheid met die van de CIPM-formule (§6.3.4), de dichtheid van de referentiegewichten, de uitzettingscoëfficiënt, en de termen voor de meniscusaflezing (§6.3.7.1), de verdamping (§6.3.8) en de herhaalbaarheid (§6.3.9).",
+  "governance.measurand":
+    "V0 = (I_L − I_E)·[1/(ρ_W(t_W + δt_W) + δρ_W,form + δρ_W − ρ_A)]·(1 − ρ_A/ρ_B)·[1 − γ(t_W + δt_W + δt_s − t0)] + ΔV_men + ΔV_evap + ΔV_rep (ISO 4787 / cg-19 Eq. 5 en Eq. 16)",
+  "governance.conformance.7.ref": "cg-19 (termen van vergelijking 5)",
+  "governance.conformance.7.note":
+    "Vergelijking 5 van cg-19 bevat termen die het model opneemt: δt_W, de inhomogeniteit van de watertemperatuur, rechthoekig met halve breedte (t_max − t_min)/2; δt_s, het verschil tussen de temperatuur van het water en die van het instrument, rechthoekig met halve breedte |t_A0 − t_W|/8 (de behoedzame aanpak van de gids); δρ_W,form, de onzekerheid van de formule van Tanaka, 4,5 × 10⁻⁷ g/mL, die volgens de gids moet worden opgeteld; δρ_W, de zuiverheid van het water, rechthoekig met de grens in ppm die het laboratorium opgeeft (van enkele ppm voor zuiver water met beheerste samenstelling tot 20 ppm); ΔV_evap, de verdamping. De onzekerheid van de CIPM-formule van de luchtdichtheid (2,4 × 10⁻⁴ relatief) zit al in u(ρ_A), zoals in vergelijking 12 van de gids.",
+  "governance.conformance.8.ref": "cg-19 (voorbeeld 1)",
+  "governance.conformance.8.note":
+    "Het voorbeeld van de maatkolf van 1000 mL wordt gereproduceerd in de gedrukte cijfers van u (0,017 mL), ν_eff (19) en U (0,036 mL). Twee verschillen hebben hun oorzaak in de gids zelf: het volume komt uit op 999,622 mL en niet op 999,628 mL, omdat de waterdichtheid volgens Tanaka bij 19,11 °C 0,998386 g/mL is en het gedrukte volume zonder uitleg 0,998381 g/mL veronderstelt; en k komt uit op 2,14 en niet op 2,15, omdat de rekenkern k neemt bij ν = 19, het gehele getal direct onder ν_eff, terwijl de gids de rij ν = 18 van de tabel leest. De temperatuuronzekerheid telt één keer mee, via de formule van Tanaka en de uitzettingsterm; de gids telt u(ρ_W,t) = 1,24 × 10⁻⁶ g/mL op waar zijn vergelijking 10 met zijn eigen u(t_W) = 0,0045 °C 8,86 × 10⁻⁷ g/mL geeft.",
+  "governance.verificar.8.ref": "cg-19 (temperatuur, zuiverheid en verdamping)",
+  "governance.verificar.8.item":
+    "Geef per bepaling de luchttemperatuur (voor het verschil tussen het water en het instrument), het grootste in het water gemeten temperatuurverschil, de zuiverheidsgrens van het water in ppm en de standaardonzekerheid van de verdamping op (nul wanneer de weging direct volgt op het instellen van de meniscus of het instrument is afgesloten).",
+  "governance.omitted.1.ref": "cg-19 (correlatie tussen de wegingen)",
+  "governance.omitted.1.component":
+    "de correlatie r(I_L, I_E) tussen de wegingen van het volle en het lege vat, die de gids zwak en mogelijk verwaarloosbaar noemt zonder er een waarde voor te geven",
   "governance.omitted.1.appliesWhen":
-    "langdurige blootstelling of balans zonder afscherming",
-  "governance.omitted.1.ref": "cg-19 (verdamping)",
-  "governance.omitted.1.component": "verdamping",
+    "wanneer het laboratorium haar heeft geschat: leg haar vast als correlatie tussen I_L en I_E in het model",
+  "governance.omitted.2.ref": "cg-19 (massa)",
+  "governance.omitted.2.component":
+    "δm, invloeden op de massa die u(I_L) en u(I_E) niet dekken en waarvoor de gids geen waarde geeft",
+  "governance.omitted.2.appliesWhen": "wanneer het laboratorium ze vaststelt",
+  "certificate.section.1.item.3.definition":
+    "Uitgebreide meetonzekerheid U = k·u_c, met k afgeleid uit het effectieve aantal vrijheidsgraden volgens Welch–Satterthwaite (Student-t, 95,45 %).",
+  "certificate.section.2.paragraph.1":
+    "De dekkingsfactor k is niet op 2 vastgezet: het effectieve aantal vrijheidsgraden wordt geschat met de formule van Welch–Satterthwaite (cg-19 §6.7 Vgl. 28 / EA-4/02 Bijlage E) en daaruit wordt de k van Student-t voor 95,45 % afgeleid; de herhaalbaarheidscomponent, met een eindig aantal vrijheidsgraden (ν = n − 1), maakt ν_eff eindig (vgl. cg-19 §7.1.5).",
+  "governance.conformance.4.note":
+    "Dekkingsfactor k NIET op 2 vastgezet: ν_eff geschat via Welch–Satterthwaite en de k van Student-t voor 95,45 % afgeleid door de rekenmotor, zoals in de tabel met dekkingsfactoren van EA-4/02 en in het voorbeeld van cg-19. De component ΔV_rep, met eindige ν, maakt ν_eff eindig → k > 2 (vgl. het voorbeeld uit de cg-19: ν_eff = 19 → k = 2,14).",
   "governance.workedExample.source":
-    "Onafhankelijk herberekend: packages/method-templates/reference/independent-reference.py (exacte breuken en mpmath, zonder code van het product) uit de formules en de invoer van het voorbeeld; de test toetst elk opgegeven getal eraan; k uit de Student-t-verdeling bij 95 % met de ν_eff volgens Welch–Satterthwaite, afgekapt tot het naastlagere gehele getal",
+    "Onafhankelijk herberekend: packages/method-templates/reference/independent-reference.py (exacte breuken en mpmath, zonder code van het product) uit de formules en de invoer van het voorbeeld; de test toetst elk opgegeven getal eraan; k uit de Student-t-verdeling bij 95,45 % met de ν_eff volgens Welch–Satterthwaite, afgekapt tot het naastlagere gehele getal",
 };

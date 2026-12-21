@@ -30,24 +30,15 @@ export const it: TemplateTranslation = {
   "certificate.section.1.item.2.definition":
     "Densità dei pesi di riferimento (cg-19 §6.3.5).",
   "certificate.section.1.item.3.term": "U",
-  "certificate.section.1.item.3.definition":
-    "Incertezza estesa U = k·u_c, con k ricavato dai gradi di libertà effettivi mediante Welch–Satterthwaite (t di Student, 95 %).",
   "certificate.section.2.title": "INCERTEZZA DI MISURA",
-  "certificate.section.2.paragraph.0":
-    "L’incertezza tipo composta è propagata secondo EA-4/02 a partire dalle incertezze delle grandezze d’ingresso (massa, temperatura, densità dell’aria, densità dei pesi di riferimento, coefficiente di dilatazione), oltre alle componenti ausiliarie di lettura del menisco (cg-19 §6.3.7.1) e di ripetibilità (cg-19 §6.3.9).",
-  "certificate.section.2.paragraph.1":
-    "Il fattore di copertura k non è fissato a 2: i gradi di libertà effettivi sono stimati con la formula di Welch–Satterthwaite (cg-19 §6.7 Eq. 28 / EA-4/02 Appendice E) e da essi si ricava il k della t di Student per il 95 %; la componente di ripetibilità, con gradi di libertà finiti (ν = n − 1), rende finito ν_eff (cfr. cg-19 §7.1.5).",
   "certificate.section.3.item.0":
     "I risultati si riferiscono esclusivamente allo strumento tarato, al momento della taratura.",
   "certificate.section.3.item.1":
     "Il presente certificato non ha validità ai fini della metrologia legale.",
-  "scenario.balao_100mL_20C.label": "Matraccio ~100 mL a 20 °C",
   "scenario.envelope_agua_fria_5C.label":
     "Caso limite: acqua a 5 °C (conferma l’assenza di errori DOMAIN/EXPONENT)",
   "governance.summary":
     "Taratura gravimetrica di vetreria volumetrica (matraccio tarato / pipetta) alla temperatura di riferimento t0 = 20 °C. L’equazione di misura è stata ripresa dalla guida citata e verificata; l’incertezza è propagata dal motore GUM (senza coefficienti di sensibilità ricavati a mano). BOZZA in attesa di riesame metrologico.",
-  "governance.measurand":
-    "V0 = (I_L − I_E)·[1/(ρ_W − ρ_A)]·(1 − ρ_A/ρ_B)·[1 − γ(t − t0)] + ΔV_men + ΔV_rep (ISO 4787 / cg-19 Eq. 5 e Eq. 16)",
   "governance.source.0.title": "EURAMET cg-19",
   "governance.source.0.edition": "v4.1 (12/2025)",
   "governance.source.1.section":
@@ -71,8 +62,6 @@ export const it: TemplateTranslation = {
   "governance.conformance.3.note":
     "ΔV_rep (ripetibilità, categoria A, u = s(V0)/√n, ν = n − 1) e ΔV_men (lettura del menisco, categoria B, ν = ∞). L’esempio della cg-19 e la ISO 4787 usano n = 10 riempimenti → ν = 9.",
   "governance.conformance.4.ref": "cg-19 Eq. (28) / EA-4/02 Appendice E",
-  "governance.conformance.4.note":
-    "Fattore di copertura k NON fissato a 2: ν_eff stimato con Welch–Satterthwaite e k della t di Student per il 95 % ricavato dal motore. La componente ΔV_rep, con ν finito, rende finito ν_eff → k > 1,96 (cfr. l’esempio della cg-19: ν_eff = 19 → k ≈ 2,15).",
   "governance.conformance.5.ref":
     "EA-4/02 e NIT-DICLA-021 (gradi di libertà di k)",
   "governance.conformance.5.note":
@@ -110,10 +99,51 @@ export const it: TemplateTranslation = {
   "governance.omitted.0.ref": "cg-19 (manipolazione)",
   "governance.omitted.0.component":
     "manipolazione dello strumento (pipette a pistone)",
+  "field.determinacoes.column.t_a.label": "Temperatura dell’aria (t_A0)",
+  "field.determinacoes.column.amplitude_t_w.label":
+    "Massima differenza di temperatura nell’acqua (t_max − t_min)",
+  "field.determinacoes.column.pureza_agua.label":
+    "Limite della differenza di densità per la purezza dell’acqua (ppm)",
+  "field.determinacoes.column.u_evaporacao.label":
+    "Incertezza tipo dell’evaporazione (u(δV_evap))",
+  "model.volume_v0.quantity.dt_w.label":
+    "Disomogeneità della temperatura dell’acqua",
+  "model.volume_v0.quantity.dt_s.label":
+    "Differenza di temperatura tra l’acqua e lo strumento",
+  "model.volume_v0.quantity.drho_w_form.label":
+    "Formula della densità dell’acqua (Tanaka)",
+  "model.volume_v0.quantity.drho_w_pur.label": "Purezza dell’acqua",
+  "model.volume_v0.quantity.dv_evap.label": "Evaporazione",
+  "scenario.balao_1000mL_cg19.label":
+    "Matraccio da 1000 mL (EURAMET cg-19 v4.1, Esempio 1)",
+  "certificate.section.2.paragraph.0":
+    "L’incertezza tipo composta è propagata secondo la EA-4/02 dalle incertezze delle grandezze d’ingresso dell’equazione (5) della EURAMET cg-19: le pesate, la temperatura dell’acqua, la disomogeneità di tale temperatura e la sua differenza da quella dello strumento (cg-19 §6.3.2), la densità dell’acqua con l’incertezza della formula di Tanaka e quella della purezza dell’acqua (§6.3.3), la densità dell’aria con quella della formula CIPM (§6.3.4), la densità dei pesi di riferimento, il coefficiente di dilatazione, e i termini di lettura del menisco (§6.3.7.1), di evaporazione (§6.3.8) e di ripetibilità (§6.3.9).",
+  "governance.measurand":
+    "V0 = (I_L − I_E)·[1/(ρ_W(t_W + δt_W) + δρ_W,form + δρ_W − ρ_A)]·(1 − ρ_A/ρ_B)·[1 − γ(t_W + δt_W + δt_s − t0)] + ΔV_men + ΔV_evap + ΔV_rep (ISO 4787 / cg-19 Eq. 5 e Eq. 16)",
+  "governance.conformance.7.ref": "cg-19 (termini dell’equazione 5)",
+  "governance.conformance.7.note":
+    "L’equazione 5 della cg-19 contiene termini che il modello include: δt_W, la disomogeneità della temperatura dell’acqua, rettangolare con semiampiezza (t_max − t_min)/2; δt_s, la differenza tra la temperatura dell’acqua e quella dello strumento, rettangolare con semiampiezza |t_A0 − t_W|/8 (l’approccio prudente della guida); δρ_W,form, l’incertezza della formula di Tanaka, 4,5 × 10⁻⁷ g/mL, che la guida dice di sommare; δρ_W, la purezza dell’acqua, rettangolare con il limite in ppm che il laboratorio dichiara (da pochi ppm per acqua pura di composizione controllata a 20 ppm); ΔV_evap, l’evaporazione. L’incertezza della formula CIPM della densità dell’aria (2,4 × 10⁻⁴ relativa) è già dentro u(ρ_A), come nell’equazione 12 della guida.",
+  "governance.conformance.8.ref": "cg-19 (Esempio 1)",
+  "governance.conformance.8.note":
+    "L’esempio del matraccio da 1000 mL è riprodotto nelle cifre stampate di u (0,017 mL), ν_eff (19) e U (0,036 mL). Due differenze hanno causa nella guida stessa: il volume risulta 999,622 mL e non 999,628 mL, perché la densità dell’acqua secondo Tanaka a 19,11 °C è 0,998386 g/mL e il volume stampato presuppone 0,998381 g/mL senza dire perché; e k risulta 2,14 e non 2,15, perché il motore prende k a ν = 19, l’intero immediatamente inferiore a ν_eff, mentre la guida legge la riga ν = 18 della tabella. L’incertezza della temperatura entra una sola volta, tramite la formula di Tanaka e il termine di dilatazione; la guida somma u(ρ_W,t) = 1,24 × 10⁻⁶ g/mL dove la sua equazione 10 dà 8,86 × 10⁻⁷ g/mL con il suo stesso u(t_W) = 0,0045 °C.",
+  "governance.verificar.8.ref": "cg-19 (temperatura, purezza ed evaporazione)",
+  "governance.verificar.8.item":
+    "Indica per ogni determinazione la temperatura dell’aria (per la differenza tra acqua e strumento), la massima differenza di temperatura misurata nell’acqua, il limite di purezza dell’acqua in ppm e l’incertezza tipo dell’evaporazione (zero quando la pesata segue la regolazione del menisco o lo strumento è tappato).",
+  "governance.omitted.1.ref": "cg-19 (correlazione tra le pesate)",
+  "governance.omitted.1.component":
+    "la correlazione r(I_L, I_E) tra le pesate del recipiente pieno e vuoto, che la guida definisce debole e forse trascurabile senza darle un valore",
   "governance.omitted.1.appliesWhen":
-    "esposizione prolungata o bilancia senza protezione",
-  "governance.omitted.1.ref": "cg-19 (evaporazione)",
-  "governance.omitted.1.component": "evaporazione",
+    "quando il laboratorio l’ha stimata: dichiarala come correlazione tra I_L e I_E nel modello",
+  "governance.omitted.2.ref": "cg-19 (massa)",
+  "governance.omitted.2.component":
+    "δm, influenze sulla massa che u(I_L) e u(I_E) non coprono, per le quali la guida non dà un valore",
+  "governance.omitted.2.appliesWhen": "quando il laboratorio le individua",
+  "certificate.section.1.item.3.definition":
+    "Incertezza estesa U = k·u_c, con k ricavato dai gradi di libertà effettivi mediante Welch–Satterthwaite (t di Student, 95,45 %).",
+  "certificate.section.2.paragraph.1":
+    "Il fattore di copertura k non è fissato a 2: i gradi di libertà effettivi sono stimati con la formula di Welch–Satterthwaite (cg-19 §6.7 Eq. 28 / EA-4/02 Appendice E) e da essi si ricava il k della t di Student per il 95,45 %; la componente di ripetibilità, con gradi di libertà finiti (ν = n − 1), rende finito ν_eff (cfr. cg-19 §7.1.5).",
+  "governance.conformance.4.note":
+    "Fattore di copertura k NON fissato a 2: ν_eff stimato con Welch–Satterthwaite e k della t di Student per il 95,45 % ricavato dal motore, come nella tabella dei fattori di copertura della EA-4/02 e nell’esempio della cg-19. La componente ΔV_rep, con ν finito, rende finito ν_eff → k > 2 (cfr. l’esempio della cg-19: ν_eff = 19 → k = 2,14).",
   "governance.workedExample.source":
-    "Ricalcolato in modo indipendente: packages/method-templates/reference/independent-reference.py (frazioni esatte e mpmath, senza codice del prodotto) a partire dalle formule e dagli input dell’esempio; il test confronta con esso ogni numero dichiarato; k dalla distribuzione t di Student al 95 % con il ν_eff di Welch–Satterthwaite troncato all’intero immediatamente inferiore",
+    "Ricalcolato in modo indipendente: packages/method-templates/reference/independent-reference.py (frazioni esatte e mpmath, senza codice del prodotto) a partire dalle formule e dagli input dell’esempio; il test confronta con esso ogni numero dichiarato; k dalla distribuzione t di Student al 95,45 % con il ν_eff di Welch–Satterthwaite troncato all’intero immediatamente inferiore",
 };

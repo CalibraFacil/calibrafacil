@@ -285,27 +285,38 @@ def tanaka(t):
 
 
 def volume(row, p):
-    def model(I_L, I_E, t_w, rho_a, rho_b, gamma, dv_men, dv_rep):
-        return (I_L - I_E) / (tanaka(t_w) - rho_a) * (1 - rho_a / rho_b) * (1 - gamma * (t_w - 20)) + dv_men + dv_rep
+    def model(I_L, I_E, t_w, dt_w, dt_s, drho_w_form, drho_w_pur, rho_a, rho_b, gamma, dv_men, dv_evap, dv_rep):
+        rho_w = tanaka(t_w + dt_w) + drho_w_form + drho_w_pur
+        return (I_L - I_E) / (rho_w - rho_a) * (1 - rho_a / rho_b) * (1 - gamma * (t_w + dt_w + dt_s - 20)) + dv_men + dv_evap + dv_rep
 
     estimates = {
         "I_L": to_mp(F(row["I_L"])),
         "I_E": to_mp(F(row["I_E"])),
         "t_w": to_mp(F(row["t_w"])),
+        "dt_w": mpf(0),
+        "dt_s": mpf(0),
+        "drho_w_form": mpf(0),
+        "drho_w_pur": mpf(0),
         "rho_a": to_mp(F(row["rho_a"])),
         "rho_b": to_mp(F(row["rho_b"])),
         "gamma": to_mp(F(row["gamma"])),
         "dv_men": mpf(0),
+        "dv_evap": mpf(0),
         "dv_rep": mpf(0),
     }
     uncertainties = {
         "I_L": mpf("0.0009"),
         "I_E": mpf("0.0009"),
-        "t_w": mpf("0.0152"),
+        "t_w": mpf("0.0045"),
+        "dt_w": to_mp(F(row["amplitude_t_w"]) / 2) / sqrt(3),
+        "dt_s": to_mp(abs(F(row["t_a"]) - F(row["t_w"])) / 8) / sqrt(3),
+        "drho_w_form": mpf("0.00000045"),
+        "drho_w_pur": to_mp(F(row["pureza_agua"]) / 1000000) / sqrt(3),
         "rho_a": mpf("0.00000176"),
         "rho_b": mpf("0.0346"),
         "gamma": mpf("0.000000289"),
         "dv_men": mpf("0.00866"),
+        "dv_evap": to_mp(F(row["u_evaporacao"])),
         "dv_rep": mpf("0.014"),
     }
     value, u_c, nu = gum(model, estimates, uncertainties, {"dv_rep": mpf(9)})
@@ -346,9 +357,9 @@ SCENARIOS = {
     },
     "volume-glassware": {
         "table": "determinacoes",
-        "compute": lambda row: volume(row, "0.95"),
+        "compute": lambda row: volume(row, "0.9545"),
         "scenarios": {
-            "balao_100mL_20C": {"volume_nominal": "100", "I_L": "149.82", "I_E": "50", "t_w": "20", "rho_a": "0.0012", "rho_b": "8", "gamma": "0.00001"},
+            "balao_1000mL_cg19": {"volume_nominal": "1000", "I_L": "1396.9505", "I_E": "400", "t_w": "19.11", "t_a": "19.31", "amplitude_t_w": "0", "pureza_agua": "5", "u_evaporacao": "0", "rho_a": "0.0012", "rho_b": "8", "gamma": "0.00001"},
         },
     },
     "humidity-magnus": {

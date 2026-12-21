@@ -30,24 +30,15 @@ export const en: TemplateTranslation = {
   "certificate.section.1.item.2.definition":
     "Density of the reference weights (cg-19 §6.3.5).",
   "certificate.section.1.item.3.term": "U",
-  "certificate.section.1.item.3.definition":
-    "Expanded uncertainty U = k·u_c, with k derived from the effective degrees of freedom by Welch–Satterthwaite (Student's t, 95 %).",
   "certificate.section.2.title": "MEASUREMENT UNCERTAINTY",
-  "certificate.section.2.paragraph.0":
-    "The combined standard uncertainty is propagated in accordance with EA-4/02 from the uncertainties of the input quantities (mass, temperature, air density, density of the reference weights, expansion coefficient), plus the auxiliary terms for meniscus reading (cg-19 §6.3.7.1) and repeatability (cg-19 §6.3.9).",
-  "certificate.section.2.paragraph.1":
-    "The coverage factor k is not fixed at 2: the effective degrees of freedom are estimated with the Welch–Satterthwaite formula (cg-19 §6.7 Eq. 28 / EA-4/02 Appendix E) and the Student's t factor k for 95 % is derived from them; the repeatability term, with finite degrees of freedom (ν = n − 1), makes ν_eff finite (cf. cg-19 §7.1.5).",
   "certificate.section.3.item.0":
     "The results relate only to the calibrated instrument, at the time of calibration.",
   "certificate.section.3.item.1":
     "This certificate has no validity for legal metrology purposes.",
-  "scenario.balao_100mL_20C.label": "Flask ~100 mL at 20 °C",
   "scenario.envelope_agua_fria_5C.label":
     "Envelope: water at 5 °C (confirms no DOMAIN/EXPONENT error)",
   "governance.summary":
     "Gravimetric calibration of volumetric glassware (volumetric flask / pipette) at the reference temperature t0 = 20 °C. The measurement equation was read from the cited guide and checks out; the uncertainty is propagated by the GUM engine (no hand-derived sensitivity coefficients). DRAFT pending metrological review.",
-  "governance.measurand":
-    "V0 = (I_L − I_E)·[1/(ρ_W − ρ_A)]·(1 − ρ_A/ρ_B)·[1 − γ(t − t0)] + ΔV_men + ΔV_rep (ISO 4787 / cg-19 Eq. 5 and Eq. 16)",
   "governance.source.0.title": "EURAMET cg-19",
   "governance.source.0.edition": "v4.1 (12/2025)",
   "governance.source.1.section":
@@ -71,8 +62,6 @@ export const en: TemplateTranslation = {
   "governance.conformance.3.note":
     "ΔV_rep (repeatability, Type A, u = s(V0)/√n, ν = n − 1) and ΔV_men (meniscus reading, Type B, ν = ∞). The cg-19 example and ISO 4787 use n = 10 fillings → ν = 9.",
   "governance.conformance.4.ref": "cg-19 Eq. (28) / EA-4/02 Appendix E",
-  "governance.conformance.4.note":
-    "Coverage factor k NOT fixed at 2: ν_eff estimated by Welch–Satterthwaite and the Student's t factor k for 95 % derived by the engine. The ΔV_rep term, with finite ν, makes ν_eff finite → k > 1.96 (cf. the cg-19 example: ν_eff = 19 → k ≈ 2.15).",
   "governance.conformance.5.ref":
     "EA-4/02 and NIT-DICLA-021 (degrees of freedom of k)",
   "governance.conformance.5.note":
@@ -109,10 +98,51 @@ export const en: TemplateTranslation = {
   "governance.omitted.0.ref": "cg-19 (handling)",
   "governance.omitted.0.component":
     "handling of the instrument (piston-operated pipettes)",
+  "field.determinacoes.column.t_a.label": "Air temperature (t_A0)",
+  "field.determinacoes.column.amplitude_t_w.label":
+    "Largest temperature difference within the water (t_max − t_min)",
+  "field.determinacoes.column.pureza_agua.label":
+    "Bound of the density difference from water purity (ppm)",
+  "field.determinacoes.column.u_evaporacao.label":
+    "Standard uncertainty of evaporation (u(δV_evap))",
+  "model.volume_v0.quantity.dt_w.label":
+    "Inhomogeneity of the water temperature",
+  "model.volume_v0.quantity.dt_s.label":
+    "Temperature difference between the water and the instrument",
+  "model.volume_v0.quantity.drho_w_form.label":
+    "Water density formula (Tanaka)",
+  "model.volume_v0.quantity.drho_w_pur.label": "Water purity",
+  "model.volume_v0.quantity.dv_evap.label": "Evaporation",
+  "scenario.balao_1000mL_cg19.label":
+    "1000 mL flask (EURAMET cg-19 v4.1, Example 1)",
+  "certificate.section.1.item.3.definition":
+    "Expanded uncertainty U = k·u_c, with k derived from the effective degrees of freedom by Welch–Satterthwaite (Student's t, 95.45 %).",
+  "certificate.section.2.paragraph.0":
+    "The combined standard uncertainty is propagated in accordance with EA-4/02 from the uncertainties of the input quantities of EURAMET cg-19 equation (5): the weighings, the water temperature, the inhomogeneity of that temperature and its difference from the instrument's (cg-19 §6.3.2), the water density with the uncertainty of the Tanaka formula and that of the water purity (§6.3.3), the air density with that of the CIPM formula (§6.3.4), the density of the reference weights, the expansion coefficient, and the terms for meniscus reading (§6.3.7.1), evaporation (§6.3.8) and repeatability (§6.3.9).",
+  "certificate.section.2.paragraph.1":
+    "The coverage factor k is not fixed at 2: the effective degrees of freedom are estimated with the Welch–Satterthwaite formula (cg-19 §6.7 Eq. 28 / EA-4/02 Appendix E) and the Student's t factor k for 95.45 % is derived from them; the repeatability term, with finite degrees of freedom (ν = n − 1), makes ν_eff finite (cf. cg-19 §7.1.5).",
+  "governance.measurand":
+    "V0 = (I_L − I_E)·[1/(ρ_W(t_W + δt_W) + δρ_W,form + δρ_W − ρ_A)]·(1 − ρ_A/ρ_B)·[1 − γ(t_W + δt_W + δt_s − t0)] + ΔV_men + ΔV_evap + ΔV_rep (ISO 4787 / cg-19 Eq. 5 and Eq. 16)",
+  "governance.conformance.4.note":
+    "Coverage factor k NOT fixed at 2: ν_eff estimated by Welch–Satterthwaite and the Student's t factor k for 95.45 % derived by the engine, as in the EA-4/02 table of coverage factors and in the cg-19 example. The ΔV_rep term, with finite ν, makes ν_eff finite → k > 2 (in the cg-19 example: ν_eff = 19 → k = 2.14).",
+  "governance.conformance.7.ref": "cg-19 (terms of equation 5)",
+  "governance.conformance.7.note":
+    "cg-19 equation 5 carries terms the model includes: δt_W, the inhomogeneity of the water temperature, rectangular with half-width (t_max − t_min)/2; δt_s, the difference between the water and instrument temperatures, rectangular with half-width |t_A0 − t_W|/8 (the guide's conservative approach); δρ_W,form, the uncertainty of the Tanaka formula, 4.5 × 10⁻⁷ g/mL, which the guide says must be added; δρ_W, the water purity, rectangular with the ppm bound the laboratory declares (from a few ppm for pure water of controlled composition to 20 ppm); ΔV_evap, evaporation. The uncertainty of the CIPM air density formula (2.4 × 10⁻⁴ relative) is already inside u(ρ_A), as in the guide's equation 12.",
+  "governance.conformance.8.ref": "cg-19 (Example 1)",
+  "governance.conformance.8.note":
+    "The 1000 mL flask example is reproduced in the printed digits of u (0.017 mL), ν_eff (19) and U (0.036 mL). Two differences have their cause in the guide itself: the volume comes out 999.622 mL, not 999.628 mL, because the Tanaka water density at 19.11 °C is 0.998386 g/mL and the printed volume implies 0.998381 g/mL without saying why; and k comes out 2.14, not 2.15, because the engine takes k at ν = 19, the integer just below ν_eff, while the guide reads the ν = 18 row of the table. The temperature uncertainty enters once, through the Tanaka formula and the expansion term; the guide adds u(ρ_W,t) = 1.24 × 10⁻⁶ g/mL where its equation 10 gives 8.86 × 10⁻⁷ g/mL with its own u(t_W) = 0.0045 °C.",
+  "governance.verificar.8.ref": "cg-19 (temperature, purity and evaporation)",
+  "governance.verificar.8.item":
+    "Enter for each determination the air temperature (for the difference between the water and the instrument), the largest temperature difference measured within the water, the water purity bound in ppm and the standard uncertainty of evaporation (zero when weighing follows the meniscus setting or the instrument is stoppered).",
+  "governance.omitted.1.ref": "cg-19 (correlation between the weighings)",
+  "governance.omitted.1.component":
+    "the correlation r(I_L, I_E) between the weighings of the full and the empty vessel, which the guide calls weak and possibly negligible without giving it a value",
   "governance.omitted.1.appliesWhen":
-    "prolonged exposure or a balance without protection",
-  "governance.omitted.1.ref": "cg-19 (evaporation)",
-  "governance.omitted.1.component": "evaporation",
+    "when the laboratory has estimated it: declare it as a correlation between I_L and I_E in the model",
+  "governance.omitted.2.ref": "cg-19 (mass)",
+  "governance.omitted.2.component":
+    "δm, influences on the mass that u(I_L) and u(I_E) do not cover, for which the guide gives no value",
+  "governance.omitted.2.appliesWhen": "when the laboratory identifies them",
   "governance.workedExample.source":
-    "Recomputed independently: packages/method-templates/reference/independent-reference.py (exact fractions and mpmath, no product code) from the example's formulas and inputs; the test checks every stated number against it; k from Student's t-distribution at 95 % with the Welch–Satterthwaite ν_eff truncated to the next lower integer",
+    "Recomputed independently: packages/method-templates/reference/independent-reference.py (exact fractions and mpmath, no product code) from the example's formulas and inputs; the test checks every stated number against it; k from Student's t-distribution at 95.45 % with the Welch–Satterthwaite ν_eff truncated to the next lower integer",
 };

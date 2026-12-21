@@ -611,6 +611,10 @@ function volumeAtTwoDegreesOfFreedom(
           I_L: 149.82,
           I_E: 50,
           t_w: 20,
+          t_a: 20,
+          amplitude_t_w: 0,
+          pureza_agua: 0,
+          u_evaporacao: 0,
           rho_a: 0.0012,
           rho_b: 8,
           gamma: 0.00001,
@@ -692,24 +696,24 @@ describe("the reviewer's adversarial cases: what the certificate states is true"
   it("C: a model under the truncated rule at ν = 2.1247 takes k at 2 and prints 2", () => {
     const data = printed(volumeAtTwoDegreesOfFreedom({}, "truncated"));
     const [row] = data.resultTables.flatMap((table) => table.rows);
-    expect(row?.coverageFactor).toBe("4,30");
+    expect(row?.coverageFactor).toBe("4,53");
     expect(row?.effectiveDegreesOfFreedom).toBe("2");
-    expect(data.uncertaintyStatement).toContain("k = 4,30");
+    expect(data.uncertaintyStatement).toContain("k = 4,53");
     expect(data.uncertaintyStatement).toContain("ν(eff) = 2 graus");
   });
 
   it("C: a model under the fractional rule at ν = 2.1247 prints the ν whose t factor is the printed k, not 2", () => {
     const data = printed(volumeAtTwoDegreesOfFreedom());
     const [row] = data.resultTables.flatMap((table) => table.rows);
-    expect(row?.coverageFactor).toBe("4,07");
+    expect(row?.coverageFactor).toBe("4,27");
     expect(row?.effectiveDegreesOfFreedom).toBe("2,124");
     expect(row?.point).toBe("100,00 mL");
     expect(data.uncertaintyStatement).toContain("ν(eff) = 2,124 graus");
-    expect(reportedCoverageFactorText(coverageFactorOf("0.95", "2.124"))).toBe(
-      "4.07",
-    );
-    expect(reportedCoverageFactorText(coverageFactorOf("0.95", "2"))).toBe(
-      "4.30",
+    expect(
+      reportedCoverageFactorText(coverageFactorOf("0.9545", "2.124")),
+    ).toBe("4.27");
+    expect(reportedCoverageFactorText(coverageFactorOf("0.9545", "2"))).toBe(
+      "4.53",
     );
   });
 
@@ -994,7 +998,7 @@ describe("ν(eff) with decimals reads in each certificate language's number form
       const [row] = data.resultTables.flatMap((table) => table.rows);
       const separator = DECIMAL_POINT_LANGUAGES.has(language) ? "." : ",";
       const dof = `2${separator}124`;
-      const factor = `4${separator}07`;
+      const factor = `4${separator}27`;
       expect(row?.effectiveDegreesOfFreedom).toBe(dof);
       expect(row?.coverageFactor).toBe(factor);
       expect(row?.point).toBe(`100${separator}00 mL`);

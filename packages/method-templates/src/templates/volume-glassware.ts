@@ -41,6 +41,33 @@ const determinationColumns = [
     quantityKind: "environment",
   },
   {
+    key: "t_a",
+    label: "Temperatura do ar (t_A0)",
+    type: "number",
+    unit: "°C",
+    quantityKind: "environment",
+  },
+  {
+    key: "amplitude_t_w",
+    label: "Maior diferença de temperatura dentro da água (t_max − t_min)",
+    type: "number",
+    unit: "°C",
+    quantityKind: "environment",
+  },
+  {
+    key: "pureza_agua",
+    label: "Limite da diferença de densidade por pureza da água (ppm)",
+    type: "number",
+    quantityKind: "other",
+  },
+  {
+    key: "u_evaporacao",
+    label: "Incerteza-padrão da evaporação (u(δV_evap))",
+    type: "number",
+    unit: "mL",
+    quantityKind: "uncertainty",
+  },
+  {
     key: "rho_a",
     label: "Densidade do ar (ρ_A)",
     type: "number",
@@ -76,7 +103,8 @@ const dataFields = [
 
 const RHO_W =
   "0.999974950 * (1 - ((t_w - 3.983035) ^ 2 * (t_w + 301.797)) / (522528.9 * (t_w + 69.34881)))";
-const V0_EXPRESSION = `(I_L - I_E) / (${RHO_W} - rho_a) * (1 - rho_a / rho_b) * (1 - gamma * (t_w - 20)) + dv_men + dv_rep`;
+const RHO_W_AT = RHO_W.replaceAll("t_w", "(t_w + dt_w)");
+const V0_EXPRESSION = `(I_L - I_E) / (${RHO_W_AT} + drho_w_form + drho_w_pur - rho_a) * (1 - rho_a / rho_b) * (1 - gamma * (t_w + dt_w + dt_s - 20)) + dv_men + dv_evap + dv_rep`;
 
 const measurementModels = [
   {
@@ -86,7 +114,7 @@ const measurementModels = [
     measurand: "V0",
     expression: V0_EXPRESSION,
     outputUnit: "mL",
-    coverageProbability: 0.95,
+    coverageProbability: 0.9545,
     degreesOfFreedomRule: "truncated",
     dominantContributionCoverage: "distribution_factor",
     reporting: { includeInCertificate: true, role: "measured_value" },
@@ -127,7 +155,38 @@ const measurementModels = [
         unit: "°C",
         uncertainty: {
           kind: "standard",
-          standardUncertainty: 0.0152,
+          standardUncertainty: 0.0045,
+        },
+      },
+      {
+        symbol: "dt_w",
+        label: "Não homogeneidade da temperatura da água",
+        source: { kind: "constant", value: 0 },
+        unit: "°C",
+        uncertainty: { kind: "rectangular", halfWidth: "amplitude_t_w / 2" },
+      },
+      {
+        symbol: "dt_s",
+        label: "Diferença de temperatura entre a água e o instrumento",
+        source: { kind: "constant", value: 0 },
+        unit: "°C",
+        uncertainty: { kind: "rectangular", halfWidth: "abs(t_a - t_w) / 8" },
+      },
+      {
+        symbol: "drho_w_form",
+        label: "Fórmula da densidade da água (Tanaka)",
+        source: { kind: "constant", value: 0 },
+        unit: "g/mL",
+        uncertainty: { kind: "standard", standardUncertainty: 0.00000045 },
+      },
+      {
+        symbol: "drho_w_pur",
+        label: "Pureza da água",
+        source: { kind: "constant", value: 0 },
+        unit: "g/mL",
+        uncertainty: {
+          kind: "rectangular",
+          halfWidth: "pureza_agua * 0.000001",
         },
       },
       {
@@ -179,6 +238,13 @@ const measurementModels = [
         },
       },
       {
+        symbol: "dv_evap",
+        label: "Evaporação",
+        source: { kind: "constant", value: 0 },
+        unit: "mL",
+        uncertainty: { kind: "standard", standardUncertainty: "u_evaporacao" },
+      },
+      {
         symbol: "dv_rep",
         source: { kind: "constant", value: 0 },
         unit: "mL",
@@ -221,7 +287,7 @@ const certificateContent = {
         {
           term: "U",
           definition:
-            "Incerteza expandida U = k·u_c, com k derivado dos graus de liberdade efetivos por Welch–Satterthwaite (Student-t, 95 %).",
+            "Incerteza expandida U = k·u_c, com k derivado dos graus de liberdade efetivos por Welch–Satterthwaite (Student-t, 95,45 %).",
         },
       ],
     },
@@ -229,8 +295,8 @@ const certificateContent = {
       kind: "paragraphs",
       title: "INCERTEZA DE MEDIÇÃO",
       paragraphs: [
-        "A incerteza-padrão combinada é propagada conforme a EA-4/02 a partir das incertezas das grandezas de entrada (massa, temperatura, densidade do ar, densidade dos pesos de referência, coeficiente de expansão), além das parcelas auxiliares de leitura do menisco (cg-19 §6.3.7.1) e de repetibilidade (cg-19 §6.3.9).",
-        "O fator de abrangência k não é fixado em 2: os graus de liberdade efetivos são estimados pela fórmula de Welch–Satterthwaite (cg-19 §6.7 Eq. 28 / EA-4/02 Apêndice E) e o k de Student-t para 95 % é derivado a partir deles; a parcela de repetibilidade, de graus de liberdade finitos (ν = n − 1), torna ν_eff finito (cf. cg-19 §7.1.5).",
+        "A incerteza-padrão combinada é propagada conforme a EA-4/02 a partir das incertezas das grandezas de entrada da equação (5) da EURAMET cg-19: as pesagens, a temperatura da água, a não homogeneidade dessa temperatura e a diferença entre ela e a do instrumento (cg-19 §6.3.2), a densidade da água com a incerteza da fórmula de Tanaka e a da pureza da água (§6.3.3), a densidade do ar com a da fórmula CIPM (§6.3.4), a densidade dos pesos de referência, o coeficiente de expansão, e as parcelas de leitura do menisco (§6.3.7.1), de evaporação (§6.3.8) e de repetibilidade (§6.3.9).",
+        "O fator de abrangência k não é fixado em 2: os graus de liberdade efetivos são estimados pela fórmula de Welch–Satterthwaite (cg-19 §6.7 Eq. 28 / EA-4/02 Apêndice E) e o k de Student-t para 95,45 % é derivado a partir deles; a parcela de repetibilidade, de graus de liberdade finitos (ν = n − 1), torna ν_eff finito (cf. cg-19 §7.1.5).",
       ],
     },
     {
@@ -245,15 +311,19 @@ const certificateContent = {
 
 const previewScenarios: readonly MethodPreviewScenario[] = [
   {
-    key: "balao_100mL_20C",
-    label: "Balão ~100 mL a 20 °C",
+    key: "balao_1000mL_cg19",
+    label: "Balão de 1000 mL (EURAMET cg-19 v4.1, Exemplo 1)",
     inputs: {
       determinacoes: [
         {
-          volume_nominal: 100,
-          I_L: 149.82,
-          I_E: 50.0,
-          t_w: 20,
+          volume_nominal: 1000,
+          I_L: 1396.9505,
+          I_E: 400,
+          t_w: 19.11,
+          t_a: 19.31,
+          amplitude_t_w: 0,
+          pureza_agua: 5,
+          u_evaporacao: 0,
           rho_a: 0.0012,
           rho_b: 8.0,
           gamma: 0.00001,
@@ -263,11 +333,11 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
     expected: {
       measurementModels: {
         volume_v0: {
-          estimate: [100.104665735215],
-          standardUncertainty: [0.01651493136661448],
-          expandedUncertainty: ["0.03484345946413130"],
-          coverageFactor: ["2.109815577833317"],
-          effectiveDegreesOfFreedom: ["17.42759502455371"],
+          estimate: ["999.6224383804939"],
+          standardUncertainty: ["0.01687621220557533"],
+          effectiveDegreesOfFreedom: ["19.00335482292604"],
+          coverageFactor: ["2.140496629911142"],
+          expandedUncertainty: ["0.03612347535169926"],
         },
       },
     },
@@ -282,6 +352,10 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
           I_L: 150.0,
           I_E: 50.0,
           t_w: 5,
+          t_a: 5.5,
+          amplitude_t_w: 0.02,
+          pureza_agua: 10,
+          u_evaporacao: 0.001,
           rho_a: 0.0013,
           rho_b: 8.0,
           gamma: 0.00001,
@@ -295,7 +369,7 @@ const governance: MetrologyGovernance = {
   summary:
     "Calibração gravimétrica de vidraria volumétrica (balão volumétrico / pipeta) à temperatura de referência t0 = 20 °C. A equação de medição foi lida do guia citado e confere; a incerteza é propagada pelo motor GUM (sem coeficientes de sensibilidade derivados à mão). RASCUNHO pendente de revisão metrológica.",
   measurand:
-    "V0 = (I_L − I_E)·[1/(ρ_W − ρ_A)]·(1 − ρ_A/ρ_B)·[1 − γ(t − t0)] + ΔV_men + ΔV_rep (ISO 4787 / cg-19 Eq. 5 e Eq. 16)",
+    "V0 = (I_L − I_E)·[1/(ρ_W(t_W + δt_W) + δρ_W,form + δρ_W − ρ_A)]·(1 − ρ_A/ρ_B)·[1 − γ(t_W + δt_W + δt_s − t0)] + ΔV_men + ΔV_evap + ΔV_rep (ISO 4787 / cg-19 Eq. 5 e Eq. 16)",
   model: "gum_measurement_model",
   sources: [
     {
@@ -334,7 +408,7 @@ const governance: MetrologyGovernance = {
     },
     {
       ref: "cg-19 Eq. (28) / EA-4/02 Apêndice E",
-      note: "Fator de abrangência k NÃO fixado em 2: ν_eff estimado por Welch–Satterthwaite e k de Student-t para 95 % derivado pelo motor. A parcela ΔV_rep, de ν finito, torna ν_eff finito → k > 1,96 (cf. o exemplo da cg-19: ν_eff = 19 → k ≈ 2,15).",
+      note: "Fator de abrangência k NÃO fixado em 2: ν_eff estimado por Welch–Satterthwaite e k de Student-t para 95,45 % derivado pelo motor, como na tabela de fatores da EA-4/02 e na do exemplo da cg-19. A parcela ΔV_rep, de ν finito, torna ν_eff finito → k > 2 (no exemplo da cg-19: ν_eff = 19 → k = 2,14).",
     },
     {
       ref: "EA-4/02 e NIT-DICLA-021 (graus de liberdade de k)",
@@ -343,6 +417,14 @@ const governance: MetrologyGovernance = {
     {
       ref: "EA-4/02 e EURAMET cg-18 (contribuição dominante)",
       note: "Escolha declarada quando uma contribuição retangular, triangular ou em U domina (as demais somam no máximo 0,3 dela): o fator dessa distribuição. A saída tem então essencialmente a distribuição dessa contribuição e o método dos graus de liberdade efetivos não se aplica; k é o fator da distribuição para a probabilidade declarada (1,65 para a retangular a 95 %), e o certificado diz de qual distribuição ele vem. O motor identifica a contribuição dominante; a tela de revisão a mostra.",
+    },
+    {
+      ref: "cg-19 (termos da equação 5)",
+      note: "A equação 5 da cg-19 traz termos que o modelo inclui: δt_W, a não homogeneidade da temperatura da água, retangular de meia largura (t_max − t_min)/2; δt_s, a diferença entre a temperatura da água e a do instrumento, retangular de meia largura |t_A0 − t_W|/8 (a abordagem conservadora do guia); δρ_W,form, a incerteza da fórmula de Tanaka, 4,5 × 10⁻⁷ g/mL, que o guia diz ser preciso somar; δρ_W, a pureza da água, retangular com o limite em ppm que o laboratório declara (de poucos ppm, em água pura de composição controlada, a 20 ppm); ΔV_evap, a evaporação. A incerteza da fórmula CIPM da densidade do ar (2,4 × 10⁻⁴ relativa) já está dentro de u(ρ_A), como na equação 12 do guia.",
+    },
+    {
+      ref: "cg-19 (Exemplo 1)",
+      note: "O exemplo do balão de 1000 mL é reproduzido nos algarismos impressos de u (0,017 mL), ν_eff (19) e U (0,036 mL). Duas diferenças têm causa no próprio guia: o volume sai 999,622 mL e não 999,628 mL, porque a densidade da água pela fórmula de Tanaka a 19,11 °C é 0,998386 g/mL e o volume impresso supõe 0,998381 g/mL, sem dizer por quê; e k sai 2,14, não 2,15, porque o motor toma k em ν = 19, o inteiro imediatamente inferior a ν_eff, enquanto o guia lê a linha ν = 18 da tabela. A incerteza da temperatura entra uma só vez, pela fórmula de Tanaka e pelo termo de expansão; o guia soma u(ρ_W,t) = 1,24 × 10⁻⁶ g/mL, onde a sua equação 10 dá 8,86 × 10⁻⁷ g/mL com o seu próprio u(t_W) = 0,0045 °C.",
     },
   ],
   verificarItems: [
@@ -400,6 +482,12 @@ const governance: MetrologyGovernance = {
       item: "Sem correlações modeladas entre as grandezas de entrada (p.ex. densidade-da-água/temperatura tratadas pela ρ_W(t_w) embutida).",
       severity: "info",
     },
+    {
+      ref: "cg-19 (temperatura, pureza e evaporação)",
+      item: "Informe por determinação a temperatura do ar (para a diferença entre a água e o instrumento), a maior diferença de temperatura medida dentro da água, o limite de pureza da água em ppm e a incerteza-padrão da evaporação (zero quando a pesagem segue o ajuste do menisco ou o instrumento é tampado).",
+      severity: "action",
+      fieldKeys: ["t_a", "amplitude_t_w", "pureza_agua", "u_evaporacao"],
+    },
   ],
   omittedComponents: [
     {
@@ -409,22 +497,30 @@ const governance: MetrologyGovernance = {
         "instrumentos de pistão ou variabilidade de manuseio relevante",
     },
     {
-      ref: "cg-19 (evaporação)",
-      component: "evaporação",
-      appliesWhen: "exposição prolongada ou balança sem proteção",
+      ref: "cg-19 (correlação entre as pesagens)",
+      component:
+        "a correlação r(I_L, I_E) entre as pesagens do recipiente cheio e vazio, que o guia chama de fraca e possivelmente desprezível, sem lhe dar valor",
+      appliesWhen:
+        "quando o laboratório a estimou: declare-a como correlação entre I_L e I_E no modelo",
+    },
+    {
+      ref: "cg-19 (massa)",
+      component:
+        "δm, influências sobre a massa que u(I_L) e u(I_E) não cobrem, para as quais o guia não dá valor",
+      appliesWhen: "quando o laboratório as identificar",
     },
   ],
   workedExample: {
-    scenarioKey: "balao_100mL_20C",
+    scenarioKey: "balao_1000mL_cg19",
     provenance: "independent_reference",
     source:
-      "Recalculado de forma independente: packages/method-templates/reference/independent-reference.py (frações exatas e mpmath, sem código do produto) a partir das fórmulas e das entradas do exemplo; o teste confere cada número declarado com ele; k da distribuição t de Student a 95 % com o ν_eff de Welch–Satterthwaite truncado para o inteiro imediatamente inferior",
+      "Recalculado de forma independente: packages/method-templates/reference/independent-reference.py (frações exatas e mpmath, sem código do produto) a partir das fórmulas e das entradas do exemplo; o teste confere cada número declarado com ele; k da distribuição t de Student a 95,45 % com o ν_eff de Welch–Satterthwaite truncado para o inteiro imediatamente inferior",
     expected: {
-      "volume_v0.estimate": "100.104665735215",
-      "volume_v0.standardUncertainty": "0.01651493136661448",
-      "volume_v0.effectiveDegreesOfFreedom": "17.42759502455371",
-      "volume_v0.coverageFactor": "2.109815577833317",
-      "volume_v0.expandedUncertainty": "0.03484345946413130",
+      "volume_v0.estimate": "999.6224383804939",
+      "volume_v0.standardUncertainty": "0.01687621220557533",
+      "volume_v0.effectiveDegreesOfFreedom": "19.00335482292604",
+      "volume_v0.coverageFactor": "2.140496629911142",
+      "volume_v0.expandedUncertainty": "0.03612347535169926",
     },
   },
   reviewStatus: "draft_pending_revalidation",
@@ -432,7 +528,7 @@ const governance: MetrologyGovernance = {
 
 export const volumeGlasswareTemplate = defineTemplate({
   key: "volume-glassware",
-  templateVersion: 4,
+  templateVersion: 5,
   discipline: "volume",
   defaultAccreditedScope: false,
   citations: ["EURAMET cg-19 v4.1", "ISO 4787:2010", "EA-4/02 M:2022"],

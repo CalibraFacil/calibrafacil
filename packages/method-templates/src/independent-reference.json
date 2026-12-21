@@ -148,14 +148,18 @@
       }
     },
     "volume-glassware": {
-      "balao_100mL_20C": {
+      "balao_1000mL_cg19": {
         "inputs": {
           "determinacoes": [
             {
-              "volume_nominal": "100",
-              "I_L": "149.82",
-              "I_E": "50",
-              "t_w": "20",
+              "volume_nominal": "1000",
+              "I_L": "1396.9505",
+              "I_E": "400",
+              "t_w": "19.11",
+              "t_a": "19.31",
+              "amplitude_t_w": "0",
+              "pureza_agua": "5",
+              "u_evaporacao": "0",
               "rho_a": "0.0012",
               "rho_b": "8",
               "gamma": "0.00001"
@@ -163,11 +167,11 @@
           ]
         },
         "figures": {
-          "volume_v0.coverageFactor": "2.109815577833317085929555082302789",
-          "volume_v0.effectiveDegreesOfFreedom": "17.4275950245537108719353039585022",
-          "volume_v0.estimate": "100.1046657352150206775676851374522",
-          "volume_v0.expandedUncertainty": "0.03484345946413129931824748894169081",
-          "volume_v0.standardUncertainty": "0.01651493136661447866326645614556702"
+          "volume_v0.coverageFactor": "2.140496629911142010360717875733722",
+          "volume_v0.effectiveDegreesOfFreedom": "19.00335482292603916968009283195604",
+          "volume_v0.estimate": "999.622438380493869167410221917849",
+          "volume_v0.expandedUncertainty": "0.03612347535169926440314194606934229",
+          "volume_v0.standardUncertainty": "0.01687621220557532514893764856730781"
         }
       }
     },

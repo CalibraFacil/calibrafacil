@@ -29,24 +29,15 @@ export const de: TemplateTranslation = {
   "certificate.section.1.item.2.definition":
     "Dichte der Referenzgewichte (cg-19 §6.3.5).",
   "certificate.section.1.item.3.term": "U",
-  "certificate.section.1.item.3.definition":
-    "Erweiterte Messunsicherheit U = k·u_c, mit k aus den effektiven Freiheitsgraden nach Welch–Satterthwaite abgeleitet (Student-t, 95 %).",
   "certificate.section.2.title": "MESSUNSICHERHEIT",
-  "certificate.section.2.paragraph.0":
-    "Die kombinierte Standardunsicherheit wird nach EA-4/02 aus den Unsicherheiten der Eingangsgrößen (Masse, Temperatur, Luftdichte, Dichte der Referenzgewichte, Ausdehnungskoeffizient) fortgepflanzt, ergänzt um die Hilfsterme für die Meniskusablesung (cg-19 §6.3.7.1) und für die Wiederholpräzision (cg-19 §6.3.9).",
-  "certificate.section.2.paragraph.1":
-    "Der Erweiterungsfaktor k ist nicht auf 2 festgelegt: Die effektiven Freiheitsgrade werden mit der Welch–Satterthwaite-Formel geschätzt (cg-19 §6.7 Gl. 28 / EA-4/02 Anhang E), und daraus wird das k der Student-t-Verteilung für 95 % abgeleitet; der Term der Wiederholpräzision mit endlichen Freiheitsgraden (ν = n − 1) macht ν_eff endlich (vgl. cg-19 §7.1.5).",
   "certificate.section.3.item.0":
     "Die Ergebnisse beziehen sich ausschließlich auf das kalibrierte Messgerät zum Zeitpunkt der Kalibrierung.",
   "certificate.section.3.item.1":
     "Dieser Kalibrierschein gilt nicht für Zwecke des gesetzlichen Messwesens.",
-  "scenario.balao_100mL_20C.label": "Messkolben ~100 mL bei 20 °C",
   "scenario.envelope_agua_fria_5C.label":
     "Grenzfall: Wasser bei 5 °C (bestätigt, dass kein DOMAIN/EXPONENT error auftritt)",
   "governance.summary":
     "Gravimetrische Kalibrierung von Volumenmessgeräten aus Glas (Messkolben / Pipette) bei der Bezugstemperatur t0 = 20 °C. Die Modellgleichung wurde aus dem zitierten Leitfaden übernommen und stimmt überein; die Messunsicherheit wird vom GUM-Rechenkern fortgepflanzt (ohne von Hand abgeleitete Sensitivitätskoeffizienten). ENTWURF, metrologische Prüfung ausstehend.",
-  "governance.measurand":
-    "V0 = (I_L − I_E)·[1/(ρ_W − ρ_A)]·(1 − ρ_A/ρ_B)·[1 − γ(t − t0)] + ΔV_men + ΔV_rep (ISO 4787 / cg-19 Gl. 5 und Gl. 16)",
   "governance.source.0.title": "EURAMET cg-19",
   "governance.source.0.edition": "v4.1 (12/2025)",
   "governance.source.1.section":
@@ -70,8 +61,6 @@ export const de: TemplateTranslation = {
   "governance.conformance.3.note":
     "ΔV_rep (Wiederholpräzision, Typ A, u = s(V0)/√n, ν = n − 1) und ΔV_men (Meniskusablesung, Typ B, ν = ∞). Das Beispiel der cg-19 und die ISO 4787 verwenden n = 10 Befüllungen → ν = 9.",
   "governance.conformance.4.ref": "cg-19 Gl. (28) / EA-4/02 Anhang E",
-  "governance.conformance.4.note":
-    "Erweiterungsfaktor k NICHT auf 2 festgelegt: ν_eff nach Welch–Satterthwaite geschätzt und k der Student-t-Verteilung für 95 % vom Rechenkern abgeleitet. Der Term ΔV_rep mit endlichem ν macht ν_eff endlich → k > 1,96 (vgl. das Beispiel der cg-19: ν_eff = 19 → k ≈ 2,15).",
   "governance.conformance.5.ref":
     "EA-4/02 und NIT-DICLA-021 (Freiheitsgrade von k)",
   "governance.conformance.5.note":
@@ -109,10 +98,50 @@ export const de: TemplateTranslation = {
   "governance.omitted.0.ref": "cg-19 (Handhabung)",
   "governance.omitted.0.component":
     "Handhabung des Messgeräts (Kolbenhubpipetten)",
+  "field.determinacoes.column.t_a.label": "Lufttemperatur (t_A0)",
+  "field.determinacoes.column.amplitude_t_w.label":
+    "Größte Temperaturdifferenz im Wasser (t_max − t_min)",
+  "field.determinacoes.column.pureza_agua.label":
+    "Grenze der Dichteabweichung durch die Wasserreinheit (ppm)",
+  "field.determinacoes.column.u_evaporacao.label":
+    "Standardunsicherheit der Verdunstung (u(δV_evap))",
+  "model.volume_v0.quantity.dt_w.label": "Inhomogenität der Wassertemperatur",
+  "model.volume_v0.quantity.dt_s.label":
+    "Temperaturdifferenz zwischen Wasser und Messgerät",
+  "model.volume_v0.quantity.drho_w_form.label":
+    "Formel der Wasserdichte (Tanaka)",
+  "model.volume_v0.quantity.drho_w_pur.label": "Reinheit des Wassers",
+  "model.volume_v0.quantity.dv_evap.label": "Verdunstung",
+  "scenario.balao_1000mL_cg19.label":
+    "Messkolben 1000 mL (EURAMET cg-19 v4.1, Beispiel 1)",
+  "certificate.section.2.paragraph.0":
+    "Die kombinierte Standardunsicherheit wird nach EA-4/02 aus den Unsicherheiten der Eingangsgrößen der Gleichung (5) der EURAMET cg-19 fortgepflanzt: die Wägungen, die Wassertemperatur, deren Inhomogenität und ihre Differenz zur Temperatur des Messgeräts (cg-19 §6.3.2), die Wasserdichte mit der Unsicherheit der Tanaka-Formel und der der Wasserreinheit (§6.3.3), die Luftdichte mit der der CIPM-Formel (§6.3.4), die Dichte der Referenzgewichte, der Ausdehnungskoeffizient sowie die Terme für die Meniskusablesung (§6.3.7.1), die Verdunstung (§6.3.8) und die Wiederholbarkeit (§6.3.9).",
+  "governance.measurand":
+    "V0 = (I_L − I_E)·[1/(ρ_W(t_W + δt_W) + δρ_W,form + δρ_W − ρ_A)]·(1 − ρ_A/ρ_B)·[1 − γ(t_W + δt_W + δt_s − t0)] + ΔV_men + ΔV_evap + ΔV_rep (ISO 4787 / cg-19 Eq. 5 und Eq. 16)",
+  "governance.conformance.7.ref": "cg-19 (Terme der Gleichung 5)",
+  "governance.conformance.7.note":
+    "Gleichung 5 der cg-19 enthält Terme, die das Modell aufnimmt: δt_W, die Inhomogenität der Wassertemperatur, rechteckig mit der Halbbreite (t_max − t_min)/2; δt_s, die Differenz zwischen Wasser- und Gerätetemperatur, rechteckig mit der Halbbreite |t_A0 − t_W|/8 (der konservative Ansatz des Leitfadens); δρ_W,form, die Unsicherheit der Tanaka-Formel, 4,5 × 10⁻⁷ g/mL, die nach dem Leitfaden hinzuzufügen ist; δρ_W, die Reinheit des Wassers, rechteckig mit der vom Labor angegebenen Grenze in ppm (von wenigen ppm bei reinem Wasser kontrollierter Zusammensetzung bis 20 ppm); ΔV_evap, die Verdunstung. Die Unsicherheit der CIPM-Formel der Luftdichte (2,4 × 10⁻⁴ relativ) ist bereits in u(ρ_A) enthalten, wie in Gleichung 12 des Leitfadens.",
+  "governance.conformance.8.ref": "cg-19 (Beispiel 1)",
+  "governance.conformance.8.note":
+    "Das Beispiel des 1000-mL-Kolbens wird in den gedruckten Stellen von u (0,017 mL), ν_eff (19) und U (0,036 mL) reproduziert. Zwei Abweichungen haben ihre Ursache im Leitfaden selbst: Das Volumen ergibt 999,622 mL statt 999,628 mL, weil die Wasserdichte nach Tanaka bei 19,11 °C 0,998386 g/mL beträgt und das gedruckte Volumen ohne Begründung 0,998381 g/mL voraussetzt; und k ergibt 2,14 statt 2,15, weil der Rechenkern k bei ν = 19 nimmt, der nächstkleineren ganzen Zahl unter ν_eff, während der Leitfaden die Zeile ν = 18 der Tabelle liest. Die Temperaturunsicherheit geht einmal ein, über die Tanaka-Formel und den Ausdehnungsterm; der Leitfaden addiert u(ρ_W,t) = 1,24 × 10⁻⁶ g/mL, wo seine Gleichung 10 mit seinem eigenen u(t_W) = 0,0045 °C 8,86 × 10⁻⁷ g/mL ergibt.",
+  "governance.verificar.8.ref": "cg-19 (Temperatur, Reinheit und Verdunstung)",
+  "governance.verificar.8.item":
+    "Geben Sie je Bestimmung die Lufttemperatur (für die Differenz zwischen Wasser und Messgerät), die größte im Wasser gemessene Temperaturdifferenz, die Reinheitsgrenze des Wassers in ppm und die Standardunsicherheit der Verdunstung an (null, wenn die Wägung direkt auf das Einstellen des Meniskus folgt oder das Gerät verschlossen ist).",
+  "governance.omitted.1.ref": "cg-19 (Korrelation zwischen den Wägungen)",
+  "governance.omitted.1.component":
+    "die Korrelation r(I_L, I_E) zwischen den Wägungen des gefüllten und des leeren Gefäßes, die der Leitfaden schwach und möglicherweise vernachlässigbar nennt, ohne einen Wert anzugeben",
   "governance.omitted.1.appliesWhen":
-    "längere Exposition oder Waage ohne Verdunstungsschutz",
-  "governance.omitted.1.ref": "cg-19 (Verdunstung)",
-  "governance.omitted.1.component": "Verdunstung",
+    "wenn das Labor sie geschätzt hat: als Korrelation zwischen I_L und I_E im Modell angeben",
+  "governance.omitted.2.ref": "cg-19 (Masse)",
+  "governance.omitted.2.component":
+    "δm, Einflüsse auf die Masse, die u(I_L) und u(I_E) nicht abdecken und für die der Leitfaden keinen Wert angibt",
+  "governance.omitted.2.appliesWhen": "wenn das Labor sie feststellt",
+  "certificate.section.1.item.3.definition":
+    "Erweiterte Messunsicherheit U = k·u_c, mit k aus den effektiven Freiheitsgraden nach Welch–Satterthwaite abgeleitet (Student-t, 95,45 %).",
+  "certificate.section.2.paragraph.1":
+    "Der Erweiterungsfaktor k ist nicht auf 2 festgelegt: Die effektiven Freiheitsgrade werden mit der Welch–Satterthwaite-Formel geschätzt (cg-19 §6.7 Gl. 28 / EA-4/02 Anhang E), und daraus wird das k der Student-t-Verteilung für 95,45 % abgeleitet; der Term der Wiederholpräzision mit endlichen Freiheitsgraden (ν = n − 1) macht ν_eff endlich (vgl. cg-19 §7.1.5).",
+  "governance.conformance.4.note":
+    "Erweiterungsfaktor k NICHT auf 2 festgelegt: ν_eff nach Welch–Satterthwaite geschätzt und k der Student-t-Verteilung für 95,45 % vom Rechenkern abgeleitet, wie in der Tabelle der Erweiterungsfaktoren der EA-4/02 und im Beispiel der cg-19. Der Term ΔV_rep mit endlichem ν macht ν_eff endlich → k > 2 (vgl. das Beispiel der cg-19: ν_eff = 19 → k = 2,14).",
   "governance.workedExample.source":
-    "Unabhängig nachgerechnet: packages/method-templates/reference/independent-reference.py (exakte Brüche und mpmath, ohne Produktcode) aus den Formeln und Eingaben des Beispiels; der Test prüft jede angegebene Zahl daran; k aus der Student-t-Verteilung für 95 % mit dem ν_eff nach Welch–Satterthwaite, abgeschnitten auf die nächstkleinere ganze Zahl",
+    "Unabhängig nachgerechnet: packages/method-templates/reference/independent-reference.py (exakte Brüche und mpmath, ohne Produktcode) aus den Formeln und Eingaben des Beispiels; der Test prüft jede angegebene Zahl daran; k aus der Student-t-Verteilung für 95,45 % mit dem ν_eff nach Welch–Satterthwaite, abgeschnitten auf die nächstkleinere ganze Zahl",
 };
