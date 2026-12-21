@@ -1146,3 +1146,118 @@ describe("scope compliance compares exact decimals", () => {
     expect(statusAt({ value: "200000", unit: "mg" })).toBe("PASS");
   });
 });
+
+describe("evaluateScopeCompliance — the edges mutation testing left unpinned", () => {
+  const voltageLine: AccreditedScopeLineLike = {
+    id: 20,
+    quantityKind: "voltage",
+    rangeMin: -1000,
+    rangeMax: 1000,
+    rangeUnit: "V",
+    cmcType: "linear",
+    cmcA: 0.001,
+    cmcB: 0.0001,
+    cmcUnit: "V",
+  };
+
+  it("takes |x| in a linear CMC, so a negative point is held to a + b·|x|", () => {
+    const result = evaluateScopeCompliance({
+      scopeLines: [voltageLine],
+      points: [
+        point({
+          value: -100,
+          unit: "V",
+          expandedUncertainty: 0.01,
+          uncertaintyUnit: "V",
+        }),
+      ],
+      atDate: AT_DATE,
+    });
+    expect(result.status).toBe("U_BELOW_CMC");
+    expect(result.findings[0]).toMatchObject({
+      reportedU: "0.01",
+      cmcValue: "0.011",
+    });
+  });
+
+  it("ignores b on a fixed CMC", () => {
+    const result = evaluateScopeCompliance({
+      scopeLines: [{ ...massLine, cmcB: 1 }],
+      points: [point({ expandedUncertainty: 0.02 })],
+      atDate: AT_DATE,
+    });
+    expect(result.status).toBe("PASS");
+  });
+
+  it("puts a point below the range out of scope", () => {
+    const result = evaluateScopeCompliance({
+      scopeLines: [{ ...massLine, rangeMin: 10 }],
+      points: [point({ value: 5 })],
+      atDate: AT_DATE,
+    });
+    expect(result.status).toBe("OUT_OF_SCOPE");
+  });
+
+  it("names the line with the smallest CMC when every matching line is above U, in either order", () => {
+    const lower = { ...massLine, id: 8, cmcA: 0.015 };
+    const higher = { ...massLine, id: 7, cmcA: 0.02 };
+    for (const scopeLines of [
+      [lower, higher],
+      [higher, lower],
+    ]) {
+      const result = evaluateScopeCompliance({
+        scopeLines,
+        points: [point({ expandedUncertainty: 0.01 })],
+        atDate: AT_DATE,
+      });
+      expect(result.findings[0]).toMatchObject({
+        kind: "u_below_cmc",
+        scopeLineId: 8,
+        cmcValue: "0.015",
+      });
+    }
+  });
+
+  it("lists the lines that covered the points once each, in order", () => {
+    const { matchedScopeLineIds } = evaluateScopeComplianceWithLines({
+      scopeLines: [
+        { ...massLine, id: 9, rangeMin: 200, rangeMax: 500 },
+        { ...massLine, id: 3, rangeMin: 0, rangeMax: 199 },
+      ],
+      points: [point({ value: 300 }), point({ value: 100 })],
+      atDate: AT_DATE,
+    });
+    expect(matchedScopeLineIds).toEqual([3, 9]);
+  });
+
+  it("applies a line limited to an instrument type when no service is given", () => {
+    const result = evaluateScopeCompliance({
+      scopeLines: [{ ...massLine, assetTypeId: 5 }],
+      points: [point({})],
+      atDate: AT_DATE,
+    });
+    expect(result.status).toBe("PASS");
+  });
+
+  it("gives the reason a point could not be compared", () => {
+    const result = evaluateScopeCompliance({
+      scopeLines: [massLine],
+      points: [
+        point({ expandedUncertainty: null }),
+        point({ coverageProbability: "0.99" }),
+        point({ uncertaintyUnit: "kPa" }),
+      ],
+      atDate: AT_DATE,
+    });
+    expect(
+      result.findings.map(({ reason, coveragePercent }) => ({
+        reason,
+        coveragePercent,
+      })),
+    ).toEqual([
+      { reason: "no_uncertainty", coveragePercent: undefined },
+      { reason: "coverage_probability", coveragePercent: "99" },
+      { reason: "incompatible_unit", coveragePercent: undefined },
+    ]);
+  });
+});

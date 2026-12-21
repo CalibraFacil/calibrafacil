@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   FIXED_FACTOR_RELIABLE_DEGREES_OF_FREEDOM,
+  approximateCoveragePercent,
   checkStatedCoverage,
+  formatCoveragePercent,
+  isProbabilityText,
   formatCoverageFactor,
   formatStatedDegreesOfFreedom,
   reportedCoverageFactorText,
@@ -527,5 +530,126 @@ describe("a fixed coverage factor", () => {
         declaredFactor: "2",
       },
     });
+  });
+});
+
+describe("the edges of the coverage check that mutation testing left unpinned", () => {
+  it("takes t at one degree of freedom for a fixed factor with ν(eff) between 1 and 2", () => {
+    expect(fixedTwoAt("1.5", "0.95")).toEqual({
+      ok: false,
+      failure: {
+        relation: "fixed_coverage_factor",
+        coverageFactor: "2.00",
+        requiredCoverageFactor: "12.71",
+        probability: "0.95",
+        effectiveDegreesOfFreedom: "1",
+      },
+    });
+  });
+
+  it("names the factor at the truncated integer when no printed ν makes k true", () => {
+    expect(
+      checkStatedCoverage(
+        atProbability("0.9545", consistent("2", "8.7")),
+        tableQuantile,
+      ),
+    ).toEqual({
+      ok: false,
+      failure: {
+        relation: "coverage_factor",
+        coverageFactor: "2.00",
+        expectedCoverageFactor: "2.37",
+        probability: "0.9545",
+        effectiveDegreesOfFreedom: "8",
+      },
+    });
+  });
+
+  it("refuses a point whose k, U or ν(eff) was not computed", () => {
+    const complete = consistent("2.37", "8");
+    expect(
+      checkStatedCoverage(
+        atProbability("0.9545", { ...complete, coverageFactor: null }),
+        tableQuantile,
+      ),
+    ).toEqual({
+      ok: false,
+      failure: { relation: "uncomputed", role: "coverage_factor" },
+    });
+    expect(
+      checkStatedCoverage(
+        atProbability("0.9545", { ...complete, expandedUncertainty: null }),
+        tableQuantile,
+      ),
+    ).toEqual({
+      ok: false,
+      failure: { relation: "uncomputed", role: "expanded_uncertainty" },
+    });
+    expect(
+      checkStatedCoverage(
+        atProbability("0.9545", {
+          ...complete,
+          effectiveDegreesOfFreedom: null,
+        }),
+        tableQuantile,
+      ),
+    ).toEqual({
+      ok: false,
+      failure: { relation: "uncomputed", role: "effective_degrees_of_freedom" },
+    });
+  });
+
+  it("names no expected factor where the engine gives none", () => {
+    expect(
+      checkStatedCoverage(
+        atProbability("0.9545", consistent("2.37", "8")),
+        () => null,
+      ),
+    ).toEqual({
+      ok: false,
+      failure: {
+        relation: "coverage_factor",
+        coverageFactor: "2.37",
+        expectedCoverageFactor: "",
+        probability: "0.9545",
+        effectiveDegreesOfFreedom: "8",
+      },
+    });
+  });
+
+  it("prints the recorded k of a model that fixed it, with no factor declared for the method", () => {
+    expect(
+      checkStatedCoverage(
+        factor(null, {
+          coverageFactor: "2",
+          combinedStandardUncertainty: "1",
+          expandedUncertainty: "2",
+          effectiveDegreesOfFreedom: "Infinity",
+        }),
+        tableQuantile,
+      ),
+    ).toEqual({
+      ok: true,
+      stated: { coverageFactor: "2.00", effectiveDegreesOfFreedom: "∞" },
+    });
+  });
+});
+
+describe("a probability, as the record keeps it", () => {
+  it("is decimal text strictly between 0 and 1", () => {
+    expect(isProbabilityText("0.9545")).toBe(true);
+    for (const text of ["0", "1", "-0.5", "1.5", "abc", ""]) {
+      expect(isProbabilityText(text)).toBe(false);
+    }
+    expect(isProbabilityText(0.95)).toBe(false);
+  });
+
+  it("is written approximately as the whole percent, and not at all when it is no probability", () => {
+    expect(approximateCoveragePercent("0.9973")).toBe("99");
+    expect(approximateCoveragePercent("0.95")).toBe("95");
+    expect(approximateCoveragePercent("-0.5")).toBeNull();
+    expect(approximateCoveragePercent("0")).toBeNull();
+    expect(approximateCoveragePercent("x")).toBeNull();
+    expect(formatCoveragePercent("x")).toBeNull();
   });
 });
