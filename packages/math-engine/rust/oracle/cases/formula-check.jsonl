@@ -36,7 +36,7 @@
 {"op":"formula.check","input":{"formula":"(((((x2+(x7/x6))^-2)*((0.5*x1)+((4-x5)*(2*7))))-x3)-x4)"}}
 {"op":"formula.check","input":{"formula":"((((((x2-x1)*x3)+x4)+x5)-x6)+x7)"}}
 {"op":"formula.check","input":{"formula":"(x4*x4*-x3--(pi()*pi()))*x1*x2"}}
-{"op":"formula.check","input":{"formula":"tan(9)*x1+x2"}}
+{"op":"formula.check","input":{"formula":"(((sqrt((((x2-9)^2)+1))*(x3+3))-x1)*x4)"}}
 {"op":"formula.check","input":{"formula":"(((3-x1)+x2)*x3)"}}
 {"op":"formula.check","input":{"formula":"10-x1-x2-x3+x4+x5"}}
 {"op":"formula.check","input":{"formula":"(a+a)*a^1"}}
@@ -129,7 +129,7 @@
 {"op":"formula.check","input":{"formula":"(0.1-x2+x1)*x3"}}
 {"op":"formula.check","input":{"formula":"(x1*((x1*3)+x1))"}}
 {"op":"formula.check","input":{"formula":".5*(x1-x3)-x2+x4"}}
-{"op":"formula.check","input":{"formula":"((((x1*(0.25^3))^2)*x2)*x3)"}}
+{"op":"formula.check","input":{"formula":"((-x4)+(.5-x5))"}}
 {"op":"formula.check","input":{"formula":"10*(a*a-9*a)"}}
 {"op":"formula.check","input":{"formula":"((((x4*x1)*x2)+x3)-x5)"}}
 {"op":"formula.check","input":{"formula":"(((x1/(x4^(3/2)))*x2)+x3)"}}
@@ -532,7 +532,7 @@
 {"op":"formula.check","input":{"formula":"(log((c^-1*(f-a))^2+0.5)*b+d)*e"}}
 {"op":"formula.check","input":{"formula":"1.5+x1+x2"}}
 {"op":"formula.check","input":{"formula":"(atan(cos(100)/x3)+x1)*x2"}}
-{"op":"formula.check","input":{"formula":"100*x6*(x7-x5)"}}
+{"op":"formula.check","input":{"formula":"x1/-(-x1*-x2)"}}
 {"op":"formula.check","input":{"formula":"((x7-x1)*x3*(x5*3--x6)*x2-x4)*x8"}}
 {"op":"formula.check","input":{"formula":"(-exp(c^-2)+c)*a-b"}}
 {"op":"formula.check","input":{"formula":"(((x1/100)-(2+x2))+((-x2)-(3*x2)))"}}
@@ -781,7 +781,7 @@
 {"op":"formula.check","input":{"formula":"((((.5*.5)*0.1)+x1)*x2)"}}
 {"op":"formula.check","input":{"formula":"(x5-x1+x2-x3)*x4*x6-x7"}}
 {"op":"formula.check","input":{"formula":"x3+x1+x2"}}
-{"op":"formula.check","input":{"formula":"((((((0.1*x1)+x2)-x3)-x4)+x5)+x6)"}}
+{"op":"formula.check","input":{"formula":"((-((a^-2)+(c*d)))+b)"}}
 {"op":"formula.check","input":{"formula":"(2-x2)*x1"}}
 {"op":"formula.check","input":{"formula":"((((((-(x4-(1e-3^0)))+x1)-x2)+x3)-x5)-x6)"}}
 {"op":"formula.check","input":{"formula":"(log10(x7^2+0.5)^-1/sqrt((x4*x3)^2+1)*x1+x2-x5)*x6-x8"}}
@@ -904,7 +904,7 @@
 {"op":"formula.check","input":{"formula":"abs(x3)+x1+x2"}}
 {"op":"formula.check","input":{"formula":"((x3*x7)^5*x1*x2+x4-x5+x6)*x8"}}
 {"op":"formula.check","input":{"formula":"(x1-10)*x2*x3-x4"}}
-{"op":"formula.check","input":{"formula":"(((x1+100)-(0.1/4))*x1)"}}
+{"op":"formula.check","input":{"formula":"((3-(x1*2))-x2)"}}
 {"op":"formula.check","input":{"formula":"((atan((x1*x4))*x2)*x3)"}}
 {"op":"formula.check","input":{"formula":"(sqrt((((((x3+x2)-(x1-pi()))^2.5)^2)+1))-x4)"}}
 {"op":"formula.check","input":{"formula":"x3*1e-3-x1+x2"}}
@@ -1003,7 +1003,7 @@
 {"op":"formula.check","input":{"formula":"asin(x2^1.5/(1+(x2^1.5)^2))+x1"}}
 {"op":"formula.check","input":{"formula":"(sin(atan(b))-a)"}}
 {"op":"formula.check","input":{"formula":"((exp(1e-3)*(x3^0))-asin(((x2+x1)/(1+((x2+x1)^2)))))"}}
-{"op":"formula.check","input":{"formula":"(4/(x4/x3*9^(2/3)))^(3/2)-x1+x2"}}
+{"op":"formula.check","input":{"formula":"cos(acos(x2/(1+x2^2)))-x1-x3"}}
 {"op":"formula.check","input":{"formula":"a-b-c"}}
 {"op":"formula.check","input":{"formula":"((.5*(1e-3-x1*x5)-x2)*x3+x4+x6+x7)*x8"}}
 {"op":"formula.check","input":{"formula":"(x5*((-x3)^2))"}}
@@ -1097,7 +1097,7 @@
 {"op":"formula.check","input":{"formula":"(0.5^1+d+c-a-b)*e*f-g"}}
 {"op":"formula.check","input":{"formula":"((0.1/((-x3)/(-x1)))-x2)"}}
 {"op":"formula.check","input":{"formula":"(a-4-c*b)*a"}}
-{"op":"formula.check","input":{"formula":"0.25*x2/x2*x2*x1"}}
+{"op":"formula.check","input":{"formula":"x1*x2*x3/x2*x1*x1*7*1.5"}}
 {"op":"formula.check","input":{"formula":"((sqrt(tan(x4-x3-asin(x3/(1+x3^2)))^2+1)-x1)*x2-x5)*x6+x7"}}
 {"op":"formula.check","input":{"formula":"x1^0*(x2+x1)"}}
 {"op":"formula.check","input":{"formula":"(x2*x5)"}}
@@ -1130,7 +1130,7 @@
 {"op":"formula.check","input":{"formula":"((x1-x1)/(0.1^0))"}}
 {"op":"formula.check","input":{"formula":"(((((x1-((pi()*x4)*x5))*x2)+x3)+x6)+x7)"}}
 {"op":"formula.check","input":{"formula":"tan(acos(7/(1+7^2)))/d"}}
-{"op":"formula.check","input":{"formula":"((log10(((2^2)+0.5))+x1)*x2)"}}
+{"op":"formula.check","input":{"formula":"x1^4*-(x3*x1)*(x2-x4)*x3*9"}}
 {"op":"formula.check","input":{"formula":"((x3+x1)+x2)"}}
 {"op":"formula.check","input":{"formula":"x3-x1+x2"}}
 {"op":"formula.check","input":{"formula":"(x3/x1)^(1/3)*x2+x4"}}
@@ -1386,7 +1386,7 @@
 {"op":"formula.check","input":{"formula":"(x2*2*-x1)^-1+x3"}}
 {"op":"formula.check","input":{"formula":"asin(((x2*x1)/(1+((x2*x1)^2))))"}}
 {"op":"formula.check","input":{"formula":"log((x2*0.5)^2+0.5)-x1+x3+x4"}}
-{"op":"formula.check","input":{"formula":"x3-x2+x1+x4"}}
+{"op":"formula.check","input":{"formula":"((((x2-4)*x1)*x3)*x4)"}}
 {"op":"formula.check","input":{"formula":"((x1-(x2^0))+x3)"}}
 {"op":"formula.check","input":{"formula":"x1^1+x2"}}
 {"op":"formula.check","input":{"formula":"(tan(max(x1-0.1, x4))+x2)*x3"}}
@@ -1657,7 +1657,7 @@
 {"op":"formula.check","input":{"formula":"x2*(x1+x3)*x3*x2*(x1+7)*x1*x2"}}
 {"op":"formula.check","input":{"formula":"(x3+3^5+x1+x2-x4-x5)*x6-x7"}}
 {"op":"formula.check","input":{"formula":"((b-a)+c)"}}
-{"op":"formula.check","input":{"formula":"(((((x4+x2)+x1)*x3)*x5)+x6)"}}
+{"op":"formula.check","input":{"formula":"((((((x4-(x6*x2))/(-log10(((x6^2)+0.5))))-x1)*x3)*x5)*x7)"}}
 {"op":"formula.check","input":{"formula":"((100/x2)*(x1*x1))"}}
 {"op":"formula.check","input":{"formula":"((((((x2-2)^5)*(10*(0.25*x4)))-x1)+x3)-x5)"}}
 {"op":"formula.check","input":{"formula":"((x5+x6)+x1)"}}
@@ -2027,7 +2027,7 @@
 {"op":"formula.check","input":{"formula":"((a-3)-b)"}}
 {"op":"formula.check","input":{"formula":"(((((x3+x6)*(x4/x2))+((pi()+x1)^1))^3)*x5)"}}
 {"op":"formula.check","input":{"formula":"((a/100)-b)"}}
-{"op":"formula.check","input":{"formula":"((((((x2+x1)*x3)+x4)*x5)+x6)-x7)"}}
+{"op":"formula.check","input":{"formula":"(((a*b)*(.5-.5))*((b+0.25)^1))"}}
 {"op":"formula.check","input":{"formula":"(b*c*2*100)^-1"}}
 {"op":"formula.check","input":{"formula":"tan(x1)^4"}}
 {"op":"formula.check","input":{"formula":"((((-(x2^1.5))^-2)+x1)*x3)"}}
@@ -2395,7 +2395,7 @@
 {"op":"formula.check","input":{"formula":"100^-2+x1+x2"}}
 {"op":"formula.check","input":{"formula":"((cos(x2)^0.5)-x1)"}}
 {"op":"formula.check","input":{"formula":"(x2+0.25*x3)^-1*x1*x4"}}
-{"op":"formula.check","input":{"formula":"-x7"}}
+{"op":"formula.check","input":{"formula":"(((((sin((c*(9^-2)))-(((b*e)^-2)^(3/2)))+a)+d)+f)*g)"}}
 {"op":"formula.check","input":{"formula":"atan(x2*x1)^4+x3"}}
 {"op":"formula.check","input":{"formula":"7+x1-x2"}}
 {"op":"formula.check","input":{"formula":"if_zero(floor(x2), 100*x2, pi())+x3*x1*x4"}}
@@ -2468,6 +2468,7 @@
 {"op":"formula.check","input":{"formula":"(((c-a)-b)-d)"}}
 {"op":"formula.check","input":{"formula":"(x2*0.1-x1)*-(10/x1)"}}
 {"op":"formula.check","input":{"formula":"(((((x3*x1)-x2)*x4)+x5)-x6)"}}
+{"op":"formula.check","input":{"formula":"(((((x3*x1)*x2)*x4)*x5)+x6)"}}
 {"op":"formula.check","input":{"formula":"a^4/(b*1e-3)-(c/b)^2"}}
 {"op":"formula.check","input":{"formula":"(((((((x3*x1)*x2)+x4)-x5)-x6)-x7)-x8)"}}
 {"op":"formula.check","input":{"formula":"c/d-a+b"}}
@@ -2669,7 +2670,7 @@
 {"op":"formula.check","input":{"formula":"log10(x2^2+0.5)-(x1/x1+x2)"}}
 {"op":"formula.check","input":{"formula":"x2^1.5*x1*x4-x3-x5+x6"}}
 {"op":"formula.check","input":{"formula":"(x1^0.75*tan(x2)+exp(x3))/x1-x4"}}
-{"op":"formula.check","input":{"formula":"x1-3-x3*x2"}}
+{"op":"formula.check","input":{"formula":"((((asin((x5/(1+(x5^2))))+(x2/1.5))*x1)+x3)*x4)"}}
 {"op":"formula.check","input":{"formula":"-3*x1-x2"}}
 {"op":"formula.check","input":{"formula":"(((((((7*b)*a)-c)*d)-e)-f)-g)"}}
 {"op":"formula.check","input":{"formula":"((7^4)^-2+x1)*x2"}}
@@ -2695,7 +2696,6 @@
 {"op":"formula.check","input":{"formula":"((((log10(((((x7-0.5)-(x1+x5))^2)+0.5))+x2)*x3)+x4)-x6)"}}
 {"op":"formula.check","input":{"formula":"(x1*((0.1+100)+(x1*x2)))"}}
 {"op":"formula.check","input":{"formula":"(x2*x1+3)*7*-x1+-x1"}}
-{"op":"formula.check","input":{"formula":"x1*x2*x3"}}
 {"op":"formula.check","input":{"formula":"((((10-x1)*x2)*x3)-x4)"}}
 {"op":"formula.check","input":{"formula":"x3+x2-x1"}}
 {"op":"formula.check","input":{"formula":"asin(x1/(1+x1^2))*x2-x3-x4"}}
@@ -2751,6 +2751,9 @@
 {"op":"formula.check","input":{"formula":"a^4+b^4"}}
 {"op":"formula.check","input":{"formula":"x^3+abs(y)*z"}}
 {"op":"formula.check","input":{"formula":"1.e5+x"}}
+{"op":"formula.check","input":{"formula":"Vix + dVix - Vs - dVs"}}
+{"op":"formula.check","input":{"formula":"a + b"}}
+{"op":"formula.check","input":{"formula":"2*a + b"}}
 {"op":"formula.check","input":{"formula":"q + a + b + B + q"}}
 {"op":"formula.check","input":{"formula":"abs(x)"}}
 {"op":"formula.check","input":{"formula":"x^2"}}

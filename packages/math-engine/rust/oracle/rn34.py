@@ -252,6 +252,22 @@ def f_pi():
     return certified(lambda: +mp.pi)
 
 
+def bounded_coverage_factor(kind, p):
+    """The coverage factor of a rectangular, triangular or U-shaped
+    distribution at probability p: U/u for the interval [-U, U] of
+    probability p (EA-4/02 M:2022 S9.5, S9.6, S9.8; EURAMET cg-18 B4), RN34.
+    Rectangular: P(|Y| <= U) = U/a, u = a/sqrt(3); triangular: 1 - (1 - U/a)^2,
+    u = a/sqrt(6); U-shaped: (2/pi) asin(U/a), u = a/sqrt(2). Derived here
+    from those distribution functions, not from the engine's forms."""
+    if kind == "rectangular":
+        return f_sqrt(3 * p * p)
+    if kind == "triangular":
+        return certified(lambda: (1 - mp.sqrt(1 - to_mpf(p))) * mp.sqrt(6), size_bits(p))
+    if p == Fraction(1, 2):
+        return Fraction(1)
+    return certified(lambda: mp.sin(mp.pi * to_mpf(p) / 2) * mp.sqrt(2), size_bits(p))
+
+
 @cached
 def f_sin(x):
     if x == 0:

@@ -107,7 +107,7 @@ def textbook_check():
     out = []
     for label, formula, quantities, correlations, variances, dofs, c in textbook_cases():
         names = list(quantities)
-        case = {"formula": formula, "quantities": quantities, "coverageProbability": "0.95"}
+        case = {"formula": formula, "quantities": quantities, "coverageProbability": "0.95", "degreesOfFreedomRule": "fractional"}
         if correlations:
             case["correlations"] = correlations
         r = model.evaluate_case(case)

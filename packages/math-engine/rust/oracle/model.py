@@ -17,7 +17,7 @@ MAX_OBSERVATIONS = 10000
 MAX_LITERAL_DIGITS = 400
 IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
-CASE_FIELDS = {"_limits", "id", "formula", "quantities", "correlations", "covariances", "coverageProbability", "coverageFactor"}
+CASE_FIELDS = {"_limits", "id", "formula", "quantities", "correlations", "covariances", "coverageProbability", "coverageFactor", "degreesOfFreedomRule"}
 QUANTITY_FIELDS = {"estimate", "source", "degreesOfFreedom", "sensitivity"}
 SOURCE_FIELDS = {
     "standardUncertainty": {"kind", "u"},
@@ -698,6 +698,9 @@ def evaluate_staged(case, stage):
         p = number(case["coverageProbability"], "input.coverageProbability")
         if not (0 < p < 1):
             raise OracleError("ERR_RANGE", "input.coverageProbability")
+    rule = case.get("degreesOfFreedomRule")
+    if p is not None and rule not in ("truncated", "fractional"):
+        raise OracleError("ERR_MISSING_FIELD", "input.degreesOfFreedomRule", field="degreesOfFreedomRule")
 
     est = {nm: quantities[nm].estimate for nm in names}
     explicit = {nm: quantities[nm].sensitivity for nm in names if quantities[nm].sensitivity is not None}
@@ -732,13 +735,14 @@ def evaluate_staged(case, stage):
     nu_rounded = None if nu_eff is None else rn34.round34(nu_eff)
     if nu_rounded is not None and nu_rounded < 1:
         diagnostics.append({"code": "EFFECTIVE_DEGREES_OF_FREEDOM_BELOW_ONE", "severity": "warning"})
+    coverage_nu = coverage_degrees_of_freedom(nu_rounded, rule) if k_fixed is None else None
     stage[0] = "input.coverageFactor" if k_fixed is not None else "input.coverageProbability"
     if k_fixed is not None:
         k = k_fixed
         kind = "fixed"
     else:
-        k = rn34.quantile_rn34(p, nu_rounded)
-        kind = "normal" if nu_rounded is None else "student"
+        k = rn34.quantile_rn34(p, coverage_nu)
+        kind = "normal" if coverage_nu is None else "student"
     U = rn34.round34(k * uc)
     stage[0] = "input"
 
@@ -777,7 +781,9 @@ def evaluate_staged(case, stage):
             "kind": kind,
             "probability": None if p is None else rn34.text(p),
             "factor": rn34.text(k),
+            "degreesOfFreedom": None if k_fixed is not None else ("Infinity" if coverage_nu is None else rn34.text(coverage_nu)),
         },
+        "dominant": None if correlated else dominant_contribution(names, quantities, c, V, uc2, p),
         "expandedUncertainty": rn34.text(U),
         "budget": budget,
         "secondOrder": so,
@@ -790,6 +796,49 @@ def evaluate_staged(case, stage):
     if len(exact["combinedVariance"]) + len(exact["effectiveDegreesOfFreedom"] or "") < 300:
         result["exact"] = exact
     return result
+
+
+def coverage_degrees_of_freedom(nu_rounded, rule):
+    """The degrees of freedom k is taken at (SPEC 4.3): the reported nu_eff
+    (RN34, None for infinite) under `fractional`; its integer part under
+    `truncated` (EA-4/02 M:2022 E2 c), which no table has below 1, so that is
+    refused, as the engine's contract states."""
+    if rule == "fractional" or nu_rounded is None:
+        return nu_rounded
+    whole = Fraction(nu_rounded.numerator // nu_rounded.denominator)
+    if whole < 1:
+        raise OracleError("ERR_DEGREES_OF_FREEDOM_BELOW_ONE", "input.degreesOfFreedomRule", degreesOfFreedom=rn34.text(nu_rounded))
+    return whole
+
+
+BOUNDED = {"rectangular": "rectangular", "triangular": "triangular", "uShaped": "uShaped"}
+
+
+def dominant_contribution(names, quantities, c, V, uc2, p):
+    """EA-4/02 M:2022 S9.14 and EURAMET cg-18 B4: one contribution u_1^2 =
+    c^2 u^2 of a rectangular, triangular or U-shaped source with the rest of
+    u_c^2, u_R^2, at most (0.3 u_1)^2. Inputs independent (the caller passes
+    None otherwise) and u_c^2 > 0. Returns the parameters of
+    DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION or None."""
+    if uc2 <= 0:
+        return None
+    for i, nm in enumerate(names):
+        v = c[i] * c[i] * V[i][i]
+        if v <= 0 or quantities[nm].kind not in BOUNDED:
+            continue
+        rest = uc2 - v
+        if 100 * rest > 9 * v:
+            continue
+        out = {
+            "quantity": nm,
+            "distribution": BOUNDED[quantities[nm].kind],
+            "share": rn34.text(v / uc2),
+            "ratio": rn34.text(rn34.f_sqrt(rest / v)),
+        }
+        if p is not None:
+            out["coverageFactor"] = rn34.text(rn34.bounded_coverage_factor(quantities[nm].kind, p))
+        return out
+    return None
 
 
 def run_case(case):

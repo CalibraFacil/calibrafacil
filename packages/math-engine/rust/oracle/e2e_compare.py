@@ -21,6 +21,9 @@ compared with the expected line as follows:
   refusal (`DIAG_SECOND_ORDER_UNAVAILABLE` with `precision` or `overflow`, no
   `secondOrder`) where the oracle makes the assessment is counted as a
   refusal; the oracle's `binary64Stable` is shown beside it, for information;
+- the engine's `DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION` with the oracle's
+  `dominantNonNormalContribution` (an oracle-only member of the expected
+  result): both absent, or the same parameters, digit for digit;
 - an error with an error: the code, the path when the oracle gives one, and
   the parameters, every one;
 - anything else is a mismatch.
@@ -184,7 +187,15 @@ def main():
             strip_step_messages(result)
             side_row = stability.get(case_id) or {}
             context = {"exact": side_row.get("exact30"), "quanta": quanta_rows.get(case_id)}
-            compare(result, oracle["result"], found, "result", context)
+            expected_result = dict(oracle["result"])
+            dominant = expected_result.pop("dominantNonNormalContribution", None)
+            engine_dominant = next(
+                (d.get("params") for d in result.get("diagnostics", []) if d.get("code") == "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION"),
+                None,
+            )
+            if dominant != engine_dominant:
+                found.append(("result.diagnostics.DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION", "differs", json.dumps(engine_dominant), json.dumps(dominant)))
+            compare(result, expected_result, found, "result", context)
         elif not oracle.get("ok") and not engine.get("ok"):
             compare_error(engine["error"], oracle["error"], found, "error")
         elif oracle.get("ok"):

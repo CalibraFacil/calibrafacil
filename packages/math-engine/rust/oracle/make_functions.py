@@ -355,6 +355,9 @@ def request_for(case):
         inp = {"coverageProbability": a[0]}
         if len(a) > 1:
             inp["degreesOfFreedom"] = a[1]
+        # The quantile at the degrees of freedom as given, fraction kept: the
+        # truncated rule's integers are among them.
+        inp["degreesOfFreedomRule"] = "fractional"
         return {"op": "statistics.coverageFactor", "input": inp}
     if fn == "pow":
         return wire.formula_request("x ^ y", {"x": a[0], "y": a[1]})

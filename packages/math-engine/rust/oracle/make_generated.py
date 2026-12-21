@@ -282,6 +282,9 @@ def build_case(index):
                 case["covariances"] = cov
         if rng.random() < 0.7:
             case["coverageProbability"] = rng.choice(["0.95", "0.9545", "0.99", "0.6827", "0.9973", "0.9", "0.8765", "0.975", "0.999", "0.5"])
+            # From the index, not the generator: the rest of the case stays
+            # what contract 1.0 generated.
+            case["degreesOfFreedomRule"] = "truncated" if index % 2 == 0 else "fractional"
         else:
             case["coverageFactor"] = rng.choice(["2", "1.96", "2.5", "1.65", "3", "2.58"])
         ast = F.parse(text_formula)
@@ -437,6 +440,27 @@ def edge_cases():
     add("typea-infinite-dof", formula="x", quantities={"x": {"source": {"kind": "typeA", "observations": ["1.1", "0.9", "1.2", "1.0"]}, "degreesOfFreedom": "Infinity"}})
     add("typea-default-dof", formula="x", quantities={"x": {"source": {"kind": "typeA", "observations": ["1.1", "0.9", "1.2", "1.0"]}}})
     add("covariance-correlation-entry-rounded", formula="x+y+z", quantities={"x": {"estimate": "1", "source": {"kind": "rectangular", "halfWidth": "0.1"}}, "y": {"estimate": "1", "source": {"kind": "triangular", "halfWidth": "0.3"}}, "z": q("1", "0.2")}, covariances=[{"a": "x", "b": "y", "covariance": "0.0017"}, {"a": "y", "b": "z", "covariance": "0.001"}])
+    rect = lambda est, a: {"estimate": est, "source": {"kind": "rectangular", "halfWidth": a}}
+    tri = lambda est, a: {"estimate": est, "source": {"kind": "triangular", "halfWidth": a}}
+    ush = lambda est, a: {"estimate": est, "source": {"kind": "uShaped", "halfWidth": a}}
+    truncated = {"degreesOfFreedomRule": "truncated"}
+    add("rule-truncated-seven-and-a-half", formula="a+b", quantities={"a": q("1", "1", degreesOfFreedom="3"), "b": q("2", "1", degreesOfFreedom="5")}, **truncated)
+    add("rule-fractional-seven-and-a-half", formula="a+b", quantities={"a": q("1", "1", degreesOfFreedom="3"), "b": q("2", "1", degreesOfFreedom="5")}, degreesOfFreedomRule="fractional")
+    add("rule-truncated-below-one", formula="x+y", quantities={"x": q("1", "1", degreesOfFreedom="0.4"), "y": q("2", "0.001", degreesOfFreedom="0.3")}, **truncated)
+    add("rule-truncated-exactly-one", formula="x", quantities={"x": q("1", "1", degreesOfFreedom="1")}, **truncated)
+    add("rule-truncated-infinite", formula="x", quantities={"x": q("1", "1")}, **truncated)
+    add("rule-truncated-huge", formula="x", quantities={"x": q("1", "1", degreesOfFreedom="1000000000000000000000.5")}, **truncated)
+    add("rule-truncated-zero-uc", formula="x*y", quantities={"x": q("0", "1"), "y": q("0", "1")}, **truncated)
+    add("dominant-ea402-s9", formula="Vix + dVix - Vs - dVs", quantities={"Vix": q("100.1", "0"), "Vs": {"estimate": "100", "source": {"kind": "normal", "expandedUncertainty": "0.002", "coverageFactor": "2"}}, "dVix": rect("0", "0.05"), "dVs": rect("0", "0.011")}, **truncated)
+    add("dominant-triangular", formula="a + b", quantities={"a": tri("0", "1"), "b": q("0", "0.1")}, **truncated)
+    add("dominant-u-shaped", formula="a + b", quantities={"a": ush("0", "1"), "b": q("0", "0.1")}, coverageProbability="0.9545", **truncated)
+    add("dominant-u-shaped-half", formula="a", quantities={"a": ush("0", "1")}, coverageProbability="0.5", **truncated)
+    add("dominant-at-the-threshold", formula="a + b", quantities={"a": rect("0", "1"), "b": rect("0", "0.3")}, coverageProbability="0.99", **truncated)
+    add("dominant-just-beyond-the-threshold", formula="a + b", quantities={"a": rect("0", "1"), "b": rect("0", "0.30001")}, **truncated)
+    add("dominant-with-fixed-k", formula="2*a + b", quantities={"a": rect("0", "1"), "b": q("0", "0.01")}, coverageFactor="2")
+    add("dominant-not-when-correlated", formula="a + b", quantities={"a": rect("0", "1"), "b": q("0", "0.01")}, correlations=[{"a": "a", "b": "b", "r": "0"}], **truncated)
+    add("dominant-not-custom", formula="a + b", quantities={"a": {"estimate": "0", "source": {"kind": "custom", "halfWidth": "1", "divisor": "1.7"}}, "b": q("0", "0.01")}, **truncated)
+    add("dominant-not-normal", formula="a + b", quantities={"a": q("0", "1"), "b": rect("0", "0.01")}, **truncated)
     add("psd-zero-variance-quantity-skipped", formula="x+y+z", quantities={"x": q("1", "0.1"), "y": q("1", "0.1"), "z": q("1", "0")}, correlations=[{"a": "x", "b": "y", "r": "0.5"}, {"a": "y", "b": "z", "r": "-1"}, {"a": "x", "b": "z", "r": "-1"}])
     return cases
 
@@ -519,8 +543,26 @@ RAW_EDGE_LINES = [
     ("edge-raw-unknown-variant", '{"op":"uncertainty.typeB","input":{"kind":"gaussian"}}'),
     ("edge-raw-missing-one-of", '{"op":"uncertainty.typeB","input":{"kind":"rectangular"}}'),
     ("edge-raw-number-last-digit-too-small", '{"op":"formula.evaluate","input":{"formula":"x","values":{"x":"1.5e-4932"}}}'),
+    ("edge-raw-rule-missing", '{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"estimate":"1","uncertainty":{"kind":"standard","standardUncertainty":"1"}}},"coverageProbability":"0.95"}}'),
+    ("edge-raw-rule-unknown", '{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"estimate":"1","uncertainty":{"kind":"standard","standardUncertainty":"1"}}},"coverageProbability":"0.95","degreesOfFreedomRule":"interpolated"}}'),
+    ("edge-raw-rule-with-fixed-factor-after", '{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"estimate":"1","uncertainty":{"kind":"standard","standardUncertainty":"1"}}},"coverageFactor":"2","degreesOfFreedomRule":"truncated"}}'),
+    ("edge-raw-rule-with-fixed-factor-before", '{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"estimate":"1","uncertainty":{"kind":"standard","standardUncertainty":"1"}}},"degreesOfFreedomRule":"truncated","coverageFactor":"2"}}'),
+    ("edge-raw-rule-alone", '{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"estimate":"1","uncertainty":{"kind":"standard","standardUncertainty":"1"}}},"degreesOfFreedomRule":"truncated"}}'),
+    ("edge-raw-coverage-factor-rule-missing", '{"op":"statistics.coverageFactor","input":{"coverageProbability":"0.95","degreesOfFreedom":"8"}}'),
+    ("edge-raw-coverage-factor-truncated", '{"op":"statistics.coverageFactor","input":{"coverageProbability":"0.95","degreesOfFreedom":"8.999","degreesOfFreedomRule":"truncated"}}'),
+    ("edge-raw-coverage-factor-truncated-below-one", '{"op":"statistics.coverageFactor","input":{"coverageProbability":"0.95","degreesOfFreedom":"0.75","degreesOfFreedomRule":"truncated"}}'),
+    ("edge-raw-coverage-factor-fractional-below-one", '{"op":"statistics.coverageFactor","input":{"coverageProbability":"0.95","degreesOfFreedom":"0.75","degreesOfFreedomRule":"fractional"}}'),
     ("edge-raw-second-order-off", '{"op":"model.evaluate","options":{"secondOrder":false},"input":{"formula":"x^2","quantities":{"x":{"estimate":"2","uncertainty":{"kind":"standard","standardUncertainty":"0.1"}}},"coverageProbability":"0.95"}}'),
 ]
+
+
+def with_rule(name, line):
+    """A raw line written for contract 1.0 with the rule contract 1.1 asks
+    beside a coverage probability (`fractional`, what 1.0 did), unless the
+    line is about the rule itself."""
+    if "-rule-" in name or "degreesOfFreedomRule" in line:
+        return line
+    return line.replace('"coverageProbability":"0.95"', '"coverageProbability":"0.95","degreesOfFreedomRule":"fractional"').replace('"coverageProbability":"1"', '"coverageProbability":"1","degreesOfFreedomRule":"fractional"')
 
 
 def borderline(line):
@@ -564,6 +606,7 @@ def main():
         if wire.SIDE.get("secondOrder"):
             sides[name] = dict(wire.SIDE["secondOrder"])
     for name, line in RAW_EDGE_LINES:
+        line = with_rule(name, line)
         edge_rows.append((name, line, wire.handle_text(line)))
         if wire.SIDE.get("secondOrder") and edge_rows[-1][2]["ok"] and "secondOrder" in edge_rows[-1][2]["result"]:
             sides[name] = dict(wire.SIDE["secondOrder"])

@@ -131,6 +131,18 @@ def dof_value(value, path):
     return positive(value, path)
 
 
+DOF_RULES = ["truncated", "fractional"]
+
+
+def dof_rule(value, path):
+    """The rule for the degrees of freedom of a coverage factor (SPEC 4.3):
+    one of DOF_RULES, with no default."""
+    text = text_value(value, path)
+    if text not in DOF_RULES:
+        fail("ERR_UNKNOWN_VARIANT", path, value=text, allowed=DOF_RULES)
+    return text
+
+
 def positive(value, path):
     text, q = decimal_value(value, path)
     if q <= 0:
@@ -331,7 +343,7 @@ def read_relationships(items, names, path, unknown=None):
 
 
 def read_model(inp):
-    fields(inp, {"formula", "quantities", "relationships", "coverageProbability", "coverageFactor"}, "input")
+    fields(inp, {"formula", "quantities", "relationships", "coverageProbability", "coverageFactor", "degreesOfFreedomRule"}, "input")
     required(inp, "formula", "input")
     required(inp, "quantities", "input")
     text_value(inp["formula"], "input.formula")
@@ -354,12 +366,19 @@ def read_model(inp):
     if "coverageProbability" in inp and "coverageFactor" in inp:
         second = "coverageFactor" if list(inp).index("coverageProbability") < list(inp).index("coverageFactor") else "coverageProbability"
         fail("ERR_EXCLUSIVE_FIELDS", f"input.{second}", fields=["coverageProbability", "coverageFactor"])
+    if "degreesOfFreedomRule" in inp and "coverageFactor" in inp:
+        second = "coverageFactor" if list(inp).index("degreesOfFreedomRule") < list(inp).index("coverageFactor") else "degreesOfFreedomRule"
+        fail("ERR_EXCLUSIVE_FIELDS", f"input.{second}", fields=["coverageFactor", "degreesOfFreedomRule"])
+    if "degreesOfFreedomRule" in inp:
+        case["degreesOfFreedomRule"] = dof_rule(inp["degreesOfFreedomRule"], "input.degreesOfFreedomRule")
     if "coverageProbability" in inp:
         case["coverageProbability"] = probability(inp["coverageProbability"], "input.coverageProbability")
     if "coverageFactor" in inp:
         case["coverageFactor"] = positive(inp["coverageFactor"], "input.coverageFactor")
     if "coverageProbability" not in inp and "coverageFactor" not in inp:
         fail("ERR_MISSING_ONE_OF", "input", fields=["coverageProbability", "coverageFactor"])
+    if "coverageProbability" in inp:
+        required(inp, "degreesOfFreedomRule", "input")
     if unknown:
         where, name = unknown[0]
         fail("ERR_UNKNOWN_SYMBOL", where, symbol=name)
@@ -390,6 +409,8 @@ def wire_model_result(r, second_order):
     }
     if r["coverage"]["probability"] is not None:
         out["coverageProbability"] = r["coverage"]["probability"]
+    if r["coverage"]["degreesOfFreedom"] is not None:
+        out["coverageDegreesOfFreedom"] = r["coverage"]["degreesOfFreedom"]
     out["expandedUncertainty"] = r["expandedUncertainty"]
     budget = []
     for row in sorted(r["budget"], key=lambda x: x["symbol"].encode("utf-16-be")):
@@ -415,6 +436,11 @@ def wire_model_result(r, second_order):
             "standardUncertainty": so["standardUncertainty"],
             "relativeIncrease": so["relativeIncrease"],
         }
+    if r.get("dominant") is not None:
+        # Not a member of the protocol's result: the parameters the engine's
+        # DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION must carry, which
+        # e2e_compare.py checks against the engine's diagnostic.
+        out["dominantNonNormalContribution"] = r["dominant"]
     return out
 
 
@@ -638,14 +664,18 @@ def op_type_b(inp, options):
 
 
 def op_coverage_factor(inp, options):
-    fields(inp, {"coverageProbability", "degreesOfFreedom"}, "input")
+    fields(inp, {"coverageProbability", "degreesOfFreedom", "degreesOfFreedomRule"}, "input")
+    rule = dof_rule(inp["degreesOfFreedomRule"], "input.degreesOfFreedomRule") if "degreesOfFreedomRule" in inp else None
     required(inp, "coverageProbability", "input")
     p = Fraction(Decimal(probability(inp["coverageProbability"], "input.coverageProbability")))
     nu = None
     if "degreesOfFreedom" in inp:
         d = dof_value(inp["degreesOfFreedom"], "input.degreesOfFreedom")
         nu = None if d == "Infinity" else Fraction(Decimal(d))
-    return {"coverageFactor": rn34.text(at("input.coverageProbability", lambda: rn34.quantile_rn34(p, nu)))}
+    required(inp, "degreesOfFreedomRule", "input")
+    nu = model.coverage_degrees_of_freedom(nu, rule)
+    k = rn34.text(at("input.coverageProbability", lambda: rn34.quantile_rn34(p, nu)))
+    return {"coverageFactor": k, "coverageDegreesOfFreedom": "Infinity" if nu is None else rn34.text(nu)}
 
 
 def op_t_quantile(inp, options):
@@ -898,6 +928,7 @@ def case_to_request(case, options=None):
         inp["relationships"] = rel
     if "coverageProbability" in case:
         inp["coverageProbability"] = case["coverageProbability"]
+        inp["degreesOfFreedomRule"] = case.get("degreesOfFreedomRule", "fractional")
     if "coverageFactor" in case:
         inp["coverageFactor"] = case["coverageFactor"]
     return {"op": "model.evaluate", "options": options if options is not None else {}, "input": inp}
