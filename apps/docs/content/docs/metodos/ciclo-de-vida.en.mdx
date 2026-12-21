@@ -90,13 +90,13 @@ was published, it is archived at the same moment.
 
 The GUM's first-order calculation assumes a nearly linear model and a nearly normal output. When a
 method's preview shows that this is in doubt (the engine reports second-order terms that raise
-$u_c$ by more than 5 %, or a rectangular, triangular or U-shaped contribution that dominates
-$u_c$), the review asks for a **Monte Carlo validation** before approval. JCGM 101:2008 8.1.1 says
-that "any cases of doubt should be validated", and GUM Amendment 1 (2026), in note 1 to 4.1.4,
-that when the nonlinearity is significant a Monte Carlo method is applied or the higher-order
-terms are included. ISO/IEC 17025 7.2.2.1 asks the laboratory to validate the methods it develops,
-as extensively as necessary: a method whose preview puts its own interval in doubt is not approved
-without that check.
+$u_c$ by more than 5 %, a rectangular, triangular or U-shaped contribution that dominates $u_c$, or
+a zero combined uncertainty where the second-order one is not, as in JCGM 101 example 9.4), the
+review asks for a **Monte Carlo validation** before approval. JCGM 101:2008 8.1.1 says that "any
+cases of doubt should be validated", and GUM Amendment 1 (2026), in note 1 to 4.1.4, that when the
+nonlinearity is significant a Monte Carlo method is applied or the higher-order terms are included.
+ISO/IEC 17025 7.2.2.1 asks the laboratory to validate the methods it develops, as extensively as
+necessary.
 
 From **In approval** or **Technical review**, an Administrator or the Owner opens the method and
 clicks **Validate by Monte Carlo**. For each measurement model and each point of the preview
@@ -105,26 +105,53 @@ scenarios, the server runs the JCGM 101 propagation of distributions (the adapti
 thread: the screen stays free. The record stays with the method version: the fingerprint of the
 method and of the scenarios, each point's request, the seed, the trials, the tolerance asked for
 and reached, the Monte Carlo interval beside $y \pm U$, the endpoint differences ($d_{low}$,
-$d_{high}$) against $\delta$, and the engine version. The tolerance $\delta$ is that of two
-significant digits of $u(y)$, the digits the certificate prints. A stored request reproduces the
-stored result byte for byte.
+$d_{high}$) against $\delta$, the side each endpoint of $y \pm U$ differs on, and the engine
+version. A stored request reproduces the stored result byte for byte.
 
-![The Monte Carlo validation section of a method in approval whose preview has a dominant rectangular contribution: the result Validated, the sentence that the endpoints agree within δ, the date, the engine version and the tolerance, and the table with the point, y ± U [−0.000652, 0.003192], the Monte Carlo interval [−0.000675, 0.003215], the differences 0.000023 and 0.000024 against δ = 0.00005, 140000 trials and the point's result](./metodo-monte-carlo.en.webp)
+The tolerance $\delta$ is half a unit in the last of two significant digits of $u(y)$, as many as the
+certificate prints for $U$ (JCGM 101 7.9.2 leaves the number to what is "regarded as meaningful").
+The table shows it in the quantity's unit and as a share of $U$, so that a reader sees what a
+difference beyond $\delta$ measures: in models that follow their guides to the letter, the
+difference between Student's $k$ on $u_c$ and the true convolution is often about 1 % of $U$.
 
-| Result            | What it means                                                                                       | What to do                                                                                                                                                              |
-| :---------------- | :-------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Validated**     | The endpoints of $y \pm U$ agree with Monte Carlo's within $\delta$ at every point (JCGM 101 8.1.3) | Nothing: the first-order calculation holds for the method                                                                                                               |
-| **Not validated** | At some point an endpoint is further than $\delta$, beyond two standard errors of the draws         | The method is not approved. Revise the model (higher-order terms, $k$ from the dominant distribution, another form of the equation) and validate again (JCGM 101 8.1.1) |
-| **Inconclusive**  | The difference is within two standard errors of $\delta$: the draws cannot tell                     | Approval is allowed and the result stays on record for the reviewer                                                                                                     |
-| **Incomplete**    | Some point could not be simulated (the engine's work limit, arithmetic out of range)                | It does not count for approval: the reason shows in the table                                                                                                           |
+What a certificate must not do is state a smaller uncertainty than the measurement has. JCGM 101
+calls a first-order interval shorter than Monte Carlo's "optimistic" (9.3.2.4) and a longer one
+"more conservative" (9.2.4.5); in both cases it is not validated in the sense of 8.1.3. So each
+endpoint is read with its side, and each point gets one of these results:
+
+![The Monte Carlo validation section of a method in approval whose preview has a dominant rectangular contribution and which takes k from the t-distribution: the result Conservative and what it means, the date, the engine version and the tolerance, and the table with the point, y ± U [−0.001055, 0.003595] and the Monte Carlo interval [−0.000673, 0.003214], the lower endpoint 0.000382 wider (16.4 % of U) and the upper 0.000380 wider (16.4 % of U), both beyond δ = 0.000050 g (2.2 % of U), and 210,000 trials](./metodo-monte-carlo.en.webp)
+
+| Result             | What it means                                                                                                                                  | With doubt in the diagnostics                                  | Without doubt                  |
+| :----------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------- | :----------------------------- |
+| **Validated**      | The endpoints of $y \pm U$ agree with Monte Carlo's within $\delta$                                                                             | Approval allowed                                               | Approval allowed               |
+| **Conservative**   | The endpoints that differ beyond $\delta$ are all wider: $y \pm U$ contains the Monte Carlo interval, and the table says by how much, as a share of $U$ | Approval allowed; the reviewer decides whether the margin is acceptable | Approval allowed      |
+| **Optimistic**     | An endpoint of $y \pm U$ falls short of Monte Carlo's by more than $\delta$ and two standard errors of the draws: the certificate would state a smaller uncertainty | **Approval refused**: revise the model and validate again | Approval allowed, with the result on record |
+| **Inconclusive**   | The difference is within two standard errors of $\delta$, or one endpoint is wider and the other shorter within the draws' error                | Approval allowed                                               | Approval allowed               |
+| **No comparison**  | The tolerance does not exist for the point; the table says why and what would make it possible, and shows the difference at each endpoint without judging it | Approval allowed                                    | Approval allowed               |
+| **Incomplete**     | Some point could not be simulated (the engine's work limit, arithmetic out of range)                                                           | It does not count: validate again                              | Approval allowed               |
+
+**No comparison** shows mostly where a repeatability comes from three readings: in the propagation
+of distributions the mean of $n$ readings has a variance only for $n > 3$ (JCGM 101 6.4.9.4), and
+without the output's standard deviation the tolerance $\delta$ cannot be formed. With four
+readings or more, or with a pooled repeatability, the comparison becomes possible. The force,
+tachometer and multimeter models shipped with the product are in this case.
+
+For an **optimistic** method with no doubt in its diagnostics, the validation was not asked for and
+does not refuse approval: the volume (cg-19, Example 1), humidity and weighing (cg-18, H1) budgets
+shipped with the product, which follow their guides, give a $y \pm U$ about 1 % to 3.5 % of $U$
+shorter than Monte Carlo's, and the page shows that to the reviewer. A model that declares
+correlations goes through neither the dominant-contribution nor the second-order diagnostic, and
+the simulation draws the correlated quantities as normal; the section says so, and the reviewer
+judges the coverage factor from the budget.
 
 Approval refuses a method in doubt without a current validation
-(`method_monte_carlo_validation_required`) and a method not validated
-(`method_monte_carlo_not_validated`). Editing the draft clears the record; a validation of another
+(`method_monte_carlo_validation_required`) and a method in doubt whose validation is optimistic
+(`method_monte_carlo_optimistic`). Editing the draft clears the record; a validation of another
 fingerprint shows as one of another version. The JCGM 101 clause 9 examples set up as methods give
-the published results: 9.2 with normal inputs, validated; 9.2 with one wide rectangular input, not
-validated; 9.3, the mass calibration, not validated at first order and validated at second order,
-at the published $\delta = 0.005$ mg; 9.4, the comparison loss at $x_1 = 0$, not validated.
+the published results: 9.2 with normal inputs, validated; 9.2 with one wide rectangular input,
+conservative (9.2.4.5's "more conservative"); 9.3, the mass calibration, optimistic at first order
+and validated at second order, at the published $\delta = 0.005$ mg; 9.4, the comparison loss at
+$x_1 = 0$, optimistic and refused.
 
 ## Return to draft
 

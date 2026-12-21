@@ -571,12 +571,13 @@ async function save(dir, name, locale, png) {
   console.log(`  ${file}`);
 }
 
-function dominatedBalance(locale) {
+function dominatedBalance(locale, coverage = "distribution_factor") {
   const example = balanceExample(locale);
   return {
     ...example,
     measurementModels: example.measurementModels.map((model) => ({
       ...model,
+      dominantContributionCoverage: coverage,
       relationships: [],
     })),
     previewScenarios: [
@@ -867,7 +868,9 @@ const SHOTS = [
     name: "metodo-monte-carlo",
     dir: OUT_METHODS,
     async run(browser, locale) {
-      const record = validatedMethodRecord(dominatedBalance(locale));
+      const record = validatedMethodRecord(
+        dominatedBalance(locale, "student_t"),
+      );
       const { context, unmocked } = await newContext(browser, locale, [
         [
           new RegExp(
