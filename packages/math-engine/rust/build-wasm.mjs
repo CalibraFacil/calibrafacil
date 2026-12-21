@@ -27,7 +27,10 @@
 //     directory and the sysroot are remapped to fixed paths; the output is then
 //     searched for each of them (and for HOME) and the build fails if one is there;
 //   - the module's interface is gated: it imports only the five WASI functions of
-//     pins.imports and exports only pins.exports, or nothing is written;
+//     pins.imports and exports only pins.exports, and it uses no WebAssembly
+//     feature beyond the engine's set (wasm-features.mjs: no SIMD, f32,
+//     f64.min/max, threads, tail calls, exceptions, GC, multiple memories or
+//     results), or nothing is written;
 //   - nothing is done to the file after the linker: no wasm-opt, no stripping tool.
 //
 // Next to the module it writes calibra_math_engine.wasm.sha256 (the pin) and
@@ -47,6 +50,7 @@ import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSy
 import { homedir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { forbiddenFeatures } from "./wasm-features.mjs";
 
 const TARGET = "wasm32-wasip1";
 const PACKAGE = "calibra-math-engine-module";
@@ -328,7 +332,7 @@ function inspect(bytes) {
     }
     at = bodyStart + size;
   }
-  return { imports, exports, memory, stackPointer };
+  return { imports, exports, memory, stackPointer, forbidden: forbiddenFeatures(bytes) };
 }
 
 function gate(inspection, pins, expected) {
@@ -340,6 +344,7 @@ function gate(inspection, pins, expected) {
   const extraExports = inspection.exports.map((entry) => entry.name).filter((name) => !pins.exports.includes(name));
   if (extraExports.length > 0) problems.push(`exports beyond ${pins.exports.join(", ")}: ${extraExports.join(", ")}`);
   for (const needed of ["_start", "memory"]) if (!inspection.exports.some((entry) => entry.name === needed)) problems.push(`no export ${needed}`);
+  for (const [, description] of inspection.forbidden) problems.push(`it uses ${description}, which the engine's set of WebAssembly features does not have (wasm-features.mjs)`);
   if (inspection.memory?.maximumPages !== expected.maximumPages) problems.push(`the memory maximum is ${inspection.memory?.maximumPages} pages, the link arguments say ${expected.maximumPages}`);
   if (inspection.stackPointer !== expected.stackBytes) problems.push(`the stack is ${inspection.stackPointer} bytes, the link arguments say ${expected.stackBytes}`);
   if (problems.length > 0) throw new Error(`the module does not meet its interface; nothing was written:\n  ${problems.join("\n  ")}`);

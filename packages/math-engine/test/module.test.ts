@@ -13,6 +13,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { forbiddenFeatures } from "../rust/wasm-features.mjs";
 import { MathEngineTrapError } from "../src/errors.ts";
 import { defaultModuleUrl, PINNED_MODULE_SHA256 } from "../src/index.ts";
 import { EXPORTED, IMPORTED, joinRequests, runProgram, splitResponses, WASI } from "../src/wasi.ts";
@@ -285,4 +286,30 @@ test("the build record next to the module says what the module is", () => {
   const module = new WebAssembly.Module(committed);
   assert.deepEqual(WebAssembly.Module.imports(module).map((entry) => `${entry.module}.${entry.name}`).sort(), field(record, "imports"));
   assert.deepEqual(WebAssembly.Module.exports(module).map((entry) => entry.name).sort(), field(record, "exports"));
+});
+
+test("the pinned module uses no WebAssembly feature beyond the engine's set, and the scan sees each one", () => {
+  const committed = new Uint8Array(readFileSync(join(here, "..", "wasm", "calibra_math_engine.wasm")));
+  assert.deepEqual(forbiddenFeatures(committed), []);
+  const header = [0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00];
+  const oneFunction = (body: number[]): Uint8Array =>
+    new Uint8Array([...header, 1, 4, 1, 0x60, 0, 0, 3, 2, 1, 0, 10, body.length + 2, 1, body.length, ...body]);
+  const f64 = [0x44, 0, 0, 0, 0, 0, 0, 0xf0, 0x3f];
+  const cases: Array<[string, number[], string[]]> = [
+    ["the allowed set: sign extension, saturating conversion", [0, 0x42, 5, 0xc4, 0x1a, ...f64, 0xfc, 6, 0x1a, 0x0b], []],
+    ["f64.min", [0, ...f64, ...f64, 0xa4, 0x1a, 0x0b], ["minMax"]],
+    ["f32.const", [0, 0x43, 0, 0, 0x80, 0x3f, 0x1a, 0x0b], ["f32"]],
+    ["v128.const", [0, 0xfd, 0x0c, ...new Array<number>(16).fill(0), 0x1a, 0x0b], ["simd"]],
+    ["atomic.fence", [0, 0xfe, 0x03, 0x00, 0x0b], ["threads"]],
+    ["return_call", [0, 0x12, 0x00, 0x0b], ["tailCalls"]],
+  ];
+  for (const [name, body, features] of cases) {
+    const bytes = oneFunction(body);
+    assert.ok(WebAssembly.validate(bytes), `${name}: the crafted module is valid`);
+    assert.deepEqual(
+      forbiddenFeatures(bytes).map(([feature]) => feature),
+      features,
+      name,
+    );
+  }
 });
