@@ -345,12 +345,14 @@ jobs:
           sys.exit(1 if failed else 0)
           PY
 
-      - name: Mutation testing of the ball arithmetic, the kernels, Ziv's loop and the positive-semidefinite decision; every survivor must be one that mutants-expected.txt classifies
+      - name: Mutation testing of the ball arithmetic, the kernels, Ziv's loop, the positive-semidefinite decision, the sources, composition and joint evaluation; every survivor must be one that mutants-expected.txt classifies (each job builds in its own copy, so no CARGO_TARGET_DIR is shared)
         working-directory: packages/math-engine/rust
         run: |
-          cargo mutants --profile mutants -j 2 --timeout 300 \
+          env -u CARGO_TARGET_DIR cargo mutants --profile mutants -j 2 --timeout 300 \
             -f crates/engine/src/real/ball.rs -f crates/engine/src/real/kernel.rs \
             -f crates/engine/src/real/ziv.rs -f crates/engine/src/gum/psd.rs \
+            -f crates/engine/src/formula/compose.rs -f crates/engine/src/calc/joint.rs \
+            -f crates/engine/src/gum/source.rs \
             -o "$RUNNER_TEMP/mutants" -- -p calibra-math-engine --lib || true
           sort "$RUNNER_TEMP/mutants/mutants.out/missed.txt" > "$RUNNER_TEMP/missed.txt"
           grep -v '^#' mutants-expected.txt | cut -f1 | sort > "$RUNNER_TEMP/expected.txt"

@@ -66,3 +66,6 @@ crates/engine/src/real/ziv.rs:193:27: replace > with >= in ziv	cost	the growth o
 crates/engine/src/real/ziv.rs:194:33: replace / with % in ziv	cost	the growth of the precision between Ziv attempts: only the number of attempts changes
 crates/engine/src/real/ziv.rs:194:33: replace / with * in ziv	cost	the growth of the precision between Ziv attempts: only the number of attempts changes
 crates/engine/src/real/ziv.rs:196:24: replace / with * in ziv	cost	the growth of the precision between Ziv attempts: only the number of attempts changes
+crates/engine/src/calc/joint.rs:267:32: replace || with && in matrices	equivalent	a shortcut that skips a product with a zero factor turned off (only when both are zero): the product is zero and the sum the same
+crates/engine/src/formula/compose.rs:226:26: replace == with != in Writer::finish	redundant	the first position of each symbol of a composed formula orders only an unknown-identifier error, which a composed formula cannot raise (its names are the request's quantities)
+crates/engine/src/gum/source.rs:262:74: replace || with && in type_a	equivalent	a shortcut of the least common multiple for a denominator equal to it or to one turned off: the gcd path gives the same multiple

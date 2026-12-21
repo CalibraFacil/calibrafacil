@@ -101,3 +101,17 @@ fn a_stated_result_is_its_estimate_with_its_sensitivities() {
             .is_none_or(|zero| zero == &Exact::zero())
     );
 }
+
+#[test]
+fn the_terms_of_a_stated_result_are_summed_as_a_balanced_tree() {
+    // 64 terms: a chain would be 64 sums deep; balanced, log2(64) = 6 sums,
+    // the term's 3 levels and the head's sum: 10.
+    let names: Vec<String> = (0..64).map(|i| format!("x{i}")).collect();
+    let terms: Vec<(&str, Built, Built)> = names
+        .iter()
+        .map(|name| (name.as_str(), built("1"), built("0")))
+        .collect();
+    let linear = Formula::linear(&built("1"), &terms).unwrap();
+    assert_eq!(linear.depth(), 10);
+    assert_eq!(linear.node_count(), 1 + 64 * 5 + 63 + 1);
+}
