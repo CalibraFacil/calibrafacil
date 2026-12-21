@@ -202,7 +202,10 @@ function modelInput(value: Lossless | undefined): ModelInput {
   if (probability !== undefined && factor === undefined) {
     return { ...common, coverageProbability: decimalOf(probability), degreesOfFreedomRule: ruleOf(map.get("degreesOfFreedomRule")) };
   }
-  if (factor !== undefined && probability === undefined) return { ...common, coverageFactor: decimalOf(factor) };
+  if (factor !== undefined && probability === undefined) {
+    if (map.get("degreesOfFreedomRule") !== undefined) no("the rule beside a fixed factor");
+    return { ...common, coverageFactor: decimalOf(factor) };
+  }
   return no("not one coverage");
 }
 
