@@ -716,7 +716,8 @@ describe("roadmap 2 C1/C2: an issued certificate re-renders from what it froze a
   const FREE_TEXT_SENTENCE = "rastreáveis ao Sistema Internacional";
   const OLD_COVERAGE =
     "que para uma distribuição t com os graus de liberdade efetivos indicados corresponde a uma probabilidade de abrangência de aproximadamente 95 %.";
-  const FIXED_COVERAGE = "pelo fator de abrangência k = 2,00.";
+  const FIXED_COVERAGE =
+    "pelo fator de abrangência k = 2,00, de tal forma que a probabilidade de abrangência corresponda a aproximadamente 95 %.";
 
   async function seedFreeTextStandards(jobId: number) {
     await db.execute(
@@ -993,8 +994,8 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
         tableKey: "pontos",
         phase: null,
         rows: [
-          { coverageFactor: "2.00", effectiveDegreesOfFreedom: null },
-          { coverageFactor: "2.00", effectiveDegreesOfFreedom: null },
+          { coverageFactor: "2.00", effectiveDegreesOfFreedom: "∞" },
+          { coverageFactor: "2.00", effectiveDegreesOfFreedom: "∞" },
         ],
       },
     ]);
