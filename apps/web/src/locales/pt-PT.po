@@ -1086,6 +1086,10 @@ msgstr "{count} com veredicto condicional"
 msgid "{count} em controle"
 msgstr "{count} em controlo"
 
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "{count} ensaios"
+msgstr "{count} ensaios"
+
 #: apps/web/src/features/jobs/components/verdict-evidence.tsx
 msgid "{count} fora da tolerância"
 msgstr "{count} fora da tolerância"
@@ -16586,10 +16590,6 @@ msgstr "Ensaio registado"
 msgid "ensaios"
 msgstr "ensaios"
 
-#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
-msgid "Ensaios"
-msgstr "Ensaios"
-
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 #: apps/web/src/features/proficiency-tests/list-page.tsx
@@ -19273,12 +19273,8 @@ msgid "Extravio registrado"
 msgstr "Extravio registado"
 
 #: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
-msgid "Extremo inferior de y ± U"
-msgstr "Extremo inferior de y ± U"
-
-#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
-msgid "Extremo superior de y ± U"
-msgstr "Extremo superior de y ± U"
+msgid "Extremos de y ± U"
+msgstr "Extremos de y ± U"
 
 #: apps/web/src/features/assets/components/asset-create-form.tsx
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
@@ -22047,6 +22043,10 @@ msgstr "Industrial (fora da metrologia legal)"
 msgid "Inferior"
 msgstr "Inferior"
 
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "Inferior: {text}"
+msgstr "Inferior: {text}"
+
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Infinito"
 msgstr "Infinito"
@@ -22776,6 +22776,10 @@ msgstr "Interno"
 #: apps/web/src/features/settings/registry.ts
 msgid "intervalo"
 msgstr "intervalo"
+
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "Intervalos"
+msgstr "Intervalos"
 
 #: apps/web/src/features/marks/display.ts
 msgid "Inutilizada"
@@ -24760,8 +24764,8 @@ msgid "Montar o orçamento"
 msgstr "Elaborar o orçamento"
 
 #: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
-msgid "Monte Carlo"
-msgstr "Monte Carlo"
+msgid "Monte Carlo: {monteCarlo}"
+msgstr "Monte Carlo: {monteCarlo}"
 
 #: apps/web/src/features/methods/builder/method-builder.tsx
 msgid "Monte o rascunho por seções, compile as fórmulas e confira o resultado no preview antes de enviar para revisão."
@@ -40625,6 +40629,10 @@ msgstr "Sugestões para laboratórios de calibração"
 msgid "Superior"
 msgstr "Superior"
 
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "Superior: {text}"
+msgstr "Superior: {text}"
+
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Suportado"
 msgstr "Suportado"
@@ -41565,10 +41573,6 @@ msgstr "Tolerância"
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
 msgid "Tolerância do cliente"
 msgstr "Tolerância do cliente"
-
-#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
-msgid "Tolerância δ"
-msgstr "Tolerância δ"
 
 #: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
 #: apps/web/src/features/nfse/forms.ts
@@ -44416,8 +44420,8 @@ msgid "XML no padrão europeu, sintaxe UBL, aceito pelas plataformas de faturaç
 msgstr "XML no padrão europeu, sintaxe UBL, aceite pelas plataformas de faturação francesas."
 
 #: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
-msgid "y ± U"
-msgstr "y ± U"
+msgid "y ± U: {gum}"
+msgstr "y ± U: {gum}"
 
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "Zebra da bancada"
@@ -44431,6 +44435,10 @@ msgstr "Zona de perigo"
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "ZPL (Zebra)"
 msgstr "ZPL (Zebra)"
+
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "δ = {tolerance}"
+msgstr "δ = {tolerance}"
 
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "ζ (zeta)"

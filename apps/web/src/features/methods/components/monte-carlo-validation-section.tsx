@@ -45,6 +45,11 @@ function runOutcomeBadge(run: MonteCarloRunView, required: boolean) {
   return <StatusBadge tone={tone}>{label}</StatusBadge>
 }
 
+function trialsText(trials: string) {
+  const count = formatGroupedUpToDecimalPlaces(trials, 0) ?? trials
+  return t`${count} ensaios`
+}
+
 function pointText(run: MonteCarloRunView) {
   if (run.row === null) return run.model
   const point = run.row + 1
@@ -52,7 +57,7 @@ function pointText(run: MonteCarloRunView) {
 }
 
 function directionText(run: MonteCarloRunView, end: MonteCarloEndpointView) {
-  const amount = withUnit(runFigure(run, end.difference), run.unit)
+  const amount = runFigure(run, end.difference)
   const share = shareOfExpandedUncertainty(run, end.difference)
   switch (end.direction) {
     case 'equal':
@@ -83,29 +88,65 @@ function stateText(state: MonteCarloEndpointView['state']) {
   }
 }
 
-function EndpointCell({
+function toleranceText(run: MonteCarloRunView) {
+  if (run.delta === null) return null
+  const delta = withUnit(runFigure(run, run.delta), run.unit)
+  const share = shareOfExpandedUncertainty(run, run.delta)
+  return share === null ? delta : t`${delta} (${share} % de U)`
+}
+
+function EndpointLine({
+  lower,
   run,
   end,
 }: {
+  lower: boolean
   run: MonteCarloRunView
   end: MonteCarloEndpointView | null
 }) {
   if (end === null) return null
+  const text = directionText(run, end)
   return (
     <span className="flex flex-col items-end">
-      <span>{directionText(run, end)}</span>
-      <span className="text-muted-foreground font-sans text-xs">
+      <span className="tabular-nums">
+        {lower ? t`Inferior: ${text}` : t`Superior: ${text}`}
+      </span>
+      <span className="text-muted-foreground text-xs">
         {stateText(end.state)}
       </span>
     </span>
   )
 }
 
-function toleranceText(run: MonteCarloRunView) {
-  if (run.delta === null) return null
-  const delta = withUnit(runFigure(run, run.delta), run.unit)
-  const share = shareOfExpandedUncertainty(run, run.delta)
-  return share === null ? delta : t`${delta} (${share} % de U)`
+function EndpointsCell({ run }: { run: MonteCarloRunView }) {
+  const tolerance = toleranceText(run)
+  if (run.low === null && run.high === null && tolerance === null) return null
+  return (
+    <span className="flex flex-col items-end gap-1.5 whitespace-nowrap">
+      <EndpointLine lower run={run} end={run.low} />
+      <EndpointLine lower={false} run={run} end={run.high} />
+      {tolerance === null ? null : (
+        <span className="text-muted-foreground tabular-nums text-xs">
+          {t`δ = ${tolerance}`}
+        </span>
+      )}
+    </span>
+  )
+}
+
+function IntervalsCell({ run }: { run: MonteCarloRunView }) {
+  const gum = intervalText(run, run.gum)
+  const monteCarlo = intervalText(run, run.monteCarlo)
+  return (
+    <span className="flex flex-col items-end gap-1 whitespace-nowrap">
+      {gum === null ? null : (
+        <span className="tabular-nums">{t`y ± U: ${gum}`}</span>
+      )}
+      {monteCarlo === null ? null : (
+        <span className="tabular-nums">{t`Monte Carlo: ${monteCarlo}`}</span>
+      )}
+    </span>
+  )
 }
 
 export function MonteCarloValidationSection({
@@ -196,12 +237,8 @@ export function MonteCarloValidationSection({
             <TableHeader>
               <TableRow>
                 <TableHead>{t`Cenário e ponto`}</TableHead>
-                <TableHead numeric>{t`y ± U`}</TableHead>
-                <TableHead numeric>{t`Monte Carlo`}</TableHead>
-                <TableHead numeric>{t`Extremo inferior de y ± U`}</TableHead>
-                <TableHead numeric>{t`Extremo superior de y ± U`}</TableHead>
-                <TableHead numeric>{t`Tolerância δ`}</TableHead>
-                <TableHead numeric>{t`Ensaios`}</TableHead>
+                <TableHead numeric>{t`Intervalos`}</TableHead>
+                <TableHead numeric>{t`Extremos de y ± U`}</TableHead>
                 <TableHead>{t`Resultado`}</TableHead>
               </TableRow>
             </TableHeader>
@@ -216,29 +253,20 @@ export function MonteCarloValidationSection({
                       </span>
                     </span>
                   </TableCell>
-                  <TableCell numeric className="font-mono">
-                    {intervalText(run, run.gum)}
+                  <TableCell numeric>
+                    <IntervalsCell run={run} />
                   </TableCell>
-                  <TableCell numeric className="font-mono">
-                    {intervalText(run, run.monteCarlo)}
-                  </TableCell>
-                  <TableCell numeric className="font-mono">
-                    <EndpointCell run={run} end={run.low} />
-                  </TableCell>
-                  <TableCell numeric className="font-mono">
-                    <EndpointCell run={run} end={run.high} />
-                  </TableCell>
-                  <TableCell numeric className="font-mono">
-                    {toleranceText(run)}
-                  </TableCell>
-                  <TableCell numeric className="font-mono">
-                    {run.trials === null
-                      ? null
-                      : formatGroupedUpToDecimalPlaces(run.trials, 0)}
+                  <TableCell numeric>
+                    <EndpointsCell run={run} />
                   </TableCell>
                   <TableCell>
                     <span className="flex flex-col gap-1">
                       {runOutcomeBadge(run, required)}
+                      {run.trials === null ? null : (
+                        <span className="text-muted-foreground tabular-nums text-xs">
+                          {trialsText(run.trials)}
+                        </span>
+                      )}
                       {run.problem ? (
                         <span className="text-muted-foreground max-w-xs text-pretty text-xs">
                           {run.problem}
