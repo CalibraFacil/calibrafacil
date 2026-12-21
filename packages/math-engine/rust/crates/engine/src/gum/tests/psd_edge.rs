@@ -244,3 +244,48 @@ fn a_pivot_within_ulps_of_zero_after_a_relabel_is_decided_as_exactly() {
         }
     }
 }
+
+/// Two components that both fail: the refusal names the smallest failing
+/// quantity over all of them (SPEC 4.1), here the third quantity of the
+/// second component (index 3), not the second quantity of the first (index
+/// 5), although the first component starts earlier. The search over the
+/// components may stop at one whose first index is at or past the best
+/// quantity found so far, and no earlier (cargo-mutants: that `>=` made `<`
+/// stopped at the second component and named 5).
+#[test]
+fn the_smallest_failing_quantity_over_every_component_is_named() {
+    let mut w = work();
+    let value = |num: i64, den: u64, w: &mut Work| {
+        Exact::ratio(
+            crate::bigint::BigInt::from_i64(num),
+            crate::bigint::BigInt::from_u64(den),
+            w,
+        )
+        .unwrap()
+    };
+    let entries = vec![
+        Entry {
+            first: 0,
+            second: 5,
+            value: value(3, 2, &mut w),
+        },
+        Entry {
+            first: 1,
+            second: 2,
+            value: value(9, 10, &mut w),
+        },
+        Entry {
+            first: 1,
+            second: 3,
+            value: value(9, 10, &mut w),
+        },
+        Entry {
+            first: 2,
+            second: 3,
+            value: value(-9, 10, &mut w),
+        },
+    ];
+    assert!(!exact_psd(6, &entries));
+    let (verdict, _) = psd::decide_with_route(6, &entries, &mut w).unwrap();
+    assert_eq!(verdict, Verdict::Rejected { quantity: 3 });
+}
