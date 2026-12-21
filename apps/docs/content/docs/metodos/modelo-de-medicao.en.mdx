@@ -31,14 +31,32 @@ of a balance measured with two weights from the same set.
 | **Model expression**      | $f(X_1, \ldots, X_N)$, in the language of [formulas](./formulas.mdx#the-language)                                                                                                                            |
 
 The model's **Coverage** is required and applies to it alone: with a probability, $k$ is the
-Student's t quantile for $\nu_{\text{eff}}$; with a fixed factor, $k$ is that factor and the result
-carries the note "The coverage factor is fixed by the method". The fixed factor declares the
+Student's t quantile at the degrees of freedom the model's rule gives; with a fixed factor, $k$ is
+that factor and the result carries the note "The coverage factor is fixed by the method".
+
+A probability declares two choices, with no default (the compiler refuses the model without them):
+
+- **Degrees of freedom k is taken at**: **Truncated to the integer below**, as EA-4/02 and
+  NIT-DICLA-021 read their table of factors (the certificate prints that integer), or **With the
+  fraction**, which the GUM also allows. Under the truncated rule a $\nu_{\text{eff}}$ below 1 is
+  refused, and the message asks for more readings.
+- **When a non-normal contribution dominates**: when one rectangular, triangular or U-shaped
+  contribution dominates $u_c$ (the others add up to at most 0.3 of it), the output has its
+  distribution and the t-distribution $k$ overstates $U$. **Factor of the dominant distribution**
+  takes that distribution's factor for the probability (1.65 for a rectangular one at 95 %), as
+  EA-4/02 and EURAMET cg-18 do: the engine evaluates the model again with that $k$ fixed, the
+  execution and review screens show the contribution, its share and the t factor it replaced, and
+  the certificate says which distribution $k$ comes from. **Factor of Student's t-distribution**
+  keeps the larger t factor, and the certificate says the interval covers more than the stated
+  probability.
+
+The application's method templates declare both choices this way: truncated, and the factor of
+the dominant distribution. The fixed factor declares the
 probability it gives, and the certificate accepts it from 9 effective degrees of freedom (those of
 ten readings), or below that only where the t factor of that probability at the model's
 $\nu_{\text{eff}}$ does not exceed it: it is the choice for an approximately normal output with large
-effective degrees of freedom (every input Type B, for example). A $k$ below the
-t-distribution's, such as 1.65 for an output dominated by a rectangular component, needs the actual
-distribution of the output (Monte Carlo), which the application does not offer yet. The probability
+effective degrees of freedom (every input Type B, for example); where the engine finds a dominant non-normal contribution, the
+output is not normal and the certificate refuses the fixed factor. The probability
 is kept as an exact decimal: 0.9545 is 9545/10000.
 
 ## Quantities
@@ -48,6 +66,7 @@ Each symbol of the expression is a quantity (**Quantities**, **Add**), with:
 | Field                  | What it is                                                                                                                   |
 | :--------------------- | :--------------------------------------------------------------------------------------------------------------------------- |
 | **Symbol**             | The name in the expression                                                                                                   |
+| **Label**              | Optional: the quantity's name for people, shown in the bench's uncertainty budget                                         |
 | **Source**             | Where the estimate comes from: a field, a column of the scope's table, a formula or a constant                               |
 | **Uncertainty**        | The kind of uncertainty source (below). A quantity has one source                                                            |
 | **Unit**               | The quantity's unit, checked by the dimensional check                                                                        |

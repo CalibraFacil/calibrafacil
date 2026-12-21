@@ -84,10 +84,21 @@ the calibration is submitted for review and again at approval, before the data a
    at 95.45 % and $\nu_{\text{eff}}$ = 8, $k = 2$ is refused (the t factor is 2.37) and $k = 3$
    passes. A method with a fixed factor therefore declares the output that computes
    $\nu_{\text{eff}}$.
-3. **The printed $\nu_{\text{eff}}$ is the one that makes the sentence true** (see
-   [Rounding the results](../incerteza/motor-matematico.mdx#rounding-the-results)): the truncated
-   integer or, for a model with few degrees of freedom, the fraction with the fewest decimals that
-   reproduces $k$.
+3. **The printed $\nu_{\text{eff}}$ is the one the engine states it used.** The engine reports the
+   degrees of freedom it took $k$ at, by the rule the method declares: under the truncated rule, the
+   integer, which the certificate prints; under the fractional rule, the fraction with the fewest
+   decimals that reproduces $k$. Below 1 degree of freedom the truncated rule has no integer, and
+   the certificate refuses. A fixed factor prints the truncated rule's integer at its
+   $\nu_{\text{eff}}$.
+4. **A dominant non-normal contribution.** Where one rectangular, triangular or U-shaped
+   contribution dominates the combined uncertainty and the model takes that distribution's factor,
+   the certificate prints that $k$ with no $\nu_{\text{eff}}$, and the sentence says, as EA-4/02
+   does: "…multiplied by the coverage factor k = 1.65, which has been derived from the rectangular
+   distribution of the contribution that dominates the combined uncertainty, for a coverage
+   probability of approximately 95 %". Where the model keeps the t factor, the sentence adds that the
+   interval covers more than the stated probability. A fixed factor beside a dominant non-normal
+   contribution is refused: a fixed factor claims a normal output (EA-4/02 5.1 and 5.2), and the
+   engine found another.
 
 What was checked is frozen with the calibration, and the certificate prints that $k$ and that
 $\nu_{\text{eff}}$ without recomputing anything. A point that fails refuses the submission or the approval,
@@ -97,8 +108,10 @@ and the message names the table, the point, the relation and the two numbers:
 | :--- | :--- |
 | $U$ is not $k$ times $u_c$ | Write the formula of $U$ as $k$'s formula times $u_c$'s, or declare the $u_c$ role on the right output |
 | $k$ is not the declared fixed factor | Use `coverage_factor` in the formula of $k$ |
-| The fixed $k$ comes with fewer than 9 effective degrees of freedom and is smaller than the t factor of the declared probability at them | Declare the coverage probability and compute $k$ with `student_t_inverse_2t(1 - coverage_probability, ν)`, or take more readings |
-| $k$ is not the factor of the probability at those degrees of freedom | Compute $k$ with `student_t_inverse_2t(1 - coverage_probability, ν)` and, where $\nu$ is infinite, with `normal_coverage_factor` |
+| The fixed $k$ comes with fewer than 9 effective degrees of freedom and is smaller than the t factor of the declared probability at them | Take more readings, or take $k$ from a probability in a measurement model |
+| The fixed $k$ comes beside a dominant non-normal contribution | Take $k$ from a probability in a measurement model, which uses that distribution's factor |
+| The effective degrees of freedom fall below 1 under the truncated rule | Take more readings |
+| $k$ is not the factor of the probability at those degrees of freedom | Run the calibration again: the recorded factor is not the engine's |
 | The method declares no $u_c$ | Declare the output that computes $u_c$ as **Combined standard uncertainty** |
 
 What the certificate cannot check is that a role sits on the right formula when two quantities have

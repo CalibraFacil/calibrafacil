@@ -31,14 +31,31 @@ de uma balança medido com dois pesos do mesmo jogo.
 | **Expressão do modelo**     | $f(X_1, \ldots, X_N)$, na linguagem das [fórmulas](./formulas.mdx#a-linguagem)                                                                                                                      |
 
 A **Abrangência** do modelo é obrigatória e vale só para ele: com uma probabilidade, $k$ é o
-quantil t de Student para $\nu_{\text{eff}}$; com um fator fixo, $k$ é esse fator e o resultado
-traz a observação "O fator de abrangência é fixo pelo método". O fator fixo declara a probabilidade
+quantil t de Student nos graus de liberdade que a regra do modelo dá; com um fator fixo, $k$ é esse
+fator e o resultado traz a observação "O fator de abrangência é fixo pelo método".
+
+Uma probabilidade declara duas escolhas, sem padrão (o compilador recusa o modelo sem elas):
+
+- **Graus de liberdade em que k é tomado**: **Truncados para o inteiro abaixo**, como a EA-4/02 e
+  a NIT-DICLA-021 leem a sua tabela de fatores (o certificado imprime esse inteiro), ou **Com a
+  fração**, que o GUM também admite. Com a regra truncada, um $\nu_{\text{eff}}$ abaixo de 1 é
+  recusado, e a mensagem pede mais leituras.
+- **Quando uma contribuição não normal domina**: quando uma contribuição retangular, triangular
+  ou em U domina $u_c$ (as demais somam no máximo 0,3 dela), a saída tem a distribuição dela e o
+  $k$ da distribuição t superestima $U$. **Fator da distribuição dominante** toma o fator dessa
+  distribuição para a probabilidade (1,65 para a retangular a 95 %), como fazem a EA-4/02 e a
+  EURAMET cg-18: o motor reavalia o modelo com esse $k$ fixo, a tela de execução e a de revisão
+  mostram a contribuição, a sua fração e o $k$ de t que ele substituiu, e o certificado diz de que
+  distribuição $k$ vem. **Fator da distribuição t de Student** mantém o $k$ de t, maior, e o
+  certificado diz que o intervalo cobre mais que a probabilidade declarada.
+
+Os modelos de método da aplicação declaram as duas escolhas assim: truncados e fator da
+distribuição dominante. O fator fixo declara a probabilidade
 que dá, e o certificado o aceita a partir de 9 graus de liberdade efetivos (os de dez leituras) ou,
 abaixo disso, só onde o fator t dessa probabilidade com o $\nu_{\text{eff}}$ do modelo não passa dele:
 é a escolha para uma saída aproximadamente normal com graus de liberdade efetivos grandes (todas as
-entradas do Tipo B, por exemplo). Um $k$ menor que o da distribuição t,
-como 1,65 para uma saída dominada por uma componente retangular, pede a distribuição real da saída
-(Monte Carlo), que a aplicação ainda não oferece. A probabilidade é guardada como decimal exato:
+entradas do Tipo B, por exemplo); onde o motor encontra uma contribuição não normal dominante, a
+saída não é normal e o certificado recusa o fator fixo. A probabilidade é guardada como decimal exato:
 0,9545 é 9545/10000.
 
 ## Grandezas
@@ -48,6 +65,7 @@ Cada símbolo da expressão é uma grandeza (**Quantidades**, **Adicionar**), co
 | Campo                  | O que é                                                                                                                  |
 | :--------------------- | :----------------------------------------------------------------------------------------------------------------------- |
 | **Símbolo**            | O nome na expressão                                                                                                      |
+| **Rótulo**             | Opcional: o nome da grandeza para as pessoas, mostrado no orçamento de incerteza da bancada                              |
 | **Fonte**              | De onde vem a estimativa: um campo, uma coluna da tabela do escopo, uma fórmula ou uma constante                         |
 | **Incerteza**          | O tipo da fonte de incerteza (abaixo). Uma grandeza tem uma fonte só                                                     |
 | **Unidade**            | A unidade da grandeza, conferida pela verificação dimensional                                                            |

@@ -109,6 +109,16 @@ esse $\nu_{\text{eff}}$ não passa do $k$ fixo (veja
 
 ![O bloco de abrangência no início da seção Fórmulas: Abrangência em Probabilidade de abrangência e Probabilidade (p) 0,9545, com a frase de que as fórmulas leem coverage_probability ou coverage_factor e o certificado declara a mesma abrangência](./metodo-abrangencia.webp)
 
+Uma probabilidade declara também a **regra dos graus de liberdade** em que $k$ é tomado, sem
+padrão: escolha **Truncados para o inteiro abaixo** no campo **Graus de liberdade em que k é
+tomado**. É o que `student_t_inverse_2t` faz (descarta a parte fracionária de $\nu$, como a
+função `TINV` das planilhas) e o que a EA-4/02 e a NIT-DICLA-021 pedem ao ler a sua tabela de
+fatores. A regra **Com a fração**, que o GUM também admite, não se exprime em fórmulas: o
+compilador a recusa num método que chama `student_t_inverse_2t`, e um $k$ com a fração vem de um
+[modelo de medição](./modelo-de-medicao.mdx), que o motor calcula com a regra que o modelo
+declara. Os modelos de método que acompanham a aplicação calculam todos a incerteza num modelo de
+medição; esta seção descreve o orçamento em fórmulas que um laboratório escreve por conta própria.
+
 O valor é digitado como número da interface (0,9545 em português) e guardado como decimal exato:
 `0.9545` é 9545/10000, sem arredondamento. **Não declarada** só é aceita num método que não
 calcula incerteza expandida (veja [Declaração de incerteza no certificado](../certificados/layout-e-numeracao.mdx#incerteza-e-proveniência-do-cálculo)).
@@ -122,7 +132,7 @@ ramo do `if_zero`, um `max(3, …)`) é recusado: ele não acompanha a probabili
 
 `student_t_inverse_2t(1 - coverage_probability, veff)` dá o fator de abrangência para a
 probabilidade declarada com $\nu$ graus de liberdade, e `if_zero` evita a divisão por zero
-quando não há componente Tipo A, usando então o fator normal. É assim que os modelos de massa e de força calculam $k$:
+quando não há componente Tipo A, usando então o fator normal. Num orçamento em fórmulas, $k$ se calcula assim:
 
 ```text title="Fator de abrangência num método por fórmulas"
 var_rep  = ((l1 - media) ^ 2 + (l2 - media) ^ 2 + (l3 - media) ^ 2) / 6
@@ -140,7 +150,7 @@ Welch–Satterthwaite é racional nas variâncias, então calculada delas dá o 
 por uma raiz e depois por uma quarta potência, um $\nu$ exatamente inteiro chega um nada abaixo
 do inteiro, e `student_t_inverse_2t`, que trunca $\nu$ como a planilha, desce um grau inteiro.
 
-O modelo de tacômetro do catálogo é o exemplo. Num ponto de 1500 rpm com leituras 1502, 1501 e
+O orçamento que o modelo de tacômetro do catálogo usava antes de passar a um modelo de medição é o exemplo. Num ponto de 1500 rpm com leituras 1502, 1501 e
 1503 rpm, resolução 1 rpm e padrão com $U$ = 1,0 rpm ($k$ = 2), o $\nu_{\text{eff}}$ verdadeiro é
 exatamente 8:
 

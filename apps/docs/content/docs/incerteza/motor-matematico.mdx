@@ -272,7 +272,7 @@ $\nu = \infty$ o motor dá $k = 2{,}0000024$, que o certificado escreve 2,00.
 Num orçamento em fórmulas, `student_t_inverse_2t(1 - coverage_probability, veff)` descarta a
 parte fracionária de $\nu$ antes de calcular o quantil, como a função `TINV` das planilhas, para
 que o orçamento reproduza a planilha do laboratório. O $k$ desse caminho é o da tabela t no $\nu$
-inteiro.
+inteiro, e um método por fórmulas só declara a regra truncada (veja [Fórmulas](../metodos/formulas.mdx)).
 
 Uma incerteza combinada zero não é recusada: o resultado tem $\nu_{\text{eff}} = \infty$,
 $U = 0$ e a observação "A incerteza combinada é zero: nenhuma grandeza contribui com incerteza." $\nu_{\text{eff}}$ abaixo de 1 também
@@ -350,13 +350,13 @@ NIT-DICLA-021, prefere. Arredonda-se uma vez, do valor exato, depois de todos os
    certificado seja verdadeira, isto é, que o fator de abrangência da probabilidade declarada
    com o $\nu$ impresso, arredondado a duas casas, seja o $k$ impresso. A partir de $10^6$,
    escreve-se ∞, e $k$ tem de ser o fator normal; acima de 100, >100, e $k$ tem de estar entre
-   o fator normal e o fator t com 100 graus; abaixo disso, o inteiro **truncado** (35,86 vira
-   35), que é o $\nu$ de uma fórmula com `student_t_inverse_2t`, porque essa função trunca. Um
-   modelo de medição calcula $k$ com o $\nu$ real, não inteiro: quando o inteiro não reproduz o
-   $k$ (com $\nu$ pequeno, perto de 2, o $k$ muda muito de um inteiro ao seguinte), imprime-se
-   o $\nu$ truncado no menor número de casas, de uma a quatro, que o reproduz (2,1247 vira
-   2,124). Se nenhum reproduz, o certificado não é emitido (veja
-   [Layout e numeração](../certificados/layout-e-numeracao.mdx)).
+   o fator normal e o fator t com 100 graus; abaixo disso, os graus de liberdade em que o
+   motor tomou $k$: com a regra truncada, o inteiro (35,86 vira 35), que o motor informa e que é
+   também o $\nu$ de uma fórmula com `student_t_inverse_2t`; com a regra fracionária, o $\nu$
+   truncado no menor número de casas, de uma a quatro, que reproduz o $k$ (2,1247 vira 2,124).
+   Se nenhum reproduz, o certificado não é emitido (veja
+   [Layout e numeração](../certificados/layout-e-numeracao.mdx)). Onde $k$ vem da distribuição de
+   uma contribuição dominante, nenhum $\nu$ é impresso.
 6. **Fator de abrangência $k$**: duas casas decimais (2,02).
 
 Os números saem sem separador de milhar, e um valor que arredonda para zero sai sem sinal. O

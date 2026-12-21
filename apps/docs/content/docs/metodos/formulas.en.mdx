@@ -112,6 +112,17 @@ not exceed the fixed $k$ (see
 
 ![The coverage block at the top of the Formulas section: Coverage set to Coverage probability and Probability (p) 0.9545, with the sentence that formulas read coverage_probability or coverage_factor and that the certificate states the same coverage](./metodo-abrangencia.en.webp)
 
+A probability also declares the **rule for the degrees of freedom** $k$ is taken at, with no
+default: choose **Truncated to the integer below** in the **Degrees of freedom k is taken at**
+field. It is what `student_t_inverse_2t` does (it drops the fractional part of $\nu$, as a
+spreadsheet's `TINV` does) and what EA-4/02 and NIT-DICLA-021 ask for when reading their table
+of factors. The **With the fraction** rule, which the GUM also allows, cannot be expressed in
+formulas: the compiler refuses it in a method that calls `student_t_inverse_2t`, and a $k$ with
+the fraction comes from a [measurement model](./modelo-de-medicao.mdx), which the engine
+computes at the rule the model declares. The method templates that come with the application all
+compute their uncertainty in a measurement model; this section describes the budget in formulas a
+laboratory writes on its own.
+
 The value is typed as an interface number (0.9545 in English) and kept as an exact decimal:
 `0.9545` is 9545/10000, with no rounding. **Not declared** is only accepted for a method that does
 not calculate an expanded uncertainty (see [The uncertainty statement on the certificate](../certificados/layout-e-numeracao.mdx#uncertainty-and-calculation-provenance)).
@@ -125,7 +136,7 @@ reads. In a method with a probability, a coverage factor written as a number (a 
 
 `student_t_inverse_2t(1 - coverage_probability, veff)` gives the coverage factor for the
 declared probability with $\nu$ degrees of freedom, and `if_zero` avoids a division by zero when
-there is no Type A component, using the normal factor then. This is how the mass and force templates calculate $k$:
+there is no Type A component, using the normal factor then. In a budget in formulas, $k$ is computed like this:
 
 ```text title="Coverage factor in a formula-based method"
 var_rep  = ((l1 - media) ^ 2 + (l2 - media) ^ 2 + (l3 - media) ^ 2) / 6
@@ -144,7 +155,7 @@ value. Through a square root and then a fourth power, a $\nu$ that is exactly an
 hair below it, and `student_t_inverse_2t`, which truncates $\nu$ as the spreadsheet does, drops a
 whole degree.
 
-The catalog's tachometer template is the example. At a 1500 rpm point with readings of 1502, 1501
+The budget the catalog's tachometer template used before it moved to a measurement model is the example. At a 1500 rpm point with readings of 1502, 1501
 and 1503 rpm, a resolution of 1 rpm and a standard with $U$ = 1.0 rpm ($k$ = 2), the true
 $\nu_{\text{eff}}$ is exactly 8:
 
