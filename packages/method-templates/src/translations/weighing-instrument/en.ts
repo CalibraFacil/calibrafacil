@@ -31,23 +31,19 @@ export const en: TemplateTranslation = {
   "field.pontos_pesagem.column.u_deriva.label":
     "Drift uncertainty of the reference weights (u(δm_D))",
   "formula.media_repetibilidade.label": "Mean of the repeatability test",
-  "formula.erro.label": "Error of indication (E)",
   "formula.desvio_padrao.label":
     "Experimental standard deviation (repeatability)",
-  "formula.var_repetibilidade.label": "Repeatability variance (Type A)",
-  "formula.u_repetibilidade.label": "Repeatability uncertainty (Type A)",
-  "formula.var_res_zero.label": "Variance of the rounding error at zero",
-  "formula.u_res_zero.label": "Uncertainty of the rounding error at zero",
-  "formula.var_res_carga.label": "Variance of the rounding error at load",
-  "formula.u_res_carga.label": "Uncertainty of the rounding error at load",
-  "formula.var_excentricidade.label": "Eccentricity variance",
-  "formula.u_excentricidade.label": "Eccentricity uncertainty",
-  "formula.u_referencia.label": "Uncertainty of the reference weights",
-  "formula.var_combinada.label": "Combined variance",
-  "formula.u_combinada.label": "Combined standard uncertainty",
-  "formula.veff.label": "Effective degrees of freedom (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Coverage factor (k)",
-  "formula.u_expandida.label": "Expanded uncertainty (U)",
+  "model.erro_indicacao.label": "Error of indication (E)",
+  "model.erro_indicacao.quantity.I.label": "Indication in the error test",
+  "model.erro_indicacao.quantity.m_ref.label":
+    "Conventional mass of the standards",
+  "model.erro_indicacao.quantity.dI_dig0.label": "Rounding at zero",
+  "model.erro_indicacao.quantity.dI_digL.label": "Rounding under load",
+  "model.erro_indicacao.quantity.dI_rep.label":
+    "Repeatability of one indication",
+  "model.erro_indicacao.quantity.dI_ecc.label": "Eccentricity",
+  "model.erro_indicacao.quantity.dm_B.label": "Air buoyancy",
+  "model.erro_indicacao.quantity.dm_D.label": "Drift of the standards",
   "certificate.section.0.title": "METHOD",
   "certificate.section.0.paragraph.0":
     "The calibration is performed by comparing the conventional mass of the reference weights with the indication of the instrument. The error of indication is E = indication − m_ref (EURAMET cg-18 §7.1-1).",
@@ -67,7 +63,7 @@ export const en: TemplateTranslation = {
   "certificate.section.2.paragraph.0":
     "The combined standard uncertainty was determined in accordance with EA-4/02 / cg-18 §7.1.3, combining in quadrature the repeatability (Type A), the rounding error at zero and at load, the eccentricity, the uncertainty of the reference weights, air buoyancy and drift.",
   "certificate.section.2.paragraph.1":
-    "The expanded uncertainty is U = k·u_c, with the coverage factor k determined from the effective degrees of freedom (Welch–Satterthwaite) and Student's t-distribution for a coverage probability of approximately 95.45% (cg-18 Appendix B3). k tends to 2 when the Type B contributions dominate and increases (e.g. ~2.87 at no load) when repeatability dominates.",
+    "The expanded uncertainty is U = k·u_c, with the coverage factor k determined from the effective degrees of freedom (Welch–Satterthwaite) and Student's t-distribution for a coverage probability of approximately 95.45% (cg-18 Appendix B3). k tends to 2 when the Type B contributions dominate and increases (e.g. ~2.87 at no load) when repeatability dominates. Where a rectangular contribution dominates (the others add up to at most 0.3 of it), k is the factor of the rectangular distribution, 1.65 for 95 % (EA-4/02 §S9.14).",
   "certificate.section.2.paragraph.2":
     "{{verify}} The convection contribution (§7.1.2.4) is not included (relevant for class F1 or better).",
   "certificate.section.3.item.0":
@@ -98,6 +94,14 @@ export const en: TemplateTranslation = {
   "governance.conformance.3.ref": "cg-18 (combined standard uncertainty)",
   "governance.conformance.3.note":
     "Combined in quadrature (RSS), uncorrelated inputs.",
+  "governance.conformance.4.ref":
+    "EA-4/02 and NIT-DICLA-021 (degrees of freedom of k)",
+  "governance.conformance.4.note":
+    "Declared rule for the degrees of freedom of the coverage factor: truncated. The t-distribution factor k is taken at the effective degrees of freedom truncated to the next lower integer, as EA-4/02 and NIT-DICLA-021 prescribe for reading their table of coverage factors and as the GUM allows; the certificate prints that integer. This method is written for laboratories accredited under EA or Cgcre rules; outside them, the GUM also allows the fractional rule, which the laboratory can declare in the method.",
+  "governance.conformance.5.ref":
+    "EA-4/02 and EURAMET cg-18 (dominant contribution)",
+  "governance.conformance.5.note":
+    "Declared choice when one rectangular, triangular or U-shaped contribution dominates (the others add up to at most 0.3 of it): that distribution's factor. The output is then distributed essentially as that contribution and the method of effective degrees of freedom does not apply; k is the distribution's factor for the declared probability (1.65 for a rectangular one at 95 %), and the certificate says which distribution it comes from. The engine identifies the dominant contribution; the review screen shows it.",
   "governance.verificar.0.item":
     "Air buoyancy u(δm_B) enters as a standard uncertainty (u_empuxo); calculate it with the air buoyancy equations of cg-18, from the air density, or from the mpe of the weight class. For E2/E1 weights air buoyancy usually DOMINATES the budget — do not use 0. The drift u(δm_D) (u_deriva: D = k_D·U, k_D∈[1,3], per cg-18) is filled in automatically from the selected reference standard when its certificate states a drift (editable); check it against the certificate.",
   "governance.verificar.1.item":

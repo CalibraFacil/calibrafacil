@@ -30,23 +30,18 @@ export const pl: TemplateTranslation = {
   "field.pontos_pesagem.column.u_deriva.label":
     "Niepewność dryfu wzorców (u(δm_D))",
   "formula.media_repetibilidade.label": "Średnia z badania powtarzalności",
-  "formula.erro.label": "Błąd wskazania (E)",
   "formula.desvio_padrao.label":
     "Odchylenie standardowe eksperymentalne (powtarzalność)",
-  "formula.var_repetibilidade.label": "Wariancja powtarzalności (typ A)",
-  "formula.u_repetibilidade.label": "Niepewność powtarzalności (typ A)",
-  "formula.var_res_zero.label": "Wariancja zaokrąglenia przy zerze",
-  "formula.u_res_zero.label": "Niepewność zaokrąglenia przy zerze",
-  "formula.var_res_carga.label": "Wariancja zaokrąglenia przy obciążeniu",
-  "formula.u_res_carga.label": "Niepewność zaokrąglenia przy obciążeniu",
-  "formula.var_excentricidade.label": "Wariancja mimośrodowości",
-  "formula.u_excentricidade.label": "Niepewność mimośrodowości",
-  "formula.u_referencia.label": "Niepewność wzorców odniesienia",
-  "formula.var_combinada.label": "Wariancja złożona",
-  "formula.u_combinada.label": "Niepewność standardowa złożona",
-  "formula.veff.label": "Efektywna liczba stopni swobody (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Współczynnik rozszerzenia (k)",
-  "formula.u_expandida.label": "Niepewność rozszerzona (U)",
+  "model.erro_indicacao.label": "Błąd wskazania (E)",
+  "model.erro_indicacao.quantity.I.label": "Wskazanie w badaniu błędu",
+  "model.erro_indicacao.quantity.m_ref.label": "Masa umowna wzorców",
+  "model.erro_indicacao.quantity.dI_dig0.label": "Zaokrąglenie przy zerze",
+  "model.erro_indicacao.quantity.dI_digL.label": "Zaokrąglenie pod obciążeniem",
+  "model.erro_indicacao.quantity.dI_rep.label":
+    "Powtarzalność jednego wskazania",
+  "model.erro_indicacao.quantity.dI_ecc.label": "Mimośrodowość",
+  "model.erro_indicacao.quantity.dm_B.label": "Wypór powietrza",
+  "model.erro_indicacao.quantity.dm_D.label": "Dryft wzorców",
   "certificate.section.0.title": "METODA",
   "certificate.section.0.paragraph.0":
     "Wzorcowanie wykonuje się przez porównanie masy umownej wzorców ze wskazaniem przyrządu. Błąd wskazania wynosi E = wskazanie − m_ref (EURAMET cg-18 §7.1-1).",
@@ -66,7 +61,7 @@ export const pl: TemplateTranslation = {
   "certificate.section.2.paragraph.0":
     "Niepewność standardową złożoną wyznaczono zgodnie z EA-4/02 / cg-18 §7.1.3, łącząc metodą pierwiastka z sumy kwadratów powtarzalność (typ A), zaokrąglenie przy zerze i przy obciążeniu, mimośrodowość, niepewność wzorców, wypór powietrza i dryf.",
   "certificate.section.2.paragraph.1":
-    "Niepewność rozszerzona wynosi U = k·u_c, przy czym współczynnik rozszerzenia k wyznaczono na podstawie efektywnej liczby stopni swobody (Welch–Satterthwaite) i rozkładu t-Studenta dla prawdopodobieństwa rozszerzenia wynoszącego około 95,45% (cg-18 Załącznik B3). k dąży do 2, gdy przeważają składniki typu B, i rośnie (np. ~2,87 przy obciążeniu zerowym), gdy przeważa powtarzalność.",
+    "Niepewność rozszerzona wynosi U = k·u_c, przy czym współczynnik rozszerzenia k wyznaczono na podstawie efektywnej liczby stopni swobody (Welch–Satterthwaite) i rozkładu t-Studenta dla prawdopodobieństwa rozszerzenia wynoszącego około 95,45% (cg-18 Załącznik B3). k dąży do 2, gdy przeważają składniki typu B, i rośnie (np. ~2,87 przy obciążeniu zerowym), gdy przeważa powtarzalność. Gdy dominuje udział prostokątny (pozostałe łącznie nie przekraczają 0,3 jego wartości), k jest współczynnikiem rozkładu prostokątnego, 1,65 dla 95 % (EA-4/02 §S9.14).",
   "certificate.section.2.paragraph.2":
     "{{verify}} Udział konwekcji (§7.1.2.4) nie jest uwzględniony (istotny dla klasy F1 lub wyższej).",
   "certificate.section.3.item.0":
@@ -97,6 +92,12 @@ export const pl: TemplateTranslation = {
   "governance.conformance.3.ref": "cg-18 (niepewność standardowa złożona)",
   "governance.conformance.3.note":
     "Łączenie metodą pierwiastka z sumy kwadratów (RSS), wielkości wejściowe nieskorelowane.",
+  "governance.conformance.4.ref": "EA-4/02 i NIT-DICLA-021 (stopnie swobody k)",
+  "governance.conformance.4.note":
+    "Zadeklarowana reguła dla stopni swobody współczynnika rozszerzenia: obcięta. Współczynnik k rozkładu t przyjmuje się przy efektywnych stopniach swobody obciętych do najbliższej mniejszej liczby całkowitej, jak przepisują EA-4/02 i NIT-DICLA-021 przy odczycie ich tablicy współczynników rozszerzenia i jak dopuszcza GUM; świadectwo drukuje tę liczbę całkowitą. Ta metoda jest napisana dla laboratoriów akredytowanych według zasad EA lub Cgcre; poza nimi GUM dopuszcza też regułę ułamkową, którą laboratorium może zadeklarować w metodzie.",
+  "governance.conformance.5.ref": "EA-4/02 i EURAMET cg-18 (dominujący udział)",
+  "governance.conformance.5.note":
+    "Zadeklarowany wybór, gdy dominuje jeden udział o rozkładzie prostokątnym, trójkątnym lub w kształcie litery U (pozostałe łącznie nie przekraczają 0,3 jego wartości): współczynnik tego rozkładu. Wynik ma wtedy zasadniczo rozkład tego udziału i metoda efektywnych stopni swobody nie ma zastosowania; k jest współczynnikiem rozkładu dla zadeklarowanego prawdopodobieństwa (1,65 dla prostokątnego przy 95 %), a świadectwo podaje, z którego rozkładu pochodzi. Silnik wskazuje dominujący udział; ekran przeglądu go pokazuje.",
   "governance.verificar.0.item":
     "Wypór u(δm_B) wchodzi jako niepewność standardowa (u_empuxo); oblicz go z równań wyporu z cg-18, z gęstości powietrza lub z błędu granicznego dopuszczalnego klasy odważnika. Dla odważników E2/E1 wypór zwykle DOMINUJE w budżecie — nie wpisuj 0. Dryf u(δm_D) (u_deriva: D = k_D·U, k_D∈[1,3], zgodnie z cg-18) jest wypełniany automatycznie na podstawie wybranego wzorca odniesienia, gdy świadectwo deklaruje dryf (z możliwością edycji); sprawdź go ze świadectwem.",
   "governance.verificar.1.item":

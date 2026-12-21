@@ -29,22 +29,17 @@ export const ptPT: TemplateTranslation = {
   "field.pontos_pesagem.column.u_deriva.label":
     "Incerteza da deriva dos padrões (u(δm_D))",
   "formula.media_repetibilidade.label": "Média do ensaio de repetibilidade",
-  "formula.erro.label": "Erro de indicação (E)",
   "formula.desvio_padrao.label": "Desvio-padrão experimental (repetibilidade)",
-  "formula.var_repetibilidade.label": "Variância de repetibilidade (Tipo A)",
-  "formula.u_repetibilidade.label": "Incerteza de repetibilidade (Tipo A)",
-  "formula.var_res_zero.label": "Variância de arredondamento no zero",
-  "formula.u_res_zero.label": "Incerteza de arredondamento no zero",
-  "formula.var_res_carga.label": "Variância de arredondamento na carga",
-  "formula.u_res_carga.label": "Incerteza de arredondamento na carga",
-  "formula.var_excentricidade.label": "Variância de excentricidade",
-  "formula.u_excentricidade.label": "Incerteza de excentricidade",
-  "formula.u_referencia.label": "Incerteza dos padrões de referência",
-  "formula.var_combinada.label": "Variância combinada",
-  "formula.u_combinada.label": "Incerteza-padrão combinada",
-  "formula.veff.label": "Graus de liberdade efetivos (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Fator de expansão (k)",
-  "formula.u_expandida.label": "Incerteza expandida (U)",
+  "model.erro_indicacao.label": "Erro de indicação (E)",
+  "model.erro_indicacao.quantity.I.label": "Indicação no ensaio de erro",
+  "model.erro_indicacao.quantity.m_ref.label": "Massa convencional dos padrões",
+  "model.erro_indicacao.quantity.dI_dig0.label": "Arredondamento no zero",
+  "model.erro_indicacao.quantity.dI_digL.label": "Arredondamento sob carga",
+  "model.erro_indicacao.quantity.dI_rep.label":
+    "Repetibilidade de uma indicação",
+  "model.erro_indicacao.quantity.dI_ecc.label": "Excentricidade",
+  "model.erro_indicacao.quantity.dm_B.label": "Impulsão do ar",
+  "model.erro_indicacao.quantity.dm_D.label": "Deriva dos padrões",
   "certificate.section.0.title": "MÉTODO",
   "certificate.section.0.paragraph.0":
     "A calibração é realizada por comparação entre a massa convencional dos padrões e a indicação do instrumento. O erro de indicação é E = indicação − m_ref (EURAMET cg-18 §7.1-1).",
@@ -63,7 +58,7 @@ export const ptPT: TemplateTranslation = {
   "certificate.section.2.paragraph.0":
     "A incerteza-padrão combinada foi determinada segundo a EA-4/02 / cg-18 §7.1.3, combinando por soma quadrática a repetibilidade (Tipo A), o arredondamento no zero e na carga, a excentricidade, a incerteza dos padrões, a impulsão do ar e a deriva.",
   "certificate.section.2.paragraph.1":
-    "A incerteza expandida é U = k·u_c, sendo o fator de expansão k determinado a partir dos graus de liberdade efetivos (Welch–Satterthwaite) e da distribuição t de Student para uma probabilidade de expansão de aproximadamente 95,45 % (cg-18 Apêndice B3). k tende para 2 quando as contribuições de Tipo B predominam e aumenta (p. ex. ~2,87 com carga nula) quando a repetibilidade predomina.",
+    "A incerteza expandida é U = k·u_c, sendo o fator de expansão k determinado a partir dos graus de liberdade efetivos (Welch–Satterthwaite) e da distribuição t de Student para uma probabilidade de expansão de aproximadamente 95,45 % (cg-18 Apêndice B3). k tende para 2 quando as contribuições de Tipo B predominam e aumenta (p. ex. ~2,87 com carga nula) quando a repetibilidade predomina. Quando uma contribuição retangular domina (as restantes somam no máximo 0,3 dela), k é o fator da distribuição retangular, 1,65 para 95 % (EA-4/02 §S9.14).",
   "certificate.section.2.paragraph.2":
     "{{verify}} A contribuição da convecção (§7.1.2.4) não está incluída (relevante para a classe F1 ou superior).",
   "certificate.section.3.item.0":
@@ -94,6 +89,14 @@ export const ptPT: TemplateTranslation = {
   "governance.conformance.3.ref": "cg-18 (incerteza-padrão combinada)",
   "governance.conformance.3.note":
     "Combinação por soma quadrática (RSS), entradas não correlacionadas.",
+  "governance.conformance.4.ref":
+    "EA-4/02 e NIT-DICLA-021 (graus de liberdade de k)",
+  "governance.conformance.4.note":
+    "Regra declarada para os graus de liberdade do fator de expansão: truncada. O k da distribuição t é tomado nos graus de liberdade efetivos truncados para o inteiro imediatamente inferior, como a EA-4/02 e a NIT-DICLA-021 prescrevem para a leitura da sua tabela de fatores de expansão e como o GUM admite; o certificado imprime esse inteiro. Este método foi escrito para laboratórios acreditados segundo as regras da EA ou da Cgcre; fora delas, o GUM também admite a regra fracionária, que o laboratório pode declarar no método.",
+  "governance.conformance.5.ref":
+    "EA-4/02 e EURAMET cg-18 (contribuição dominante)",
+  "governance.conformance.5.note":
+    "Escolha declarada quando uma contribuição retangular, triangular ou em U domina (as restantes somam no máximo 0,3 dela): o fator dessa distribuição. A saída tem então essencialmente a distribuição dessa contribuição e o método dos graus de liberdade efetivos não se aplica; k é o fator da distribuição para a probabilidade declarada (1,65 para a retangular a 95 %), e o certificado indica de que distribuição ele provém. O motor identifica a contribuição dominante; o ecrã de revisão mostra-a.",
   "governance.verificar.0.item":
     "A impulsão u(δm_B) entra como incerteza-padrão (u_empuxo); calcule-a pelas equações de impulsão da cg-18, pela massa volúmica do ar ou pelo erro máximo admissível da classe do peso. Para pesos E2/E1 a impulsão normalmente DOMINA o balanço — não use 0. A deriva u(δm_D) (u_deriva: D = k_D·U, k_D∈[1,3], segundo a cg-18) é preenchida automaticamente a partir do padrão de referência selecionado quando o certificado declara a deriva (editável); verifique-a face ao certificado.",
   "governance.verificar.1.item":

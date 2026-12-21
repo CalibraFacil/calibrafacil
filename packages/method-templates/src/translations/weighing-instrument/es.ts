@@ -30,23 +30,19 @@ export const es: TemplateTranslation = {
   "field.pontos_pesagem.column.u_deriva.label":
     "Incertidumbre por deriva de las pesas patrón (u(δm_D))",
   "formula.media_repetibilidade.label": "Media de la prueba de repetibilidad",
-  "formula.erro.label": "Error de indicación (E)",
   "formula.desvio_padrao.label":
     "Desviación estándar experimental (repetibilidad)",
-  "formula.var_repetibilidade.label": "Varianza por repetibilidad (tipo A)",
-  "formula.u_repetibilidade.label": "Incertidumbre por repetibilidad (tipo A)",
-  "formula.var_res_zero.label": "Varianza por redondeo en cero",
-  "formula.u_res_zero.label": "Incertidumbre por redondeo en cero",
-  "formula.var_res_carga.label": "Varianza por redondeo con carga",
-  "formula.u_res_carga.label": "Incertidumbre por redondeo con carga",
-  "formula.var_excentricidade.label": "Varianza por excentricidad",
-  "formula.u_excentricidade.label": "Incertidumbre por excentricidad",
-  "formula.u_referencia.label": "Incertidumbre de los patrones de referencia",
-  "formula.var_combinada.label": "Varianza combinada",
-  "formula.u_combinada.label": "Incertidumbre estándar combinada",
-  "formula.veff.label": "Grados de libertad efectivos (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Factor de cobertura (k)",
-  "formula.u_expandida.label": "Incertidumbre expandida (U)",
+  "model.erro_indicacao.label": "Error de indicación (E)",
+  "model.erro_indicacao.quantity.I.label": "Indicación en el ensayo de error",
+  "model.erro_indicacao.quantity.m_ref.label":
+    "Masa convencional de los patrones",
+  "model.erro_indicacao.quantity.dI_dig0.label": "Redondeo en cero",
+  "model.erro_indicacao.quantity.dI_digL.label": "Redondeo con carga",
+  "model.erro_indicacao.quantity.dI_rep.label":
+    "Repetibilidad de una indicación",
+  "model.erro_indicacao.quantity.dI_ecc.label": "Excentricidad",
+  "model.erro_indicacao.quantity.dm_B.label": "Empuje del aire",
+  "model.erro_indicacao.quantity.dm_D.label": "Deriva de los patrones",
   "certificate.section.0.title": "MÉTODO",
   "certificate.section.0.paragraph.0":
     "La calibración se realiza por comparación entre la masa convencional de las pesas patrón y la indicación del instrumento. El error de indicación es E = indicación − m_ref (EURAMET cg-18 §7.1-1).",
@@ -66,7 +62,7 @@ export const es: TemplateTranslation = {
   "certificate.section.2.paragraph.0":
     "La incertidumbre estándar combinada se determinó según la EA-4/02 / cg-18 §7.1.3, combinando por suma cuadrática la repetibilidad (tipo A), el redondeo en cero y con carga, la excentricidad, la incertidumbre de los patrones, el empuje del aire y la deriva.",
   "certificate.section.2.paragraph.1":
-    "La incertidumbre expandida es U = k·u_c, con el factor de cobertura k determinado a partir de los grados de libertad efectivos (Welch–Satterthwaite) y de la distribución t de Student para una probabilidad de cobertura de aproximadamente 95.45 % (cg-18 Apéndice B3). k tiende a 2 cuando predominan las contribuciones de tipo B y aumenta (p. ej. ~2.87 con carga cero) cuando predomina la repetibilidad.",
+    "La incertidumbre expandida es U = k·u_c, con el factor de cobertura k determinado a partir de los grados de libertad efectivos (Welch–Satterthwaite) y de la distribución t de Student para una probabilidad de cobertura de aproximadamente 95.45 % (cg-18 Apéndice B3). k tiende a 2 cuando predominan las contribuciones de tipo B y aumenta (p. ej. ~2.87 con carga cero) cuando predomina la repetibilidad. Cuando domina una contribución rectangular (las demás suman como máximo 0,3 de ella), k es el factor de la distribución rectangular, 1,65 para el 95 % (EA-4/02 §S9.14).",
   "certificate.section.2.paragraph.2":
     "{{verify}} La contribución por convección (§7.1.2.4) no está incluida (relevante para la clase F1 o superior).",
   "certificate.section.3.item.0":
@@ -98,6 +94,14 @@ export const es: TemplateTranslation = {
   "governance.conformance.3.ref": "cg-18 (incertidumbre combinada)",
   "governance.conformance.3.note":
     "Combinación por suma cuadrática (RSS), entradas no correlacionadas.",
+  "governance.conformance.4.ref":
+    "EA-4/02 y NIT-DICLA-021 (grados de libertad de k)",
+  "governance.conformance.4.note":
+    "Regla declarada para los grados de libertad del factor de cobertura: truncada. El factor k de la distribución t se toma en los grados de libertad efectivos truncados al entero inmediatamente inferior, como prescriben la EA-4/02 y la NIT-DICLA-021 para la lectura de su tabla de factores de cobertura y como admite la GUM; el certificado imprime ese entero. Este método está escrito para laboratorios acreditados según las reglas de EA o de la Cgcre; fuera de ellas, la GUM también admite la regla fraccionaria, que el laboratorio puede declarar en el método.",
+  "governance.conformance.5.ref":
+    "EA-4/02 y EURAMET cg-18 (contribución dominante)",
+  "governance.conformance.5.note":
+    "Elección declarada cuando domina una contribución rectangular, triangular o en U (las demás suman como máximo 0,3 de ella): el factor de esa distribución. La salida tiene entonces esencialmente la distribución de esa contribución y el método de los grados de libertad efectivos no es aplicable; k es el factor de la distribución para la probabilidad declarada (1,65 para la rectangular al 95 %), y el certificado indica de qué distribución procede. El motor identifica la contribución dominante; la pantalla de revisión la muestra.",
   "governance.verificar.0.item":
     "El empuje u(δm_B) entra como incertidumbre estándar (u_empuxo); calcúlelo con las ecuaciones de empuje de la cg-18, con la densidad del aire o con el emp de la clase de la pesa. Para pesas E2/E1 el empuje normalmente DOMINA el presupuesto: no use 0. La deriva u(δm_D) (u_deriva: D = k_D·U, k_D∈[1,3], según la cg-18) se completa automáticamente a partir del patrón de referencia seleccionado cuando el certificado declara deriva (editable); contrástela con el certificado.",
   "governance.verificar.1.item":

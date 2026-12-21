@@ -182,42 +182,38 @@ def electrical(row, p):
 
 
 def weighing(row, p):
-    keys = ["rep_1", "rep_2", "rep_3", "rep_4", "rep_5"]
-    _, media, squares = readings_budget(row, keys, 5)
-    erro = F(row["indicacao"]) - F(row["m_ref"])
-    var_rep = squares / 4
-    desvio = sqrt(to_mp(var_rep))
-    resolucao = F(row["resolucao"])
-    var_res = resolucao ** 2 / 12
-    var_exc = (F(row["indicacao"]) * F(row["excentricidade_max"]) / (2 * F(row["carga_excentricidade"]))) ** 2 / 3
+    readings = [F(row[key]) for key in ["rep_1", "rep_2", "rep_3", "rep_4", "rep_5"]]
+    mean = sum(readings) / 5
+    variance_single = sum((x - mean) ** 2 for x in readings) / 4
+    half_width_digit = F(row["resolucao"]) / 2
+    half_width_ecc = F(row["indicacao"]) * F(row["excentricidade_max"]) / (2 * F(row["carga_excentricidade"]))
     u_ref = F(row["incerteza_padrao"]) / F(row["k_referencia"])
-    var_c = var_rep + var_res + var_res + var_exc + u_ref ** 2 + F(row["u_empuxo"]) ** 2 + F(row["u_deriva"]) ** 2
-    u_c = sqrt(to_mp(var_c))
-    if var_rep == 0:
-        veff = Fraction(1000000000)
-        k = normal_factor(p)
-    else:
-        veff = var_c ** 2 / (var_rep ** 2 / 4)
-        k = tinv(p, to_mp(veff))
-    return {
-        "media_repetibilidade": media,
-        "erro": erro,
-        "desvio_padrao": desvio,
-        "u_repetibilidade": desvio,
-        "var_res_zero": var_res,
-        "u_res_zero": sqrt(to_mp(var_res)),
-        "var_res_carga": var_res,
-        "u_res_carga": sqrt(to_mp(var_res)),
-        "var_excentricidade": var_exc,
-        "u_excentricidade": sqrt(to_mp(var_exc)),
-        "u_referencia": u_ref,
-        "var_repetibilidade": var_rep,
-        "var_combinada": var_c,
-        "u_combinada": u_c,
-        "veff": veff,
-        "fator_k": k,
-        "u_expandida": k * u_c,
+    budget = {
+        "m_ref": u_ref ** 2,
+        "dI_dig0": half_width_digit ** 2 / 3,
+        "dI_digL": half_width_digit ** 2 / 3,
+        "dI_rep": variance_single,
+        "dI_ecc": half_width_ecc ** 2 / 3,
+        "dm_B": F(row["u_empuxo"]) ** 2,
+        "dm_D": F(row["u_deriva"]) ** 2,
     }
+    figures = linear_model(
+        "erro_indicacao",
+        p,
+        F(row["indicacao"]) - F(row["m_ref"]),
+        [
+            (budget["m_ref"], None, "normal"),
+            (budget["dI_dig0"], None, "rectangular"),
+            (budget["dI_digL"], None, "rectangular"),
+            (budget["dI_rep"], 4, "normal"),
+            (budget["dI_ecc"], None, "rectangular"),
+            (budget["dm_B"], None, "normal"),
+            (budget["dm_D"], None, "normal"),
+        ],
+    )
+    for symbol, variance in budget.items():
+        figures[f"erro_indicacao.budget.{symbol}"] = sqrt(to_mp(variance))
+    return figures
 
 
 def gum(model, estimates, uncertainties, degrees):

@@ -32,24 +32,19 @@ export const nl: TemplateTranslation = {
     "Onzekerheid door drift van de referentiegewichten (u(δm_D))",
   "formula.media_repetibilidade.label":
     "Gemiddelde van de herhaalbaarheidsproef",
-  "formula.erro.label": "Aanwijsfout (E)",
   "formula.desvio_padrao.label":
     "Experimentele standaarddeviatie (herhaalbaarheid)",
-  "formula.var_repetibilidade.label": "Variantie door herhaalbaarheid (type A)",
-  "formula.u_repetibilidade.label": "Onzekerheid door herhaalbaarheid (type A)",
-  "formula.var_res_zero.label": "Afrondingsvariantie bij nul",
-  "formula.u_res_zero.label": "Afrondingsonzekerheid bij nul",
-  "formula.var_res_carga.label": "Afrondingsvariantie bij belasting",
-  "formula.u_res_carga.label": "Afrondingsonzekerheid bij belasting",
-  "formula.var_excentricidade.label": "Variantie door excentriciteit",
-  "formula.u_excentricidade.label": "Onzekerheid door excentriciteit",
-  "formula.u_referencia.label": "Onzekerheid van de referentiegewichten",
-  "formula.var_combinada.label": "Gecombineerde variantie",
-  "formula.u_combinada.label": "Gecombineerde standaardonzekerheid",
-  "formula.veff.label":
-    "Effectief aantal vrijheidsgraden (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Dekkingsfactor (k)",
-  "formula.u_expandida.label": "Uitgebreide meetonzekerheid (U)",
+  "model.erro_indicacao.label": "Aanwijsfout (E)",
+  "model.erro_indicacao.quantity.I.label": "Aanwijzing bij de foutproef",
+  "model.erro_indicacao.quantity.m_ref.label":
+    "Conventionele massa van de standaarden",
+  "model.erro_indicacao.quantity.dI_dig0.label": "Afronding bij nul",
+  "model.erro_indicacao.quantity.dI_digL.label": "Afronding onder belasting",
+  "model.erro_indicacao.quantity.dI_rep.label":
+    "Herhaalbaarheid van één aanwijzing",
+  "model.erro_indicacao.quantity.dI_ecc.label": "Excentriciteit",
+  "model.erro_indicacao.quantity.dm_B.label": "Opwaartse kracht van de lucht",
+  "model.erro_indicacao.quantity.dm_D.label": "Drift van de standaarden",
   "certificate.section.0.title": "METHODE",
   "certificate.section.0.paragraph.0":
     "De kalibratie wordt uitgevoerd door vergelijking van de conventionele massa van de referentiegewichten met de aanwijzing van het instrument. De aanwijsfout is E = aanwijzing − m_ref (EURAMET cg-18 §7.1-1).",
@@ -69,7 +64,7 @@ export const nl: TemplateTranslation = {
   "certificate.section.2.paragraph.0":
     "De gecombineerde standaardonzekerheid is bepaald volgens EA-4/02 / cg-18 §7.1.3, door kwadratische sommatie van de herhaalbaarheid (type A), de afronding bij nul en bij belasting, de excentriciteit, de onzekerheid van de referentiegewichten, de luchtopwaartse kracht en de drift.",
   "certificate.section.2.paragraph.1":
-    "De uitgebreide meetonzekerheid is U = k·u_c, waarbij de dekkingsfactor k is bepaald uit het effectieve aantal vrijheidsgraden (Welch–Satterthwaite) en de Student-t-verdeling voor een dekkingswaarschijnlijkheid van ongeveer 95,45 % (cg-18 Bijlage B3). k nadert 2 wanneer de type B-bijdragen overheersen en neemt toe (bijv. ~2,87 bij nulbelasting) wanneer de herhaalbaarheid overheerst.",
+    "De uitgebreide meetonzekerheid is U = k·u_c, waarbij de dekkingsfactor k is bepaald uit het effectieve aantal vrijheidsgraden (Welch–Satterthwaite) en de Student-t-verdeling voor een dekkingswaarschijnlijkheid van ongeveer 95,45 % (cg-18 Bijlage B3). k nadert 2 wanneer de type B-bijdragen overheersen en neemt toe (bijv. ~2,87 bij nulbelasting) wanneer de herhaalbaarheid overheerst. Waar een rechthoekige bijdrage overheerst (de overige samen ten hoogste 0,3 maal die bijdrage), is k de factor van de rechthoekige verdeling, 1,65 voor 95 % (EA-4/02 §S9.14).",
   "certificate.section.2.paragraph.2":
     "{{verify}} De bijdrage van convectie (§7.1.2.4) is niet meegenomen (relevant voor klasse F1 of beter).",
   "certificate.section.3.item.0":
@@ -100,6 +95,14 @@ export const nl: TemplateTranslation = {
   "governance.conformance.3.ref": "cg-18 (gecombineerde standaardonzekerheid)",
   "governance.conformance.3.note":
     "Kwadratische sommatie (RSS), ongecorreleerde ingangsgrootheden.",
+  "governance.conformance.4.ref":
+    "EA-4/02 en NIT-DICLA-021 (vrijheidsgraden van k)",
+  "governance.conformance.4.note":
+    "Verklaarde regel voor de vrijheidsgraden van de dekkingsfactor: afgekapt. De factor k van de t-verdeling wordt genomen bij de effectieve vrijheidsgraden, afgekapt tot het naastlagere gehele getal, zoals EA-4/02 en NIT-DICLA-021 voorschrijven voor het aflezen van hun tabel van dekkingsfactoren en zoals de GUM toestaat; het certificaat drukt dat gehele getal af. Deze methode is geschreven voor laboratoria die volgens de regels van EA of Cgcre geaccrediteerd zijn; daarbuiten staat de GUM ook de fractionele regel toe, die het laboratorium in de methode kan verklaren.",
+  "governance.conformance.5.ref":
+    "EA-4/02 en EURAMET cg-18 (dominante bijdrage)",
+  "governance.conformance.5.note":
+    "Verklaarde keuze wanneer één rechthoekige, driehoekige of U-vormige bijdrage domineert (de overige samen ten hoogste 0,3 maal die bijdrage): de factor van die verdeling. De uitkomst is dan in wezen verdeeld zoals die bijdrage en de methode van de effectieve vrijheidsgraden is niet van toepassing; k is de factor van de verdeling voor de verklaarde waarschijnlijkheid (1,65 voor de rechthoekige bij 95 %), en het certificaat vermeldt uit welke verdeling hij komt. De motor herkent de dominante bijdrage; het beoordelingsscherm toont haar.",
   "governance.verificar.0.item":
     "De luchtopwaartse kracht u(δm_B) wordt ingevoerd als standaardonzekerheid (u_empuxo); bereken deze met de vergelijkingen voor de luchtopwaartse kracht uit de cg-18, uit de luchtdichtheid of uit de maximaal toelaatbare fout van de gewichtsklasse. Bij E2/E1-gewichten OVERHEERST de luchtopwaartse kracht meestal het budget — gebruik geen 0. De drift u(δm_D) (u_deriva: D = k_D·U, k_D∈[1,3], volgens de cg-18) wordt automatisch ingevuld vanuit het geselecteerde referentienormaal wanneer het certificaat een drift vermeldt (bewerkbaar); controleer deze aan de hand van het certificaat.",
   "governance.verificar.1.item":

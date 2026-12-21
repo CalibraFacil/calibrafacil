@@ -30,24 +30,19 @@ export const de: TemplateTranslation = {
     "Unsicherheit der Drift der Normalgewichte (u(δm_D))",
   "formula.media_repetibilidade.label":
     "Mittelwert der Messung der Wiederholpräzision",
-  "formula.erro.label": "Messabweichung der Anzeige (E)",
   "formula.desvio_padrao.label":
     "Empirische Standardabweichung (Wiederholpräzision)",
-  "formula.var_repetibilidade.label": "Varianz der Wiederholpräzision (Typ A)",
-  "formula.u_repetibilidade.label":
-    "Unsicherheit der Wiederholpräzision (Typ A)",
-  "formula.var_res_zero.label": "Varianz durch Rundung bei Nulllast",
-  "formula.u_res_zero.label": "Unsicherheit durch Rundung bei Nulllast",
-  "formula.var_res_carga.label": "Varianz durch Rundung bei Belastung",
-  "formula.u_res_carga.label": "Unsicherheit durch Rundung bei Belastung",
-  "formula.var_excentricidade.label": "Varianz durch außermittige Belastung",
-  "formula.u_excentricidade.label": "Unsicherheit durch außermittige Belastung",
-  "formula.u_referencia.label": "Unsicherheit der Bezugsnormale",
-  "formula.var_combinada.label": "Kombinierte Varianz",
-  "formula.u_combinada.label": "Kombinierte Standardunsicherheit",
-  "formula.veff.label": "Effektive Freiheitsgrade (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Erweiterungsfaktor (k)",
-  "formula.u_expandida.label": "Erweiterte Messunsicherheit (U)",
+  "model.erro_indicacao.label": "Messabweichung der Anzeige (E)",
+  "model.erro_indicacao.quantity.I.label": "Anzeige bei der Fehlerprüfung",
+  "model.erro_indicacao.quantity.m_ref.label":
+    "Konventionelle Masse der Normale",
+  "model.erro_indicacao.quantity.dI_dig0.label": "Rundung bei Null",
+  "model.erro_indicacao.quantity.dI_digL.label": "Rundung unter Last",
+  "model.erro_indicacao.quantity.dI_rep.label":
+    "Wiederholbarkeit einer Anzeige",
+  "model.erro_indicacao.quantity.dI_ecc.label": "Außermittigkeit",
+  "model.erro_indicacao.quantity.dm_B.label": "Luftauftrieb",
+  "model.erro_indicacao.quantity.dm_D.label": "Drift der Normale",
   "certificate.section.0.title": "METHODE",
   "certificate.section.0.paragraph.0":
     "Die Kalibrierung erfolgt durch Vergleich des konventionellen Wägewerts der Normalgewichte mit der Anzeige der Waage. Die Messabweichung der Anzeige ist E = Anzeige − m_ref (EURAMET cg-18 §7.1-1).",
@@ -67,7 +62,7 @@ export const de: TemplateTranslation = {
   "certificate.section.2.paragraph.0":
     "Die kombinierte Standardunsicherheit wurde nach EA-4/02 / cg-18 §7.1.3 ermittelt, indem Wiederholpräzision (Typ A), Rundung bei Nulllast und bei Belastung, außermittige Belastung, Unsicherheit der Normalgewichte, Luftauftrieb und Drift quadratisch addiert wurden.",
   "certificate.section.2.paragraph.1":
-    "Die erweiterte Messunsicherheit ist U = k·u_c; der Erweiterungsfaktor k wird aus den effektiven Freiheitsgraden (Welch–Satterthwaite) und der Student-t-Verteilung für eine Überdeckungswahrscheinlichkeit von etwa 95,45 % bestimmt (cg-18 Anhang B3). k geht gegen 2, wenn die Beiträge nach Typ B überwiegen, und steigt (z. B. ~2,87 bei Nulllast), wenn die Wiederholpräzision überwiegt.",
+    "Die erweiterte Messunsicherheit ist U = k·u_c; der Erweiterungsfaktor k wird aus den effektiven Freiheitsgraden (Welch–Satterthwaite) und der Student-t-Verteilung für eine Überdeckungswahrscheinlichkeit von etwa 95,45 % bestimmt (cg-18 Anhang B3). k geht gegen 2, wenn die Beiträge nach Typ B überwiegen, und steigt (z. B. ~2,87 bei Nulllast), wenn die Wiederholpräzision überwiegt. Wenn ein rechteckiger Beitrag dominiert (die übrigen ergeben zusammen höchstens das 0,3-Fache davon), ist k der Faktor der Rechteckverteilung, 1,65 für 95 % (EA-4/02 §S9.14).",
   "certificate.section.2.paragraph.2":
     "{{verify}} Der Beitrag der Konvektion (§7.1.2.4) ist nicht enthalten (relevant ab Klasse F1 oder genauer).",
   "certificate.section.3.item.0":
@@ -98,6 +93,14 @@ export const de: TemplateTranslation = {
   "governance.conformance.3.ref": "cg-18 (kombinierte Standardunsicherheit)",
   "governance.conformance.3.note":
     "Quadratische Addition (RSS), unkorrelierte Eingangsgrößen.",
+  "governance.conformance.4.ref":
+    "EA-4/02 und NIT-DICLA-021 (Freiheitsgrade von k)",
+  "governance.conformance.4.note":
+    "Erklärte Regel für die Freiheitsgrade des Erweiterungsfaktors: abgeschnitten. Der Faktor k der t-Verteilung wird bei den effektiven Freiheitsgraden genommen, abgeschnitten auf die nächstkleinere ganze Zahl, wie EA-4/02 und NIT-DICLA-021 es für das Ablesen ihrer Tabelle der Erweiterungsfaktoren vorschreiben und der GUM es zulässt; das Zertifikat druckt diese ganze Zahl. Diese Methode ist für Laboratorien geschrieben, die nach den Regeln der EA oder der Cgcre akkreditiert sind; außerhalb davon lässt der GUM auch die gebrochene Regel zu, die das Laboratorium in der Methode erklären kann.",
+  "governance.conformance.5.ref":
+    "EA-4/02 und EURAMET cg-18 (dominierender Beitrag)",
+  "governance.conformance.5.note":
+    "Erklärte Wahl, wenn ein rechteckiger, dreieckiger oder U-förmiger Beitrag dominiert (die übrigen ergeben zusammen höchstens das 0,3-Fache davon): der Faktor dieser Verteilung. Die Ausgangsgröße ist dann im Wesentlichen wie dieser Beitrag verteilt, und das Verfahren der effektiven Freiheitsgrade ist nicht anwendbar; k ist der Faktor der Verteilung für die erklärte Wahrscheinlichkeit (1,65 für die Rechteckverteilung bei 95 %), und das Zertifikat nennt die Verteilung, aus der er stammt. Der Rechenkern erkennt den dominierenden Beitrag; die Prüfansicht zeigt ihn.",
   "governance.verificar.0.item":
     "Der Luftauftrieb u(δm_B) geht als Standardunsicherheit ein (u_empuxo); berechnen Sie ihn mit den Auftriebsgleichungen der cg-18, aus der Luftdichte oder aus der Fehlergrenze der Gewichtsklasse. Bei Gewichten der Klassen E2/E1 DOMINIERT der Luftauftrieb in der Regel das Budget – setzen Sie nicht 0 ein. Die Drift u(δm_D) (u_deriva: D = k_D·U, k_D∈[1,3], nach cg-18) wird automatisch aus dem gewählten Bezugsnormal übernommen, wenn dessen Kalibrierschein eine Drift angibt (bearbeitbar); gleichen Sie sie mit dem Kalibrierschein ab.",
   "governance.verificar.1.item":

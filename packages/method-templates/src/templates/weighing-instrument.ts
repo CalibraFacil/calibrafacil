@@ -156,154 +156,105 @@ const formulas = [
     reporting: { role: "auxiliary", group: "raw_calculation" },
   },
   {
-    outputKey: "erro",
-    label: "Erro de indicação (E)",
-    expression: "indicacao - m_ref",
-    scope: ROW_SCOPE,
-    unit: "g",
-    reporting: {
-      includeInCertificate: true,
-      role: "primary_result",
-      group: "calibration_result",
-    },
-  },
-  {
     outputKey: "desvio_padrao",
     label: "Desvio-padrão experimental (repetibilidade)",
     expression:
       "sqrt(((rep_1 - media_repetibilidade) ^ 2 + (rep_2 - media_repetibilidade) ^ 2 + (rep_3 - media_repetibilidade) ^ 2 + (rep_4 - media_repetibilidade) ^ 2 + (rep_5 - media_repetibilidade) ^ 2) / 4)",
     scope: ROW_SCOPE,
     unit: "g",
-    reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
-  },
-  {
-    outputKey: "u_repetibilidade",
-    label: "Incerteza de repetibilidade (Tipo A)",
-    expression: "desvio_padrao",
-    scope: ROW_SCOPE,
-    unit: "g",
-    reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
-  },
-  {
-    outputKey: "var_res_zero",
-    label: "Variância de arredondamento no zero",
-    expression: "(resolucao ^ 2) / 12",
-    scope: ROW_SCOPE,
-    unit: "g²",
     reporting: { role: "auxiliary", group: "raw_calculation" },
   },
+];
+
+const TABLE = "pontos_pesagem";
+
+const fromColumn = (columnKey: string) => ({
+  kind: "table_column",
+  tableKey: TABLE,
+  columnKey,
+});
+
+const atZero = { kind: "constant", value: 0 };
+
+const measurementModels = [
   {
-    outputKey: "u_res_zero",
-    label: "Incerteza de arredondamento no zero",
-    expression: "sqrt(var_res_zero)",
+    key: "erro_indicacao",
+    label: "Erro de indicação (E)",
     scope: ROW_SCOPE,
-    unit: "g",
-    reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
-  },
-  {
-    outputKey: "var_res_carga",
-    label: "Variância de arredondamento na carga",
-    expression: "(resolucao ^ 2) / 12",
-    scope: ROW_SCOPE,
-    unit: "g²",
-    reporting: { role: "auxiliary", group: "raw_calculation" },
-  },
-  {
-    outputKey: "u_res_carga",
-    label: "Incerteza de arredondamento na carga",
-    expression: "sqrt(var_res_carga)",
-    scope: ROW_SCOPE,
-    unit: "g",
-    reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
-  },
-  {
-    outputKey: "var_excentricidade",
-    label: "Variância de excentricidade",
-    expression:
-      "((indicacao * excentricidade_max / (2 * carga_excentricidade)) ^ 2) / 3",
-    scope: ROW_SCOPE,
-    unit: "g²",
-    reporting: { role: "auxiliary", group: "raw_calculation" },
-  },
-  {
-    outputKey: "u_excentricidade",
-    label: "Incerteza de excentricidade",
-    expression: "sqrt(var_excentricidade)",
-    scope: ROW_SCOPE,
-    unit: "g",
-    reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
-  },
-  {
-    outputKey: "u_referencia",
-    label: "Incerteza dos padrões de referência",
-    expression: "incerteza_padrao / k_referencia",
-    scope: ROW_SCOPE,
-    unit: "g",
-    reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
-  },
-  {
-    outputKey: "var_repetibilidade",
-    label: "Variância de repetibilidade (Tipo A)",
-    expression:
-      "((rep_1 - media_repetibilidade) ^ 2 + (rep_2 - media_repetibilidade) ^ 2 + (rep_3 - media_repetibilidade) ^ 2 + (rep_4 - media_repetibilidade) ^ 2 + (rep_5 - media_repetibilidade) ^ 2) / 4",
-    scope: ROW_SCOPE,
-    unit: "g²",
-    reporting: { role: "auxiliary", group: "raw_calculation" },
-  },
-  {
-    outputKey: "var_combinada",
-    label: "Variância combinada",
-    expression:
-      "var_repetibilidade + var_res_zero + var_res_carga + var_excentricidade + u_referencia ^ 2 + u_empuxo ^ 2 + u_deriva ^ 2",
-    scope: ROW_SCOPE,
-    unit: "g²",
-    reporting: { role: "auxiliary", group: "raw_calculation" },
-  },
-  {
-    outputKey: "u_combinada",
-    label: "Incerteza-padrão combinada",
-    expression: "sqrt(var_combinada)",
-    scope: ROW_SCOPE,
-    unit: "g",
-    reporting: {
-      role: "combined_standard_uncertainty",
-      group: "uncertainty_budget",
-    },
-  },
-  {
-    outputKey: "veff",
-    label: "Graus de liberdade efetivos (Welch–Satterthwaite)",
-    expression:
-      "if_zero(var_repetibilidade, 1000000000, (var_combinada ^ 2) / ((var_repetibilidade ^ 2) / 4))",
-    scope: ROW_SCOPE,
-    reporting: {
-      role: "effective_degrees_of_freedom",
-      group: "uncertainty_budget",
-    },
-  },
-  {
-    outputKey: "fator_k",
-    label: "Fator de abrangência (k)",
-    expression:
-      "if_zero(var_repetibilidade, normal_coverage_factor, student_t_inverse_2t(1 - coverage_probability, veff))",
-    scope: ROW_SCOPE,
-    reporting: {
-      includeInCertificate: true,
-      role: "coverage_factor",
-      group: "calibration_result",
-    },
-  },
-  {
-    outputKey: "u_expandida",
-    label: "Incerteza expandida (U)",
-    expression: "fator_k * u_combinada",
-    scope: ROW_SCOPE,
-    unit: "g",
-    reporting: {
-      includeInCertificate: true,
-      role: "expanded_uncertainty",
-      group: "calibration_result",
-    },
+    measurand: "E",
+    expression: "I - m_ref + dI_dig0 + dI_digL + dI_rep + dI_ecc + dm_B + dm_D",
+    outputUnit: "g",
+    coverageProbability: "0.9545",
+    degreesOfFreedomRule: "truncated",
+    dominantContributionCoverage: "distribution_factor",
+    reporting: { includeInCertificate: true, role: "primary_result" },
+    quantities: [
+      {
+        symbol: "I",
+        label: "Indicação no ensaio de erro",
+        unit: "g",
+        source: fromColumn("indicacao"),
+        uncertainty: { kind: "standard", standardUncertainty: 0 },
+      },
+      {
+        symbol: "m_ref",
+        label: "Massa convencional dos padrões",
+        unit: "g",
+        source: fromColumn("m_ref"),
+        uncertainty: {
+          kind: "normal",
+          expandedUncertainty: "incerteza_padrao",
+          coverageFactor: "k_referencia",
+        },
+      },
+      {
+        symbol: "dI_dig0",
+        label: "Arredondamento no zero",
+        unit: "g",
+        source: atZero,
+        uncertainty: { kind: "rectangular", halfWidth: "resolucao / 2" },
+      },
+      {
+        symbol: "dI_digL",
+        label: "Arredondamento na carga",
+        unit: "g",
+        source: atZero,
+        uncertainty: { kind: "rectangular", halfWidth: "resolucao / 2" },
+      },
+      {
+        symbol: "dI_rep",
+        label: "Repetibilidade de uma indicação",
+        unit: "g",
+        source: atZero,
+        uncertainty: { kind: "standard", standardUncertainty: "desvio_padrao" },
+        degreesOfFreedom: 4,
+      },
+      {
+        symbol: "dI_ecc",
+        label: "Excentricidade",
+        unit: "g",
+        source: atZero,
+        uncertainty: {
+          kind: "rectangular",
+          halfWidth:
+            "indicacao * excentricidade_max / (2 * carga_excentricidade)",
+        },
+      },
+      {
+        symbol: "dm_B",
+        label: "Empuxo do ar",
+        unit: "g",
+        source: atZero,
+        uncertainty: { kind: "standard", standardUncertainty: "u_empuxo" },
+      },
+      {
+        symbol: "dm_D",
+        label: "Deriva dos padrões",
+        unit: "g",
+        source: atZero,
+        uncertainty: { kind: "standard", standardUncertainty: "u_deriva" },
+      },
+    ],
   },
 ];
 
@@ -342,7 +293,7 @@ const certificateContent = {
       title: "INCERTEZA DE MEDIÇÃO",
       paragraphs: [
         "A incerteza-padrão combinada foi determinada conforme a EA-4/02 / cg-18 §7.1.3, combinando por soma quadrática a repetibilidade (Tipo A), o arredondamento no zero e na carga, a excentricidade, a incerteza dos padrões, o empuxo do ar e a deriva.",
-        "A incerteza expandida é U = k·u_c, com o fator de abrangência k determinado a partir dos graus de liberdade efetivos (Welch–Satterthwaite) e da distribuição t-Student para uma probabilidade de abrangência de aproximadamente 95,45% (cg-18 Apêndice B3). k tende a 2 quando as contribuições Tipo B predominam e aumenta (p.ex. ~2,87 em carga nula) quando a repetibilidade predomina.",
+        "A incerteza expandida é U = k·u_c, com o fator de abrangência k determinado a partir dos graus de liberdade efetivos (Welch–Satterthwaite) e da distribuição t-Student para uma probabilidade de abrangência de aproximadamente 95,45% (cg-18 Apêndice B3). k tende a 2 quando as contribuições Tipo B predominam e aumenta (p.ex. ~2,87 em carga nula) quando a repetibilidade predomina. Quando uma contribuição retangular domina (as demais somam no máximo 0,3 dela), k é o fator da distribuição retangular, 1,65 para 95 % (EA-4/02 §S9.14).",
         "{{verify}} A contribuição de convecção (§7.1.2.4) não está incluída (relevante para classe F1 ou superior).",
       ],
     },
@@ -382,16 +333,14 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
       ],
     },
     expected: {
-      formulas: {
-        erro: [0.0007],
-        u_repetibilidade: [0.0001140175425099138],
-        u_res_zero: [0.00002886751345948129],
-        u_excentricidade: [0.00005773537332912409],
-        u_referencia: [0.000025],
-        u_combinada: ["0.0009001344566230758"],
-        veff: [15538.27605641553],
-        fator_k: ["2.000163352964666"],
-        u_expandida: ["0.001800415952878239"],
+      measurementModels: {
+        erro_indicacao: {
+          estimate: [0.0007],
+          standardUncertainty: ["0.0009001344566230758"],
+          effectiveDegreesOfFreedom: [15538.27605641553],
+          coverageFactor: ["2.000163352964666"],
+          expandedUncertainty: ["0.001800415952878239"],
+        },
       },
     },
   },
@@ -401,7 +350,7 @@ const governance: MetrologyGovernance = {
   summary:
     "Template de massa genérico, fundamentado em guia (EURAMET cg-18): calibração de balança/NAWI por erro de indicação, com o orçamento de incerteza validado contra o exemplo H1 do guia. Rascunho pendente de revisão metrológica.",
   measurand: "E = indicação − m_ref (cg-18)",
-  model: "formulas",
+  model: "gum_measurement_model",
   sources: [
     {
       title: "EURAMET cg-18",
@@ -436,6 +385,14 @@ const governance: MetrologyGovernance = {
     {
       ref: "cg-18 (incerteza combinada)",
       note: "Combinação por soma quadrática (RSS), entradas não correlacionadas.",
+    },
+    {
+      ref: "EA-4/02 e NIT-DICLA-021 (graus de liberdade de k)",
+      note: "Regra declarada para os graus de liberdade do fator de abrangência: truncada. O k da distribuição t é tomado nos graus de liberdade efetivos truncados para o inteiro imediatamente inferior, como a EA-4/02 e a NIT-DICLA-021 prescrevem para a leitura da sua tabela de fatores de abrangência e como o GUM admite; o certificado imprime esse inteiro. Este método foi escrito para laboratórios acreditados sob as regras da EA ou da Cgcre; fora delas, o GUM também admite a regra fracionária, que o laboratório pode declarar no método.",
+    },
+    {
+      ref: "EA-4/02 e EURAMET cg-18 (contribuição dominante)",
+      note: "Escolha declarada quando uma contribuição retangular, triangular ou em U domina (as demais somam no máximo 0,3 dela): o fator dessa distribuição. A saída tem então essencialmente a distribuição dessa contribuição e o método dos graus de liberdade efetivos não se aplica; k é o fator da distribuição para a probabilidade declarada (1,65 para a retangular a 95 %), e o certificado diz de qual distribuição ele vem. O motor identifica a contribuição dominante; a tela de revisão a mostra.",
     },
   ],
   verificarItems: [
@@ -484,8 +441,8 @@ const governance: MetrologyGovernance = {
     source:
       "EURAMET cg-18 v4.0, Apêndice H1/A, opção 1, carga de 99,9999 g; os dígitos que o guia imprime (erro, contribuições, u(E), ν(eff), k e U(E)) e os demais números declarados são conferidos com a referência independente packages/method-templates/reference/independent-reference.py",
     expected: {
-      erro: "0.0007",
-      u_expandida: "0.001800415952878239",
+      "erro_indicacao.estimate": "0.0007",
+      "erro_indicacao.expandedUncertainty": "0.001800415952878239",
     },
   },
   reviewStatus: "draft_pending_revalidation",
@@ -493,7 +450,7 @@ const governance: MetrologyGovernance = {
 
 export const weighingInstrumentTemplate = defineTemplate({
   key: "weighing-instrument",
-  templateVersion: 4,
+  templateVersion: 5,
   discipline: "mass",
   defaultAccreditedScope: false,
   citations: ["EURAMET cg-18 v4.0", "EA-4/02 M:2022", "UKAS LAB 14 ed.8"],
@@ -503,7 +460,7 @@ export const weighingInstrumentTemplate = defineTemplate({
     description: methodDescription,
     dataFields,
     formulas,
-    coverage: { kind: "probability", probability: "0.9545" },
+    measurementModels,
     certificateContent,
     previewScenarios,
     governance,

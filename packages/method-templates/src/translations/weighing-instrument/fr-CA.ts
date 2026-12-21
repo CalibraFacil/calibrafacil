@@ -29,23 +29,18 @@ export const frCA: TemplateTranslation = {
   "field.pontos_pesagem.column.u_deriva.label":
     "Incertitude due à la dérive des poids étalons (u(δm_D))",
   "formula.media_repetibilidade.label": "Moyenne de l’essai de répétabilité",
-  "formula.erro.label": "Erreur d’indication (E)",
   "formula.desvio_padrao.label": "Écart-type expérimental (répétabilité)",
-  "formula.var_repetibilidade.label": "Variance de répétabilité (type A)",
-  "formula.u_repetibilidade.label": "Incertitude de répétabilité (type A)",
-  "formula.var_res_zero.label": "Variance d’arrondissage au zéro",
-  "formula.u_res_zero.label": "Incertitude d’arrondissage au zéro",
-  "formula.var_res_carga.label": "Variance d’arrondissage en charge",
-  "formula.u_res_carga.label": "Incertitude d’arrondissage en charge",
-  "formula.var_excentricidade.label": "Variance d’excentration",
-  "formula.u_excentricidade.label": "Incertitude d’excentration",
-  "formula.u_referencia.label": "Incertitude des poids étalons de référence",
-  "formula.var_combinada.label": "Variance composée",
-  "formula.u_combinada.label": "Incertitude-type composée",
-  "formula.veff.label":
-    "Nombre effectif de degrés de liberté (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Facteur d’élargissement (k)",
-  "formula.u_expandida.label": "Incertitude élargie (U)",
+  "model.erro_indicacao.label": "Erreur d’indication (E)",
+  "model.erro_indicacao.quantity.I.label":
+    "Indication lors de l’essai d’erreur",
+  "model.erro_indicacao.quantity.m_ref.label":
+    "Masse conventionnelle des étalons",
+  "model.erro_indicacao.quantity.dI_dig0.label": "Arrondi au zéro",
+  "model.erro_indicacao.quantity.dI_digL.label": "Arrondi sous charge",
+  "model.erro_indicacao.quantity.dI_rep.label": "Répétabilité d’une indication",
+  "model.erro_indicacao.quantity.dI_ecc.label": "Excentration",
+  "model.erro_indicacao.quantity.dm_B.label": "Poussée de l’air",
+  "model.erro_indicacao.quantity.dm_D.label": "Dérive des étalons",
   "certificate.section.0.title": "MÉTHODE",
   "certificate.section.0.paragraph.0":
     "L’étalonnage est réalisé par comparaison entre la masse conventionnelle des poids étalons et l’indication de l’instrument. L’erreur d’indication est E = indication − m_ref (EURAMET cg-18 §7.1-1).",
@@ -64,7 +59,7 @@ export const frCA: TemplateTranslation = {
   "certificate.section.2.paragraph.0":
     "L’incertitude-type composée a été déterminée selon l’EA-4/02 / cg-18 §7.1.3, en combinant par somme quadratique la répétabilité (type A), l’arrondissage au zéro et en charge, l’excentration, l’incertitude des poids étalons, la poussée de l’air et la dérive.",
   "certificate.section.2.paragraph.1":
-    "L’incertitude élargie est U = k·u_c, le facteur d’élargissement k étant déterminé à partir du nombre effectif de degrés de liberté (Welch–Satterthwaite) et de la loi de Student pour une probabilité de couverture d’environ 95,45 % (cg-18 annexe B3). k tend vers 2 lorsque les contributions de type B prédominent et augmente (p. ex. ~2,87 à charge nulle) lorsque la répétabilité prédomine.",
+    "L’incertitude élargie est U = k·u_c, le facteur d’élargissement k étant déterminé à partir du nombre effectif de degrés de liberté (Welch–Satterthwaite) et de la loi de Student pour une probabilité de couverture d’environ 95,45 % (cg-18 annexe B3). k tend vers 2 lorsque les contributions de type B prédominent et augmente (p. ex. ~2,87 à charge nulle) lorsque la répétabilité prédomine. Lorsqu’une contribution rectangulaire domine (les autres, ensemble, ne dépassent pas 0,3 fois celle-ci), k est le facteur de la loi rectangulaire, 1,65 pour 95 % (EA-4/02 §S9.14).",
   "certificate.section.2.paragraph.2":
     "{{verify}} La contribution de la convection (§7.1.2.4) n’est pas incluse (pertinente pour la classe F1 ou supérieure).",
   "certificate.section.3.item.0":
@@ -96,6 +91,14 @@ export const frCA: TemplateTranslation = {
   "governance.conformance.3.ref": "cg-18 (incertitude-type composée)",
   "governance.conformance.3.note":
     "Combinaison par somme quadratique (RSS), grandeurs d’entrée non corrélées.",
+  "governance.conformance.4.ref":
+    "EA-4/02 et NIT-DICLA-021 (degrés de liberté de k)",
+  "governance.conformance.4.note":
+    "Règle déclarée pour les degrés de liberté du facteur d’élargissement : tronquée. Le facteur k de la loi de Student est pris aux degrés de liberté effectifs tronqués à l’entier immédiatement inférieur, comme le prescrivent l’EA-4/02 et la NIT-DICLA-021 pour la lecture de leur tableau des facteurs d’élargissement et comme l’admet le GUM. Le certificat imprime cet entier. Cette méthode est écrite pour des laboratoires accrédités selon les règles de l’EA ou de la Cgcre. En dehors d’elles, le GUM admet aussi la règle fractionnaire, que le laboratoire peut déclarer dans la méthode.",
+  "governance.conformance.5.ref":
+    "EA-4/02 et EURAMET cg-18 (contribution dominante)",
+  "governance.conformance.5.note":
+    "Choix déclaré lorsqu’une contribution rectangulaire, triangulaire ou en U domine (les autres, ensemble, ne dépassent pas 0,3 fois celle-ci) : le facteur de cette loi. La sortie suit alors essentiellement la loi de cette contribution et la méthode des degrés de liberté effectifs ne s’applique pas. k est le facteur de la loi pour la probabilité déclarée (1,65 pour la loi rectangulaire à 95 %), et le certificat indique de quelle loi il provient. Le moteur identifie la contribution dominante, et l’écran de revue la montre.",
   "governance.verificar.0.item":
     "La poussée de l’air u(δm_B) entre comme incertitude-type (u_empuxo); calculez-la au moyen des équations de poussée de l’air de la cg-18, à partir de la masse volumique de l’air ou de l’erreur maximale tolérée de la classe du poids. Pour les poids E2/E1, la poussée de l’air DOMINE généralement le bilan — n’utilisez pas 0. La dérive u(δm_D) (u_deriva : D = k_D·U, k_D∈[1,3], selon la cg-18) est remplie automatiquement à partir de l’étalon de référence sélectionné lorsque le certificat déclare une dérive (modifiable); vérifiez-la par rapport au certificat.",
   "governance.verificar.1.item":

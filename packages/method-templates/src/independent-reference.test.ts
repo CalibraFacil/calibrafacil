@@ -174,15 +174,15 @@ describe("the worked examples say what their evidence is", () => {
 
 describe("the weighing example reproduces the digits EURAMET cg-18 v4.0 prints in Appendix H1/A, option 1, for 99,9999 g", () => {
   const printed: Readonly<Record<string, string>> = {
-    erro: "0.0007",
-    u_repetibilidade: "0.000114",
-    u_res_zero: "0.000029",
-    u_excentricidade: "0.000058",
-    u_referencia: "0.000025",
-    u_combinada: "0.000900",
-    veff: "15538",
-    fator_k: "2.00",
-    u_expandida: "0.00180",
+    "erro_indicacao.estimate": "0.0007",
+    "erro_indicacao.budget.dI_rep": "0.000114",
+    "erro_indicacao.budget.dI_dig0": "0.000029",
+    "erro_indicacao.budget.dI_ecc": "0.000058",
+    "erro_indicacao.budget.m_ref": "0.000025",
+    "erro_indicacao.standardUncertainty": "0.000900",
+    "erro_indicacao.effectiveDegreesOfFreedom": "15538",
+    "erro_indicacao.coverageFactor": "2.00",
+    "erro_indicacao.expandedUncertainty": "0.00180",
   };
   const figures =
     REFERENCE["weighing-instrument"]?.["ponto_100g_h1"]?.figures ?? {};
@@ -191,7 +191,7 @@ describe("the weighing example reproduces the digits EURAMET cg-18 v4.0 prints i
       const value = figures[name];
       expect(value).toBeDefined();
       if (value === undefined) return;
-      const truncated = name === "veff";
+      const truncated = name.endsWith("effectiveDegreesOfFreedom");
       expect(
         truncated
           ? value.split(".")[0] === written
