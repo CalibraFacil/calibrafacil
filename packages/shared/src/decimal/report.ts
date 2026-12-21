@@ -359,8 +359,6 @@ export const INFINITE_DEGREES_OF_FREEDOM_ARGUMENT = "Infinity";
 
 export const FIXED_FACTOR_RELIABLE_DEGREES_OF_FREEDOM = 9;
 
-export type FixedFactorBasis = "normal" | "student_t";
-
 export type CoverageFactorOf = (
   probability: string,
   degreesOfFreedom: string,
@@ -408,7 +406,6 @@ export type CoverageRelationFailure =
     }
   | {
       relation: "fixed_coverage_factor";
-      basis: FixedFactorBasis;
       coverageFactor: string;
       requiredCoverageFactor: string;
       probability: string;
@@ -449,37 +446,17 @@ function roundedFactorAt(
   return factor === null ? null : reportedCoverageFactorText(factor);
 }
 
-function fixedFactorBasis(reading: DegreesOfFreedomReading): {
-  basis: FixedFactorBasis;
-  degreesOfFreedom: string;
-} {
-  if (reading.kind === "infinite") {
-    return {
-      basis: "normal",
-      degreesOfFreedom: INFINITE_DEGREES_OF_FREEDOM_ARGUMENT,
-    };
-  }
-  const whole = truncateToInteger(reading.value);
-  if (whole >= BigInt(FIXED_FACTOR_RELIABLE_DEGREES_OF_FREEDOM)) {
-    return {
-      basis: "normal",
-      degreesOfFreedom: INFINITE_DEGREES_OF_FREEDOM_ARGUMENT,
-    };
-  }
-  return {
-    basis: "student_t",
-    degreesOfFreedom:
-      whole >= 1n ? whole.toString() : canonicalDecimalText(reading.value),
-  };
-}
-
 function checkFixedFactor(
   stated: string,
   probability: string,
   reading: DegreesOfFreedomReading,
   coverageFactorOf: CoverageFactorOf,
 ): CoverageRelationFailure | null {
-  const { basis, degreesOfFreedom } = fixedFactorBasis(reading);
+  if (reading.kind === "infinite") return null;
+  const whole = truncateToInteger(reading.value);
+  if (whole >= BigInt(FIXED_FACTOR_RELIABLE_DEGREES_OF_FREEDOM)) return null;
+  const degreesOfFreedom =
+    whole >= 1n ? whole.toString() : canonicalDecimalText(reading.value);
   const required = roundedFactorAt(
     coverageFactorOf,
     probability,
@@ -492,16 +469,10 @@ function checkFixedFactor(
   }
   return {
     relation: "fixed_coverage_factor",
-    basis,
     coverageFactor: stated,
     requiredCoverageFactor: required ?? "",
     probability,
-    effectiveDegreesOfFreedom:
-      reading.kind === "infinite"
-        ? INFINITE_DEGREES_OF_FREEDOM_SYMBOL
-        : basis === "normal"
-          ? canonicalDecimalText(truncatedDegreesOfFreedom(reading.value, 0))
-          : degreesOfFreedom,
+    effectiveDegreesOfFreedom: degreesOfFreedom,
   };
 }
 

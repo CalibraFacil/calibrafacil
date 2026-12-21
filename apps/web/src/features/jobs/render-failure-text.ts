@@ -144,9 +144,7 @@ function layoutGapText(gap: CertificateLayoutGap): string {
       const percent = formatCoveragePercent(gap.probability) ?? gap.probability
       const dof = formatStatedDegreesOfFreedom(gap.effectiveDegreesOfFreedom)
       const reliable = FIXED_FACTOR_RELIABLE_DEGREES_OF_FREEDOM
-      return gap.basis === 'normal'
-        ? t`No ${where}, o método fixa k = ${factor} e declara que ele dá ${percent} %, mas o fator de uma distribuição normal para essa probabilidade é ${required}. Aumente k ou declare uma probabilidade menor; publique o método e reexecute a calibração.`
-        : t`No ${where}, o método fixa k = ${factor} e declara que ele dá ${percent} %, mas ν(eff) = ${dof} fica abaixo de ${reliable}, os graus de liberdade de uma avaliação do Tipo A com dez leituras, a partir dos quais um fator fixo vale; com ν(eff) = ${dof}, o fator dessa probabilidade é ${required}. Calcule k com student_t_inverse_2t(1 - coverage_probability, ν), ou faça mais leituras; publique o método e reexecute a calibração.`
+      return t`No ${where}, o método fixa k = ${factor} e declara que ele dá ${percent} %, mas ν(eff) = ${dof} fica abaixo de ${reliable}, os graus de liberdade de uma avaliação do Tipo A com dez leituras, a partir dos quais um fator fixo vale; com ν(eff) = ${dof}, o fator dessa probabilidade é ${required}. Calcule k com student_t_inverse_2t(1 - coverage_probability, ν), ou faça mais leituras; publique o método e reexecute a calibração.`
     }
   }
 }

@@ -745,7 +745,6 @@ describe("the reviewer's role cases: a relation the numbers do not satisfy is re
     expect(gapsOf(result)).toEqual([
       expect.objectContaining({
         gap: "fixed_coverage_factor_too_small",
-        basis: "student_t",
         coverageFactor: "2.00",
         requiredCoverageFactor: "2.37",
         probability: "0.9545",

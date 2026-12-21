@@ -77,8 +77,9 @@ the calibration is submitted for review and again at approval, before the data a
    factor, and it must hold under the conditions in which EA-4/02 and NIT-DICLA-021 admit a fixed
    factor (EA-4/02 5.1 and 5.3, NIT-DICLA-021 A.5.1 and A.5.3): the uncertainty is reliable enough,
    which no Type A contribution from fewer than ten readings ensures. From 9 effective degrees of
-   freedom (the truncated integer), those of ten readings, the fixed $k$ need only not be below the
-   normal factor of the declared probability. Below that, the t factor of that probability at those
+   freedom (the truncated integer), those of ten readings, the fixed $k$ holds as declared: a method
+   with a fixed factor below the normal factor of its probability does not compile. Below that, the
+   t factor of that probability at those
    degrees of freedom (as EA-4/02 Table E.1), rounded to two decimals, may not exceed the fixed $k$:
    at 95.45 % and $\nu_{\text{eff}}$ = 8, $k = 2$ is refused (the t factor is 2.37) and $k = 3$
    passes. A method with a fixed factor therefore declares the output that computes
@@ -97,7 +98,6 @@ and the message names the table, the point, the relation and the two numbers:
 | $U$ is not $k$ times $u_c$ | Write the formula of $U$ as $k$'s formula times $u_c$'s, or declare the $u_c$ role on the right output |
 | $k$ is not the declared fixed factor | Use `coverage_factor` in the formula of $k$ |
 | The fixed $k$ comes with fewer than 9 effective degrees of freedom and is smaller than the t factor of the declared probability at them | Declare the coverage probability and compute $k$ with `student_t_inverse_2t(1 - coverage_probability, ν)`, or take more readings |
-| The fixed $k$ is smaller than the normal factor of the declared probability | Raise $k$ or declare a lower probability |
 | $k$ is not the factor of the probability at those degrees of freedom | Compute $k$ with `student_t_inverse_2t(1 - coverage_probability, ν)` and, where $\nu$ is infinite, with `normal_coverage_factor` |
 | The method declares no $u_c$ | Declare the output that computes $u_c$ as **Combined standard uncertainty** |
 

@@ -84,41 +84,26 @@ describe('renderFailureText', { timeout: 60_000 }, () => {
     expect(text).not.toContain('“excentricidade”')
   })
 
-  it('says why a fixed coverage factor was refused: too few degrees of freedom, or below the normal factor', () => {
-    const at = {
-      tableKey: 'pontos',
-      tableLabel: 'Pontos',
-      row: 0,
-      point: { value: '10', unit: 'V' },
-      phase: null,
-      coverageFactor: '2.00',
-      probability: '0.9545',
-    }
+  it('says why a fixed coverage factor was refused: too few degrees of freedom for it', () => {
     const text = renderFailureText({
       code: 'layout_incomplete',
       gaps: [
         {
           gap: 'fixed_coverage_factor_too_small',
-          ...at,
-          basis: 'student_t',
+          tableKey: 'pontos',
+          tableLabel: 'Pontos',
+          row: 0,
+          point: { value: '10', unit: 'V' },
+          phase: null,
+          coverageFactor: '2.00',
+          probability: '0.9545',
           requiredCoverageFactor: '2.37',
           effectiveDegreesOfFreedom: '8',
-        },
-        {
-          gap: 'fixed_coverage_factor_too_small',
-          ...at,
-          basis: 'normal',
-          probability: '0.99',
-          requiredCoverageFactor: '2.58',
-          effectiveDegreesOfFreedom: '∞',
         },
       ],
     })
     expect(text).toContain('ν(eff) = 8 fica abaixo de 9')
     expect(text).toContain('o fator dessa probabilidade é 2,37')
-    expect(text).toContain(
-      'o fator de uma distribuição normal para essa probabilidade é 2,58',
-    )
   })
 
   it('tells a signing failure by its cause, never by the exception text', () => {

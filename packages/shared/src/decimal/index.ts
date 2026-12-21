@@ -67,7 +67,6 @@ export {
   type CoverageFactorOf,
   type CoverageFacts,
   type CoverageRelationFailure,
-  type FixedFactorBasis,
   type StatedCoverage,
   type StatedCoverageResult,
   EXPANDED_UNCERTAINTY_SIGNIFICANT_DIGITS,

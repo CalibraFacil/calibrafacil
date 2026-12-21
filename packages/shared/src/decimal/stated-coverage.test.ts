@@ -27,7 +27,6 @@ const QUANTILES: Readonly<Record<string, string>> = {
   "0.9545|100": "2.025311652764198415319165904981659",
   "0.9545|Infinity": "2.000002443899603898866069517828118",
   "0.95|0.5": "87.94166917469573",
-  "0.99|Infinity": "2.575829303548900751065645060164201",
 };
 
 const calls: string[] = [];
@@ -404,7 +403,6 @@ describe("a fixed coverage factor", () => {
       ok: false,
       failure: {
         relation: "fixed_coverage_factor",
-        basis: "student_t",
         coverageFactor: "2.00",
         requiredCoverageFactor: "2.37",
         probability: "0.9545",
@@ -413,12 +411,11 @@ describe("a fixed coverage factor", () => {
     });
     expect(fixedTwoAt("8.999", "0.9545")).toMatchObject({
       ok: false,
-      failure: { basis: "student_t", effectiveDegreesOfFreedom: "8" },
+      failure: { effectiveDegreesOfFreedom: "8" },
     });
     expect(fixedTwoAt("0.5", "0.95")).toMatchObject({
       ok: false,
       failure: {
-        basis: "student_t",
         requiredCoverageFactor: "87.94",
         effectiveDegreesOfFreedom: "0.5",
       },
@@ -445,21 +442,30 @@ describe("a fixed coverage factor", () => {
     });
   });
 
-  it("is refused below the normal factor of its probability, at any degrees of freedom", () => {
-    expect(fixedTwoAt("Infinity", "0.99")).toEqual({
+  it("asks the engine for nothing from the degrees of freedom of ten readings: the normal factor is the method's, checked when it compiles", () => {
+    calls.length = 0;
+    expect(fixedTwoAt("9", "0.99")).toMatchObject({ ok: true });
+    expect(fixedTwoAt("Infinity", "0.99")).toMatchObject({ ok: true });
+    expect(calls).toEqual([]);
+    expect(
+      checkStatedCoverage(
+        factor("2", {
+          coverageFactor: null,
+          combinedStandardUncertainty: "1",
+          expandedUncertainty: "2",
+          effectiveDegreesOfFreedom: "4",
+        }),
+        () => null,
+      ),
+    ).toEqual({
       ok: false,
       failure: {
         relation: "fixed_coverage_factor",
-        basis: "normal",
         coverageFactor: "2.00",
-        requiredCoverageFactor: "2.58",
-        probability: "0.99",
-        effectiveDegreesOfFreedom: "∞",
+        requiredCoverageFactor: "",
+        probability: "0.9545",
+        effectiveDegreesOfFreedom: "4",
       },
-    });
-    expect(fixedTwoAt("40.5", "0.99")).toMatchObject({
-      ok: false,
-      failure: { basis: "normal", effectiveDegreesOfFreedom: "40" },
     });
   });
 

@@ -224,7 +224,6 @@ function checkSet(
         gaps.push({
           gap: "fixed_coverage_factor_too_small",
           ...at,
-          basis: failure.basis,
           coverageFactor: failure.coverageFactor,
           requiredCoverageFactor: failure.requiredCoverageFactor,
           probability: failure.probability,

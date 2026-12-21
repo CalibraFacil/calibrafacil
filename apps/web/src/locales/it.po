@@ -27348,10 +27348,6 @@ msgid "No {where}, o fator de abrangência calculado (k = {factor}) não é o fa
 msgstr "Al {where}, il fattore di copertura calcolato (k = {factor}) non è il fattore fisso dichiarato dal metodo (k = {declared}). Usate coverage_factor nella formula di k, pubblicate il metodo ed eseguite di nuovo la taratura."
 
 #: apps/web/src/features/jobs/render-failure-text.ts
-msgid "No {where}, o método fixa k = {factor} e declara que ele dá {percent} %, mas o fator de uma distribuição normal para essa probabilidade é {required}. Aumente k ou declare uma probabilidade menor; publique o método e reexecute a calibração."
-msgstr "Al {where}, il metodo fissa k = {factor} e dichiara che dà il {percent} %, ma il fattore di una distribuzione normale per quella probabilità è {required}. Aumentate k o dichiarate una probabilità minore; pubblicate il metodo ed eseguite di nuovo la taratura."
-
-#: apps/web/src/features/jobs/render-failure-text.ts
 msgid "No {where}, o método fixa k = {factor} e declara que ele dá {percent} %, mas ν(eff) = {dof} fica abaixo de {reliable}, os graus de liberdade de uma avaliação do Tipo A com dez leituras, a partir dos quais um fator fixo vale; com ν(eff) = {dof}, o fator dessa probabilidade é {required}. Calcule k com student_t_inverse_2t(1 - coverage_probability, ν), ou faça mais leituras; publique o método e reexecute a calibração."
 msgstr "Al {where}, il metodo fissa k = {factor} e dichiara che dà il {percent} %, ma ν(eff) = {dof} è inferiore a {reliable}, i gradi di libertà di una valutazione di categoria A con dieci letture, a partire dai quali un fattore fisso vale; con ν(eff) = {dof}, il fattore di quella probabilità è {required}. Calcolate k con student_t_inverse_2t(1 - coverage_probability, ν), oppure fate più letture; pubblicate il metodo ed eseguite di nuovo la taratura."
 

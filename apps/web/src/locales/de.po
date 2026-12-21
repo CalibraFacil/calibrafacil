@@ -27348,10 +27348,6 @@ msgid "No {where}, o fator de abrangência calculado (k = {factor}) não é o fa
 msgstr "Bei {where} ist der berechnete Erweiterungsfaktor (k = {factor}) nicht der feste Faktor, den die Methode angibt (k = {declared}). Verwenden Sie coverage_factor in der Formel von k, veröffentlichen Sie die Methode und führen Sie die Kalibrierung erneut aus."
 
 #: apps/web/src/features/jobs/render-failure-text.ts
-msgid "No {where}, o método fixa k = {factor} e declara que ele dá {percent} %, mas o fator de uma distribuição normal para essa probabilidade é {required}. Aumente k ou declare uma probabilidade menor; publique o método e reexecute a calibração."
-msgstr "Bei {where} legt die Methode k = {factor} fest und gibt an, dass es {percent} % ergibt, der Faktor einer Normalverteilung für diese Wahrscheinlichkeit ist aber {required}. Erhöhen Sie k oder geben Sie eine geringere Wahrscheinlichkeit an; veröffentlichen Sie die Methode und führen Sie die Kalibrierung erneut aus."
-
-#: apps/web/src/features/jobs/render-failure-text.ts
 msgid "No {where}, o método fixa k = {factor} e declara que ele dá {percent} %, mas ν(eff) = {dof} fica abaixo de {reliable}, os graus de liberdade de uma avaliação do Tipo A com dez leituras, a partir dos quais um fator fixo vale; com ν(eff) = {dof}, o fator dessa probabilidade é {required}. Calcule k com student_t_inverse_2t(1 - coverage_probability, ν), ou faça mais leituras; publique o método e reexecute a calibração."
 msgstr "Bei {where} legt die Methode k = {factor} fest und gibt an, dass es {percent} % ergibt, ν(eff) = {dof} liegt aber unter {reliable}, den Freiheitsgraden einer Ermittlung nach Typ A aus zehn Ablesungen, ab denen ein fester Faktor gilt; bei ν(eff) = {dof} ist der Faktor dieser Wahrscheinlichkeit {required}. Berechnen Sie k mit student_t_inverse_2t(1 - coverage_probability, ν) oder nehmen Sie mehr Ablesungen auf; veröffentlichen Sie die Methode und führen Sie die Kalibrierung erneut aus."
 

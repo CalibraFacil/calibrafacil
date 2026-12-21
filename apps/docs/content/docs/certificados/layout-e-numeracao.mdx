@@ -69,8 +69,9 @@ calibração é enviada para revisão e de novo na aprovação, antes de os dado
    declarado, e ele tem de valer nas condições em que a EA-4/02 e a NIT-DICLA-021 admitem um fator
    fixo (EA-4/02 5.1 e 5.3, NIT-DICLA-021 A.5.1 e A.5.3): a incerteza tem confiabilidade suficiente,
    o que nenhuma contribuição do Tipo A com menos de dez leituras garante. Com 9 graus de liberdade
-   efetivos ou mais (o inteiro truncado), os de dez leituras, basta que o $k$ fixo não fique abaixo do
-   fator da distribuição normal para a probabilidade declarada. Com menos, o fator t dessa
+   efetivos ou mais (o inteiro truncado), os de dez leituras, o $k$ fixo vale como declarado: o
+   método não compila com um fator fixo abaixo do fator da distribuição normal para a sua
+   probabilidade. Com menos, o fator t dessa
    probabilidade com esses graus de liberdade (como a Tabela E.1 da EA-4/02), arredondado a duas
    casas, não pode passar do $k$ fixo: com 95,45 % e $\nu_{\text{eff}}$ = 8, um $k = 2$ é recusado
    (o fator t é 2,37), e um $k = 3$ passa. O método com fator fixo declara, por isso, a saída que
@@ -89,7 +90,6 @@ mensagem diz qual tabela, qual ponto, qual relação e os dois números:
 | $U$ não é $k$ vezes $u_c$ | Escreva a fórmula de $U$ como a de $k$ vezes a de $u_c$, ou declare o papel de $u_c$ na saída certa |
 | $k$ não é o fator fixo declarado | Use `coverage_factor` na fórmula de $k$ |
 | O $k$ fixo vem com menos de 9 graus de liberdade efetivos e é menor que o fator t da probabilidade declarada com eles | Declare a probabilidade de abrangência e calcule $k$ com `student_t_inverse_2t(1 - coverage_probability, ν)`, ou faça mais leituras |
-| O $k$ fixo é menor que o fator da distribuição normal para a probabilidade declarada | Aumente $k$ ou declare uma probabilidade menor |
 | $k$ não é o fator da probabilidade com esses graus de liberdade | Calcule $k$ com `student_t_inverse_2t(1 - coverage_probability, ν)` e, onde $\nu$ é infinito, com `normal_coverage_factor` |
 | O método não declara $u_c$ | Declare a saída que calcula $u_c$ como **Incerteza-padrão combinada** |
 
