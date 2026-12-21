@@ -224,7 +224,7 @@ fn cases() -> Vec<(String, DiagnosticCode, &'static str)> {
                 P,
             ),
             DiagnosticCode::MonteCarloNotValidated,
-            r#"{"against":"gum","dLow":"2.92275","dHigh":"3.83083","delta":"0.05","standardErrorLow":"0.000117587","standardErrorHigh":"0.0474307"}"#,
+            r#"{"against":"gum","dLow":"2.92275","dHigh":"3.83083","delta":"0.05","deltaBasis":"gum","standardErrorLow":"0.000117587","standardErrorHigh":"0.0474307","sideLow":"outside","sideHigh":"inside","stateLow":"beyond","stateHigh":"beyond"}"#,
         ),
         (
             request(
@@ -234,7 +234,7 @@ fn cases() -> Vec<(String, DiagnosticCode, &'static str)> {
                 P,
             ),
             DiagnosticCode::MonteCarloNotValidated,
-            r#"{"against":"secondOrder","dLow":"2.80374","dHigh":"1.94984","delta":"0.05","standardErrorLow":"0.000117587","standardErrorHigh":"0.0474307"}"#,
+            r#"{"against":"secondOrder","dLow":"2.80374","dHigh":"1.94984","delta":"0.05","deltaBasis":"secondOrder","standardErrorLow":"0.000117587","standardErrorHigh":"0.0474307","sideLow":"outside","sideHigh":"inside","stateLow":"beyond","stateHigh":"beyond"}"#,
         ),
         (
             // 10^4 trials of a normal output: d_low = 0.044 is below δ =
@@ -247,7 +247,7 @@ fn cases() -> Vec<(String, DiagnosticCode, &'static str)> {
                 P,
             ),
             DiagnosticCode::MonteCarloValidationInconclusive,
-            r#"{"against":"gum","dLow":"0.0438557","dHigh":"0.00177807","delta":"0.05","standardErrorLow":"0.0240996","standardErrorHigh":"0.0236698"}"#,
+            r#"{"against":"gum","dLow":"0.0438557","dHigh":"0.00177807","delta":"0.05","deltaBasis":"gum","standardErrorLow":"0.0240996","standardErrorHigh":"0.0236698","sideLow":"outside","sideHigh":"inside","stateLow":"undecided","stateHigh":"within"}"#,
         ),
         (
             request(
@@ -258,6 +258,21 @@ fn cases() -> Vec<(String, DiagnosticCode, &'static str)> {
             ),
             DiagnosticCode::MonteCarloNotStabilized,
             r#"{"trials":"100000","reason":"trialCap"}"#,
+        ),
+        (
+            request(
+                r#""secondOrder":false,"monteCarlo":{"kind":"fixed","trials":1000,"seed":7}"#,
+                "a+b",
+                &[
+                    quantity("a", "0", r#"{"kind":"rectangular","halfWidth":1}"#, ""),
+                    quantity("b", "0", &standard("1"), ""),
+                ],
+                &format!(
+                    r#","relationships":[{{"kind":"correlation","between":["a","b"],"value":0.5}}]{P}"#
+                ),
+            ),
+            DiagnosticCode::MonteCarloNormalMarginals,
+            r#"{"quantities":["a"]}"#,
         ),
         (
             // A literal binary64 rounds to zero: the run would report a
@@ -326,7 +341,7 @@ fn the_table_drives_every_diagnostic_of_the_protocol() {
         .map(|code| code.as_str())
         .collect();
     assert!(missing.is_empty(), "not driven: {missing:?}");
-    assert_eq!(DiagnosticCode::ALL.len(), 23);
+    assert_eq!(DiagnosticCode::ALL.len(), 24);
 }
 
 #[test]

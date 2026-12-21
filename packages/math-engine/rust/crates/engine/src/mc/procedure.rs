@@ -755,6 +755,10 @@ impl McModel {
                 ndig: request.ndig,
                 interval: request.interval,
                 delta,
+                interval_low: chosen.low,
+                interval_high: chosen.high,
+                standard_error_low: low_error,
+                standard_error_high: high_error,
                 gum: request.gum.and_then(compare),
                 second_order: request.second_order.and_then(compare),
             }

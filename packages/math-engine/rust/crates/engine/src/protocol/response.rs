@@ -150,10 +150,24 @@ pub struct McCheck {
     pub d_low: String,
     pub d_high: String,
     pub delta: String,
+    /// What δ was formed from: `gum` (u_c), `secondOrder` (u₂) or
+    /// `monteCarlo` (the run's u(y), where the result compared has a
+    /// standard uncertainty of zero).
+    pub delta_basis: &'static str,
     /// The standard errors of the run's two endpoints, which are those of
     /// `d_low` and `d_high`.
     pub standard_error_low: String,
     pub standard_error_high: String,
+    /// Where each endpoint of the interval compared lies against the run's:
+    /// `inside` (that end of the compared interval is inside the run's: it
+    /// is shorter there), `outside` (longer there) or `equal`, decided
+    /// exactly.
+    pub side_low: &'static str,
+    pub side_high: &'static str,
+    /// Each endpoint's state: `within` (d + 2s ≤ δ), `undecided` or `beyond`
+    /// (d − 2s > δ).
+    pub state_low: &'static str,
+    pub state_high: &'static str,
     /// `validated`, `notValidated` or `inconclusive` (SPEC 7).
     pub verdict: &'static str,
 }

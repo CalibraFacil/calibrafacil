@@ -211,3 +211,76 @@ pub fn exact_of_f64(value: f64, work: &mut Work) -> Result<Exact, RealError> {
     };
     Exact::integer(signed)?.mul_pow2(exponent, work)
 }
+
+/// 10^e as an exact value.
+pub fn power_of_ten(exponent: i64, work: &mut Work) -> Result<Exact, RealError> {
+    Exact::from_i64(10).pow_integer(&BigInt::from_i64(exponent), work)
+}
+
+/// The decade of a value that is not zero: the e with 10^e ≤ |x| < 10^(e+1),
+/// found from the binary64 logarithm and then decided exactly (the guess is
+/// within one of it, and two comparisons settle it).
+pub fn decade(value: &Exact, work: &mut Work) -> Result<i64, RealError> {
+    let size = value.abs(work)?;
+    let guess = crate::binary64::log10(nearest_f64(&size).abs());
+    let mut exponent = if guess.is_finite() {
+        crate::binary64::f64_to_i64_exact(guess.floor()).unwrap_or(0)
+    } else {
+        // Beyond binary64: log10(2) ≈ 3/10 of the difference of the bit
+        // lengths, within a decade or two of the value.
+        int::i64_of(size.numerator().bit_length())
+            .saturating_sub(int::i64_of(size.denominator().bit_length()))
+            .saturating_mul(3)
+            / 10
+    };
+    // Each step moves the guess one decade towards the value, which the guess
+    // misses by a few decades at most; the loop is bounded by the 9 864
+    // decades an exact value can span, a count that does not depend on any
+    // floating-point growth.
+    for _ in 0..10_000 {
+        if power_of_ten(exponent, work)?.compare(&size, work)?.is_gt() {
+            exponent = exponent.saturating_sub(1);
+        } else if power_of_ten(exponent.saturating_add(1), work)?
+            .compare(&size, work)?
+            .is_le()
+        {
+            exponent = exponent.saturating_add(1);
+        } else {
+            return Ok(exponent);
+        }
+    }
+    Err(RealError::Internal {
+        what: "calc.decade",
+    })
+}
+
+/// A value written to `digits` significant digits, ties to even, by the text
+/// rule of SPEC 2.3: the correct rounding of the exact value itself (no
+/// intermediate 34-digit rounding, so a tie of the short rounding is a tie
+/// of the value). Zero is `0`.
+pub fn significant_text(value: &Exact, digits: u32, work: &mut Work) -> Result<String, RealError> {
+    if value.is_zero() {
+        return Ok("0".to_owned());
+    }
+    let lead = decade(value, work)?;
+    let shift = lead.saturating_sub(i64::from(digits)).saturating_add(1);
+    let scaled = value.abs(work)?.div(&power_of_ten(shift, work)?, work)?;
+    let floor = scaled.floor(work)?;
+    let fraction = scaled.sub(&floor, work)?;
+    let half = Exact::ratio(BigInt::from_u64(1), BigInt::from_u64(2), work)?;
+    let up = match fraction.compare(&half, work)? {
+        std::cmp::Ordering::Greater => true,
+        std::cmp::Ordering::Less => false,
+        std::cmp::Ordering::Equal => floor.numerator().is_odd(),
+    };
+    let coefficient = if up {
+        floor.add(&Exact::one(), work)?
+    } else {
+        floor
+    };
+    let mut written = coefficient.mul(&power_of_ten(shift, work)?, work)?;
+    if value.is_negative() {
+        written = written.neg(work)?;
+    }
+    text(&written, work)
+}

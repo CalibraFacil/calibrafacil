@@ -56,7 +56,7 @@ fn every_diagnostic_code_is_a_row_with_its_severity() {
             code.as_str()
         );
     }
-    assert_eq!(DiagnosticCode::ALL.len(), 23);
+    assert_eq!(DiagnosticCode::ALL.len(), 24);
 }
 
 #[test]

@@ -280,6 +280,13 @@ pub struct ValidationReport {
     pub interval: IntervalKind,
     /// delta of 7.9.2 for the run's u(y); `None` when u(y) is zero.
     pub delta: Option<f64>,
+    /// The Monte Carlo interval the comparisons are made with, and the
+    /// standard errors of its two endpoints (module documentation), for a
+    /// caller that makes the comparison itself in exact arithmetic.
+    pub interval_low: f64,
+    pub interval_high: f64,
+    pub standard_error_low: f64,
+    pub standard_error_high: f64,
     pub gum: Option<Validation>,
     pub second_order: Option<Validation>,
 }

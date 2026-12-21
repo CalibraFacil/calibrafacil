@@ -139,8 +139,13 @@ fn check(value: &McCheck) -> Canon {
         ("dLow", text(&value.d_low)),
         ("dHigh", text(&value.d_high)),
         ("delta", text(&value.delta)),
+        ("deltaBasis", Canon::str(value.delta_basis)),
         ("standardErrorLow", text(&value.standard_error_low)),
         ("standardErrorHigh", text(&value.standard_error_high)),
+        ("sideLow", Canon::str(value.side_low)),
+        ("sideHigh", Canon::str(value.side_high)),
+        ("stateLow", Canon::str(value.state_low)),
+        ("stateHigh", Canon::str(value.state_high)),
         ("verdict", Canon::str(value.verdict)),
     ])
 }

@@ -88,6 +88,7 @@ diagnostic_codes! {
     MonteCarloMomentsUndefined, "DIAG_MONTE_CARLO_MOMENTS_UNDEFINED", Info;
     MonteCarloUndefinedDraws, "DIAG_MONTE_CARLO_UNDEFINED_DRAWS", Warning;
     MonteCarloUnavailable, "DIAG_MONTE_CARLO_UNAVAILABLE", Warning;
+    MonteCarloNormalMarginals, "DIAG_MONTE_CARLO_NORMAL_MARGINALS", Warning;
 }
 
 /// One diagnostic of a result.

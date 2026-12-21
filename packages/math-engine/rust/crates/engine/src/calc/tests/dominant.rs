@@ -121,7 +121,7 @@ fn the_edge_of_the_condition_is_exact() {
 }
 
 #[test]
-fn normal_custom_correlated_and_balanced_budgets_are_not_named() {
+fn normal_custom_and_balanced_budgets_are_not_named() {
     let one = |kind: &str| {
         call(&format!(
             r#"{{"op":"model.evaluate","options":{{"secondOrder":false}},"input":{{"formula":"a + b","quantities":{{"a":{{"estimate":0,"uncertainty":{kind}}},"b":{{"estimate":0,"uncertainty":{{"kind":"standard","standardUncertainty":"0.01"}}}}}},"coverageProbability":"0.95","degreesOfFreedomRule":"fractional"}}}}"#
@@ -137,11 +137,6 @@ fn normal_custom_correlated_and_balanced_budgets_are_not_named() {
         assert!(response.starts_with(r#"{"ok":true"#), "{response}");
         assert!(diagnostic(&response).is_none(), "{source}: {response}");
     }
-    let correlated = call(
-        r#"{"op":"model.evaluate","options":{"secondOrder":false},"input":{"formula":"a + b","quantities":{"a":{"estimate":0,"uncertainty":{"kind":"rectangular","halfWidth":1}},"b":{"estimate":0,"uncertainty":{"kind":"standard","standardUncertainty":"0.01"}}},"relationships":[{"kind":"correlation","between":["a","b"],"value":0.5}],"coverageProbability":"0.95","degreesOfFreedomRule":"fractional"}}"#,
-    );
-    assert!(correlated.starts_with(r#"{"ok":true"#), "{correlated}");
-    assert!(diagnostic(&correlated).is_none(), "{correlated}");
     let zero = call(
         r#"{"op":"model.evaluate","input":{"formula":"a","quantities":{"a":{"estimate":0,"uncertainty":{"kind":"rectangular","halfWidth":0}}},"coverageProbability":"0.95","degreesOfFreedomRule":"fractional"}}"#,
     );
@@ -213,4 +208,64 @@ fn the_bounded_coverage_factors_are_correctly_rounded() {
         let p = parse_decimal(p, &NumberLimits::DEFAULT, &mut work).unwrap();
         assert!(bounded_coverage_factor(Shape::Rectangular, &p, &mut work).is_err());
     }
+}
+
+/// The reading of S9.14 for correlated terms (`gum::model`, `dominant`):
+/// u_1'² = g_1²/v_1 and u_R'² = u_c² − u_1'², g_1 the contribution of the
+/// budget. A rectangular `a` of half-width 3 (v_a = 3) and a standard `b`
+/// of 0.5 (v_b = 1/4) with the covariance 1/2: g_a = 7/2, u_1'² = 49/12,
+/// u_c² = 17/4, u_R'² = 1/6, ratio² = 2/49 (named, ratio √2/7); with
+/// −1/2: g_a = 5/2, u_1'² = 25/12, u_c² = 9/4, u_R'² = 1/6, ratio² = 2/25.
+/// Values by hand, exact; the roots by mpmath at 50 digits.
+#[test]
+fn a_correlated_dominant_term_takes_its_partners_share() {
+    let budget = |covariance: &str| {
+        call(&format!(
+            r#"{{"op":"model.evaluate","options":{{"secondOrder":false}},"input":{{"formula":"a + b","quantities":{{"a":{{"estimate":0,"uncertainty":{{"kind":"rectangular","halfWidth":3}}}},"b":{{"estimate":0,"uncertainty":{{"kind":"standard","standardUncertainty":"0.5"}}}}}},"relationships":[{{"kind":"covariance","between":["a","b"],"value":"{covariance}"}}],"coverageProbability":"0.95","degreesOfFreedomRule":"fractional"}}}}"#
+        ))
+    };
+    let positive = budget("0.5");
+    let found = diagnostic(&positive).unwrap_or_else(|| panic!("{positive}"));
+    assert_eq!(member(found, "quantity"), Some("a"));
+    assert_eq!(
+        member(found, "share"),
+        Some("0.8235294117647058823529411764705882"),
+        "{found}"
+    );
+    assert_eq!(
+        member(found, "ratio"),
+        Some("0.2020305089104421498288126748870997"),
+        "{found}"
+    );
+    let negative = budget("-0.5");
+    let found = diagnostic(&negative).unwrap_or_else(|| panic!("{negative}"));
+    assert_eq!(
+        member(found, "share"),
+        Some("1.111111111111111111111111111111111")
+    );
+    assert_eq!(
+        member(found, "ratio"),
+        Some("0.2828427124746190097603377448419396"),
+        "{found}"
+    );
+}
+
+/// Two small terms fully correlated with each other add their standard
+/// uncertainties, not their variances: u_b = u_c = 0.3 next to a
+/// rectangular half-width of 3 (v_a = 3) is a rest of 0.18 ≤ 0.27
+/// independent (named) and of 0.36 > 0.27 at r = 1 (not named), where 1.2
+/// reported nothing for any declared relationship.
+#[test]
+fn correlated_small_terms_can_outweigh_the_condition() {
+    let budget = |relationships: &str| {
+        call(&format!(
+            r#"{{"op":"model.evaluate","options":{{"secondOrder":false}},"input":{{"formula":"a + b + c","quantities":{{"a":{{"estimate":0,"uncertainty":{{"kind":"rectangular","halfWidth":3}}}},"b":{{"estimate":0,"uncertainty":{{"kind":"standard","standardUncertainty":"0.3"}}}},"c":{{"estimate":0,"uncertainty":{{"kind":"standard","standardUncertainty":"0.3"}}}}}}{relationships},"coverageProbability":"0.95","degreesOfFreedomRule":"fractional"}}}}"#
+        ))
+    };
+    let independent = budget("");
+    assert!(diagnostic(&independent).is_some(), "{independent}");
+    let together =
+        budget(r#","relationships":[{"kind":"correlation","between":["b","c"],"value":1}]"#);
+    assert!(together.starts_with(r#"{"ok":true"#), "{together}");
+    assert!(diagnostic(&together).is_none(), "{together}");
 }
