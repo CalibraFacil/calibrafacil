@@ -1,0 +1,103 @@
+---
+title: "Validação do cálculo: o que o avaliador pergunta"
+description: "As perguntas de um avaliador sobre o software de cálculo, na ordem em que vêm, cada uma com onde está a evidência e o que continua sendo dever do laboratório."
+---
+
+A ISO/IEC 17025 pede que o sistema que processa e relata dados seja validado pelo laboratório
+antes do uso e a cada mudança (7.11.2), protegido contra acesso não autorizado, adulteração e
+perda (7.11.3) e que os cálculos sejam verificados de forma sistemática (7.11.6). Esta página
+responde às perguntas de uma avaliação, na ordem em que costumam vir, e diz onde está cada
+evidência. Ela não substitui a validação que o laboratório faz dos seus métodos.
+
+## 1. Que versão calculou este certificado, e como reproduzi-lo?
+
+Cada calibração grava, com os resultados, a versão do motor de cálculo, o SHA-256 do módulo que
+calculou, a impressão digital do método (o SHA-256 da definição normalizada da versão usada) e
+as impressões digitais das entradas e do resultado de cada chamada ao motor. A aprovação congela
+o certificado com esses dados, e o certificado imprime a proveniência do cálculo (veja
+[Incerteza e proveniência do cálculo](../certificados/layout-e-numeracao.mdx#incerteza-e-proveniência-do-cálculo)). Para reproduzir: a mesma versão do motor,
+com as mesmas entradas, dá os mesmos bytes; o dossiê do motor descreve como reconstruir e
+verificar o módulo (`validation/math-engine/v1.1.0`).
+
+## 2. Como o cálculo é validado?
+
+**O motor** tem um dossiê de validação por versão (`validation/math-engine/v1.1.0`): 37 179
+casos comparados com uma referência independente, os exemplos do GUM, da EA-4/02 e da JCGM 101
+refeitos, as provas que repetem a cada semana e os limites conhecidos.
+
+**O resto da cadeia** (os modelos, o compilador, o arredondamento, as verificações e as frases do
+certificado, as regras de decisão) é verificado por testes que refazem os exemplos publicados
+até os algarismos impressos. Contados em 21/12/2026, todos passando:
+
+| Teste                                                    | Testes | O que refaz                                                                                                                          |
+| :------------------------------------------------------- | -----: | :----------------------------------------------------------------------------------------------------------------------------------- |
+| `method-templates/src/mass-balance-guide.test.ts`        |      5 | EURAMET cg-18 v4.0, Apêndice H1: cada contribuição, u(E), k pelo termo de empuxo dominante (B4), soma aritmética dos pesos (7.1.2.1) |
+| `method-templates/src/volume-glassware-guide.test.ts`    |      4 | EURAMET cg-19 v4.1, Exemplo 1, Tabela 2: u, ν_eff e U                                                                                |
+| `method-templates/src/independent-reference.test.ts`     |     25 | o exemplo de cada modelo, recalculado por uma implementação independente                                                             |
+| `method-templates/src/stated-numbers.test.ts`            |     23 | cada número que um modelo declara                                                                                                    |
+| `method-templates/src/change-record.test.ts`             |      6 | os números de cada modelo contra o registro de mudanças                                                                              |
+| `method-definition/tests/monte-carlo-validation.test.ts` |     18 | JCGM 101, 9.2 (Tabelas 2 e 4), 9.3 e 9.4                                                                                             |
+| `method-definition/tests/conformity.test.ts`             |     14 | JCGM 106, 7.3 (Exemplos 1 e 2), 7.4 (p_c = 0,66), 8.3.3; ILAC-G8, Tabela 1                                                           |
+| `method-definition/tests/coverage-rule.test.ts`          |      6 | EA-4/02, Tabela E.1 e S9.14                                                                                                          |
+| `shared/src/decimal/report-rounding.test.ts`             |     10 | os exemplos da ABNT NBR 5891 e o arredondamento do GUM                                                                               |
+| `jobs-core/src/certificate/coverage-statement.spec.ts`   |     29 | as frases de abrangência da NIT-DICLA-021 (A.6.1.1, A.6.2) e da ILAC-P14                                                             |
+
+As suítes desses pacotes têm 723 (`method-templates`), 265 (`method-definition`), 1959
+(`shared`) e 491 (`jobs-core`) testes. O
+[registro numérico de mudanças](https://github.com/CalibraFacil/calibrafacil/tree/main/validation/calculation-chain)
+mostra, para cada modelo, o exemplo antes e depois de cada mudança, recalculado.
+
+Para cada versão de método, o laboratório baixa o [registro de validação](./registro-de-validacao.mdx),
+que reúne os cenários avaliados, os orçamentos, a validação por Monte Carlo e o que mudou.
+
+## 3. Quem revisou, e com que competência?
+
+O motor, os modelos e o compilador foram escritos e revisados por agentes de IA. **Nenhum
+metrologista humano revisou ainda o motor nem os modelos.** Por isso cada modelo leva a marca
+**rascunho pendente de revalidação**, e o produto faz o que ela promete:
+
+- na adoção, o laboratório declara ter lido os itens a verificar e os componentes omitidos e
+  aceita o dever de verificá-los; o método nasce **Rascunho** e fora do escopo acreditado;
+- o método não calibra antes da revisão técnica e da aprovação da qualidade, por duas pessoas
+  diferentes;
+- o registro de validação imprime a marca e diz que o modelo aguarda a validação do laboratório.
+
+O que a marca não faz: ela não impede que o laboratório aprove o método e o declare dentro do
+escopo acreditado sem registrar a sua própria validação. Esse passo é do laboratório (seção 6).
+
+## 4. Como as mudanças são controladas?
+
+- **Métodos**: cada mudança é uma nova revisão, com revisão técnica e aprovação da qualidade; cada
+  revisão tem a sua impressão digital, e cada calibração guarda a revisão que usou. O registro de
+  validação lista, numericamente, o que mudou desde a revisão anterior.
+- **Modelos**: cada modelo tem versão; o registro numérico de mudanças guarda o exemplo de cada
+  versão, e um teste falha quando os números de um modelo mudam sem uma entrada nova.
+- **Motor**: um módulo com outros bytes é uma nova versão, com um novo dossiê; o cliente recusa
+  um módulo cujo SHA-256 não confere.
+
+## 5. Proteção contra adulteração e perda
+
+- **Acesso**: cada tabela de um laboratório tem uma política de segurança por linha no
+  PostgreSQL; a aplicação conecta com um papel que só vê o laboratório da sessão.
+- **Trilha de auditoria**: cada passo de um método e de uma calibração grava quem, quando e o que
+  mudou; a validação do laboratório é um evento dessa trilha.
+- **Imutabilidade**: calibrações aprovadas e certificados emitidos não se alteram; o banco recusa
+  a escrita, e uma correção passa por uma revisão do certificado. Os estados seguem máquinas de
+  estado que o banco também impõe.
+- **Assinatura**: o certificado pode ser assinado em PAdES com carimbo do tempo, e tem uma página
+  pública de verificação.
+- **Perda**: em instalação própria, as cópias de segurança são do operador (veja
+  [Backups](../auto-hospedagem/backups.mdx)).
+
+## 6. O que continua sendo dever do laboratório
+
+A nota da 7.11.2 sobre software comercial de uso geral não cobre um método que o laboratório
+configura: as fórmulas, os modelos, as tabelas e as regras de decisão são do laboratório, e a
+validação deles também. Para cada versão de método, o laboratório:
+
+1. define o uso pretendido e os requisitos (faixa, incerteza alvo);
+2. compara o método com um resultado de referência que escolheu (o exemplo de um guia, uma
+   comparação interlaboratorial, um padrão de valor conhecido);
+3. registra a validação e a declaração de adequação no método (veja
+   [Registro de validação](./registro-de-validacao.mdx#a-validação-que-só-o-laboratório-faz));
+4. guarda o registro de validação e o refaz a cada nova revisão do método, do modelo ou do motor.
