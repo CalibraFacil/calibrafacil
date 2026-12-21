@@ -556,7 +556,11 @@ function modelInput(
   };
   const input: ModelInput =
     model.coverage.kind === "probability"
-      ? { ...common, coverageProbability: model.coverage.probability }
+      ? {
+          ...common,
+          coverageProbability: model.coverage.probability,
+          degreesOfFreedomRule: "fractional",
+        }
       : { ...common, coverageFactor: builder.decimal(model.coverage.factor) };
   if (builder.failure) return { ok: false, failure: builder.failure };
   return { ok: true, input };

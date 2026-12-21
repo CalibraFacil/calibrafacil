@@ -187,6 +187,7 @@ describe("the 1.0 model the compiler builds", () => {
           { kind: "covariance", between: ["d", "g"], value: "0.001" },
         ],
         coverageProbability: "0.95",
+        degreesOfFreedomRule: "fractional",
       },
     ]);
     const result = scalarResult(execution.measurementModelResults[0]?.result);

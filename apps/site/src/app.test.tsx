@@ -82,6 +82,7 @@ function coverageFactor(dof: number): string {
   return engine.coverageFactor({
     coverageProbability: String(COVERAGE_PROBABILITY),
     degreesOfFreedom: degreesOfFreedom(dof),
+    degreesOfFreedomRule: "fractional",
   }).coverageFactor;
 }
 

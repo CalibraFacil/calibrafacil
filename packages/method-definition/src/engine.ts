@@ -59,7 +59,11 @@ export function engineCoverageFactorOf(
     const [outcome] = engine.batch([
       {
         op: "statistics.coverageFactor",
-        input: { coverageProbability: probability, degreesOfFreedom },
+        input: {
+          coverageProbability: probability,
+          degreesOfFreedom,
+          degreesOfFreedomRule: "fractional",
+        },
       },
     ]);
     const factor = outcome?.ok ? outcome.result.coverageFactor : null;
