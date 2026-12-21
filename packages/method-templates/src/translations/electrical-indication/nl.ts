@@ -15,19 +15,12 @@ export const nl: TemplateTranslation = {
   "field.pontos_tensao.column.leitura_1.label": "Aflezing 1",
   "field.pontos_tensao.column.leitura_2.label": "Aflezing 2",
   "field.pontos_tensao.column.leitura_3.label": "Aflezing 3",
-  "formula.media.label": "Gemiddelde aanwijzing",
-  "formula.erro.label": "Aanwijsfout (E)",
-  "formula.desvio_padrao.label": "Experimentele standaarddeviatie",
-  "formula.u_repetibilidade.label": "Onzekerheid door herhaalbaarheid (type A)",
-  "formula.u_resolucao.label": "Onzekerheid door de resolutie",
-  "formula.u_referencia.label": "Onzekerheid van het referentienormaal",
-  "formula.var_repetibilidade.label": "Variantie door herhaalbaarheid (type A)",
-  "formula.var_combinada.label": "Gecombineerde variantie",
-  "formula.veff.label":
-    "Effectief aantal vrijheidsgraden (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Dekkingsfactor (k)",
-  "formula.u_combinada.label": "Gecombineerde standaardonzekerheid",
-  "formula.u_expandida.label": "Uitgebreide meetonzekerheid (U)",
+  "model.erro_tensao.label": "Aanwijsfout (E)",
+  "model.erro_tensao.quantity.V_i.label":
+    "Gemiddelde aanwijzing van de multimeter",
+  "model.erro_tensao.quantity.V_S.label":
+    "Door de standaard aangelegde spanning",
+  "model.erro_tensao.quantity.dV_res.label": "Resolutie van de multimeter",
   "certificate.section.0.title": "METHODE",
   "certificate.section.0.paragraph.0":
     "De kalibratie wordt uitgevoerd door directe vergelijking van de aangelegde referentiegelijkspanning (bron/kalibrator) met de aanwijzing van de multimeter. De aanwijsfout is E = gemiddelde aflezing − aangelegde waarde (EA-4/02 §S9.3, vgl. S9.1).",
@@ -46,7 +39,7 @@ export const nl: TemplateTranslation = {
   "certificate.section.2.paragraph.1":
     "De dekkingsfactor k is die van de t-verdeling van Student met het effectieve aantal vrijheidsgraden ν(eff) van de gecombineerde standaardonzekerheid (formule van Welch–Satterthwaite, EA-4/02 Bijlage E), voor een dekkingswaarschijnlijkheid van ongeveer 95 %, zoals de cg-15 v3.0 §5.2.3.4 (Opmerking) aanbeveelt. Bij 3 aflezingen is de herhaalbaarheid een type-A-bepaling op basis van minder dan tien waarnemingen, en aan het betrouwbaarheidscriterium van EA-4/02 §5.3 voor k = 2 is niet voldaan: waar de herhaalbaarheid in het budget meeweegt, zou k = 2 een dekkingswaarschijnlijkheid onder 95 % geven (EA-4/02 §5.4).",
   "certificate.section.2.paragraph.2":
-    "Waar de resolutie overheerst, is de resulterende verdeling in wezen rechthoekig en ligt de factor voor 95 % tussen 1,65 en 2 (cg-15 v3.0 §5.2.3.4, Opmerking; EA-4/02 §S9.12 vermeldt k = 1,65 in het voorbeeld van 100 V). Deze methode verlaagt k niet onder die van de t-verdeling: de vermelde k is in dat geval aan de veilige kant.",
+    "Waar de resolutie overheerst (de overige bijdragen samen ten hoogste 0,3 maal die bijdrage), is de resulterende verdeling in wezen rechthoekig en is de methode van de effectieve vrijheidsgraden niet van toepassing (EA-4/02 §S9.11 en §S9.14): k is dan die van de rechthoekige verdeling, 1,65 voor 95 % (EA-4/02 §S9.12), en de onzekerheidsverklaring vermeldt dat hij uit die verdeling komt.",
   "certificate.section.2.paragraph.3":
     "Alleen van toepassing op gelijkspanning; AC uitgesteld. Situatieafhankelijke bijdragen (drift, offset/niet-lineariteit/versterking, omgevingstemperatuur en netspanning van de kalibrator — EA-4/02 §S9.8; thermische EMK — cg-15 v3.0 §3.4.2.1) worden door het laboratorium meegenomen wanneer zij van toepassing zijn (zie de lijst “Weggelaten componenten” van de methode).",
   "certificate.section.3.item.0":
@@ -87,6 +80,14 @@ export const nl: TemplateTranslation = {
   "governance.conformance.5.ref": "cg-15 (vermelding van de onzekerheid)",
   "governance.conformance.5.note":
     "Standaardverklaring van de uitgebreide meetonzekerheid: U is de standaardonzekerheid vermenigvuldigd met de dekkingsfactor k, zodanig dat de dekkingswaarschijnlijkheid overeenkomt met ongeveer 95 %.",
+  "governance.conformance.6.ref":
+    "EA-4/02 en NIT-DICLA-021 (vrijheidsgraden van k)",
+  "governance.conformance.6.note":
+    "Verklaarde regel voor de vrijheidsgraden van de dekkingsfactor: afgekapt. De factor k van de t-verdeling wordt genomen bij de effectieve vrijheidsgraden, afgekapt tot het naastlagere gehele getal, zoals EA-4/02 en NIT-DICLA-021 voorschrijven voor het aflezen van hun tabel van dekkingsfactoren en zoals de GUM toestaat; het certificaat drukt dat gehele getal af. Deze methode is geschreven voor laboratoria die volgens de regels van EA of Cgcre geaccrediteerd zijn; daarbuiten staat de GUM ook de fractionele regel toe, die het laboratorium in de methode kan verklaren.",
+  "governance.conformance.7.ref":
+    "EA-4/02 en EURAMET cg-18 (dominante bijdrage)",
+  "governance.conformance.7.note":
+    "Verklaarde keuze wanneer één rechthoekige, driehoekige of U-vormige bijdrage domineert (de overige samen ten hoogste 0,3 maal die bijdrage): de factor van die verdeling. De uitkomst is dan in wezen verdeeld zoals die bijdrage en de methode van de effectieve vrijheidsgraden is niet van toepassing; k is de factor van de verdeling voor de verklaarde waarschijnlijkheid (1,65 voor de rechthoekige bij 95 %), en het certificaat vermeldt uit welke verdeling hij komt. De motor herkent de dominante bijdrage; het beoordelingsscherm toont haar.",
   "governance.verificar.0.ref": "cg-15 Tabellen 1–2",
   "governance.verificar.0.item":
     "TOEPASSINGSGEBIED: alleen gelijkspanning (de cg-15 behandelt ook gelijkstroom, weerstand en wisselspanning/-stroom — Tabellen 1–2). AC UITGESTELD naar v1. Gelijkstroom en weerstand gebruiken hetzelfde model van aanwijsfout + RSS met hun eigen eenheden (afzonderlijke sjablonen, toe te voegen na beoordeling).",
@@ -110,7 +111,7 @@ export const nl: TemplateTranslation = {
     "Tel situatieafhankelijke componenten op wanneer de opstelling dat vereist: de correcties van de kalibrator uit EA-4/02 (drift sinds de laatste kalibratie, offset/niet-lineariteit/versterking, omgevingstemperatuur, netspanning, ingangsbelasting) en de thermische EMK (niet-genulde nul, cg-15). Niet gemodelleerd — zie Weggelaten componenten.",
   "governance.verificar.7.ref": "cg-15 + EA-4/02 (factor k)",
   "governance.verificar.7.item":
-    "Onderbouwd BESLUIT (geen open punt): k volgt uit de t-verdeling met ν_eff, zoals de cg-15 v3.0 aanbeveelt. Waar de resolutie overheerst, is de verdeling in wezen rechthoekig en zou de factor voor 95 % kleiner zijn (EA-4/02 vermeldt k = 1,65 in het voorbeeld van 100 V): de t-factor is in dat geval aan de veilige kant. Een kleinere k vereist de werkelijke verdeling van de uitgangsgrootheid (Monte Carlo), die het product nog niet biedt.",
+    "Onderbouwd BESLUIT (geen open punt): k volgt uit de t-verdeling met ν_eff, zoals de cg-15 v3.0 aanbeveelt, behalve waar de resolutie overheerst (de overige bijdragen samen ten hoogste 0,3 maal die bijdrage): de uitkomst is dan in wezen rechthoekig, de methode van de effectieve vrijheidsgraden is niet van toepassing en k is die van de rechthoekige verdeling, 1,65 bij 95 %, zoals EA-4/02 doet in het voorbeeld van 100 V. De motor herkent dat geval en het beoordelingsscherm toont het.",
   "governance.omitted.0.appliesWhen":
     "kalibrator buiten het kalibratievenster of met een relevante drifthistorie",
   "governance.omitted.0.ref": "EA-4/02 M:2022 (drift van de kalibrator)",

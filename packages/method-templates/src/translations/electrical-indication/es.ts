@@ -15,18 +15,10 @@ export const es: TemplateTranslation = {
   "field.pontos_tensao.column.leitura_1.label": "Lectura 1",
   "field.pontos_tensao.column.leitura_2.label": "Lectura 2",
   "field.pontos_tensao.column.leitura_3.label": "Lectura 3",
-  "formula.media.label": "Indicación media",
-  "formula.erro.label": "Error de indicación (E)",
-  "formula.desvio_padrao.label": "Desviación estándar experimental",
-  "formula.u_repetibilidade.label": "Incertidumbre por repetibilidad (tipo A)",
-  "formula.u_resolucao.label": "Incertidumbre por resolución",
-  "formula.u_referencia.label": "Incertidumbre del patrón de referencia",
-  "formula.var_repetibilidade.label": "Varianza por repetibilidad (tipo A)",
-  "formula.var_combinada.label": "Varianza combinada",
-  "formula.veff.label": "Grados de libertad efectivos (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Factor de cobertura (k)",
-  "formula.u_combinada.label": "Incertidumbre estándar combinada",
-  "formula.u_expandida.label": "Incertidumbre expandida (U)",
+  "model.erro_tensao.label": "Error de indicación (E)",
+  "model.erro_tensao.quantity.V_i.label": "Indicación media del multímetro",
+  "model.erro_tensao.quantity.V_S.label": "Tensión aplicada por el patrón",
+  "model.erro_tensao.quantity.dV_res.label": "Resolución del multímetro",
   "certificate.section.0.title": "MÉTODO",
   "certificate.section.0.paragraph.0":
     "La calibración se realiza por comparación directa entre la tensión DC aplicada de referencia (fuente/calibrador) y la indicación del multímetro. El error de indicación es E = lectura media − valor aplicado (EA-4/02 §S9.3, ec. S9.1).",
@@ -46,7 +38,7 @@ export const es: TemplateTranslation = {
   "certificate.section.2.paragraph.1":
     "El factor de cobertura k es el de la distribución t de Student con los grados de libertad efectivos ν(eff) de la incertidumbre estándar combinada (fórmula de Welch–Satterthwaite, EA-4/02 Anexo E), para una probabilidad de cobertura de aproximadamente el 95 %, como recomienda la cg-15 v3.0 §5.2.3.4 (Nota). Con 3 lecturas, la repetibilidad es una evaluación tipo A basada en menos de diez observaciones, y no se cumple el criterio de fiabilidad de la EA-4/02 §5.3 para k = 2: cuando la repetibilidad pesa en el presupuesto, k = 2 daría una probabilidad de cobertura menor que el 95 % (EA-4/02 §5.4).",
   "certificate.section.2.paragraph.2":
-    "Cuando domina la resolución, la distribución resultante es esencialmente rectangular y el factor del 95 % queda entre 1,65 y 2 (cg-15 v3.0 §5.2.3.4, Nota; la EA-4/02 §S9.12 informa k = 1,65 en el ejemplo de 100 V). Este método no reduce k por debajo del de la distribución t: el k informado es conservador en ese caso.",
+    "Cuando domina la resolución (las demás contribuciones suman como máximo 0,3 de ella), la distribución resultante es esencialmente rectangular y el método de los grados de libertad efectivos no es aplicable (EA-4/02 §S9.11 y §S9.14): k es entonces el de la distribución rectangular, 1,65 para el 95 % (EA-4/02 §S9.12), y la declaración de incertidumbre indica que procede de esa distribución.",
   "certificate.section.2.paragraph.3":
     "Se aplica solo a tensión DC; AC pospuesto. El laboratorio incluye, cuando corresponde, las contribuciones situacionales (deriva, offset/no linealidad/ganancia, temperatura ambiente y tensión de red del calibrador — EA-4/02 §S9.8; FEM térmica — cg-15 v3.0 §3.4.2.1) (véase la lista “Componentes omitidos” del método).",
   "certificate.section.3.item.0":
@@ -87,6 +79,14 @@ export const es: TemplateTranslation = {
   "governance.conformance.5.ref": "cg-15 (declaración de la incertidumbre)",
   "governance.conformance.5.note":
     "Frase estándar de declaración de la incertidumbre expandida: U es la incertidumbre estándar multiplicada por el factor de cobertura k, de modo que la probabilidad de cobertura corresponda aproximadamente al 95 %.",
+  "governance.conformance.6.ref":
+    "EA-4/02 y NIT-DICLA-021 (grados de libertad de k)",
+  "governance.conformance.6.note":
+    "Regla declarada para los grados de libertad del factor de cobertura: truncada. El factor k de la distribución t se toma en los grados de libertad efectivos truncados al entero inmediatamente inferior, como prescriben la EA-4/02 y la NIT-DICLA-021 para la lectura de su tabla de factores de cobertura y como admite la GUM; el certificado imprime ese entero. Este método está escrito para laboratorios acreditados según las reglas de EA o de la Cgcre; fuera de ellas, la GUM también admite la regla fraccionaria, que el laboratorio puede declarar en el método.",
+  "governance.conformance.7.ref":
+    "EA-4/02 y EURAMET cg-18 (contribución dominante)",
+  "governance.conformance.7.note":
+    "Elección declarada cuando domina una contribución rectangular, triangular o en U (las demás suman como máximo 0,3 de ella): el factor de esa distribución. La salida tiene entonces esencialmente la distribución de esa contribución y el método de los grados de libertad efectivos no es aplicable; k es el factor de la distribución para la probabilidad declarada (1,65 para la rectangular al 95 %), y el certificado indica de qué distribución procede. El motor identifica la contribución dominante; la pantalla de revisión la muestra.",
   "governance.verificar.0.ref": "cg-15 Tablas 1–2",
   "governance.verificar.0.item":
     "ALCANCE: solo tensión DC (la cg-15 también cubre corriente DC, resistencia y tensión/corriente AC — Tablas 1–2). AC POSPUESTO para la v1. La corriente DC y la resistencia usan el mismo modelo de error de indicación + RSS con sus propias unidades (plantillas separadas, por agregar después de la revisión).",
@@ -109,7 +109,7 @@ export const es: TemplateTranslation = {
     "Sume componentes situacionales cuando el montaje lo requiera: las correcciones del calibrador de la EA-4/02 (deriva desde la última calibración, offset/no linealidad/ganancia, temperatura ambiente, tensión de red, efecto de carga en la entrada) y la FEM térmica (cero no anulado, cg-15). No modeladas: véase Componentes omitidos.",
   "governance.verificar.7.ref": "cg-15 + EA-4/02 (factor k)",
   "governance.verificar.7.item":
-    "DECISIÓN citada (no pendiente): k se obtiene de la distribución t con ν_eff, como recomienda la cg-15 v3.0. Cuando domina la resolución, la distribución es esencialmente rectangular y el factor del 95 % sería menor (la EA-4/02 informa k = 1,65 en el ejemplo de 100 V): el factor t es conservador en ese caso. Un k menor exige la distribución real de la salida (Monte Carlo), que el producto aún no ofrece.",
+    "DECISIÓN citada (no pendiente): k proviene de la distribución t con ν_eff, como recomienda la cg-15 v3.0, salvo cuando domina la resolución (las demás contribuciones suman como máximo 0,3 de ella): la salida es entonces esencialmente rectangular, el método de los grados de libertad efectivos no es aplicable y k es el de la distribución rectangular, 1,65 al 95 %, como hace la EA-4/02 en el ejemplo de 100 V. El motor identifica ese caso y la pantalla de revisión lo muestra.",
   "governance.omitted.0.appliesWhen":
     "calibrador fuera de su periodo de calibración vigente o con historial de deriva relevante",
   "governance.omitted.0.ref": "EA-4/02 M:2022 (deriva del calibrador)",

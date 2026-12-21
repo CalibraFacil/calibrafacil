@@ -145,18 +145,11 @@
           ]
         },
         "figures": {
-          "desvio_padrao": "0.001",
-          "erro": "0.002",
-          "fator_k": "2.003132244597134190701250041659278",
-          "media": "10.002",
-          "u_combinada": "0.002581988897471611256786176933188266",
-          "u_expandida": "0.005172065215717188433793078286090108",
-          "u_referencia": "0.0025",
-          "u_repetibilidade": "0.0005773502691896257645091487805019575",
-          "u_resolucao": "0.0002886751345948128822545743902509787",
-          "var_combinada": "0.000006666666666666666666666666666666667",
-          "var_repetibilidade": "0.0000003333333333333333333333333333333333",
-          "veff": "800.0"
+          "erro_tensao.coverageFactor": "2.003132244597134190701250041659278",
+          "erro_tensao.effectiveDegreesOfFreedom": "800.0",
+          "erro_tensao.estimate": "0.002",
+          "erro_tensao.expandedUncertainty": "0.005172065215717188433793078286090108",
+          "erro_tensao.standardUncertainty": "0.002581988897471611256786176933188266"
         }
       },
       "ponto_10V_repeti_domina": {
@@ -174,18 +167,11 @@
           ]
         },
         "figures": {
-          "desvio_padrao": "0.001",
-          "erro": "0.002",
-          "fator_k": "4.526550760081991160832494975507102",
-          "media": "10.002",
-          "u_combinada": "0.0005859536386666326237761728954262096",
-          "u_expandida": "0.002652348888479254308823131011870237",
-          "u_referencia": "0.0001",
-          "u_repetibilidade": "0.0005773502691896257645091487805019575",
-          "u_resolucao": "0.000002886751345948128822545743902509787",
-          "var_combinada": "0.0000003433416666666666666666666666666667",
-          "var_repetibilidade": "0.0000003333333333333333333333333333333333",
-          "veff": "2.12190300125"
+          "erro_tensao.coverageFactor": "4.526550760081991160832494975507102",
+          "erro_tensao.effectiveDegreesOfFreedom": "2.12190300125",
+          "erro_tensao.estimate": "0.002",
+          "erro_tensao.expandedUncertainty": "0.002652348888479254308823131011870237",
+          "erro_tensao.standardUncertainty": "0.0005859536386666326237761728954262096"
         }
       }
     },

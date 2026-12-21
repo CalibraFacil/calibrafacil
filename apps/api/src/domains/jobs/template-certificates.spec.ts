@@ -300,6 +300,16 @@ function sameNumber(text: string | null | undefined): string | null {
   return text === null || text === undefined ? null : text.replace(",", ".");
 }
 
+function withoutBudgetLabels(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(withoutBudgetLabels);
+  if (typeof value !== "object" || value === null) return value;
+  return Object.fromEntries(
+    Object.entries(value).flatMap(([key, entry]) =>
+      key === "metadata" ? [] : [[key, withoutBudgetLabels(entry)]],
+    ),
+  );
+}
+
 describe("each template's worked example in each language", () => {
   for (const template of templates) {
     const reference = executeWorkedExample(template);
@@ -314,8 +324,8 @@ describe("each template's worked example in each language", () => {
           executeWorkedExample(localized);
         expect(execution.ok).toBe(true);
         expect(execution.outputs).toEqual(reference.execution.outputs);
-        expect(execution.measurementModelResults).toEqual(
-          reference.execution.measurementModelResults,
+        expect(withoutBudgetLabels(execution.measurementModelResults)).toEqual(
+          withoutBudgetLabels(reference.execution.measurementModelResults),
         );
         expect(engineFigures(method, execution)).toEqual(
           engineFigures(reference.method, reference.execution),
@@ -460,6 +470,7 @@ function formulaOf(draft: MethodDraft, key: string) {
 
 function volumeAtTwoDegreesOfFreedom(
   options: BuildLayoutDataOptions = {},
+  rule: "truncated" | "fractional" = "fractional",
 ): Attempt {
   return attempt(
     byKey("volume-glassware"),
@@ -478,6 +489,9 @@ function volumeAtTwoDegreesOfFreedom(
     },
     (draft) => {
       const [model] = draft.measurementModels;
+      if (model?.coverageProbability !== undefined) {
+        model.degreesOfFreedomRule = rule;
+      }
       for (const quantity of model?.quantities ?? []) {
         if (quantity.symbol !== "dv_rep") continue;
         quantity.uncertainty = {
@@ -547,7 +561,16 @@ describe("the reviewer's adversarial cases: what the certificate states is true"
     expect(data.uncertaintyStatement).toContain("95 %");
   });
 
-  it("C: a model at ν = 2.1247 prints the ν whose t factor is the printed k, not 2", () => {
+  it("C: a model under the truncated rule at ν = 2.1247 takes k at 2 and prints 2", () => {
+    const data = printed(volumeAtTwoDegreesOfFreedom({}, "truncated"));
+    const [row] = data.resultTables.flatMap((table) => table.rows);
+    expect(row?.coverageFactor).toBe("4,30");
+    expect(row?.effectiveDegreesOfFreedom).toBe("2");
+    expect(data.uncertaintyStatement).toContain("k = 4,30");
+    expect(data.uncertaintyStatement).toContain("ν(eff) = 2 graus");
+  });
+
+  it("C: a model under the fractional rule at ν = 2.1247 prints the ν whose t factor is the printed k, not 2", () => {
     const data = printed(volumeAtTwoDegreesOfFreedom());
     const [row] = data.resultTables.flatMap((table) => table.rows);
     expect(row?.coverageFactor).toBe("4,07");

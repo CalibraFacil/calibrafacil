@@ -73,6 +73,50 @@ def model_coverage_factor(p, nu, rule):
     return t_factor(p, floor(nu) if rule == "truncated" else nu)
 
 
+DISTRIBUTION_FACTORS = {
+    "rectangular": lambda p: sqrt(3) * p,
+    "triangular": lambda p: sqrt(6) * (1 - sqrt(1 - p)),
+    "uShaped": lambda p: sqrt(2) * mp.sin(mp.pi * p / 2),
+}
+
+
+def linear_model(prefix, p, value, terms, rule="truncated", dominant="distribution_factor"):
+    """terms: (variance contribution c²u², an exact Fraction, its degrees of freedom or None for infinite, its distribution)."""
+    variances = [variance for variance, _, _ in terms]
+    variance = sum(variances, Fraction(0))
+    welch = sum((v ** 2 / F(nu) for v, (_, nu, _) in zip(variances, terms) if nu is not None and v != 0), Fraction(0))
+    nu_eff = mp.inf if welch == 0 else variance ** 2 / welch
+    largest = max(range(len(terms)), key=lambda i: variances[i])
+    shape = terms[largest][2]
+    rest = variance - variances[largest]
+    if dominant == "distribution_factor" and shape in DISTRIBUTION_FACTORS and variance > 0 and rest <= Fraction(9, 100) * variances[largest]:
+        k = DISTRIBUTION_FACTORS[shape](mpf(p))
+    else:
+        k = model_coverage_factor(p, nu_eff if nu_eff == mp.inf else F_floor(nu_eff, rule), "fractional")
+    u_c = sqrt(to_mp(variance))
+    return {
+        f"{prefix}.estimate": value,
+        f"{prefix}.standardUncertainty": u_c,
+        f"{prefix}.effectiveDegreesOfFreedom": nu_eff,
+        f"{prefix}.coverageFactor": k,
+        f"{prefix}.expandedUncertainty": k * u_c,
+    }
+
+
+def F_floor(nu, rule):
+    if rule == "truncated":
+        return mpf(nu.numerator // nu.denominator)
+    return to_mp(nu)
+
+
+def type_a(readings):
+    values = [F(x) for x in readings]
+    n = len(values)
+    mean = sum(values) / n
+    squares = sum((x - mean) ** 2 for x in values)
+    return mean, squares / (n - 1) / n, n - 1
+
+
 def to_mp(value):
     return mpf(value.numerator) / mpf(value.denominator)
 
@@ -153,34 +197,19 @@ def frequency(row, p):
 
 
 def electrical(row, p):
-    _, media, squares = readings_budget(row, ["leitura_1", "leitura_2", "leitura_3"], 3)
-    erro = media - F(row["valor_referencia"])
-    desvio = sqrt(to_mp(squares / 2))
-    var_rep = squares / 6
-    resolucao = F(row["resolucao"])
+    mean, var_mean, nu_mean = type_a([row["leitura_1"], row["leitura_2"], row["leitura_3"]])
     u_ref = F(row["incerteza_referencia"]) / F(row["k_referencia"])
-    var_c = var_rep + resolucao ** 2 / 12 + u_ref ** 2
-    u_c = sqrt(to_mp(var_c))
-    if var_rep == 0:
-        veff = Fraction(1000000000)
-        k = normal_factor(p)
-    else:
-        veff = var_c ** 2 / (var_rep ** 2 / 2)
-        k = tinv(p, to_mp(veff))
-    return {
-        "media": media,
-        "erro": erro,
-        "desvio_padrao": desvio,
-        "u_repetibilidade": desvio / sqrt(3),
-        "u_resolucao": to_mp(resolucao / 2) / sqrt(3),
-        "u_referencia": u_ref,
-        "var_repetibilidade": var_rep,
-        "var_combinada": var_c,
-        "u_combinada": u_c,
-        "veff": veff,
-        "fator_k": k,
-        "u_expandida": k * u_c,
-    }
+    half_width = F(row["resolucao"]) / 2
+    return linear_model(
+        "erro_tensao",
+        p,
+        mean - F(row["valor_referencia"]),
+        [
+            (var_mean, nu_mean, "normal"),
+            (u_ref ** 2, None, "normal"),
+            (half_width ** 2 / 3, None, "rectangular"),
+        ],
+    )
 
 
 def weighing(row, p):

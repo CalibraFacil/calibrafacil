@@ -15,19 +15,10 @@ export const frCA: TemplateTranslation = {
   "field.pontos_tensao.column.leitura_1.label": "Lecture 1",
   "field.pontos_tensao.column.leitura_2.label": "Lecture 2",
   "field.pontos_tensao.column.leitura_3.label": "Lecture 3",
-  "formula.media.label": "Indication moyenne",
-  "formula.erro.label": "Erreur d’indication (E)",
-  "formula.desvio_padrao.label": "Écart-type expérimental",
-  "formula.u_repetibilidade.label": "Incertitude de répétabilité (type A)",
-  "formula.u_resolucao.label": "Incertitude due à la résolution",
-  "formula.u_referencia.label": "Incertitude de l’étalon de référence",
-  "formula.var_repetibilidade.label": "Variance de répétabilité (type A)",
-  "formula.var_combinada.label": "Variance composée",
-  "formula.veff.label":
-    "Nombre effectif de degrés de liberté (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Facteur d’élargissement (k)",
-  "formula.u_combinada.label": "Incertitude-type composée",
-  "formula.u_expandida.label": "Incertitude élargie (U)",
+  "model.erro_tensao.label": "Erreur d’indication (E)",
+  "model.erro_tensao.quantity.V_i.label": "Indication moyenne du multimètre",
+  "model.erro_tensao.quantity.V_S.label": "Tension appliquée par l’étalon",
+  "model.erro_tensao.quantity.dV_res.label": "Résolution du multimètre",
   "certificate.section.0.title": "MÉTHODE",
   "certificate.section.0.paragraph.0":
     "L’étalonnage est réalisé par comparaison directe entre la tension continue de référence appliquée (source/calibrateur) et l’indication du multimètre. L’erreur d’indication est E = lecture moyenne − valeur appliquée (EA-4/02 §S9.3, éq. S9.1).",
@@ -47,7 +38,7 @@ export const frCA: TemplateTranslation = {
   "certificate.section.2.paragraph.1":
     "Le facteur d’élargissement k est celui de la loi t de Student avec le nombre effectif de degrés de liberté ν(eff) de l’incertitude-type composée (formule de Welch–Satterthwaite, EA-4/02 annexe E), pour une probabilité de couverture d’environ 95 %, comme le recommande la cg-15 v3.0 §5.2.3.4 (Note). Avec 3 lectures, la répétabilité est une évaluation de type A fondée sur moins de dix observations, et le critère de fiabilité de l’EA-4/02 §5.3 pour k = 2 n’est pas satisfait : lorsque la répétabilité pèse dans le bilan, k = 2 donnerait une probabilité de couverture inférieure à 95 % (EA-4/02 §5.4).",
   "certificate.section.2.paragraph.2":
-    "Lorsque la résolution domine, la loi résultante est essentiellement rectangulaire et le facteur pour 95 % se situe entre 1,65 et 2 (cg-15 v3.0 §5.2.3.4, Note; l’EA-4/02 §S9.12 indique k = 1,65 dans l’exemple de 100 V). Cette méthode ne réduit pas k sous celui de la loi t : le k indiqué est prudent dans ce cas.",
+    "Lorsque la résolution domine (les autres contributions, ensemble, ne dépassent pas 0,3 fois celle-ci), la loi résultante est essentiellement rectangulaire et la méthode des degrés de liberté effectifs ne s’applique pas (EA-4/02 §S9.11 et §S9.14) : k est alors celui de la loi rectangulaire, 1,65 pour 95 % (EA-4/02 §S9.12), et la déclaration d’incertitude indique qu’il provient de cette loi.",
   "certificate.section.2.paragraph.3":
     "S’applique uniquement à la tension continue; c.a. reporté. Les contributions situationnelles (dérive, décalage/non-linéarité/gain, température ambiante et tension du secteur du calibrateur — EA-4/02 §S9.8; f.é.m. thermique — cg-15 v3.0 §3.4.2.1) sont incluses par le laboratoire lorsqu’elles s’appliquent (voir la liste « Composantes omises » de la méthode).",
   "certificate.section.3.item.0":
@@ -87,6 +78,14 @@ export const frCA: TemplateTranslation = {
   "governance.conformance.5.ref": "cg-15 (déclaration de l’incertitude)",
   "governance.conformance.5.note":
     "Énoncé type de l’incertitude élargie : U est l’incertitude-type multipliée par le facteur d’élargissement k, de sorte que la probabilité de couverture corresponde à environ 95 %.",
+  "governance.conformance.6.ref":
+    "EA-4/02 et NIT-DICLA-021 (degrés de liberté de k)",
+  "governance.conformance.6.note":
+    "Règle déclarée pour les degrés de liberté du facteur d’élargissement : tronquée. Le facteur k de la loi de Student est pris aux degrés de liberté effectifs tronqués à l’entier immédiatement inférieur, comme le prescrivent l’EA-4/02 et la NIT-DICLA-021 pour la lecture de leur tableau des facteurs d’élargissement et comme l’admet le GUM. Le certificat imprime cet entier. Cette méthode est écrite pour des laboratoires accrédités selon les règles de l’EA ou de la Cgcre. En dehors d’elles, le GUM admet aussi la règle fractionnaire, que le laboratoire peut déclarer dans la méthode.",
+  "governance.conformance.7.ref":
+    "EA-4/02 et EURAMET cg-18 (contribution dominante)",
+  "governance.conformance.7.note":
+    "Choix déclaré lorsqu’une contribution rectangulaire, triangulaire ou en U domine (les autres, ensemble, ne dépassent pas 0,3 fois celle-ci) : le facteur de cette loi. La sortie suit alors essentiellement la loi de cette contribution et la méthode des degrés de liberté effectifs ne s’applique pas. k est le facteur de la loi pour la probabilité déclarée (1,65 pour la loi rectangulaire à 95 %), et le certificat indique de quelle loi il provient. Le moteur identifie la contribution dominante, et l’écran de revue la montre.",
   "governance.verificar.0.ref": "cg-15 tableaux 1–2",
   "governance.verificar.0.item":
     "PORTÉE : tension continue seulement (la cg-15 couvre aussi le courant continu, la résistance et la tension/le courant alternatifs — tableaux 1–2). C.a. REPORTÉ à la v1. Le courant continu et la résistance utilisent le même modèle d’erreur d’indication + RSS avec leurs propres unités (modèles distincts, à ajouter après revue).",
@@ -109,7 +108,7 @@ export const frCA: TemplateTranslation = {
     "Ajoutez les composantes situationnelles lorsque le montage l’exige : les corrections du calibrateur de l’EA-4/02 (dérive depuis le dernier étalonnage, décalage/non-linéarité/gain, température ambiante, tension du secteur, effet de charge à l’entrée) et la f.é.m. thermique (zéro non annulé, cg-15). Non modélisées — voir Composantes omises.",
   "governance.verificar.7.ref": "cg-15 + EA-4/02 (facteur k)",
   "governance.verificar.7.item":
-    "DÉCISION citée (pas un point ouvert) : k provient de la loi t avec ν_eff, comme le recommande la cg-15 v3.0. Lorsque la résolution domine, la loi est essentiellement rectangulaire et le facteur pour 95 % serait plus petit (l’EA-4/02 indique k = 1,65 dans l’exemple de 100 V) : le facteur t est prudent dans ce cas. Un k plus petit exige la loi réelle de la grandeur de sortie (Monte Carlo), que le produit n’offre pas encore.",
+    "DÉCISION citée (pas un point ouvert) : k provient de la loi t avec ν_eff, comme le recommande la cg-15 v3.0, sauf lorsque la résolution domine (les autres contributions, ensemble, ne dépassent pas 0,3 fois celle-ci) : la sortie est alors essentiellement rectangulaire, la méthode des degrés de liberté effectifs ne s’applique pas et k est celui de la loi rectangulaire, 1,65 à 95 %, comme le fait l’EA-4/02 dans l’exemple de 100 V. Le moteur identifie ce cas, et l’écran de revue le montre.",
   "governance.omitted.0.appliesWhen":
     "calibrateur hors de sa période d’étalonnage ou présentant un historique de dérive important",
   "governance.omitted.0.ref": "EA-4/02 M:2022 (dérive du calibrateur)",

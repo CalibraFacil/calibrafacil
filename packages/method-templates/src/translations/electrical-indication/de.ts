@@ -15,19 +15,10 @@ export const de: TemplateTranslation = {
   "field.pontos_tensao.column.leitura_1.label": "Ablesung 1",
   "field.pontos_tensao.column.leitura_2.label": "Ablesung 2",
   "field.pontos_tensao.column.leitura_3.label": "Ablesung 3",
-  "formula.media.label": "Mittlere Anzeige",
-  "formula.erro.label": "Messabweichung der Anzeige (E)",
-  "formula.desvio_padrao.label": "Empirische Standardabweichung",
-  "formula.u_repetibilidade.label":
-    "Unsicherheit der Wiederholpräzision (Typ A)",
-  "formula.u_resolucao.label": "Unsicherheit der Auflösung",
-  "formula.u_referencia.label": "Unsicherheit des Bezugsnormals",
-  "formula.var_repetibilidade.label": "Varianz der Wiederholpräzision (Typ A)",
-  "formula.var_combinada.label": "Kombinierte Varianz",
-  "formula.veff.label": "Effektive Freiheitsgrade (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Erweiterungsfaktor (k)",
-  "formula.u_combinada.label": "Kombinierte Standardunsicherheit",
-  "formula.u_expandida.label": "Erweiterte Messunsicherheit (U)",
+  "model.erro_tensao.label": "Messabweichung der Anzeige (E)",
+  "model.erro_tensao.quantity.V_i.label": "Mittlere Anzeige des Multimeters",
+  "model.erro_tensao.quantity.V_S.label": "Vom Normal angelegte Spannung",
+  "model.erro_tensao.quantity.dV_res.label": "Auflösung des Multimeters",
   "certificate.section.0.title": "METHODE",
   "certificate.section.0.paragraph.0":
     "Die Kalibrierung erfolgt durch direkten Vergleich der angelegten Referenz-Gleichspannung (Quelle/Kalibrator) mit der Anzeige des Multimeters. Die Messabweichung der Anzeige ist E = mittlere Ablesung − angelegter Wert (EA-4/02 §S9.3, Gl. S9.1).",
@@ -47,7 +38,7 @@ export const de: TemplateTranslation = {
   "certificate.section.2.paragraph.1":
     "Der Erweiterungsfaktor k ist der der Student-t-Verteilung mit den effektiven Freiheitsgraden ν(eff) der kombinierten Standardunsicherheit (Welch-Satterthwaite-Formel, EA-4/02 Anhang E) für eine Überdeckungswahrscheinlichkeit von etwa 95 %, wie die cg-15 v3.0 §5.2.3.4 (Anmerkung) empfiehlt. Bei 3 Ablesungen ist die Wiederholpräzision eine Ermittlung nach Typ A auf Grundlage von weniger als zehn Beobachtungen, und das Zuverlässigkeitskriterium der EA-4/02 §5.3 für k = 2 ist nicht erfüllt: Wo die Wiederholpräzision im Budget ins Gewicht fällt, ergäbe k = 2 eine Überdeckungswahrscheinlichkeit unter 95 % (EA-4/02 §5.4).",
   "certificate.section.2.paragraph.2":
-    "Wenn die Auflösung dominiert, ist die resultierende Verteilung im Wesentlichen rechteckförmig, und der Faktor für 95 % liegt zwischen 1,65 und 2 (cg-15 v3.0 §5.2.3.4, Anmerkung; EA-4/02 §S9.12 gibt im 100-V-Beispiel k = 1,65 an). Diese Methode setzt k nicht unter den Wert der t-Verteilung: Das angegebene k liegt in diesem Fall auf der sicheren Seite.",
+    "Wenn die Auflösung dominiert (die übrigen Beiträge ergeben zusammen höchstens das 0,3-Fache davon), ist die resultierende Verteilung im Wesentlichen rechteckig und das Verfahren der effektiven Freiheitsgrade ist nicht anwendbar (EA-4/02 §S9.11 und §S9.14): k ist dann der Faktor der Rechteckverteilung, 1,65 für 95 % (EA-4/02 §S9.12), und die Unsicherheitsangabe nennt diese Verteilung als seine Herkunft.",
   "certificate.section.2.paragraph.3":
     "Gilt nur für Gleichspannung; AC zurückgestellt. Situationsabhängige Beiträge (Drift, Offset/Nichtlinearität/Verstärkung, Umgebungstemperatur und Netzspannung des Kalibrators – EA-4/02 §S9.8; Thermospannung – cg-15 v3.0 §3.4.2.1) berücksichtigt das Labor, wenn sie zutreffen (siehe die Liste „Nicht berücksichtigte Komponenten“ der Methode).",
   "certificate.section.3.item.0":
@@ -88,6 +79,14 @@ export const de: TemplateTranslation = {
   "governance.conformance.5.ref": "cg-15 (Angabe der Messunsicherheit)",
   "governance.conformance.5.note":
     "Standardaussage zur erweiterten Messunsicherheit: U ist die Standardunsicherheit, multipliziert mit dem Erweiterungsfaktor k, sodass die Überdeckungswahrscheinlichkeit etwa 95 % entspricht.",
+  "governance.conformance.6.ref":
+    "EA-4/02 und NIT-DICLA-021 (Freiheitsgrade von k)",
+  "governance.conformance.6.note":
+    "Erklärte Regel für die Freiheitsgrade des Erweiterungsfaktors: abgeschnitten. Der Faktor k der t-Verteilung wird bei den effektiven Freiheitsgraden genommen, abgeschnitten auf die nächstkleinere ganze Zahl, wie EA-4/02 und NIT-DICLA-021 es für das Ablesen ihrer Tabelle der Erweiterungsfaktoren vorschreiben und der GUM es zulässt; das Zertifikat druckt diese ganze Zahl. Diese Methode ist für Laboratorien geschrieben, die nach den Regeln der EA oder der Cgcre akkreditiert sind; außerhalb davon lässt der GUM auch die gebrochene Regel zu, die das Laboratorium in der Methode erklären kann.",
+  "governance.conformance.7.ref":
+    "EA-4/02 und EURAMET cg-18 (dominierender Beitrag)",
+  "governance.conformance.7.note":
+    "Erklärte Wahl, wenn ein rechteckiger, dreieckiger oder U-förmiger Beitrag dominiert (die übrigen ergeben zusammen höchstens das 0,3-Fache davon): der Faktor dieser Verteilung. Die Ausgangsgröße ist dann im Wesentlichen wie dieser Beitrag verteilt, und das Verfahren der effektiven Freiheitsgrade ist nicht anwendbar; k ist der Faktor der Verteilung für die erklärte Wahrscheinlichkeit (1,65 für die Rechteckverteilung bei 95 %), und das Zertifikat nennt die Verteilung, aus der er stammt. Der Rechenkern erkennt den dominierenden Beitrag; die Prüfansicht zeigt ihn.",
   "governance.verificar.0.ref": "cg-15 Tabellen 1–2",
   "governance.verificar.0.item":
     "UMFANG: nur Gleichspannung (die cg-15 deckt auch Gleichstrom, Widerstand und Wechselspannung/-strom ab – Tabellen 1–2). AC ZURÜCKGESTELLT auf v1. Gleichstrom und Widerstand verwenden dasselbe Modell aus Messabweichung der Anzeige + RSS mit eigenen Einheiten (eigene Vorlagen, nach Prüfung hinzuzufügen).",
@@ -110,7 +109,7 @@ export const de: TemplateTranslation = {
     "Addieren Sie situationsabhängige Beiträge, wenn der Aufbau es erfordert: die Korrektionen des Kalibrators nach EA-4/02 (Drift seit der letzten Kalibrierung, Offset/Nichtlinearität/Verstärkung, Umgebungstemperatur, Netzspannung, Belastung durch den Eingangswiderstand) und die Thermospannung (nicht abgeglichener Nullpunkt, cg-15). Nicht modelliert – siehe Nicht berücksichtigte Komponenten.",
   "governance.verificar.7.ref": "cg-15 + EA-4/02 (Erweiterungsfaktor k)",
   "governance.verificar.7.item":
-    "Begründete ENTSCHEIDUNG (kein offener Punkt): k ergibt sich aus der t-Verteilung mit ν_eff, wie die cg-15 v3.0 empfiehlt. Wenn die Auflösung dominiert, ist die Verteilung im Wesentlichen rechteckförmig, und der Faktor für 95 % wäre kleiner (die EA-4/02 gibt im 100-V-Beispiel k = 1,65 an): Der t-Faktor liegt in diesem Fall auf der sicheren Seite. Ein kleineres k erfordert die tatsächliche Verteilung der Ausgangsgröße (Monte Carlo), die das Produkt noch nicht anbietet.",
+    "Begründete ENTSCHEIDUNG (kein offener Punkt): k stammt aus der t-Verteilung mit ν_eff, wie die cg-15 v3.0 empfiehlt, außer wenn die Auflösung dominiert (die übrigen Beiträge ergeben zusammen höchstens das 0,3-Fache davon): Die Ausgangsgröße ist dann im Wesentlichen rechteckig verteilt, das Verfahren der effektiven Freiheitsgrade ist nicht anwendbar, und k ist der Faktor der Rechteckverteilung, 1,65 bei 95 %, wie die EA-4/02 im 100-V-Beispiel. Der Rechenkern erkennt diesen Fall, und die Prüfansicht zeigt ihn.",
   "governance.omitted.0.appliesWhen":
     "Kalibrator außerhalb des Kalibrierintervalls oder mit relevanter Drifthistorie",
   "governance.omitted.0.ref": "EA-4/02 M:2022 (Drift des Kalibrators)",

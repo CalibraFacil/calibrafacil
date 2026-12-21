@@ -15,18 +15,10 @@ export const en: TemplateTranslation = {
   "field.pontos_tensao.column.leitura_1.label": "Reading 1",
   "field.pontos_tensao.column.leitura_2.label": "Reading 2",
   "field.pontos_tensao.column.leitura_3.label": "Reading 3",
-  "formula.media.label": "Mean indication",
-  "formula.erro.label": "Error of indication (E)",
-  "formula.desvio_padrao.label": "Experimental standard deviation",
-  "formula.u_repetibilidade.label": "Repeatability uncertainty (Type A)",
-  "formula.u_resolucao.label": "Resolution uncertainty",
-  "formula.u_referencia.label": "Uncertainty of the reference standard",
-  "formula.var_repetibilidade.label": "Repeatability variance (Type A)",
-  "formula.var_combinada.label": "Combined variance",
-  "formula.veff.label": "Effective degrees of freedom (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Coverage factor (k)",
-  "formula.u_combinada.label": "Combined standard uncertainty",
-  "formula.u_expandida.label": "Expanded uncertainty (U)",
+  "model.erro_tensao.label": "Error of indication (E)",
+  "model.erro_tensao.quantity.V_i.label": "Mean indication of the multimeter",
+  "model.erro_tensao.quantity.V_S.label": "Voltage applied by the standard",
+  "model.erro_tensao.quantity.dV_res.label": "Resolution of the multimeter",
   "certificate.section.0.title": "METHOD",
   "certificate.section.0.paragraph.0":
     "The calibration is performed by direct comparison between the applied reference DC voltage (source/calibrator) and the indication of the multimeter. The error of indication is E = mean reading − applied value (EA-4/02 §S9.3, eq. S9.1).",
@@ -46,7 +38,7 @@ export const en: TemplateTranslation = {
   "certificate.section.2.paragraph.1":
     "The coverage factor k is that of Student's t-distribution with the effective degrees of freedom ν(eff) of the combined standard uncertainty (Welch–Satterthwaite formula, EA-4/02 Appendix E), for a coverage probability of approximately 95 %, as cg-15 v3.0 §5.2.3.4 (Note) recommends. With 3 readings, the repeatability is a Type A evaluation based on fewer than ten observations, and the reliability criterion of EA-4/02 §5.3 for k = 2 is not met: where the repeatability weighs in the budget, k = 2 would give a coverage probability below 95 % (EA-4/02 §5.4).",
   "certificate.section.2.paragraph.2":
-    "Where the resolution dominates, the resulting distribution is essentially rectangular and the 95 % factor lies between 1.65 and 2 (cg-15 v3.0 §5.2.3.4, Note; EA-4/02 §S9.12 reports k = 1.65 in the 100 V example). This method does not reduce k below that of the t-distribution: the reported k is conservative in that case.",
+    "Where the resolution dominates (the other contributions add up to at most 0.3 of it), the resulting distribution is essentially rectangular and the method of effective degrees of freedom does not apply (EA-4/02 §S9.11 and §S9.14): k is then that of the rectangular distribution, 1.65 for 95 % (EA-4/02 §S9.12), and the uncertainty statement says it comes from that distribution.",
   "certificate.section.2.paragraph.3":
     "Applies to DC voltage only; AC deferred. Situational contributions (drift, offset/non-linearity/gain, ambient temperature and mains voltage of the calibrator — EA-4/02 §S9.8; thermal EMF — cg-15 v3.0 §3.4.2.1) are included by the laboratory where applicable (see the method's “Omitted components” list).",
   "certificate.section.3.item.0":
@@ -86,6 +78,14 @@ export const en: TemplateTranslation = {
   "governance.conformance.5.ref": "cg-15 (uncertainty statement)",
   "governance.conformance.5.note":
     "Standard statement of the expanded uncertainty: U is the standard uncertainty multiplied by the coverage factor k such that the coverage probability corresponds to approximately 95 %.",
+  "governance.conformance.6.ref":
+    "EA-4/02 and NIT-DICLA-021 (degrees of freedom of k)",
+  "governance.conformance.6.note":
+    "Declared rule for the degrees of freedom of the coverage factor: truncated. The t-distribution factor k is taken at the effective degrees of freedom truncated to the next lower integer, as EA-4/02 and NIT-DICLA-021 prescribe for reading their table of coverage factors and as the GUM allows; the certificate prints that integer. This method is written for laboratories accredited under EA or Cgcre rules; outside them, the GUM also allows the fractional rule, which the laboratory can declare in the method.",
+  "governance.conformance.7.ref":
+    "EA-4/02 and EURAMET cg-18 (dominant contribution)",
+  "governance.conformance.7.note":
+    "Declared choice when one rectangular, triangular or U-shaped contribution dominates (the others add up to at most 0.3 of it): that distribution's factor. The output is then distributed essentially as that contribution and the method of effective degrees of freedom does not apply; k is the distribution's factor for the declared probability (1.65 for a rectangular one at 95 %), and the certificate says which distribution it comes from. The engine identifies the dominant contribution; the review screen shows it.",
   "governance.verificar.0.ref": "cg-15 Tables 1–2",
   "governance.verificar.0.item":
     "SCOPE: DC voltage only (cg-15 also covers DC current, resistance and AC voltage/current — Tables 1–2). AC DEFERRED to v1. DC current and resistance use the same error of indication + RSS model with their own units (separate templates, to be added after review).",
@@ -107,7 +107,7 @@ export const en: TemplateTranslation = {
     "Add situational components when the setup requires them: the EA-4/02 calibrator corrections (drift since the last calibration, offset/non-linearity/gain, ambient temperature, mains voltage, input loading) and thermal EMF (zero not nulled, cg-15). Not modeled — see Omitted components.",
   "governance.verificar.7.ref": "cg-15 + EA-4/02 (coverage factor k)",
   "governance.verificar.7.item":
-    "Cited DECISION (not an open item): k comes from the t-distribution with ν_eff, as cg-15 v3.0 recommends. Where the resolution dominates, the distribution is essentially rectangular and the 95 % factor would be smaller (EA-4/02 reports k = 1.65 in the 100 V example): the t factor is conservative in that case. A smaller k needs the actual distribution of the output (Monte Carlo), which the product does not offer yet.",
+    "Cited DECISION (not an open item): k comes from the t-distribution with ν_eff, as cg-15 v3.0 recommends, except where the resolution dominates (the other contributions add up to at most 0.3 of it): the output is then essentially rectangular, the method of effective degrees of freedom does not apply and k is that of the rectangular distribution, 1.65 at 95 %, as EA-4/02 does in the 100 V example. The engine identifies that case and the review screen shows it.",
   "governance.omitted.0.appliesWhen":
     "calibrator outside its calibration interval or with a significant drift history",
   "governance.omitted.0.ref": "EA-4/02 M:2022 (calibrator drift)",
