@@ -104,7 +104,6 @@ export const FORMULA_REPORTING_ROLES = [
   "coverage_factor",
   "effective_degrees_of_freedom",
   "conformity_margin",
-  "conformity_verdict",
   "uncertainty_component",
   "auxiliary",
 ] as const;

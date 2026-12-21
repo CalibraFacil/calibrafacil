@@ -21744,10 +21744,6 @@ msgstr "Incrément"
 msgid "Indeterminado"
 msgstr "Indéterminé"
 
-#: apps/web/src/features/jobs/bench/bench-model.ts
-msgid "Indeterminado (zona de guarda)"
-msgstr "Indéterminé (bande de garde)"
-
 #: apps/web/src/features/jobs/detail-model/point-results.ts
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
@@ -29500,10 +29496,6 @@ msgstr "La méthode est dans un format que le compilateur ne lit pas."
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "O método foi compilado para o contrato {compiled} do motor, mas este motor fala o contrato {running}. Recompile o método antes de executar."
 msgstr "La méthode a été compilée pour le contrat {compiled} du moteur, mais ce moteur parle le contrat {running}. Recompilez la méthode avant de l’exécuter."
-
-#: apps/web/src/features/jobs/bench/bench-model.ts
-msgid "O método informou “{verdict}”, um veredito que a prévia não interpreta."
-msgstr "La méthode a indiqué « {verdict} », un verdict que l’aperçu n’interprète pas."
 
 #: apps/web/src/features/jobs/bench/bench-result-rail.tsx
 msgid "O método não calcula um resultado por ponto."
@@ -43253,7 +43245,6 @@ msgstr "Verdict"
 
 #: apps/web/src/features/jobs/components/job-record-evidence.tsx
 #: apps/web/src/features/jobs/components/verdict-evidence.tsx
-#: apps/web/src/features/methods/reporting-roles.ts
 msgid "Veredito de conformidade"
 msgstr "Verdict de conformité"
 

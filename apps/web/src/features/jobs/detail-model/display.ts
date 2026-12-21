@@ -72,7 +72,6 @@ const REVIEW_ROLE_ORDER: readonly string[] = [
   'measured_value',
   'mean_indication',
   'conformity_margin',
-  'conformity_verdict',
   'expanded_uncertainty',
   'coverage_factor',
   'effective_degrees_of_freedom',

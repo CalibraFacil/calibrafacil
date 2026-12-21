@@ -19,9 +19,7 @@ import {
   buildBenchSteps,
   decisionFromMargin,
   decisionRuleStatementOf,
-  normalizeVerdictText,
   pointValueText,
-  verdictFromText,
   readingsStepId,
   type BenchStepInput,
 } from './bench-model'
@@ -318,12 +316,14 @@ function formula(
 const unitFor = (unit?: string | null) => unit ?? undefined
 
 function shown(displayValue: string) {
-  const value = displayValue
+  const displayValues = displayValue
     .slice(1, -1)
     .split(';')
     .map((part) => part.trim())
-    .map((part) => (part === '-' ? '' : part.replace(',', '.')))
-  return { displayValue, value }
+  const value = displayValues.map((part) =>
+    part === '-' ? '' : part.replace(',', '.'),
+  )
+  return { displayValue, displayValues, value }
 }
 
 describe('benchPointReadout', () => {
@@ -369,7 +369,7 @@ describe('benchPointReadout', () => {
       waiting: false,
       value: { text: '+0,005', unit: 'g' },
       uncertainty: { value: '0,012', unit: 'g', k: '2,00' },
-      decision: { tone: 'ok', label: 'Conforme', source: 'margin' },
+      decision: { tone: 'ok', label: 'Conforme' },
     })
     expect(readout.budget.map((row) => row.key)).toEqual(['u_combinada_apos'])
   })
@@ -391,28 +391,6 @@ describe('benchPointReadout', () => {
     })
   })
 
-  it('reads a guard-band verdict from the method as indeterminate', () => {
-    const readout = benchPointReadout({
-      point: { fieldKey: 'pontos', rowIndex: 0 },
-      field: table,
-      rows,
-      formulas: [
-        ...formulas,
-        formula('veredito', 'conformity_verdict', { phase: 'after' }),
-      ],
-      results: {
-        ...results,
-        veredito: shown('[Zona de guarda; OK; -]'),
-      },
-      displayUnitFor: unitFor,
-    })
-    expect(readout.decision).toMatchObject({
-      tone: 'warning',
-      label: 'Indeterminado (zona de guarda)',
-      source: 'verdict',
-    })
-  })
-
   it('waits for readings on a point with no computed values', () => {
     const readout = benchPointReadout({
       point: { fieldKey: 'pontos', rowIndex: 2 },
@@ -429,9 +407,12 @@ describe('benchPointReadout', () => {
   it('reads values the engine returned as arrays', () => {
     expect(pointValueText({ value: ['1.5', '2'] }, 1)).toBe('2')
     expect(pointValueText(shown('[0,000024; -0,01; 0]'), 1)).toBe('-0,01')
-    expect(pointValueText(shown('[0.000024, -0.01, 1,234.5]'), 2)).toBe(
-      '1,234.5',
-    )
+    expect(
+      pointValueText(
+        { displayValue: '[0,000024; -0,01]', value: ['0.000024', '-0.01'] },
+        1,
+      ),
+    ).toBe('-0,01')
     expect(pointValueText({ error: 'x' }, 0)).toBeNull()
   })
 })
@@ -444,56 +425,6 @@ describe('decisionRuleStatementOf', () => {
       }),
     ).toBe('Aceitação simples')
     expect(decisionRuleStatementOf({})).toBeNull()
-  })
-})
-
-describe('verdictFromText (fails toward Indeterminado)', () => {
-  it.each([
-    ['Conforme', 'ok', 'Conforme'],
-    ['CONFORME', 'ok', 'Conforme'],
-    ['  conforme. ', 'ok', 'Conforme'],
-    ['Aprovado', 'ok', 'Conforme'],
-    ['aprovada', 'ok', 'Conforme'],
-    ['Dentro da tolerância', 'ok', 'Conforme'],
-    ['Não conforme', 'critical', 'Não conforme'],
-    ['NÃO CONFORME', 'critical', 'Não conforme'],
-    ['Não-conforme', 'critical', 'Não conforme'],
-    ['nao_conforme', 'critical', 'Não conforme'],
-    ['Não  conforme', 'critical', 'Não conforme'],
-    ['Não–conforme', 'critical', 'Não conforme'],
-    ['Inconforme', 'critical', 'Não conforme'],
-    ['Não aprovado', 'critical', 'Não conforme'],
-    ['Não aprovada', 'critical', 'Não conforme'],
-    ['Reprovado', 'critical', 'Não conforme'],
-    ['Fora da tolerância', 'critical', 'Não conforme'],
-    ['Não conforme condicional', 'critical', 'Não conforme condicional'],
-    ['Indeterminado', 'warning', 'Indeterminado (zona de guarda)'],
-    ['Zona de guarda', 'warning', 'Indeterminado (zona de guarda)'],
-    [
-      'Indeterminado (zona de guarda)',
-      'warning',
-      'Indeterminado (zona de guarda)',
-    ],
-    ['Conforme condicional', 'warning', 'Conforme condicional'],
-    ['Conforme (fora da zona de guarda)', 'warning', 'Indeterminado'],
-    ['Conforme?', 'warning', 'Indeterminado'],
-    ['Dentro', 'warning', 'Indeterminado'],
-    ['Fora', 'warning', 'Indeterminado'],
-    ['OK', 'warning', 'Indeterminado'],
-    ['Aprovado com ressalvas', 'warning', 'Indeterminado'],
-    ['Não é possível afirmar conformidade', 'warning', 'Indeterminado'],
-  ])('"%s" → %s %s', (text, tone, label) => {
-    expect(verdictFromText(text)).toMatchObject({ tone, label })
-  })
-
-  it('shows an unknown verdict as the method wrote it', () => {
-    expect(verdictFromText('Conforme (fora da zona de guarda)').note).toContain(
-      '“Conforme (fora da zona de guarda)”',
-    )
-  })
-
-  it('folds accents, case, hyphens and spaces', () => {
-    expect(normalizeVerdictText(' NÃO-Conforme. ')).toBe('nao conforme')
   })
 })
 
@@ -612,7 +543,6 @@ describe('the conformity preview on a point', () => {
     expect(readout.decision).toMatchObject({
       tone: 'ok',
       label: 'Conforme',
-      source: 'margin',
     })
     expect(readout.decision?.note).toContain('não declara a regra de decisão')
   })
@@ -642,50 +572,6 @@ describe('the conformity preview on a point', () => {
       { decisionRule: 'simple_acceptance' },
     )
     expect(readout.decision).toMatchObject({ tone: 'ok', label: 'Conforme' })
-  })
-
-  it('never lets "Não-conforme", "Não aprovado" or "Inconforme" read as conforme', () => {
-    for (const text of ['Não-conforme', 'Não aprovado', 'Inconforme']) {
-      const readout = benchPointReadout({
-        point: { fieldKey: 'pontos', rowIndex: 0 },
-        field: table,
-        rows,
-        formulas: [
-          ...verdictFormulas,
-          formula('veredito', 'conformity_verdict', { phase: 'after' }),
-        ],
-        results: {
-          erro_apos: shown('[0,04]'),
-          incerteza_expandida_apos: shown('[0,02]'),
-          margem_conformidade_apos: shown('[0,5]'),
-          veredito: { displayValue: `[${text}]` },
-        },
-        displayUnitFor: unitFor,
-        decisionRule: 'simple_acceptance',
-      })
-      expect(readout.decision).toMatchObject({
-        tone: 'critical',
-        label: 'Não conforme',
-        source: 'verdict',
-      })
-    }
-  })
-
-  it('keeps the verdict of a method that has no main result for the point', () => {
-    const readout = benchPointReadout({
-      point: { fieldKey: 'pontos', rowIndex: 0 },
-      field: table,
-      rows,
-      formulas: [formula('veredito', 'conformity_verdict')],
-      results: { veredito: shown('[Não conforme]') },
-      displayUnitFor: unitFor,
-    })
-    expect(readout.value).toBeUndefined()
-    expect(readout.waiting).toBe(false)
-    expect(readout.decision).toMatchObject({
-      tone: 'critical',
-      label: 'Não conforme',
-    })
   })
 
   it('rounds U to two significant figures and the error to its place, as the certificate prints', () => {

@@ -616,7 +616,6 @@ type FormulaRole =
   | 'coverage_factor'
   | 'effective_degrees_of_freedom'
   | 'conformity_margin'
-  | 'conformity_verdict'
 
 function roleOf(formula: MethodFormula): string | undefined {
   return formula.reporting?.role
@@ -637,15 +636,6 @@ function isRowFormulaOf(formula: MethodFormula, fieldKey: string) {
   )
 }
 
-function splitPerPoint(displayValue: string): string[] | null {
-  const trimmed = displayValue.trim()
-  if (!trimmed.startsWith('[') || !trimmed.endsWith(']')) return null
-  const inner = trimmed.slice(1, -1)
-  return inner
-    .split(inner.includes(';') ? ';' : ', ')
-    .map((part) => part.trim())
-}
-
 export function pointValueText(
   result: FormulaResult | undefined,
   rowIndex: number,
@@ -654,14 +644,6 @@ export function pointValueText(
   if (result.displayValues) {
     const part = result.displayValues[rowIndex]
     return part !== undefined && part !== '' && part !== '-' ? part : null
-  }
-  const display = result.displayValue
-  if (display) {
-    const parts = splitPerPoint(display)
-    if (parts) {
-      const part = parts[rowIndex]
-      return part !== undefined && part !== '' && part !== '-' ? part : null
-    }
   }
   if (Array.isArray(result.value)) {
     const item = result.value[rowIndex]
@@ -711,79 +693,6 @@ export type BenchDecision = {
   label: string
   detail?: string
   note?: string
-  source: 'margin' | 'verdict'
-}
-
-type VerdictWord =
-  | 'conforme'
-  | 'nao_conforme'
-  | 'indeterminado'
-  | 'conforme_condicional'
-  | 'nao_conforme_condicional'
-
-const VERDICT_WORDS: Readonly<Record<string, VerdictWord>> = {
-  conforme: 'conforme',
-  aprovado: 'conforme',
-  aprovada: 'conforme',
-  'dentro da tolerancia': 'conforme',
-  'nao conforme': 'nao_conforme',
-  inconforme: 'nao_conforme',
-  'nao aprovado': 'nao_conforme',
-  'nao aprovada': 'nao_conforme',
-  reprovado: 'nao_conforme',
-  reprovada: 'nao_conforme',
-  'fora da tolerancia': 'nao_conforme',
-  indeterminado: 'indeterminado',
-  indeterminada: 'indeterminado',
-  'indeterminado (zona de guarda)': 'indeterminado',
-  'zona de guarda': 'indeterminado',
-  'na zona de guarda': 'indeterminado',
-  'conforme condicional': 'conforme_condicional',
-  'nao conforme condicional': 'nao_conforme_condicional',
-}
-
-export function normalizeVerdictText(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[-_‐-―]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/[.!]+$/, '')
-    .trim()
-}
-
-export function verdictFromText(text: string): Omit<BenchDecision, 'source'> {
-  const word = VERDICT_WORDS[normalizeVerdictText(text)]
-  switch (word) {
-    case 'conforme':
-      return { tone: 'ok', label: t`Conforme` }
-    case 'nao_conforme':
-      return { tone: 'critical', label: t`Não conforme` }
-    case 'nao_conforme_condicional':
-      return {
-        tone: 'critical',
-        label: t`Não conforme condicional`,
-        note: t`Fora da tolerância por menos de U (ILAC-G8).`,
-      }
-    case 'indeterminado':
-      return { tone: 'warning', label: t`Indeterminado (zona de guarda)` }
-    case 'conforme_condicional':
-      return {
-        tone: 'warning',
-        label: t`Conforme condicional`,
-        note: t`Dentro da tolerância por menos de U (ILAC-G8).`,
-      }
-    case undefined: {
-      const verdict = text.trim()
-      return {
-        tone: 'warning',
-        label: t`Indeterminado`,
-        note: t`O método informou “${verdict}”, um veredito que a prévia não interpreta.`,
-      }
-    }
-  }
 }
 
 function isNonNegative(value: unknown): boolean {
@@ -799,14 +708,14 @@ export function decisionFromMargin({
   margin: string | number
   expandedUncertainty: string | number | null
   rule: DecisionRuleKind | null
-}): Omit<BenchDecision, 'source' | 'detail'> {
+}): Omit<BenchDecision, 'detail'> {
   const undeclared =
     rule === null
       ? t`O método não declara a regra de decisão: vale a aceitação simples, como na aprovação.`
       : undefined
   const withNote = (
-    decision: Omit<BenchDecision, 'source' | 'detail'>,
-  ): Omit<BenchDecision, 'source' | 'detail'> => {
+    decision: Omit<BenchDecision, 'detail'>,
+  ): Omit<BenchDecision, 'detail'> => {
     const notes = [decision.note, undeclared].filter(
       (note): note is string => note !== undefined,
     )
@@ -923,7 +832,6 @@ export function benchPointReadout({
   const expanded = pickSamePhase('expanded_uncertainty')
   const coverage = pickSamePhase('coverage_factor')
   const degrees = pickSamePhase('effective_degrees_of_freedom')
-  const verdictFormula = pickSamePhase('conformity_verdict')
   const marginFormula = pickSamePhase('conformity_margin')
 
   const expandedText = expanded ? valueOf(expanded) : null
@@ -938,10 +846,7 @@ export function benchPointReadout({
     : t`Ponto ${pointNumber}`
 
   let decision: BenchDecision | undefined
-  const verdictText = verdictFormula ? valueOf(verdictFormula) : null
-  if (verdictText !== null && verdictText.trim() !== '') {
-    decision = { ...verdictFromText(verdictText), source: 'verdict' }
-  } else if (marginFormula) {
+  if (marginFormula) {
     const marginText = valueOf(marginFormula)
     const margin = rawOf(marginFormula)
     if (margin !== null && marginText !== null) {
@@ -966,7 +871,6 @@ export function benchPointReadout({
         ]
           .filter((part): part is string => part !== null)
           .join(' · '),
-        source: 'margin',
       }
     }
   }

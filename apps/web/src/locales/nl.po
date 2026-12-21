@@ -21744,10 +21744,6 @@ msgstr "Stapgrootte"
 msgid "Indeterminado"
 msgstr "Onbepaald"
 
-#: apps/web/src/features/jobs/bench/bench-model.ts
-msgid "Indeterminado (zona de guarda)"
-msgstr "Onbepaald (beschermingsband)"
-
 #: apps/web/src/features/jobs/detail-model/point-results.ts
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
@@ -29500,10 +29496,6 @@ msgstr "De methode heeft een formaat dat de compiler niet leest."
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "O método foi compilado para o contrato {compiled} do motor, mas este motor fala o contrato {running}. Recompile o método antes de executar."
 msgstr "De methode is gecompileerd voor contract {compiled} van de rekenmotor, maar deze rekenmotor spreekt contract {running}. Compileer de methode opnieuw voor de uitvoering."
-
-#: apps/web/src/features/jobs/bench/bench-model.ts
-msgid "O método informou “{verdict}”, um veredito que a prévia não interpreta."
-msgstr "De methode gaf “{verdict}”, een oordeel dat het voorbeeld niet interpreteert."
 
 #: apps/web/src/features/jobs/bench/bench-result-rail.tsx
 msgid "O método não calcula um resultado por ponto."
@@ -43253,7 +43245,6 @@ msgstr "Oordeel"
 
 #: apps/web/src/features/jobs/components/job-record-evidence.tsx
 #: apps/web/src/features/jobs/components/verdict-evidence.tsx
-#: apps/web/src/features/methods/reporting-roles.ts
 msgid "Veredito de conformidade"
 msgstr "Conformiteitsoordeel"
 

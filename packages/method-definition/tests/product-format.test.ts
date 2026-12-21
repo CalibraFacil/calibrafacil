@@ -46,9 +46,9 @@ const stored = {
   ],
   formulas: [
     {
-      outputKey: "verdict",
+      outputKey: "margin",
       expression: "1",
-      reporting: { role: "conformity_verdict", group: "calibration_result" },
+      reporting: { role: "conformity_margin", group: "calibration_result" },
     },
   ],
   validations: [
@@ -84,9 +84,9 @@ describe("productFormatToMethodDraft", () => {
     });
   });
 
-  it("keeps every reporting role of the vocabulary, the verdict included", () => {
+  it("keeps the reporting role and group a formula declares", () => {
     expect(draft.formulas[0]?.reporting).toEqual({
-      role: "conformity_verdict",
+      role: "conformity_margin",
       group: "calibration_result",
     });
   });

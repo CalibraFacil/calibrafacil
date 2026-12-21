@@ -21744,10 +21744,6 @@ msgstr "Increment"
 msgid "Indeterminado"
 msgstr "Undetermined"
 
-#: apps/web/src/features/jobs/bench/bench-model.ts
-msgid "Indeterminado (zona de guarda)"
-msgstr "Undetermined (guard band)"
-
 #: apps/web/src/features/jobs/detail-model/point-results.ts
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
@@ -29500,10 +29496,6 @@ msgstr "The method is in a format the compiler cannot read."
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "O método foi compilado para o contrato {compiled} do motor, mas este motor fala o contrato {running}. Recompile o método antes de executar."
 msgstr "The method was compiled for engine contract {compiled}, but this engine speaks contract {running}. Recompile the method before executing it."
-
-#: apps/web/src/features/jobs/bench/bench-model.ts
-msgid "O método informou “{verdict}”, um veredito que a prévia não interpreta."
-msgstr "The method reported “{verdict}”, a verdict the preview does not interpret."
 
 #: apps/web/src/features/jobs/bench/bench-result-rail.tsx
 msgid "O método não calcula um resultado por ponto."
@@ -43253,7 +43245,6 @@ msgstr "Verdict"
 
 #: apps/web/src/features/jobs/components/job-record-evidence.tsx
 #: apps/web/src/features/jobs/components/verdict-evidence.tsx
-#: apps/web/src/features/methods/reporting-roles.ts
 msgid "Veredito de conformidade"
 msgstr "Conformity verdict"
 

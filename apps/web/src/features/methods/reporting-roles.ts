@@ -19,7 +19,6 @@ const REPORTING_ROLE_LABELS: Readonly<
   coverage_factor: msg`Fator de abrangência (k)`,
   effective_degrees_of_freedom: msg`Graus de liberdade efetivos (ν_eff)`,
   conformity_margin: msg`Margem de conformidade`,
-  conformity_verdict: msg`Veredito de conformidade`,
   uncertainty_component: msg`Componente de incerteza`,
   auxiliary: msg`Auxiliar`,
 }

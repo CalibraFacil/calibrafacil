@@ -43,7 +43,6 @@ describe('BenchResultRail', () => {
           tone: 'warning',
           label: 'Indeterminado (zona de guarda)',
           detail: 'margem +0,010 g · U 0,012 g',
-          source: 'margin',
         },
       }),
       decisionRule: 'Aceitação com banda de guarda w = U',
@@ -74,7 +73,6 @@ describe('BenchResultRail', () => {
         decision: {
           tone: 'critical',
           label: 'Não conforme',
-          source: 'verdict',
         },
       }),
     })
@@ -93,15 +91,12 @@ describe('BenchResultRail', () => {
         decision: {
           tone: 'warning',
           label: 'Indeterminado',
-          note: 'O método informou “Conforme (fora da zona de guarda)”, um veredito que a prévia não interpreta.',
-          source: 'verdict',
+          note: 'A regra usa banda de guarda e o ponto ainda não tem U.',
         },
       }),
     })
     expect(
-      screen.getByText(
-        /O método informou “Conforme \(fora da zona de guarda\)”/,
-      ),
+      screen.getByText(/A regra usa banda de guarda e o ponto ainda não tem U/),
     ).toBeTruthy()
   })
 })

@@ -54,7 +54,6 @@ export const RESULT_ROW_ROLES = [
   "coverage_factor",
   "effective_degrees_of_freedom",
   "conformity_margin",
-  "conformity_verdict",
 ] as const;
 
 export type ResultRowRole = (typeof RESULT_ROW_ROLES)[number];
