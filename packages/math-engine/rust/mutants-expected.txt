@@ -1,0 +1,68 @@
+# The surviving mutants of the weekly mutation run (cargo-mutants 27.1.0 on real/ball.rs, real/kernel.rs,
+# real/ziv.rs and gum/psd.rs with the engine's whole library suite), each classified: a survivor that is not
+# listed here fails the job. Every one listed leaves every answer of the oracle corpus (37 188 requests,
+# Monte Carlo included) byte-identical, checked with the mutant applied (2026-12-21). Classes: equivalent (the
+# same values by another path), cost (only the work or the number of attempts changes), route (one of two
+# rigorous routes), order (another elimination order, the same decision), redundant (a defensive check of an
+# invariant the callers establish). Tab-separated: mutant, class, reason.
+crates/engine/src/gum/psd.rs:259:9: replace Component::size -> usize with 0	route	the component size, read for the 2x2 shortcut and the route statistics: the general route decides the same
+crates/engine/src/gum/psd.rs:259:9: replace Component::size -> usize with 1	route	the component size, read for the 2x2 shortcut and the route statistics: the general route decides the same
+crates/engine/src/gum/psd.rs:648:40: replace < with <= in elimination_order	order	the elimination order of the sparse LDL: every order decides the same, and the refused quantity is found by bisection on leading blocks
+crates/engine/src/gum/psd.rs:667:54: replace & with ^ in elimination_order	order	the elimination order of the sparse LDL: every order decides the same, and the refused quantity is found by bisection on leading blocks
+crates/engine/src/gum/psd.rs:667:54: replace & with | in elimination_order	order	the elimination order of the sparse LDL: every order decides the same, and the refused quantity is found by bisection on leading blocks
+crates/engine/src/gum/psd.rs:667:61: replace == with != in elimination_order	order	the elimination order of the sparse LDL: every order decides the same, and the refused quantity is found by bisection on leading blocks
+crates/engine/src/gum/psd.rs:685:22: delete ! in elimination_order	order	the elimination order of the sparse LDL: every order decides the same, and the refused quantity is found by bisection on leading blocks
+crates/engine/src/gum/psd.rs:758:47: replace < with <= in by_balls	route	the relabelling of the ball route (an exact scaling by a power of two) or its precision floor (a fall back to the exact route): same decision
+crates/engine/src/gum/psd.rs:758:47: replace < with == in by_balls	route	the relabelling of the ball route (an exact scaling by a power of two) or its precision floor (a fall back to the exact route): same decision
+crates/engine/src/gum/psd.rs:758:47: replace < with > in by_balls	route	the relabelling of the ball route (an exact scaling by a power of two) or its precision floor (a fall back to the exact route): same decision
+crates/engine/src/gum/psd.rs:759:21: replace < with <= in by_balls	route	the relabelling of the ball route (an exact scaling by a power of two) or its precision floor (a fall back to the exact route): same decision
+crates/engine/src/gum/psd.rs:759:21: replace < with == in by_balls	route	the relabelling of the ball route (an exact scaling by a power of two) or its precision floor (a fall back to the exact route): same decision
+crates/engine/src/gum/psd.rs:759:21: replace < with > in by_balls	route	the relabelling of the ball route (an exact scaling by a power of two) or its precision floor (a fall back to the exact route): same decision
+crates/engine/src/gum/psd.rs:836:9: replace Frac::is_zero -> bool with false	equivalent	a shortcut for a zero entry or factor turned off: the general product gives the same exact value
+crates/engine/src/gum/psd.rs:853:24: replace || with && in Frac::product	equivalent	a shortcut for a zero entry or factor turned off: the general product gives the same exact value
+crates/engine/src/real/ball.rs:219:29: replace / with % in Ball::rel_bits	cost	the precision schedule of Ziv's loop (rel_bits): any value gives a rigorous enclosure, only the number of attempts changes
+crates/engine/src/real/ball.rs:310:9: replace Ball::mul_radius_small -> Option<BigInt> with None	equivalent	a machine-word fast path of a radius turned off (or made stricter): the big-integer path computes a valid radius
+crates/engine/src/real/ball.rs:478:9: replace Ball::sqrt_radius_small -> Result<Option<BigInt>, RealError> with Ok(None)	equivalent	a machine-word fast path of a radius turned off (or made stricter): the big-integer path computes a valid radius
+crates/engine/src/real/ball.rs:504:9: replace Ball::div_radius_small -> Option<BigInt> with None	equivalent	a machine-word fast path of a radius turned off (or made stricter): the big-integer path computes a valid radius
+crates/engine/src/real/ball.rs:510:16: replace > with >= in Ball::div_radius_small	equivalent	a machine-word fast path of a radius turned off (or made stricter): the big-integer path computes a valid radius
+crates/engine/src/real/ball.rs:58:5: replace up -> Option<u128> with None	equivalent	a machine-word fast path of a radius turned off (or made stricter): the big-integer path computes a valid radius
+crates/engine/src/real/ball.rs:60:18: replace >= with < in up	equivalent	a machine-word fast path of a radius turned off (or made stricter): the big-integer path computes a valid radius
+crates/engine/src/real/ball.rs:60:46: replace <= with > in up	equivalent	a machine-word fast path of a radius turned off (or made stricter): the big-integer path computes a valid radius
+crates/engine/src/real/ball.rs:78:5: replace small -> Option<u128> with None	equivalent	a machine-word fast path of a radius turned off (or made stricter): the big-integer path computes a valid radius
+crates/engine/src/real/ball.rs:83:5: replace radius_of -> Option<BigInt> with None	equivalent	a machine-word fast path of a radius turned off (or made stricter): the big-integer path computes a valid radius
+crates/engine/src/real/kernel.rs:112:5: replace at_most_pow2 -> Result<bool, RealError> with Ok(true)	redundant	a defensive guard of an invariant its callers establish (argument reduced into the series domain, operands positive)
+crates/engine/src/real/kernel.rs:139:13: replace <= with > in exp_squarings	cost	the number of squarings after the reduction of exp: any count gives a rigorous enclosure
+crates/engine/src/real/kernel.rs:139:5: replace exp_squarings -> usize with 0	cost	the number of squarings after the reduction of exp: any count gives a rigorous enclosure
+crates/engine/src/real/kernel.rs:139:5: replace exp_squarings -> usize with 1	cost	the number of squarings after the reduction of exp: any count gives a rigorous enclosure
+crates/engine/src/real/kernel.rs:140:30: replace / with % in exp_squarings	cost	the number of squarings after the reduction of exp: any count gives a rigorous enclosure
+crates/engine/src/real/kernel.rs:210:25: delete - in atanh_series	redundant	a defensive guard of an invariant its callers establish (argument reduced into the series domain, operands positive)
+crates/engine/src/real/kernel.rs:244:13: replace <= with > in ln_ratio	route	the choice between the direct series and the refined route: both enclose the same value
+crates/engine/src/real/kernel.rs:247:27: replace || with && in ln_ratio	redundant	a defensive guard of an invariant its callers establish (argument reduced into the series domain, operands positive)
+crates/engine/src/real/kernel.rs:329:27: replace || with && in ln_ratio_direct	redundant	a defensive guard of an invariant its callers establish (argument reduced into the series domain, operands positive)
+crates/engine/src/real/kernel.rs:378:13: replace <= with > in ln_ball	route	the choice between the direct series and the refined route: both enclose the same value
+crates/engine/src/real/kernel.rs:448:17: replace <= with > in sin_cos_small	route	the choice between the direct series and the refined route: both enclose the same value
+crates/engine/src/real/kernel.rs:464:13: replace <= with > in trig_halvings	cost	the number of halvings of sin_cos (or the series run without them): any count gives a rigorous enclosure for |R| <= 1
+crates/engine/src/real/kernel.rs:464:5: replace trig_halvings -> usize with 0	cost	the number of halvings of sin_cos (or the series run without them): any count gives a rigorous enclosure for |R| <= 1
+crates/engine/src/real/kernel.rs:464:5: replace trig_halvings -> usize with 1	cost	the number of halvings of sin_cos (or the series run without them): any count gives a rigorous enclosure for |R| <= 1
+crates/engine/src/real/kernel.rs:467:18: replace / with % in trig_halvings	cost	the number of halvings of sin_cos (or the series run without them): any count gives a rigorous enclosure for |R| <= 1
+crates/engine/src/real/kernel.rs:467:18: replace / with * in trig_halvings	cost	the number of halvings of sin_cos (or the series run without them): any count gives a rigorous enclosure for |R| <= 1
+crates/engine/src/real/kernel.rs:487:17: replace == with != in sin_cos	cost	the number of halvings of sin_cos (or the series run without them): any count gives a rigorous enclosure for |R| <= 1
+crates/engine/src/real/kernel.rs:608:13: replace <= with > in atan_small	route	the choice between the direct series and the refined route: both enclose the same value
+crates/engine/src/real/kernel.rs:668:25: delete - in atan_series	redundant	a defensive guard of an invariant its callers establish (argument reduced into the series domain, operands positive)
+crates/engine/src/real/kernel.rs:66:5: replace ladder -> Vec<usize> with vec![]	cost	the precision ladder of the Newton corrections: each correction is rigorous, only the work changes
+crates/engine/src/real/kernel.rs:69:20: replace <= with > in ladder	cost	the precision ladder of the Newton corrections: each correction is rigorous, only the work changes
+crates/engine/src/real/kernel.rs:72:28: replace / with % in ladder	cost	the precision ladder of the Newton corrections: each correction is rigorous, only the work changes
+crates/engine/src/real/ziv.rs:125:5: replace certainly_out_of_range -> Result<bool, RealError> with Ok(false)	redundant	certainly_out_of_range: an early refusal; the range is checked again on the decided value
+crates/engine/src/real/ziv.rs:129:16: delete ! in certainly_out_of_range	redundant	certainly_out_of_range: an early refusal; the range is checked again on the decided value
+crates/engine/src/real/ziv.rs:134:13: replace || with && in certainly_out_of_range	redundant	certainly_out_of_range: an early refusal; the range is checked again on the decided value
+crates/engine/src/real/ziv.rs:191:33: replace > with == in ziv	cost	the growth of the precision between Ziv attempts: only the number of attempts changes
+crates/engine/src/real/ziv.rs:191:33: replace > with >= in ziv	cost	the growth of the precision between Ziv attempts: only the number of attempts changes
+crates/engine/src/real/ziv.rs:191:49: replace > with < in ziv	cost	the growth of the precision between Ziv attempts: only the number of attempts changes
+crates/engine/src/real/ziv.rs:191:49: replace > with == in ziv	cost	the growth of the precision between Ziv attempts: only the number of attempts changes
+crates/engine/src/real/ziv.rs:191:49: replace > with >= in ziv	cost	the growth of the precision between Ziv attempts: only the number of attempts changes
+crates/engine/src/real/ziv.rs:193:27: replace > with < in ziv	cost	the growth of the precision between Ziv attempts: only the number of attempts changes
+crates/engine/src/real/ziv.rs:193:27: replace > with == in ziv	cost	the growth of the precision between Ziv attempts: only the number of attempts changes
+crates/engine/src/real/ziv.rs:193:27: replace > with >= in ziv	cost	the growth of the precision between Ziv attempts: only the number of attempts changes
+crates/engine/src/real/ziv.rs:194:33: replace / with % in ziv	cost	the growth of the precision between Ziv attempts: only the number of attempts changes
+crates/engine/src/real/ziv.rs:194:33: replace / with * in ziv	cost	the growth of the precision between Ziv attempts: only the number of attempts changes
+crates/engine/src/real/ziv.rs:196:24: replace / with * in ziv	cost	the growth of the precision between Ziv attempts: only the number of attempts changes
