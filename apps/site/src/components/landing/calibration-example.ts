@@ -127,7 +127,7 @@ export type BudgetComponent = {
 
 export const BUDGET: readonly BudgetComponent[] = [
   {
-    key: "u_repetibilidade",
+    key: "dI_rep",
     source: msg`Repetibilidade`,
     symbol: ["δI", "rep"],
     type: "A",
@@ -136,7 +136,7 @@ export const BUDGET: readonly BudgetComponent[] = [
     u: 0.044721359549995794,
   },
   {
-    key: "u_res_zero",
+    key: "dI_dig0",
     source: msg`Arredondamento no zero`,
     symbol: ["δI", "dig0"],
     type: "B",
@@ -145,7 +145,7 @@ export const BUDGET: readonly BudgetComponent[] = [
     u: 0.02886751345948129,
   },
   {
-    key: "u_res_carga",
+    key: "dI_digL",
     source: msg`Arredondamento na carga`,
     symbol: ["δI", "digL"],
     type: "B",
@@ -154,7 +154,7 @@ export const BUDGET: readonly BudgetComponent[] = [
     u: 0.02886751345948129,
   },
   {
-    key: "u_excentricidade",
+    key: "dI_ecc",
     source: msg`Excentricidade`,
     symbol: ["δI", "ecc"],
     type: "B",
@@ -163,7 +163,7 @@ export const BUDGET: readonly BudgetComponent[] = [
     u: 0.011547005383792521,
   },
   {
-    key: "u_referencia",
+    key: "m_ref",
     source: msg`Padrões (certificado)`,
     symbol: ["δm", "c"],
     type: "B",
@@ -172,7 +172,7 @@ export const BUDGET: readonly BudgetComponent[] = [
     u: 0.01335,
   },
   {
-    key: "u_empuxo",
+    key: "dm_B",
     source: msg`Empuxo do ar`,
     symbol: ["δm", "B"],
     type: "B",
@@ -181,7 +181,7 @@ export const BUDGET: readonly BudgetComponent[] = [
     u: 0.089,
   },
   {
-    key: "u_deriva",
+    key: "dm_D",
     source: msg`Deriva dos padrões`,
     symbol: ["δm", "D"],
     type: "B",
