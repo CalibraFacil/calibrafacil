@@ -104,10 +104,10 @@ function notComparableText(assessment: Record<string, unknown>): string {
   switch (assessment.reason) {
     case 'noStandardDeviation': {
       if (quantities.length === 0) {
-        return t`Uma grandeza vem de menos de quatro leituras: na propagação de distribuições a saída não tem desvio-padrão, e sem ele a tolerância δ não existe. Com quatro leituras ou mais, ou com uma repetibilidade agrupada, a comparação fica possível.`
+        return t`Uma grandeza vem de menos de quatro leituras: na propagação de distribuições a saída não tem desvio-padrão, e sem ele a tolerância δ não existe. Com quatro leituras ou mais, ou tomando a repetibilidade combinada do histórico do método (seção Repetibilidade do editor do método, com mais de dois graus de liberdade), a comparação fica possível.`
       }
       const list = quotedList(quantities)
-      return t`${list} vem de menos de quatro leituras: na propagação de distribuições a saída não tem desvio-padrão, e sem ele a tolerância δ não existe. Com quatro leituras ou mais, ou com uma repetibilidade agrupada, a comparação fica possível.`
+      return t`${list} vem de menos de quatro leituras: na propagação de distribuições a saída não tem desvio-padrão, e sem ele a tolerância δ não existe. Com quatro leituras ou mais, ou tomando a repetibilidade combinada do histórico do método (seção Repetibilidade do editor do método, com mais de dois graus de liberdade), a comparação fica possível.`
     }
     case 'zeroSpread':
       return t`A simulação não tem dispersão: não há tolerância contra a qual comparar.`
@@ -318,7 +318,7 @@ export function monteCarloVerdictPresentation(
         ? {
             tone: 'critical',
             label: t`Otimista`,
-            meaning: t`Em algum ponto, um extremo de y ± U fica aquém do de Monte Carlo por mais de δ, além do que o sorteio explica: o certificado declararia uma incerteza menor que a da medição. O método não pode ser aprovado com este resultado. Revise o modelo: com uma contribuição não normal dominante, tome k da distribuição t, que alarga o intervalo; com uma repetibilidade de poucas leituras, aumente as leituras ou use uma repetibilidade agrupada; com não linearidade, reescreva a equação para que a primeira ordem baste. Depois valide de novo.`,
+            meaning: t`Em algum ponto, um extremo de y ± U fica aquém do de Monte Carlo por mais de δ, além do que o sorteio explica: o certificado declararia uma incerteza menor que a da medição. O método não pode ser aprovado com este resultado. Revise o modelo: com uma contribuição não normal dominante, tome k da distribuição t, que alarga o intervalo; com uma repetibilidade de poucas leituras, aumente as leituras ou tome a repetibilidade combinada do histórico do método; com não linearidade, reescreva a equação para que a primeira ordem baste. Depois valide de novo.`,
           }
         : {
             tone: 'warning',

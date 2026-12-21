@@ -261,6 +261,7 @@ export interface FormulaResult {
 export interface BudgetLine {
   key: string
   label: string
+  evaluation: string | null
   text: string
   share: string | null
 }

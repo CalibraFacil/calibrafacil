@@ -647,6 +647,7 @@ export function recordedDominantDistribution(
 export type ModelBudgetLine = {
   symbol: string;
   label: string | null;
+  kind: string | null;
   standardUncertainty: string;
   sensitivity: string;
   share: string | null;
@@ -673,6 +674,7 @@ export function modelBudgetLines(row: unknown): ModelBudgetLine[] {
       {
         symbol,
         label,
+        kind: textOf(entry.kind),
         standardUncertainty,
         sensitivity,
         share: textOf(entry.share),

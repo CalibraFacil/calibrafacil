@@ -183,6 +183,8 @@ export const METHOD_UNCERTAINTY_KINDS = [
   "rectangular",
   "triangular",
   "uShaped",
+  "trapezoidal",
+  "curvilinearTrapezoid",
   "custom",
 ] as const;
 
@@ -190,6 +192,8 @@ export const METHOD_BOUNDED_UNCERTAINTY_KINDS = [
   "rectangular",
   "triangular",
   "uShaped",
+  "trapezoidal",
+  "curvilinearTrapezoid",
   "custom",
 ] as const;
 

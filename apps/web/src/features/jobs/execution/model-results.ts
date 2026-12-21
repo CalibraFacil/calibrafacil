@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro'
+import { budgetEvaluationLabel } from '@/features/methods/runtime/evaluation-labels'
 import type { FormulaReportingRole } from '@calibra-facil/shared'
 import type { CompiledMethodSnapshot } from '@calibra-facil/contracts'
 import type { MethodFormula } from '@/features/methods/runtime/types'
@@ -193,6 +194,7 @@ function budgetOf(result: ModelResultLike): BudgetLine[] {
   return modelBudgetLines(result).map((line) => ({
     key: line.symbol,
     label: line.label ? `${line.label} (${line.symbol})` : line.symbol,
+    evaluation: budgetEvaluationLabel(line.kind),
     text: contributionText(line.standardUncertainty, line.sensitivity),
     share: line.share,
   }))

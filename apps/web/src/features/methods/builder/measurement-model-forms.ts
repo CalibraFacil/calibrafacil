@@ -18,6 +18,7 @@ import type {
   MethodDraftMeasurementModel,
   MethodDraftMeasurementModelQuantity,
   MethodDraftMeasurementModelSource,
+  MethodDraftPooledRepeatability,
   MethodDraftRelationship,
   MethodDraftUncertainty,
   MethodDraftValue,
@@ -28,7 +29,13 @@ export type RelationshipKind =
   (typeof METHOD_QUANTITY_RELATIONSHIP_KINDS)[number]
 export type CoverageMode = 'probability' | 'factor'
 export type BoundMode = 'halfWidth' | 'limits'
-export type TypeAMode = 'series' | 'values'
+export type TypeAMode =
+  | 'series'
+  | 'values'
+  | 'standardDeviation'
+  | 'variance'
+  | 'pooled'
+export type StandardMode = 'standardUncertainty' | 'variance'
 
 export const UNCERTAINTY_KINDS: readonly UncertaintyKind[] =
   METHOD_UNCERTAINTY_KINDS
@@ -36,18 +43,30 @@ export const RELATIONSHIP_KINDS: readonly RelationshipKind[] =
   METHOD_QUANTITY_RELATIONSHIP_KINDS
 export const COVERAGE_MODES: readonly CoverageMode[] = ['probability', 'factor']
 export const BOUND_MODES: readonly BoundMode[] = ['halfWidth', 'limits']
-export const TYPE_A_MODES: readonly TypeAMode[] = ['series', 'values']
+export const TYPE_A_MODES: readonly TypeAMode[] = [
+  'series',
+  'values',
+  'standardDeviation',
+  'variance',
+  'pooled',
+]
+export const STANDARD_MODES: readonly StandardMode[] = [
+  'standardUncertainty',
+  'variance',
+]
 
 export const DEFAULT_COVERAGE_PROBABILITY = '0.9545'
 const DEFAULT_COVERAGE_FACTOR = '2'
 
 const UNCERTAINTY_KIND_LABELS = {
   standard: msg`Incerteza-padrão informada`,
-  typeA: msg`Tipo A (observações)`,
+  typeA: msg`Tipo A (repetibilidade)`,
   normal: msg`Normal (incerteza expandida e k)`,
   rectangular: msg`Retangular`,
   triangular: msg`Triangular`,
   uShaped: msg`Em U`,
+  trapezoidal: msg`Trapezoidal`,
+  curvilinearTrapezoid: msg`Trapezoidal curvilínea (limites inexatos)`,
   custom: msg`Divisor informado`,
 } as const satisfies Record<UncertaintyKind, MessageDescriptor>
 
@@ -101,7 +120,56 @@ const BOUND_MODE_LABELS = {
 const TYPE_A_MODE_LABELS = {
   series: msg`Série de um campo repetido`,
   values: msg`Valores de várias fontes`,
+  standardDeviation: msg`Desvio-padrão de uma leitura, de um ensaio separado`,
+  variance: msg`Variância de uma leitura, de um ensaio separado`,
+  pooled: msg`Repetibilidade combinada do histórico do método`,
 } as const satisfies Record<TypeAMode, MessageDescriptor>
+
+const STANDARD_MODE_LABELS = {
+  standardUncertainty: msg`Pela incerteza-padrão`,
+  variance: msg`Pela variância`,
+} as const satisfies Record<StandardMode, MessageDescriptor>
+
+export function standardModeLabel(mode: StandardMode): string {
+  return i18n._(STANDARD_MODE_LABELS[mode])
+}
+
+export function parseStandardMode(value: string | null): StandardMode | null {
+  return pick(STANDARD_MODES, value)
+}
+
+export function standardModeOf(
+  uncertainty: MethodDraftUncertainty,
+): StandardMode {
+  return uncertainty.kind === 'standard' && uncertainty.variance !== undefined
+    ? 'variance'
+    : 'standardUncertainty'
+}
+
+export function withStandardMode(
+  uncertainty: MethodDraftUncertainty,
+  mode: StandardMode,
+): MethodDraftUncertainty {
+  if (uncertainty.kind !== 'standard' || standardModeOf(uncertainty) === mode) {
+    return uncertainty
+  }
+  const value =
+    uncertainty.variance !== undefined
+      ? uncertainty.variance
+      : uncertainty.standardUncertainty
+  return mode === 'variance'
+    ? { kind: 'standard', variance: value }
+    : { kind: 'standard', standardUncertainty: value }
+}
+
+export function typeAModeOf(uncertainty: MethodDraftUncertainty): TypeAMode {
+  if (uncertainty.kind !== 'typeA') return 'series'
+  if (uncertainty.observations !== undefined) {
+    return uncertainty.observations.kind
+  }
+  if (uncertainty.pooled !== undefined) return 'pooled'
+  return uncertainty.variance !== undefined ? 'variance' : 'standardDeviation'
+}
 
 export function uncertaintyKindLabel(kind: UncertaintyKind): string {
   return i18n._(UNCERTAINTY_KIND_LABELS[kind])
@@ -277,7 +345,7 @@ function valueIn(
 ): MethodDraftValue {
   if (!uncertainty) return '0'
   if (key === 'standardUncertainty' && uncertainty.kind === 'standard') {
-    return uncertainty.standardUncertainty
+    return uncertainty.standardUncertainty ?? '0'
   }
   if (key === 'expandedUncertainty' && uncertainty.kind === 'normal') {
     return uncertainty.expandedUncertainty
@@ -323,6 +391,18 @@ export function uncertaintyForKind(
     case 'triangular':
     case 'uShaped':
       return { kind, halfWidth: valueIn(previous, 'halfWidth') }
+    case 'trapezoidal':
+      return {
+        kind,
+        beta: localized('0.5'),
+        halfWidth: valueIn(previous, 'halfWidth'),
+      }
+    case 'curvilinearTrapezoid':
+      return {
+        kind,
+        limitHalfWidth: '0',
+        halfWidth: valueIn(previous, 'halfWidth'),
+      }
     case 'custom':
       return {
         kind,
@@ -349,6 +429,18 @@ export function withBoundMode(
     return uncertainty
   }
   const half = valueIn(uncertainty, 'halfWidth')
+  const limits = { lower: '0', upper: half }
+  if (uncertainty.kind === 'trapezoidal') {
+    return mode === 'limits'
+      ? { kind: 'trapezoidal', beta: uncertainty.beta, limits }
+      : { kind: 'trapezoidal', beta: uncertainty.beta, halfWidth: half }
+  }
+  if (uncertainty.kind === 'curvilinearTrapezoid') {
+    const limitHalfWidth = uncertainty.limitHalfWidth
+    return mode === 'limits'
+      ? { kind: 'curvilinearTrapezoid', limitHalfWidth, limits }
+      : { kind: 'curvilinearTrapezoid', limitHalfWidth, halfWidth: half }
+  }
   if (uncertainty.kind === 'custom') {
     return mode === 'limits'
       ? {
@@ -366,24 +458,45 @@ export function withBoundMode(
 export function withTypeAMode(
   uncertainty: MethodDraftUncertainty,
   mode: TypeAMode,
-  defaultSource: MethodDraftMeasurementModelSource,
-  defaultSeries: string,
+  defaults: {
+    source: MethodDraftMeasurementModelSource
+    series: string
+    pooled: string
+  },
 ): MethodDraftUncertainty {
-  if (uncertainty.kind !== 'typeA' || uncertainty.observations.kind === mode) {
+  if (uncertainty.kind !== 'typeA' || typeAModeOf(uncertainty) === mode) {
     return uncertainty
   }
-  return mode === 'series'
-    ? {
+  const averagedReadings: MethodDraftValue =
+    'averagedReadings' in uncertainty &&
+    uncertainty.averagedReadings !== undefined
+      ? uncertainty.averagedReadings
+      : '1'
+  switch (mode) {
+    case 'series':
+      return {
         kind: 'typeA',
-        observations: { kind: 'series', inputKey: defaultSeries },
+        observations: { kind: 'series', inputKey: defaults.series },
       }
-    : {
+    case 'values':
+      return {
         kind: 'typeA',
         observations: {
           kind: 'values',
-          sources: [defaultSource, defaultSource],
+          sources: [defaults.source, defaults.source],
         },
       }
+    case 'standardDeviation':
+      return { kind: 'typeA', standardDeviation: '0', averagedReadings }
+    case 'variance':
+      return { kind: 'typeA', variance: '0', averagedReadings }
+    case 'pooled':
+      return { kind: 'typeA', pooled: defaults.pooled, averagedReadings }
+    default: {
+      const unhandled: never = mode
+      return unhandled
+    }
+  }
 }
 
 export function newRelationship(
@@ -429,11 +542,30 @@ function mapUncertainty(
 ): MethodDraftUncertainty {
   switch (uncertainty.kind) {
     case 'standard':
-      return {
-        kind: 'standard',
-        standardUncertainty: map(uncertainty.standardUncertainty),
-      }
+      return uncertainty.variance !== undefined
+        ? { kind: 'standard', variance: map(uncertainty.variance) }
+        : {
+            kind: 'standard',
+            standardUncertainty: map(uncertainty.standardUncertainty),
+          }
     case 'typeA':
+      if (uncertainty.observations === undefined) {
+        const averagedReadings = map(uncertainty.averagedReadings)
+        if (uncertainty.pooled !== undefined) {
+          return { kind: 'typeA', pooled: uncertainty.pooled, averagedReadings }
+        }
+        return uncertainty.variance !== undefined
+          ? {
+              kind: 'typeA',
+              variance: map(uncertainty.variance),
+              averagedReadings,
+            }
+          : {
+              kind: 'typeA',
+              standardDeviation: map(uncertainty.standardDeviation),
+              averagedReadings,
+            }
+      }
       return uncertainty.observations.kind === 'series'
         ? uncertainty
         : {
@@ -463,6 +595,36 @@ function mapUncertainty(
             },
           }
         : { kind: uncertainty.kind, halfWidth: map(uncertainty.halfWidth) }
+    case 'trapezoidal':
+      return uncertainty.limits !== undefined
+        ? {
+            kind: 'trapezoidal',
+            beta: map(uncertainty.beta),
+            limits: {
+              lower: map(uncertainty.limits.lower),
+              upper: map(uncertainty.limits.upper),
+            },
+          }
+        : {
+            kind: 'trapezoidal',
+            beta: map(uncertainty.beta),
+            halfWidth: map(uncertainty.halfWidth),
+          }
+    case 'curvilinearTrapezoid':
+      return uncertainty.limits !== undefined
+        ? {
+            kind: 'curvilinearTrapezoid',
+            limitHalfWidth: map(uncertainty.limitHalfWidth),
+            limits: {
+              lower: map(uncertainty.limits.lower),
+              upper: map(uncertainty.limits.upper),
+            },
+          }
+        : {
+            kind: 'curvilinearTrapezoid',
+            limitHalfWidth: map(uncertainty.limitHalfWidth),
+            halfWidth: map(uncertainty.halfWidth),
+          }
     case 'custom':
       return uncertainty.limits !== undefined
         ? {
@@ -632,4 +794,36 @@ export function methodCoverageForSaving(
   coverage: MethodDraftCoverage,
 ): MethodDraftCoverage {
   return mapCoverage(coverage, (text) => textOf(canonicalValue(text)))
+}
+
+export function pooledRepeatabilityForEditing(
+  pooled: MethodDraftPooledRepeatability,
+): MethodDraftPooledRepeatability {
+  return {
+    ...pooled,
+    standardDeviation: localizedValue(pooled.standardDeviation),
+    degreesOfFreedom: localizedValue(pooled.degreesOfFreedom),
+  }
+}
+
+export function pooledRepeatabilityForSaving(
+  pooled: MethodDraftPooledRepeatability,
+): MethodDraftPooledRepeatability {
+  return {
+    ...pooled,
+    standardDeviation: canonicalValue(pooled.standardDeviation),
+    degreesOfFreedom: canonicalValue(pooled.degreesOfFreedom),
+  }
+}
+
+export function newPooledRepeatability(
+  existing: readonly MethodDraftPooledRepeatability[],
+): MethodDraftPooledRepeatability {
+  return {
+    key: `repetibilidade_${existing.length + 1}`,
+    label: '',
+    standardDeviation: '0',
+    degreesOfFreedom: '1',
+    basis: '',
+  }
 }

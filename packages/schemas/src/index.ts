@@ -1194,6 +1194,36 @@ export const MethodCoverageSchema = z.discriminatedUnion("kind", [
 
 export type MethodCoverage = z.infer<typeof MethodCoverageSchema>;
 
+export const MethodPooledRepeatabilitySchema = z
+  .object({
+    key: z
+      .string()
+      .min(1, uiText("Chave é obrigatória"))
+      .regex(
+        /^[a-zA-Z][a-zA-Z0-9_]*$/,
+        uiText(
+          "Chave deve começar com letra e conter apenas letras, números e underscore",
+        ),
+      ),
+    label: z.string().min(1, uiText("Rótulo é obrigatório")),
+    unit: z.string().optional(),
+    standardDeviation: z.union([z.string().min(1), z.number()]),
+    degreesOfFreedom: z.union([z.string().min(1), z.number()]),
+    basis: z
+      .string()
+      .min(
+        1,
+        uiText(
+          "Diga de onde vem a repetibilidade combinada: as séries, quantas leituras cada uma e quando",
+        ),
+      ),
+  })
+  .strict();
+
+export type MethodPooledRepeatability = z.infer<
+  typeof MethodPooledRepeatabilitySchema
+>;
+
 export const CreateMethodSchema = z.object({
   assetTypeId: z.coerce.number().nullable().optional(),
   name: z.string().min(2, uiText("Nome deve ter pelo menos 2 caracteres")),
@@ -1205,6 +1235,7 @@ export const CreateMethodSchema = z.object({
   formulas: z.array(MethodFormulaSchema).default([]),
   measurementModels: z.array(MethodMeasurementModelSchema).default([]),
   coverage: MethodCoverageSchema.nullable().optional(),
+  pooledRepeatabilities: z.array(MethodPooledRepeatabilitySchema).default([]),
   validations: z.array(MethodValidationSchema).default([]),
   uncertaintyParams: z.array(MethodTypeBComponentSchema).default([]),
   certificateContent: MethodCertificateContentSchema.nullable().optional(),

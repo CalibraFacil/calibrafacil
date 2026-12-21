@@ -4,6 +4,7 @@ import type {
   RecordComparison,
   RecordCoverage,
   RecordDiagnostic,
+  RecordEvaluationKind,
   RecordEvaluationParameter,
   RecordLaboratoryValidation,
   RecordModel,
@@ -22,6 +23,7 @@ import {
   type MethodDraft,
   type MethodEngine,
   type MethodMeasurementModel,
+  type MethodPooledRepeatability,
   type MethodPreviewScenario,
   type MethodQuantity,
 } from "@calibra-facil/method-definition";
@@ -42,6 +44,7 @@ export type StoredMethodVersion = {
   formulas: unknown;
   measurementModels: unknown;
   coverage: unknown;
+  pooledRepeatabilities: unknown;
   validations: unknown;
   certificateContent: unknown;
   methodFingerprint: string | null;
@@ -104,6 +107,7 @@ export function storedDraft(method: StoredMethodVersion): MethodDraft {
     formulas: method.formulas,
     measurementModels: method.measurementModels,
     coverage: method.coverage ?? undefined,
+    pooledRepeatabilities: method.pooledRepeatabilities,
     validations: method.validations,
   });
 }
@@ -139,6 +143,7 @@ function storedEvidence(method: StoredMethodVersion): Evidence | null {
 
 function quantityParameters(
   quantity: MethodQuantity,
+  pooled: MethodPooledRepeatability | undefined,
 ): RecordQuantity["parameters"] {
   const parameter = (
     name: RecordEvaluationParameter,
@@ -150,8 +155,22 @@ function quantityParameters(
   const uncertainty = quantity.uncertainty;
   switch (uncertainty.kind) {
     case "standard":
-      return parameter("standardUncertainty", uncertainty.standardUncertainty);
+      return uncertainty.variance !== undefined
+        ? parameter("variance", uncertainty.variance)
+        : parameter("standardUncertainty", uncertainty.standardUncertainty);
     case "typeA":
+      if (uncertainty.observations === undefined) {
+        const spread =
+          uncertainty.pooled !== undefined
+            ? parameter("standardDeviation", pooled?.standardDeviation)
+            : uncertainty.variance !== undefined
+              ? parameter("variance", uncertainty.variance)
+              : parameter("standardDeviation", uncertainty.standardDeviation);
+        return [
+          ...spread,
+          ...parameter("averagedReadings", uncertainty.averagedReadings),
+        ];
+      }
       return uncertainty.observations.kind === "series"
         ? [{ name: "observations", value: uncertainty.observations.inputKey }]
         : parameter("observations", uncertainty.observations.sources.length);
@@ -168,9 +187,19 @@ function quantityParameters(
               ...parameter("lower", uncertainty.limits.lower),
               ...parameter("upper", uncertainty.limits.upper),
             ];
-      return uncertainty.kind === "custom"
-        ? [...parameter("divisor", uncertainty.divisor), ...bound]
-        : bound;
+      switch (uncertainty.kind) {
+        case "custom":
+          return [...parameter("divisor", uncertainty.divisor), ...bound];
+        case "trapezoidal":
+          return [...bound, ...parameter("beta", uncertainty.beta)];
+        case "curvilinearTrapezoid":
+          return [
+            ...bound,
+            ...parameter("limitHalfWidth", uncertainty.limitHalfWidth),
+          ];
+        default:
+          return bound;
+      }
     }
   }
 }
@@ -200,11 +229,50 @@ function labelsOf(draft: MethodDraft): Labels {
   };
 }
 
+const BUDGET_EVALUATIONS: readonly RecordEvaluationKind[] = [
+  "standard",
+  "typeA",
+  "normal",
+  "rectangular",
+  "triangular",
+  "uShaped",
+  "trapezoidal",
+  "curvilinearTrapezoid",
+  "custom",
+  "influences",
+];
+
+function budgetEvaluation(kind: unknown): RecordEvaluationKind | null {
+  return BUDGET_EVALUATIONS.find((known) => known === kind) ?? null;
+}
+
+function evaluationOf(quantity: MethodQuantity): RecordEvaluationKind {
+  const uncertainty = quantity.uncertainty;
+  if (uncertainty.kind !== "typeA" || uncertainty.observations !== undefined) {
+    return uncertainty.kind;
+  }
+  return uncertainty.pooled === undefined ? "typeAStated" : "typeAPooled";
+}
+
+function pooledOf(
+  quantity: MethodQuantity,
+  draft: MethodDraft,
+): MethodPooledRepeatability | undefined {
+  const uncertainty = quantity.uncertainty;
+  return uncertainty.kind === "typeA" && uncertainty.pooled !== undefined
+    ? draft.pooledRepeatabilities?.find(
+        (candidate) => candidate.key === uncertainty.pooled,
+      )
+    : undefined;
+}
+
 function recordQuantity(
   quantity: MethodQuantity,
   labels: Labels,
+  draft: MethodDraft,
 ): RecordQuantity {
   const source = quantity.source;
+  const pooled = pooledOf(quantity, draft);
   return {
     symbol: quantity.symbol,
     label: quantity.label ?? null,
@@ -225,9 +293,12 @@ function recordQuantity(
             : source.kind === "formula"
               ? { kind: "formula", key: labels.formula(source.key) }
               : { kind: "input", key: labels.input(source.key) },
-    evaluation: quantity.uncertainty.kind,
-    parameters: quantityParameters(quantity),
-    degreesOfFreedom: text(quantity.degreesOfFreedom),
+    evaluation: evaluationOf(quantity),
+    parameters: quantityParameters(quantity, pooled),
+    pooled: pooled ? { label: pooled.label, basis: pooled.basis } : null,
+    degreesOfFreedom: text(
+      quantity.degreesOfFreedom ?? pooled?.degreesOfFreedom,
+    ),
   };
 }
 
@@ -250,6 +321,7 @@ function modelCoverage(model: MethodMeasurementModel): RecordCoverage {
 function recordModel(
   model: MethodMeasurementModel,
   labels: Labels,
+  draft: MethodDraft,
 ): RecordModel {
   const phase = model.reporting?.phase ?? null;
   return {
@@ -265,7 +337,7 @@ function recordModel(
     phase,
     coverage: modelCoverage(model),
     quantities: model.quantities.map((quantity) =>
-      recordQuantity(quantity, labels),
+      recordQuantity(quantity, labels, draft),
     ),
   };
 }
@@ -344,6 +416,7 @@ function modelResults(
       budget: records(row.budget).map((line) => ({
         symbol: text(line.symbol) ?? "",
         label: isRecord(line.metadata) ? text(line.metadata.label) : null,
+        evaluation: budgetEvaluation(line.kind),
         estimate: text(line.estimate) ?? "",
         standardUncertainty: text(line.standardUncertainty) ?? "",
         sensitivity: text(line.sensitivity) ?? "",
@@ -667,7 +740,7 @@ export function methodValidationRecordData(
                 rule.conformanceProbabilityOnCertificate,
             },
       models: draft.measurementModels.map((model) =>
-        recordModel(model, labelsOf(draft)),
+        recordModel(model, labelsOf(draft), draft),
       ),
       formulas: draft.formulas.map((formula) => ({
         key: formula.key,

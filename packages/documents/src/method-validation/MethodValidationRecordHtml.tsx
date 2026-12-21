@@ -156,6 +156,9 @@ function ModelSection({
                       )
                       .join(", ")}`
                   : ""}
+                {quantity.pooled
+                  ? ` (${quantity.pooled.label}: ${quantity.pooled.basis})`
+                  : ""}
               </td>
               <td className="num">{number(quantity.degreesOfFreedom)}</td>
             </tr>
@@ -218,6 +221,7 @@ function ResultSection({
         <thead>
           <tr>
             <th>{m.quantity}</th>
+            <th>{m.evaluation}</th>
             <th>{m.estimate}</th>
             <th>{m.standardUncertainty}</th>
             <th>{m.sensitivity}</th>
@@ -232,6 +236,7 @@ function ResultSection({
                 <code>{line.symbol}</code>
                 {line.label ? ` ${line.label}` : ""}
               </td>
+              <td>{line.evaluation ? m.evaluations[line.evaluation] : "—"}</td>
               <td className="num">{number(line.estimate)}</td>
               <td className="num">{number(line.standardUncertainty)}</td>
               <td className="num">{number(line.sensitivity)}</td>

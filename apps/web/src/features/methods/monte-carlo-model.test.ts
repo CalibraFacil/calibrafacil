@@ -143,7 +143,9 @@ describe('the stored Monte Carlo validation, as the method page shows it', () =>
       low: { direction: 'shorter', state: null },
     })
     expect(view?.runs[1]?.problem).toContain('“F_i” vem de menos de quatro')
-    expect(view?.runs[1]?.problem).toContain('repetibilidade agrupada')
+    expect(view?.runs[1]?.problem).toContain(
+      'repetibilidade combinada do histórico do método',
+    )
     expect(view?.runs[2]?.problem).toContain('120000 ensaios')
     expect(readMonteCarloValidation({ ...record, verdict: 'maybe' })).toBeNull()
     expect(readMonteCarloValidation(null)).toBeNull()

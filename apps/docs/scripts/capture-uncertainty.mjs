@@ -614,6 +614,74 @@ async function save(dir, name, locale, png) {
   console.log(`  ${file}`);
 }
 
+function pooledBalance(locale) {
+  const en = locale === "en";
+  const example = balanceExample(locale);
+  return {
+    ...example,
+    pooledRepeatabilities: [
+      {
+        key: "historico_balanca",
+        label: en
+          ? "Repeatability of the balance's history"
+          : "Repetibilidade do histórico da balança",
+        unit: "g",
+        standardDeviation: "0.00012",
+        degreesOfFreedom: "18",
+        basis: en
+          ? "Ten series of three readings at 200 g, January to June 2026, pooled"
+          : "Dez séries de três leituras a 200 g, de janeiro a junho de 2026, combinadas",
+      },
+    ],
+    measurementModels: example.measurementModels.map((model) => ({
+      ...model,
+      expression: "I - (m_A + m_B) + dI + dI_rep",
+      quantities: [
+        ...model.quantities,
+        {
+          symbol: "dI_rep",
+          label: en ? "Repeatability" : "Repetibilidade",
+          unit: "g",
+          source: { kind: "constant", value: "0" },
+          uncertainty: {
+            kind: "typeA",
+            pooled: "historico_balanca",
+            averagedReadings: "3",
+          },
+        },
+      ],
+    })),
+  };
+}
+
+async function stacked(parts) {
+  const images = await Promise.all(
+    parts.map(async (png) => ({ png, meta: await sharp(png).metadata() })),
+  );
+  const width = Math.max(...images.map((image) => image.meta.width ?? 0));
+  const gap = 24 * SCALE;
+  const height =
+    images.reduce((sum, image) => sum + (image.meta.height ?? 0), 0) +
+    gap * (images.length - 1);
+  let top = 0;
+  const composite = images.map((image) => {
+    const layer = { input: image.png, top, left: 0 };
+    top += (image.meta.height ?? 0) + gap;
+    return layer;
+  });
+  return sharp({
+    create: {
+      width,
+      height,
+      channels: 4,
+      background: { r: 255, g: 255, b: 255, alpha: 1 },
+    },
+  })
+    .composite(composite)
+    .png()
+    .toBuffer();
+}
+
 function dominatedBalance(locale, coverage = "distribution_factor") {
   const example = balanceExample(locale);
   return {
@@ -1015,6 +1083,23 @@ const SHOTS = [
         .locator("#mb-modelos .rounded-md.border")
         .first();
       return { ...opened, png: await crop(opened.page, editor) };
+    },
+  },
+  {
+    name: "metodo-repetibilidade-combinada",
+    dir: OUT_METHODS,
+    async run(browser, locale) {
+      const opened = await openBuilder(browser, locale, pooledBalance(locale));
+      const section = opened.page.locator("#mb-repetibilidade");
+      const quantity = opened.page
+        .locator("#mb-modelos .rounded-md.border")
+        .filter({ has: opened.page.locator('input[value="dI_rep"]') })
+        .last();
+      const png = await stacked([
+        await crop(opened.page, section),
+        await crop(opened.page, quantity),
+      ]);
+      return { ...opened, png };
     },
   },
   {

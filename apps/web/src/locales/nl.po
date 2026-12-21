@@ -1849,8 +1849,8 @@ msgid "{linkedCount}/{localCount} clientes vinculados."
 msgstr "{linkedCount}/{localCount} klanten gekoppeld."
 
 #: apps/web/src/features/methods/monte-carlo-model.ts
-msgid "{list} vem de menos de quatro leituras: na propagação de distribuições a saída não tem desvio-padrão, e sem ele a tolerância δ não existe. Com quatro leituras ou mais, ou com uma repetibilidade agrupada, a comparação fica possível."
-msgstr "{list} komt uit minder dan vier aflezingen: bij de voortplanting van verdelingen heeft de uitkomst geen standaardafwijking, en zonder haar bestaat de tolerantie δ niet. Met vier aflezingen of meer, of met een gepoolde herhaalbaarheid, wordt de vergelijking mogelijk."
+msgid "{list} vem de menos de quatro leituras: na propagação de distribuições a saída não tem desvio-padrão, e sem ele a tolerância δ não existe. Com quatro leituras ou mais, ou tomando a repetibilidade combinada do histórico do método (seção Repetibilidade do editor do método, com mais de dois graus de liberdade), a comparação fica possível."
+msgstr "{list} komt uit minder dan vier aflezingen: bij de voortplanting van verdelingen heeft de uitgangsgrootheid geen standaardafwijking, en zonder haar bestaat de tolerantie δ niet. Met vier aflezingen of meer, of met de gepoolde herhaalbaarheid uit de geschiedenis van de methode (sectie Herhaalbaarheid van de methode-editor, met meer dan twee vrijheidsgraden), wordt de vergelijking mogelijk."
 
 #: apps/web/src/components/record/partial-pages.ts
 msgid "{listed} em andamento entre os {pageSize} registros mais recentes; pode haver mais"
@@ -4394,6 +4394,14 @@ msgstr "De geldigheid is verstreken. Verleng de bekwaamheid om de technicus in d
 msgid "A variância de segunda ordem resultou negativa ({variance}) e foi descartada."
 msgstr "De variantie van de tweede orde is negatief ({variance}) en is verworpen."
 
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+msgid "A variância entra como s²/m, com os graus de liberdade da repetibilidade combinada: não informe outros."
+msgstr "De variantie telt als s²/m, met de vrijheidsgraden van de gepoolde herhaalbaarheid: geef geen andere op."
+
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+msgid "A variância entra como s²/m. Informe os graus de liberdade de s: n − 1 para as n leituras do ensaio de onde ele vem."
+msgstr "De variantie telt als s²/m. Geef de vrijheidsgraden van s op: n − 1 voor de n aflezingen van de proef waaruit hij komt."
+
 #: apps/web/src/features/customer-groups/overview-page.tsx
 #: apps/web/src/features/standards/list-page.tsx
 msgid "A vencer"
@@ -5357,6 +5365,10 @@ msgstr "Punt toevoegen aan {channelLabel}"
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Adicionar registro"
 msgstr "Registratie toevoegen"
+
+#: apps/web/src/features/methods/builder/pooled-repeatability-section.tsx
+msgid "Adicionar repetibilidade"
+msgstr "Herhaalbaarheid toevoegen"
 
 #: apps/web/src/features/methods/builder/certificate-content-section.tsx
 msgid "Adicionar seção"
@@ -7127,6 +7139,10 @@ msgstr "de juridische bewaarplichten"
 #: apps/web/src/features/settings/instrument-catalog-page.tsx
 msgid "Às segundas, o sistema lê com calma a consulta pública de portarias de aprovação de modelo e guarda os modelos novos para conferência."
 msgstr "Op maandag leest het systeem rustig de openbare raadpleging van portarias voor modelgoedkeuring uit en bewaart het nieuwe modellen ter controle."
+
+#: apps/web/src/features/methods/builder/pooled-repeatability-section.tsx
+msgid "As séries, quantas leituras cada uma e quando"
+msgstr "De reeksen, hoeveel aflezingen elk en wanneer"
 
 #: apps/web/src/features/settings/security-page.tsx
 msgid "as sessões desta conta"
@@ -10372,6 +10388,7 @@ msgstr "sleutel"
 
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+#: apps/web/src/features/methods/builder/pooled-repeatability-section.tsx
 #: apps/web/src/features/methods/builder/variable-editor.tsx
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
@@ -11254,6 +11271,10 @@ msgstr "Hoe het bedrijf vanaf 2027 IBS en CBS betaalt. Dit is een keuze die u me
 msgid "Como a fatura legal é emitida"
 msgstr "Hoe de wettelijke factuur wordt uitgegeven"
 
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+msgid "Como a incerteza é informada"
+msgstr "Hoe de onzekerheid wordt opgegeven"
+
 #: apps/web/src/features/marks/components/mark-supply-fields.tsx
 msgid "Como a oficina obtém cada marca"
 msgstr "Hoe de werkplaats elk merk verkrijgt"
@@ -11261,6 +11282,10 @@ msgstr "Hoe de werkplaats elk merk verkrijgt"
 #: apps/web/src/features/materials/new-page.tsx
 msgid "Como a peça aparece no catálogo e nos itens das ordens de serviço."
 msgstr "Hoe het onderdeel in de catalogus en in de regels van werkorders verschijnt."
+
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+msgid "Como a repetibilidade é informada"
+msgstr "Hoe de herhaalbaarheid wordt opgegeven"
 
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Como a unidade se identifica perante o município em cada nota."
@@ -13840,6 +13865,10 @@ msgstr "Geef het blok de naam die de technicus bij de uitvoering leest."
 msgid "De onde veio"
 msgstr "Herkomst"
 
+#: apps/web/src/features/methods/builder/pooled-repeatability-section.tsx
+msgid "De onde vem"
+msgstr "Waar ze vandaan komt"
+
 #: apps/web/src/features/methods/builder/decision-rule-editor.tsx
 msgid "De onde vêm os limites de tolerância: a norma, o regulamento ou a especificação do fabricante ou do cliente."
 msgstr "Waar de tolerantiegrenzen vandaan komen: de norm, de regelgeving of de specificatie van de fabrikant of de klant."
@@ -14624,6 +14653,18 @@ msgstr "Experimentele standaardafwijking"
 msgid "desvio-padrão de {column}"
 msgstr "standaardafwijking van {column}"
 
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+msgid "Desvio-padrão de uma leitura (s)"
+msgstr "Standaardafwijking van één aflezing (s)"
+
+#: apps/web/src/features/methods/builder/pooled-repeatability-section.tsx
+msgid "Desvio-padrão de uma leitura (sₚ)"
+msgstr "Standaardafwijking van één aflezing (sₚ)"
+
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Desvio-padrão de uma leitura, de um ensaio separado"
+msgstr "Standaardafwijking van één aflezing, uit een aparte proef"
+
 #: apps/web/src/features/jobs/detail-model/activity.ts
 msgid "desvios do método"
 msgstr "afwijkingen van de methode"
@@ -15189,6 +15230,7 @@ msgid "Divisor"
 msgstr "Deler"
 
 #: apps/web/src/features/methods/builder/measurement-model-forms.ts
+#: apps/web/src/features/methods/runtime/evaluation-labels.ts
 msgid "Divisor informado"
 msgstr "Opgegeven deler"
 
@@ -15831,8 +15873,8 @@ msgid "Em algum ponto os extremos diferem além de δ, e o intervalo y ± U é o
 msgstr "In een punt verschillen de grenzen meer dan δ, en het interval y ± U is het bredere: het bevat dat van Monte Carlo. Het certificaat zal een grotere U vermelden dan de voortplanting van verdelingen geeft, met het verschil dat de tabel aan elke grens als aandeel van U toont. Volgens JCGM 101 is dit geen validatie, maar het vermeldt geen kleinere onzekerheid dan de meting heeft: de goedkeuring wordt niet geweigerd. De beoordelaar beslist of de marge aanvaardbaar is."
 
 #: apps/web/src/features/methods/monte-carlo-model.ts
-msgid "Em algum ponto, um extremo de y ± U fica aquém do de Monte Carlo por mais de δ, além do que o sorteio explica: o certificado declararia uma incerteza menor que a da medição. O método não pode ser aprovado com este resultado. Revise o modelo: com uma contribuição não normal dominante, tome k da distribuição t, que alarga o intervalo; com uma repetibilidade de poucas leituras, aumente as leituras ou use uma repetibilidade agrupada; com não linearidade, reescreva a equação para que a primeira ordem baste. Depois valide de novo."
-msgstr "In een punt blijft een grens van y ± U meer dan δ achter bij die van Monte Carlo, meer dan de trekkingen verklaren: het certificaat zou een kleinere onzekerheid vermelden dan de meting heeft. Met dit resultaat kan de methode niet worden goedgekeurd. Herzie het model: neem bij een dominante niet-normale bijdrage k uit de t-verdeling, die het interval verbreedt; neem bij een herhaalbaarheid uit weinig aflezingen meer aflezingen of gebruik een gepoolde herhaalbaarheid; herschrijf bij niet-lineariteit de vergelijking zodat de eerste orde volstaat. Valideer daarna opnieuw."
+msgid "Em algum ponto, um extremo de y ± U fica aquém do de Monte Carlo por mais de δ, além do que o sorteio explica: o certificado declararia uma incerteza menor que a da medição. O método não pode ser aprovado com este resultado. Revise o modelo: com uma contribuição não normal dominante, tome k da distribuição t, que alarga o intervalo; com uma repetibilidade de poucas leituras, aumente as leituras ou tome a repetibilidade combinada do histórico do método; com não linearidade, reescreva a equação para que a primeira ordem baste. Depois valide de novo."
+msgstr "Op een punt blijft een uiteinde van y ± U meer dan δ achter bij dat van Monte Carlo, meer dan de trekking verklaart: het certificaat zou een kleinere onzekerheid vermelden dan de meting heeft. De methode kan met dit resultaat niet worden goedgekeurd. Herzie het model: bij een dominante niet-normale bijdrage neemt u k uit de t-verdeling, die het interval verbreedt; bij een herhaalbaarheid uit weinig aflezingen neemt u meer aflezingen of de gepoolde herhaalbaarheid uit de geschiedenis van de methode; bij niet-lineariteit herschrijft u de vergelijking zodat de eerste orde volstaat. Valideer daarna opnieuw."
 
 #: apps/web/src/features/methods/monte-carlo-model.ts
 msgid "Em algum ponto, um extremo de y ± U fica aquém do de Monte Carlo por mais de δ, além do que o sorteio explica: o certificado declararia uma incerteza um pouco menor que a que a propagação de distribuições dá, na medida que a tabela mostra. Os diagnósticos deste método não põem a primeira ordem em dúvida, então a aprovação não depende desta validação e não é recusada; o resultado fica no registro para quem revisa. Se a diferença pesa, aumente as leituras de uma repetibilidade de poucas leituras ou revise o modelo, e valide de novo."
@@ -16039,6 +16081,7 @@ msgstr "U-vormig"
 
 #: apps/web/src/features/methods/builder/enum-labels.ts
 #: apps/web/src/features/methods/builder/measurement-model-forms.ts
+#: apps/web/src/features/methods/runtime/evaluation-labels.ts
 msgid "Em U"
 msgstr "U-vormig"
 
@@ -21139,6 +21182,10 @@ msgstr "Graden"
 msgid "Graus de liberdade"
 msgstr "Vrijheidsgraden"
 
+#: apps/web/src/features/methods/builder/pooled-repeatability-section.tsx
+msgid "Graus de liberdade (νₚ)"
+msgstr "Vrijheidsgraden (νₚ)"
+
 #: apps/web/src/features/methods/reporting-roles.ts
 msgid "Graus de liberdade efetivos (ν_eff)"
 msgstr "Effectief aantal vrijheidsgraden (ν_eff)"
@@ -21910,6 +21957,10 @@ msgstr "Onzekerheid ref. (U)"
 msgid "incerteza da referência"
 msgstr "onzekerheid van de referentie"
 
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+msgid "Incerteza de cada limite (±d)"
+msgstr "Onzekerheid van elke grens (±d)"
+
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "Incerteza do lab. (U)"
 msgstr "Onzekerheid lab (U)"
@@ -21956,6 +22007,7 @@ msgid "Incerteza U (g)"
 msgstr "Meetonzekerheid U (g)"
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+#: apps/web/src/features/methods/runtime/evaluation-labels.ts
 msgid "Incerteza-padrão"
 msgstr "Standaardonzekerheid"
 
@@ -23417,6 +23469,10 @@ msgstr "Aflezingen per sessie (2 tot 10)."
 #: apps/web/src/features/spc/overview-page.tsx
 msgid "Leituras por sessão de verificação (2 a 10)."
 msgstr "Aflezingen per controlesessie (2 tot 10)."
+
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+msgid "Leituras promediadas agora (m)"
+msgstr "Nu gemiddelde aflezingen (m)"
 
 #: apps/web/src/features/jobs/components/job-record-evidence.tsx
 #: apps/web/src/features/jobs/components/review-evidence-main.tsx
@@ -27963,6 +28019,10 @@ msgstr "Normaal"
 msgid "Normal (incerteza expandida e k)"
 msgstr "Normaal (uitgebreide meetonzekerheid en k)"
 
+#: apps/web/src/features/methods/runtime/evaluation-labels.ts
+msgid "Normal (U e k)"
+msgstr "Normaal (U en k)"
+
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "normal_coverage_factor é o fator de abrangência normal da probabilidade declarada, mas o método não declara uma probabilidade de abrangência."
 msgstr "normal_coverage_factor is de dekkingsfactor van de normale verdeling voor de opgegeven waarschijnlijkheid, maar de methode geeft geen dekkingswaarschijnlijkheid op."
@@ -29263,6 +29323,14 @@ msgstr "De desktop werkt de lokale cache bij met de gegevens uit de cloud."
 #: apps/web/src/runtime/sync-status-model.ts
 msgid "O desktop está usando a API da nuvem para manter paridade com o web app."
 msgstr "De desktop gebruikt de cloud-API om gelijk te blijven met de webapp."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O desvio-padrão da repetibilidade combinada {field} é um número maior ou igual a zero."
+msgstr "De standaardafwijking van de gepoolde herhaalbaarheid {field} is een getal groter dan of gelijk aan nul."
+
+#: apps/web/src/features/methods/builder/pooled-repeatability-section.tsx
+msgid "O desvio-padrão de uma leitura combinado de séries anteriores do método, com os graus de liberdade somados de todas elas. Uma grandeza Tipo A pode tomá-lo, dividido pelas leituras promediadas agora."
+msgstr "De standaardafwijking van één aflezing, gepoold uit eerdere reeksen van de methode, met de vrijheidsgraden van alle reeksen opgeteld. Een grootheid van type A kan haar overnemen, gedeeld door de nu gemiddelde aflezingen."
 
 #: apps/web/src/features/settings/organization/region-section.tsx
 msgid "O dia a que cada registro pertence e os horários mostrados seguem este fuso. {defaultHint}."
@@ -30897,11 +30965,6 @@ msgstr "Opmerking zichtbaar voor de klant"
 msgid "Observações"
 msgstr "Opmerkingen"
 
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
-msgctxt "repeated observations of a Type A evaluation"
-msgid "Observações"
-msgstr "Waarnemingen"
-
 #: apps/web/src/features/personnel/competence-commands.tsx
 #: apps/web/src/features/proficiency-tests/new-page.tsx
 msgid "Observações (opcional)"
@@ -31736,6 +31799,10 @@ msgstr "De grenzen van het interval y ± U komen in elk punt binnen de toleranti
 #: apps/web/src/features/finance/components/einvoice-dialog.tsx
 msgid "Os formatos aceitos no país do laboratório para {title}. O arquivo é gerado dos dados congelados na emissão; o envio ao cliente ou à plataforma continua por sua conta."
 msgstr "De formaten die in het land van het laboratorium worden geaccepteerd voor {title}. Het bestand wordt gemaakt uit de gegevens die bij de uitgifte zijn vastgelegd; het versturen naar de klant of het platform blijft uw taak."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "Os graus de liberdade da repetibilidade combinada {field} são um número maior que zero."
+msgstr "De vrijheidsgraden van de gepoolde herhaalbaarheid {field} zijn een getal groter dan nul."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "Os graus de liberdade efetivos ({nu}) ficaram abaixo de 1, e o método toma k nos graus de liberdade truncados: nenhuma tabela tem um inteiro abaixo de 1. Faça mais leituras, que dão à repetibilidade mais graus de liberdade, ou reveja o orçamento de incerteza."
@@ -32972,9 +33039,17 @@ msgstr "Annulering van CFDI {uuid} aanvragen?"
 msgid "pediu nova emissão"
 msgstr "heeft een nieuwe uitgifte gevraagd"
 
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Pela incerteza-padrão"
+msgstr "Via de standaardonzekerheid"
+
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Pela portaria digitada"
 msgstr "Volgens de ingevoerde portaria"
+
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Pela variância"
+msgstr "Via de variantie"
 
 #: apps/web/src/features/certificates/record-page.tsx
 msgid "Pelo QR code impresso no certificado"
@@ -36859,6 +36934,10 @@ msgstr "Registratie verwijderen"
 msgid "Remover relação"
 msgstr "Relatie verwijderen"
 
+#: apps/web/src/features/methods/builder/pooled-repeatability-section.tsx
+msgid "Remover repetibilidade"
+msgstr "Herhaalbaarheid verwijderen"
+
 #: apps/web/src/features/methods/builder/certificate-content-section.tsx
 msgid "Remover seção"
 msgstr "Sectie verwijderen"
@@ -36974,9 +37053,22 @@ msgstr "Reparatie"
 msgid "Reparo em andamento na oficina. Ao terminar, segue para calibração ou para a revisão final."
 msgstr "Reparatie loopt in de werkplaats. Daarna gaat het naar kalibratie of naar de eindbeoordeling."
 
+#: apps/web/src/features/methods/builder/method-builder.tsx
+msgid "Repetibilidade"
+msgstr "Herhaalbaarheid"
+
 #: apps/web/src/features/jobs/components/repeatability-table.tsx
 msgid "Repetibilidade {repetition}"
 msgstr "Herhaalbaarheid {repetition}"
+
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+#: apps/web/src/features/methods/builder/pooled-repeatability-section.tsx
+msgid "Repetibilidade combinada"
+msgstr "Gepoolde herhaalbaarheid"
+
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Repetibilidade combinada do histórico do método"
+msgstr "Gepoolde herhaalbaarheid uit de geschiedenis van de methode"
 
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 msgid "Repetir linha anterior"
@@ -37187,6 +37279,10 @@ msgstr "Resultaat"
 msgid "Resultado “como encontrado” fora de tolerância: exige notificar o cliente e avaliar o impacto."
 msgstr "Resultaat “zoals aangetroffen” buiten tolerantie: de klant moet worden geïnformeerd en de impact moet worden beoordeeld."
 
+#: apps/web/src/features/methods/runtime/evaluation-labels.ts
+msgid "Resultado anterior, pelas suas influências"
+msgstr "Eerder resultaat, via zijn invloeden"
+
 #: apps/web/src/features/jobs/components/execute-job-form.tsx
 msgid "Resultado ao vivo"
 msgstr "Live resultaat"
@@ -37325,6 +37421,7 @@ msgstr "rechthoekig"
 
 #: apps/web/src/features/methods/builder/enum-labels.ts
 #: apps/web/src/features/methods/builder/measurement-model-forms.ts
+#: apps/web/src/features/methods/runtime/evaluation-labels.ts
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 #: apps/web/src/features/standards/detail-page.tsx
 #: apps/web/src/features/standards/record-model.ts
@@ -37795,6 +37892,7 @@ msgstr "label"
 #: apps/web/src/features/methods/builder/formula-editor.tsx
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+#: apps/web/src/features/methods/builder/pooled-repeatability-section.tsx
 #: apps/web/src/features/methods/builder/variable-editor.tsx
 msgid "Rótulo"
 msgstr "Label"
@@ -39158,6 +39256,10 @@ msgstr "Zonder standaardregel wordt er niets automatisch naar de financiële adm
 #: apps/web/src/features/settings/legal-metrology-page.tsx
 msgid "Sem regras cadastradas para este país"
 msgstr "Geen regels vastgelegd voor dit land"
+
+#: apps/web/src/features/methods/builder/pooled-repeatability-section.tsx
+msgid "Sem repetibilidade combinada. Declare uma quando o método tiver um histórico de ensaios de repetibilidade."
+msgstr "Geen gepoolde herhaalbaarheid. Geef er een op wanneer de methode een geschiedenis van herhaalbaarheidsproeven heeft."
 
 #: apps/web/src/features/quality/capa-detail-page.tsx
 #: apps/web/src/features/quality/components/capa-columns.tsx
@@ -40529,6 +40631,10 @@ msgstr "Rekenkundige som van de standaardonzekerheden (U/k van elk gewicht)"
 msgid "Soma das incertezas-padrão (U/k de cada peso)"
 msgstr "Som van de standaardonzekerheden (U/k van elk gewicht)"
 
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+msgid "Soma de duas contribuições retangulares: β é a razão entre as semiamplitudes do topo e da base, de 0 a 1. β = 1 é a retangular, β = 0 a triangular."
+msgstr "Som van twee rechthoekige bijdragen: β is de verhouding tussen de halve breedtes van de bovenkant en de basis, van 0 tot 1. β = 1 is de rechthoekige, β = 0 de driehoekige."
+
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 msgid "Soma todas as filas de decisão do laboratório. Calibrações que você executou ou enviou para revisão entram na conta, mas precisam de outro aprovador."
 msgstr "Telt alle beslissingswachtrijen van het laboratorium op. Kalibraties die u hebt uitgevoerd of ter beoordeling hebt ingediend, tellen mee, maar hebben een andere vrijgever nodig."
@@ -41329,9 +41435,13 @@ msgstr "Stempel eerst de juiste CFDI; reden 01 koppelt die aan deze."
 msgid "Tipo"
 msgstr "Type"
 
+#: apps/web/src/features/methods/runtime/evaluation-labels.ts
+msgid "Tipo A"
+msgstr "Type A"
+
 #: apps/web/src/features/methods/builder/measurement-model-forms.ts
-msgid "Tipo A (observações)"
-msgstr "Type A (waarnemingen)"
+msgid "Tipo A (repetibilidade)"
+msgstr "Type A (herhaalbaarheid)"
 
 #: apps/web/src/features/quality/capa-new-page.tsx
 msgid "Tipo da CAPA"
@@ -41828,6 +41938,19 @@ msgstr "Vervoerders"
 msgid "Transportadoras registradas no recebimento das OS."
 msgstr "Vervoerders die bij de ontvangst van WO’s zijn vastgelegd."
 
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+#: apps/web/src/features/methods/runtime/evaluation-labels.ts
+msgid "Trapezoidal"
+msgstr "Trapeziumvormig"
+
+#: apps/web/src/features/methods/runtime/evaluation-labels.ts
+msgid "Trapezoidal curvilínea"
+msgstr "Kromlijnig trapezium"
+
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Trapezoidal curvilínea (limites inexatos)"
+msgstr "Kromlijnig trapezium (onnauwkeurige grenzen)"
+
 #: apps/web/src/lib/status-help.ts
 msgid "Tratada e resolvida."
 msgstr "Behandeld en opgelost."
@@ -41887,6 +42010,7 @@ msgstr "driehoekig"
 
 #: apps/web/src/features/methods/builder/enum-labels.ts
 #: apps/web/src/features/methods/builder/measurement-model-forms.ts
+#: apps/web/src/features/methods/runtime/evaluation-labels.ts
 msgid "Triangular"
 msgstr "Driehoekig"
 
@@ -42383,12 +42507,24 @@ msgid "Uma grandeza do modelo {field} aparece numa função sem derivada: inform
 msgstr "Een grootheid van het model {field} staat in een functie zonder afgeleide: geef de gevoeligheidscoëfficiënt op."
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "Uma grandeza do modelo {field} informa a repetibilidade pelo desvio-padrão ou pela variância de uma leitura: informe os graus de liberdade desse desvio-padrão, n − 1 para as n leituras do ensaio de onde ele vem."
+msgstr "Een grootheid van het model {field} geeft de herhaalbaarheid op via de standaardafwijking of de variantie van één aflezing: geef de vrijheidsgraden van die standaardafwijking op, n − 1 voor de n aflezingen van de proef waaruit ze komt."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "Uma grandeza do modelo {field} não aparece na expressão."
 msgstr "Een grootheid van het model {field} komt niet voor in de uitdrukking."
 
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "Uma grandeza do modelo {field} toma a repetibilidade combinada {pooled}, que o método não declara."
+msgstr "Een grootheid van het model {field} neemt de gepoolde herhaalbaarheid {pooled}, die de methode niet opgeeft."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "Uma grandeza do modelo {field} toma os graus de liberdade da repetibilidade combinada: apague os que ela informa."
+msgstr "Een grootheid van het model {field} neemt de vrijheidsgraden van de gepoolde herhaalbaarheid: verwijder de vrijheidsgraden die ze opgeeft."
+
 #: apps/web/src/features/methods/monte-carlo-model.ts
-msgid "Uma grandeza vem de menos de quatro leituras: na propagação de distribuições a saída não tem desvio-padrão, e sem ele a tolerância δ não existe. Com quatro leituras ou mais, ou com uma repetibilidade agrupada, a comparação fica possível."
-msgstr "Een grootheid komt uit minder dan vier aflezingen: bij de voortplanting van verdelingen heeft de uitkomst geen standaardafwijking, en zonder haar bestaat de tolerantie δ niet. Met vier aflezingen of meer, of met een gepoolde herhaalbaarheid, wordt de vergelijking mogelijk."
+msgid "Uma grandeza vem de menos de quatro leituras: na propagação de distribuições a saída não tem desvio-padrão, e sem ele a tolerância δ não existe. Com quatro leituras ou mais, ou tomando a repetibilidade combinada do histórico do método (seção Repetibilidade do editor do método, com mais de dois graus de liberdade), a comparação fica possível."
+msgstr "Een grootheid komt uit minder dan vier aflezingen: bij de voortplanting van verdelingen heeft de uitgangsgrootheid geen standaardafwijking, en zonder haar bestaat de tolerantie δ niet. Met vier aflezingen of meer, of met de gepoolde herhaalbaarheid uit de geschiedenis van de methode (sectie Herhaalbaarheid van de methode-editor, met meer dan twee vrijheidsgraden), wordt de vergelijking mogelijk."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "Uma incerteza informada é negativa; confira os valores do padrão."
@@ -42433,6 +42569,10 @@ msgstr "Een persoon bij de klant. Service-e-mails (werkorder ontvangen, certific
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "Uma relação liga {symbol} a ela mesma."
 msgstr "Een relatie koppelt {symbol} aan zichzelf."
+
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+msgid "Uma retangular cujos limites só se conhecem a ±d, como um valor de certificado que já é arredondado: d vai de zero à semiamplitude."
+msgstr "Een rechthoekige verdeling waarvan de grenzen maar op ±d bekend zijn, zoals een certificaatwaarde die al afgerond is: d gaat van nul tot de halve breedte."
 
 #: apps/web/src/features/settings/retention-page.tsx
 msgid "Uma retenção legal impede a eliminação e a anonimização do registro, com o motivo registrado na trilha de auditoria."
@@ -42536,6 +42676,7 @@ msgstr "Vestiging"
 #: apps/web/src/features/methods/builder/formula-editor.tsx
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+#: apps/web/src/features/methods/builder/pooled-repeatability-section.tsx
 #: apps/web/src/features/methods/components/method-spec-preview.tsx
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
@@ -43367,6 +43508,18 @@ msgstr "Detailhandel in voedsel: 5 jaar"
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Varejo de combustíveis: 2 anos"
 msgstr "Detailhandel in brandstoffen: 2 jaar"
+
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+msgid "Variância (u²)"
+msgstr "Variantie (u²)"
+
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+msgid "Variância de uma leitura (s²)"
+msgstr "Variantie van één aflezing (s²)"
+
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Variância de uma leitura, de um ensaio separado"
+msgstr "Variantie van één aflezing, uit een aparte proef"
 
 #: apps/web/src/features/methods/builder/method-builder.tsx
 msgid "Variáveis"
@@ -44571,6 +44724,10 @@ msgstr "Gevarenzone"
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "ZPL (Zebra)"
 msgstr "ZPL (Zebra)"
+
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+msgid "β (topo ÷ base)"
+msgstr "β (bovenkant ÷ basis)"
 
 #: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
 msgid "δ = {tolerance}"

@@ -292,6 +292,7 @@ function methodRecordToDraft(method: {
   formulas: unknown;
   measurementModels?: unknown;
   coverage?: unknown;
+  pooledRepeatabilities?: unknown;
   validations: unknown;
 }): MethodDraft {
   return coerceMethodDraft({
@@ -306,6 +307,7 @@ function methodRecordToDraft(method: {
     formulas: method.formulas,
     measurementModels: method.measurementModels,
     coverage: method.coverage ?? undefined,
+    pooledRepeatabilities: method.pooledRepeatabilities,
     validations: method.validations,
   });
 }
@@ -789,6 +791,7 @@ mount(methodsRouter, PREFIX, methodEndpoints.get, async (c, { params }) => {
         formulas: calibrationMethod.formulas,
         measurementModels: calibrationMethod.measurementModels,
         coverage: calibrationMethod.coverage,
+        pooledRepeatabilities: calibrationMethod.pooledRepeatabilities,
         validations: calibrationMethod.validations,
         uncertaintyParams: calibrationMethod.uncertaintyParams,
         certificateContent: calibrationMethod.certificateContent,
@@ -878,6 +881,7 @@ mount(
             formulas: input.formulas,
             measurementModels: input.measurementModels,
             coverage: input.coverage ?? null,
+            pooledRepeatabilities: input.pooledRepeatabilities,
             validations: input.validations,
             uncertaintyParams: input.uncertaintyParams,
             certificateContent: input.certificateContent ?? null,
@@ -1116,6 +1120,13 @@ mount(
         if (input.coverage !== undefined) {
           updateData.coverage = input.coverage;
           changes.coverage = { old: existing.coverage, new: input.coverage };
+        }
+        if (input.pooledRepeatabilities !== undefined) {
+          updateData.pooledRepeatabilities = input.pooledRepeatabilities;
+          changes.pooledRepeatabilities = {
+            old: existing.pooledRepeatabilities,
+            new: input.pooledRepeatabilities,
+          };
         }
         if (input.validations !== undefined) {
           updateData.validations = input.validations;
@@ -1995,6 +2006,7 @@ mount(
             formulas: existing.formulas,
             measurementModels: existing.measurementModels ?? [],
             coverage: existing.coverage,
+            pooledRepeatabilities: existing.pooledRepeatabilities ?? [],
             validations: normalizeMethodValidationsInput(existing.validations),
             uncertaintyParams: existing.uncertaintyParams,
             certificateContent: existing.certificateContent,

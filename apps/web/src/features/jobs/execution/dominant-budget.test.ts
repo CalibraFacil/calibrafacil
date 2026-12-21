@@ -11,6 +11,7 @@ const studentRow = {
   budget: [
     {
       symbol: 'd',
+      kind: 'rectangular',
       standardUncertainty: '0.02886751345948128822545744143834455',
       sensitivity: '1',
       share: '0.94',
@@ -18,6 +19,7 @@ const studentRow = {
     },
     {
       symbol: 's',
+      kind: 'typeA',
       standardUncertainty: '0.006',
       sensitivity: '-1',
       share: '0.06',
@@ -139,19 +141,21 @@ describe('a dominant contribution on the execution and review screens', () => {
 })
 
 describe('the budget view reads the engine budget', () => {
-  it('lists each quantity by its label with |c·u| and its share', () => {
+  it('lists each quantity by its label, its evaluation, |c·u| and its share', () => {
     const { budgets } = modelResultValues([{ key: 'e', result: studentRow }])
     const [row] = budgets.get('e') ?? []
     expect(row).toEqual([
       {
         key: 'd',
         label: 'Resolução (d)',
+        evaluation: 'Retangular',
         text: expect.stringMatching(/^0[.,]028868$/),
         share: '0.94',
       },
       {
         key: 's',
         label: 's',
+        evaluation: 'Tipo A',
         text: expect.stringMatching(/^0[.,]006$/),
         share: '0.06',
       },

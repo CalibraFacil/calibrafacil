@@ -3,6 +3,7 @@ import type { MethodStatus } from "@calibra-facil/schemas/machines";
 import type {
   MethodCertificateContent,
   MethodCoverage,
+  MethodPooledRepeatability,
   MethodFormula,
   MethodInputField,
   MethodMeasurementModel,
@@ -52,6 +53,10 @@ export const calibrationMethod = pgTable(
       .default([])
       .notNull(),
     coverage: jsonb("coverage").$type<MethodCoverage>(),
+    pooledRepeatabilities: jsonb("pooled_repeatabilities")
+      .$type<MethodPooledRepeatability[]>()
+      .default([])
+      .notNull(),
     validations: jsonb("validations")
       .$type<MethodValidation[]>()
       .default([])

@@ -8,6 +8,7 @@ import {
 } from '@/features/methods/runtime/method-diagnostic-messages'
 import {
   measurementModelForSaving,
+  pooledRepeatabilityForSaving,
   methodCoverageForSaving,
 } from './measurement-model-forms'
 
@@ -124,6 +125,9 @@ function draftForServer(draft: MethodDraft): MethodDraft {
   return {
     ...draft,
     measurementModels: draft.measurementModels.map(measurementModelForSaving),
+    pooledRepeatabilities: draft.pooledRepeatabilities.map(
+      pooledRepeatabilityForSaving,
+    ),
     ...(draft.coverage
       ? { coverage: methodCoverageForSaving(draft.coverage) }
       : {}),

@@ -39,6 +39,7 @@ import {
 } from '@calibra-facil/shared'
 import type {
   MethodMeasurementModel,
+  MethodPooledRepeatability,
   MethodQuantity,
   MethodQuantityRelationship,
   MethodUncertainty,
@@ -207,6 +208,8 @@ export type MethodDraftRelationship = MethodQuantityRelationship
 
 export type MethodDraftMeasurementModel = MethodMeasurementModel
 
+export type MethodDraftPooledRepeatability = MethodPooledRepeatability
+
 export type MethodDraftCoverage =
   | {
       kind: 'probability'
@@ -252,6 +255,7 @@ export interface MethodDraft {
   variables: Array<MethodDraftVariableBinding>
   formulas: Array<MethodDraftFormula>
   measurementModels: Array<MethodDraftMeasurementModel>
+  pooledRepeatabilities: Array<MethodDraftPooledRepeatability>
   coverage?: MethodDraftCoverage
   validations: Array<MethodDraftValidation>
   uncertainty: Array<MethodDraftUncertaintyComponent>
@@ -269,6 +273,7 @@ export interface MethodRecordData {
   variableBindings?: Array<MethodDraftVariableBinding>
   formulas?: Array<MethodDraftFormula>
   measurementModels?: Array<MethodDraftMeasurementModel>
+  pooledRepeatabilities?: Array<MethodDraftPooledRepeatability>
   coverage?: MethodDraftCoverage | null
   validations?: Array<MethodDraftValidation>
   uncertaintyParams?: Array<MethodDraftUncertaintyComponent>
@@ -283,6 +288,7 @@ export interface MethodDraftSavePayload {
   variableBindings: Array<MethodDraftVariableBinding>
   formulas: Array<MethodDraftFormula>
   measurementModels: Array<MethodDraftMeasurementModel>
+  pooledRepeatabilities: Array<MethodDraftPooledRepeatability>
   coverage: MethodDraftCoverage | null
   validations: Array<MethodDraftValidation>
   uncertaintyParams: Array<MethodDraftUncertaintyComponent>
@@ -337,6 +343,7 @@ export function emptyMethodDraft(): MethodDraft {
     variables: [],
     formulas: [],
     measurementModels: [],
+    pooledRepeatabilities: [],
     validations: [],
     uncertainty: [],
     certificate: {

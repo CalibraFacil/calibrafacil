@@ -1,6 +1,6 @@
 ---
 title: "Measurement model"
-description: "The GUM model editor: the model expression, the coverage, the quantities and each one's uncertainty source (Type A, normal, rectangular, triangular, U-shaped, divisor), correlations and covariances, stated sensitivity coefficients and degrees of freedom."
+description: "The GUM model editor: the model expression, the coverage, the quantities and each one's uncertainty source (standard uncertainty or variance, Type A from observations, from a standard deviation or variance of a separate test or from the method's pooled repeatability, normal, rectangular, triangular, U-shaped, trapezoidal, curvilinear trapezoid, divisor), correlations and covariances, stated sensitivity coefficients and degrees of freedom."
 ---
 
 A **measurement model** states the measurand as a function of the input quantities,
@@ -68,7 +68,7 @@ Each symbol of the expression is a quantity (**Quantities**, **Add**), with:
 | Field                  | What it is                                                                                                                   |
 | :--------------------- | :--------------------------------------------------------------------------------------------------------------------------- |
 | **Symbol**             | The name in the expression                                                                                                   |
-| **Label**              | Optional: the quantity's name for people, shown in the bench's uncertainty budget                                         |
+| **Label**              | Optional: the quantity's name for people, shown in the bench's uncertainty budget                                            |
 | **Source**             | Where the estimate comes from: a field, a column of the scope's table, a formula or a constant                               |
 | **Uncertainty**        | The kind of uncertainty source (below). A quantity has one source                                                            |
 | **Unit**               | The quantity's unit, checked by the dimensional check                                                                        |
@@ -83,29 +83,49 @@ exact decimal.
 
 ## The uncertainty sources
 
-| Source                                  | What to enter                                                                           | Variance  | When to use it                                                                                                                             |
-| :-------------------------------------- | :-------------------------------------------------------------------------------------- | :-------- | :----------------------------------------------------------------------------------------------------------------------------------------- |
-| **Stated standard uncertainty**         | **Standard uncertainty** $u$                                                            | $u^2$     | The standard uncertainty is already known, for example from another evaluation                                                             |
-| **Type A (observations)**               | the **Observations**: **Series of a repeated field** or **Values from several sources** | $s^2/n$   | Repeated readings of the same measurand, in the same calibration                                                                           |
-| **Normal (expanded uncertainty and k)** | **Expanded uncertainty** $U$ and **Certificate k**                                      | $(U/k)^2$ | A standard's calibration certificate ($U$ with its $k$)                                                                                    |
-| **Rectangular**                         | **Half-width** $a$, or **Lower and upper limits**                                       | $a^2/3$   | Only limits are known, with no most likely value: the resolution of a digital indicator, a ±a specification                                |
-| **Triangular**                          | half-width or limits                                                                    | $a^2/6$   | Known limits, with values near the centre more likely than near the limits                                                                 |
-| **U-shaped**                            | half-width or limits                                                                    | $a^2/2$   | The value spends more time near the limits: a quantity that oscillates sinusoidally, such as the temperature of a bath with on-off control |
-| **Stated divisor**                      | **Divisor** $d$ and half-width or limits                                                | $(a/d)^2$ | Another distribution with a known divisor that is none of the above                                                                        |
+| Source                                     | What to enter                                                     | Variance           | When to use it                                                                                                                                  |
+| :----------------------------------------- | :---------------------------------------------------------------- | :----------------- | :---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Stated standard uncertainty**            | **By the standard uncertainty** $u$, or **By the variance** $u^2$ | $u^2$              | The standard uncertainty is already known, for example from another evaluation; the variance keeps exact a value that came out of a calculation |
+| **Type A (repeatability)**                 | **How the repeatability is stated** (below)                       | $s^2/m$            | Repeated readings: of this calibration, of a test separate from it, or of the method's history                                                  |
+| **Normal (expanded uncertainty and k)**    | **Expanded uncertainty** $U$ and **Certificate k**                | $(U/k)^2$          | A standard's calibration certificate ($U$ with its $k$)                                                                                         |
+| **Rectangular**                            | **Half-width** $a$, or **Lower and upper limits**                 | $a^2/3$            | Only limits are known, with no most likely value: the resolution of a digital indicator, a ±a specification                                     |
+| **Triangular**                             | half-width or limits                                              | $a^2/6$            | Known limits, with values near the centre more likely than near the limits                                                                      |
+| **U-shaped**                               | half-width or limits                                              | $a^2/2$            | The value spends more time near the limits: a quantity that oscillates sinusoidally, such as the temperature of a bath with on-off control      |
+| **Trapezoidal**                            | half-width $a$ of the base or limits, and **β (top ÷ base)**      | $a^2(1+\beta^2)/6$ | The sum of two rectangular contributions, of half-widths $a(1+\beta)/2$ and $a(1-\beta)/2$, in one quantity                                     |
+| **Curvilinear trapezoid (inexact limits)** | half-width $a$ or limits, and **Uncertainty of each limit (±d)**  | $a^2/3 + d^2/9$    | A rectangular distribution whose limits are known only to within $\pm d$: a certificate value that is itself rounded                            |
+| **Stated divisor**                         | **Divisor** $d$ and half-width or limits                          | $(a/d)^2$          | Another distribution with a known divisor that is none of the above                                                                             |
 
 With **Lower and upper limits**, the half-width is half the distance between them, and the
 estimate is still the **Source**'s (the limits do not change it). The upper limit cannot be below
 the lower one.
 
-**Type A.** The estimate is the mean of the observations, and **Source** shows **Mean of the
-observations**. The observations come from **Series of a repeated field** (a field with several
-readings, through **Repeated field**) or from **Values from several sources** (a list, under
-**Sources of the observations**, of fields, the point's columns, formulas or constants;
-**Observation** adds one). At least two are needed. The uncertainty is the standard deviation of
-the mean, $s/\sqrt{n}$, with $\nu = n - 1$, unless **Degrees of freedom** states another value.
-Use Type A when the repeated readings are part of this calibration; a repeatability evaluated
-earlier (in a study of the method) enters as **Stated standard uncertainty**, with its degrees of
-freedom.
+**Type A.** **How the repeatability is stated** has five choices:
+
+| Choice                                                      | What to enter                                                                              | Variance  | Degrees of freedom                |
+| :---------------------------------------------------------- | :----------------------------------------------------------------------------------------- | :-------- | :-------------------------------- |
+| **Series of a repeated field**                              | the **Repeated field**, a field with several readings                                      | $s^2/n$   | $n - 1$, unless another is stated |
+| **Values from several sources**                             | the **Sources of the observations**: fields, the point's columns, formulas or constants    | $s^2/n$   | $n - 1$, unless another is stated |
+| **Standard deviation of one reading, from a separate test** | the **Standard deviation of one reading (s)** and the **Readings averaged now (m)**        | $s^2/m$   | those of $s$, stated (required)   |
+| **Variance of one reading, from a separate test**           | the **Variance of one reading (s²)** and the **Readings averaged now (m)**                 | $s^2/m$   | those of $s$, stated (required)   |
+| **Pooled repeatability from the method's history**          | one of the method's **Pooled repeatability** entries and the **Readings averaged now (m)** | $s_p^2/m$ | its $\nu_p$ (state no others)     |
+
+With the first two, the readings are part of this calibration: the estimate is their mean, and
+**Source** shows **Mean of the observations**; at least two are needed. With the other three, the
+repeatability comes from elsewhere and **Source** gives the estimate (usually the constant 0 of a
+correction). A test of the same calibration separate from the point, such as a balance's
+repeatability test, enters by the variance of one reading, which a formula over the test's table
+computes exactly (the largest $s^2$ of the loads tested, for instance), with $\nu = n - 1$ for the
+$n$ readings of each load (EURAMET cg-18, 7.1.1). Stating the variance, not the standard
+deviation, keeps exact what the engine receives: a standard deviation is a square root rounded to
+34 digits.
+
+**Trapezoidal.** $\beta$ goes from 0 to 1: $\beta = 1$ is the rectangular distribution and
+$\beta = 0$ the triangular one. Two rectangular contributions summed in one quantity, as EA-4/02
+does in its examples, are a trapezoidal one (JCGM 101, 6.4.4; GUM, 4.3.9).
+
+**Curvilinear trapezoid.** A rectangular distribution of half-width $a$ whose limits are known only
+to within $\pm d$, with $d$ from zero to $a$ (JCGM 101, 6.4.3): a certificate that states ±0.1 V,
+itself a rounded figure, has $d = 0.05$ V.
 
 **Normal.** The $k$ is the one on the standard's certificate, not this calibration's. Without
 **Degrees of freedom**, the quantity enters with $\nu = \infty$; if the certificate states
@@ -113,6 +133,29 @@ $\nu_{\text{eff}}$, enter it.
 
 **Degrees of freedom of a Type B source.** A Type B source enters with $\nu = \infty$ unless the
 laboratory states another value (for example, when the half-width itself is uncertain).
+
+## Pooled repeatability
+
+A laboratory that tests the method's repeatability often has, in its history, a standard deviation
+better known than that of the few readings of each calibration: the pooled standard deviation
+$s_p$ of the $Q$ series, $s_p^2 = \frac{1}{\nu_p}\sum_j \nu_j s_j^2$, with $\nu_p = \sum_j \nu_j$
+degrees of freedom (JCGM 101, 6.4.9.6). The method editor's **Pooled repeatability** section
+declares each one (**Add repeatability**):
+
+| Field                                      | What it is                                                                   |
+| :----------------------------------------- | :--------------------------------------------------------------------------- |
+| **Key**, **Label**, **Unit**               | How quantities choose it and how it appears in the validation record         |
+| **Standard deviation of one reading (sₚ)** | The pooled standard deviation, of one reading                                |
+| **Degrees of freedom (νₚ)**                | The sum of the series' degrees of freedom                                    |
+| **Where it comes from**                    | The series, how many readings each and when: the validation record prints it |
+
+A Type A quantity takes it through **Pooled repeatability from the method's history**, with the
+readings averaged now: the variance is $s_p^2/m$ and the degrees of freedom are $\nu_p$. With more
+than two degrees of freedom the output has a standard deviation in the propagation of
+distributions, and the Monte Carlo validation compares the intervals where three readings of the
+calibration did not allow it.
+
+![The method editor's Pooled repeatability section, with the repeatability of the balance's history, sₚ 0.00012 g with 18 degrees of freedom and where it comes from; and, in a model, the quantity dI_rep of Type A by the pooled repeatability from the method's history, with three readings averaged now](./metodo-repetibilidade-combinada.en.webp)
 
 ## Correlations and covariances
 

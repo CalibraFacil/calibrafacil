@@ -260,7 +260,14 @@ function PointResult({
                       key={row.key}
                       className="flex items-baseline justify-between gap-4 py-2.5"
                     >
-                      <dt className="text-sm">{row.label}</dt>
+                      <dt className="text-sm">
+                        {row.label}
+                        {row.evaluation ? (
+                          <span className="block text-muted-foreground text-xs">
+                            {row.evaluation}
+                          </span>
+                        ) : null}
+                      </dt>
                       <dd className="shrink-0 font-mono text-sm tabular-nums">
                         {row.text}
                         {row.unit ? (

@@ -46,6 +46,7 @@ function storedVersion(
     formulas: row.formulas,
     measurementModels: row.measurementModels,
     coverage: row.coverage,
+    pooledRepeatabilities: row.pooledRepeatabilities,
     validations: row.validations,
     certificateContent: row.certificateContent,
     methodFingerprint: row.methodFingerprint,

@@ -25,6 +25,7 @@ import { firstNumericSource } from './draft-operations'
 import {
   BOUND_MODES,
   RELATIONSHIP_KINDS,
+  STANDARD_MODES,
   TYPE_A_MODES,
   UNCERTAINTY_KINDS,
   boundModeLabel,
@@ -34,18 +35,23 @@ import {
   optionalValueFromText,
   parseBoundMode,
   parseRelationshipKind,
+  parseStandardMode,
   parseTypeAMode,
   parseUncertaintyKind,
   relationshipKindLabel,
+  standardModeLabel,
+  standardModeOf,
   switchCoverageMode,
   withClaimedProbability,
   withDegreesOfFreedomRule,
   withDominantContributionCoverage,
   typeAModeLabel,
+  typeAModeOf,
   uncertaintyForKind,
   uncertaintyKindLabel,
   withBoundMode,
   withCoverageValue,
+  withStandardMode,
   withTypeAMode,
 } from './measurement-model-forms'
 import type {
@@ -54,6 +60,7 @@ import type {
   MethodDraftMeasurementModel,
   MethodDraftMeasurementModelQuantity,
   MethodDraftMeasurementModelSource,
+  MethodDraftPooledRepeatability,
   MethodDraftRelationship,
   MethodDraftUncertainty,
   MethodDraftValue,
@@ -86,6 +93,7 @@ export function MeasurementModelEditor({
   model,
   inputs,
   formulas,
+  pooledRepeatabilities,
   glossary,
   onChange,
   onRemove,
@@ -93,6 +101,7 @@ export function MeasurementModelEditor({
   model: MethodDraftMeasurementModel
   inputs: Array<MethodDraftInput>
   formulas: Array<MethodDraftFormula>
+  pooledRepeatabilities: Array<MethodDraftPooledRepeatability>
   glossary: MethodVariableGlossary
   onChange: (model: MethodDraftMeasurementModel) => void
   onRemove: () => void
@@ -324,6 +333,7 @@ export function MeasurementModelEditor({
             inputs={inputs}
             formulas={formulas}
             tableKey={selectedTableKey}
+            pooledRepeatabilities={pooledRepeatabilities}
             onChange={(next) => updateQuantity(index, next)}
             onRemove={() =>
               update({
@@ -471,72 +481,268 @@ function ValueField({
   )
 }
 
+function BoundFields({
+  uncertainty,
+  onChange,
+}: {
+  uncertainty: Extract<
+    MethodDraftUncertainty,
+    {
+      kind:
+        | 'rectangular'
+        | 'triangular'
+        | 'uShaped'
+        | 'custom'
+        | 'trapezoidal'
+        | 'curvilinearTrapezoid'
+    }
+  >
+  onChange: (uncertainty: MethodDraftUncertainty) => void
+}) {
+  const mode = boundModeOf(uncertainty)
+  const withBound = (
+    bound:
+      | { halfWidth: MethodDraftValue }
+      | { limits: { lower: MethodDraftValue; upper: MethodDraftValue } },
+  ): MethodDraftUncertainty => {
+    switch (uncertainty.kind) {
+      case 'custom':
+        return { kind: 'custom', divisor: uncertainty.divisor, ...bound }
+      case 'trapezoidal':
+        return { kind: 'trapezoidal', beta: uncertainty.beta, ...bound }
+      case 'curvilinearTrapezoid':
+        return {
+          kind: 'curvilinearTrapezoid',
+          limitHalfWidth: uncertainty.limitHalfWidth,
+          ...bound,
+        }
+      default:
+        return { kind: uncertainty.kind, ...bound }
+    }
+  }
+  return (
+    <>
+      <Field label={t`Como o intervalo é informado`}>
+        <Select
+          value={mode}
+          onValueChange={(value) => {
+            const next = parseBoundMode(value)
+            if (next) onChange(withBoundMode(uncertainty, next))
+          }}
+        >
+          <SelectTrigger>
+            <span>{boundModeLabel(mode)}</span>
+          </SelectTrigger>
+          <SelectContent>
+            {BOUND_MODES.map((item) => (
+              <SelectItem key={item} value={item}>
+                {boundModeLabel(item)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Field>
+      {uncertainty.limits !== undefined ? (
+        <>
+          <ValueField
+            label={t`Limite inferior`}
+            value={uncertainty.limits.lower}
+            onChange={(lower) =>
+              onChange(
+                withBound({
+                  limits: { lower, upper: uncertainty.limits?.upper ?? '' },
+                }),
+              )
+            }
+          />
+          <ValueField
+            label={t`Limite superior`}
+            value={uncertainty.limits.upper}
+            onChange={(upper) =>
+              onChange(
+                withBound({
+                  limits: { lower: uncertainty.limits?.lower ?? '', upper },
+                }),
+              )
+            }
+          />
+        </>
+      ) : (
+        <ValueField
+          label={t`Semiamplitude`}
+          value={uncertainty.halfWidth}
+          onChange={(halfWidth) => onChange(withBound({ halfWidth }))}
+        />
+      )}
+    </>
+  )
+}
+
+function SourceHelp({ children }: { children: string }) {
+  return <p className="text-muted-foreground text-xs">{children}</p>
+}
+
 function UncertaintyFields({
   uncertainty,
   inputs,
   formulas,
   tableKey,
+  pooledRepeatabilities,
   onChange,
 }: {
   uncertainty: MethodDraftUncertainty
   inputs: Array<MethodDraftInput>
   formulas: Array<MethodDraftFormula>
   tableKey: string
+  pooledRepeatabilities: Array<MethodDraftPooledRepeatability>
   onChange: (uncertainty: MethodDraftUncertainty) => void
 }) {
   const defaultSource = firstNumericSource(inputs, formulas, tableKey)
   switch (uncertainty.kind) {
-    case 'standard':
+    case 'standard': {
+      const mode = standardModeOf(uncertainty)
       return (
         <div className="grid gap-3 md:grid-cols-3">
-          <ValueField
-            label={t`Incerteza-padrão`}
-            value={uncertainty.standardUncertainty}
-            onChange={(standardUncertainty) =>
-              onChange({ kind: 'standard', standardUncertainty })
-            }
-          />
-        </div>
-      )
-    case 'typeA': {
-      const observations = uncertainty.observations
-      return (
-        <div className="space-y-2">
-          <Field
-            label={t({
-              message: 'Observações',
-              context: 'repeated observations of a Type A evaluation',
-            })}
-          >
+          <Field label={t`Como a incerteza é informada`}>
             <Select
-              value={observations.kind}
+              value={mode}
               onValueChange={(value) => {
-                const mode = parseTypeAMode(value)
-                if (mode) {
-                  onChange(
-                    withTypeAMode(
-                      uncertainty,
-                      mode,
-                      defaultSource,
-                      inputs[0]?.key ?? '',
-                    ),
-                  )
-                }
+                const next = parseStandardMode(value)
+                if (next) onChange(withStandardMode(uncertainty, next))
               }}
             >
               <SelectTrigger>
-                <span>{typeAModeLabel(observations.kind)}</span>
+                <span>{standardModeLabel(mode)}</span>
               </SelectTrigger>
               <SelectContent>
-                {TYPE_A_MODES.map((mode) => (
-                  <SelectItem key={mode} value={mode}>
-                    {typeAModeLabel(mode)}
+                {STANDARD_MODES.map((item) => (
+                  <SelectItem key={item} value={item}>
+                    {standardModeLabel(item)}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </Field>
-          {observations.kind === 'series' ? (
+          {uncertainty.variance !== undefined ? (
+            <ValueField
+              label={t`Variância (u²)`}
+              value={uncertainty.variance}
+              onChange={(variance) => onChange({ kind: 'standard', variance })}
+            />
+          ) : (
+            <ValueField
+              label={t`Incerteza-padrão`}
+              value={uncertainty.standardUncertainty}
+              onChange={(standardUncertainty) =>
+                onChange({ kind: 'standard', standardUncertainty })
+              }
+            />
+          )}
+        </div>
+      )
+    }
+    case 'typeA': {
+      const mode = typeAModeOf(uncertainty)
+      const observations = uncertainty.observations
+      return (
+        <div className="space-y-2">
+          <Field label={t`Como a repetibilidade é informada`}>
+            <Select
+              value={mode}
+              onValueChange={(value) => {
+                const next = parseTypeAMode(value)
+                if (next) {
+                  onChange(
+                    withTypeAMode(uncertainty, next, {
+                      source: defaultSource,
+                      series: inputs[0]?.key ?? '',
+                      pooled: pooledRepeatabilities[0]?.key ?? '',
+                    }),
+                  )
+                }
+              }}
+            >
+              <SelectTrigger>
+                <span>{typeAModeLabel(mode)}</span>
+              </SelectTrigger>
+              <SelectContent>
+                {TYPE_A_MODES.map((item) => (
+                  <SelectItem key={item} value={item}>
+                    {typeAModeLabel(item)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+          {observations === undefined ? (
+            <>
+              <div className="grid gap-3 md:grid-cols-3">
+                {uncertainty.pooled !== undefined ? (
+                  <Field label={t`Repetibilidade combinada`}>
+                    <Select
+                      value={uncertainty.pooled}
+                      onValueChange={(value) => {
+                        if (typeof value === 'string') {
+                          onChange({ ...uncertainty, pooled: value })
+                        }
+                      }}
+                    >
+                      <SelectTrigger>
+                        <span>
+                          {pooledRepeatabilities.find(
+                            (item) => item.key === uncertainty.pooled,
+                          )?.label || uncertainty.pooled}
+                        </span>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {pooledRepeatabilities.map((item) => (
+                          <SelectItem key={item.key} value={item.key}>
+                            {item.label || item.key}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                ) : uncertainty.variance !== undefined ? (
+                  <ValueField
+                    label={t`Variância de uma leitura (s²)`}
+                    value={uncertainty.variance}
+                    onChange={(variance) =>
+                      onChange({
+                        kind: 'typeA',
+                        variance,
+                        averagedReadings: uncertainty.averagedReadings,
+                      })
+                    }
+                  />
+                ) : (
+                  <ValueField
+                    label={t`Desvio-padrão de uma leitura (s)`}
+                    value={uncertainty.standardDeviation}
+                    onChange={(standardDeviation) =>
+                      onChange({
+                        kind: 'typeA',
+                        standardDeviation,
+                        averagedReadings: uncertainty.averagedReadings,
+                      })
+                    }
+                  />
+                )}
+                <ValueField
+                  label={t`Leituras promediadas agora (m)`}
+                  value={uncertainty.averagedReadings}
+                  onChange={(averagedReadings) =>
+                    onChange({ ...uncertainty, averagedReadings })
+                  }
+                />
+              </div>
+              <SourceHelp>
+                {uncertainty.pooled !== undefined
+                  ? t`A variância entra como s²/m, com os graus de liberdade da repetibilidade combinada: não informe outros.`
+                  : t`A variância entra como s²/m. Informe os graus de liberdade de s: n − 1 para as n leituras do ensaio de onde ele vem.`}
+              </SourceHelp>
+            </>
+          ) : observations.kind === 'series' ? (
             <Field label={t`Campo repetido`}>
               <Input
                 value={observations.inputKey}
@@ -615,21 +821,44 @@ function UncertaintyFields({
           />
         </div>
       )
+    case 'trapezoidal':
+      return (
+        <div className="space-y-2">
+          <div className="grid gap-3 md:grid-cols-4">
+            <BoundFields uncertainty={uncertainty} onChange={onChange} />
+            <ValueField
+              label={t`β (topo ÷ base)`}
+              value={uncertainty.beta}
+              onChange={(beta) => onChange({ ...uncertainty, beta })}
+            />
+          </div>
+          <SourceHelp>
+            {t`Soma de duas contribuições retangulares: β é a razão entre as semiamplitudes do topo e da base, de 0 a 1. β = 1 é a retangular, β = 0 a triangular.`}
+          </SourceHelp>
+        </div>
+      )
+    case 'curvilinearTrapezoid':
+      return (
+        <div className="space-y-2">
+          <div className="grid gap-3 md:grid-cols-4">
+            <BoundFields uncertainty={uncertainty} onChange={onChange} />
+            <ValueField
+              label={t`Incerteza de cada limite (±d)`}
+              value={uncertainty.limitHalfWidth}
+              onChange={(limitHalfWidth) =>
+                onChange({ ...uncertainty, limitHalfWidth })
+              }
+            />
+          </div>
+          <SourceHelp>
+            {t`Uma retangular cujos limites só se conhecem a ±d, como um valor de certificado que já é arredondado: d vai de zero à semiamplitude.`}
+          </SourceHelp>
+        </div>
+      )
     case 'rectangular':
     case 'triangular':
     case 'uShaped':
-    case 'custom': {
-      const mode = boundModeOf(uncertainty)
-      const setBound = (
-        bound:
-          | { halfWidth: MethodDraftValue }
-          | { limits: { lower: MethodDraftValue; upper: MethodDraftValue } },
-      ) =>
-        onChange(
-          uncertainty.kind === 'custom'
-            ? { kind: 'custom', divisor: uncertainty.divisor, ...bound }
-            : { kind: uncertainty.kind, ...bound },
-        )
+    case 'custom':
       return (
         <div className="grid gap-3 md:grid-cols-4">
           {uncertainty.kind === 'custom' ? (
@@ -639,63 +868,9 @@ function UncertaintyFields({
               onChange={(divisor) => onChange({ ...uncertainty, divisor })}
             />
           ) : null}
-          <Field label={t`Como o intervalo é informado`}>
-            <Select
-              value={mode}
-              onValueChange={(value) => {
-                const next = parseBoundMode(value)
-                if (next) onChange(withBoundMode(uncertainty, next))
-              }}
-            >
-              <SelectTrigger>
-                <span>{boundModeLabel(mode)}</span>
-              </SelectTrigger>
-              <SelectContent>
-                {BOUND_MODES.map((item) => (
-                  <SelectItem key={item} value={item}>
-                    {boundModeLabel(item)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          {uncertainty.limits !== undefined ? (
-            <>
-              <ValueField
-                label={t`Limite inferior`}
-                value={uncertainty.limits.lower}
-                onChange={(lower) =>
-                  setBound({
-                    limits: {
-                      lower,
-                      upper: uncertainty.limits?.upper ?? '',
-                    },
-                  })
-                }
-              />
-              <ValueField
-                label={t`Limite superior`}
-                value={uncertainty.limits.upper}
-                onChange={(upper) =>
-                  setBound({
-                    limits: {
-                      lower: uncertainty.limits?.lower ?? '',
-                      upper,
-                    },
-                  })
-                }
-              />
-            </>
-          ) : (
-            <ValueField
-              label={t`Semiamplitude`}
-              value={uncertainty.halfWidth}
-              onChange={(halfWidth) => setBound({ halfWidth })}
-            />
-          )}
+          <BoundFields uncertainty={uncertainty} onChange={onChange} />
         </div>
       )
-    }
     default: {
       const unhandled: never = uncertainty
       return unhandled
@@ -708,6 +883,7 @@ function MeasurementQuantityEditor({
   inputs,
   formulas,
   tableKey,
+  pooledRepeatabilities,
   onChange,
   onRemove,
 }: {
@@ -715,6 +891,7 @@ function MeasurementQuantityEditor({
   inputs: Array<MethodDraftInput>
   formulas: Array<MethodDraftFormula>
   tableKey: string
+  pooledRepeatabilities: Array<MethodDraftPooledRepeatability>
   onChange: (quantity: MethodDraftMeasurementModelQuantity) => void
   onRemove: () => void
 }) {
@@ -821,6 +998,7 @@ function MeasurementQuantityEditor({
         inputs={inputs}
         formulas={formulas}
         tableKey={tableKey}
+        pooledRepeatabilities={pooledRepeatabilities}
         onChange={(next) => onChange({ ...quantity, uncertainty: next })}
       />
     </div>

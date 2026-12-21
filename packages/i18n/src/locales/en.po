@@ -1065,6 +1065,10 @@ msgid "Diga com que resultado de referência o laboratório comparou o método e
 msgstr "Say which reference result the laboratory compared the method with and where it comes from"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Diga de onde vem a repetibilidade combinada: as séries, quantas leituras cada uma e quando"
+msgstr "Say where the pooled repeatability comes from: the series, how many readings each and when"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgctxt "asset type esfigmomanometro"
 msgid "Digital"
 msgstr "Digital"

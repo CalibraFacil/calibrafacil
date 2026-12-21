@@ -1,6 +1,6 @@
 ---
 title: "Modelo de medição"
-description: "O editor de modelos GUM: a expressão do modelo, a abrangência, as grandezas e a fonte de incerteza de cada uma (Tipo A, normal, retangular, triangular, em U, divisor), correlações e covariâncias, coeficientes de sensibilidade informados e graus de liberdade."
+description: "O editor de modelos GUM: a expressão do modelo, a abrangência, as grandezas e a fonte de incerteza de cada uma (incerteza-padrão ou variância, Tipo A por observações, por um desvio-padrão ou variância de um ensaio separado ou pela repetibilidade combinada do método, normal, retangular, triangular, em U, trapezoidal, trapezoidal curvilínea, divisor), correlações e covariâncias, coeficientes de sensibilidade informados e graus de liberdade."
 ---
 
 Um **modelo de medição** declara o mensurando como função das grandezas de entrada,
@@ -24,7 +24,7 @@ de uma balança medido com dois pesos do mesmo jogo.
 | :-------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Chave**                   | O nome do modelo no método. Só os critérios de aceitação podem ler o resultado de um modelo, por esta chave                                                                                         |
 | **Rótulo**                  | O nome do modelo para as pessoas                                                                                                                                                                    |
-| **Abrangência**             | **Probabilidade de abrangência** (um modelo novo vem com 0,9545) ou **Fator de abrangência fixo** (vem com 2, e a **Probabilidade que k dá** com 0,9545)                                           |
+| **Abrangência**             | **Probabilidade de abrangência** (um modelo novo vem com 0,9545) ou **Fator de abrangência fixo** (vem com 2, e a **Probabilidade que k dá** com 0,9545)                                            |
 | **Escopo**                  | **Uma vez por calibração**, ou **Uma vez por linha de uma tabela**: um cálculo por ponto da **Tabela** escolhida                                                                                    |
 | **O resultado do modelo é** | **Resultado principal (erro)**, **Valor medido** ou **Não relatado**: o papel do resultado no certificado e na bancada (veja [Fórmulas](./formulas.mdx)); com **Fase**, de que fase da tabela ele é |
 | **Mensurando**              | O símbolo do resultado ($E$, $V_0$)                                                                                                                                                                 |
@@ -82,28 +82,48 @@ preenchidas a partir do certificado dos pesos. Um número é digitado como núme
 
 ## As fontes de incerteza
 
-| Fonte                                | O que informar                                                                     | Variância | Quando usar                                                                                                                                |
-| :----------------------------------- | :--------------------------------------------------------------------------------- | :-------- | :----------------------------------------------------------------------------------------------------------------------------------------- |
-| **Incerteza-padrão informada**       | **Incerteza-padrão** $u$                                                           | $u^2$     | A incerteza-padrão já é conhecida, por exemplo de outra avaliação                                                                          |
-| **Tipo A (observações)**             | as **Observações**: **Série de um campo repetido** ou **Valores de várias fontes** | $s^2/n$   | Leituras repetidas do mesmo mensurando, na mesma calibração                                                                                |
-| **Normal (incerteza expandida e k)** | **Incerteza expandida** $U$ e **k do certificado**                                 | $(U/k)^2$ | O certificado de calibração de um padrão ($U$ com o seu $k$)                                                                               |
-| **Retangular**                       | **Semiamplitude** $a$, ou **Limites inferior e superior**                          | $a^2/3$   | Só se conhecem limites, sem valor mais provável: a resolução de um indicador digital, uma especificação ±a                                 |
-| **Triangular**                       | semiamplitude ou limites                                                           | $a^2/6$   | Limites conhecidos e valores perto do centro mais prováveis que perto dos limites                                                          |
-| **Em U**                             | semiamplitude ou limites                                                           | $a^2/2$   | O valor fica mais tempo perto dos limites: uma grandeza que oscila senoidalmente, como a temperatura de um banho com controle liga-desliga |
-| **Divisor informado**                | **Divisor** $d$ e semiamplitude ou limites                                         | $(a/d)^2$ | Outra distribuição com divisor conhecido, que não é nenhuma das acima                                                                      |
+| Fonte                                         | O que informar                                                    | Variância          | Quando usar                                                                                                                                |
+| :-------------------------------------------- | :---------------------------------------------------------------- | :----------------- | :----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Incerteza-padrão informada**                | **Pela incerteza-padrão** $u$, ou **Pela variância** $u^2$        | $u^2$              | A incerteza-padrão já é conhecida, por exemplo de outra avaliação; a variância mantém exato um valor que saiu de um cálculo                |
+| **Tipo A (repetibilidade)**                   | **Como a repetibilidade é informada** (abaixo)                    | $s^2/m$            | Leituras repetidas: desta calibração, de um ensaio separado dela, ou do histórico do método                                                |
+| **Normal (incerteza expandida e k)**          | **Incerteza expandida** $U$ e **k do certificado**                | $(U/k)^2$          | O certificado de calibração de um padrão ($U$ com o seu $k$)                                                                               |
+| **Retangular**                                | **Semiamplitude** $a$, ou **Limites inferior e superior**         | $a^2/3$            | Só se conhecem limites, sem valor mais provável: a resolução de um indicador digital, uma especificação ±a                                 |
+| **Triangular**                                | semiamplitude ou limites                                          | $a^2/6$            | Limites conhecidos e valores perto do centro mais prováveis que perto dos limites                                                          |
+| **Em U**                                      | semiamplitude ou limites                                          | $a^2/2$            | O valor fica mais tempo perto dos limites: uma grandeza que oscila senoidalmente, como a temperatura de um banho com controle liga-desliga |
+| **Trapezoidal**                               | semiamplitude $a$ da base ou limites, e **β (topo ÷ base)**       | $a^2(1+\beta^2)/6$ | A soma de duas contribuições retangulares, de semiamplitudes $a(1+\beta)/2$ e $a(1-\beta)/2$, numa só grandeza                             |
+| **Trapezoidal curvilínea (limites inexatos)** | semiamplitude $a$ ou limites, e **Incerteza de cada limite (±d)** | $a^2/3 + d^2/9$    | Uma retangular cujos limites só se conhecem a $\pm d$: um valor de certificado que já é arredondado                                        |
+| **Divisor informado**                         | **Divisor** $d$ e semiamplitude ou limites                        | $(a/d)^2$          | Outra distribuição com divisor conhecido, que não é nenhuma das acima                                                                      |
 
 Com **Limites inferior e superior**, a semiamplitude é a metade da distância entre eles, e a
 estimativa continua sendo a da **Fonte** (os limites não a mudam). O limite superior não pode ser
 menor que o inferior.
 
-**Tipo A.** A estimativa é a média das observações, e a **Fonte** mostra **Média das
-observações**. As observações vêm de **Série de um campo repetido** (um campo com várias leituras,
-pelo **Campo repetido**) ou de **Valores de várias fontes** (uma lista, em **Fontes das
-observações**, de campos, colunas do ponto, fórmulas ou constantes; **Observação** acrescenta
-uma). São precisas ao menos duas. A incerteza é o desvio-padrão da média, $s/\sqrt{n}$, com
-$\nu = n - 1$, salvo quando **Graus de liberdade** informa outro valor. Use o Tipo A quando as
-leituras repetidas fazem parte desta calibração; uma repetibilidade avaliada antes (num estudo do
-método) entra como **Incerteza-padrão informada**, com os seus graus de liberdade.
+**Tipo A.** **Como a repetibilidade é informada** tem cinco escolhas:
+
+| Escolha                                                 | O que informar                                                                     | Variância | Graus de liberdade                   |
+| :------------------------------------------------------ | :--------------------------------------------------------------------------------- | :-------- | :----------------------------------- |
+| **Série de um campo repetido**                          | o **Campo repetido**, um campo com várias leituras                                 | $s^2/n$   | $n - 1$, salvo outro informado       |
+| **Valores de várias fontes**                            | as **Fontes das observações**: campos, colunas do ponto, fórmulas ou constantes    | $s^2/n$   | $n - 1$, salvo outro informado       |
+| **Desvio-padrão de uma leitura, de um ensaio separado** | o **Desvio-padrão de uma leitura (s)** e as **Leituras promediadas agora (m)**     | $s^2/m$   | os de $s$, informados (obrigatório)  |
+| **Variância de uma leitura, de um ensaio separado**     | a **Variância de uma leitura (s²)** e as **Leituras promediadas agora (m)**        | $s^2/m$   | os de $s$, informados (obrigatório)  |
+| **Repetibilidade combinada do histórico do método**     | uma **Repetibilidade combinada** do método e as **Leituras promediadas agora (m)** | $s_p^2/m$ | os $\nu_p$ dela (não informe outros) |
+
+Com as duas primeiras, as leituras fazem parte desta calibração: a estimativa é a média delas, e a
+**Fonte** mostra **Média das observações**; são precisas ao menos duas. Com as outras três, a
+repetibilidade vem de outro lugar e a **Fonte** dá a estimativa (em geral a constante 0 de uma
+correção). Um ensaio separado da mesma calibração, como o ensaio de repetibilidade de uma balança,
+entra pela variância de uma leitura, que uma fórmula sobre a tabela do ensaio calcula exata (o
+maior $s^2$ das cargas ensaiadas, por exemplo), com $\nu = n - 1$ das $n$ leituras de cada carga
+(EURAMET cg-18, 7.1.1). Informar a variância, e não o desvio-padrão, mantém exato o que o motor
+recebe: um desvio-padrão é uma raiz quadrada arredondada a 34 algarismos.
+
+**Trapezoidal.** $\beta$ vai de 0 a 1: $\beta = 1$ é a retangular e $\beta = 0$ a triangular.
+A soma de duas contribuições retangulares numa só grandeza, como a EA-4/02 faz nos seus exemplos,
+é uma trapezoidal (JCGM 101, 6.4.4; GUM, 4.3.9).
+
+**Trapezoidal curvilínea.** Uma retangular de semiamplitude $a$ cujos limites só se conhecem a
+$\pm d$, com $d$ entre zero e $a$ (JCGM 101, 6.4.3): um certificado que declara ±0,1 V, valor que
+já é arredondado, tem $d = 0{,}05$ V.
 
 **Normal.** O $k$ é o do certificado do padrão, não o desta calibração. Sem **Graus de
 liberdade**, a grandeza entra com $\nu = \infty$; se o certificado declara $\nu_{\text{eff}}$,
@@ -111,6 +131,28 @@ informe-o.
 
 **Graus de liberdade de uma fonte do Tipo B.** Uma fonte do Tipo B entra com $\nu = \infty$, salvo
 quando o laboratório informa outro valor (por exemplo, quando a própria semiamplitude é incerta).
+
+## Repetibilidade combinada
+
+Um laboratório que ensaia a repetibilidade do método muitas vezes tem, no histórico, um
+desvio-padrão melhor conhecido que o das poucas leituras de cada calibração: o desvio-padrão
+combinado $s_p$ das $Q$ séries, $s_p^2 = \frac{1}{\nu_p}\sum_j \nu_j s_j^2$, com
+$\nu_p = \sum_j \nu_j$ graus de liberdade (JCGM 101, 6.4.9.6). A seção **Repetibilidade combinada**
+do editor do método declara cada um (**Adicionar repetibilidade**):
+
+| Campo                                 | O que é                                                                        |
+| :------------------------------------ | :----------------------------------------------------------------------------- |
+| **Chave**, **Rótulo**, **Unidade**    | Como as grandezas o escolhem e como ele aparece no registro de validação       |
+| **Desvio-padrão de uma leitura (sₚ)** | O desvio-padrão combinado, de uma leitura                                      |
+| **Graus de liberdade (νₚ)**           | A soma dos graus de liberdade das séries                                       |
+| **De onde vem**                       | As séries, quantas leituras cada uma e quando: o registro de validação imprime |
+
+Uma grandeza Tipo A toma-o por **Repetibilidade combinada do histórico do método**, com as
+leituras promediadas agora: a variância é $s_p^2/m$ e os graus de liberdade são $\nu_p$. Com mais de
+dois graus de liberdade, a saída tem desvio-padrão na propagação de distribuições, e a validação
+por Monte Carlo compara os intervalos onde três leituras da calibração não o permitiam.
+
+![A seção Repetibilidade combinada do editor do método, com a repetibilidade do histórico da balança, sₚ 0,00012 g com 18 graus de liberdade e a origem dela; e, num modelo, a grandeza dI_rep do Tipo A pela repetibilidade combinada do histórico do método, com três leituras promediadas agora](./metodo-repetibilidade-combinada.webp)
 
 ## Correlações e covariâncias
 

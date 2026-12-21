@@ -785,6 +785,7 @@ export type BenchPointReadout = {
   budget: Array<{
     key: string
     label: string
+    evaluation?: string
     text: string
     unit?: string
     share?: string
@@ -924,6 +925,7 @@ export function benchPointReadout({
     ? modelBudget.map((line) => ({
         key: line.key,
         label: line.label,
+        ...(line.evaluation === null ? {} : { evaluation: line.evaluation }),
         text: line.text,
         unit: primary ? displayUnitFor(primary.unit) : undefined,
         ...(line.share === null ? {} : { share: line.share }),

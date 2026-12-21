@@ -73,6 +73,7 @@ const storedMethodSchema = z.object({
   formulas: z.array(z.unknown()),
   measurementModels: z.array(z.unknown()),
   coverage: z.unknown().optional(),
+  pooledRepeatabilities: z.array(z.unknown()),
   validations: z.array(z.unknown()),
   uncertaintyParams: z.array(z.unknown()),
   certificateContent: z.unknown().optional(),

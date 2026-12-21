@@ -74,6 +74,7 @@ import {
 import { FormulaEditor } from './formula-editor'
 import { InputsSection } from './inputs-section'
 import { MeasurementModelEditor } from './measurement-model-editor'
+import { PooledRepeatabilitySection } from './pooled-repeatability-section'
 import { buildInitialSampleData, parseJsonObject } from './sample-data'
 import { CoverageChoice } from './coverage-choice'
 import { CoverageRuleChoice } from './coverage-rule-choice'
@@ -123,6 +124,7 @@ const SECTION_NAV = [
   { id: 'mb-variaveis', label: msg`Variáveis` },
   { id: 'mb-formulas', label: msg`Fórmulas` },
   { id: 'mb-validacoes', label: msg`Validações` },
+  { id: 'mb-repetibilidade', label: msg`Repetibilidade` },
   { id: 'mb-modelos', label: msg`Modelos GUM` },
   { id: 'mb-incerteza', label: msg`Incerteza` },
   { id: 'mb-certificado', label: msg`Certificado` },
@@ -759,6 +761,13 @@ export function MethodBuilder({
               ))}
             </SectionCard>
 
+            <PooledRepeatabilitySection
+              pooledRepeatabilities={draft.pooledRepeatabilities}
+              onChange={(pooledRepeatabilities) =>
+                updateDraft({ pooledRepeatabilities })
+              }
+            />
+
             <SectionCard
               id="mb-modelos"
               title={t`Modelos GUM`}
@@ -774,6 +783,7 @@ export function MethodBuilder({
                   model={model}
                   inputs={draft.inputs}
                   formulas={draft.formulas}
+                  pooledRepeatabilities={draft.pooledRepeatabilities}
                   glossary={glossary}
                   onChange={(next) => updateMeasurementModel(index, next)}
                   onRemove={() =>

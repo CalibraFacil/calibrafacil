@@ -15,16 +15,26 @@ export type RecordEvaluationParameter =
   | "lower"
   | "upper"
   | "divisor"
-  | "observations";
+  | "observations"
+  | "variance"
+  | "standardDeviation"
+  | "averagedReadings"
+  | "beta"
+  | "limitHalfWidth";
 
 export type RecordEvaluationKind =
   | "standard"
   | "typeA"
+  | "typeAStated"
+  | "typeAPooled"
   | "normal"
   | "rectangular"
   | "triangular"
   | "uShaped"
-  | "custom";
+  | "trapezoidal"
+  | "curvilinearTrapezoid"
+  | "custom"
+  | "influences";
 
 export type RecordQuantity = {
   symbol: string;
@@ -33,6 +43,7 @@ export type RecordQuantity = {
   source: RecordQuantitySource | null;
   evaluation: RecordEvaluationKind;
   parameters: { name: RecordEvaluationParameter; value: string }[];
+  pooled: { label: string; basis: string } | null;
   degreesOfFreedom: string | null;
 };
 
@@ -75,6 +86,7 @@ export type RecordDecisionRule = {
 export type RecordBudgetLine = {
   symbol: string;
   label: string | null;
+  evaluation: RecordEvaluationKind | null;
   estimate: string;
   standardUncertainty: string;
   sensitivity: string;

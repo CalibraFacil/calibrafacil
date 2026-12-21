@@ -194,6 +194,7 @@ export const UI_TEXT_MESSAGES = [
   msg`Descrição do escopo deve ter pelo menos 5 caracteres`,
   msg`Devolvida`,
   msg`Diga com que resultado de referência o laboratório comparou o método e de onde ele vem`,
+  msg`Diga de onde vem a repetibilidade combinada: as séries, quantas leituras cada uma e quando`,
   msg`Dispensada`,
   msg`Disponível apenas online. Esta ação precisa da API da nuvem: verifique a conexão e tente novamente.`,
   msg`Do organismo de acreditação`,

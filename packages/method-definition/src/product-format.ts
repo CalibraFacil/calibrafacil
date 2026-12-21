@@ -87,6 +87,10 @@ export function productFormatToMethodDraft(
     formulas: rawFormulas.map(methodFormulaToDefinitionFormula),
     ...(isRecord(candidate.coverage) ? { coverage: candidate.coverage } : {}),
     measurementModels: rawMeasurementModels,
+    ...(Array.isArray(candidate.pooledRepeatabilities) &&
+    candidate.pooledRepeatabilities.length > 0
+      ? { pooledRepeatabilities: candidate.pooledRepeatabilities }
+      : {}),
     acceptanceCriteria: rawValidations
       .map(methodValidationToAcceptanceCriterion)
       .filter((item): item is NonNullable<typeof item> => item !== null),

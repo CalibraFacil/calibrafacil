@@ -3,6 +3,8 @@ import {
   methodCoverageForEditing,
   methodCoverageForSaving,
   measurementModelForSaving,
+  pooledRepeatabilityForEditing,
+  pooledRepeatabilityForSaving,
 } from './measurement-model-forms'
 import {
   emptyMethodDraft,
@@ -31,6 +33,9 @@ export function methodDataToDraft(
     measurementModels: (method.measurementModels ?? []).map(
       measurementModelForEditing,
     ),
+    pooledRepeatabilities: (method.pooledRepeatabilities ?? []).map(
+      pooledRepeatabilityForEditing,
+    ),
     ...(method.coverage
       ? { coverage: methodCoverageForEditing(method.coverage) }
       : {}),
@@ -54,6 +59,9 @@ export function draftToMethodSavePayload(
     variableBindings: draft.variables,
     formulas: draft.formulas,
     measurementModels: draft.measurementModels.map(measurementModelForSaving),
+    pooledRepeatabilities: draft.pooledRepeatabilities.map(
+      pooledRepeatabilityForSaving,
+    ),
     coverage: draft.coverage ? methodCoverageForSaving(draft.coverage) : null,
     validations: draft.validations,
     uncertaintyParams: draft.uncertainty,

@@ -118,6 +118,18 @@ function codeText(
       return t`O modelo ${field} declara uma probabilidade de abrangência, mas não diz em que graus de liberdade k é tomado: escolha truncados para o inteiro abaixo, como pedem a EA e a Cgcre, ou com a fração, que o GUM também aceita.`
     case 'MEASUREMENT_MODEL_DOMINANT_CONTRIBUTION_COVERAGE_MISSING':
       return t`O modelo ${field} declara uma probabilidade de abrangência, mas não diz que fator usa quando uma contribuição retangular, triangular ou em U domina: escolha o fator dessa distribuição, como fazem a EA e a EURAMET, ou o fator da distribuição t de Student.`
+    case 'MEASUREMENT_MODEL_TYPE_A_DEGREES_OF_FREEDOM_MISSING':
+      return t`Uma grandeza do modelo ${field} informa a repetibilidade pelo desvio-padrão ou pela variância de uma leitura: informe os graus de liberdade desse desvio-padrão, n − 1 para as n leituras do ensaio de onde ele vem.`
+    case 'MEASUREMENT_MODEL_POOLED_REPEATABILITY_UNKNOWN': {
+      const pooled = detailText(diagnostic, 'pooled')
+      return t`Uma grandeza do modelo ${field} toma a repetibilidade combinada ${pooled}, que o método não declara.`
+    }
+    case 'MEASUREMENT_MODEL_POOLED_DEGREES_OF_FREEDOM_STATED':
+      return t`Uma grandeza do modelo ${field} toma os graus de liberdade da repetibilidade combinada: apague os que ela informa.`
+    case 'POOLED_REPEATABILITY_INVALID':
+      return detailText(diagnostic, 'field') === 'degreesOfFreedom'
+        ? t`Os graus de liberdade da repetibilidade combinada ${field} são um número maior que zero.`
+        : t`O desvio-padrão da repetibilidade combinada ${field} é um número maior ou igual a zero.`
     case 'METHOD_COVERAGE_UNDECLARED':
       return t`O método calcula uma incerteza expandida, mas não declara a abrangência: escolha uma probabilidade de abrangência ou um fator de abrangência fixo.`
     case 'METHOD_COVERAGE_DEGREES_OF_FREEDOM_RULE_MISSING':

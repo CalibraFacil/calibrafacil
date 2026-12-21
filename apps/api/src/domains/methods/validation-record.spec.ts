@@ -56,6 +56,7 @@ function publishedVersion(
     formulas: definition.formulas,
     measurementModels,
     coverage: definition.coverage ?? null,
+    pooledRepeatabilities: [],
     validations: [],
     certificateContent: definition.certificateContent ?? null,
     methodFingerprint: null,
