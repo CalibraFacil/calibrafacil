@@ -270,6 +270,13 @@ jobs:
         working-directory: packages/math-engine/rust
         run: oracle/conformance/dectest.sh "$WORK/dectest" "$CARGO_TARGET_DIR/release/calibra-math-engine-module"
 
+      - name: The engine against GTC, an implementation the project did not write (u_c, ν_eff, k, the covariance of joint results; no difference without its cause, the counts of the recorded run)
+        working-directory: packages/math-engine
+        run: |
+          python3 -m venv "$RUNNER_TEMP/gtc"
+          "$RUNNER_TEMP/gtc/bin/pip" install --require-hashes -r test/differential/requirements-gtc.txt
+          "$RUNNER_TEMP/gtc/bin/python" test/differential/gtc_compare.py "$CARGO_TARGET_DIR/release/calibra-math-engine-module" --out "$WORK/gtc-report.json" --check test/differential/gtc-report.json
+
       - name: Worst-case requests, timed through the module and natively
         working-directory: packages/math-engine
         run: node test/hostile-probe.ts --native "$CARGO_TARGET_DIR/release/calibra-math-engine-module"
