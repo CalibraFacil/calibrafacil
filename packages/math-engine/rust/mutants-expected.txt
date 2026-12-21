@@ -1,7 +1,8 @@
 # The surviving mutants of the weekly mutation run (cargo-mutants 27.1.0 on real/ball.rs, real/kernel.rs,
-# real/ziv.rs and gum/psd.rs with the engine's whole library suite), each classified: a survivor that is not
-# listed here fails the job. Every one listed leaves every answer of the oracle corpus (37 188 requests,
-# Monte Carlo included) byte-identical, checked with the mutant applied (2026-12-21). Classes: equivalent (the
+# real/ziv.rs, gum/psd.rs, and since 1.2.0 gum/source.rs, formula/compose.rs and calc/joint.rs, with the
+# engine's whole library suite), each classified: a survivor that is not listed here fails the job. Every
+# one listed leaves every answer of the oracle corpus (Monte Carlo included) byte-identical, checked with
+# the mutant applied: 37 188 requests for those of 1.1.0, 38 245 for the three of 1.2.0 (2026-12-21). Classes: equivalent (the
 # same values by another path), cost (only the work or the number of attempts changes), route (one of two
 # rigorous routes), order (another elimination order, the same decision), redundant (a defensive check of an
 # invariant the callers establish). Tab-separated: mutant, class, reason.
