@@ -83,7 +83,7 @@ function modelEntryAt(
   return isRecord(row) ? row : null;
 }
 
-export type RowCoverageFacts = {
+type RowCoverageFacts = {
   coverage: RowCoverage;
   coverageDegreesOfFreedom?: unknown;
   dominantContribution?: CoverageFacts["dominantContribution"];
