@@ -18,6 +18,7 @@ import {
 import {
   REPORT_ROUNDING,
   formatCombinedUncertainty,
+  formatSharePercent,
   formatExpandedUncertainty,
   formatOnReportGrid,
   reportGrid,
@@ -158,5 +159,20 @@ describe("one quotient rounds every decimal", () => {
         }
       }
     }
+  });
+});
+
+describe("a share of a whole, as the budget view prints it", () => {
+  it("is a percentage to one decimal, half to even, in the locale's separator and minus sign", () => {
+    expect(
+      withFormatLocale("pt-BR", () => formatSharePercent("0.986825874574")),
+    ).toBe("98,7");
+    expect(withFormatLocale("en", () => formatSharePercent("0.00125"))).toBe(
+      "0.1",
+    );
+    expect(withFormatLocale("sv", () => formatSharePercent("-0.5"))).toBe(
+      "\u221250,0",
+    );
+    expect(formatSharePercent("not a number")).toBeNull();
   });
 });

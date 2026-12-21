@@ -385,10 +385,10 @@ function assertMonteCarloValidated(params: {
     previewResults: params.previewResults,
     previewScenarios: params.previewScenarios ?? [],
   });
-  if (problem === "not_validated") {
+  if (problem === "optimistic") {
     throw invalid(
-      "method_monte_carlo_not_validated",
-      "A validação por Monte Carlo não validou o intervalo de primeira ordem deste método (JCGM 101 8.1.3): revise o modelo antes de aprovar",
+      "method_monte_carlo_optimistic",
+      "A validação por Monte Carlo mostra o intervalo y ± U mais curto que o de Monte Carlo em um extremo, além da tolerância: o certificado declararia uma incerteza menor que a da medição. Revise o modelo antes de aprovar",
     );
   }
   if (problem === "validation_required") {

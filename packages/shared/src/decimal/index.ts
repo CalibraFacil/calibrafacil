@@ -95,6 +95,8 @@ export {
   nominalPointDecimalText,
   formatOnReportGrid,
   formatReading,
+  formatSharePercent,
+  SHARE_PERCENT_DECIMALS,
   formatUpToDecimalPlaces,
   isProbabilityText,
   localizeDecimalText,

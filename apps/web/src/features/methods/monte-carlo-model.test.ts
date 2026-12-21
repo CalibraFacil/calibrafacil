@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest'
 
+import { withFormatLocale } from '@calibra-facil/shared/format'
+
 import {
+  correlatedModelKeys,
   declaresMeasurementModels,
   firstOrderInDoubt,
+  measurementModelLabels,
   monteCarloVerdictPresentation,
   readMonteCarloValidation,
+  runFigure,
+  shareOfExpandedUncertainty,
 } from './monte-carlo-model'
 
 const record = {
@@ -14,30 +20,45 @@ const record = {
   significantDigits: 2,
   ranAt: '2026-12-21T12:00:00.000Z',
   ranBy: 'u1',
-  verdict: 'notValidated',
+  verdict: 'optimistic',
   failures: [],
   runs: [
     {
       scenarioKey: 's',
-      scenarioLabel: 'Exemplo',
-      modelKey: 'y',
-      modelLabel: 'Erro',
-      row: 1,
+      scenarioLabel: 'cg-19, exemplo 1',
+      modelKey: 'v',
+      modelLabel: 'Volume',
+      unit: 'mL',
+      row: null,
       request: {},
       outcome: {
         kind: 'run',
-        gumInterval: { low: '-19.6', high: '19.6' },
+        expandedUncertainty: '0.03612347535169926',
+        gumInterval: { low: '999.58631490514217', high: '999.65856185584557' },
         monteCarlo: {
-          trials: '1000000',
+          trials: '1210000',
           stabilized: true,
-          symmetricInterval: { low: '-16.9', high: '16.9' },
+          symmetricInterval: { low: '999.585', high: '999.66' },
           againstGum: {
-            dLow: '2.7',
-            dHigh: '2.7',
-            delta: '0.5',
-            standardErrorLow: '0.01',
-            standardErrorHigh: '0.01',
+            dLow: '0.00124888',
+            dHigh: '0.00124375',
+            delta: '0.0005',
+            standardErrorLow: '0.000059438',
+            standardErrorHigh: '0.0000537869',
             verdict: 'notValidated',
+          },
+        },
+        assessment: {
+          outcome: 'optimistic',
+          low: {
+            direction: 'shorter',
+            difference: '0.00124888',
+            state: 'beyond',
+          },
+          high: {
+            direction: 'shorter',
+            difference: '0.00124375',
+            state: 'beyond',
           },
         },
       },
@@ -45,9 +66,43 @@ const record = {
     {
       scenarioKey: 's',
       scenarioLabel: 'Exemplo',
-      modelKey: 'y',
+      modelKey: 'f',
       modelLabel: 'Erro',
-      row: 2,
+      unit: 'N',
+      row: 0,
+      request: {},
+      outcome: {
+        kind: 'run',
+        expandedUncertainty: '0.5204091608058821',
+        gumInterval: { low: '-0.3204091608058821', high: '0.7204091608058821' },
+        monteCarlo: {
+          trials: '2680000',
+          stabilized: true,
+          symmetricInterval: { low: '-0.373213', high: '0.772215' },
+        },
+        assessment: {
+          outcome: 'notComparable',
+          reason: 'noStandardDeviation',
+          quantities: ['F_i'],
+          low: {
+            direction: 'shorter',
+            difference: '0.0528038391941179',
+            state: null,
+          },
+          high: {
+            direction: 'shorter',
+            difference: '0.0518058391941179',
+            state: null,
+          },
+        },
+      },
+    },
+    {
+      scenarioKey: 's',
+      scenarioLabel: 'Exemplo',
+      modelKey: 'f',
+      modelLabel: 'Erro',
+      row: 1,
       request: {},
       outcome: {
         kind: 'refused',
@@ -58,53 +113,131 @@ const record = {
   ],
 }
 
+function evidence(code: string, secondOrder?: { variance: string }) {
+  return {
+    previewResults: [
+      {
+        measurementModelResults: [
+          { key: 'y', result: [{ diagnostics: [{ code }], secondOrder }] },
+        ],
+      },
+    ],
+  }
+}
+
 describe('the stored Monte Carlo validation, as the method page shows it', () => {
-  it('reads each run with its two intervals, its differences and its verdict', () => {
+  it('reads each run with its two intervals, the direction at each endpoint and its outcome', () => {
     const view = readMonteCarloValidation(record)
-    expect(view?.verdict).toBe('notValidated')
+    expect(view?.verdict).toBe('optimistic')
     expect(view?.runs[0]).toMatchObject({
-      row: 1,
-      gum: { low: '-19.6', high: '19.6' },
-      monteCarlo: { low: '-16.9', high: '16.9' },
-      dLow: '2.7',
-      delta: '0.5',
-      verdict: 'notValidated',
+      unit: 'mL',
+      gum: { low: '999.58631490514217', high: '999.65856185584557' },
+      monteCarlo: { low: '999.585', high: '999.66' },
+      low: { direction: 'shorter', state: 'beyond' },
+      delta: '0.0005',
+      outcome: 'optimistic',
+      problem: null,
     })
-    expect(view?.runs[1]?.problem).toContain('120000 ensaios')
+    expect(view?.runs[1]).toMatchObject({
+      outcome: 'notComparable',
+      low: { direction: 'shorter', state: null },
+    })
+    expect(view?.runs[1]?.problem).toContain('“F_i” vem de menos de quatro')
+    expect(view?.runs[1]?.problem).toContain('repetibilidade agrupada')
+    expect(view?.runs[2]?.problem).toContain('120000 ensaios')
     expect(readMonteCarloValidation({ ...record, verdict: 'maybe' })).toBeNull()
     expect(readMonteCarloValidation(null)).toBeNull()
   })
 
-  it('asks for the validation where a preview diagnostic doubts the first order', () => {
-    const evidence = (code: string) => ({
-      previewResults: [
-        {
-          measurementModelResults: [
-            { key: 'y', result: [{ diagnostics: [{ code }] }] },
-          ],
-        },
-      ],
-    })
+  it('states each figure two decimals finer than the certificate’s U, and each difference and δ as a share of U', () => {
+    const [volume, force] = readMonteCarloValidation(record)?.runs ?? []
+    if (!volume || !force) throw new Error('runs')
+    expect(runFigure(volume, '999.58631490514217')).toBe('999,58631')
+    expect(runFigure(volume, '0.0005')).toBe('0,00050')
+    expect(shareOfExpandedUncertainty(volume, '0.0005')).toBe('1,4')
+    expect(shareOfExpandedUncertainty(volume, '0.00124888')).toBe('3,5')
+    expect(runFigure(force, '-0.373213')).toBe('-0,3732')
+    expect(shareOfExpandedUncertainty(force, '0')).toBe('0,0')
+  })
+
+  it('prints a negative endpoint with the minus sign of the locale', () => {
+    const [, force] = readMonteCarloValidation(record)?.runs ?? []
+    if (!force) throw new Error('run')
+    expect(withFormatLocale('sv', () => runFigure(force, '-0.373213'))).toBe(
+      '\u22120,3732',
+    )
+  })
+
+  it('asks for the validation where a preview diagnostic doubts the first order, or where the first order vanishes and the second does not', () => {
     expect(firstOrderInDoubt(evidence('DIAG_SECOND_ORDER_SIGNIFICANT'))).toBe(
       true,
     )
     expect(
       firstOrderInDoubt(evidence('DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION')),
     ).toBe(true)
+    expect(
+      firstOrderInDoubt(
+        evidence('DIAG_ZERO_COMBINED_UNCERTAINTY', { variance: '5e-11' }),
+      ),
+    ).toBe(true)
+    expect(
+      firstOrderInDoubt(
+        evidence('DIAG_ZERO_COMBINED_UNCERTAINTY', { variance: '0' }),
+      ),
+    ).toBe(false)
     expect(firstOrderInDoubt(evidence('DIAG_COVERAGE_FACTOR_FIXED'))).toBe(
       false,
     )
     expect(firstOrderInDoubt(null)).toBe(false)
   })
 
-  it('says in words what each verdict means and what to do', () => {
-    expect(monteCarloVerdictPresentation('notValidated').meaning).toContain(
+  it('names the models that declare correlations, which the diagnostics cannot judge', () => {
+    const correlated = {
+      previewResults: [
+        {
+          measurementModelResults: [
+            {
+              key: 'y',
+              result: [
+                { diagnostics: [{ code: 'DIAG_COVARIANCE_TERMS_INCLUDED' }] },
+                { diagnostics: [{ code: 'DIAG_COVARIANCE_TERMS_INCLUDED' }] },
+              ],
+            },
+            { key: 'z', result: { diagnostics: [] } },
+          ],
+        },
+      ],
+    }
+    const keys = correlatedModelKeys(correlated)
+    expect(keys).toEqual(['y'])
+    expect(
+      measurementModelLabels(
+        { measurementModels: [{ key: 'y', label: 'Erro' }] },
+        keys,
+      ),
+    ).toEqual(['Erro'])
+  })
+
+  it('says in words what each outcome means and what to do, and refuses only where the diagnostics ask for the validation', () => {
+    expect(monteCarloVerdictPresentation('optimistic', true)).toMatchObject({
+      tone: 'critical',
+    })
+    expect(monteCarloVerdictPresentation('optimistic', true).meaning).toContain(
       'não pode ser aprovado',
     )
-    expect(monteCarloVerdictPresentation('inconclusive').meaning).toContain(
-      'pode ser aprovado',
-    )
-    expect(monteCarloVerdictPresentation('validated').tone).toBe('ok')
+    expect(
+      monteCarloVerdictPresentation('optimistic', false).meaning,
+    ).toContain('não é recusada')
+    expect(
+      monteCarloVerdictPresentation('conservative', true).meaning,
+    ).toContain('U maior')
+    expect(
+      monteCarloVerdictPresentation('notComparable', true).meaning,
+    ).toContain('não é recusada')
+    expect(
+      monteCarloVerdictPresentation('inconclusive', true).meaning,
+    ).toContain('pode ser aprovado')
+    expect(monteCarloVerdictPresentation('validated', true).tone).toBe('ok')
     expect(declaresMeasurementModels({ measurementModels: [{}] })).toBe(true)
     expect(declaresMeasurementModels({ measurementModels: [] })).toBe(false)
   })

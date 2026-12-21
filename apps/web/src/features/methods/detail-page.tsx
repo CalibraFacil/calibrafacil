@@ -76,8 +76,10 @@ import { methodKeys } from '@/features/methods/keys'
 import { pageHeaderFocusTarget } from '@/shared/page-header-focus'
 import { MonteCarloValidationSection } from '@/features/methods/components/monte-carlo-validation-section'
 import {
+  correlatedModelKeys,
   declaresMeasurementModels,
   firstOrderInDoubt,
+  measurementModelLabels,
   readMonteCarloValidation,
 } from '@/features/methods/monte-carlo-model'
 
@@ -452,9 +454,15 @@ export function MethodDetailPage({ id }: { id: string }) {
     isManager &&
     (method.status === 'PENDING_APPROVAL' ||
       method.status === 'TECHNICAL_REVIEWED')
+  const correlatedModels = measurementModelLabels(
+    method.compiledMethod,
+    correlatedModelKeys(method.publicationEvidence),
+  )
   const showsMonteCarlo =
     declaresMeasurementModels(method.compiledMethod) &&
-    (canRunMonteCarlo || monteCarloValidation !== null)
+    (canRunMonteCarlo ||
+      monteCarloValidation !== null ||
+      correlatedModels.length > 0)
 
   return (
     <>
@@ -497,6 +505,7 @@ export function MethodDetailPage({ id }: { id: string }) {
                 method.methodFingerprint
             }
             required={firstOrderInDoubt(method.publicationEvidence)}
+            correlatedModels={correlatedModels}
             canRun={canRunMonteCarlo}
             disabledReason={offline(monteCarloAvailability)}
             pending={monteCarloMutation.isPending}

@@ -1,29 +1,54 @@
 import { t } from '@lingui/core/macro'
 
+import {
+  ENGINE_WORKING_PRECISION,
+  decimalOfRational,
+  divideRationals,
+  formatAtDecimalPlaces,
+  formatSharePercent,
+  isZeroDecimal,
+  rationalOfDecimal,
+  readReportValue,
+  reportGrid,
+} from '@calibra-facil/shared/decimal'
 import { isRecord } from '@calibra-facil/shared/record'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
 export type MonteCarloVerdictKind =
   | 'validated'
-  | 'notValidated'
+  | 'conservative'
+  | 'optimistic'
   | 'inconclusive'
+  | 'notComparable'
   | 'incomplete'
+
+export type MonteCarloRunOutcomeKind = Exclude<
+  MonteCarloVerdictKind,
+  'incomplete'
+>
+
+export type MonteCarloEndpointView = {
+  direction: 'wider' | 'shorter' | 'equal' | 'unresolved'
+  difference: string
+  state: 'within' | 'undecided' | 'beyond' | null
+}
 
 export type MonteCarloRunView = {
   key: string
   scenario: string
   model: string
+  unit: string | null
   row: number | null
   kind: 'run' | 'unavailable' | 'refused'
+  expandedUncertainty: string | null
   gum: { low: string; high: string } | null
   monteCarlo: { low: string; high: string } | null
-  dLow: string | null
-  dHigh: string | null
+  low: MonteCarloEndpointView | null
+  high: MonteCarloEndpointView | null
   delta: string | null
   trials: string | null
   stabilized: boolean | null
-  verdict: 'validated' | 'notValidated' | 'inconclusive' | null
-  secondOrderVerdict: 'validated' | 'notValidated' | 'inconclusive' | null
+  outcome: MonteCarloRunOutcomeKind | null
   problem: string | null
 }
 
@@ -37,15 +62,19 @@ export type MonteCarloValidationView = {
   failures: number
 }
 
-const RUN_VERDICTS = ['validated', 'notValidated', 'inconclusive'] as const
-const RECORD_VERDICTS = [...RUN_VERDICTS, 'incomplete'] as const
+const RUN_OUTCOMES = [
+  'validated',
+  'conservative',
+  'optimistic',
+  'inconclusive',
+  'notComparable',
+] as const
+const RECORD_VERDICTS = [...RUN_OUTCOMES, 'incomplete'] as const
+const DIRECTIONS = ['wider', 'shorter', 'equal', 'unresolved'] as const
+const STATES = ['within', 'undecided', 'beyond'] as const
 
 function text(value: unknown): string | null {
   return typeof value === 'string' ? value : null
-}
-
-function runVerdict(value: unknown): MonteCarloRunView['verdict'] {
-  return RUN_VERDICTS.find((verdict) => verdict === value) ?? null
 }
 
 function interval(value: unknown): { low: string; high: string } | null {
@@ -53,6 +82,43 @@ function interval(value: unknown): { low: string; high: string } | null {
   const low = text(value.low)
   const high = text(value.high)
   return low === null || high === null ? null : { low, high }
+}
+
+function endpoint(value: unknown): MonteCarloEndpointView | null {
+  if (!isRecord(value)) return null
+  const direction = DIRECTIONS.find((item) => item === value.direction)
+  const difference = text(value.difference)
+  if (direction === undefined || difference === null) return null
+  return {
+    direction,
+    difference,
+    state: STATES.find((item) => item === value.state) ?? null,
+  }
+}
+
+function quotedList(list: readonly string[]): string {
+  return list.map((name) => `“${name}”`).join(', ')
+}
+
+function notComparableText(assessment: Record<string, unknown>): string {
+  const quantities = Array.isArray(assessment.quantities)
+    ? assessment.quantities.filter((item) => typeof item === 'string')
+    : []
+  switch (assessment.reason) {
+    case 'noStandardDeviation': {
+      if (quantities.length === 0) {
+        return t`Uma grandeza vem de menos de quatro leituras: na propagação de distribuições a saída não tem desvio-padrão, e sem ele a tolerância δ não existe. Com quatro leituras ou mais, ou com uma repetibilidade agrupada, a comparação fica possível.`
+      }
+      const list = quotedList(quantities)
+      return t`${list} vem de menos de quatro leituras: na propagação de distribuições a saída não tem desvio-padrão, e sem ele a tolerância δ não existe. Com quatro leituras ou mais, ou com uma repetibilidade agrupada, a comparação fica possível.`
+    }
+    case 'zeroSpread':
+      return t`A simulação não tem dispersão: não há tolerância contra a qual comparar.`
+    case 'directionUnresolved':
+      return t`Os extremos diferem além de δ, mas os algarismos gravados do intervalo de Monte Carlo não mostram para que lado: o sentido não pode ser lido deste registro.`
+    default:
+      return t`O motor não fez a comparação deste ponto.`
+  }
 }
 
 function problemOf(outcome: Record<string, unknown>): string | null {
@@ -77,7 +143,10 @@ function problemOf(outcome: Record<string, unknown>): string | null {
         : t`O modelo é caro demais para a simulação dentro do limite de trabalho do motor.`
       : t`O motor recusou a simulação (${String(outcome.code)}).`
   }
-  return null
+  const assessment = isRecord(outcome.assessment) ? outcome.assessment : null
+  return assessment?.outcome === 'notComparable'
+    ? notComparableText(assessment)
+    : null
 }
 
 function runOf(value: unknown, index: number): MonteCarloRunView | null {
@@ -92,24 +161,23 @@ function runOf(value: unknown, index: number): MonteCarloRunView | null {
   if (kind === null) return null
   const run = isRecord(outcome.monteCarlo) ? outcome.monteCarlo : {}
   const againstGum = isRecord(run.againstGum) ? run.againstGum : {}
-  const againstSecondOrder = isRecord(run.againstSecondOrder)
-    ? run.againstSecondOrder
-    : {}
+  const assessment = isRecord(outcome.assessment) ? outcome.assessment : {}
   return {
     key: `${index}`,
     scenario: text(value.scenarioLabel) ?? text(value.scenarioKey) ?? '',
     model: text(value.modelLabel) ?? text(value.modelKey) ?? '',
+    unit: text(value.unit),
     row: typeof value.row === 'number' ? value.row : null,
     kind,
+    expandedUncertainty: text(outcome.expandedUncertainty),
     gum: interval(outcome.gumInterval),
     monteCarlo: interval(run.symmetricInterval),
-    dLow: text(againstGum.dLow),
-    dHigh: text(againstGum.dHigh),
+    low: endpoint(assessment.low),
+    high: endpoint(assessment.high),
     delta: text(againstGum.delta),
     trials: text(run.trials),
     stabilized: typeof run.stabilized === 'boolean' ? run.stabilized : null,
-    verdict: runVerdict(againstGum.verdict),
-    secondOrderVerdict: runVerdict(againstSecondOrder.verdict),
+    outcome: RUN_OUTCOMES.find((item) => item === assessment.outcome) ?? null,
     problem: problemOf(outcome),
   }
 }
@@ -138,39 +206,99 @@ export function readMonteCarloValidation(
   }
 }
 
+const FINER_THAN_REPORTED_U = 2
+
+export function runFigure(run: MonteCarloRunView, value: string): string {
+  const grid = reportGrid(run.expandedUncertainty)
+  const decimals = grid
+    ? grid.decimals + FINER_THAN_REPORTED_U
+    : FINER_THAN_REPORTED_U
+  return formatAtDecimalPlaces(value, decimals) ?? value
+}
+
+export function shareOfExpandedUncertainty(
+  run: MonteCarloRunView,
+  value: string,
+): string | null {
+  const part = readReportValue(value)
+  const whole = readReportValue(run.expandedUncertainty)
+  if (part === null || whole === null || isZeroDecimal(whole)) return null
+  return formatSharePercent(
+    decimalOfRational(
+      divideRationals(rationalOfDecimal(part), rationalOfDecimal(whole)),
+      ENGINE_WORKING_PRECISION,
+    ),
+  )
+}
+
 const DOUBT_CODES = new Set([
   'DIAG_SECOND_ORDER_SIGNIFICANT',
   'DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION',
 ])
 
-export function firstOrderInDoubt(publicationEvidence: unknown): boolean {
-  if (!isRecord(publicationEvidence)) return false
+const CORRELATION_CODE = 'DIAG_COVARIANCE_TERMS_INCLUDED'
+
+type PreviewRow = { key: string; row: Record<string, unknown> }
+
+function previewRows(publicationEvidence: unknown): PreviewRow[] {
+  if (!isRecord(publicationEvidence)) return []
   const previews = Array.isArray(publicationEvidence.previewResults)
     ? publicationEvidence.previewResults
     : []
-  return previews.some(
-    (preview) =>
-      isRecord(preview) &&
-      Array.isArray(preview.measurementModelResults) &&
-      preview.measurementModelResults.some((model) => {
-        if (!isRecord(model)) return false
-        const rows = Array.isArray(model.result) ? model.result : [model.result]
-        return rows.some(
-          (row) =>
-            isRecord(row) &&
-            Array.isArray(row.diagnostics) &&
-            row.diagnostics.some(
-              (diagnostic) =>
-                isRecord(diagnostic) &&
-                typeof diagnostic.code === 'string' &&
-                DOUBT_CODES.has(diagnostic.code),
-            ),
-        )
-      }),
-  )
+  return previews.flatMap((preview) => {
+    if (!isRecord(preview) || !Array.isArray(preview.measurementModelResults)) {
+      return []
+    }
+    return preview.measurementModelResults.flatMap((model) => {
+      if (!isRecord(model)) return []
+      const key = text(model.key) ?? ''
+      const rows = Array.isArray(model.result) ? model.result : [model.result]
+      return rows.flatMap((row) => (isRecord(row) ? [{ key, row }] : []))
+    })
+  })
 }
 
-export function monteCarloVerdictPresentation(verdict: MonteCarloVerdictKind): {
+function codesOf(row: Record<string, unknown>): string[] {
+  return Array.isArray(row.diagnostics)
+    ? row.diagnostics.flatMap((diagnostic) =>
+        isRecord(diagnostic) && typeof diagnostic.code === 'string'
+          ? [diagnostic.code]
+          : [],
+      )
+    : []
+}
+
+function secondOrderSpread(row: Record<string, unknown>): boolean {
+  const secondOrder = isRecord(row.secondOrder) ? row.secondOrder : {}
+  const variance = readReportValue(secondOrder.variance)
+  return variance !== null && !variance.negative && !isZeroDecimal(variance)
+}
+
+export function firstOrderInDoubt(publicationEvidence: unknown): boolean {
+  return previewRows(publicationEvidence).some(({ row }) => {
+    const codes = codesOf(row)
+    return (
+      codes.some((code) => DOUBT_CODES.has(code)) ||
+      (codes.includes('DIAG_ZERO_COMBINED_UNCERTAINTY') &&
+        secondOrderSpread(row))
+    )
+  })
+}
+
+export function correlatedModelKeys(publicationEvidence: unknown): string[] {
+  return [
+    ...new Set(
+      previewRows(publicationEvidence)
+        .filter(({ row }) => codesOf(row).includes(CORRELATION_CODE))
+        .map(({ key }) => key),
+    ),
+  ]
+}
+
+export function monteCarloVerdictPresentation(
+  verdict: MonteCarloVerdictKind,
+  required: boolean,
+): {
   tone: SignalTone
   label: string
   meaning: string
@@ -182,17 +310,35 @@ export function monteCarloVerdictPresentation(verdict: MonteCarloVerdictKind): {
         label: t`Validado`,
         meaning: t`Os extremos do intervalo y ± U coincidem com os do intervalo de Monte Carlo dentro da tolerância δ em todos os pontos: o cálculo de primeira ordem vale para este método, nestes cenários e em problemas parecidos.`,
       }
-    case 'notValidated':
+    case 'conservative':
       return {
-        tone: 'critical',
-        label: t`Não validado`,
-        meaning: t`Em algum ponto, um extremo de y ± U se afasta do de Monte Carlo por mais de δ, além do que o sorteio explica: o intervalo de primeira ordem não vale para este modelo. Revise o modelo antes de aprovar: inclua os termos de ordem superior da não linearidade, tome k da distribuição da contribuição dominante, ou reescreva a equação; depois valide de novo. O método não pode ser aprovado com este resultado.`,
+        tone: 'info',
+        label: t`Conservador`,
+        meaning: t`Em algum ponto os extremos diferem além de δ, e o intervalo y ± U é o mais largo: contém o de Monte Carlo. O certificado vai declarar um U maior que o que a propagação de distribuições dá, na medida que a tabela mostra em cada extremo, como fração de U. Na JCGM 101 isto não é uma validação, mas não declara uma incerteza menor que a da medição: a aprovação não é recusada. Quem revisa decide se a folga é aceitável.`,
       }
+    case 'optimistic':
+      return required
+        ? {
+            tone: 'critical',
+            label: t`Otimista`,
+            meaning: t`Em algum ponto, um extremo de y ± U fica aquém do de Monte Carlo por mais de δ, além do que o sorteio explica: o certificado declararia uma incerteza menor que a da medição. O método não pode ser aprovado com este resultado. Revise o modelo: com uma contribuição não normal dominante, tome k da distribuição t, que alarga o intervalo; com uma repetibilidade de poucas leituras, aumente as leituras ou use uma repetibilidade agrupada; com não linearidade, reescreva a equação para que a primeira ordem baste. Depois valide de novo.`,
+          }
+        : {
+            tone: 'warning',
+            label: t`Otimista`,
+            meaning: t`Em algum ponto, um extremo de y ± U fica aquém do de Monte Carlo por mais de δ, além do que o sorteio explica: o certificado declararia uma incerteza um pouco menor que a que a propagação de distribuições dá, na medida que a tabela mostra. Os diagnósticos deste método não põem a primeira ordem em dúvida, então a aprovação não depende desta validação e não é recusada; o resultado fica no registro para quem revisa. Se a diferença pesa, aumente as leituras de uma repetibilidade de poucas leituras ou revise o modelo, e valide de novo.`,
+          }
     case 'inconclusive':
       return {
         tone: 'warning',
         label: t`Inconclusivo`,
         meaning: t`A diferença entre os extremos está a menos de dois erros-padrão de δ: o sorteio não decide se o intervalo de primeira ordem passa ou não. O método pode ser aprovado, e este resultado fica no registro para quem revisa; se o ponto pesa, reduza a incerteza da simulação revendo o modelo e valide de novo.`,
+      }
+    case 'notComparable':
+      return {
+        tone: 'neutral',
+        label: t`Sem comparação`,
+        meaning: t`Em algum ponto a comparação com uma tolerância não pôde ser feita: a tabela diz por quê e o que a tornaria possível, e mostra a diferença medida em cada extremo, sem julgá-la. A aprovação não é recusada por isso.`,
       }
     case 'incomplete':
       return {
@@ -209,4 +355,18 @@ export function declaresMeasurementModels(compiledMethod: unknown): boolean {
     Array.isArray(compiledMethod.measurementModels) &&
     compiledMethod.measurementModels.length > 0
   )
+}
+
+export function measurementModelLabels(
+  compiledMethod: unknown,
+  keys: readonly string[],
+): string[] {
+  const models =
+    isRecord(compiledMethod) && Array.isArray(compiledMethod.measurementModels)
+      ? compiledMethod.measurementModels
+      : []
+  return keys.map((key) => {
+    const model = models.find((item) => isRecord(item) && item.key === key)
+    return isRecord(model) ? (text(model.label) ?? key) : key
+  })
 }

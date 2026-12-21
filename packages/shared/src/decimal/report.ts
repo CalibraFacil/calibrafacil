@@ -173,6 +173,15 @@ export function reportGrid(expandedUncertainty: unknown): ReportGrid | null {
   return { uncertainty, exponent, decimals: Math.max(0, -exponent) };
 }
 
+export const SHARE_PERCENT_DECIMALS = 1;
+
+export function formatSharePercent(fraction: unknown): string | null {
+  const exact = readReportValue(fraction);
+  return exact === null
+    ? null
+    : written(shiftDecimal(exact, 2), SHARE_PERCENT_DECIMALS);
+}
+
 export function formatExpandedUncertainty(
   expandedUncertainty: unknown,
 ): string | null {

@@ -491,6 +491,26 @@ msgstr "{alertCount, plural, =0 {0 Warnungen} one {# Warnung} other {# Warnungen
 msgid "{alerts, plural, =0 {0 alertas} one {# alerta} other {# alertas}}"
 msgstr "{alerts, plural, =0 {0 Warnungen} one {# Warnung} other {# Warnungen}}"
 
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "{amount} mais curto"
+msgstr "{amount} kürzer"
+
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "{amount} mais curto ({share} % de U)"
+msgstr "{amount} kürzer ({share} % von U)"
+
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "{amount} mais largo"
+msgstr "{amount} breiter"
+
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "{amount} mais largo ({share} % de U)"
+msgstr "{amount} breiter ({share} % von U)"
+
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "{amount}, sentido não legível"
+msgstr "{amount}, Richtung nicht lesbar"
+
 #: apps/web/src/features/settings/retention-page.tsx
 msgid "{anonymised, plural, =0 {0 anonimizados} one {# anonimizado} other {# anonimizados}}"
 msgstr "{anonymised, plural, =0 {0 anonymisiert} one {# anonymisiert} other {# anonymisiert}}"
@@ -783,6 +803,10 @@ msgstr "{converted, plural, =0 {In 0 Kalibrierungen umgewandelt.} one {In # Kali
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "{convertedItems} de {items} já convertidos."
 msgstr "{convertedItems} von {items} bereits umgewandelt."
+
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "{correlated} declara correlações. Com elas, o motor não verifica a contribuição dominante nem os termos de segunda ordem, e a simulação sorteia as grandezas correlacionadas como normais: a ausência de dúvida nos diagnósticos não mostra que o intervalo de primeira ordem vale para este modelo. Quem revisa julga o fator de abrangência pelo orçamento."
+msgstr "{correlated} erklärt Korrelationen. Damit prüft der Rechenkern weder den dominierenden Beitrag noch die Terme zweiter Ordnung, und die Simulation zieht die korrelierten Größen als normalverteilt: Dass die Diagnosen keinen Zweifel zeigen, belegt nicht, dass das Intervall erster Ordnung für dieses Modell gilt. Die Prüfung beurteilt den Erweiterungsfaktor anhand des Budgets."
 
 #: apps/web/src/features/settings/signing-policy-summary.ts
 msgid "{count, plural, =0 {# certificados válidos} one {# certificado válido} other {# certificados válidos}}"
@@ -1178,6 +1202,10 @@ msgstr "{deadline}, {remainingText}"
 #: apps/web/src/features/settings/retention-page.tsx
 msgid "{deleted, plural, =0 {0 apagados} one {# apagado} other {# apagados}}"
 msgstr "{deleted, plural, =0 {0 gelöscht} one {# gelöscht} other {# gelöscht}}"
+
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "{delta} ({share} % de U)"
+msgstr "{delta} ({share} % von U)"
 
 #: apps/web/src/features/settings/automatic-send-page.tsx
 msgid "{description} {scope}, a partir da próxima vez que o gatilho ocorrer. As ordens que já passaram por ele não são avaliadas de novo."
@@ -1792,6 +1820,10 @@ msgstr "{linked}. Der Status der Kompetenz ist unabhängig vom Status der einzel
 msgid "{linkedCount}/{localCount} clientes vinculados."
 msgstr "{linkedCount}/{localCount} Kunden verknüpft."
 
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "{list} vem de menos de quatro leituras: na propagação de distribuições a saída não tem desvio-padrão, e sem ele a tolerância δ não existe. Com quatro leituras ou mais, ou com uma repetibilidade agrupada, a comparação fica possível."
+msgstr "{list} stammt aus weniger als vier Ablesungen: Bei der Fortpflanzung von Verteilungen hat die Ausgangsgröße keine Standardabweichung, und ohne sie gibt es die Toleranz δ nicht. Mit vier oder mehr Ablesungen oder mit einer gepoolten Wiederholbarkeit wird der Vergleich möglich."
+
 #: apps/web/src/components/record/partial-pages.ts
 msgid "{listed} em andamento entre os {pageSize} registros mais recentes; pode haver mais"
 msgstr "{listed} in Bearbeitung unter den {pageSize} neuesten Datensätzen; es kann weitere geben"
@@ -1803,10 +1835,6 @@ msgstr "{lots, plural, =0 {kein offenes Los} one {# offenes Los} other {# offene
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "{low} a {high}"
 msgstr "{low} bis {high}"
-
-#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
-msgid "{low} e {high} (δ = {delta})"
-msgstr "{low} und {high} (δ = {delta})"
 
 #: apps/web/src/features/assets/list-page.tsx
 msgid "{maintenanceCount} em manutenção"
@@ -4182,6 +4210,10 @@ msgstr "Die am {pendingWhen} verbundene Sitzung wird jetzt von Ihrem Konto abgem
 msgid "A simulação não pôde ser feita."
 msgstr "Die Simulation konnte nicht durchgeführt werden."
 
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "A simulação não tem dispersão: não há tolerância contra a qual comparar."
+msgstr "Die Simulation hat keine Streuung: Es gibt keine Toleranz, mit der verglichen werden kann."
+
 #: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
 msgid "A simulação parou no limite de ensaios antes de estabilizar."
 msgstr "Die Simulation hielt an der Grenze der Versuche an, bevor sie sich stabilisierte."
@@ -5693,6 +5725,10 @@ msgstr "Passen Sie die nötigen Felder an, speichern Sie und kehren Sie zurück,
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Ajustes do rascunho"
 msgstr "Anpassungen des Entwurfs"
+
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "além de δ"
+msgstr "jenseits von δ"
 
 #: apps/web/src/features/customers/calibrations-page.tsx
 msgid "Além disso, {dueSoonCount} vencem em {dueSoonDays} dias."
@@ -11285,8 +11321,8 @@ msgid "Como você entra na sua conta."
 msgstr "Wie Sie sich an Ihrem Konto anmelden."
 
 #: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
-msgid "Compara o intervalo y ± U de cada ponto dos cenários da prévia com o da propagação de distribuições da JCGM 101. Os diagnósticos deste método não a exigem para aprovar."
-msgstr "Vergleicht das Intervall y ± U jedes Punktes der Vorschau mit dem der Fortpflanzung von Verteilungen nach JCGM 101. Die Diagnosen dieser Methode verlangen sie für die Freigabe nicht."
+msgid "Compara o intervalo y ± U de cada ponto dos cenários da prévia com o da propagação de distribuições da JCGM 101. Os diagnósticos deste método não a exigem para aprovar, e o resultado não recusa a aprovação."
+msgstr "Vergleicht das Intervall y ± U jedes Punktes der Vorschau mit dem der Fortpflanzung von Verteilungen nach JCGM 101. Die Diagnosen dieser Methode verlangen sie für die Freigabe nicht, und ihr Ergebnis verweigert die Freigabe nicht."
 
 #: apps/web/src/features/proficiency-tests/new-page.tsx
 msgid "Comparação de resultados entre laboratórios participantes."
@@ -12142,6 +12178,10 @@ msgstr "Einwilligung erfasst"
 #: apps/web/src/shared/privacy/labels.ts
 msgid "Consentimento, ou clientes atuais com opção de sair"
 msgstr "Einwilligung oder Bestandskunden mit Widerspruchsmöglichkeit"
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Conservador"
+msgstr "Konservativ"
 
 #: apps/web/src/features/finance/new-document-page.tsx
 #: apps/web/src/lib/finance-formatters.ts
@@ -14030,6 +14070,10 @@ msgstr "im Bereich"
 msgid "Dentro da tolerância, a menos de uma banda de guarda do limite."
 msgstr "Innerhalb der Toleranz, näher als ein Schutzband an der Grenze."
 
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "dentro de δ"
+msgstr "innerhalb von δ"
+
 #: apps/web/src/features/settings/registry.ts
 msgid "dentro do escopo"
 msgstr "im Akkreditierungsumfang"
@@ -14807,10 +14851,6 @@ msgstr "Tipp: Fügen Sie (Strg+V) einen Block aus einer Tabellenkalkulation ein,
 #: apps/web/src/features/sync/conflicts-page.tsx
 msgid "Diferença"
 msgstr "Unterschied"
-
-#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
-msgid "Diferença dos extremos"
-msgstr "Differenz der Grenzen"
 
 #: apps/web/src/features/settings/portal-domain-page.tsx
 #: apps/web/src/features/sync/conflicts-page.tsx
@@ -15716,8 +15756,20 @@ msgid "Em aberto por técnico (parcial)"
 msgstr "Offen nach Techniker (Teilzählung)"
 
 #: apps/web/src/features/methods/monte-carlo-model.ts
-msgid "Em algum ponto, um extremo de y ± U se afasta do de Monte Carlo por mais de δ, além do que o sorteio explica: o intervalo de primeira ordem não vale para este modelo. Revise o modelo antes de aprovar: inclua os termos de ordem superior da não linearidade, tome k da distribuição da contribuição dominante, ou reescreva a equação; depois valide de novo. O método não pode ser aprovado com este resultado."
-msgstr "An einem Punkt weicht eine Grenze von y ± U um mehr als δ von der der Monte-Carlo-Simulation ab, mehr als die Ziehungen erklären: Das Intervall erster Ordnung gilt für dieses Modell nicht. Überarbeiten Sie das Modell vor der Freigabe: Nehmen Sie die Terme höherer Ordnung der Nichtlinearität auf, bestimmen Sie k aus der Verteilung des dominierenden Beitrags oder formulieren Sie die Gleichung um; validieren Sie dann erneut. Mit diesem Ergebnis kann die Methode nicht freigegeben werden."
+msgid "Em algum ponto a comparação com uma tolerância não pôde ser feita: a tabela diz por quê e o que a tornaria possível, e mostra a diferença medida em cada extremo, sem julgá-la. A aprovação não é recusada por isso."
+msgstr "An einem Punkt konnte der Vergleich mit einer Toleranz nicht durchgeführt werden: Die Tabelle sagt, warum und was ihn möglich machen würde, und zeigt die gemessene Differenz an jeder Grenze, ohne sie zu beurteilen. Die Freigabe wird deshalb nicht verweigert."
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Em algum ponto os extremos diferem além de δ, e o intervalo y ± U é o mais largo: contém o de Monte Carlo. O certificado vai declarar um U maior que o que a propagação de distribuições dá, na medida que a tabela mostra em cada extremo, como fração de U. Na JCGM 101 isto não é uma validação, mas não declara uma incerteza menor que a da medição: a aprovação não é recusada. Quem revisa decide se a folga é aceitável."
+msgstr "An einem Punkt weichen die Grenzen um mehr als δ ab, und das Intervall y ± U ist das breitere: Es enthält das der Monte-Carlo-Simulation. Das Zertifikat wird ein größeres U angeben, als die Fortpflanzung von Verteilungen ergibt, um den Betrag, den die Tabelle an jeder Grenze als Anteil von U zeigt. Nach JCGM 101 ist das keine Validierung, aber es gibt keine kleinere Unsicherheit an, als die Messung hat: Die Freigabe wird nicht verweigert. Die Prüfung entscheidet, ob der Spielraum annehmbar ist."
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Em algum ponto, um extremo de y ± U fica aquém do de Monte Carlo por mais de δ, além do que o sorteio explica: o certificado declararia uma incerteza menor que a da medição. O método não pode ser aprovado com este resultado. Revise o modelo: com uma contribuição não normal dominante, tome k da distribuição t, que alarga o intervalo; com uma repetibilidade de poucas leituras, aumente as leituras ou use uma repetibilidade agrupada; com não linearidade, reescreva a equação para que a primeira ordem baste. Depois valide de novo."
+msgstr "An einem Punkt bleibt eine Grenze von y ± U um mehr als δ hinter der der Monte-Carlo-Simulation zurück, mehr als die Ziehungen erklären: Das Zertifikat würde eine kleinere Unsicherheit angeben, als die Messung hat. Mit diesem Ergebnis kann die Methode nicht freigegeben werden. Überarbeiten Sie das Modell: Bei einem dominierenden nicht normalen Beitrag nehmen Sie k aus der t-Verteilung, die das Intervall verbreitert; bei einer Wiederholbarkeit aus wenigen Ablesungen erhöhen Sie die Ablesungen oder verwenden eine gepoolte Wiederholbarkeit; bei Nichtlinearität formulieren Sie die Gleichung so um, dass die erste Ordnung genügt. Validieren Sie dann erneut."
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Em algum ponto, um extremo de y ± U fica aquém do de Monte Carlo por mais de δ, além do que o sorteio explica: o certificado declararia uma incerteza um pouco menor que a que a propagação de distribuições dá, na medida que a tabela mostra. Os diagnósticos deste método não põem a primeira ordem em dúvida, então a aprovação não depende desta validação e não é recusada; o resultado fica no registro para quem revisa. Se a diferença pesa, aumente as leituras de uma repetibilidade de poucas leituras ou revise o modelo, e valide de novo."
+msgstr "An einem Punkt bleibt eine Grenze von y ± U um mehr als δ hinter der der Monte-Carlo-Simulation zurück, mehr als die Ziehungen erklären: Das Zertifikat würde eine etwas kleinere Unsicherheit angeben, als die Fortpflanzung von Verteilungen ergibt, um den Betrag, den die Tabelle zeigt. Die Diagnosen dieser Methode stellen die erste Ordnung nicht in Frage, daher hängt die Freigabe nicht von dieser Validierung ab und wird nicht verweigert; das Ergebnis bleibt für die Prüfung im Datensatz. Wenn die Differenz ins Gewicht fällt, erhöhen Sie die Ablesungen einer Wiederholbarkeit aus wenigen Ablesungen oder überarbeiten Sie das Modell und validieren Sie erneut."
 
 #: apps/web/src/features/intake/model.ts
 #: apps/web/src/features/requests/detail-page.tsx
@@ -19220,6 +19272,14 @@ msgstr "Extern"
 msgid "Extravio registrado"
 msgstr "Verlust erfasst"
 
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "Extremo inferior de y ± U"
+msgstr "Untere Grenze von y ± U"
+
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "Extremo superior de y ± U"
+msgstr "Obere Grenze von y ± U"
+
 #: apps/web/src/features/assets/components/asset-create-form.tsx
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
 #: apps/web/src/features/assets/record-model.ts
@@ -20176,8 +20236,8 @@ msgstr "Erfolgt die neue Eichung bis zu einem Jahr nach der Fälligkeit, zählt 
 #. placeholder {1}: validation.engineVersion
 #. placeholder {2}: validation.significantDigits
 #: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
-msgid "Feita em {0}, com o motor {1}, à tolerância de {2} algarismos significativos de u(y)."
-msgstr "Durchgeführt am {0} mit dem Rechenkern {1}, mit einer Toleranz von {2} signifikanten Stellen von u(y)."
+msgid "Feita em {0}, com o motor {1}. A tolerância δ é meia unidade no último de {2} algarismos significativos de u(y), tantos quantos o certificado imprime para U; a tabela a mostra na unidade da grandeza e como fração de U, e diz em cada extremo para que lado y ± U difere."
+msgstr "Durchgeführt am {0} mit dem Rechenkern {1}. Die Toleranz δ ist eine halbe Einheit in der letzten von {2} signifikanten Stellen von u(y), so viele, wie das Zertifikat für U druckt; die Tabelle zeigt sie in der Einheit der Größe und als Anteil von U und sagt an jeder Grenze, in welche Richtung y ± U abweicht."
 
 #: apps/web/src/features/quality/capa-detail-page.tsx
 msgid "Feita por um gerente técnico, independente de quem implementou."
@@ -21545,6 +21605,10 @@ msgstr "Sprache: {languageName}"
 #: apps/web/src/features/auth/components/sign-in-language-switch.tsx
 msgid "Idioma: {name}"
 msgstr "Sprache: {name}"
+
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "Iguais"
+msgstr "Gleich"
 
 #: apps/web/src/features/sync/conflicts-page.tsx
 msgid "Igual"
@@ -25413,6 +25477,10 @@ msgstr "Fehlt: für den Serviceauftrag angeben"
 msgid "Não controla"
 msgstr "Ohne Bestandsführung"
 
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "não decidido pelo sorteio"
+msgstr "von den Ziehungen nicht entschieden"
+
 #: apps/web/src/features/methods/builder/coverage-choice.tsx
 #: apps/web/src/features/methods/builder/decision-rule-editor.tsx
 msgid "Não declarada"
@@ -26213,10 +26281,6 @@ msgstr "In {name} nicht verwendet"
 #: apps/web/src/features/jobs/components/approved-job-record.tsx
 msgid "Não vale mais como evidência de calibração; o registro continua para auditoria."
 msgstr "Gilt nicht mehr als Nachweis der Kalibrierung; der Datensatz bleibt für Audits erhalten."
-
-#: apps/web/src/features/methods/monte-carlo-model.ts
-msgid "Não validado"
-msgstr "Nicht validiert"
 
 #: apps/web/src/features/settings/authentication-page.tsx
 #: apps/web/src/features/settings/domain-setup.tsx
@@ -29845,6 +29909,10 @@ msgstr "Im Rechenkern ist ein interner Fehler aufgetreten. Speichern Sie die Abl
 msgid "O motor de cálculo não conseguiu concluir este cálculo. Confira as leituras e as fórmulas; se persistir, avise quem administra o sistema."
 msgstr "Die Rechenmaschine konnte diese Berechnung nicht abschließen. Prüfen Sie die Ablesungen und die Formeln; wenn es weiterhin auftritt, wenden Sie sich an die Person, die das System verwaltet."
 
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "O motor não fez a comparação deste ponto."
+msgstr "Der Rechenkern hat diesen Punkt nicht verglichen."
+
 #. placeholder {0}: String(outcome.code)
 #: apps/web/src/features/methods/monte-carlo-model.ts
 msgid "O motor recusou a simulação ({0})."
@@ -31504,8 +31572,8 @@ msgid "Os dados que a fatura eletrônica leva além do documento: a conta para p
 msgstr "Was die E-Rechnung über den Beleg hinaus enthält: das Konto für die Zahlung und bei Bedarf die Peppol-ID. Formate in diesem Land: {formats}."
 
 #: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
-msgid "Os diagnósticos da prévia põem em dúvida o intervalo de primeira ordem (não linearidade significativa ou uma contribuição não normal dominante). A aprovação pede esta validação: a propagação de distribuições da JCGM 101 compara o intervalo y ± U de cada ponto com o de Monte Carlo."
-msgstr "Die Diagnosen der Vorschau stellen das Intervall erster Ordnung in Frage (signifikante Nichtlinearität oder ein dominierender nicht normaler Beitrag). Die Freigabe verlangt diese Validierung: Die Fortpflanzung von Verteilungen nach JCGM 101 vergleicht das Intervall y ± U jedes Punktes mit dem der Monte-Carlo-Simulation."
+msgid "Os diagnósticos da prévia põem em dúvida o intervalo de primeira ordem (não linearidade significativa, uma contribuição não normal dominante, ou uma incerteza combinada nula onde a de segunda ordem não é nula). A aprovação pede esta validação: a propagação de distribuições da JCGM 101 compara o intervalo y ± U de cada ponto com o de Monte Carlo, e recusa um intervalo y ± U mais curto que o de Monte Carlo."
+msgstr "Die Diagnosen der Vorschau stellen das Intervall erster Ordnung in Frage (signifikante Nichtlinearität, ein dominierender nicht normaler Beitrag oder eine kombinierte Unsicherheit von null, wo die zweiter Ordnung nicht null ist). Die Freigabe verlangt diese Validierung: Die Fortpflanzung von Verteilungen nach JCGM 101 vergleicht das Intervall y ± U jedes Punktes mit dem der Monte-Carlo-Simulation und verweigert ein Intervall y ± U, das kürzer als das der Monte-Carlo-Simulation ist."
 
 #: apps/web/src/features/settings/security-page.tsx
 msgid "Os dispositivos conectados à sua conta. Encerre os que você não reconhece."
@@ -31558,6 +31626,10 @@ msgstr "Für Niederlassungen der französischen Post gilt eine andere Prüfung."
 #: apps/web/src/features/assets/components/asset-oot-events.tsx
 msgid "os eventos"
 msgstr "die Ereignisse"
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Os extremos diferem além de δ, mas os algarismos gravados do intervalo de Monte Carlo não mostram para que lado: o sentido não pode ser lido deste registro."
+msgstr "Die Grenzen weichen um mehr als δ ab, aber die gespeicherten Stellen des Monte-Carlo-Intervalls zeigen nicht, in welche Richtung: Die Richtung lässt sich aus diesem Datensatz nicht lesen."
 
 #: apps/web/src/features/methods/monte-carlo-model.ts
 msgid "Os extremos do intervalo y ± U coincidem com os do intervalo de Monte Carlo dentro da tolerância δ em todos os pontos: o cálculo de primeira ordem vale para este método, nestes cenários e em problemas parecidos."
@@ -31734,6 +31806,10 @@ msgstr "Die dieser Kompetenz zugewiesenen Schulungen erscheinen hier."
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "Os valores informados levam a uma divisão por zero; confira as leituras."
 msgstr "Die eingegebenen Werte führen zu einer Division durch null; prüfen Sie die Ablesungen."
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Otimista"
+msgstr "Optimistisch"
 
 #: apps/web/src/components/sign-in-form.tsx
 msgid "ou"
@@ -38484,6 +38560,10 @@ msgstr "Keine Steuercodes"
 msgid "Sem códigos fiscais, o serviço deixa de poder ser faturado em NFS-e até que sejam informados de novo."
 msgstr "Ohne Steuercodes kann die Leistung nicht mehr per NFS-e abgerechnet werden, bis sie erneut eingegeben werden."
 
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Sem comparação"
+msgstr "Kein Vergleich"
+
 #: apps/web/src/features/methods/builder/method-builder.tsx
 msgid "Sem componentes tipo B. Prefira declarar as fontes de incerteza em um modelo GUM."
 msgstr "Keine Typ-B-Komponenten. Deklarieren Sie die Unsicherheitsquellen vorzugsweise in einem GUM-Modell."
@@ -39063,6 +39143,10 @@ msgstr "Keine Toleranz angegeben"
 #: apps/web/src/features/review/components/point-map.tsx
 msgid "Sem tolerância por ponto: nenhum ponto tem veredito próprio. Se o método define critérios de aceitação, eles valem para a calibração inteira; o erro e a incerteza de cada ponto estão nos resultados calculados."
 msgstr "Keine Toleranz je Kalibrierpunkt: Kein Punkt hat eine eigene Bewertung. Wenn die Methode Annahmekriterien festlegt, gelten sie für die gesamte Kalibrierung; Messabweichung und Messunsicherheit jedes Punkts stehen in den berechneten Ergebnissen."
+
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "sem tolerância: medido, não julgado"
+msgstr "keine Toleranz: gemessen, nicht beurteilt"
 
 #: apps/web/src/features/methods/components/method-spec-preview.tsx
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
@@ -41482,6 +41566,10 @@ msgstr "Toleranz"
 msgid "Tolerância do cliente"
 msgstr "Toleranz des Kunden"
 
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "Tolerância δ"
+msgstr "Toleranz δ"
+
 #: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
 #: apps/web/src/features/nfse/forms.ts
 msgid "Tomador"
@@ -42166,6 +42254,10 @@ msgstr "Eine Größe des Modells {field} steht in einer Funktion ohne Ableitung:
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "Uma grandeza do modelo {field} não aparece na expressão."
 msgstr "Eine Größe des Modells {field} kommt im Ausdruck nicht vor."
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Uma grandeza vem de menos de quatro leituras: na propagação de distribuições a saída não tem desvio-padrão, e sem ele a tolerância δ não existe. Com quatro leituras ou mais, ou com uma repetibilidade agrupada, a comparação fica possível."
+msgstr "Eine Größe stammt aus weniger als vier Ablesungen: Bei der Fortpflanzung von Verteilungen hat die Ausgangsgröße keine Standardabweichung, und ohne sie gibt es die Toleranz δ nicht. Mit vier oder mehr Ablesungen oder mit einer gepoolten Wiederholbarkeit wird der Vergleich möglich."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "Uma incerteza informada é negativa; confira os valores do padrão."

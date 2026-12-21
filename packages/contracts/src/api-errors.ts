@@ -111,7 +111,7 @@ export const API_ERROR_CODES = [
   "method_decision_rule_undeclared",
   "method_tolerance_limits_undeclared",
   "method_monte_carlo_validation_required",
-  "method_monte_carlo_not_validated",
+  "method_monte_carlo_optimistic",
   "method_monte_carlo_no_scenarios",
   "method_not_reviewable",
   "method_not_publishable",

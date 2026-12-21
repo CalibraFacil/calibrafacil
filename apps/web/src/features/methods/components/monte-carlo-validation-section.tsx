@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro'
 
-import { formatCalibrationValue } from '@calibra-facil/shared'
 import { formatInstant } from '@calibra-facil/shared/format'
+import { formatGroupedUpToDecimalPlaces } from '@calibra-facil/shared/decimal'
 import { Button } from '@calibra-facil/ui/button'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import {
@@ -16,22 +16,32 @@ import { TableFrame } from '@calibra-facil/ui/table-frame'
 import { RecordSection } from '@/components/record/record-section'
 import {
   monteCarloVerdictPresentation,
+  runFigure,
+  shareOfExpandedUncertainty,
+  type MonteCarloEndpointView,
   type MonteCarloRunView,
   type MonteCarloValidationView,
 } from '@/features/methods/monte-carlo-model'
 
-function intervalText(interval: { low: string; high: string } | null) {
+function withUnit(value: string, unit: string | null) {
+  return unit ? `${value} ${unit}` : value
+}
+
+function intervalText(
+  run: MonteCarloRunView,
+  interval: { low: string; high: string } | null,
+) {
   if (interval === null) return null
-  const low = formatCalibrationValue(interval.low)
-  const high = formatCalibrationValue(interval.high)
+  const low = runFigure(run, interval.low)
+  const high = runFigure(run, interval.high)
   return `[${low}; ${high}]`
 }
 
-function runVerdictBadge(run: MonteCarloRunView) {
-  if (run.verdict === null) {
+function runOutcomeBadge(run: MonteCarloRunView, required: boolean) {
+  if (run.outcome === null) {
     return <StatusBadge tone="warning">{t`Sem resultado`}</StatusBadge>
   }
-  const { tone, label } = monteCarloVerdictPresentation(run.verdict)
+  const { tone, label } = monteCarloVerdictPresentation(run.outcome, required)
   return <StatusBadge tone={tone}>{label}</StatusBadge>
 }
 
@@ -41,18 +51,68 @@ function pointText(run: MonteCarloRunView) {
   return t`${run.model}, ponto ${point}`
 }
 
-function differenceText(run: MonteCarloRunView) {
-  if (run.dLow === null || run.dHigh === null || run.delta === null) return null
-  const low = formatCalibrationValue(run.dLow)
-  const high = formatCalibrationValue(run.dHigh)
-  const delta = formatCalibrationValue(run.delta)
-  return t`${low} e ${high} (δ = ${delta})`
+function directionText(run: MonteCarloRunView, end: MonteCarloEndpointView) {
+  const amount = withUnit(runFigure(run, end.difference), run.unit)
+  const share = shareOfExpandedUncertainty(run, end.difference)
+  switch (end.direction) {
+    case 'equal':
+      return t`Iguais`
+    case 'unresolved':
+      return t`${amount}, sentido não legível`
+    case 'wider':
+      return share === null
+        ? t`${amount} mais largo`
+        : t`${amount} mais largo (${share} % de U)`
+    case 'shorter':
+      return share === null
+        ? t`${amount} mais curto`
+        : t`${amount} mais curto (${share} % de U)`
+  }
+}
+
+function stateText(state: MonteCarloEndpointView['state']) {
+  switch (state) {
+    case 'within':
+      return t`dentro de δ`
+    case 'undecided':
+      return t`não decidido pelo sorteio`
+    case 'beyond':
+      return t`além de δ`
+    case null:
+      return t`sem tolerância: medido, não julgado`
+  }
+}
+
+function EndpointCell({
+  run,
+  end,
+}: {
+  run: MonteCarloRunView
+  end: MonteCarloEndpointView | null
+}) {
+  if (end === null) return null
+  return (
+    <span className="flex flex-col items-end">
+      <span>{directionText(run, end)}</span>
+      <span className="text-muted-foreground font-sans text-xs">
+        {stateText(end.state)}
+      </span>
+    </span>
+  )
+}
+
+function toleranceText(run: MonteCarloRunView) {
+  if (run.delta === null) return null
+  const delta = withUnit(runFigure(run, run.delta), run.unit)
+  const share = shareOfExpandedUncertainty(run, run.delta)
+  return share === null ? delta : t`${delta} (${share} % de U)`
 }
 
 export function MonteCarloValidationSection({
   validation,
   stale,
   required,
+  correlatedModels,
   canRun,
   disabledReason,
   pending,
@@ -61,6 +121,7 @@ export function MonteCarloValidationSection({
   validation: MonteCarloValidationView | null
   stale: boolean
   required: boolean
+  correlatedModels: readonly string[]
   canRun: boolean
   disabledReason?: string
   pending: boolean
@@ -68,15 +129,16 @@ export function MonteCarloValidationSection({
 }) {
   const presentation =
     validation && !stale
-      ? monteCarloVerdictPresentation(validation.verdict)
+      ? monteCarloVerdictPresentation(validation.verdict, required)
       : null
+  const correlated = correlatedModels.map((label) => `“${label}”`).join(', ')
   return (
     <RecordSection
       title={t`Validação por Monte Carlo`}
       description={
         required
-          ? t`Os diagnósticos da prévia põem em dúvida o intervalo de primeira ordem (não linearidade significativa ou uma contribuição não normal dominante). A aprovação pede esta validação: a propagação de distribuições da JCGM 101 compara o intervalo y ± U de cada ponto com o de Monte Carlo.`
-          : t`Compara o intervalo y ± U de cada ponto dos cenários da prévia com o da propagação de distribuições da JCGM 101. Os diagnósticos deste método não a exigem para aprovar.`
+          ? t`Os diagnósticos da prévia põem em dúvida o intervalo de primeira ordem (não linearidade significativa, uma contribuição não normal dominante, ou uma incerteza combinada nula onde a de segunda ordem não é nula). A aprovação pede esta validação: a propagação de distribuições da JCGM 101 compara o intervalo y ± U de cada ponto com o de Monte Carlo, e recusa um intervalo y ± U mais curto que o de Monte Carlo.`
+          : t`Compara o intervalo y ± U de cada ponto dos cenários da prévia com o da propagação de distribuições da JCGM 101. Os diagnósticos deste método não a exigem para aprovar, e o resultado não recusa a aprovação.`
       }
       action={
         canRun ? (
@@ -97,6 +159,11 @@ export function MonteCarloValidationSection({
         ) : undefined
       }
     >
+      {correlatedModels.length > 0 ? (
+        <p className="max-w-3xl text-pretty text-sm leading-6">
+          {t`${correlated} declara correlações. Com elas, o motor não verifica a contribuição dominante nem os termos de segunda ordem, e a simulação sorteia as grandezas correlacionadas como normais: a ausência de dúvida nos diagnósticos não mostra que o intervalo de primeira ordem vale para este modelo. Quem revisa julga o fator de abrangência pelo orçamento.`}
+        </p>
+      ) : null}
       {pending ? (
         <p className="text-muted-foreground text-sm">
           {t`A simulação roda no servidor, fora da tela; pode levar alguns segundos por ponto.`}
@@ -120,8 +187,8 @@ export function MonteCarloValidationSection({
               <p className="max-w-3xl text-pretty text-sm leading-6">
                 {presentation.meaning}
               </p>
-              <p className="text-muted-foreground text-sm">
-                {t`Feita em ${formatInstant(validation.ranAt, 'date-time')}, com o motor ${validation.engineVersion}, à tolerância de ${validation.significantDigits} algarismos significativos de u(y).`}
+              <p className="text-muted-foreground max-w-3xl text-pretty text-sm">
+                {t`Feita em ${formatInstant(validation.ranAt, 'date-time')}, com o motor ${validation.engineVersion}. A tolerância δ é meia unidade no último de ${validation.significantDigits} algarismos significativos de u(y), tantos quantos o certificado imprime para U; a tabela a mostra na unidade da grandeza e como fração de U, e diz em cada extremo para que lado y ± U difere.`}
               </p>
             </div>
           ) : null}
@@ -131,7 +198,9 @@ export function MonteCarloValidationSection({
                 <TableHead>{t`Cenário e ponto`}</TableHead>
                 <TableHead numeric>{t`y ± U`}</TableHead>
                 <TableHead numeric>{t`Monte Carlo`}</TableHead>
-                <TableHead numeric>{t`Diferença dos extremos`}</TableHead>
+                <TableHead numeric>{t`Extremo inferior de y ± U`}</TableHead>
+                <TableHead numeric>{t`Extremo superior de y ± U`}</TableHead>
+                <TableHead numeric>{t`Tolerância δ`}</TableHead>
                 <TableHead numeric>{t`Ensaios`}</TableHead>
                 <TableHead>{t`Resultado`}</TableHead>
               </TableRow>
@@ -148,24 +217,30 @@ export function MonteCarloValidationSection({
                     </span>
                   </TableCell>
                   <TableCell numeric className="font-mono">
-                    {intervalText(run.gum)}
+                    {intervalText(run, run.gum)}
                   </TableCell>
                   <TableCell numeric className="font-mono">
-                    {intervalText(run.monteCarlo)}
+                    {intervalText(run, run.monteCarlo)}
                   </TableCell>
                   <TableCell numeric className="font-mono">
-                    {differenceText(run)}
+                    <EndpointCell run={run} end={run.low} />
+                  </TableCell>
+                  <TableCell numeric className="font-mono">
+                    <EndpointCell run={run} end={run.high} />
+                  </TableCell>
+                  <TableCell numeric className="font-mono">
+                    {toleranceText(run)}
                   </TableCell>
                   <TableCell numeric className="font-mono">
                     {run.trials === null
                       ? null
-                      : formatCalibrationValue(run.trials)}
+                      : formatGroupedUpToDecimalPlaces(run.trials, 0)}
                   </TableCell>
                   <TableCell>
                     <span className="flex flex-col gap-1">
-                      {runVerdictBadge(run)}
+                      {runOutcomeBadge(run, required)}
                       {run.problem ? (
-                        <span className="text-muted-foreground text-xs">
+                        <span className="text-muted-foreground max-w-xs text-pretty text-xs">
                           {run.problem}
                         </span>
                       ) : null}
