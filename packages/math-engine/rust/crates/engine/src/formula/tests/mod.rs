@@ -16,12 +16,15 @@
 //!   worst-case ones (`#[ignore]`d, prints).
 //! - `integration.rs`: the Monte Carlo model and the second-order assessment
 //!   on this layer's tree.
+//! - `compose.rs`: formulas written into formulas (a measurand that names an
+//!   earlier one, a stated result).
 
 #![allow(
     clippy::arithmetic_side_effects,
     reason = "test code: overflow checks are on in every test profile, and a panic is a failure"
 )]
 
+mod compose;
 mod cost;
 mod derivatives;
 mod evaluation;
