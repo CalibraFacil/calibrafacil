@@ -149,6 +149,8 @@ function certificateJob(text) {
           key: "pontos",
           label: "Pontos",
           type: "table",
+          tableRole: "calibration_points",
+          pointColumn: "carga_nominal",
           columns: [
             {
               key: "carga_nominal",
@@ -169,10 +171,13 @@ function certificateJob(text) {
         formula("u", "expanded_uncertainty", "calibration_result", {
           unit: "g",
         }),
+        formula("u_c", "combined_standard_uncertainty", "uncertainty_budget", {
+          unit: "g",
+        }),
         formula("veff", "effective_degrees_of_freedom", "uncertainty_budget"),
         {
           ...formula("k", "coverage_factor", "uncertainty_budget"),
-          expression: "student_t(veff)",
+          expression: "coverage_factor",
         },
       ],
     },
@@ -200,14 +205,26 @@ function certificateJob(text) {
       vvc: ["200.0003", "1000.0011", "5000.004"],
       media: ["200.012", "1000.031", "5000.118"],
       erro: ["0.0117", "0.0299", "0.114"],
-      u: ["0.0061", "0.0094", "0.0302"],
-      veff: ["1000000000", "1000000000", "38.4"],
-      k: ["2", "2", "2.07"],
+      u: [
+        "0.00610000745389379189154151202937575990",
+        "0.0094000114863281383246705267337921546",
+        "0.0301923034225747300843631481507603630",
+      ],
+      u_c: ["0.00305", "0.0047", "0.0146"],
+      veff: ["Infinity", "Infinity", "38.4"],
+      k: [
+        "2.000002443899603898866069517828118",
+        "2.000002443899603898866069517828118",
+        "2.067965987847584252353640284298655",
+      ],
       __compiledExecution: {
         resultFingerprint: "rfp-7c41",
-        measurementModelResults: [
-          { result: { coverageProbability: "0.9545", coverageFactor: "2.07" } },
-        ],
+        coverage: {
+          kind: "probability",
+          probability: "0.9545",
+          degreesOfFreedomRule: "truncated",
+        },
+        measurementModelResults: [],
       },
     },
   };
@@ -523,10 +540,19 @@ const CERTIFICATE_TEXT = {
 };
 
 async function captureCertificates() {
-  const { buildCertificateLayoutData } = await tsImport(
+  const { buildCheckedCertificateLayoutData } = await tsImport(
     "../../../packages/jobs-core/src/certificate/layout-data.ts",
     import.meta.url,
   );
+  const { loadMathEngine } = await tsImport(
+    "../../../packages/math-engine/src/index.ts",
+    import.meta.url,
+  );
+  const { engineCoverageFactorOf } = await tsImport(
+    "../../../packages/method-definition/src/engine.ts",
+    import.meta.url,
+  );
+  const coverageFactorOf = engineCoverageFactorOf(await loadMathEngine());
   const documents = await tsImport(
     "../../../packages/documents/src/index.ts",
     import.meta.url,
@@ -547,8 +573,9 @@ async function captureCertificates() {
 
   for (const language of Object.keys(CERTIFICATE_TEXT)) {
     if (ONLY && !ONLY.has(language)) continue;
-    const layout = buildCertificateLayoutData(
+    const layout = buildCheckedCertificateLayoutData(
       certificateJob(CERTIFICATE_TEXT[language]),
+      coverageFactorOf,
       {
         contentRules: "current",
         firstIssuance: true,
