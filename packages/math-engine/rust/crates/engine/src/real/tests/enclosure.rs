@@ -544,3 +544,44 @@ fn a_large_radius_on_a_unit_midpoint_is_carried_whole() {
         }
     }
 }
+
+/// Division by a ball whose radius is between an eighth of its midpoint and
+/// the midpoint itself, without holding zero: the short path of
+/// `Ball::div_radius_small` bounds `|m_y| − r_y` from below by
+/// `2^(bits(m_y)−2)`, which holds only for a radius at most a quarter of the
+/// midpoint, so it must leave these divisors to the general path. The
+/// generator of the test above draws them too rarely to see a guard that
+/// lets them through (cargo-mutants: `>` made `<` or `==` in that guard
+/// survived the numeric tests).
+#[test]
+fn a_divisor_with_a_radius_near_its_midpoint_is_divided_whole() {
+    let mut rng = Rng(0x5eed_d1f);
+    for case in 0..2000 {
+        let prec = [64, 113, 144][case % 3];
+        let x = rng.ball(prec);
+        let bits = 4 + (rng.below(57) as usize);
+        let mid = rng.integer(bits);
+        if mid.bit_length() < 4 {
+            continue;
+        }
+        let low = mid.shr(3);
+        let span = mid.sub(&low).sub(&BigInt::one());
+        let rad = low.add(&BigInt::from_u64(rng.below(span.to_u64().unwrap() + 1)));
+        let mid = if rng.below(2) == 0 {
+            mid.negated()
+        } else {
+            mid
+        };
+        let y = Ball::from_parts(mid, rad, prec).unwrap();
+        let mut w = work();
+        assert!(!y.contains_zero(&mut w).unwrap());
+        let quotient = x.div(&y, &mut w).unwrap();
+        let mut images = Vec::new();
+        for a in points(&x) {
+            for b in points(&y) {
+                images.push(a.div(&b, &mut work()).unwrap());
+            }
+        }
+        check_within("div by a wide divisor", &quotient, &images, None);
+    }
+}
