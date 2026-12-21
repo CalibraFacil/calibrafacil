@@ -11,9 +11,9 @@ import {
 } from '@calibra-facil/method-definition'
 
 import {
-  columnRoleLabel,
-  reportingRoleLabel,
-  tableRoleLabel,
+  columnRoleNamed,
+  reportingRoleNamed,
+  tableRoleNamed,
 } from '@/features/methods/reporting-roles'
 import { namedItem, type MethodNameOf } from './method-names'
 import {
@@ -119,13 +119,13 @@ function codeText(
     case 'METHOD_COVERAGE_NOT_READ':
       return t`As fórmulas não leem a abrangência declarada: use student_t_inverse_2t(1 - coverage_probability, ν), ou coverage_factor quando o fator é fixo.`
     case 'REPORTING_ROLE_DUPLICATED': {
-      const role = reportingRoleLabel(detailText(diagnostic, 'role'))
+      const role = reportingRoleNamed(detailText(diagnostic, 'role'))
       const first = named('first')
       const second = named('second')
       return t`${first} e ${second} declaram o mesmo papel (${role}) para a mesma linha de resultado; cada papel tem uma só saída por linha.`
     }
     case 'REPORTING_EXPANDED_UNCERTAINTY_MISSING': {
-      const role = reportingRoleLabel(detailText(diagnostic, 'role'))
+      const role = reportingRoleNamed(detailText(diagnostic, 'role'))
       return t`${field} declara o papel ${role}, mas a linha de resultado dele não declara a incerteza expandida.`
     }
     case 'REPORTING_RESULT_VALUE_MISSING':
@@ -166,25 +166,25 @@ function codeText(
       return t`${field} não está escrita como ${factor} * ${combined}. O certificado recusa todo ponto em que U difere de k · u_c.`
     }
     case 'REPORTING_ROLE_UNIT_MISMATCH': {
-      const role = reportingRoleLabel(detailText(diagnostic, 'role'))
+      const role = reportingRoleNamed(detailText(diagnostic, 'role'))
       const unit = detailText(diagnostic, 'unit') || '—'
       const expected = detailText(diagnostic, 'expected') || '—'
       return t`${field} declara ${role} na unidade ${unit}, mas a linha de resultado pede ${expected}: o erro, U e u_c de um ponto têm a mesma unidade, e k e ν(eff) não têm unidade.`
     }
     case 'INPUT_TABLE_ROLE_DUPLICATED': {
-      const role = `“${tableRoleLabel(detailText(diagnostic, 'role'))}”`
+      const role = `“${tableRoleNamed(detailText(diagnostic, 'role'))}”`
       const first = named('first')
       const second = named('second')
       return t`${first} e ${second} declaram registrar o mesmo ensaio, ${role}; o método tem uma tabela para cada ensaio.`
     }
     case 'INPUT_COLUMN_ROLE_OUTSIDE_TABLE_ROLE': {
-      const role = `“${columnRoleLabel(detailText(diagnostic, 'role'))}”`
-      const expected = `“${tableRoleLabel(detailText(diagnostic, 'expected'))}”`
+      const role = `“${columnRoleNamed(detailText(diagnostic, 'role'))}”`
+      const expected = `“${tableRoleNamed(detailText(diagnostic, 'expected'))}”`
       const column = named('column')
       return t`A coluna ${column} declara o papel ${role}, que só existe numa tabela que registra ${expected}.`
     }
     case 'INPUT_COLUMN_ROLE_DUPLICATED': {
-      const role = `“${columnRoleLabel(detailText(diagnostic, 'role'))}”`
+      const role = `“${columnRoleNamed(detailText(diagnostic, 'role'))}”`
       const table = named('table')
       return t`A tabela ${table} tem mais de uma coluna com o papel ${role}; declare-o numa só.`
     }
@@ -194,7 +194,7 @@ function codeText(
     }
     case 'INPUT_TABLE_READINGS_MISSING': {
       const table = named('table')
-      const role = `“${tableRoleLabel(detailText(diagnostic, 'role'))}”`
+      const role = `“${tableRoleNamed(detailText(diagnostic, 'role'))}”`
       return t`A tabela ${table} registra ${role}, mas nenhuma coluna dela é declarada como leitura; o certificado imprime as leituras dessa tabela.`
     }
     case 'INPUT_ECCENTRICITY_POSITION_MISSING': {

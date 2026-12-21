@@ -30,6 +30,7 @@ import {
 import { NUMERIC_CELL, ValueTable } from '@/shared/value-table'
 import { EmptyValue } from '@calibra-facil/ui/table-cells'
 import { reportingRoleLabel } from '@/features/methods/reporting-roles'
+import type { FormulaReportingRole } from '@calibra-facil/shared'
 import {
   methodVariable,
   methodVariableGlossary,
@@ -60,7 +61,7 @@ export type MethodSpec = {
     label?: string | null
     expression: string
     unit?: string | null
-    reporting?: { role?: string | null } | null
+    reporting?: { role?: FormulaReportingRole | null } | null
   }>
   measurementModels?: ReadonlyArray<{
     key?: string | null
@@ -372,14 +373,14 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
   )
 }
 
-function commonValue(
-  values: ReadonlyArray<string | null | undefined>,
-): string | null {
-  const counts = new Map<string, number>()
+function commonValue<T extends string>(
+  values: ReadonlyArray<T | null | undefined>,
+): T | null {
+  const counts = new Map<T, number>()
   for (const value of values) {
     if (value) counts.set(value, (counts.get(value) ?? 0) + 1)
   }
-  let best: string | null = null
+  let best: T | null = null
   let bestCount = 1
   for (const [value, count] of counts) {
     if (count > bestCount) {

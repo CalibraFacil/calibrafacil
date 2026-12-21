@@ -41754,6 +41754,10 @@ msgstr "Un étalon utilisé dans cet étalonnage n’existe pas ou est hors de l
 msgid "Um padrão usado nesta calibração não tem valores certificados registrados."
 msgstr "Un étalon utilisé dans cet étalonnage n’a aucune valeur certifiée enregistrée."
 
+#: apps/web/src/features/methods/reporting-roles.ts
+msgid "um papel que esta versão não reconhece"
+msgstr "un rôle que cette version ne reconnaît pas"
+
 #: apps/web/src/features/onboarding/interface-tour.ts
 msgid "Um passeio pelas áreas principais em menos de um minuto. Use as setas do teclado para avançar e Esc para sair."
 msgstr "Un tour des principales sections en moins d’une minute. Utilisez les flèches du clavier pour avancer et Échap pour quitter."

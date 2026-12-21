@@ -1,6 +1,7 @@
 import { i18n, type MessageDescriptor } from '@lingui/core'
 import { msg } from '@lingui/core/macro'
 import { z } from 'zod'
+import { FORMULA_REPORTING_ROLES } from '@calibra-facil/shared'
 
 import type { MethodSpec } from './components/method-spec-preview'
 
@@ -34,7 +35,9 @@ const templateSpecSchema = z.object({
         label: nullableString,
         expression: z.string(),
         unit: nullableString,
-        reporting: z.object({ role: nullableString }).nullish(),
+        reporting: z
+          .object({ role: z.enum(FORMULA_REPORTING_ROLES).nullish() })
+          .nullish(),
       }),
     )
     .default([]),

@@ -41754,6 +41754,10 @@ msgstr "Ein in dieser Kalibrierung verwendetes Normal existiert nicht oder liegt
 msgid "Um padrão usado nesta calibração não tem valores certificados registrados."
 msgstr "Für ein in dieser Kalibrierung verwendetes Normal sind keine bescheinigten Werte erfasst."
 
+#: apps/web/src/features/methods/reporting-roles.ts
+msgid "um papel que esta versão não reconhece"
+msgstr "eine Rolle, die diese Version nicht kennt"
+
 #: apps/web/src/features/onboarding/interface-tour.ts
 msgid "Um passeio pelas áreas principais em menos de um minuto. Use as setas do teclado para avançar e Esc para sair."
 msgstr "Ein Rundgang durch die wichtigsten Bereiche in weniger als einer Minute. Mit den Pfeiltasten gehen Sie weiter, mit Esc beenden Sie ihn."

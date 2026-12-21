@@ -41754,6 +41754,10 @@ msgstr "A standard used in this calibration does not exist or is outside the lab
 msgid "Um padrão usado nesta calibração não tem valores certificados registrados."
 msgstr "A standard used in this calibration has no certified values recorded."
 
+#: apps/web/src/features/methods/reporting-roles.ts
+msgid "um papel que esta versão não reconhece"
+msgstr "a role this version does not recognise"
+
 #: apps/web/src/features/onboarding/interface-tour.ts
 msgid "Um passeio pelas áreas principais em menos de um minuto. Use as setas do teclado para avançar e Esc para sair."
 msgstr "A tour of the main areas in under a minute. Use the arrow keys to move forward and Esc to exit."

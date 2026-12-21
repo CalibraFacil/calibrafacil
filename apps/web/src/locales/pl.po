@@ -41754,6 +41754,10 @@ msgstr "Wzorzec użyty w tym wzorcowaniu nie istnieje albo jest poza zakresem la
 msgid "Um padrão usado nesta calibração não tem valores certificados registrados."
 msgstr "Wzorzec użyty w tym wzorcowaniu nie ma zapisanych wartości certyfikowanych."
 
+#: apps/web/src/features/methods/reporting-roles.ts
+msgid "um papel que esta versão não reconhece"
+msgstr "rola, której ta wersja nie rozpoznaje"
+
 #: apps/web/src/features/onboarding/interface-tour.ts
 msgid "Um passeio pelas áreas principais em menos de um minuto. Use as setas do teclado para avançar e Esc para sair."
 msgstr "Przewodnik po głównych obszarach w niespełna minutę. Strzałki na klawiaturze przesuwają dalej, Esc kończy."

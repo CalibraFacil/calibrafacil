@@ -41754,6 +41754,10 @@ msgstr "Un patrón usado en esta calibración no existe o está fuera del alcanc
 msgid "Um padrão usado nesta calibração não tem valores certificados registrados."
 msgstr "Un patrón usado en esta calibración no tiene valores certificados registrados."
 
+#: apps/web/src/features/methods/reporting-roles.ts
+msgid "um papel que esta versão não reconhece"
+msgstr "un rol que esta versión no reconoce"
+
 #: apps/web/src/features/onboarding/interface-tour.ts
 msgid "Um passeio pelas áreas principais em menos de um minuto. Use as setas do teclado para avançar e Esc para sair."
 msgstr "Un recorrido por las áreas principales en menos de un minuto. Use las flechas del teclado para avanzar y Esc para salir."

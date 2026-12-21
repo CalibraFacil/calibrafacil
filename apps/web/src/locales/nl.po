@@ -41754,6 +41754,10 @@ msgstr "Een normaal dat in deze kalibratie is gebruikt, bestaat niet of valt bui
 msgid "Um padrão usado nesta calibração não tem valores certificados registrados."
 msgstr "Een normaal dat in deze kalibratie is gebruikt, heeft geen vastgelegde gecertificeerde waarden."
 
+#: apps/web/src/features/methods/reporting-roles.ts
+msgid "um papel que esta versão não reconhece"
+msgstr "een rol die deze versie niet herkent"
+
 #: apps/web/src/features/onboarding/interface-tour.ts
 msgid "Um passeio pelas áreas principais em menos de um minuto. Use as setas do teclado para avançar e Esc para sair."
 msgstr "Een rondleiding langs de belangrijkste onderdelen in minder dan een minuut. Gebruik de pijltjestoetsen om verder te gaan en Esc om te sluiten."
