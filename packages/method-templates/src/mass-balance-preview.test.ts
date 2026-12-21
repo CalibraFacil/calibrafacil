@@ -104,16 +104,16 @@ describe("mass-balance template on the 1.0 engine", () => {
     engine: loaded,
   });
 
-  it("compiles with one engine call for the normal coverage factor and one for every formula check", () => {
+  it("compiles with one engine call that checks every formula and both models", () => {
     const { counter, engine } = counting(loaded);
     const result = compileMethodDraft(buildDraft({ methodId: 6, version: 1 }), {
       engine,
     });
     expect(result.ok).toBe(true);
-    expect(counter.calls).toBe(2);
+    expect(counter.calls).toBe(1);
   });
 
-  it("evaluates every formula of eight points in one worksheet", () => {
+  it("evaluates every formula of eight points in one worksheet, and both phase models in one call", () => {
     expect(compiled.ok).toBe(true);
     if (!compiled.ok) return;
     const { counter, engine } = counting(loaded);
@@ -124,16 +124,12 @@ describe("mass-balance template on the 1.0 engine", () => {
     );
     expect(execution.diagnostics).toEqual([]);
     expect(execution.ok).toBe(true);
-    expect(counter.calls).toBe(1);
-    expect(execution.calls).toHaveLength(1);
+    expect(counter.calls).toBe(2);
     expect(execution.outputs.maior_desvio_excentricidade_antes).toBe("0.002");
-    const eccentricity = execution.outputs.u_excentricidade_antes;
+    const eccentricity = execution.outputs.limite_excentricidade_antes;
     expect(
       Array.isArray(eccentricity) ? eccentricity.slice(0, 2) : null,
-    ).toEqual([
-      "0.00001154700538379251529018297561003915",
-      "0.0000230940107675850305803659512200783",
-    ]);
+    ).toEqual(["0.00002", "0.00004"]);
     const errors = execution.outputs.erro_indicacao_antes;
     expect(Array.isArray(errors) ? errors.length : 0).toBe(8);
   });
@@ -149,7 +145,7 @@ describe("mass-balance template on the 1.0 engine", () => {
         { engine },
       );
       expect(execution.ok, `${points} points`).toBe(true);
-      expect(counter.calls, `${points} points`).toBe(1);
+      expect(counter.calls, `${points} points`).toBe(2);
     }
   });
 
@@ -164,15 +160,15 @@ describe("mass-balance template on the 1.0 engine", () => {
     );
     expect(execution.diagnostics).toEqual([]);
     expect(execution.ok).toBe(true);
-    expect(counter.calls).toBe(2);
+    expect(counter.calls).toBe(3);
     const reference = executeCompiledMethod(
       compiled.method,
       { inputs: { ...inputs(200), pontos_indicacao: indicationRows(8) } },
       { engine: loaded },
     );
-    const split = execution.outputs.u_excentricidade_antes;
+    const split = execution.outputs.limite_excentricidade_antes;
     expect(Array.isArray(split) ? split.slice(0, 8) : null).toEqual(
-      reference.outputs.u_excentricidade_antes,
+      reference.outputs.limite_excentricidade_antes,
     );
   }, 60_000);
 

@@ -119,7 +119,7 @@ function saveExecution(method: CompiledMethod, data: Record<string, unknown>) {
 }
 
 describe("engine calls per request: a fresh instance per call costs ~0.4 ms on Bun", () => {
-  it("mass-balance: publishing compiles in three calls (the normal coverage factor, checks, preview) and checks dimensions in at most one more", () => {
+  it("mass-balance: publishing compiles in three calls (checks, the preview's worksheet, its two models) and checks dimensions in at most one more", () => {
     const draft = massBalance.buildDraft({
       methodId: 6,
       version: 1,
@@ -142,7 +142,7 @@ describe("engine calls per request: a fresh instance per call costs ~0.4 ms on B
     expect(dimensions.counter.calls).toBeLessThanOrEqual(1);
   });
 
-  it("mass-balance: saving an execution of eight points is one engine call", () => {
+  it("mass-balance: saving an execution of eight points is two engine calls, the worksheet and both phase models", () => {
     const compiled = compileMethodDraft(
       massBalance.buildDraft({ methodId: 6, version: 1 }),
       { engine: testMethodEngine },
@@ -153,10 +153,10 @@ describe("engine calls per request: a fresh instance per call costs ~0.4 ms on B
       massBalanceData(),
     );
     expect(outcome.ok).toBe(true);
-    expect(counter.calls).toBe(1);
+    expect(counter.calls).toBe(2);
   });
 
-  it("weighing instrument (the demo's mass method, with a GUM model): publishing is four calls, saving is one", () => {
+  it("weighing instrument (the demo's mass method, a GUM model): publishing is four calls, saving is two", () => {
     const template = listTemplates().find(
       (entry) => entry.key === "weighing-instrument",
     );
@@ -189,6 +189,6 @@ describe("engine calls per request: a fresh instance per call costs ~0.4 ms on B
       scenario.inputs,
     );
     expect(outcome.ok).toBe(true);
-    expect(counter.calls).toBe(1);
+    expect(counter.calls).toBe(2);
   });
 });

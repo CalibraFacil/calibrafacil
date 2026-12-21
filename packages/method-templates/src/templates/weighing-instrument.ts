@@ -174,7 +174,7 @@ const fromColumn = (columnKey: string) => ({
   columnKey,
 });
 
-const atZero = { kind: "constant", value: 0 };
+const atZero = () => ({ kind: "constant", value: 0 });
 
 const measurementModels = [
   {
@@ -211,21 +211,21 @@ const measurementModels = [
         symbol: "dI_dig0",
         label: "Arredondamento no zero",
         unit: "g",
-        source: atZero,
+        source: atZero(),
         uncertainty: { kind: "rectangular", halfWidth: "resolucao / 2" },
       },
       {
         symbol: "dI_digL",
         label: "Arredondamento na carga",
         unit: "g",
-        source: atZero,
+        source: atZero(),
         uncertainty: { kind: "rectangular", halfWidth: "resolucao / 2" },
       },
       {
         symbol: "dI_rep",
         label: "Repetibilidade de uma indicação",
         unit: "g",
-        source: atZero,
+        source: atZero(),
         uncertainty: { kind: "standard", standardUncertainty: "desvio_padrao" },
         degreesOfFreedom: 4,
       },
@@ -233,7 +233,7 @@ const measurementModels = [
         symbol: "dI_ecc",
         label: "Excentricidade",
         unit: "g",
-        source: atZero,
+        source: atZero(),
         uncertainty: {
           kind: "rectangular",
           halfWidth:
@@ -244,14 +244,14 @@ const measurementModels = [
         symbol: "dm_B",
         label: "Empuxo do ar",
         unit: "g",
-        source: atZero,
+        source: atZero(),
         uncertainty: { kind: "standard", standardUncertainty: "u_empuxo" },
       },
       {
         symbol: "dm_D",
         label: "Deriva dos padrões",
         unit: "g",
-        source: atZero,
+        source: atZero(),
         uncertainty: { kind: "standard", standardUncertainty: "u_deriva" },
       },
     ],

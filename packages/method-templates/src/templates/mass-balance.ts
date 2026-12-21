@@ -13,83 +13,134 @@ import type {
 const METHOD_NAME = "Calibração Rastreável de Balanças";
 const BALANCE_ASSET_TYPE_SLUG = "balanca-digital";
 const methodDescription =
-  "Método de exemplo derivado da planilha de calibração rastreável de balanças de um laboratório piloto, contemplando indicação antes e após ajuste, repetibilidade, excentricidade, composição de pesos e orçamento de incerteza conforme a EURAMET cg-18 v4.0 e o DOQ-CGCRE-097: resolução no zero e na carga, repetibilidade, incerteza dos pesos (soma aritmética de U/k de cada peso, pesos correlacionados), deriva (soma aritmética), empuxo e excentricidade proporcional à carga. As condições ambientais são registradas pelo fluxo de execução e congeladas no job.";
-
-function safeVeffExpression(
-  combinedVarianceKey: string,
-  repeatabilityVarianceKey: string,
-): string {
-  return `if_zero(${repeatabilityVarianceKey}, 1000000000, (${combinedVarianceKey} ^ 2) / ((${repeatabilityVarianceKey} ^ 2) / 2))`;
-}
-
-function safeCoverageFactorExpression(
-  veffKey: string,
-  repeatabilityVarianceKey: string,
-): string {
-  return `if_zero(${repeatabilityVarianceKey}, normal_coverage_factor, student_t_inverse_2t(1 - coverage_probability, ${veffKey}))`;
-}
-
-function repeatabilityVarianceExpression(phase: "antes" | "apos"): string {
-  const mean = `media_indicacao_${phase}`;
-  const squares = [1, 2, 3]
-    .map(
-      (reading) =>
-        `(pontos_indicacao_${phase}_leitura_${reading} - ${mean}) ^ 2`,
-    )
-    .join(" + ");
-  return `(${squares}) / 6`;
-}
+  "Método de exemplo derivado da planilha de calibração rastreável de balanças de um laboratório piloto, contemplando indicação antes e após ajuste, repetibilidade, excentricidade, composição de pesos e orçamento de incerteza conforme a EURAMET cg-18 v4.0 e o DOQ-CGCRE-097: resolução no zero e na carga, repetibilidade, incerteza dos pesos (soma aritmética de U/k de cada peso, pesos correlacionados), deriva (soma aritmética), empuxo e excentricidade proporcional à carga. As condições ambientais são registradas pelo fluxo de execução e congeladas no job. O fator de abrangência é tomado nos graus de liberdade efetivos truncados para o inteiro inferior, como a EA-4/02 e a NIT-DICLA-021 prescrevem (o método foi escrito para laboratórios acreditados sob as regras da EA ou da Cgcre); quando uma contribuição retangular domina, é o fator dessa distribuição. A repetibilidade de cada ponto vem do ensaio de repetibilidade.";
 
 function eccentricityLimitExpression(phase: "antes" | "apos"): string {
   return `pontos_indicacao_carga_nominal * (max(excentricidade_${phase}) - min(excentricidade_${phase})) / (2 * carga_excentricidade)`;
 }
 
-function combinedVarianceExpression(phase: "antes" | "apos"): string {
-  return [
-    "(divisao_zero ^ 2) / 12",
-    "(pontos_indicacao_divisao ^ 2) / 12",
-    `var_repetibilidade_indicacao_${phase}`,
-    "pontos_indicacao_incerteza_padrao_pesos ^ 2",
-    "(pontos_indicacao_efeito_empuxo ^ 2) / 3",
-    "(pontos_indicacao_deriva_pesos ^ 2) / 3",
-    `(${eccentricityLimitExpression(phase)}) ^ 2 / 3`,
-  ].join(" + ");
-}
-
-function eccentricityUncertainty(phase: "antes" | "apos", label: string) {
+function eccentricityLimit(phase: "antes" | "apos", label: string) {
   return {
-    outputKey: `u_excentricidade_${phase}`,
-    label: `Incerteza por excentricidade ${label}`,
+    outputKey: `limite_excentricidade_${phase}`,
+    label: `Semiamplitude da excentricidade ${label}`,
     unit: "g",
     scope: rowScope("pontos_indicacao"),
-    expression: `(${eccentricityLimitExpression(phase)}) / sqrt(3)`,
-    reporting: {
-      includeInCertificate: true,
-      role: "uncertainty_component",
-      group: "uncertainty_budget",
-    },
+    expression: eccentricityLimitExpression(phase),
+    reporting: { role: "auxiliary", group: "raw_calculation" },
   };
 }
 
-function varianceFormulas(phase: "antes" | "apos", label: string) {
-  return [
-    {
-      outputKey: `var_repetibilidade_indicacao_${phase}`,
-      label: `Variância de repetibilidade da indicação ${label}`,
-      unit: "g²",
-      scope: rowScope("pontos_indicacao"),
-      expression: repeatabilityVarianceExpression(phase),
-      reporting: { role: "auxiliary", group: "raw_calculation" },
+const fromIndication = (columnKey: string) => ({
+  kind: "table_column",
+  tableKey: "pontos_indicacao",
+  columnKey,
+});
+
+const atZero = () => ({ kind: "constant", value: 0 });
+
+function indicationModel(phase: "antes" | "apos") {
+  const before = phase === "antes";
+  return {
+    key: `erro_indicacao_${phase}`,
+    label: before
+      ? "Erro de indicação antes do ajuste"
+      : "Erro de indicação após o ajuste",
+    scope: rowScope("pontos_indicacao"),
+    measurand: "E",
+    expression: "I - m_c + dI_dig0 + dI_digL + dI_rep + dI_ecc + dm_B + dm_D",
+    outputUnit: "g",
+    coverageProbability: "0.9545",
+    degreesOfFreedomRule: "truncated",
+    dominantContributionCoverage: "distribution_factor",
+    reporting: {
+      includeInCertificate: true,
+      role: "primary_result",
+      phase: before ? "before" : "after",
     },
-    {
-      outputKey: `var_combinada_${phase}`,
-      label: `Variância combinada ${label}`,
-      unit: "g²",
-      scope: rowScope("pontos_indicacao"),
-      expression: combinedVarianceExpression(phase),
-      reporting: { role: "auxiliary", group: "raw_calculation" },
+    metadata: {
+      phaseBlock: "indication",
+      phase: before ? "before" : "after",
     },
-  ];
+    quantities: [
+      {
+        symbol: "I",
+        label: "Média das três leituras do ponto",
+        unit: "g",
+        source: { kind: "formula", key: `media_indicacao_${phase}` },
+        uncertainty: { kind: "standard", standardUncertainty: 0 },
+      },
+      {
+        symbol: "m_c",
+        label: "Valor convencional dos pesos",
+        unit: "g",
+        source: fromIndication("valor_padrao"),
+        uncertainty: {
+          kind: "standard",
+          standardUncertainty: "pontos_indicacao_incerteza_padrao_pesos",
+        },
+      },
+      {
+        symbol: "dI_dig0",
+        label: "Arredondamento no zero",
+        unit: "g",
+        source: atZero(),
+        uncertainty: { kind: "rectangular", halfWidth: "divisao_zero / 2" },
+      },
+      {
+        symbol: "dI_digL",
+        label: "Arredondamento na carga",
+        unit: "g",
+        source: atZero(),
+        uncertainty: {
+          kind: "rectangular",
+          halfWidth: "pontos_indicacao_divisao / 2",
+        },
+      },
+      {
+        symbol: "dI_rep",
+        label: "Repetibilidade da média de três leituras",
+        unit: "g",
+        source: atZero(),
+        uncertainty: {
+          kind: "standard",
+          standardUncertainty: before
+            ? "maior_repetibilidade / sqrt(3)"
+            : "maior_repetibilidade_apos / sqrt(3)",
+        },
+        degreesOfFreedom: 4,
+      },
+      {
+        symbol: "dI_ecc",
+        label: "Excentricidade",
+        unit: "g",
+        source: atZero(),
+        uncertainty: {
+          kind: "rectangular",
+          halfWidth: `limite_excentricidade_${phase}`,
+        },
+      },
+      {
+        symbol: "dm_B",
+        label: "Empuxo do ar",
+        unit: "g",
+        source: atZero(),
+        uncertainty: {
+          kind: "rectangular",
+          halfWidth: "pontos_indicacao_efeito_empuxo",
+        },
+      },
+      {
+        symbol: "dm_D",
+        label: "Deriva dos pesos",
+        unit: "g",
+        source: atZero(),
+        uncertainty: {
+          kind: "rectangular",
+          halfWidth: "pontos_indicacao_deriva_pesos",
+        },
+      },
+    ],
+  };
 }
 
 const rowScope = (tableKey: string) => ({ kind: "table_row", tableKey });
@@ -387,149 +438,6 @@ const formulas: Record<string, unknown>[] = [
     },
   },
   {
-    outputKey: "erro_indicacao_antes",
-    label: "Erro de indicação antes do ajuste",
-    unit: "g",
-    scope: rowScope("pontos_indicacao"),
-    expression: "media_indicacao_antes - pontos_indicacao_valor_padrao",
-    reporting: {
-      includeInCertificate: true,
-      phase: "before",
-      role: "primary_result",
-      group: "calibration_result",
-    },
-  },
-  {
-    outputKey: "u_resolucao_zero",
-    label: "Incerteza da resolução no zero",
-    unit: "g",
-    expression: "divisao_zero / sqrt(12)",
-    reporting: {
-      includeInCertificate: true,
-      role: "uncertainty_component",
-      group: "uncertainty_budget",
-    },
-  },
-  {
-    outputKey: "u_resolucao",
-    label: "Incerteza da resolução na carga",
-    unit: "g",
-    scope: rowScope("pontos_indicacao"),
-    expression: "pontos_indicacao_divisao / sqrt(12)",
-    reporting: {
-      includeInCertificate: true,
-      role: "uncertainty_component",
-      group: "uncertainty_budget",
-    },
-  },
-  {
-    outputKey: "u_repetibilidade_indicacao_antes",
-    label: "Incerteza por repetibilidade antes do ajuste",
-    unit: "g",
-    scope: rowScope("pontos_indicacao"),
-    expression:
-      "std([pontos_indicacao_antes_leitura_1, pontos_indicacao_antes_leitura_2, pontos_indicacao_antes_leitura_3], 1) / sqrt(3)",
-    reporting: {
-      includeInCertificate: true,
-      role: "uncertainty_component",
-      group: "uncertainty_budget",
-    },
-  },
-  {
-    outputKey: "u_incerteza_pesos",
-    label: "Incerteza dos pesos padrão",
-    unit: "g",
-    scope: rowScope("pontos_indicacao"),
-    expression: "pontos_indicacao_incerteza_padrao_pesos",
-    reporting: {
-      includeInCertificate: true,
-      role: "uncertainty_component",
-      group: "uncertainty_budget",
-    },
-  },
-  {
-    outputKey: "u_empuxo",
-    label: "Incerteza por efeito de empuxo",
-    unit: "g",
-    scope: rowScope("pontos_indicacao"),
-    expression: "pontos_indicacao_efeito_empuxo / sqrt(3)",
-    reporting: {
-      includeInCertificate: true,
-      role: "uncertainty_component",
-      group: "uncertainty_budget",
-    },
-  },
-  {
-    outputKey: "u_deriva",
-    label: "Incerteza por deriva dos pesos",
-    unit: "g",
-    scope: rowScope("pontos_indicacao"),
-    expression: "pontos_indicacao_deriva_pesos / sqrt(3)",
-    reporting: {
-      includeInCertificate: true,
-      role: "uncertainty_component",
-      group: "uncertainty_budget",
-    },
-  },
-  eccentricityUncertainty("antes", "antes do ajuste"),
-  ...varianceFormulas("antes", "antes do ajuste"),
-  {
-    outputKey: "u_combinada_antes",
-    label: "Incerteza combinada antes do ajuste",
-    unit: "g",
-    scope: rowScope("pontos_indicacao"),
-    expression: "sqrt(var_combinada_antes)",
-    reporting: {
-      includeInCertificate: true,
-      phase: "before",
-      role: "combined_standard_uncertainty",
-      group: "uncertainty_budget",
-    },
-  },
-  {
-    outputKey: "veff_antes",
-    label: "Graus de liberdade efetivos antes do ajuste",
-    scope: rowScope("pontos_indicacao"),
-    expression: safeVeffExpression(
-      "var_combinada_antes",
-      "var_repetibilidade_indicacao_antes",
-    ),
-    reporting: {
-      includeInCertificate: true,
-      phase: "before",
-      role: "effective_degrees_of_freedom",
-      group: "uncertainty_budget",
-    },
-  },
-  {
-    outputKey: "fator_k_antes",
-    label: "Fator de abrangência antes do ajuste",
-    scope: rowScope("pontos_indicacao"),
-    expression: safeCoverageFactorExpression(
-      "veff_antes",
-      "var_repetibilidade_indicacao_antes",
-    ),
-    reporting: {
-      includeInCertificate: true,
-      phase: "before",
-      role: "coverage_factor",
-      group: "uncertainty_budget",
-    },
-  },
-  {
-    outputKey: "incerteza_expandida_antes",
-    label: "Incerteza expandida antes do ajuste",
-    unit: "g",
-    scope: rowScope("pontos_indicacao"),
-    expression: "fator_k_antes * u_combinada_antes",
-    reporting: {
-      includeInCertificate: true,
-      phase: "before",
-      role: "expanded_uncertainty",
-      group: "calibration_result",
-    },
-  },
-  {
     outputKey: "media_indicacao_apos",
     label: "Média por ponto após o ajuste",
     unit: "g",
@@ -540,90 +448,6 @@ const formulas: Record<string, unknown>[] = [
       includeInCertificate: true,
       phase: "after",
       role: "mean_indication",
-      group: "calibration_result",
-    },
-  },
-  {
-    outputKey: "erro_indicacao_apos",
-    label: "Erro de indicação após o ajuste",
-    unit: "g",
-    scope: rowScope("pontos_indicacao"),
-    expression: "media_indicacao_apos - pontos_indicacao_valor_padrao",
-    reporting: {
-      includeInCertificate: true,
-      phase: "after",
-      role: "primary_result",
-      group: "calibration_result",
-    },
-  },
-  {
-    outputKey: "u_repetibilidade_indicacao_apos",
-    label: "Incerteza por repetibilidade após o ajuste",
-    unit: "g",
-    scope: rowScope("pontos_indicacao"),
-    expression:
-      "std([pontos_indicacao_apos_leitura_1, pontos_indicacao_apos_leitura_2, pontos_indicacao_apos_leitura_3], 1) / sqrt(3)",
-    reporting: {
-      includeInCertificate: true,
-      role: "uncertainty_component",
-      group: "uncertainty_budget",
-    },
-  },
-  eccentricityUncertainty("apos", "após o ajuste"),
-  ...varianceFormulas("apos", "após o ajuste"),
-  {
-    outputKey: "u_combinada_apos",
-    label: "Incerteza combinada após o ajuste",
-    unit: "g",
-    scope: rowScope("pontos_indicacao"),
-    expression: "sqrt(var_combinada_apos)",
-    reporting: {
-      includeInCertificate: true,
-      phase: "after",
-      role: "combined_standard_uncertainty",
-      group: "uncertainty_budget",
-    },
-  },
-  {
-    outputKey: "veff_apos",
-    label: "Graus de liberdade efetivos após o ajuste",
-    scope: rowScope("pontos_indicacao"),
-    expression: safeVeffExpression(
-      "var_combinada_apos",
-      "var_repetibilidade_indicacao_apos",
-    ),
-    reporting: {
-      includeInCertificate: true,
-      phase: "after",
-      role: "effective_degrees_of_freedom",
-      group: "uncertainty_budget",
-    },
-  },
-  {
-    outputKey: "fator_k_apos",
-    label: "Fator de abrangência após o ajuste",
-    scope: rowScope("pontos_indicacao"),
-    expression: safeCoverageFactorExpression(
-      "veff_apos",
-      "var_repetibilidade_indicacao_apos",
-    ),
-    reporting: {
-      includeInCertificate: true,
-      phase: "after",
-      role: "coverage_factor",
-      group: "uncertainty_budget",
-    },
-  },
-  {
-    outputKey: "incerteza_expandida_apos",
-    label: "Incerteza expandida após o ajuste",
-    unit: "g",
-    scope: rowScope("pontos_indicacao"),
-    expression: "fator_k_apos * u_combinada_apos",
-    reporting: {
-      includeInCertificate: true,
-      phase: "after",
-      role: "expanded_uncertainty",
       group: "calibration_result",
     },
   },
@@ -737,48 +561,47 @@ const formulas: Record<string, unknown>[] = [
       group: "calibration_result",
     },
   },
+  {
+    outputKey: "maior_repetibilidade_apos",
+    label: "Maior repetibilidade após o ajuste",
+    unit: "g",
+    expression: "max(repetibilidade_desvio_apos)",
+    reporting: {
+      includeInCertificate: false,
+      role: "auxiliary",
+      group: "calibration_result",
+    },
+  },
+  eccentricityLimit("antes", "antes do ajuste"),
+  eccentricityLimit("apos", "após o ajuste"),
 ];
 
 type PhaseMetadata = { phaseBlock: string; phase: string };
 const phaseFormulaMetadata = new Map<string, PhaseMetadata>([
-  ...[
-    "media_indicacao_antes",
-    "erro_indicacao_antes",
-    "u_repetibilidade_indicacao_antes",
-    "var_repetibilidade_indicacao_antes",
-    "var_combinada_antes",
-    "u_combinada_antes",
-    "veff_antes",
-    "fator_k_antes",
-    "incerteza_expandida_antes",
-  ].map((key): [string, PhaseMetadata] => [
-    key,
-    { phaseBlock: "indication", phase: "before" },
-  ]),
-  ...[
-    "media_indicacao_apos",
-    "erro_indicacao_apos",
-    "u_repetibilidade_indicacao_apos",
-    "var_repetibilidade_indicacao_apos",
-    "var_combinada_apos",
-    "u_combinada_apos",
-    "veff_apos",
-    "fator_k_apos",
-    "incerteza_expandida_apos",
-  ].map((key): [string, PhaseMetadata] => [
-    key,
-    { phaseBlock: "indication", phase: "after" },
-  ]),
+  ...["media_indicacao_antes", "limite_excentricidade_antes"].map(
+    (key): [string, PhaseMetadata] => [
+      key,
+      { phaseBlock: "indication", phase: "before" },
+    ],
+  ),
+  ...["media_indicacao_apos", "limite_excentricidade_apos"].map(
+    (key): [string, PhaseMetadata] => [
+      key,
+      { phaseBlock: "indication", phase: "after" },
+    ],
+  ),
   ...["repetibilidade_desvio", "maior_repetibilidade"].map(
     (key): [string, PhaseMetadata] => [
       key,
       { phaseBlock: "repeatability", phase: "before" },
     ],
   ),
-  ...["repetibilidade_desvio_apos"].map((key): [string, PhaseMetadata] => [
-    key,
-    { phaseBlock: "repeatability", phase: "after" },
-  ]),
+  ...["repetibilidade_desvio_apos", "maior_repetibilidade_apos"].map(
+    (key): [string, PhaseMetadata] => [
+      key,
+      { phaseBlock: "repeatability", phase: "after" },
+    ],
+  ),
   ...[
     "desvio_excentricidade_antes",
     "desvio_excentricidade_antes_abs",
@@ -811,7 +634,7 @@ const source: TemplateSource = {
   description: methodDescription,
   dataFields,
   formulas,
-  coverage: { kind: "probability", probability: "0.9545" },
+  measurementModels: [indicationModel("antes"), indicationModel("apos")],
 };
 
 export const localization: TemplateLocalization = {

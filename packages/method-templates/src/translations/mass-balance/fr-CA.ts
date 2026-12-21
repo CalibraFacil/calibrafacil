@@ -3,7 +3,7 @@ import type { TemplateTranslation } from "../../types";
 export const frCA: TemplateTranslation = {
   name: "Étalonnage traçable de balances",
   description:
-    "Méthode d’exemple tirée de la feuille d’étalonnage traçable de balances d’un laboratoire pilote, couvrant l’indication avant et après ajustage, la répétabilité, l’excentration, la composition des masses et un bilan d’incertitude selon l’EURAMET cg-18 v4.0 et le DOQ-CGCRE-097 : résolution à vide et en charge, répétabilité, incertitude des masses (somme arithmétique des U/k de chaque masse, les masses étant corrélées), dérive (somme arithmétique), poussée de l’air et une excentration proportionnelle à la charge. Les conditions ambiantes sont enregistrées par le déroulement de l’exécution et figées dans l’étalonnage.",
+    "Méthode d’exemple tirée de la feuille d’étalonnage traçable de balances d’un laboratoire pilote, couvrant l’indication avant et après ajustage, la répétabilité, l’excentration, la composition des masses et un bilan d’incertitude selon l’EURAMET cg-18 v4.0 et le DOQ-CGCRE-097 : résolution à vide et en charge, répétabilité, incertitude des masses (somme arithmétique des U/k de chaque masse, les masses étant corrélées), dérive (somme arithmétique), poussée de l’air et une excentration proportionnelle à la charge. Les conditions ambiantes sont enregistrées par le déroulement de l’exécution et figées dans l’étalonnage. Le facteur d’élargissement est pris aux degrés de liberté effectifs tronqués à l’entier inférieur, comme le prescrivent l’EA-4/02 et la NIT-DICLA-021 (la méthode est écrite pour des laboratoires accrédités selon les règles de l’EA ou de la Cgcre). Lorsqu’une contribution rectangulaire domine, c’est le facteur de cette loi. La répétabilité de chaque point provient de l’essai de répétabilité.",
   "field.pontos_indicacao.label": "Résultats d’indication",
   "field.pontos_indicacao.phaseBlockLabel": "Indication",
   "field.pontos_indicacao.column.carga_nominal.label": "Charge nominale",
@@ -43,40 +43,7 @@ export const frCA: TemplateTranslation = {
   "field.carga_excentricidade.label": "Charge de l’essai d’excentration",
   "field.observacao.label": "Observation",
   "formula.media_indicacao_antes.label": "Moyenne par point avant ajustage",
-  "formula.erro_indicacao_antes.label": "Erreur d’indication avant ajustage",
-  "formula.u_resolucao_zero.label": "Incertitude de résolution à vide",
-  "formula.u_resolucao.label": "Incertitude de résolution en charge",
-  "formula.var_repetibilidade_indicacao_antes.label":
-    "Variance de répétabilité de l’indication avant ajustage",
-  "formula.u_repetibilidade_indicacao_antes.label":
-    "Incertitude de répétabilité avant ajustage",
-  "formula.u_incerteza_pesos.label": "Incertitude des poids étalons",
-  "formula.u_empuxo.label": "Incertitude due à la poussée de l’air",
-  "formula.u_deriva.label": "Incertitude due à la dérive des poids",
-  "formula.u_excentricidade_antes.label":
-    "Incertitude d’excentration avant ajustage",
-  "formula.var_combinada_antes.label": "Variance composée avant ajustage",
-  "formula.u_combinada_antes.label": "Incertitude-type composée avant ajustage",
-  "formula.veff_antes.label":
-    "Nombre effectif de degrés de liberté avant ajustage",
-  "formula.fator_k_antes.label": "Facteur d’élargissement avant ajustage",
-  "formula.incerteza_expandida_antes.label":
-    "Incertitude élargie avant ajustage",
   "formula.media_indicacao_apos.label": "Moyenne par point après ajustage",
-  "formula.erro_indicacao_apos.label": "Erreur d’indication après ajustage",
-  "formula.var_repetibilidade_indicacao_apos.label":
-    "Variance de répétabilité de l’indication après ajustage",
-  "formula.u_repetibilidade_indicacao_apos.label":
-    "Incertitude de répétabilité après ajustage",
-  "formula.u_excentricidade_apos.label":
-    "Incertitude d’excentration après ajustage",
-  "formula.var_combinada_apos.label": "Variance composée après ajustage",
-  "formula.u_combinada_apos.label": "Incertitude-type composée après ajustage",
-  "formula.veff_apos.label":
-    "Nombre effectif de degrés de liberté après ajustage",
-  "formula.fator_k_apos.label": "Facteur d’élargissement après ajustage",
-  "formula.incerteza_expandida_apos.label":
-    "Incertitude élargie après ajustage",
   "formula.repetibilidade_desvio.label": "Répétabilité par condition",
   "formula.maior_repetibilidade.label": "Plus grande répétabilité",
   "formula.repetibilidade_desvio_apos.label":
@@ -93,4 +60,34 @@ export const frCA: TemplateTranslation = {
     "Écart d’excentration après ajustage",
   "formula.maior_desvio_excentricidade_apos.label":
     "Plus grand écart d’excentration après ajustage",
+  "formula.maior_repetibilidade_apos.label":
+    "Plus grande répétabilité après ajustage",
+  "formula.limite_excentricidade_antes.label":
+    "Demi-étendue de l’excentration avant ajustage",
+  "formula.limite_excentricidade_apos.label":
+    "Demi-étendue de l’excentration après ajustage",
+  "model.erro_indicacao_antes.label": "Erreur d’indication avant ajustage",
+  "model.erro_indicacao_apos.label": "Erreur d’indication après ajustage",
+  "model.erro_indicacao_antes.quantity.I.label":
+    "Moyenne des trois lectures du point",
+  "model.erro_indicacao_antes.quantity.m_c.label":
+    "Valeur conventionnelle des poids",
+  "model.erro_indicacao_antes.quantity.dI_dig0.label": "Arrondi au zéro",
+  "model.erro_indicacao_antes.quantity.dI_digL.label": "Arrondi sous charge",
+  "model.erro_indicacao_antes.quantity.dI_rep.label":
+    "Répétabilité de la moyenne de trois lectures",
+  "model.erro_indicacao_antes.quantity.dI_ecc.label": "Excentration",
+  "model.erro_indicacao_antes.quantity.dm_B.label": "Poussée de l’air",
+  "model.erro_indicacao_antes.quantity.dm_D.label": "Dérive des poids",
+  "model.erro_indicacao_apos.quantity.I.label":
+    "Moyenne des trois lectures du point",
+  "model.erro_indicacao_apos.quantity.m_c.label":
+    "Valeur conventionnelle des poids",
+  "model.erro_indicacao_apos.quantity.dI_dig0.label": "Arrondi au zéro",
+  "model.erro_indicacao_apos.quantity.dI_digL.label": "Arrondi sous charge",
+  "model.erro_indicacao_apos.quantity.dI_rep.label":
+    "Répétabilité de la moyenne de trois lectures",
+  "model.erro_indicacao_apos.quantity.dI_ecc.label": "Excentration",
+  "model.erro_indicacao_apos.quantity.dm_B.label": "Poussée de l’air",
+  "model.erro_indicacao_apos.quantity.dm_D.label": "Dérive des poids",
 };

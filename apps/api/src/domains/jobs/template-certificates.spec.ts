@@ -21,6 +21,7 @@ import {
 } from "@calibra-facil/method-templates";
 import {
   MethodFormulaSchema,
+  MethodMeasurementModelSchema,
   MethodInputFieldSchema,
   type MethodTemplateLanguage,
 } from "@calibra-facil/schemas";
@@ -1019,7 +1020,9 @@ function massBalanceCertificate(language: (typeof LANGUAGES)[number]) {
       methodVersion: 1,
       dataFields,
       formulas: MethodFormulaSchema.array().parse(localized.formulas),
-      measurementModels: [],
+      measurementModels: MethodMeasurementModelSchema.array().parse(
+        localized.measurementModels ?? [],
+      ),
     },
   };
   return buildCertificateLayoutData(job, { language });

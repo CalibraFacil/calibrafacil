@@ -20,10 +20,6 @@ function significant(value: unknown, digits: number): string {
   return plainDecimalText(roundToSignificantDigits(exact, digits, "half-even"));
 }
 
-function at(values: unknown, index: number): unknown {
-  return Array.isArray(values) ? values[index] : values;
-}
-
 const guidePoints = [
   {
     carga_nominal: "150",
@@ -47,6 +43,23 @@ const guidePoints = [
   },
 ];
 
+const REPEATABILITY_TEST = [
+  "100.00076",
+  "100.00024",
+  "100.0006",
+  "100.0004",
+  "100.0005",
+];
+
+function repeatabilityReadings(prefix: string): Record<string, string> {
+  return Object.fromEntries(
+    REPEATABILITY_TEST.map((reading, index) => [
+      `${prefix}_${index + 1}`,
+      reading,
+    ]),
+  );
+}
+
 function guideInputs() {
   return {
     pontos_indicacao: guidePoints.map(({ leituras, ...point }) => ({
@@ -61,16 +74,8 @@ function guideInputs() {
     repetibilidade: [
       {
         condicao: "100 g",
-        leitura_1: "100.0006",
-        leitura_2: "100.0003",
-        leitura_3: "100.0005",
-        leitura_4: "100.0004",
-        leitura_5: "100.0005",
-        apos_leitura_1: "100.0006",
-        apos_leitura_2: "100.0003",
-        apos_leitura_3: "100.0005",
-        apos_leitura_4: "100.0004",
-        apos_leitura_5: "100.0005",
+        ...repeatabilityReadings("leitura"),
+        ...repeatabilityReadings("apos_leitura"),
       },
     ],
     excentricidade: [
@@ -89,7 +94,7 @@ function guideInputs() {
   };
 }
 
-describe("the mass-balance budget reproduces EURAMET cg-18 v4.0 Appendix H1/A, option 1", () => {
+describe("the mass-balance budget on EURAMET cg-18 v4.0 Appendix H1/A, option 1", () => {
   const compiled = compileMethodDraft(buildDraft({ methodId: 6, version: 1 }), {
     engine: loaded,
   });
@@ -107,9 +112,15 @@ describe("the mass-balance budget reproduces EURAMET cg-18 v4.0 Appendix H1/A, o
     expect(execution?.ok).toBe(true);
   });
 
+  const before = execution?.measurementModelResults.find(
+    (entry) => entry.key === "erro_indicacao_antes",
+  );
+  const rows = before && Array.isArray(before.result) ? before.result : [];
+  const budgetOf = (index: number, symbol: string) =>
+    rows[index]?.budget.find((line) => line.symbol === symbol)
+      ?.standardUncertainty;
+
   it("states each contribution as the guide's table prints it", () => {
-    const outputs = execution?.outputs ?? {};
-    expect(significant(outputs.u_resolucao_zero, 2)).toBe("0.000029");
     const published = [
       {
         error: "0.001",
@@ -129,47 +140,68 @@ describe("the mass-balance budget reproduces EURAMET cg-18 v4.0 Appendix H1/A, o
       },
     ];
     published.forEach((row, index) => {
-      expect(significant(at(outputs.u_resolucao, index), 2)).toBe("0.000029");
-      expect(at(outputs.erro_indicacao_antes, index)).toBe(row.error);
-      expect(significant(at(outputs.u_incerteza_pesos, index), 2)).toBe(
-        row.weights,
-      );
-      expect(significant(at(outputs.u_deriva, index), 2)).toBe(row.drift);
-      expect(significant(at(outputs.u_empuxo, index), 3)).toBe(row.buoyancy);
+      expect(rows[index]?.value).toBe(row.error);
+      expect(significant(budgetOf(index, "dI_dig0"), 2)).toBe("0.000029");
+      expect(significant(budgetOf(index, "dI_digL"), 2)).toBe("0.000029");
+      expect(significant(budgetOf(index, "m_c"), 2)).toBe(row.weights);
+      expect(significant(budgetOf(index, "dm_D"), 2)).toBe(row.drift);
+      expect(significant(budgetOf(index, "dm_B"), 3)).toBe(row.buoyancy);
       expect(
-        significant(
-          at(outputs.u_excentricidade_antes, index),
-          row.eccentricityDigits,
-        ),
+        significant(budgetOf(index, "dI_ecc"), row.eccentricityDigits),
       ).toBe(row.eccentricity);
-      expect(
-        significant(at(outputs.u_repetibilidade_indicacao_antes, index), 3),
-      ).toBe("0.000114");
+      expect(significant(budgetOf(index, "dI_rep"), 3)).toBe("0.000114");
     });
   });
 
-  it("combines them into the guide's u(E), k and U(E)", () => {
-    const outputs = execution?.outputs ?? {};
+  it("combines them into the guide's u(E), and takes k from the dominant buoyancy term as cg-18 B4 prescribes", () => {
     const published = [
-      { combined: "0.00134", factor: "2.00", expanded: "0.00268" },
-      { combined: "0.00197", factor: "2.00", expanded: "0.00394" },
+      {
+        combined: "0.00134",
+        studentFactor: "2.00",
+        studentExpanded: "0.00268",
+        expanded: "0.00222",
+      },
+      {
+        combined: "0.00197",
+        studentFactor: "2.00",
+        studentExpanded: "0.00394",
+        expanded: "0.00326",
+      },
     ];
+    const dominant = Array.isArray(before?.dominantDistribution)
+      ? before.dominantDistribution
+      : [];
     published.forEach((row, index) => {
-      expect(significant(at(outputs.u_combinada_antes, index), 3)).toBe(
+      expect(significant(rows[index]?.combinedStandardUncertainty, 3)).toBe(
         row.combined,
       );
-      expect(significant(at(outputs.fator_k_antes, index), 3)).toBe(row.factor);
-      expect(significant(at(outputs.incerteza_expandida_antes, index), 3)).toBe(
+      expect(dominant[index]).toMatchObject({
+        quantity: "dm_B",
+        distribution: "rectangular",
+        probability: "0.9545",
+      });
+      expect(significant(dominant[index]?.studentT.coverageFactor, 3)).toBe(
+        row.studentFactor,
+      );
+      expect(
+        significant(dominant[index]?.studentT.expandedUncertainty, 3),
+      ).toBe(row.studentExpanded);
+      expect(significant(rows[index]?.coverageFactor, 3)).toBe("1.65");
+      expect(significant(rows[index]?.expandedUncertainty, 3)).toBe(
         row.expanded,
       );
     });
   });
 
   it("sums the weights' standard uncertainties, where a sum of squares would understate them", () => {
-    const outputs = execution?.outputs ?? {};
     const quadrature = Math.hypot(0.000025, 0.000015);
-    const stated = Number(at(outputs.u_incerteza_pesos, 0));
+    const stated = Number(budgetOf(0, "m_c"));
     expect(stated).toBeCloseTo(0.00004, 12);
     expect(stated / quadrature).toBeGreaterThan(1.37);
+  });
+
+  it("takes each point's repeatability from the repeatability test, for the mean of its three readings", () => {
+    const line = rows[0]?.budget.find((entry) => entry.symbol === "dI_rep");
+    expect(line?.degreesOfFreedom).toBe("4");
   });
 });

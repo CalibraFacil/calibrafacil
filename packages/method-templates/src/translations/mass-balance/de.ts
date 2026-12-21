@@ -3,7 +3,7 @@ import type { TemplateTranslation } from "../../types";
 export const de: TemplateTranslation = {
   name: "Rückgeführte Kalibrierung von Waagen",
   description:
-    "Beispielmethode, abgeleitet aus dem Arbeitsblatt eines Pilotlabors für die rückgeführte Kalibrierung von Waagen, mit der Anzeige vor und nach der Justierung, Wiederholpräzision, Exzentrizität, der Zusammenstellung der Gewichtstücke und einem Messunsicherheitsbudget nach EURAMET cg-18 v4.0 und DOQ-CGCRE-097: Auflösung bei Nulllast und bei Last, Wiederholpräzision, Messunsicherheit der Gewichtstücke (arithmetische Summe von U/k jedes Gewichtstücks, die Gewichtstücke gelten als korreliert), Drift (arithmetische Summe), Luftauftrieb und eine zur Last proportionale Exzentrizität. Die Umgebungsbedingungen werden im Ablauf der Durchführung erfasst und in der Kalibrierung festgeschrieben.",
+    "Beispielmethode, abgeleitet aus dem Arbeitsblatt eines Pilotlabors für die rückgeführte Kalibrierung von Waagen, mit der Anzeige vor und nach der Justierung, Wiederholpräzision, Exzentrizität, der Zusammenstellung der Gewichtstücke und einem Messunsicherheitsbudget nach EURAMET cg-18 v4.0 und DOQ-CGCRE-097: Auflösung bei Nulllast und bei Last, Wiederholpräzision, Messunsicherheit der Gewichtstücke (arithmetische Summe von U/k jedes Gewichtstücks, die Gewichtstücke gelten als korreliert), Drift (arithmetische Summe), Luftauftrieb und eine zur Last proportionale Exzentrizität. Die Umgebungsbedingungen werden im Ablauf der Durchführung erfasst und in der Kalibrierung festgeschrieben. Der Erweiterungsfaktor wird bei den effektiven Freiheitsgraden genommen, abgeschnitten auf die ganze Zahl darunter, wie EA-4/02 und NIT-DICLA-021 es vorschreiben (die Methode ist für Laboratorien geschrieben, die nach den Regeln der EA oder der Cgcre akkreditiert sind); wenn ein rechteckiger Beitrag dominiert, ist es der Faktor dieser Verteilung. Die Wiederholbarkeit jedes Punktes stammt aus der Wiederholbarkeitsprüfung.",
   "field.pontos_indicacao.label": "Ergebnisse der Anzeige",
   "field.pontos_indicacao.phaseBlockLabel": "Anzeige",
   "field.pontos_indicacao.column.carga_nominal.label": "Nennlast",
@@ -45,44 +45,8 @@ export const de: TemplateTranslation = {
   "field.observacao.label": "Bemerkung",
   "formula.media_indicacao_antes.label":
     "Mittelwert je Punkt vor der Justierung",
-  "formula.erro_indicacao_antes.label":
-    "Messabweichung der Anzeige vor der Justierung",
-  "formula.u_resolucao_zero.label":
-    "Messunsicherheit der Auflösung bei Nulllast",
-  "formula.u_resolucao.label": "Messunsicherheit der Auflösung bei Last",
-  "formula.var_repetibilidade_indicacao_antes.label":
-    "Varianz der Wiederholpräzision der Anzeige vor der Justierung",
-  "formula.u_repetibilidade_indicacao_antes.label":
-    "Unsicherheit durch Wiederholpräzision vor der Justierung",
-  "formula.u_incerteza_pesos.label": "Unsicherheit der Normalgewichte",
-  "formula.u_empuxo.label": "Unsicherheit durch Luftauftrieb",
-  "formula.u_deriva.label": "Unsicherheit durch Drift der Gewichte",
-  "formula.u_excentricidade_antes.label":
-    "Unsicherheit durch außermittige Belastung vor der Justierung",
-  "formula.var_combinada_antes.label": "Kombinierte Varianz vor der Justierung",
-  "formula.u_combinada_antes.label":
-    "Kombinierte Standardunsicherheit vor der Justierung",
-  "formula.veff_antes.label": "Effektive Freiheitsgrade vor der Justierung",
-  "formula.fator_k_antes.label": "Erweiterungsfaktor vor der Justierung",
-  "formula.incerteza_expandida_antes.label":
-    "Erweiterte Messunsicherheit vor der Justierung",
   "formula.media_indicacao_apos.label":
     "Mittelwert je Punkt nach der Justierung",
-  "formula.erro_indicacao_apos.label":
-    "Messabweichung der Anzeige nach der Justierung",
-  "formula.var_repetibilidade_indicacao_apos.label":
-    "Varianz der Wiederholpräzision der Anzeige nach der Justierung",
-  "formula.u_repetibilidade_indicacao_apos.label":
-    "Unsicherheit durch Wiederholpräzision nach der Justierung",
-  "formula.u_excentricidade_apos.label":
-    "Unsicherheit durch außermittige Belastung nach der Justierung",
-  "formula.var_combinada_apos.label": "Kombinierte Varianz nach der Justierung",
-  "formula.u_combinada_apos.label":
-    "Kombinierte Standardunsicherheit nach der Justierung",
-  "formula.veff_apos.label": "Effektive Freiheitsgrade nach der Justierung",
-  "formula.fator_k_apos.label": "Erweiterungsfaktor nach der Justierung",
-  "formula.incerteza_expandida_apos.label":
-    "Erweiterte Messunsicherheit nach der Justierung",
   "formula.repetibilidade_desvio.label": "Wiederholpräzision je Bedingung",
   "formula.maior_repetibilidade.label": "Größte Wiederholpräzision",
   "formula.repetibilidade_desvio_apos.label":
@@ -99,4 +63,36 @@ export const de: TemplateTranslation = {
     "Abweichung bei außermittiger Belastung nach der Justierung",
   "formula.maior_desvio_excentricidade_apos.label":
     "Größte Abweichung bei außermittiger Belastung nach der Justierung",
+  "formula.maior_repetibilidade_apos.label":
+    "Größte Wiederholbarkeit nach der Justierung",
+  "formula.limite_excentricidade_antes.label":
+    "Halbbreite der Außermittigkeit vor der Justierung",
+  "formula.limite_excentricidade_apos.label":
+    "Halbbreite der Außermittigkeit nach der Justierung",
+  "model.erro_indicacao_antes.label":
+    "Messabweichung der Anzeige vor der Justierung",
+  "model.erro_indicacao_apos.label":
+    "Messabweichung der Anzeige nach der Justierung",
+  "model.erro_indicacao_antes.quantity.I.label":
+    "Mittelwert der drei Ablesungen des Punktes",
+  "model.erro_indicacao_antes.quantity.m_c.label":
+    "Konventioneller Wert der Gewichtstücke",
+  "model.erro_indicacao_antes.quantity.dI_dig0.label": "Rundung bei Null",
+  "model.erro_indicacao_antes.quantity.dI_digL.label": "Rundung unter Last",
+  "model.erro_indicacao_antes.quantity.dI_rep.label":
+    "Wiederholbarkeit des Mittelwerts aus drei Ablesungen",
+  "model.erro_indicacao_antes.quantity.dI_ecc.label": "Außermittigkeit",
+  "model.erro_indicacao_antes.quantity.dm_B.label": "Luftauftrieb",
+  "model.erro_indicacao_antes.quantity.dm_D.label": "Drift der Gewichtstücke",
+  "model.erro_indicacao_apos.quantity.I.label":
+    "Mittelwert der drei Ablesungen des Punktes",
+  "model.erro_indicacao_apos.quantity.m_c.label":
+    "Konventioneller Wert der Gewichtstücke",
+  "model.erro_indicacao_apos.quantity.dI_dig0.label": "Rundung bei Null",
+  "model.erro_indicacao_apos.quantity.dI_digL.label": "Rundung unter Last",
+  "model.erro_indicacao_apos.quantity.dI_rep.label":
+    "Wiederholbarkeit des Mittelwerts aus drei Ablesungen",
+  "model.erro_indicacao_apos.quantity.dI_ecc.label": "Außermittigkeit",
+  "model.erro_indicacao_apos.quantity.dm_B.label": "Luftauftrieb",
+  "model.erro_indicacao_apos.quantity.dm_D.label": "Drift der Gewichtstücke",
 };

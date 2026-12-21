@@ -3,7 +3,7 @@ import type { TemplateTranslation } from "../../types";
 export const it: TemplateTranslation = {
   name: "Taratura riferibile di bilance",
   description:
-    "Metodo di esempio derivato dal foglio di taratura riferibile di bilance di un laboratorio pilota, che comprende l’indicazione prima e dopo la regolazione, la ripetibilità, l’eccentricità, la composizione dei pesi e un bilancio d’incertezza secondo EURAMET cg-18 v4.0 e DOQ-CGCRE-097: risoluzione a vuoto e sotto carico, ripetibilità, incertezza dei pesi (somma aritmetica di U/k di ciascun peso, essendo i pesi correlati), deriva (somma aritmetica), spinta dell’aria e un’eccentricità proporzionale al carico. Le condizioni ambientali sono registrate dal flusso di esecuzione e fissate nella taratura.",
+    "Metodo di esempio derivato dal foglio di taratura riferibile di bilance di un laboratorio pilota, che comprende l’indicazione prima e dopo la regolazione, la ripetibilità, l’eccentricità, la composizione dei pesi e un bilancio d’incertezza secondo EURAMET cg-18 v4.0 e DOQ-CGCRE-097: risoluzione a vuoto e sotto carico, ripetibilità, incertezza dei pesi (somma aritmetica di U/k di ciascun peso, essendo i pesi correlati), deriva (somma aritmetica), spinta dell’aria e un’eccentricità proporzionale al carico. Le condizioni ambientali sono registrate dal flusso di esecuzione e fissate nella taratura. Il fattore di copertura è preso ai gradi di libertà effettivi troncati all’intero inferiore, come prescrivono la EA-4/02 e la NIT-DICLA-021 (il metodo è scritto per laboratori accreditati secondo le regole dell’EA o della Cgcre); quando domina un contributo rettangolare, è il fattore di quella distribuzione. La ripetibilità di ogni punto proviene dalla prova di ripetibilità.",
   "field.pontos_indicacao.label": "Risultati di indicazione",
   "field.pontos_indicacao.phaseBlockLabel": "Indicazione",
   "field.pontos_indicacao.column.carga_nominal.label": "Carico nominale",
@@ -44,44 +44,7 @@ export const it: TemplateTranslation = {
   "field.observacao.label": "Osservazioni",
   "formula.media_indicacao_antes.label":
     "Media per punto prima della regolazione",
-  "formula.erro_indicacao_antes.label":
-    "Errore di indicazione prima della regolazione",
-  "formula.u_resolucao_zero.label": "Incertezza di risoluzione a vuoto",
-  "formula.u_resolucao.label": "Incertezza di risoluzione sotto carico",
-  "formula.var_repetibilidade_indicacao_antes.label":
-    "Varianza di ripetibilità dell’indicazione prima della regolazione",
-  "formula.u_repetibilidade_indicacao_antes.label":
-    "Incertezza di ripetibilità prima della regolazione",
-  "formula.u_incerteza_pesos.label": "Incertezza dei pesi campione",
-  "formula.u_empuxo.label": "Incertezza dovuta alla spinta aerostatica",
-  "formula.u_deriva.label": "Incertezza dovuta alla deriva dei pesi",
-  "formula.u_excentricidade_antes.label":
-    "Incertezza di eccentricità prima della regolazione",
-  "formula.var_combinada_antes.label":
-    "Varianza composta prima della regolazione",
-  "formula.u_combinada_antes.label":
-    "Incertezza tipo composta prima della regolazione",
-  "formula.veff_antes.label":
-    "Gradi di libertà effettivi prima della regolazione",
-  "formula.fator_k_antes.label": "Fattore di copertura prima della regolazione",
-  "formula.incerteza_expandida_antes.label":
-    "Incertezza estesa prima della regolazione",
   "formula.media_indicacao_apos.label": "Media per punto dopo la regolazione",
-  "formula.erro_indicacao_apos.label":
-    "Errore di indicazione dopo la regolazione",
-  "formula.var_repetibilidade_indicacao_apos.label":
-    "Varianza di ripetibilità dell’indicazione dopo la regolazione",
-  "formula.u_repetibilidade_indicacao_apos.label":
-    "Incertezza di ripetibilità dopo la regolazione",
-  "formula.u_excentricidade_apos.label":
-    "Incertezza di eccentricità dopo la regolazione",
-  "formula.var_combinada_apos.label": "Varianza composta dopo la regolazione",
-  "formula.u_combinada_apos.label":
-    "Incertezza tipo composta dopo la regolazione",
-  "formula.veff_apos.label": "Gradi di libertà effettivi dopo la regolazione",
-  "formula.fator_k_apos.label": "Fattore di copertura dopo la regolazione",
-  "formula.incerteza_expandida_apos.label":
-    "Incertezza estesa dopo la regolazione",
   "formula.repetibilidade_desvio.label": "Ripetibilità per condizione",
   "formula.maior_repetibilidade.label": "Ripetibilità massima",
   "formula.repetibilidade_desvio_apos.label":
@@ -98,4 +61,38 @@ export const it: TemplateTranslation = {
     "Scostamento di eccentricità dopo la regolazione",
   "formula.maior_desvio_excentricidade_apos.label":
     "Massimo scostamento di eccentricità dopo la regolazione",
+  "formula.maior_repetibilidade_apos.label":
+    "Ripetibilità massima dopo la regolazione",
+  "formula.limite_excentricidade_antes.label":
+    "Semiampiezza dell’eccentricità prima della regolazione",
+  "formula.limite_excentricidade_apos.label":
+    "Semiampiezza dell’eccentricità dopo la regolazione",
+  "model.erro_indicacao_antes.label":
+    "Errore di indicazione prima della regolazione",
+  "model.erro_indicacao_apos.label":
+    "Errore di indicazione dopo la regolazione",
+  "model.erro_indicacao_antes.quantity.I.label":
+    "Media delle tre letture del punto",
+  "model.erro_indicacao_antes.quantity.m_c.label":
+    "Valore convenzionale dei pesi",
+  "model.erro_indicacao_antes.quantity.dI_dig0.label": "Arrotondamento a zero",
+  "model.erro_indicacao_antes.quantity.dI_digL.label":
+    "Arrotondamento sotto carico",
+  "model.erro_indicacao_antes.quantity.dI_rep.label":
+    "Ripetibilità della media di tre letture",
+  "model.erro_indicacao_antes.quantity.dI_ecc.label": "Eccentricità",
+  "model.erro_indicacao_antes.quantity.dm_B.label": "Spinta dell’aria",
+  "model.erro_indicacao_antes.quantity.dm_D.label": "Deriva dei pesi",
+  "model.erro_indicacao_apos.quantity.I.label":
+    "Media delle tre letture del punto",
+  "model.erro_indicacao_apos.quantity.m_c.label":
+    "Valore convenzionale dei pesi",
+  "model.erro_indicacao_apos.quantity.dI_dig0.label": "Arrotondamento a zero",
+  "model.erro_indicacao_apos.quantity.dI_digL.label":
+    "Arrotondamento sotto carico",
+  "model.erro_indicacao_apos.quantity.dI_rep.label":
+    "Ripetibilità della media di tre letture",
+  "model.erro_indicacao_apos.quantity.dI_ecc.label": "Eccentricità",
+  "model.erro_indicacao_apos.quantity.dm_B.label": "Spinta dell’aria",
+  "model.erro_indicacao_apos.quantity.dm_D.label": "Deriva dei pesi",
 };

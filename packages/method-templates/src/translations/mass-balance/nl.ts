@@ -3,7 +3,7 @@ import type { TemplateTranslation } from "../../types";
 export const nl: TemplateTranslation = {
   name: "Herleidbare kalibratie van balansen",
   description:
-    "Voorbeeldmethode, afgeleid van het werkblad van een pilotlaboratorium voor de herleidbare kalibratie van weegschalen, met de aanwijzing vóór en na de afregeling, herhaalbaarheid, excentriciteit, de samenstelling van gewichten en een onzekerheidsbudget volgens EURAMET cg-18 v4.0 en DOQ-CGCRE-097: resolutie bij nul en onder belasting, herhaalbaarheid, onzekerheid van de gewichten (rekenkundige som van U/k van elk gewicht, omdat de gewichten gecorreleerd zijn), drift (rekenkundige som), luchtopwaartse kracht en een excentriciteit evenredig met de belasting. De omgevingsomstandigheden worden in het uitvoeringsverloop vastgelegd en in de kalibratie bevroren.",
+    "Voorbeeldmethode, afgeleid van het werkblad van een pilotlaboratorium voor de herleidbare kalibratie van weegschalen, met de aanwijzing vóór en na de afregeling, herhaalbaarheid, excentriciteit, de samenstelling van gewichten en een onzekerheidsbudget volgens EURAMET cg-18 v4.0 en DOQ-CGCRE-097: resolutie bij nul en onder belasting, herhaalbaarheid, onzekerheid van de gewichten (rekenkundige som van U/k van elk gewicht, omdat de gewichten gecorreleerd zijn), drift (rekenkundige som), luchtopwaartse kracht en een excentriciteit evenredig met de belasting. De omgevingsomstandigheden worden in het uitvoeringsverloop vastgelegd en in de kalibratie bevroren. De dekkingsfactor wordt genomen bij de effectieve vrijheidsgraden, afgekapt tot het gehele getal eronder, zoals EA-4/02 en NIT-DICLA-021 voorschrijven (de methode is geschreven voor laboratoria die volgens de regels van EA of Cgcre geaccrediteerd zijn); wanneer een rechthoekige bijdrage domineert, is het de factor van die verdeling. De herhaalbaarheid van elk punt komt uit de herhaalbaarheidsproef.",
   "field.pontos_indicacao.label": "Resultaten van de aanwijzing",
   "field.pontos_indicacao.phaseBlockLabel": "Aanwijzing",
   "field.pontos_indicacao.column.carga_nominal.label": "Nominale belasting",
@@ -45,42 +45,7 @@ export const nl: TemplateTranslation = {
   "field.observacao.label": "Opmerking",
   "formula.media_indicacao_antes.label":
     "Gemiddelde per punt vóór de justering",
-  "formula.erro_indicacao_antes.label": "Aanwijsfout vóór de justering",
-  "formula.u_resolucao_zero.label": "Onzekerheid door resolutie bij nul",
-  "formula.u_resolucao.label": "Onzekerheid door resolutie onder belasting",
-  "formula.var_repetibilidade_indicacao_antes.label":
-    "Variantie door herhaalbaarheid van de aanwijzing vóór de justering",
-  "formula.u_repetibilidade_indicacao_antes.label":
-    "Onzekerheid door herhaalbaarheid vóór de justering",
-  "formula.u_incerteza_pesos.label": "Onzekerheid van de referentiegewichten",
-  "formula.u_empuxo.label": "Onzekerheid door luchtopwaartse kracht",
-  "formula.u_deriva.label": "Onzekerheid door drift van de gewichten",
-  "formula.u_excentricidade_antes.label":
-    "Onzekerheid door excentriciteit vóór de justering",
-  "formula.var_combinada_antes.label":
-    "Gecombineerde variantie vóór de justering",
-  "formula.u_combinada_antes.label":
-    "Gecombineerde standaardonzekerheid vóór de justering",
-  "formula.veff_antes.label":
-    "Effectief aantal vrijheidsgraden vóór de justering",
-  "formula.fator_k_antes.label": "Dekkingsfactor vóór de justering",
-  "formula.incerteza_expandida_antes.label":
-    "Uitgebreide meetonzekerheid vóór de justering",
   "formula.media_indicacao_apos.label": "Gemiddelde per punt na de justering",
-  "formula.erro_indicacao_apos.label": "Aanwijsfout na de justering",
-  "formula.var_repetibilidade_indicacao_apos.label":
-    "Variantie door herhaalbaarheid van de aanwijzing na de justering",
-  "formula.u_repetibilidade_indicacao_apos.label":
-    "Onzekerheid door herhaalbaarheid na de justering",
-  "formula.u_excentricidade_apos.label":
-    "Onzekerheid door excentriciteit na de justering",
-  "formula.var_combinada_apos.label": "Gecombineerde variantie na de justering",
-  "formula.u_combinada_apos.label":
-    "Gecombineerde standaardonzekerheid na de justering",
-  "formula.veff_apos.label": "Effectief aantal vrijheidsgraden na de justering",
-  "formula.fator_k_apos.label": "Dekkingsfactor na de justering",
-  "formula.incerteza_expandida_apos.label":
-    "Uitgebreide meetonzekerheid na de justering",
   "formula.repetibilidade_desvio.label": "Herhaalbaarheid per conditie",
   "formula.maior_repetibilidade.label": "Grootste herhaalbaarheid",
   "formula.repetibilidade_desvio_apos.label":
@@ -97,4 +62,38 @@ export const nl: TemplateTranslation = {
     "Excentriciteitsafwijking na de justering",
   "formula.maior_desvio_excentricidade_apos.label":
     "Grootste excentriciteitsafwijking na de justering",
+  "formula.maior_repetibilidade_apos.label":
+    "Grootste herhaalbaarheid na de justering",
+  "formula.limite_excentricidade_antes.label":
+    "Halve breedte van de excentriciteit vóór de justering",
+  "formula.limite_excentricidade_apos.label":
+    "Halve breedte van de excentriciteit na de justering",
+  "model.erro_indicacao_antes.label": "Aanwijsfout vóór de justering",
+  "model.erro_indicacao_apos.label": "Aanwijsfout na de justering",
+  "model.erro_indicacao_antes.quantity.I.label":
+    "Gemiddelde van de drie aflezingen van het punt",
+  "model.erro_indicacao_antes.quantity.m_c.label":
+    "Conventionele waarde van de gewichten",
+  "model.erro_indicacao_antes.quantity.dI_dig0.label": "Afronding bij nul",
+  "model.erro_indicacao_antes.quantity.dI_digL.label":
+    "Afronding onder belasting",
+  "model.erro_indicacao_antes.quantity.dI_rep.label":
+    "Herhaalbaarheid van het gemiddelde van drie aflezingen",
+  "model.erro_indicacao_antes.quantity.dI_ecc.label": "Excentriciteit",
+  "model.erro_indicacao_antes.quantity.dm_B.label":
+    "Opwaartse kracht van de lucht",
+  "model.erro_indicacao_antes.quantity.dm_D.label": "Drift van de gewichten",
+  "model.erro_indicacao_apos.quantity.I.label":
+    "Gemiddelde van de drie aflezingen van het punt",
+  "model.erro_indicacao_apos.quantity.m_c.label":
+    "Conventionele waarde van de gewichten",
+  "model.erro_indicacao_apos.quantity.dI_dig0.label": "Afronding bij nul",
+  "model.erro_indicacao_apos.quantity.dI_digL.label":
+    "Afronding onder belasting",
+  "model.erro_indicacao_apos.quantity.dI_rep.label":
+    "Herhaalbaarheid van het gemiddelde van drie aflezingen",
+  "model.erro_indicacao_apos.quantity.dI_ecc.label": "Excentriciteit",
+  "model.erro_indicacao_apos.quantity.dm_B.label":
+    "Opwaartse kracht van de lucht",
+  "model.erro_indicacao_apos.quantity.dm_D.label": "Drift van de gewichten",
 };
