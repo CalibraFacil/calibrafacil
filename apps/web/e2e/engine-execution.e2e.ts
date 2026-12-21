@@ -73,6 +73,23 @@ function fieldsOfDraft(draft: MethodDraft): DataField[] {
   })
 }
 
+function storedValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(storedValue)
+  if (typeof value === 'object' && value !== null) {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, cell]) => [key, storedValue(cell)]),
+    )
+  }
+  return String(value)
+}
+
+function storedInputs(inputs: unknown): Record<string, unknown> {
+  if (typeof inputs !== 'object' || inputs === null) return {}
+  return Object.fromEntries(
+    Object.entries(inputs).map(([key, value]) => [key, storedValue(value)]),
+  )
+}
+
 const NOMINALS = ['1', '2', '5', '10', '20', '50', '100', '200']
 
 function massBalanceData(): Record<string, unknown> {
@@ -183,8 +200,9 @@ test.describe('the execution screen on the 1.0 engine, under the production CSP'
         compiledMethod: compiledOf(template.buildDraft()),
         dataFields: template.productDefinition.dataFields,
         formulas: template.productDefinition.formulas,
+        measurementModels: template.productDefinition.measurementModels,
       },
-      data: { pontos_pesagem: [stored] },
+      data: { ...storedInputs(scenario?.inputs), pontos_pesagem: [stored] },
     })
 
     const { documentResponse, violations } = await openExecution(page, job)
@@ -208,9 +226,14 @@ test.describe('the execution screen on the 1.0 engine, under the production CSP'
     await expect(error).toContainText('0,0007')
     const expanded = page
       .locator('div')
-      .filter({ hasText: /^Incerteza expandida \(U\)/ })
+      .filter({ hasText: /^Erro de indicação \(E\) · incerteza expandida/ })
       .first()
     await expect(expanded).toContainText('0,0018')
+    const factor = page
+      .locator('div')
+      .filter({ hasText: /^Erro de indicação \(E\) · fator de abrangência/ })
+      .first()
+    await expect(factor).toContainText('2,000163')
 
     await indication.click()
     await indication.fill('100.000')
@@ -254,6 +277,7 @@ test.describe('the execution screen on the 1.0 engine, under the production CSP'
         compiledMethod: compiledOf(template.buildDraft()),
         dataFields: template.productDefinition.dataFields,
         formulas: template.productDefinition.formulas,
+        measurementModels: template.productDefinition.measurementModels,
       },
       data: { pontos_umidade: [stored] },
     })
@@ -362,13 +386,13 @@ test.describe('the execution screen on the 1.0 engine, under the production CSP'
         const load = Reflect.get(Object(module), 'loadMethodEvaluator')
         const evaluator = await load()
         const times: number[] = []
-        let calls = 0
+        let calls: string[] = []
         let ok = false
         for (let index = 0; index < 40; index += 1) {
           const start = performance.now()
           const execution = evaluator.execute(method, input)
           times.push(performance.now() - start)
-          calls = execution.calls.length
+          calls = execution.calls.map((call: { op: string }) => call.op)
           ok = execution.ok
         }
         times.sort((a, b) => a - b)
@@ -399,7 +423,12 @@ test.describe('the execution screen on the 1.0 engine, under the production CSP'
       JSON.stringify(responsiveness),
     )
     expect(timing.ok).toBe(true)
-    expect(timing.calls).toBe(1)
+    expect(timing.calls.filter((op) => op === 'model.evaluate')).toHaveLength(
+      2 * NOMINALS.length,
+    )
+    expect(timing.calls.filter((op) => op !== 'model.evaluate')).toEqual([
+      'formula.evaluateSteps',
+    ])
     expect(violations).toEqual([])
   })
 })
