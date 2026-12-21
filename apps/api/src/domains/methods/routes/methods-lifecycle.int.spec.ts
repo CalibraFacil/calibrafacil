@@ -306,7 +306,7 @@ describe("methods router: lifecycle handlers (P2-18d)", () => {
     );
   });
 
-  it("from-template in German creates the method in German, recognised as the same template version, with its point column, declared roles and normal coverage factor", async () => {
+  it("from-template in German creates the method in German, recognised as the same template version, with its point column and its measurement model's declared coverage", async () => {
     await twoLabs();
     const portuguese = listTemplates().find(
       (t) => t.key === "force-indication",
@@ -349,6 +349,7 @@ describe("methods router: lifecycle handlers (P2-18d)", () => {
         name: calibrationMethod.name,
         dataFields: calibrationMethod.dataFields,
         formulas: calibrationMethod.formulas,
+        measurementModels: calibrationMethod.measurementModels,
         templateKey: calibrationMethod.templateKey,
         templateVersion: calibrationMethod.templateVersion,
       })
@@ -374,14 +375,15 @@ describe("methods router: lifecycle handlers (P2-18d)", () => {
         formula.reporting?.role ?? null,
       ]),
     );
-    expect(
-      (row?.formulas ?? []).filter((formula) =>
-        formula.expression.includes("normal_coverage_factor"),
-      ),
-    ).toHaveLength(1);
-    expect(
-      (row?.formulas ?? []).map((formula) => formula.reporting?.role),
-    ).toContain("combined_standard_uncertainty");
+    expect(row?.measurementModels).toEqual(
+      german.productDefinition.measurementModels,
+    );
+    expect(row?.measurementModels?.[0]).toMatchObject({
+      coverageProbability: "0.9545",
+      degreesOfFreedomRule: "truncated",
+      dominantContributionCoverage: "distribution_factor",
+      reporting: { role: "primary_result" },
+    });
 
     const [audit] = await db
       .select({ changes: methodAuditLog.changes })
