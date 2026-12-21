@@ -213,8 +213,10 @@ See `docs/architecture/portal-frontend.md`. `apps/portal` is the cloud-only clie
   rebuilds it from another path, other homes and a hostile environment. Both need the pinned Rust
   toolchain, which the `Math engine` workflow (`.github/workflows/math-engine.yml`) installs: on a
   pull request or push that touches the engine it runs fmt, clippy, the Rust suite, the oracle,
-  `wasm:check`, `test:runtimes` and the dossier-manifest test; weekly it adds the long proofs
-  (sweeps checked by mpmath and by Arb, differentials, fuzzers, decTest, `wasm:reproduce`) and a
+  `wasm:check`, `test:runtimes`, the dossier-manifest test and the ledger of published worked
+  examples (`test/ledger.test.ts`); weekly it adds the long proofs (sweeps checked by mpmath and by
+  Arb, differentials, fuzzers, decTest, `wasm:reproduce`, the comparison with GTC,
+  `test/differential/`) and a
   coverage floor and mutation testing (`rust/coverage-floor.json`, `rust/mutants-expected.txt`). The
   build refuses a module that uses a WebAssembly feature beyond the engine's set
   (`rust/wasm-features.mjs`). The other CI jobs have no Rust toolchain and
