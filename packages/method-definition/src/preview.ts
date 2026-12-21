@@ -46,10 +46,13 @@ const INFINITE_FIGURE = "Infinity";
 
 function claimedCoverage(
   model: CompiledMeasurementModelDefinition,
-): Pick<MeasurementModelPreviewResult, "coverageFactorProbability"> {
+): Pick<
+  MeasurementModelPreviewResult,
+  "coverageFactorProbability" | "degreesOfFreedomRule"
+> {
   return model.coverage.kind === "factor"
     ? { coverageFactorProbability: model.coverage.probability }
-    : {};
+    : { degreesOfFreedomRule: model.coverage.degreesOfFreedomRule };
 }
 
 function rowOutcomes(

@@ -109,6 +109,15 @@ export const en: CertificateMessages = {
     "The reported expanded measurement uncertainty is stated as the standard measurement uncertainty multiplied by the coverage factor k = {k} such that the coverage probability corresponds to approximately {percent} %.",
   coverageFactorPerPoint:
     "The reported expanded measurement uncertainty is stated as the standard measurement uncertainty multiplied by the coverage factor k, stated for each point in the results table, such that the coverage probability corresponds to approximately {percent} %.",
+  coverageDominantDistribution:
+    "The reported expanded measurement uncertainty is stated as the standard measurement uncertainty multiplied by the coverage factor k = {k}, which has been derived from the {distribution} distribution of the contribution that dominates the combined uncertainty, for {probability}.",
+  coverageDominantPerPoint:
+    "The reported expanded measurement uncertainty is stated as the standard measurement uncertainty multiplied by the coverage factor k, stated for each point in the results table, which, at the points where a rectangular, triangular or U-shaped contribution dominates the combined uncertainty, has been derived from that contribution's distribution and, at the others, from a t-distribution with the effective degrees of freedom ν(eff) stated in the results table, for {probability}.",
+  coverageDominantKeptStudent:
+    "Where a contribution with a {distribution} distribution dominates the combined uncertainty, the t-distribution factor is larger than that distribution's, and the coverage probability of the interval is higher than approximately {percent} %.",
+  distributionRectangular: "rectangular",
+  distributionTriangular: "triangular",
+  distributionUShaped: "U-shaped",
   coverageEvaluationGuide:
     "The standard measurement uncertainty was determined in accordance with publication EA-4/02.",
   coverageStatementForTable: "{table}: {statement}",

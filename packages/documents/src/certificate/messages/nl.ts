@@ -109,6 +109,15 @@ export const nl: CertificateMessages = {
     "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k = {k}, zodanig dat de dekkingswaarschijnlijkheid overeenkomt met ongeveer {percent} %.",
   coverageFactorPerPoint:
     "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k die voor elk meetpunt in de resultatentabel is vermeld, zodanig dat de dekkingswaarschijnlijkheid overeenkomt met ongeveer {percent} %.",
+  coverageDominantDistribution:
+    "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k = {k}, die is afgeleid uit de {distribution} verdeling van de bijdrage die de gecombineerde onzekerheid domineert, voor {probability}.",
+  coverageDominantPerPoint:
+    "De vermelde meetonzekerheid is de uitgebreide meetonzekerheid, verkregen door de gecombineerde standaardonzekerheid te vermenigvuldigen met de dekkingsfactor k die voor elk meetpunt in de resultatentabel is vermeld en die, op de punten waar een rechthoekige, driehoekige of U-vormige bijdrage de gecombineerde onzekerheid domineert, is afgeleid uit de verdeling van die bijdrage en, op de overige, uit een t-verdeling met het in de resultatentabel vermelde effectieve aantal vrijheidsgraden ν(eff), voor {probability}.",
+  coverageDominantKeptStudent:
+    "Waar een bijdrage met een {distribution} verdeling de gecombineerde onzekerheid domineert, is de factor van de t-verdeling groter dan die van die verdeling, en is de dekkingswaarschijnlijkheid van het interval groter dan ongeveer {percent} %.",
+  distributionRectangular: "rechthoekige",
+  distributionTriangular: "driehoekige",
+  distributionUShaped: "U-vormige",
   coverageEvaluationGuide:
     "De standaardmeetonzekerheid is bepaald volgens publicatie EA-4/02.",
   coverageStatementForTable: "{table}: {statement}",

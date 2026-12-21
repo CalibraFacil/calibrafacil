@@ -125,6 +125,8 @@ export type CertificateJobData = {
 export type StatedCoverageRow = {
   coverageFactor: string;
   effectiveDegreesOfFreedom: string | null;
+  dominantDistribution?: "rectangular" | "triangular" | "uShaped";
+  dominantKeptStudent?: "rectangular" | "triangular" | "uShaped";
 };
 
 export type StatedCoverageTable = {

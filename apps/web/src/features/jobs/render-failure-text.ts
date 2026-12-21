@@ -133,7 +133,7 @@ function layoutGapText(gap: CertificateLayoutGap): string {
         : '—'
       const percent = formatCoveragePercent(gap.probability) ?? gap.probability
       const dof = formatStatedDegreesOfFreedom(gap.effectiveDegreesOfFreedom)
-      return t`No ${where}, o certificado diria que k = ${factor} corresponde a ${percent} % com ν(eff) = ${dof}, mas o fator dessa probabilidade com esses graus de liberdade é ${expected}. Calcule k com student_t_inverse_2t(1 - coverage_probability, ν) e, onde ν não é finito, com normal_coverage_factor; publique o método e reexecute a calibração.`
+      return t`No ${where}, o certificado diria que k = ${factor} corresponde a ${percent} % com ν(eff) = ${dof}, mas o fator dessa probabilidade com esses graus de liberdade é ${expected}. O fator registrado não é o que o motor dá nesses graus de liberdade; reexecute a calibração.`
     }
     case 'fixed_coverage_factor_too_small': {
       const where = resultRowText(gap)
@@ -144,8 +144,34 @@ function layoutGapText(gap: CertificateLayoutGap): string {
       const percent = formatCoveragePercent(gap.probability) ?? gap.probability
       const dof = formatStatedDegreesOfFreedom(gap.effectiveDegreesOfFreedom)
       const reliable = FIXED_FACTOR_RELIABLE_DEGREES_OF_FREEDOM
-      return t`No ${where}, o método fixa k = ${factor} e declara que ele dá ${percent} %, mas ν(eff) = ${dof} fica abaixo de ${reliable}, os graus de liberdade de uma avaliação do Tipo A com dez leituras, a partir dos quais um fator fixo vale; com ν(eff) = ${dof}, o fator dessa probabilidade é ${required}. Calcule k com student_t_inverse_2t(1 - coverage_probability, ν), ou faça mais leituras; publique o método e reexecute a calibração.`
+      return t`No ${where}, o método fixa k = ${factor} e declara que ele dá ${percent} %, mas ν(eff) = ${dof} fica abaixo de ${reliable}, os graus de liberdade de uma avaliação do Tipo A com dez leituras, a partir dos quais um fator fixo vale; com ν(eff) = ${dof}, o fator dessa probabilidade é ${required}. Faça mais leituras, ou tome k de uma probabilidade num modelo de medição; publique o método e reexecute a calibração.`
     }
+    case 'fixed_coverage_factor_not_normal': {
+      const where = resultRowText(gap)
+      const factor = decimalText(gap.coverageFactor)
+      const percent = formatCoveragePercent(gap.probability) ?? gap.probability
+      const quantity = `“${gap.quantity}”`
+      const distribution = dominantDistributionName(gap.distribution)
+      return t`No ${where}, o método fixa k = ${factor} e declara que ele dá ${percent} %, mas a contribuição de ${quantity}, de distribuição ${distribution}, domina a incerteza combinada: a saída não é normal, e um fator fixo só dá essa probabilidade para uma saída normal. Tome k de uma probabilidade num modelo de medição, que usa o fator dessa distribuição; publique o método e reexecute a calibração.`
+    }
+    case 'degrees_of_freedom_below_one': {
+      const where = resultRowText(gap)
+      const dof = formatStatedDegreesOfFreedom(gap.effectiveDegreesOfFreedom)
+      return t`No ${where}, os graus de liberdade efetivos (${dof}) ficaram abaixo de 1, e o fator de abrangência é tomado nos graus de liberdade truncados: nenhuma tabela tem um inteiro abaixo de 1. Faça mais leituras, que dão à repetibilidade mais graus de liberdade, e reexecute a calibração.`
+    }
+  }
+}
+
+function dominantDistributionName(
+  distribution: 'rectangular' | 'triangular' | 'uShaped',
+): string {
+  switch (distribution) {
+    case 'rectangular':
+      return t`retangular`
+    case 'triangular':
+      return t`triangular`
+    case 'uShaped':
+      return t`em U`
   }
 }
 

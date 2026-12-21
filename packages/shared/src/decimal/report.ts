@@ -359,24 +359,52 @@ export const INFINITE_DEGREES_OF_FREEDOM_ARGUMENT = "Infinity";
 
 export const FIXED_FACTOR_RELIABLE_DEGREES_OF_FREEDOM = 9;
 
+export type DegreesOfFreedomRuleName = "truncated" | "fractional";
+
+export type DominantDistributionName = "rectangular" | "triangular" | "uShaped";
+
+export type CoverageStatement = {
+  coverageFactor: string;
+  coverageDegreesOfFreedom: string;
+};
+
+export const DEGREES_OF_FREEDOM_BELOW_ONE = "below_one";
+
 export type CoverageFactorOf = (
   probability: string,
   degreesOfFreedom: string,
-) => string | null;
+  rule: DegreesOfFreedomRuleName,
+) => CoverageStatement | typeof DEGREES_OF_FREEDOM_BELOW_ONE | null;
 
 export type CoverageFacts = {
   coverage:
-    | { kind: "probability"; probability: string }
-    | { kind: "factor"; factor: string | null; probability: string };
+    | {
+        kind: "probability";
+        probability: string;
+        degreesOfFreedomRule: DegreesOfFreedomRuleName;
+      }
+    | { kind: "factor"; factor: string | null; probability: string }
+    | {
+        kind: "dominant_distribution";
+        probability: string;
+        distribution: DominantDistributionName;
+      };
   coverageFactor: unknown;
   combinedStandardUncertainty: unknown;
   expandedUncertainty: unknown;
   effectiveDegreesOfFreedom: unknown;
+  coverageDegreesOfFreedom?: unknown;
+  dominantContribution?: {
+    quantity: string;
+    distribution: DominantDistributionName;
+  } | null;
 };
 
 export type StatedCoverage = {
   coverageFactor: string;
   effectiveDegreesOfFreedom: string | null;
+  dominantDistribution?: DominantDistributionName;
+  dominantKeptStudent?: DominantDistributionName;
 };
 
 export type CoverageFactRole =
@@ -410,6 +438,17 @@ export type CoverageRelationFailure =
       requiredCoverageFactor: string;
       probability: string;
       effectiveDegreesOfFreedom: string;
+    }
+  | {
+      relation: "fixed_coverage_factor_not_normal";
+      coverageFactor: string;
+      probability: string;
+      quantity: string;
+      distribution: DominantDistributionName;
+    }
+  | {
+      relation: "degrees_of_freedom_below_one";
+      effectiveDegreesOfFreedom: string;
     };
 
 export type StatedCoverageResult =
@@ -432,18 +471,48 @@ function withinRelationTolerance(
   return compareDecimals(difference, bound) <= 0;
 }
 
+function statementAt(
+  coverageFactorOf: CoverageFactorOf,
+  probability: string,
+  degreesOfFreedom: string,
+  rule: DegreesOfFreedomRuleName,
+): CoverageStatement | typeof DEGREES_OF_FREEDOM_BELOW_ONE | null {
+  try {
+    return coverageFactorOf(probability, degreesOfFreedom, rule);
+  } catch {
+    return null;
+  }
+}
+
 function roundedFactorAt(
   coverageFactorOf: CoverageFactorOf,
   probability: string,
   degreesOfFreedom: string,
+  rule: DegreesOfFreedomRuleName,
 ): string | null {
-  let factor: string | null;
-  try {
-    factor = coverageFactorOf(probability, degreesOfFreedom);
-  } catch {
-    return null;
-  }
-  return factor === null ? null : reportedCoverageFactorText(factor);
+  const statement = statementAt(
+    coverageFactorOf,
+    probability,
+    degreesOfFreedom,
+    rule,
+  );
+  return statement === null || statement === DEGREES_OF_FREEDOM_BELOW_ONE
+    ? null
+    : reportedCoverageFactorText(statement.coverageFactor);
+}
+
+function degreesOfFreedomArgument(reading: DegreesOfFreedomReading): string {
+  return reading.kind === "infinite"
+    ? INFINITE_DEGREES_OF_FREEDOM_ARGUMENT
+    : canonicalDecimalText(reading.value);
+}
+
+function reliableForFixedFactor(degrees: DegreesOfFreedomReading): boolean {
+  return (
+    degrees.kind === "infinite" ||
+    truncateToInteger(degrees.value) >=
+      BigInt(FIXED_FACTOR_RELIABLE_DEGREES_OF_FREEDOM)
+  );
 }
 
 function checkFixedFactor(
@@ -451,29 +520,74 @@ function checkFixedFactor(
   probability: string,
   reading: DegreesOfFreedomReading,
   coverageFactorOf: CoverageFactorOf,
-): CoverageRelationFailure | null {
-  if (reading.kind === "infinite") return null;
-  const whole = truncateToInteger(reading.value);
-  if (whole >= BigInt(FIXED_FACTOR_RELIABLE_DEGREES_OF_FREEDOM)) return null;
-  const degreesOfFreedom =
-    whole >= 1n ? whole.toString() : canonicalDecimalText(reading.value);
-  const required = roundedFactorAt(
+):
+  | { ok: true; printed: string }
+  | { ok: false; failure: CoverageRelationFailure } {
+  const statement = statementAt(
     coverageFactorOf,
     probability,
-    degreesOfFreedom,
+    degreesOfFreedomArgument(reading),
+    "truncated",
   );
+  if (statement === DEGREES_OF_FREEDOM_BELOW_ONE) {
+    return {
+      ok: false,
+      failure: {
+        relation: "degrees_of_freedom_below_one",
+        effectiveDegreesOfFreedom: degreesOfFreedomArgument(reading),
+      },
+    };
+  }
+  if (statement === null && reliableForFixedFactor(reading)) {
+    const printed = formatEffectiveDegreesOfFreedom(
+      degreesOfFreedomArgument(reading),
+    );
+    if (printed !== null) return { ok: true, printed };
+  }
+  const taken =
+    statement === null
+      ? null
+      : readDegreesOfFreedom(statement.coverageDegreesOfFreedom);
+  const printed = taken === null ? null : printedWholeDegreesOfFreedom(taken);
+  if (taken !== null && printed !== null && reliableForFixedFactor(taken)) {
+    return { ok: true, printed };
+  }
+  const required =
+    statement === null
+      ? null
+      : reportedCoverageFactorText(statement.coverageFactor);
   const k = readReportValue(stated);
   const needed = readReportValue(required);
-  if (k !== null && needed !== null && compareDecimals(k, needed) >= 0) {
-    return null;
+  if (
+    printed !== null &&
+    k !== null &&
+    needed !== null &&
+    compareDecimals(k, needed) >= 0
+  ) {
+    return { ok: true, printed };
   }
   return {
-    relation: "fixed_coverage_factor",
-    coverageFactor: stated,
-    requiredCoverageFactor: required ?? "",
-    probability,
-    effectiveDegreesOfFreedom: degreesOfFreedom,
+    ok: false,
+    failure: {
+      relation: "fixed_coverage_factor",
+      coverageFactor: stated,
+      requiredCoverageFactor: required ?? "",
+      probability,
+      effectiveDegreesOfFreedom:
+        statement?.coverageDegreesOfFreedom ??
+        degreesOfFreedomArgument(reading),
+    },
   };
+}
+
+function printedWholeDegreesOfFreedom(
+  reading: DegreesOfFreedomReading,
+): string | null {
+  if (reading.kind === "infinite") return INFINITE_DEGREES_OF_FREEDOM_SYMBOL;
+  if (isAboveReportedCap(reading.value)) {
+    return ABOVE_CAP_DEGREES_OF_FREEDOM_TEXT;
+  }
+  return plainDecimalText(reading.value);
 }
 
 function truncatedDegreesOfFreedom(
@@ -484,34 +598,25 @@ function truncatedDegreesOfFreedom(
 }
 
 function statedDegreesOfFreedom(
-  reading: DegreesOfFreedomReading,
+  taken: DegreesOfFreedomReading,
+  rule: DegreesOfFreedomRuleName,
   stated: string,
   probability: string,
   coverageFactorOf: CoverageFactorOf,
 ):
   | { ok: true; text: string }
   | { ok: false; expected: string | null; text: string } {
-  if (reading.kind === "infinite") {
-    const expected = roundedFactorAt(
-      coverageFactorOf,
-      probability,
-      INFINITE_DEGREES_OF_FREEDOM_ARGUMENT,
-    );
+  const factorAt = (degreesOfFreedom: string) =>
+    roundedFactorAt(coverageFactorOf, probability, degreesOfFreedom, rule);
+  if (taken.kind === "infinite") {
+    const expected = factorAt(INFINITE_DEGREES_OF_FREEDOM_ARGUMENT);
     return expected === stated
       ? { ok: true, text: INFINITE_DEGREES_OF_FREEDOM_SYMBOL }
       : { ok: false, expected, text: INFINITE_DEGREES_OF_FREEDOM_SYMBOL };
   }
-  if (isAboveReportedCap(reading.value)) {
-    const normal = roundedFactorAt(
-      coverageFactorOf,
-      probability,
-      INFINITE_DEGREES_OF_FREEDOM_ARGUMENT,
-    );
-    const atCap = roundedFactorAt(
-      coverageFactorOf,
-      probability,
-      String(REPORTED_DEGREES_OF_FREEDOM_CAP),
-    );
+  if (isAboveReportedCap(taken.value)) {
+    const normal = factorAt(INFINITE_DEGREES_OF_FREEDOM_ARGUMENT);
+    const atCap = factorAt(String(REPORTED_DEGREES_OF_FREEDOM_CAP));
     const text = ABOVE_CAP_DEGREES_OF_FREEDOM_TEXT;
     if (normal === null || atCap === null) {
       return { ok: false, expected: null, text };
@@ -531,8 +636,14 @@ function statedDegreesOfFreedom(
       text,
     };
   }
-  const whole = truncatedDegreesOfFreedom(reading.value, 0);
-  const wholeText = plainDecimalText(whole);
+  if (rule === "truncated") {
+    const text = plainDecimalText(taken.value);
+    const expected = factorAt(text);
+    return expected === stated
+      ? { ok: true, text }
+      : { ok: false, expected, text };
+  }
+  const wholeText = plainDecimalText(truncatedDegreesOfFreedom(taken.value, 0));
   let firstExpected: string | null = null;
   let previous: ExactDecimal | null = null;
   for (
@@ -540,16 +651,64 @@ function statedDegreesOfFreedom(
     decimals <= MAX_REPORTED_DEGREES_OF_FREEDOM_DECIMALS;
     decimals += 1
   ) {
-    const candidate = truncatedDegreesOfFreedom(reading.value, decimals);
+    const candidate = truncatedDegreesOfFreedom(taken.value, decimals);
     if (previous !== null && sameDecimalValue(candidate, previous)) continue;
     previous = candidate;
     if (isZeroDecimal(candidate)) continue;
     const text = fixedDecimalText(candidate, decimals, "toward-zero");
-    const expected = roundedFactorAt(coverageFactorOf, probability, text);
+    const expected = factorAt(text);
     if (firstExpected === null) firstExpected = expected;
     if (expected === stated) return { ok: true, text };
   }
   return { ok: false, expected: firstExpected, text: wholeText };
+}
+
+function takenDegreesOfFreedom(
+  facts: CoverageFacts,
+  reading: DegreesOfFreedomReading,
+  probability: string,
+  rule: DegreesOfFreedomRuleName,
+  coverageFactorOf: CoverageFactorOf,
+):
+  | { ok: true; taken: DegreesOfFreedomReading }
+  | { ok: false; failure: CoverageRelationFailure } {
+  const recorded = readDegreesOfFreedom(facts.coverageDegreesOfFreedom);
+  if (recorded !== null) return { ok: true, taken: recorded };
+  if (
+    rule === "fractional" ||
+    reading.kind === "infinite" ||
+    isAboveReportedCap(reading.value)
+  ) {
+    return { ok: true, taken: reading };
+  }
+  const statement = statementAt(
+    coverageFactorOf,
+    probability,
+    degreesOfFreedomArgument(reading),
+    rule,
+  );
+  if (statement === DEGREES_OF_FREEDOM_BELOW_ONE) {
+    return {
+      ok: false,
+      failure: {
+        relation: "degrees_of_freedom_below_one",
+        effectiveDegreesOfFreedom: degreesOfFreedomArgument(reading),
+      },
+    };
+  }
+  const taken =
+    statement === null
+      ? null
+      : readDegreesOfFreedom(statement.coverageDegreesOfFreedom);
+  return taken === null
+    ? {
+        ok: false,
+        failure: {
+          relation: "uncomputed",
+          role: "effective_degrees_of_freedom",
+        },
+      }
+    : { ok: true, taken };
 }
 
 export function checkStatedCoverage(
@@ -591,37 +750,27 @@ export function checkStatedCoverage(
     REPORT_ROUNDING,
   );
 
-  if (facts.coverage.kind === "factor") {
-    if (declared !== null && !sameDecimalValue(factor, declared)) {
-      return failed({
-        relation: "declared_factor",
-        coverageFactor: canonicalDecimalText(factor),
-        declaredFactor: canonicalDecimalText(declared),
-      });
-    }
-    const reading = readDegreesOfFreedom(facts.effectiveDegreesOfFreedom);
-    if (reading === null) {
-      return failed({
-        relation: "uncomputed",
-        role: "effective_degrees_of_freedom",
-      });
-    }
-    const shortfall = checkFixedFactor(
-      stated,
-      facts.coverage.probability,
-      reading,
-      coverageFactorOf,
-    );
-    if (shortfall !== null) return failed(shortfall);
+  if (facts.coverage.kind === "dominant_distribution") {
     return {
       ok: true,
       stated: {
         coverageFactor: stated,
-        effectiveDegreesOfFreedom: formatEffectiveDegreesOfFreedom(
-          facts.effectiveDegreesOfFreedom,
-        ),
+        effectiveDegreesOfFreedom: null,
+        dominantDistribution: facts.coverage.distribution,
       },
     };
+  }
+
+  if (
+    facts.coverage.kind === "factor" &&
+    declared !== null &&
+    !sameDecimalValue(factor, declared)
+  ) {
+    return failed({
+      relation: "declared_factor",
+      coverageFactor: canonicalDecimalText(factor),
+      declaredFactor: canonicalDecimalText(declared),
+    });
   }
 
   const reading = readDegreesOfFreedom(facts.effectiveDegreesOfFreedom);
@@ -631,9 +780,45 @@ export function checkStatedCoverage(
       role: "effective_degrees_of_freedom",
     });
   }
-  const probability = facts.coverage.probability;
-  const dof = statedDegreesOfFreedom(
+
+  if (facts.coverage.kind === "factor") {
+    if (facts.dominantContribution) {
+      return failed({
+        relation: "fixed_coverage_factor_not_normal",
+        coverageFactor: stated,
+        probability: facts.coverage.probability,
+        quantity: facts.dominantContribution.quantity,
+        distribution: facts.dominantContribution.distribution,
+      });
+    }
+    const fixed = checkFixedFactor(
+      stated,
+      facts.coverage.probability,
+      reading,
+      coverageFactorOf,
+    );
+    if (!fixed.ok) return failed(fixed.failure);
+    return {
+      ok: true,
+      stated: {
+        coverageFactor: stated,
+        effectiveDegreesOfFreedom: fixed.printed,
+      },
+    };
+  }
+
+  const { probability, degreesOfFreedomRule: rule } = facts.coverage;
+  const taken = takenDegreesOfFreedom(
+    facts,
     reading,
+    probability,
+    rule,
+    coverageFactorOf,
+  );
+  if (!taken.ok) return failed(taken.failure);
+  const dof = statedDegreesOfFreedom(
+    taken.taken,
+    rule,
     stated,
     probability,
     coverageFactorOf,
@@ -649,7 +834,13 @@ export function checkStatedCoverage(
   }
   return {
     ok: true,
-    stated: { coverageFactor: stated, effectiveDegreesOfFreedom: dof.text },
+    stated: {
+      coverageFactor: stated,
+      effectiveDegreesOfFreedom: dof.text,
+      ...(facts.dominantContribution
+        ? { dominantKeptStudent: facts.dominantContribution.distribution }
+        : {}),
+    },
   };
 }
 

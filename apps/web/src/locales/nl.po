@@ -15837,6 +15837,10 @@ msgstr "On-the-job"
 msgid "em tendência"
 msgstr "met trend"
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "em U"
+msgstr "U-vormig"
+
 #: apps/web/src/features/methods/builder/enum-labels.ts
 #: apps/web/src/features/methods/builder/measurement-model-forms.ts
 msgid "Em U"
@@ -27388,16 +27392,24 @@ msgid "No {where}, a incerteza expandida U = {expanded} não é o fator de abran
 msgstr "Bij {where} is de uitgebreide meetonzekerheid U = {expanded} niet de dekkingsfactor k maal de gecombineerde standaardonzekerheid u_c (k·u_c = {product}). Schrijf in de methode de formule van U als de formule van k maal die van u_c, publiceer haar en voer de kalibratie opnieuw uit."
 
 #: apps/web/src/features/jobs/render-failure-text.ts
-msgid "No {where}, o certificado diria que k = {factor} corresponde a {percent} % com ν(eff) = {dof}, mas o fator dessa probabilidade com esses graus de liberdade é {expected}. Calcule k com student_t_inverse_2t(1 - coverage_probability, ν) e, onde ν não é finito, com normal_coverage_factor; publique o método e reexecute a calibração."
-msgstr "Bij {where} zou het certificaat zeggen dat k = {factor} overeenkomt met {percent} % bij ν(eff) = {dof}, maar de factor van die waarschijnlijkheid bij die vrijheidsgraden is {expected}. Bereken k met student_t_inverse_2t(1 - coverage_probability, ν) en, waar ν niet eindig is, met normal_coverage_factor; publiceer de methode en voer de kalibratie opnieuw uit."
+msgid "No {where}, o certificado diria que k = {factor} corresponde a {percent} % com ν(eff) = {dof}, mas o fator dessa probabilidade com esses graus de liberdade é {expected}. O fator registrado não é o que o motor dá nesses graus de liberdade; reexecute a calibração."
+msgstr "Bij {where} zou het certificaat zeggen dat k = {factor} overeenkomt met {percent} % bij ν(eff) = {dof}, maar de factor van die waarschijnlijkheid bij die vrijheidsgraden is {expected}. De vastgelegde factor is niet die welke de motor bij die vrijheidsgraden geeft; voer de kalibratie opnieuw uit."
 
 #: apps/web/src/features/jobs/render-failure-text.ts
 msgid "No {where}, o fator de abrangência calculado (k = {factor}) não é o fator fixo declarado no método (k = {declared}). Use coverage_factor na fórmula de k, publique o método e reexecute a calibração."
 msgstr "Bij {where} is de berekende dekkingsfactor (k = {factor}) niet de vaste factor die de methode opgeeft (k = {declared}). Gebruik coverage_factor in de formule van k, publiceer de methode en voer de kalibratie opnieuw uit."
 
 #: apps/web/src/features/jobs/render-failure-text.ts
-msgid "No {where}, o método fixa k = {factor} e declara que ele dá {percent} %, mas ν(eff) = {dof} fica abaixo de {reliable}, os graus de liberdade de uma avaliação do Tipo A com dez leituras, a partir dos quais um fator fixo vale; com ν(eff) = {dof}, o fator dessa probabilidade é {required}. Calcule k com student_t_inverse_2t(1 - coverage_probability, ν), ou faça mais leituras; publique o método e reexecute a calibração."
-msgstr "Bij {where} legt de methode k = {factor} vast en verklaart dat die {percent} % geeft, maar ν(eff) = {dof} ligt onder {reliable}, de vrijheidsgraden van een type-A-evaluatie uit tien aflezingen, vanaf waar een vaste factor geldt; bij ν(eff) = {dof} is de factor van die waarschijnlijkheid {required}. Bereken k met student_t_inverse_2t(1 - coverage_probability, ν) of doe meer aflezingen; publiceer de methode en voer de kalibratie opnieuw uit."
+msgid "No {where}, o método fixa k = {factor} e declara que ele dá {percent} %, mas a contribuição de {quantity}, de distribuição {distribution}, domina a incerteza combinada: a saída não é normal, e um fator fixo só dá essa probabilidade para uma saída normal. Tome k de uma probabilidade num modelo de medição, que usa o fator dessa distribuição; publique o método e reexecute a calibração."
+msgstr "Bij {where} legt de methode k = {factor} vast en verklaart dat die {percent} % geeft, maar de bijdrage van {quantity}, met een {distribution} verdeling, domineert de samengestelde onzekerheid: de uitkomst is niet normaal verdeeld, en een vaste factor geeft die waarschijnlijkheid alleen bij een normaal verdeelde uitkomst. Neem k uit een waarschijnlijkheid in een meetmodel, dat de factor van die verdeling gebruikt; publiceer de methode en voer de kalibratie opnieuw uit."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "No {where}, o método fixa k = {factor} e declara que ele dá {percent} %, mas ν(eff) = {dof} fica abaixo de {reliable}, os graus de liberdade de uma avaliação do Tipo A com dez leituras, a partir dos quais um fator fixo vale; com ν(eff) = {dof}, o fator dessa probabilidade é {required}. Faça mais leituras, ou tome k de uma probabilidade num modelo de medição; publique o método e reexecute a calibração."
+msgstr "Bij {where} legt de methode k = {factor} vast en verklaart dat die {percent} % geeft, maar ν(eff) = {dof} ligt onder {reliable}, de vrijheidsgraden van een type-A-evaluatie uit tien aflezingen, vanaf waar een vaste factor geldt; bij ν(eff) = {dof} is de factor van die waarschijnlijkheid {required}. Doe meer aflezingen, of neem k uit een waarschijnlijkheid in een meetmodel; publiceer de methode en voer de kalibratie opnieuw uit."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "No {where}, os graus de liberdade efetivos ({dof}) ficaram abaixo de 1, e o fator de abrangência é tomado nos graus de liberdade truncados: nenhuma tabela tem um inteiro abaixo de 1. Faça mais leituras, que dão à repetibilidade mais graus de liberdade, e reexecute a calibração."
+msgstr "Bij {where} liggen de effectieve vrijheidsgraden ({dof}) onder 1, en de dekkingsfactor wordt genomen bij de afgekapte vrijheidsgraden: geen enkele tabel heeft een geheel getal onder 1. Doe meer aflezingen, die de herhaalbaarheid meer vrijheidsgraden geven, en voer de kalibratie opnieuw uit."
 
 #: apps/web/src/features/settings/finance-policy-queries.ts
 msgid "No aniversário do contrato"
@@ -36934,6 +36946,10 @@ msgstr "Financieel overzicht: {scopeLabel}."
 msgid "Resumo objetivo que pode aparecer na comunicação com o cliente."
 msgstr "Objectieve samenvatting die in de communicatie met de klant mag voorkomen."
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "retangular"
+msgstr "rechthoekig"
+
 #: apps/web/src/features/methods/builder/enum-labels.ts
 #: apps/web/src/features/methods/builder/measurement-model-forms.ts
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
@@ -41468,6 +41484,10 @@ msgstr "Trainingen van de technicus"
 #: apps/web/src/features/intake/lanes.ts
 msgid "Triagem"
 msgstr "Triage"
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "triangular"
+msgstr "driehoekig"
 
 #: apps/web/src/features/methods/builder/enum-labels.ts
 #: apps/web/src/features/methods/builder/measurement-model-forms.ts

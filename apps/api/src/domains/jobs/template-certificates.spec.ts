@@ -37,13 +37,27 @@ import {
 } from "@calibra-facil/shared/decimal";
 import { testMethodEngine as engine } from "../../../test/method-engine";
 
-const coverageFactorOf = engineCoverageFactorOf(engine);
+const coverageStatementOf = engineCoverageFactorOf(engine);
+
+function coverageFactorOf(
+  probability: string,
+  degreesOfFreedom: string,
+): string | null {
+  const statement = coverageStatementOf(
+    probability,
+    degreesOfFreedom,
+    "fractional",
+  );
+  return statement !== null && typeof statement === "object"
+    ? statement.coverageFactor
+    : null;
+}
 
 function buildCertificateLayoutData(
   job: CertificateJobData,
   options: BuildLayoutDataOptions = {},
 ) {
-  return buildCheckedCertificateLayoutData(job, coverageFactorOf, options);
+  return buildCheckedCertificateLayoutData(job, coverageStatementOf, options);
 }
 
 function canonicalDegrees(printed: string): string {
@@ -999,7 +1013,10 @@ const MASS_BALANCE_DATA = {
   carga_excentricidade: "100",
 };
 
-function massBalanceCertificate(language: (typeof LANGUAGES)[number]) {
+function massBalanceCertificate(
+  language: (typeof LANGUAGES)[number],
+  data: Record<string, unknown> = MASS_BALANCE_DATA,
+) {
   const { source, translations } = massBalance.localization;
   const localized = localizeTemplateSource(
     source,
@@ -1010,14 +1027,14 @@ function massBalanceCertificate(language: (typeof LANGUAGES)[number]) {
   if (!compiled.ok) throw new Error(JSON.stringify(compiled.diagnostics));
   const dataFields = MethodInputFieldSchema.array().parse(localized.dataFields);
   const { execution, results } = runOfficialExecution(compiled.method, {
-    data: MASS_BALANCE_DATA,
+    data,
     dataFields,
     calibrationPhases: null,
     engine,
   });
   expect(execution.ok).toBe(true);
   const job: CertificateJobData = {
-    ...certificateJob(byKey("weighing-instrument"), MASS_BALANCE_DATA, results),
+    ...certificateJob(byKey("weighing-instrument"), data, results),
     methodSnapshot: {
       methodId: 1,
       methodName: localized.name,
@@ -1031,6 +1048,36 @@ function massBalanceCertificate(language: (typeof LANGUAGES)[number]) {
   };
   return buildCertificateLayoutData(job, { language });
 }
+
+describe("the mass-balance certificate where the buoyancy term dominates", () => {
+  const dominated = {
+    ...MASS_BALANCE_DATA,
+    pontos_indicacao: MASS_BALANCE_DATA.pontos_indicacao.map((point) => ({
+      ...point,
+      efeito_empuxo: "0.02",
+    })),
+  };
+
+  it("states k of the rectangular distribution and says so, with no ν(eff)", () => {
+    const layout = massBalanceCertificate("pt-BR", dominated);
+    if (!layout.ok) throw new Error(JSON.stringify(layout.reasons));
+    const rows = layout.data.resultTables.flatMap((table) => table.rows);
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((row) => row.coverageFactor === "1,65")).toBe(true);
+    expect(rows.every((row) => !row.effectiveDegreesOfFreedom)).toBe(true);
+    expect(layout.data.uncertaintyStatement).toContain(
+      "k = 1,65, o qual foi obtido da distribuição retangular da contribuição que domina a incerteza combinada",
+    );
+  });
+
+  it("says it in English too", () => {
+    const layout = massBalanceCertificate("en", dominated);
+    if (!layout.ok) throw new Error(JSON.stringify(layout.reasons));
+    expect(layout.data.uncertaintyStatement).toContain(
+      "derived from the rectangular distribution of the contribution that dominates",
+    );
+  });
+});
 
 describe("the mass-balance method certifies the same numbers in each language", () => {
   const reference = massBalanceCertificate("pt-BR");

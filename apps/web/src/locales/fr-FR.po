@@ -15837,6 +15837,10 @@ msgstr "En service"
 msgid "em tendência"
 msgstr "en tendance"
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "em U"
+msgstr "en U"
+
 #: apps/web/src/features/methods/builder/enum-labels.ts
 #: apps/web/src/features/methods/builder/measurement-model-forms.ts
 msgid "Em U"
@@ -27388,16 +27392,24 @@ msgid "No {where}, a incerteza expandida U = {expanded} não é o fator de abran
 msgstr "Au {where}, l’incertitude élargie U = {expanded} n’est pas le facteur d’élargissement k multiplié par l’incertitude-type composée u_c (k·u_c = {product}). Dans la méthode, écrivez la formule de U comme la formule de k multipliée par celle de u_c, publiez-la et relancez l’étalonnage."
 
 #: apps/web/src/features/jobs/render-failure-text.ts
-msgid "No {where}, o certificado diria que k = {factor} corresponde a {percent} % com ν(eff) = {dof}, mas o fator dessa probabilidade com esses graus de liberdade é {expected}. Calcule k com student_t_inverse_2t(1 - coverage_probability, ν) e, onde ν não é finito, com normal_coverage_factor; publique o método e reexecute a calibração."
-msgstr "Au {where}, le certificat affirmerait que k = {factor} correspond à {percent} % avec ν(eff) = {dof}, mais le facteur de cette probabilité à ces degrés de liberté est {expected}. Calculez k avec student_t_inverse_2t(1 - coverage_probability, ν) et, là où ν n’est pas fini, avec normal_coverage_factor ; publiez la méthode et relancez l’étalonnage."
+msgid "No {where}, o certificado diria que k = {factor} corresponde a {percent} % com ν(eff) = {dof}, mas o fator dessa probabilidade com esses graus de liberdade é {expected}. O fator registrado não é o que o motor dá nesses graus de liberdade; reexecute a calibração."
+msgstr "Au {where}, le certificat affirmerait que k = {factor} correspond à {percent} % avec ν(eff) = {dof}, mais le facteur de cette probabilité à ces degrés de liberté est {expected}. Le facteur enregistré n’est pas celui que donne le moteur à ces degrés de liberté. Relancez l’étalonnage."
 
 #: apps/web/src/features/jobs/render-failure-text.ts
 msgid "No {where}, o fator de abrangência calculado (k = {factor}) não é o fator fixo declarado no método (k = {declared}). Use coverage_factor na fórmula de k, publique o método e reexecute a calibração."
 msgstr "Au {where}, le facteur d’élargissement calculé (k = {factor}) n’est pas le facteur fixe déclaré par la méthode (k = {declared}). Utilisez coverage_factor dans la formule de k, publiez la méthode et relancez l’étalonnage."
 
 #: apps/web/src/features/jobs/render-failure-text.ts
-msgid "No {where}, o método fixa k = {factor} e declara que ele dá {percent} %, mas ν(eff) = {dof} fica abaixo de {reliable}, os graus de liberdade de uma avaliação do Tipo A com dez leituras, a partir dos quais um fator fixo vale; com ν(eff) = {dof}, o fator dessa probabilidade é {required}. Calcule k com student_t_inverse_2t(1 - coverage_probability, ν), ou faça mais leituras; publique o método e reexecute a calibração."
-msgstr "Au {where}, la méthode fixe k = {factor} et déclare qu’il donne {percent} %, mais ν(eff) = {dof} est inférieur à {reliable}, les degrés de liberté d’une évaluation de type A sur dix lectures, à partir desquels un facteur fixe est valable ; avec ν(eff) = {dof}, le facteur de cette probabilité est {required}. Calculez k avec student_t_inverse_2t(1 - coverage_probability, ν), ou faites plus de lectures ; publiez la méthode et relancez l’étalonnage."
+msgid "No {where}, o método fixa k = {factor} e declara que ele dá {percent} %, mas a contribuição de {quantity}, de distribuição {distribution}, domina a incerteza combinada: a saída não é normal, e um fator fixo só dá essa probabilidade para uma saída normal. Tome k de uma probabilidade num modelo de medição, que usa o fator dessa distribuição; publique o método e reexecute a calibração."
+msgstr "Au {where}, la méthode fixe k = {factor} et déclare qu’il donne {percent} %, mais la contribution de {quantity}, de loi {distribution}, domine l’incertitude composée : la sortie n’est pas normale, et un facteur fixe ne donne cette probabilité que pour une sortie normale. Prenez k d’une probabilité dans un modèle de mesure, qui utilise le facteur de cette loi. Publiez la méthode et relancez l’étalonnage."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "No {where}, o método fixa k = {factor} e declara que ele dá {percent} %, mas ν(eff) = {dof} fica abaixo de {reliable}, os graus de liberdade de uma avaliação do Tipo A com dez leituras, a partir dos quais um fator fixo vale; com ν(eff) = {dof}, o fator dessa probabilidade é {required}. Faça mais leituras, ou tome k de uma probabilidade num modelo de medição; publique o método e reexecute a calibração."
+msgstr "Au {where}, la méthode fixe k = {factor} et déclare qu’il donne {percent} %, mais ν(eff) = {dof} est inférieur à {reliable}, les degrés de liberté d’une évaluation de type A sur dix lectures, à partir desquels un facteur fixe est valable ; avec ν(eff) = {dof}, le facteur de cette probabilité est {required}. Faites plus de lectures, ou prenez k d’une probabilité dans un modèle de mesure. Publiez la méthode et relancez l’étalonnage."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "No {where}, os graus de liberdade efetivos ({dof}) ficaram abaixo de 1, e o fator de abrangência é tomado nos graus de liberdade truncados: nenhuma tabela tem um inteiro abaixo de 1. Faça mais leituras, que dão à repetibilidade mais graus de liberdade, e reexecute a calibração."
+msgstr "Au {where}, les degrés de liberté effectifs ({dof}) sont inférieurs à 1, et le facteur d’élargissement est pris aux degrés de liberté tronqués : aucune table n’a d’entier inférieur à 1. Faites plus de lectures, qui donnent plus de degrés de liberté à la répétabilité, et relancez l’étalonnage."
 
 #: apps/web/src/features/settings/finance-policy-queries.ts
 msgid "No aniversário do contrato"
@@ -36934,6 +36946,10 @@ msgstr "Résumé financier : {scopeLabel}."
 msgid "Resumo objetivo que pode aparecer na comunicação com o cliente."
 msgstr "Résumé objectif qui peut figurer dans les communications avec le client."
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "retangular"
+msgstr "rectangulaire"
+
 #: apps/web/src/features/methods/builder/enum-labels.ts
 #: apps/web/src/features/methods/builder/measurement-model-forms.ts
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
@@ -41468,6 +41484,10 @@ msgstr "Formations du technicien"
 #: apps/web/src/features/intake/lanes.ts
 msgid "Triagem"
 msgstr "Tri"
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "triangular"
+msgstr "triangulaire"
 
 #: apps/web/src/features/methods/builder/enum-labels.ts
 #: apps/web/src/features/methods/builder/measurement-model-forms.ts

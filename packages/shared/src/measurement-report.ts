@@ -231,6 +231,7 @@ export type ModelResultLike = {
   key: string;
   result: unknown;
   coverageFactorProbability?: unknown;
+  degreesOfFreedomRule?: unknown;
   dominantDistribution?: unknown;
 };
 
@@ -250,6 +251,7 @@ function modelEntries(value: unknown): ModelResultLike[] {
             key: entry.key,
             result: entry.result,
             coverageFactorProbability: entry.coverageFactorProbability,
+            degreesOfFreedomRule: entry.degreesOfFreedomRule,
             dominantDistribution: entry.dominantDistribution,
           },
         ]

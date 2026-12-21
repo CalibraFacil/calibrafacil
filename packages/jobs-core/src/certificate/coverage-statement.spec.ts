@@ -440,3 +440,57 @@ describe("the coverage sentence in the certificate's language", () => {
     );
   });
 });
+
+describe("a coverage factor taken from a dominant non-normal contribution", () => {
+  it("says which distribution k comes from, as EA-4/02 S9.12 words it", () => {
+    expect(
+      buildCoverageStatement({
+        rows: [
+          {
+            coverageFactor: "1,65",
+            effectiveDegreesOfFreedom: null,
+            dominantDistribution: "rectangular",
+          },
+        ],
+        coverage: P95,
+      }),
+    ).toBe(
+      `${BASE} = 1,65, o qual foi obtido da distribuição retangular da ` +
+        "contribuição que domina a incerteza combinada, para uma " +
+        "probabilidade de abrangência de aproximadamente 95 %.",
+    );
+  });
+
+  it("states per point where only some points are dominated", () => {
+    const statement = buildCoverageStatement({
+      rows: [
+        {
+          coverageFactor: "1,65",
+          effectiveDegreesOfFreedom: null,
+          dominantDistribution: "rectangular",
+        },
+        { coverageFactor: "2,05", effectiveDegreesOfFreedom: "52" },
+      ],
+      coverage: P95,
+      messages: certificateMessages("en"),
+    });
+    expect(statement).toContain("at the points where a rectangular");
+    expect(statement).toContain("from a t-distribution");
+  });
+
+  it("says, where a method kept Student's t, that the interval covers more", () => {
+    const statement = buildCoverageStatement({
+      rows: [
+        {
+          coverageFactor: "1,96",
+          effectiveDegreesOfFreedom: "∞",
+          dominantKeptStudent: "uShaped",
+        },
+      ],
+      coverage: P95,
+      messages: certificateMessages("en"),
+    });
+    expect(statement).toContain("with a U-shaped distribution dominates");
+    expect(statement).toContain("higher than approximately 95 %");
+  });
+});

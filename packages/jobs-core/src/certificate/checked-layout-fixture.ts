@@ -22,13 +22,22 @@ import { REFERENCE_QUANTILES } from "./reference-quantiles";
 const referenceCoverageFactorOf: CoverageFactorOf = (
   probability,
   degreesOfFreedom,
+  rule,
 ) => {
-  const key = `${probability}|${degreesOfFreedom}`;
+  const whole = Math.floor(Number(degreesOfFreedom));
+  if (rule === "truncated" && degreesOfFreedom !== "Infinity" && whole < 1) {
+    return "below_one";
+  }
+  const taken =
+    rule === "truncated" && degreesOfFreedom !== "Infinity"
+      ? String(whole)
+      : degreesOfFreedom;
+  const key = `${probability}|${taken}`;
   const known = REFERENCE_QUANTILES[key];
   if (known === undefined) {
     throw new Error(`no reference quantile for ${key}`);
   }
-  return known;
+  return { coverageFactor: known, coverageDegreesOfFreedom: taken };
 };
 
 function quotientText(numerator: unknown, denominator: unknown): string | null {

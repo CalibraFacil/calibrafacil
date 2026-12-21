@@ -1,4 +1,5 @@
 import { isRecord } from "@calibra-facil/shared/record";
+import { recordedDominantDistribution } from "@calibra-facil/shared/measurement-report";
 import {
   DEGREES_OF_FREEDOM_RULES,
   type DegreesOfFreedomRule,
@@ -109,8 +110,17 @@ export function recordedCoverage(
   for (const model of models) {
     if (!isRecord(model)) continue;
     const entries = Array.isArray(model.result) ? model.result : [model.result];
-    for (const entry of entries) {
-      const coverage = modelCoverageOf(entry, model.coverageFactorProbability);
+    for (const [index, entry] of entries.entries()) {
+      const dominant = recordedDominantDistribution(
+        {
+          result: model.result,
+          dominantDistribution: model.dominantDistribution,
+        },
+        index,
+      );
+      const coverage = dominant
+        ? { kind: "probability" as const, probability: dominant.probability }
+        : modelCoverageOf(entry, model.coverageFactorProbability);
       if (coverage === null) return { kind: "unreadable" };
       coverages.push(coverage);
     }

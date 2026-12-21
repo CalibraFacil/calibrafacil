@@ -15837,6 +15837,10 @@ msgstr "Na stanowisku pracy"
 msgid "em tendência"
 msgstr "z trendem"
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "em U"
+msgstr "w kształcie litery U"
+
 #: apps/web/src/features/methods/builder/enum-labels.ts
 #: apps/web/src/features/methods/builder/measurement-model-forms.ts
 msgid "Em U"
@@ -27388,16 +27392,24 @@ msgid "No {where}, a incerteza expandida U = {expanded} não é o fator de abran
 msgstr "W {where} niepewność rozszerzona U = {expanded} nie jest współczynnikiem rozszerzenia k pomnożonym przez niepewność standardową złożoną u_c (k·u_c = {product}). W metodzie zapisz wzór U jako wzór k pomnożony przez wzór u_c, opublikuj ją i wykonaj wzorcowanie ponownie."
 
 #: apps/web/src/features/jobs/render-failure-text.ts
-msgid "No {where}, o certificado diria que k = {factor} corresponde a {percent} % com ν(eff) = {dof}, mas o fator dessa probabilidade com esses graus de liberdade é {expected}. Calcule k com student_t_inverse_2t(1 - coverage_probability, ν) e, onde ν não é finito, com normal_coverage_factor; publique o método e reexecute a calibração."
-msgstr "W {where} świadectwo podawałoby, że k = {factor} odpowiada {percent} % przy ν(eff) = {dof}, ale współczynnik tego prawdopodobieństwa przy tych stopniach swobody wynosi {expected}. Oblicz k za pomocą student_t_inverse_2t(1 - coverage_probability, ν), a tam, gdzie ν nie jest skończone, za pomocą normal_coverage_factor; opublikuj metodę i wykonaj wzorcowanie ponownie."
+msgid "No {where}, o certificado diria que k = {factor} corresponde a {percent} % com ν(eff) = {dof}, mas o fator dessa probabilidade com esses graus de liberdade é {expected}. O fator registrado não é o que o motor dá nesses graus de liberdade; reexecute a calibração."
+msgstr "W {where} świadectwo podawałoby, że k = {factor} odpowiada {percent} % przy ν(eff) = {dof}, ale współczynnik tego prawdopodobieństwa przy tych stopniach swobody wynosi {expected}. Zapisany współczynnik nie jest tym, który silnik daje przy tych stopniach swobody; wykonaj wzorcowanie ponownie."
 
 #: apps/web/src/features/jobs/render-failure-text.ts
 msgid "No {where}, o fator de abrangência calculado (k = {factor}) não é o fator fixo declarado no método (k = {declared}). Use coverage_factor na fórmula de k, publique o método e reexecute a calibração."
 msgstr "W {where} obliczony współczynnik rozszerzenia (k = {factor}) nie jest stałym współczynnikiem zadeklarowanym w metodzie (k = {declared}). Użyj coverage_factor we wzorze k, opublikuj metodę i wykonaj wzorcowanie ponownie."
 
 #: apps/web/src/features/jobs/render-failure-text.ts
-msgid "No {where}, o método fixa k = {factor} e declara que ele dá {percent} %, mas ν(eff) = {dof} fica abaixo de {reliable}, os graus de liberdade de uma avaliação do Tipo A com dez leituras, a partir dos quais um fator fixo vale; com ν(eff) = {dof}, o fator dessa probabilidade é {required}. Calcule k com student_t_inverse_2t(1 - coverage_probability, ν), ou faça mais leituras; publique o método e reexecute a calibração."
-msgstr "W {where} metoda ustala k = {factor} i deklaruje, że daje on {percent} %, ale ν(eff) = {dof} jest mniejsze niż {reliable}, czyli liczba stopni swobody oceny typu A z dziesięciu odczytów, od której stały współczynnik jest ważny; przy ν(eff) = {dof} współczynnik tego prawdopodobieństwa wynosi {required}. Oblicz k za pomocą student_t_inverse_2t(1 - coverage_probability, ν) albo wykonaj więcej odczytów; opublikuj metodę i wykonaj wzorcowanie ponownie."
+msgid "No {where}, o método fixa k = {factor} e declara que ele dá {percent} %, mas a contribuição de {quantity}, de distribuição {distribution}, domina a incerteza combinada: a saída não é normal, e um fator fixo só dá essa probabilidade para uma saída normal. Tome k de uma probabilidade num modelo de medição, que usa o fator dessa distribuição; publique o método e reexecute a calibração."
+msgstr "W {where} metoda ustala k = {factor} i deklaruje, że daje on {percent} %, ale udział {quantity}, o rozkładzie {distribution}, dominuje w niepewności złożonej: wynik nie ma rozkładu normalnego, a stały współczynnik daje to prawdopodobieństwo tylko dla wyniku o rozkładzie normalnym. Przyjmij k z prawdopodobieństwa w modelu pomiaru, który używa współczynnika tego rozkładu; opublikuj metodę i wykonaj wzorcowanie ponownie."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "No {where}, o método fixa k = {factor} e declara que ele dá {percent} %, mas ν(eff) = {dof} fica abaixo de {reliable}, os graus de liberdade de uma avaliação do Tipo A com dez leituras, a partir dos quais um fator fixo vale; com ν(eff) = {dof}, o fator dessa probabilidade é {required}. Faça mais leituras, ou tome k de uma probabilidade num modelo de medição; publique o método e reexecute a calibração."
+msgstr "W {where} metoda ustala k = {factor} i deklaruje, że daje on {percent} %, ale ν(eff) = {dof} jest mniejsze niż {reliable}, czyli liczba stopni swobody oceny typu A z dziesięciu odczytów, od której stały współczynnik jest ważny; przy ν(eff) = {dof} współczynnik tego prawdopodobieństwa wynosi {required}. Wykonaj więcej odczytów albo przyjmij k z prawdopodobieństwa w modelu pomiaru; opublikuj metodę i wykonaj wzorcowanie ponownie."
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "No {where}, os graus de liberdade efetivos ({dof}) ficaram abaixo de 1, e o fator de abrangência é tomado nos graus de liberdade truncados: nenhuma tabela tem um inteiro abaixo de 1. Faça mais leituras, que dão à repetibilidade mais graus de liberdade, e reexecute a calibração."
+msgstr "W {where} efektywne stopnie swobody ({dof}) spadły poniżej 1, a współczynnik rozszerzenia przyjmuje się przy obciętych stopniach swobody: żadna tablica nie ma liczby całkowitej poniżej 1. Wykonaj więcej odczytów, które dają powtarzalności więcej stopni swobody, i wykonaj wzorcowanie ponownie."
 
 #: apps/web/src/features/settings/finance-policy-queries.ts
 msgid "No aniversário do contrato"
@@ -36934,6 +36946,10 @@ msgstr "Podsumowanie finansowe: {scopeLabel}."
 msgid "Resumo objetivo que pode aparecer na comunicação com o cliente."
 msgstr "Zwięzłe podsumowanie, które może pojawić się w komunikacji z klientem."
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "retangular"
+msgstr "prostokątny"
+
 #: apps/web/src/features/methods/builder/enum-labels.ts
 #: apps/web/src/features/methods/builder/measurement-model-forms.ts
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
@@ -41468,6 +41484,10 @@ msgstr "Szkolenia technika"
 #: apps/web/src/features/intake/lanes.ts
 msgid "Triagem"
 msgstr "Kwalifikacja wstępna"
+
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "triangular"
+msgstr "trójkątny"
 
 #: apps/web/src/features/methods/builder/enum-labels.ts
 #: apps/web/src/features/methods/builder/measurement-model-forms.ts

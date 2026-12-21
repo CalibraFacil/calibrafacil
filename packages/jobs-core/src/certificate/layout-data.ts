@@ -180,7 +180,13 @@ function tableCoverage(
   const coverages = Array.from({ length: rowCount }, (_, index) =>
     rowCoverageOf(job, set, index),
   );
-  const kinds = new Set(coverages.map((coverage) => coverage?.kind ?? null));
+  const kinds = new Set(
+    coverages.map((coverage) =>
+      coverage?.kind === "dominant_distribution"
+        ? "probability"
+        : (coverage?.kind ?? null),
+    ),
+  );
   const probabilities = new Set(
     coverages.map((coverage) =>
       coverage ? (canonicalTextOf(coverage.probability) ?? "") : "",
@@ -190,9 +196,9 @@ function tableCoverage(
   if (first == null || kinds.size !== 1 || probabilities.size !== 1) {
     return { kind: "per_point" };
   }
-  return first.kind === "probability"
-    ? { kind: "probability", probability: first.probability }
-    : { kind: "factor", probability: first.probability };
+  return first.kind === "factor"
+    ? { kind: "factor", probability: first.probability }
+    : { kind: "probability", probability: first.probability };
 }
 
 function buildResultTable(
@@ -281,7 +287,16 @@ function buildResultTable(
       statedRow?.effectiveDegreesOfFreedom != null
         ? formatStatedDegreesOfFreedom(statedRow.effectiveDegreesOfFreedom)
         : null;
-    coverageRows.push({ coverageFactor, effectiveDegreesOfFreedom });
+    coverageRows.push({
+      coverageFactor,
+      effectiveDegreesOfFreedom,
+      ...(statedRow?.dominantDistribution
+        ? { dominantDistribution: statedRow.dominantDistribution }
+        : {}),
+      ...(statedRow?.dominantKeptStudent
+        ? { dominantKeptStudent: statedRow.dominantKeptStudent }
+        : {}),
+    });
 
     rows.push({
       point: points[index] ?? numbered(m.pointFallback, index),

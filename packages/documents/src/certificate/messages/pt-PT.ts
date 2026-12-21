@@ -109,6 +109,15 @@ export const ptPT: CertificateMessages = {
     "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k = {k}, de modo que a probabilidade de expansão corresponda a aproximadamente {percent} %.",
   coverageFactorPerPoint:
     "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k, indicado para cada ponto na tabela de resultados, de modo que a probabilidade de expansão corresponda a aproximadamente {percent} %.",
+  coverageDominantDistribution:
+    "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k = {k}, o qual foi obtido da distribuição {distribution} da contribuição que domina a incerteza combinada, para {probability}.",
+  coverageDominantPerPoint:
+    "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k, indicado para cada ponto na tabela de resultados, o qual, nos pontos em que uma contribuição retangular, triangular ou em U domina a incerteza combinada, foi obtido da distribuição dessa contribuição e, nos restantes, de uma distribuição t com os graus de liberdade efetivos ν(eff) indicados na tabela de resultados, para {probability}.",
+  coverageDominantKeptStudent:
+    "Onde uma contribuição de distribuição {distribution} domina a incerteza combinada, o fator da distribuição t é maior do que o dessa distribuição, e a probabilidade de expansão do intervalo é maior do que aproximadamente {percent} %.",
+  distributionRectangular: "retangular",
+  distributionTriangular: "triangular",
+  distributionUShaped: "em U",
   coverageEvaluationGuide:
     "A incerteza-padrão de medição foi determinada de acordo com a publicação EA-4/02.",
   coverageStatementForTable: "{table}: {statement}",

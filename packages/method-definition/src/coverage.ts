@@ -30,10 +30,14 @@ function normalCoverageFactor(
   probability: string,
   engine: MethodEngine,
 ): string | null {
-  return engineCoverageFactorOf(engine)(
+  const statement = engineCoverageFactorOf(engine)(
     probability,
     INFINITE_DEGREES_OF_FREEDOM_ARGUMENT,
+    "truncated",
   );
+  return statement !== null && typeof statement === "object"
+    ? statement.coverageFactor
+    : null;
 }
 
 export function coverageBindings(

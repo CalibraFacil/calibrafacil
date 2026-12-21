@@ -30,23 +30,51 @@ const QUANTILES: Readonly<Record<string, string>> = {
   "0.9545|100": "2.025311652764198415319165904981659",
   "0.9545|Infinity": "2.000002443899603898866069517828118",
   "0.95|0.5": "87.94166917469573",
+  "0.9545|9": "2.31980944102243237043878141903456",
+  "0.99|9": "3.249835541592126275630476767552766",
+  "0.99|Infinity": "2.575829303548900760978576748603814",
 };
 
 const calls: string[] = [];
 
-const tableQuantile: CoverageFactorOf = (probability, degreesOfFreedom) => {
-  const key = `${probability}|${degreesOfFreedom}`;
+function takenAt(
+  degreesOfFreedom: string,
+  rule: "truncated" | "fractional",
+): string | "below_one" {
+  if (degreesOfFreedom === "Infinity" || rule === "fractional") {
+    return degreesOfFreedom;
+  }
+  const whole = Math.floor(Number(degreesOfFreedom));
+  return whole < 1 ? "below_one" : String(whole);
+}
+
+const tableQuantile: CoverageFactorOf = (
+  probability,
+  degreesOfFreedom,
+  rule,
+) => {
+  const taken = takenAt(degreesOfFreedom, rule);
+  if (taken === "below_one") return "below_one";
+  const key = `${probability}|${taken}`;
   calls.push(key);
   const known = QUANTILES[key];
   if (known === undefined) throw new Error(`no reference quantile for ${key}`);
-  return known;
+  return { coverageFactor: known, coverageDegreesOfFreedom: taken };
 };
 
 function atProbability(
   p: string,
   facts: Omit<CoverageFacts, "coverage">,
+  rule: "truncated" | "fractional" = "fractional",
 ): CoverageFacts {
-  return { coverage: { kind: "probability", probability: p }, ...facts };
+  return {
+    coverage: {
+      kind: "probability",
+      probability: p,
+      degreesOfFreedomRule: rule,
+    },
+    ...facts,
+  };
 }
 
 function consistent(k: string, nu: string, uc = "0.5") {
@@ -416,10 +444,10 @@ describe("a fixed coverage factor", () => {
       ok: false,
       failure: { effectiveDegreesOfFreedom: "8" },
     });
-    expect(fixedTwoAt("0.5", "0.95")).toMatchObject({
+    expect(fixedTwoAt("0.5", "0.95")).toEqual({
       ok: false,
       failure: {
-        requiredCoverageFactor: "87.94",
+        relation: "degrees_of_freedom_below_one",
         effectiveDegreesOfFreedom: "0.5",
       },
     });
@@ -437,6 +465,10 @@ describe("a fixed coverage factor", () => {
     });
     expect(fixedTwoAt("100.9", "0.95")).toEqual({
       ok: true,
+      stated: { coverageFactor: "2.00", effectiveDegreesOfFreedom: "100" },
+    });
+    expect(fixedTwoAt("101", "0.95")).toEqual({
+      ok: true,
       stated: { coverageFactor: "2.00", effectiveDegreesOfFreedom: ">100" },
     });
     expect(fixedTwoAt("Infinity", "0.95")).toEqual({
@@ -445,11 +477,28 @@ describe("a fixed coverage factor", () => {
     });
   });
 
-  it("asks the engine for nothing from the degrees of freedom of ten readings: the normal factor is the method's, checked when it compiles", () => {
+  it("prints the degrees of freedom of the engine's truncated statement, and needs no engine where the factor is reliable", () => {
     calls.length = 0;
-    expect(fixedTwoAt("9", "0.99")).toMatchObject({ ok: true });
+    expect(fixedTwoAt("9.6", "0.99")).toEqual({
+      ok: true,
+      stated: { coverageFactor: "2.00", effectiveDegreesOfFreedom: "9" },
+    });
     expect(fixedTwoAt("Infinity", "0.99")).toMatchObject({ ok: true });
-    expect(calls).toEqual([]);
+    expect(calls).toEqual(["0.99|9", "0.99|Infinity"]);
+    expect(
+      checkStatedCoverage(
+        factor("2", {
+          coverageFactor: null,
+          combinedStandardUncertainty: "1",
+          expandedUncertainty: "2",
+          effectiveDegreesOfFreedom: "12.5",
+        }),
+        () => null,
+      ),
+    ).toEqual({
+      ok: true,
+      stated: { coverageFactor: "2.00", effectiveDegreesOfFreedom: "12" },
+    });
     expect(
       checkStatedCoverage(
         factor("2", {
@@ -651,5 +700,128 @@ describe("a probability, as the record keeps it", () => {
     expect(approximateCoveragePercent("0")).toBeNull();
     expect(approximateCoveragePercent("x")).toBeNull();
     expect(formatCoveragePercent("x")).toBeNull();
+  });
+});
+
+describe("the degrees of freedom k was taken at are the engine's, by the declared rule", () => {
+  it("prints the integer of the truncated rule, as EA-4/02 Table E.1 reads", () => {
+    const result = checkStatedCoverage(
+      atProbability(
+        "0.95",
+        consistent("2.109815577833317085929555082302789", "17.4275950245537"),
+        "truncated",
+      ),
+      tableQuantile,
+    );
+    expect(result).toEqual({
+      ok: true,
+      stated: { coverageFactor: "2.11", effectiveDegreesOfFreedom: "17" },
+    });
+  });
+
+  it("prints a model's recorded statement and asks the engine only to confirm k there", () => {
+    calls.length = 0;
+    const result = checkStatedCoverage(
+      atProbability(
+        "0.9545",
+        {
+          ...consistent("4.526550760081991160832494975507102", "2.1219"),
+          coverageDegreesOfFreedom: "2",
+        },
+        "truncated",
+      ),
+      tableQuantile,
+    );
+    expect(result).toEqual({
+      ok: true,
+      stated: { coverageFactor: "4.53", effectiveDegreesOfFreedom: "2" },
+    });
+    expect(calls).toEqual(["0.9545|2"]);
+  });
+
+  it("refuses the truncated rule below one degree of freedom", () => {
+    expect(
+      checkStatedCoverage(
+        atProbability("0.95", consistent("87.94", "0.5"), "truncated"),
+        tableQuantile,
+      ),
+    ).toEqual({
+      ok: false,
+      failure: {
+        relation: "degrees_of_freedom_below_one",
+        effectiveDegreesOfFreedom: "0.5",
+      },
+    });
+  });
+
+  it("says, on a row that kept Student's t, which distribution dominates", () => {
+    const result = checkStatedCoverage(
+      {
+        ...atProbability(
+          "0.95",
+          consistent("1.959963984540054235524594430520552", "Infinity"),
+          "truncated",
+        ),
+        dominantContribution: { quantity: "d", distribution: "rectangular" },
+      },
+      tableQuantile,
+    );
+    expect(result).toEqual({
+      ok: true,
+      stated: {
+        coverageFactor: "1.96",
+        effectiveDegreesOfFreedom: "∞",
+        dominantKeptStudent: "rectangular",
+      },
+    });
+  });
+});
+
+describe("a dominant non-normal contribution", () => {
+  it("states k of the dominant distribution with no degrees of freedom", () => {
+    const result = checkStatedCoverage(
+      {
+        coverage: {
+          kind: "dominant_distribution",
+          probability: "0.95",
+          distribution: "rectangular",
+        },
+        ...consistent("1.645448267190427", "Infinity", "0.03"),
+      },
+      () => null,
+    );
+    expect(result).toEqual({
+      ok: true,
+      stated: {
+        coverageFactor: "1.65",
+        effectiveDegreesOfFreedom: null,
+        dominantDistribution: "rectangular",
+      },
+    });
+  });
+
+  it("refuses a fixed factor where the engine found the output dominated by one, as EA-4/02 5.2 and S9.14 read", () => {
+    const result = checkStatedCoverage(
+      {
+        ...factor("2", {
+          coverageFactor: null,
+          combinedStandardUncertainty: "1",
+          expandedUncertainty: "2",
+          effectiveDegreesOfFreedom: "Infinity",
+        }),
+        dominantContribution: { quantity: "d", distribution: "rectangular" },
+      },
+      tableQuantile,
+    );
+    expect(result).toEqual({
+      ok: false,
+      failure: {
+        relation: "fixed_coverage_factor_not_normal",
+        coverageFactor: "2.00",
+        probability: "0.9545",
+        quantity: "d",
+        distribution: "rectangular",
+      },
+    });
   });
 });

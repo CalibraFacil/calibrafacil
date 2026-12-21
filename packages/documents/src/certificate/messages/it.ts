@@ -109,6 +109,15 @@ export const it: CertificateMessages = {
     "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k = {k}, in modo che la probabilità di copertura corrisponda a circa il {percent} %.",
   coverageFactorPerPoint:
     "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k, indicato per ciascun punto nella tabella dei risultati, in modo che la probabilità di copertura corrisponda a circa il {percent} %.",
+  coverageDominantDistribution:
+    "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k = {k}, che è stato ricavato dalla distribuzione {distribution} del contributo che domina l’incertezza composta, per {probability}.",
+  coverageDominantPerPoint:
+    "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k, indicato per ciascun punto nella tabella dei risultati, che, nei punti in cui un contributo rettangolare, triangolare o a U domina l’incertezza composta, è stato ricavato dalla distribuzione di quel contributo e, negli altri, da una distribuzione t con i gradi di libertà effettivi ν(eff) indicati nella tabella dei risultati, per {probability}.",
+  coverageDominantKeptStudent:
+    "Dove un contributo con distribuzione {distribution} domina l’incertezza composta, il fattore della distribuzione t è maggiore di quello di quella distribuzione, e la probabilità di copertura dell’intervallo è maggiore di circa il {percent} %.",
+  distributionRectangular: "rettangolare",
+  distributionTriangular: "triangolare",
+  distributionUShaped: "a U",
   coverageEvaluationGuide:
     "L’incertezza tipo di misura è stata determinata in conformità alla pubblicazione EA-4/02.",
   coverageStatementForTable: "{table}: {statement}",

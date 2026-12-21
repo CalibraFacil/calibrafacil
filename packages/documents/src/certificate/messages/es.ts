@@ -109,6 +109,15 @@ export const es: CertificateMessages = {
     "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre estándar combinada por el factor de cobertura k = {k}, de modo que la probabilidad de cobertura corresponde aproximadamente al {percent} %.",
   coverageFactorPerPoint:
     "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre estándar combinada por el factor de cobertura k, indicado para cada punto en la tabla de resultados, de modo que la probabilidad de cobertura corresponde aproximadamente al {percent} %.",
+  coverageDominantDistribution:
+    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre estándar combinada por el factor de cobertura k = {k}, que se ha obtenido de la distribución {distribution} de la contribución que domina la incertidumbre combinada, para {probability}.",
+  coverageDominantPerPoint:
+    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre estándar combinada por el factor de cobertura k, indicado para cada punto en la tabla de resultados, que, en los puntos en que una contribución rectangular, triangular o en U domina la incertidumbre combinada, se ha obtenido de la distribución de esa contribución y, en los demás, de una distribución t con los grados de libertad efectivos ν(eff) indicados en la tabla de resultados, para {probability}.",
+  coverageDominantKeptStudent:
+    "Donde una contribución de distribución {distribution} domina la incertidumbre combinada, el factor de la distribución t es mayor que el de esa distribución, y la probabilidad de cobertura del intervalo es mayor que aproximadamente el {percent} %.",
+  distributionRectangular: "rectangular",
+  distributionTriangular: "triangular",
+  distributionUShaped: "en U",
   coverageEvaluationGuide:
     "La incertidumbre estándar de medida se ha determinado de acuerdo con la publicación EA-4/02.",
   coverageStatementForTable: "{table}: {statement}",

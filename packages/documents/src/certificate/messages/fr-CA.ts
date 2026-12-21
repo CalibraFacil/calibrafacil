@@ -109,6 +109,15 @@ export const frCA: CertificateMessages = {
     "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k = {k}, de sorte que la probabilité de couverture corresponde à environ {percent} %.",
   coverageFactorPerPoint:
     "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k, indiqué pour chaque point dans le tableau des résultats, de sorte que la probabilité de couverture corresponde à environ {percent} %.",
+  coverageDominantDistribution:
+    "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k = {k}, qui a été déduit de la loi {distribution} de la contribution qui domine l'incertitude composée, pour {probability}.",
+  coverageDominantPerPoint:
+    "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k, indiqué pour chaque point dans le tableau des résultats, qui, aux points où une contribution rectangulaire, triangulaire ou en U domine l'incertitude composée, a été déduit de la loi de cette contribution et, aux autres, d'une loi de Student avec les degrés de liberté effectifs ν(eff) indiqués dans le tableau des résultats, pour {probability}.",
+  coverageDominantKeptStudent:
+    "Là où une contribution de loi {distribution} domine l'incertitude composée, le facteur de la loi de Student est plus grand que celui de cette loi, et la probabilité de couverture de l'intervalle est supérieure à environ {percent} %.",
+  distributionRectangular: "rectangulaire",
+  distributionTriangular: "triangulaire",
+  distributionUShaped: "en U",
   coverageEvaluationGuide:
     "L'incertitude-type de mesure a été déterminée conformément à la publication EA-4/02.",
   coverageStatementForTable: "{table} : {statement}",

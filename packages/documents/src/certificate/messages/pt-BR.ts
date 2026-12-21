@@ -107,6 +107,15 @@ export const ptBR = {
     "A incerteza expandida de medição relatada é declarada como a incerteza padrão da medição multiplicada pelo fator de abrangência k = {k}, de tal forma que a probabilidade de abrangência corresponda a aproximadamente {percent} %.",
   coverageFactorPerPoint:
     "A incerteza expandida de medição relatada é declarada como a incerteza padrão da medição multiplicada pelo fator de abrangência k, indicado para cada ponto na tabela de resultados, de tal forma que a probabilidade de abrangência corresponda a aproximadamente {percent} %.",
+  coverageDominantDistribution:
+    "A incerteza expandida de medição relatada é declarada como a incerteza padrão de medição multiplicada pelo fator de abrangência k = {k}, o qual foi obtido da distribuição {distribution} da contribuição que domina a incerteza combinada, para {probability}.",
+  coverageDominantPerPoint:
+    "A incerteza expandida de medição relatada é declarada como a incerteza padrão de medição multiplicada pelo fator de abrangência k, indicado para cada ponto na tabela de resultados, o qual, nos pontos em que uma contribuição retangular, triangular ou em U domina a incerteza combinada, foi obtido da distribuição dessa contribuição e, nos demais, de uma distribuição t com os graus de liberdade efetivos ν(eff) indicados na tabela de resultados, para {probability}.",
+  coverageDominantKeptStudent:
+    "Onde uma contribuição de distribuição {distribution} domina a incerteza combinada, o fator da distribuição t é maior que o dessa distribuição, e a probabilidade de abrangência do intervalo é maior que aproximadamente {percent} %.",
+  distributionRectangular: "retangular",
+  distributionTriangular: "triangular",
+  distributionUShaped: "em U",
   coverageEvaluationGuide:
     "A incerteza padrão da medição foi determinada de acordo com a publicação EA-4/02.",
   coverageStatementForTable: "{table}: {statement}",

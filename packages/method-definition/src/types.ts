@@ -586,6 +586,7 @@ export type MeasurementModelPreviewResult = {
   key: string;
   result: ModelResult | ModelResult[];
   coverageFactorProbability?: DecimalText;
+  degreesOfFreedomRule?: DegreesOfFreedomRule;
   dominantDistribution?:
     | DominantDistributionCoverage
     | (DominantDistributionCoverage | null)[];

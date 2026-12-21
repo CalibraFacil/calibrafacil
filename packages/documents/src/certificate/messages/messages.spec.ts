@@ -128,6 +128,7 @@ describe("certificate catalogs", () => {
       "columnIndication",
       "columnMeasuredValue",
       "coverageStatementForTable",
+      "distributionTriangular",
     ]);
     const others: CertificateLanguage[] = [
       "en",
