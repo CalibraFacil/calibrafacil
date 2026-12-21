@@ -1368,6 +1368,8 @@ describe("compileMethodDraft", () => {
               measurand: "x",
               expression: "x",
               coverageProbability: "0.95",
+              degreesOfFreedomRule: "fractional",
+              dominantContributionCoverage: "student_t",
               quantities: [
                 {
                   symbol: "x",
@@ -1632,6 +1634,8 @@ describe("compileMethodDraft", () => {
             measurand: "x",
             expression: "x",
             coverageProbability: 0.95,
+            degreesOfFreedomRule: "fractional",
+            dominantContributionCoverage: "student_t",
             quantities: [
               {
                 symbol: "x",

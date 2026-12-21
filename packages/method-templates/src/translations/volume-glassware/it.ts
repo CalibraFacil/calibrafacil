@@ -73,6 +73,14 @@ export const it: TemplateTranslation = {
   "governance.conformance.4.ref": "cg-19 Eq. (28) / EA-4/02 Appendice E",
   "governance.conformance.4.note":
     "Fattore di copertura k NON fissato a 2: ν_eff stimato con Welch–Satterthwaite e k della t di Student per il 95 % ricavato dal motore. La componente ΔV_rep, con ν finito, rende finito ν_eff → k > 1,96 (cfr. l’esempio della cg-19: ν_eff = 19 → k ≈ 2,15).",
+  "governance.conformance.5.ref":
+    "EA-4/02 e NIT-DICLA-021 (gradi di libertà di k)",
+  "governance.conformance.5.note":
+    "Regola dichiarata per i gradi di libertà del fattore di copertura: troncata. Il fattore k della distribuzione t è preso ai gradi di libertà effettivi troncati all’intero immediatamente inferiore, come prescrivono la EA-4/02 e la NIT-DICLA-021 per la lettura della loro tabella dei fattori di copertura e come ammette la GUM; il certificato stampa quell’intero. Questo metodo è scritto per laboratori accreditati secondo le regole dell’EA o della Cgcre; al di fuori di esse, la GUM ammette anche la regola frazionaria, che il laboratorio può dichiarare nel metodo.",
+  "governance.conformance.6.ref":
+    "EA-4/02 e EURAMET cg-18 (contributo dominante)",
+  "governance.conformance.6.note":
+    "Scelta dichiarata quando domina un contributo rettangolare, triangolare o a U (gli altri sommano al massimo 0,3 volte quello): il fattore di quella distribuzione. L’uscita ha allora essenzialmente la distribuzione di quel contributo e il metodo dei gradi di libertà effettivi non è applicabile; k è il fattore della distribuzione per la probabilità dichiarata (1,65 per quella rettangolare al 95 %), e il certificato indica da quale distribuzione proviene. Il motore individua il contributo dominante; la schermata di revisione lo mostra.",
   "governance.verificar.0.ref":
     "cg-19 / CIPM (incertezze dei dati di ingresso)",
   "governance.verificar.0.item":
@@ -107,5 +115,5 @@ export const it: TemplateTranslation = {
   "governance.omitted.1.ref": "cg-19 (evaporazione)",
   "governance.omitted.1.component": "evaporazione",
   "governance.workedExample.source":
-    "Ricalcolato in modo indipendente: packages/method-templates/reference/independent-reference.py (frazioni esatte e mpmath, senza codice del prodotto) a partire dalle formule e dagli input dell’esempio; il test confronta con esso ogni numero dichiarato; k dalla distribuzione t di Student al 95 % con il ν_eff effettivo di Welch–Satterthwaite",
+    "Ricalcolato in modo indipendente: packages/method-templates/reference/independent-reference.py (frazioni esatte e mpmath, senza codice del prodotto) a partire dalle formule e dagli input dell’esempio; il test confronta con esso ogni numero dichiarato; k dalla distribuzione t di Student al 95 % con il ν_eff di Welch–Satterthwaite troncato all’intero immediatamente inferiore",
 };

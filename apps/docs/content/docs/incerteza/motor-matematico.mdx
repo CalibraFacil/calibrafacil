@@ -88,9 +88,11 @@ $$
 = \frac{(3{,}14333\ldots \times 10^{-8})^2}{(5 \times 10^{-9})^2 / 4} = 158{,}0887\ldots
 $$
 
-**6. O fator de abrangência e a incerteza expandida.** $k$ é o quantil t de Student com
-$\nu = 158{,}0887$ (sem truncar) para 95,45 %: $k = 2{,}015940$. Então
-$U = k \cdot u_c = 3{,}574150 \times 10^{-4}$ g.
+**6. O fator de abrangência e a incerteza expandida.** O método declara a regra truncada, a da
+EA e da Cgcre: $k$ é o quantil t de Student com $\nu = 158$, o inteiro abaixo de
+$\nu_{\text{eff}}$, para 95,45 %: $k = 2{,}015949$. Então
+$U = k \cdot u_c = 3{,}574166 \times 10^{-4}$ g. Com a regra fracionária, $k$ seria o quantil
+com $\nu = 158{,}0887$, $2{,}015940$.
 
 O motor devolve exatamente estes números, com 34 algarismos significativos:
 
@@ -100,8 +102,8 @@ O motor devolve exatamente estes números, com 34 algarismos significativos:
 | $u_c^2$            | 3.143333333333333333333333333333333E-8   |
 | $u_c$              | 0.0001772944819596293395405942275953199  |
 | $\nu_{\text{eff}}$ | 158.0887111111111111111111111111111      |
-| $k$                | 2.015939666335376468988005250836318      |
-| $U$                | 0.0003574149788047985935679442062247531  |
+| $k$                | 2.015948684150197886352873451415348      |
+| $U$                | 0.0003574165776136057646270140776073457  |
 
 e o orçamento, por grandeza, com a contribuição de cada uma para $u_c^2$ (a covariância
 dividida igualmente entre $m_A$ e $m_B$): $I$ 15,9 %, $m_A$ 40,7 %, $m_B$ 40,7 %,
@@ -217,7 +219,8 @@ observação dizendo isso. A generalização supõe que as incertezas das grande
 foram estimadas de forma independente; uma incerteza que é uma só estimativa usada duas vezes
 deve ser uma só grandeza no modelo.
 
-$\nu_{\text{eff}}$ é calculado exatamente e usado sem truncar.
+$\nu_{\text{eff}}$ é calculado exatamente e informado sem truncar; a regra do método decide em
+que graus de liberdade $k$ é tomado.
 
 ### Fator de abrangência e incerteza expandida
 
@@ -226,10 +229,25 @@ U = k \cdot u_c
 $$
 
 O fator $k$ não é fixo em 2. No modelo de medição, $k$ é o quantil da distribuição t de Student
-com $\nu_{\text{eff}}$ graus de liberdade, **real, não truncado**, para a probabilidade de
-abrangência $p$ declarada, de modo que $P(\lvert t \rvert \le k) = p$; com
-$\nu_{\text{eff}} = \infty$, é o quantil da distribuição normal. O método declara $p$, ou fixa
-$k$: uma das duas coisas, sempre. Não existe uma probabilidade padrão que o motor suponha.
+para a probabilidade de abrangência $p$ declarada, de modo que $P(\lvert t \rvert \le k) = p$,
+nos graus de liberdade que a **regra declarada pelo método** dá: **truncada**, o
+$\nu_{\text{eff}}$ truncado para o inteiro imediatamente inferior, como a EA-4/02 e a
+NIT-DICLA-021 leem a sua tabela de fatores (é a regra dos modelos que acompanham a aplicação);
+ou **fracionária**, o próprio $\nu_{\text{eff}}$, que o GUM também admite. Com a regra
+truncada, um $\nu_{\text{eff}}$ abaixo de 1 é recusado: nenhuma tabela tem um inteiro abaixo
+de 1, e a mensagem pede mais leituras. Com $\nu_{\text{eff}} = \infty$, $k$ é o quantil da
+distribuição normal. O método declara $p$ e a regra, ou fixa $k$: uma das duas coisas, sempre.
+Não existe uma probabilidade nem uma regra padrão que o motor suponha. O resultado informa os
+graus de liberdade em que $k$ foi tomado, e o certificado imprime esses.
+
+Quando uma contribuição retangular, triangular ou em U domina (as demais somam no máximo 0,3
+dela), a saída tem a distribuição dessa contribuição, e o $k$ da distribuição t superestima
+$U$ em até cerca de 21 %. O motor identifica o caso, e o método declara o que fazer: o **fator
+da distribuição dominante** (1,65 para a retangular a 95 %), como fazem a EA-4/02 e a EURAMET
+cg-18, ou o **fator da distribuição t**, que é maior e cobre mais que a probabilidade
+declarada. Com o fator da distribuição, a aplicação pede ao motor o mesmo modelo com esse $k$
+fixo, e o certificado diz de que distribuição ele vem; veja
+[Diagnósticos](../metodos/diagnosticos.mdx).
 
 $k$ calculado pelo motor (arredondado a duas casas):
 

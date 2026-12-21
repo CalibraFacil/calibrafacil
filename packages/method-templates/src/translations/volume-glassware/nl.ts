@@ -73,6 +73,14 @@ export const nl: TemplateTranslation = {
   "governance.conformance.4.ref": "cg-19 Vgl. (28) / EA-4/02 Bijlage E",
   "governance.conformance.4.note":
     "Dekkingsfactor k NIET op 2 vastgezet: ν_eff geschat via Welch–Satterthwaite en de k van Student-t voor 95 % afgeleid door de rekenmotor. De component ΔV_rep, met eindige ν, maakt ν_eff eindig → k > 1,96 (vgl. het voorbeeld uit de cg-19: ν_eff = 19 → k ≈ 2,15).",
+  "governance.conformance.5.ref":
+    "EA-4/02 en NIT-DICLA-021 (vrijheidsgraden van k)",
+  "governance.conformance.5.note":
+    "Verklaarde regel voor de vrijheidsgraden van de dekkingsfactor: afgekapt. De factor k van de t-verdeling wordt genomen bij de effectieve vrijheidsgraden, afgekapt tot het naastlagere gehele getal, zoals EA-4/02 en NIT-DICLA-021 voorschrijven voor het aflezen van hun tabel van dekkingsfactoren en zoals de GUM toestaat; het certificaat drukt dat gehele getal af. Deze methode is geschreven voor laboratoria die volgens de regels van EA of Cgcre geaccrediteerd zijn; daarbuiten staat de GUM ook de fractionele regel toe, die het laboratorium in de methode kan verklaren.",
+  "governance.conformance.6.ref":
+    "EA-4/02 en EURAMET cg-18 (dominante bijdrage)",
+  "governance.conformance.6.note":
+    "Verklaarde keuze wanneer één rechthoekige, driehoekige of U-vormige bijdrage domineert (de overige samen ten hoogste 0,3 maal die bijdrage): de factor van die verdeling. De uitkomst is dan in wezen verdeeld zoals die bijdrage en de methode van de effectieve vrijheidsgraden is niet van toepassing; k is de factor van de verdeling voor de verklaarde waarschijnlijkheid (1,65 voor de rechthoekige bij 95 %), en het certificaat vermeldt uit welke verdeling hij komt. De motor herkent de dominante bijdrage; het beoordelingsscherm toont haar.",
   "governance.verificar.0.ref": "cg-19 / CIPM (ingangsonzekerheden)",
   "governance.verificar.0.item":
     "De STANDAARDONZEKERHEDEN van de ingangsgrootheden zijn REPRESENTATIEVE waarden, overgenomen uit het uitgewerkte voorbeeld van cg-19 v4.1 (Tabel 2). De metroloog moet ze vervangen door die uit de eigen certificaten (balans, thermometer, gewichtenset, luchtdichtheid) en door de herhaalbaarheidsreeks van het laboratorium.",
@@ -106,5 +114,5 @@ export const nl: TemplateTranslation = {
   "governance.omitted.1.ref": "cg-19 (verdamping)",
   "governance.omitted.1.component": "verdamping",
   "governance.workedExample.source":
-    "Onafhankelijk herberekend: packages/method-templates/reference/independent-reference.py (exacte breuken en mpmath, zonder code van het product) uit de formules en de invoer van het voorbeeld; de test toetst elk opgegeven getal eraan; k uit de Student-t-verdeling bij 95 % met de werkelijke ν_eff volgens Welch–Satterthwaite",
+    "Onafhankelijk herberekend: packages/method-templates/reference/independent-reference.py (exacte breuken en mpmath, zonder code van het product) uit de formules en de invoer van het voorbeeld; de test toetst elk opgegeven getal eraan; k uit de Student-t-verdeling bij 95 % met de ν_eff volgens Welch–Satterthwaite, afgekapt tot het naastlagere gehele getal",
 };

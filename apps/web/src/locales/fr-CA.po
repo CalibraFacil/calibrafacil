@@ -3466,12 +3466,12 @@ msgid "A conta do portal também é usada por outro laboratório"
 msgstr "Le compte du portail est aussi utilisé par un autre laboratoire"
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
-msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada (fração {share}); o resultado segue essa distribuição, e o fator de abrangência dela é k = {k}, menor que o da distribuição t."
-msgstr "La contribution de {quantity} ({distribution}) domine l’incertitude composée (part {share}); le résultat suit cette loi, et son facteur d’élargissement est k = {k}, inférieur à celui de la loi t."
+msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada (fração {share}); o resultado segue essa distribuição, e a EA e a EURAMET tomam o fator dela, k = {k}, em vez do fator da distribuição t, que é maior e cobre mais que a probabilidade declarada."
+msgstr "La contribution de {quantity} ({distribution}) domine l’incertitude composée (part {share}); le résultat suit cette loi, et l’EA et EURAMET prennent son facteur, k = {k}, au lieu du facteur de la loi de Student, qui est plus grand et couvre plus que la probabilité déclarée."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
-msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada (fração {share}); o resultado segue essa distribuição, não a normal."
-msgstr "La contribution de {quantity} ({distribution}) domine l’incertitude composée (part {share}); le résultat suit cette loi, et non la loi normale."
+msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada (fração {share}); o resultado segue essa distribuição, não a normal que um fator de abrangência fixo supõe: tome a abrangência de uma probabilidade."
+msgstr "La contribution de {quantity} ({distribution}) domine l’incertitude composée (part {share}); le résultat suit cette loi, et non la loi normale que suppose un facteur d’élargissement fixe : prenez l’élargissement d’une probabilité."
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "A conversão usa o serviço compatível de cada instrumento, sem técnico atribuído, com prazo em {date}. Para escolher outro técnico ou prazo, abra a solicitação."
@@ -10995,6 +10995,10 @@ msgstr "Avec la CAPA ouverte"
 msgid "Com a Cgcre, o certificado sai sem o símbolo: um certificado com o símbolo só pode ter resultados dentro do escopo. Quem aprova confirma."
 msgstr "Avec la Cgcre, le certificat est émis sans le symbole : un certificat portant le symbole ne peut contenir que des résultats dans la portée. L’approbateur confirme."
 
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Com a fração"
+msgstr "Avec la fraction"
+
 #: apps/web/src/features/jobs/bench/bench-setup-pills.tsx
 msgid "com alerta"
 msgstr "avec un avertissement"
@@ -17407,6 +17411,10 @@ msgstr "Escalader en CAPA"
 msgid "Escale para CAPA se a causa precisar de ação corretiva."
 msgstr "Escaladez en CAPA si la cause exige une action corrective."
 
+#: apps/web/src/features/methods/builder/coverage-rule-choice.tsx
+msgid "Escolha"
+msgstr "Choisir"
+
 #: apps/web/src/features/settings/integrations/legal-invoice-section.tsx
 msgid "Escolha a empresa"
 msgstr "Choisissez l'entreprise"
@@ -19852,6 +19860,14 @@ msgstr "Phase de l’ajustage"
 msgid "fases"
 msgstr "phases"
 
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Fator da distribuição dominante"
+msgstr "Facteur de la loi dominante"
+
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Fator da distribuição t de Student"
+msgstr "Facteur de la loi de Student"
+
 #: apps/web/src/features/settings/certificate-language-page.tsx
 msgid "Fator de abrangência"
 msgstr "Facteur d’élargissement"
@@ -20903,6 +20919,10 @@ msgstr "Degrés de liberté"
 #: apps/web/src/features/methods/reporting-roles.ts
 msgid "Graus de liberdade efetivos (ν_eff)"
 msgstr "Nombre effectif de degrés de liberté (ν_eff)"
+
+#: apps/web/src/features/methods/builder/coverage-rule-choice.tsx
+msgid "Graus de liberdade em que k é tomado"
+msgstr "Degrés de liberté auxquels k est pris"
 
 #: apps/web/src/features/marks/lot-page.tsx
 msgid "GRU"
@@ -29570,6 +29590,14 @@ msgstr "Le minimum légal est de {minimumYears} : la durée peut seulement êtr
 msgid "O mínimo não pode ser maior que o máximo."
 msgstr "Le minimum ne peut pas être supérieur au maximum."
 
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O modelo {field} declara uma probabilidade de abrangência, mas não diz em que graus de liberdade k é tomado: escolha truncados para o inteiro abaixo, como pedem a EA e a Cgcre, ou com a fração, que o GUM também aceita."
+msgstr "Le modèle {field} déclare une probabilité d’élargissement, mais ne dit pas à quels degrés de liberté k est pris : choisissez tronqués à l’entier inférieur, comme le demandent l’EA et la Cgcre, ou avec la fraction, que le GUM admet aussi."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O modelo {field} declara uma probabilidade de abrangência, mas não diz que fator usa quando uma contribuição retangular, triangular ou em U domina: escolha o fator dessa distribuição, como fazem a EA e a EURAMET, ou o fator da distribuição t de Student."
+msgstr "Le modèle {field} déclare une probabilité d’élargissement, mais ne dit pas quel facteur il prend lorsqu’une contribution rectangulaire, triangulaire ou en U domine : choisissez le facteur de cette loi, comme le font l’EA et EURAMET, ou le facteur de la loi de Student."
+
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "O modelo deixa de estar definido a menos de uma incerteza-padrão da estimativa de {quantity}."
 msgstr "Le modèle cesse d’être défini à moins d’une incertitude-type de l’estimation de {quantity}."
@@ -31356,8 +31384,8 @@ msgid "Os formatos aceitos no país do laboratório para {title}. O arquivo é g
 msgstr "Les formats acceptés dans le pays du laboratoire pour {title}. Le fichier est généré à partir des données figées à l’émission; l’envoi au client ou à la plateforme reste à votre charge."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
-msgid "Os graus de liberdade efetivos ({nu}) ficaram abaixo de 1: não há valor inteiro para truncar, e o fator de abrangência não pode ser tomado por essa regra."
-msgstr "Le nombre effectif de degrés de liberté ({nu}) est inférieur à 1 : il n’y a pas d’entier auquel le tronquer, et le facteur d’élargissement ne peut pas être obtenu par cette règle."
+msgid "Os graus de liberdade efetivos ({nu}) ficaram abaixo de 1, e o método toma k nos graus de liberdade truncados: nenhuma tabela tem um inteiro abaixo de 1. Faça mais leituras, que dão à repetibilidade mais graus de liberdade, ou reveja o orçamento de incerteza."
+msgstr "Les degrés de liberté effectifs ({nu}) sont inférieurs à 1, et la méthode prend k aux degrés de liberté tronqués : aucune table n’a d’entier inférieur à 1. Faites plus de lectures, qui donnent plus de degrés de liberté à la répétabilité, ou revoyez le bilan d’incertitude."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "Os graus de liberdade efetivos ({nu}) ficaram abaixo de 1."
@@ -34590,6 +34618,10 @@ msgstr "Lorsqu’une compétence approche de son expiration"
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Quando uma competência expira"
 msgstr "Lorsqu’une compétence expire"
+
+#: apps/web/src/features/methods/builder/coverage-rule-choice.tsx
+msgid "Quando uma contribuição não normal domina"
+msgstr "Lorsqu’une contribution non normale domine"
 
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Quando uma NC é escalada para ação corretiva"
@@ -41527,6 +41559,14 @@ msgstr "Changer le mode de facturation?"
 #: apps/web/src/features/jobs/detail-page.tsx
 msgid "Trocar técnico"
 msgstr "Changer de technicien"
+
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Truncados para o inteiro abaixo"
+msgstr "Tronqués à l’entier inférieur"
+
+#: apps/web/src/features/methods/builder/coverage-rule-choice.tsx
+msgid "Truncar os graus de liberdade efetivos é o que a EA e a Cgcre pedem; o GUM aceita também a fração. Quando uma contribuição retangular, triangular ou em U domina, a saída tem a distribuição dela: a EA e a EURAMET tomam o fator dessa distribuição (1,65 para a retangular a 95 %); o fator de t é maior e cobre mais que a probabilidade declarada. O certificado diz qual foi usado."
+msgstr "Tronquer les degrés de liberté effectifs est ce que demandent l’EA et la Cgcre; le GUM admet aussi la fraction. Lorsqu’une contribution rectangulaire, triangulaire ou en U domine, la sortie suit sa loi : l’EA et EURAMET prennent le facteur de cette loi (1,65 pour la loi rectangulaire à 95 %); le facteur de Student est plus grand et couvre plus que la probabilité déclarée. Le certificat indique lequel a été utilisé."
 
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "TSPL (TSC)"

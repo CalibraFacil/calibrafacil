@@ -5923,6 +5923,10 @@ msgid "Um fator de abrangência fixo declara a probabilidade de abrangência que
 msgstr "Un factor de cobertura fijo declara la probabilidad de cobertura que da"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Um fator de abrangência fixo não toma graus de liberdade nem trata uma contribuição dominante: essas escolhas acompanham a probabilidade de abrangência"
+msgstr "Un factor de cobertura fijo no toma grados de libertad ni trata una contribución dominante: esas elecciones acompañan a la probabilidad de cobertura"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Uma faixa tem no máximo 5.000 números"
 msgstr "Un rango tiene como máximo 5.000 números"
 

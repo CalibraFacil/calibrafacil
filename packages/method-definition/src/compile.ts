@@ -1194,6 +1194,28 @@ function finishModel(
       reference: referenceToStep(scope, finished.owner.stepName),
     });
   }
+  if (model.coverageProbability !== undefined) {
+    if (model.degreesOfFreedomRule === undefined) {
+      failed = true;
+      context.diagnostics.push(
+        errorDiagnostic(
+          "MEASUREMENT_MODEL_DEGREES_OF_FREEDOM_RULE_MISSING",
+          `Measurement model ${model.key} states a coverage probability without the rule for the degrees of freedom its coverage factor is taken at: truncated (EA-4/02 Appendix E, NIT-DICLA-021 Appendix E) or fractional (GUM G.6.4 allows either)`,
+          `${path}.degreesOfFreedomRule`,
+        ),
+      );
+    }
+    if (model.dominantContributionCoverage === undefined) {
+      failed = true;
+      context.diagnostics.push(
+        errorDiagnostic(
+          "MEASUREMENT_MODEL_DOMINANT_CONTRIBUTION_COVERAGE_MISSING",
+          `Measurement model ${model.key} states a coverage probability without saying which coverage factor it takes when one rectangular, triangular or U-shaped contribution dominates: that distribution's own factor (EA-4/02 S9.14, EURAMET cg-18 B4) or Student's t`,
+          `${path}.dominantContributionCoverage`,
+        ),
+      );
+    }
+  }
   if (failed) return undefined;
 
   const valueAt = (fieldPath: string): CompiledValue => {
@@ -1227,6 +1249,14 @@ function finishModel(
         ? {
             kind: "probability",
             probability: probabilityText(model.coverageProbability),
+            degreesOfFreedomRule: declared(
+              model.degreesOfFreedomRule,
+              "degreesOfFreedomRule",
+            ),
+            dominantContributionCoverage: declared(
+              model.dominantContributionCoverage,
+              "dominantContributionCoverage",
+            ),
           }
         : {
             kind: "factor",
@@ -1265,6 +1295,11 @@ function finishModel(
     );
     return undefined;
   }
+}
+
+function declared<T>(value: T | undefined, field: string): T {
+  if (value === undefined) throw new Error(`${field} is not declared`);
+  return value;
 }
 
 function probabilityText(value: MethodValue) {

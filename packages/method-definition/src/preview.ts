@@ -18,6 +18,7 @@ import type {
   AcceptanceCriterionPreviewResult,
   CalibrationPhaseSnapshot,
   CompiledMeasurementModelDefinition,
+  DominantDistributionCoverage,
   CompiledMethod,
   EngineCallRecord,
   ExpectedFigure,
@@ -181,9 +182,11 @@ export function evaluateCompiledMethod(
       }
     }
     const results: ModelResult[] = [];
+    const dominant: (DominantDistributionCoverage | null)[] = [];
     outcomes.forEach((outcome, row) => {
       if (outcome.ok) {
         results.push(outcome.result);
+        dominant.push(outcome.dominant ?? null);
         return;
       }
       diagnostics.push(
@@ -210,6 +213,9 @@ export function evaluateCompiledMethod(
         key: model.key,
         result: results,
         ...claimedCoverage(model),
+        ...(dominant.some((entry) => entry !== null)
+          ? { dominantDistribution: dominant }
+          : {}),
       });
       outputs[model.key] = results.map((result) => result.value);
       validateExpected(
@@ -246,10 +252,12 @@ export function evaluateCompiledMethod(
     }
     const [result] = results;
     if (!result) continue;
+    const [scalarDominant] = dominant;
     measurementModelResults.push({
       key: model.key,
       result,
       ...claimedCoverage(model),
+      ...(scalarDominant ? { dominantDistribution: scalarDominant } : {}),
     });
     outputs[model.key] = result.value;
     validateExpected(

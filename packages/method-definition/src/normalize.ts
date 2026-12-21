@@ -201,6 +201,12 @@ function normalizeMeasurementModel(
     ? {
         ...common,
         coverageProbability: normalizeMethodValue(model.coverageProbability),
+        ...(model.degreesOfFreedomRule
+          ? { degreesOfFreedomRule: model.degreesOfFreedomRule }
+          : {}),
+        ...(model.dominantContributionCoverage
+          ? { dominantContributionCoverage: model.dominantContributionCoverage }
+          : {}),
       }
     : {
         ...common,

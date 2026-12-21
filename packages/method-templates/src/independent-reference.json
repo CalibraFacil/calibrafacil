@@ -205,10 +205,10 @@
           ]
         },
         "figures": {
-          "volume_v0.coverageFactor": "2.105879166842251656710082876042968",
+          "volume_v0.coverageFactor": "2.109815577833317085929555082302789",
           "volume_v0.effectiveDegreesOfFreedom": "17.4275950245537108719353039585022",
           "volume_v0.estimate": "100.1046657352150206775676851374522",
-          "volume_v0.expandedUncertainty": "0.03477844990678306687490871723377292",
+          "volume_v0.expandedUncertainty": "0.03484345946413129931824748894169081",
           "volume_v0.standardUncertainty": "0.01651493136661447866326645614556702"
         }
       }

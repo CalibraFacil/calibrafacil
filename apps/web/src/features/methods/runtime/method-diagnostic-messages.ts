@@ -114,6 +114,10 @@ function codeText(
       return t`Uma grandeza do modelo ${field} aparece numa função sem derivada: informe o coeficiente de sensibilidade.`
     case 'MEASUREMENT_MODEL_QUANTITY_UNUSED':
       return t`Uma grandeza do modelo ${field} não aparece na expressão.`
+    case 'MEASUREMENT_MODEL_DEGREES_OF_FREEDOM_RULE_MISSING':
+      return t`O modelo ${field} declara uma probabilidade de abrangência, mas não diz em que graus de liberdade k é tomado: escolha truncados para o inteiro abaixo, como pedem a EA e a Cgcre, ou com a fração, que o GUM também aceita.`
+    case 'MEASUREMENT_MODEL_DOMINANT_CONTRIBUTION_COVERAGE_MISSING':
+      return t`O modelo ${field} declara uma probabilidade de abrangência, mas não diz que fator usa quando uma contribuição retangular, triangular ou em U domina: escolha o fator dessa distribuição, como fazem a EA e a EURAMET, ou o fator da distribuição t de Student.`
     case 'METHOD_COVERAGE_UNDECLARED':
       return t`O método calcula uma incerteza expandida, mas não declara a abrangência: escolha uma probabilidade de abrangência ou um fator de abrangência fixo.`
     case 'METHOD_COVERAGE_NOT_READ':

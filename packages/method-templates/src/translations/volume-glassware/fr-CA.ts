@@ -73,6 +73,14 @@ export const frCA: TemplateTranslation = {
   "governance.conformance.4.ref": "cg-19 éq. (28) / EA-4/02 annexe E",
   "governance.conformance.4.note":
     "Facteur d’élargissement k NON fixé à 2 : ν_eff est estimé par Welch–Satterthwaite et le k de Student pour 95 % est dérivé par le moteur. Le terme ΔV_rep, à ν fini, rend ν_eff fini → k > 1,96 (cf. l’exemple de la cg-19 : ν_eff = 19 → k ≈ 2,15).",
+  "governance.conformance.5.ref":
+    "EA-4/02 et NIT-DICLA-021 (degrés de liberté de k)",
+  "governance.conformance.5.note":
+    "Règle déclarée pour les degrés de liberté du facteur d’élargissement : tronquée. Le facteur k de la loi de Student est pris aux degrés de liberté effectifs tronqués à l’entier immédiatement inférieur, comme le prescrivent l’EA-4/02 et la NIT-DICLA-021 pour la lecture de leur tableau des facteurs d’élargissement et comme l’admet le GUM. Le certificat imprime cet entier. Cette méthode est écrite pour des laboratoires accrédités selon les règles de l’EA ou de la Cgcre. En dehors d’elles, le GUM admet aussi la règle fractionnaire, que le laboratoire peut déclarer dans la méthode.",
+  "governance.conformance.6.ref":
+    "EA-4/02 et EURAMET cg-18 (contribution dominante)",
+  "governance.conformance.6.note":
+    "Choix déclaré lorsqu’une contribution rectangulaire, triangulaire ou en U domine (les autres, ensemble, ne dépassent pas 0,3 fois celle-ci) : le facteur de cette loi. La sortie suit alors essentiellement la loi de cette contribution et la méthode des degrés de liberté effectifs ne s’applique pas. k est le facteur de la loi pour la probabilité déclarée (1,65 pour la loi rectangulaire à 95 %), et le certificat indique de quelle loi il provient. Le moteur identifie la contribution dominante, et l’écran de revue la montre.",
   "governance.verificar.0.ref": "cg-19 / CIPM (incertitudes d’entrée)",
   "governance.verificar.0.item":
     "Les INCERTITUDES-TYPES d’entrée sont des valeurs REPRÉSENTATIVES, tirées de l’exemple traité de la cg-19 v4.1 (tableau 2). Le métrologue doit les remplacer par celles de ses propres certificats (balance, thermomètre, jeu de poids, masse volumique de l’air) et par la série de répétabilité du laboratoire.",
@@ -106,5 +114,5 @@ export const frCA: TemplateTranslation = {
   "governance.omitted.1.ref": "cg-19 (évaporation)",
   "governance.omitted.1.component": "évaporation",
   "governance.workedExample.source":
-    "Recalculé de façon indépendante : packages/method-templates/reference/independent-reference.py (fractions exactes et mpmath, sans code du produit) à partir des formules et des entrées de l’exemple; le test vérifie chaque nombre déclaré par rapport à lui; k tiré de la loi de Student à 95 % avec le ν_eff réel de Welch–Satterthwaite",
+    "Recalculé de façon indépendante : packages/method-templates/reference/independent-reference.py (fractions exactes et mpmath, sans code du produit) à partir des formules et des entrées de l’exemple; le test vérifie chaque nombre déclaré par rapport à lui; k tiré de la loi de Student à 95 % avec le ν_eff de Welch–Satterthwaite tronqué à l’entier immédiatement inférieur",
 };

@@ -1,7 +1,14 @@
 import type { MethodDiagnosticCode } from "./diagnostic-codes";
-import type { DecimalText, ModelResult } from "@calibra-facil/math-engine";
+import type {
+  DecimalText,
+  DegreesOfFreedomText,
+  ModelResult,
+} from "@calibra-facil/math-engine";
 import type { CalibrationPhaseMode } from "@calibra-facil/shared/calibration-record";
 import type {
+  DegreesOfFreedomRule,
+  DominantContributionCoverage,
+  DominantDistribution,
   FormulaReportingRole,
   MeasurementModelReportingRole,
   MethodTableColumnRole,
@@ -284,6 +291,8 @@ type MethodMeasurementModelCommon = {
 export type MethodMeasurementModel =
   | (MethodMeasurementModelCommon & {
       coverageProbability: MethodValue;
+      degreesOfFreedomRule?: DegreesOfFreedomRule;
+      dominantContributionCoverage?: DominantContributionCoverage;
       coverageFactor?: never;
       coverageFactorProbability?: never;
     })
@@ -291,6 +300,8 @@ export type MethodMeasurementModel =
       coverageFactor: MethodValue;
       coverageFactorProbability: MethodValue;
       coverageProbability?: never;
+      degreesOfFreedomRule?: never;
+      dominantContributionCoverage?: never;
     });
 
 export type MethodAcceptanceCriterion = {
@@ -476,7 +487,12 @@ export type CompiledRelationship = {
 };
 
 export type CompiledCoverage =
-  | { kind: "probability"; probability: DecimalText }
+  | {
+      kind: "probability";
+      probability: DecimalText;
+      degreesOfFreedomRule: DegreesOfFreedomRule;
+      dominantContributionCoverage: DominantContributionCoverage;
+    }
   | { kind: "factor"; factor: CompiledValue; probability: DecimalText };
 
 export type NormalizedAcceptanceCriterion = MethodAcceptanceCriterion & {
@@ -547,10 +563,26 @@ export type FormulaPreviewResult = {
   formulaFingerprint: string;
 };
 
+export type DominantDistributionCoverage = {
+  probability: DecimalText;
+  quantity: string;
+  distribution: DominantDistribution;
+  share: DecimalText;
+  ratio: DecimalText;
+  studentT: {
+    coverageFactor: DecimalText;
+    coverageDegreesOfFreedom: DegreesOfFreedomText;
+    expandedUncertainty: DecimalText;
+  };
+};
+
 export type MeasurementModelPreviewResult = {
   key: string;
   result: ModelResult | ModelResult[];
   coverageFactorProbability?: DecimalText;
+  dominantDistribution?:
+    | DominantDistributionCoverage
+    | (DominantDistributionCoverage | null)[];
 };
 
 export type AcceptanceCriterionPreviewResult = {

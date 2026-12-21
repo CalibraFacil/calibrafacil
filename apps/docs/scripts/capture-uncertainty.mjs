@@ -135,6 +135,8 @@ function balanceExample(locale) {
         expression: "I - (m_A + m_B) + dI",
         outputUnit: "g",
         coverageProbability: "0.9545",
+        degreesOfFreedomRule: "truncated",
+        dominantContributionCoverage: "distribution_factor",
         reporting: { includeInCertificate: true, role: "primary_result" },
         quantities: [
           {

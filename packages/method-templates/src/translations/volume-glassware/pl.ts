@@ -73,6 +73,12 @@ export const pl: TemplateTranslation = {
   "governance.conformance.4.ref": "cg-19 równ. (28) / EA-4/02 Załącznik E",
   "governance.conformance.4.note":
     "Współczynnik rozszerzenia k NIE jest ustalany na 2: ν_eff szacuje się ze wzoru Welch–Satterthwaite’a, a k z rozkładu t-Studenta dla 95 % wyznacza silnik obliczeniowy. Składowa ΔV_rep o skończonym ν sprawia, że ν_eff jest skończone → k > 1,96 (por. przykład z cg-19: ν_eff = 19 → k ≈ 2,15).",
+  "governance.conformance.5.ref": "EA-4/02 i NIT-DICLA-021 (stopnie swobody k)",
+  "governance.conformance.5.note":
+    "Zadeklarowana reguła dla stopni swobody współczynnika rozszerzenia: obcięta. Współczynnik k rozkładu t przyjmuje się przy efektywnych stopniach swobody obciętych do najbliższej mniejszej liczby całkowitej, jak przepisują EA-4/02 i NIT-DICLA-021 przy odczycie ich tablicy współczynników rozszerzenia i jak dopuszcza GUM; świadectwo drukuje tę liczbę całkowitą. Ta metoda jest napisana dla laboratoriów akredytowanych według zasad EA lub Cgcre; poza nimi GUM dopuszcza też regułę ułamkową, którą laboratorium może zadeklarować w metodzie.",
+  "governance.conformance.6.ref": "EA-4/02 i EURAMET cg-18 (dominujący udział)",
+  "governance.conformance.6.note":
+    "Zadeklarowany wybór, gdy dominuje jeden udział o rozkładzie prostokątnym, trójkątnym lub w kształcie litery U (pozostałe łącznie nie przekraczają 0,3 jego wartości): współczynnik tego rozkładu. Wynik ma wtedy zasadniczo rozkład tego udziału i metoda efektywnych stopni swobody nie ma zastosowania; k jest współczynnikiem rozkładu dla zadeklarowanego prawdopodobieństwa (1,65 dla prostokątnego przy 95 %), a świadectwo podaje, z którego rozkładu pochodzi. Silnik wskazuje dominujący udział; ekran przeglądu go pokazuje.",
   "governance.verificar.0.ref":
     "cg-19 / CIPM (niepewności wielkości wejściowych)",
   "governance.verificar.0.item":
@@ -106,5 +112,5 @@ export const pl: TemplateTranslation = {
   "governance.omitted.1.ref": "cg-19 (parowanie)",
   "governance.omitted.1.component": "parowanie",
   "governance.workedExample.source":
-    "Przeliczone niezależnie: packages/method-templates/reference/independent-reference.py (dokładne ułamki i mpmath, bez kodu produktu) na podstawie wzorów i danych wejściowych przykładu; test porównuje z nim każdą podaną liczbę; k z rozkładu t-Studenta dla 95 % z rzeczywistym ν_eff według Welcha–Satterthwaite’a",
+    "Przeliczone niezależnie: packages/method-templates/reference/independent-reference.py (dokładne ułamki i mpmath, bez kodu produktu) na podstawie wzorów i danych wejściowych przykładu; test porównuje z nim każdą podaną liczbę; k z rozkładu t-Studenta dla 95 % z ν_eff według Welcha–Satterthwaite’a obciętym do najbliższej mniejszej liczby całkowitej",
 };

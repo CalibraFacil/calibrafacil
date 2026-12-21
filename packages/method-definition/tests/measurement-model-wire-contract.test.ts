@@ -24,6 +24,8 @@ describe("measurement model wire contract", () => {
         },
       ],
       coverageProbability: "0.9545",
+      degreesOfFreedomRule: "fractional",
+      dominantContributionCoverage: "student_t",
     };
 
     expect(asWireModel(model)).toBe(model);

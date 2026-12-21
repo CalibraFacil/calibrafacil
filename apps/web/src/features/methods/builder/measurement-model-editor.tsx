@@ -18,6 +18,7 @@ import { useId } from 'react'
 import { decimalFieldRefusalDetail } from '@/lib/number-input'
 import { NumberRefusalNotice } from '@/components/number-refusal-notice'
 import { CoverageChoice } from './coverage-choice'
+import { CoverageRuleChoice } from './coverage-rule-choice'
 import { firstNumericSource } from './draft-operations'
 import {
   BOUND_MODES,
@@ -36,6 +37,8 @@ import {
   relationshipKindLabel,
   switchCoverageMode,
   withClaimedProbability,
+  withDegreesOfFreedomRule,
+  withDominantContributionCoverage,
   typeAModeLabel,
   uncertaintyForKind,
   uncertaintyKindLabel,
@@ -192,6 +195,18 @@ export function MeasurementModelEditor({
         onValueChange={(text) => onChange(withCoverageValue(model, text))}
         onClaimChange={(text) => onChange(withClaimedProbability(model, text))}
       />
+      {coverage.mode === 'probability' ? (
+        <CoverageRuleChoice
+          rule={coverage.rule}
+          dominant={coverage.dominant}
+          onRuleChange={(rule) =>
+            onChange(withDegreesOfFreedomRule(model, rule))
+          }
+          onDominantChange={(dominant) =>
+            onChange(withDominantContributionCoverage(model, dominant))
+          }
+        />
+      ) : null}
       <div className="grid gap-3 md:grid-cols-3">
         <Field label={t`Escopo`}>
           <Select

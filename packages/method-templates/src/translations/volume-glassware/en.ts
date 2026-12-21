@@ -73,6 +73,14 @@ export const en: TemplateTranslation = {
   "governance.conformance.4.ref": "cg-19 Eq. (28) / EA-4/02 Appendix E",
   "governance.conformance.4.note":
     "Coverage factor k NOT fixed at 2: ν_eff estimated by Welch–Satterthwaite and the Student's t factor k for 95 % derived by the engine. The ΔV_rep term, with finite ν, makes ν_eff finite → k > 1.96 (cf. the cg-19 example: ν_eff = 19 → k ≈ 2.15).",
+  "governance.conformance.5.ref":
+    "EA-4/02 and NIT-DICLA-021 (degrees of freedom of k)",
+  "governance.conformance.5.note":
+    "Declared rule for the degrees of freedom of the coverage factor: truncated. The t-distribution factor k is taken at the effective degrees of freedom truncated to the next lower integer, as EA-4/02 and NIT-DICLA-021 prescribe for reading their table of coverage factors and as the GUM allows; the certificate prints that integer. This method is written for laboratories accredited under EA or Cgcre rules; outside them, the GUM also allows the fractional rule, which the laboratory can declare in the method.",
+  "governance.conformance.6.ref":
+    "EA-4/02 and EURAMET cg-18 (dominant contribution)",
+  "governance.conformance.6.note":
+    "Declared choice when one rectangular, triangular or U-shaped contribution dominates (the others add up to at most 0.3 of it): that distribution's factor. The output is then distributed essentially as that contribution and the method of effective degrees of freedom does not apply; k is the distribution's factor for the declared probability (1.65 for a rectangular one at 95 %), and the certificate says which distribution it comes from. The engine identifies the dominant contribution; the review screen shows it.",
   "governance.verificar.0.ref": "cg-19 / CIPM (input uncertainties)",
   "governance.verificar.0.item":
     "The input STANDARD UNCERTAINTIES are REPRESENTATIVE values, taken from the worked example of cg-19 v4.1 (Table 2). The metrologist must replace them with those from the laboratory's own certificates (balance, thermometer, weight set, air density) and with the laboratory's repeatability series.",
@@ -106,5 +114,5 @@ export const en: TemplateTranslation = {
   "governance.omitted.1.ref": "cg-19 (evaporation)",
   "governance.omitted.1.component": "evaporation",
   "governance.workedExample.source":
-    "Recomputed independently: packages/method-templates/reference/independent-reference.py (exact fractions and mpmath, no product code) from the example's formulas and inputs; the test checks every stated number against it; k from Student's t-distribution at 95 % with the actual ν_eff from Welch–Satterthwaite",
+    "Recomputed independently: packages/method-templates/reference/independent-reference.py (exact fractions and mpmath, no product code) from the example's formulas and inputs; the test checks every stated number against it; k from Student's t-distribution at 95 % with the Welch–Satterthwaite ν_eff truncated to the next lower integer",
 };

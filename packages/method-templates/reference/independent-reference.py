@@ -11,8 +11,14 @@ templates' own.
 
 student_t_inverse_2t(alpha, nu) of a formula is the two-sided Student t
 quantile at the integer part of nu, as the spreadsheet function TINV; a
-measurement model's coverage factor is the quantile at the real effective
-degrees of freedom; the normal coverage factor is the normal quantile.
+measurement model's coverage factor is the quantile at the degrees of freedom
+its declared rule gives (truncated: the integer part of the effective degrees
+of freedom, as EA-4/02 Appendix E and NIT-DICLA-021 Appendix E read their
+Table E.1; fractional: the real effective degrees of freedom); where one
+rectangular contribution dominates (the rest of the combined variance at
+most 0.09 of its own, EA-4/02 S9.14) and the method takes that
+distribution's factor, it is p times the square root of 3 (EA-4/02 S9.8);
+the normal coverage factor is the normal quantile.
 
 Rerun from the repository root, and commit the file it writes:
 
@@ -59,6 +65,12 @@ def t_factor(p, nu):
 
 def tinv(p, nu):
     return t_factor(p, floor(mpf(nu)))
+
+
+def model_coverage_factor(p, nu, rule):
+    if nu == mp.inf:
+        return normal_factor(p)
+    return t_factor(p, floor(nu) if rule == "truncated" else nu)
 
 
 def to_mp(value):
@@ -296,7 +308,7 @@ def volume(row, p):
         "dv_rep": mpf("0.014"),
     }
     value, u_c, nu = gum(model, estimates, uncertainties, {"dv_rep": mpf(9)})
-    k = normal_factor(p) if nu == mp.inf else t_factor(p, nu)
+    k = model_coverage_factor(p, nu, "truncated")
     return {
         "volume_v0.estimate": value,
         "volume_v0.standardUncertainty": u_c,

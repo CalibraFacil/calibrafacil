@@ -53,6 +53,8 @@ const WORKED_MODEL: MethodDraft = {
       measurand: "E",
       expression: "I - (m_A + m_B) + dI",
       coverageProbability: "0.9545",
+      degreesOfFreedomRule: "truncated",
+      dominantContributionCoverage: "distribution_factor",
       quantities: [
         {
           symbol: "I",

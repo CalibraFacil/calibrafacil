@@ -174,7 +174,7 @@ export function operatorEngineErrorText(
     }
     case 'ERR_DEGREES_OF_FREEDOM_BELOW_ONE': {
       const nu = shown(detail.params.degreesOfFreedom)
-      return t`Os graus de liberdade efetivos (${nu}) ficaram abaixo de 1: não há valor inteiro para truncar, e o fator de abrangência não pode ser tomado por essa regra.`
+      return t`Os graus de liberdade efetivos (${nu}) ficaram abaixo de 1, e o método toma k nos graus de liberdade truncados: nenhuma tabela tem um inteiro abaixo de 1. Faça mais leituras, que dão à repetibilidade mais graus de liberdade, ou reveja o orçamento de incerteza.`
     }
     case 'ERR_NOT_POSITIVE':
       return t`Um valor que precisa ser maior que zero (incerteza, fator de abrangência ou divisor) é zero ou negativo; confira os valores do padrão.`
@@ -406,10 +406,10 @@ export function modelDiagnosticText(diagnostic: Diagnostic): string {
       const distribution = distributionText(diagnostic.params.distribution)
       const factor = diagnostic.params.coverageFactor
       if (factor === undefined) {
-        return t`A contribuição de ${quantity} (${distribution}) domina a incerteza combinada (fração ${share}); o resultado segue essa distribuição, não a normal.`
+        return t`A contribuição de ${quantity} (${distribution}) domina a incerteza combinada (fração ${share}); o resultado segue essa distribuição, não a normal que um fator de abrangência fixo supõe: tome a abrangência de uma probabilidade.`
       }
       const k = shown(factor)
-      return t`A contribuição de ${quantity} (${distribution}) domina a incerteza combinada (fração ${share}); o resultado segue essa distribuição, e o fator de abrangência dela é k = ${k}, menor que o da distribuição t.`
+      return t`A contribuição de ${quantity} (${distribution}) domina a incerteza combinada (fração ${share}); o resultado segue essa distribuição, e a EA e a EURAMET tomam o fator dela, k = ${k}, em vez do fator da distribuição t, que é maior e cobre mais que a probabilidade declarada.`
     }
     case 'DIAG_SECOND_ORDER_SIGNIFICANT': {
       const increase = shown(diagnostic.params.relativeIncrease)

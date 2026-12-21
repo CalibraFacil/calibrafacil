@@ -17,6 +17,8 @@ import {
   FORMULA_REPORTING_ROLES,
   MEASUREMENT_MODEL_REPORTING_ROLES,
   REPORTING_PHASES,
+  DEGREES_OF_FREEDOM_RULES,
+  DOMINANT_CONTRIBUTION_COVERAGES,
   isDecimalStrictlyBetweenZeroAndOne,
   isPositiveDecimal,
   isStrictDecimalText,
@@ -862,6 +864,10 @@ export const MethodMeasurementModelSchema = z
         ),
       })
       .optional(),
+    degreesOfFreedomRule: z.enum(DEGREES_OF_FREEDOM_RULES).optional(),
+    dominantContributionCoverage: z
+      .enum(DOMINANT_CONTRIBUTION_COVERAGES)
+      .optional(),
     coverageFactor: z.union([z.string().min(1), z.number()]).optional(),
     coverageFactorProbability: z
       .union([z.string(), z.number()])
@@ -896,6 +902,18 @@ export const MethodMeasurementModelSchema = z
         "Um fator de abrangência fixo declara a probabilidade de abrangência que ele dá",
       ),
       path: ["coverageFactorProbability"],
+    },
+  )
+  .refine(
+    (model) =>
+      model.coverageFactor === undefined ||
+      (model.degreesOfFreedomRule === undefined &&
+        model.dominantContributionCoverage === undefined),
+    {
+      message: uiText(
+        "Um fator de abrangência fixo não toma graus de liberdade nem trata uma contribuição dominante: essas escolhas acompanham a probabilidade de abrangência",
+      ),
+      path: ["degreesOfFreedomRule"],
     },
   );
 

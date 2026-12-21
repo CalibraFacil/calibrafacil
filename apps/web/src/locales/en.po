@@ -3466,12 +3466,12 @@ msgid "A conta do portal também é usada por outro laboratório"
 msgstr "The portal account is also used by another laboratory"
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
-msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada (fração {share}); o resultado segue essa distribuição, e o fator de abrangência dela é k = {k}, menor que o da distribuição t."
-msgstr "The contribution of {quantity} ({distribution}) dominates the combined uncertainty (share {share}); the result follows that distribution, and its coverage factor is k = {k}, smaller than the t distribution's."
+msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada (fração {share}); o resultado segue essa distribuição, e a EA e a EURAMET tomam o fator dela, k = {k}, em vez do fator da distribuição t, que é maior e cobre mais que a probabilidade declarada."
+msgstr "The contribution of {quantity} ({distribution}) dominates the combined uncertainty (share {share}); the result follows that distribution, and EA and EURAMET take its factor, k = {k}, instead of the t-distribution factor, which is larger and covers more than the declared probability."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
-msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada (fração {share}); o resultado segue essa distribuição, não a normal."
-msgstr "The contribution of {quantity} ({distribution}) dominates the combined uncertainty (share {share}); the result follows that distribution, not the normal one."
+msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada (fração {share}); o resultado segue essa distribuição, não a normal que um fator de abrangência fixo supõe: tome a abrangência de uma probabilidade."
+msgstr "The contribution of {quantity} ({distribution}) dominates the combined uncertainty (share {share}); the result follows that distribution, not the normal one a fixed coverage factor assumes: take the coverage from a probability."
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "A conversão usa o serviço compatível de cada instrumento, sem técnico atribuído, com prazo em {date}. Para escolher outro técnico ou prazo, abra a solicitação."
@@ -10995,6 +10995,10 @@ msgstr "With the CAPA open"
 msgid "Com a Cgcre, o certificado sai sem o símbolo: um certificado com o símbolo só pode ter resultados dentro do escopo. Quem aprova confirma."
 msgstr "With Cgcre, the certificate is issued without the symbol: a certificate with the symbol may only carry results within the scope. The approver confirms."
 
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Com a fração"
+msgstr "With the fraction"
+
 #: apps/web/src/features/jobs/bench/bench-setup-pills.tsx
 msgid "com alerta"
 msgstr "with a warning"
@@ -17407,6 +17411,10 @@ msgstr "Escalate to CAPA"
 msgid "Escale para CAPA se a causa precisar de ação corretiva."
 msgstr "Escalate to a CAPA if the cause needs a corrective action."
 
+#: apps/web/src/features/methods/builder/coverage-rule-choice.tsx
+msgid "Escolha"
+msgstr "Choose"
+
 #: apps/web/src/features/settings/integrations/legal-invoice-section.tsx
 msgid "Escolha a empresa"
 msgstr "Choose the company"
@@ -19852,6 +19860,14 @@ msgstr "Adjustment phase"
 msgid "fases"
 msgstr "phases"
 
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Fator da distribuição dominante"
+msgstr "Factor of the dominant distribution"
+
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Fator da distribuição t de Student"
+msgstr "Factor of Student's t-distribution"
+
 #: apps/web/src/features/settings/certificate-language-page.tsx
 msgid "Fator de abrangência"
 msgstr "Coverage factor"
@@ -20903,6 +20919,10 @@ msgstr "Degrees of freedom"
 #: apps/web/src/features/methods/reporting-roles.ts
 msgid "Graus de liberdade efetivos (ν_eff)"
 msgstr "Effective degrees of freedom (ν_eff)"
+
+#: apps/web/src/features/methods/builder/coverage-rule-choice.tsx
+msgid "Graus de liberdade em que k é tomado"
+msgstr "Degrees of freedom k is taken at"
 
 #: apps/web/src/features/marks/lot-page.tsx
 msgid "GRU"
@@ -29570,6 +29590,14 @@ msgstr "The legal minimum is {minimumYears}: the period can only be lengthened."
 msgid "O mínimo não pode ser maior que o máximo."
 msgstr "The minimum cannot be greater than the maximum."
 
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O modelo {field} declara uma probabilidade de abrangência, mas não diz em que graus de liberdade k é tomado: escolha truncados para o inteiro abaixo, como pedem a EA e a Cgcre, ou com a fração, que o GUM também aceita."
+msgstr "The model {field} declares a coverage probability but does not say at which degrees of freedom k is taken: choose truncated to the integer below, as EA and Cgcre ask, or with the fraction, which the GUM also accepts."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O modelo {field} declara uma probabilidade de abrangência, mas não diz que fator usa quando uma contribuição retangular, triangular ou em U domina: escolha o fator dessa distribuição, como fazem a EA e a EURAMET, ou o fator da distribuição t de Student."
+msgstr "The model {field} declares a coverage probability but does not say which factor it uses when a rectangular, triangular or U-shaped contribution dominates: choose that distribution's factor, as EA and EURAMET do, or the factor of Student's t-distribution."
+
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "O modelo deixa de estar definido a menos de uma incerteza-padrão da estimativa de {quantity}."
 msgstr "The model stops being defined within one standard uncertainty of the estimate of {quantity}."
@@ -31356,8 +31384,8 @@ msgid "Os formatos aceitos no país do laboratório para {title}. O arquivo é g
 msgstr "The formats accepted in the laboratory's country for {title}. The file is generated from the data frozen at issue; sending it to the customer or the platform is still up to you."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
-msgid "Os graus de liberdade efetivos ({nu}) ficaram abaixo de 1: não há valor inteiro para truncar, e o fator de abrangência não pode ser tomado por essa regra."
-msgstr "The effective degrees of freedom ({nu}) are below 1: there is no integer to truncate to, and the coverage factor cannot be taken by that rule."
+msgid "Os graus de liberdade efetivos ({nu}) ficaram abaixo de 1, e o método toma k nos graus de liberdade truncados: nenhuma tabela tem um inteiro abaixo de 1. Faça mais leituras, que dão à repetibilidade mais graus de liberdade, ou reveja o orçamento de incerteza."
+msgstr "The effective degrees of freedom ({nu}) fell below 1, and the method takes k at the truncated degrees of freedom: no table has an integer below 1. Take more readings, which give the repeatability more degrees of freedom, or review the uncertainty budget."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "Os graus de liberdade efetivos ({nu}) ficaram abaixo de 1."
@@ -34590,6 +34618,10 @@ msgstr "When a competence is close to expiring"
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Quando uma competência expira"
 msgstr "When a competence expires"
+
+#: apps/web/src/features/methods/builder/coverage-rule-choice.tsx
+msgid "Quando uma contribuição não normal domina"
+msgstr "When a non-normal contribution dominates"
 
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Quando uma NC é escalada para ação corretiva"
@@ -41527,6 +41559,14 @@ msgstr "Switch the charge mode?"
 #: apps/web/src/features/jobs/detail-page.tsx
 msgid "Trocar técnico"
 msgstr "Change technician"
+
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Truncados para o inteiro abaixo"
+msgstr "Truncated to the integer below"
+
+#: apps/web/src/features/methods/builder/coverage-rule-choice.tsx
+msgid "Truncar os graus de liberdade efetivos é o que a EA e a Cgcre pedem; o GUM aceita também a fração. Quando uma contribuição retangular, triangular ou em U domina, a saída tem a distribuição dela: a EA e a EURAMET tomam o fator dessa distribuição (1,65 para a retangular a 95 %); o fator de t é maior e cobre mais que a probabilidade declarada. O certificado diz qual foi usado."
+msgstr "Truncating the effective degrees of freedom is what EA and Cgcre ask for; the GUM also accepts the fraction. When a rectangular, triangular or U-shaped contribution dominates, the output has its distribution: EA and EURAMET take that distribution's factor (1.65 for a rectangular one at 95 %); the t factor is larger and covers more than the declared probability. The certificate says which was used."
 
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "TSPL (TSC)"

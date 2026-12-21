@@ -10,6 +10,8 @@ import {
   MASS_COMPOSITION_QUANTITY_MODES,
   MASS_COMPOSITION_UNCERTAINTY_MODES,
   MASS_UNITS,
+  DEGREES_OF_FREEDOM_RULES,
+  DOMINANT_CONTRIBUTION_COVERAGES,
   MEASUREMENT_MODEL_REPORTING_ROLES,
   METHOD_COLUMN_PHASES,
   METHOD_QUANTITY_KINDS,
@@ -388,6 +390,10 @@ const MeasurementModelBaseSchema = z.object({
 const MethodMeasurementModelSchema = z.union([
   MeasurementModelBaseSchema.extend({
     coverageProbability: ProbabilitySchema,
+    degreesOfFreedomRule: z.enum(DEGREES_OF_FREEDOM_RULES).optional(),
+    dominantContributionCoverage: z
+      .enum(DOMINANT_CONTRIBUTION_COVERAGES)
+      .optional(),
   }).strict(),
   MeasurementModelBaseSchema.extend({
     coverageFactor: MethodValueSchema,
@@ -767,6 +773,8 @@ const CompiledMeasurementModelSchema = z
         .object({
           kind: z.literal("probability"),
           probability: DecimalTextSchema,
+          degreesOfFreedomRule: z.enum(DEGREES_OF_FREEDOM_RULES),
+          dominantContributionCoverage: z.enum(DOMINANT_CONTRIBUTION_COVERAGES),
         })
         .strict(),
       z

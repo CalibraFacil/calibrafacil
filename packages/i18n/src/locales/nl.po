@@ -5923,6 +5923,10 @@ msgid "Um fator de abrangência fixo declara a probabilidade de abrangência que
 msgstr "Een vaste dekkingsfactor vermeldt de dekkingswaarschijnlijkheid die hij geeft"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Um fator de abrangência fixo não toma graus de liberdade nem trata uma contribuição dominante: essas escolhas acompanham a probabilidade de abrangência"
+msgstr "Een vaste dekkingsfactor neemt geen vrijheidsgraden en behandelt geen dominante bijdrage: die keuzes horen bij de dekkingswaarschijnlijkheid"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Uma faixa tem no máximo 5.000 números"
 msgstr "Een bereik bevat hoogstens 5.000 nummers"
 

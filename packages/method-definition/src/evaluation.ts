@@ -41,6 +41,7 @@ import type {
   CompiledMethod,
   CompiledQuantity,
   CompiledValue,
+  DominantDistributionCoverage,
   EngineCallRecord,
   MethodDiagnostic,
   PlanListItem,
@@ -53,7 +54,11 @@ const PARTIAL_TERMS = 64;
 const INLINE_MEAN_TERMS = 8;
 
 export type ModelOutcome =
-  | { readonly ok: true; readonly result: ModelResult }
+  | {
+      readonly ok: true;
+      readonly result: ModelResult;
+      readonly dominant?: DominantDistributionCoverage;
+    }
   | { readonly ok: false; readonly failure: StepFailure };
 
 export type PlanEvaluation = {
@@ -559,7 +564,7 @@ function modelInput(
       ? {
           ...common,
           coverageProbability: model.coverage.probability,
-          degreesOfFreedomRule: "fractional",
+          degreesOfFreedomRule: model.coverage.degreesOfFreedomRule,
         }
       : { ...common, coverageFactor: builder.decimal(model.coverage.factor) };
   if (builder.failure) return { ok: false, failure: builder.failure };
@@ -604,17 +609,97 @@ function evaluateModels(
   }
   if (requests.length === 0) return results;
   const answered = engine.batch(requests);
+  const retakes: {
+    request: { op: "model.evaluate"; input: ModelInput };
+    slot: { key: string; index: number };
+    dominant: DominantDistributionCoverage;
+  }[] = [];
   answered.forEach((outcome, position) => {
     const slot = slots[position];
-    if (!slot) return;
+    const request = requests[position];
+    if (!slot || !request) return;
     recordCall(calls, "model.evaluate", outcome);
     const target = results.get(slot.key);
     if (!target) return;
-    target[slot.index] = outcome.ok
-      ? { ok: true, result: outcome.result }
+    if (!outcome.ok) {
+      target[slot.index] = {
+        ok: false,
+        failure: ownFailure(engineFailureOf(outcome.error)),
+      };
+      return;
+    }
+    target[slot.index] = { ok: true, result: outcome.result };
+    const model = method.measurementModels.find(
+      (item) => item.key === slot.key,
+    );
+    const retake =
+      model === undefined
+        ? null
+        : distributionFactorRetake(model, request.input, outcome.result);
+    if (retake) retakes.push({ ...retake, slot });
+  });
+  if (retakes.length === 0) return results;
+  const retaken = engine.batch(retakes.map((retake) => retake.request));
+  retaken.forEach((outcome, position) => {
+    const retake = retakes[position];
+    if (!retake) return;
+    recordCall(calls, "model.evaluate", outcome);
+    const target = results.get(retake.slot.key);
+    if (!target) return;
+    target[retake.slot.index] = outcome.ok
+      ? { ok: true, result: outcome.result, dominant: retake.dominant }
       : { ok: false, failure: ownFailure(engineFailureOf(outcome.error)) };
   });
   return results;
+}
+
+function distributionFactorRetake(
+  model: CompiledMeasurementModelDefinition,
+  input: ModelInput,
+  result: ModelResult,
+): {
+  request: { op: "model.evaluate"; input: ModelInput };
+  dominant: DominantDistributionCoverage;
+} | null {
+  if (model.coverage.kind !== "probability") return null;
+  if (model.coverage.dominantContributionCoverage !== "distribution_factor") {
+    return null;
+  }
+  const diagnostic = result.diagnostics.find(
+    (item) => item.code === "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION",
+  );
+  if (diagnostic?.code !== "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION") return null;
+  const factor = diagnostic.params.coverageFactor;
+  if (
+    factor === undefined ||
+    result.coverageProbability === undefined ||
+    result.coverageDegreesOfFreedom === undefined
+  ) {
+    return null;
+  }
+  const {
+    coverageProbability: _probability,
+    degreesOfFreedomRule: _rule,
+    ...common
+  } = input;
+  return {
+    request: {
+      op: "model.evaluate",
+      input: { ...common, coverageFactor: factor },
+    },
+    dominant: {
+      probability: result.coverageProbability,
+      quantity: diagnostic.params.quantity,
+      distribution: diagnostic.params.distribution,
+      share: diagnostic.params.share,
+      ratio: diagnostic.params.ratio,
+      studentT: {
+        coverageFactor: result.coverageFactor,
+        coverageDegreesOfFreedom: result.coverageDegreesOfFreedom,
+        expandedUncertainty: result.expandedUncertainty,
+      },
+    },
+  };
 }
 
 function modelValueOutcomes(

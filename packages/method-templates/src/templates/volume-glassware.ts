@@ -87,6 +87,8 @@ const measurementModels = [
     expression: V0_EXPRESSION,
     outputUnit: "mL",
     coverageProbability: 0.95,
+    degreesOfFreedomRule: "truncated",
+    dominantContributionCoverage: "distribution_factor",
     reporting: { includeInCertificate: true, role: "measured_value" },
     quantities: [
       {
@@ -263,8 +265,8 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
         volume_v0: {
           estimate: [100.104665735215],
           standardUncertainty: [0.01651493136661448],
-          expandedUncertainty: ["0.03477844990678307"],
-          coverageFactor: ["2.105879166842252"],
+          expandedUncertainty: ["0.03484345946413130"],
+          coverageFactor: ["2.109815577833317"],
           effectiveDegreesOfFreedom: ["17.42759502455371"],
         },
       },
@@ -333,6 +335,14 @@ const governance: MetrologyGovernance = {
     {
       ref: "cg-19 Eq. (28) / EA-4/02 Apêndice E",
       note: "Fator de abrangência k NÃO fixado em 2: ν_eff estimado por Welch–Satterthwaite e k de Student-t para 95 % derivado pelo motor. A parcela ΔV_rep, de ν finito, torna ν_eff finito → k > 1,96 (cf. o exemplo da cg-19: ν_eff = 19 → k ≈ 2,15).",
+    },
+    {
+      ref: "EA-4/02 e NIT-DICLA-021 (graus de liberdade de k)",
+      note: "Regra declarada para os graus de liberdade do fator de abrangência: truncada. O k da distribuição t é tomado nos graus de liberdade efetivos truncados para o inteiro imediatamente inferior, como a EA-4/02 e a NIT-DICLA-021 prescrevem para a leitura da sua tabela de fatores de abrangência e como o GUM admite; o certificado imprime esse inteiro. Este método foi escrito para laboratórios acreditados sob as regras da EA ou da Cgcre; fora delas, o GUM também admite a regra fracionária, que o laboratório pode declarar no método.",
+    },
+    {
+      ref: "EA-4/02 e EURAMET cg-18 (contribuição dominante)",
+      note: "Escolha declarada quando uma contribuição retangular, triangular ou em U domina (as demais somam no máximo 0,3 dela): o fator dessa distribuição. A saída tem então essencialmente a distribuição dessa contribuição e o método dos graus de liberdade efetivos não se aplica; k é o fator da distribuição para a probabilidade declarada (1,65 para a retangular a 95 %), e o certificado diz de qual distribuição ele vem. O motor identifica a contribuição dominante; a tela de revisão a mostra.",
     },
   ],
   verificarItems: [
@@ -408,13 +418,13 @@ const governance: MetrologyGovernance = {
     scenarioKey: "balao_100mL_20C",
     provenance: "independent_reference",
     source:
-      "Recalculado de forma independente: packages/method-templates/reference/independent-reference.py (frações exatas e mpmath, sem código do produto) a partir das fórmulas e das entradas do exemplo; o teste confere cada número declarado com ele; k da distribuição t de Student a 95 % com o ν_eff real de Welch–Satterthwaite",
+      "Recalculado de forma independente: packages/method-templates/reference/independent-reference.py (frações exatas e mpmath, sem código do produto) a partir das fórmulas e das entradas do exemplo; o teste confere cada número declarado com ele; k da distribuição t de Student a 95 % com o ν_eff de Welch–Satterthwaite truncado para o inteiro imediatamente inferior",
     expected: {
       "volume_v0.estimate": "100.104665735215",
       "volume_v0.standardUncertainty": "0.01651493136661448",
       "volume_v0.effectiveDegreesOfFreedom": "17.42759502455371",
-      "volume_v0.coverageFactor": "2.105879166842252",
-      "volume_v0.expandedUncertainty": "0.03477844990678307",
+      "volume_v0.coverageFactor": "2.109815577833317",
+      "volume_v0.expandedUncertainty": "0.03484345946413130",
     },
   },
   reviewStatus: "draft_pending_revalidation",
@@ -422,7 +432,7 @@ const governance: MetrologyGovernance = {
 
 export const volumeGlasswareTemplate = defineTemplate({
   key: "volume-glassware",
-  templateVersion: 3,
+  templateVersion: 4,
   discipline: "volume",
   defaultAccreditedScope: false,
   citations: ["EURAMET cg-19 v4.1", "ISO 4787:2010", "EA-4/02 M:2022"],

@@ -5923,6 +5923,10 @@ msgid "Um fator de abrangência fixo declara a probabilidade de abrangência que
 msgstr "Stały współczynnik rozszerzenia deklaruje prawdopodobieństwo rozszerzenia, które daje"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Um fator de abrangência fixo não toma graus de liberdade nem trata uma contribuição dominante: essas escolhas acompanham a probabilidade de abrangência"
+msgstr "Stały współczynnik rozszerzenia nie przyjmuje stopni swobody ani nie obsługuje dominującego udziału: te wybory towarzyszą prawdopodobieństwu rozszerzenia"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Uma faixa tem no máximo 5.000 números"
 msgstr "Zakres obejmuje najwyżej 5000 numerów"
 

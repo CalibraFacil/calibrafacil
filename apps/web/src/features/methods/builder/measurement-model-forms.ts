@@ -1,8 +1,12 @@
 import { i18n, type MessageDescriptor } from '@lingui/core'
 import { msg } from '@lingui/core/macro'
 import {
+  DEGREES_OF_FREEDOM_RULES,
+  DOMINANT_CONTRIBUTION_COVERAGES,
   METHOD_QUANTITY_RELATIONSHIP_KINDS,
   METHOD_UNCERTAINTY_KINDS,
+  type DegreesOfFreedomRule,
+  type DominantContributionCoverage,
 } from '@calibra-facil/shared'
 import {
   formatDecimalInput,
@@ -56,6 +60,38 @@ const COVERAGE_MODE_LABELS = {
   probability: msg`Probabilidade de abrangência`,
   factor: msg`Fator de abrangência fixo`,
 } as const satisfies Record<CoverageMode, MessageDescriptor>
+
+const DEGREES_OF_FREEDOM_RULE_LABELS = {
+  truncated: msg`Truncados para o inteiro abaixo`,
+  fractional: msg`Com a fração`,
+} as const satisfies Record<DegreesOfFreedomRule, MessageDescriptor>
+
+const DOMINANT_CONTRIBUTION_COVERAGE_LABELS = {
+  distribution_factor: msg`Fator da distribuição dominante`,
+  student_t: msg`Fator da distribuição t de Student`,
+} as const satisfies Record<DominantContributionCoverage, MessageDescriptor>
+
+export function degreesOfFreedomRuleLabel(rule: DegreesOfFreedomRule): string {
+  return i18n._(DEGREES_OF_FREEDOM_RULE_LABELS[rule])
+}
+
+export function dominantContributionCoverageLabel(
+  choice: DominantContributionCoverage,
+): string {
+  return i18n._(DOMINANT_CONTRIBUTION_COVERAGE_LABELS[choice])
+}
+
+export function parseDegreesOfFreedomRule(
+  value: string | null,
+): DegreesOfFreedomRule | null {
+  return pick(DEGREES_OF_FREEDOM_RULES, value)
+}
+
+export function parseDominantContributionCoverage(
+  value: string | null,
+): DominantContributionCoverage | null {
+  return pick(DOMINANT_CONTRIBUTION_COVERAGES, value)
+}
 
 const BOUND_MODE_LABELS = {
   halfWidth: msg`Semiamplitude`,
@@ -119,7 +155,12 @@ export function parseTypeAMode(value: string | null): TypeAMode | null {
 }
 
 export type ModelCoverage =
-  | { mode: 'probability'; value: MethodDraftValue }
+  | {
+      mode: 'probability'
+      value: MethodDraftValue
+      rule?: DegreesOfFreedomRule
+      dominant?: DominantContributionCoverage
+    }
   | { mode: 'factor'; value: MethodDraftValue; claimed: MethodDraftValue }
 
 export function coverageOf(model: MethodDraftMeasurementModel): ModelCoverage {
@@ -129,7 +170,16 @@ export function coverageOf(model: MethodDraftMeasurementModel): ModelCoverage {
         value: model.coverageFactor,
         claimed: model.coverageFactorProbability,
       }
-    : { mode: 'probability', value: model.coverageProbability ?? '' }
+    : {
+        mode: 'probability',
+        value: model.coverageProbability ?? '',
+        ...(model.degreesOfFreedomRule
+          ? { rule: model.degreesOfFreedomRule }
+          : {}),
+        ...(model.dominantContributionCoverage
+          ? { dominant: model.dominantContributionCoverage }
+          : {}),
+      }
 }
 
 export function withCoverage(
@@ -140,6 +190,8 @@ export function withCoverage(
     coverageProbability: _probability,
     coverageFactor: _factor,
     coverageFactorProbability: _claimed,
+    degreesOfFreedomRule: _rule,
+    dominantContributionCoverage: _dominant,
     ...rest
   } = model
   return coverage.mode === 'factor'
@@ -148,7 +200,34 @@ export function withCoverage(
         coverageFactor: coverage.value,
         coverageFactorProbability: coverage.claimed,
       }
-    : { ...rest, coverageProbability: coverage.value }
+    : {
+        ...rest,
+        coverageProbability: coverage.value,
+        ...(coverage.rule ? { degreesOfFreedomRule: coverage.rule } : {}),
+        ...(coverage.dominant
+          ? { dominantContributionCoverage: coverage.dominant }
+          : {}),
+      }
+}
+
+export function withDegreesOfFreedomRule(
+  model: MethodDraftMeasurementModel,
+  rule: DegreesOfFreedomRule,
+): MethodDraftMeasurementModel {
+  const current = coverageOf(model)
+  return current.mode === 'probability'
+    ? withCoverage(model, { ...current, rule })
+    : model
+}
+
+export function withDominantContributionCoverage(
+  model: MethodDraftMeasurementModel,
+  dominant: DominantContributionCoverage,
+): MethodDraftMeasurementModel {
+  const current = coverageOf(model)
+  return current.mode === 'probability'
+    ? withCoverage(model, { ...current, dominant })
+    : model
 }
 
 export function withCoverageValue(
@@ -449,7 +528,7 @@ function mapModel(
           value: map(coverage.value),
           claimed: map(coverage.claimed),
         }
-      : { mode: 'probability', value: map(coverage.value) },
+      : { ...coverage, value: map(coverage.value) },
   )
 }
 

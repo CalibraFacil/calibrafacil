@@ -322,6 +322,8 @@ describe("the method declares which output is which, and the compiler checks it"
             measurand: "E",
             expression: "x",
             coverageProbability: "0.9545",
+            degreesOfFreedomRule: "fractional",
+            dominantContributionCoverage: "student_t",
             reporting: { role: "primary_result" },
             quantities: [
               {

@@ -5923,6 +5923,10 @@ msgid "Um fator de abrangência fixo declara a probabilidade de abrangência que
 msgstr "Ein fester Erweiterungsfaktor gibt die Überdeckungswahrscheinlichkeit an, die er ergibt"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Um fator de abrangência fixo não toma graus de liberdade nem trata uma contribuição dominante: essas escolhas acompanham a probabilidade de abrangência"
+msgstr "Ein fester Erweiterungsfaktor nimmt keine Freiheitsgrade und behandelt keinen dominierenden Beitrag: Diese Entscheidungen gehören zur Überdeckungswahrscheinlichkeit"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Uma faixa tem no máximo 5.000 números"
 msgstr "Ein Bereich umfasst höchstens 5.000 Nummern"
 

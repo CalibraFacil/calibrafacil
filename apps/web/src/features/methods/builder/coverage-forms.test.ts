@@ -11,6 +11,8 @@ import {
   switchCoverageMode,
   withClaimedProbability,
   withCoverageValue,
+  withDegreesOfFreedomRule,
+  withDominantContributionCoverage,
 } from './measurement-model-forms'
 import type { MethodDraftMeasurementModel } from './types'
 
@@ -73,5 +75,31 @@ describe('a fixed coverage factor carries the probability it gives', () => {
       factor: '2.5',
       probability: '0.99',
     })
+  })
+})
+
+describe('a probability declares the rule of its degrees of freedom and the dominant case', () => {
+  it('starts undecided and keeps each choice the builder sets', () => {
+    expect(coverageOf(model)).toEqual({ mode: 'probability', value: '0.9545' })
+    const decided = withDominantContributionCoverage(
+      withDegreesOfFreedomRule(model, 'truncated'),
+      'distribution_factor',
+    )
+    expect(measurementModelForSaving(decided)).toMatchObject({
+      coverageProbability: '0.9545',
+      degreesOfFreedomRule: 'truncated',
+      dominantContributionCoverage: 'distribution_factor',
+    })
+  })
+
+  it('drops both choices with a fixed factor, which takes neither', () => {
+    const decided = withDegreesOfFreedomRule(
+      withDominantContributionCoverage(model, 'student_t'),
+      'fractional',
+    )
+    const fixed = switchCoverageMode(decided, 'factor')
+    expect(fixed.degreesOfFreedomRule).toBeUndefined()
+    expect(fixed.dominantContributionCoverage).toBeUndefined()
+    expect(withDegreesOfFreedomRule(fixed, 'truncated')).toBe(fixed)
   })
 })

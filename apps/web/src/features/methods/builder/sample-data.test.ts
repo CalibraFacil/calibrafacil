@@ -62,6 +62,8 @@ describe('method builder sample data', () => {
             },
           ],
           coverageProbability: '0.9545',
+          degreesOfFreedomRule: 'truncated',
+          dominantContributionCoverage: 'distribution_factor',
         },
       ],
     })

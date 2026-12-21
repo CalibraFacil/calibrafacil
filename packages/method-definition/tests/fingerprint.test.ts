@@ -36,6 +36,8 @@ function modelDraft(
         measurand: "y",
         expression: "x * c",
         coverageProbability: 0.95,
+        degreesOfFreedomRule: "fractional",
+        dominantContributionCoverage: "student_t",
         quantities: [
           {
             symbol: "x",

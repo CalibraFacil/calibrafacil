@@ -51,6 +51,8 @@ const everySource: MethodMeasurementModel = {
   measurand: "y",
   expression: "a + b + c + d + e + f + g",
   coverageProbability: "0.95",
+  degreesOfFreedomRule: "fractional",
+  dominantContributionCoverage: "student_t",
   quantities: [
     {
       symbol: "a",

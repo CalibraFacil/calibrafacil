@@ -113,6 +113,26 @@ export type FormulaReportingRole = (typeof FORMULA_REPORTING_ROLES)[number];
 export type MeasurementModelReportingRole =
   (typeof MEASUREMENT_MODEL_REPORTING_ROLES)[number];
 
+export const DEGREES_OF_FREEDOM_RULES = ["truncated", "fractional"] as const;
+
+export type DegreesOfFreedomRule = (typeof DEGREES_OF_FREEDOM_RULES)[number];
+
+export const DOMINANT_CONTRIBUTION_COVERAGES = [
+  "distribution_factor",
+  "student_t",
+] as const;
+
+export type DominantContributionCoverage =
+  (typeof DOMINANT_CONTRIBUTION_COVERAGES)[number];
+
+export const DOMINANT_DISTRIBUTIONS = [
+  "rectangular",
+  "triangular",
+  "uShaped",
+] as const;
+
+export type DominantDistribution = (typeof DOMINANT_DISTRIBUTIONS)[number];
+
 export const REPORTING_PHASES = ["before", "after"] as const;
 
 export const FORMULA_REPORTING_GROUPS = [

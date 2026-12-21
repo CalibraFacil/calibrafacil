@@ -72,6 +72,14 @@ export const de: TemplateTranslation = {
   "governance.conformance.4.ref": "cg-19 Gl. (28) / EA-4/02 Anhang E",
   "governance.conformance.4.note":
     "Erweiterungsfaktor k NICHT auf 2 festgelegt: ν_eff nach Welch–Satterthwaite geschätzt und k der Student-t-Verteilung für 95 % vom Rechenkern abgeleitet. Der Term ΔV_rep mit endlichem ν macht ν_eff endlich → k > 1,96 (vgl. das Beispiel der cg-19: ν_eff = 19 → k ≈ 2,15).",
+  "governance.conformance.5.ref":
+    "EA-4/02 und NIT-DICLA-021 (Freiheitsgrade von k)",
+  "governance.conformance.5.note":
+    "Erklärte Regel für die Freiheitsgrade des Erweiterungsfaktors: abgeschnitten. Der Faktor k der t-Verteilung wird bei den effektiven Freiheitsgraden genommen, abgeschnitten auf die nächstkleinere ganze Zahl, wie EA-4/02 und NIT-DICLA-021 es für das Ablesen ihrer Tabelle der Erweiterungsfaktoren vorschreiben und der GUM es zulässt; das Zertifikat druckt diese ganze Zahl. Diese Methode ist für Laboratorien geschrieben, die nach den Regeln der EA oder der Cgcre akkreditiert sind; außerhalb davon lässt der GUM auch die gebrochene Regel zu, die das Laboratorium in der Methode erklären kann.",
+  "governance.conformance.6.ref":
+    "EA-4/02 und EURAMET cg-18 (dominierender Beitrag)",
+  "governance.conformance.6.note":
+    "Erklärte Wahl, wenn ein rechteckiger, dreieckiger oder U-förmiger Beitrag dominiert (die übrigen ergeben zusammen höchstens das 0,3-Fache davon): der Faktor dieser Verteilung. Die Ausgangsgröße ist dann im Wesentlichen wie dieser Beitrag verteilt, und das Verfahren der effektiven Freiheitsgrade ist nicht anwendbar; k ist der Faktor der Verteilung für die erklärte Wahrscheinlichkeit (1,65 für die Rechteckverteilung bei 95 %), und das Zertifikat nennt die Verteilung, aus der er stammt. Der Rechenkern erkennt den dominierenden Beitrag; die Prüfansicht zeigt ihn.",
   "governance.verificar.0.ref":
     "cg-19 / CIPM (Unsicherheiten der Eingangsgrößen)",
   "governance.verificar.0.item":
@@ -106,5 +114,5 @@ export const de: TemplateTranslation = {
   "governance.omitted.1.ref": "cg-19 (Verdunstung)",
   "governance.omitted.1.component": "Verdunstung",
   "governance.workedExample.source":
-    "Unabhängig nachgerechnet: packages/method-templates/reference/independent-reference.py (exakte Brüche und mpmath, ohne Produktcode) aus den Formeln und Eingaben des Beispiels; der Test prüft jede angegebene Zahl daran; k aus der Student-t-Verteilung für 95 % mit dem tatsächlichen ν_eff nach Welch–Satterthwaite",
+    "Unabhängig nachgerechnet: packages/method-templates/reference/independent-reference.py (exakte Brüche und mpmath, ohne Produktcode) aus den Formeln und Eingaben des Beispiels; der Test prüft jede angegebene Zahl daran; k aus der Student-t-Verteilung für 95 % mit dem ν_eff nach Welch–Satterthwaite, abgeschnitten auf die nächstkleinere ganze Zahl",
 };

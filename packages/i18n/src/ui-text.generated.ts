@@ -1159,6 +1159,7 @@ export const UI_TEXT_MESSAGES = [
   msg`Título deve ter pelo menos 3 caracteres`,
   msg`Título deve ter pelo menos 5 caracteres`,
   msg`Um fator de abrangência fixo declara a probabilidade de abrangência que ele dá`,
+  msg`Um fator de abrangência fixo não toma graus de liberdade nem trata uma contribuição dominante: essas escolhas acompanham a probabilidade de abrangência`,
   msg`Uma faixa tem no máximo 5.000 números`,
   msg`Umidade`,
   msg`Unidade e obrigatoria`,

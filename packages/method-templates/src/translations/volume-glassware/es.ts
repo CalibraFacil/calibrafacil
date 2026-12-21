@@ -73,6 +73,14 @@ export const es: TemplateTranslation = {
   "governance.conformance.4.ref": "cg-19 Ec. (28) / EA-4/02 Anexo E",
   "governance.conformance.4.note":
     "Factor de cobertura k NO fijado en 2: ν_eff estimado por Welch–Satterthwaite y k de t de Student para 95 % derivado por el motor. La componente ΔV_rep, de ν finito, hace finito ν_eff → k > 1.96 (cf. el ejemplo de la cg-19: ν_eff = 19 → k ≈ 2.15).",
+  "governance.conformance.5.ref":
+    "EA-4/02 y NIT-DICLA-021 (grados de libertad de k)",
+  "governance.conformance.5.note":
+    "Regla declarada para los grados de libertad del factor de cobertura: truncada. El factor k de la distribución t se toma en los grados de libertad efectivos truncados al entero inmediatamente inferior, como prescriben la EA-4/02 y la NIT-DICLA-021 para la lectura de su tabla de factores de cobertura y como admite la GUM; el certificado imprime ese entero. Este método está escrito para laboratorios acreditados según las reglas de EA o de la Cgcre; fuera de ellas, la GUM también admite la regla fraccionaria, que el laboratorio puede declarar en el método.",
+  "governance.conformance.6.ref":
+    "EA-4/02 y EURAMET cg-18 (contribución dominante)",
+  "governance.conformance.6.note":
+    "Elección declarada cuando domina una contribución rectangular, triangular o en U (las demás suman como máximo 0,3 de ella): el factor de esa distribución. La salida tiene entonces esencialmente la distribución de esa contribución y el método de los grados de libertad efectivos no es aplicable; k es el factor de la distribución para la probabilidad declarada (1,65 para la rectangular al 95 %), y el certificado indica de qué distribución procede. El motor identifica la contribución dominante; la pantalla de revisión la muestra.",
   "governance.verificar.0.ref": "cg-19 / CIPM (incertidumbres de entrada)",
   "governance.verificar.0.item":
     "Las INCERTIDUMBRES ESTÁNDAR de entrada son valores REPRESENTATIVOS, tomados del ejemplo resuelto de la cg-19 v4.1 (Tabla 2). El metrólogo debe sustituirlas por las de sus propios certificados (balanza, termómetro, juego de pesas, densidad del aire) y por la serie de repetibilidad del laboratorio.",
@@ -106,5 +114,5 @@ export const es: TemplateTranslation = {
   "governance.omitted.1.ref": "cg-19 (evaporación)",
   "governance.omitted.1.component": "evaporación",
   "governance.workedExample.source":
-    "Recalculado de forma independiente: packages/method-templates/reference/independent-reference.py (fracciones exactas y mpmath, sin código del producto) a partir de las fórmulas y las entradas del ejemplo; la prueba verifica con él cada número declarado; k de la distribución t de Student al 95 % con el ν_eff real de Welch–Satterthwaite",
+    "Recalculado de forma independiente: packages/method-templates/reference/independent-reference.py (fracciones exactas y mpmath, sin código del producto) a partir de las fórmulas y las entradas del ejemplo; la prueba verifica con él cada número declarado; k de la distribución t de Student al 95 % con el ν_eff de Welch–Satterthwaite truncado al entero inmediatamente inferior",
 };
