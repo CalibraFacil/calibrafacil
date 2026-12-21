@@ -361,7 +361,7 @@ mod tests {
             assert!(out[0].contains(&format!(r#""{name}":"{value}""#)), "{name}");
         }
         assert!(out[0].contains(r#""monteCarloWork":"500000000""#));
-        assert!(out[0].contains(r#""engineVersion":"1.0.0""#), "{}", out[0]);
+        assert!(out[0].contains(r#""engineVersion":"1.1.0""#), "{}", out[0]);
     }
 
     #[test]
