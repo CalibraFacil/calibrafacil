@@ -43,6 +43,7 @@ import type {
   MonteCarloInterval,
   MonteCarloResult,
   MonteCarloValidation,
+  MonteCarloVerdict,
   OperationTypes,
   Provenance,
   QuantileResult,
@@ -196,7 +197,7 @@ export const MEMBERS = {
   stepError: { required: ["name", "error"] },
   model: {
     required: ["value", "combinedVariance", "combinedStandardUncertainty", "effectiveDegreesOfFreedom", "coverageFactor", "expandedUncertainty", "budget"],
-    optional: ["coverageProbability", "secondOrder", "monteCarlo"],
+    optional: ["coverageProbability", "coverageDegreesOfFreedom", "secondOrder", "monteCarlo"],
   },
   budget: {
     required: ["symbol", "kind", "estimate", "variance", "standardUncertainty", "degreesOfFreedom", "sensitivity", "contribution", "share"],
@@ -205,13 +206,13 @@ export const MEMBERS = {
   secondOrder: { required: ["estimateShift", "variance", "standardUncertainty", "relativeIncrease"] },
   monteCarlo: {
     required: ["trials", "seed", "median", "symmetricInterval", "shortestInterval"],
-    optional: ["stabilized", "trialCap", "mean", "standardDeviation", "skewness", "excessKurtosis", "againstGum", "againstSecondOrder"],
+    optional: ["stabilized", "trialCap", "tolerance", "achievedTolerance", "mean", "standardDeviation", "skewness", "excessKurtosis", "againstGum", "againstSecondOrder"],
   },
   interval: { required: ["low", "high"] },
-  validation: { required: ["dLow", "dHigh", "delta", "validated"] },
+  validation: { required: ["dLow", "dHigh", "delta", "standardErrorLow", "standardErrorHigh", "verdict"] },
   typeA: { required: ["count", "mean", "sampleVariance", "sampleStandardDeviation", "varianceOfMean", "standardUncertainty", "degreesOfFreedom"] },
   typeB: { required: ["variance", "standardUncertainty"], optional: ["halfWidth"] },
-  coverageFactor: { required: ["coverageFactor"] },
+  coverageFactor: { required: ["coverageFactor", "coverageDegreesOfFreedom"] },
   quantile: { required: ["quantile"] },
   cdf: { required: ["cdf"] },
   welchSatterthwaite: { required: ["combinedVariance", "effectiveDegreesOfFreedom"] },
@@ -526,8 +527,22 @@ function validation(value: unknown, path: Path): MonteCarloValidation {
     dLow: decimal(members.dLow, child(path, "dLow")),
     dHigh: decimal(members.dHigh, child(path, "dHigh")),
     delta: decimal(members.delta, child(path, "delta")),
-    validated: flag(members.validated, child(path, "validated")),
+    standardErrorLow: decimal(members.standardErrorLow, child(path, "standardErrorLow")),
+    standardErrorHigh: decimal(members.standardErrorHigh, child(path, "standardErrorHigh")),
+    verdict: verdict(members.verdict, child(path, "verdict")),
   };
+}
+
+const VERDICTS = ["validated", "notValidated", "inconclusive"] as const satisfies readonly MonteCarloVerdict[];
+
+function isVerdict(value: string): value is MonteCarloVerdict {
+  return VERDICTS.some((name) => name === value);
+}
+
+function verdict(value: unknown, path: Path): MonteCarloVerdict {
+  const name = text(value, path);
+  if (!isVerdict(name)) fail(path, `not a verdict: ${describe(value)}`);
+  return name;
 }
 
 function monteCarlo(value: unknown, path: Path): MonteCarloResult {
@@ -536,6 +551,8 @@ function monteCarlo(value: unknown, path: Path): MonteCarloResult {
     trials: decimal(members.trials, child(path, "trials")),
     ...optional(members, "stabilized", path, flag),
     ...optional(members, "trialCap", path, decimal),
+    ...optional(members, "tolerance", path, decimal),
+    ...optional(members, "achievedTolerance", path, decimal),
     seed: decimal(members.seed, child(path, "seed")),
     ...optional(members, "mean", path, decimal),
     ...optional(members, "standardDeviation", path, decimal),
@@ -559,6 +576,7 @@ function decodeModel(members: Members, path: Path, module: ModuleRecord): ModelR
     effectiveDegreesOfFreedom: degreesOfFreedom(members.effectiveDegreesOfFreedom, child(path, "effectiveDegreesOfFreedom")),
     coverageFactor: decimal(members.coverageFactor, child(path, "coverageFactor")),
     ...optional(members, "coverageProbability", path, decimal),
+    ...optional(members, "coverageDegreesOfFreedom", path, degreesOfFreedom),
     expandedUncertainty: decimal(members.expandedUncertainty, child(path, "expandedUncertainty")),
     budget: array(members.budget, budgetPath).map((item, index) => budgetEntry(item, child(budgetPath, index))),
     ...optional(members, "secondOrder", path, secondOrder),
@@ -597,7 +615,11 @@ function decodeTypeB(members: Members, path: Path, module: ModuleRecord): TypeBR
 
 function decodeCoverageFactor(members: Members, path: Path, module: ModuleRecord): CoverageFactorResult {
   result(members, path, MEMBERS.coverageFactor);
-  return { coverageFactor: decimal(members.coverageFactor, child(path, "coverageFactor")), ...provenance(members, path, module) };
+  return {
+    coverageFactor: decimal(members.coverageFactor, child(path, "coverageFactor")),
+    coverageDegreesOfFreedom: degreesOfFreedom(members.coverageDegreesOfFreedom, child(path, "coverageDegreesOfFreedom")),
+    ...provenance(members, path, module),
+  };
 }
 
 function decodeQuantile(members: Members, path: Path, module: ModuleRecord): QuantileResult {

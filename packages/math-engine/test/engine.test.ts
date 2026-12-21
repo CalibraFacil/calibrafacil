@@ -38,15 +38,15 @@ const MODEL = {
     g: { estimate: 9.80665, uncertainty: { kind: "standard", standardUncertainty: "0" } },
     A: { uncertainty: { kind: "typeA", observations: ["0.01001", "0.00999", "0.01000", 0.01002] }, degreesOfFreedom: "Infinity" },
   },
-  coverageProbability: "0.9545",
+  coverageProbability: "0.9545", degreesOfFreedomRule: "fractional",
 } as const satisfies ModelInput;
 
 test("the identity and info of the loaded module", async () => {
   const engine = await testEngine();
-  assert.equal(engine.identity.contractVersion, "1.0");
+  assert.equal(engine.identity.contractVersion, "1.1");
   assert.equal(engine.identity.moduleSha256, moduleSha256());
   assert.equal(engine.identity.verified, true);
-  assert.match(engine.identity.engineVersion, /^1\.0\.0/);
+  assert.match(engine.identity.engineVersion, /^1\.1\.0/);
   assert.equal(engine.info().operations.length, 12);
   assert.equal(engine.info().limits.requestBytes, "16777216");
 });
@@ -77,13 +77,13 @@ test("every operation through its method", async () => {
   assert.equal(engine.normalQuantile({ cumulativeProbability: "0.975" }).quantile, "1.959963984540054235524594430520552");
   assert.equal(engine.studentTCdf({ t: 0, degreesOfFreedom: 3 }).cdf, "0.5");
   assert.match(engine.studentTQuantile({ cumulativeProbability: "0.975", degreesOfFreedom: 10 }).quantile, /^2\.228138851986/);
-  assert.match(engine.coverageFactor({ coverageProbability: "0.95", degreesOfFreedom: "Infinity" }).coverageFactor, /^1\.959963984540/);
+  assert.match(engine.coverageFactor({ coverageProbability: "0.95", degreesOfFreedomRule: "fractional", degreesOfFreedom: "Infinity" }).coverageFactor, /^1\.959963984540/);
   assert.deepEqual(engine.welchSatterthwaite({ terms: { a: { scaledUncertainty: "0.3" }, b: { scaledUncertainty: "0.4", degreesOfFreedom: 10 } } }).effectiveDegreesOfFreedom, "24.4140625");
 });
 
 test("the fingerprints of the worked examples of PROTOCOL 8.1", async () => {
   const engine = await testEngine();
-  assert.equal(engine.normalQuantile({ cumulativeProbability: "0.975" }).inputFingerprint, "42e7d1f0873128374b02e4caab64edb1d7d900b46754b5d79f38260dd0c01a9f");
+  assert.equal(engine.normalQuantile({ cumulativeProbability: "0.975" }).inputFingerprint, "cce0e3622afa71085bf4129c497b5b08881fa5a8b24646c51c2d609636e8ae47");
   const worksheet = engine.evaluateSteps({
     values: { m: "2.50", g: 9.81 },
     steps: [
@@ -93,8 +93,8 @@ test("the fingerprints of the worked examples of PROTOCOL 8.1", async () => {
       { name: "after", formula: "bad * 2" },
     ],
   });
-  assert.equal(worksheet.inputFingerprint, "0771f9228bc30284a0db5495787c8567a923a6d2b4edef0911e3a8796928905c");
-  assert.equal(worksheet.resultFingerprint, "9afb4a70ab98cb0c19015d586108acfdd8e712f0994193cff19bba477dcb0e45");
+  assert.equal(worksheet.inputFingerprint, "0631c760587aa24e3b874478f4f9a89219da7f9dbd51376e8a0553be098c50fa");
+  assert.equal(worksheet.resultFingerprint, "6e3104ed14eddbf43ea3b58a288b204d2ba5b83abe68e355335fe070543dc43c");
   assert.equal(worksheet.build.moduleSha256, engine.identity.moduleSha256);
 });
 
@@ -137,7 +137,7 @@ test("a batch answers every request in order and throws for none of their refusa
   assert.ok(!zero.ok && zero.error.code === "ERR_DIVISION_BY_ZERO");
   assert.ok(!nan.ok && nan.error.code === "CLIENT_NOT_FINITE" && nan.error.path === "input.observations[1]");
   assert.ok(half.ok && half.result.quantile === "0");
-  assert.ok(info.ok && info.result.contractVersion === "1.0");
+  assert.ok(info.ok && info.result.contractVersion === "1.1");
   assert.deepEqual(engine.batch([]), []);
 });
 
@@ -185,12 +185,12 @@ test("Monte Carlo: a fixed run with a seed and an adaptive run, both reproducibl
     { monteCarlo: { kind: "fixed", trials: 20000, seed: "18446744073709551615", coverageProbability: "0.95" } },
   );
   assert.deepEqual(again, fixed);
-  const adaptive = engine.evaluateModel({ formula: "x + 1", quantities: { x: { estimate: 0, uncertainty: { kind: "standard", standardUncertainty: 1 } } }, coverageProbability: "0.95" }, { monteCarlo: { kind: "adaptive", significantDigits: 1, maxTrials: 1_000_000 } });
+  const adaptive = engine.evaluateModel({ formula: "x + 1", quantities: { x: { estimate: 0, uncertainty: { kind: "standard", standardUncertainty: 1 } } }, coverageProbability: "0.95", degreesOfFreedomRule: "fractional" }, { monteCarlo: { kind: "adaptive", significantDigits: 1, maxTrials: 1_000_000 } });
   assert.ok(adaptive.monteCarlo !== undefined);
   assert.equal(typeof adaptive.monteCarlo.stabilized, "boolean");
   assert.equal(adaptive.monteCarlo.trialCap, "1000000");
   const exclusive = refusal(() =>
-    engine.evaluateModel({ formula: "x", quantities: { x: { estimate: 0, uncertainty: { kind: "standard", standardUncertainty: 1 } } }, coverageProbability: "0.95" }, { monteCarlo: { kind: "fixed", trials: 1000, coverageProbability: "0.9" } }),
+    engine.evaluateModel({ formula: "x", quantities: { x: { estimate: 0, uncertainty: { kind: "standard", standardUncertainty: 1 } } }, coverageProbability: "0.95", degreesOfFreedomRule: "fractional" }, { monteCarlo: { kind: "fixed", trials: 1000, coverageProbability: "0.9" } }),
   );
   assert.equal(exclusive.code, "ERR_EXCLUSIVE_FIELDS");
   assert.equal(exclusive.path, "options.monteCarlo.coverageProbability");
@@ -272,7 +272,7 @@ test("ERR_UNKNOWN_IDENTIFIER lists every unknown name, in UTF-16 order, and the 
 });
 
 function modelWithMetadata(metadata: unknown): unknown {
-  return { formula: "x", quantities: { x: { estimate: 1, uncertainty: { kind: "standard", standardUncertainty: 1 }, metadata } }, coverageProbability: "0.95" };
+  return { formula: "x", quantities: { x: { estimate: 1, uncertainty: { kind: "standard", standardUncertainty: 1 }, metadata } }, coverageProbability: "0.95", degreesOfFreedomRule: "fractional" };
 }
 
 function workExceededLine(params: string): string {
@@ -291,11 +291,11 @@ test("a metadata value is text, a boolean or null: the client refuses a number b
   const [outcome]: unknown[] = batched;
   assert.ok(typeof outcome === "object" && outcome !== null && Reflect.get(outcome, "ok") === false);
   assert.equal(Reflect.get(Reflect.get(outcome, "error"), "code"), "CLIENT_METADATA_NUMBER");
-  const accepted = engine.evaluateModel({ formula: "x", quantities: { x: { estimate: 1, uncertainty: { kind: "standard", standardUncertainty: 1 }, metadata: { page: "3", checked: false, note: null } } }, coverageProbability: "0.95" });
+  const accepted = engine.evaluateModel({ formula: "x", quantities: { x: { estimate: 1, uncertainty: { kind: "standard", standardUncertainty: 1 }, metadata: { page: "3", checked: false, note: null } } }, coverageProbability: "0.95", degreesOfFreedomRule: "fractional" });
   assert.deepEqual({ ...accepted.budget[0]?.metadata }, { page: "3", checked: false, note: null });
   const values = engine.evaluateFormula({ formula: "metadata", values: { metadata: 3 } });
   assert.equal(values.value, "3", "a value named metadata is not metadata");
-  const raw = engine.raw('{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"estimate":1,"uncertainty":{"kind":"standard","standardUncertainty":1},"metadata":{"page":3}}},"coverageProbability":"0.95"}}');
+  const raw = engine.raw('{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"estimate":1,"uncertainty":{"kind":"standard","standardUncertainty":1},"metadata":{"page":3}}},"coverageProbability":"0.95","degreesOfFreedomRule":"fractional"}}');
   assert.ok(!raw.ok);
   assert.deepEqual(raw.error.detail, { code: "ERR_WRONG_TYPE", path: "input.quantities.x.metadata.page", params: { expected: "metadata value", found: "number" }, message: raw.error.message });
 });
@@ -305,14 +305,14 @@ test("every error of a Type A series is at its observations field, never at one 
   const alone = refusal(() => engine.typeA({ observations: ["9e4931", "-9e4931"] }));
   assert.equal(alone.code, "ERR_RESULT_RANGE");
   assert.equal(alone.path, "input.observations");
-  const inModel = refusal(() => engine.evaluateModel({ formula: "x", quantities: { x: { uncertainty: { kind: "typeA", observations: ["9e4931", "-9e4931"] } } }, coverageProbability: "0.95" }));
+  const inModel = refusal(() => engine.evaluateModel({ formula: "x", quantities: { x: { uncertainty: { kind: "typeA", observations: ["9e4931", "-9e4931"] } } }, coverageProbability: "0.95", degreesOfFreedomRule: "fractional" }));
   assert.equal(inModel.path, "input.quantities.x.uncertainty.observations");
 });
 
 test("a Type A source's default degrees of freedom is one input with the default written out", async () => {
   const engine = await testEngine();
   const model = (degreesOfFreedom?: number) =>
-    engine.evaluateModel({ formula: "x", quantities: { x: { uncertainty: { kind: "typeA", observations: [1, 2, 4] }, ...(degreesOfFreedom === undefined ? {} : { degreesOfFreedom }) } }, coverageProbability: "0.95" });
+    engine.evaluateModel({ formula: "x", quantities: { x: { uncertainty: { kind: "typeA", observations: [1, 2, 4] }, ...(degreesOfFreedom === undefined ? {} : { degreesOfFreedom }) } }, coverageProbability: "0.95", degreesOfFreedomRule: "fractional" });
   assert.equal(model().inputFingerprint, model(2).inputFingerprint);
   assert.notEqual(model().inputFingerprint, model(3).inputFingerprint);
 });
@@ -321,9 +321,9 @@ test("Monte Carlo that is not reported: DIAG_MONTE_CARLO_UNAVAILABLE with its re
   const engine = await testEngine();
   const run = { monteCarlo: { kind: "fixed", trials: 10_000, seed: 1 } } as const;
   const cases = [
-    { reason: "precision", input: { formula: "x", quantities: { x: { estimate: "1", uncertainty: { kind: "standard", standardUncertainty: "1e-15" } } }, coverageProbability: "0.95" } },
-    { reason: "undefined", input: { formula: "sqrt(-abs(x - 1))", quantities: { x: { estimate: "1", uncertainty: { kind: "standard", standardUncertainty: "1" }, sensitivity: 1 } }, coverageProbability: "0.95" } },
-    { reason: "overflow", input: { formula: "x", quantities: { x: { estimate: "1e308", uncertainty: { kind: "standard", standardUncertainty: "1e300" } } }, coverageProbability: "0.95" } },
+    { reason: "precision", input: { formula: "x", quantities: { x: { estimate: "1", uncertainty: { kind: "standard", standardUncertainty: "1e-15" } } }, coverageProbability: "0.95", degreesOfFreedomRule: "fractional" } },
+    { reason: "undefined", input: { formula: "sqrt(-abs(x - 1))", quantities: { x: { estimate: "1", uncertainty: { kind: "standard", standardUncertainty: "1" }, sensitivity: 1 } }, coverageProbability: "0.95", degreesOfFreedomRule: "fractional" } },
+    { reason: "overflow", input: { formula: "x", quantities: { x: { estimate: "1e308", uncertainty: { kind: "standard", standardUncertainty: "1e300" } } }, coverageProbability: "0.95", degreesOfFreedomRule: "fractional" } },
   ] as const satisfies readonly { reason: string; input: ModelInput }[];
   for (const { reason, input } of cases) {
     const result = engine.evaluateModel(input, run);
@@ -343,7 +343,7 @@ test("the decoders hold the module to the new rules: ERR_WORK_EXCEEDED's shapes,
   for (const params of ['{"maximumTrials":"1000"}', '{"trials":"17"}', "{}"]) assert.equal(decodeEnvelope(refusalLine(params)).ok, false);
   assert.throws(() => decodeEnvelope(refusalLine('{"maximumTrials":"1000","trials":"17"}')), MathEngineDecodeError);
   assert.throws(() => decodeEnvelope('{"ok":false,"error":{"code":"ERR_MONTE_CARLO_UNDEFINED","path":"options.monteCarlo","params":{"trials":"1"},"message":"m"}}'), MathEngineDecodeError);
-  const withRun = engine.raw('{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"estimate":1,"uncertainty":{"kind":"standard","standardUncertainty":1},"metadata":{"a":"b"}}},"coverageProbability":"0.95"},"options":{"monteCarlo":{"kind":"fixed","trials":1000,"seed":1}}}');
+  const withRun = engine.raw('{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"estimate":1,"uncertainty":{"kind":"standard","standardUncertainty":1},"metadata":{"a":"b"}}},"coverageProbability":"0.95","degreesOfFreedomRule":"fractional"},"options":{"monteCarlo":{"kind":"fixed","trials":1000,"seed":1}}}');
   assert.ok(withRun.ok);
   const members = structuredClone(withRun.result);
   const at = { parent: undefined, key: "result" };

@@ -51,13 +51,13 @@ test("a lone surrogate is refused before the call, with its path, in a value, a 
       engine.evaluateModel({
         formula: "x",
         quantities: { x: { estimate: 1, uncertainty: { kind: "standard", standardUncertainty: 1 }, metadata: { note: "😀\uD83D" } } },
-        coverageProbability: "0.95",
+        coverageProbability: "0.95", degreesOfFreedomRule: "fractional",
       }),
     ),
     { code: "CLIENT_LONE_SURROGATE", path: "input.quantities.x.metadata.note", params: { index: "2" } },
   );
   assert.equal(engine.evaluateFormula({ formula: "x", values: { x: 1 } }).value, "1", "a surrogate pair is not lone");
-  const pair = engine.evaluateModel({ formula: "x", quantities: { x: { estimate: 1, uncertainty: { kind: "standard", standardUncertainty: 1 }, notes: "😀" } }, coverageProbability: "0.95" });
+  const pair = engine.evaluateModel({ formula: "x", quantities: { x: { estimate: 1, uncertainty: { kind: "standard", standardUncertainty: 1 }, notes: "😀" } }, coverageProbability: "0.95", degreesOfFreedomRule: "fractional" });
   assert.equal(pair.budget[0]?.notes, "😀");
 });
 
@@ -65,12 +65,12 @@ test("NaN and the infinities are refused before the call; -0 is zero", async () 
   const engine = await testEngine();
   assert.deepEqual(refusal(() => engine.evaluateFormula({ formula: "x", values: { x: Number.NaN } })), { code: "CLIENT_NOT_FINITE", path: "input.values.x", params: { value: "NaN" } });
   assert.deepEqual(refusal(() => engine.typeA({ observations: [1, Number.POSITIVE_INFINITY] })), { code: "CLIENT_NOT_FINITE", path: "input.observations[1]", params: { value: "Infinity" } });
-  assert.deepEqual(refusal(() => engine.coverageFactor({ coverageProbability: 0.95, degreesOfFreedom: Number.NEGATIVE_INFINITY })), {
+  assert.deepEqual(refusal(() => engine.coverageFactor({ coverageProbability: 0.95, degreesOfFreedomRule: "fractional", degreesOfFreedom: Number.NEGATIVE_INFINITY })), {
     code: "CLIENT_NOT_FINITE",
     path: "input.degreesOfFreedom",
     params: { value: "-Infinity" },
   });
-  assert.equal(engine.coverageFactor({ coverageProbability: 0.95, degreesOfFreedom: "Infinity" }).coverageFactor, engine.coverageFactor({ coverageProbability: 0.95 }).coverageFactor);
+  assert.equal(engine.coverageFactor({ coverageProbability: 0.95, degreesOfFreedomRule: "fractional", degreesOfFreedom: "Infinity" }).coverageFactor, engine.coverageFactor({ coverageProbability: 0.95, degreesOfFreedomRule: "fractional" }).coverageFactor);
   const negativeZero = engine.evaluateFormula({ formula: "x", values: { x: -0 } });
   assert.equal(negativeZero.value, "0");
   assert.equal(negativeZero.inputFingerprint, engine.evaluateFormula({ formula: "x", values: { x: 0 } }).inputFingerprint);

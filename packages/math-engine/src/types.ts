@@ -109,10 +109,20 @@ interface ModelCommon {
   readonly relationships?: readonly Relationship[];
 }
 
-/** A measurement model. It states exactly one of a coverage probability and a coverage factor: there is no default. */
+/**
+ * The degrees of freedom a coverage factor is taken at (SPEC 4.3), stated wherever a coverage probability is, with no
+ * default: `truncated`, the reported ν_eff truncated to the next lower integer (EA-4/02 M:2022 E2 c), NIT-DICLA-021,
+ * GUM G.6.4), refused below 1 as `ERR_DEGREES_OF_FREEDOM_BELOW_ONE`; `fractional`, the reported ν_eff itself.
+ */
+export type DegreesOfFreedomRule = "truncated" | "fractional";
+
+/**
+ * A measurement model. It states exactly one of a coverage probability, with the rule for the degrees of freedom of
+ * its coverage factor, and a coverage factor: there is no default.
+ */
 export type ModelInput =
-  | (ModelCommon & { readonly coverageProbability: DecimalInput; readonly coverageFactor?: never })
-  | (ModelCommon & { readonly coverageFactor: DecimalInput; readonly coverageProbability?: never });
+  | (ModelCommon & { readonly coverageProbability: DecimalInput; readonly degreesOfFreedomRule: DegreesOfFreedomRule; readonly coverageFactor?: never })
+  | (ModelCommon & { readonly coverageFactor: DecimalInput; readonly coverageProbability?: never; readonly degreesOfFreedomRule?: never });
 
 interface MonteCarloCommon {
   /** 0 to 2^64 − 1; absent: derived from the input fingerprint. */
@@ -191,6 +201,8 @@ export interface CoverageFactorInput {
   readonly coverageProbability: DecimalInput;
   /** Absent or `"Infinity"`: the normal quantile. */
   readonly degreesOfFreedom?: DegreesOfFreedomInput;
+  /** Applied to `degreesOfFreedom`: `truncated` takes k at its integer part, and refuses one below 1. */
+  readonly degreesOfFreedomRule: DegreesOfFreedomRule;
 }
 
 export interface StudentTQuantileInput {
@@ -338,12 +350,21 @@ export interface MonteCarloInterval {
   readonly high: DecimalText;
 }
 
+/**
+ * The verdict of a validation (SPEC 7): `validated` when both d plus twice the run's standard error of its endpoint
+ * are at most δ, `notValidated` when a d minus twice its standard error is above δ, `inconclusive` otherwise.
+ */
+export type MonteCarloVerdict = "validated" | "notValidated" | "inconclusive";
+
 /** The validation of JCGM 101 clause 8 of one interval against the probabilistically symmetric one. */
 export interface MonteCarloValidation {
   readonly dLow: DecimalText;
   readonly dHigh: DecimalText;
   readonly delta: DecimalText;
-  readonly validated: boolean;
+  /** The standard errors of the run's two endpoints, from the order statistics around each. */
+  readonly standardErrorLow: DecimalText;
+  readonly standardErrorHigh: DecimalText;
+  readonly verdict: MonteCarloVerdict;
 }
 
 /** A Monte Carlo run (SPEC 7), each figure to 6 significant digits. */
@@ -353,6 +374,10 @@ export interface MonteCarloResult {
   readonly stabilized?: boolean;
   /** Adaptive runs only: the cap on trials that held, the one stated or the model's own. */
   readonly trialCap?: DecimalText;
+  /** Adaptive runs only: the tolerance the stopping test aimed at, δ/5 (JCGM 101 8.2); absent where δ does not exist. */
+  readonly tolerance?: DecimalText;
+  /** Adaptive runs only: the tolerance the run reached; `stabilized` is whether it is at most δ. */
+  readonly achievedTolerance?: DecimalText;
   /** The seed used: the one given, or the one derived from the input fingerprint. */
   readonly seed: DecimalText;
   /** Absent where it does not exist (a t input with 2 degrees of freedom or fewer). */
@@ -380,6 +405,8 @@ export interface ModelResult extends Provenance {
   readonly coverageFactor: DecimalText;
   /** Absent when the model fixes k. */
   readonly coverageProbability?: DecimalText;
+  /** The degrees of freedom k was taken at, after the model's rule; absent when the model fixes k. */
+  readonly coverageDegreesOfFreedom?: DegreesOfFreedomText;
   readonly expandedUncertainty: DecimalText;
   readonly budget: readonly BudgetEntry[];
   /** Absent when a relationship is declared, when `options.secondOrder` is false, or when it cannot be made (with a diagnostic). */
@@ -411,6 +438,8 @@ export interface TypeBResult extends Provenance {
 
 export interface CoverageFactorResult extends Provenance {
   readonly coverageFactor: DecimalText;
+  /** The degrees of freedom after the rule. */
+  readonly coverageDegreesOfFreedom: DegreesOfFreedomText;
 }
 
 export interface QuantileResult extends Provenance {

@@ -15,6 +15,7 @@ import type { DecimalInput } from "../../src/decimal.ts";
 import type {
   FormulaLimitsOption,
   MathEngineRequest,
+  DegreesOfFreedomRule,
   MetadataValue,
   ModelInput,
   ModelOptions,
@@ -184,8 +185,13 @@ function relationship(value: Lossless): Relationship {
   return { kind, between: pair(map.get("between")), value: decimalOf(map.get("value")) };
 }
 
+function ruleOf(value: Lossless | undefined): DegreesOfFreedomRule {
+  if (value !== "truncated" && value !== "fractional") no("not a rule for the degrees of freedom");
+  return value;
+}
+
 function modelInput(value: Lossless | undefined): ModelInput {
-  const map = members(value, ["formula", "quantities"], ["relationships", "coverageProbability", "coverageFactor"]);
+  const map = members(value, ["formula", "quantities"], ["relationships", "coverageProbability", "degreesOfFreedomRule", "coverageFactor"]);
   const common = {
     formula: text(map.get("formula")),
     quantities: record(map.get("quantities"), quantity),
@@ -193,7 +199,9 @@ function modelInput(value: Lossless | undefined): ModelInput {
   };
   const probability = map.get("coverageProbability");
   const factor = map.get("coverageFactor");
-  if (probability !== undefined && factor === undefined) return { ...common, coverageProbability: decimalOf(probability) };
+  if (probability !== undefined && factor === undefined) {
+    return { ...common, coverageProbability: decimalOf(probability), degreesOfFreedomRule: ruleOf(map.get("degreesOfFreedomRule")) };
+  }
   if (factor !== undefined && probability === undefined) return { ...common, coverageFactor: decimalOf(factor) };
   return no("not one coverage");
 }
@@ -285,8 +293,11 @@ function request(value: Lossless): MathEngineRequest {
     }
     case "statistics.coverageFactor": {
       const map = members(value, ["op", "input"]);
-      const input = members(map.get("input"), ["coverageProbability"], ["degreesOfFreedom"]);
-      return { op, input: { coverageProbability: decimalOf(input.get("coverageProbability")), ...dofMember(input) } };
+      const input = members(map.get("input"), ["coverageProbability", "degreesOfFreedomRule"], ["degreesOfFreedom"]);
+      return {
+        op,
+        input: { coverageProbability: decimalOf(input.get("coverageProbability")), ...dofMember(input), degreesOfFreedomRule: ruleOf(input.get("degreesOfFreedomRule")) },
+      };
     }
     case "statistics.studentTQuantile": {
       const map = members(value, ["op", "input"]);

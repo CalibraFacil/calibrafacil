@@ -20,6 +20,7 @@ import type {
   ModelInput,
   ModelOptions,
   MonteCarloOption,
+  MonteCarloVerdict,
   Outcome,
   Quantity,
   SyntaxNode,
@@ -58,6 +59,21 @@ export function requestsThatMustNotCompile(engine: MathEngine): void {
   // @ts-expect-error neither coverage member
   const noCoverage: ModelInput = { formula: "x", quantities: {} };
 
+  // @ts-expect-error a coverage probability without the rule for the degrees of freedom: there is no default
+  const noRule: ModelInput = { formula: "x", quantities: {}, coverageProbability: "0.95" };
+
+  // @ts-expect-error the rule beside a fixed coverage factor
+  const ruleWithFactor: ModelInput = { formula: "x", quantities: {}, coverageFactor: 2, degreesOfFreedomRule: "truncated" };
+
+  // @ts-expect-error a rule that does not exist
+  const unknownRule: ModelInput = { formula: "x", quantities: {}, coverageProbability: "0.95", degreesOfFreedomRule: "interpolated" };
+
+  // @ts-expect-error statistics.coverageFactor states the rule too
+  engine.coverageFactor({ coverageProbability: "0.95", degreesOfFreedom: 7.5 });
+
+  // @ts-expect-error a Monte Carlo verdict is one of three texts, not a boolean
+  const verdictFlag: MonteCarloVerdict = true;
+
   // @ts-expect-error a Monte Carlo run's coverage probability is a decimal, not a boolean
   const runProbability: MonteCarloOption = { kind: "fixed", trials: 10_000, coverageProbability: true };
 
@@ -89,7 +105,7 @@ export function requestsThatMustNotCompile(engine: MathEngine): void {
   engine.evaluateFormula({ formula: "x", values: { x: true } });
 
   // @ts-expect-error `value` is not a member of a quantity: its estimate is `estimate`
-  engine.evaluateModel({ formula: "x", quantities: { x: { value: 1, uncertainty: { kind: "standard", standardUncertainty: 1 } } }, coverageProbability: "0.95" });
+  engine.evaluateModel({ formula: "x", quantities: { x: { value: 1, uncertainty: { kind: "standard", standardUncertainty: 1 } } }, coverageProbability: "0.95", degreesOfFreedomRule: "truncated" });
 
   // @ts-expect-error a result's number is text, not a number
   const value: number = engine.evaluateFormula({ formula: "1", values: {} }).value;
@@ -120,6 +136,11 @@ export function requestsThatCompile(engine: MathEngine): void {
   const limits: TypeBSource = { kind: "custom", divisor: 2, limits: { lower: "-0.5", upper: 0.5 } };
   const run: MonteCarloOption = { kind: "adaptive", significantDigits: 2, maxTrials: 1_000_000, seed: 2n ** 64n - 1n };
   const model: ModelInput = { formula: "a + b", quantities: { a: typeA, b: { estimate: 0, uncertainty: limits, degreesOfFreedom: "Infinity" } }, coverageFactor: 2 };
+  const truncated: ModelInput = { formula: "a", quantities: { a: typeA }, coverageProbability: "0.95", degreesOfFreedomRule: "truncated" };
+  const atDegrees: string | undefined = engine.evaluateModel(truncated).coverageDegreesOfFreedom;
+  const factorAt: string = engine.coverageFactor({ coverageProbability: 0.9545, degreesOfFreedom: "7.5", degreesOfFreedomRule: "fractional" }).coverageDegreesOfFreedom;
+  const verdict: MonteCarloVerdict | undefined = engine.evaluateModel(truncated, { monteCarlo: { kind: "fixed", trials: 10_000 } }).monteCarlo?.againstGum?.verdict;
+  void [atDegrees, factorAt, verdict];
   const result = engine.evaluateModel(model, { monteCarlo: { ...run, coverageProbability: "0.95" }, secondOrder: false });
   const fixedRun: MonteCarloOption = { kind: "fixed", trials: 20_000, seed: "18446744073709551615", coverageProbability: 0.99 };
   const cap: string | undefined = engine.evaluateModel(model, { monteCarlo: fixedRun }).monteCarlo?.trialCap;
@@ -202,6 +223,7 @@ export function describeDiagnostic(diagnostic: Diagnostic): string {
     case "DIAG_DEGREES_OF_FREEDOM_CORRELATED":
     case "DIAG_COVERAGE_FACTOR_FIXED":
     case "DIAG_TYPE_A_ESTIMATE_GIVEN":
+    case "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION":
     case "DIAG_SECOND_ORDER_SIGNIFICANT":
     case "DIAG_SECOND_ORDER_NEAR_DOMAIN_EDGE":
     case "DIAG_SECOND_ORDER_CORRELATED_INPUTS":
@@ -211,6 +233,7 @@ export function describeDiagnostic(diagnostic: Diagnostic): string {
     case "DIAG_SECOND_ORDER_VARIANCE_NEGATIVE":
     case "DIAG_SECOND_ORDER_RATIO_UNDEFINED":
     case "DIAG_MONTE_CARLO_NOT_VALIDATED":
+    case "DIAG_MONTE_CARLO_VALIDATION_INCONCLUSIVE":
     case "DIAG_MONTE_CARLO_MOMENTS_UNDEFINED":
     case "DIAG_MONTE_CARLO_UNDEFINED_DRAWS":
       return diagnostic.code;
@@ -276,6 +299,8 @@ export function describeRefusal(error: MathEngineError): string {
     case "ERR_UNUSED_QUANTITY":
     case "ERR_COVARIANCE_NOT_PSD":
       return detail.params.symbol;
+    case "ERR_DEGREES_OF_FREEDOM_BELOW_ONE":
+      return detail.params.degreesOfFreedom;
     case "ERR_DUPLICATE_RELATIONSHIP":
     case "ERR_INVALID_COVARIANCE":
       return `${detail.params.first} ${detail.params.second}`;

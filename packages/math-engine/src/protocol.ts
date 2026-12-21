@@ -10,7 +10,7 @@
 // to PROTOCOL.md is one edit here.
 
 /** The contract version of SPEC.md the module answers (`info.contractVersion`, the `contract` member of every input fingerprint). */
-export const CONTRACT_VERSION = "1.0";
+export const CONTRACT_VERSION = "1.1";
 
 /** The twelve operations, in the order `info` lists them, with the `options` members each accepts and whether it has an `input`. */
 export const OPERATIONS = {
@@ -128,7 +128,7 @@ const JSON_SYNTAX_REASONS = [
   "invalid_number",
 ] as const;
 
-/** The 48 error codes of PROTOCOL 6, in the order of its table, with the layer that raises each and its parameters. */
+/** The 49 error codes of PROTOCOL 6, in the order of its table, with the layer that raises each and its parameters. */
 export const ERROR_CODES = {
   ERR_REQUEST_TOO_LARGE: { layer: "request", params: { maximum: "decimal" } },
   ERR_JSON_SYNTAX: { layer: "request", params: { offset: "decimal", reason: { oneOf: JSON_SYNTAX_REASONS } } },
@@ -185,13 +185,14 @@ export const ERROR_CODES = {
   ERR_DERIVATIVE_UNDEFINED: { layer: "calculation", params: { function: "text", quantity: "text" } },
   ERR_INVALID_COVARIANCE: { layer: "calculation", params: { first: "text", second: "text" } },
   ERR_COVARIANCE_NOT_PSD: { layer: "calculation", params: { symbol: "text" } },
+  ERR_DEGREES_OF_FREEDOM_BELOW_ONE: { layer: "calculation", params: { degreesOfFreedom: "decimal" } },
   ERR_DEPENDENCY_FAILED: { layer: "calculation", params: { step: "text" } },
   ERR_INTERNAL: { layer: "calculation", params: { site: "text" } },
 } as const satisfies Readonly<Record<string, { readonly layer: "request" | "calculation"; readonly params: ParamsSpec }>>;
 
 export type ErrorCode = keyof typeof ERROR_CODES;
 
-/** The 21 diagnostic codes of PROTOCOL 7, in the order of its table, with the severity each always has and its parameters. */
+/** The 23 diagnostic codes of PROTOCOL 7, in the order of its table, with the severity each always has and its parameters. */
 export const DIAGNOSTIC_CODES = {
   DIAG_ZERO_COMBINED_UNCERTAINTY: { severity: "warning", params: {} },
   DIAG_EFFECTIVE_DEGREES_OF_FREEDOM_BELOW_ONE: { severity: "warning", params: { effectiveDegreesOfFreedom: "decimal" } },
@@ -201,6 +202,10 @@ export const DIAGNOSTIC_CODES = {
   DIAG_DEGREES_OF_FREEDOM_CORRELATED: { severity: "info", params: {} },
   DIAG_COVERAGE_FACTOR_FIXED: { severity: "info", params: { coverageFactor: "decimal" } },
   DIAG_TYPE_A_ESTIMATE_GIVEN: { severity: "info", params: { quantity: "text" } },
+  DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION: {
+    severity: "warning",
+    params: { quantity: "text", distribution: { oneOf: ["rectangular", "triangular", "uShaped"] }, share: "decimal", ratio: "decimal", coverageFactor: "decimal?" },
+  },
   DIAG_SECOND_ORDER_SIGNIFICANT: { severity: "warning", params: { relativeIncrease: "decimal" } },
   DIAG_SECOND_ORDER_NEAR_DOMAIN_EDGE: { severity: "warning", params: { quantity: "text" } },
   DIAG_SECOND_ORDER_CORRELATED_INPUTS: { severity: "info", params: { count: "decimal" } },
@@ -211,7 +216,11 @@ export const DIAGNOSTIC_CODES = {
   DIAG_SECOND_ORDER_RATIO_UNDEFINED: { severity: "info", params: {} },
   DIAG_MONTE_CARLO_NOT_VALIDATED: {
     severity: "warning",
-    params: { against: { oneOf: ["gum", "secondOrder"] }, dLow: "decimal", dHigh: "decimal", delta: "decimal" },
+    params: { against: { oneOf: ["gum", "secondOrder"] }, dLow: "decimal", dHigh: "decimal", delta: "decimal", standardErrorLow: "decimal", standardErrorHigh: "decimal" },
+  },
+  DIAG_MONTE_CARLO_VALIDATION_INCONCLUSIVE: {
+    severity: "warning",
+    params: { against: { oneOf: ["gum", "secondOrder"] }, dLow: "decimal", dHigh: "decimal", delta: "decimal", standardErrorLow: "decimal", standardErrorHigh: "decimal" },
   },
   DIAG_MONTE_CARLO_NOT_STABILIZED: { severity: "warning", params: { trials: "decimal", reason: { oneOf: ["trialCap", "work"] } } },
   DIAG_MONTE_CARLO_MOMENTS_UNDEFINED: { severity: "info", params: { quantity: "text", degreesOfFreedom: "decimal" } },

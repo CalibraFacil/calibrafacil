@@ -79,7 +79,7 @@ function model(name: string, formula: string, options: Record<string, unknown>):
       input: {
         formula,
         quantities: { x: { estimate: "1.0001", uncertainty: { kind: "standard", standardUncertainty: "0.0001" } } },
-        coverageProbability: "0.95",
+        coverageProbability: "0.95", degreesOfFreedomRule: "fractional",
       },
     }),
   };
@@ -108,7 +108,7 @@ export function deepRequests(): DeepRequest[] {
         input: {
           formula: wide.formula,
           quantities: Object.fromEntries(wide.symbols.map((symbol, index) => [symbol, { estimate: `1.${index}`, uncertainty: { kind: "standard", standardUncertainty: "0.001" } }])),
-          coverageProbability: "0.95",
+          coverageProbability: "0.95", degreesOfFreedomRule: "fractional",
         },
       }),
     },

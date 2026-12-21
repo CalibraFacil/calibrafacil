@@ -49,7 +49,7 @@ const SLOW_MODEL = {
     y: { estimate: 1, uncertainty: { kind: "rectangular", halfWidth: "0.2" } },
     z: { estimate: 2, uncertainty: { kind: "triangular", halfWidth: "0.1" } },
   },
-  coverageProbability: "0.95",
+  coverageProbability: "0.95", degreesOfFreedomRule: "fractional",
 } as const;
 
 test("the worker answers what the synchronous engine answers, and rejects with the same refusals", async () => {

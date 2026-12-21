@@ -90,16 +90,16 @@ function largest(): Request[] {
   const values = Object.fromEntries(Array.from({ length: BOUNDARY_LIMITS.stepValues }, (_, index) => [`v${index}`, `${index}.5`]));
   const steps = Array.from({ length: BOUNDARY_LIMITS.steps }, (_, index) => ({ name: `s${index}`, formula: `v${index} * v${index + 1} + v${(index * 7) % BOUNDARY_LIMITS.stepValues}` }));
   return [
-    { id: "largest:metadata", text: JSON.stringify({ op: "model.evaluate", options: { secondOrder: false }, input: { formula: sum, quantities: quantities(true), coverageProbability: "0.95" } }) },
-    { id: "largest:relationships", text: JSON.stringify({ op: "model.evaluate", input: { formula: sum, quantities: quantities(false), relationships, coverageProbability: "0.95" } }) },
-    { id: "largest:observations", text: JSON.stringify({ op: "model.evaluate", input: { formula: symbols.slice(0, 10).join(" + "), quantities: series, coverageProbability: "0.95" } }) },
+    { id: "largest:metadata", text: JSON.stringify({ op: "model.evaluate", options: { secondOrder: false }, input: { formula: sum, quantities: quantities(true), coverageProbability: "0.95", degreesOfFreedomRule: "fractional" } }) },
+    { id: "largest:relationships", text: JSON.stringify({ op: "model.evaluate", input: { formula: sum, quantities: quantities(false), relationships, coverageProbability: "0.95", degreesOfFreedomRule: "fractional" } }) },
+    { id: "largest:observations", text: JSON.stringify({ op: "model.evaluate", input: { formula: symbols.slice(0, 10).join(" + "), quantities: series, coverageProbability: "0.95", degreesOfFreedomRule: "fractional" } }) },
     { id: "largest:steps", text: JSON.stringify({ op: "formula.evaluateSteps", input: { values, steps } }) },
     {
       id: "largest:trials",
       text: JSON.stringify({
         op: "model.evaluate",
         options: { secondOrder: false, monteCarlo: { kind: "fixed", trials: 8_928_571, seed: 7 } },
-        input: { formula: "a", quantities: { a: { estimate: "1", uncertainty: { kind: "standard", standardUncertainty: "0.1" } } }, coverageProbability: "0.95" },
+        input: { formula: "a", quantities: { a: { estimate: "1", uncertainty: { kind: "standard", standardUncertainty: "0.1" } } }, coverageProbability: "0.95", degreesOfFreedomRule: "fractional" },
       }),
     },
   ];

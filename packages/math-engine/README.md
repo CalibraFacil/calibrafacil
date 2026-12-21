@@ -1,6 +1,6 @@
 # @calibra-facil/math-engine
 
-The measurement-uncertainty engine of Calibra Fácil, version 1.0.0: one WebAssembly module built from
+The measurement-uncertainty engine of Calibra Fácil, version 1.1.0: one WebAssembly module built from
 [`rust/`](./rust/README.md) and the typed, dependency-free TypeScript client through which every application calls it
 (contract: [`rust/SPEC.md`](./rust/SPEC.md), wire: [`rust/PROTOCOL.md`](./rust/PROTOCOL.md)). Every result is exact or
 correctly rounded to 34 significant digits, and travels as decimal text; the second-order assessment and Monte Carlo
@@ -21,6 +21,7 @@ const result = engine.evaluateModel({
     A: { uncertainty: { kind: "typeA", observations: ["0.01001", "0.00999", "0.01000"] } },
   },
   coverageProbability: "0.9545",
+  degreesOfFreedomRule: "truncated",             // k at ν_eff truncated, as EA-4/02 E2 c) asks; or "fractional": no default
 });
 result.expandedUncertainty;                      // DecimalText: "0.000…", never a JavaScript number
 result.inputFingerprint; result.build.moduleSha256; result.build.moduleVerified;
@@ -41,14 +42,14 @@ try {
 | `createMathEngineWorker(engine, worker)` | the same methods returning promises, run by a worker (`./worker`); `terminate()` |
 | types | every request and result of PROTOCOL 4 and 5 (`ModelInput`, `UncertaintySource`, `MonteCarloOption`, `ModelResult`, `BudgetEntry`, `MonteCarloResult`, `StepOutcome`, `SyntaxNode`, `FormulaCheckOptions`, `FormulaCheckResult`, `FormulaCheckResultWithoutTree`, `FormulaCheckResultFor<O>`, …), `MathEngineRequest` (a batch entry), `Outcome<R>`, `BatchOutcomes<R>` (typed per entry, a `formula.check` with or without its tree as its options say), `CheckFormulaMethod` |
 | errors | `MathEngineError` (`code`, `path`, `params`, `message`, `detail`: the discriminated union for an exhaustive `switch`), `MathEngineLoadError` (`reason`: one of `LOAD_FAILURE_REASONS`, `LoadFailureReason`), `MathEngineTrapError`, `MathEngineDecodeError`; `WorkExceededParams` (the three shapes of `ERR_WORK_EXCEEDED`'s parameters) |
-| codes | `ERROR_CODES` (48), `DIAGNOSTIC_CODES` (21), `CLIENT_ERROR_CODES` (9), `OPERATIONS`, `UNCERTAINTY_KINDS`, `BOUNDARY_LIMITS`, `FORMULA_LIMITS`, `CONTRACT_VERSION`; `ErrorParams<C>`, `DiagnosticParams<C>`, `Diagnostic` |
+| codes | `ERROR_CODES` (49), `DIAGNOSTIC_CODES` (23), `CLIENT_ERROR_CODES` (9), `OPERATIONS`, `UNCERTAINTY_KINDS`, `BOUNDARY_LIMITS`, `FORMULA_LIMITS`, `CONTRACT_VERSION`; `ErrorParams<C>`, `DiagnosticParams<C>`, `Diagnostic` |
 | decimals | `DecimalText` (branded), `DecimalInput` (`number \| bigint \| string`), `toDecimalText`, `canonicalDecimalText`, `isCanonicalDecimalText`, `isDecimalText`, `decimalTextFault` |
 | hashing | `sha256Text(text)`, `sha256Hex(bytes)`: synchronous, no module needed |
 
 ## Decisions, and how they are built
 
-- **One place for the protocol's lists.** `src/protocol.ts` holds the operations, the 48 error codes with their layer
-  and parameters, the 21 diagnostics with their severity and parameters, the kinds and both limit tables. The types are
+- **One place for the protocol's lists.** `src/protocol.ts` holds the operations, the 49 error codes with their layer
+  and parameters, the 23 diagnostics with their severity and parameters, the kinds and both limit tables. The types are
   derived from it, the decoders check against it, and `test/protocol-doc.test.ts` reads PROTOCOL.md's tables (sections
   3, 4.5, 6 with the request-path and syntax-reason tables, 7, 9, 10) and fails when they differ. For each parameter
   of each error and diagnostic it reads the document's `name` (kind) and when it is absent, and requires protocol.ts to

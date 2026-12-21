@@ -106,15 +106,15 @@ function largest(): Request[] {
   return [
     {
       name: "model, 256 quantities with metadata up to the request limit",
-      text: JSON.stringify({ op: "model.evaluate", options: { secondOrder: false }, input: { formula: sum, quantities: quantities(true), coverageProbability: "0.95" } }),
+      text: JSON.stringify({ op: "model.evaluate", options: { secondOrder: false }, input: { formula: sum, quantities: quantities(true), coverageProbability: "0.95", degreesOfFreedomRule: "fractional" } }),
     },
     {
       name: "model, 256 quantities, all 32 640 pairs correlated",
-      text: JSON.stringify({ op: "model.evaluate", input: { formula: sum, quantities: quantities(false), relationships, coverageProbability: "0.95" } }),
+      text: JSON.stringify({ op: "model.evaluate", input: { formula: sum, quantities: quantities(false), relationships, coverageProbability: "0.95", degreesOfFreedomRule: "fractional" } }),
     },
     {
       name: "model, 10 Type A series of 10 000 observations",
-      text: JSON.stringify({ op: "model.evaluate", input: { formula: symbols.slice(0, 10).join(" + "), quantities: series, coverageProbability: "0.95" } }),
+      text: JSON.stringify({ op: "model.evaluate", input: { formula: symbols.slice(0, 10).join(" + "), quantities: series, coverageProbability: "0.95", degreesOfFreedomRule: "fractional" } }),
     },
     { name: "worksheet, 4 096 steps over 16 384 values", text: JSON.stringify({ op: "formula.evaluateSteps", input: { values, steps } }) },
     {
@@ -122,7 +122,7 @@ function largest(): Request[] {
       text: JSON.stringify({
         op: "model.evaluate",
         options: { secondOrder: false, monteCarlo: { kind: "fixed", trials: 8_928_571, seed: 7 } },
-        input: { formula: "a", quantities: { a: { estimate: "1", uncertainty: { kind: "standard", standardUncertainty: "0.1" } } }, coverageProbability: "0.95" },
+        input: { formula: "a", quantities: { a: { estimate: "1", uncertainty: { kind: "standard", standardUncertainty: "0.1" } } }, coverageProbability: "0.95", degreesOfFreedomRule: "fractional" },
       }),
     },
     {
@@ -177,7 +177,7 @@ function hostileNumbers(): Request[] {
       text: JSON.stringify({
         op: "model.evaluate",
         options: { secondOrder: false, monteCarlo: { kind: "fixed", trials: 1_000_000, seed: 3 } },
-        input: { formula: "sin(x)", quantities: { x: { estimate: "1e9", uncertainty: { kind: "standard", standardUncertainty: "0.5" } } }, coverageProbability: "0.95" },
+        input: { formula: "sin(x)", quantities: { x: { estimate: "1e9", uncertainty: { kind: "standard", standardUncertainty: "0.5" } } }, coverageProbability: "0.95", degreesOfFreedomRule: "fractional" },
       }),
     },
     {
@@ -185,7 +185,7 @@ function hostileNumbers(): Request[] {
       text: JSON.stringify({
         op: "model.evaluate",
         options: { secondOrder: false, monteCarlo: { kind: "fixed", trials: 100_000, seed: 3 }, formulaLimits: { maxExponentMagnitude: 300 } },
-        input: { formula: "sin(x * 1e300)", quantities: { x: { estimate: "1", uncertainty: { kind: "standard", standardUncertainty: "0.001" } } }, coverageProbability: "0.95" },
+        input: { formula: "sin(x * 1e300)", quantities: { x: { estimate: "1", uncertainty: { kind: "standard", standardUncertainty: "0.001" } } }, coverageProbability: "0.95", degreesOfFreedomRule: "fractional" },
       }),
     },
   ];

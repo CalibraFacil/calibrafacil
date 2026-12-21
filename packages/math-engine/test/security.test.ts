@@ -156,13 +156,13 @@ const REQUESTS: MathEngineRequest[] = [
         y: { uncertainty: { kind: "typeA", observations: [1, 2, 3] } },
       },
       relationships: [{ kind: "correlation", between: ["x", "y"], value: "0.5" }],
-      coverageProbability: "0.95",
+      coverageProbability: "0.95", degreesOfFreedomRule: "fractional",
     },
     options: { secondOrder: false },
   },
   { op: "uncertainty.typeA", input: { observations: ["1.1", "1.2", 1.3] } },
   { op: "uncertainty.typeB", input: { kind: "custom", divisor: 2, limits: { lower: -1, upper: 1 } } },
-  { op: "statistics.coverageFactor", input: { coverageProbability: "0.95", degreesOfFreedom: 10 } },
+  { op: "statistics.coverageFactor", input: { coverageProbability: "0.95", degreesOfFreedomRule: "fractional", degreesOfFreedom: 10 } },
   { op: "statistics.welchSatterthwaite", input: { terms: { a: { scaledUncertainty: "0.3" }, b: { scaledUncertainty: "0.4", degreesOfFreedom: 10 } }, correlations: [{ between: ["a", "b"], value: "0.1" }] } },
 ];
 
@@ -353,7 +353,7 @@ test("__proto__, constructor and toString travel as names, in requests and in re
   const quantities = record(
     NAMES.map((key, index): [string, Quantity] => [key, { estimate: index + 1, uncertainty: { kind: "standard", standardUncertainty: "0.1" }, metadata }]),
   );
-  const model = engine.evaluateModel({ formula: NAMES.join(" * "), quantities, coverageProbability: "0.95" }, { secondOrder: false });
+  const model = engine.evaluateModel({ formula: NAMES.join(" * "), quantities, coverageProbability: "0.95", degreesOfFreedomRule: "fractional" }, { secondOrder: false });
   assert.deepEqual(
     model.budget.map((entry) => entry.symbol),
     [...NAMES].toSorted(),
