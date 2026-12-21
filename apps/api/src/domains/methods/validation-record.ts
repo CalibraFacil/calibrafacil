@@ -1,0 +1,693 @@
+import type {
+  MethodValidationRecordData,
+  RecordChange,
+  RecordComparison,
+  RecordCoverage,
+  RecordDiagnostic,
+  RecordEvaluationParameter,
+  RecordLaboratoryValidation,
+  RecordModel,
+  RecordMonteCarlo,
+  RecordQuantity,
+  RecordResult,
+  RecordScenario,
+  RecordTransition,
+  RecordVersionChanges,
+} from "@calibra-facil/documents";
+import {
+  FIRST_ORDER_DOUBT_CODES,
+  compileMethodDraft,
+  parseMethodPreviewScenario,
+  productFormatToMethodDraft,
+  type MethodDraft,
+  type MethodEngine,
+  type MethodMeasurementModel,
+  type MethodPreviewScenario,
+  type MethodQuantity,
+} from "@calibra-facil/method-definition";
+import { parseDecisionRule } from "@calibra-facil/shared/decision-rule";
+import { isRecord } from "@calibra-facil/shared/record";
+import { LaboratoryMethodValidationSchema } from "@calibra-facil/schemas";
+
+export type StoredMethodVersion = {
+  id: number;
+  name: string;
+  version: number;
+  status: string;
+  templateKey: string | null;
+  templateVersion: number | null;
+  accreditedScope: boolean;
+  dataFields: unknown;
+  variableBindings: unknown;
+  formulas: unknown;
+  measurementModels: unknown;
+  coverage: unknown;
+  validations: unknown;
+  certificateContent: unknown;
+  methodFingerprint: string | null;
+  publicationEvidence: unknown;
+  monteCarloValidation: unknown;
+};
+
+export type StoredMethodEvent = {
+  id: number;
+  action: string;
+  changes: unknown;
+  performedByName: string | null;
+  performedAt: Date;
+};
+
+export type ValidationRecordSource = {
+  labName: string;
+  timeZone: string;
+  method: StoredMethodVersion;
+  previous: StoredMethodVersion | null;
+  previousVersion: number | null;
+  events: readonly StoredMethodEvent[];
+  templateAwaitsValidation: boolean;
+  templateName: string | null;
+};
+
+const RESULT_FIELDS = [
+  ["value", "value"],
+  ["u_c", "combinedStandardUncertainty"],
+  ["nu_eff", "effectiveDegreesOfFreedom"],
+  ["k", "coverageFactor"],
+  ["U", "expandedUncertainty"],
+] as const;
+
+const DOUBT_CODES: ReadonlySet<string> = new Set(FIRST_ORDER_DOUBT_CODES);
+
+function text(value: unknown): string | null {
+  if (typeof value === "string") return value;
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  return null;
+}
+
+function records(value: unknown): Record<string, unknown>[] {
+  return Array.isArray(value) ? value.filter(isRecord) : [];
+}
+
+function rowsOf(value: unknown): Record<string, unknown>[] {
+  if (Array.isArray(value)) return value.filter(isRecord);
+  return isRecord(value) ? [value] : [];
+}
+
+export function storedDraft(method: StoredMethodVersion): MethodDraft {
+  return productFormatToMethodDraft({
+    id: String(method.id),
+    version: method.version,
+    name: method.name,
+    status: method.status,
+    dataFields: method.dataFields,
+    variableBindings: method.variableBindings,
+    formulas: method.formulas,
+    measurementModels: method.measurementModels,
+    coverage: method.coverage ?? undefined,
+    validations: method.validations,
+  });
+}
+
+type Evidence = {
+  kind: "publication" | "technical_review";
+  record: Record<string, unknown>;
+  scenarios: MethodPreviewScenario[];
+  results: Record<string, unknown>[];
+};
+
+export function storedEvidence(method: StoredMethodVersion): Evidence | null {
+  const evidence = method.publicationEvidence;
+  if (
+    !isRecord(evidence) ||
+    method.methodFingerprint === null ||
+    evidence.methodFingerprint !== method.methodFingerprint
+  ) {
+    return null;
+  }
+  const scenarios = records(evidence.previewScenarios).flatMap((scenario) => {
+    const parsed = parseMethodPreviewScenario(scenario);
+    return parsed ? [parsed] : [];
+  });
+  return {
+    kind:
+      evidence.kind === "review_preview" ? "technical_review" : "publication",
+    record: evidence,
+    scenarios,
+    results: records(evidence.previewResults),
+  };
+}
+
+function quantityParameters(
+  quantity: MethodQuantity,
+): RecordQuantity["parameters"] {
+  const parameter = (
+    name: RecordEvaluationParameter,
+    value: unknown,
+  ): RecordQuantity["parameters"] => {
+    const written = text(value);
+    return written === null ? [] : [{ name, value: written }];
+  };
+  const uncertainty = quantity.uncertainty;
+  switch (uncertainty.kind) {
+    case "standard":
+      return parameter("standardUncertainty", uncertainty.standardUncertainty);
+    case "typeA":
+      return uncertainty.observations.kind === "series"
+        ? [{ name: "observations", value: uncertainty.observations.inputKey }]
+        : parameter("observations", uncertainty.observations.sources.length);
+    case "normal":
+      return [
+        ...parameter("expandedUncertainty", uncertainty.expandedUncertainty),
+        ...parameter("coverageFactor", uncertainty.coverageFactor),
+      ];
+    default: {
+      const bound =
+        "halfWidth" in uncertainty
+          ? parameter("halfWidth", uncertainty.halfWidth)
+          : [
+              ...parameter("lower", uncertainty.limits.lower),
+              ...parameter("upper", uncertainty.limits.upper),
+            ];
+      return uncertainty.kind === "custom"
+        ? [...parameter("divisor", uncertainty.divisor), ...bound]
+        : bound;
+    }
+  }
+}
+
+type Labels = {
+  table: (key: string) => string;
+  column: (table: string, column: string) => string;
+  formula: (key: string) => string;
+  input: (key: string) => string;
+};
+
+function labelsOf(draft: MethodDraft): Labels {
+  const input = (key: string) =>
+    draft.inputs.find((candidate) => candidate.key === key);
+  return {
+    table: (key) => input(key)?.label ?? key,
+    column: (table, column) => {
+      const found = input(table);
+      return found?.kind === "table"
+        ? (found.columns.find((candidate) => candidate.key === column)?.label ??
+            column)
+        : column;
+    },
+    formula: (key) =>
+      draft.formulas.find((candidate) => candidate.key === key)?.label ?? key,
+    input: (key) => input(key)?.label ?? key,
+  };
+}
+
+function recordQuantity(
+  quantity: MethodQuantity,
+  labels: Labels,
+): RecordQuantity {
+  const source = quantity.source;
+  return {
+    symbol: quantity.symbol,
+    label: quantity.label ?? null,
+    unit: quantity.unit ?? null,
+    source:
+      source === undefined
+        ? quantity.uncertainty.kind === "typeA"
+          ? { kind: "observations" }
+          : null
+        : source.kind === "table_column"
+          ? {
+              kind: "column",
+              table: labels.table(source.tableKey),
+              column: labels.column(source.tableKey, source.columnKey),
+            }
+          : source.kind === "constant"
+            ? { kind: "constant", value: text(source.value) ?? "" }
+            : source.kind === "formula"
+              ? { kind: "formula", key: labels.formula(source.key) }
+              : { kind: "input", key: labels.input(source.key) },
+    evaluation: quantity.uncertainty.kind,
+    parameters: quantityParameters(quantity),
+    degreesOfFreedom: text(quantity.degreesOfFreedom),
+  };
+}
+
+function modelCoverage(model: MethodMeasurementModel): RecordCoverage {
+  if ("coverageFactor" in model && model.coverageFactor !== undefined) {
+    return {
+      kind: "factor",
+      factor: text(model.coverageFactor) ?? "",
+      probability: text(model.coverageFactorProbability) ?? "",
+    };
+  }
+  return {
+    kind: "probability",
+    probability: text(model.coverageProbability) ?? "",
+    degreesOfFreedomRule: model.degreesOfFreedomRule ?? null,
+    dominantContributionCoverage: model.dominantContributionCoverage ?? null,
+  };
+}
+
+function recordModel(
+  model: MethodMeasurementModel,
+  labels: Labels,
+): RecordModel {
+  const phase = model.reporting?.phase ?? null;
+  return {
+    key: model.key,
+    label: model.label,
+    measurand: model.measurand ?? model.key,
+    expression: model.expression,
+    unit: model.outputUnit ?? null,
+    table:
+      model.scope?.kind === "table_row"
+        ? labels.table(model.scope.tableKey)
+        : null,
+    phase,
+    coverage: modelCoverage(model),
+    quantities: model.quantities.map((quantity) =>
+      recordQuantity(quantity, labels),
+    ),
+  };
+}
+
+function methodCoverage(draft: MethodDraft): RecordCoverage | null {
+  const coverage = draft.coverage;
+  if (coverage === undefined) return null;
+  return coverage.kind === "factor"
+    ? {
+        kind: "factor",
+        factor: text(coverage.factor) ?? "",
+        probability: text(coverage.probability) ?? "",
+      }
+    : {
+        kind: "probability",
+        probability: text(coverage.probability) ?? "",
+        degreesOfFreedomRule: coverage.degreesOfFreedomRule ?? null,
+        dominantContributionCoverage: null,
+      };
+}
+
+function flattenInputs(
+  inputs: Record<string, unknown>,
+): RecordScenario["inputs"] {
+  return Object.keys(inputs)
+    .toSorted()
+    .flatMap((key) => {
+      const value = inputs[key];
+      if (Array.isArray(value)) {
+        return value.flatMap((row, index) =>
+          isRecord(row)
+            ? Object.keys(row)
+                .toSorted()
+                .map((column) => ({
+                  name: `${key}[${index + 1}].${column}`,
+                  value: text(row[column]) ?? JSON.stringify(row[column]),
+                }))
+            : [{ name: `${key}[${index + 1}]`, value: text(row) ?? "" }],
+        );
+      }
+      return [{ name: key, value: text(value) ?? JSON.stringify(value) }];
+    });
+}
+
+function diagnosticsOf(row: Record<string, unknown>): RecordDiagnostic[] {
+  const codes = records(row.diagnostics).flatMap((diagnostic) => {
+    const code = text(diagnostic.code);
+    return code === null ? [] : [code];
+  });
+  return [...new Set(codes)].map((code) => ({
+    code,
+    action: DOUBT_CODES.has(code) ? "monte_carlo" : "shown_at_review",
+  }));
+}
+
+function modelResults(
+  preview: Record<string, unknown>,
+  models: readonly MethodMeasurementModel[],
+): RecordResult[] {
+  return records(preview.measurementModelResults).flatMap((entry) => {
+    const key = text(entry.key) ?? "";
+    const model = models.find((candidate) => candidate.key === key);
+    const rows = rowsOf(entry.result);
+    const tabular = Array.isArray(entry.result);
+    return rows.map((row, index) => ({
+      modelKey: key,
+      modelLabel: model?.label ?? key,
+      row: tabular ? index : null,
+      unit: model?.outputUnit ?? null,
+      value: text(row.value) ?? "",
+      combinedStandardUncertainty: text(row.combinedStandardUncertainty) ?? "",
+      effectiveDegreesOfFreedom: text(row.effectiveDegreesOfFreedom) ?? "",
+      coverageFactor: text(row.coverageFactor) ?? "",
+      coverageDegreesOfFreedom: text(row.coverageDegreesOfFreedom),
+      expandedUncertainty: text(row.expandedUncertainty) ?? "",
+      budget: records(row.budget).map((line) => ({
+        symbol: text(line.symbol) ?? "",
+        label: isRecord(line.metadata) ? text(line.metadata.label) : null,
+        estimate: text(line.estimate) ?? "",
+        standardUncertainty: text(line.standardUncertainty) ?? "",
+        sensitivity: text(line.sensitivity) ?? "",
+        share: text(line.share) ?? "",
+        degreesOfFreedom: text(line.degreesOfFreedom) ?? "",
+      })),
+      diagnostics: diagnosticsOf(row),
+    }));
+  });
+}
+
+function recordScenarios(
+  evidence: Evidence,
+  draft: MethodDraft,
+): RecordScenario[] {
+  return evidence.scenarios.map((scenario) => {
+    const preview =
+      evidence.results.find((result) => result.scenarioKey === scenario.key) ??
+      {};
+    return {
+      key: scenario.key,
+      label: scenario.label,
+      inputs: flattenInputs(scenario.inputs),
+      results: modelResults(preview, draft.measurementModels),
+      formulaResults: records(preview.formulaResults).map((formula) => {
+        const key = text(formula.key) ?? "";
+        const values = Array.isArray(formula.value)
+          ? formula.value.map((value) => text(value) ?? "")
+          : [text(formula.value) ?? ""];
+        return {
+          key,
+          label:
+            draft.formulas.find((candidate) => candidate.key === key)?.label ??
+            null,
+          values,
+        };
+      }),
+    };
+  });
+}
+
+function intervalEnd(value: unknown, end: "low" | "high"): string | null {
+  return isRecord(value) ? text(value[end]) : null;
+}
+
+function recordMonteCarlo(
+  stored: unknown,
+  methodFingerprint: string,
+  nameOf: (userId: string) => string,
+): RecordMonteCarlo | null {
+  if (!isRecord(stored) || stored.methodFingerprint !== methodFingerprint) {
+    return null;
+  }
+  return {
+    verdict: text(stored.verdict) ?? "",
+    ranBy: nameOf(text(stored.ranBy) ?? ""),
+    ranAt: text(stored.ranAt) ?? "",
+    runs: records(stored.runs).map((run) => {
+      const outcome = isRecord(run.outcome) ? run.outcome : {};
+      const assessment = isRecord(outcome.assessment) ? outcome.assessment : {};
+      const monteCarlo = isRecord(outcome.monteCarlo) ? outcome.monteCarlo : {};
+      const row = run.row;
+      return {
+        scenarioLabel: text(run.scenarioLabel) ?? "",
+        modelLabel: text(run.modelLabel) ?? "",
+        row: typeof row === "number" ? row : null,
+        unit: text(run.unit),
+        outcome:
+          outcome.kind === "run"
+            ? (text(assessment.outcome) ?? "")
+            : (text(outcome.kind) ?? ""),
+        gumLow: intervalEnd(outcome.gumInterval, "low"),
+        gumHigh: intervalEnd(outcome.gumInterval, "high"),
+        monteCarloLow: intervalEnd(monteCarlo.symmetricInterval, "low"),
+        monteCarloHigh: intervalEnd(monteCarlo.symmetricInterval, "high"),
+        trials: text(monteCarlo.trials),
+      };
+    }),
+  };
+}
+
+function versionChanges(
+  source: ValidationRecordSource,
+  scenarios: readonly RecordScenario[],
+  evidence: Evidence,
+  engine: MethodEngine,
+): RecordVersionChanges {
+  if (source.previousVersion === null) return { kind: "first" };
+  const previous = source.previous;
+  if (previous === null) {
+    return {
+      kind: "parent_unavailable",
+      previousVersion: source.previousVersion,
+    };
+  }
+  let draft: MethodDraft;
+  try {
+    draft = storedDraft(previous);
+  } catch {
+    return { kind: "parent_unavailable", previousVersion: previous.version };
+  }
+  const compiled = compileMethodDraft(draft, {
+    engine,
+    previewScenarios: evidence.scenarios,
+    includePreviewScenariosInFingerprint: false,
+  });
+  if (!compiled.ok) {
+    return { kind: "parent_unavailable", previousVersion: previous.version };
+  }
+  const changes: RecordChange[] = [];
+  const unevaluated: { scenarioLabel: string; reason: string }[] = [];
+  for (const scenario of scenarios) {
+    const preview = compiled.previewResults.find(
+      (result) => result.scenarioKey === scenario.key,
+    );
+    const failure = preview?.diagnostics.find(
+      (diagnostic) => diagnostic.severity === "error",
+    );
+    if (!preview || failure) {
+      unevaluated.push({
+        scenarioLabel: scenario.label,
+        reason: failure?.code ?? "PREVIEW_FAILED",
+      });
+      continue;
+    }
+    const before = modelResults(
+      JSON.parse(JSON.stringify(preview)),
+      draft.measurementModels,
+    );
+    for (const after of scenario.results) {
+      const match = before.find(
+        (result) =>
+          result.modelKey === after.modelKey && result.row === after.row,
+      );
+      if (!match) continue;
+      for (const [quantity, field] of RESULT_FIELDS) {
+        if (match[field] !== after[field]) {
+          changes.push({
+            scenarioLabel: scenario.label,
+            modelLabel: after.modelLabel,
+            row: after.row,
+            quantity,
+            before: match[field],
+            after: after[field],
+          });
+        }
+      }
+    }
+  }
+  return {
+    kind: "compared",
+    previousVersion: previous.version,
+    previousFingerprint: previous.methodFingerprint,
+    sameDefinition:
+      previous.methodFingerprint !== null &&
+      previous.methodFingerprint === source.method.methodFingerprint,
+    changes,
+    unevaluated,
+  };
+}
+
+function normalizedError(
+  value: string | null,
+  expanded: string | null,
+  reference: string,
+  referenceExpanded: string | null,
+): {
+  difference: string | null;
+  normalizedError: string | null;
+  agrees: boolean | null;
+} {
+  if (value === null) {
+    return { difference: null, normalizedError: null, agrees: null };
+  }
+  const difference = Number(value) - Number(reference);
+  const differenceText = String(Number(difference.toPrecision(12)));
+  if (expanded === null || referenceExpanded === null) {
+    return { difference: differenceText, normalizedError: null, agrees: null };
+  }
+  const spread = Math.hypot(Number(expanded), Number(referenceExpanded));
+  if (!(spread > 0)) {
+    return { difference: differenceText, normalizedError: null, agrees: null };
+  }
+  const error = difference / spread;
+  return {
+    difference: differenceText,
+    normalizedError: String(Number(error.toPrecision(6))),
+    agrees: Math.abs(error) <= 1,
+  };
+}
+
+function laboratoryValidation(
+  events: readonly StoredMethodEvent[],
+  methodFingerprint: string,
+  scenarios: readonly RecordScenario[],
+): RecordLaboratoryValidation | null {
+  const latest = events
+    .filter(
+      (event) =>
+        event.action === "laboratory_validation" &&
+        isRecord(event.changes) &&
+        event.changes.methodFingerprint === methodFingerprint,
+    )
+    .at(-1);
+  if (!latest || !isRecord(latest.changes)) return null;
+  const parsed = LaboratoryMethodValidationSchema.safeParse(
+    latest.changes.validation,
+  );
+  if (!parsed.success) return null;
+  const validation = parsed.data;
+  const comparisons: RecordComparison[] = validation.comparisons.map(
+    (comparison) => {
+      const scenario = scenarios.find(
+        (candidate) => candidate.key === comparison.scenarioKey,
+      );
+      const result = scenario?.results.find(
+        (candidate) =>
+          candidate.modelKey === comparison.resultKey &&
+          candidate.row === comparison.row,
+      );
+      const value = result?.value ?? null;
+      const expanded = result?.expandedUncertainty ?? null;
+      return {
+        scenarioLabel: scenario?.label ?? comparison.scenarioKey,
+        resultLabel: result?.modelLabel ?? comparison.resultKey,
+        row: comparison.row,
+        unit: result?.unit ?? null,
+        value,
+        expandedUncertainty: expanded,
+        referenceValue: comparison.referenceValue,
+        referenceExpandedUncertainty:
+          comparison.referenceExpandedUncertainty ?? null,
+        ...normalizedError(
+          value,
+          expanded,
+          comparison.referenceValue,
+          comparison.referenceExpandedUncertainty ?? null,
+        ),
+      };
+    },
+  );
+  return {
+    intendedUse: validation.intendedUse,
+    requirements: validation.requirements,
+    reference: validation.reference,
+    comparisons,
+    statement: validation.statement,
+    recordedBy: latest.performedByName ?? "—",
+    recordedAt: latest.performedAt.toISOString(),
+  };
+}
+
+export type ValidationRecordOutcome =
+  | { ok: true; data: MethodValidationRecordData }
+  | { ok: false; reason: "no_evidence" };
+
+export function methodValidationRecordData(
+  source: ValidationRecordSource,
+  engine: MethodEngine,
+  nameOf: (userId: string) => string,
+): ValidationRecordOutcome {
+  const method = source.method;
+  const evidence = storedEvidence(method);
+  if (evidence === null || method.methodFingerprint === null) {
+    return { ok: false, reason: "no_evidence" };
+  }
+  const draft = storedDraft(method);
+  const scenarios = recordScenarios(evidence, draft);
+  const rule = parseDecisionRule(
+    isRecord(method.certificateContent)
+      ? method.certificateContent.decisionRule
+      : undefined,
+  );
+  const transitions: RecordTransition[] = source.events
+    .filter((event) => event.action !== "update")
+    .map((event) => ({
+      action: event.action,
+      by: event.performedByName ?? "—",
+      at: event.performedAt.toISOString(),
+    }));
+  return {
+    ok: true,
+    data: {
+      lab: { name: source.labName },
+      timeZone: source.timeZone,
+      method: {
+        name: method.name,
+        version: method.version,
+        status: method.status,
+        templateName: source.templateName,
+        templateVersion: method.templateVersion,
+        templateAwaitsValidation: source.templateAwaitsValidation,
+        accreditedScope: method.accreditedScope,
+      },
+      evidence: {
+        kind: evidence.kind,
+        compiledAt: text(evidence.record.compiledAt) ?? "",
+      },
+      identity: {
+        applicationRelease: text(evidence.record.applicationRelease),
+        engineVersion: text(evidence.record.engineVersion) ?? "",
+        contractVersion: text(evidence.record.engineContractVersion) ?? "",
+        moduleSha256: text(evidence.record.engineModuleSha256) ?? "",
+        methodFingerprint: method.methodFingerprint,
+        publicationFingerprint: text(evidence.record.publicationFingerprint),
+      },
+      coverage: methodCoverage(draft),
+      decisionRule:
+        rule === null
+          ? null
+          : {
+              kind: rule.kind,
+              specification: rule.specification,
+              guardBandMultiplier:
+                rule.kind === "simple_acceptance"
+                  ? null
+                  : rule.guardBand.multiplier,
+              guardBandBasis:
+                rule.kind === "simple_acceptance" ? null : rule.guardBand.basis,
+              conformanceProbabilityOnCertificate:
+                rule.conformanceProbabilityOnCertificate,
+            },
+      models: draft.measurementModels.map((model) =>
+        recordModel(model, labelsOf(draft)),
+      ),
+      formulas: draft.formulas.map((formula) => ({
+        key: formula.key,
+        label: formula.label,
+        expression: formula.expression,
+        unit: formula.outputUnit ?? null,
+      })),
+      scenarios,
+      monteCarlo: recordMonteCarlo(
+        method.monteCarloValidation,
+        method.methodFingerprint,
+        nameOf,
+      ),
+      transitions,
+      changes: versionChanges(source, scenarios, evidence, engine),
+      laboratoryValidation: laboratoryValidation(
+        source.events,
+        method.methodFingerprint,
+        scenarios,
+      ),
+    },
+  };
+}

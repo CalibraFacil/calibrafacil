@@ -1270,6 +1270,70 @@ export const ReturnMethodToDraftSchema = z.object({
   reason: z.string().trim().min(3, uiText("Motivo é obrigatório")),
 });
 
+const LaboratoryValidationDecimalSchema = z
+  .string()
+  .trim()
+  .refine(isStrictDecimalText, {
+    message: uiText("Escreva o valor como um número decimal, com ponto"),
+  });
+
+export const LaboratoryMethodValidationComparisonSchema = z.object({
+  scenarioKey: z.string().trim().min(1, uiText("Escolha o cenário comparado")),
+  resultKey: z.string().trim().min(1, uiText("Escolha o resultado comparado")),
+  row: z.number().int().min(0).nullable(),
+  referenceValue: LaboratoryValidationDecimalSchema,
+  referenceExpandedUncertainty: LaboratoryValidationDecimalSchema.nullable(),
+});
+
+export const LaboratoryMethodValidationSchema = z.object({
+  intendedUse: z
+    .string()
+    .trim()
+    .min(
+      1,
+      uiText(
+        "Descreva o uso pretendido: o que o método mede, em que faixa e para quê",
+      ),
+    ),
+  requirements: z
+    .string()
+    .trim()
+    .min(
+      1,
+      uiText(
+        "Descreva os requisitos que o método precisa cumprir, como a incerteza alvo",
+      ),
+    ),
+  reference: z
+    .string()
+    .trim()
+    .min(
+      1,
+      uiText(
+        "Diga com que resultado de referência o laboratório comparou o método e de onde ele vem",
+      ),
+    ),
+  comparisons: z
+    .array(LaboratoryMethodValidationComparisonSchema)
+    .min(
+      1,
+      uiText("Registre ao menos uma comparação com o resultado de referência"),
+    ),
+  statement: z
+    .string()
+    .trim()
+    .min(
+      1,
+      uiText(
+        "Declare se o método é adequado ao uso pretendido, e com que limites",
+      ),
+    ),
+});
+
+export type LaboratoryMethodValidation = z.infer<
+  typeof LaboratoryMethodValidationSchema
+>;
+
 export const CurrencyCodeSchema = z
   .string()
   .trim()

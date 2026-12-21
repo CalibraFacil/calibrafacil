@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   CreateMethodSchema,
   FromTemplateSchema,
+  LaboratoryMethodValidationSchema,
   ListMethodsQuerySchema,
   MethodTemplateLanguageSchema,
   MethodTemplatesQuerySchema,
@@ -11,6 +12,7 @@ import {
 } from "@calibra-facil/schemas";
 
 import { nullableNumber, nullableString, paginationSchema } from "../common";
+import { PRIVACY_DOCUMENT_LANGUAGES } from "./privacy";
 import { endpoint, type EndpointGroup } from "./define";
 
 const methodSchema = z.object({
@@ -208,6 +210,28 @@ export const methodEndpoints = {
     failure: uiText("Falha ao carregar método"),
     policy: "local-first-read-through-sync",
     permission: { template: ["read"] },
+  }),
+  validationRecord: endpoint({
+    method: "get",
+    path: "/api/methods/:id/validation-record",
+    query: z.object({ language: z.enum(PRIVACY_DOCUMENT_LANGUAGES) }),
+    response: z.object({
+      fileName: z.string(),
+      language: z.enum(PRIVACY_DOCUMENT_LANGUAGES),
+      html: z.string(),
+    }),
+    failure: uiText("Falha ao gerar o registro de validação"),
+    policy: "cloud-only",
+    permission: { template: ["read"] },
+  }),
+  recordLaboratoryValidation: endpoint({
+    method: "post",
+    path: "/api/methods/:id/laboratory-validation",
+    body: LaboratoryMethodValidationSchema,
+    response: z.object({ recordedAt: z.string() }),
+    failure: uiText("Falha ao registrar a validação do laboratório"),
+    policy: "cloud-only",
+    permission: { template: ["publish"] },
   }),
   audit: endpoint({
     method: "get",

@@ -100,3 +100,5 @@ export {
   documentAssetSpecs,
   documentAssetTypeName,
 } from "./asset-types/index.js";
+export { renderMethodValidationRecordHtml } from "./method-validation/MethodValidationRecordHtml.js";
+export type * from "./method-validation/types.js";

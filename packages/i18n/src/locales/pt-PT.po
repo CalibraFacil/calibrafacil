@@ -974,6 +974,10 @@ msgid "De Profundidade"
 msgstr "De profundidade"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Declare se o método é adequado ao uso pretendido, e com que limites"
+msgstr "Declare se o método é adequado ao uso pretendido, e com que limites"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Defeito de fabricação"
 msgstr "Defeito de fabricação"
 
@@ -1022,6 +1026,14 @@ msgid "Descreva o ponto"
 msgstr "Descreva o ponto"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Descreva o uso pretendido: o que o método mede, em que faixa e para quê"
+msgstr "Descreva o uso pretendido: o que o método mede, em que gama e para quê"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Descreva os requisitos que o método precisa cumprir, como a incerteza alvo"
+msgstr "Descreva os requisitos que o método tem de cumprir, como a incerteza alvo"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Descrição deve ter pelo menos 10 caracteres"
 msgstr "A descrição deve ter pelo menos 10 carateres"
 
@@ -1047,6 +1059,10 @@ msgstr "Diâmetro do mostrador"
 msgctxt "asset type hidrometro"
 msgid "Diâmetro Nominal (DN)"
 msgstr "Diâmetro nominal (DN)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Diga com que resultado de referência o laboratório comparou o método e de onde ele vem"
+msgstr "Diga com que resultado de referência o laboratório comparou o método e de onde vem"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgctxt "asset type esfigmomanometro"
@@ -2275,12 +2291,24 @@ msgid "Escolha feita com o contador para que o cliente aproveite o crédito chei
 msgstr "Escolha feita com o contabilista para que o cliente aproveite o crédito total. A partir de 2027 o IBS e a CBS somam-se ao total da nota, que passa a ser maior do que o valor cobrado."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Escolha o cenário comparado"
+msgstr "Escolha o cenário comparado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Escolha o resultado comparado"
+msgstr "Escolha o resultado comparado"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Escolha o técnico"
 msgstr "Escolha o técnico"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Escreva o comentário"
 msgstr "Escreva o comentário"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Escreva o valor como um número decimal, com ponto"
+msgstr "Escreva o valor como um número decimal, com ponto"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgctxt "asset type esfigmomanometro"
@@ -3417,6 +3445,10 @@ msgid "Falha ao gerar o documento"
 msgstr "Falha ao gerar o documento"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao gerar o registro de validação"
+msgstr "Falha ao gerar o registo de validação"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao gerar o relatório de retenção"
 msgstr "Falha ao gerar o relatório de conservação"
 
@@ -3483,6 +3515,10 @@ msgstr "Falha ao registar a decisão sobre os modelos"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao registrar a retenção legal"
 msgstr "Falha ao registar a retenção legal"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao registrar a validação do laboratório"
+msgstr "Falha ao registar a validação do laboratório"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao registrar o consentimento"
@@ -5213,6 +5249,10 @@ msgstr "Recusado"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Registrada pelo fisco"
 msgstr "Registada pelo fisco"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Registre ao menos uma comparação com o resultado de referência"
+msgstr "Registe pelo menos uma comparação com o resultado de referência"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Registro de não conformidade"

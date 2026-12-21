@@ -42,6 +42,8 @@ import {
   monteCarloValidationRecord,
 } from "@calibra-facil/method-definition";
 import { monteCarloRunner } from "../../../lib/monte-carlo-runner";
+import { readObservabilityConfig } from "@calibra-facil/config";
+import { mountMethodValidationRecord } from "./method-validation-record";
 import { eq, and, count, desc, ne, inArray } from "drizzle-orm";
 import {
   conflict,
@@ -183,6 +185,7 @@ function buildPublicationEvidence(params: {
     engineVersion: params.compiledMethod.engine.engineVersion,
     engineContractVersion: params.compiledMethod.engine.contractVersion,
     engineModuleSha256: params.compiledMethod.engine.moduleSha256,
+    applicationRelease: readObservabilityConfig().release ?? null,
     compiledAt: new Date().toISOString(),
     reviewedBy: params.reviewedBy ?? null,
     publishedBy: params.publishedBy,
@@ -463,6 +466,7 @@ function buildReviewPreviewEvidence(params: {
     engineVersion: params.compiledMethod.engine.engineVersion,
     engineContractVersion: params.compiledMethod.engine.contractVersion,
     engineModuleSha256: params.compiledMethod.engine.moduleSha256,
+    applicationRelease: readObservabilityConfig().release ?? null,
     compiledAt: new Date().toISOString(),
     compiledBy: params.compiledBy,
     previewScenarios: params.previewScenarios ?? [],
@@ -2148,3 +2152,5 @@ mount(methodsRouter, PREFIX, methodEndpoints.audit, async (c, { params }) => {
     return { data: logs };
   });
 });
+
+mountMethodValidationRecord(methodsRouter, PREFIX);
