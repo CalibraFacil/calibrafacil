@@ -115,7 +115,7 @@ type Evidence = {
   results: Record<string, unknown>[];
 };
 
-export function storedEvidence(method: StoredMethodVersion): Evidence | null {
+function storedEvidence(method: StoredMethodVersion): Evidence | null {
   const evidence = method.publicationEvidence;
   if (
     !isRecord(evidence) ||
