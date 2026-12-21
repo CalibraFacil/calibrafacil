@@ -62,6 +62,18 @@ export const nl: TemplateTranslation = {
     "Excentriciteitsafwijking na de justering",
   "formula.maior_desvio_excentricidade_apos.label":
     "Grootste excentriciteitsafwijking na de justering",
+  "formula.repetibilidade_media.label":
+    "Gemiddelde van de herhaalbaarheidsproef per conditie",
+  "formula.repetibilidade_variancia.label":
+    "Variantie van één aflezing per conditie (s²)",
+  "formula.maior_variancia_repetibilidade.label":
+    "Grootste variantie van één aflezing (s²)",
+  "formula.repetibilidade_media_apos.label":
+    "Gemiddelde van de herhaalbaarheidsproef na de justering per conditie",
+  "formula.repetibilidade_variancia_apos.label":
+    "Variantie van één aflezing na de justering per conditie (s²)",
+  "formula.maior_variancia_repetibilidade_apos.label":
+    "Grootste variantie van één aflezing na de justering (s²)",
   "formula.maior_repetibilidade_apos.label":
     "Grootste herhaalbaarheid na de justering",
   "formula.limite_excentricidade_antes.label":

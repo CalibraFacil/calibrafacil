@@ -60,6 +60,18 @@ export const frCA: TemplateTranslation = {
     "Écart d’excentration après ajustage",
   "formula.maior_desvio_excentricidade_apos.label":
     "Plus grand écart d’excentration après ajustage",
+  "formula.repetibilidade_media.label":
+    "Moyenne de l’essai de répétabilité par condition",
+  "formula.repetibilidade_variancia.label":
+    "Variance d’une lecture par condition (s²)",
+  "formula.maior_variancia_repetibilidade.label":
+    "Plus grande variance d’une lecture (s²)",
+  "formula.repetibilidade_media_apos.label":
+    "Moyenne de l’essai de répétabilité après ajustage par condition",
+  "formula.repetibilidade_variancia_apos.label":
+    "Variance d’une lecture après ajustage par condition (s²)",
+  "formula.maior_variancia_repetibilidade_apos.label":
+    "Plus grande variance d’une lecture après ajustage (s²)",
   "formula.maior_repetibilidade_apos.label":
     "Plus grande répétabilité après ajustage",
   "formula.limite_excentricidade_antes.label":

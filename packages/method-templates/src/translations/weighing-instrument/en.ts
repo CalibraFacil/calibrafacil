@@ -126,9 +126,10 @@ export const en: TemplateTranslation = {
     "Indication with the load at the centre (I_L1)",
   "field.carga_excentricidade.label": "Eccentricity test load (L_ecc)",
   "formula.media_repetibilidade.label": "Mean of the repeatability test",
+  "formula.variancia.label": "Variance of one indication (s²)",
   "formula.desvio_padrao.label": "Standard deviation of one indication (s)",
-  "formula.maior_desvio_padrao.label":
-    "Largest standard deviation of the repeatability test",
+  "formula.maior_variancia.label":
+    "Largest variance of the repeatability test (s²)",
   "formula.diferenca_excentricidade.label":
     "Difference from the indication at the centre (ΔI_ecc)",
   "formula.diferenca_excentricidade_abs.label":

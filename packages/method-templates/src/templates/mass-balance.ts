@@ -102,10 +102,11 @@ function indicationModel(phase: "antes" | "apos") {
         unit: "g",
         source: atZero(),
         uncertainty: {
-          kind: "standard",
-          standardUncertainty: before
-            ? "maior_repetibilidade / sqrt(3)"
-            : "maior_repetibilidade_apos / sqrt(3)",
+          kind: "typeA",
+          variance: before
+            ? "maior_variancia_repetibilidade"
+            : "maior_variancia_repetibilidade_apos",
+          averagedReadings: 3,
         },
         degreesOfFreedom: 4,
       },
@@ -572,6 +573,56 @@ const formulas: Record<string, unknown>[] = [
       group: "calibration_result",
     },
   },
+  {
+    outputKey: "repetibilidade_media",
+    label: "Média do ensaio de repetibilidade por condição",
+    unit: "g",
+    scope: rowScope("repetibilidade"),
+    expression:
+      "(repetibilidade_leitura_1 + repetibilidade_leitura_2 + repetibilidade_leitura_3 + repetibilidade_leitura_4 + repetibilidade_leitura_5) / 5",
+    reporting: { role: "auxiliary", group: "raw_calculation" },
+  },
+  {
+    outputKey: "repetibilidade_variancia",
+    label: "Variância de uma leitura por condição (s²)",
+    unit: "g²",
+    scope: rowScope("repetibilidade"),
+    expression:
+      "((repetibilidade_leitura_1 - repetibilidade_media) ^ 2 + (repetibilidade_leitura_2 - repetibilidade_media) ^ 2 + (repetibilidade_leitura_3 - repetibilidade_media) ^ 2 + (repetibilidade_leitura_4 - repetibilidade_media) ^ 2 + (repetibilidade_leitura_5 - repetibilidade_media) ^ 2) / 4",
+    reporting: { role: "auxiliary", group: "raw_calculation" },
+  },
+  {
+    outputKey: "maior_variancia_repetibilidade",
+    label: "Maior variância de uma leitura (s²)",
+    unit: "g²",
+    expression: "max(repetibilidade_variancia)",
+    reporting: { role: "auxiliary", group: "raw_calculation" },
+  },
+  {
+    outputKey: "repetibilidade_media_apos",
+    label: "Média do ensaio de repetibilidade após o ajuste por condição",
+    unit: "g",
+    scope: rowScope("repetibilidade"),
+    expression:
+      "(repetibilidade_apos_leitura_1 + repetibilidade_apos_leitura_2 + repetibilidade_apos_leitura_3 + repetibilidade_apos_leitura_4 + repetibilidade_apos_leitura_5) / 5",
+    reporting: { role: "auxiliary", group: "raw_calculation" },
+  },
+  {
+    outputKey: "repetibilidade_variancia_apos",
+    label: "Variância de uma leitura após o ajuste por condição (s²)",
+    unit: "g²",
+    scope: rowScope("repetibilidade"),
+    expression:
+      "((repetibilidade_apos_leitura_1 - repetibilidade_media_apos) ^ 2 + (repetibilidade_apos_leitura_2 - repetibilidade_media_apos) ^ 2 + (repetibilidade_apos_leitura_3 - repetibilidade_media_apos) ^ 2 + (repetibilidade_apos_leitura_4 - repetibilidade_media_apos) ^ 2 + (repetibilidade_apos_leitura_5 - repetibilidade_media_apos) ^ 2) / 4",
+    reporting: { role: "auxiliary", group: "raw_calculation" },
+  },
+  {
+    outputKey: "maior_variancia_repetibilidade_apos",
+    label: "Maior variância de uma leitura após o ajuste (s²)",
+    unit: "g²",
+    expression: "max(repetibilidade_variancia_apos)",
+    reporting: { role: "auxiliary", group: "raw_calculation" },
+  },
   eccentricityLimit("antes", "antes do ajuste"),
   eccentricityLimit("apos", "após o ajuste"),
 ];
@@ -590,18 +641,26 @@ const phaseFormulaMetadata = new Map<string, PhaseMetadata>([
       { phaseBlock: "indication", phase: "after" },
     ],
   ),
-  ...["repetibilidade_desvio", "maior_repetibilidade"].map(
-    (key): [string, PhaseMetadata] => [
-      key,
-      { phaseBlock: "repeatability", phase: "before" },
-    ],
-  ),
-  ...["repetibilidade_desvio_apos", "maior_repetibilidade_apos"].map(
-    (key): [string, PhaseMetadata] => [
-      key,
-      { phaseBlock: "repeatability", phase: "after" },
-    ],
-  ),
+  ...[
+    "repetibilidade_desvio",
+    "maior_repetibilidade",
+    "repetibilidade_media",
+    "repetibilidade_variancia",
+    "maior_variancia_repetibilidade",
+  ].map((key): [string, PhaseMetadata] => [
+    key,
+    { phaseBlock: "repeatability", phase: "before" },
+  ]),
+  ...[
+    "repetibilidade_desvio_apos",
+    "maior_repetibilidade_apos",
+    "repetibilidade_media_apos",
+    "repetibilidade_variancia_apos",
+    "maior_variancia_repetibilidade_apos",
+  ].map((key): [string, PhaseMetadata] => [
+    key,
+    { phaseBlock: "repeatability", phase: "after" },
+  ]),
   ...[
     "desvio_excentricidade_antes",
     "desvio_excentricidade_antes_abs",

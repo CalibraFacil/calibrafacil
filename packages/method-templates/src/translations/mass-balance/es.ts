@@ -59,6 +59,18 @@ export const es: TemplateTranslation = {
     "Desviación por excentricidad después del ajuste",
   "formula.maior_desvio_excentricidade_apos.label":
     "Mayor desviación por excentricidad después del ajuste",
+  "formula.repetibilidade_media.label":
+    "Media del ensayo de repetibilidad por condición",
+  "formula.repetibilidade_variancia.label":
+    "Varianza de una lectura por condición (s²)",
+  "formula.maior_variancia_repetibilidade.label":
+    "Mayor varianza de una lectura (s²)",
+  "formula.repetibilidade_media_apos.label":
+    "Media del ensayo de repetibilidad después del ajuste por condición",
+  "formula.repetibilidade_variancia_apos.label":
+    "Varianza de una lectura después del ajuste por condición (s²)",
+  "formula.maior_variancia_repetibilidade_apos.label":
+    "Mayor varianza de una lectura después del ajuste (s²)",
   "formula.maior_repetibilidade_apos.label":
     "Mayor repetibilidad después del ajuste",
   "formula.limite_excentricidade_antes.label":

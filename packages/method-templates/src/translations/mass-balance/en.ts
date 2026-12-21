@@ -59,6 +59,18 @@ export const en: TemplateTranslation = {
     "Eccentricity deviation after adjustment",
   "formula.maior_desvio_excentricidade_apos.label":
     "Largest eccentricity deviation after adjustment",
+  "formula.repetibilidade_media.label":
+    "Mean of the repeatability test per condition",
+  "formula.repetibilidade_variancia.label":
+    "Variance of one reading per condition (s²)",
+  "formula.maior_variancia_repetibilidade.label":
+    "Largest variance of one reading (s²)",
+  "formula.repetibilidade_media_apos.label":
+    "Mean of the repeatability test after adjustment per condition",
+  "formula.repetibilidade_variancia_apos.label":
+    "Variance of one reading after adjustment per condition (s²)",
+  "formula.maior_variancia_repetibilidade_apos.label":
+    "Largest variance of one reading after adjustment (s²)",
   "formula.maior_repetibilidade_apos.label":
     "Largest repeatability after adjustment",
   "formula.limite_excentricidade_antes.label":

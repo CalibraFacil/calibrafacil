@@ -128,9 +128,10 @@ export const nl: TemplateTranslation = {
     "Belasting van de excentriciteitsproef (L_ecc)",
   "formula.media_repetibilidade.label":
     "Gemiddelde van de herhaalbaarheidsproef",
+  "formula.variancia.label": "Variantie van één aanwijzing (s²)",
   "formula.desvio_padrao.label": "Standaardafwijking van één aanwijzing (s)",
-  "formula.maior_desvio_padrao.label":
-    "Grootste standaardafwijking van de herhaalbaarheidsproef",
+  "formula.maior_variancia.label":
+    "Grootste variantie van de herhaalbaarheidsproef (s²)",
   "formula.diferenca_excentricidade.label":
     "Verschil met de aanwijzing in het midden (ΔI_ecc)",
   "formula.diferenca_excentricidade_abs.label":

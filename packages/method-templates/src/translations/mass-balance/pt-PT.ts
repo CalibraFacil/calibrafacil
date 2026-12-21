@@ -59,6 +59,18 @@ export const ptPT: TemplateTranslation = {
     "Desvio de excentricidade após o ajuste",
   "formula.maior_desvio_excentricidade_apos.label":
     "Maior desvio de excentricidade após o ajuste",
+  "formula.repetibilidade_media.label":
+    "Média do ensaio de repetibilidade por condição",
+  "formula.repetibilidade_variancia.label":
+    "Variância de uma leitura por condição (s²)",
+  "formula.maior_variancia_repetibilidade.label":
+    "Maior variância de uma leitura (s²)",
+  "formula.repetibilidade_media_apos.label":
+    "Média do ensaio de repetibilidade após o ajuste por condição",
+  "formula.repetibilidade_variancia_apos.label":
+    "Variância de uma leitura após o ajuste por condição (s²)",
+  "formula.maior_variancia_repetibilidade_apos.label":
+    "Maior variância de uma leitura após o ajuste (s²)",
   "formula.maior_repetibilidade_apos.label":
     "Maior repetibilidade após o ajuste",
   "formula.limite_excentricidade_antes.label":

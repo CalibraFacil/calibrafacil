@@ -61,6 +61,18 @@ export const it: TemplateTranslation = {
     "Scostamento di eccentricità dopo la regolazione",
   "formula.maior_desvio_excentricidade_apos.label":
     "Massimo scostamento di eccentricità dopo la regolazione",
+  "formula.repetibilidade_media.label":
+    "Media della prova di ripetibilità per condizione",
+  "formula.repetibilidade_variancia.label":
+    "Varianza di una lettura per condizione (s²)",
+  "formula.maior_variancia_repetibilidade.label":
+    "Varianza massima di una lettura (s²)",
+  "formula.repetibilidade_media_apos.label":
+    "Media della prova di ripetibilità dopo la regolazione per condizione",
+  "formula.repetibilidade_variancia_apos.label":
+    "Varianza di una lettura dopo la regolazione per condizione (s²)",
+  "formula.maior_variancia_repetibilidade_apos.label":
+    "Varianza massima di una lettura dopo la regolazione (s²)",
   "formula.maior_repetibilidade_apos.label":
     "Ripetibilità massima dopo la regolazione",
   "formula.limite_excentricidade_antes.label":

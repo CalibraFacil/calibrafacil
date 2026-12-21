@@ -263,6 +263,20 @@
           "U": "0.001800415952878239379740227805903742"
         },
         "change": "Engine 1.2.0 (contract 1.2) adds uncertainty sources and a joint evaluation that the template does not use; no figure moves, to the last digit."
+      },
+      {
+        "templateVersion": 7,
+        "scenario": "ponto_100g_h1",
+        "engine": "1.2.0",
+        "commit": "7bd9e8be3",
+        "figures": {
+          "value": "0.0007",
+          "u_c": "0.0009001344566230758394675742188630193",
+          "nu_eff": "15538.2760564155280021207104",
+          "k": "2.000163352964666335936250810428165",
+          "U": "0.001800415952878239379740227805903742"
+        },
+        "change": "The repeatability of one indication is a Type A source stated by the largest variance of the repeatability test, s², exact, with the one indication averaged and ν = 4 (EURAMET cg-18 v4.0 7.1.1; contract 1.2): before it was the 34-digit square root of that variance, so ν_eff moved in its 34th digit (15538.27605641552800212071040000003). It is again the terminating 15538.2760564155280021207104 the worksheet had; u_c, k and U are unchanged to the last digit."
       }
     ]
   }

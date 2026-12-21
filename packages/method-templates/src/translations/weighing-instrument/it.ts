@@ -125,9 +125,10 @@ export const it: TemplateTranslation = {
   "field.carga_excentricidade.label":
     "Carico della prova di eccentricità (L_ecc)",
   "formula.media_repetibilidade.label": "Media della prova di ripetibilità",
+  "formula.variancia.label": "Varianza di un’indicazione (s²)",
   "formula.desvio_padrao.label": "Scarto tipo di un’indicazione (s)",
-  "formula.maior_desvio_padrao.label":
-    "Massimo scarto tipo della prova di ripetibilità",
+  "formula.maior_variancia.label":
+    "Massima varianza della prova di ripetibilità (s²)",
   "formula.diferenca_excentricidade.label":
     "Differenza dall’indicazione al centro (ΔI_ecc)",
   "formula.diferenca_excentricidade_abs.label":

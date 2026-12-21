@@ -121,9 +121,10 @@ export const ptPT: TemplateTranslation = {
   "field.carga_excentricidade.label":
     "Carga do ensaio de excentricidade (L_ecc)",
   "formula.media_repetibilidade.label": "Média do ensaio de repetibilidade",
+  "formula.variancia.label": "Variância de uma indicação (s²)",
   "formula.desvio_padrao.label": "Desvio-padrão de uma indicação (s)",
-  "formula.maior_desvio_padrao.label":
-    "Maior desvio-padrão do ensaio de repetibilidade",
+  "formula.maior_variancia.label":
+    "Maior variância do ensaio de repetibilidade (s²)",
   "formula.diferenca_excentricidade.label":
     "Diferença à indicação no centro (ΔI_ecc)",
   "formula.diferenca_excentricidade_abs.label":

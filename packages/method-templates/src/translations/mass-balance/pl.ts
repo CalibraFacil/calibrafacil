@@ -59,6 +59,18 @@ export const pl: TemplateTranslation = {
     "Odchyłka mimośrodowości po adiustacji",
   "formula.maior_desvio_excentricidade_apos.label":
     "Największa odchyłka mimośrodowości po adiustacji",
+  "formula.repetibilidade_media.label":
+    "Średnia z badania powtarzalności dla warunku",
+  "formula.repetibilidade_variancia.label":
+    "Wariancja pojedynczego odczytu dla warunku (s²)",
+  "formula.maior_variancia_repetibilidade.label":
+    "Największa wariancja pojedynczego odczytu (s²)",
+  "formula.repetibilidade_media_apos.label":
+    "Średnia z badania powtarzalności po adiustacji dla warunku",
+  "formula.repetibilidade_variancia_apos.label":
+    "Wariancja pojedynczego odczytu po adiustacji dla warunku (s²)",
+  "formula.maior_variancia_repetibilidade_apos.label":
+    "Największa wariancja pojedynczego odczytu po adiustacji (s²)",
   "formula.maior_repetibilidade_apos.label":
     "Największa powtarzalność po adiustacji",
   "formula.limite_excentricidade_antes.label":

@@ -125,9 +125,10 @@ export const frFR: TemplateTranslation = {
   "field.carga_excentricidade.label":
     "Charge de l’essai d’excentration (L_ecc)",
   "formula.media_repetibilidade.label": "Moyenne de l’essai de répétabilité",
+  "formula.variancia.label": "Variance d’une indication (s²)",
   "formula.desvio_padrao.label": "Écart-type d’une indication (s)",
-  "formula.maior_desvio_padrao.label":
-    "Plus grand écart-type de l’essai de répétabilité",
+  "formula.maior_variancia.label":
+    "Plus grande variance de l’essai de répétabilité (s²)",
   "formula.diferenca_excentricidade.label":
     "Écart à l’indication au centre (ΔI_ecc)",
   "formula.diferenca_excentricidade_abs.label":

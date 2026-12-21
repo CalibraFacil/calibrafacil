@@ -121,10 +121,11 @@ export const pl: TemplateTranslation = {
   "field.carga_excentricidade.label":
     "Obciążenie badania mimośrodowości (L_ecc)",
   "formula.media_repetibilidade.label": "Średnia z badania powtarzalności",
+  "formula.variancia.label": "Wariancja pojedynczego wskazania (s²)",
   "formula.desvio_padrao.label":
     "Odchylenie standardowe pojedynczego wskazania (s)",
-  "formula.maior_desvio_padrao.label":
-    "Największe odchylenie standardowe z badania powtarzalności",
+  "formula.maior_variancia.label":
+    "Największa wariancja z badania powtarzalności (s²)",
   "formula.diferenca_excentricidade.label":
     "Różnica względem wskazania w środku (ΔI_ecc)",
   "formula.diferenca_excentricidade_abs.label":

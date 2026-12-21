@@ -124,9 +124,10 @@ export const de: TemplateTranslation = {
   "field.carga_excentricidade.label": "Last der Ecklastprüfung (L_ecc)",
   "formula.media_repetibilidade.label":
     "Mittelwert der Wiederholbarkeitsprüfung",
+  "formula.variancia.label": "Varianz einer Anzeige (s²)",
   "formula.desvio_padrao.label": "Standardabweichung einer Anzeige (s)",
-  "formula.maior_desvio_padrao.label":
-    "Größte Standardabweichung der Wiederholbarkeitsprüfung",
+  "formula.maior_variancia.label":
+    "Größte Varianz der Wiederholbarkeitsprüfung (s²)",
   "formula.diferenca_excentricidade.label":
     "Differenz zur Anzeige in der Mitte (ΔI_ecc)",
   "formula.diferenca_excentricidade_abs.label":

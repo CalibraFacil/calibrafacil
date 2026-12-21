@@ -63,6 +63,18 @@ export const de: TemplateTranslation = {
     "Abweichung bei außermittiger Belastung nach der Justierung",
   "formula.maior_desvio_excentricidade_apos.label":
     "Größte Abweichung bei außermittiger Belastung nach der Justierung",
+  "formula.repetibilidade_media.label":
+    "Mittelwert der Wiederholbarkeitsprüfung je Bedingung",
+  "formula.repetibilidade_variancia.label":
+    "Varianz einer Ablesung je Bedingung (s²)",
+  "formula.maior_variancia_repetibilidade.label":
+    "Größte Varianz einer Ablesung (s²)",
+  "formula.repetibilidade_media_apos.label":
+    "Mittelwert der Wiederholbarkeitsprüfung nach der Justierung je Bedingung",
+  "formula.repetibilidade_variancia_apos.label":
+    "Varianz einer Ablesung nach der Justierung je Bedingung (s²)",
+  "formula.maior_variancia_repetibilidade_apos.label":
+    "Größte Varianz einer Ablesung nach der Justierung (s²)",
   "formula.maior_repetibilidade_apos.label":
     "Größte Wiederholbarkeit nach der Justierung",
   "formula.limite_excentricidade_antes.label":

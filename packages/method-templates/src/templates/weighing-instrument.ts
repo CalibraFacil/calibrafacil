@@ -174,10 +174,18 @@ const formulas = [
     reporting: { role: "auxiliary", group: "raw_calculation" },
   },
   {
+    outputKey: "variancia",
+    label: "Variância de uma indicação (s²)",
+    expression:
+      "((leitura_1 - media_repetibilidade) ^ 2 + (leitura_2 - media_repetibilidade) ^ 2 + (leitura_3 - media_repetibilidade) ^ 2 + (leitura_4 - media_repetibilidade) ^ 2 + (leitura_5 - media_repetibilidade) ^ 2) / 4",
+    scope: REPEATABILITY_SCOPE,
+    unit: "g²",
+    reporting: { role: "auxiliary", group: "raw_calculation" },
+  },
+  {
     outputKey: "desvio_padrao",
     label: "Desvio-padrão de uma indicação (s)",
-    expression:
-      "sqrt(((leitura_1 - media_repetibilidade) ^ 2 + (leitura_2 - media_repetibilidade) ^ 2 + (leitura_3 - media_repetibilidade) ^ 2 + (leitura_4 - media_repetibilidade) ^ 2 + (leitura_5 - media_repetibilidade) ^ 2) / 4)",
+    expression: "sqrt(variancia)",
     scope: REPEATABILITY_SCOPE,
     unit: "g",
     reporting: {
@@ -187,10 +195,10 @@ const formulas = [
     },
   },
   {
-    outputKey: "maior_desvio_padrao",
-    label: "Maior desvio-padrão do ensaio de repetibilidade",
-    expression: "max(desvio_padrao)",
-    unit: "g",
+    outputKey: "maior_variancia",
+    label: "Maior variância do ensaio de repetibilidade (s²)",
+    expression: "max(variancia)",
+    unit: "g²",
     reporting: { role: "auxiliary", group: "raw_calculation" },
   },
   {
@@ -283,8 +291,9 @@ const measurementModels = [
         unit: "g",
         source: atZero(),
         uncertainty: {
-          kind: "standard",
-          standardUncertainty: "maior_desvio_padrao",
+          kind: "typeA",
+          variance: "maior_variancia",
+          averagedReadings: 1,
         },
         degreesOfFreedom: 4,
       },
@@ -528,7 +537,7 @@ const governance: MetrologyGovernance = {
 
 export const weighingInstrumentTemplate = defineTemplate({
   key: "weighing-instrument",
-  templateVersion: 6,
+  templateVersion: 7,
   discipline: "mass",
   defaultAccreditedScope: false,
   citations: ["EURAMET cg-18 v4.0", "EA-4/02 M:2022", "UKAS LAB 14 ed.8"],
