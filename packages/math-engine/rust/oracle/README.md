@@ -16,12 +16,16 @@ Run everything with `uv run --with mpmath --with sympy python …` (the system `
 | `oracle.py` | the command line: a request per line in, a response per line out |
 | `make_functions.py`, `make_statistics.py`, `make_generated.py`, `make_formula_check.py`, `make_steps.py`, `build_published.py` | write `cases/` and `expected/` |
 | `selfcheck.py` | the self-checks; writes `expected/selfcheck.json` |
+| `arb_reference.py` | the second, rigorous reference of the statistics sweeps: Arb (FLINT's ball arithmetic, through python-flint) checks every value `stats_sweep.py` decided with mpmath, decides what mpmath left undecided, and reports a disagreement between the two references as a failure; ν above 10⁶, where Arb's series take minutes, is left to mpmath |
+| `make_conformance.py` | conformance data other projects published, as cases: Boost.Math's inverse error function data (400 normal quantiles to about 10⁻⁴³¹³, each decided by Arb around Boost's own value, which rounds to it in all 400) and the arguments of Intel's decimal library tests (99 `formula.evaluate` requests, answered by the oracle); their licences are in `conformance/` |
+| `conformance/dectest.sh`, `conformance/dectest.py` | the General Decimal Arithmetic test cases (decTest 2.62), fetched and checked against their digest rather than committed (their notice names a copyright and no licence), run against the native driver: 2 780 cases at precision 34 directly and 3 869 retargeted operands of exp, ln, log10 and sqrt; the weekly workflow runs it |
 | `regenerate.sh` | all of the above, about 4 minutes on 16 cores |
 | `cases/functions/*.jsonl`, `expected/functions/*.jsonl` | function tables as `formula.evaluate` requests (27 517 rows; `coverageFactor` as `statistics.coverageFactor`) |
 | `cases/statistics/*.jsonl`, `expected/statistics/*.jsonl` | `studentTQuantile`, `studentTCdf`, `normalQuantile`, `welchSatterthwaite`, `typeA`, `typeB` (2 200 rows) |
 | `cases/generated.jsonl`, `expected/generated.jsonl` | 3 000 generated `model.evaluate` requests, 191 edge cases (104 model, 87 raw) |
 | `cases/published.jsonl`, `expected/published.jsonl` | 54 published worked examples as `model.evaluate` requests |
 | `cases/published-tables.jsonl`, `expected/published-tables.jsonl` | GUM Table G.2 and EA-4/02 Table E.1 (195 cells) as `statistics.coverageFactor` |
+| `cases/conformance/*.jsonl`, `expected/conformance/*.jsonl` | `boost-erf-inv` (400 `statistics.normalQuantile`) and `intel-bid128` (99 `formula.evaluate`), from `make_conformance.py`; `expected/conformance/boost-erf-inv-check.json` records Boost's agreement |
 | `cases/formula-check.jsonl`, `expected/formula-check.jsonl` | 2 889 `formula.check` requests (2 847 accepted); the result body has `variables`, `nodeCount`, `depth`, `normalForm` and the nested `tree` (left out when `options.tree` is `false`) |
 | `cases/steps.jsonl`, `expected/steps.jsonl` | 631 `formula.evaluateSteps` worksheets (600 generated of 1 to 40 steps, 25 edge cases, and 6 large ones: 300, 1 000 and 4 096 steps with dependency chains, 4 096 steps over 16 384 values, and one of 4 097 steps and one of 16 385 values that are refused) |
 | `expected/published-checks.json` | the published number beside the oracle's, per check, with every explanation |
