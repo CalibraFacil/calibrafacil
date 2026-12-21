@@ -83,7 +83,7 @@ A release that changes the module (any change to the crates, the toolchain or th
 
 ## The oracle
 
-`oracle/` is an independent implementation in Python (exact fractions, mpmath, symbolic derivatives) that wrote the expected answers of 36 651 requests: every function on thousands of arguments with the hard cases, the statistics, formulas, worksheets, generated models and the published worked examples (GUM Annex H, EA-4/02, JCGM 101). The cases and the expected answers are committed ([`oracle/README.md`](./oracle/README.md) says how they are made). Three runs hold the engine to them:
+`oracle/` is an independent implementation in Python (exact fractions, mpmath, symbolic derivatives) that wrote the expected answers of 37 179 requests: every function on thousands of arguments with the hard cases, the statistics, formulas, worksheets, generated models, the published worked examples (GUM Annex H, EA-4/02, JCGM 101) and conformance data of other projects (Boost.Math, Intel). The cases and the expected answers are committed ([`oracle/README.md`](./oracle/README.md) says how they are made). Three runs hold the engine to them:
 
 ```bash
 BOUNDS_WRITE=<quanta.jsonl> cargo test --release -p calibra-math-engine -- --ignored every_second_order_figure

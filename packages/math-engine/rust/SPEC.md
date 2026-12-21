@@ -206,8 +206,11 @@ The engine replaced a TypeScript engine (0.7.0) that worked differently; these a
 ## 12. How it is validated
 
 - **Each rounded function** against mpmath at adaptive precision and, where it has one, Python's `decimal`: at least 10⁵ arguments per function plus the hard cases (near exact cases, near rounding boundaries, huge and tiny arguments), zero mismatches in the 34th digit.
-- **The coverage factor** by a bracket test at higher precision, the closed forms at ν = 1 and ν = 2, and GUM Table G.2.
+- **The coverage factor** by a bracket test at higher precision, the closed forms at ν = 1 and ν = 2, GUM Table G.2 and EA-4/02 Table E.1 (the latter under the truncated rule).
+- **The statistics against two references**: mpmath (two precisions that round alike) and Arb (FLINT's ball arithmetic, rigorous enclosures, for ν up to 10⁶); a disagreement between the two references is a failure, and what one leaves undecided the other decides.
+- **Conformance data of other projects**: Boost.Math's inverse error function data (400 normal quantiles), the arguments of Intel's decimal library tests, and the General Decimal Arithmetic test cases (decTest, fetched and checked by digest).
 - **The whole model** against an independent implementation in another language (Python: exact fractions, mpmath, symbolic derivatives), on generated models and on the published worked examples: GUM Annex H, EA-4/02 S2 to S13, JCGM 101 clause 9 (Tables 2 to 11).
 - **Monte Carlo** against the published tables within the tolerance the standard itself gives (δ/5), and against the analytic results of JCGM 101 Annexes E and F.
 - **Identity across runtimes**: Node, Bun, Deno and the native build return the same bytes for the whole corpus; the module's digest is reproducible from source, pinned in the package and recorded in the validation dossier.
+- **The tests themselves**: line and region coverage held to a floor, and mutation testing of the ball arithmetic, the kernels, Ziv's loop and the positive-semidefinite decision with every survivor classified; the ball arithmetic is tested directly against exact rationals and higher precision; the module's WebAssembly features are checked at build time, and no NaN bit can decide an answer of a binary64 function.
 - **Robustness**: no panic, trap, hang or unbounded memory on any request, by fuzzing the engine natively (requests, formulas, the second-order assessment) and by sending a fuzzed corpus through the module under its memory ceiling, whose answers must be the native ones byte for byte.
