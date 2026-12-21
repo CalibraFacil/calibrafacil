@@ -486,6 +486,26 @@ describe("buildCertificateLayoutData", () => {
     expect(data.repeatability?.rows[0]?.readings).toHaveLength(3);
   });
 
+  it("prints a dispersion at its recorded decimals up to four, and with at least two significant digits, ties to even", () => {
+    const printedDispersion = (dispersao: string) => {
+      const job = massJob();
+      return unwrap(
+        buildCheckedLayoutData({
+          ...job,
+          results: { ...job.results, dispersao: [dispersao] },
+        }),
+      ).repeatability?.rows[0]?.value;
+    };
+    expect(printedDispersion("0.5")).toBe("0,5");
+    expect(printedDispersion("12.5")).toBe("12,5");
+    expect(printedDispersion("0.123456")).toBe("0,1235");
+    expect(printedDispersion("0.12345")).toBe("0,1234");
+    expect(printedDispersion("0.000114")).toBe("0,00011");
+    expect(printedDispersion("0.0000125")).toBe("0,000012");
+    expect(printedDispersion("0.0000135")).toBe("0,000014");
+    expect(printedDispersion("0")).toBe("0");
+  });
+
   it("formats block values exactly like the results table", () => {
     const data = unwrap(buildCheckedLayoutData(massJob()));
     expect(data.eccentricity?.rows[0]?.before).toBe("499500");
