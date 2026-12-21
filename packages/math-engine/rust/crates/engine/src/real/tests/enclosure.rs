@@ -555,7 +555,7 @@ fn a_large_radius_on_a_unit_midpoint_is_carried_whole() {
 /// survived the numeric tests).
 #[test]
 fn a_divisor_with_a_radius_near_its_midpoint_is_divided_whole() {
-    let mut rng = Rng(0x5eed_d1f);
+    let mut rng = Rng(0x05ee_dd1f);
     for case in 0..2000 {
         let prec = [64, 113, 144][case % 3];
         let x = rng.ball(prec);
