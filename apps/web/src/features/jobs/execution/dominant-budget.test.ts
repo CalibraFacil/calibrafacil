@@ -86,6 +86,50 @@ describe('a dominant contribution on the execution and review screens', () => {
     expect(row?.[0]).toContain('distribuição retangular')
   })
 
+  it('prints the share as a percentage with the budget view’s digits, and U and k as the certificate rounds them', () => {
+    const precise = {
+      ...annotation,
+      share: '0.986825874574',
+      studentT: {
+        ...annotation.studentT,
+        expandedUncertainty: '0.05842716532451',
+      },
+    }
+    const { notes } = modelResultValues([
+      {
+        key: 'e',
+        result: [{ ...retakenRow, coverageFactor: '1.645448267190427' }],
+        dominantDistribution: [precise],
+      },
+    ])
+    const [note] = notes.get('e')?.[0] ?? []
+    expect(note).toContain('98,7 % de u_c²')
+    expect(note).toContain('U = 0,058')
+    expect(note).not.toContain('0,986825874574')
+    const { notes: studentNotes } = modelResultValues([
+      {
+        key: 'e',
+        result: [
+          {
+            ...studentRow,
+            diagnostics: [
+              {
+                ...studentRow.diagnostics[0],
+                params: {
+                  ...studentRow.diagnostics[0]?.params,
+                  share: '0.986825874574',
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ])
+    const [studentNote] = studentNotes.get('e')?.[0] ?? []
+    expect(studentNote).toContain('98,7 % de u_c²')
+    expect(studentNote).toContain('k = 1,65')
+  })
+
   it('keeps the engine diagnostic where the method keeps Student’s t', () => {
     const { notes } = modelResultValues([{ key: 'e', result: [studentRow] }])
     const [row] = notes.get('e') ?? []

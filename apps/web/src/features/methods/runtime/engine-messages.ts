@@ -17,6 +17,8 @@ import {
 import {
   formatCoverageFactor,
   formatDecimalValue,
+  formatExpandedUncertainty,
+  formatSharePercent,
 } from '@calibra-facil/shared/decimal'
 
 export type EngineAudience = 'operator' | 'author'
@@ -384,13 +386,15 @@ export function dominantDistributionText(
 ): string {
   const quantity = quoted(dominant.quantity)
   const distribution = distributionText(dominant.distribution)
-  const share = shown(dominant.share)
+  const share = formatSharePercent(dominant.share) ?? shown(dominant.share)
   const k = formatCoverageFactor(coverageFactor) ?? shown(coverageFactor)
   const studentK =
     formatCoverageFactor(dominant.studentT.coverageFactor) ??
     shown(dominant.studentT.coverageFactor)
-  const studentU = shown(dominant.studentT.expandedUncertainty)
-  return t`A contribuição de ${quantity} (${distribution}) domina a incerteza combinada (fração ${share}): a saída tem essa distribuição, e o método toma o fator dela, k = ${k}, como a EA e a EURAMET. O fator da distribuição t seria ${studentK}, com U = ${studentU}.`
+  const studentU =
+    formatExpandedUncertainty(dominant.studentT.expandedUncertainty) ??
+    shown(dominant.studentT.expandedUncertainty)
+  return t`A contribuição de ${quantity} (${distribution}) domina a incerteza combinada (${share} % de u_c²): a saída tem essa distribuição, e o método toma o fator dela, k = ${k}, como a EA e a EURAMET. O fator da distribuição t seria ${studentK}, com U = ${studentU}.`
 }
 
 export function modelDiagnosticText(diagnostic: Diagnostic): string {
@@ -425,14 +429,16 @@ export function modelDiagnosticText(diagnostic: Diagnostic): string {
     }
     case 'DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION': {
       const quantity = quoted(diagnostic.params.quantity)
-      const share = shown(diagnostic.params.share)
+      const share =
+        formatSharePercent(diagnostic.params.share) ??
+        shown(diagnostic.params.share)
       const distribution = distributionText(diagnostic.params.distribution)
       const factor = diagnostic.params.coverageFactor
       if (factor === undefined) {
-        return t`A contribuição de ${quantity} (${distribution}) domina a incerteza combinada (fração ${share}); o resultado segue essa distribuição, não a normal que um fator de abrangência fixo supõe: tome a abrangência de uma probabilidade.`
+        return t`A contribuição de ${quantity} (${distribution}) domina a incerteza combinada (${share} % de u_c²); o resultado segue essa distribuição, não a normal que um fator de abrangência fixo supõe: tome a abrangência de uma probabilidade.`
       }
-      const k = shown(factor)
-      return t`A contribuição de ${quantity} (${distribution}) domina a incerteza combinada (fração ${share}); o resultado segue essa distribuição, e a EA e a EURAMET tomam o fator dela, k = ${k}, em vez do fator da distribuição t, que é maior e cobre mais que a probabilidade declarada.`
+      const k = formatCoverageFactor(factor) ?? shown(factor)
+      return t`A contribuição de ${quantity} (${distribution}) domina a incerteza combinada (${share} % de u_c²); o resultado segue essa distribuição, e a EA e a EURAMET tomam o fator dela, k = ${k}, em vez do fator da distribuição t, que é maior e cobre mais que a probabilidade declarada.`
     }
     case 'DIAG_SECOND_ORDER_SIGNIFICANT': {
       const increase = shown(diagnostic.params.relativeIncrease)

@@ -3523,16 +3523,16 @@ msgid "A conta do portal também é usada por outro laboratório"
 msgstr "La cuenta del portal también la usa otro laboratorio"
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
-msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada (fração {share}); o resultado segue essa distribuição, e a EA e a EURAMET tomam o fator dela, k = {k}, em vez do fator da distribuição t, que é maior e cobre mais que a probabilidade declarada."
-msgstr "La contribución de {quantity} ({distribution}) domina la incertidumbre combinada (fracción {share}); el resultado sigue esa distribución, y EA y EURAMET toman su factor, k = {k}, en lugar del factor de la distribución t, que es mayor y cubre más que la probabilidad declarada."
+msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada ({share} % de u_c²); o resultado segue essa distribuição, e a EA e a EURAMET tomam o fator dela, k = {k}, em vez do fator da distribuição t, que é maior e cobre mais que a probabilidade declarada."
+msgstr "La contribución de {quantity} ({distribution}) domina la incertidumbre combinada ({share} % de u_c²); el resultado sigue esa distribución, y EA y EURAMET toman su factor, k = {k}, en lugar del factor de la distribución t, que es mayor y cubre más que la probabilidad declarada."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
-msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada (fração {share}); o resultado segue essa distribuição, não a normal que um fator de abrangência fixo supõe: tome a abrangência de uma probabilidade."
-msgstr "La contribución de {quantity} ({distribution}) domina la incertidumbre combinada (fracción {share}); el resultado sigue esa distribución, no la normal que supone un factor de cobertura fijo: tome la cobertura de una probabilidad."
+msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada ({share} % de u_c²); o resultado segue essa distribuição, não a normal que um fator de abrangência fixo supõe: tome a abrangência de uma probabilidade."
+msgstr "La contribución de {quantity} ({distribution}) domina la incertidumbre combinada ({share} % de u_c²); el resultado sigue esa distribución, no la normal que supone un factor de cobertura fijo: tome la cobertura de una probabilidad."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
-msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada (fração {share}): a saída tem essa distribuição, e o método toma o fator dela, k = {k}, como a EA e a EURAMET. O fator da distribuição t seria {studentK}, com U = {studentU}."
-msgstr "La contribución de {quantity} ({distribution}) domina la incertidumbre combinada (fracción {share}): la salida tiene esa distribución, y el método toma su factor, k = {k}, como EA y EURAMET. El factor de la distribución t sería {studentK}, con U = {studentU}."
+msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada ({share} % de u_c²): a saída tem essa distribuição, e o método toma o fator dela, k = {k}, como a EA e a EURAMET. O fator da distribuição t seria {studentK}, com U = {studentU}."
+msgstr "La contribución de {quantity} ({distribution}) domina la incertidumbre combinada ({share} % de u_c²): la salida tiene esa distribución, y el método toma su factor, k = {k}, como EA y EURAMET. El factor de la distribución t sería {studentK}, con U = {studentU}."
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "A conversão usa o serviço compatível de cada instrumento, sem técnico atribuído, com prazo em {date}. Para escolher outro técnico ou prazo, abra a solicitação."

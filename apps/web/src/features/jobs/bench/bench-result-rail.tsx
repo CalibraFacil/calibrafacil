@@ -1,11 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import {
-  fixedDecimalText,
-  localizeDecimalText,
-  readReportValue,
-  REPORT_ROUNDING,
-  shiftDecimal,
-} from '@calibra-facil/shared/decimal'
+import { formatSharePercent } from '@calibra-facil/shared/decimal'
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { DecisionPill, Readout } from '@calibra-facil/ui/readout'
@@ -33,11 +27,8 @@ export type BenchStandardInUse = {
 }
 
 function shareText(share: string): string {
-  const fraction = readReportValue(share)
-  if (fraction === null) return ''
-  const percent = localizeDecimalText(
-    fixedDecimalText(shiftDecimal(fraction, 2), 1, REPORT_ROUNDING),
-  )
+  const percent = formatSharePercent(share)
+  if (percent === null) return ''
   return t`${percent} % de u_c²`
 }
 
