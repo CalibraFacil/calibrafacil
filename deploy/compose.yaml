@@ -235,7 +235,7 @@ services:
       - s3-data:/data
 
   gotenberg:
-    image: gotenberg/gotenberg:9.13.0
+    image: gotenberg/gotenberg:9.16.0
     restart: unless-stopped
     command:
       - gotenberg
@@ -252,7 +252,7 @@ services:
       start_period: 15s
 
   mailpit:
-    image: axllent/mailpit:v1.34.1
+    image: axllent/mailpit:v1.35.1
     profiles: ["mailpit"]
     restart: unless-stopped
     logging: *logging
