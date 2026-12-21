@@ -49,6 +49,9 @@ function normalizeCoverage(coverage: MethodCoverage): MethodCoverage {
         kind: "probability",
         probability:
           canonicalTextOf(coverage.probability) ?? coverage.probability,
+        ...(coverage.degreesOfFreedomRule
+          ? { degreesOfFreedomRule: coverage.degreesOfFreedomRule }
+          : {}),
       }
     : {
         kind: "factor",

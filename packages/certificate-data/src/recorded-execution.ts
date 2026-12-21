@@ -1,4 +1,8 @@
 import { isRecord } from "@calibra-facil/shared/record";
+import {
+  DEGREES_OF_FREEDOM_RULES,
+  type DegreesOfFreedomRule,
+} from "@calibra-facil/shared";
 
 import {
   canonicalDecimalText,
@@ -7,6 +11,10 @@ import {
 } from "@calibra-facil/shared/decimal";
 
 export const RECORDED_EXECUTION_KEY = "__compiledExecution";
+
+function degreesOfFreedomRuleOf(value: unknown): DegreesOfFreedomRule | null {
+  return DEGREES_OF_FREEDOM_RULES.find((rule) => rule === value) ?? null;
+}
 
 export type RecordedExecutionEngine = {
   engineVersion: string;
@@ -129,7 +137,11 @@ export function recordedDeclaredCoverageFactor(
 }
 
 export type RecordedDeclaredCoverage =
-  | { kind: "probability"; probability: string }
+  | {
+      kind: "probability";
+      probability: string;
+      degreesOfFreedomRule: DegreesOfFreedomRule;
+    }
   | { kind: "factor"; factor: string; probability: string };
 
 export function recordedDeclaredCoverage(
@@ -137,11 +149,15 @@ export function recordedDeclaredCoverage(
 ): RecordedDeclaredCoverage | null {
   const declared = envelopeOf(results)?.coverage;
   if (!isRecord(declared)) return null;
-  if (
-    declared.kind === "probability" &&
-    isProbabilityText(declared.probability)
-  ) {
-    return { kind: "probability", probability: declared.probability };
+  if (declared.kind === "probability") {
+    const rule = degreesOfFreedomRuleOf(declared.degreesOfFreedomRule);
+    return isProbabilityText(declared.probability) && rule !== null
+      ? {
+          kind: "probability",
+          probability: declared.probability,
+          degreesOfFreedomRule: rule,
+        }
+      : null;
   }
   const factor = recordedDeclaredCoverageFactor(results);
   if (factor === null || !isProbabilityText(declared.probability)) return null;

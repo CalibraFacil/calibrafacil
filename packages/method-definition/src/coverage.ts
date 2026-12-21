@@ -174,6 +174,26 @@ export function validateCoverage(
     return diagnostics;
   }
 
+  if (coverage.kind === "probability") {
+    if (coverage.degreesOfFreedomRule === undefined) {
+      diagnostics.push(
+        errorDiagnostic(
+          "METHOD_COVERAGE_DEGREES_OF_FREEDOM_RULE_MISSING",
+          "The method states a coverage probability without the rule for the degrees of freedom its coverage factor is taken at: truncated (EA-4/02 Appendix E, NIT-DICLA-021 Appendix E) or fractional (GUM G.6.4 allows either)",
+          "coverage.degreesOfFreedomRule",
+        ),
+      );
+    } else if (coverage.degreesOfFreedomRule === "fractional" && callsT) {
+      diagnostics.push(
+        errorDiagnostic(
+          "METHOD_COVERAGE_FRACTIONAL_RULE_IN_FORMULA",
+          `The method declares the fractional rule, but ${T_QUANTILE} takes k at the integer part of ν, as a spreadsheet's TINV; a coverage factor at a fractional ν comes from a measurement model`,
+          "coverage.degreesOfFreedomRule",
+        ),
+      );
+    }
+  }
+
   for (const formula of draft.formulas) {
     for (const call of callArgumentTexts(formula.expression, T_QUANTILE)) {
       const first = call[0] ?? "";

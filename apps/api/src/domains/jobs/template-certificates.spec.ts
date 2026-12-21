@@ -509,7 +509,11 @@ function worksheetFormula(
 
 function asWorksheet(draft: MethodDraft): void {
   draft.measurementModels = [];
-  draft.coverage = { kind: "probability", probability: "0.9545" };
+  draft.coverage = {
+    kind: "probability",
+    probability: "0.9545",
+    degreesOfFreedomRule: "truncated",
+  };
   draft.formulas = [
     worksheetFormula(
       "media",

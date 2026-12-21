@@ -27,6 +27,7 @@ export function recordedExecution(
         : {
             kind: "probability",
             probability: options.coverageProbability ?? "0.9545",
+            degreesOfFreedomRule: "truncated",
           },
       resultFingerprint: options.resultFingerprint ?? "rfp-fixture",
       measurementModelResults: [

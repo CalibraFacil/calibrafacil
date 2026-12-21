@@ -67,7 +67,11 @@ function draft(formulas: MethodFormula[] = BASE): MethodDraft {
   return validDraft({
     inputs,
     formulas,
-    coverage: { kind: "probability", probability: "0.9545" },
+    coverage: {
+      kind: "probability",
+      probability: "0.9545",
+      degreesOfFreedomRule: "truncated",
+    },
     acceptanceCriteria: [],
     previewScenarios: [],
   });
@@ -196,7 +200,11 @@ describe("the method declares which output is which, and the compiler checks it"
             expression: "normal_coverage_factor + 0 * x",
           },
         ],
-        coverage: { kind: "probability", probability: "0.95" },
+        coverage: {
+          kind: "probability",
+          probability: "0.95",
+          degreesOfFreedomRule: "truncated",
+        },
         acceptanceCriteria: [],
         previewScenarios: [],
       }),

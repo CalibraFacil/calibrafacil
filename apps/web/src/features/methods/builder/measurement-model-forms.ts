@@ -580,7 +580,16 @@ export function methodCoverageWithValue(
 ): MethodDraftCoverage {
   return coverage.kind === 'factor'
     ? { ...coverage, factor: text }
-    : { kind: 'probability', probability: text }
+    : { ...coverage, probability: text }
+}
+
+export function methodCoverageWithRule(
+  coverage: MethodDraftCoverage,
+  rule: DegreesOfFreedomRule,
+): MethodDraftCoverage {
+  return coverage.kind === 'probability'
+    ? { ...coverage, degreesOfFreedomRule: rule }
+    : coverage
 }
 
 export function methodCoverageClaim(coverage: MethodDraftCoverage): string {
@@ -606,7 +615,7 @@ function mapCoverage(
         factor: map(coverage.factor),
         probability: map(coverage.probability),
       }
-    : { kind: 'probability', probability: map(coverage.probability) }
+    : { ...coverage, probability: map(coverage.probability) }
 }
 
 function textOf(value: MethodDraftValue): string {

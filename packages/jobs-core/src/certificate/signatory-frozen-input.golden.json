@@ -180,7 +180,8 @@
         },
         "coverage": {
           "kind": "probability",
-          "probability": "0.9545"
+          "probability": "0.9545",
+          "degreesOfFreedomRule": "truncated"
         },
         "resultFingerprint": "rfp-fixture",
         "measurementModelResults": [

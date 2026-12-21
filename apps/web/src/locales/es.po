@@ -29521,6 +29521,10 @@ msgstr "El método congelado en esta calibración no coincide con el registro de
 msgid "O método de calibração salvo com esta execução não é válido para a nuvem."
 msgstr "El método de calibración guardado con esta ejecución no es válido para la nube."
 
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O método declara a fração dos graus de liberdade, mas student_t_inverse_2t toma k no inteiro abaixo, como a função TINV das planilhas: escolha truncados, ou calcule o resultado num modelo de medição, que toma k com a fração."
+msgstr "El método declara la fracción de los grados de libertad, pero student_t_inverse_2t toma k en el entero inferior, como la función TINV de las hojas de cálculo: elija truncados, o calcule el resultado en un modelo de medición, que toma k con la fracción."
+
 #: apps/web/src/features/jobs/render-failure-text.ts
 msgid "O método declara mais de uma fórmula para a mesma coluna ({columns}). Reexecute a calibração para congelar o método atualizado."
 msgstr "El método declara más de una fórmula para la misma columna ({columns}). Vuelva a ejecutar la calibración para congelar el método actualizado."
@@ -29528,6 +29532,10 @@ msgstr "El método declara más de una fórmula para la misma columna ({columns}
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "O método declara uma probabilidade de abrangência, mas a linha de resultado de {field} não declara qual saída é o fator de abrangência k."
 msgstr "El método declara una probabilidad de cobertura, pero la fila de resultado de {field} no declara qué salida es el factor de cobertura k."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O método declara uma probabilidade de abrangência, mas não diz em que graus de liberdade k é tomado: escolha truncados para o inteiro abaixo, como pedem a EA e a Cgcre."
+msgstr "El método declara una probabilidad de cobertura, pero no dice en qué grados de libertad se toma k: elija truncados al entero inferior, como piden EA y la Cgcre."
 
 #: apps/web/src/features/methods/detail-page.tsx
 msgid "O método deixa de ser oferecido em novas calibrações. Calibrações e certificados já emitidos com ele não mudam, e uma nova revisão pode ser criada a partir dele depois."
@@ -41571,6 +41579,10 @@ msgstr "Cambiar técnico"
 #: apps/web/src/features/methods/builder/measurement-model-forms.ts
 msgid "Truncados para o inteiro abaixo"
 msgstr "Truncados al entero inferior"
+
+#: apps/web/src/features/methods/builder/coverage-rule-choice.tsx
+msgid "Truncar os graus de liberdade efetivos é o que a EA e a Cgcre pedem, e é o que student_t_inverse_2t faz. Com a fração, que o GUM também aceita, k vem de um modelo de medição."
+msgstr "Truncar los grados de libertad efectivos es lo que piden EA y la Cgcre, y es lo que hace student_t_inverse_2t. Con la fracción, que la GUM también acepta, k procede de un modelo de medición."
 
 #: apps/web/src/features/methods/builder/coverage-rule-choice.tsx
 msgid "Truncar os graus de liberdade efetivos é o que a EA e a Cgcre pedem; o GUM aceita também a fração. Quando uma contribuição retangular, triangular ou em U domina, a saída tem a distribuição dela: a EA e a EURAMET tomam o fator dessa distribuição (1,65 para a retangular a 95 %); o fator de t é maior e cobre mais que a probabilidade declarada. O certificado diz qual foi usado."

@@ -27,9 +27,9 @@ export function CoverageRuleChoice({
   onDominantChange,
 }: {
   rule: DegreesOfFreedomRule | undefined
-  dominant: DominantContributionCoverage | undefined
+  dominant?: DominantContributionCoverage | undefined
   onRuleChange: (rule: DegreesOfFreedomRule) => void
-  onDominantChange: (dominant: DominantContributionCoverage) => void
+  onDominantChange?: (dominant: DominantContributionCoverage) => void
 }) {
   const undecided = t`Escolha`
   return (
@@ -55,33 +55,37 @@ export function CoverageRuleChoice({
             </SelectContent>
           </Select>
         </Field>
-        <Field label={t`Quando uma contribuição não normal domina`}>
-          <Select
-            value={dominant ?? ''}
-            onValueChange={(next) => {
-              const parsed = parseDominantContributionCoverage(next)
-              if (parsed) onDominantChange(parsed)
-            }}
-          >
-            <SelectTrigger>
-              <span>
-                {dominant
-                  ? dominantContributionCoverageLabel(dominant)
-                  : undecided}
-              </span>
-            </SelectTrigger>
-            <SelectContent>
-              {DOMINANT_CONTRIBUTION_COVERAGES.map((option) => (
-                <SelectItem key={option} value={option}>
-                  {dominantContributionCoverageLabel(option)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
+        {onDominantChange ? (
+          <Field label={t`Quando uma contribuição não normal domina`}>
+            <Select
+              value={dominant ?? ''}
+              onValueChange={(next) => {
+                const parsed = parseDominantContributionCoverage(next)
+                if (parsed && onDominantChange) onDominantChange(parsed)
+              }}
+            >
+              <SelectTrigger>
+                <span>
+                  {dominant
+                    ? dominantContributionCoverageLabel(dominant)
+                    : undecided}
+                </span>
+              </SelectTrigger>
+              <SelectContent>
+                {DOMINANT_CONTRIBUTION_COVERAGES.map((option) => (
+                  <SelectItem key={option} value={option}>
+                    {dominantContributionCoverageLabel(option)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+        ) : null}
       </div>
       <p className="text-pretty text-muted-foreground text-xs">
-        {t`Truncar os graus de liberdade efetivos é o que a EA e a Cgcre pedem; o GUM aceita também a fração. Quando uma contribuição retangular, triangular ou em U domina, a saída tem a distribuição dela: a EA e a EURAMET tomam o fator dessa distribuição (1,65 para a retangular a 95 %); o fator de t é maior e cobre mais que a probabilidade declarada. O certificado diz qual foi usado.`}
+        {onDominantChange
+          ? t`Truncar os graus de liberdade efetivos é o que a EA e a Cgcre pedem; o GUM aceita também a fração. Quando uma contribuição retangular, triangular ou em U domina, a saída tem a distribuição dela: a EA e a EURAMET tomam o fator dessa distribuição (1,65 para a retangular a 95 %); o fator de t é maior e cobre mais que a probabilidade declarada. O certificado diz qual foi usado.`
+          : t`Truncar os graus de liberdade efetivos é o que a EA e a Cgcre pedem, e é o que student_t_inverse_2t faz. Com a fração, que o GUM também aceita, k vem de um modelo de medição.`}
       </p>
     </div>
   )

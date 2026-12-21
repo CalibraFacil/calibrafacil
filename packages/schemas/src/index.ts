@@ -1154,6 +1154,7 @@ export const MethodCoverageSchema = z.discriminatedUnion("kind", [
         "Probabilidade de abrangência deve ser um decimal entre 0 e 1",
       ),
     }),
+    degreesOfFreedomRule: z.enum(DEGREES_OF_FREEDOM_RULES).optional(),
   }),
   z.object({
     kind: z.literal("factor"),

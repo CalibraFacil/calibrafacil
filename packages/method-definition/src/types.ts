@@ -342,7 +342,11 @@ type MethodMetadata = SafeMetadata & {
 };
 
 export type MethodCoverage =
-  | { kind: "probability"; probability: string }
+  | {
+      kind: "probability";
+      probability: string;
+      degreesOfFreedomRule?: DegreesOfFreedomRule;
+    }
   | { kind: "factor"; factor: string; probability: string };
 
 export const COVERAGE_PROBABILITY_NAME = "coverage_probability";

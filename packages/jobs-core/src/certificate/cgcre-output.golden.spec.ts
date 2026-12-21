@@ -191,19 +191,19 @@ function render(
 
 const GOLDEN = {
   inputSha256Layout110:
-    "d8f37302b72e5b881b606ba85fe610e232f27b5e28912fb5d8446589a4187e0f",
+    "844a2bfe27a4b1990f160956c8b7392c678c8c3473e36ccbeb764d8877eed6d3",
   inputSha256Layout120:
-    "45ae3abf5bd515b46b3f979f7d9337716966df4f60a13a43cb12b97dac8c9fcf",
+    "fc30ede7e99b1e96aca6924c04bdf861e7b1d9208c4ee6538b3f4ff1a308a4e9",
   inputSha256Layout130:
-    "3a06363600793af287a0673db11c3e2bc77e12ce6dfb9429babbd405373be541",
+    "69f32c4037cd3dcac47c1b1e0b69dd5b942b57279fef23877243be57d1f7b578",
   inputSha256Layout140:
-    "baa55415f3bfec304699352b84d9a876962f4274bbc3f125a21e4a96ec3997e4",
+    "0ac33abd2a63976e566db3bcfa0f83875a74993d163a9d66964f3c8c577d2815",
   inputSha256Layout150:
-    "d7c1eef8e0b32bbd67a75fa363a7756d98ddbaf74af07755a95b4d58d573ebd5",
+    "2c9afec06b1be2708bc0dae3bf45907bcea936227af9dc6d947328a49eaef3d5",
   inputSha256Layout160:
-    "5228839fbee5ee4f513b661ffc8296ed237846fa8dc5324e3c45a0372dfda2ad",
+    "191aa63922dddca0fbeadb1d7d3ec0cb845c2f296a0ad1613197c74789484fc2",
   inputSha256:
-    "1aaa65de48f3750909f16c55350816b66e1b67ea1cf7b7c72427a7b03f8ef24f",
+    "51de15e5d49e9a247ebec0b2e52e5a8be0975b7d245ff10412725ae0a62cbfb6",
   accreditedHtml:
     "6002194cc61b6f253d2c2048415e3ad022ad76af4722e3ca57e98431b45dc4aa",
   accreditedHeader:
@@ -393,10 +393,10 @@ describe("an input frozen before the signatory's expiry became a calendar day", 
 
   it("is the stored input, unchanged", () => {
     expect(sha256(bytes)).toBe(
-      "c51016e4ff889363b96f1348ca7b5bbed9302701bd6846b290d0d74dc15d1a78",
+      "4a8a521d9656cbf02ab2afed6e6cbbf0053a58fe5c4bd68cb1f44d4589bc8081",
     );
     expect(certificateInputSha256(stored)).toBe(
-      "00fd7401983b32d363b22418753b59067ac8bf2105e77e6746bbe78f1151d673",
+      "4fe644ad76dce07dd8e08232050973ca467367217438b1db12cf4238f8a5a924",
     );
     expect(stored.job.signatory?.title).toBe("Signatária Autorizada — Massa");
   });

@@ -356,6 +356,7 @@ const MethodCoverageSchema = z.discriminatedUnion("kind", [
           message:
             "coverage.probability must be decimal text strictly between 0 and 1",
         }),
+      degreesOfFreedomRule: z.enum(DEGREES_OF_FREEDOM_RULES).optional(),
     })
     .strict(),
   z

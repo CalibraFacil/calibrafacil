@@ -76,12 +76,14 @@ import { InputsSection } from './inputs-section'
 import { MeasurementModelEditor } from './measurement-model-editor'
 import { buildInitialSampleData, parseJsonObject } from './sample-data'
 import { CoverageChoice } from './coverage-choice'
+import { CoverageRuleChoice } from './coverage-rule-choice'
 import {
   methodCoverageValue,
   methodCoverageWithMode,
   methodCoverageWithValue,
   methodCoverageClaim,
   methodCoverageWithClaim,
+  methodCoverageWithRule,
 } from './measurement-model-forms'
 import { SectionCard } from './section-card'
 import type {
@@ -623,6 +625,20 @@ export function MethodBuilder({
                     }
                   }}
                 />
+                {draft.coverage?.kind === 'probability' ? (
+                  <div className="mt-3">
+                    <CoverageRuleChoice
+                      rule={draft.coverage.degreesOfFreedomRule}
+                      onRuleChange={(rule) => {
+                        if (draft.coverage) {
+                          setCoverage(
+                            methodCoverageWithRule(draft.coverage, rule),
+                          )
+                        }
+                      }}
+                    />
+                  </div>
+                ) : null}
               </div>
               {draft.formulas.map((formula, index) => (
                 <FormulaEditor

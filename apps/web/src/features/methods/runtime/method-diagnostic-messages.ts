@@ -120,6 +120,10 @@ function codeText(
       return t`O modelo ${field} declara uma probabilidade de abrangência, mas não diz que fator usa quando uma contribuição retangular, triangular ou em U domina: escolha o fator dessa distribuição, como fazem a EA e a EURAMET, ou o fator da distribuição t de Student.`
     case 'METHOD_COVERAGE_UNDECLARED':
       return t`O método calcula uma incerteza expandida, mas não declara a abrangência: escolha uma probabilidade de abrangência ou um fator de abrangência fixo.`
+    case 'METHOD_COVERAGE_DEGREES_OF_FREEDOM_RULE_MISSING':
+      return t`O método declara uma probabilidade de abrangência, mas não diz em que graus de liberdade k é tomado: escolha truncados para o inteiro abaixo, como pedem a EA e a Cgcre.`
+    case 'METHOD_COVERAGE_FRACTIONAL_RULE_IN_FORMULA':
+      return t`O método declara a fração dos graus de liberdade, mas student_t_inverse_2t toma k no inteiro abaixo, como a função TINV das planilhas: escolha truncados, ou calcule o resultado num modelo de medição, que toma k com a fração.`
     case 'METHOD_COVERAGE_NOT_READ':
       return t`As fórmulas não leem a abrangência declarada: use student_t_inverse_2t(1 - coverage_probability, ν), ou coverage_factor quando o fator é fixo.`
     case 'REPORTING_ROLE_DUPLICATED': {

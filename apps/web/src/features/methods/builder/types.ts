@@ -1,3 +1,4 @@
+import type { DegreesOfFreedomRule } from '@calibra-facil/shared'
 import { t } from '@lingui/core/macro'
 import type { MethodStatus } from '@calibra-facil/schemas/machines'
 import type { DecisionRuleKind } from '@calibra-facil/shared/decision-rule'
@@ -192,7 +193,11 @@ export type MethodDraftRelationship = MethodQuantityRelationship
 export type MethodDraftMeasurementModel = MethodMeasurementModel
 
 export type MethodDraftCoverage =
-  | { kind: 'probability'; probability: string }
+  | {
+      kind: 'probability'
+      probability: string
+      degreesOfFreedomRule?: DegreesOfFreedomRule
+    }
   | { kind: 'factor'; factor: string; probability: string }
 
 export type MethodDraftCertificateContent = {

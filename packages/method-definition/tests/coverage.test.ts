@@ -107,6 +107,7 @@ const RATIONAL_VEFF = "(var_c ^ 2) / ((var_rep ^ 2) / 2)";
 const PROBABILITY: NonNullable<MethodDraft["coverage"]> = {
   kind: "probability",
   probability: "0.9545",
+  degreesOfFreedomRule: "truncated",
 };
 
 const INPUTS = {
@@ -156,6 +157,36 @@ describe("a method states its coverage once, as data", () => {
     ).toContain("METHOD_COVERAGE_NOT_READ");
   });
 
+  it("refuses a probability without the rule for the degrees of freedom of k", () => {
+    expect(
+      codes(
+        budget(
+          RATIONAL_VEFF,
+          { kind: "probability", probability: "0.9545" },
+          undefined,
+          VARIANCES,
+        ),
+      ),
+    ).toContain("METHOD_COVERAGE_DEGREES_OF_FREEDOM_RULE_MISSING");
+  });
+
+  it("refuses the fractional rule where a formula takes k from student_t_inverse_2t, which truncates", () => {
+    expect(
+      codes(
+        budget(
+          RATIONAL_VEFF,
+          {
+            kind: "probability",
+            probability: "0.9545",
+            degreesOfFreedomRule: "fractional",
+          },
+          undefined,
+          VARIANCES,
+        ),
+      ),
+    ).toContain("METHOD_COVERAGE_FRACTIONAL_RULE_IN_FORMULA");
+  });
+
   it("refuses a key that takes a reserved name", () => {
     const draft = budget(RATIONAL_VEFF, PROBABILITY, undefined, VARIANCES);
     expect(
@@ -197,7 +228,11 @@ describe("a method states its coverage once, as data", () => {
     const written = compileMethodDraft(
       budget(
         RATIONAL_VEFF,
-        { kind: "probability", probability: "0.95450" },
+        {
+          kind: "probability",
+          probability: "0.95450",
+          degreesOfFreedomRule: "truncated",
+        },
         undefined,
         VARIANCES,
       ),
