@@ -3465,6 +3465,14 @@ msgstr "de omzetrekening van de regels"
 msgid "A conta do portal também é usada por outro laboratório"
 msgstr "Het portaalaccount wordt ook door een ander laboratorium gebruikt"
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada (fração {share}); o resultado segue essa distribuição, e o fator de abrangência dela é k = {k}, menor que o da distribuição t."
+msgstr "De bijdrage van {quantity} ({distribution}) domineert de samengestelde onzekerheid (aandeel {share}); het resultaat volgt die verdeling, en de dekkingsfactor daarvan is k = {k}, kleiner dan die van de t-verdeling."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada (fração {share}); o resultado segue essa distribuição, não a normal."
+msgstr "De bijdrage van {quantity} ({distribution}) domineert de samengestelde onzekerheid (aandeel {share}); het resultaat volgt die verdeling, niet de normale."
+
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "A conversão usa o serviço compatível de cada instrumento, sem técnico atribuído, com prazo em {date}. Para escolher outro técnico ou prazo, abra a solicitação."
 msgstr "Bij de omzetting wordt per meetinstrument de passende dienst gebruikt, zonder toegewezen technicus, met termijn {date}. Open de aanvraag om een andere technicus of termijn te kiezen."
@@ -14923,6 +14931,18 @@ msgstr "Verdeling {distribution}"
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Distribuição de petróleo: 2 anos"
 msgstr "Aardolieverdeling: 2 jaar"
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "distribuição em U"
+msgstr "U-vormige verdeling"
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "distribuição retangular"
+msgstr "rechthoekige verdeling"
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "distribuição triangular"
+msgstr "driehoekige verdeling"
 
 #: apps/web/src/features/marks/display.ts
 msgid "Distribuída"
@@ -29595,6 +29615,14 @@ msgid "O Monte Carlo não foi feito: os valores deste modelo excedem a faixa num
 msgstr "De Monte Carlo is niet uitgevoerd: de waarden van dit model overschrijden het getalbereik van de simulatie; het resultaat van de voortplanting van de eerste orde blijft gelden."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O Monte Carlo não pôde decidir se valida o intervalo da avaliação de segunda ordem (tolerância {delta}): a diferença está dentro do erro da própria simulação."
+msgstr "De Monte Carlo-simulatie kon niet beslissen of zij het interval van de tweede-ordebeoordeling valideert (tolerantie {delta}): het verschil valt binnen de eigen fout van de simulatie."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O Monte Carlo não pôde decidir se valida o intervalo da propagação de primeira ordem (tolerância {delta}): a diferença está dentro do erro da própria simulação."
+msgstr "De Monte Carlo-simulatie kon niet beslissen of zij het interval van de eerste-ordevoortplanting valideert (tolerantie {delta}): het verschil valt binnen de eigen fout van de simulatie."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "O Monte Carlo não validou o intervalo da avaliação de segunda ordem (tolerância {delta})."
 msgstr "De Monte Carlo heeft het interval van de beoordeling van de tweede orde niet bevestigd (tolerantie {delta})."
 
@@ -31326,6 +31354,10 @@ msgstr "de gebeurtenissen"
 #: apps/web/src/features/finance/components/einvoice-dialog.tsx
 msgid "Os formatos aceitos no país do laboratório para {title}. O arquivo é gerado dos dados congelados na emissão; o envio ao cliente ou à plataforma continua por sua conta."
 msgstr "De formaten die in het land van het laboratorium worden geaccepteerd voor {title}. Het bestand wordt gemaakt uit de gegevens die bij de uitgifte zijn vastgelegd; het versturen naar de klant of het platform blijft uw taak."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Os graus de liberdade efetivos ({nu}) ficaram abaixo de 1: não há valor inteiro para truncar, e o fator de abrangência não pode ser tomado por essa regra."
+msgstr "Het effectieve aantal vrijheidsgraden ({nu}) ligt onder 1: er is geen geheel getal om naar af te kappen, en de dekkingsfactor kan niet volgens die regel worden bepaald."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "Os graus de liberdade efetivos ({nu}) ficaram abaixo de 1."

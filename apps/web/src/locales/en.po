@@ -3465,6 +3465,14 @@ msgstr "the revenue account for the lines"
 msgid "A conta do portal também é usada por outro laboratório"
 msgstr "The portal account is also used by another laboratory"
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada (fração {share}); o resultado segue essa distribuição, e o fator de abrangência dela é k = {k}, menor que o da distribuição t."
+msgstr "The contribution of {quantity} ({distribution}) dominates the combined uncertainty (share {share}); the result follows that distribution, and its coverage factor is k = {k}, smaller than the t distribution's."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada (fração {share}); o resultado segue essa distribuição, não a normal."
+msgstr "The contribution of {quantity} ({distribution}) dominates the combined uncertainty (share {share}); the result follows that distribution, not the normal one."
+
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "A conversão usa o serviço compatível de cada instrumento, sem técnico atribuído, com prazo em {date}. Para escolher outro técnico ou prazo, abra a solicitação."
 msgstr "The conversion uses each instrument's compatible service, with no technician assigned, due on {date}. To choose another technician or due date, open the request."
@@ -14923,6 +14931,18 @@ msgstr "{distribution} distribution"
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Distribuição de petróleo: 2 anos"
 msgstr "Downstream petroleum: 2 years"
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "distribuição em U"
+msgstr "U-shaped distribution"
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "distribuição retangular"
+msgstr "rectangular distribution"
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "distribuição triangular"
+msgstr "triangular distribution"
 
 #: apps/web/src/features/marks/display.ts
 msgid "Distribuída"
@@ -29595,6 +29615,14 @@ msgid "O Monte Carlo não foi feito: os valores deste modelo excedem a faixa num
 msgstr "No Monte Carlo run was made: this model’s values exceed the simulation’s numeric range; the result of the first-order propagation stands."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O Monte Carlo não pôde decidir se valida o intervalo da avaliação de segunda ordem (tolerância {delta}): a diferença está dentro do erro da própria simulação."
+msgstr "The Monte Carlo run could not decide whether it validates the interval of the second-order assessment (tolerance {delta}): the difference is within the run's own error."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O Monte Carlo não pôde decidir se valida o intervalo da propagação de primeira ordem (tolerância {delta}): a diferença está dentro do erro da própria simulação."
+msgstr "The Monte Carlo run could not decide whether it validates the interval of the first-order propagation (tolerance {delta}): the difference is within the run's own error."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "O Monte Carlo não validou o intervalo da avaliação de segunda ordem (tolerância {delta})."
 msgstr "The Monte Carlo run did not validate the interval of the second-order assessment (tolerance {delta})."
 
@@ -31326,6 +31354,10 @@ msgstr "the events"
 #: apps/web/src/features/finance/components/einvoice-dialog.tsx
 msgid "Os formatos aceitos no país do laboratório para {title}. O arquivo é gerado dos dados congelados na emissão; o envio ao cliente ou à plataforma continua por sua conta."
 msgstr "The formats accepted in the laboratory's country for {title}. The file is generated from the data frozen at issue; sending it to the customer or the platform is still up to you."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Os graus de liberdade efetivos ({nu}) ficaram abaixo de 1: não há valor inteiro para truncar, e o fator de abrangência não pode ser tomado por essa regra."
+msgstr "The effective degrees of freedom ({nu}) are below 1: there is no integer to truncate to, and the coverage factor cannot be taken by that rule."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "Os graus de liberdade efetivos ({nu}) ficaram abaixo de 1."

@@ -67,6 +67,7 @@ export const OPERATOR_ERROR_REACH = {
   ERR_DERIVATIVE_UNDEFINED: 'reachable',
   ERR_INVALID_COVARIANCE: 'reachable',
   ERR_COVARIANCE_NOT_PSD: 'reachable',
+  ERR_DEGREES_OF_FREEDOM_BELOW_ONE: 'reachable',
   ERR_DEPENDENCY_FAILED: 'reachable',
   ERR_INTERNAL: 'reachable',
 } as const satisfies Record<ErrorCode, Reach>
@@ -170,6 +171,10 @@ export function operatorEngineErrorText(
     case 'ERR_COVARIANCE_NOT_PSD': {
       const symbol = quoted(detail.params.symbol)
       return t`As correlações informadas para ${symbol} são incompatíveis entre si.`
+    }
+    case 'ERR_DEGREES_OF_FREEDOM_BELOW_ONE': {
+      const nu = shown(detail.params.degreesOfFreedom)
+      return t`Os graus de liberdade efetivos (${nu}) ficaram abaixo de 1: não há valor inteiro para truncar, e o fator de abrangência não pode ser tomado por essa regra.`
     }
     case 'ERR_NOT_POSITIVE':
       return t`Um valor que precisa ser maior que zero (incerteza, fator de abrangência ou divisor) é zero ou negativo; confira os valores do padrão.`
@@ -313,6 +318,7 @@ export function authorEngineErrorText(
     case 'ERR_WORK_EXCEEDED':
     case 'ERR_INVALID_COVARIANCE':
     case 'ERR_COVARIANCE_NOT_PSD':
+    case 'ERR_DEGREES_OF_FREEDOM_BELOW_ONE':
     case 'ERR_NOT_POSITIVE':
     case 'ERR_NEGATIVE_VALUE':
     case 'ERR_INVALID_LIMITS':
@@ -347,6 +353,23 @@ export function authorEngineErrorText(
   }
 }
 
+function distributionText(
+  distribution: 'rectangular' | 'triangular' | 'uShaped',
+): string {
+  switch (distribution) {
+    case 'rectangular':
+      return t`distribuição retangular`
+    case 'triangular':
+      return t`distribuição triangular`
+    case 'uShaped':
+      return t`distribuição em U`
+    default: {
+      const unhandled: never = distribution
+      return unhandled
+    }
+  }
+}
+
 export function modelDiagnosticText(diagnostic: Diagnostic): string {
   switch (diagnostic.code) {
     case 'DIAG_ZERO_COMBINED_UNCERTAINTY':
@@ -376,6 +399,17 @@ export function modelDiagnosticText(diagnostic: Diagnostic): string {
     case 'DIAG_TYPE_A_ESTIMATE_GIVEN': {
       const quantity = quoted(diagnostic.params.quantity)
       return t`${quantity} usa a estimativa informada, não a média das observações.`
+    }
+    case 'DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION': {
+      const quantity = quoted(diagnostic.params.quantity)
+      const share = shown(diagnostic.params.share)
+      const distribution = distributionText(diagnostic.params.distribution)
+      const factor = diagnostic.params.coverageFactor
+      if (factor === undefined) {
+        return t`A contribuição de ${quantity} (${distribution}) domina a incerteza combinada (fração ${share}); o resultado segue essa distribuição, não a normal.`
+      }
+      const k = shown(factor)
+      return t`A contribuição de ${quantity} (${distribution}) domina a incerteza combinada (fração ${share}); o resultado segue essa distribuição, e o fator de abrangência dela é k = ${k}, menor que o da distribuição t.`
     }
     case 'DIAG_SECOND_ORDER_SIGNIFICANT': {
       const increase = shown(diagnostic.params.relativeIncrease)
@@ -414,6 +448,12 @@ export function modelDiagnosticText(diagnostic: Diagnostic): string {
       return diagnostic.params.against === 'gum'
         ? t`O Monte Carlo não validou o intervalo da propagação de primeira ordem (tolerância ${delta}).`
         : t`O Monte Carlo não validou o intervalo da avaliação de segunda ordem (tolerância ${delta}).`
+    }
+    case 'DIAG_MONTE_CARLO_VALIDATION_INCONCLUSIVE': {
+      const delta = shown(diagnostic.params.delta)
+      return diagnostic.params.against === 'gum'
+        ? t`O Monte Carlo não pôde decidir se valida o intervalo da propagação de primeira ordem (tolerância ${delta}): a diferença está dentro do erro da própria simulação.`
+        : t`O Monte Carlo não pôde decidir se valida o intervalo da avaliação de segunda ordem (tolerância ${delta}): a diferença está dentro do erro da própria simulação.`
     }
     case 'DIAG_MONTE_CARLO_NOT_STABILIZED': {
       const trials = shown(diagnostic.params.trials)
