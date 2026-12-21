@@ -65,60 +65,6 @@ const weighingColumns = [
     quantityKind: "resolution",
   },
   {
-    key: "rep_1",
-    role: "reading",
-    label: "Repetibilidade — leitura 1",
-    type: "number",
-    unit: "g",
-    quantityKind: "indication",
-  },
-  {
-    key: "rep_2",
-    role: "reading",
-    label: "Repetibilidade — leitura 2",
-    type: "number",
-    unit: "g",
-    quantityKind: "indication",
-  },
-  {
-    key: "rep_3",
-    role: "reading",
-    label: "Repetibilidade — leitura 3",
-    type: "number",
-    unit: "g",
-    quantityKind: "indication",
-  },
-  {
-    key: "rep_4",
-    role: "reading",
-    label: "Repetibilidade — leitura 4",
-    type: "number",
-    unit: "g",
-    quantityKind: "indication",
-  },
-  {
-    key: "rep_5",
-    role: "reading",
-    label: "Repetibilidade — leitura 5",
-    type: "number",
-    unit: "g",
-    quantityKind: "indication",
-  },
-  {
-    key: "excentricidade_max",
-    label: "Maior diferença de excentricidade (|ΔI_ecc|max)",
-    type: "number",
-    unit: "g",
-    quantityKind: "other",
-  },
-  {
-    key: "carga_excentricidade",
-    label: "Carga do ensaio de excentricidade (L_ecc)",
-    type: "number",
-    unit: "g",
-    quantityKind: "other",
-  },
-  {
     key: "u_empuxo",
     label: "Incerteza de empuxo do ar (u(δm_B))",
     type: "number",
@@ -134,6 +80,15 @@ const weighingColumns = [
   },
 ];
 
+const repeatabilityReading = (index: number) => ({
+  key: `leitura_${index}`,
+  role: "reading",
+  label: `Leitura ${index}`,
+  type: "number",
+  unit: "g",
+  quantityKind: "indication",
+});
+
 const dataFields = [
   {
     key: "pontos_pesagem",
@@ -144,23 +99,124 @@ const dataFields = [
     required: true,
     columns: weighingColumns,
   },
+  {
+    key: "repetibilidade",
+    tableRole: "repeatability",
+    label: "Ensaio de repetibilidade",
+    type: "table",
+    required: true,
+    columns: [
+      {
+        key: "carga",
+        role: "condition",
+        label: "Carga de ensaio",
+        type: "text",
+      },
+      ...[1, 2, 3, 4, 5].map(repeatabilityReading),
+    ],
+  },
+  {
+    key: "excentricidade",
+    tableRole: "eccentricity",
+    label: "Ensaio de excentricidade",
+    type: "table",
+    required: true,
+    columns: [
+      {
+        key: "posicao",
+        role: "position",
+        label: "Posição da carga",
+        type: "text",
+      },
+      {
+        key: "indicacao",
+        role: "reading",
+        label: "Indicação na posição (I_Li)",
+        type: "number",
+        unit: "g",
+        quantityKind: "indication",
+      },
+    ],
+  },
+  {
+    key: "indicacao_centro",
+    label: "Indicação com a carga no centro (I_L1)",
+    type: "number",
+    unit: "g",
+    required: true,
+  },
+  {
+    key: "carga_excentricidade",
+    label: "Carga do ensaio de excentricidade (L_ecc)",
+    type: "number",
+    unit: "g",
+    required: true,
+  },
 ];
+
+const REPEATABILITY_SCOPE = {
+  kind: "table_row",
+  tableKey: "repetibilidade",
+} as const;
+const ECCENTRICITY_SCOPE = {
+  kind: "table_row",
+  tableKey: "excentricidade",
+} as const;
 
 const formulas = [
   {
     outputKey: "media_repetibilidade",
     label: "Média do ensaio de repetibilidade",
-    expression: "(rep_1 + rep_2 + rep_3 + rep_4 + rep_5) / 5",
-    scope: ROW_SCOPE,
+    expression:
+      "(leitura_1 + leitura_2 + leitura_3 + leitura_4 + leitura_5) / 5",
+    scope: REPEATABILITY_SCOPE,
     unit: "g",
     reporting: { role: "auxiliary", group: "raw_calculation" },
   },
   {
     outputKey: "desvio_padrao",
-    label: "Desvio-padrão experimental (repetibilidade)",
+    label: "Desvio-padrão de uma indicação (s)",
     expression:
-      "sqrt(((rep_1 - media_repetibilidade) ^ 2 + (rep_2 - media_repetibilidade) ^ 2 + (rep_3 - media_repetibilidade) ^ 2 + (rep_4 - media_repetibilidade) ^ 2 + (rep_5 - media_repetibilidade) ^ 2) / 4)",
-    scope: ROW_SCOPE,
+      "sqrt(((leitura_1 - media_repetibilidade) ^ 2 + (leitura_2 - media_repetibilidade) ^ 2 + (leitura_3 - media_repetibilidade) ^ 2 + (leitura_4 - media_repetibilidade) ^ 2 + (leitura_5 - media_repetibilidade) ^ 2) / 4)",
+    scope: REPEATABILITY_SCOPE,
+    unit: "g",
+    reporting: {
+      includeInCertificate: true,
+      role: "primary_result",
+      group: "calibration_result",
+    },
+  },
+  {
+    outputKey: "maior_desvio_padrao",
+    label: "Maior desvio-padrão do ensaio de repetibilidade",
+    expression: "max(desvio_padrao)",
+    unit: "g",
+    reporting: { role: "auxiliary", group: "raw_calculation" },
+  },
+  {
+    outputKey: "diferenca_excentricidade",
+    label: "Diferença à indicação no centro (ΔI_ecc)",
+    expression: "indicacao - indicacao_centro",
+    scope: ECCENTRICITY_SCOPE,
+    unit: "g",
+    reporting: {
+      includeInCertificate: true,
+      role: "primary_result",
+      group: "calibration_result",
+    },
+  },
+  {
+    outputKey: "diferenca_excentricidade_abs",
+    label: "Diferença absoluta à indicação no centro",
+    expression: "abs(diferenca_excentricidade)",
+    scope: ECCENTRICITY_SCOPE,
+    unit: "g",
+    reporting: { role: "auxiliary", group: "raw_calculation" },
+  },
+  {
+    outputKey: "maior_diferenca_excentricidade",
+    label: "Maior diferença de excentricidade (|ΔI_ecc|max)",
+    expression: "max(diferenca_excentricidade_abs)",
     unit: "g",
     reporting: { role: "auxiliary", group: "raw_calculation" },
   },
@@ -226,7 +282,10 @@ const measurementModels = [
         label: "Repetibilidade de uma indicação",
         unit: "g",
         source: atZero(),
-        uncertainty: { kind: "standard", standardUncertainty: "desvio_padrao" },
+        uncertainty: {
+          kind: "standard",
+          standardUncertainty: "maior_desvio_padrao",
+        },
         degreesOfFreedom: 4,
       },
       {
@@ -237,7 +296,7 @@ const measurementModels = [
         uncertainty: {
           kind: "rectangular",
           halfWidth:
-            "indicacao * excentricidade_max / (2 * carga_excentricidade)",
+            "indicacao * maior_diferenca_excentricidade / (2 * carga_excentricidade)",
         },
       },
       {
@@ -295,6 +354,7 @@ const certificateContent = {
         "A incerteza-padrão combinada foi determinada conforme a EA-4/02 / cg-18 §7.1.3, combinando por soma quadrática a repetibilidade (Tipo A), o arredondamento no zero e na carga, a excentricidade, a incerteza dos padrões, o empuxo do ar e a deriva.",
         "A incerteza expandida é U = k·u_c, com o fator de abrangência k determinado a partir dos graus de liberdade efetivos (Welch–Satterthwaite) e da distribuição t-Student para uma probabilidade de abrangência de aproximadamente 95,45% (cg-18 Apêndice B3). k tende a 2 quando as contribuições Tipo B predominam e aumenta (p.ex. ~2,87 em carga nula) quando a repetibilidade predomina. Quando uma contribuição retangular domina (as demais somam no máximo 0,3 dela), k é o fator da distribuição retangular, 1,65 para 95 % (EA-4/02 §S9.14).",
         "{{verify}} A contribuição de convecção (§7.1.2.4) não está incluída (relevante para classe F1 ou superior).",
+        "O desvio-padrão de repetibilidade declarado refere-se a uma única indicação, e o maior deles entra na incerteza de cada ponto (EURAMET cg-18 §7.1.1.3, §8.3). A excentricidade é declarada pela diferença ΔI_ecc da indicação em cada posição à indicação com a carga no centro e pela maior delas, que entra na incerteza proporcionalmente à carga (cg-18 §6.3, §7.1.1.4; DOQ-CGCRE-097 10.4.1).",
       ],
     },
     {
@@ -320,17 +380,28 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
           incerteza_padrao: 0.00005,
           k_referencia: 2,
           resolucao: 0.0001,
-          rep_1: 100.0006,
-          rep_2: 100.0003,
-          rep_3: 100.0005,
-          rep_4: 100.0004,
-          rep_5: 100.0005,
-          excentricidade_max: 0.0002,
-          carga_excentricidade: 100,
           u_empuxo: 0.000889,
           u_deriva: 0.000036,
         },
       ],
+      repetibilidade: [
+        {
+          carga: "100 g",
+          leitura_1: 100.0006,
+          leitura_2: 100.0003,
+          leitura_3: 100.0005,
+          leitura_4: 100.0004,
+          leitura_5: 100.0005,
+        },
+      ],
+      excentricidade: [
+        { posicao: "2", indicacao: 100.0004 },
+        { posicao: "3", indicacao: 100.0005 },
+        { posicao: "4", indicacao: 100.0007 },
+        { posicao: "5", indicacao: 100.0005 },
+      ],
+      indicacao_centro: 100.0006,
+      carga_excentricidade: 100,
     },
     expected: {
       measurementModels: {
@@ -408,7 +479,7 @@ const governance: MetrologyGovernance = {
     {
       item: "O divisor de repetibilidade é s (indicação única do ensaio de erro); use s/√N só se a indicação reportada for a média de N leituras. Aqui indicacao é uma leitura única, então usa-se s.",
       severity: "info",
-      fieldKeys: ["indicacao", "rep_1", "rep_2", "rep_3", "rep_4", "rep_5"],
+      fieldKeys: ["indicacao", "repetibilidade"],
     },
     {
       item: "A massa convencional m_ref, a incerteza expandida U e o fator k do peso-padrão são preenchidos automaticamente a partir do padrão de referência selecionado (editável); confira-os contra o certificado do padrão antes de emitir (cg-18: u(δm_c) = U/k; na maioria dos certificados k=2). Para uma carga de vários pesos, some os δm_c por peso ARITMETICAMENTE (correlacionados), não em quadratura (cg-18; UKAS LAB 14) — a soma aritmética ≥ soma quadrática, logo é o tratamento CONSERVADOR.",
@@ -418,7 +489,7 @@ const governance: MetrologyGovernance = {
     {
       item: "CONFIRMADO (auditoria contra cg-18 Apêndice B3 + EA-4/02 Tabela E.1): o fator de abrangência k é CALCULADO (ν_eff por Welch–Satterthwaite + t-Student bicaudal a 95,45%) e reproduz a tabela H1 do guia (ν_eff≈15538, k=2,00 no ponto 100 g). As fórmulas de cobertura foram mantidas inalteradas. ν_rep = n−1 = 4 vale para exatamente 5 leituras de repetibilidade; termos Tipo B com ν=∞.",
       severity: "info",
-      fieldKeys: ["rep_1", "rep_2", "rep_3", "rep_4", "rep_5"],
+      fieldKeys: ["repetibilidade"],
     },
   ],
   omittedComponents: [
@@ -433,6 +504,13 @@ const governance: MetrologyGovernance = {
         "Intervalo de escala único: o template usa um só d (coluna resolucao) tanto no zero (d₀) quanto na carga (d_L), ou seja, presume d₀ = d_L. Para instrumento multi-intervalo o d_I varia com a carga (nota da cg-18 sobre instrumentos multi-intervalo) — informe o d do intervalo de cada ponto.",
       appliesWhen:
         "instrumento multi-intervalo / multi-faixa (d varia com a carga)",
+    },
+    {
+      ref: "cg-18 (incerteza em uso)",
+      component:
+        'Incerteza de um resultado de pesagem em uso: não é resultado da calibração. A cg-18 a admite como informação anexada ao certificado "sem se tornar parte dele", e ela depende das condições de uso que a calibração não mede (variação de temperatura no local, empuxo dos objetos pesados, intervalo entre ajustes, modo de operação).',
+      appliesWhen:
+        "quando o cliente pede a incerteza de uso; calcule-a com as condições de uso que ele declarar",
     },
   ],
   workedExample: {
@@ -450,7 +528,7 @@ const governance: MetrologyGovernance = {
 
 export const weighingInstrumentTemplate = defineTemplate({
   key: "weighing-instrument",
-  templateVersion: 5,
+  templateVersion: 6,
   discipline: "mass",
   defaultAccreditedScope: false,
   citations: ["EURAMET cg-18 v4.0", "EA-4/02 M:2022", "UKAS LAB 14 ed.8"],

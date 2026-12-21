@@ -775,23 +775,56 @@ describe("the reviewer's adversarial cases: what the certificate states is true"
             incerteza_padrao: 0.00005,
             k_referencia: 2,
             resolucao: 0.0001,
-            rep_1: 200.0003,
-            rep_2: 200.0003,
-            rep_3: 200.0003,
-            rep_4: 200.0003,
-            rep_5: 200.0003,
-            excentricidade_max: 0,
-            carga_excentricidade: 200,
             u_empuxo: 0,
             u_deriva: 0,
           },
         ],
+        repetibilidade: [
+          {
+            carga: "200 g",
+            leitura_1: 200.0003,
+            leitura_2: 200.0003,
+            leitura_3: 200.0003,
+            leitura_4: 200.0003,
+            leitura_5: 200.0003,
+          },
+        ],
+        excentricidade: [
+          { posicao: "2", indicacao: 200.0003 },
+          { posicao: "3", indicacao: 200.0003 },
+        ],
+        indicacao_centro: 200.0003,
+        carga_excentricidade: 200,
       }),
     );
     const [row] = data.resultTables.flatMap((table) => table.rows);
     expect(row?.point).toBe("200,0000 g");
     expect(row?.coverageFactor).toBe("2,00");
     expect(row?.effectiveDegreesOfFreedom).toBe("∞");
+  });
+
+  it("G: the weighing certificate states the standard deviation of one indication (s = 0,00011 g, as cg-18 H1 prints it) and the eccentricity test, as EURAMET cg-18 8.3 lists and DOQ-CGCRE-097 10.4.1 requires", () => {
+    const weighing = byKey("weighing-instrument");
+    const inputs = weighing.previewScenarios[0]?.inputs ?? {};
+    const data = printed(attempt(weighing, inputs));
+    expect(data.repeatability?.rows).toEqual([
+      {
+        phase: "100 g",
+        readings: ["100,0006", "100,0003", "100,0005", "100,0004", "100,0005"],
+        value: "0,00011",
+      },
+    ]);
+    expect(data.eccentricity).toMatchObject({
+      single: true,
+      unit: "g",
+      rows: [
+        { position: "2", reading: "100,0004", difference: "-0,0002" },
+        { position: "3", reading: "100,0005", difference: "-0,0001" },
+        { position: "4", reading: "100,0007", difference: "0,0001" },
+        { position: "5", reading: "100,0005", difference: "-0,0001" },
+      ],
+      maxDeviationText: "0,0002 g",
+    });
   });
 });
 

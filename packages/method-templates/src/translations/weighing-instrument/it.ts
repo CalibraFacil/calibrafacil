@@ -16,21 +16,10 @@ export const it: TemplateTranslation = {
   "field.pontos_pesagem.column.k_referencia.label":
     "Fattore k del certificato del campione",
   "field.pontos_pesagem.column.resolucao.label": "Risoluzione / divisione (d)",
-  "field.pontos_pesagem.column.rep_1.label": "Ripetibilità — lettura 1",
-  "field.pontos_pesagem.column.rep_2.label": "Ripetibilità — lettura 2",
-  "field.pontos_pesagem.column.rep_3.label": "Ripetibilità — lettura 3",
-  "field.pontos_pesagem.column.rep_4.label": "Ripetibilità — lettura 4",
-  "field.pontos_pesagem.column.rep_5.label": "Ripetibilità — lettura 5",
-  "field.pontos_pesagem.column.excentricidade_max.label":
-    "Massima differenza di eccentricità (|ΔI_ecc|max)",
-  "field.pontos_pesagem.column.carga_excentricidade.label":
-    "Carico della prova di eccentricità (L_ecc)",
   "field.pontos_pesagem.column.u_empuxo.label":
     "Incertezza della spinta aerostatica (u(δm_B))",
   "field.pontos_pesagem.column.u_deriva.label":
     "Incertezza della deriva dei campioni (u(δm_D))",
-  "formula.media_repetibilidade.label": "Media della prova di ripetibilità",
-  "formula.desvio_padrao.label": "Scarto tipo sperimentale (ripetibilità)",
   "model.erro_indicacao.label": "Errore di indicazione (E)",
   "model.erro_indicacao.quantity.I.label": "Indicazione nella prova di errore",
   "model.erro_indicacao.quantity.m_ref.label":
@@ -121,4 +110,35 @@ export const it: TemplateTranslation = {
     "Divisione unica: il modello usa un solo d (colonna resolucao) sia a zero (d₀) sia sotto carico (d_L), cioè presuppone d₀ = d_L. Per uno strumento a più scale di divisione d_I varia con il carico (nota della cg-18 sugli strumenti a più scale di divisione): inserisci il d del campo parziale di pesatura di ciascun punto.",
   "governance.workedExample.source":
     "EURAMET cg-18 v4.0, Appendice H1/A, opzione 1, carico di 99,9999 g; le cifre stampate dalla guida (errore, contributi, u(E), ν(eff), k e U(E)) e gli altri numeri dichiarati sono verificati con il riferimento indipendente packages/method-templates/reference/independent-reference.py",
+  "field.repetibilidade.label": "Prova di ripetibilità",
+  "field.repetibilidade.column.carga.label": "Carico di prova",
+  "field.repetibilidade.column.leitura_1.label": "Lettura 1",
+  "field.repetibilidade.column.leitura_2.label": "Lettura 2",
+  "field.repetibilidade.column.leitura_3.label": "Lettura 3",
+  "field.repetibilidade.column.leitura_4.label": "Lettura 4",
+  "field.repetibilidade.column.leitura_5.label": "Lettura 5",
+  "field.excentricidade.label": "Prova di eccentricità",
+  "field.excentricidade.column.posicao.label": "Posizione del carico",
+  "field.excentricidade.column.indicacao.label":
+    "Indicazione nella posizione (I_Li)",
+  "field.indicacao_centro.label": "Indicazione con il carico al centro (I_L1)",
+  "field.carga_excentricidade.label":
+    "Carico della prova di eccentricità (L_ecc)",
+  "formula.media_repetibilidade.label": "Media della prova di ripetibilità",
+  "formula.desvio_padrao.label": "Scarto tipo di un’indicazione (s)",
+  "formula.maior_desvio_padrao.label":
+    "Massimo scarto tipo della prova di ripetibilità",
+  "formula.diferenca_excentricidade.label":
+    "Differenza dall’indicazione al centro (ΔI_ecc)",
+  "formula.diferenca_excentricidade_abs.label":
+    "Differenza assoluta dall’indicazione al centro",
+  "formula.maior_diferenca_excentricidade.label":
+    "Massima differenza di eccentricità (|ΔI_ecc|max)",
+  "certificate.section.2.paragraph.3":
+    "Lo scarto tipo di ripetibilità dichiarato si riferisce a una singola indicazione, e il maggiore di essi entra nell’incertezza di ogni punto (EURAMET cg-18 §7.1.1.3, §8.3). L’eccentricità è dichiarata con la differenza ΔI_ecc tra l’indicazione in ogni posizione e l’indicazione con il carico al centro, e con la maggiore di esse, che entra nell’incertezza in proporzione al carico (cg-18 §6.3, §7.1.1.4; DOQ-CGCRE-097 10.4.1).",
+  "governance.omitted.2.ref": "cg-18 (incertezza in uso)",
+  "governance.omitted.2.component":
+    "Incertezza di un risultato di pesata in uso: non è un risultato della taratura. La cg-18 la ammette come informazione allegata al certificato «senza diventarne parte», e dipende da condizioni d’uso che la taratura non misura (variazione di temperatura nel luogo, spinta dell’aria sugli oggetti pesati, intervallo tra le regolazioni, modalità di funzionamento).",
+  "governance.omitted.2.appliesWhen":
+    "quando il cliente chiede l’incertezza in uso; calcolala con le condizioni d’uso che dichiara",
 };

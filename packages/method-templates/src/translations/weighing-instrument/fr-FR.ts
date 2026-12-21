@@ -16,21 +16,10 @@ export const frFR: TemplateTranslation = {
     "Facteur k du certificat de l’étalon",
   "field.pontos_pesagem.column.resolucao.label":
     "Résolution / échelon réel (d)",
-  "field.pontos_pesagem.column.rep_1.label": "Répétabilité — lecture 1",
-  "field.pontos_pesagem.column.rep_2.label": "Répétabilité — lecture 2",
-  "field.pontos_pesagem.column.rep_3.label": "Répétabilité — lecture 3",
-  "field.pontos_pesagem.column.rep_4.label": "Répétabilité — lecture 4",
-  "field.pontos_pesagem.column.rep_5.label": "Répétabilité — lecture 5",
-  "field.pontos_pesagem.column.excentricidade_max.label":
-    "Plus grand écart d’excentration (|ΔI_ecc|max)",
-  "field.pontos_pesagem.column.carga_excentricidade.label":
-    "Charge de l’essai d’excentration (L_ecc)",
   "field.pontos_pesagem.column.u_empuxo.label":
     "Incertitude due à la poussée de l’air (u(δm_B))",
   "field.pontos_pesagem.column.u_deriva.label":
     "Incertitude due à la dérive des étalons (u(δm_D))",
-  "formula.media_repetibilidade.label": "Moyenne de l’essai de répétabilité",
-  "formula.desvio_padrao.label": "Écart-type expérimental (répétabilité)",
   "model.erro_indicacao.label": "Erreur d’indication (E)",
   "model.erro_indicacao.quantity.I.label":
     "Indication lors de l’essai d’erreur",
@@ -121,4 +110,35 @@ export const frFR: TemplateTranslation = {
     "Échelon unique : le modèle utilise un seul d (colonne resolucao) aussi bien au zéro (d₀) qu’en charge (d_L), c’est-à-dire qu’il suppose d₀ = d_L. Pour un instrument à échelons multiples, d_I varie avec la charge (note de la cg-18 sur les instruments à échelons multiples) — indiquez le d de l’étendue de chaque point.",
   "governance.workedExample.source":
     "EURAMET cg-18 v4.0, annexe H1/A, option 1, charge de 99,9999 g ; les chiffres que le guide imprime (erreur, contributions, u(E), ν(eff), k et U(E)) et les autres nombres déclarés sont vérifiés par rapport à la référence indépendante packages/method-templates/reference/independent-reference.py",
+  "field.repetibilidade.label": "Essai de répétabilité",
+  "field.repetibilidade.column.carga.label": "Charge d’essai",
+  "field.repetibilidade.column.leitura_1.label": "Lecture 1",
+  "field.repetibilidade.column.leitura_2.label": "Lecture 2",
+  "field.repetibilidade.column.leitura_3.label": "Lecture 3",
+  "field.repetibilidade.column.leitura_4.label": "Lecture 4",
+  "field.repetibilidade.column.leitura_5.label": "Lecture 5",
+  "field.excentricidade.label": "Essai d’excentration",
+  "field.excentricidade.column.posicao.label": "Position de la charge",
+  "field.excentricidade.column.indicacao.label":
+    "Indication à la position (I_Li)",
+  "field.indicacao_centro.label": "Indication avec la charge au centre (I_L1)",
+  "field.carga_excentricidade.label":
+    "Charge de l’essai d’excentration (L_ecc)",
+  "formula.media_repetibilidade.label": "Moyenne de l’essai de répétabilité",
+  "formula.desvio_padrao.label": "Écart-type d’une indication (s)",
+  "formula.maior_desvio_padrao.label":
+    "Plus grand écart-type de l’essai de répétabilité",
+  "formula.diferenca_excentricidade.label":
+    "Écart à l’indication au centre (ΔI_ecc)",
+  "formula.diferenca_excentricidade_abs.label":
+    "Écart absolu à l’indication au centre",
+  "formula.maior_diferenca_excentricidade.label":
+    "Plus grand écart d’excentration (|ΔI_ecc|max)",
+  "certificate.section.2.paragraph.3":
+    "L’écart-type de répétabilité déclaré se rapporte à une seule indication, et le plus grand d’entre eux entre dans l’incertitude de chaque point (EURAMET cg-18 §7.1.1.3, §8.3). L’excentration est déclarée par l’écart ΔI_ecc entre l’indication à chaque position et l’indication avec la charge au centre, et par le plus grand d’entre eux, qui entre dans l’incertitude proportionnellement à la charge (cg-18 §6.3, §7.1.1.4 ; DOQ-CGCRE-097 10.4.1).",
+  "governance.omitted.2.ref": "cg-18 (incertitude en service)",
+  "governance.omitted.2.component":
+    "Incertitude d’un résultat de pesée en service : ce n’est pas un résultat d’étalonnage. La cg-18 l’admet comme information jointe au certificat « sans en faire partie », et elle dépend de conditions d’utilisation que l’étalonnage ne mesure pas (variation de température sur le site, poussée de l’air sur les objets pesés, intervalle entre ajustages, mode de fonctionnement).",
+  "governance.omitted.2.appliesWhen":
+    "lorsque le client demande l’incertitude en service ; calculez-la avec les conditions d’utilisation qu’il déclare",
 };

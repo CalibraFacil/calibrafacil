@@ -205,17 +205,40 @@
               "incerteza_padrao": "0.00005",
               "k_referencia": "2",
               "resolucao": "0.0001",
-              "rep_1": "100.0006",
-              "rep_2": "100.0003",
-              "rep_3": "100.0005",
-              "rep_4": "100.0004",
-              "rep_5": "100.0005",
-              "excentricidade_max": "0.0002",
-              "carga_excentricidade": "100",
               "u_empuxo": "0.000889",
               "u_deriva": "0.000036"
             }
-          ]
+          ],
+          "repetibilidade": [
+            {
+              "carga": "100 g",
+              "leitura_1": "100.0006",
+              "leitura_2": "100.0003",
+              "leitura_3": "100.0005",
+              "leitura_4": "100.0004",
+              "leitura_5": "100.0005"
+            }
+          ],
+          "excentricidade": [
+            {
+              "posicao": "2",
+              "indicacao": "100.0004"
+            },
+            {
+              "posicao": "3",
+              "indicacao": "100.0005"
+            },
+            {
+              "posicao": "4",
+              "indicacao": "100.0007"
+            },
+            {
+              "posicao": "5",
+              "indicacao": "100.0005"
+            }
+          ],
+          "indicacao_centro": "100.0006",
+          "carga_excentricidade": "100"
         },
         "figures": {
           "erro_indicacao.budget.dI_dig0": "0.00002886751345948128822545743902509787",

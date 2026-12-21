@@ -17,23 +17,10 @@ export const nl: TemplateTranslation = {
     "Factor k uit het certificaat van het normaal",
   "field.pontos_pesagem.column.resolucao.label":
     "Resolutie / afleeseenheid (d)",
-  "field.pontos_pesagem.column.rep_1.label": "Herhaalbaarheid — aflezing 1",
-  "field.pontos_pesagem.column.rep_2.label": "Herhaalbaarheid — aflezing 2",
-  "field.pontos_pesagem.column.rep_3.label": "Herhaalbaarheid — aflezing 3",
-  "field.pontos_pesagem.column.rep_4.label": "Herhaalbaarheid — aflezing 4",
-  "field.pontos_pesagem.column.rep_5.label": "Herhaalbaarheid — aflezing 5",
-  "field.pontos_pesagem.column.excentricidade_max.label":
-    "Grootste excentriciteitsverschil (|ΔI_ecc|max)",
-  "field.pontos_pesagem.column.carga_excentricidade.label":
-    "Belasting bij de excentriciteitsproef (L_ecc)",
   "field.pontos_pesagem.column.u_empuxo.label":
     "Onzekerheid door luchtopwaartse kracht (u(δm_B))",
   "field.pontos_pesagem.column.u_deriva.label":
     "Onzekerheid door drift van de referentiegewichten (u(δm_D))",
-  "formula.media_repetibilidade.label":
-    "Gemiddelde van de herhaalbaarheidsproef",
-  "formula.desvio_padrao.label":
-    "Experimentele standaarddeviatie (herhaalbaarheid)",
   "model.erro_indicacao.label": "Aanwijsfout (E)",
   "model.erro_indicacao.quantity.I.label": "Aanwijzing bij de foutproef",
   "model.erro_indicacao.quantity.m_ref.label":
@@ -124,4 +111,37 @@ export const nl: TemplateTranslation = {
     "Eén afleeseenheid: het sjabloon gebruikt één d (kolom resolucao) zowel bij nul (d₀) als bij belasting (d_L) en veronderstelt dus d₀ = d_L. Bij een instrument met meerdere intervallen varieert d_I met de belasting (opmerking in de cg-18 over instrumenten met meerdere intervallen) — vul voor elk punt de d van het betreffende interval in.",
   "governance.workedExample.source":
     "EURAMET cg-18 v4.0, Bijlage H1/A, optie 1, belasting van 99,9999 g; de cijfers die de gids afdrukt (fout, bijdragen, u(E), ν(eff), k en U(E)) en de overige opgegeven getallen worden getoetst aan de onafhankelijke referentie packages/method-templates/reference/independent-reference.py",
+  "field.repetibilidade.label": "Herhaalbaarheidsproef",
+  "field.repetibilidade.column.carga.label": "Proefbelasting",
+  "field.repetibilidade.column.leitura_1.label": "Aflezing 1",
+  "field.repetibilidade.column.leitura_2.label": "Aflezing 2",
+  "field.repetibilidade.column.leitura_3.label": "Aflezing 3",
+  "field.repetibilidade.column.leitura_4.label": "Aflezing 4",
+  "field.repetibilidade.column.leitura_5.label": "Aflezing 5",
+  "field.excentricidade.label": "Excentriciteitsproef",
+  "field.excentricidade.column.posicao.label": "Positie van de belasting",
+  "field.excentricidade.column.indicacao.label":
+    "Aanwijzing op de positie (I_Li)",
+  "field.indicacao_centro.label":
+    "Aanwijzing met de belasting in het midden (I_L1)",
+  "field.carga_excentricidade.label":
+    "Belasting van de excentriciteitsproef (L_ecc)",
+  "formula.media_repetibilidade.label":
+    "Gemiddelde van de herhaalbaarheidsproef",
+  "formula.desvio_padrao.label": "Standaardafwijking van één aanwijzing (s)",
+  "formula.maior_desvio_padrao.label":
+    "Grootste standaardafwijking van de herhaalbaarheidsproef",
+  "formula.diferenca_excentricidade.label":
+    "Verschil met de aanwijzing in het midden (ΔI_ecc)",
+  "formula.diferenca_excentricidade_abs.label":
+    "Absoluut verschil met de aanwijzing in het midden",
+  "formula.maior_diferenca_excentricidade.label":
+    "Grootste excentriciteitsverschil (|ΔI_ecc|max)",
+  "certificate.section.2.paragraph.3":
+    "De vermelde standaardafwijking van de herhaalbaarheid geldt voor één aanwijzing, en de grootste ervan telt mee in de onzekerheid van elk punt (EURAMET cg-18 §7.1.1.3, §8.3). De excentriciteit wordt vermeld als het verschil ΔI_ecc tussen de aanwijzing op elke positie en de aanwijzing met de belasting in het midden, en als het grootste van die verschillen, dat evenredig met de belasting meetelt in de onzekerheid (cg-18 §6.3, §7.1.1.4; DOQ-CGCRE-097 10.4.1).",
+  "governance.omitted.2.ref": "cg-18 (onzekerheid bij gebruik)",
+  "governance.omitted.2.component":
+    'Onzekerheid van een weegresultaat bij gebruik: het is geen kalibratieresultaat. cg-18 staat het toe als informatie bij het certificaat "zonder er deel van uit te maken", en het hangt af van gebruiksomstandigheden die de kalibratie niet meet (temperatuurverandering op de locatie, opwaartse kracht van de lucht op de gewogen voorwerpen, tijd tussen afregelingen, bedrijfsmodus).',
+  "governance.omitted.2.appliesWhen":
+    "wanneer de klant om de onzekerheid bij gebruik vraagt; bereken die met de gebruiksomstandigheden die hij opgeeft",
 };

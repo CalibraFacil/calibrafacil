@@ -16,22 +16,10 @@ export const pl: TemplateTranslation = {
     "Współczynnik k ze świadectwa wzorca",
   "field.pontos_pesagem.column.resolucao.label":
     "Rozdzielczość / działka elementarna (d)",
-  "field.pontos_pesagem.column.rep_1.label": "Powtarzalność — odczyt 1",
-  "field.pontos_pesagem.column.rep_2.label": "Powtarzalność — odczyt 2",
-  "field.pontos_pesagem.column.rep_3.label": "Powtarzalność — odczyt 3",
-  "field.pontos_pesagem.column.rep_4.label": "Powtarzalność — odczyt 4",
-  "field.pontos_pesagem.column.rep_5.label": "Powtarzalność — odczyt 5",
-  "field.pontos_pesagem.column.excentricidade_max.label":
-    "Największa różnica w badaniu mimośrodowości (|ΔI_ecc|max)",
-  "field.pontos_pesagem.column.carga_excentricidade.label":
-    "Obciążenie w badaniu mimośrodowości (L_ecc)",
   "field.pontos_pesagem.column.u_empuxo.label":
     "Niepewność wyporu powietrza (u(δm_B))",
   "field.pontos_pesagem.column.u_deriva.label":
     "Niepewność dryfu wzorców (u(δm_D))",
-  "formula.media_repetibilidade.label": "Średnia z badania powtarzalności",
-  "formula.desvio_padrao.label":
-    "Odchylenie standardowe eksperymentalne (powtarzalność)",
   "model.erro_indicacao.label": "Błąd wskazania (E)",
   "model.erro_indicacao.quantity.I.label": "Wskazanie w badaniu błędu",
   "model.erro_indicacao.quantity.m_ref.label": "Masa umowna wzorców",
@@ -119,4 +107,35 @@ export const pl: TemplateTranslation = {
     "Jedna działka elementarna: szablon używa jednego d (kolumna resolucao) zarówno przy zerze (d₀), jak i przy obciążeniu (d_L), czyli zakłada d₀ = d_L. W wadze wielodziałkowej d_I zmienia się z obciążeniem (uwaga w cg-18 o wagach wielodziałkowych) — podaj d podzakresu ważenia właściwego dla każdego punktu.",
   "governance.workedExample.source":
     "EURAMET cg-18 v4.0, Załącznik H1/A, wariant 1, obciążenie 99,9999 g; cyfry podane w przewodniku (błąd, udziały, u(E), ν(eff), k i U(E)) oraz pozostałe podane liczby sprawdza się względem niezależnego odniesienia packages/method-templates/reference/independent-reference.py",
+  "field.repetibilidade.label": "Badanie powtarzalności",
+  "field.repetibilidade.column.carga.label": "Obciążenie probiercze",
+  "field.repetibilidade.column.leitura_1.label": "Odczyt 1",
+  "field.repetibilidade.column.leitura_2.label": "Odczyt 2",
+  "field.repetibilidade.column.leitura_3.label": "Odczyt 3",
+  "field.repetibilidade.column.leitura_4.label": "Odczyt 4",
+  "field.repetibilidade.column.leitura_5.label": "Odczyt 5",
+  "field.excentricidade.label": "Badanie mimośrodowości",
+  "field.excentricidade.column.posicao.label": "Położenie obciążenia",
+  "field.excentricidade.column.indicacao.label": "Wskazanie w położeniu (I_Li)",
+  "field.indicacao_centro.label": "Wskazanie z obciążeniem w środku (I_L1)",
+  "field.carga_excentricidade.label":
+    "Obciążenie badania mimośrodowości (L_ecc)",
+  "formula.media_repetibilidade.label": "Średnia z badania powtarzalności",
+  "formula.desvio_padrao.label":
+    "Odchylenie standardowe pojedynczego wskazania (s)",
+  "formula.maior_desvio_padrao.label":
+    "Największe odchylenie standardowe z badania powtarzalności",
+  "formula.diferenca_excentricidade.label":
+    "Różnica względem wskazania w środku (ΔI_ecc)",
+  "formula.diferenca_excentricidade_abs.label":
+    "Bezwzględna różnica względem wskazania w środku",
+  "formula.maior_diferenca_excentricidade.label":
+    "Największa różnica mimośrodowości (|ΔI_ecc|max)",
+  "certificate.section.2.paragraph.3":
+    "Podane odchylenie standardowe powtarzalności dotyczy pojedynczego wskazania, a największe z nich wchodzi do niepewności każdego punktu (EURAMET cg-18 §7.1.1.3, §8.3). Mimośrodowość podaje się jako różnicę ΔI_ecc między wskazaniem w każdym położeniu a wskazaniem z obciążeniem w środku oraz jako największą z tych różnic, która wchodzi do niepewności proporcjonalnie do obciążenia (cg-18 §6.3, §7.1.1.4; DOQ-CGCRE-097 10.4.1).",
+  "governance.omitted.2.ref": "cg-18 (niepewność w użytkowaniu)",
+  "governance.omitted.2.component":
+    "Niepewność wyniku ważenia w użytkowaniu: nie jest wynikiem wzorcowania. cg-18 dopuszcza ją jako informację dołączoną do świadectwa „bez stawania się jego częścią”, a zależy ona od warunków użytkowania, których wzorcowanie nie mierzy (zmiana temperatury w miejscu użytkowania, wypór powietrza ważonych przedmiotów, odstęp między adiustacjami, tryb pracy).",
+  "governance.omitted.2.appliesWhen":
+    "gdy klient prosi o niepewność w użytkowaniu; oblicz ją dla warunków użytkowania, które poda",
 };

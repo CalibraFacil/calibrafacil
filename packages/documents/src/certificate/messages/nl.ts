@@ -85,6 +85,7 @@ export const nl: CertificateMessages = {
   columnBeforeAdjustment: "Vóór justering",
   columnAfterAdjustment: "Na justering",
   maxEccentricityPrefix: "Grootste excentriciteitsafwijking: ",
+  columnEccentricityDifference: "Verschil met het midden (ΔI_ecc)",
   eccentricityDiagramLabel: "Positie van de aanwijsinrichting",
   positionFallback: "Positie {n}",
 

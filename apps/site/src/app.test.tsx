@@ -82,7 +82,6 @@ function coverageFactor(dof: number): string {
   return engine.coverageFactor({
     coverageProbability: String(COVERAGE_PROBABILITY),
     degreesOfFreedom: degreesOfFreedom(dof),
-    degreesOfFreedomRule: "truncated",
   }).coverageFactor;
 }
 
@@ -653,55 +652,67 @@ describe("the example calibration", () => {
     expect(result.ok).toBe(true);
     expect(result.engine.engineVersion).toBe(ENGINE_VERSION);
 
-    const model = result.measurementModelResults.find(
-      (entry) => entry.key === "erro_indicacao",
-    );
-    const rows = model && Array.isArray(model.result) ? model.result : [];
-    expect(model?.degreesOfFreedomRule).toBe("truncated");
-    expect(rows).toHaveLength(POINTS.length);
-    const inMilligrams = (text: string | undefined) => Number(text) * 1000;
-    POINTS.forEach((point, index) => {
-      const row = rows[index];
-      const near = (actual: number, expected: number) =>
-        expect(relative(actual, expected), `${point.nominal} g`).toBeLessThan(
+    const perPoint = (key: string, scale = 1000): number[] => {
+      const value = result.outputs[key];
+      if (!Array.isArray(value)) throw new Error(`${key} is not per point`);
+      return value.map((entry) => Number(entry) * scale);
+    };
+    const close = (actual: number[], expected: number[]) => {
+      expect(actual).toHaveLength(expected.length);
+      actual.forEach((value, index) =>
+        expect(relative(value, expected[index] ?? Number.NaN)).toBeLessThan(
           1e-12,
-        );
-      near(inMilligrams(row?.value), point.error);
-      near(
-        inMilligrams(
-          row?.budget.find((line) => line.symbol === "dI_rep")
-            ?.standardUncertainty,
         ),
-        point.uRepeatability,
       );
-      near(inMilligrams(row?.combinedStandardUncertainty), point.uc);
-      near(Number(row?.effectiveDegreesOfFreedom), point.veff);
-      near(Number(row?.coverageFactor), point.k);
-      near(inMilligrams(row?.expandedUncertainty), point.expanded);
-      expect(row?.coverageDegreesOfFreedom).toBe(
-        String(Math.floor(point.veff)),
-      );
-    });
-
-    const budgetRow = rows[POINTS.indexOf(BUDGET_POINT)];
-    const uncertain = (budgetRow?.budget ?? [])
-      .filter((line) => Number(line.standardUncertainty) !== 0)
-      .map((line) => line.symbol);
-    expect(BUDGET.map((component) => component.key).sort()).toEqual(
-      uncertain.sort(),
+    };
+    close(
+      perPoint("erro"),
+      POINTS.map((point) => point.error),
     );
+    close(
+      perPoint("u_repetibilidade"),
+      POINTS.map((point) => point.uRepeatability),
+    );
+    close(
+      perPoint("u_combinada"),
+      POINTS.map((point) => point.uc),
+    );
+    close(
+      perPoint("veff", 1),
+      POINTS.map((point) => point.veff),
+    );
+    close(
+      perPoint("fator_k", 1),
+      POINTS.map((point) => point.k),
+    );
+    close(
+      perPoint("u_expandida"),
+      POINTS.map((point) => point.expanded),
+    );
+
+    const budgetIndex = POINTS.indexOf(BUDGET_POINT);
+    const entered: Record<string, number> = {
+      u_empuxo: BUDGET_POINT.buoyancy * 1000,
+      u_deriva: BUDGET_POINT.drift * 1000,
+    };
     for (const component of BUDGET) {
-      const line = budgetRow?.budget.find(
-        (entry) => entry.symbol === component.key,
+      const computed =
+        entered[component.key] ?? perPoint(component.key)[budgetIndex] ?? 0;
+      expect(relative(computed, component.u), component.key).toBeLessThan(
+        1e-12,
       );
-      expect(
-        relative(inMilligrams(line?.standardUncertainty), component.u),
-        component.key,
-      ).toBeLessThan(1e-12);
     }
   });
 
-  it("is the template's measurand", () => {
+  it("uses the components of the template's model, in its order", () => {
+    const combined = template.productDefinition.formulas.find(
+      (formula) => formula.outputKey === "var_combinada",
+    );
+    const terms = (combined?.expression ?? "")
+      .split(" + ")
+      .map((term) => term.replace(/ \^ 2$/, "").replace(/^var_/, "u_"));
+
+    expect(terms).toEqual(BUDGET.map((component) => component.key));
     expect(template.governance?.measurand).toContain("E = indicação − m_ref");
   });
 
@@ -747,7 +758,7 @@ describe("the example calibration", () => {
       const veff = Number(welch.effectiveDegreesOfFreedom);
       expect(relative(veff, point.veff)).toBeLessThan(1e-9);
 
-      const k = Number(coverageFactor(veff));
+      const k = Number(coverageFactor(Math.floor(veff)));
       expect(relative(k, point.k)).toBeLessThan(1e-9);
       expect(relative(point.expanded, point.k * point.uc)).toBeLessThan(1e-12);
     }

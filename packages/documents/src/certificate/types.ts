@@ -99,10 +99,13 @@ export type CertificateRepeatability = {
 
 export type CertificateEccentricity = {
   unit?: string | null;
+  single?: boolean;
   rows: Array<{
     position: string;
     before?: string | null;
     after?: string | null;
+    reading?: string | null;
+    difference?: string | null;
   }>;
   maxDeviationText?: string | null;
   indicatorSvg?: string | null;

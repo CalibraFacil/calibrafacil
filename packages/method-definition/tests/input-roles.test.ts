@@ -142,10 +142,16 @@ describe("a method's tables and columns declare what they record", () => {
     ]);
   });
 
-  it("refuses an eccentricity reading with no phase, and two readings in one phase", () => {
+  it("takes one unphased reading per position, and refuses an unphased reading beside another, and two readings in one phase", () => {
+    const single = table("ecc", "eccentricity", [
+      { key: "pos", label: "Posição", type: "text", role: "position" },
+      reading("reading"),
+    ]);
+    expect(inputCodes(withTables(single))).toEqual([]);
     const unphased = table("ecc", "eccentricity", [
       { key: "pos", label: "Posição", type: "text", role: "position" },
       reading("reading"),
+      reading("after", "after"),
     ]);
     const twice = table("ecc", "eccentricity", [
       ...ECCENTRICITY.columns,

@@ -90,12 +90,12 @@ describe("English home page", () => {
     }
   });
 
-  it("writes numbers the English way: 0.22 mg, 95.45%", () => {
+  it("writes numbers the English way: 0.23 mg, 95.45%", () => {
     const budget = text(section(HOME, "incerteza"));
-    expect(budget).toContain("±0.22 mg");
-    expect(budget).toContain("0.109 mg");
+    expect(budget).toContain("±0.23 mg");
+    expect(budget).toContain("0.114 mg");
     expect(budget).toContain("p ≈ 95.45%");
-    expect(budget).toContain("66.5%");
+    expect(budget).toContain("60.6%");
     expect(budget).not.toMatch(/\d,\d/);
     expect(BUDGET_POINT.nominal).toBe(10);
   });
@@ -117,7 +117,7 @@ describe("English home page", () => {
   it("describes the pictures in English", () => {
     const record = alts(section(HOME, "dia-a-dia"))[0] ?? "";
     expect(record).toContain("The record of calibration CAL-2026-0054");
-    expect(record).toContain("10.0000 g: error 0.00000 g, U 0.00022 g, k 2.02");
+    expect(record).toContain("10.0000 g: error 0.00000 g, U 0.00023 g, k 2.03");
     expect(record).toContain(
       "50.0000 g: error −0.00011 g, U 0.00092 g, k 2.00",
     );

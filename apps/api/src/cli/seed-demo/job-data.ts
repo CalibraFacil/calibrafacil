@@ -146,12 +146,6 @@ function buildWeighing(specs: Specs, rng: Rng): ExecutionData {
     const reference = Number((nominal * (1 + correction)).toFixed(7));
     const error = bias + rng.normal(0, 0.5 * resolution);
     const indication = roundTo(reference + error, resolution);
-    const readings = withSpread(
-      Array.from({ length: 5 }, () =>
-        roundTo(indication + rng.normal(0, 0.45 * resolution), resolution),
-      ),
-      resolution,
-    );
     return {
       carga_nominal: nominal,
       m_ref: reference,
@@ -161,24 +155,48 @@ function buildWeighing(specs: Specs, rng: Rng): ExecutionData {
       ),
       k_referencia: 2,
       resolucao: resolution,
-      rep_1: readings[0],
-      rep_2: readings[1],
-      rep_3: readings[2],
-      rep_4: readings[3],
-      rep_5: readings[4],
-      excentricidade_max: roundTo(
-        Math.abs(rng.normal(0, 1.1)) * resolution,
-        resolution,
-      ),
-      carga_excentricidade: eccentricityLoad,
       u_empuxo: Number(
         (nominal * 8.9e-6 * Math.min(uncertaintyFactor, 1)).toPrecision(3),
       ),
       u_deriva: Number((nominal * 3.6e-7 * uncertaintyFactor).toPrecision(3)),
     };
   });
+  const repeatabilityLoad = rows.at(-1)?.carga_nominal ?? capacity;
+  const repeatabilityIndication = roundTo(repeatabilityLoad + bias, resolution);
+  const readings = withSpread(
+    Array.from({ length: 5 }, () =>
+      roundTo(
+        repeatabilityIndication + rng.normal(0, 0.45 * resolution),
+        resolution,
+      ),
+    ),
+    resolution,
+  );
+  const centre = roundTo(eccentricityLoad + bias, resolution);
+  const positions = ["2", "3", "4", "5"].map((posicao) => ({
+    posicao,
+    indicacao: roundTo(centre + rng.normal(0, 1.1) * resolution, resolution),
+  }));
 
-  return { data: { pontos_pesagem: rows }, standardKeys: [standardKey] };
+  return {
+    data: {
+      pontos_pesagem: rows,
+      repetibilidade: [
+        {
+          carga: `${repeatabilityLoad} g`,
+          leitura_1: readings[0],
+          leitura_2: readings[1],
+          leitura_3: readings[2],
+          leitura_4: readings[3],
+          leitura_5: readings[4],
+        },
+      ],
+      excentricidade: positions,
+      indicacao_centro: centre,
+      carga_excentricidade: eccentricityLoad,
+    },
+    standardKeys: [standardKey],
+  };
 }
 
 const DC_POINTS: ReadonlyArray<readonly [number, number]> = [

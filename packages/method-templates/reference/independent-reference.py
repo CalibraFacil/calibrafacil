@@ -181,12 +181,19 @@ def electrical(row, p):
     )
 
 
-def weighing(row, p):
-    readings = [F(row[key]) for key in ["rep_1", "rep_2", "rep_3", "rep_4", "rep_5"]]
+def single_indication_variance(test):
+    readings = [F(test[f"leitura_{index}"]) for index in range(1, 6)]
     mean = sum(readings) / 5
-    variance_single = sum((x - mean) ** 2 for x in readings) / 4
+    return sum((x - mean) ** 2 for x in readings) / 4
+
+
+def weighing(inputs, p):
+    row = inputs["pontos_pesagem"][0]
+    variance_single = max(single_indication_variance(test) for test in inputs["repetibilidade"])
+    centre = F(inputs["indicacao_centro"])
+    largest_ecc = max(abs(F(position["indicacao"]) - centre) for position in inputs["excentricidade"])
     half_width_digit = F(row["resolucao"]) / 2
-    half_width_ecc = F(row["indicacao"]) * F(row["excentricidade_max"]) / (2 * F(row["carga_excentricidade"]))
+    half_width_ecc = F(row["indicacao"]) * largest_ecc / (2 * F(inputs["carga_excentricidade"]))
     u_ref = F(row["incerteza_padrao"]) / F(row["k_referencia"])
     budget = {
         "m_ref": u_ref ** 2,
@@ -352,10 +359,21 @@ SCENARIOS = {
         },
     },
     "weighing-instrument": {
-        "table": "pontos_pesagem",
-        "compute": lambda row: weighing(row, "0.9545"),
+        "whole": True,
+        "compute": lambda inputs: weighing(inputs, "0.9545"),
         "scenarios": {
-            "ponto_100g_h1": {"carga_nominal": "100", "m_ref": "99.9999", "indicacao": "100.0006", "incerteza_padrao": "0.00005", "k_referencia": "2", "resolucao": "0.0001", "rep_1": "100.0006", "rep_2": "100.0003", "rep_3": "100.0005", "rep_4": "100.0004", "rep_5": "100.0005", "excentricidade_max": "0.0002", "carga_excentricidade": "100", "u_empuxo": "0.000889", "u_deriva": "0.000036"},
+            "ponto_100g_h1": {
+                "pontos_pesagem": [{"carga_nominal": "100", "m_ref": "99.9999", "indicacao": "100.0006", "incerteza_padrao": "0.00005", "k_referencia": "2", "resolucao": "0.0001", "u_empuxo": "0.000889", "u_deriva": "0.000036"}],
+                "repetibilidade": [{"carga": "100 g", "leitura_1": "100.0006", "leitura_2": "100.0003", "leitura_3": "100.0005", "leitura_4": "100.0004", "leitura_5": "100.0005"}],
+                "excentricidade": [
+                    {"posicao": "2", "indicacao": "100.0004"},
+                    {"posicao": "3", "indicacao": "100.0005"},
+                    {"posicao": "4", "indicacao": "100.0007"},
+                    {"posicao": "5", "indicacao": "100.0005"},
+                ],
+                "indicacao_centro": "100.0006",
+                "carga_excentricidade": "100",
+            },
         },
     },
 }
@@ -368,7 +386,7 @@ def main():
         for scenario, row in spec["scenarios"].items():
             figures = spec["compute"](row)
             scenarios[scenario] = {
-                "inputs": {spec["table"]: [row]},
+                "inputs": row if spec.get("whole") else {spec["table"]: [row]},
                 "figures": {name: text(value) for name, value in sorted(figures.items())},
             }
         templates[key] = scenarios

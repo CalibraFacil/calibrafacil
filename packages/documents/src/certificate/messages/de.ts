@@ -85,6 +85,7 @@ export const de: CertificateMessages = {
   columnBeforeAdjustment: "Vor der Justierung",
   columnAfterAdjustment: "Nach der Justierung",
   maxEccentricityPrefix: "Größte Abweichung bei außermittiger Belastung: ",
+  columnEccentricityDifference: "Differenz zur Mitte (ΔI_ecc)",
   eccentricityDiagramLabel: "Position des Anzeigegeräts",
   positionFallback: "Position {n}",
 

@@ -18,19 +18,19 @@ Duas regras valem para todo certificado:
 
 Abra **Operação → Certificados**. A lista mostra os certificados emitidos pelo laboratório, em duas abas:
 
-| Aba | O que lista |
-| :--- | :--- |
-| **Emitidos** | Os certificados das calibrações aprovadas. Os retirados também aparecem aqui. |
-| **Retificados** | Os certificados que uma retificação substituiu. |
+| Aba             | O que lista                                                                   |
+| :-------------- | :---------------------------------------------------------------------------- |
+| **Emitidos**    | Os certificados das calibrações aprovadas. Os retirados também aparecem aqui. |
+| **Retificados** | Os certificados que uma retificação substituiu.                               |
 
 A busca (**Buscar nº do certificado…**) encontra pelo número do certificado ou da calibração. Cada
 linha mostra o número, o instrumento e o cliente, o método e a data de aprovação. Um clique abre uma
 prévia; **Enter** abre o registro.
 
 <Aside type="note">
-  A lista ainda não informa a situação de cada certificado. Um certificado retirado continua na aba
-  **Emitidos**; a situação aparece na prévia e no registro, e a lista marca como **Retirado** o que você
-  já abriu nesta sessão.
+  A lista ainda não informa a situação de cada certificado. Um certificado
+  retirado continua na aba **Emitidos**; a situação aparece na prévia e no
+  registro, e a lista marca como **Retirado** o que você já abriu nesta sessão.
 </Aside>
 
 Os certificados de um cliente também aparecem no cadastro dele; o cliente os vê no
@@ -64,25 +64,25 @@ O layout é único, igual para todos os laboratórios: o que muda é a identidad
 conteúdo da calibração. A primeira página identifica o item; os resultados começam na continuação.
 As seções são numeradas na ordem em que aparecem, e uma seção sem dados não é impressa.
 
-| Seção | Conteúdo |
-| :--- | :--- |
-| Cabeçalho | Logotipo, nome, CNPJ, endereço e contatos do laboratório; o selo de acreditação (ou, com um organismo que não é a Cgcre, o nome do organismo e o número, como texto), quando o certificado o leva |
-| Título | **Certificado de Calibração**, o número e, numa retificação, a frase que cita o certificado substituído |
-| Cliente | Razão social, CNPJ ou CPF e endereço |
-| Item calibrado | Descrição, fabricante, modelo, número de série, identificação, capacidade, divisão, registro Inmetro, estado na entrada e acessórios |
-| Datas e local | Recebimento, calibração e emissão; o laboratório calibrador (razão social, CNPJ e endereço) e o local |
-| Método | Nome, procedimento, versão e referências |
-| Condições ambientais | Temperatura, umidade relativa e pressão; a justificativa, se estiveram fora dos limites |
-| Padrões e rastreabilidade | Os padrões usados, o certificado de cada um, quem o calibrou e a validade; a declaração de rastreabilidade só sai quando foi verificada |
-| Verificação de autenticidade | O QR code e o endereço da [verificação pública](./verificacao-publica.mdx) |
-| Resultados | Uma tabela por fase (por exemplo, antes e depois do ajuste), com erro, incerteza expandida *U*, fator de abrangência *k* e graus de liberdade efetivos ν(eff) |
-| Repetibilidade e Excentricidade | Só nos métodos de massa |
-| Incerteza de medição | A frase padrão sobre a incerteza expandida e a probabilidade de abrangência |
-| Desvios em relação ao método | Só se o técnico registrou algum |
-| Declaração de conformidade | Só se o método declara o que ela exige: a que resultados se aplica, a especificação e a regra de decisão |
-| Observações | Só se houver |
-| Assinatura | Local e data e, sob a linha, o nome e o cargo de quem aprovou |
-| Declarações finais | Os resultados valem só para o item calibrado; reprodução só integral; sem valor para metrologia legal; e se o resultado está ou não coberto pela acreditação (Cgcre/Inmetro, ou o organismo do laboratório) |
+| Seção                           | Conteúdo                                                                                                                                                                                                                                                                                                                                                  |
+| :------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cabeçalho                       | Logotipo, nome, CNPJ, endereço e contatos do laboratório; o selo de acreditação (ou, com um organismo que não é a Cgcre, o nome do organismo e o número, como texto), quando o certificado o leva                                                                                                                                                         |
+| Título                          | **Certificado de Calibração**, o número e, numa retificação, a frase que cita o certificado substituído                                                                                                                                                                                                                                                   |
+| Cliente                         | Razão social, CNPJ ou CPF e endereço                                                                                                                                                                                                                                                                                                                      |
+| Item calibrado                  | Descrição, fabricante, modelo, número de série, identificação, capacidade, divisão, registro Inmetro, estado na entrada e acessórios                                                                                                                                                                                                                      |
+| Datas e local                   | Recebimento, calibração e emissão; o laboratório calibrador (razão social, CNPJ e endereço) e o local                                                                                                                                                                                                                                                     |
+| Método                          | Nome, procedimento, versão e referências                                                                                                                                                                                                                                                                                                                  |
+| Condições ambientais            | Temperatura, umidade relativa e pressão; a justificativa, se estiveram fora dos limites                                                                                                                                                                                                                                                                   |
+| Padrões e rastreabilidade       | Os padrões usados, o certificado de cada um, quem o calibrou e a validade; a declaração de rastreabilidade só sai quando foi verificada                                                                                                                                                                                                                   |
+| Verificação de autenticidade    | O QR code e o endereço da [verificação pública](./verificacao-publica.mdx)                                                                                                                                                                                                                                                                                |
+| Resultados                      | Uma tabela por fase (por exemplo, antes e depois do ajuste), com erro, incerteza expandida _U_, fator de abrangência _k_ e graus de liberdade efetivos ν(eff)                                                                                                                                                                                             |
+| Repetibilidade e Excentricidade | Só nos métodos de massa: as leituras de cada ensaio de repetibilidade com o desvio-padrão de uma indicação (com pelo menos dois algarismos significativos), e, no ensaio de excentricidade, a indicação de cada posição; num ensaio sem ajuste, também a diferença ΔI_ecc à indicação no centro e a maior delas (EURAMET cg-18 8.3; DOQ-CGCRE-097 10.4.1) |
+| Incerteza de medição            | A frase padrão sobre a incerteza expandida e a probabilidade de abrangência                                                                                                                                                                                                                                                                               |
+| Desvios em relação ao método    | Só se o técnico registrou algum                                                                                                                                                                                                                                                                                                                           |
+| Declaração de conformidade      | Só se o método declara uma regra de decisão e limites de tolerância: o resultado, a que resultados se aplica, a especificação, a regra com o seu risco e, quando a regra pede ou o limite da ILAC-G8 não vale, a probabilidade de conformidade de cada ponto (veja [Regra de decisão](../metodos/criterios-de-aceitacao.mdx#regra-de-decisão))            |
+| Observações                     | Só se houver                                                                                                                                                                                                                                                                                                                                              |
+| Assinatura                      | Local e data e, sob a linha, o nome e o cargo de quem aprovou                                                                                                                                                                                                                                                                                             |
+| Declarações finais              | Os resultados valem só para o item calibrado; reprodução só integral; sem valor para metrologia legal; e se o resultado está ou não coberto pela acreditação (Cgcre/Inmetro, ou o organismo do laboratório)                                                                                                                                               |
 
 No topo de cada página corre o número do certificado (e, quando acreditado, a frase de acreditação: a
 da Cgcre, ou a do organismo do laboratório, com o número como foi emitido); no rodapé, **Página X de Y**. O fim vem marcado: **Fim do certificado**.

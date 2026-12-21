@@ -15,23 +15,10 @@ export const de: TemplateTranslation = {
   "field.pontos_pesagem.column.k_referencia.label":
     "Erweiterungsfaktor k aus dem Kalibrierschein des Normals",
   "field.pontos_pesagem.column.resolucao.label": "Auflösung / Teilungswert (d)",
-  "field.pontos_pesagem.column.rep_1.label": "Wiederholpräzision – Ablesung 1",
-  "field.pontos_pesagem.column.rep_2.label": "Wiederholpräzision – Ablesung 2",
-  "field.pontos_pesagem.column.rep_3.label": "Wiederholpräzision – Ablesung 3",
-  "field.pontos_pesagem.column.rep_4.label": "Wiederholpräzision – Ablesung 4",
-  "field.pontos_pesagem.column.rep_5.label": "Wiederholpräzision – Ablesung 5",
-  "field.pontos_pesagem.column.excentricidade_max.label":
-    "Größte Differenz bei außermittiger Belastung (|ΔI_ecc|max)",
-  "field.pontos_pesagem.column.carga_excentricidade.label":
-    "Last bei der Prüfung der außermittigen Belastung (L_ecc)",
   "field.pontos_pesagem.column.u_empuxo.label":
     "Unsicherheit des Luftauftriebs (u(δm_B))",
   "field.pontos_pesagem.column.u_deriva.label":
     "Unsicherheit der Drift der Normalgewichte (u(δm_D))",
-  "formula.media_repetibilidade.label":
-    "Mittelwert der Messung der Wiederholpräzision",
-  "formula.desvio_padrao.label":
-    "Empirische Standardabweichung (Wiederholpräzision)",
   "model.erro_indicacao.label": "Messabweichung der Anzeige (E)",
   "model.erro_indicacao.quantity.I.label": "Anzeige bei der Fehlerprüfung",
   "model.erro_indicacao.quantity.m_ref.label":
@@ -122,4 +109,35 @@ export const de: TemplateTranslation = {
     "Einheitlicher Teilungswert: Die Vorlage verwendet ein einziges d (Spalte resolucao) sowohl bei Nulllast (d₀) als auch bei Belastung (d_L), setzt also d₀ = d_L voraus. Bei einer Mehrteilungswaage ändert sich d_I mit der Last (Anmerkung der cg-18 zu Mehrteilungswaagen) – geben Sie für jeden Punkt das d seines Teilwägebereichs an.",
   "governance.workedExample.source":
     "EURAMET cg-18 v4.0, Anhang H1/A, Option 1, Last 99,9999 g; die vom Leitfaden gedruckten Stellen (Messabweichung, Beiträge, u(E), ν(eff), k und U(E)) und die übrigen angegebenen Zahlen werden mit der unabhängigen Referenz packages/method-templates/reference/independent-reference.py geprüft",
+  "field.repetibilidade.label": "Prüfung der Wiederholbarkeit",
+  "field.repetibilidade.column.carga.label": "Prüflast",
+  "field.repetibilidade.column.leitura_1.label": "Ablesung 1",
+  "field.repetibilidade.column.leitura_2.label": "Ablesung 2",
+  "field.repetibilidade.column.leitura_3.label": "Ablesung 3",
+  "field.repetibilidade.column.leitura_4.label": "Ablesung 4",
+  "field.repetibilidade.column.leitura_5.label": "Ablesung 5",
+  "field.excentricidade.label": "Prüfung der Ecklast",
+  "field.excentricidade.column.posicao.label": "Position der Last",
+  "field.excentricidade.column.indicacao.label":
+    "Anzeige in der Position (I_Li)",
+  "field.indicacao_centro.label": "Anzeige mit der Last in der Mitte (I_L1)",
+  "field.carga_excentricidade.label": "Last der Ecklastprüfung (L_ecc)",
+  "formula.media_repetibilidade.label":
+    "Mittelwert der Wiederholbarkeitsprüfung",
+  "formula.desvio_padrao.label": "Standardabweichung einer Anzeige (s)",
+  "formula.maior_desvio_padrao.label":
+    "Größte Standardabweichung der Wiederholbarkeitsprüfung",
+  "formula.diferenca_excentricidade.label":
+    "Differenz zur Anzeige in der Mitte (ΔI_ecc)",
+  "formula.diferenca_excentricidade_abs.label":
+    "Betrag der Differenz zur Anzeige in der Mitte",
+  "formula.maior_diferenca_excentricidade.label":
+    "Größte Ecklastdifferenz (|ΔI_ecc|max)",
+  "certificate.section.2.paragraph.3":
+    "Die angegebene Standardabweichung der Wiederholbarkeit bezieht sich auf eine einzelne Anzeige, und die größte von ihnen geht in die Unsicherheit jedes Punktes ein (EURAMET cg-18 §7.1.1.3, §8.3). Die Ecklast wird durch die Differenz ΔI_ecc der Anzeige in jeder Position zur Anzeige mit der Last in der Mitte und durch die größte dieser Differenzen angegeben, die proportional zur Last in die Unsicherheit eingeht (cg-18 §6.3, §7.1.1.4; DOQ-CGCRE-097 10.4.1).",
+  "governance.omitted.2.ref": "cg-18 (Unsicherheit im Gebrauch)",
+  "governance.omitted.2.component":
+    "Unsicherheit eines Wägeergebnisses im Gebrauch: Sie ist kein Kalibrierergebnis. cg-18 lässt sie als dem Kalibrierschein beigefügte Information zu, „ohne Teil davon zu werden“, und sie hängt von Gebrauchsbedingungen ab, die die Kalibrierung nicht misst (Temperaturänderung am Aufstellort, Luftauftrieb der gewogenen Gegenstände, Abstand zwischen Justierungen, Betriebsart).",
+  "governance.omitted.2.appliesWhen":
+    "wenn der Kunde die Unsicherheit im Gebrauch verlangt; berechnen Sie sie mit den von ihm angegebenen Gebrauchsbedingungen",
 };

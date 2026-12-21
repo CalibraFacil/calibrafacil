@@ -85,6 +85,7 @@ export const frCA: CertificateMessages = {
   columnBeforeAdjustment: "Avant ajustage",
   columnAfterAdjustment: "Après ajustage",
   maxEccentricityPrefix: "Plus grand écart d'excentration\u00a0: ",
+  columnEccentricityDifference: "Écart au centre (ΔI_ecc)",
   eccentricityDiagramLabel: "Position de l'indicateur",
   positionFallback: "Position {n}",
 

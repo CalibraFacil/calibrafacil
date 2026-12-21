@@ -17,22 +17,10 @@ export const en: TemplateTranslation = {
     "Coverage factor k from the standard's certificate",
   "field.pontos_pesagem.column.resolucao.label":
     "Resolution / scale interval (d)",
-  "field.pontos_pesagem.column.rep_1.label": "Repeatability — reading 1",
-  "field.pontos_pesagem.column.rep_2.label": "Repeatability — reading 2",
-  "field.pontos_pesagem.column.rep_3.label": "Repeatability — reading 3",
-  "field.pontos_pesagem.column.rep_4.label": "Repeatability — reading 4",
-  "field.pontos_pesagem.column.rep_5.label": "Repeatability — reading 5",
-  "field.pontos_pesagem.column.excentricidade_max.label":
-    "Largest eccentricity difference (|ΔI_ecc|max)",
-  "field.pontos_pesagem.column.carga_excentricidade.label":
-    "Eccentricity test load (L_ecc)",
   "field.pontos_pesagem.column.u_empuxo.label":
     "Air buoyancy uncertainty (u(δm_B))",
   "field.pontos_pesagem.column.u_deriva.label":
     "Drift uncertainty of the reference weights (u(δm_D))",
-  "formula.media_repetibilidade.label": "Mean of the repeatability test",
-  "formula.desvio_padrao.label":
-    "Experimental standard deviation (repeatability)",
   "model.erro_indicacao.label": "Error of indication (E)",
   "model.erro_indicacao.quantity.I.label": "Indication in the error test",
   "model.erro_indicacao.quantity.m_ref.label":
@@ -123,4 +111,35 @@ export const en: TemplateTranslation = {
     "Single scale interval: the template uses one d (resolucao column) both at zero (d₀) and at load (d_L), that is, it assumes d₀ = d_L. On a multi-interval instrument d_I varies with the load (cg-18 note on multi-interval instruments) — enter the d of the interval of each point.",
   "governance.workedExample.source":
     "EURAMET cg-18 v4.0, Appendix H1/A, option 1, load of 99.9999 g; the digits the guide prints (error, contributions, u(E), ν(eff), k and U(E)) and the other stated numbers are checked against the independent reference packages/method-templates/reference/independent-reference.py",
+  "field.repetibilidade.label": "Repeatability test",
+  "field.repetibilidade.column.carga.label": "Test load",
+  "field.repetibilidade.column.leitura_1.label": "Reading 1",
+  "field.repetibilidade.column.leitura_2.label": "Reading 2",
+  "field.repetibilidade.column.leitura_3.label": "Reading 3",
+  "field.repetibilidade.column.leitura_4.label": "Reading 4",
+  "field.repetibilidade.column.leitura_5.label": "Reading 5",
+  "field.excentricidade.label": "Eccentricity test",
+  "field.excentricidade.column.posicao.label": "Load position",
+  "field.excentricidade.column.indicacao.label":
+    "Indication at the position (I_Li)",
+  "field.indicacao_centro.label":
+    "Indication with the load at the centre (I_L1)",
+  "field.carga_excentricidade.label": "Eccentricity test load (L_ecc)",
+  "formula.media_repetibilidade.label": "Mean of the repeatability test",
+  "formula.desvio_padrao.label": "Standard deviation of one indication (s)",
+  "formula.maior_desvio_padrao.label":
+    "Largest standard deviation of the repeatability test",
+  "formula.diferenca_excentricidade.label":
+    "Difference from the indication at the centre (ΔI_ecc)",
+  "formula.diferenca_excentricidade_abs.label":
+    "Absolute difference from the indication at the centre",
+  "formula.maior_diferenca_excentricidade.label":
+    "Largest eccentricity difference (|ΔI_ecc|max)",
+  "certificate.section.2.paragraph.3":
+    "The repeatability standard deviation stated relates to a single indication, and the largest of them enters the uncertainty of each point (EURAMET cg-18 §7.1.1.3, §8.3). Eccentricity is stated as the difference ΔI_ecc between the indication at each position and the indication with the load at the centre, and as the largest of them, which enters the uncertainty in proportion to the load (cg-18 §6.3, §7.1.1.4; DOQ-CGCRE-097 10.4.1).",
+  "governance.omitted.2.ref": "cg-18 (uncertainty in use)",
+  "governance.omitted.2.component":
+    'Uncertainty of a weighing result in use: it is not a calibration result. cg-18 allows it as information attached to the certificate "without becoming a part of it", and it depends on conditions of use the calibration does not measure (temperature variation at the site, buoyancy of the objects weighed, the interval between adjustments, the mode of operation).',
+  "governance.omitted.2.appliesWhen":
+    "when the customer asks for the uncertainty in use; compute it with the conditions of use they declare",
 };

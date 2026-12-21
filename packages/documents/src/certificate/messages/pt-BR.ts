@@ -83,6 +83,7 @@ export const ptBR = {
   columnBeforeAdjustment: "Antes do ajuste",
   columnAfterAdjustment: "Depois do ajuste",
   maxEccentricityPrefix: "Maior desvio de excentricidade: ",
+  columnEccentricityDifference: "Diferença ao centro (ΔI_ecc)",
   eccentricityDiagramLabel: "Posição do indicador",
   positionFallback: "Posição {n}",
 

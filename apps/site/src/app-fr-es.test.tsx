@@ -49,7 +49,7 @@ describe("French home page", () => {
   });
 
   it("writes numbers the French way: a decimal comma", () => {
-    expect(text(section(FR, "incerteza"))).toMatch(/±0,22\s?mg/);
+    expect(text(section(FR, "incerteza"))).toMatch(/±0,23\s?mg/);
   });
 
   it("keeps its links on /fr/ and sends to the English docs", () => {
@@ -91,8 +91,8 @@ describe("Spanish home page", () => {
 
   it("writes numbers the Latin American way (es-419): a decimal point", () => {
     const budget = text(section(ES, "incerteza"));
-    expect(budget).toContain("0.22");
-    expect(budget).not.toMatch(/0,22/);
+    expect(budget).toContain("0.23");
+    expect(budget).not.toMatch(/0,23/);
   });
 
   it("keeps its links on /es/ and sends to the English docs", () => {

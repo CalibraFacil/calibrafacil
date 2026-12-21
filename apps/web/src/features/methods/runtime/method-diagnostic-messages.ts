@@ -211,7 +211,7 @@ function codeText(
     }
     case 'INPUT_ECCENTRICITY_READING_PHASE': {
       const column = named('column')
-      return t`No ensaio de excentricidade cada posição tem uma leitura antes do ajuste e uma após: declare a fase de ${column} e não repita a fase de outra leitura.`
+      return t`No ensaio de excentricidade cada posição tem uma leitura, ou uma antes do ajuste e uma após: declare a fase de ${column} ao lado de outra leitura e não repita a fase de outra leitura.`
     }
     case 'INPUT_RESULTS_TABLE_ROLE_MISSING': {
       const table = named('table')

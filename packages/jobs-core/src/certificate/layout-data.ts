@@ -26,9 +26,15 @@ import {
   type CertificateTypography,
 } from "@calibra-facil/certificate-data";
 import {
+  absoluteDecimal,
+  canonicalDecimalText,
   canonicalTextOf,
+  compareDecimals,
   type CoverageFactorOf,
+  type ExactDecimal,
   formatAsRecorded,
+  isZeroDecimal,
+  leadingDigitExponent,
   formatGroupedUpToDecimalPlaces,
   formatAtDecimalPlaces,
   formatOnReportGrid,
@@ -1212,11 +1218,13 @@ function buildEccentricity(
   const position = columnWithRole(field, "position");
   const before = readingColumnInPhase(field, "before");
   const after = readingColumnInPhase(field, "after");
+  const [only, ...others] = readingColumns(field, null);
+  const single = !before && !after && only !== undefined && others.length === 0;
   const gaps: CertificateLayoutGap[] = [];
   if (!position) {
     gaps.push({ gap: "input_role_undeclared", role: "position", ...table });
   }
-  if (!before && !after) {
+  if (!before && !after && !single) {
     gaps.push({ gap: "input_role_undeclared", role: "reading", ...table });
   }
   if (!position || gaps.length > 0 || rows.length === 0) {
@@ -1224,15 +1232,43 @@ function buildEccentricity(
   }
   const reading = (record: object, column: typeof before) =>
     column ? formatAsRecorded(readAny(record, column.key)) : null;
+  const positionOf = (record: object, index: number) =>
+    readString(record, position.key) ?? numbered(m.positionFallback, index);
+  if (single && only) {
+    const difference = reportedDispersion(job, field.key);
+    const differences = difference.output
+      ? reportedValues(difference.output, recordedResultSource(job.results))
+      : [];
+    const largest = largestMagnitude(differences);
+    const unit = only.unit ?? difference.output?.unit ?? null;
+    return {
+      block: {
+        unit,
+        single: true,
+        rows: rows.map((row, index) => {
+          const record = recordOf(row);
+          return {
+            position: positionOf(record, index),
+            reading: reading(record, only),
+            difference: formatAsRecorded(differences[index]),
+          };
+        }),
+        indicatorSvg,
+        maxDeviationText:
+          largest === null
+            ? null
+            : `${formatAsRecorded(largest)}${unit ? ` ${unit}` : ""}`,
+      },
+      gaps,
+    };
+  }
   return {
     block: {
       unit: (before ?? after)?.unit ?? null,
       rows: rows.map((row, index) => {
         const record = recordOf(row);
         return {
-          position:
-            readString(record, position.key) ??
-            numbered(m.positionFallback, index),
+          position: positionOf(record, index),
           before: reading(record, before),
           after: reading(record, after),
         };
@@ -1242,6 +1278,19 @@ function buildEccentricity(
     },
     gaps,
   };
+}
+
+function largestMagnitude(values: ReadonlyArray<string | null>): string | null {
+  let largest: ExactDecimal | null = null;
+  for (const value of values) {
+    const exact = readReportValue(value);
+    if (exact === null) continue;
+    const magnitude = absoluteDecimal(exact);
+    if (largest === null || compareDecimals(magnitude, largest) > 0) {
+      largest = magnitude;
+    }
+  }
+  return largest === null ? null : canonicalDecimalText(largest);
 }
 
 function reportedDispersion(
@@ -1319,11 +1368,21 @@ function readString(record: object, key: string): string | null {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
+const DISPERSION_DECIMALS = 4;
+const DISPERSION_SIGNIFICANT_DIGITS = 2;
+
 function formatBlockValue(value: unknown): string | null {
   const exact = readReportValue(value);
   if (exact === null) return null;
+  const written = Math.max(0, -exact.exponent);
+  const significant = isZeroDecimal(exact)
+    ? 0
+    : DISPERSION_SIGNIFICANT_DIGITS - 1 - leadingDigitExponent(exact);
   return formatAtDecimalPlaces(
     value,
-    Math.min(4, Math.max(0, -exact.exponent)),
+    Math.max(
+      Math.min(DISPERSION_DECIMALS, written),
+      Math.min(written, significant),
+    ),
   );
 }

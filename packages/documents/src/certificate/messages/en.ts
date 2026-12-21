@@ -85,6 +85,7 @@ export const en: CertificateMessages = {
   columnBeforeAdjustment: "Before adjustment",
   columnAfterAdjustment: "After adjustment",
   maxEccentricityPrefix: "Largest eccentricity deviation: ",
+  columnEccentricityDifference: "Difference from the centre (ΔI_ecc)",
   eccentricityDiagramLabel: "Indicator position",
   positionFallback: "Position {n}",
 

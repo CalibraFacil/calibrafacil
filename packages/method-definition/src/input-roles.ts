@@ -148,8 +148,13 @@ function blockTableDiagnostics(table: TableInput): MethodDiagnostic[] {
       ),
     );
   }
+  const unphased = readings.filter(
+    (reading) => reading.phase !== "before" && reading.phase !== "after",
+  );
+  const single = unphased.length === 1 && readings.length === 1;
   const seen = new Set<string>();
   for (const reading of readings) {
+    if (single) break;
     const phase = reading.phase;
     const phased = phase === "before" || phase === "after";
     if (phased && !seen.has(phase)) {
@@ -161,7 +166,7 @@ function blockTableDiagnostics(table: TableInput): MethodDiagnostic[] {
         "INPUT_ECCENTRICITY_READING_PHASE",
         phased
           ? `${table.key} declares more than one reading ${phase} adjustment; the eccentricity test records one per position`
-          : `${table.key}.${reading.key} is an eccentricity reading with no phase: declare it before or after adjustment`,
+          : `${table.key}.${reading.key} has no phase beside other readings: an eccentricity test records one reading per position, or one before and one after adjustment`,
         columnPath(table, reading.key),
         { table: table.key, column: reading.key },
       ),

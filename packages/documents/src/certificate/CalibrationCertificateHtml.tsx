@@ -229,30 +229,57 @@ function EccentricityBlock({
     <>
       <div className="ecc">
         <div className="ecc__table">
-          <table>
-            <thead>
-              <tr>
-                <th>{t.tx("columnPosition")}</th>
-                <th className="num">
-                  {t.tx("columnBeforeAdjustment")}
-                  {unit}
-                </th>
-                <th className="num">
-                  {t.tx("columnAfterAdjustment")}
-                  {unit}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.rows.map((row) => (
-                <tr key={row.position}>
-                  <td>{row.position}</td>
-                  <td className="num">{row.before ?? "—"}</td>
-                  <td className="num">{row.after ?? "—"}</td>
+          {data.single ? (
+            <table>
+              <thead>
+                <tr>
+                  <th>{t.tx("columnPosition")}</th>
+                  <th className="num">
+                    {t.tx("columnIndication")}
+                    {unit}
+                  </th>
+                  <th className="num">
+                    {t.tx("columnEccentricityDifference")}
+                    {unit}
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {data.rows.map((row) => (
+                  <tr key={row.position}>
+                    <td>{row.position}</td>
+                    <td className="num">{row.reading ?? "—"}</td>
+                    <td className="num">{row.difference ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <table>
+              <thead>
+                <tr>
+                  <th>{t.tx("columnPosition")}</th>
+                  <th className="num">
+                    {t.tx("columnBeforeAdjustment")}
+                    {unit}
+                  </th>
+                  <th className="num">
+                    {t.tx("columnAfterAdjustment")}
+                    {unit}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.rows.map((row) => (
+                  <tr key={row.position}>
+                    <td>{row.position}</td>
+                    <td className="num">{row.before ?? "—"}</td>
+                    <td className="num">{row.after ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
         {data.indicatorSvg ? (
           <div

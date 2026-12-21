@@ -85,6 +85,7 @@ export const ptPT: CertificateMessages = {
   columnBeforeAdjustment: "Antes do ajuste",
   columnAfterAdjustment: "Após o ajuste",
   maxEccentricityPrefix: "Maior desvio de excentricidade: ",
+  columnEccentricityDifference: "Diferença ao centro (ΔI_ecc)",
   eccentricityDiagramLabel: "Posição do indicador",
   positionFallback: "Posição {n}",
 

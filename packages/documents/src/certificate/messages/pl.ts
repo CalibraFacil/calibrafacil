@@ -85,6 +85,7 @@ export const pl: CertificateMessages = {
   columnBeforeAdjustment: "Przed adiustacją",
   columnAfterAdjustment: "Po adiustacji",
   maxEccentricityPrefix: "Największy błąd mimośrodowości: ",
+  columnEccentricityDifference: "Różnica względem środka (ΔI_ecc)",
   eccentricityDiagramLabel: "Położenie urządzenia wskazującego",
   positionFallback: "Położenie {n}",
 

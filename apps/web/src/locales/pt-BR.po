@@ -27595,8 +27595,8 @@ msgid "Nº do certificado"
 msgstr "Nº do certificado"
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
-msgid "No ensaio de excentricidade cada posição tem uma leitura antes do ajuste e uma após: declare a fase de {column} e não repita a fase de outra leitura."
-msgstr "No ensaio de excentricidade cada posição tem uma leitura antes do ajuste e uma após: declare a fase de {column} e não repita a fase de outra leitura."
+msgid "No ensaio de excentricidade cada posição tem uma leitura, ou uma antes do ajuste e uma após: declare a fase de {column} ao lado de outra leitura e não repita a fase de outra leitura."
+msgstr "No ensaio de excentricidade cada posição tem uma leitura, ou uma antes do ajuste e uma após: declare a fase de {column} ao lado de outra leitura e não repita a fase de outra leitura."
 
 #: apps/web/src/features/jobs/components/execute-location-card.tsx
 #: apps/web/src/features/service-orders/create-dialog/intake-model.ts

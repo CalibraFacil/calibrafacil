@@ -15,21 +15,10 @@ export const ptPT: TemplateTranslation = {
   "field.pontos_pesagem.column.k_referencia.label":
     "Fator k do certificado do padrão",
   "field.pontos_pesagem.column.resolucao.label": "Resolução / divisão real (d)",
-  "field.pontos_pesagem.column.rep_1.label": "Repetibilidade — leitura 1",
-  "field.pontos_pesagem.column.rep_2.label": "Repetibilidade — leitura 2",
-  "field.pontos_pesagem.column.rep_3.label": "Repetibilidade — leitura 3",
-  "field.pontos_pesagem.column.rep_4.label": "Repetibilidade — leitura 4",
-  "field.pontos_pesagem.column.rep_5.label": "Repetibilidade — leitura 5",
-  "field.pontos_pesagem.column.excentricidade_max.label":
-    "Maior diferença de excentricidade (|ΔI_ecc|max)",
-  "field.pontos_pesagem.column.carga_excentricidade.label":
-    "Carga do ensaio de excentricidade (L_ecc)",
   "field.pontos_pesagem.column.u_empuxo.label":
     "Incerteza da impulsão do ar (u(δm_B))",
   "field.pontos_pesagem.column.u_deriva.label":
     "Incerteza da deriva dos padrões (u(δm_D))",
-  "formula.media_repetibilidade.label": "Média do ensaio de repetibilidade",
-  "formula.desvio_padrao.label": "Desvio-padrão experimental (repetibilidade)",
   "model.erro_indicacao.label": "Erro de indicação (E)",
   "model.erro_indicacao.quantity.I.label": "Indicação no ensaio de erro",
   "model.erro_indicacao.quantity.m_ref.label": "Massa convencional dos padrões",
@@ -118,4 +107,34 @@ export const ptPT: TemplateTranslation = {
     "Divisão real única: o modelo usa um só d (coluna resolucao) tanto no zero (d₀) como na carga (d_L), ou seja, pressupõe d₀ = d_L. Num instrumento de intervalos múltiplos, d_I varia com a carga (nota da cg-18 sobre instrumentos de intervalos múltiplos) — indique o d do intervalo de cada ponto.",
   "governance.workedExample.source":
     "EURAMET cg-18 v4.0, Apêndice H1/A, opção 1, carga de 99,9999 g; os dígitos que o guia imprime (erro, contribuições, u(E), ν(eff), k e U(E)) e os restantes números declarados são verificados face à referência independente packages/method-templates/reference/independent-reference.py",
+  "field.repetibilidade.label": "Ensaio de repetibilidade",
+  "field.repetibilidade.column.carga.label": "Carga de ensaio",
+  "field.repetibilidade.column.leitura_1.label": "Leitura 1",
+  "field.repetibilidade.column.leitura_2.label": "Leitura 2",
+  "field.repetibilidade.column.leitura_3.label": "Leitura 3",
+  "field.repetibilidade.column.leitura_4.label": "Leitura 4",
+  "field.repetibilidade.column.leitura_5.label": "Leitura 5",
+  "field.excentricidade.label": "Ensaio de excentricidade",
+  "field.excentricidade.column.posicao.label": "Posição da carga",
+  "field.excentricidade.column.indicacao.label": "Indicação na posição (I_Li)",
+  "field.indicacao_centro.label": "Indicação com a carga no centro (I_L1)",
+  "field.carga_excentricidade.label":
+    "Carga do ensaio de excentricidade (L_ecc)",
+  "formula.media_repetibilidade.label": "Média do ensaio de repetibilidade",
+  "formula.desvio_padrao.label": "Desvio-padrão de uma indicação (s)",
+  "formula.maior_desvio_padrao.label":
+    "Maior desvio-padrão do ensaio de repetibilidade",
+  "formula.diferenca_excentricidade.label":
+    "Diferença à indicação no centro (ΔI_ecc)",
+  "formula.diferenca_excentricidade_abs.label":
+    "Diferença absoluta à indicação no centro",
+  "formula.maior_diferenca_excentricidade.label":
+    "Maior diferença de excentricidade (|ΔI_ecc|max)",
+  "certificate.section.2.paragraph.3":
+    "O desvio-padrão de repetibilidade declarado refere-se a uma única indicação, e o maior deles entra na incerteza de cada ponto (EURAMET cg-18 §7.1.1.3, §8.3). A excentricidade é declarada pela diferença ΔI_ecc entre a indicação em cada posição e a indicação com a carga no centro, e pela maior delas, que entra na incerteza proporcionalmente à carga (cg-18 §6.3, §7.1.1.4; DOQ-CGCRE-097 10.4.1).",
+  "governance.omitted.2.ref": "cg-18 (incerteza em utilização)",
+  "governance.omitted.2.component":
+    'Incerteza de um resultado de pesagem em utilização: não é um resultado da calibração. A cg-18 admite-a como informação anexa ao certificado "sem passar a fazer parte dele", e depende de condições de utilização que a calibração não mede (variação de temperatura no local, impulsão do ar sobre os objetos pesados, intervalo entre ajustes, modo de funcionamento).',
+  "governance.omitted.2.appliesWhen":
+    "quando o cliente pede a incerteza em utilização; calcule-a com as condições de utilização que ele declarar",
 };
