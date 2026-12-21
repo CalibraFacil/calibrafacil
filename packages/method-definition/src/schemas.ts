@@ -114,7 +114,6 @@ const TableColumnSchema = z
             certifiedValue: SafeKeySchema.optional(),
             compositionLabel: SafeKeySchema.optional(),
             expandedUncertainty: SafeKeySchema.optional(),
-            expandedUncertaintySquares: SafeKeySchema.optional(),
             standardUncertainty: SafeKeySchema.optional(),
             maxError: SafeKeySchema.optional(),
             drift: SafeKeySchema.optional(),

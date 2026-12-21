@@ -29,7 +29,6 @@ export interface MassCompositionTargetColumns {
   certifiedValue?: string
   compositionLabel?: string
   expandedUncertainty?: string
-  expandedUncertaintySquares?: string
   standardUncertainty?: string
   maxError?: string
   drift?: string
@@ -40,10 +39,7 @@ export interface MassCompositionConfig {
   targetUnit?: MassUnit
   optionSource?: 'certified_values' | 'composition_profiles'
   targetColumns?: MassCompositionTargetColumns
-  uncertaintyMode?:
-    | 'expanded_rss'
-    | 'expanded_arithmetic'
-    | 'standard_arithmetic'
+  uncertaintyMode?: 'expanded_arithmetic' | 'standard_arithmetic'
   quantityMode?: 'linear_per_item_then_rss' | 'profile_linear'
 }
 
@@ -77,7 +73,6 @@ export interface MassCompositionValue {
   totals: {
     certifiedValue: string
     expandedUncertainty: string | null
-    expandedUncertaintySquares: string | null
     standardUncertainty: string | null
     maxError: string | null
     drift: string | null
@@ -133,13 +128,12 @@ export function buildMassCompositionValue(
 ): MassCompositionValue {
   const warnings: string[] = []
   let certifiedValue: ExactDecimal = DECIMAL_ZERO
-  let uncertaintySquares: ExactDecimal = DECIMAL_ZERO
   let uncertaintySum: ExactDecimal = DECIMAL_ZERO
   let standardSum: ExactRational = { numerator: 0n, denominator: 1n }
   let standardComplete = true
   let hasConversionWarning = false
   const quantityMode = config.quantityMode ?? 'linear_per_item_then_rss'
-  const uncertaintyMode = config.uncertaintyMode ?? 'expanded_rss'
+  const uncertaintyMode = config.uncertaintyMode ?? 'standard_arithmetic'
 
   const unsupportedUnits = new Set<string>()
 
@@ -165,10 +159,6 @@ export function buildMassCompositionValue(
     const itemExpandedUncertainty = multiplyDecimals(
       count,
       convertedUncertainty,
-    )
-    uncertaintySquares = addDecimals(
-      uncertaintySquares,
-      multiplyDecimals(itemExpandedUncertainty, itemExpandedUncertainty),
     )
     uncertaintySum = addDecimals(uncertaintySum, itemExpandedUncertainty)
     const coverageFactor = toExactDecimal(item.coverageFactor)
@@ -261,10 +251,6 @@ export function buildMassCompositionValue(
         hasConversionWarning || !arithmetic
           ? null
           : canonicalDecimalText(uncertaintySum),
-      expandedUncertaintySquares:
-        hasConversionWarning || uncertaintyMode !== 'expanded_rss'
-          ? null
-          : canonicalDecimalText(uncertaintySquares),
       standardUncertainty:
         hasConversionWarning || !standard || !standardComplete
           ? null

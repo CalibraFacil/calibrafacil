@@ -40133,14 +40133,6 @@ msgstr "Rekenkundige som van de standaardonzekerheden (U/k van elk gewicht)"
 msgid "Soma das incertezas-padrão (U/k de cada peso)"
 msgstr "Som van de standaardonzekerheden (U/k van elk gewicht)"
 
-#: apps/web/src/features/methods/builder/inputs-section.tsx
-msgid "Soma dos quadrados das incertezas expandidas"
-msgstr "Som van de kwadraten van de uitgebreide onzekerheden"
-
-#: apps/web/src/features/methods/builder/inputs-section.tsx
-msgid "Soma quadrática das incertezas expandidas"
-msgstr "Kwadratische som van de uitgebreide meetonzekerheden"
-
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 msgid "Soma todas as filas de decisão do laboratório. Calibrações que você executou ou enviou para revisão entram na conta, mas precisam de outro aprovador."
 msgstr "Telt alle beslissingswachtrijen van het laboratorium op. Kalibraties die u hebt uitgevoerd of ter beoordeling hebt ingediend, tellen mee, maar hebben een andere vrijgever nodig."

@@ -67,7 +67,7 @@ describe('mass composition utils', () => {
     expect(convertMassValue(0.07, 'mg', 'g')).toBe('0.00007')
   })
 
-  it('leaves the square root of an RSS to the method: it states the exact sum of squares (expanded_rss)', () => {
+  it('sums the weights arithmetically when the method names no mode, never in quadrature (cg-18 7.1.2.1, GUM-6 10.5)', () => {
     const result = buildMassCompositionValue(
       [
         item({ quantity: 2, uncertainty: '0.002' }),
@@ -77,7 +77,7 @@ describe('mass composition utils', () => {
     )
 
     expect(result.totals.expandedUncertainty).toBeNull()
-    expect(result.totals.expandedUncertaintySquares).toBe('0.000017')
+    expect(result.totals.standardUncertainty).toBe('0.0025')
   })
 
   it('sums expanded uncertainty arithmetically with expanded_arithmetic (cg-18 §7.1.2.1)', () => {
@@ -89,14 +89,7 @@ describe('mass composition utils', () => {
     const arithmetic = buildMassCompositionValue(items, 'kg', {
       uncertaintyMode: 'expanded_arithmetic',
     })
-    const rss = buildMassCompositionValue(items, 'kg', {
-      uncertaintyMode: 'expanded_rss',
-    })
-
     expect(arithmetic.totals.expandedUncertainty).toBe('0.005')
-    expect(arithmetic.totals.expandedUncertaintySquares).toBeNull()
-    expect(rss.totals.expandedUncertainty).toBeNull()
-    expect(rss.totals.expandedUncertaintySquares).toBe('0.000017')
   })
 
   it('sums each weight U/k arithmetically, as EURAMET cg-18 7.1.2.1 and DOQ-CGCRE-097 10.7.4 prescribe', () => {
@@ -120,7 +113,6 @@ describe('mass composition utils', () => {
       { uncertaintyMode: 'standard_arithmetic' },
     )
     expect(result.totals.standardUncertainty).toBe('0.00004')
-    expect(result.totals.expandedUncertaintySquares).toBeNull()
   })
 
   it('divides each weight by its own certificate k, never an assumed 2', () => {
@@ -142,7 +134,7 @@ describe('mass composition utils', () => {
     expect(missing.warnings).toHaveLength(1)
   })
 
-  it('scales composition profile uncertainty linearly by quantity before RSS', () => {
+  it('scales composition profile uncertainty linearly by quantity, then sums U/k', () => {
     const result = buildMassCompositionValue(
       [
         item({
@@ -159,10 +151,10 @@ describe('mass composition utils', () => {
     )
 
     expect(result.totals.certifiedValue).toBe('400000')
-    expect(result.totals.expandedUncertaintySquares).toBe('2.56')
+    expect(result.totals.standardUncertainty).toBe('0.8')
   })
 
-  it('combines multiple linearly scaled composition profiles with RSS', () => {
+  it('sums multiple linearly scaled composition profiles arithmetically', () => {
     const result = buildMassCompositionValue(
       [
         item({
@@ -184,7 +176,7 @@ describe('mass composition utils', () => {
       { quantityMode: 'profile_linear' },
     )
 
-    expect(result.totals.expandedUncertaintySquares).toBe('0.0337')
+    expect(result.totals.standardUncertainty).toBe('0.125')
   })
 
   it('calculates max error as a linear absolute sum when all items have metadata', () => {
@@ -222,8 +214,6 @@ describe('mass composition utils', () => {
 
   it('rejects unsupported unit conversion', () => {
     const result = buildMassCompositionValue([item({ unit: 'lb' })], 'g')
-
-    expect(result.totals.expandedUncertaintySquares).toBeNull()
     expect(result.warnings[0]).toContain('Unidade lb não suportada')
   })
 

@@ -103,7 +103,6 @@ type MassCompositionUncertaintyMode =
   (typeof massCompositionUncertaintyModes)[number]
 
 const UNCERTAINTY_MODE_LABELS = {
-  expanded_rss: msg`Soma quadrática das incertezas expandidas`,
   expanded_arithmetic: msg`Soma aritmética das incertezas expandidas`,
   standard_arithmetic: msg`Soma aritmética das incertezas-padrão (U/k de cada peso)`,
 } as const satisfies Record<MassCompositionUncertaintyMode, MessageDescriptor>
@@ -112,10 +111,6 @@ const massCompositionTargetFields = [
   ['certifiedValue', msg`Valor certificado`],
   ['compositionLabel', msg`Rótulo da composição`],
   ['expandedUncertainty', msg`Incerteza expandida`],
-  [
-    'expandedUncertaintySquares',
-    msg`Soma dos quadrados das incertezas expandidas`,
-  ],
   ['standardUncertainty', msg`Soma das incertezas-padrão (U/k de cada peso)`],
   ['maxError', msg`Erro máximo`],
   ['drift', msg`Deriva`],
@@ -1027,11 +1022,10 @@ function toMassCompositionUncertaintyMode(
   value: unknown,
 ): MassCompositionUncertaintyMode {
   switch (value) {
-    case 'expanded_rss':
     case 'expanded_arithmetic':
     case 'standard_arithmetic':
       return value
     default:
-      return 'expanded_rss'
+      return 'standard_arithmetic'
   }
 }

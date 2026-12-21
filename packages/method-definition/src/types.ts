@@ -123,16 +123,12 @@ type TableColumn = {
       certifiedValue?: string;
       compositionLabel?: string;
       expandedUncertainty?: string;
-      expandedUncertaintySquares?: string;
       standardUncertainty?: string;
       maxError?: string;
       drift?: string;
       buoyancy?: string;
     };
-    uncertaintyMode?:
-      | "expanded_rss"
-      | "expanded_arithmetic"
-      | "standard_arithmetic";
+    uncertaintyMode?: "expanded_arithmetic" | "standard_arithmetic";
     quantityMode?: "linear_per_item_then_rss" | "profile_linear";
   };
   standardValue?: {

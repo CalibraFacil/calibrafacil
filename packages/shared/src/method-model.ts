@@ -42,7 +42,6 @@ export const MASS_COMPOSITION_OPTION_SOURCES = [
 ] as const;
 
 export const MASS_COMPOSITION_UNCERTAINTY_MODES = [
-  "expanded_rss",
   "expanded_arithmetic",
   "standard_arithmetic",
 ] as const;

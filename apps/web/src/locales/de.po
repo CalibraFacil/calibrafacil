@@ -40133,14 +40133,6 @@ msgstr "Arithmetische Summe der Standardunsicherheiten (U/k jedes Gewichtstücks
 msgid "Soma das incertezas-padrão (U/k de cada peso)"
 msgstr "Summe der Standardunsicherheiten (U/k jedes Gewichtstücks)"
 
-#: apps/web/src/features/methods/builder/inputs-section.tsx
-msgid "Soma dos quadrados das incertezas expandidas"
-msgstr "Summe der Quadrate der erweiterten Unsicherheiten"
-
-#: apps/web/src/features/methods/builder/inputs-section.tsx
-msgid "Soma quadrática das incertezas expandidas"
-msgstr "Quadratische Summe der erweiterten Messunsicherheiten"
-
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 msgid "Soma todas as filas de decisão do laboratório. Calibrações que você executou ou enviou para revisão entram na conta, mas precisam de outro aprovador."
 msgstr "Summiert alle Entscheidungs-Warteschlangen des Labors. Kalibrierungen, die Sie durchgeführt oder zur Prüfung eingereicht haben, zählen mit, müssen aber von einer anderen Person freigegeben werden."

@@ -620,7 +620,6 @@ const MassCompositionConfigSchema = z.object({
       certifiedValue: z.string().optional(),
       compositionLabel: z.string().optional(),
       expandedUncertainty: z.string().optional(),
-      expandedUncertaintySquares: z.string().optional(),
       standardUncertainty: z.string().optional(),
       maxError: z.string().optional(),
       drift: z.string().optional(),

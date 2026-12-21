@@ -40133,14 +40133,6 @@ msgstr "Soma aritmética das incertezas-padrão (U/k de cada peso)"
 msgid "Soma das incertezas-padrão (U/k de cada peso)"
 msgstr "Soma das incertezas-padrão (U/k de cada peso)"
 
-#: apps/web/src/features/methods/builder/inputs-section.tsx
-msgid "Soma dos quadrados das incertezas expandidas"
-msgstr "Soma dos quadrados das incertezas expandidas"
-
-#: apps/web/src/features/methods/builder/inputs-section.tsx
-msgid "Soma quadrática das incertezas expandidas"
-msgstr "Soma quadrática das incertezas expandidas"
-
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 msgid "Soma todas as filas de decisão do laboratório. Calibrações que você executou ou enviou para revisão entram na conta, mas precisam de outro aprovador."
 msgstr "Soma todas as filas de decisão do laboratório. Calibrações que você executou ou enviou para revisão entram na conta, mas precisam de outro aprovador."

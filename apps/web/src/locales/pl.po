@@ -40133,14 +40133,6 @@ msgstr "Suma arytmetyczna niepewności standardowych (U/k każdego odważnika)"
 msgid "Soma das incertezas-padrão (U/k de cada peso)"
 msgstr "Suma niepewności standardowych (U/k każdego odważnika)"
 
-#: apps/web/src/features/methods/builder/inputs-section.tsx
-msgid "Soma dos quadrados das incertezas expandidas"
-msgstr "Suma kwadratów niepewności rozszerzonych"
-
-#: apps/web/src/features/methods/builder/inputs-section.tsx
-msgid "Soma quadrática das incertezas expandidas"
-msgstr "Suma kwadratowa niepewności rozszerzonych"
-
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 msgid "Soma todas as filas de decisão do laboratório. Calibrações que você executou ou enviou para revisão entram na conta, mas precisam de outro aprovador."
 msgstr "Suma wszystkich kolejek decyzji laboratorium. Wzorcowania wykonane lub przesłane do przeglądu przez Ciebie są wliczone, ale wymagają innego zatwierdzającego."

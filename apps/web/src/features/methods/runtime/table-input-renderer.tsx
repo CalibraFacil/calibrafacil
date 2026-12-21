@@ -236,7 +236,6 @@ const COMPOSITION_TOTAL_TARGETS: Array<
 > = [
   ['certifiedValue', 'certifiedValue'],
   ['expandedUncertainty', 'expandedUncertainty'],
-  ['expandedUncertaintySquares', 'expandedUncertaintySquares'],
   ['standardUncertainty', 'standardUncertainty'],
   ['maxError', 'maxError'],
   ['drift', 'drift'],
@@ -249,7 +248,6 @@ const PANEL_HIDDEN_COMPOSITION_TARGETS: Array<
   'certifiedValue',
   'compositionLabel',
   'expandedUncertainty',
-  'expandedUncertaintySquares',
   'standardUncertainty',
   'maxError',
   'drift',

@@ -1110,7 +1110,7 @@ describe("compileMethodDraft", () => {
                       compositionLabel: "standard",
                       expandedUncertainty: "u",
                     },
-                    uncertaintyMode: "expanded_rss",
+                    uncertaintyMode: "expanded_arithmetic",
                     quantityMode: "profile_linear",
                   },
                 },

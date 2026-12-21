@@ -40133,14 +40133,6 @@ msgstr "Somme arithmétique des incertitudes-types (U/k de chaque masse)"
 msgid "Soma das incertezas-padrão (U/k de cada peso)"
 msgstr "Somme des incertitudes-types (U/k de chaque masse)"
 
-#: apps/web/src/features/methods/builder/inputs-section.tsx
-msgid "Soma dos quadrados das incertezas expandidas"
-msgstr "Somme des carrés des incertitudes élargies"
-
-#: apps/web/src/features/methods/builder/inputs-section.tsx
-msgid "Soma quadrática das incertezas expandidas"
-msgstr "Somme quadratique des incertitudes élargies"
-
 #: apps/web/src/features/dashboard/components/home-heroes.tsx
 msgid "Soma todas as filas de decisão do laboratório. Calibrações que você executou ou enviou para revisão entram na conta, mas precisam de outro aprovador."
 msgstr "Additionne toutes les files de décision du laboratoire. Les étalonnages que vous avez exécutés ou envoyés en revue sont comptés, mais nécessitent un autre approbateur."

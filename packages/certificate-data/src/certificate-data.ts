@@ -220,7 +220,6 @@ type MethodInputField = {
         certifiedValue?: string;
         compositionLabel?: string;
         expandedUncertainty?: string;
-        expandedUncertaintySquares?: string;
         standardUncertainty?: string;
         maxError?: string;
         drift?: string;
