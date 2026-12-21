@@ -6,8 +6,12 @@
 //! # The three factors
 //!
 //! For a distribution symmetric about 0 on `[−a, a]` with standard deviation
-//! `u`, the shortest interval of probability `p` is `[−U, U]` with `P(|Y| <=
-//! U) = p`, and `k = U/u`:
+//! `u`, the interval symmetric about the estimate of probability `p` is
+//! `[−U, U]` with `P(|Y| <= U) = p`, and `k = U/u` (EA-4/02 M:2022 S9.5 and
+//! S9.6). For the rectangular and triangular distributions it is also the
+//! shortest interval of probability `p`; for the U-shaped one, whose density
+//! is lowest at its centre, it is the longest, and it is the interval whose
+//! factor cg-18 B4 gives (1,41 at 95 %):
 //!
 //! | distribution | `P(|Y| <= U)` | `u` | `k(p)` |
 //! | --- | --- | --- | --- |

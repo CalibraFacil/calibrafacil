@@ -71,7 +71,6 @@ pub enum GumError {
     /// `ERR_NOT_POSITIVE`: degrees of freedom, a coverage factor or a
     /// divisor that is not above zero.
     NotPositive { site: Site, field: Field },
-    /// `ERR_INVALID_LIMITS`: `limits.upper` below `limits.lower`.
     /// `ERR_TOO_FEW_ITEMS`: a Type A series of fewer than two observations.
     TooFewObservations { site: Site, found: usize },
     /// `ERR_MISSING_FIELD`: a quantity whose source is not Type A and that
