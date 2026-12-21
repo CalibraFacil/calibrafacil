@@ -508,6 +508,7 @@ function engineQuantity(
       ? { sensitivity: builder.decimal(quantity.sensitivity) }
       : {}),
     ...(quantity.unit ? { unit: quantity.unit } : {}),
+    ...(quantity.label ? { metadata: { label: quantity.label } } : {}),
   };
   const estimate = quantity.estimate
     ? builder.decimal(quantity.estimate)

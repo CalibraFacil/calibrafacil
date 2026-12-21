@@ -1392,6 +1392,7 @@ function compileQuantity(
   const sensitivity = optionalValueAt(`${base}.sensitivity`);
   return {
     symbol: quantity.symbol,
+    ...(quantity.label ? { label: quantity.label } : {}),
     ...(estimate ? { estimate } : {}),
     uncertainty,
     ...(degreesOfFreedom ? { degreesOfFreedom } : {}),

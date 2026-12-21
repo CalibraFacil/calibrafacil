@@ -255,6 +255,14 @@ export interface FormulaResult {
   error?: string
   errorCode?: string
   rowNotes?: ReadonlyArray<ReadonlyArray<string>>
+  rowBudgets?: ReadonlyArray<ReadonlyArray<BudgetLine>>
+}
+
+export interface BudgetLine {
+  key: string
+  label: string
+  text: string
+  share: string | null
 }
 
 export interface ValidationResult {

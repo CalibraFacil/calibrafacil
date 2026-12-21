@@ -1,0 +1,116 @@
+import { describe, expect, it } from 'vitest'
+
+import { modelResultValues } from './model-results'
+
+const studentRow = {
+  value: '0.1',
+  combinedStandardUncertainty: '0.0298',
+  coverageFactor: '1.959963984540054',
+  expandedUncertainty: '0.0584',
+  effectiveDegreesOfFreedom: 'Infinity',
+  budget: [
+    {
+      symbol: 'd',
+      standardUncertainty: '0.02886751345948128822545744143834455',
+      sensitivity: '1',
+      share: '0.94',
+      metadata: { label: 'Resolução' },
+    },
+    {
+      symbol: 's',
+      standardUncertainty: '0.006',
+      sensitivity: '-1',
+      share: '0.06',
+    },
+  ],
+  diagnostics: [
+    {
+      code: 'DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION',
+      severity: 'warning',
+      params: {
+        quantity: 'd',
+        distribution: 'rectangular',
+        share: '0.94',
+        ratio: '0.21',
+        coverageFactor: '1.645448267190427',
+      },
+    },
+  ],
+}
+
+const retakenRow = {
+  ...studentRow,
+  coverageFactor: '1.645448267190427',
+  expandedUncertainty: '0.049',
+  diagnostics: [
+    {
+      code: 'DIAG_COVERAGE_FACTOR_FIXED',
+      severity: 'info',
+      params: { coverageFactor: '1.645448267190427' },
+    },
+    {
+      code: 'DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION',
+      severity: 'warning',
+      params: {
+        quantity: 'd',
+        distribution: 'rectangular',
+        share: '0.94',
+        ratio: '0.21',
+      },
+    },
+  ],
+}
+
+const annotation = {
+  probability: '0.95',
+  quantity: 'd',
+  distribution: 'rectangular',
+  share: '0.94',
+  ratio: '0.21',
+  studentT: {
+    coverageFactor: '1.959963984540054',
+    coverageDegreesOfFreedom: 'Infinity',
+    expandedUncertainty: '0.0584',
+  },
+}
+
+describe('a dominant contribution on the execution and review screens', () => {
+  it('says the method took the distribution factor, and what t would have given', () => {
+    const { notes } = modelResultValues([
+      { key: 'e', result: [retakenRow], dominantDistribution: [annotation] },
+    ])
+    const [row] = notes.get('e') ?? []
+    expect(row).toHaveLength(1)
+    expect(row?.[0]).toContain('k = 1,65')
+    expect(row?.[0]).toContain('seria 1,96')
+    expect(row?.[0]).toContain('distribuição retangular')
+  })
+
+  it('keeps the engine diagnostic where the method keeps Student’s t', () => {
+    const { notes } = modelResultValues([{ key: 'e', result: [studentRow] }])
+    const [row] = notes.get('e') ?? []
+    expect(row).toHaveLength(1)
+    expect(row?.[0]).toContain('em vez do fator da distribuição t')
+  })
+})
+
+describe('the budget view reads the engine budget', () => {
+  it('lists each quantity by its label with |c·u| and its share', () => {
+    const { budgets } = modelResultValues([{ key: 'e', result: studentRow }])
+    const [row] = budgets.get('e') ?? []
+    expect(row).toEqual([
+      {
+        key: 'd',
+        label: 'Resolução (d)',
+        text: expect.stringMatching(/^0[.,]028868$/),
+        share: '0.94',
+      },
+      {
+        key: 's',
+        label: 's',
+        text: expect.stringMatching(/^0[.,]006$/),
+        share: '0.06',
+      },
+    ])
+  })
+})

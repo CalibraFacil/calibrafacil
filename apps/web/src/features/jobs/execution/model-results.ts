@@ -3,6 +3,20 @@ import type { FormulaReportingRole } from '@calibra-facil/shared'
 import type { CompiledMethodSnapshot } from '@calibra-facil/contracts'
 import type { MethodFormula } from '@/features/methods/runtime/types'
 import {
+  absoluteDecimal,
+  canonicalDecimalText,
+  multiplyDecimals,
+  readReportValue,
+} from '@calibra-facil/shared/decimal'
+import { formatCalibrationValue } from '@calibra-facil/shared/calibration-format'
+import {
+  modelBudgetLines,
+  recordedDominantDistribution,
+  type RecordedDominantDistribution,
+} from '@calibra-facil/shared/measurement-report'
+import type { BudgetLine } from '@/features/methods/runtime/types'
+import {
+  dominantDistributionText,
   isModelDiagnostic,
   modelDiagnosticText,
 } from '@/features/methods/runtime/engine-messages'
@@ -123,6 +137,7 @@ type ModelResultLike = {
   effectiveDegreesOfFreedom?: unknown
   combinedStandardUncertainty?: unknown
   diagnostics?: unknown
+  budget?: unknown
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -140,24 +155,63 @@ function fieldText(result: ModelResultLike, field: ModelField): string | null {
   return typeof value === 'string' ? value : null
 }
 
-function notesOf(result: ModelResultLike): string[] {
-  const diagnostics = Array.isArray(result.diagnostics)
-    ? result.diagnostics
-    : []
-  return diagnostics.filter(isModelDiagnostic).map(modelDiagnosticText)
+const REPLACED_BY_DOMINANT_NOTE: ReadonlySet<string> = new Set([
+  'DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION',
+  'DIAG_COVERAGE_FACTOR_FIXED',
+])
+
+function notesOf(
+  result: ModelResultLike,
+  dominant: RecordedDominantDistribution | null,
+): string[] {
+  const diagnostics = (
+    Array.isArray(result.diagnostics) ? result.diagnostics : []
+  ).filter(isModelDiagnostic)
+  if (dominant === null) return diagnostics.map(modelDiagnosticText)
+  const k = fieldText(result, 'coverageFactor')
+  return [
+    ...(k === null ? [] : [dominantDistributionText(dominant, k)]),
+    ...diagnostics
+      .filter((diagnostic) => !REPLACED_BY_DOMINANT_NOTE.has(diagnostic.code))
+      .map(modelDiagnosticText),
+  ]
+}
+
+function contributionText(
+  standardUncertainty: string,
+  sensitivity: string,
+): string {
+  const u = readReportValue(standardUncertainty)
+  const c = readReportValue(sensitivity)
+  if (u === null || c === null) return standardUncertainty
+  return formatCalibrationValue(
+    canonicalDecimalText(absoluteDecimal(multiplyDecimals(c, u))),
+  )
+}
+
+function budgetOf(result: ModelResultLike): BudgetLine[] {
+  return modelBudgetLines(result).map((line) => ({
+    key: line.symbol,
+    label: line.label ? `${line.label} (${line.symbol})` : line.symbol,
+    text: contributionText(line.standardUncertainty, line.sensitivity),
+    share: line.share,
+  }))
 }
 
 export function modelResultValues(
   models: ReadonlyArray<{
     key: string
     result: ModelResultLike | readonly ModelResultLike[]
+    dominantDistribution?: unknown
   }>,
 ): {
   outputs: Record<string, string | string[]>
   notes: Map<string, string[][]>
+  budgets: Map<string, BudgetLine[][]>
 } {
   const outputs: Record<string, string | string[]> = {}
   const notes = new Map<string, string[][]>()
+  const budgets = new Map<string, BudgetLine[][]>()
   for (const model of models) {
     const rows = Array.isArray(model.result) ? model.result : [model.result]
     const scalar = !Array.isArray(model.result)
@@ -169,8 +223,14 @@ export function modelResultValues(
       outputs[entryKey(model.key, entry)] =
         scalar && first !== undefined ? first : texts
     }
-    const rowNotes = rows.map(notesOf)
+    const rowNotes = rows.map((row, index) =>
+      notesOf(row, recordedDominantDistribution(model, index)),
+    )
     if (rowNotes.some((row) => row.length > 0)) notes.set(model.key, rowNotes)
+    const rowBudgets = rows.map(budgetOf)
+    if (rowBudgets.some((row) => row.length > 0)) {
+      budgets.set(model.key, rowBudgets)
+    }
   }
-  return { outputs, notes }
+  return { outputs, notes, budgets }
 }

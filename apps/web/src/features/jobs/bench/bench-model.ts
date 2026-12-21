@@ -765,7 +765,13 @@ export type BenchPointReadout = {
   }
   decision?: BenchDecision
   notes: string[]
-  budget: Array<{ key: string; label: string; text: string; unit?: string }>
+  budget: Array<{
+    key: string
+    label: string
+    text: string
+    unit?: string
+    share?: string
+  }>
 }
 
 type UnitFor = (unit?: string | null) => string | undefined
@@ -876,20 +882,31 @@ export function benchPointReadout({
     }
   }
 
-  const budget = rowFormulas
-    .filter((formula) => groupOf(formula) === 'uncertainty_budget')
-    .flatMap((formula) => {
-      const text = valueOf(formula)
-      if (text === null) return []
-      return [
-        {
-          key: formula.outputKey,
-          label: formula.label || formula.outputKey,
-          text,
-          unit: displayUnitFor(formula.unit),
-        },
-      ]
-    })
+  const modelBudget = primary
+    ? results[primary.outputKey]?.rowBudgets?.[point.rowIndex]
+    : undefined
+  const budget = modelBudget
+    ? modelBudget.map((line) => ({
+        key: line.key,
+        label: line.label,
+        text: line.text,
+        unit: primary ? displayUnitFor(primary.unit) : undefined,
+        ...(line.share === null ? {} : { share: line.share }),
+      }))
+    : rowFormulas
+        .filter((formula) => groupOf(formula) === 'uncertainty_budget')
+        .flatMap((formula) => {
+          const text = valueOf(formula)
+          if (text === null) return []
+          return [
+            {
+              key: formula.outputKey,
+              label: formula.label || formula.outputKey,
+              text,
+              unit: displayUnitFor(formula.unit),
+            },
+          ]
+        })
 
   const primaryText = primary ? valueOf(primary) : null
   const primaryUnit = primary ? displayUnitFor(primary.unit) : undefined

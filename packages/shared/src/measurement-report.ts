@@ -5,7 +5,12 @@ import {
   readReportValue,
   type ReportGrid,
 } from "./decimal/report";
-import type { MethodTableColumnRole, MethodTableRole } from "./method-model";
+import {
+  DOMINANT_DISTRIBUTIONS,
+  type DominantDistribution,
+  type MethodTableColumnRole,
+  type MethodTableRole,
+} from "./method-model";
 import { isRecord } from "./record";
 
 export type ReportedPhase = "before" | "after";
@@ -226,6 +231,7 @@ export type ModelResultLike = {
   key: string;
   result: unknown;
   coverageFactorProbability?: unknown;
+  dominantDistribution?: unknown;
 };
 
 export type ReportedResultSource = {
@@ -244,6 +250,7 @@ function modelEntries(value: unknown): ModelResultLike[] {
             key: entry.key,
             result: entry.result,
             coverageFactorProbability: entry.coverageFactorProbability,
+            dominantDistribution: entry.dominantDistribution,
           },
         ]
       : [],
@@ -283,9 +290,11 @@ export function recordedRowProbability(
   const rows = Array.isArray(model.result) ? model.result : [model.result];
   const row = rows[index];
   const stated = isRecord(row) ? row.coverageProbability : undefined;
-  return stated === undefined
-    ? probabilityTextOf(model.coverageFactorProbability)
-    : probabilityTextOf(stated);
+  if (stated !== undefined) return probabilityTextOf(stated);
+  const dominant = recordedDominantDistribution(model, index);
+  return dominant
+    ? dominant.probability
+    : probabilityTextOf(model.coverageFactorProbability);
 }
 
 function textOf(value: unknown): string | null {
@@ -559,6 +568,111 @@ export function reportedModelsOf(value: unknown): ReportedModelLike[] {
                   : null,
             }
           : null,
+      },
+    ];
+  });
+}
+
+export type RecordedDominantDistribution = {
+  probability: string;
+  quantity: string;
+  distribution: DominantDistribution;
+  share: string;
+  ratio: string;
+  studentT: {
+    coverageFactor: string;
+    coverageDegreesOfFreedom: string;
+    expandedUncertainty: string;
+  };
+};
+
+function dominantDistributionOf(value: unknown): DominantDistribution | null {
+  return DOMINANT_DISTRIBUTIONS.find((item) => item === value) ?? null;
+}
+
+function readDominantDistribution(
+  value: unknown,
+): RecordedDominantDistribution | null {
+  if (!isRecord(value) || !isRecord(value.studentT)) return null;
+  const distribution = dominantDistributionOf(value.distribution);
+  const probability = probabilityTextOf(value.probability);
+  const quantity = textOf(value.quantity);
+  const share = textOf(value.share);
+  const ratio = textOf(value.ratio);
+  const coverageFactor = textOf(value.studentT.coverageFactor);
+  const coverageDegreesOfFreedom = textOf(
+    value.studentT.coverageDegreesOfFreedom,
+  );
+  const expandedUncertainty = textOf(value.studentT.expandedUncertainty);
+  if (
+    distribution === null ||
+    probability === null ||
+    quantity === null ||
+    share === null ||
+    ratio === null ||
+    coverageFactor === null ||
+    coverageDegreesOfFreedom === null ||
+    expandedUncertainty === null
+  ) {
+    return null;
+  }
+  return {
+    probability,
+    quantity,
+    distribution,
+    share,
+    ratio,
+    studentT: { coverageFactor, coverageDegreesOfFreedom, expandedUncertainty },
+  };
+}
+
+export function recordedDominantDistribution(
+  model: Pick<ModelResultLike, "result" | "dominantDistribution">,
+  index: number,
+): RecordedDominantDistribution | null {
+  const annotation = model.dominantDistribution;
+  if (Array.isArray(model.result)) {
+    return Array.isArray(annotation)
+      ? readDominantDistribution(annotation[index])
+      : null;
+  }
+  return index === 0 && !Array.isArray(annotation)
+    ? readDominantDistribution(annotation)
+    : null;
+}
+
+export type ModelBudgetLine = {
+  symbol: string;
+  label: string | null;
+  standardUncertainty: string;
+  sensitivity: string;
+  share: string | null;
+};
+
+export function modelBudgetLines(row: unknown): ModelBudgetLine[] {
+  if (!isRecord(row) || !Array.isArray(row.budget)) return [];
+  return row.budget.flatMap((entry: unknown) => {
+    if (!isRecord(entry)) return [];
+    const symbol = textOf(entry.symbol);
+    const standardUncertainty = textOf(entry.standardUncertainty);
+    const sensitivity = textOf(entry.sensitivity);
+    if (
+      symbol === null ||
+      standardUncertainty === null ||
+      sensitivity === null
+    ) {
+      return [];
+    }
+    const label = isRecord(entry.metadata)
+      ? textOf(entry.metadata.label)
+      : null;
+    return [
+      {
+        symbol,
+        label,
+        standardUncertainty,
+        sensitivity,
+        share: textOf(entry.share),
       },
     ];
   });

@@ -241,10 +241,12 @@ export function formulaResultsOf({
     const value = outputs[formula.outputKey]
     if (value !== undefined) {
       const rowNotes = modelValues.notes.get(formula.outputKey)
+      const rowBudgets = modelValues.budgets.get(formula.outputKey)
       results[formula.outputKey] = {
         value,
         ...displayed(formula, display[formula.outputKey] ?? value),
         ...(rowNotes ? { rowNotes } : {}),
+        ...(rowBudgets ? { rowBudgets } : {}),
       }
       continue
     }
@@ -356,7 +358,13 @@ export function getDisplayedFormulaResults({
   const recorded = modelResultValues(
     recordedResultSource(jobResults).models.flatMap((model) =>
       isModelResultList(model.result)
-        ? [{ key: model.key, result: model.result }]
+        ? [
+            {
+              key: model.key,
+              result: model.result,
+              dominantDistribution: model.dominantDistribution,
+            },
+          ]
         : [],
     ),
   )
@@ -377,10 +385,12 @@ export function getDisplayedFormulaResults({
     const value = official[formula.outputKey]
     if (value === undefined) continue
     const rowNotes = recorded.notes.get(formula.outputKey)
+    const rowBudgets = recorded.budgets.get(formula.outputKey)
     results[formula.outputKey] = {
       value,
       ...displayed(formula, display[formula.outputKey] ?? value),
       ...(rowNotes ? { rowNotes } : {}),
+      ...(rowBudgets ? { rowBudgets } : {}),
     }
   }
   return results

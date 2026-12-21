@@ -234,6 +234,7 @@ function normalizeRelationship(
 function normalizeQuantity(quantity: MethodQuantity): MethodQuantity {
   return {
     symbol: quantity.symbol.trim(),
+    ...(quantity.label?.trim() ? { label: quantity.label.trim() } : {}),
     ...(quantity.source
       ? { source: normalizeQuantitySource(quantity.source) }
       : {}),

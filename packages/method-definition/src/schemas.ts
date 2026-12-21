@@ -313,6 +313,7 @@ const MethodUncertaintySchema = z.union([
 const MethodQuantitySchema = z
   .object({
     symbol: SafeKeySchema,
+    label: z.string().trim().min(1).optional(),
     source: QuantitySourceSchema.optional(),
     unit: z.string().trim().optional(),
     uncertainty: MethodUncertaintySchema,
@@ -724,6 +725,7 @@ const CompiledUncertaintySchema = z.union([
 const CompiledQuantitySchema = z
   .object({
     symbol: z.string(),
+    label: z.string().optional(),
     estimate: CompiledValueSchema.optional(),
     uncertainty: CompiledUncertaintySchema,
     degreesOfFreedom: CompiledValueSchema.optional(),

@@ -1,4 +1,11 @@
 import { useState, type ReactNode } from 'react'
+import {
+  fixedDecimalText,
+  localizeDecimalText,
+  readReportValue,
+  REPORT_ROUNDING,
+  shiftDecimal,
+} from '@calibra-facil/shared/decimal'
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { DecisionPill, Readout } from '@calibra-facil/ui/readout'
@@ -23,6 +30,15 @@ export type BenchStandardInUse = {
   certificateNumber: string
   validThrough: string | null
   problem: string | null
+}
+
+function shareText(share: string): string {
+  const fraction = readReportValue(share)
+  if (fraction === null) return ''
+  const percent = localizeDecimalText(
+    fixedDecimalText(shiftDecimal(fraction, 2), 1, REPORT_ROUNDING),
+  )
+  return t`${percent} % de u_c²`
 }
 
 function previewNote() {
@@ -259,6 +275,11 @@ function PointResult({
                         {row.unit ? (
                           <span className="ms-1 font-sans text-muted-foreground text-xs">
                             {row.unit}
+                          </span>
+                        ) : null}
+                        {row.share ? (
+                          <span className="ms-2 font-sans text-muted-foreground text-xs">
+                            {shareText(row.share)}
                           </span>
                         ) : null}
                       </dd>

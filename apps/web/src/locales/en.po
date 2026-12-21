@@ -2206,6 +2206,10 @@ msgstr "{pendingInvites, plural, one {# pending invitation} other {# pending inv
 msgid "{pendingShort} de {sent}"
 msgstr "{pendingShort} of {sent}"
 
+#: apps/web/src/features/jobs/bench/bench-result-rail.tsx
+msgid "{percent} % de u_c²"
+msgstr "{percent} % of u_c²"
+
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
 msgid "{periodFrom} até {periodTo}"
 msgstr "{periodFrom} to {periodTo}"
@@ -3472,6 +3476,10 @@ msgstr "The contribution of {quantity} ({distribution}) dominates the combined u
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada (fração {share}); o resultado segue essa distribuição, não a normal que um fator de abrangência fixo supõe: tome a abrangência de uma probabilidade."
 msgstr "The contribution of {quantity} ({distribution}) dominates the combined uncertainty (share {share}); the result follows that distribution, not the normal one a fixed coverage factor assumes: take the coverage from a probability."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada (fração {share}): a saída tem essa distribuição, e o método toma o fator dela, k = {k}, como a EA e a EURAMET. O fator da distribuição t seria {studentK}, com U = {studentU}."
+msgstr "The contribution of {quantity} ({distribution}) dominates the combined uncertainty (share {share}): the output has that distribution, and the method takes its factor, k = {k}, as EA and EURAMET do. The t-distribution factor would be {studentK}, with U = {studentU}."
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "A conversão usa o serviço compatível de cada instrumento, sem técnico atribuído, com prazo em {date}. Para escolher outro técnico ou prazo, abra a solicitação."

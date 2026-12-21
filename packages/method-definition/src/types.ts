@@ -261,6 +261,7 @@ export type MethodUncertainty =
 
 export type MethodQuantity = {
   symbol: string;
+  label?: string;
   source?: QuantitySource;
   unit?: string;
   uncertainty: MethodUncertainty;
@@ -473,6 +474,7 @@ export type CompiledUncertainty =
 
 export type CompiledQuantity = {
   symbol: string;
+  label?: string;
   estimate?: CompiledValue;
   uncertainty: CompiledUncertainty;
   degreesOfFreedom?: CompiledValue;

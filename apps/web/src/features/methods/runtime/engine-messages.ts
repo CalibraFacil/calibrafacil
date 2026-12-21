@@ -14,7 +14,10 @@ import {
   type FormulaLimit,
   type MathEngineErrorDetail,
 } from '@calibra-facil/math-engine'
-import { formatDecimalValue } from '@calibra-facil/shared/decimal'
+import {
+  formatCoverageFactor,
+  formatDecimalValue,
+} from '@calibra-facil/shared/decimal'
 
 export type EngineAudience = 'operator' | 'author'
 
@@ -368,6 +371,26 @@ function distributionText(
       return unhandled
     }
   }
+}
+
+export function dominantDistributionText(
+  dominant: {
+    quantity: string
+    distribution: 'rectangular' | 'triangular' | 'uShaped'
+    share: string
+    studentT: { coverageFactor: string; expandedUncertainty: string }
+  },
+  coverageFactor: string,
+): string {
+  const quantity = quoted(dominant.quantity)
+  const distribution = distributionText(dominant.distribution)
+  const share = shown(dominant.share)
+  const k = formatCoverageFactor(coverageFactor) ?? shown(coverageFactor)
+  const studentK =
+    formatCoverageFactor(dominant.studentT.coverageFactor) ??
+    shown(dominant.studentT.coverageFactor)
+  const studentU = shown(dominant.studentT.expandedUncertainty)
+  return t`A contribuição de ${quantity} (${distribution}) domina a incerteza combinada (fração ${share}): a saída tem essa distribuição, e o método toma o fator dela, k = ${k}, como a EA e a EURAMET. O fator da distribuição t seria ${studentK}, com U = ${studentU}.`
 }
 
 export function modelDiagnosticText(diagnostic: Diagnostic): string {

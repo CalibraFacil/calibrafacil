@@ -243,3 +243,26 @@ describe("a dominant rectangular contribution", () => {
     ).toBe(true);
   });
 });
+
+describe("a quantity's label", () => {
+  it("reaches the engine's budget as the quantity's metadata", () => {
+    const model = resolutionModel();
+    const labelled: ProbabilityModel = {
+      ...model,
+      quantities: model.quantities.map((quantity) =>
+        quantity.symbol === "d"
+          ? { ...quantity, label: "Resolução" }
+          : quantity,
+      ),
+    };
+    const method = compile(draftWith(labelled));
+    const execution = executeCompiledMethod(
+      method,
+      { inputs: { indication: "100.1", readings: ["1", "2"] } },
+      { engine },
+    );
+    const { result } = onlyModelResult(execution.measurementModelResults);
+    const line = result.budget.find((entry) => entry.symbol === "d");
+    expect(line?.metadata).toEqual({ label: "Resolução" });
+  });
+});

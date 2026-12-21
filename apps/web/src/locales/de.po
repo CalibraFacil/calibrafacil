@@ -2206,6 +2206,10 @@ msgstr "{pendingInvites, plural, =0 {0 ausstehende Einladungen} one {# ausstehen
 msgid "{pendingShort} de {sent}"
 msgstr "{pendingShort} von {sent}"
 
+#: apps/web/src/features/jobs/bench/bench-result-rail.tsx
+msgid "{percent} % de u_c²"
+msgstr "{percent} % von u_c²"
+
 #: apps/web/src/features/quality/components/impact-assessment-card.tsx
 msgid "{periodFrom} até {periodTo}"
 msgstr "{periodFrom} bis {periodTo}"
@@ -3472,6 +3476,10 @@ msgstr "Der Beitrag von {quantity} ({distribution}) dominiert die kombinierte Un
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada (fração {share}); o resultado segue essa distribuição, não a normal que um fator de abrangência fixo supõe: tome a abrangência de uma probabilidade."
 msgstr "Der Beitrag von {quantity} ({distribution}) dominiert die kombinierte Unsicherheit (Anteil {share}); das Ergebnis folgt dieser Verteilung, nicht der Normalverteilung, die ein fester Erweiterungsfaktor voraussetzt: Nehmen Sie die Überdeckung aus einer Wahrscheinlichkeit."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada (fração {share}): a saída tem essa distribuição, e o método toma o fator dela, k = {k}, como a EA e a EURAMET. O fator da distribuição t seria {studentK}, com U = {studentU}."
+msgstr "Der Beitrag von {quantity} ({distribution}) dominiert die kombinierte Unsicherheit (Anteil {share}): Die Ausgangsgröße hat diese Verteilung, und die Methode nimmt deren Faktor, k = {k}, wie EA und EURAMET. Der Faktor der t-Verteilung wäre {studentK}, mit U = {studentU}."
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "A conversão usa o serviço compatível de cada instrumento, sem técnico atribuído, com prazo em {date}. Para escolher outro técnico ou prazo, abra a solicitação."
