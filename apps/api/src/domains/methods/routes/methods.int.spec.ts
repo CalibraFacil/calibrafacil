@@ -11,6 +11,7 @@ import {
 import {
   MethodFormulaSchema,
   MethodInputFieldSchema,
+  type MethodCoverage,
   type MethodFormula,
   type MethodInputField,
 } from "@calibra-facil/schemas";
@@ -33,6 +34,74 @@ const MINIMAL_DATA_FIELDS = MethodInputFieldSchema.array().parse([
   },
 ]);
 
+const POINTS_ROW = { kind: "table_row", tableKey: "pontos" } as const;
+
+const CERTIFIABLE_DATA_FIELDS = MethodInputFieldSchema.array().parse([
+  {
+    key: "pontos",
+    label: "Pontos",
+    type: "table",
+    tableRole: "calibration_points",
+    pointColumn: "nominal",
+    columns: [
+      {
+        key: "nominal",
+        label: "Nominal",
+        type: "number",
+        unit: "g",
+        quantityKind: "reference",
+      },
+      {
+        key: "indicacao",
+        label: "Indicação",
+        type: "number",
+        unit: "g",
+        quantityKind: "indication",
+      },
+    ],
+  },
+]);
+
+const CERTIFIABLE_FORMULAS = MethodFormulaSchema.array().parse([
+  {
+    outputKey: "erro_indicacao",
+    expression: "pontos_indicacao - pontos_nominal",
+    unit: "g",
+    scope: POINTS_ROW,
+    reporting: { role: "primary_result", includeInCertificate: true },
+  },
+  {
+    outputKey: "u_c",
+    expression: "0.05",
+    unit: "g",
+    scope: POINTS_ROW,
+    reporting: { role: "combined_standard_uncertainty" },
+  },
+  {
+    outputKey: "nu_eff",
+    expression: "1000000000",
+    scope: POINTS_ROW,
+    reporting: { role: "effective_degrees_of_freedom" },
+  },
+  {
+    outputKey: "u_expandida",
+    expression: "coverage_factor * u_c",
+    unit: "g",
+    scope: POINTS_ROW,
+    reporting: { role: "expanded_uncertainty", includeInCertificate: true },
+  },
+]);
+
+const CERTIFIABLE_SAMPLE = {
+  pontos: [{ nominal: "10", indicacao: "10.1" }],
+} as const;
+
+const CERTIFIABLE_METHOD = {
+  dataFields: CERTIFIABLE_DATA_FIELDS,
+  formulas: CERTIFIABLE_FORMULAS,
+  coverage: { kind: "factor", factor: "2", probability: "0.9545" },
+} as const;
+
 async function seedMethod(params: {
   orgId: string;
   createdBy: string;
@@ -43,6 +112,7 @@ async function seedMethod(params: {
   assetTypeId?: number | null;
   dataFields?: MethodInputField[];
   formulas?: MethodFormula[];
+  coverage?: MethodCoverage;
 }): Promise<number> {
   const name = `Método Teste ${params.nameSuffix ?? params.orgId}`;
   const [row] = await withStatusRepair((tx) =>
@@ -57,6 +127,7 @@ async function seedMethod(params: {
         status: params.status,
         dataFields: params.dataFields ?? MINIMAL_DATA_FIELDS,
         formulas: params.formulas ?? [],
+        coverage: params.coverage ?? null,
         validations: [],
         accreditedScope: false,
         createdBy: params.createdBy,
@@ -239,6 +310,7 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
       orgId: "org-sm3",
       createdBy: org.userId,
       status: "TECHNICAL_REVIEWED",
+      ...CERTIFIABLE_METHOD,
       technicalReviewedBy: org.userId,
       assetTypeId,
     });
@@ -247,7 +319,7 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
     const res = await methodsRouter.request(`/${methodId}/quality-approve`, {
       method: "POST",
       headers: JSON_HEADERS,
-      body: JSON.stringify({ sampleData: { x: 1.0 } }),
+      body: JSON.stringify({ sampleData: CERTIFIABLE_SAMPLE }),
     });
 
     expect(res.status).toBe(200);
@@ -382,6 +454,7 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
       orgId: "org-fe",
       createdBy: ownerAId,
       status: "TECHNICAL_REVIEWED",
+      ...CERTIFIABLE_METHOD,
       technicalReviewedBy: ownerAId,
       assetTypeId,
     });
@@ -392,7 +465,7 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
       {
         method: "POST",
         headers: JSON_HEADERS,
-        body: JSON.stringify({ sampleData: { x: 1.0 } }),
+        body: JSON.stringify({ sampleData: CERTIFIABLE_SAMPLE }),
       },
     );
     expect(selfApproveRes.status).toBe(400);
@@ -411,7 +484,7 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
       {
         method: "POST",
         headers: JSON_HEADERS,
-        body: JSON.stringify({ sampleData: { x: 1.0 } }),
+        body: JSON.stringify({ sampleData: CERTIFIABLE_SAMPLE }),
       },
     );
     expect(distinctRes.status).toBe(200);
@@ -442,6 +515,7 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
       orgId: "org-pub",
       createdBy: ownerAId,
       status: "TECHNICAL_REVIEWED",
+      ...CERTIFIABLE_METHOD,
       technicalReviewedBy: ownerAId,
       assetTypeId,
     });
@@ -450,7 +524,7 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
     const selfPublishRes = await methodsRouter.request(`/${methodId}/publish`, {
       method: "POST",
       headers: JSON_HEADERS,
-      body: JSON.stringify({ sampleData: { x: 1.0 } }),
+      body: JSON.stringify({ sampleData: CERTIFIABLE_SAMPLE }),
     });
     expect(selfPublishRes.status).toBe(400);
     const selfPublishBody = await selfPublishRes.json();
@@ -466,7 +540,7 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
     const distinctRes = await methodsRouter.request(`/${methodId}/publish`, {
       method: "POST",
       headers: JSON_HEADERS,
-      body: JSON.stringify({ sampleData: { x: 1.0 } }),
+      body: JSON.stringify({ sampleData: CERTIFIABLE_SAMPLE }),
     });
     expect(distinctRes.status).toBe(200);
     const distinctBody = await distinctRes.json();
@@ -634,6 +708,11 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
   const DIMENSIONALLY_BAD_FORMULA = {
     dataFields: DIMENSIONALLY_BAD_DATA_FIELDS,
     formulas: DIMENSIONALLY_BAD_FORMULAS,
+  };
+  const INCOHERENT_CERTIFIABLE_METHOD = {
+    dataFields: [...CERTIFIABLE_DATA_FIELDS, ...DIMENSIONALLY_BAD_DATA_FIELDS],
+    formulas: [...CERTIFIABLE_FORMULAS, ...DIMENSIONALLY_BAD_FORMULAS],
+    coverage: CERTIFIABLE_METHOD.coverage,
   };
 
   const MAGNUS_METHOD = {
@@ -834,15 +913,16 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
       status: "DRAFT",
       nameSuffix: "ra-incoerente",
       assetTypeId,
-      dataFields: DIMENSIONALLY_BAD_DATA_FIELDS,
-      formulas: DIMENSIONALLY_BAD_FORMULAS,
+      ...INCOHERENT_CERTIFIABLE_METHOD,
     });
 
     loginAs({ userId: org.userId, organizationId: org.orgId });
     const res = await methodsRouter.request(`/${methodId}/request-approval`, {
       method: "POST",
       headers: JSON_HEADERS,
-      body: JSON.stringify({ sampleData: { massa: 10, tensao: 5 } }),
+      body: JSON.stringify({
+        sampleData: { ...CERTIFIABLE_SAMPLE, massa: 10, tensao: 5 },
+      }),
     });
 
     expect(res.status).toBe(422);
@@ -878,15 +958,16 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
       technicalReviewedBy: org.userId,
       assetTypeId,
       nameSuffix: "qa-incoerente",
-      dataFields: DIMENSIONALLY_BAD_DATA_FIELDS,
-      formulas: DIMENSIONALLY_BAD_FORMULAS,
+      ...INCOHERENT_CERTIFIABLE_METHOD,
     });
 
     loginAs({ userId: ownerId, organizationId: "org-dim-qa" });
     const res = await methodsRouter.request(`/${methodId}/quality-approve`, {
       method: "POST",
       headers: JSON_HEADERS,
-      body: JSON.stringify({ sampleData: { massa: 10, tensao: 5 } }),
+      body: JSON.stringify({
+        sampleData: { ...CERTIFIABLE_SAMPLE, massa: 10, tensao: 5 },
+      }),
     });
 
     expect(res.status).toBe(422);
@@ -922,15 +1003,16 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
       technicalReviewedBy: org.userId,
       assetTypeId,
       nameSuffix: "pub-incoerente",
-      dataFields: DIMENSIONALLY_BAD_DATA_FIELDS,
-      formulas: DIMENSIONALLY_BAD_FORMULAS,
+      ...INCOHERENT_CERTIFIABLE_METHOD,
     });
 
     loginAs({ userId: publisherId, organizationId: "org-dim-pub" });
     const res = await methodsRouter.request(`/${methodId}/publish`, {
       method: "POST",
       headers: JSON_HEADERS,
-      body: JSON.stringify({ sampleData: { massa: 10, tensao: 5 } }),
+      body: JSON.stringify({
+        sampleData: { ...CERTIFIABLE_SAMPLE, massa: 10, tensao: 5 },
+      }),
     });
 
     expect(res.status).toBe(422);
