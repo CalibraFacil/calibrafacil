@@ -433,8 +433,10 @@ describe("approval policy — one policy across every entry point", () => {
       {
         gap: "expanded_uncertainty_not_k_times_uc",
         tableKey: "pontos",
+        tableLabel: "Pontos",
         phase: null,
         row: 0,
+        point: { value: "10.00", unit: "g" },
         expandedUncertainty: "0.15",
         coverageFactorTimesCombined: "0.1",
       },
@@ -456,7 +458,7 @@ describe("approval policy — one policy across every entry point", () => {
               tableKey: "pontos",
               phase: null,
               rows: [
-                { coverageFactor: "2.00", effectiveDegreesOfFreedom: null },
+                { coverageFactor: "2.00", effectiveDegreesOfFreedom: "∞" },
               ],
             },
           ],
