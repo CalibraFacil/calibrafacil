@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/engine", "crates/module"]
 
 [workspace.package]
-version = "1.0.0"
+version = "1.1.0"
 edition = "2024"
 rust-version = "1.99"
 license = "MIT"
@@ -70,6 +70,14 @@ strip = true
 debug = false
 overflow-checks = true
 incremental = false
+
+# Mutation testing (the weekly workflow): the release build without
+# link-time optimisation, which rebuilds a mutant in about a third of the time.
+[profile.mutants]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true
 
 [profile.dev]
 overflow-checks = true

@@ -1,4 +1,4 @@
-//! The measurement-uncertainty engine of Calibra Fácil, version 1.0.
+//! The measurement-uncertainty engine of Calibra Fácil, version 1.1.
 //!
 //! What it computes is `rust/SPEC.md`; the requests it answers and the
 //! responses it writes are `rust/PROTOCOL.md`; the rules its code follows are

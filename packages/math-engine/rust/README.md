@@ -1,6 +1,6 @@
 # The math engine
 
-The measurement-uncertainty engine of Calibra Fácil, version 1.0.0: Rust compiled to one WebAssembly module, which every application runs through the typed client of the package ([`../README.md`](../README.md)). What it computes is [`SPEC.md`](./SPEC.md); the requests it answers and the responses it writes are [`PROTOCOL.md`](./PROTOCOL.md), whose tables the engine's tests and the client's tests read, so that code and document cannot differ.
+The measurement-uncertainty engine of Calibra Fácil, version 1.1.0: Rust compiled to one WebAssembly module, which every application runs through the typed client of the package ([`../README.md`](../README.md)). What it computes is [`SPEC.md`](./SPEC.md); the requests it answers and the responses it writes are [`PROTOCOL.md`](./PROTOCOL.md), whose tables the engine's tests and the client's tests read, so that code and document cannot differ.
 
 Every result is exact, or correctly rounded to 34 significant digits (RN34), or refused (`ERR_ROUNDING_UNDECIDED`, SPEC 2.2, where the precision cap is reached first): never a wrong digit. Two assessments are computed in binary64 and labelled so: the second-order terms of GUM Amendment 1 (SPEC 6) and Monte Carlo (SPEC 7). Both run on the engine's own elementary functions, so they too give the same bits on every runtime.
 
