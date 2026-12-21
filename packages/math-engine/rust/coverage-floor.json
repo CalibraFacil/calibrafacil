@@ -1,6 +1,6 @@
 {
   "lines": 94.0,
   "regions": 91.5,
-  "measured": { "date": "2026-12-21", "engineVersion": "1.1.0", "lines": 94.12, "regions": 91.55, "functions": 90.04 },
+  "measured": { "date": "2026-12-21", "engineVersion": "1.2.0", "lines": 94.15, "regions": 91.54, "functions": 89.88 },
   "ignoreFilenameRegex": "(/tests/|/tests\\.rs$|/differential\\.rs$|/sweep\\.rs$|/probe/|/probe\\.rs$|/accuracy\\.rs$|/test_support\\.rs$|/binary64/nan\\.rs$|/elementary/tests\\.rs$)"
 }

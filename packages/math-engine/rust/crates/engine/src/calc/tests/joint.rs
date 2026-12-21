@@ -604,3 +604,97 @@ fn the_kurtosis_of_a_trapezoid_reaches_the_second_order_terms() {
         "0.172099"
     );
 }
+
+#[test]
+fn the_new_members_are_refused_where_they_conflict_or_are_missing() {
+    let x = r#""x":{"estimate":1,"uncertainty":{"kind":"standard","standardUncertainty":1}}"#;
+    let cases = [
+        (
+            r#"{"op":"uncertainty.typeB","input":{"kind":"standard","standardUncertainty":"0.1","variance":"0.01"}}"#.to_owned(),
+            "ERR_EXCLUSIVE_FIELDS",
+            "input.variance",
+        ),
+        (
+            r#"{"op":"uncertainty.typeB","input":{"kind":"standard","variance":"0.01","standardUncertainty":"0.1"}}"#.to_owned(),
+            "ERR_EXCLUSIVE_FIELDS",
+            "input.standardUncertainty",
+        ),
+        (
+            r#"{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"estimate":1,"degreesOfFreedom":3,"uncertainty":{"kind":"typeA","observations":[1,2],"standardDeviation":"0.1","averagedReadings":2}}},"coverageFactor":2}}"#.to_owned(),
+            "ERR_EXCLUSIVE_FIELDS",
+            "input.quantities.x.uncertainty.standardDeviation",
+        ),
+        (
+            r#"{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"estimate":1,"uncertainty":{"kind":"typeA"}}},"coverageFactor":2}}"#.to_owned(),
+            "ERR_MISSING_ONE_OF",
+            "input.quantities.x.uncertainty",
+        ),
+        (
+            format!(r#"{{"op":"model.evaluate","input":{{"formula":"q","quantities":{{{x},"q":{{"estimate":1,"uncertainty":{{"kind":"influences","sensitivities":{{}}}}}}}},"coverageFactor":2}}}}"#),
+            "ERR_TOO_FEW_ITEMS",
+            "input.quantities.q.uncertainty.sensitivities",
+        ),
+        (
+            format!(r#"{{"op":"model.evaluate","input":{{"formula":"q","quantities":{{{x},"q":{{"estimate":1,"uncertainty":{{"kind":"influences","sensitivities":{{"zz":1}}}}}}}},"coverageFactor":2}}}}"#),
+            "ERR_UNKNOWN_SYMBOL",
+            "input.quantities.q.uncertainty.sensitivities.zz",
+        ),
+        (
+            format!(r#"{{"op":"model.evaluateJoint","input":{{"quantities":{{{x}}},"measurands":[],"coverageFactor":2}}}}"#),
+            "ERR_TOO_FEW_ITEMS",
+            "input.measurands",
+        ),
+        (
+            format!(r#"{{"op":"model.evaluateJoint","input":{{"quantities":{{{x}}},"measurands":[{{"name":"a","formula":"x"}},{{"name":"a","formula":"2*x"}}],"coverageFactor":2}}}}"#),
+            "ERR_DUPLICATE_ITEM",
+            "input.measurands[1].name",
+        ),
+        // A stated result whose elementary quantity is a series of one
+        // reading: refused where its mean is taken, at the series.
+        (
+            r#"{"op":"model.evaluate","input":{"formula":"q","quantities":{"t":{"uncertainty":{"kind":"typeA","observations":["1"]}},"q":{"estimate":1,"uncertainty":{"kind":"influences","sensitivities":{"t":2}}}},"coverageFactor":2}}"#.to_owned(),
+            "ERR_TOO_FEW_ITEMS",
+            "input.quantities.t.uncertainty.observations",
+        ),
+    ];
+    for (request, code, path) in cases {
+        let response = call(&request);
+        let error = response.get("error").cloned().unwrap_or(J::Null);
+        assert_eq!(
+            (
+                error.get("code").and_then(J::str),
+                error.get("path").and_then(J::str)
+            ),
+            (Some(code), Some(path)),
+            "{request}"
+        );
+    }
+}
+
+/// A stated result `y + c·(t − t̄)` whose elementary quantity is a Type A
+/// series with no estimate takes the series' mean as `t̄`: the model is
+/// the formula written out with that mean.
+#[test]
+fn a_stated_result_takes_a_series_mean_as_its_estimate() {
+    let t = r#""t":{"uncertainty":{"kind":"typeA","observations":["1","2","3","6"]}}"#;
+    let stated = ok(&format!(
+        r#"{{"op":"model.evaluate","input":{{"formula":"q","quantities":{{{t},"q":{{"estimate":"10","uncertainty":{{"kind":"influences","sensitivities":{{"t":2}}}}}}}},"coverageFactor":2}}}}"#
+    ));
+    let written = ok(&format!(
+        r#"{{"op":"model.evaluate","input":{{"formula":"10+2*(t-3)","quantities":{{{t}}},"coverageFactor":2}}}}"#
+    ));
+    // s² = 14/3 over 4 readings: u²(t) = 7/6, u²(q) = 4·7/6 = 14/3.
+    assert_eq!(text(&stated, &["value"]), "10");
+    assert_eq!(
+        text(&stated, &["combinedVariance"]),
+        "4.666666666666666666666666666666667"
+    );
+    for member in [
+        "value",
+        "combinedVariance",
+        "effectiveDegreesOfFreedom",
+        "expandedUncertainty",
+    ] {
+        assert_eq!(stated.get(member), written.get(member), "{member}");
+    }
+}

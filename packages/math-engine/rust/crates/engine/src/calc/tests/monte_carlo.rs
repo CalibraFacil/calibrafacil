@@ -542,3 +542,108 @@ fn the_request_layer_states_the_mc_layers_constants() {
     assert_eq!(MC_MIN_BATCH_TRIALS, crate::mc::MIN_BATCH_TRIALS);
     assert_eq!(MC_MINIMUM_BATCHES, crate::mc::DEFAULT_MINIMUM_BATCHES);
 }
+
+fn bounded(symbol: &str, distribution: Distribution) -> InputSpec {
+    InputSpec::Independent {
+        symbol: symbol.to_owned(),
+        distribution,
+    }
+}
+
+/// Every source with bounds is sampled as its JCGM 101 distribution: the
+/// response is the mc layer's run of that distribution to the digit, and
+/// its standard deviation and excess kurtosis are the source's exact ones
+/// within the sampling error of 10^5 trials (about 0.3 % of u and 0.02 of
+/// the kurtosis).
+#[test]
+fn every_source_with_bounds_is_sampled_as_its_distribution() {
+    const N: u64 = 100_000;
+    let cases: [(&str, Distribution, f64, f64); 4] = [
+        (
+            r#"{"kind":"triangular","halfWidth":"1"}"#,
+            Distribution::Triangular {
+                lower: -1.0,
+                upper: 1.0,
+            },
+            1.0 / 6.0,
+            -0.6,
+        ),
+        (
+            r#"{"kind":"uShaped","halfWidth":"1"}"#,
+            Distribution::Arcsine {
+                lower: -1.0,
+                upper: 1.0,
+            },
+            0.5,
+            -1.5,
+        ),
+        // GUM 4.3.9: u² = a²(1 + β²)/6 = 5/24; κ = 252/125.
+        (
+            r#"{"kind":"trapezoidal","halfWidth":"1","beta":"0.5"}"#,
+            Distribution::Trapezoidal {
+                lower: -1.0,
+                upper: 1.0,
+                beta: 0.5,
+            },
+            5.0 / 24.0,
+            252.0 / 125.0 - 3.0,
+        ),
+        // JCGM 101 6.4.3.3: u² = a²/3 + d²/9 = 13/36; μ₄ = 121/400.
+        (
+            r#"{"kind":"curvilinearTrapezoid","halfWidth":"1","limitHalfWidth":"0.5"}"#,
+            Distribution::CurvilinearTrapezoid {
+                lower: -1.0,
+                upper: 1.0,
+                d: 0.5,
+            },
+            13.0 / 36.0,
+            (121.0 / 400.0) / (169.0 / 1296.0) - 3.0,
+        ),
+    ];
+    for (source, distribution, variance, excess) in cases {
+        let quantity = format!(r#""X":{{"estimate":"0","uncertainty":{source}}}"#);
+        let response = run(
+            &format!(r#"{{"kind":"fixed","trials":{N},"seed":11}}"#),
+            "X",
+            &[quantity],
+            "",
+        );
+        let gum = GumInterval::new(0.0, number(&response, "expandedUncertainty"));
+        let report = direct("X", &[bounded("X", distribution)], 11, N, gum);
+        assert_same(&response, &report);
+        let u = report.standard_uncertainty.unwrap();
+        assert!((u / variance.sqrt() - 1.0).abs() < 0.01, "{source}: {u}");
+        let kurtosis = report.excess_kurtosis.unwrap();
+        assert!((kurtosis - excess).abs() < 0.05, "{source}: {kurtosis}");
+    }
+}
+
+/// A curvilinear trapezoid with d = a: the limits and d rounded to binary64
+/// can break a + d ≤ b − d. At 9.9 ± 0.3 three units in the last place off
+/// d restore it and the run is made; at 2.3 ± 0.1 four do not, and the run
+/// is unavailable for precision.
+#[test]
+fn a_curvilinear_trapezoid_rounded_to_binary64_is_nudged_or_has_no_run() {
+    let request = |x: &str, a: &str| {
+        run(
+            r#"{"kind":"fixed","trials":1000,"seed":5}"#,
+            "X",
+            &[format!(
+                r#""X":{{"estimate":"{x}","uncertainty":{{"kind":"curvilinearTrapezoid","halfWidth":"{a}","limitHalfWidth":"{a}"}}}}"#
+            )],
+            "",
+        )
+    };
+    let nudged = request("9.9", "0.3");
+    assert!(
+        member(&nudged, "monteCarlo", "standardDeviation").is_some(),
+        "{nudged}"
+    );
+    let refused = request("2.3", "0.1");
+    assert!(
+        refused.contains(r#""code":"DIAG_MONTE_CARLO_UNAVAILABLE""#)
+            && refused.contains(r#""reason":"precision""#),
+        "{refused}"
+    );
+    assert!(member(&refused, "monteCarlo", "standardDeviation").is_none());
+}
