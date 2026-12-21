@@ -246,6 +246,16 @@ jobs:
             mc::student::tests::dense_against_the_exact_layer formula::tests::oracle::function_tables \
             gum::tests::hostile gum::tests::shapes::psd_on_hard_shapes_against_exact_references_long
 
+      - name: The big integers at 16- and 8-bit limbs (the whole library suite and the full differential against two big-integer libraries, where the rare branches of division happen every few operations)
+        working-directory: packages/math-engine/rust
+        run: |
+          for width in 16 8; do
+            RUSTFLAGS="--cfg calibra_limb=\"$width\"" CARGO_TARGET_DIR="$RUNNER_TEMP/target-limb$width" \
+              cargo test --locked --release -p calibra-math-engine --lib
+            RUSTFLAGS="--cfg calibra_limb=\"$width\"" CARGO_TARGET_DIR="$RUNNER_TEMP/target-limb$width" \
+              cargo test --locked --release -p calibra-math-engine --lib bigint::differential -- --ignored --nocapture
+          done
+
       - name: Fuzzers (a million requests, a million formulas, a million second-order cases, 20 000 requests through the engine at this week's seed)
         working-directory: packages/math-engine/rust
         run: |
