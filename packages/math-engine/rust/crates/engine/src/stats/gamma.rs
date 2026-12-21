@@ -12,8 +12,12 @@
 //!    2k)/(ν + 2k + 1)`: the product's numerator and denominator are formed
 //!    as integers and its logarithm taken by `kernel::ln_ratio` (absolute
 //!    accuracy, no rounding before it); when those integers would exceed
-//!    2^15 bits, the product is taken in balls by `Ball::mul_ratio` instead
-//!    (radius analysis in `ball.rs`).
+//!    2^13 bits, the product is taken in balls by `Ball::mul_ratio` instead
+//!    (radius analysis in `ball.rs`). The threshold decides only the cost:
+//!    measured on the coverage factors of the 1.0.0 dossier's grid, the
+//!    logarithm of a quotient of two integers of more than about 8 000 bits
+//!    costs more than `N` products of balls (at `ν = 8.333…`, 2^15 bits
+//!    took 149k units, the balls 86k).
 //! 2. **Stirling.** For real `z > 0`, `ln Γ(z) = (z − ½) ln z − z + ½ ln 2π +
 //!    Σ_(k=1..K) c_k z^(1−2k) + ρ_K(z)`, `c_k = B_2k/(2k(2k−1))`, and the
 //!    remainder `ρ_K(z)` is bounded in magnitude by the first neglected term
@@ -414,7 +418,7 @@ fn shift_product_ln(
         .max(den.bit_length())
         .saturating_add(big(n).bit_length())
         .saturating_add(3);
-    if factor_bits.saturating_mul(n) <= 1 << 15 {
+    if factor_bits.saturating_mul(n) <= 1 << 13 {
         let mut top = BigInt::one();
         let mut bottom = BigInt::one();
         for k in 0..n {

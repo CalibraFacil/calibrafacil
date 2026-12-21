@@ -32,6 +32,14 @@
 //! that halves in `ln t` whenever a step would leave it. None of this is
 //! trusted: it only has to land next to `t*` for the bracketing to be cheap.
 //!
+//! The starting point is the binary64 inverse the Monte Carlo layer has
+//! wherever it applies (`binary64_start`: AS 241 for the normal
+//! distribution, `mc::student::two_tailed_inverse` for `ν >= 1`, both within
+//! `10^−13` of `t*`), so that one Halley step at 64 bits (from `10^−13` to
+//! below the 64-bit level's own resolution) is all the low level takes before
+//! the last one; elsewhere (`ν < 1`, a probability binary64 cannot hold) it
+//! is an asymptotic estimate, a few 64-bit steps from `t*`.
+//!
 //! # Where the boundary enclosures come from
 //!
 //! First from the search's last evaluation (`bound_from_last`): the density
@@ -291,8 +299,64 @@ fn ln_half_minus(v: f64) -> f64 {
     binary64::log(0.5 - binary64::exp(v))
 }
 
-/// The starting `ln t` (binary64).
-fn initial_ln_t(dist: &Dist, target: &Target) -> f64 {
+/// The smallest probability `binary64_start` takes: far inside the normal
+/// range, so that `γ` and `2γ` are doubles with their full precision.
+const START_MIN_PROBABILITY: f64 = 1.0e-300;
+
+/// The smallest `β` (the central target) `binary64_start` takes: `1 − 2β` is
+/// then a double within `2^−53` of the exact one, `2^−33` of `2β`, which is
+/// still a far better start than the estimate below.
+const START_MIN_CENTRAL: f64 = 1.0e-6;
+
+/// `ln t*` from the binary64 inverses of the Monte Carlo layer (module
+/// documentation), or `None` where they do not apply: `ν` below 1 or beyond
+/// binary64, a probability below [`START_MIN_PROBABILITY`] or (central)
+/// [`START_MIN_CENTRAL`]. Its binary64 work, at most
+/// `mc::student::MAX_ITERATIONS` iterations of at most
+/// `mc::student::MAX_FRACTION_TERMS` terms, is charged as it was counted,
+/// 16 units a term or an iteration.
+fn binary64_start(dist: &Dist, target: &Target, work: &mut Work) -> Result<Option<f64>, End> {
+    let gamma = binary64::exp(ln_big(&target.num) - ln_big(&target.den));
+    let (alpha, central) = match target.side {
+        Side::Center if (START_MIN_CENTRAL..0.5).contains(&gamma) => (1.0 - 2.0 * gamma, true),
+        Side::Upper if (START_MIN_PROBABILITY..=0.25).contains(&gamma) => (2.0 * gamma, false),
+        _ => return Ok(None),
+    };
+    let t = match dist.nu() {
+        None if central => crate::mc::standard_normal_quantile(0.5 + gamma),
+        None => -crate::mc::standard_normal_quantile(gamma),
+        Some(nu) => {
+            let nu = binary64::exp(nu.ln());
+            if !(1.0..=f64::MAX).contains(&nu) {
+                return Ok(None);
+            }
+            let mut spent = crate::mc::student::Spent::default();
+            let t = crate::mc::student::two_tailed_inverse_counted(alpha, nu, &mut spent);
+            let units = spent
+                .terms
+                .saturating_add(spent.iterations)
+                .saturating_mul(16);
+            work.charge(units).map_err(End::Real)?;
+            match t {
+                Some(t) => t,
+                None => return Ok(None),
+            }
+        }
+    };
+    Ok((t.is_finite() && t > 0.0).then(|| binary64::log(t)))
+}
+
+/// The starting `ln t` (binary64): [`binary64_start`] where it applies, else
+/// an asymptotic estimate.
+fn initial_ln_t(dist: &Dist, target: &Target, work: &mut Work) -> Result<f64, End> {
+    if let Some(start) = binary64_start(dist, target, work)? {
+        return Ok(start);
+    }
+    Ok(estimated_ln_t(dist, target))
+}
+
+/// The starting `ln t` from asymptotic forms (binary64).
+fn estimated_ln_t(dist: &Dist, target: &Target) -> f64 {
     let ln_gamma = ln_big(&target.num) - ln_big(&target.den);
     let (ln_alpha, ln_beta) = match target.side {
         Side::Center => (ln_half_minus(ln_gamma), ln_gamma),
@@ -949,7 +1013,7 @@ pub(super) fn solve(
             "a quantile of a probability that is not positive",
         )));
     }
-    let start = initial_ln_t(dist, target).clamp_finite();
+    let start = initial_ln_t(dist, target, work)?.clamp_finite();
     let (t, last) = newton(dist, target, start, cap, work)?;
     let rounded = rn34::round_dyadic(&t.m, t.e, work)?;
     let mut c = Candidate {
