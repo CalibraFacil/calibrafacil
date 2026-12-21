@@ -129,7 +129,43 @@ function largest(): Request[] {
       name: "Welch-Satterthwaite, 256 terms, every pair correlated",
       text: JSON.stringify({ op: "statistics.welchSatterthwaite", input: { terms, correlations } }),
     },
+    {
+      name: `joint, ${BOUNDARY_LIMITS.measurands} measurands in a chain over 256 quantities, all pairs correlated`,
+      text: JSON.stringify({ op: "model.evaluateJoint", input: { quantities: quantities(false), relationships, measurands: jointChain(symbols), coverageFactor: "2" } }),
+    },
+    {
+      name: `joint, ${BOUNDARY_LIMITS.measurands} measurands in a chain over 256 independent quantities`,
+      text: JSON.stringify({ op: "model.evaluateJoint", input: { quantities: quantities(false), measurands: jointChain(symbols), coverageFactor: "2" } }),
+    },
+    {
+      name: `joint, ${BOUNDARY_LIMITS.measurands} measurands in a chain over 256 independent quantities, no second order`,
+      text: JSON.stringify({ op: "model.evaluateJoint", options: { secondOrder: false }, input: { quantities: quantities(false), measurands: jointChain(symbols), coverageFactor: "2" } }),
+    },
+    doublingChain(15),
+    doublingChain(16),
   ];
+}
+
+/** Measurand i sums four quantities and measurand i − 1, so the last one is the sum of all of them. */
+function jointChain(symbols: readonly string[]): unknown[] {
+  const per = symbols.length / BOUNDARY_LIMITS.measurands;
+  return Array.from({ length: BOUNDARY_LIMITS.measurands }, (_, index) => {
+    const own = symbols.slice(index * per, (index + 1) * per).join(" + ");
+    return { name: `m${index}`, formula: index === 0 ? own : `m${index - 1} + ${own}` };
+  });
+}
+
+/** Each measurand is the previous one twice: measurand n composes to 2^(n+1) − 1 nodes. */
+function doublingChain(last: number): Request {
+  const measurands = Array.from({ length: last + 1 }, (_, index) => ({ name: `m${index}`, formula: index === 0 ? "x" : `m${index - 1} + m${index - 1}` }));
+  const nodes = 2 ** (last + 1) - 1;
+  return {
+    name: `joint, a doubling chain composed to ${nodes} nodes (the limit is ${BOUNDARY_LIMITS.composedNodes})`,
+    text: JSON.stringify({
+      op: "model.evaluateJoint",
+      input: { quantities: { x: { estimate: "1", uncertainty: { kind: "standard", standardUncertainty: "0.1" } } }, measurands, coverageFactor: "2" },
+    }),
+  };
 }
 
 /** A deterministic string of the most significant digits a literal may have. */
