@@ -145,8 +145,6 @@ export type MonteCarloRunAssessment =
       readonly high: MonteCarloEndpoint | null;
     };
 
-export type MonteCarloRunOutcomeKind = MonteCarloRunAssessment["outcome"];
-
 export type MonteCarloValidationVerdict =
   | "validated"
   | "conservative"

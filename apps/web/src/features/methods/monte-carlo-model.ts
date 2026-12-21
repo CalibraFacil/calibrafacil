@@ -22,10 +22,7 @@ export type MonteCarloVerdictKind =
   | 'notComparable'
   | 'incomplete'
 
-export type MonteCarloRunOutcomeKind = Exclude<
-  MonteCarloVerdictKind,
-  'incomplete'
->
+type MonteCarloRunOutcomeKind = Exclude<MonteCarloVerdictKind, 'incomplete'>
 
 export type MonteCarloEndpointView = {
   direction: 'wider' | 'shorter' | 'equal' | 'unresolved'
