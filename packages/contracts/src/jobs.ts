@@ -309,7 +309,7 @@ const methodCertificateContentSchema = z.object({
   certifiedValuesDisplay: z.enum(CERTIFICATE_SECTION_DISPLAYS).optional(),
   massCompositionDisplay: z.enum(CERTIFICATE_SECTION_DISPLAYS).optional(),
   uncertaintyBudgetDisplay: z.enum(CERTIFICATE_SECTION_DISPLAYS).optional(),
-  decisionRuleStatement: z.string().optional(),
+  decisionRule: z.unknown().optional(),
   sections: z
     .array(
       z.discriminatedUnion("kind", [

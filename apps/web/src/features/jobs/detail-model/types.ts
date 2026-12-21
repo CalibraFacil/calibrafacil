@@ -1,3 +1,4 @@
+import type { ConformityPoint } from '@calibra-facil/shared/decision-rule'
 import type {
   JobAllowedActions,
   JobCertificateLanguage,
@@ -157,6 +158,8 @@ export type AdjustmentSummaryRow = {
   afterError: unknown
   beforeMargin: string | null
   afterMargin: string | null
+  beforePoint: ConformityPoint | null
+  afterPoint: ConformityPoint | null
   beforeUncertainty?: string | null
   afterUncertainty?: string | null
 }

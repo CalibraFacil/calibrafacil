@@ -128,6 +128,35 @@ export const de: CertificateMessages = {
   fieldConformityAppliesTo: "Gilt für",
   fieldConformitySpecification: "Spezifikation",
   fieldConformityDecisionRule: "Entscheidungsregel",
+  fieldConformanceProbability: "Konformitätswahrscheinlichkeit",
+  conformityVerdictAll: "An allen Punkten konform",
+  conformityOutcomePass: "Konform",
+  conformityOutcomeConditionalPass: "Bedingt konform",
+  conformityOutcomeConditionalFail: "Bedingt nicht konform",
+  conformityOutcomeFail: "Nicht konform",
+  conformityOutcomeUndetermined: "Nicht bestimmt",
+  conformityOutcomeAt: "{outcome} bei {points}",
+  conformityListSeparator: "; ",
+  conformityAppliesTo: "{result} ({table}), an den Punkten {points}",
+  conformityRuleSimple:
+    "Einfache Akzeptanz (ILAC-G8:09/2019, 4.2.1; JCGM 106:2012, 8.2): Ein Ergebnis ist konform, wenn der Messwert im Toleranzintervall liegt, die Grenzen eingeschlossen.",
+  conformityRuleGuardedAcceptance:
+    "Akzeptanz mit Schutzband w = {multiplier} × U (ILAC-G8:09/2019, 4.2.2; JCGM 106:2012, 8.3.2): Ein Ergebnis ist konform, wenn der Messwert im Toleranzintervall und mindestens w von jeder Grenze entfernt liegt.",
+  conformityRuleGuardedRejection:
+    "Zurückweisung mit Schutzband w = {multiplier} × U (JCGM 106:2012, 8.3.3): Ein Ergebnis ist nicht konform, wenn der Messwert um mehr als w außerhalb des Toleranzintervalls liegt.",
+  conformityRuleNonBinary:
+    "Nicht binäre Regel mit Schutzband w = {multiplier} × U (ILAC-G8:09/2019, 4.2.3): konform, wenn der Messwert im Toleranzintervall und mindestens w von jeder Grenze entfernt liegt; bedingt konform, wenn er im Intervall näher als w an einer Grenze liegt; bedingt nicht konform, wenn er höchstens w außerhalb des Intervalls liegt; nicht konform, wenn er mehr als w außerhalb liegt.",
+  conformityRuleCustomerAgreed:
+    "Der Faktor des Schutzbands wurde mit dem Kunden vereinbart.",
+  conformityRiskFalseAccept:
+    "An keinem Punkt übersteigt die Wahrscheinlichkeit, dass ein angenommener Gegenstand nicht konform ist, {bound} %, die Grenze, die ILAC-G8:09/2019 (Tabelle 1) diesem Schutzband zuordnet; die Grenze wurde mit der Verteilung jedes Ergebnisses geprüft.",
+  conformityRiskFalseReject:
+    "An keinem Punkt übersteigt die Wahrscheinlichkeit, dass ein zurückgewiesener Gegenstand konform ist, {bound} %, die Grenze, die ILAC-G8:09/2019 (Tabelle 1) diesem Schutzband zuordnet; die Grenze wurde mit der Verteilung jedes Ergebnisses geprüft.",
+  conformityRiskNotClaimed:
+    "Die Risikogrenze, die ILAC-G8:09/2019 (Tabelle 1) diesem Schutzband zuordnet, setzt eine Normalverteilung der Messergebnisse voraus und gilt nicht an jedem Punkt dieses Kalibrierscheins; deshalb wird die Konformitätswahrscheinlichkeit jedes Punktes angegeben.",
+  conformanceProbabilityAt: "{point}: {percent} %",
+  conformanceProbabilityBasis:
+    "Sie ist die Wahrscheinlichkeit, dass der Wert der Messgröße im Toleranzintervall liegt (JCGM 106:2012, 7.1), berechnet mit der Verteilung jedes Ergebnisses: der t-Verteilung bei den Freiheitsgraden, bei denen der Erweiterungsfaktor bestimmt wurde, oder der Verteilung des Beitrags, der die kombinierte Unsicherheit dominiert (EA-4/02 M:2022, S9.14).",
   sectionObservations: "Bemerkungen",
 
   supersedes: "Dieser Kalibrierschein ersetzt den Kalibrierschein {original}.",

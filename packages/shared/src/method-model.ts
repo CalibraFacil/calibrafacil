@@ -102,7 +102,8 @@ export const FORMULA_REPORTING_ROLES = [
   "combined_standard_uncertainty",
   "coverage_factor",
   "effective_degrees_of_freedom",
-  "conformity_margin",
+  "tolerance_lower_limit",
+  "tolerance_upper_limit",
   "uncertainty_component",
   "auxiliary",
 ] as const;

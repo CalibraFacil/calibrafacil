@@ -267,7 +267,7 @@ type MethodCertificateContent = {
   certifiedValuesDisplay?: "full" | "hidden";
   massCompositionDisplay?: "full" | "hidden";
   uncertaintyBudgetDisplay?: "full" | "hidden";
-  decisionRuleStatement?: string;
+  decisionRule?: unknown;
 };
 
 export type MethodSnapshot = {

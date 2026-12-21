@@ -35,6 +35,7 @@ import {
   type MethodDiagnostic,
   type MethodEngine,
   type MethodPreviewResult,
+  declaresToleranceLimits,
 } from "@calibra-facil/method-definition";
 import { eq, and, count, desc, ne, inArray } from "drizzle-orm";
 import {
@@ -55,6 +56,8 @@ import {
 } from "../../../middleware/permission";
 import { alias } from "drizzle-orm/pg-core";
 import { isRecord, toRecord } from "@calibra-facil/shared/record";
+import { decisionRuleOf } from "@calibra-facil/shared/decision-rule";
+import type { ReportedMethodLike } from "@calibra-facil/shared/measurement-report";
 
 function wireGovernance(
   governance: NonNullable<
@@ -340,6 +343,27 @@ function assertDimensionallyCoherent(
   throw unprocessable(payload.code, payload.error, {
     details: { diagnostics: payload.diagnostics },
   });
+}
+
+function assertConformityDeclared(method: {
+  formulas?: ReportedMethodLike["formulas"];
+  measurementModels?: ReportedMethodLike["measurementModels"];
+  certificateContent?: unknown;
+}): void {
+  const limits = declaresToleranceLimits(method);
+  const rule = decisionRuleOf(method);
+  if (limits && rule === null) {
+    throw invalid(
+      "method_decision_rule_undeclared",
+      "O método declara limites de tolerância e nenhuma regra de decisão: declare a regra e a banda de guarda antes de enviar",
+    );
+  }
+  if (!limits && rule !== null) {
+    throw invalid(
+      "method_tolerance_limits_undeclared",
+      "O método declara uma regra de decisão e nenhum limite de tolerância nos resultados",
+    );
+  }
 }
 
 function methodCompileFailure(diagnostics: MethodDiagnostic[]) {
@@ -1183,6 +1207,7 @@ mount(
           throw methodCompileFailure(uncertaintyDiagnostics);
         }
         assertDimensionallyCoherent(existing, methodEngine());
+        assertConformityDeclared(existing);
 
         const [updated] = await ctx.o
           .update(calibrationMethod)
@@ -1384,6 +1409,7 @@ mount(
           throw methodCompileFailure(uncertaintyDiagnostics);
         }
         assertDimensionallyCoherent(existing, methodEngine());
+        assertConformityDeclared(existing);
         const publicationEvidence = buildPublicationEvidence({
           methodId: existing.id,
           version: existing.version,
@@ -1613,6 +1639,7 @@ mount(
           throw methodCompileFailure(uncertaintyDiagnostics);
         }
         assertDimensionallyCoherent(existing, methodEngine());
+        assertConformityDeclared(existing);
         const publicationEvidence = buildPublicationEvidence({
           methodId: existing.id,
           version: existing.version,

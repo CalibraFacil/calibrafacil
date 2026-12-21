@@ -8,6 +8,7 @@ import {
   absoluteDecimal,
   canonicalDecimalText,
   compareDecimals,
+  exactDecimal,
   fixedDecimalText,
   fractionDigitsOf,
   isZeroDecimal,
@@ -861,6 +862,30 @@ export function approximateCoveragePercent(
   const exact = readReportValue(probability);
   if (exact === null || exact.negative || isZeroDecimal(exact)) return null;
   return truncateToInteger(shiftDecimal(exact, 2)).toString();
+}
+
+export const CONFORMANCE_PERCENT_DECIMALS = 1;
+
+export function formatConformancePercent(probability: unknown): string | null {
+  const exact = readReportValue(probability);
+  if (exact === null || exact.negative) return null;
+  const percent = shiftDecimal(exact, 2);
+  const rounded = roundToFractionDigits(
+    percent,
+    CONFORMANCE_PERCENT_DECIMALS,
+    REPORT_ROUNDING,
+  );
+  const hundred = shiftDecimal(exactDecimal(false, 1n, 0), 2);
+  if (
+    compareDecimals(rounded, hundred) >= 0 &&
+    compareDecimals(percent, hundred) < 0
+  ) {
+    return `> ${written(shiftDecimal(exactDecimal(false, 999n, 0), -1), CONFORMANCE_PERCENT_DECIMALS)}`;
+  }
+  if (isZeroDecimal(rounded) && !isZeroDecimal(percent)) {
+    return `< ${written(shiftDecimal(exactDecimal(false, 1n, 0), -1), CONFORMANCE_PERCENT_DECIMALS)}`;
+  }
+  return written(rounded, CONFORMANCE_PERCENT_DECIMALS);
 }
 
 export function formatCoveragePercent(probability: unknown): string | null {

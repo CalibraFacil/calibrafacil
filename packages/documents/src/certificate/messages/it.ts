@@ -128,6 +128,35 @@ export const it: CertificateMessages = {
   fieldConformityAppliesTo: "Si applica a",
   fieldConformitySpecification: "Specifica",
   fieldConformityDecisionRule: "Regola decisionale",
+  fieldConformanceProbability: "Probabilità di conformità",
+  conformityVerdictAll: "Conforme in tutti i punti",
+  conformityOutcomePass: "Conforme",
+  conformityOutcomeConditionalPass: "Conforme condizionato",
+  conformityOutcomeConditionalFail: "Non conforme condizionato",
+  conformityOutcomeFail: "Non conforme",
+  conformityOutcomeUndetermined: "Non determinato",
+  conformityOutcomeAt: "{outcome} nei punti {points}",
+  conformityListSeparator: "; ",
+  conformityAppliesTo: "{result} ({table}), nei punti {points}",
+  conformityRuleSimple:
+    "Accettazione semplice (ILAC-G8:09/2019, 4.2.1; JCGM 106:2012, 8.2): un risultato è conforme quando il valore misurato è nell’intervallo di tolleranza, limiti compresi.",
+  conformityRuleGuardedAcceptance:
+    "Accettazione con banda di guardia w = {multiplier} × U (ILAC-G8:09/2019, 4.2.2; JCGM 106:2012, 8.3.2): un risultato è conforme quando il valore misurato è nell’intervallo di tolleranza e ad almeno w da ciascun limite.",
+  conformityRuleGuardedRejection:
+    "Rifiuto con banda di guardia w = {multiplier} × U (JCGM 106:2012, 8.3.3): un risultato non è conforme quando il valore misurato è fuori dall’intervallo di tolleranza di più di w.",
+  conformityRuleNonBinary:
+    "Regola non binaria con banda di guardia w = {multiplier} × U (ILAC-G8:09/2019, 4.2.3): conforme quando il valore misurato è nell’intervallo di tolleranza e ad almeno w da ciascun limite; conforme condizionato quando è nell’intervallo a meno di w da un limite; non conforme condizionato quando è fuori dall’intervallo di non più di w; non conforme quando è fuori di più di w.",
+  conformityRuleCustomerAgreed:
+    "Il moltiplicatore della banda di guardia è stato concordato con il cliente.",
+  conformityRiskFalseAccept:
+    "In nessun punto la probabilità che un elemento accettato non sia conforme supera il {bound} %, il limite che la ILAC-G8:09/2019 (tabella 1) associa a questa banda di guardia; il limite è stato controllato con la distribuzione di ciascun risultato.",
+  conformityRiskFalseReject:
+    "In nessun punto la probabilità che un elemento rifiutato sia conforme supera il {bound} %, il limite che la ILAC-G8:09/2019 (tabella 1) associa a questa banda di guardia; il limite è stato controllato con la distribuzione di ciascun risultato.",
+  conformityRiskNotClaimed:
+    "Il limite di rischio che la ILAC-G8:09/2019 (tabella 1) associa a questa banda di guardia presuppone una distribuzione normale dei risultati di misura e non vale in tutti i punti di questo certificato; per questo si dichiara la probabilità di conformità di ciascun punto.",
+  conformanceProbabilityAt: "{point}: {percent} %",
+  conformanceProbabilityBasis:
+    "È la probabilità che il valore del misurando sia nell’intervallo di tolleranza (JCGM 106:2012, 7.1), calcolata con la distribuzione di ciascun risultato: la distribuzione t ai gradi di libertà a cui è stato preso il fattore di copertura, o la distribuzione del contributo che domina l’incertezza tipo composta (EA-4/02 M:2022, S9.14).",
   sectionObservations: "Note",
 
   supersedes: "Il presente certificato sostituisce il certificato {original}.",

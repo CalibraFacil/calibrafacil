@@ -18,7 +18,8 @@ const REPORTING_ROLE_LABELS: Readonly<
   combined_standard_uncertainty: msg`Incerteza-padrão combinada (u_c)`,
   coverage_factor: msg`Fator de abrangência (k)`,
   effective_degrees_of_freedom: msg`Graus de liberdade efetivos (ν_eff)`,
-  conformity_margin: msg`Margem de conformidade`,
+  tolerance_lower_limit: msg`Limite inferior de tolerância`,
+  tolerance_upper_limit: msg`Limite superior de tolerância`,
   uncertainty_component: msg`Componente de incerteza`,
   auxiliary: msg`Auxiliar`,
 }

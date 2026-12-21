@@ -1,5 +1,10 @@
 import { canonicalTextOf } from '@calibra-facil/shared/decimal'
 import {
+  conformityTableIn,
+  type ConformityPoint,
+  type ConformityRecord,
+} from '@calibra-facil/shared/decision-rule'
+import {
   acceptanceCriterionKey,
   recordedCriterionOutcomes,
   type ResultRowRole,
@@ -17,20 +22,27 @@ export function buildAdjustmentSummaryRows({
   columns,
   pointKey,
   record,
+  conformity = null,
   uncertaintyComparable = { before: true, after: true },
 }: {
   indicationRows: Array<Record<string, unknown>>
   columns: ReadonlyArray<ReviewMethodColumn>
   pointKey: string | null
   record: RecordResults
+  conformity?: ConformityRecord | null
   uncertaintyComparable?: { before: boolean; after: boolean }
 }): AdjustmentSummaryRow[] {
   const series = (role: ResultRowRole, phase: 'before' | 'after') =>
     record.valuesOf(phaseOutput(record, role, phase))
   const beforeErrors = series('primary_result', 'before')
   const afterErrors = series('primary_result', 'after')
-  const beforeMargins = series('conformity_margin', 'before')
-  const afterMargins = series('conformity_margin', 'after')
+  const decidedIn = (phase: 'before' | 'after') => {
+    const points = conformityTableIn(conformity, [phase])?.points ?? []
+    return (index: number): ConformityPoint | null =>
+      points.find((point) => point.row === index) ?? null
+  }
+  const beforePointAt = decidedIn('before')
+  const afterPointAt = decidedIn('after')
   const beforeUncertainties = series('expanded_uncertainty', 'before')
   const afterUncertainties = series('expanded_uncertainty', 'after')
   const readingsIn = (phase: 'before' | 'after') =>
@@ -48,8 +60,10 @@ export function buildAdjustmentSummaryRows({
       afterReadings: afterColumns.map((column) => row[column.key]),
       beforeError: beforeErrors[index] ?? undefined,
       afterError: afterErrors[index] ?? undefined,
-      beforeMargin: canonicalTextOf(beforeMargins[index]),
-      afterMargin: canonicalTextOf(afterMargins[index]),
+      beforeMargin: canonicalTextOf(beforePointAt(index)?.margin),
+      afterMargin: canonicalTextOf(afterPointAt(index)?.margin),
+      beforePoint: beforePointAt(index),
+      afterPoint: afterPointAt(index),
       beforeUncertainty: uncertaintyComparable.before
         ? canonicalTextOf(beforeUncertainties[index])
         : null,

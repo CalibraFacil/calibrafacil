@@ -7,7 +7,10 @@ import {
   resolveDisplayUnit,
 } from '@calibra-facil/shared/units'
 import { normalizeMethodValidations } from '@/features/methods/runtime/method-validations'
-import { decisionRuleKindOf } from '@calibra-facil/shared/decision-rule'
+import {
+  decisionRuleOf,
+  recordedConformity,
+} from '@calibra-facil/shared/decision-rule'
 import { type AcceptanceItem, type ReviewJobDetailData } from './types'
 import {
   buildReviewAssetSpecDefinitions,
@@ -195,9 +198,7 @@ export function buildJobReviewModel(
         )
       : []
   const comparable = (phase: 'before' | 'after') =>
-    displayUnitForReview(
-      phaseOutput(record, 'conformity_margin', phase)?.unit,
-    ) ===
+    displayUnitForReview(phaseOutput(record, 'primary_result', phase)?.unit) ===
     displayUnitForReview(
       phaseOutput(record, 'expanded_uncertainty', phase)?.unit,
     )
@@ -206,6 +207,7 @@ export function buildJobReviewModel(
     columns: phasedField?.columns ?? [],
     pointKey: pointColumnKeyOf(phasedField),
     record,
+    conformity: recordedConformity(job?.results),
     uncertaintyComparable: {
       before: comparable('before'),
       after: comparable('after'),
@@ -244,7 +246,7 @@ export function buildJobReviewModel(
     environmentWithinLimits: job?.environmentalSnapshot?.withinLimits ?? null,
     expandedUncertainty,
     coverageFactor: formatCoverageFactor(record),
-    decisionRule: decisionRuleKindOf(methodSnapshot),
+    decisionRule: decisionRuleOf(methodSnapshot),
   })
 
   return {

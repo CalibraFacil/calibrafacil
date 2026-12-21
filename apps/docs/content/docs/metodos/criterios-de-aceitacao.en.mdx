@@ -12,13 +12,13 @@ uses to state whether an instrument conforms.
 Criteria live in the editor's **Validations** section (**Add validation**). Each one compares
 two expressions:
 
-| Field        | What it is                                                                    |
-| :----------- | :---------------------------------------------------------------------------- |
-| **Left**     | An expression, in the same language as [formulas](./formulas.mdx)            |
-| **Operator** | `<`, `<=`, `>`, `>=`, `==` or `!=`                                            |
-| **Right**    | Another expression                                                            |
-| **Severity** | `error` (blocks) or `warning` (only warns)                                    |
-| **Message**  | The text shown when the criterion fails                                       |
+| Field        | What it is                                                        |
+| :----------- | :---------------------------------------------------------------- |
+| **Left**     | An expression, in the same language as [formulas](./formulas.mdx) |
+| **Operator** | `<`, `<=`, `>`, `>=`, `==` or `!=`                                |
+| **Right**    | Another expression                                                |
+| **Severity** | `error` (blocks) or `warning` (only warns)                        |
+| **Message**  | The text shown when the criterion fails                           |
 
 Both sides can use fields, columns, formula outputs and the `mean`, `std`, `min` and `max`
 aggregates (for example `max(abs_erro)` on the left and `tolerancia` on the right). There is no
@@ -66,76 +66,109 @@ or in a budget made of formulas.
 
 ## Decision rule
 
-The criteria above say whether a calculation passes or fails. The **decision rule** is
-something else: it is the lab's rule for stating that an instrument **conforms** to a tolerance
-once measurement uncertainty is taken into account (ISO/IEC 17025 7.8.6 and ILAC-G8; 7.1.3 asks
-for the rule to be agreed with the customer).
+The criteria above say whether a calculation's result passes or fails. The **decision rule** is
+something else: the laboratory's rule for declaring an instrument **conforming** to a tolerance
+when measurement uncertainty is taken into account. ISO/IEC 17025 7.8.6.1 asks that it be
+documented "taking into account the level of risk (such as false accept and false reject and
+statistical assumptions)", and 7.1.3 that it be agreed with the customer.
+
+### Tolerance limits in the results
+
+The rule compares each point's result with **tolerance limits** the method itself computes.
+Declare them as row formulas, in the same result set as the error (same table, same phase), with
+the roles **Lower tolerance limit** and **Upper tolerance limit**. A one-sided tolerance declares
+only one of them; a symmetric tolerance declares $-T$ and $T$. A limit belongs to the tolerance
+interval (ILAC-G8:09/2019, 1.2).
+
+A method with tolerance limits and no rule cannot be submitted for review
+(`method_decision_rule_undeclared`); nor can a method with a rule and no limits
+(`method_tolerance_limits_undeclared`). There is no implicit rule.
 
 ### Where to declare it
 
-In the editor's **Certificate** section, the **Decision rule** field has four values:
+In the editor's **Certificate** section, the **Decision rule** block holds:
 
-| Value                                                                                               | What it means                                                                                     |
-| :-------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------ |
-| **Not declared** (default)                                                                          | The lab declared no rule. Conformity is judged by simple acceptance, and the verdict records that no rule was declared |
-| **Simple acceptance (ILAC-G8 4.2.1, no guard band)**                                                | Pass when the result is inside the tolerance, regardless of the uncertainty                       |
-| **Guarded acceptance with guard band w = U (ILAC-G8 4.2.2, binary)**                                | Pass only when the result is inside the tolerance by at least the expanded uncertainty            |
-| **Non-binary rule with w = U (ILAC-G8 4.2.3: pass, conditional pass, conditional fail, fail)**      | Four outcomes per point: the uncertainty band around the limit becomes conditional                |
+| Field                           | What it means                                                                                                                          |
+| :------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------- |
+| **Decision rule**               | Simple acceptance, guarded acceptance, guarded rejection or the non-binary rule                                                        |
+| **Source of the guard band**    | An ILAC-G8 value or a value agreed with the customer                                                                                   |
+| **Multiplier r**                | The guard band is $w = r \cdot U$, with $U$ the point's expanded uncertainty. ILAC-G8 values come with the risk the guide gives them   |
+| **Specification**               | Where the limits come from: the standard, the regulation, the manufacturer's or the customer's specification. The certificate cites it |
+| **State on the certificate...** | Whether the certificate prints each point's conformance probability                                                                    |
 
-The rule is stored on the method and travels with the revision: a calibration is judged by the
-rule of the revision frozen on it.
-
-### What the system compares
-
-For each point, the **as-found** verdict (before any adjustment) reads two outputs of the
-method's formulas, by key:
-
-- `margem_conformidade_antes`: the as-found conformity margin, the tolerance minus the absolute
-  error ($m = T - \lvert E \rvert$). A margin of zero or more is inside the tolerance;
-- `incerteza_expandida_antes`: the as-found expanded uncertainty ($U$), used as the guard band
-  ($w = U$) by the rules that have one.
-
-The guard band is therefore each point's expanded uncertainty, calculated by the method itself:
-not a percentage, and not a value typed into the rule. If the method produces no as-found
-margin, the verdict is **Undetermined** and the calibration stays out of the reliability
-analysis.
+| Rule (ILAC-G8 4.2, JCGM 106 8.3) | ILAC-G8 values of $r$ (Table 1)         | Table 1 risk bound                |
+| :------------------------------- | :-------------------------------------- | :-------------------------------- |
+| Simple acceptance                | $r = 0$                                 | false accept < 50 %               |
+| Guarded acceptance               | 3; 1.5; 1; 0.83                         | < 1 ppm; < 0.16 %; < 2.5 %; < 5 % |
+| Non-binary rule                  | 3; 1.5; 1; 0.83                         | the same, for the conforming band |
+| Guarded rejection                | 1 (the band lies outside the tolerance) | false reject < 2.5 %              |
 
 ### Each point's result
 
-| Margin $m$     | Simple acceptance | Guard band (binary) | Non-binary           |
-| :------------- | :---------------- | :------------------ | :------------------- |
-| $m \ge U$      | Pass              | Pass                | Pass                 |
-| $0 \le m < U$  | Pass              | **Fail**            | **Conditional pass** |
-| $-U \le m < 0$ | Fail              | Fail                | **Conditional fail** |
-| $m < -U$       | Fail              | Fail                | Fail                 |
+With $T_L$ and $T_U$ the limits and $w = r \cdot U$:
 
-Simple acceptance ignores the uncertainty. With either guard-band rule, a point without an
-expanded uncertainty is undetermined: the uncertainty only counts when the method produces one
-value per margin, in the same order.
+- **Simple acceptance**: conforming when $T_L \le y \le T_U$.
+- **Guarded acceptance**: conforming when $T_L + w \le y \le T_U - w$ (JCGM 106 8.3.2).
+- **Guarded rejection**: non-conforming only when $y$ passes a limit by more than $w$ (JCGM 106
+  8.3.3).
+- **Non-binary**: conforming within $[T_L + w, T_U - w]$; conditionally conforming inside the
+  tolerance but within $w$ of a limit; conditionally non-conforming outside the tolerance by at
+  most $w$; non-conforming beyond that (ILAC-G8 4.2.3).
 
-### The calibration's result
+Under the rules with a band, a point without $U$, or whose limits are not computed yet, is
+undetermined.
 
-1. If any point is **Fail** or **Conditional fail**, the as-found calibration is **Fail**.
-2. Otherwise, if any point is undetermined, or there is no margin at all, the result is
-   **Undetermined**.
-3. Otherwise it is **Pass**. A **Conditional pass** point does not fail the calibration.
+### Conformance probability
 
-### What changes for the customer
+For each point, the engine computes the probability that the value of the measurand lies in the
+tolerance interval, $p_c = G(T_U) - G(T_L)$ (JCGM 106:2012, 7.1, expression 4), with $G$ the
+distribution function of the result:
 
-- **As-found fail**: when the calibration is approved, the system records an out-of-tolerance
-  event for the instrument, with the rule used, and notifies the customer. In the
-  [customer portal](../portal-do-cliente/visao-geral.mdx), the customer acknowledges the notice
-  and assesses the impact on measurements made with the instrument.
-- **Reliability**: the as-found verdict feeds the calibration-interval analysis. Undetermined
-  calibrations are left out.
-- **Portal badge**: the certificate's **Pass** or **Fail** in the portal is a different
-  calculation: it uses the margin **after adjustment** (`margem_conformidade_apos`) point by
-  point, with no guard band, and does not change with the decision rule.
+- **Student's t-distribution**, with the point's standard deviation $u_c$, at the degrees of
+  freedom the coverage factor was taken at (JCGM 106 7.2.3 extends the normal calculation to the t
+  of a small series of indications; at infinite degrees of freedom it is the normal of 7.4,
+  expression 11). So a point whose interval $y \pm U$ touches the limit has $p_c = (1 + p)/2$, as
+  7.5.4 requires;
+- the distribution of the **dominant contribution** (rectangular, triangular or U-shaped, with the
+  same $u_c$) when the engine found one: EA-4/02 M:2022 S9.14 says the distribution of the
+  measurand is then "essentially identical" to that contribution's.
+
+The t distribution function and those of the three distributions are the engine's
+(`statistics.studentTCdf` and `formula.evaluate`), not JavaScript floating point; the quotient
+$(T - y)/u_c$ enters rounded to 34 digits, as every engine value does.
+
+The same calculation gives each point's **risk at the acceptance limit**: the probability of false
+acceptance (or false rejection, under guarded rejection) of an item measured exactly at the
+acceptance limit, $1 - G(r \cdot U / u_c)$. The risk bound in ILAC-G8 Table 1 holds for "a single
+sided specification and normal distribution of measurement results" and $U$ at about 95 %; the
+system checks that risk point by point, under each result's distribution:
+
+- where it stays within the Table 1 bound at every point, the certificate states the bound;
+- where it exceeds it at some point (a t with few degrees of freedom and $r = 1.5$; a dominant
+  rectangular contribution and $r = 0.83$), the certificate does not state the bound, says why,
+  and prints each point's conformance probability;
+- a multiplier agreed with the customer has no bound in Table 1, and the certificate gives it
+  none.
+
+### Where it shows
+
+- **Review**: each point's verdict comes with its conformance probability, and the rule with the
+  risk it guarantees, or with the notice that the ILAC-G8 bound does not hold for these results.
+- **Bench**: the point shows the rule's decision as readings come in; the conformance probability
+  is computed on submission, by the server, and appears in the review.
+- **Certificate**: the statement of conformity says which results it applies to, which
+  specification and which rule (ISO/IEC 17025 7.8.6.2), in every certificate language.
+- **As found**: the verdict before adjustment comes from the decisions recorded in the **before**
+  phase; a non-conforming point records the instrument's out-of-tolerance event, with the rule
+  used, and notifies the customer through the [customer portal](../portal-do-cliente/visao-geral.mdx).
+  Undetermined calibrations stay out of the reliability analysis.
+- **Portal badge**: the certificate's **Conforming** or **Non-conforming** in the portal reads the
+  decisions recorded **after adjustment** (or of the only phase), under the same rule.
 
 <Aside type="caution">
-  Declare the rule before you rely on the out-of-tolerance notice: without it, as-found
-  conformity is judged by simple acceptance. Choosing the rule is a metrological decision for
-  the lab, and the system does not make it for you.
+  Choosing the rule and the multiplier is the laboratory's metrological
+  decision, agreed with the customer; the system does not choose for you and
+  assumes none.
 </Aside>
 
 ## What reaches the certificate
@@ -149,7 +182,9 @@ value per margin, in the same order.
   recorded: the probability declared in the method or the model, or the $k$ alone when it is
   fixed. A calculation that recorded neither issues no certificate (see
   [Layout and numbering](../certificados/layout-e-numeracao.mdx#uncertainty-and-calculation-provenance)).
-- The PDF certificate prints no statement of conformity and no decision rule, even when the
-  method declares one.
+- When the method declares a rule and limits, the certificate carries the **Statement of
+  conformity**: the result (conforming at every point, or each outcome with its points), which
+  results it applies to, the specification, the rule with its risk and, when the rule asks for it
+  or the ILAC-G8 bound does not hold, each point's conformance probability.
 
 The document itself is covered in [Layout and numbering](../certificados/layout-e-numeracao.mdx).

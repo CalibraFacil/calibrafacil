@@ -1,173 +1,115 @@
 import { describe, expect, it } from "vitest";
+import type { PointDecision } from "@calibra-facil/shared/decision-rule";
 
 import { buildAsFoundReliabilityVerdict } from "./as-found-reliability-verdict";
 
-const ROW = { kind: "table_row", tableKey: "pontos" };
-
-function declared(outputKey: string, role: string, phase: "before" | "after") {
-  return { outputKey, unit: "g", scope: ROW, reporting: { role, phase } };
+function point(row: number, decision: PointDecision, margin: string) {
+  return {
+    row,
+    value: "0",
+    lowerLimit: "-1",
+    upperLimit: "1",
+    expandedUncertainty: "0.2",
+    combinedStandardUncertainty: "0.1",
+    decision,
+    margin,
+    distribution: { kind: "student_t", degreesOfFreedom: "Infinity" },
+    conformanceProbability: "1",
+    decisionRisk: "0.02275",
+  };
 }
 
-const METHOD = {
-  formulas: [
-    declared("margem_conformidade_antes", "conformity_margin", "before"),
-    declared("margem_conformidade_apos", "conformity_margin", "after"),
-    declared("incerteza_expandida_antes", "expanded_uncertainty", "before"),
-    declared("incerteza_expandida_apos", "expanded_uncertainty", "after"),
-  ],
-};
+function recorded(
+  tables: Array<{
+    phase: "before" | "after" | null;
+    points: ReturnType<typeof point>[];
+  }>,
+) {
+  return {
+    __conformity: {
+      rule: {
+        kind: "guarded_acceptance",
+        guardBand: { basis: "ilac_g8", multiplier: "1" },
+        specification: "EMT",
+        conformanceProbabilityOnCertificate: false,
+      },
+      risk: "false_accept",
+      ilacBound: "0.025",
+      claimHolds: true,
+      tables: tables.map((table) => ({
+        tableKey: "pontos",
+        valueKey: "erro",
+        ...table,
+      })),
+    },
+  };
+}
 
 describe("buildAsFoundReliabilityVerdict", () => {
-  it("reports CONFORMING when every as-found margin is within tolerance", () => {
+  it("reads the recorded decisions of the as-found points", () => {
     const verdict = buildAsFoundReliabilityVerdict({
-      method: METHOD,
-      results: { margem_conformidade_antes: [0.5, 1.2, 0] },
+      results: recorded([
+        {
+          phase: "before",
+          points: [point(0, "pass", "0.5"), point(1, "fail", "0.1")],
+        },
+        {
+          phase: "after",
+          points: [point(0, "pass", "0.9"), point(1, "pass", "0.8")],
+        },
+      ]),
     });
-    expect(verdict.conformity).toBe("CONFORMING");
-    expect(verdict.pointsTotal).toBe(3);
-    expect(verdict.pointsWithin).toBe(3);
-  });
-
-  it("reports NON_CONFORMING when any as-found margin is out of tolerance", () => {
-    const verdict = buildAsFoundReliabilityVerdict({
-      method: METHOD,
-      results: { margem_conformidade_antes: [0.5, -0.1, 0.3] },
-    });
-    expect(verdict.conformity).toBe("NON_CONFORMING");
-    expect(verdict.pointsTotal).toBe(3);
-    expect(verdict.pointsWithin).toBe(2);
-  });
-
-  it("reports UNKNOWN when no as-found margins are present", () => {
-    expect(
-      buildAsFoundReliabilityVerdict({
-        method: METHOD,
-        results: {},
-      }).conformity,
-    ).toBe("UNKNOWN");
-    expect(
-      buildAsFoundReliabilityVerdict({
-        method: METHOD,
-        results: null,
-      }).conformity,
-    ).toBe("UNKNOWN");
-    expect(
-      buildAsFoundReliabilityVerdict({
-        method: METHOD,
-        results: undefined,
-      }).conformity,
-    ).toBe("UNKNOWN");
-  });
-
-  it("does NOT fall back to as-left margins (margem_conformidade_apos)", () => {
-    const verdict = buildAsFoundReliabilityVerdict({
-      method: METHOD,
-      results: { margem_conformidade_apos: [1.0, 2.0, 3.0] },
-    });
-    expect(verdict.conformity).toBe("UNKNOWN");
-    expect(verdict.pointsTotal).toBe(0);
-  });
-
-  it("uses as-found even when as-left was adjusted back into tolerance", () => {
-    const verdict = buildAsFoundReliabilityVerdict({
-      method: METHOD,
-      results: {
-        margem_conformidade_antes: [0.4, -0.2],
-        margem_conformidade_apos: [0.6, 0.5],
-      },
-    });
-    expect(verdict.conformity).toBe("NON_CONFORMING");
-  });
-
-  it("reads the engine's decimal text", () => {
-    const verdict = buildAsFoundReliabilityVerdict({
-      method: METHOD,
-      results: {
-        margem_conformidade_antes: ["0.5", "0.1", "-0.3"],
-      },
-    });
-    expect(verdict.pointsTotal).toBe(3);
-    expect(verdict.pointsWithin).toBe(2);
-    expect(verdict.conformity).toBe("NON_CONFORMING");
-    expect(verdict.margins).toEqual([0.5, 0.1, -0.3]);
-  });
-
-  it("exposes pointsTotal, pointsWithin, and the parsed margins", () => {
-    const verdict = buildAsFoundReliabilityVerdict({
-      method: METHOD,
-      results: { margem_conformidade_antes: [2, 0, -1, 5] },
-    });
-    expect(verdict.pointsTotal).toBe(4);
-    expect(verdict.pointsWithin).toBe(3);
-    expect(verdict.margins).toEqual([2, 0, -1, 5]);
-  });
-});
-
-describe("buildAsFoundReliabilityVerdict under a declared decision rule (roadmap 2 C4)", () => {
-  const results = {
-    margem_conformidade_antes: [0.5, 0.1, -0.1],
-    incerteza_expandida_antes: [0.2, 0.2, 0.2],
-  };
-  const inside = {
-    margem_conformidade_antes: [0.5, 0.1],
-    incerteza_expandida_antes: [0.2, 0.2],
-  };
-
-  it("undeclared: simple acceptance, and it says so", () => {
-    const verdict = buildAsFoundReliabilityVerdict({
-      method: METHOD,
-      results: inside,
-    });
-    expect(verdict).toMatchObject({
-      conformity: "CONFORMING",
-      decisionRule: "undeclared",
-      decisions: ["pass", "pass"],
-    });
-  });
-
-  it("guarded acceptance: a point inside the tolerance by less than U does not conform", () => {
-    const verdict = buildAsFoundReliabilityVerdict({
-      method: METHOD,
-      results: inside,
-      decisionRule: "guarded_acceptance",
-    });
-    expect(verdict).toMatchObject({
+    expect(verdict).toEqual({
       conformity: "NON_CONFORMING",
+      pointsTotal: 2,
+      pointsWithin: 1,
+      margins: [0.5, 0.1],
       decisionRule: "guarded_acceptance",
       decisions: ["pass", "fail"],
     });
   });
 
-  it("non-binary: a conditional pass conforms, a conditional fail does not", () => {
-    expect(
-      buildAsFoundReliabilityVerdict({
-        method: METHOD,
-        results: inside,
-        decisionRule: "non_binary",
-      }),
-    ).toMatchObject({
-      conformity: "CONFORMING",
-      decisions: ["pass", "conditional_pass"],
+  it("takes a method without phases as its as-found result", () => {
+    const verdict = buildAsFoundReliabilityVerdict({
+      results: recorded([
+        { phase: null, points: [point(0, "conditional_pass", "0.05")] },
+      ]),
     });
-    expect(
-      buildAsFoundReliabilityVerdict({
-        method: METHOD,
-        results,
-        decisionRule: "non_binary",
-      }),
-    ).toMatchObject({
-      conformity: "NON_CONFORMING",
-      decisions: ["pass", "conditional_pass", "conditional_fail"],
-    });
+    expect(verdict.conformity).toBe("CONFORMING");
+    expect(verdict.decisions).toEqual(["conditional_pass"]);
   });
 
-  it("a guard-band rule without a U per point leaves the verdict UNKNOWN (no alert), never CONFORMING", () => {
+  it("does not fall back to the as-left points", () => {
     const verdict = buildAsFoundReliabilityVerdict({
-      method: METHOD,
-      results: { margem_conformidade_antes: [0.5, 0.4] },
-      decisionRule: "guarded_acceptance",
+      results: recorded([{ phase: "after", points: [point(0, "pass", "1")] }]),
     });
     expect(verdict.conformity).toBe("UNKNOWN");
-    expect(verdict.decisions).toEqual(["undetermined", "undetermined"]);
+    expect(verdict.pointsTotal).toBe(0);
+  });
+
+  it("is UNKNOWN and undeclared where nothing was decided", () => {
+    for (const results of [
+      {},
+      null,
+      undefined,
+      { __conformity: { rule: {} } },
+    ]) {
+      expect(buildAsFoundReliabilityVerdict({ results })).toMatchObject({
+        conformity: "UNKNOWN",
+        decisionRule: "undeclared",
+      });
+    }
+  });
+
+  it("an undetermined point leaves the verdict UNKNOWN, never CONFORMING", () => {
+    const verdict = buildAsFoundReliabilityVerdict({
+      results: recorded([
+        {
+          phase: "before",
+          points: [point(0, "pass", "0.5"), point(1, "undetermined", "0.4")],
+        },
+      ]),
+    });
+    expect(verdict.conformity).toBe("UNKNOWN");
   });
 });

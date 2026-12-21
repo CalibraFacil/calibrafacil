@@ -1,3 +1,9 @@
+import type {
+  ConformityPoint,
+  ConformityRecord,
+  DecisionRule,
+  PointDecision,
+} from '@calibra-facil/shared/decision-rule'
 import { describe, expect, it } from 'vitest'
 import { plainDecimalText } from '@calibra-facil/shared/decimal'
 
@@ -35,11 +41,48 @@ function phased(
   }
 }
 
+const SIMPLE: DecisionRule = {
+  kind: 'simple_acceptance',
+  specification: 'EMT',
+  conformanceProbabilityOnCertificate: false,
+}
+
+function decided(decision: PointDecision, margin: string): ConformityPoint {
+  return {
+    row: 0,
+    value: '0',
+    lowerLimit: '-1',
+    upperLimit: '1',
+    expandedUncertainty: '0.02',
+    combinedStandardUncertainty: '0.01',
+    decision,
+    margin,
+    distribution: { kind: 'student_t', degreesOfFreedom: 'Infinity' },
+    conformanceProbability: '0.9',
+    decisionRisk: '0.5',
+  }
+}
+
+function recordedDecisions(
+  tables: Array<['before' | 'after', ConformityPoint]>,
+): ConformityRecord {
+  return {
+    rule: SIMPLE,
+    risk: 'false_accept',
+    ilacBound: '0.5',
+    claimHolds: true,
+    tables: tables.map(([phase, point]) => ({
+      tableKey: 'pontos_indicacao',
+      phase,
+      valueKey: 'erro',
+      points: [point],
+    })),
+  }
+}
+
 const PHASED_FORMULAS = [
   phased('erro_indicacao_antes', 'primary_result', 'before'),
   phased('erro_indicacao_apos', 'primary_result', 'after'),
-  phased('margem_conformidade_antes', 'conformity_margin', 'before'),
-  phased('margem_conformidade_apos', 'conformity_margin', 'after'),
   phased('incerteza_expandida_antes', 'expanded_uncertainty', 'before'),
   phased('incerteza_expandida_apos', 'expanded_uncertainty', 'after'),
 ]
@@ -116,12 +159,14 @@ describe('job detail model', () => {
           {
             erro_indicacao_antes: ['0.2'],
             erro_indicacao_apos: ['0.05'],
-            margem_conformidade_antes: ['-0.1'],
-            margem_conformidade_apos: ['0.2'],
             incerteza_expandida_antes: ['0.03'],
             incerteza_expandida_apos: ['0.02'],
           },
         ),
+        conformity: recordedDecisions([
+          ['before', decided('fail', '-0.1')],
+          ['after', decided('pass', '0.2')],
+        ]),
         uncertaintyComparable: { before: false, after: true },
       }),
     ).toEqual([
@@ -134,6 +179,8 @@ describe('job detail model', () => {
         afterError: '0.05',
         beforeMargin: '-0.1',
         afterMargin: '0.2',
+        beforePoint: decided('fail', '-0.1'),
+        afterPoint: decided('pass', '0.2'),
         beforeUncertainty: null,
         afterUncertainty: '0.02',
       },
@@ -235,7 +282,7 @@ describe('job detail model', () => {
             ...phased('erro_indicacao_antes', 'primary_result', 'before'),
             label: 'Erro antes',
           },
-          phased('margem_conformidade_antes', 'conformity_margin', 'before'),
+          phased('emt_superior_antes', 'tolerance_upper_limit', 'before'),
         ],
         validations: [
           {
@@ -272,8 +319,9 @@ describe('job detail model', () => {
         ],
       },
       results: {
-        margem_conformidade_antes: [0.1],
         erro_indicacao_antes: [0.2],
+        emt_superior_antes: [0.3],
+        __conformity: recordedDecisions([['before', decided('pass', '0.1')]]),
         resultado_auxiliar: 5,
         __compiledExecution: {
           acceptanceCriteriaResults: [{ key: 'criterion_1', passed: true }],
@@ -295,7 +343,7 @@ describe('job detail model', () => {
       model.orderedReviewFormulas.map((formula) => formula.outputKey),
     ).toEqual([
       'erro_indicacao_antes',
-      'margem_conformidade_antes',
+      'emt_superior_antes',
       'resultado_auxiliar',
     ])
     expect(model.adjustmentSummaryRows[0]).toMatchObject({
@@ -458,6 +506,10 @@ describe('job detail model', () => {
   })
 
   it('derives the approval verdict from criteria and tolerance margins', () => {
+    const pointOf = (margin: number | null) =>
+      margin === null
+        ? null
+        : decided(margin >= 0 ? 'pass' : 'fail', String(margin))
     const row = (after: number | null, before: number | null) => ({
       key: `${after}-${before}`,
       point: 10,
@@ -467,10 +519,13 @@ describe('job detail model', () => {
       afterError: null,
       beforeMargin: before === null ? null : String(before),
       afterMargin: after === null ? null : String(after),
+      beforePoint: pointOf(before),
+      afterPoint: pointOf(after),
       beforeUncertainty: null,
       afterUncertainty: null,
     })
     const base = {
+      decisionRule: SIMPLE,
       acceptanceItems: [],
       adjustmentSummaryRows: [row(0.2, 0.1), row(0.05, -0.3)],
       reviewHasData: true,

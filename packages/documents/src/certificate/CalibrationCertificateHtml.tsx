@@ -48,7 +48,7 @@ function Section(props: {
 
 function FieldRow(props: {
   label: React.ReactNode;
-  value?: string | null;
+  value?: React.ReactNode;
   mono?: boolean;
   wide?: boolean;
 }) {
@@ -846,11 +846,17 @@ export function CalibrationCertificateHtml({
             <div className="fields fields--single">
               <FieldRow
                 label={t.tx("fieldConformityVerdict")}
-                value={data.conformity.verdict}
+                value={t.both(
+                  data.conformity.verdict,
+                  second?.conformity?.verdict,
+                )}
               />
               <FieldRow
                 label={t.tx("fieldConformityAppliesTo")}
-                value={data.conformity.appliesTo}
+                value={t.both(
+                  data.conformity.appliesTo,
+                  second?.conformity?.appliesTo,
+                )}
               />
               <FieldRow
                 label={t.tx("fieldConformitySpecification")}
@@ -858,8 +864,20 @@ export function CalibrationCertificateHtml({
               />
               <FieldRow
                 label={t.tx("fieldConformityDecisionRule")}
-                value={data.conformity.decisionRule}
+                value={t.both(
+                  data.conformity.decisionRule,
+                  second?.conformity?.decisionRule,
+                )}
               />
+              {data.conformity.conformanceProbability ? (
+                <FieldRow
+                  label={t.tx("fieldConformanceProbability")}
+                  value={t.both(
+                    data.conformity.conformanceProbability,
+                    second?.conformity?.conformanceProbability,
+                  )}
+                />
+              ) : null}
             </div>
           </Section>
         ) : null}

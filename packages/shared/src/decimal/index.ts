@@ -83,6 +83,8 @@ export {
   formatCombinedUncertainty,
   formatCoverageFactor,
   approximateCoveragePercent,
+  CONFORMANCE_PERCENT_DECIMALS,
+  formatConformancePercent,
   formatCoveragePercent,
   formatEffectiveDegreesOfFreedom,
   formatExpandedUncertainty,

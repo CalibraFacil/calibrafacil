@@ -58,12 +58,12 @@ export const frCA: CertificateMessages = {
   columnTraceability: "Traçabilité",
   columnValidUntil: "Valide jusqu'au",
   traceabilityVerified:
-    "Les mesures effectuées sont métrologiquement traçables au Système international d'unités (SI) par l'intermédiaire des étalons énumérés dans ce certificat, étalonnés par des laboratoires accrédités : {laboratories}.",
+    "Les mesures effectuées sont métrologiquement traçables au Système international d'unités (SI) par l'intermédiaire des étalons énumérés dans ce certificat, étalonnés par des laboratoires accrédités\u00a0: {laboratories}.",
   traceabilityProvider: "{name} (accréditation {number})",
 
   verificationLabel: "Vérification d'authenticité",
   verificationHint:
-    "Vérifiez la validité et le contenu de ce certificat, et comparez le fichier reçu avec celui émis par le laboratoire, à l'adresse :",
+    "Vérifiez la validité et le contenu de ce certificat, et comparez le fichier reçu avec celui émis par le laboratoire, à l'adresse\u00a0:",
 
   resultsTableBefore: "Résultats avant ajustage",
   resultsTableAfter: "Résultats après ajustage",
@@ -84,13 +84,13 @@ export const frCA: CertificateMessages = {
   columnPosition: "Position",
   columnBeforeAdjustment: "Avant ajustage",
   columnAfterAdjustment: "Après ajustage",
-  maxEccentricityPrefix: "Plus grand écart d'excentration : ",
+  maxEccentricityPrefix: "Plus grand écart d'excentration\u00a0: ",
   eccentricityDiagramLabel: "Position de l'indicateur",
   positionFallback: "Position {n}",
 
   sectionUncertainty: "Incertitude de mesure",
   coverageProbabilityApproximate:
-    "une probabilité de couverture d'environ {percent} %",
+    "une probabilité de couverture d'environ {percent}\u00a0%",
   coverageProbabilityPerPoint:
     "une probabilité de couverture enregistrée pour chaque point dans le calcul",
   coveragePerPointStudent:
@@ -106,9 +106,9 @@ export const frCA: CertificateMessages = {
   coverageStudentPerPointDof:
     "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k = {k}, qui, pour une loi de Student avec les degrés de liberté effectifs ν(eff) indiqués pour chaque point dans le tableau des résultats, correspond à {probability}.",
   coverageFactorStated:
-    "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k = {k}, de sorte que la probabilité de couverture corresponde à environ {percent} %.",
+    "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k = {k}, de sorte que la probabilité de couverture corresponde à environ {percent}\u00a0%.",
   coverageFactorPerPoint:
-    "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k, indiqué pour chaque point dans le tableau des résultats, de sorte que la probabilité de couverture corresponde à environ {percent} %.",
+    "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k, indiqué pour chaque point dans le tableau des résultats, de sorte que la probabilité de couverture corresponde à environ {percent}\u00a0%.",
   coverageDominantDistribution:
     "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en multipliant l'incertitude-type composée par le facteur d'élargissement k = {k}, qui a été déduit de la loi {distribution} de la contribution qui domine l'incertitude composée, pour {probability}.",
   coverageDominantPerPoint:
@@ -120,7 +120,7 @@ export const frCA: CertificateMessages = {
   distributionUShaped: "en U",
   coverageEvaluationGuide:
     "L'incertitude-type de mesure a été déterminée conformément à la publication EA-4/02.",
-  coverageStatementForTable: "{table} : {statement}",
+  coverageStatementForTable: "{table}\u00a0: {statement}",
 
   sectionMethodDeviations: "Écarts par rapport à la méthode",
   sectionConformity: "Déclaration de conformité",
@@ -128,6 +128,35 @@ export const frCA: CertificateMessages = {
   fieldConformityAppliesTo: "S'applique à",
   fieldConformitySpecification: "Spécification",
   fieldConformityDecisionRule: "Règle de décision",
+  fieldConformanceProbability: "Probabilité de conformité",
+  conformityVerdictAll: "Conforme en tous les points",
+  conformityOutcomePass: "Conforme",
+  conformityOutcomeConditionalPass: "Conforme sous condition",
+  conformityOutcomeConditionalFail: "Non conforme sous condition",
+  conformityOutcomeFail: "Non conforme",
+  conformityOutcomeUndetermined: "Non déterminé",
+  conformityOutcomeAt: "{outcome} aux points {points}",
+  conformityListSeparator: "; ",
+  conformityAppliesTo: "{result} ({table}), aux points {points}",
+  conformityRuleSimple:
+    "Acceptation simple (ILAC-G8:09/2019, 4.2.1; JCGM 106:2012, 8.2)\u00a0: un résultat est conforme lorsque la valeur mesurée se trouve dans l'intervalle de tolérance, limites comprises.",
+  conformityRuleGuardedAcceptance:
+    "Acceptation avec bande de garde w = {multiplier} × U (ILAC-G8:09/2019, 4.2.2; JCGM 106:2012, 8.3.2)\u00a0: un résultat est conforme lorsque la valeur mesurée se trouve dans l'intervalle de tolérance et à au moins w de chaque limite.",
+  conformityRuleGuardedRejection:
+    "Rejet avec bande de garde w = {multiplier} × U (JCGM 106:2012, 8.3.3)\u00a0: un résultat est non conforme lorsque la valeur mesurée se trouve hors de l'intervalle de tolérance de plus de w.",
+  conformityRuleNonBinary:
+    "Règle non binaire avec bande de garde w = {multiplier} × U (ILAC-G8:09/2019, 4.2.3)\u00a0: conforme lorsque la valeur mesurée se trouve dans l'intervalle de tolérance et à au moins w de chaque limite; conforme sous condition lorsqu'elle se trouve dans l'intervalle à moins de w d'une limite; non conforme sous condition lorsqu'elle se trouve hors de l'intervalle d'au plus w; non conforme lorsqu'elle s'en écarte de plus de w.",
+  conformityRuleCustomerAgreed:
+    "Le multiplicateur de la bande de garde a été convenu avec le client.",
+  conformityRiskFalseAccept:
+    "En aucun point la probabilité qu'un article accepté soit non conforme ne dépasse {bound}\u00a0%, la limite que l'ILAC-G8:09/2019 (tableau 1) associe à cette bande de garde; la limite a été vérifiée avec la distribution de chaque résultat.",
+  conformityRiskFalseReject:
+    "En aucun point la probabilité qu'un article rejeté soit conforme ne dépasse {bound}\u00a0%, la limite que l'ILAC-G8:09/2019 (tableau 1) associe à cette bande de garde; la limite a été vérifiée avec la distribution de chaque résultat.",
+  conformityRiskNotClaimed:
+    "La limite de risque que l'ILAC-G8:09/2019 (tableau 1) associe à cette bande de garde suppose une distribution normale des résultats de mesure et n'est pas vérifiée en tous les points de ce certificat; la probabilité de conformité de chaque point est donc indiquée.",
+  conformanceProbabilityAt: "{point}\u00a0: {percent}\u00a0%",
+  conformanceProbabilityBasis:
+    "C'est la probabilité que la valeur du mesurande se trouve dans l'intervalle de tolérance (JCGM 106:2012, 7.1), calculée avec la distribution de chaque résultat\u00a0: la loi de Student au nombre de degrés de liberté auquel le facteur d'élargissement a été pris, ou la distribution de la contribution qui domine l'incertitude-type composée (EA-4/02 M:2022, S9.14).",
   sectionObservations: "Observations",
 
   supersedes: "Ce certificat remplace le certificat {original}.",

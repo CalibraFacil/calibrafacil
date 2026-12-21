@@ -1,5 +1,5 @@
 import { formatCalibrationValue } from '@calibra-facil/shared'
-import type { DecisionRuleKind } from '@calibra-facil/shared/decision-rule'
+import type { DecisionRule } from '@calibra-facil/shared/decision-rule'
 import {
   absoluteDecimal,
   compareDecimals,
@@ -8,7 +8,7 @@ import {
   plainDecimalText,
 } from '@calibra-facil/shared/decimal'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
-import { decisionFromMargin } from '@/features/jobs/bench/bench-model'
+import { pointDecisionView } from '@/features/jobs/bench/bench-model'
 import { type AcceptanceItem, type AdjustmentSummaryRow } from './types'
 import { decimalValues } from './job-values'
 import { reportedRowSet, type RecordResults } from './reported-results'
@@ -34,7 +34,7 @@ export type JobVerdict = {
   pointsOutOfTolerance: number
   pointsConditional: number
   pointDecisions: JobPointDecision[]
-  decisionRule: DecisionRuleKind | null
+  decisionRule: DecisionRule | null
   criteriaTotal: number
   criteriaPassed: number
   criteriaFailed: number
@@ -88,19 +88,21 @@ export function formatCoverageFactor(record: RecordResults): string | null {
 
 export function decideJobPoints(
   rows: ReadonlyArray<AdjustmentSummaryRow>,
-  rule: DecisionRuleKind | null,
+  rule: DecisionRule | null,
 ): JobPointDecision[] {
   return rows.flatMap((row) => {
-    const after = row.afterMargin != null
-    const margin = after ? row.afterMargin : row.beforeMargin
-    if (margin == null) return []
-    const uncertainty = after ? row.afterUncertainty : row.beforeUncertainty
-    const decision = decisionFromMargin({
-      margin,
-      expandedUncertainty: uncertainty ?? null,
-      rule,
-    })
-    return [{ key: row.key, ...decision }]
+    const point = row.afterPoint ?? row.beforePoint
+    if (point === null) return []
+    return [
+      {
+        key: row.key,
+        ...pointDecisionView({
+          decision: point.decision,
+          rule,
+          conformanceProbability: point.conformanceProbability,
+        }),
+      },
+    ]
   })
 }
 
@@ -113,7 +115,7 @@ export function buildJobVerdictModel(input: {
   environmentWithinLimits: boolean | null | undefined
   expandedUncertainty: string | null
   coverageFactor?: string | null
-  decisionRule?: DecisionRuleKind | null
+  decisionRule?: DecisionRule | null
 }): JobVerdict {
   const decisionRule = input.decisionRule ?? null
   const pointDecisions = decideJobPoints(

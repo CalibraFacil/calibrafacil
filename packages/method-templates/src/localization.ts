@@ -125,12 +125,18 @@ function visitCertificateContent(
   content: JsonRecord,
   visit: TextVisitor,
 ): JsonRecord {
-  const next = withText(
-    content,
-    "decisionRuleStatement",
-    "certificate.decisionRuleStatement",
-    visit,
-  );
+  const rule = content.decisionRule;
+  const next = isJsonRecord(rule)
+    ? {
+        ...content,
+        decisionRule: withText(
+          rule,
+          "specification",
+          "certificate.decisionRule.specification",
+          visit,
+        ),
+      }
+    : content;
   const sections = next.sections;
   if (!Array.isArray(sections)) return next;
   return {

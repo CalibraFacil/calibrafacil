@@ -192,12 +192,12 @@ msgid "Aceita pelo órgão público"
 msgstr "Von der öffentlichen Stelle angenommen"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Aceitação com banda de guarda w = U (ILAC-G8, binária)"
-msgstr "Akzeptanz mit Schutzband w = U (ILAC-G8, binär)"
+msgid "Aceitação com banda de guarda (binária: conforme ou não conforme)"
+msgstr "Akzeptanz mit Schutzband (binär: konform oder nicht konform)"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Aceitação simples (ILAC-G8, sem banda de guarda)"
-msgstr "Einfache Akzeptanz (ILAC-G8, ohne Schutzband)"
+msgid "Aceitação simples (sem banda de guarda)"
+msgstr "Einfache Akzeptanz (ohne Schutzband)"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Aceito"
@@ -4737,6 +4737,10 @@ msgid "O motivo 01 pede o folio fiscal (UUID) do CFDI que substitui este; os out
 msgstr "Grund 01 braucht den Folio fiscal (UUID) des ersetzenden CFDI; die anderen Gründe haben keinen"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "O multiplicador da banda de guarda não está entre os valores da ILAC-G8 para esta regra"
+msgstr "Der Faktor des Schutzbands gehört nicht zu den Werten der ILAC-G8 für diese Regel"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "O número de acreditação aceita letras, números, espaços e os separadores . , - / ( ) # :"
 msgstr "Die Akkreditierungsnummer darf Buchstaben, Ziffern, Leerzeichen und die Trennzeichen . , - / ( ) # : enthalten"
 
@@ -5231,8 +5235,12 @@ msgid "Registro/Aprovação Inmetro"
 msgstr "Inmetro-Registrierung/-Zulassung"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Regra não binária com w = U (ILAC-G8: conforme, conforme condicional, não conforme condicional, não conforme)"
-msgstr "Nicht-binäre Regel mit w = U (ILAC-G8: konform, bedingt konform, bedingt nicht konform, nicht konform)"
+msgid "Regra não binária (conforme, conforme condicional, não conforme condicional, não conforme)"
+msgstr "Nicht binäre Regel (konform, bedingt konform, bedingt nicht konform, nicht konform)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Rejeição com banda de guarda (binária, a banda fica fora da tolerância)"
+msgstr "Zurückweisung mit Schutzband (binär, das Band liegt außerhalb der Toleranz)"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Rejeitada"
@@ -5925,6 +5933,14 @@ msgstr "Ein fester Erweiterungsfaktor gibt die Überdeckungswahrscheinlichkeit a
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Um fator de abrangência fixo não toma graus de liberdade nem trata uma contribuição dominante: essas escolhas acompanham a probabilidade de abrangência"
 msgstr "Ein fester Erweiterungsfaktor nimmt keine Freiheitsgrade und behandelt keinen dominierenden Beitrag: Diese Entscheidungen gehören zur Überdeckungswahrscheinlichkeit"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Um valor acordado com o cliente"
+msgstr "Ein mit dem Kunden vereinbarter Wert"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Um valor da ILAC-G8"
+msgstr "Ein Wert der ILAC-G8"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Uma faixa tem no máximo 5.000 números"

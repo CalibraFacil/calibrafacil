@@ -1679,6 +1679,14 @@ msgstr "{job} · {customer}"
 msgid "{jobsCreated} no período"
 msgstr "{jobsCreated} in de periode"
 
+#: apps/web/src/features/jobs/bench/bench-model.ts
+msgid "{kind}, w = {multiplier} × U (acordado com o cliente)"
+msgstr "{kind}, w = {multiplier} × U (met de klant overeengekomen)"
+
+#: apps/web/src/features/jobs/bench/bench-model.ts
+msgid "{kind}, w = {multiplier} × U (valor da ILAC-G8)"
+msgstr "{kind}, w = {multiplier} × U (waarde uit ILAC-G8)"
+
 #: apps/web/src/features/marks/lot-page.tsx
 msgid "{lab}, autorização {authorization}, declara em {on} a situação das marcas abaixo."
 msgstr "{lab}, erkenning {authorization}, verklaart op {on} de stand van de onderstaande merken."
@@ -2205,6 +2213,10 @@ msgstr "{pendingInvites, plural, =0 {0 openstaande uitnodigingen} one {# opensta
 #: apps/web/src/features/settings/organization-model.ts
 msgid "{pendingShort} de {sent}"
 msgstr "{pendingShort} van {sent}"
+
+#: apps/web/src/features/jobs/bench/bench-model.ts
+msgid "{percent} %"
+msgstr "{percent} %"
 
 #: apps/web/src/features/jobs/bench/bench-result-rail.tsx
 msgid "{percent} % de u_c²"
@@ -3251,6 +3263,10 @@ msgstr "De evaluatie vereiste geen offerte: de WO is direct doorgegaan naar de v
 msgid "A bancada permite enviar com estes alertas, e o revisor os verá. Confira-os na bancada antes de enviar."
 msgstr "De meetplaats staat indienen met deze waarschuwingen toe en de beoordelaar ziet ze. Controleer ze op de meetplaats voordat u indient."
 
+#: apps/web/src/features/jobs/bench/bench-model.ts
+msgid "A banda de guarda rejeita um valor dentro da tolerância e a menos de w do limite."
+msgstr "De beschermingsband verwerpt een waarde binnen de tolerantie die minder dan w van de grens ligt."
+
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "A cada ano"
 msgstr "Elk jaar"
@@ -4086,8 +4102,8 @@ msgid "A referência técnica interativa da API fica disponível a quem tem uma 
 msgstr "De interactieve technische API-referentie is beschikbaar voor wie een geldige sessie in het laboratorium heeft."
 
 #: apps/web/src/features/jobs/bench/bench-model.ts
-msgid "A regra usa banda de guarda e o ponto ainda não tem U."
-msgstr "De regel gebruikt een beschermingsband en het punt heeft nog geen U."
+msgid "A regra usa banda de guarda e o ponto ainda não tem U, ou os limites de tolerância não estão calculados."
+msgstr "De regel gebruikt een beschermingsband en het punt heeft nog geen U, of de tolerantiegrenzen zijn niet berekend."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "A relação cita {symbol}, que não é uma grandeza do modelo."
@@ -13680,6 +13696,10 @@ msgstr "15 tot 500 tekens. Wordt bewaard in de geschiedenis, met uw naam en de s
 msgid "De onde veio"
 msgstr "Herkomst"
 
+#: apps/web/src/features/methods/builder/decision-rule-editor.tsx
+msgid "De onde vêm os limites de tolerância: a norma, o regulamento ou a especificação do fabricante ou do cliente."
+msgstr "Waar de tolerantiegrenzen vandaan komen: de norm, de regelgeving of de specificatie van de fabrikant of de klant."
+
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 msgid "Dê preço aos serviços"
 msgstr "Stel prijzen in voor de diensten"
@@ -13699,6 +13719,10 @@ msgstr "Geef een naam die het laboratorium identificeert, vul het CNPJ in en pla
 #: apps/web/src/features/finance/forms.ts
 msgid "Dê um título de pelo menos 3 caracteres."
 msgstr "Geef een titel van minstens 3 tekens."
+
+#: apps/web/src/features/methods/builder/decision-rule-editor.tsx
+msgid "Decide cada ponto contra os limites de tolerância dos resultados; a probabilidade de conformidade de cada ponto aparece na revisão."
+msgstr "Beslist elk punt tegen de tolerantiegrenzen van de resultaten; de conformiteitswaarschijnlijkheid van elk punt verschijnt bij de beoordeling."
 
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
 msgid "Decide o imposto padrão dos documentos de cobrança deste cliente e as referências da fatura eletrônica."
@@ -13762,6 +13786,10 @@ msgstr "Aangifte die wordt verzonden"
 #: apps/web/src/features/marks/accountability-page.tsx
 msgid "Declarado: nenhuma marca de selagem foi retirada."
 msgstr "Verklaard: er is geen verzegelingsmerk verwijderd."
+
+#: apps/web/src/features/methods/builder/decision-rule-editor.tsx
+msgid "Declarar no certificado a probabilidade de conformidade de cada ponto"
+msgstr "De conformiteitswaarschijnlijkheid van elk punt op het certificaat vermelden"
 
 #: apps/web/src/features/service-orders/forms.ts
 msgid "defeito reclamado"
@@ -13954,12 +13982,8 @@ msgid "dentro da faixa"
 msgstr "binnen het bereik"
 
 #: apps/web/src/features/jobs/bench/bench-model.ts
-msgid "Dentro da tolerância por menos de U (ILAC-G8)."
-msgstr "Binnen de tolerantie met minder dan U (ILAC-G8)."
-
-#: apps/web/src/features/jobs/bench/bench-model.ts
-msgid "Dentro da tolerância, mas a menos de U do limite: a banda de guarda rejeita (ILAC-G8)."
-msgstr "Binnen de tolerantie, maar op minder dan U van de grens: de beschermingsband wijst af (ILAC-G8)."
+msgid "Dentro da tolerância, a menos de uma banda de guarda do limite."
+msgstr "Binnen de tolerantie, minder dan één beschermingsband van de grens."
 
 #: apps/web/src/features/settings/registry.ts
 msgid "dentro do escopo"
@@ -17517,6 +17541,10 @@ msgstr "Kies de reden en beschrijf wat gecorrigeerd moet worden."
 msgid "Escolha o motivo."
 msgstr "Kies de reden."
 
+#: apps/web/src/features/methods/builder/decision-rule-editor.tsx
+msgid "Escolha o multiplicador"
+msgstr "Kies de vermenigvuldigingsfactor"
+
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Escolha o organismo"
 msgstr "Kies de instantie"
@@ -17774,6 +17802,7 @@ msgstr "donker"
 msgid "Escuro"
 msgstr "Donker"
 
+#: apps/web/src/features/methods/builder/decision-rule-editor.tsx
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/detail-page.tsx
 msgid "Especificação"
@@ -20392,8 +20421,8 @@ msgid "Fontes de incerteza combinadas no resultado (GUM)."
 msgstr "Onzekerheidsbronnen die in het resultaat worden gecombineerd (GUM)."
 
 #: apps/web/src/features/jobs/bench/bench-model.ts
-msgid "Fora da tolerância por menos de U (ILAC-G8)."
-msgstr "Buiten de tolerantie met minder dan U (ILAC-G8)."
+msgid "Fora da tolerância por menos de uma banda de guarda."
+msgstr "Buiten de tolerantie met minder dan één beschermingsband."
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Fora da vigência"
@@ -23310,9 +23339,17 @@ msgstr "Verzendlimiet bereikt"
 msgid "Limite inferior"
 msgstr "Ondergrens"
 
+#: apps/web/src/features/methods/reporting-roles.ts
+msgid "Limite inferior de tolerância"
+msgstr "Onderste tolerantiegrens"
+
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Limite superior"
 msgstr "Bovengrens"
+
+#: apps/web/src/features/methods/reporting-roles.ts
+msgid "Limite superior de tolerância"
+msgstr "Bovenste tolerantiegrens"
 
 #: apps/web/src/features/settings/registry.ts
 msgid "limites"
@@ -23933,10 +23970,6 @@ msgstr "Marge"
 #: apps/web/src/features/jobs/bench/bench-model.ts
 msgid "margem {margin}"
 msgstr "marge {margin}"
-
-#: apps/web/src/features/methods/reporting-roles.ts
-msgid "Margem de conformidade"
-msgstr "Conformiteitsmarge"
 
 #: apps/web/src/features/finance/analytics-hub-page.tsx
 msgid "Margens"
@@ -24993,6 +25026,10 @@ msgstr "boete bij te late betaling"
 msgid "Multa por atraso e indenização de cobrança"
 msgstr "Boete bij late betaling en incassovergoeding"
 
+#: apps/web/src/features/methods/builder/decision-rule-editor.tsx
+msgid "Multiplicador r (w = r × U)"
+msgstr "Vermenigvuldigingsfactor r (w = r × U)"
+
 #: apps/web/src/features/settings/registry.ts
 msgid "municipal"
 msgstr "gemeentelijk"
@@ -25306,14 +25343,10 @@ msgstr "Niet vermeld: voer in voor de WO"
 msgid "Não controla"
 msgstr "Geen voorraadbeheer"
 
-#: apps/web/src/features/methods/builder/certificate-content-section.tsx
 #: apps/web/src/features/methods/builder/coverage-choice.tsx
+#: apps/web/src/features/methods/builder/decision-rule-editor.tsx
 msgid "Não declarada"
 msgstr "Niet opgegeven"
-
-#: apps/web/src/features/methods/builder/certificate-content-section.tsx
-msgid "Não declarada: a conformidade é julgada por aceitação simples. Declare a regra de decisão do laboratório."
-msgstr "Niet opgegeven: de conformiteit wordt beoordeeld met eenvoudige acceptatie. Geef de beslisregel van het laboratorium op."
 
 #: apps/web/src/features/settings/privacy-page.tsx
 msgid "Não definida para este país"
@@ -29481,6 +29514,10 @@ msgstr "Lexware Office accepteert alleen documenten in euro."
 msgid "O limite de chamadas foi atingido. A próxima execução tenta de novo."
 msgstr "De aanroeplimiet is bereikt. De volgende uitvoering probeert het opnieuw."
 
+#: apps/web/src/features/jobs/components/verdict-evidence.tsx
+msgid "O limite de risco que a ILAC-G8 associa a esta banda de guarda supõe uma distribuição normal e não vale em todos os pontos; vale a probabilidade de conformidade de cada ponto."
+msgstr "De risicogrens die ILAC-G8 aan deze beschermingsband verbindt, veronderstelt een normale verdeling en geldt niet in elk punt; de conformiteitswaarschijnlijkheid van elk punt geldt."
+
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "O limite inferior informado é maior que o superior."
 msgstr "De opgegeven ondergrens is groter dan de bovengrens."
@@ -29537,6 +29574,10 @@ msgstr "De kalibratiemethode die met deze uitvoering is opgeslagen, is niet geld
 msgid "O método declara a fração dos graus de liberdade, mas student_t_inverse_2t toma k no inteiro abaixo, como a função TINV das planilhas: escolha truncados, ou calcule o resultado num modelo de medição, que toma k com a fração."
 msgstr "De methode verklaart de fractie van de vrijheidsgraden, maar student_t_inverse_2t neemt k bij het gehele getal eronder, zoals de functie TINV van een rekenblad: kies afgekapt, of bereken het resultaat in een meetmodel, dat k met de fractie neemt."
 
+#: apps/web/src/features/jobs/bench/bench-model.ts
+msgid "O método declara limites de tolerância e nenhuma regra de decisão: nada é decidido até a regra ser declarada."
+msgstr "De methode geeft tolerantiegrenzen en geen beslisregel: er wordt niets beslist tot de regel is vastgelegd."
+
 #: apps/web/src/features/jobs/render-failure-text.ts
 msgid "O método declara mais de uma fórmula para a mesma coluna ({columns}). Reexecute a calibração para congelar o método atualizado."
 msgstr "De methode declareert meer dan één formule voor dezelfde kolom ({columns}). Voer de kalibratie opnieuw uit om de bijgewerkte methode vast te leggen."
@@ -29568,10 +29609,6 @@ msgstr "De methode is gecompileerd voor contract {compiled} van de rekenmotor, m
 #: apps/web/src/features/jobs/bench/bench-result-rail.tsx
 msgid "O método não calcula um resultado por ponto."
 msgstr "De methode berekent geen resultaat per punt."
-
-#: apps/web/src/features/jobs/bench/bench-model.ts
-msgid "O método não declara a regra de decisão: vale a aceitação simples, como na aprovação."
-msgstr "De methode geeft geen beslisregel op: eenvoudige acceptatie geldt, zoals bij de vrijgave."
 
 #: apps/web/src/features/jobs/render-failure-text.ts
 msgid "O método não declara qual saída da tabela {table} é {role}, que o certificado precisa para declarar a incerteza com verdade. Declare o papel no método, publique-o e reexecute a calibração."
@@ -30262,6 +30299,10 @@ msgstr "De beoordelaar heeft het met een reden teruggestuurd. De technicus corri
 msgid "O RFC tem 12 caracteres (pessoa moral) ou 13 (pessoa física)."
 msgstr "De RFC heeft 12 tekens (rechtspersoon) of 13 (natuurlijk persoon)."
 
+#: apps/web/src/features/methods/builder/decision-rule-editor.tsx
+msgid "O risco vale para uma distribuição normal e U a cerca de 95 %; a revisão confere cada ponto."
+msgstr "Het risico geldt voor een normale verdeling en U bij ongeveer 95 %; de beoordeling controleert elk punt."
+
 #: apps/web/src/features/dashboard/components/home-management.tsx
 msgid "O ritmo aparece aqui conforme calibrações forem aprovadas ou devolvidas na revisão técnica."
 msgstr "Het tempo verschijnt hier naarmate kalibraties bij de technische beoordeling worden vrijgegeven of teruggestuurd."
@@ -30441,6 +30482,10 @@ msgstr "Het laatste nummer komt vóór het eerste"
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "O valor {argument} está fora do domínio de {fn}; confira as leituras."
 msgstr "De waarde {argument} ligt buiten het domein van {fn}; controleer de aflezingen."
+
+#: apps/web/src/features/methods/builder/decision-rule-editor.tsx
+msgid "O valor acordado com o cliente; o certificado não lhe atribui um limite de risco."
+msgstr "De met de klant overeengekomen waarde; het certificaat verbindt er geen risicogrens aan."
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "O valor de {field} está abaixo do mínimo do método."
@@ -31163,6 +31208,10 @@ msgstr "Overheidsinstantie"
 msgid "Origem"
 msgstr "Herkomst"
 
+#: apps/web/src/features/methods/builder/decision-rule-editor.tsx
+msgid "Origem da banda de guarda"
+msgstr "Herkomst van de beschermingsband"
+
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Origem desta visita"
 msgstr "Herkomst van dit bezoek"
@@ -31542,6 +31591,10 @@ msgstr "Records die u opent of vastmaakt, verschijnen hier."
 #: apps/web/src/features/settings/organization/delete-organization-card.tsx
 msgid "Os registros regulados são mantidos durante o período de retenção (10 anos por padrão, nunca menos de 5) e só podem ser removidos depois dele. A organização será bloqueada e esta sessão será encerrada."
 msgstr "Gereguleerde registraties worden bewaard tijdens de bewaartermijn (standaard 10 jaar, nooit minder dan 5) en kunnen pas daarna worden verwijderd. De organisatie wordt geblokkeerd en deze sessie wordt beëindigd."
+
+#: apps/web/src/features/methods/builder/decision-rule-editor.tsx
+msgid "Os resultados declaram limites de tolerância: declare a regra e a banda de guarda acordadas com o cliente. Sem regra, o método não pode ser enviado."
+msgstr "De resultaten geven tolerantiegrenzen: leg de met de klant overeengekomen regel en beschermingsband vast. Zonder regel kan de methode niet worden ingediend."
 
 #: apps/web/src/features/methods/runtime/method-engine.tsx
 msgid "Os resultados não podem ser calculados nesta tela até o motor carregar. Verifique a conexão e tente de novo."
@@ -33891,6 +33944,10 @@ msgstr "Waarschijnlijkheid (p)"
 msgid "Probabilidade de abrangência"
 msgstr "Dekkingswaarschijnlijkheid"
 
+#: apps/web/src/features/jobs/bench/bench-model.ts
+msgid "Probabilidade de conformidade {percent}."
+msgstr "Conformiteitswaarschijnlijkheid {percent}."
+
 #: apps/web/src/features/methods/builder/coverage-choice.tsx
 msgid "Probabilidade que k dá (p)"
 msgstr "Waarschijnlijkheid die k geeft (p)"
@@ -36013,7 +36070,7 @@ msgstr "regel"
 msgid "Regra atualizada"
 msgstr "Regel bijgewerkt"
 
-#: apps/web/src/features/methods/builder/certificate-content-section.tsx
+#: apps/web/src/features/methods/builder/decision-rule-editor.tsx
 msgid "Regra de decisão"
 msgstr "Beslisregel"
 
@@ -37375,6 +37432,14 @@ msgstr "RFC van de uitreiker"
 msgid "RFC genérico de cliente sem RFC próprio; o dígito verificador não se aplica."
 msgstr "Algemeen RFC voor een klant zonder eigen RFC; het controlecijfer is niet van toepassing."
 
+#: apps/web/src/features/jobs/components/verdict-evidence.tsx
+msgid "Risco de falsa aceitação de no máximo {bound} em cada ponto, conferido na distribuição de cada resultado."
+msgstr "Risico op onterechte acceptatie van ten hoogste {bound} in elk punt, gecontroleerd met de verdeling van elk resultaat."
+
+#: apps/web/src/features/jobs/components/verdict-evidence.tsx
+msgid "Risco de falsa rejeição de no máximo {bound} em cada ponto, conferido na distribuição de cada resultado."
+msgstr "Risico op onterechte verwerping van ten hoogste {bound} in elk punt, gecontroleerd met de verdeling van elk resultaat."
+
 #: apps/web/src/features/proficiency-tests/components/pt-columns.tsx
 msgid "Rodada"
 msgstr "Ronde"
@@ -38548,6 +38613,10 @@ msgstr "Geen verplichte aflezingen"
 msgid "Sem limite"
 msgstr "Geen limiet"
 
+#: apps/web/src/features/methods/builder/decision-rule-editor.tsx
+msgid "Sem limites de tolerância nos resultados, o certificado não declara conformidade."
+msgstr "Zonder tolerantiegrenzen in de resultaten vermeldt het certificaat geen conformiteit."
+
 #: apps/web/src/features/jobs/board/board-submit-warnings.ts
 msgid "sem limites definidos"
 msgstr "geen grenzen vastgesteld"
@@ -38758,6 +38827,10 @@ msgstr "geen record"
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Sem registros, o documento usa só o imposto nacional do país do laboratório."
 msgstr "Zonder registraties gebruikt het document alleen de nationale belasting van het land van het laboratorium."
+
+#: apps/web/src/features/jobs/bench/bench-model.ts
+msgid "Sem regra de decisão"
+msgstr "Geen beslisregel"
 
 #: apps/web/src/features/settings/automatic-send-page.tsx
 msgid "Sem regra padrão"
@@ -42327,10 +42400,6 @@ msgstr "Gebruikt in de hele levenscyclus van het meetinstrument; kan na registra
 msgid "Usada no histórico e nos alertas de recalibração."
 msgstr "Gebruikt in de geschiedenis en in de herkalibratiemeldingen."
 
-#: apps/web/src/features/methods/builder/certificate-content-section.tsx
-msgid "Usada no veredito como encontrado e no alerta de fora de tolerância ao cliente."
-msgstr "Gebruikt in het oordeel zoals aangetroffen en in de waarschuwing aan de klant bij een resultaat buiten tolerantie."
-
 #: apps/web/src/runtime/sync-status-model.ts
 msgid "Usando cache local"
 msgstr "Lokale cache in gebruik"
@@ -44052,6 +44121,14 @@ msgstr "Terug naar passkey of e-mail"
 #: apps/web/src/features/standards/metrology-kinds.ts
 msgid "Volume"
 msgstr "Volume"
+
+#: apps/web/src/features/methods/builder/decision-rule-editor.tsx
+msgid "w = {multiplier} × U: risco de falsa aceitação de no máximo {bound} %"
+msgstr "w = {multiplier} × U: risico op onterechte acceptatie van ten hoogste {bound} %"
+
+#: apps/web/src/features/methods/builder/decision-rule-editor.tsx
+msgid "w = {multiplier} × U: risco de falsa rejeição de no máximo {bound} %"
+msgstr "w = {multiplier} × U: risico op onterechte verwerping van ten hoogste {bound} %"
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Website"

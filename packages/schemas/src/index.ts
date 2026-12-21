@@ -8,6 +8,10 @@ import {
   isValidWindowSet,
   parseMonthDay,
 } from "@calibra-facil/shared/legal-due-date";
+import {
+  GUARD_BAND_BASES,
+  decisionRuleProblem,
+} from "@calibra-facil/shared/decision-rule";
 import { CountryCodeSchema, PartyIdentifiersInputSchema } from "./parties";
 import {
   CERTIFICATE_SECTION_DISPLAYS,
@@ -1128,16 +1132,38 @@ const MethodCertificateContentSectionSchema = z.discriminatedUnion("kind", [
   }),
 ]);
 
+const decisionRuleBase = {
+  specification: z.string().trim().min(1).max(2000),
+  conformanceProbabilityOnCertificate: z.boolean(),
+};
+
+const MethodGuardBandSchema = z.object({
+  basis: z.enum(GUARD_BAND_BASES),
+  multiplier: z.string().refine(isPositiveDecimal),
+});
+
+export const MethodDecisionRuleSchema = z
+  .discriminatedUnion("kind", [
+    z.object({ kind: z.literal("simple_acceptance"), ...decisionRuleBase }),
+    z.object({
+      kind: z.enum(["guarded_acceptance", "guarded_rejection", "non_binary"]),
+      guardBand: MethodGuardBandSchema,
+      ...decisionRuleBase,
+    }),
+  ])
+  .refine((rule) => decisionRuleProblem(rule) === null, {
+    message: uiText(
+      "O multiplicador da banda de guarda não está entre os valores da ILAC-G8 para esta regra",
+    ),
+  });
+
 export const MethodCertificateContentSchema = z.object({
   procedureCode: z.string().trim().optional(),
   referenceStandards: z.array(z.string().trim()).default([]),
   certifiedValuesDisplay: z.enum(CERTIFICATE_SECTION_DISPLAYS).optional(),
   massCompositionDisplay: z.enum(CERTIFICATE_SECTION_DISPLAYS).optional(),
   uncertaintyBudgetDisplay: z.enum(CERTIFICATE_SECTION_DISPLAYS).optional(),
-  decisionRuleStatement: z.string().max(2000).optional(),
-  decisionRuleKind: z
-    .enum(["simple_acceptance", "guarded_acceptance", "non_binary"])
-    .optional(),
+  decisionRule: MethodDecisionRuleSchema.optional(),
   sections: z.array(MethodCertificateContentSectionSchema).default([]),
 });
 

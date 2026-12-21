@@ -11,11 +11,11 @@ do editor (**Adicionar fórmula**) e são compiladas e calculadas pelo motor mat
 
 ## Propriedades de uma fórmula
 
-| Propriedade                | O que é                                                                                                       |
-| :------------------------- | :------------------------------------------------------------------------------------------------------------ |
-| **Saída**                  | A chave do resultado, usada por outras fórmulas e pelos critérios. Mesmas regras de uma chave de campo        |
-| **Rótulo**                 | O nome do resultado na especificação e no registro                                                            |
-| **Unidade**                | A unidade do resultado, conferida pela verificação dimensional                                                |
+| Propriedade                    | O que é                                                                                                        |
+| :----------------------------- | :------------------------------------------------------------------------------------------------------------- |
+| **Saída**                      | A chave do resultado, usada por outras fórmulas e pelos critérios. Mesmas regras de uma chave de campo         |
+| **Rótulo**                     | O nome do resultado na especificação e no registro                                                             |
+| **Unidade**                    | A unidade do resultado, conferida pela verificação dimensional                                                 |
 | **Escopo**                     | **Uma vez por calibração** ou **Uma vez por linha de uma tabela** (um valor por ponto da **Tabela** escolhida) |
 | **Expressão**                  | O cálculo                                                                                                      |
 | **Papel**, **Grupo**, **Fase** | O que o número é, em que bloco aparece e de que fase (antes ou após o ajuste) é                                |
@@ -24,18 +24,18 @@ do editor (**Adicionar fórmula**) e são compiladas e calculadas pelo motor mat
 O **Papel** declara o que o número é, e é por ele, nunca pelo nome da saída nem pela forma da
 fórmula, que o certificado, o registro, o portal do cliente e a bancada sabem qual número é qual:
 
-| Papel                                                    | O número                                                               |
-| :------------------------------------------------------- | :--------------------------------------------------------------------- |
-| **Resultado principal (erro)**                           | O resultado de cada ponto, por exemplo o erro de indicação             |
-| **Valor medido**                                         | O valor do mensurando quando o resultado não é um erro (um volume)     |
-| **Indicação média**                                      | A média das leituras do instrumento                                    |
-| **Valor de referência**                                  | O valor convencional do ponto                                          |
-| **Incerteza expandida (U)**                              | A incerteza que o certificado relata                                   |
-| **Incerteza-padrão combinada (u_c)**                     | A incerteza antes de ser multiplicada por k                            |
-| **Fator de abrangência (k)**                             | O k que multiplica u_c                                                 |
-| **Graus de liberdade efetivos (ν_eff)**                  | Os graus de liberdade com que k foi calculado                          |
-| **Margem de conformidade**                               | A distância do ponto à tolerância; o veredito sai dela pela regra de decisão |
-| **Componente de incerteza**, **Auxiliar**                | Números do orçamento e cálculos intermediários, sem papel no resultado |
+| Papel                                                                | O número                                                                                                          |
+| :------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------- |
+| **Resultado principal (erro)**                                       | O resultado de cada ponto, por exemplo o erro de indicação                                                        |
+| **Valor medido**                                                     | O valor do mensurando quando o resultado não é um erro (um volume)                                                |
+| **Indicação média**                                                  | A média das leituras do instrumento                                                                               |
+| **Valor de referência**                                              | O valor convencional do ponto                                                                                     |
+| **Incerteza expandida (U)**                                          | A incerteza que o certificado relata                                                                              |
+| **Incerteza-padrão combinada (u_c)**                                 | A incerteza antes de ser multiplicada por k                                                                       |
+| **Fator de abrangência (k)**                                         | O k que multiplica u_c                                                                                            |
+| **Graus de liberdade efetivos (ν_eff)**                              | Os graus de liberdade com que k foi calculado                                                                     |
+| **Limite inferior de tolerância**, **Limite superior de tolerância** | Os limites com que a [regra de decisão](./criterios-de-aceitacao.mdx#regra-de-decisão) julga o resultado do ponto |
+| **Componente de incerteza**, **Auxiliar**                            | Números do orçamento e cálculos intermediários, sem papel no resultado                                            |
 
 O compilador confere as declarações: cada papel tem uma só saída por linha de resultado (por
 tabela e fase); uma incerteza expandida pede o valor do resultado na mesma linha; quando o método
@@ -273,20 +273,20 @@ em português.
 A lista completa, com o que fazer em cada caso, está em
 [Diagnósticos do compilador](./diagnosticos.mdx). Os códigos mais comuns:
 
-| Código                                    | Causa                                                                                              |
-| :---------------------------------------- | :------------------------------------------------------------------------------------------------- |
-| `UNKNOWN_FORMULA_VARIABLE`                | A fórmula usa um nome que não é campo, coluna, variável nem saída de fórmula                       |
-| `FORMULA_COMPILE_FAILED`                  | Sintaxe inválida, função fora da lista ou número de argumentos errado                              |
-| `NON_NUMERIC_FORMULA_VARIABLE`            | A fórmula usa um campo de texto ou de seleção                                                      |
-| `DUPLICATE_METHOD_KEY`                    | A mesma chave é usada por dois campos ou por um campo e uma fórmula                                |
-| `FORMULA_CYCLE`                           | Fórmulas que dependem umas das outras em círculo                                                   |
-| `TABLE_COLUMN_BINDING_REQUIRES_AGGREGATE` | Coluna usada fora do escopo de linha sem agregação                                                 |
-| `MEASUREMENT_MODEL_COMPILE_FAILED`        | O modelo de medição não compila (veja [Modelo de medição](./modelo-de-medicao.mdx))                |
-| `ACCEPTANCE_CRITERION_COMPILE_FAILED`     | Um critério de aceitação não compila                                                               |
-| `UNCERTAINTY_PARAMS_NOT_GUM_MODELED`      | Há componentes Tipo B no formato antigo e nenhum modelo GUM                                        |
-| `METHOD_COVERAGE_UNDECLARED`              | O método calcula $U$ ou chama `student_t_inverse_2t` sem declarar a abrangência                    |
-| `REPORTING_COVERAGE_FACTOR_LITERAL`       | O fator de abrangência é um número escrito num método que declara uma probabilidade               |
-| `REPORTING_COMBINED_UNCERTAINTY_MISSING`  | A linha de resultado declara $U$ e $k$ mas não declara $u_c$                                       |
-| `REPORTING_EXPANDED_UNCERTAINTY_NOT_K_TIMES_UC` | Aviso: $U$ não está escrita como $k$ vezes $u_c$                                             |
-| `METHOD_CERTIFICATE_TABLE_MISSING`        | Aviso: nenhuma tabela de pontos declara resultado e $U$; o método não emitirá certificado          |
-| `FORMULA_TRUNCATED_ARGUMENT_ROUNDED`      | Aviso: um argumento truncado passa por uma função arredondada (acima)                              |
+| Código                                          | Causa                                                                                     |
+| :---------------------------------------------- | :---------------------------------------------------------------------------------------- |
+| `UNKNOWN_FORMULA_VARIABLE`                      | A fórmula usa um nome que não é campo, coluna, variável nem saída de fórmula              |
+| `FORMULA_COMPILE_FAILED`                        | Sintaxe inválida, função fora da lista ou número de argumentos errado                     |
+| `NON_NUMERIC_FORMULA_VARIABLE`                  | A fórmula usa um campo de texto ou de seleção                                             |
+| `DUPLICATE_METHOD_KEY`                          | A mesma chave é usada por dois campos ou por um campo e uma fórmula                       |
+| `FORMULA_CYCLE`                                 | Fórmulas que dependem umas das outras em círculo                                          |
+| `TABLE_COLUMN_BINDING_REQUIRES_AGGREGATE`       | Coluna usada fora do escopo de linha sem agregação                                        |
+| `MEASUREMENT_MODEL_COMPILE_FAILED`              | O modelo de medição não compila (veja [Modelo de medição](./modelo-de-medicao.mdx))       |
+| `ACCEPTANCE_CRITERION_COMPILE_FAILED`           | Um critério de aceitação não compila                                                      |
+| `UNCERTAINTY_PARAMS_NOT_GUM_MODELED`            | Há componentes Tipo B no formato antigo e nenhum modelo GUM                               |
+| `METHOD_COVERAGE_UNDECLARED`                    | O método calcula $U$ ou chama `student_t_inverse_2t` sem declarar a abrangência           |
+| `REPORTING_COVERAGE_FACTOR_LITERAL`             | O fator de abrangência é um número escrito num método que declara uma probabilidade       |
+| `REPORTING_COMBINED_UNCERTAINTY_MISSING`        | A linha de resultado declara $U$ e $k$ mas não declara $u_c$                              |
+| `REPORTING_EXPANDED_UNCERTAINTY_NOT_K_TIMES_UC` | Aviso: $U$ não está escrita como $k$ vezes $u_c$                                          |
+| `METHOD_CERTIFICATE_TABLE_MISSING`              | Aviso: nenhuma tabela de pontos declara resultado e $U$; o método não emitirá certificado |
+| `FORMULA_TRUNCATED_ARGUMENT_ROUNDED`            | Aviso: um argumento truncado passa por uma função arredondada (acima)                     |

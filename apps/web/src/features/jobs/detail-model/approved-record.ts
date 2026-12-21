@@ -1,4 +1,8 @@
-import { signOfDecimal } from '@calibra-facil/shared/decimal'
+import {
+  conformityTableIn,
+  recordedConformity,
+  summarizeDecisions,
+} from '@calibra-facil/shared/decision-rule'
 import { t } from '@lingui/core/macro'
 import {
   denormalizeMethodDataForDisplay,
@@ -23,9 +27,7 @@ import {
   formatCapturedReviewValue,
   formatReviewValue,
 } from './display'
-import { decimalValues } from './job-values'
 import { formatCoverageFactor, formatExpandedUncertainty } from './verdict'
-import { preferredResultSet } from '@calibra-facil/shared/measurement-report'
 import { AS_LEFT_FIRST, recordResults } from './reported-results'
 
 type AssetSpecDefinition = {
@@ -214,16 +216,14 @@ export function buildApprovedJobRecordModel(job: ApprovedJobRecordData) {
     getApprovedReviewMeasurementFields(methodSnapshot.dataFields)
 
   const record = recordResults(methodSnapshot, displayResults)
-  const asLeftMargin = preferredResultSet(
-    record.sets,
-    AS_LEFT_FIRST,
-    (set) => set.outputs.conformity_margin !== undefined,
-  )?.outputs.conformity_margin
-  const asLeftMargins = decimalValues(record.valuesOf(asLeftMargin))
-  const pointsTotal = asLeftMargins.length
-  const pointsWithin = asLeftMargins.filter(
-    (margin) => signOfDecimal(margin) >= 0,
-  ).length
+  const asLeft = summarizeDecisions(
+    conformityTableIn(
+      recordedConformity(job.results),
+      AS_LEFT_FIRST,
+    )?.points.map((point) => point.decision) ?? [],
+  )
+  const pointsTotal = asLeft.pointsTotal
+  const pointsWithin = asLeft.pointsWithin
   const expandedUncertainty = formatExpandedUncertainty(record, displayUnitFor)
   const coverageFactor = expandedUncertainty
     ? formatCoverageFactor(record)

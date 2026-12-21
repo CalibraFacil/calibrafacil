@@ -116,11 +116,12 @@ export type CertificateStandard = {
   validUntilText?: string | null;
 };
 
-type CertificateConformity = {
+export type CertificateConformity = {
   appliesTo: string;
   specification: string;
   decisionRule: string;
   verdict: string;
+  conformanceProbability?: string;
 };
 
 export type CertificateAccreditationBlock = {
@@ -147,6 +148,7 @@ export type CalibrationCertificateData = {
     traceabilityStatementText?: string | null;
     supersedesText?: string | null;
     placeAndDateText?: string | null;
+    conformity?: Omit<CertificateConformity, "specification"> | null;
   };
   certificateNumber: string;
   qrCodeDataUrl?: string | null;

@@ -1,6 +1,8 @@
 import {
   DECISION_RULE_KINDS,
   decidePoint,
+  type DecisionRule,
+  type PointDecision,
 } from '@calibra-facil/shared/decision-rule'
 import { describe, expect, it } from 'vitest'
 
@@ -17,13 +19,12 @@ import {
   benchPointReadout,
   benchSubmitChecklist,
   buildBenchSteps,
-  decisionFromMargin,
-  decisionRuleStatementOf,
+  decisionRuleSummary,
+  pointDecisionView,
   pointValueText,
   readingsStepId,
   type BenchStepInput,
 } from './bench-model'
-import { decisionRuleKindOf } from '@calibra-facil/shared/decision-rule'
 
 const table: MethodInputField = {
   key: 'pontos',
@@ -315,6 +316,17 @@ function formula(
 
 const unitFor = (unit?: string | null) => unit ?? undefined
 
+const SPEC = {
+  specification: 'EMT',
+  conformanceProbabilityOnCertificate: false,
+}
+const SIMPLE: DecisionRule = { kind: 'simple_acceptance', ...SPEC }
+const GUARDED: DecisionRule = {
+  kind: 'guarded_acceptance',
+  guardBand: { basis: 'ilac_g8', multiplier: '1' },
+  ...SPEC,
+}
+
 function shown(displayValue: string) {
   const displayValues = displayValue
     .slice(1, -1)
@@ -342,7 +354,10 @@ describe('benchPointReadout', () => {
       phase: 'after',
       unit: undefined,
     }),
-    formula('margem_conformidade_apos', 'conformity_margin', {
+    formula('emt_inferior_apos', 'tolerance_lower_limit', {
+      phase: 'after',
+    }),
+    formula('emt_superior_apos', 'tolerance_upper_limit', {
       phase: 'after',
     }),
   ]
@@ -352,7 +367,8 @@ describe('benchPointReadout', () => {
     u_combinada_apos: shown('[0,006; 0,006; -]'),
     incerteza_expandida_apos: shown('[0,012; 0,013; -]'),
     fator_k_apos: shown('[2,00; 2,05; -]'),
-    margem_conformidade_apos: shown('[0,033; -0,004; -]'),
+    emt_inferior_apos: shown('[-0,038; 0,002; -]'),
+    emt_superior_apos: shown('[0,038; 0,1; -]'),
   }
 
   it('shows the point error after adjustment with its U and k, and a conforming margin', () => {
@@ -363,6 +379,7 @@ describe('benchPointReadout', () => {
       formulas,
       results,
       displayUnitFor: unitFor,
+      decisionRule: SIMPLE,
     })
     expect(readout).toMatchObject({
       title: 'Ponto 1 · 100,000 g',
@@ -382,6 +399,7 @@ describe('benchPointReadout', () => {
       formulas,
       results,
       displayUnitFor: unitFor,
+      decisionRule: SIMPLE,
     })
     expect(readout.value?.text).toBe('-0,002')
     expect(readout.decision).toMatchObject({
@@ -399,6 +417,7 @@ describe('benchPointReadout', () => {
       formulas,
       results,
       displayUnitFor: unitFor,
+      decisionRule: SIMPLE,
     })
     expect(readout).toMatchObject({ waiting: true, title: 'Ponto 3 · 500 g' })
     expect(readout.value).toBeUndefined()
@@ -417,90 +436,72 @@ describe('benchPointReadout', () => {
   })
 })
 
-describe('decisionRuleStatementOf', () => {
-  it('reads the statement the certificate prints, if any', () => {
-    expect(
-      decisionRuleStatementOf({
-        certificateContent: { decisionRuleStatement: ' Aceitação simples ' },
-      }),
-    ).toBe('Aceitação simples')
-    expect(decisionRuleStatementOf({})).toBeNull()
-  })
-})
-
-describe('decisionFromMargin (the rule approval applies)', () => {
-  it.each([
-    ['simple_acceptance', 0.01, 0.02, 'Conforme'],
-    ['simple_acceptance', 0, null, 'Conforme'],
-    ['simple_acceptance', -0.01, 0.02, 'Não conforme'],
-    ['guarded_acceptance', 0.03, 0.02, 'Conforme'],
-    ['guarded_acceptance', 0.02, 0.02, 'Conforme'],
-    ['guarded_acceptance', 0.01, 0.02, 'Não conforme'],
-    ['guarded_acceptance', 0.5, null, 'Indeterminado'],
-    ['guarded_acceptance', -0.01, 0.02, 'Não conforme'],
-    ['non_binary', 0.03, 0.02, 'Conforme'],
-    ['non_binary', 0.01, 0.02, 'Conforme condicional'],
-    ['non_binary', -0.01, 0.02, 'Não conforme condicional'],
-    ['non_binary', -0.03, 0.02, 'Não conforme'],
-    [null, 0.01, 0.02, 'Conforme'],
-    [null, 0.5, null, 'Conforme'],
-    [null, -0.01, 0.02, 'Não conforme'],
-  ] as const)('%s, m = %s, U = %s → %s', (rule, margin, u, label) => {
-    expect(
-      decisionFromMargin({ margin, expandedUncertainty: u, rule }).label,
-    ).toBe(label)
-  })
-
-  it('agrees with decidePoint on every rule, margin and U', () => {
-    const expected = {
+describe('pointDecisionView (the decision approval records)', () => {
+  it('labels each decision of the shared rule and adds the conformance probability', () => {
+    const expected: Record<PointDecision, { tone: string; label: string }> = {
       pass: { tone: 'ok', label: 'Conforme' },
       conditional_pass: { tone: 'warning', label: 'Conforme condicional' },
       conditional_fail: { tone: 'critical', label: 'Não conforme condicional' },
       fail: { tone: 'critical', label: 'Não conforme' },
       undetermined: { tone: 'warning', label: 'Indeterminado' },
-    } as const
-    const margins = [-0.05, -0.02, -0.0001, 0, 0.0001, 0.019, 0.02, 0.05]
-    const uncertainties = [null, 0, 0.02]
-    for (const rule of [...DECISION_RULE_KINDS, null]) {
-      for (const margin of margins) {
-        for (const u of uncertainties) {
-          const official = decidePoint(rule ?? 'simple_acceptance', margin, u)
-          const { tone, label } = decisionFromMargin({
-            margin,
-            expandedUncertainty: u,
-            rule,
-          })
-          expect({ tone, label }).toEqual(expected[official])
-        }
+    }
+    for (const kind of DECISION_RULE_KINDS) {
+      const rule: DecisionRule =
+        kind === 'simple_acceptance' ? SIMPLE : { ...GUARDED, kind }
+      for (const value of [
+        '-0.06',
+        '-0.05',
+        '-0.04',
+        '0',
+        '0.03',
+        '0.041',
+        '0.06',
+      ]) {
+        const decision = decidePoint(rule, {
+          value,
+          lower: '-0.05',
+          upper: '0.05',
+          expandedUncertainty: '0.01',
+        })
+        const { tone, label } = pointDecisionView({ decision, rule })
+        expect({ tone, label }).toEqual(expected[decision])
       }
     }
+    expect(
+      pointDecisionView({
+        decision: 'pass',
+        rule: GUARDED,
+        conformanceProbability: '0.97590',
+      }).note,
+    ).toBe('Probabilidade de conformidade 97,6 %.')
   })
 
   it('explains a guard-band rejection inside the tolerance', () => {
     expect(
-      decisionFromMargin({
-        margin: 0.01,
-        expandedUncertainty: 0.02,
-        rule: 'guarded_acceptance',
-      }).note,
+      pointDecisionView({ decision: 'fail', rule: GUARDED }).note,
     ).toContain('banda de guarda rejeita')
   })
 
-  it('says when the method declares no rule', () => {
+  it('decides nothing when the method declares no rule', () => {
+    expect(pointDecisionView({ decision: 'pass', rule: null })).toMatchObject({
+      tone: 'neutral',
+      label: 'Sem regra de decisão',
+    })
+  })
+
+  it('names the rule with its multiplier and where the multiplier comes from', () => {
+    expect(decisionRuleSummary(SIMPLE)).toBe(
+      'Aceitação simples (sem banda de guarda)',
+    )
+    expect(decisionRuleSummary(GUARDED)).toContain(
+      'w = 1 × U (valor da ILAC-G8)',
+    )
     expect(
-      decisionFromMargin({
-        margin: 0.01,
-        expandedUncertainty: 0.02,
-        rule: null,
-      }).note,
-    ).toContain('não declara a regra de decisão')
-    expect(
-      decisionFromMargin({
-        margin: 0.01,
-        expandedUncertainty: 0.02,
-        rule: 'simple_acceptance',
-      }).note,
-    ).toBeUndefined()
+      decisionRuleSummary({
+        ...GUARDED,
+        guardBand: { basis: 'customer_agreed', multiplier: '0.5' },
+      }),
+    ).toContain('w = 0,5 × U (acordado com o cliente)')
   })
 })
 
@@ -511,7 +512,10 @@ describe('the conformity preview on a point', () => {
       phase: 'after',
       group: 'calibration_result',
     }),
-    formula('margem_conformidade_apos', 'conformity_margin', {
+    formula('emt_inferior_apos', 'tolerance_lower_limit', {
+      phase: 'after',
+    }),
+    formula('emt_superior_apos', 'tolerance_upper_limit', {
       phase: 'after',
     }),
   ]
@@ -534,17 +538,17 @@ describe('the conformity preview on a point', () => {
       ...extra,
     })
 
-  it('judges an undeclared rule by simple acceptance, as approval does, and says so', () => {
+  it('decides nothing while the method declares no rule, and says so', () => {
     const readout = read({
       erro_apos: '[0,04]',
       incerteza_expandida_apos: '[0,02]',
-      margem_conformidade_apos: '[0,01]',
+      emt_inferior_apos: '[-0,05]',
+      emt_superior_apos: '[0,05]',
     })
     expect(readout.decision).toMatchObject({
-      tone: 'ok',
-      label: 'Conforme',
+      tone: 'neutral',
+      label: 'Sem regra de decisão',
     })
-    expect(readout.decision?.note).toContain('não declara a regra de decisão')
   })
 
   it('rejects the same margin under a binary guard band', () => {
@@ -552,9 +556,10 @@ describe('the conformity preview on a point', () => {
       {
         erro_apos: '[0,04]',
         incerteza_expandida_apos: '[0,02]',
-        margem_conformidade_apos: '[0,01]',
+        emt_inferior_apos: '[-0,05]',
+        emt_superior_apos: '[0,05]',
       },
-      { decisionRule: 'guarded_acceptance' },
+      { decisionRule: GUARDED },
     )
     expect(readout.decision).toMatchObject({
       tone: 'critical',
@@ -567,9 +572,10 @@ describe('the conformity preview on a point', () => {
       {
         erro_apos: '[0,04]',
         incerteza_expandida_apos: '[0,02]',
-        margem_conformidade_apos: '[0,01]',
+        emt_inferior_apos: '[-0,05]',
+        emt_superior_apos: '[0,05]',
       },
-      { decisionRule: 'simple_acceptance' },
+      { decisionRule: SIMPLE },
     )
     expect(readout.decision).toMatchObject({ tone: 'ok', label: 'Conforme' })
   })
@@ -590,9 +596,11 @@ describe('the conformity preview on a point', () => {
         erro_apos: shown('[0,0412345]'),
         incerteza_expandida_apos: shown('[0,199444]'),
         fator_k_apos: shown('[2,428809]'),
-        margem_conformidade_apos: shown('[0,51234]'),
+        emt_inferior_apos: shown('[-0,55345]'),
+        emt_superior_apos: shown('[0,55345]'),
       },
       displayUnitFor: unitFor,
+      decisionRule: SIMPLE,
     })
     expect(readout.value?.text).toBe('+0,04')
     expect(readout.uncertainty).toMatchObject({ value: '0,20', k: '2,43' })
@@ -600,11 +608,15 @@ describe('the conformity preview on a point', () => {
   })
 
   it('prints a value that rounds to zero without a minus sign', () => {
-    const readout = read({
-      erro_apos: '[-0,0004]',
-      incerteza_expandida_apos: '[0,2]',
-      margem_conformidade_apos: '[0,0496]',
-    })
+    const readout = read(
+      {
+        erro_apos: '[-0,0004]',
+        incerteza_expandida_apos: '[0,2]',
+        emt_inferior_apos: '[-0,05]',
+        emt_superior_apos: '[0,05]',
+      },
+      { decisionRule: SIMPLE },
+    )
     expect(readout.value?.text).toBe('0,00')
     expect(readout.decision?.detail).toBe('margem +0,05 g · U 0,20 g')
   })
@@ -613,23 +625,10 @@ describe('the conformity preview on a point', () => {
     const readout = read({
       erro_apos: '[1234,4]',
       incerteza_expandida_apos: '[118]',
-      margem_conformidade_apos: '[300]',
+      emt_inferior_apos: '[-1534,4]',
+      emt_superior_apos: '[1534,4]',
     })
     expect(readout.value?.text).toBe('+1230')
     expect(readout.uncertainty?.value).toBe('120')
-  })
-})
-
-describe('decisionRuleKindOf', () => {
-  it('reads the declared rule, and nothing else', () => {
-    expect(
-      decisionRuleKindOf({
-        certificateContent: { decisionRuleKind: 'guarded_acceptance' },
-      }),
-    ).toBe('guarded_acceptance')
-    expect(
-      decisionRuleKindOf({ certificateContent: { decisionRuleKind: 'x' } }),
-    ).toBeNull()
-    expect(decisionRuleKindOf({})).toBeNull()
   })
 })

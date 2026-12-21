@@ -5,7 +5,10 @@ import type {
   MethodSnapshot,
   StandardSnapshot,
 } from "@calibra-facil/db/schema";
+import { decisionRuleOf } from "@calibra-facil/shared/decision-rule";
 import {
+  CONFORMITY_RESULTS_KEY,
+  evaluateConformity,
   parseCompiledMethod,
   runOfficialExecution,
   type CompiledMethod,
@@ -193,9 +196,25 @@ export function executeOfficialCompiledSnapshot(params: {
     };
   }
 
+  const rule = decisionRuleOf(params.methodSnapshot);
   return {
     ok: true,
-    results,
+    results:
+      rule === null
+        ? results
+        : {
+            ...results,
+            [CONFORMITY_RESULTS_KEY]: evaluateConformity({
+              engine: params.engine,
+              rule,
+              method: {
+                formulas: params.methodSnapshot.formulas ?? [],
+                measurementModels:
+                  params.methodSnapshot.measurementModels ?? [],
+              },
+              results,
+            }),
+          },
     execution,
   };
 }

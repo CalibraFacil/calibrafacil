@@ -192,12 +192,12 @@ msgid "Aceita pelo órgão público"
 msgstr "Aanvaard door de overheidsinstantie"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Aceitação com banda de guarda w = U (ILAC-G8, binária)"
-msgstr "Acceptatie met beschermingsband w = U (ILAC-G8, binair)"
+msgid "Aceitação com banda de guarda (binária: conforme ou não conforme)"
+msgstr "Acceptatie met beschermingsband (binair: conform of niet conform)"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Aceitação simples (ILAC-G8, sem banda de guarda)"
-msgstr "Eenvoudige acceptatie (ILAC-G8, zonder beschermingsband)"
+msgid "Aceitação simples (sem banda de guarda)"
+msgstr "Eenvoudige acceptatie (zonder beschermingsband)"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Aceito"
@@ -4737,6 +4737,10 @@ msgid "O motivo 01 pede o folio fiscal (UUID) do CFDI que substitui este; os out
 msgstr "Reden 01 vraagt de folio fiscal (UUID) van de vervangende CFDI; de andere redenen hebben er geen"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "O multiplicador da banda de guarda não está entre os valores da ILAC-G8 para esta regra"
+msgstr "De vermenigvuldigingsfactor van de beschermingsband is geen waarde uit ILAC-G8 voor deze regel"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "O número de acreditação aceita letras, números, espaços e os separadores . , - / ( ) # :"
 msgstr "Het accreditatienummer accepteert letters, cijfers, spaties en de scheidingstekens . , - / ( ) # :"
 
@@ -5231,8 +5235,12 @@ msgid "Registro/Aprovação Inmetro"
 msgstr "Inmetro-registratie/-goedkeuring"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Regra não binária com w = U (ILAC-G8: conforme, conforme condicional, não conforme condicional, não conforme)"
-msgstr "Niet-binaire regel met w = U (ILAC-G8: conform, voorwaardelijk conform, voorwaardelijk niet-conform, niet-conform)"
+msgid "Regra não binária (conforme, conforme condicional, não conforme condicional, não conforme)"
+msgstr "Niet-binaire regel (conform, voorwaardelijk conform, voorwaardelijk niet conform, niet conform)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Rejeição com banda de guarda (binária, a banda fica fora da tolerância)"
+msgstr "Verwerping met beschermingsband (binair, de band ligt buiten de tolerantie)"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Rejeitada"
@@ -5925,6 +5933,14 @@ msgstr "Een vaste dekkingsfactor vermeldt de dekkingswaarschijnlijkheid die hij 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Um fator de abrangência fixo não toma graus de liberdade nem trata uma contribuição dominante: essas escolhas acompanham a probabilidade de abrangência"
 msgstr "Een vaste dekkingsfactor neemt geen vrijheidsgraden en behandelt geen dominante bijdrage: die keuzes horen bij de dekkingswaarschijnlijkheid"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Um valor acordado com o cliente"
+msgstr "Een met de klant overeengekomen waarde"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Um valor da ILAC-G8"
+msgstr "Een waarde uit ILAC-G8"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Uma faixa tem no máximo 5.000 números"

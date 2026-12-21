@@ -41,7 +41,7 @@ import {
   certifiableExecutableMethodSnapshot,
   certifiableReviewJob,
   certifiableWorksheet,
-  withConformityMargins,
+  withRecordedConformity,
 } from "../../../../test/integration/certifiable-job";
 
 vi.mock("../../../lib/background-jobs", () => ({
@@ -410,7 +410,7 @@ describe("jobs endpoints: real responses honor the contract schemas (REQ-TC-5)",
     const id = await seedJob(lab, "JOB-TC-ASFOUND", "REVIEW");
     await db
       .update(calibrationJob)
-      .set(withConformityMargins([0.5, -0.1, 0.3]))
+      .set(withRecordedConformity([0.5, -0.1, 0.3]))
       .where(eq(calibrationJob.id, id));
     loginAs({ userId: APPROVER, organizationId: ORG });
 

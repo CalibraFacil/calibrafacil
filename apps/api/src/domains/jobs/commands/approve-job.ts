@@ -182,8 +182,6 @@ async function evaluateRelease(
 
   const asFound = buildAsFoundReliabilityVerdict({
     results: existing.results,
-    method: existing.methodSnapshot,
-    decisionRule: existing.methodSnapshot?.certificateContent?.decisionRuleKind,
   });
 
   const { compliance, verdict, matchedScopeLineIds } =

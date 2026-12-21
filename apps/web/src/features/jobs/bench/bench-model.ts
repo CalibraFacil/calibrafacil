@@ -2,15 +2,19 @@ import { plural, t } from '@lingui/core/macro'
 
 import { formatCalibrationValue } from '@calibra-facil/shared/calibration-format'
 import {
+  DECISION_RULE_LABELS,
+  conformityMargin,
   decidePoint,
-  type DecisionRuleKind,
+  type DecisionRule,
+  type PointDecision,
 } from '@calibra-facil/shared/decision-rule'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 import {
+  formatConformancePercent,
   formatCoverageFactor,
+  plainDecimalText,
   formatOnReportGrid,
   reportGrid,
-  signOfDecimal,
-  toExactDecimal,
   type ReportGrid,
 } from '@calibra-facil/shared/decimal'
 import { toRecordArray } from '@calibra-facil/shared/record'
@@ -689,58 +693,71 @@ export type BenchDecision = {
   note?: string
 }
 
-function isNonNegative(value: unknown): boolean {
-  const exact = toExactDecimal(value)
-  return exact !== null && signOfDecimal(exact) >= 0
+export function decisionRuleSummary(rule: DecisionRule): string {
+  const kind = translateUiText(DECISION_RULE_LABELS[rule.kind])
+  if (rule.kind === 'simple_acceptance') return kind
+  const multiplier = formatCalibrationValue(rule.guardBand.multiplier)
+  return rule.guardBand.basis === 'ilac_g8'
+    ? t`${kind}, w = ${multiplier} × U (valor da ILAC-G8)`
+    : t`${kind}, w = ${multiplier} × U (acordado com o cliente)`
 }
 
-export function decisionFromMargin({
-  margin,
-  expandedUncertainty,
+export function conformancePercentText(probability: string | null) {
+  const percent = formatConformancePercent(probability)
+  return percent === null ? null : t`${percent} %`
+}
+
+export function pointDecisionView({
+  decision,
   rule,
+  conformanceProbability = null,
 }: {
-  margin: string | number
-  expandedUncertainty: string | number | null
-  rule: DecisionRuleKind | null
+  decision: PointDecision
+  rule: DecisionRule | null
+  conformanceProbability?: string | null
 }): Omit<BenchDecision, 'detail'> {
-  const undeclared =
-    rule === null
-      ? t`O método não declara a regra de decisão: vale a aceitação simples, como na aprovação.`
-      : undefined
+  if (rule === null) {
+    return {
+      tone: 'neutral',
+      label: t`Sem regra de decisão`,
+      note: t`O método declara limites de tolerância e nenhuma regra de decisão: nada é decidido até a regra ser declarada.`,
+    }
+  }
+  const percent = conformancePercentText(conformanceProbability)
+  const probabilityNote =
+    percent === null ? undefined : t`Probabilidade de conformidade ${percent}.`
   const withNote = (
-    decision: Omit<BenchDecision, 'detail'>,
+    view: Omit<BenchDecision, 'detail'>,
   ): Omit<BenchDecision, 'detail'> => {
-    const notes = [decision.note, undeclared].filter(
+    const notes = [view.note, probabilityNote].filter(
       (note): note is string => note !== undefined,
     )
     return notes.length > 0
-      ? { ...decision, note: notes.join(' ') }
-      : { tone: decision.tone, label: decision.label }
+      ? { ...view, note: notes.join(' ') }
+      : { tone: view.tone, label: view.label }
   }
-  switch (
-    decidePoint(rule ?? 'simple_acceptance', margin, expandedUncertainty)
-  ) {
+  switch (decision) {
     case 'pass':
       return withNote({ tone: 'ok', label: t`Conforme` })
     case 'conditional_pass':
       return withNote({
         tone: 'warning',
         label: t`Conforme condicional`,
-        note: t`Dentro da tolerância por menos de U (ILAC-G8).`,
+        note: t`Dentro da tolerância, a menos de uma banda de guarda do limite.`,
       })
     case 'conditional_fail':
       return withNote({
         tone: 'critical',
         label: t`Não conforme condicional`,
-        note: t`Fora da tolerância por menos de U (ILAC-G8).`,
+        note: t`Fora da tolerância por menos de uma banda de guarda.`,
       })
     case 'fail':
       return withNote(
-        rule === 'guarded_acceptance' && isNonNegative(margin)
+        rule.kind === 'guarded_acceptance'
           ? {
               tone: 'critical',
               label: t`Não conforme`,
-              note: t`Dentro da tolerância, mas a menos de U do limite: a banda de guarda rejeita (ILAC-G8).`,
+              note: t`A banda de guarda rejeita um valor dentro da tolerância e a menos de w do limite.`,
             }
           : { tone: 'critical', label: t`Não conforme` },
       )
@@ -748,7 +765,7 @@ export function decisionFromMargin({
       return withNote({
         tone: 'warning',
         label: t`Indeterminado`,
-        note: t`A regra usa banda de guarda e o ponto ainda não tem U.`,
+        note: t`A regra usa banda de guarda e o ponto ainda não tem U, ou os limites de tolerância não estão calculados.`,
       })
   }
 }
@@ -791,7 +808,7 @@ export function benchPointReadout({
   formulas: readonly MethodFormula[]
   results: Readonly<Record<string, FormulaResult>>
   displayUnitFor: UnitFor
-  decisionRule?: DecisionRuleKind | null
+  decisionRule?: DecisionRule | null
 }): BenchPointReadout {
   const rowFormulas = formulas.filter((formula) =>
     isRowFormulaOf(formula, point.fieldKey),
@@ -839,7 +856,8 @@ export function benchPointReadout({
   const expanded = pickSamePhase('expanded_uncertainty')
   const coverage = pickSamePhase('coverage_factor')
   const degrees = pickSamePhase('effective_degrees_of_freedom')
-  const marginFormula = pickSamePhase('conformity_margin')
+  const lowerFormula = pickSamePhase('tolerance_lower_limit')
+  const upperFormula = pickSamePhase('tolerance_upper_limit')
 
   const expandedText = expanded ? valueOf(expanded) : null
   const expandedUnit = expanded ? displayUnitFor(expanded.unit) : undefined
@@ -853,32 +871,49 @@ export function benchPointReadout({
     : t`Ponto ${pointNumber}`
 
   let decision: BenchDecision | undefined
-  if (marginFormula) {
-    const marginText = valueOf(marginFormula)
-    const margin = rawOf(marginFormula)
-    if (margin !== null && marginText !== null) {
-      const marginUnit = displayUnitFor(marginFormula.unit)
-      const sameUnit = expanded !== undefined && expandedUnit === marginUnit
-      decision = {
-        ...decisionFromMargin({
-          margin,
-          expandedUncertainty: sameUnit ? expandedValue : null,
-          rule: decisionRule,
-        }),
-        detail: [
-          marginDetail(
-            withUnit(
-              withSign(textOnGrid(marginText, margin, sameUnit ? grid : null)),
-              marginUnit,
+  const lower = lowerFormula ? rawOf(lowerFormula) : null
+  const upper = upperFormula ? rawOf(upperFormula) : null
+  const value = primary ? rawOf(primary) : null
+  if (primary && value !== null && (lower !== null || upper !== null)) {
+    const limitUnit = displayUnitFor((lowerFormula ?? upperFormula)?.unit)
+    const sameUnit = expanded !== undefined && expandedUnit === limitUnit
+    const limits = { lower, upper }
+    const margin = conformityMargin(value, limits)
+    const view =
+      decisionRule === null
+        ? pointDecisionView({ decision: 'undetermined', rule: null })
+        : pointDecisionView({
+            decision: decidePoint(decisionRule, {
+              value,
+              ...limits,
+              expandedUncertainty: sameUnit ? expandedValue : null,
+            }),
+            rule: decisionRule,
+          })
+    const marginText = margin === null ? null : plainDecimalText(margin)
+    decision = {
+      ...view,
+      detail: [
+        marginText === null
+          ? null
+          : marginDetail(
+              withUnit(
+                withSign(
+                  textOnGrid(
+                    formatCalibrationValue(marginText),
+                    marginText,
+                    sameUnit ? grid : null,
+                  ),
+                ),
+                limitUnit,
+              ),
             ),
-          ),
-          sameUnit && grid
-            ? `U ${withUnit(onGrid(grid.uncertainty, grid), expandedUnit)}`
-            : null,
-        ]
-          .filter((part): part is string => part !== null)
-          .join(' · '),
-      }
+        sameUnit && grid
+          ? `U ${withUnit(onGrid(grid.uncertainty, grid), expandedUnit)}`
+          : null,
+      ]
+        .filter((part): part is string => part !== null)
+        .join(' · '),
     }
   }
 
@@ -967,20 +1002,4 @@ function nominalOf(
       unitText: (unit) => displayUnitFor(unit) ?? null,
     }) ?? formatCalibrationValue(row[pointKey])
   )
-}
-
-export function decisionRuleStatementOf(methodSnapshot: object): string | null {
-  const content =
-    'certificateContent' in methodSnapshot
-      ? methodSnapshot.certificateContent
-      : null
-  if (
-    content &&
-    typeof content === 'object' &&
-    'decisionRuleStatement' in content &&
-    typeof content.decisionRuleStatement === 'string'
-  ) {
-    return content.decisionRuleStatement.trim() || null
-  }
-  return null
 }

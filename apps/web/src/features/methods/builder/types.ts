@@ -2,6 +2,19 @@ import type { DegreesOfFreedomRule } from '@calibra-facil/shared'
 import { t } from '@lingui/core/macro'
 import type { MethodStatus } from '@calibra-facil/schemas/machines'
 import type { DecisionRuleKind } from '@calibra-facil/shared/decision-rule'
+
+export type MethodDraftDecisionRule =
+  | {
+      kind: 'simple_acceptance'
+      specification: string
+      conformanceProbabilityOnCertificate: boolean
+    }
+  | {
+      kind: Exclude<DecisionRuleKind, 'simple_acceptance'>
+      guardBand: { basis: 'ilac_g8' | 'customer_agreed'; multiplier: string }
+      specification: string
+      conformanceProbabilityOnCertificate: boolean
+    }
 import {
   METHOD_QUANTITY_KINDS,
   type MethodTableRole,
@@ -205,8 +218,7 @@ export type MethodDraftCertificateContent = {
   certifiedValuesDisplay?: 'full' | 'hidden'
   massCompositionDisplay?: 'full' | 'hidden'
   uncertaintyBudgetDisplay?: 'full' | 'hidden'
-  decisionRuleStatement?: string
-  decisionRuleKind?: DecisionRuleKind
+  decisionRule?: MethodDraftDecisionRule
   sections?: Array<
     | {
         kind: 'paragraphs'

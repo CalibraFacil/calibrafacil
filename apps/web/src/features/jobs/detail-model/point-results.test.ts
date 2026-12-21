@@ -334,6 +334,8 @@ describe('results per point', () => {
         afterError: 0.01,
         beforeMargin: '-0.1',
         afterMargin: '0.09',
+        beforePoint: null,
+        afterPoint: null,
         beforeUncertainty: '0.02',
         afterUncertainty: '0.02',
       },

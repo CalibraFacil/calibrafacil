@@ -2,8 +2,10 @@ import { formatGroupedAtDecimalPlaces } from '@calibra-facil/shared/decimal'
 import { useId } from 'react'
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { DECISION_RULE_LABELS } from '@calibra-facil/shared/decision-rule'
-import { translateUiText } from '@calibra-facil/shared/ui-text'
+import {
+  recordedConformity,
+  type ConformityRecord,
+} from '@calibra-facil/shared/decision-rule'
 import {
   DetailsItem,
   DetailsList,
@@ -17,6 +19,10 @@ import { cn } from '@calibra-facil/ui/utils'
 import type { JobVerdict } from '@/features/jobs/detail-model'
 import type { JobDetailData } from '@/features/jobs/job-detail-types'
 import { VERDICT_PRESENTATION } from '@/features/jobs/verdict-presentation'
+import {
+  conformancePercentText,
+  decisionRuleSummary,
+} from '@/features/jobs/bench/bench-model'
 
 export function VerdictRow({
   verdict,
@@ -192,16 +198,25 @@ function FactValue({
   )
 }
 
+function claimText(record: ConformityRecord | null): string | null {
+  if (record === null || record.ilacBound === null) return null
+  const bound = conformancePercentText(record.ilacBound) ?? record.ilacBound
+  if (!record.claimHolds) {
+    return t`O limite de risco que a ILAC-G8 associa a esta banda de guarda supõe uma distribuição normal e não vale em todos os pontos; vale a probabilidade de conformidade de cada ponto.`
+  }
+  return record.risk === 'false_reject'
+    ? t`Risco de falsa rejeição de no máximo ${bound} em cada ponto, conferido na distribuição de cada resultado.`
+    : t`Risco de falsa aceitação de no máximo ${bound} em cada ponto, conferido na distribuição de cada resultado.`
+}
+
 export function decisionRuleText(
-  job: Pick<JobDetailData, 'methodSnapshot'>,
+  job: Pick<JobDetailData, 'results'>,
   verdict: Pick<JobVerdict, 'decisionRule'>,
 ): string | null {
-  const statement =
-    job.methodSnapshot.certificateContent?.decisionRuleStatement?.trim()
-  if (statement) return statement
-  return verdict.decisionRule
-    ? translateUiText(DECISION_RULE_LABELS[verdict.decisionRule])
-    : null
+  if (verdict.decisionRule === null) return null
+  const claim = claimText(recordedConformity(job.results))
+  const summary = decisionRuleSummary(verdict.decisionRule)
+  return claim === null ? summary : `${summary}. ${claim}`
 }
 
 function EnvironmentReadings({ text }: { text: string }) {

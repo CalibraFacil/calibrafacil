@@ -104,8 +104,14 @@ export function certifiableReviewJob() {
   };
 }
 
-export function withConformityMargins(margins: readonly number[]) {
+export function withRecordedConformity(margins: readonly number[]) {
   const method = certifiableMethodSnapshot();
+  const rule = {
+    kind: "simple_acceptance",
+    specification: "EMT",
+    conformanceProbabilityOnCertificate: false,
+  } as const;
+  const upperLimits = margins.map((margin) => String(0.1 + margin));
   return {
     methodSnapshot: {
       ...method,
@@ -113,18 +119,49 @@ export function withConformityMargins(margins: readonly number[]) {
         ...method.formulas,
         ...MethodFormulaSchema.array().parse([
           {
-            outputKey: "margem_conformidade_antes",
+            outputKey: "emt_superior",
             expression: "x",
             unit: "g",
             scope: rowScope(),
-            reporting: { role: "conformity_margin" },
+            reporting: { role: "tolerance_upper_limit" },
           },
         ]),
       ],
+      certificateContent: {
+        referenceStandards: [],
+        sections: [],
+        decisionRule: rule,
+      },
     },
     results: {
       ...certifiableJobResults(),
-      margem_conformidade_antes: [...margins],
+      emt_superior: upperLimits,
+      __conformity: {
+        rule,
+        risk: "false_accept",
+        ilacBound: "0.5",
+        claimHolds: true,
+        tables: [
+          {
+            tableKey: "pontos",
+            phase: null,
+            valueKey: "erro",
+            points: margins.map((margin, row) => ({
+              row,
+              value: "0.1",
+              lowerLimit: null,
+              upperLimit: upperLimits[row] ?? null,
+              expandedUncertainty: "0.1",
+              combinedStandardUncertainty: "0.05",
+              decision: margin >= 0 ? "pass" : "fail",
+              margin: String(margin),
+              distribution: { kind: "student_t", degreesOfFreedom: "Infinity" },
+              conformanceProbability: margin >= 0 ? "0.9" : "0.1",
+              decisionRisk: "0.5",
+            })),
+          },
+        ],
+      },
     },
   };
 }

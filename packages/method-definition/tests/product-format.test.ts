@@ -46,9 +46,12 @@ const stored = {
   ],
   formulas: [
     {
-      outputKey: "margin",
+      outputKey: "emt_superior",
       expression: "1",
-      reporting: { role: "conformity_margin", group: "calibration_result" },
+      reporting: {
+        role: "tolerance_upper_limit",
+        group: "calibration_result",
+      },
     },
   ],
   validations: [
@@ -86,7 +89,7 @@ describe("productFormatToMethodDraft", () => {
 
   it("keeps the reporting role and group a formula declares", () => {
     expect(draft.formulas[0]?.reporting).toEqual({
-      role: "conformity_margin",
+      role: "tolerance_upper_limit",
       group: "calibration_result",
     });
   });

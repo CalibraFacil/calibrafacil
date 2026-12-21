@@ -70,7 +70,7 @@ export function JobVerdictSummary({
   verdict,
   pointResults,
 }: {
-  job: Pick<JobDetailData, 'methodSnapshot'>
+  job: Pick<JobDetailData, 'methodSnapshot' | 'results'>
   verdict: JobVerdict
   pointResults: PointResultsTable | null
 }) {

@@ -128,6 +128,35 @@ export const nl: CertificateMessages = {
   fieldConformityAppliesTo: "Van toepassing op",
   fieldConformitySpecification: "Specificatie",
   fieldConformityDecisionRule: "Beslisregel",
+  fieldConformanceProbability: "Conformiteitswaarschijnlijkheid",
+  conformityVerdictAll: "Conform in alle punten",
+  conformityOutcomePass: "Conform",
+  conformityOutcomeConditionalPass: "Voorwaardelijk conform",
+  conformityOutcomeConditionalFail: "Voorwaardelijk niet conform",
+  conformityOutcomeFail: "Niet conform",
+  conformityOutcomeUndetermined: "Niet bepaald",
+  conformityOutcomeAt: "{outcome} in {points}",
+  conformityListSeparator: "; ",
+  conformityAppliesTo: "{result} ({table}), in de punten {points}",
+  conformityRuleSimple:
+    "Eenvoudige acceptatie (ILAC-G8:09/2019, 4.2.1; JCGM 106:2012, 8.2): een resultaat is conform wanneer de meetwaarde in het tolerantie-interval ligt, de grenzen inbegrepen.",
+  conformityRuleGuardedAcceptance:
+    "Acceptatie met beschermingsband w = {multiplier} × U (ILAC-G8:09/2019, 4.2.2; JCGM 106:2012, 8.3.2): een resultaat is conform wanneer de meetwaarde in het tolerantie-interval en ten minste w van elke grens ligt.",
+  conformityRuleGuardedRejection:
+    "Verwerping met beschermingsband w = {multiplier} × U (JCGM 106:2012, 8.3.3): een resultaat is niet conform wanneer de meetwaarde meer dan w buiten het tolerantie-interval ligt.",
+  conformityRuleNonBinary:
+    "Niet-binaire regel met beschermingsband w = {multiplier} × U (ILAC-G8:09/2019, 4.2.3): conform wanneer de meetwaarde in het tolerantie-interval en ten minste w van elke grens ligt; voorwaardelijk conform wanneer zij in het interval binnen w van een grens ligt; voorwaardelijk niet conform wanneer zij ten hoogste w buiten het interval ligt; niet conform wanneer zij meer dan w buiten het interval ligt.",
+  conformityRuleCustomerAgreed:
+    "De vermenigvuldigingsfactor van de beschermingsband is met de klant overeengekomen.",
+  conformityRiskFalseAccept:
+    "In geen enkel punt is de kans dat een geaccepteerd item niet conform is groter dan {bound} %, de grens die ILAC-G8:09/2019 (tabel 1) aan deze beschermingsband verbindt; de grens is gecontroleerd met de verdeling van elk resultaat.",
+  conformityRiskFalseReject:
+    "In geen enkel punt is de kans dat een verworpen item conform is groter dan {bound} %, de grens die ILAC-G8:09/2019 (tabel 1) aan deze beschermingsband verbindt; de grens is gecontroleerd met de verdeling van elk resultaat.",
+  conformityRiskNotClaimed:
+    "De risicogrens die ILAC-G8:09/2019 (tabel 1) aan deze beschermingsband verbindt, veronderstelt een normale verdeling van de meetresultaten en geldt niet in elk punt van dit certificaat; daarom wordt de conformiteitswaarschijnlijkheid van elk punt vermeld.",
+  conformanceProbabilityAt: "{point}: {percent} %",
+  conformanceProbabilityBasis:
+    "Dit is de kans dat de waarde van de meetgrootheid in het tolerantie-interval ligt (JCGM 106:2012, 7.1), berekend met de verdeling van elk resultaat: de t-verdeling bij de vrijheidsgraden waarbij de dekkingsfactor is bepaald, of de verdeling van de bijdrage die de gecombineerde standaardonzekerheid domineert (EA-4/02 M:2022, S9.14).",
   sectionObservations: "Opmerkingen",
 
   supersedes: "Dit certificaat vervangt certificaat {original}.",

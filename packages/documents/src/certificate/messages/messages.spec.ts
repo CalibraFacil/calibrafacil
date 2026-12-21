@@ -129,6 +129,10 @@ describe("certificate catalogs", () => {
       "columnMeasuredValue",
       "coverageStatementForTable",
       "distributionTriangular",
+      "conformityOutcomePass",
+      "conformityOutcomeConditionalPass",
+      "conformanceProbabilityAt",
+      "conformityListSeparator",
     ]);
     const others: CertificateLanguage[] = [
       "en",

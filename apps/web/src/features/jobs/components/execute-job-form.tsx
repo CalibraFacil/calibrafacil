@@ -10,8 +10,6 @@ import { formatCalendarDate } from '@calibra-facil/shared/format'
 import { Trans } from '@lingui/react/macro'
 import { useNavigate } from '@tanstack/react-router'
 import { toRecordArray } from '@calibra-facil/shared/record'
-import { DECISION_RULE_LABELS } from '@calibra-facil/shared/decision-rule'
-import { translateUiText } from '@calibra-facil/shared/ui-text'
 import { formatCalibrationValue } from '@calibra-facil/shared/calibration-format'
 import { Badge } from '@calibra-facil/ui/badge'
 import { FocusShell } from '@calibra-facil/ui/focus-shell'
@@ -100,11 +98,11 @@ import {
   benchPointGroups,
   benchPointReadout,
   benchSubmitChecklist,
-  decisionRuleStatementOf,
+  decisionRuleSummary,
   fieldKeyOfStep,
   type BenchChecklistItem,
 } from '../bench/bench-model'
-import { decisionRuleKindOf } from '@calibra-facil/shared/decision-rule'
+import { decisionRuleOf } from '@calibra-facil/shared/decision-rule'
 import {
   BenchInstrumentSummary,
   BenchSaveState,
@@ -497,12 +495,10 @@ export function ExecuteJobForm({
   const activeGroup = activePoint
     ? pointGroups.find((group) => group.fieldKey === activePoint.fieldKey)
     : undefined
-  const decisionRuleKind = decisionRuleKindOf(job.methodSnapshot)
-  const decisionRuleText =
-    decisionRuleStatementOf(job.methodSnapshot) ??
-    (decisionRuleKind
-      ? translateUiText(DECISION_RULE_LABELS[decisionRuleKind])
-      : null)
+  const decisionRule = decisionRuleOf(job.methodSnapshot)
+  const decisionRuleText = decisionRule
+    ? decisionRuleSummary(decisionRule)
+    : null
   const readout = activePoint
     ? benchPointReadout({
         point: activePoint,
@@ -511,7 +507,7 @@ export function ExecuteJobForm({
         formulas: activeCalculationFormulas,
         results: displayedFormulaResults,
         displayUnitFor,
-        decisionRule: decisionRuleKind,
+        decisionRule,
       })
     : null
 

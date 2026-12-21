@@ -10,17 +10,59 @@ function declared(outputKey: string, role: string, phase: "before" | "after") {
 
 const METHOD = {
   formulas: [
-    declared("margem_conformidade_antes", "conformity_margin", "before"),
-    declared("margem_conformidade_apos", "conformity_margin", "after"),
     declared("incerteza_expandida_antes", "expanded_uncertainty", "before"),
     declared("incerteza_expandida_apos", "expanded_uncertainty", "after"),
   ],
 };
 
+function decided(
+  phase: "before" | "after" | null,
+  decisions: Array<"pass" | "fail" | "conditional_pass" | "conditional_fail">,
+) {
+  return {
+    tableKey: "pontos",
+    phase,
+    valueKey: "erro",
+    points: decisions.map((decision, row) => ({
+      row,
+      value: "0",
+      lowerLimit: "-1",
+      upperLimit: "1",
+      expandedUncertainty: "0.1",
+      combinedStandardUncertainty: "0.05",
+      decision,
+      margin: "1",
+      distribution: { kind: "student_t", degreesOfFreedom: "Infinity" },
+      conformanceProbability: "1",
+      decisionRisk: "0.02275",
+    })),
+  };
+}
+
+function conformity(tables: ReturnType<typeof decided>[]) {
+  return {
+    __conformity: {
+      rule: {
+        kind: "non_binary",
+        guardBand: { basis: "ilac_g8", multiplier: "1" },
+        specification: "EMT",
+        conformanceProbabilityOnCertificate: false,
+      },
+      risk: "false_accept",
+      ilacBound: "0.025",
+      claimHolds: true,
+      tables,
+    },
+  };
+}
+
 describe("buildPortalCertificateVerdict", () => {
-  it("reports CONFORMING when every post-adjustment margin is within tolerance", () => {
+  it("reports CONFORMING when every recorded as-left decision conforms", () => {
     const verdict = buildPortalCertificateVerdict({
-      results: { margem_conformidade_apos: [0.4, 0, 1.2] },
+      results: conformity([
+        decided("before", ["fail", "fail", "fail"]),
+        decided("after", ["pass", "conditional_pass", "pass"]),
+      ]),
       method: METHOD,
     });
 
@@ -29,9 +71,11 @@ describe("buildPortalCertificateVerdict", () => {
     expect(verdict.pointsWithin).toBe(3);
   });
 
-  it("reports NON_CONFORMING when any margin is negative", () => {
+  it("reports NON_CONFORMING when any as-left point does not conform", () => {
     const verdict = buildPortalCertificateVerdict({
-      results: { margem_conformidade_apos: [0.4, -0.1, 1.2] },
+      results: conformity([
+        decided(null, ["pass", "conditional_fail", "pass"]),
+      ]),
       method: METHOD,
     });
 
@@ -40,7 +84,7 @@ describe("buildPortalCertificateVerdict", () => {
     expect(verdict.pointsWithin).toBe(2);
   });
 
-  it("reports UNKNOWN when the method declares no tolerance margins", () => {
+  it("reports UNKNOWN when nothing was decided", () => {
     const verdict = buildPortalCertificateVerdict({
       results: { erro: 0.01 },
       method: { formulas: [] },
@@ -81,10 +125,6 @@ describe("buildPortalCertificateVerdict", () => {
 
     const verdict = buildPortalCertificateVerdict({
       results: {
-        margem_conformidade_apos: [
-          "0.5",
-          "-0.0000000000000000000000000000000001",
-        ],
         incerteza_expandida_apos: [
           "0.1249999999999999999999999999999999",
           "0.1250000000000000000000000000000001",
@@ -92,70 +132,6 @@ describe("buildPortalCertificateVerdict", () => {
       },
       method: METHOD,
     });
-    expect(verdict.pointsTotal).toBe(2);
-    expect(verdict.pointsWithin).toBe(1);
     expect(verdict.expandedUncertainty).toBe("±0,13 g");
-  });
-});
-
-describe("the portal decides by the laboratory's decision rule", () => {
-  const withRule = (decisionRuleKind: string) => ({
-    ...METHOD,
-    certificateContent: { decisionRuleKind },
-  });
-  const verdictOf = (
-    rule: string,
-    margins: string[],
-    uncertainties: string[],
-  ) =>
-    buildPortalCertificateVerdict({
-      results: {
-        margem_conformidade_apos: margins,
-        incerteza_expandida_apos: uncertainties,
-      },
-      method: withRule(rule),
-    }).conformity;
-
-  it("simple acceptance: inside, outside, and a margin it cannot read", () => {
-    expect(verdictOf("simple_acceptance", ["0.05"], ["0.1"])).toBe(
-      "CONFORMING",
-    );
-    expect(verdictOf("simple_acceptance", ["-0.01"], ["0.1"])).toBe(
-      "NON_CONFORMING",
-    );
-    expect(verdictOf("simple_acceptance", [], ["0.1"])).toBe("UNKNOWN");
-  });
-
-  it("guarded acceptance: a margin inside the tolerance but within U is not conforming", () => {
-    expect(verdictOf("guarded_acceptance", ["0.1"], ["0.1"])).toBe(
-      "CONFORMING",
-    );
-    expect(verdictOf("guarded_acceptance", ["0.05"], ["0.1"])).toBe(
-      "NON_CONFORMING",
-    );
-    expect(verdictOf("guarded_acceptance", ["0.05"], [])).toBe("UNKNOWN");
-  });
-
-  it("non-binary: conditional pass is conforming, conditional fail is not, a missing U is unknown", () => {
-    expect(verdictOf("non_binary", ["0.05"], ["0.1"])).toBe("CONFORMING");
-    expect(verdictOf("non_binary", ["-0.05"], ["0.1"])).toBe("NON_CONFORMING");
-    expect(verdictOf("non_binary", ["0.05"], [])).toBe("UNKNOWN");
-  });
-
-  it("compares exact decimals: a margin equal to U is outside no guard band", () => {
-    expect(
-      verdictOf(
-        "guarded_acceptance",
-        ["0.1000000000000000000000000000000001"],
-        ["0.1"],
-      ),
-    ).toBe("CONFORMING");
-    expect(
-      verdictOf(
-        "guarded_acceptance",
-        ["0.0999999999999999999999999999999999"],
-        ["0.1"],
-      ),
-    ).toBe("NON_CONFORMING");
   });
 });

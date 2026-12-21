@@ -39,7 +39,7 @@ import {
   certifiableJobResults,
   certifiableMethodSnapshot,
   certifiableReviewJob,
-  withConformityMargins,
+  withRecordedConformity,
 } from "../../../../test/integration/certifiable-job";
 
 const mocks = vi.hoisted(() => {
@@ -1234,7 +1234,7 @@ async function ootRows(jobId: number) {
 
 function nonConformingJob(fixture: Fixture) {
   return seedReviewJob(fixture, {
-    ...withConformityMargins([0.2, -0.1]),
+    ...withRecordedConformity([0.2, -0.1]),
     performedAt: new Date("2026-03-01T10:00:00.000Z"),
   });
 }
@@ -1293,7 +1293,7 @@ describe("post-approval effects are atomic with the approval (roadmap 2 B2, Q39)
 
   it("B2: a conforming approval writes the date advance but no OOT event and no customer alert", async () => {
     const jobId = await seedReviewJob(fixture, {
-      ...withConformityMargins([0.2, 0.1]),
+      ...withRecordedConformity([0.2, 0.1]),
     });
 
     await expect(cloud.approve(jobId, CHECKER)).resolves.toEqual({

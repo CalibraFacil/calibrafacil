@@ -68,6 +68,7 @@ import {
   fillMessage,
   secondaryCertificateMessages,
   type CalibrationCertificateData,
+  type CertificateConformity,
   type CertificateMessages,
   type CertificateResultRow,
   type CertificateResultTable,
@@ -82,6 +83,7 @@ import {
   type CertificateCoverage,
   type CoverageRowFacts,
 } from "./coverage-statement";
+import { buildConformityStatement } from "./conformity-statement";
 import {
   certificateResultSets,
   rowCoverageOf,
@@ -652,6 +654,20 @@ export function frozenLayoutOptions(
   };
 }
 
+function conformityIn(
+  job: CertificateJobData,
+  m: CertificateMessages,
+): CertificateConformity | null {
+  const sets = certificateResultSets(job);
+  const named = new Set(sets.map((set) => set.tableKey)).size > 1;
+  return buildConformityStatement(
+    job,
+    sets,
+    (set) => resultsTableTitle(job, set, named, m),
+    m,
+  );
+}
+
 export function buildCertificateLayoutData(
   job: CertificateJobData,
   options: BuildLayoutDataOptions = {},
@@ -911,7 +927,7 @@ function buildLayoutDataIn(
       : buildTraceabilityStatement(job),
 
     methodDeviations: job.methodDeviations?.trim() || null,
-    conformity: null,
+    conformity: conformityIn(job, m),
 
     supersedesText: job.originalJobId
       ? job.amendmentReason
@@ -970,6 +986,7 @@ function buildLayoutDataIn(
       placeAndDateText: inSecond(() =>
         buildPlaceAndDate(job, m2, secondLanguage),
       ),
+      conformity: inSecond(() => conformityIn(job, m2)),
     };
   }
 

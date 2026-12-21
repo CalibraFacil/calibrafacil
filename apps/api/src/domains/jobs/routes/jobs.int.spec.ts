@@ -42,7 +42,7 @@ import {
   certifiableExecutableMethodSnapshot,
   certifiableReviewJob,
   certifiableWorksheet,
-  withConformityMargins,
+  withRecordedConformity,
 } from "../../../../test/integration/certifiable-job";
 import { requireCompetenceForJob } from "../../../../test/integration/job-competence";
 
@@ -467,7 +467,7 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
       createdBy: fixture.userId,
       technicianId: fixture.userId,
       status: "REVIEW",
-      ...withConformityMargins([0.5, -0.1, 0.3]),
+      ...withRecordedConformity([0.5, -0.1, 0.3]),
     });
 
     loginAs({ userId: approverUserId, organizationId: "org-a" });

@@ -49,6 +49,7 @@ export {
 } from "./certificate/messages/index.js";
 export type {
   CalibrationCertificateData,
+  CertificateConformity,
   CertificateResultRow,
   CertificateResultTable,
   CertificateStandard,

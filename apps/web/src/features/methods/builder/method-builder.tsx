@@ -885,6 +885,11 @@ export function MethodBuilder({
             <div id="mb-certificado" className="scroll-mt-16">
               <CertificateContentSection
                 certificate={draft.certificate}
+                hasToleranceLimits={draft.formulas.some(
+                  (formula) =>
+                    formula.reporting?.role === 'tolerance_lower_limit' ||
+                    formula.reporting?.role === 'tolerance_upper_limit',
+                )}
                 onCertificateChange={updateCertificate}
                 onAddSection={addCertificateSection}
                 onSectionChange={updateCertificateSection}

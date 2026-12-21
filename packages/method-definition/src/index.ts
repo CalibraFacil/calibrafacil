@@ -1,4 +1,5 @@
 export * from "./compile";
+export * from "./conformity";
 export * from "./criteria";
 export * from "./decimal";
 export * from "./dimensional";

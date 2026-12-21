@@ -128,6 +128,35 @@ export const pl: CertificateMessages = {
   fieldConformityAppliesTo: "Dotyczy",
   fieldConformitySpecification: "Specyfikacja",
   fieldConformityDecisionRule: "Zasada podejmowania decyzji",
+  fieldConformanceProbability: "Prawdopodobieństwo zgodności",
+  conformityVerdictAll: "Zgodny we wszystkich punktach",
+  conformityOutcomePass: "Zgodny",
+  conformityOutcomeConditionalPass: "Warunkowo zgodny",
+  conformityOutcomeConditionalFail: "Warunkowo niezgodny",
+  conformityOutcomeFail: "Niezgodny",
+  conformityOutcomeUndetermined: "Nieokreślony",
+  conformityOutcomeAt: "{outcome} w punktach {points}",
+  conformityListSeparator: "; ",
+  conformityAppliesTo: "{result} ({table}), w punktach {points}",
+  conformityRuleSimple:
+    "Prosta akceptacja (ILAC-G8:09/2019, 4.2.1; JCGM 106:2012, 8.2): wynik jest zgodny, gdy wartość zmierzona leży w przedziale tolerancji, łącznie z granicami.",
+  conformityRuleGuardedAcceptance:
+    "Akceptacja z pasmem ochronnym w = {multiplier} × U (ILAC-G8:09/2019, 4.2.2; JCGM 106:2012, 8.3.2): wynik jest zgodny, gdy wartość zmierzona leży w przedziale tolerancji i co najmniej w od każdej granicy.",
+  conformityRuleGuardedRejection:
+    "Odrzucenie z pasmem ochronnym w = {multiplier} × U (JCGM 106:2012, 8.3.3): wynik jest niezgodny, gdy wartość zmierzona leży poza przedziałem tolerancji o więcej niż w.",
+  conformityRuleNonBinary:
+    "Reguła niebinarna z pasmem ochronnym w = {multiplier} × U (ILAC-G8:09/2019, 4.2.3): zgodny, gdy wartość zmierzona leży w przedziale tolerancji i co najmniej w od każdej granicy; warunkowo zgodny, gdy leży w przedziale bliżej niż w od granicy; warunkowo niezgodny, gdy leży poza przedziałem o co najwyżej w; niezgodny, gdy leży poza nim o więcej niż w.",
+  conformityRuleCustomerAgreed:
+    "Mnożnik pasma ochronnego uzgodniono z klientem.",
+  conformityRiskFalseAccept:
+    "W żadnym punkcie prawdopodobieństwo, że przyjęty obiekt jest niezgodny, nie przekracza {bound} %, granicy, którą ILAC-G8:09/2019 (tabela 1) przypisuje temu pasmu ochronnemu; granicę zweryfikowano przy rozkładzie każdego wyniku.",
+  conformityRiskFalseReject:
+    "W żadnym punkcie prawdopodobieństwo, że odrzucony obiekt jest zgodny, nie przekracza {bound} %, granicy, którą ILAC-G8:09/2019 (tabela 1) przypisuje temu pasmu ochronnemu; granicę zweryfikowano przy rozkładzie każdego wyniku.",
+  conformityRiskNotClaimed:
+    "Granica ryzyka, którą ILAC-G8:09/2019 (tabela 1) przypisuje temu pasmu ochronnemu, zakłada rozkład normalny wyników pomiaru i nie jest spełniona we wszystkich punktach tego świadectwa; dlatego podaje się prawdopodobieństwo zgodności każdego punktu.",
+  conformanceProbabilityAt: "{point}: {percent} %",
+  conformanceProbabilityBasis:
+    "Jest to prawdopodobieństwo, że wartość wielkości mierzonej leży w przedziale tolerancji (JCGM 106:2012, 7.1), obliczone przy rozkładzie każdego wyniku: rozkładzie t przy liczbie stopni swobody, przy której wyznaczono współczynnik rozszerzenia, lub rozkładzie składowej dominującej w niepewności standardowej złożonej (EA-4/02 M:2022, S9.14).",
   sectionObservations: "Uwagi",
 
   supersedes: "Niniejsze świadectwo zastępuje świadectwo {original}.",

@@ -1,49 +1,68 @@
-import {
-  DECISION_RULE_KINDS,
-  type DecisionRuleKind,
+import type {
+  ConformityPoint,
+  DecisionRule,
+  PointDecision,
 } from '@calibra-facil/shared/decision-rule'
 import { describe, expect, it } from 'vitest'
 
-import { decisionFromMargin } from '@/features/jobs/bench/bench-model'
+import { pointDecisionView } from '@/features/jobs/bench/bench-model'
 
 import type { AdjustmentSummaryRow } from './types'
 import { buildJobVerdictModel, decideJobPoints } from './verdict'
 
+const SPEC = {
+  specification: 'EMT',
+  conformanceProbabilityOnCertificate: false,
+}
+const GUARDED: DecisionRule = {
+  kind: 'guarded_acceptance',
+  guardBand: { basis: 'ilac_g8', multiplier: '1' },
+  ...SPEC,
+}
+const NON_BINARY: DecisionRule = { ...GUARDED, kind: 'non_binary' }
+
+function recorded(
+  decision: PointDecision,
+  conformanceProbability: string | null = '0.9',
+): ConformityPoint {
+  return {
+    row: 0,
+    value: '0',
+    lowerLimit: '-1',
+    upperLimit: '1',
+    expandedUncertainty: '0.02',
+    combinedStandardUncertainty: '0.01',
+    decision,
+    margin: '0.5',
+    distribution: { kind: 'student_t', degreesOfFreedom: 'Infinity' },
+    conformanceProbability,
+    decisionRisk: '0.02275',
+  }
+}
+
 function row(
-  margin: number | null,
-  uncertainty: number | null,
+  point: ConformityPoint | null,
   phase: 'after' | 'before' = 'after',
 ): AdjustmentSummaryRow {
   return {
-    key: `${phase}-${margin}-${uncertainty}`,
+    key: `${phase}-${point?.decision ?? 'none'}`,
     point: 10,
     beforeReadings: [],
     afterReadings: [],
     beforeError: null,
     afterError: null,
-    beforeMargin: phase === 'before' && margin !== null ? String(margin) : null,
-    afterMargin: phase === 'after' && margin !== null ? String(margin) : null,
-    beforeUncertainty:
-      phase === 'before' && uncertainty !== null ? String(uncertainty) : null,
-    afterUncertainty:
-      phase === 'after' && uncertainty !== null ? String(uncertainty) : null,
+    beforeMargin: phase === 'before' ? (point?.margin ?? null) : null,
+    afterMargin: phase === 'after' ? (point?.margin ?? null) : null,
+    beforePoint: phase === 'before' ? point : null,
+    afterPoint: phase === 'after' ? point : null,
+    beforeUncertainty: null,
+    afterUncertainty: null,
   }
 }
 
-const U = 0.02
-const CASES: Array<[number, number | null]> = [
-  [0.5, U],
-  [0.01, U],
-  [0, U],
-  [-0.01, U],
-  [-0.5, U],
-  [0.01, null],
-]
-const RULES: Array<DecisionRuleKind | null> = [...DECISION_RULE_KINDS, null]
-
 function verdictFor(
   rows: AdjustmentSummaryRow[],
-  decisionRule: DecisionRuleKind | null,
+  decisionRule: DecisionRule | null,
 ) {
   return buildJobVerdictModel({
     acceptanceItems: [],
@@ -57,69 +76,54 @@ function verdictFor(
   })
 }
 
-describe('record verdict ↔ bench decision parity', () => {
-  it.each(RULES)(
-    'judges every point exactly as the bench does under %s',
-    (rule) => {
-      for (const [margin, uncertainty] of CASES) {
-        const [point] = decideJobPoints([row(margin, uncertainty)], rule)
-        const bench = decisionFromMargin({
-          margin,
-          expandedUncertainty: uncertainty,
-          rule,
-        })
-        expect(point).toEqual({ key: expect.any(String), ...bench })
-      }
-    },
-  )
+describe('the record verdict reads the decisions recorded at submission', () => {
+  it('shows each point as the bench labels the same decision, with its conformance probability', () => {
+    const [point] = decideJobPoints([row(recorded('pass', '0.9759'))], GUARDED)
+    expect(point).toEqual({
+      key: expect.any(String),
+      ...pointDecisionView({
+        decision: 'pass',
+        rule: GUARDED,
+        conformanceProbability: '0.9759',
+      }),
+    })
+    expect(point?.note).toBe('Probabilidade de conformidade 97,6 %.')
+  })
 
-  it('uses the as-found margin and U when there is no as-left one', () => {
-    const [point] = decideJobPoints(
-      [row(0.01, U, 'before')],
-      'guarded_acceptance',
-    )
+  it('uses the as-found point when there is no as-left one', () => {
+    const [point] = decideJobPoints([row(recorded('fail'), 'before')], GUARDED)
     expect(point?.label).toBe('Não conforme')
   })
 
-  it('leaves a point without a margin unjudged', () => {
-    expect(decideJobPoints([row(null, U)], 'non_binary')).toEqual([])
+  it('leaves a point that was not decided out', () => {
+    expect(decideJobPoints([row(null)], NON_BINARY)).toEqual([])
   })
 
-  it('a guard band rejects a point inside the tolerance by less than U (it used to read "Conforme")', () => {
+  it('a guard-band rejection makes the record non-conforming', () => {
     const verdict = verdictFor(
-      [row(0.5, U), row(0.01, U)],
-      'guarded_acceptance',
+      [row(recorded('pass')), row(recorded('fail'))],
+      GUARDED,
     )
     expect(verdict.level).toBe('nao_conforme')
     expect(verdict.pointsWithin).toBe(1)
     expect(verdict.pointsOutOfTolerance).toBe(1)
-    expect(verdict.decisionRule).toBe('guarded_acceptance')
+    expect(verdict.decisionRule).toEqual(GUARDED)
   })
 
-  it('the non-binary rule makes a conditional pass an "atenção", not a clean pass', () => {
-    const verdict = verdictFor([row(0.5, U), row(0.01, U)], 'non_binary')
+  it('a conditional pass is an "atenção", not a clean pass, and a conditional fail a non-conformity', () => {
+    const verdict = verdictFor(
+      [row(recorded('pass')), row(recorded('conditional_pass'))],
+      NON_BINARY,
+    )
     expect(verdict.level).toBe('atencao')
     expect(verdict.pointsConditional).toBe(1)
-    expect(verdict.pointDecisions.map((point) => point.label)).toEqual([
-      'Conforme',
-      'Conforme condicional',
-    ])
+    expect(
+      verdictFor([row(recorded('conditional_fail'))], NON_BINARY).level,
+    ).toBe('nao_conforme')
   })
 
-  it('a conditional fail is a non-conformity', () => {
-    expect(verdictFor([row(-0.01, U)], 'non_binary').level).toBe('nao_conforme')
-  })
-
-  it('a method with no declared rule is judged by simple acceptance, like the approval', () => {
-    const undeclared = verdictFor([row(0.01, U), row(0, U)], null)
-    const simple = verdictFor([row(0.01, U), row(0, U)], 'simple_acceptance')
-    expect(undeclared.level).toBe('conforme')
-    expect(undeclared.pointsWithin).toBe(simple.pointsWithin)
-    expect(undeclared.decisionRule).toBeNull()
-  })
-
-  it('a guard-band rule without U leaves the point undetermined (atenção)', () => {
-    const verdict = verdictFor([row(0.5, null)], 'guarded_acceptance')
+  it('an undetermined point is an "atenção"', () => {
+    const verdict = verdictFor([row(recorded('undetermined', null))], GUARDED)
     expect(verdict.pointDecisions[0]?.label).toBe('Indeterminado')
     expect(verdict.level).toBe('atencao')
   })

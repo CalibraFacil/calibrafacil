@@ -128,6 +128,35 @@ export const en: CertificateMessages = {
   fieldConformityAppliesTo: "Applies to",
   fieldConformitySpecification: "Specification",
   fieldConformityDecisionRule: "Decision rule",
+  fieldConformanceProbability: "Conformance probability",
+  conformityVerdictAll: "Conforming at every point",
+  conformityOutcomePass: "Conforming",
+  conformityOutcomeConditionalPass: "Conditionally conforming",
+  conformityOutcomeConditionalFail: "Conditionally non-conforming",
+  conformityOutcomeFail: "Non-conforming",
+  conformityOutcomeUndetermined: "Not determined",
+  conformityOutcomeAt: "{outcome} at {points}",
+  conformityListSeparator: "; ",
+  conformityAppliesTo: "{result} ({table}), at the points {points}",
+  conformityRuleSimple:
+    "Simple acceptance (ILAC-G8:09/2019, 4.2.1; JCGM 106:2012, 8.2): a result conforms when the measured value lies in the tolerance interval, its limits included.",
+  conformityRuleGuardedAcceptance:
+    "Guarded acceptance with a guard band w = {multiplier} × U (ILAC-G8:09/2019, 4.2.2; JCGM 106:2012, 8.3.2): a result conforms when the measured value lies in the tolerance interval and at least w from each limit.",
+  conformityRuleGuardedRejection:
+    "Guarded rejection with a guard band w = {multiplier} × U (JCGM 106:2012, 8.3.3): a result does not conform when the measured value lies outside the tolerance interval by more than w.",
+  conformityRuleNonBinary:
+    "Non-binary rule with a guard band w = {multiplier} × U (ILAC-G8:09/2019, 4.2.3): conforming when the measured value lies in the tolerance interval and at least w from each limit; conditionally conforming when it lies in the interval within w of a limit; conditionally non-conforming when it lies outside the interval by at most w; non-conforming when it lies outside by more than w.",
+  conformityRuleCustomerAgreed:
+    "The guard band multiplier was agreed with the customer.",
+  conformityRiskFalseAccept:
+    "At no point does the probability that an accepted item is non-conforming exceed {bound} %, the bound ILAC-G8:09/2019 (Table 1) attaches to this guard band; the bound was checked under the distribution of each result.",
+  conformityRiskFalseReject:
+    "At no point does the probability that a rejected item is conforming exceed {bound} %, the bound ILAC-G8:09/2019 (Table 1) attaches to this guard band; the bound was checked under the distribution of each result.",
+  conformityRiskNotClaimed:
+    "The risk bound ILAC-G8:09/2019 (Table 1) attaches to this guard band assumes a normal distribution of the measurement results and does not hold at every point of this certificate; the conformance probability of each point is therefore stated.",
+  conformanceProbabilityAt: "{point}: {percent} %",
+  conformanceProbabilityBasis:
+    "It is the probability that the value of the measurand lies in the tolerance interval (JCGM 106:2012, 7.1), calculated under the distribution of each result: the t-distribution at the degrees of freedom the coverage factor was taken at, or the distribution of the contribution that dominates the combined uncertainty (EA-4/02 M:2022, S9.14).",
   sectionObservations: "Remarks",
 
   supersedes: "This certificate replaces certificate {original}.",

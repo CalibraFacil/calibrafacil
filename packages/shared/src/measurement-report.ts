@@ -58,7 +58,8 @@ export const RESULT_ROW_ROLES = [
   "combined_standard_uncertainty",
   "coverage_factor",
   "effective_degrees_of_freedom",
-  "conformity_margin",
+  "tolerance_lower_limit",
+  "tolerance_upper_limit",
 ] as const;
 
 export type ResultRowRole = (typeof RESULT_ROW_ROLES)[number];

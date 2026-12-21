@@ -8,7 +8,7 @@ import {
   certifiableExecutableMethodSnapshot,
   certifiableReviewJob,
   certifiableWorksheet,
-  withConformityMargins,
+  withRecordedConformity,
 } from "./certifiable-job";
 
 const coverageFactorOf = engineCoverageFactorOf(testMethodEngine);
@@ -53,8 +53,8 @@ describe("the certifiable job fixture states a certificate the check accepts", (
     ).toEqual([]);
   });
 
-  it("a job seeded with as-found conformity margins has no gap", () => {
-    const job = { ...certifiableReviewJob(), ...withConformityMargins([0.2]) };
+  it("a job seeded with a recorded as-found conformity has no gap", () => {
+    const job = { ...certifiableReviewJob(), ...withRecordedConformity([0.2]) };
     expect(
       certificateResultGapsOfJob(
         {

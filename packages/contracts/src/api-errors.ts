@@ -108,6 +108,8 @@ export const API_ERROR_CODES = [
   "method_not_editable",
   "method_not_submittable",
   "method_has_no_inputs",
+  "method_decision_rule_undeclared",
+  "method_tolerance_limits_undeclared",
   "method_not_reviewable",
   "method_not_publishable",
   "method_review_required",
