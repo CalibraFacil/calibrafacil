@@ -126,6 +126,7 @@ function certificateJob(
   data: Record<string, unknown>,
   results: Record<string, unknown>,
   formulas = template.productDefinition.formulas,
+  measurementModels = template.productDefinition.measurementModels,
 ): CertificateJobData {
   return {
     jobId: "CAL-2026-0001",
@@ -157,7 +158,7 @@ function certificateJob(
       methodVersion: 1,
       dataFields: template.productDefinition.dataFields,
       formulas,
-      measurementModels: template.productDefinition.measurementModels,
+      measurementModels,
     },
     standardsSnapshot: [],
     data,
@@ -257,11 +258,24 @@ describe("the tachometer: ν_eff is the one its k was computed with", () => {
     expect(layout.data.uncertaintyStatement).toContain("ν(eff) = 8 ");
   });
 
-  it("refuses with a stable gap when the method declares no ν_eff", () => {
-    expect(template).toBeDefined();
-    if (!template) return;
-    const { results, data } = executeWorkedExample(template);
-    const undeclared = template.productDefinition.formulas.map((formula) =>
+  it("refuses with a stable gap when a worksheet declares no ν_eff", () => {
+    const frequency = byKey("frequency-indication");
+    const inputs = frequency.previewScenarios[0]?.inputs ?? {};
+    const draft = frequency.buildDraft();
+    asWorksheet(draft);
+    const compiled = compileMethodDraft(draft, {
+      engine,
+      previewScenarios: [],
+      includePreviewScenariosInFingerprint: false,
+    });
+    if (!compiled.ok) throw new Error("the worksheet does not compile");
+    const { results } = runOfficialExecution(compiled.method, {
+      data: inputs,
+      dataFields: frequency.productDefinition.dataFields,
+      calibrationPhases: null,
+      engine,
+    });
+    const undeclared = snapshotFormulasOf(draft).map((formula) =>
       formula.reporting?.role === "effective_degrees_of_freedom"
         ? {
             ...formula,
@@ -270,7 +284,7 @@ describe("the tachometer: ν_eff is the one its k was computed with", () => {
         : formula,
     );
     const layout = buildCertificateLayoutData(
-      certificateJob(template, data, results, undeclared),
+      certificateJob(frequency, inputs, results, undeclared, []),
     );
     expect(layout.ok).toBe(false);
     if (layout.ok) return;
@@ -435,9 +449,12 @@ function attempt(
     template,
     inputs,
     results,
-    template.productDefinition.formulas.length > 0
+    draft.formulas.length > 0
       ? snapshotFormulasOf(draft)
       : template.productDefinition.formulas,
+    draft.measurementModels.length > 0
+      ? template.productDefinition.measurementModels
+      : [],
   );
   return {
     compiled: true,
@@ -460,6 +477,100 @@ function gapsOf(result: Attempt) {
   if (!result.compiled) throw new Error(`compile refused: ${result.codes}`);
   if (result.layout.ok) throw new Error("the certificate was not refused");
   return result.layout.reasons;
+}
+
+const WORKSHEET_SQUARES =
+  "(leitura_1 - media) ^ 2 + (leitura_2 - media) ^ 2 + (leitura_3 - media) ^ 2";
+
+function worksheetFormula(
+  key: string,
+  expression: string,
+  role: NonNullable<MethodDraft["formulas"][number]["reporting"]>["role"],
+  unit?: string,
+): MethodDraft["formulas"][number] {
+  return {
+    key,
+    label: key,
+    expression,
+    scope: { kind: "table_row", tableKey: "pontos_rotacao" },
+    required: true,
+    ...(unit ? { outputUnit: unit } : {}),
+    reporting: {
+      role,
+      ...(role === "primary_result" ||
+      role === "coverage_factor" ||
+      role === "expanded_uncertainty"
+        ? { includeInCertificate: true }
+        : {}),
+    },
+  };
+}
+
+function asWorksheet(draft: MethodDraft): void {
+  draft.measurementModels = [];
+  draft.coverage = { kind: "probability", probability: "0.9545" };
+  draft.formulas = [
+    worksheetFormula(
+      "media",
+      "(leitura_1 + leitura_2 + leitura_3) / 3",
+      "auxiliary",
+      "rpm",
+    ),
+    worksheetFormula(
+      "erro",
+      "media - valor_referencia",
+      "primary_result",
+      "rpm",
+    ),
+    worksheetFormula(
+      "u_repetibilidade",
+      `sqrt((${WORKSHEET_SQUARES}) / 2) / sqrt(3)`,
+      "uncertainty_component",
+      "rpm",
+    ),
+    worksheetFormula(
+      "var_repetibilidade",
+      `(${WORKSHEET_SQUARES}) / 6`,
+      "auxiliary",
+    ),
+    worksheetFormula(
+      "var_combinada",
+      "var_repetibilidade + (resolucao ^ 2) / 12 + (incerteza_referencia / k_referencia) ^ 2 + u_deriva_padrao ^ 2 + u_resolucao_referencia ^ 2",
+      "auxiliary",
+    ),
+    worksheetFormula(
+      "u_combinada",
+      "sqrt(var_combinada)",
+      "combined_standard_uncertainty",
+      "rpm",
+    ),
+    worksheetFormula(
+      "veff",
+      "if_zero(var_repetibilidade, 1000000000, (var_combinada ^ 2) / ((var_repetibilidade ^ 2) / 2))",
+      "effective_degrees_of_freedom",
+    ),
+    worksheetFormula(
+      "fator_k",
+      "if_zero(var_repetibilidade, normal_coverage_factor, student_t_inverse_2t(1 - coverage_probability, veff))",
+      "coverage_factor",
+    ),
+    worksheetFormula(
+      "u_expandida",
+      "fator_k * u_combinada",
+      "expanded_uncertainty",
+      "rpm",
+    ),
+  ];
+}
+
+function atProbability(probability: string) {
+  return (draft: MethodDraft) => {
+    for (const model of draft.measurementModels) {
+      if (model.coverageProbability !== undefined) {
+        model.coverageProbability = probability;
+      }
+    }
+  };
 }
 
 function formulaOf(draft: MethodDraft, key: string) {
@@ -549,9 +660,7 @@ describe("the reviewer's adversarial cases: what the certificate states is true"
             },
           ],
         },
-        (draft) => {
-          draft.coverage = { kind: "probability", probability: "0.95" };
-        },
+        atProbability("0.95"),
       ),
     );
     const [row] = data.resultTables.flatMap((table) => table.rows);
@@ -672,17 +781,14 @@ describe("the reviewer's role cases: a relation the numbers do not satisfy is re
   const inputs = frequency.previewScenarios[0]?.inputs ?? {};
 
   it("the shipped template at 95 % states t(0.95, 8)", () => {
-    const data = printed(
-      attempt(frequency, inputs, (draft) => {
-        draft.coverage = { kind: "probability", probability: "0.95" };
-      }),
-    );
+    const data = printed(attempt(frequency, inputs, atProbability("0.95")));
     expect(data.uncertaintyStatement).toContain("k = 2,31");
     expect(data.uncertaintyStatement).toContain("ν(eff) = 8 ");
   });
 
   it("R1: k = max(3, t) does not compile", () => {
     const result = attempt(frequency, inputs, (draft) => {
+      asWorksheet(draft);
       formulaOf(draft, "fator_k").expression =
         "max(3, student_t_inverse_2t(1 - coverage_probability, veff))";
     });
@@ -694,6 +800,7 @@ describe("the reviewer's role cases: a relation the numbers do not satisfy is re
 
   it("R2: U written as 2·u_c beside the t factor is refused", () => {
     const result = attempt(frequency, inputs, (draft) => {
+      asWorksheet(draft);
       formulaOf(draft, "u_expandida").expression = "2 * u_combinada";
     });
     expect(result.compiled && result.warnings).toContain(
@@ -710,6 +817,7 @@ describe("the reviewer's role cases: a relation the numbers do not satisfy is re
 
   it("R6: k = t · 1.1 is refused: it is not the factor of the probability", () => {
     const result = attempt(frequency, inputs, (draft) => {
+      asWorksheet(draft);
       formulaOf(draft, "fator_k").expression =
         "student_t_inverse_2t(1 - coverage_probability, veff) * 1.1";
     });
@@ -731,6 +839,7 @@ describe("the reviewer's role cases: a relation the numbers do not satisfy is re
 
   it("R7: k = 2 + 0·p is refused", () => {
     const result = attempt(frequency, inputs, (draft) => {
+      asWorksheet(draft);
       formulaOf(draft, "fator_k").expression = "2 + 0 * coverage_probability";
     });
     expect(gapsOf(result)).toEqual([
@@ -744,6 +853,7 @@ describe("the reviewer's role cases: a relation the numbers do not satisfy is re
 
   it("R8: a fixed factor of 2 with U = 3·u_c is refused", () => {
     const result = attempt(frequency, inputs, (draft) => {
+      asWorksheet(draft);
       draft.coverage = { kind: "factor", factor: "2", probability: "0.9545" };
       draft.formulas = draft.formulas.filter(
         (formula) => formula.key !== "fator_k",
@@ -758,6 +868,7 @@ describe("the reviewer's role cases: a relation the numbers do not satisfy is re
 
   it("R8b: a fixed factor of 2 is refused below the reliable ν(eff), where t at ν(eff) = 8 is 2,37", () => {
     const result = attempt(frequency, inputs, (draft) => {
+      asWorksheet(draft);
       draft.coverage = { kind: "factor", factor: "2", probability: "0.9545" };
       draft.formulas = draft.formulas.filter(
         (formula) => formula.key !== "fator_k",
@@ -778,6 +889,7 @@ describe("the reviewer's role cases: a relation the numbers do not satisfy is re
 
   it("R10: u_c declared on another output is caught by U = k · u_c", () => {
     const result = attempt(frequency, inputs, (draft) => {
+      asWorksheet(draft);
       formulaOf(draft, "u_combinada").reporting = { role: "auxiliary" };
       formulaOf(draft, "u_repetibilidade").reporting = {
         role: "combined_standard_uncertainty",
@@ -790,6 +902,7 @@ describe("the reviewer's role cases: a relation the numbers do not satisfy is re
 
   it("R11: U declared on u_c is caught by U = k · u_c", () => {
     const result = attempt(frequency, inputs, (draft) => {
+      asWorksheet(draft);
       formulaOf(draft, "u_expandida").reporting = { role: "auxiliary" };
       formulaOf(draft, "u_combinada").reporting = {
         role: "expanded_uncertainty",
@@ -806,6 +919,7 @@ describe("the reviewer's role cases: a relation the numbers do not satisfy is re
 
   it("R13: the shipped shape's literal 2 branch does not compile in a probability method", () => {
     const result = attempt(frequency, inputs, (draft) => {
+      asWorksheet(draft);
       formulaOf(draft, "fator_k").expression =
         "if_zero(var_repetibilidade, 2, student_t_inverse_2t(1 - coverage_probability, veff))";
     });

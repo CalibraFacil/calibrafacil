@@ -19,18 +19,15 @@ export const it: TemplateTranslation = {
   "field.pontos_rotacao.column.leitura_1.label": "Lettura 1",
   "field.pontos_rotacao.column.leitura_2.label": "Lettura 2",
   "field.pontos_rotacao.column.leitura_3.label": "Lettura 3",
-  "formula.media.label": "Indicazione media",
-  "formula.erro.label": "Errore di indicazione (E)",
-  "formula.desvio_padrao.label": "Scarto tipo sperimentale",
-  "formula.var_repetibilidade.label": "Varianza di ripetibilità (categoria A)",
-  "formula.u_repetibilidade.label": "Incertezza di ripetibilità (categoria A)",
-  "formula.u_resolucao.label": "Incertezza della risoluzione",
-  "formula.u_referencia.label": "Incertezza del campione di riferimento",
-  "formula.var_combinada.label": "Varianza composta",
-  "formula.u_combinada.label": "Incertezza tipo composta",
-  "formula.veff.label": "Gradi di libertà effettivi (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Fattore di copertura (k)",
-  "formula.u_expandida.label": "Incertezza estesa (U)",
+  "model.erro_rotacao.label": "Errore di indicazione (E)",
+  "model.erro_rotacao.quantity.n_i.label": "Indicazione media del tachimetro",
+  "model.erro_rotacao.quantity.n_ref.label":
+    "Velocità di rotazione di riferimento",
+  "model.erro_rotacao.quantity.dn_res.label": "Risoluzione del tachimetro",
+  "model.erro_rotacao.quantity.dn_deriva.label":
+    "Deriva e invecchiamento del campione di riferimento",
+  "model.erro_rotacao.quantity.dn_res_ref.label":
+    "Risoluzione di lettura del campione di riferimento",
   "certificate.section.0.title": "METODO",
   "certificate.section.0.paragraph.0":
     "La taratura è eseguita per confronto diretto tra la velocità di rotazione di riferimento e l’indicazione del tachimetro. L’errore di indicazione è E = indicazione media − valore di riferimento.",
@@ -51,7 +48,7 @@ export const it: TemplateTranslation = {
   "certificate.section.2.paragraph.0":
     "L’incertezza tipo composta è stata determinata secondo EA-4/02 (§4.1), combinando in somma quadratica i contributi di ripetibilità (categoria A), risoluzione dello strumento, campione di riferimento, deriva/invecchiamento del campione e risoluzione di lettura del campione.",
   "certificate.section.2.paragraph.1":
-    "L’incertezza estesa è U = k·u_c, con il fattore di copertura k determinato a partire dai gradi di libertà effettivi (Welch–Satterthwaite) e dalla distribuzione t di Student per una probabilità di copertura di circa il 95,45 % (EA-4/02 Appendice E). Poiché la prova usa 3 letture (meno di 10 osservazioni), un k = 2 fisso non è applicabile (EA-4/02 §5.3): k tende a 2 quando prevalgono i termini di categoria B e aumenta quando prevale la ripetibilità.",
+    "L’incertezza estesa è U = k·u_c, con il fattore di copertura k determinato a partire dai gradi di libertà effettivi (Welch–Satterthwaite) e dalla distribuzione t di Student per una probabilità di copertura di circa il 95,45 % (EA-4/02 Appendice E). Poiché la prova usa 3 letture (meno di 10 osservazioni), un k = 2 fisso non è applicabile (EA-4/02 §5.3): k tende a 2 quando prevalgono i termini di categoria B e aumenta quando prevale la ripetibilità. Quando domina un contributo rettangolare (gli altri sommano al massimo 0,3 volte quello), k è il fattore della distribuzione rettangolare, 1,65 al 95 % (EA-4/02 §S9.14).",
   "certificate.section.2.paragraph.2":
     "Riferibilità: la velocità di rotazione di riferimento è riferibile al SI (secondo / hertz) attraverso la catena di taratura del campione di riferimento dichiarata nel suo certificato; questo metodo non aggiunge un proprio campione di tempo/frequenza. Non esiste una guida di settore dedicata a velocità di rotazione/frequenza: si applica la EA-4/02 generica, che può richiedere un’integrazione specifica del settore (§1.1).",
   "certificate.section.2.paragraph.3":
@@ -85,6 +82,14 @@ export const it: TemplateTranslation = {
   "governance.conformance.4.ref": "EA-4/02 M:2022 (riferibilità)",
   "governance.conformance.4.note":
     "La velocità di rotazione di riferimento è riferibile al SI (secondo / hertz) attraverso la catena di taratura del campione, dichiarata nel certificato del campione; questo metodo non aggiunge un proprio campione di tempo/frequenza. Non esiste una guida di settore dedicata a velocità di rotazione/frequenza: si applica la EA-4/02 generica, che può richiedere un’integrazione specifica del settore.",
+  "governance.conformance.5.ref":
+    "EA-4/02 e NIT-DICLA-021 (gradi di libertà di k)",
+  "governance.conformance.5.note":
+    "Regola dichiarata per i gradi di libertà del fattore di copertura: troncata. Il fattore k della distribuzione t è preso ai gradi di libertà effettivi troncati all’intero immediatamente inferiore, come prescrivono la EA-4/02 e la NIT-DICLA-021 per la lettura della loro tabella dei fattori di copertura e come ammette la GUM; il certificato stampa quell’intero. Questo metodo è scritto per laboratori accreditati secondo le regole dell’EA o della Cgcre; al di fuori di esse, la GUM ammette anche la regola frazionaria, che il laboratorio può dichiarare nel metodo.",
+  "governance.conformance.6.ref":
+    "EA-4/02 e EURAMET cg-18 (contributo dominante)",
+  "governance.conformance.6.note":
+    "Scelta dichiarata quando domina un contributo rettangolare, triangolare o a U (gli altri sommano al massimo 0,3 volte quello): il fattore di quella distribuzione. L’uscita ha allora essenzialmente la distribuzione di quel contributo e il metodo dei gradi di libertà effettivi non è applicabile; k è il fattore della distribuzione per la probabilità dichiarata (1,65 per quella rettangolare al 95 %), e il certificato indica da quale distribuzione proviene. Il motore individua il contributo dominante; la schermata di revisione lo mostra.",
   "governance.verificar.0.ref": "EA-4/02 M:2022 (campione di riferimento)",
   "governance.verificar.0.item":
     "Il valore convenzionale, l’incertezza estesa U e il fattore k del campione di riferimento sono compilati automaticamente dal campione di riferimento selezionato (modificabili); confrontali con il certificato del campione prima dell’emissione.",

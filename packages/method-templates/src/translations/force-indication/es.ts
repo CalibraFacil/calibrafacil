@@ -19,18 +19,15 @@ export const es: TemplateTranslation = {
   "field.pontos_forca.column.leitura_1.label": "Lectura 1",
   "field.pontos_forca.column.leitura_2.label": "Lectura 2",
   "field.pontos_forca.column.leitura_3.label": "Lectura 3",
-  "formula.media.label": "Indicación media",
-  "formula.erro.label": "Error de indicación (E)",
-  "formula.desvio_padrao.label": "Desviación estándar experimental",
-  "formula.var_repetibilidade.label": "Varianza por repetibilidad (tipo A)",
-  "formula.u_repetibilidade.label": "Incertidumbre por repetibilidad (tipo A)",
-  "formula.u_resolucao.label": "Incertidumbre por resolución",
-  "formula.u_referencia.label": "Incertidumbre del patrón de referencia",
-  "formula.var_combinada.label": "Varianza combinada",
-  "formula.u_combinada.label": "Incertidumbre estándar combinada",
-  "formula.veff.label": "Grados de libertad efectivos (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Factor de cobertura (k)",
-  "formula.u_expandida.label": "Incertidumbre expandida (U)",
+  "model.erro_forca.label": "Error de indicación (E)",
+  "model.erro_forca.quantity.F_i.label": "Indicación media del instrumento",
+  "model.erro_forca.quantity.F_ref.label": "Fuerza de referencia",
+  "model.erro_forca.quantity.dF_res_zero.label":
+    "Resolución de la lectura de cero",
+  "model.erro_forca.quantity.dF_res_carga.label":
+    "Resolución de la lectura con carga",
+  "model.erro_forca.quantity.dF_deriva.label": "Deriva de la sensibilidad",
+  "model.erro_forca.quantity.dF_temperatura.label": "Efecto de la temperatura",
   "certificate.section.0.title": "MÉTODO",
   "certificate.section.0.paragraph.0":
     "La calibración se realiza por comparación directa entre la fuerza de referencia aplicada y la indicación del instrumento. El error de indicación es E = indicación media − valor de referencia (EURAMET cg-04 §6 / ISO 376).",
@@ -51,7 +48,7 @@ export const es: TemplateTranslation = {
   "certificate.section.2.paragraph.0":
     "La incertidumbre estándar combinada se determinó según la EURAMET cg-04 §7.1 (ec. 26) y la EA-4/02, combinando por suma cuadrática las contribuciones de repetibilidad (tipo A), resolución (contada en cero y con carga), patrón de referencia, deriva de la sensibilidad y efecto de la temperatura.",
   "certificate.section.2.paragraph.1":
-    "La incertidumbre expandida es U = k·u_c, con el factor de cobertura k determinado a partir de los grados de libertad efectivos (Welch–Satterthwaite) y de la distribución t de Student para una probabilidad de cobertura de aproximadamente 95.45 % (EA-4/02 Anexo E). Como el ensayo usa 3 lecturas (menos de 10 observaciones), no es aplicable un k = 2 fijo (EA-4/02 §5.3): k tiende a 2 cuando predominan los términos de tipo B y aumenta cuando predomina la repetibilidad.",
+    "La incertidumbre expandida es U = k·u_c, con el factor de cobertura k determinado a partir de los grados de libertad efectivos (Welch–Satterthwaite) y de la distribución t de Student para una probabilidad de cobertura de aproximadamente 95.45 % (EA-4/02 Anexo E). Como el ensayo usa 3 lecturas (menos de 10 observaciones), no es aplicable un k = 2 fijo (EA-4/02 §5.3): k tiende a 2 cuando predominan los términos de tipo B y aumenta cuando predomina la repetibilidad. Cuando domina una contribución rectangular (las demás suman como máximo 0,3 de ella), k es el factor de la distribución rectangular, 1,65 para el 95 % (EA-4/02 §S9.14).",
   "certificate.section.2.paragraph.2":
     "El laboratorio incluye, cuando corresponde, las contribuciones situacionales de la EURAMET cg-04 §7.1 (reversibilidad/histéresis, carga final, componentes parásitas/reproducibilidad, esquema de tiempo de carga, aproximaciones a la ecuación de interpolación, sustitución del indicador, fuerza dinámica y efectos electromagnéticos); consulte la lista “Componentes omitidos” del método, que indica dónde y cuándo se aplica cada una.",
   "certificate.section.3.item.0":
@@ -87,6 +84,14 @@ export const es: TemplateTranslation = {
   "governance.conformance.4.ref": "cg-04 v3.0 / ISO 376",
   "governance.conformance.4.note":
     "El modelo de error de indicación E = indicación media − valor de referencia sigue la calibración de instrumentos de medición de fuerza (ISO 376) descrita en la Sección 6.",
+  "governance.conformance.5.ref":
+    "EA-4/02 y NIT-DICLA-021 (grados de libertad de k)",
+  "governance.conformance.5.note":
+    "Regla declarada para los grados de libertad del factor de cobertura: truncada. El factor k de la distribución t se toma en los grados de libertad efectivos truncados al entero inmediatamente inferior, como prescriben la EA-4/02 y la NIT-DICLA-021 para la lectura de su tabla de factores de cobertura y como admite la GUM; el certificado imprime ese entero. Este método está escrito para laboratorios acreditados según las reglas de EA o de la Cgcre; fuera de ellas, la GUM también admite la regla fraccionaria, que el laboratorio puede declarar en el método.",
+  "governance.conformance.6.ref":
+    "EA-4/02 y EURAMET cg-18 (contribución dominante)",
+  "governance.conformance.6.note":
+    "Elección declarada cuando domina una contribución rectangular, triangular o en U (las demás suman como máximo 0,3 de ella): el factor de esa distribución. La salida tiene entonces esencialmente la distribución de esa contribución y el método de los grados de libertad efectivos no es aplicable; k es el factor de la distribución para la probabilidad declarada (1,65 para la rectangular al 95 %), y el certificado indica de qué distribución procede. El motor identifica la contribución dominante; la pantalla de revisión la muestra.",
   "governance.verificar.0.ref": "cg-04 v3.0 (w_drift)",
   "governance.verificar.0.item":
     "VALOR por ingresar: incertidumbre estándar de la deriva de la sensibilidad (u_deriva). Rectangular, ± la mayor variación entre calibraciones consecutivas dividida entre √3. Use 0 solo si no hay historial de deriva; de lo contrario, ingrese el valor de su instrumento.",

@@ -19,18 +19,14 @@ export const pl: TemplateTranslation = {
   "field.pontos_forca.column.leitura_1.label": "Odczyt 1",
   "field.pontos_forca.column.leitura_2.label": "Odczyt 2",
   "field.pontos_forca.column.leitura_3.label": "Odczyt 3",
-  "formula.media.label": "Średnie wskazanie",
-  "formula.erro.label": "Błąd wskazania (E)",
-  "formula.desvio_padrao.label": "Odchylenie standardowe eksperymentalne",
-  "formula.var_repetibilidade.label": "Wariancja powtarzalności (typ A)",
-  "formula.u_repetibilidade.label": "Niepewność powtarzalności (typ A)",
-  "formula.u_resolucao.label": "Niepewność rozdzielczości",
-  "formula.u_referencia.label": "Niepewność wzorca odniesienia",
-  "formula.var_combinada.label": "Wariancja złożona",
-  "formula.u_combinada.label": "Niepewność standardowa złożona",
-  "formula.veff.label": "Efektywna liczba stopni swobody (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Współczynnik rozszerzenia (k)",
-  "formula.u_expandida.label": "Niepewność rozszerzona (U)",
+  "model.erro_forca.label": "Błąd wskazania (E)",
+  "model.erro_forca.quantity.F_i.label": "Średnie wskazanie przyrządu",
+  "model.erro_forca.quantity.F_ref.label": "Siła odniesienia",
+  "model.erro_forca.quantity.dF_res_zero.label": "Rozdzielczość odczytu zera",
+  "model.erro_forca.quantity.dF_res_carga.label":
+    "Rozdzielczość odczytu pod obciążeniem",
+  "model.erro_forca.quantity.dF_deriva.label": "Dryft czułości",
+  "model.erro_forca.quantity.dF_temperatura.label": "Wpływ temperatury",
   "certificate.section.0.title": "METODA",
   "certificate.section.0.paragraph.0":
     "Wzorcowanie wykonuje się przez bezpośrednie porównanie przyłożonej siły odniesienia ze wskazaniem przyrządu. Błąd wskazania wynosi E = średnie wskazanie − wartość odniesienia (EURAMET cg-04 §6 / ISO 376).",
@@ -49,7 +45,7 @@ export const pl: TemplateTranslation = {
   "certificate.section.2.paragraph.0":
     "Niepewność standardową złożoną wyznaczono zgodnie z EURAMET cg-04 §7.1 (równ. 26) i EA-4/02, łącząc metodą pierwiastka z sumy kwadratów udziały powtarzalności (typ A), rozdzielczości (uwzględnianej przy zerze i przy obciążeniu), wzorca odniesienia, dryfu czułości i wpływu temperatury.",
   "certificate.section.2.paragraph.1":
-    "Niepewność rozszerzona wynosi U = k·u_c, przy czym współczynnik rozszerzenia k wyznaczono na podstawie efektywnej liczby stopni swobody (Welch–Satterthwaite) i rozkładu t-Studenta dla prawdopodobieństwa rozszerzenia wynoszącego około 95,45% (EA-4/02 Załącznik E). Ponieważ badanie obejmuje 3 odczyty (mniej niż 10 obserwacji), stały współczynnik k = 2 nie ma zastosowania (EA-4/02 §5.3): k dąży do 2, gdy przeważają składniki typu B, i rośnie, gdy przeważa powtarzalność.",
+    "Niepewność rozszerzona wynosi U = k·u_c, przy czym współczynnik rozszerzenia k wyznaczono na podstawie efektywnej liczby stopni swobody (Welch–Satterthwaite) i rozkładu t-Studenta dla prawdopodobieństwa rozszerzenia wynoszącego około 95,45% (EA-4/02 Załącznik E). Ponieważ badanie obejmuje 3 odczyty (mniej niż 10 obserwacji), stały współczynnik k = 2 nie ma zastosowania (EA-4/02 §5.3): k dąży do 2, gdy przeważają składniki typu B, i rośnie, gdy przeważa powtarzalność. Gdy dominuje udział prostokątny (pozostałe łącznie nie przekraczają 0,3 jego wartości), k jest współczynnikiem rozkładu prostokątnego, 1,65 dla 95 % (EA-4/02 §S9.14).",
   "certificate.section.2.paragraph.2":
     "Udziały zależne od sytuacji według EURAMET cg-04 §7.1 (odwracalność/histereza, obciążenie końcówek, składowe pasożytnicze/odtwarzalność, profil czas–obciążenie, przybliżenia równania interpolacyjnego, zamienny wskaźnik, siła dynamiczna i oddziaływania elektromagnetyczne) laboratorium uwzględnia, gdy mają zastosowanie — patrz lista „Pominięte składniki” metody, która wskazuje, gdzie i kiedy każdy z nich ma zastosowanie.",
   "certificate.section.3.item.0":
@@ -86,6 +82,12 @@ export const pl: TemplateTranslation = {
   "governance.conformance.4.ref": "cg-04 v3.0 / ISO 376",
   "governance.conformance.4.note":
     "Model błędu wskazania E = średnie wskazanie − wartość odniesienia odpowiada wzorcowaniu przyrządów do pomiaru siły (ISO 376) opisanemu w rozdziale 6.",
+  "governance.conformance.5.ref": "EA-4/02 i NIT-DICLA-021 (stopnie swobody k)",
+  "governance.conformance.5.note":
+    "Zadeklarowana reguła dla stopni swobody współczynnika rozszerzenia: obcięta. Współczynnik k rozkładu t przyjmuje się przy efektywnych stopniach swobody obciętych do najbliższej mniejszej liczby całkowitej, jak przepisują EA-4/02 i NIT-DICLA-021 przy odczycie ich tablicy współczynników rozszerzenia i jak dopuszcza GUM; świadectwo drukuje tę liczbę całkowitą. Ta metoda jest napisana dla laboratoriów akredytowanych według zasad EA lub Cgcre; poza nimi GUM dopuszcza też regułę ułamkową, którą laboratorium może zadeklarować w metodzie.",
+  "governance.conformance.6.ref": "EA-4/02 i EURAMET cg-18 (dominujący udział)",
+  "governance.conformance.6.note":
+    "Zadeklarowany wybór, gdy dominuje jeden udział o rozkładzie prostokątnym, trójkątnym lub w kształcie litery U (pozostałe łącznie nie przekraczają 0,3 jego wartości): współczynnik tego rozkładu. Wynik ma wtedy zasadniczo rozkład tego udziału i metoda efektywnych stopni swobody nie ma zastosowania; k jest współczynnikiem rozkładu dla zadeklarowanego prawdopodobieństwa (1,65 dla prostokątnego przy 95 %), a świadectwo podaje, z którego rozkładu pochodzi. Silnik wskazuje dominujący udział; ekran przeglądu go pokazuje.",
   "governance.verificar.0.ref": "cg-04 v3.0 (w_drift)",
   "governance.verificar.0.item":
     "WARTOŚĆ do podania: niepewność standardowa dryfu czułości (u_deriva). Rozkład prostokątny, ± największa zmiana między kolejnymi wzorcowaniami podzielona przez √3. Wpisz 0 tylko wtedy, gdy brak historii dryfu; w przeciwnym razie podaj wartość dla swojego przyrządu.",

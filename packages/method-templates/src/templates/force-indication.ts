@@ -100,123 +100,80 @@ const dataFields = [
   },
 ];
 
-const formulas = [
+const TABLE = "pontos_forca";
+
+const fromColumn = (columnKey: string) => ({
+  kind: "table_column",
+  tableKey: TABLE,
+  columnKey,
+});
+
+const measurementModels = [
   {
-    outputKey: "media",
-    label: "Indicação média",
-    expression: "(leitura_1 + leitura_2 + leitura_3) / 3",
-    scope: ROW_SCOPE,
-    unit: "N",
-    reporting: { role: "auxiliary", group: "raw_calculation" },
-  },
-  {
-    outputKey: "erro",
+    key: "erro_forca",
     label: "Erro de indicação (E)",
-    expression: "media - valor_referencia",
     scope: ROW_SCOPE,
-    unit: "N",
-    reporting: {
-      includeInCertificate: true,
-      role: "primary_result",
-      group: "calibration_result",
-    },
-  },
-  {
-    outputKey: "desvio_padrao",
-    label: "Desvio-padrão experimental",
+    measurand: "E",
     expression:
-      "sqrt(((leitura_1 - media) ^ 2 + (leitura_2 - media) ^ 2 + (leitura_3 - media) ^ 2) / 2)",
-    scope: ROW_SCOPE,
-    unit: "N",
-    reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
-  },
-  {
-    outputKey: "u_repetibilidade",
-    label: "Incerteza de repetibilidade (Tipo A)",
-    expression: "desvio_padrao / sqrt(3)",
-    scope: ROW_SCOPE,
-    unit: "N",
-    reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
-  },
-  {
-    outputKey: "u_resolucao",
-    label: "Incerteza da resolução",
-    expression: "resolucao / sqrt(6)",
-    scope: ROW_SCOPE,
-    unit: "N",
-    reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
-  },
-  {
-    outputKey: "u_referencia",
-    label: "Incerteza do padrão de referência",
-    expression: "incerteza_referencia / k_referencia",
-    scope: ROW_SCOPE,
-    unit: "N",
-    reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
-  },
-  {
-    outputKey: "var_repetibilidade",
-    label: "Variância de repetibilidade (Tipo A)",
-    expression:
-      "((leitura_1 - media) ^ 2 + (leitura_2 - media) ^ 2 + (leitura_3 - media) ^ 2) / 6",
-    scope: ROW_SCOPE,
-    unit: "N²",
-    reporting: { role: "auxiliary", group: "raw_calculation" },
-  },
-  {
-    outputKey: "var_combinada",
-    label: "Variância combinada",
-    expression:
-      "var_repetibilidade + (resolucao ^ 2) / 6 + (incerteza_referencia / k_referencia) ^ 2 + u_deriva ^ 2 + u_temperatura ^ 2",
-    scope: ROW_SCOPE,
-    unit: "N²",
-    reporting: { role: "auxiliary", group: "raw_calculation" },
-  },
-  {
-    outputKey: "u_combinada",
-    label: "Incerteza-padrão combinada",
-    expression: "sqrt(var_combinada)",
-    scope: ROW_SCOPE,
-    unit: "N",
-    reporting: {
-      role: "combined_standard_uncertainty",
-      group: "uncertainty_budget",
-    },
-  },
-  {
-    outputKey: "veff",
-    label: "Graus de liberdade efetivos (Welch–Satterthwaite)",
-    expression:
-      "if_zero(var_repetibilidade, 1000000000, (var_combinada ^ 2) / ((var_repetibilidade ^ 2) / 2))",
-    scope: ROW_SCOPE,
-    reporting: {
-      role: "effective_degrees_of_freedom",
-      group: "uncertainty_budget",
-    },
-  },
-  {
-    outputKey: "fator_k",
-    label: "Fator de abrangência (k)",
-    expression:
-      "if_zero(var_repetibilidade, normal_coverage_factor, student_t_inverse_2t(1 - coverage_probability, veff))",
-    scope: ROW_SCOPE,
-    reporting: {
-      includeInCertificate: true,
-      role: "coverage_factor",
-      group: "calibration_result",
-    },
-  },
-  {
-    outputKey: "u_expandida",
-    label: "Incerteza expandida (U)",
-    expression: "fator_k * u_combinada",
-    scope: ROW_SCOPE,
-    unit: "N",
-    reporting: {
-      includeInCertificate: true,
-      role: "expanded_uncertainty",
-      group: "calibration_result",
-    },
+      "F_i - F_ref + dF_res_zero + dF_res_carga + dF_deriva + dF_temperatura",
+    outputUnit: "N",
+    coverageProbability: "0.9545",
+    degreesOfFreedomRule: "truncated",
+    dominantContributionCoverage: "distribution_factor",
+    reporting: { includeInCertificate: true, role: "primary_result" },
+    quantities: [
+      {
+        symbol: "F_i",
+        label: "Indicação média do instrumento",
+        unit: "N",
+        uncertainty: {
+          kind: "typeA",
+          observations: {
+            kind: "values",
+            sources: ["leitura_1", "leitura_2", "leitura_3"].map(fromColumn),
+          },
+        },
+      },
+      {
+        symbol: "F_ref",
+        label: "Força de referência",
+        unit: "N",
+        source: fromColumn("valor_referencia"),
+        uncertainty: {
+          kind: "normal",
+          expandedUncertainty: "incerteza_referencia",
+          coverageFactor: "k_referencia",
+        },
+      },
+      {
+        symbol: "dF_res_zero",
+        label: "Resolução da leitura do zero",
+        unit: "N",
+        source: { kind: "constant", value: 0 },
+        uncertainty: { kind: "rectangular", halfWidth: "resolucao / 2" },
+      },
+      {
+        symbol: "dF_res_carga",
+        label: "Resolução da leitura sob carga",
+        unit: "N",
+        source: { kind: "constant", value: 0 },
+        uncertainty: { kind: "rectangular", halfWidth: "resolucao / 2" },
+      },
+      {
+        symbol: "dF_deriva",
+        label: "Deriva da sensibilidade",
+        unit: "N",
+        source: { kind: "constant", value: 0 },
+        uncertainty: { kind: "standard", standardUncertainty: "u_deriva" },
+      },
+      {
+        symbol: "dF_temperatura",
+        label: "Efeito da temperatura",
+        unit: "N",
+        source: { kind: "constant", value: 0 },
+        uncertainty: { kind: "standard", standardUncertainty: "u_temperatura" },
+      },
+    ],
   },
 ];
 
@@ -259,7 +216,7 @@ const certificateContent = {
       title: "INCERTEZA DE MEDIÇÃO",
       paragraphs: [
         "A incerteza-padrão combinada foi determinada conforme a EURAMET cg-04 §7.1 (eq. 26) e a EA-4/02, combinando por soma quadrática as contribuições de repetibilidade (Tipo A), resolução (contada no zero e na carga), padrão de referência, deriva de sensibilidade e efeito de temperatura.",
-        "A incerteza expandida é U = k·u_c, com o fator de abrangência k determinado a partir dos graus de liberdade efetivos (Welch–Satterthwaite) e da distribuição t-Student para uma probabilidade de abrangência de aproximadamente 95,45% (EA-4/02 Apêndice E). Como o ensaio usa 3 leituras (menos de 10 observações), um k = 2 fixo não é aplicável (EA-4/02 §5.3): k tende a 2 quando os termos Tipo B predominam e aumenta quando a repetibilidade predomina.",
+        "A incerteza expandida é U = k·u_c, com o fator de abrangência k determinado a partir dos graus de liberdade efetivos (Welch–Satterthwaite) e da distribuição t-Student para uma probabilidade de abrangência de aproximadamente 95,45% (EA-4/02 Apêndice E). Como o ensaio usa 3 leituras (menos de 10 observações), um k = 2 fixo não é aplicável (EA-4/02 §5.3): k tende a 2 quando os termos Tipo B predominam e aumenta quando a repetibilidade predomina. Quando uma contribuição retangular domina (as demais somam no máximo 0,3 dela), k é o fator da distribuição retangular, 1,65 para 95 % (EA-4/02 §S9.14).",
         "Contribuições situacionais da EURAMET cg-04 §7.1 (reversibilidade/histerese, carregamento de extremidade, componentes parasitas/reprodutibilidade, perfil tempo-carga, aproximações à equação de interpolação, indicador substituto, força dinâmica e efeitos eletromagnéticos) são incluídas pelo laboratório quando aplicáveis — ver a lista “Componentes omitidos” do método, que indica onde e quando cada uma se aplica.",
       ],
     },
@@ -293,15 +250,14 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
       ],
     },
     expected: {
-      formulas: {
-        erro: [0.2],
-        u_repetibilidade: [0.05773502691896258],
-        u_resolucao: ["0.0408248290463863"],
-        u_referencia: [0.25],
-        u_combinada: [0.2598076211353316],
-        veff: ["820.125"],
-        fator_k: ["2.003055793866822"],
-        u_expandida: ["0.5204091608058821"],
+      measurementModels: {
+        erro_forca: {
+          estimate: [0.2],
+          standardUncertainty: [0.2598076211353316],
+          effectiveDegreesOfFreedom: ["820.125"],
+          coverageFactor: ["2.003055793866822"],
+          expandedUncertainty: ["0.5204091608058821"],
+        },
       },
     },
   },
@@ -324,15 +280,14 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
       ],
     },
     expected: {
-      formulas: {
-        erro: [0.2],
-        u_repetibilidade: [0.05773502691896258],
-        u_resolucao: ["0.000408248290463863"],
-        u_referencia: [0.005],
-        u_combinada: [0.05795256681114306],
-        veff: [2.030314005],
-        fator_k: ["4.526550760081991"],
-        u_expandida: ["0.262325235347682"],
+      measurementModels: {
+        erro_forca: {
+          estimate: [0.2],
+          standardUncertainty: [0.05795256681114306],
+          effectiveDegreesOfFreedom: [2.030314005],
+          coverageFactor: ["4.526550760081991"],
+          expandedUncertainty: ["0.262325235347682"],
+        },
       },
     },
   },
@@ -342,7 +297,7 @@ const governance: MetrologyGovernance = {
   summary:
     "Calibração de força por erro de indicação (dinamômetro / célula de carga) por comparação direta contra uma força de referência. RASCUNHO pendente de revisão metrológica: modela repetibilidade, resolução (no zero e na carga), padrão de referência, deriva e temperatura; demais contribuições da cg-04 são situacionais (ver Componentes omitidos).",
   measurand: "E = leitura média − força de referência",
-  model: "formulas",
+  model: "gum_measurement_model",
   sources: [
     {
       title: "EURAMET cg-04",
@@ -378,19 +333,27 @@ const governance: MetrologyGovernance = {
       ref: "cg-04 v3.0 / ISO 376",
       note: "O modelo de erro de indicação E = indicação média − valor de referência segue a calibração de instrumentos de medição de força (ISO 376) descrita na Seção 6.",
     },
+    {
+      ref: "EA-4/02 e NIT-DICLA-021 (graus de liberdade de k)",
+      note: "Regra declarada para os graus de liberdade do fator de abrangência: truncada. O k da distribuição t é tomado nos graus de liberdade efetivos truncados para o inteiro imediatamente inferior, como a EA-4/02 e a NIT-DICLA-021 prescrevem para a leitura da sua tabela de fatores de abrangência e como o GUM admite; o certificado imprime esse inteiro. Este método foi escrito para laboratórios acreditados sob as regras da EA ou da Cgcre; fora delas, o GUM também admite a regra fracionária, que o laboratório pode declarar no método.",
+    },
+    {
+      ref: "EA-4/02 e EURAMET cg-18 (contribuição dominante)",
+      note: "Escolha declarada quando uma contribuição retangular, triangular ou em U domina (as demais somam no máximo 0,3 dela): o fator dessa distribuição. A saída tem então essencialmente a distribuição dessa contribuição e o método dos graus de liberdade efetivos não se aplica; k é o fator da distribuição para a probabilidade declarada (1,65 para a retangular a 95 %), e o certificado diz de qual distribuição ele vem. O motor identifica a contribuição dominante; a tela de revisão a mostra.",
+    },
   ],
   verificarItems: [
     {
       ref: "cg-04 v3.0 (w_drift)",
       item: "VALOR a informar: incerteza-padrão da deriva de sensibilidade (u_deriva). Retangular, ± a maior variação entre calibrações adjacentes dividida por √3. Use 0 só se não houver histórico de deriva; do contrário informe o valor do seu instrumento.",
       severity: "action",
-      fieldKeys: ["u_deriva"],
+      fieldKeys: ["u_deriva", "dF_deriva"],
     },
     {
       ref: "cg-04 v3.0 eq. (29) (w_TCS)",
       item: "VALOR a informar: incerteza-padrão por efeito de temperatura na sensibilidade (u_temperatura), eq. 29, retangular. Use 0 quando o uso for na temperatura de calibração; fora dela, informe o valor pelo coeficiente TCS do seu sensor.",
       severity: "action",
-      fieldKeys: ["u_temperatura"],
+      fieldKeys: ["u_temperatura", "dF_temperatura"],
     },
     {
       ref: 'cg-04 v3.0 ("Calibration uncertainty" = W_cal/2)',
@@ -402,13 +365,13 @@ const governance: MetrologyGovernance = {
       ref: "cg-04 v3.0 / ISO 376",
       item: "Repetibilidade (Tipo A) usa a incerteza-padrão da MÉDIA = s/√n (n=3). Se o resultado se aplicar a uma leitura única em vez da média, usa-se s diretamente — ponto de decisão para revisão.",
       severity: "info",
-      fieldKeys: ["u_repetibilidade", "desvio_padrao"],
+      fieldKeys: ["F_i"],
     },
     {
       ref: "cg-04 v3.0 (contribuições situacionais)",
       item: "As contribuições situacionais da cg-04 (reversibilidade, carregamento de extremidade, parasitas/reprodutibilidade, perfil tempo-carga, aproximações à interpolação, indicador substituto, força dinâmica, eletromagnéticas) NÃO estão no modelo; some-as quando o uso se enquadrar no caso indicado em Componentes omitidos.",
       severity: "action",
-      fieldKeys: ["u_combinada"],
+      fieldKeys: ["erro_forca"],
     },
   ],
   omittedComponents: [
@@ -474,10 +437,10 @@ const governance: MetrologyGovernance = {
     source:
       "Recalculado de forma independente: packages/method-templates/reference/independent-reference.py (frações exatas e mpmath, sem código do produto) a partir das fórmulas e das entradas do exemplo; o teste confere cada número declarado com ele",
     expected: {
-      erro: "0.2",
-      u_combinada: "0.2598076211353316",
-      fator_k: "2.003055793866822",
-      u_expandida: "0.5204091608058821",
+      "erro_forca.estimate": "0.2",
+      "erro_forca.standardUncertainty": "0.2598076211353316",
+      "erro_forca.coverageFactor": "2.003055793866822",
+      "erro_forca.expandedUncertainty": "0.5204091608058821",
     },
   },
   reviewStatus: "draft_pending_revalidation",
@@ -485,7 +448,7 @@ const governance: MetrologyGovernance = {
 
 export const forceIndicationTemplate = defineTemplate({
   key: "force-indication",
-  templateVersion: 4,
+  templateVersion: 5,
   discipline: "force",
   defaultAccreditedScope: false,
   citations: ["EURAMET cg-04 v3.0", "EA-4/02 M:2022"],
@@ -494,8 +457,8 @@ export const forceIndicationTemplate = defineTemplate({
     name: METHOD_NAME,
     description: methodDescription,
     dataFields,
-    formulas,
-    coverage: { kind: "probability", probability: "0.9545" },
+    formulas: [],
+    measurementModels,
     certificateContent,
     previewScenarios,
     governance,

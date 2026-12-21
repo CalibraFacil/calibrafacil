@@ -19,19 +19,15 @@ export const nl: TemplateTranslation = {
   "field.pontos_rotacao.column.leitura_1.label": "Aflezing 1",
   "field.pontos_rotacao.column.leitura_2.label": "Aflezing 2",
   "field.pontos_rotacao.column.leitura_3.label": "Aflezing 3",
-  "formula.media.label": "Gemiddelde aanwijzing",
-  "formula.erro.label": "Aanwijsfout (E)",
-  "formula.desvio_padrao.label": "Experimentele standaarddeviatie",
-  "formula.var_repetibilidade.label": "Variantie door herhaalbaarheid (type A)",
-  "formula.u_repetibilidade.label": "Onzekerheid door herhaalbaarheid (type A)",
-  "formula.u_resolucao.label": "Onzekerheid door de resolutie",
-  "formula.u_referencia.label": "Onzekerheid van het referentienormaal",
-  "formula.var_combinada.label": "Gecombineerde variantie",
-  "formula.u_combinada.label": "Gecombineerde standaardonzekerheid",
-  "formula.veff.label":
-    "Effectief aantal vrijheidsgraden (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Dekkingsfactor (k)",
-  "formula.u_expandida.label": "Uitgebreide meetonzekerheid (U)",
+  "model.erro_rotacao.label": "Aanwijsfout (E)",
+  "model.erro_rotacao.quantity.n_i.label":
+    "Gemiddelde aanwijzing van de toerenteller",
+  "model.erro_rotacao.quantity.n_ref.label": "Referentietoerental",
+  "model.erro_rotacao.quantity.dn_res.label": "Resolutie van de toerenteller",
+  "model.erro_rotacao.quantity.dn_deriva.label":
+    "Drift en veroudering van de referentiestandaard",
+  "model.erro_rotacao.quantity.dn_res_ref.label":
+    "Afleesresolutie van de referentiestandaard",
   "certificate.section.0.title": "METHODE",
   "certificate.section.0.paragraph.0":
     "De kalibratie wordt uitgevoerd door directe vergelijking van het referentietoerental met de aanwijzing van de toerenteller. De aanwijsfout is E = gemiddelde aanwijzing − referentiewaarde.",
@@ -51,7 +47,7 @@ export const nl: TemplateTranslation = {
   "certificate.section.2.paragraph.0":
     "De gecombineerde standaardonzekerheid is bepaald volgens EA-4/02 (§4.1), door kwadratische sommatie van de bijdragen van herhaalbaarheid (type A), resolutie van het instrument, referentienormaal, drift/veroudering van het normaal en afleesresolutie van het normaal.",
   "certificate.section.2.paragraph.1":
-    "De uitgebreide meetonzekerheid is U = k·u_c, waarbij de dekkingsfactor k is bepaald uit het effectieve aantal vrijheidsgraden (Welch–Satterthwaite) en de Student-t-verdeling voor een dekkingswaarschijnlijkheid van ongeveer 95,45 % (EA-4/02 Bijlage E). Omdat de proef 3 aflezingen gebruikt (minder dan 10 waarnemingen), is een vaste k = 2 niet van toepassing (EA-4/02 §5.3): k nadert 2 wanneer de type B-termen overheersen en neemt toe wanneer de herhaalbaarheid overheerst.",
+    "De uitgebreide meetonzekerheid is U = k·u_c, waarbij de dekkingsfactor k is bepaald uit het effectieve aantal vrijheidsgraden (Welch–Satterthwaite) en de Student-t-verdeling voor een dekkingswaarschijnlijkheid van ongeveer 95,45 % (EA-4/02 Bijlage E). Omdat de proef 3 aflezingen gebruikt (minder dan 10 waarnemingen), is een vaste k = 2 niet van toepassing (EA-4/02 §5.3): k nadert 2 wanneer de type B-termen overheersen en neemt toe wanneer de herhaalbaarheid overheerst. Waar een rechthoekige bijdrage overheerst (de overige samen ten hoogste 0,3 maal die bijdrage), is k de factor van de rechthoekige verdeling, 1,65 voor 95 % (EA-4/02 §S9.14).",
   "certificate.section.2.paragraph.2":
     "Herleidbaarheid: het referentietoerental is herleidbaar naar het SI (seconde / hertz) via de kalibratieketen van het referentienormaal die in het certificaat daarvan is vermeld; deze methode voegt geen eigen tijd-/frequentienormaal toe. Er is geen specifieke vakrichtlijn voor toerental/frequentie — de generieke EA-4/02 is van toepassing, die mogelijk een vakspecifieke aanvulling nodig heeft (§1.1).",
   "certificate.section.2.paragraph.3":
@@ -86,6 +82,14 @@ export const nl: TemplateTranslation = {
   "governance.conformance.4.ref": "EA-4/02 M:2022 (herleidbaarheid)",
   "governance.conformance.4.note":
     "Het referentietoerental is herleidbaar naar het SI (seconde / hertz) via de kalibratieketen van het normaal, vermeld in het certificaat van het normaal; deze methode voegt geen eigen tijd-/frequentienormaal toe. Er is geen specifieke vakrichtlijn voor toerental/frequentie: de generieke EA-4/02 is van toepassing, die mogelijk een vakspecifieke aanvulling nodig heeft.",
+  "governance.conformance.5.ref":
+    "EA-4/02 en NIT-DICLA-021 (vrijheidsgraden van k)",
+  "governance.conformance.5.note":
+    "Verklaarde regel voor de vrijheidsgraden van de dekkingsfactor: afgekapt. De factor k van de t-verdeling wordt genomen bij de effectieve vrijheidsgraden, afgekapt tot het naastlagere gehele getal, zoals EA-4/02 en NIT-DICLA-021 voorschrijven voor het aflezen van hun tabel van dekkingsfactoren en zoals de GUM toestaat; het certificaat drukt dat gehele getal af. Deze methode is geschreven voor laboratoria die volgens de regels van EA of Cgcre geaccrediteerd zijn; daarbuiten staat de GUM ook de fractionele regel toe, die het laboratorium in de methode kan verklaren.",
+  "governance.conformance.6.ref":
+    "EA-4/02 en EURAMET cg-18 (dominante bijdrage)",
+  "governance.conformance.6.note":
+    "Verklaarde keuze wanneer één rechthoekige, driehoekige of U-vormige bijdrage domineert (de overige samen ten hoogste 0,3 maal die bijdrage): de factor van die verdeling. De uitkomst is dan in wezen verdeeld zoals die bijdrage en de methode van de effectieve vrijheidsgraden is niet van toepassing; k is de factor van de verdeling voor de verklaarde waarschijnlijkheid (1,65 voor de rechthoekige bij 95 %), en het certificaat vermeldt uit welke verdeling hij komt. De motor herkent de dominante bijdrage; het beoordelingsscherm toont haar.",
   "governance.verificar.0.ref": "EA-4/02 M:2022 (referentienormaal)",
   "governance.verificar.0.item":
     "De conventionele waarde, de uitgebreide meetonzekerheid U en de factor k van het referentienormaal worden automatisch ingevuld vanuit het geselecteerde referentienormaal (bewerkbaar); controleer ze vóór uitgifte aan de hand van het certificaat van het normaal.",

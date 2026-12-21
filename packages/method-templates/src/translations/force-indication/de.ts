@@ -19,19 +19,14 @@ export const de: TemplateTranslation = {
   "field.pontos_forca.column.leitura_1.label": "Ablesung 1",
   "field.pontos_forca.column.leitura_2.label": "Ablesung 2",
   "field.pontos_forca.column.leitura_3.label": "Ablesung 3",
-  "formula.media.label": "Mittlere Anzeige",
-  "formula.erro.label": "Messabweichung der Anzeige (E)",
-  "formula.desvio_padrao.label": "Empirische Standardabweichung",
-  "formula.var_repetibilidade.label": "Varianz der Wiederholpräzision (Typ A)",
-  "formula.u_repetibilidade.label":
-    "Unsicherheit der Wiederholpräzision (Typ A)",
-  "formula.u_resolucao.label": "Unsicherheit der Auflösung",
-  "formula.u_referencia.label": "Unsicherheit des Bezugsnormals",
-  "formula.var_combinada.label": "Kombinierte Varianz",
-  "formula.u_combinada.label": "Kombinierte Standardunsicherheit",
-  "formula.veff.label": "Effektive Freiheitsgrade (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Erweiterungsfaktor (k)",
-  "formula.u_expandida.label": "Erweiterte Messunsicherheit (U)",
+  "model.erro_forca.label": "Messabweichung der Anzeige (E)",
+  "model.erro_forca.quantity.F_i.label": "Mittlere Anzeige des Messgeräts",
+  "model.erro_forca.quantity.F_ref.label": "Referenzkraft",
+  "model.erro_forca.quantity.dF_res_zero.label": "Auflösung der Nullablesung",
+  "model.erro_forca.quantity.dF_res_carga.label":
+    "Auflösung der Ablesung unter Last",
+  "model.erro_forca.quantity.dF_deriva.label": "Empfindlichkeitsdrift",
+  "model.erro_forca.quantity.dF_temperatura.label": "Temperatureinfluss",
   "certificate.section.0.title": "METHODE",
   "certificate.section.0.paragraph.0":
     "Die Kalibrierung erfolgt durch direkten Vergleich der aufgebrachten Referenzkraft mit der Anzeige des Messgeräts. Die Messabweichung der Anzeige ist E = mittlere Anzeige − Referenzwert (EURAMET cg-04 §6 / ISO 376).",
@@ -52,7 +47,7 @@ export const de: TemplateTranslation = {
   "certificate.section.2.paragraph.0":
     "Die kombinierte Standardunsicherheit wurde nach EURAMET cg-04 §7.1 (Gl. 26) und EA-4/02 ermittelt, indem die Beiträge aus Wiederholpräzision (Typ A), Auflösung (bei Nulllast und bei Belastung berücksichtigt), Bezugsnormal, Empfindlichkeitsdrift und Temperatureinfluss quadratisch addiert wurden.",
   "certificate.section.2.paragraph.1":
-    "Die erweiterte Messunsicherheit ist U = k·u_c; der Erweiterungsfaktor k wird aus den effektiven Freiheitsgraden (Welch–Satterthwaite) und der Student-t-Verteilung für eine Überdeckungswahrscheinlichkeit von etwa 95,45 % bestimmt (EA-4/02 Anhang E). Da die Messung 3 Ablesungen umfasst (weniger als 10 Beobachtungen), ist ein fester Wert k = 2 nicht anwendbar (EA-4/02 §5.3): k geht gegen 2, wenn die Terme nach Typ B überwiegen, und steigt, wenn die Wiederholpräzision überwiegt.",
+    "Die erweiterte Messunsicherheit ist U = k·u_c; der Erweiterungsfaktor k wird aus den effektiven Freiheitsgraden (Welch–Satterthwaite) und der Student-t-Verteilung für eine Überdeckungswahrscheinlichkeit von etwa 95,45 % bestimmt (EA-4/02 Anhang E). Da die Messung 3 Ablesungen umfasst (weniger als 10 Beobachtungen), ist ein fester Wert k = 2 nicht anwendbar (EA-4/02 §5.3): k geht gegen 2, wenn die Terme nach Typ B überwiegen, und steigt, wenn die Wiederholpräzision überwiegt. Wenn ein rechteckiger Beitrag dominiert (die übrigen ergeben zusammen höchstens das 0,3-Fache davon), ist k der Faktor der Rechteckverteilung, 1,65 für 95 % (EA-4/02 §S9.14).",
   "certificate.section.2.paragraph.2":
     "Situationsabhängige Beiträge nach EURAMET cg-04 §7.1 (Umkehrspanne/Hysterese, Krafteinleitungsbedingungen, parasitäre Komponenten/Vergleichspräzision, Zeit-Belastungs-Profil, Näherungen der Interpolationsgleichung, Ersatz-Anzeigegerät, dynamische Kraft und elektromagnetische Einflüsse) berücksichtigt das Labor, wenn sie zutreffen – siehe die Liste „Nicht berücksichtigte Komponenten“ der Methode, die angibt, wo und wann jeder Beitrag gilt.",
   "certificate.section.3.item.0":
@@ -88,6 +83,14 @@ export const de: TemplateTranslation = {
   "governance.conformance.4.ref": "cg-04 v3.0 / ISO 376",
   "governance.conformance.4.note":
     "Das Modell der Messabweichung der Anzeige E = mittlere Anzeige − Referenzwert folgt der in Abschnitt 6 beschriebenen Kalibrierung von Kraftmessgeräten (ISO 376).",
+  "governance.conformance.5.ref":
+    "EA-4/02 und NIT-DICLA-021 (Freiheitsgrade von k)",
+  "governance.conformance.5.note":
+    "Erklärte Regel für die Freiheitsgrade des Erweiterungsfaktors: abgeschnitten. Der Faktor k der t-Verteilung wird bei den effektiven Freiheitsgraden genommen, abgeschnitten auf die nächstkleinere ganze Zahl, wie EA-4/02 und NIT-DICLA-021 es für das Ablesen ihrer Tabelle der Erweiterungsfaktoren vorschreiben und der GUM es zulässt; das Zertifikat druckt diese ganze Zahl. Diese Methode ist für Laboratorien geschrieben, die nach den Regeln der EA oder der Cgcre akkreditiert sind; außerhalb davon lässt der GUM auch die gebrochene Regel zu, die das Laboratorium in der Methode erklären kann.",
+  "governance.conformance.6.ref":
+    "EA-4/02 und EURAMET cg-18 (dominierender Beitrag)",
+  "governance.conformance.6.note":
+    "Erklärte Wahl, wenn ein rechteckiger, dreieckiger oder U-förmiger Beitrag dominiert (die übrigen ergeben zusammen höchstens das 0,3-Fache davon): der Faktor dieser Verteilung. Die Ausgangsgröße ist dann im Wesentlichen wie dieser Beitrag verteilt, und das Verfahren der effektiven Freiheitsgrade ist nicht anwendbar; k ist der Faktor der Verteilung für die erklärte Wahrscheinlichkeit (1,65 für die Rechteckverteilung bei 95 %), und das Zertifikat nennt die Verteilung, aus der er stammt. Der Rechenkern erkennt den dominierenden Beitrag; die Prüfansicht zeigt ihn.",
   "governance.verificar.0.ref": "cg-04 v3.0 (w_drift)",
   "governance.verificar.0.item":
     "Einzugebender WERT: Standardunsicherheit der Empfindlichkeitsdrift (u_deriva). Rechteckverteilt, ± die größte Änderung zwischen aufeinanderfolgenden Kalibrierungen geteilt durch √3. Setzen Sie 0 nur, wenn keine Drifthistorie vorliegt; andernfalls geben Sie den Wert Ihres Messgeräts an.",

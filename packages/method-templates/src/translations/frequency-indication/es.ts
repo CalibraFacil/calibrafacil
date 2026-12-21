@@ -19,18 +19,15 @@ export const es: TemplateTranslation = {
   "field.pontos_rotacao.column.leitura_1.label": "Lectura 1",
   "field.pontos_rotacao.column.leitura_2.label": "Lectura 2",
   "field.pontos_rotacao.column.leitura_3.label": "Lectura 3",
-  "formula.media.label": "Indicación media",
-  "formula.erro.label": "Error de indicación (E)",
-  "formula.desvio_padrao.label": "Desviación estándar experimental",
-  "formula.var_repetibilidade.label": "Varianza por repetibilidad (tipo A)",
-  "formula.u_repetibilidade.label": "Incertidumbre por repetibilidad (tipo A)",
-  "formula.u_resolucao.label": "Incertidumbre por resolución",
-  "formula.u_referencia.label": "Incertidumbre del patrón de referencia",
-  "formula.var_combinada.label": "Varianza combinada",
-  "formula.u_combinada.label": "Incertidumbre estándar combinada",
-  "formula.veff.label": "Grados de libertad efectivos (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Factor de cobertura (k)",
-  "formula.u_expandida.label": "Incertidumbre expandida (U)",
+  "model.erro_rotacao.label": "Error de indicación (E)",
+  "model.erro_rotacao.quantity.n_i.label": "Indicación media del tacómetro",
+  "model.erro_rotacao.quantity.n_ref.label":
+    "Velocidad de rotación de referencia",
+  "model.erro_rotacao.quantity.dn_res.label": "Resolución del tacómetro",
+  "model.erro_rotacao.quantity.dn_deriva.label":
+    "Deriva y envejecimiento del patrón de referencia",
+  "model.erro_rotacao.quantity.dn_res_ref.label":
+    "Resolución de lectura del patrón de referencia",
   "certificate.section.0.title": "MÉTODO",
   "certificate.section.0.paragraph.0":
     "La calibración se realiza por comparación directa entre la velocidad de rotación de referencia y la indicación del tacómetro. El error de indicación es E = indicación media − valor de referencia.",
@@ -51,7 +48,7 @@ export const es: TemplateTranslation = {
   "certificate.section.2.paragraph.0":
     "La incertidumbre estándar combinada se determinó según la EA-4/02 (§4.1), combinando por suma cuadrática las contribuciones de repetibilidad (tipo A), resolución del instrumento, patrón de referencia, deriva/envejecimiento del patrón y resolución de lectura del patrón.",
   "certificate.section.2.paragraph.1":
-    "La incertidumbre expandida es U = k·u_c, con el factor de cobertura k determinado a partir de los grados de libertad efectivos (Welch–Satterthwaite) y de la distribución t de Student para una probabilidad de cobertura de aproximadamente 95.45 % (EA-4/02 Anexo E). Como el ensayo usa 3 lecturas (menos de 10 observaciones), no es aplicable un k = 2 fijo (EA-4/02 §5.3): k tiende a 2 cuando predominan los términos de tipo B y aumenta cuando predomina la repetibilidad.",
+    "La incertidumbre expandida es U = k·u_c, con el factor de cobertura k determinado a partir de los grados de libertad efectivos (Welch–Satterthwaite) y de la distribución t de Student para una probabilidad de cobertura de aproximadamente 95.45 % (EA-4/02 Anexo E). Como el ensayo usa 3 lecturas (menos de 10 observaciones), no es aplicable un k = 2 fijo (EA-4/02 §5.3): k tiende a 2 cuando predominan los términos de tipo B y aumenta cuando predomina la repetibilidad. Cuando domina una contribución rectangular (las demás suman como máximo 0,3 de ella), k es el factor de la distribución rectangular, 1,65 para el 95 % (EA-4/02 §S9.14).",
   "certificate.section.2.paragraph.2":
     "Trazabilidad: la velocidad de rotación de referencia es trazable al SI (segundo / hertz) mediante la cadena de calibración del patrón de referencia declarada en su certificado; este método no agrega un patrón de tiempo/frecuencia propio. No existe una guía específica de la disciplina para rotación/frecuencia: se aplica la EA-4/02 genérica, que puede requerir un complemento específico del área (§1.1).",
   "certificate.section.2.paragraph.3":
@@ -85,6 +82,14 @@ export const es: TemplateTranslation = {
   "governance.conformance.4.ref": "EA-4/02 M:2022 (trazabilidad)",
   "governance.conformance.4.note":
     "La velocidad de rotación de referencia es trazable al SI (segundo / hertz) mediante la cadena de calibración del patrón, declarada en el certificado del patrón; este método no agrega un patrón de tiempo/frecuencia propio. No existe una guía específica de la disciplina para rotación/frecuencia: se aplica la EA-4/02 genérica, que puede requerir un complemento específico del área.",
+  "governance.conformance.5.ref":
+    "EA-4/02 y NIT-DICLA-021 (grados de libertad de k)",
+  "governance.conformance.5.note":
+    "Regla declarada para los grados de libertad del factor de cobertura: truncada. El factor k de la distribución t se toma en los grados de libertad efectivos truncados al entero inmediatamente inferior, como prescriben la EA-4/02 y la NIT-DICLA-021 para la lectura de su tabla de factores de cobertura y como admite la GUM; el certificado imprime ese entero. Este método está escrito para laboratorios acreditados según las reglas de EA o de la Cgcre; fuera de ellas, la GUM también admite la regla fraccionaria, que el laboratorio puede declarar en el método.",
+  "governance.conformance.6.ref":
+    "EA-4/02 y EURAMET cg-18 (contribución dominante)",
+  "governance.conformance.6.note":
+    "Elección declarada cuando domina una contribución rectangular, triangular o en U (las demás suman como máximo 0,3 de ella): el factor de esa distribución. La salida tiene entonces esencialmente la distribución de esa contribución y el método de los grados de libertad efectivos no es aplicable; k es el factor de la distribución para la probabilidad declarada (1,65 para la rectangular al 95 %), y el certificado indica de qué distribución procede. El motor identifica la contribución dominante; la pantalla de revisión la muestra.",
   "governance.verificar.0.ref": "EA-4/02 M:2022 (patrón de referencia)",
   "governance.verificar.0.item":
     "El valor convencional, la incertidumbre expandida U y el factor k del patrón de referencia se completan automáticamente a partir del patrón de referencia seleccionado (editable); contrástelos con el certificado del patrón antes de emitir.",

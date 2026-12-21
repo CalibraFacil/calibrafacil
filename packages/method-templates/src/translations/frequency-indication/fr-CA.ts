@@ -19,19 +19,14 @@ export const frCA: TemplateTranslation = {
   "field.pontos_rotacao.column.leitura_1.label": "Lecture 1",
   "field.pontos_rotacao.column.leitura_2.label": "Lecture 2",
   "field.pontos_rotacao.column.leitura_3.label": "Lecture 3",
-  "formula.media.label": "Indication moyenne",
-  "formula.erro.label": "Erreur d’indication (E)",
-  "formula.desvio_padrao.label": "Écart-type expérimental",
-  "formula.var_repetibilidade.label": "Variance de répétabilité (type A)",
-  "formula.u_repetibilidade.label": "Incertitude de répétabilité (type A)",
-  "formula.u_resolucao.label": "Incertitude due à la résolution",
-  "formula.u_referencia.label": "Incertitude de l’étalon de référence",
-  "formula.var_combinada.label": "Variance composée",
-  "formula.u_combinada.label": "Incertitude-type composée",
-  "formula.veff.label":
-    "Nombre effectif de degrés de liberté (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Facteur d’élargissement (k)",
-  "formula.u_expandida.label": "Incertitude élargie (U)",
+  "model.erro_rotacao.label": "Erreur d’indication (E)",
+  "model.erro_rotacao.quantity.n_i.label": "Indication moyenne du tachymètre",
+  "model.erro_rotacao.quantity.n_ref.label": "Vitesse de rotation de référence",
+  "model.erro_rotacao.quantity.dn_res.label": "Résolution du tachymètre",
+  "model.erro_rotacao.quantity.dn_deriva.label":
+    "Dérive et vieillissement de l’étalon de référence",
+  "model.erro_rotacao.quantity.dn_res_ref.label":
+    "Résolution de lecture de l’étalon de référence",
   "certificate.section.0.title": "MÉTHODE",
   "certificate.section.0.paragraph.0":
     "L’étalonnage est réalisé par comparaison directe entre la vitesse de rotation de référence et l’indication du tachymètre. L’erreur d’indication est E = indication moyenne − valeur de référence.",
@@ -52,7 +47,7 @@ export const frCA: TemplateTranslation = {
   "certificate.section.2.paragraph.0":
     "L’incertitude-type composée a été déterminée selon l’EA-4/02 (§4.1), en combinant par somme quadratique les contributions de la répétabilité (type A), de la résolution de l’instrument, de l’étalon de référence, de la dérive/du vieillissement de l’étalon et de la résolution de lecture de l’étalon.",
   "certificate.section.2.paragraph.1":
-    "L’incertitude élargie est U = k·u_c, le facteur d’élargissement k étant déterminé à partir du nombre effectif de degrés de liberté (Welch–Satterthwaite) et de la loi de Student pour une probabilité de couverture d’environ 95,45 % (EA-4/02 annexe E). Comme l’essai comporte 3 lectures (moins de 10 observations), un k = 2 fixe n’est pas applicable (EA-4/02 §5.3) : k tend vers 2 lorsque les termes de type B prédominent et augmente lorsque la répétabilité prédomine.",
+    "L’incertitude élargie est U = k·u_c, le facteur d’élargissement k étant déterminé à partir du nombre effectif de degrés de liberté (Welch–Satterthwaite) et de la loi de Student pour une probabilité de couverture d’environ 95,45 % (EA-4/02 annexe E). Comme l’essai comporte 3 lectures (moins de 10 observations), un k = 2 fixe n’est pas applicable (EA-4/02 §5.3) : k tend vers 2 lorsque les termes de type B prédominent et augmente lorsque la répétabilité prédomine. Lorsqu’une contribution rectangulaire domine (les autres, ensemble, ne dépassent pas 0,3 fois celle-ci), k est le facteur de la loi rectangulaire, 1,65 pour 95 % (EA-4/02 §S9.14).",
   "certificate.section.2.paragraph.2":
     "Traçabilité : la vitesse de rotation de référence est traçable au SI (seconde / hertz) par la chaîne d’étalonnage de l’étalon de référence déclarée dans son certificat; cette méthode n’ajoute pas d’étalon de temps/fréquence propre. Il n’existe pas de guide propre au domaine de la vitesse de rotation/fréquence — on applique l’EA-4/02 générique, qui peut nécessiter un complément propre au domaine (§1.1).",
   "certificate.section.2.paragraph.3":
@@ -86,6 +81,14 @@ export const frCA: TemplateTranslation = {
   "governance.conformance.4.ref": "EA-4/02 M:2022 (traçabilité)",
   "governance.conformance.4.note":
     "La vitesse de rotation de référence est traçable au SI (seconde / hertz) par la chaîne d’étalonnage de l’étalon, déclarée dans le certificat de l’étalon; cette méthode n’ajoute pas d’étalon de temps/fréquence propre. Il n’existe pas de guide propre au domaine de la vitesse de rotation/fréquence : on applique l’EA-4/02 générique, qui peut nécessiter un complément propre au domaine.",
+  "governance.conformance.5.ref":
+    "EA-4/02 et NIT-DICLA-021 (degrés de liberté de k)",
+  "governance.conformance.5.note":
+    "Règle déclarée pour les degrés de liberté du facteur d’élargissement : tronquée. Le facteur k de la loi de Student est pris aux degrés de liberté effectifs tronqués à l’entier immédiatement inférieur, comme le prescrivent l’EA-4/02 et la NIT-DICLA-021 pour la lecture de leur tableau des facteurs d’élargissement et comme l’admet le GUM. Le certificat imprime cet entier. Cette méthode est écrite pour des laboratoires accrédités selon les règles de l’EA ou de la Cgcre. En dehors d’elles, le GUM admet aussi la règle fractionnaire, que le laboratoire peut déclarer dans la méthode.",
+  "governance.conformance.6.ref":
+    "EA-4/02 et EURAMET cg-18 (contribution dominante)",
+  "governance.conformance.6.note":
+    "Choix déclaré lorsqu’une contribution rectangulaire, triangulaire ou en U domine (les autres, ensemble, ne dépassent pas 0,3 fois celle-ci) : le facteur de cette loi. La sortie suit alors essentiellement la loi de cette contribution et la méthode des degrés de liberté effectifs ne s’applique pas. k est le facteur de la loi pour la probabilité déclarée (1,65 pour la loi rectangulaire à 95 %), et le certificat indique de quelle loi il provient. Le moteur identifie la contribution dominante, et l’écran de revue la montre.",
   "governance.verificar.0.ref": "EA-4/02 M:2022 (étalon de référence)",
   "governance.verificar.0.item":
     "La valeur conventionnelle, l’incertitude élargie U et le facteur k de l’étalon de référence sont remplis automatiquement à partir de l’étalon de référence sélectionné (modifiables); vérifiez-les par rapport au certificat de l’étalon avant l’émission.",

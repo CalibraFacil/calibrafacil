@@ -19,18 +19,15 @@ export const it: TemplateTranslation = {
   "field.pontos_forca.column.leitura_1.label": "Lettura 1",
   "field.pontos_forca.column.leitura_2.label": "Lettura 2",
   "field.pontos_forca.column.leitura_3.label": "Lettura 3",
-  "formula.media.label": "Indicazione media",
-  "formula.erro.label": "Errore di indicazione (E)",
-  "formula.desvio_padrao.label": "Scarto tipo sperimentale",
-  "formula.var_repetibilidade.label": "Varianza di ripetibilità (categoria A)",
-  "formula.u_repetibilidade.label": "Incertezza di ripetibilità (categoria A)",
-  "formula.u_resolucao.label": "Incertezza della risoluzione",
-  "formula.u_referencia.label": "Incertezza del campione di riferimento",
-  "formula.var_combinada.label": "Varianza composta",
-  "formula.u_combinada.label": "Incertezza tipo composta",
-  "formula.veff.label": "Gradi di libertà effettivi (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Fattore di copertura (k)",
-  "formula.u_expandida.label": "Incertezza estesa (U)",
+  "model.erro_forca.label": "Errore di indicazione (E)",
+  "model.erro_forca.quantity.F_i.label": "Indicazione media dello strumento",
+  "model.erro_forca.quantity.F_ref.label": "Forza di riferimento",
+  "model.erro_forca.quantity.dF_res_zero.label":
+    "Risoluzione della lettura dello zero",
+  "model.erro_forca.quantity.dF_res_carga.label":
+    "Risoluzione della lettura sotto carico",
+  "model.erro_forca.quantity.dF_deriva.label": "Deriva della sensibilità",
+  "model.erro_forca.quantity.dF_temperatura.label": "Effetto della temperatura",
   "certificate.section.0.title": "METODO",
   "certificate.section.0.paragraph.0":
     "La taratura è eseguita per confronto diretto tra la forza di riferimento applicata e l’indicazione dello strumento. L’errore di indicazione è E = indicazione media − valore di riferimento (EURAMET cg-04 §6 / ISO 376).",
@@ -51,7 +48,7 @@ export const it: TemplateTranslation = {
   "certificate.section.2.paragraph.0":
     "L’incertezza tipo composta è stata determinata secondo EURAMET cg-04 §7.1 (eq. 26) ed EA-4/02, combinando in somma quadratica i contributi di ripetibilità (categoria A), risoluzione (contata a zero e sotto carico), campione di riferimento, deriva di sensibilità ed effetto della temperatura.",
   "certificate.section.2.paragraph.1":
-    "L’incertezza estesa è U = k·u_c, con il fattore di copertura k determinato a partire dai gradi di libertà effettivi (Welch–Satterthwaite) e dalla distribuzione t di Student per una probabilità di copertura di circa il 95,45 % (EA-4/02 Appendice E). Poiché la prova usa 3 letture (meno di 10 osservazioni), un k = 2 fisso non è applicabile (EA-4/02 §5.3): k tende a 2 quando prevalgono i termini di categoria B e aumenta quando prevale la ripetibilità.",
+    "L’incertezza estesa è U = k·u_c, con il fattore di copertura k determinato a partire dai gradi di libertà effettivi (Welch–Satterthwaite) e dalla distribuzione t di Student per una probabilità di copertura di circa il 95,45 % (EA-4/02 Appendice E). Poiché la prova usa 3 letture (meno di 10 osservazioni), un k = 2 fisso non è applicabile (EA-4/02 §5.3): k tende a 2 quando prevalgono i termini di categoria B e aumenta quando prevale la ripetibilità. Quando domina un contributo rettangolare (gli altri sommano al massimo 0,3 volte quello), k è il fattore della distribuzione rettangolare, 1,65 al 95 % (EA-4/02 §S9.14).",
   "certificate.section.2.paragraph.2":
     "I contributi situazionali di EURAMET cg-04 §7.1 (reversibilità/isteresi, condizioni di carico alle estremità, componenti parassite/riproducibilità, profilo tempo-carico, approssimazioni dell’equazione di interpolazione, indicatore sostitutivo, forza dinamica ed effetti elettromagnetici) sono inclusi dal laboratorio quando applicabili: vedi l’elenco “Componenti omessi” del metodo, che indica dove e quando si applica ciascuno.",
   "certificate.section.3.item.0":
@@ -87,6 +84,14 @@ export const it: TemplateTranslation = {
   "governance.conformance.4.ref": "cg-04 v3.0 / ISO 376",
   "governance.conformance.4.note":
     "Il modello dell’errore di indicazione E = indicazione media − valore di riferimento segue la taratura degli strumenti di misura della forza (ISO 376) descritta nella Sezione 6.",
+  "governance.conformance.5.ref":
+    "EA-4/02 e NIT-DICLA-021 (gradi di libertà di k)",
+  "governance.conformance.5.note":
+    "Regola dichiarata per i gradi di libertà del fattore di copertura: troncata. Il fattore k della distribuzione t è preso ai gradi di libertà effettivi troncati all’intero immediatamente inferiore, come prescrivono la EA-4/02 e la NIT-DICLA-021 per la lettura della loro tabella dei fattori di copertura e come ammette la GUM; il certificato stampa quell’intero. Questo metodo è scritto per laboratori accreditati secondo le regole dell’EA o della Cgcre; al di fuori di esse, la GUM ammette anche la regola frazionaria, che il laboratorio può dichiarare nel metodo.",
+  "governance.conformance.6.ref":
+    "EA-4/02 e EURAMET cg-18 (contributo dominante)",
+  "governance.conformance.6.note":
+    "Scelta dichiarata quando domina un contributo rettangolare, triangolare o a U (gli altri sommano al massimo 0,3 volte quello): il fattore di quella distribuzione. L’uscita ha allora essenzialmente la distribuzione di quel contributo e il metodo dei gradi di libertà effettivi non è applicabile; k è il fattore della distribuzione per la probabilità dichiarata (1,65 per quella rettangolare al 95 %), e il certificato indica da quale distribuzione proviene. Il motore individua il contributo dominante; la schermata di revisione lo mostra.",
   "governance.verificar.0.ref": "cg-04 v3.0 (w_drift)",
   "governance.verificar.0.item":
     "VALORE da inserire: incertezza tipo della deriva di sensibilità (u_deriva). Rettangolare, ± la variazione massima tra tarature consecutive divisa per √3. Usa 0 solo se non esistono dati storici di deriva; altrimenti inserisci il valore del tuo strumento.",

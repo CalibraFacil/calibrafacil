@@ -19,18 +19,15 @@ export const en: TemplateTranslation = {
   "field.pontos_forca.column.leitura_1.label": "Reading 1",
   "field.pontos_forca.column.leitura_2.label": "Reading 2",
   "field.pontos_forca.column.leitura_3.label": "Reading 3",
-  "formula.media.label": "Mean indication",
-  "formula.erro.label": "Error of indication (E)",
-  "formula.desvio_padrao.label": "Experimental standard deviation",
-  "formula.var_repetibilidade.label": "Repeatability variance (Type A)",
-  "formula.u_repetibilidade.label": "Repeatability uncertainty (Type A)",
-  "formula.u_resolucao.label": "Resolution uncertainty",
-  "formula.u_referencia.label": "Uncertainty of the reference standard",
-  "formula.var_combinada.label": "Combined variance",
-  "formula.u_combinada.label": "Combined standard uncertainty",
-  "formula.veff.label": "Effective degrees of freedom (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Coverage factor (k)",
-  "formula.u_expandida.label": "Expanded uncertainty (U)",
+  "model.erro_forca.label": "Error of indication (E)",
+  "model.erro_forca.quantity.F_i.label": "Mean indication of the instrument",
+  "model.erro_forca.quantity.F_ref.label": "Reference force",
+  "model.erro_forca.quantity.dF_res_zero.label":
+    "Resolution of the zero reading",
+  "model.erro_forca.quantity.dF_res_carga.label":
+    "Resolution of the reading under load",
+  "model.erro_forca.quantity.dF_deriva.label": "Sensitivity drift",
+  "model.erro_forca.quantity.dF_temperatura.label": "Effect of temperature",
   "certificate.section.0.title": "METHOD",
   "certificate.section.0.paragraph.0":
     "The calibration is performed by direct comparison between the applied reference force and the indication of the instrument. The error of indication is E = mean indication − reference value (EURAMET cg-04 §6 / ISO 376).",
@@ -51,7 +48,7 @@ export const en: TemplateTranslation = {
   "certificate.section.2.paragraph.0":
     "The combined standard uncertainty was determined in accordance with EURAMET cg-04 §7.1 (eq. 26) and EA-4/02, combining in quadrature the contributions of repeatability (Type A), resolution (counted at zero and at load), the reference standard, sensitivity drift and the temperature effect.",
   "certificate.section.2.paragraph.1":
-    "The expanded uncertainty is U = k·u_c, with the coverage factor k determined from the effective degrees of freedom (Welch–Satterthwaite) and Student's t-distribution for a coverage probability of approximately 95.45% (EA-4/02 Appendix E). Since the test uses 3 readings (fewer than 10 observations), a fixed k = 2 does not apply (EA-4/02 §5.3): k tends to 2 when the Type B terms dominate and increases when repeatability dominates.",
+    "The expanded uncertainty is U = k·u_c, with the coverage factor k determined from the effective degrees of freedom (Welch–Satterthwaite) and Student's t-distribution for a coverage probability of approximately 95.45% (EA-4/02 Appendix E). Since the test uses 3 readings (fewer than 10 observations), a fixed k = 2 does not apply (EA-4/02 §5.3): k tends to 2 when the Type B terms dominate and increases when repeatability dominates. Where a rectangular contribution dominates (the others add up to at most 0.3 of it), k is the factor of the rectangular distribution, 1.65 for 95 % (EA-4/02 §S9.14).",
   "certificate.section.2.paragraph.2":
     "Situational contributions from EURAMET cg-04 §7.1 (reversibility/hysteresis, end-loading conditions, parasitic components/reproducibility, time-loading profile, approximations to the interpolation equation, replacement indicator, dynamic force and electromagnetic effects) are included by the laboratory where applicable — see the method's “Omitted components” list, which states where and when each one applies.",
   "certificate.section.3.item.0":
@@ -87,6 +84,14 @@ export const en: TemplateTranslation = {
   "governance.conformance.4.ref": "cg-04 v3.0 / ISO 376",
   "governance.conformance.4.note":
     "The error of indication model E = mean indication − reference value follows the calibration of force-proving instruments (ISO 376) described in Section 6.",
+  "governance.conformance.5.ref":
+    "EA-4/02 and NIT-DICLA-021 (degrees of freedom of k)",
+  "governance.conformance.5.note":
+    "Declared rule for the degrees of freedom of the coverage factor: truncated. The t-distribution factor k is taken at the effective degrees of freedom truncated to the next lower integer, as EA-4/02 and NIT-DICLA-021 prescribe for reading their table of coverage factors and as the GUM allows; the certificate prints that integer. This method is written for laboratories accredited under EA or Cgcre rules; outside them, the GUM also allows the fractional rule, which the laboratory can declare in the method.",
+  "governance.conformance.6.ref":
+    "EA-4/02 and EURAMET cg-18 (dominant contribution)",
+  "governance.conformance.6.note":
+    "Declared choice when one rectangular, triangular or U-shaped contribution dominates (the others add up to at most 0.3 of it): that distribution's factor. The output is then distributed essentially as that contribution and the method of effective degrees of freedom does not apply; k is the distribution's factor for the declared probability (1.65 for a rectangular one at 95 %), and the certificate says which distribution it comes from. The engine identifies the dominant contribution; the review screen shows it.",
   "governance.verificar.0.ref": "cg-04 v3.0 (w_drift)",
   "governance.verificar.0.item":
     "VALUE to enter: standard uncertainty of the sensitivity drift (u_deriva). Rectangular, ± the largest change between two adjacent calibrations divided by √3. Use 0 only if there is no drift history; otherwise enter the value for your instrument.",

@@ -19,18 +19,14 @@ export const en: TemplateTranslation = {
   "field.pontos_rotacao.column.leitura_1.label": "Reading 1",
   "field.pontos_rotacao.column.leitura_2.label": "Reading 2",
   "field.pontos_rotacao.column.leitura_3.label": "Reading 3",
-  "formula.media.label": "Mean indication",
-  "formula.erro.label": "Error of indication (E)",
-  "formula.desvio_padrao.label": "Experimental standard deviation",
-  "formula.var_repetibilidade.label": "Repeatability variance (Type A)",
-  "formula.u_repetibilidade.label": "Repeatability uncertainty (Type A)",
-  "formula.u_resolucao.label": "Resolution uncertainty",
-  "formula.u_referencia.label": "Uncertainty of the reference standard",
-  "formula.var_combinada.label": "Combined variance",
-  "formula.u_combinada.label": "Combined standard uncertainty",
-  "formula.veff.label": "Effective degrees of freedom (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Coverage factor (k)",
-  "formula.u_expandida.label": "Expanded uncertainty (U)",
+  "model.erro_rotacao.label": "Error of indication (E)",
+  "model.erro_rotacao.quantity.n_i.label": "Mean indication of the tachometer",
+  "model.erro_rotacao.quantity.n_ref.label": "Reference speed",
+  "model.erro_rotacao.quantity.dn_res.label": "Resolution of the tachometer",
+  "model.erro_rotacao.quantity.dn_deriva.label":
+    "Drift and ageing of the reference standard",
+  "model.erro_rotacao.quantity.dn_res_ref.label":
+    "Reading resolution of the reference standard",
   "certificate.section.0.title": "METHOD",
   "certificate.section.0.paragraph.0":
     "The calibration is performed by direct comparison between the reference rotational speed and the indication of the tachometer. The error of indication is E = mean indication − reference value.",
@@ -51,7 +47,7 @@ export const en: TemplateTranslation = {
   "certificate.section.2.paragraph.0":
     "The combined standard uncertainty was determined in accordance with EA-4/02 (§4.1), combining in quadrature the contributions of repeatability (Type A), instrument resolution, the reference standard, drift/aging of the standard and reading resolution of the standard.",
   "certificate.section.2.paragraph.1":
-    "The expanded uncertainty is U = k·u_c, with the coverage factor k determined from the effective degrees of freedom (Welch–Satterthwaite) and Student's t-distribution for a coverage probability of approximately 95.45% (EA-4/02 Appendix E). Since the test uses 3 readings (fewer than 10 observations), a fixed k = 2 does not apply (EA-4/02 §5.3): k tends to 2 when the Type B terms dominate and increases when repeatability dominates.",
+    "The expanded uncertainty is U = k·u_c, with the coverage factor k determined from the effective degrees of freedom (Welch–Satterthwaite) and Student's t-distribution for a coverage probability of approximately 95.45% (EA-4/02 Appendix E). Since the test uses 3 readings (fewer than 10 observations), a fixed k = 2 does not apply (EA-4/02 §5.3): k tends to 2 when the Type B terms dominate and increases when repeatability dominates. Where a rectangular contribution dominates (the others add up to at most 0.3 of it), k is the factor of the rectangular distribution, 1.65 for 95 % (EA-4/02 §S9.14).",
   "certificate.section.2.paragraph.2":
     "Traceability: the reference rotational speed is traceable to the SI (second / hertz) through the calibration chain of the reference standard stated on its certificate; this method adds no time/frequency standard of its own. There is no dedicated discipline guide for rotational speed/frequency — the generic EA-4/02 applies, which may need field-specific supplementing (§1.1).",
   "certificate.section.2.paragraph.3":
@@ -86,6 +82,14 @@ export const en: TemplateTranslation = {
   "governance.conformance.4.ref": "EA-4/02 M:2022 (traceability)",
   "governance.conformance.4.note":
     "The reference rotational speed is traceable to the SI (second / hertz) through the calibration chain of the standard, stated on the standard's certificate; this method adds no time/frequency standard of its own. There is no dedicated discipline guide for rotational speed/frequency: the generic EA-4/02 applies, which may need field-specific supplementing.",
+  "governance.conformance.5.ref":
+    "EA-4/02 and NIT-DICLA-021 (degrees of freedom of k)",
+  "governance.conformance.5.note":
+    "Declared rule for the degrees of freedom of the coverage factor: truncated. The t-distribution factor k is taken at the effective degrees of freedom truncated to the next lower integer, as EA-4/02 and NIT-DICLA-021 prescribe for reading their table of coverage factors and as the GUM allows; the certificate prints that integer. This method is written for laboratories accredited under EA or Cgcre rules; outside them, the GUM also allows the fractional rule, which the laboratory can declare in the method.",
+  "governance.conformance.6.ref":
+    "EA-4/02 and EURAMET cg-18 (dominant contribution)",
+  "governance.conformance.6.note":
+    "Declared choice when one rectangular, triangular or U-shaped contribution dominates (the others add up to at most 0.3 of it): that distribution's factor. The output is then distributed essentially as that contribution and the method of effective degrees of freedom does not apply; k is the distribution's factor for the declared probability (1.65 for a rectangular one at 95 %), and the certificate says which distribution it comes from. The engine identifies the dominant contribution; the review screen shows it.",
   "governance.verificar.0.ref": "EA-4/02 M:2022 (reference standard)",
   "governance.verificar.0.item":
     "The conventional value, the expanded uncertainty U and the coverage factor k of the reference standard are filled in automatically from the selected reference standard (editable); check them against the standard's certificate before issuing.",

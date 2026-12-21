@@ -19,18 +19,11 @@
           ]
         },
         "figures": {
-          "desvio_padrao": "0.1",
-          "erro": "0.2",
-          "fator_k": "2.003055793866821949981186380195971",
-          "media": "1000.2",
-          "u_combinada": "0.2598076211353315940291169512258809",
-          "u_expandida": "0.5204091608058821351684483442541972",
-          "u_referencia": "0.25",
-          "u_repetibilidade": "0.05773502691896257645091487805019575",
-          "u_resolucao": "0.04082482904638630163662140124509819",
-          "var_combinada": "0.0675",
-          "var_repetibilidade": "0.003333333333333333333333333333333333",
-          "veff": "820.125"
+          "erro_forca.coverageFactor": "2.003055793866821949981186380195971",
+          "erro_forca.effectiveDegreesOfFreedom": "820.125",
+          "erro_forca.estimate": "0.2",
+          "erro_forca.expandedUncertainty": "0.5204091608058821351684483442541972",
+          "erro_forca.standardUncertainty": "0.2598076211353315940291169512258809"
         }
       },
       "ponto_1kN_repeti_domina": {
@@ -50,18 +43,11 @@
           ]
         },
         "figures": {
-          "desvio_padrao": "0.1",
-          "erro": "0.2",
-          "fator_k": "4.526550760081991160832494975507102",
-          "media": "1000.2",
-          "u_combinada": "0.05795256681114305915329907555281984",
-          "u_expandida": "0.2623252353476819891051592279848579",
-          "u_referencia": "0.005",
-          "u_repetibilidade": "0.05773502691896257645091487805019575",
-          "u_resolucao": "0.0004082482904638630163662140124509819",
-          "var_combinada": "0.0033585",
-          "var_repetibilidade": "0.003333333333333333333333333333333333",
-          "veff": "2.030314005"
+          "erro_forca.coverageFactor": "4.526550760081991160832494975507102",
+          "erro_forca.effectiveDegreesOfFreedom": "2.030314005",
+          "erro_forca.estimate": "0.2",
+          "erro_forca.expandedUncertainty": "0.2623252353476819891051592279848579",
+          "erro_forca.standardUncertainty": "0.05795256681114305915329907555281984"
         }
       }
     },
@@ -83,18 +69,11 @@
           ]
         },
         "figures": {
-          "desvio_padrao": "1.0",
-          "erro": "2.0",
-          "fator_k": "2.366419499743067783254442152733751",
-          "media": "1502.0",
-          "u_combinada": "0.8164965809277260327324280249019638",
-          "u_expandida": "1.932173430580914698012726541866933",
-          "u_referencia": "0.5",
-          "u_repetibilidade": "0.5773502691896257645091487805019575",
-          "u_resolucao": "0.2886751345948128822545743902509787",
-          "var_combinada": "0.6666666666666666666666666666666667",
-          "var_repetibilidade": "0.3333333333333333333333333333333333",
-          "veff": "8.0"
+          "erro_rotacao.coverageFactor": "2.366419499743067783254442152733751",
+          "erro_rotacao.effectiveDegreesOfFreedom": "8.0",
+          "erro_rotacao.estimate": "2.0",
+          "erro_rotacao.expandedUncertainty": "1.932173430580914698012726541866933",
+          "erro_rotacao.standardUncertainty": "0.8164965809277260327324280249019638"
         }
       },
       "ponto_1500rpm_repeti_domina": {
@@ -114,18 +93,11 @@
           ]
         },
         "figures": {
-          "desvio_padrao": "1.0",
-          "erro": "2.0",
-          "fator_k": "4.526550760081991160832494975507102",
-          "media": "1502.0",
-          "u_combinada": "0.5774657276987671297576342266949327",
-          "u_expandida": "2.613927928636154487622441189023435",
-          "u_referencia": "0.01",
-          "u_repetibilidade": "0.5773502691896257645091487805019575",
-          "u_resolucao": "0.005773502691896257645091487805019575",
-          "var_combinada": "0.3334666666666666666666666666666667",
-          "var_repetibilidade": "0.3333333333333333333333333333333333",
-          "veff": "2.00160032"
+          "erro_rotacao.coverageFactor": "4.526550760081991160832494975507102",
+          "erro_rotacao.effectiveDegreesOfFreedom": "2.00160032",
+          "erro_rotacao.estimate": "2.0",
+          "erro_rotacao.expandedUncertainty": "2.613927928636154487622441189023435",
+          "erro_rotacao.standardUncertainty": "0.5774657276987671297576342266949327"
         }
       }
     },

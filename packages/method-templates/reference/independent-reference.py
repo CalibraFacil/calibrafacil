@@ -129,71 +129,40 @@ def readings_budget(row, keys, n_for_variance):
 
 
 def force(row, p):
-    _, media, squares = readings_budget(row, ["leitura_1", "leitura_2", "leitura_3"], 3)
-    erro = media - F(row["valor_referencia"])
-    desvio = sqrt(to_mp(squares / 2))
-    var_rep = squares / 6
-    resolucao = F(row["resolucao"])
+    mean, var_mean, nu_mean = type_a([row["leitura_1"], row["leitura_2"], row["leitura_3"]])
     u_ref = F(row["incerteza_referencia"]) / F(row["k_referencia"])
-    var_c = var_rep + resolucao ** 2 / 6 + u_ref ** 2 + F(row["u_deriva"]) ** 2 + F(row["u_temperatura"]) ** 2
-    u_c = sqrt(to_mp(var_c))
-    if var_rep == 0:
-        veff = Fraction(1000000000)
-        k = normal_factor(p)
-    else:
-        veff = var_c ** 2 / (var_rep ** 2 / 2)
-        k = tinv(p, to_mp(veff))
-    return {
-        "media": media,
-        "erro": erro,
-        "desvio_padrao": desvio,
-        "u_repetibilidade": desvio / sqrt(3),
-        "u_resolucao": to_mp(resolucao) / sqrt(6),
-        "u_referencia": u_ref,
-        "var_repetibilidade": var_rep,
-        "var_combinada": var_c,
-        "u_combinada": u_c,
-        "veff": veff,
-        "fator_k": k,
-        "u_expandida": k * u_c,
-    }
+    half_width = F(row["resolucao"]) / 2
+    return linear_model(
+        "erro_forca",
+        p,
+        mean - F(row["valor_referencia"]),
+        [
+            (var_mean, nu_mean, "normal"),
+            (u_ref ** 2, None, "normal"),
+            (half_width ** 2 / 3, None, "rectangular"),
+            (half_width ** 2 / 3, None, "rectangular"),
+            (F(row["u_deriva"]) ** 2, None, "normal"),
+            (F(row["u_temperatura"]) ** 2, None, "normal"),
+        ],
+    )
 
 
 def frequency(row, p):
-    _, media, squares = readings_budget(row, ["leitura_1", "leitura_2", "leitura_3"], 3)
-    erro = media - F(row["valor_referencia"])
-    desvio = sqrt(to_mp(squares / 2))
-    var_rep = squares / 6
-    resolucao = F(row["resolucao"])
+    mean, var_mean, nu_mean = type_a([row["leitura_1"], row["leitura_2"], row["leitura_3"]])
     u_ref = F(row["incerteza_referencia"]) / F(row["k_referencia"])
-    var_c = (
-        var_rep
-        + resolucao ** 2 / 12
-        + u_ref ** 2
-        + F(row["u_deriva_padrao"]) ** 2
-        + F(row["u_resolucao_referencia"]) ** 2
+    half_width = F(row["resolucao"]) / 2
+    return linear_model(
+        "erro_rotacao",
+        p,
+        mean - F(row["valor_referencia"]),
+        [
+            (var_mean, nu_mean, "normal"),
+            (u_ref ** 2, None, "normal"),
+            (half_width ** 2 / 3, None, "rectangular"),
+            (F(row["u_deriva_padrao"]) ** 2, None, "normal"),
+            (F(row["u_resolucao_referencia"]) ** 2, None, "normal"),
+        ],
     )
-    u_c = sqrt(to_mp(var_c))
-    if var_rep == 0:
-        veff = Fraction(1000000000)
-        k = normal_factor(p)
-    else:
-        veff = var_c ** 2 / (var_rep ** 2 / 2)
-        k = tinv(p, to_mp(veff))
-    return {
-        "media": media,
-        "erro": erro,
-        "desvio_padrao": desvio,
-        "u_repetibilidade": desvio / sqrt(3),
-        "u_resolucao": to_mp(resolucao / 2) / sqrt(3),
-        "u_referencia": u_ref,
-        "var_repetibilidade": var_rep,
-        "var_combinada": var_c,
-        "u_combinada": u_c,
-        "veff": veff,
-        "fator_k": k,
-        "u_expandida": k * u_c,
-    }
 
 
 def electrical(row, p):

@@ -19,18 +19,14 @@ export const ptPT: TemplateTranslation = {
   "field.pontos_forca.column.leitura_1.label": "Leitura 1",
   "field.pontos_forca.column.leitura_2.label": "Leitura 2",
   "field.pontos_forca.column.leitura_3.label": "Leitura 3",
-  "formula.media.label": "Indicação média",
-  "formula.erro.label": "Erro de indicação (E)",
-  "formula.desvio_padrao.label": "Desvio-padrão experimental",
-  "formula.var_repetibilidade.label": "Variância de repetibilidade (Tipo A)",
-  "formula.u_repetibilidade.label": "Incerteza de repetibilidade (Tipo A)",
-  "formula.u_resolucao.label": "Incerteza da resolução",
-  "formula.u_referencia.label": "Incerteza do padrão de referência",
-  "formula.var_combinada.label": "Variância combinada",
-  "formula.u_combinada.label": "Incerteza-padrão combinada",
-  "formula.veff.label": "Graus de liberdade efetivos (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Fator de expansão (k)",
-  "formula.u_expandida.label": "Incerteza expandida (U)",
+  "model.erro_forca.label": "Erro de indicação (E)",
+  "model.erro_forca.quantity.F_i.label": "Indicação média do instrumento",
+  "model.erro_forca.quantity.F_ref.label": "Força de referência",
+  "model.erro_forca.quantity.dF_res_zero.label": "Resolução da leitura do zero",
+  "model.erro_forca.quantity.dF_res_carga.label":
+    "Resolução da leitura sob carga",
+  "model.erro_forca.quantity.dF_deriva.label": "Deriva da sensibilidade",
+  "model.erro_forca.quantity.dF_temperatura.label": "Efeito da temperatura",
   "certificate.section.0.title": "MÉTODO",
   "certificate.section.0.paragraph.0":
     "A calibração é realizada por comparação direta entre a força de referência aplicada e a indicação do instrumento. O erro de indicação é E = indicação média − valor de referência (EURAMET cg-04 §6 / ISO 376).",
@@ -51,7 +47,7 @@ export const ptPT: TemplateTranslation = {
   "certificate.section.2.paragraph.0":
     "A incerteza-padrão combinada foi determinada segundo a EURAMET cg-04 §7.1 (eq. 26) e a EA-4/02, combinando por soma quadrática as contribuições da repetibilidade (Tipo A), da resolução (contada no zero e na carga), do padrão de referência, da deriva de sensibilidade e do efeito da temperatura.",
   "certificate.section.2.paragraph.1":
-    "A incerteza expandida é U = k·u_c, sendo o fator de expansão k determinado a partir dos graus de liberdade efetivos (Welch–Satterthwaite) e da distribuição t de Student para uma probabilidade de expansão de aproximadamente 95,45 % (EA-4/02 Anexo E). Como o ensaio usa 3 leituras (menos de 10 observações), um k = 2 fixo não é aplicável (EA-4/02 §5.3): k tende para 2 quando os termos de Tipo B predominam e aumenta quando a repetibilidade predomina.",
+    "A incerteza expandida é U = k·u_c, sendo o fator de expansão k determinado a partir dos graus de liberdade efetivos (Welch–Satterthwaite) e da distribuição t de Student para uma probabilidade de expansão de aproximadamente 95,45 % (EA-4/02 Anexo E). Como o ensaio usa 3 leituras (menos de 10 observações), um k = 2 fixo não é aplicável (EA-4/02 §5.3): k tende para 2 quando os termos de Tipo B predominam e aumenta quando a repetibilidade predomina. Quando uma contribuição retangular domina (as restantes somam no máximo 0,3 dela), k é o fator da distribuição retangular, 1,65 para 95 % (EA-4/02 §S9.14).",
   "certificate.section.2.paragraph.2":
     "As contribuições situacionais da EURAMET cg-04 §7.1 (reversibilidade/histerese, carregamento nas extremidades, componentes parasitas/reprodutibilidade, perfil tempo-carga, aproximações à equação de interpolação, indicador substituto, força dinâmica e efeitos eletromagnéticos) são incluídas pelo laboratório quando aplicáveis — ver a lista “Componentes omitidos” do método, que indica onde e quando cada uma se aplica.",
   "certificate.section.3.item.0":
@@ -87,6 +83,14 @@ export const ptPT: TemplateTranslation = {
   "governance.conformance.4.ref": "cg-04 v3.0 / ISO 376",
   "governance.conformance.4.note":
     "O modelo de erro de indicação E = indicação média − valor de referência segue a calibração de instrumentos de medição de força (ISO 376) descrita na Secção 6.",
+  "governance.conformance.5.ref":
+    "EA-4/02 e NIT-DICLA-021 (graus de liberdade de k)",
+  "governance.conformance.5.note":
+    "Regra declarada para os graus de liberdade do fator de expansão: truncada. O k da distribuição t é tomado nos graus de liberdade efetivos truncados para o inteiro imediatamente inferior, como a EA-4/02 e a NIT-DICLA-021 prescrevem para a leitura da sua tabela de fatores de expansão e como o GUM admite; o certificado imprime esse inteiro. Este método foi escrito para laboratórios acreditados segundo as regras da EA ou da Cgcre; fora delas, o GUM também admite a regra fracionária, que o laboratório pode declarar no método.",
+  "governance.conformance.6.ref":
+    "EA-4/02 e EURAMET cg-18 (contribuição dominante)",
+  "governance.conformance.6.note":
+    "Escolha declarada quando uma contribuição retangular, triangular ou em U domina (as restantes somam no máximo 0,3 dela): o fator dessa distribuição. A saída tem então essencialmente a distribuição dessa contribuição e o método dos graus de liberdade efetivos não se aplica; k é o fator da distribuição para a probabilidade declarada (1,65 para a retangular a 95 %), e o certificado indica de que distribuição ele provém. O motor identifica a contribuição dominante; o ecrã de revisão mostra-a.",
   "governance.verificar.0.ref": "cg-04 v3.0 (w_drift)",
   "governance.verificar.0.item":
     "VALOR a indicar: incerteza-padrão da deriva de sensibilidade (u_deriva). Retangular, ± a maior variação entre calibrações consecutivas dividida por √3. Use 0 apenas se não existir histórico de deriva; caso contrário, indique o valor do seu instrumento.",
