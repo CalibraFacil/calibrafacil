@@ -419,7 +419,7 @@ function quantitiesWithoutVariance(input: ModelInput): string[] {
         : toExactDecimal(quantity.degreesOfFreedom);
     const degrees =
       stated ??
-      (source.kind === "typeA" && quantity.degreesOfFreedom === undefined
+      (source.kind === "typeA" && source.observations !== undefined
         ? toExactDecimal(String(source.observations.length - 1))
         : null);
     return degrees !== null && compareDecimals(degrees, TWO) <= 0

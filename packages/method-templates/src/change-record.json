@@ -29,6 +29,20 @@
           "U": "0.5204091608058821351684483442541974"
         },
         "change": "The budget is a measurement model the engine propagates (EA-4/02 M:2022 Appendix E, Welch–Satterthwaite over every contribution), and k is taken at the truncated ν_eff (EA-4/02 M:2022 E2(c); NIT-DICLA-021 E.2(c))."
+      },
+      {
+        "templateVersion": 5,
+        "scenario": "ponto_1kN",
+        "engine": "1.2.0",
+        "commit": "cea9beb54",
+        "figures": {
+          "value": "0.2",
+          "u_c": "0.2598076211353315940291169512258809",
+          "nu_eff": "820.125",
+          "k": "2.003055793866821949981186380195971",
+          "U": "0.5204091608058821351684483442541974"
+        },
+        "change": "Engine 1.2.0 (contract 1.2) adds uncertainty sources and a joint evaluation that the template does not use; no figure moves, to the last digit."
       }
     ],
     "frequency-indication": [
@@ -59,6 +73,20 @@
           "U": "1.932173430580914698012726541866933"
         },
         "change": "The old worksheet computed ν_eff in binary64 as 7.999999999999997 and truncated it to 7, so k came from Student t at ν = 7; in exact arithmetic ν_eff is 8 and k at 0.9545 is 2.37, the value of EA-4/02 M:2022 Table E.1 at ν = 8 (truncation: EA-4/02 M:2022 E2(c); NIT-DICLA-021 E.2(c))."
+      },
+      {
+        "templateVersion": 5,
+        "scenario": "ponto_1500rpm",
+        "engine": "1.2.0",
+        "commit": "cea9beb54",
+        "figures": {
+          "value": "2",
+          "u_c": "0.8164965809277260327324280249019638",
+          "nu_eff": "8",
+          "k": "2.366419499743067783254442152733751",
+          "U": "1.932173430580914698012726541866933"
+        },
+        "change": "Engine 1.2.0 (contract 1.2) adds uncertainty sources and a joint evaluation that the template does not use; no figure moves, to the last digit."
       }
     ],
     "electrical-indication": [
@@ -89,6 +117,20 @@
           "U": "0.005172065215717188433793078286090106"
         },
         "change": "A fixed k = 2 is admitted only where no Type A contribution comes from fewer than ten readings (EA-4/02 M:2022 5.3; NIT-DICLA-021 A.5.3); k is now Student t at ν_eff (EURAMET cg-15 v3.0 5.2.3.4 Note)."
+      },
+      {
+        "templateVersion": 6,
+        "scenario": "ponto_10V",
+        "engine": "1.2.0",
+        "commit": "cea9beb54",
+        "figures": {
+          "value": "0.002",
+          "u_c": "0.002581988897471611256786176933188266",
+          "nu_eff": "800",
+          "k": "2.003132244597134190701250041659278",
+          "U": "0.005172065215717188433793078286090106"
+        },
+        "change": "Engine 1.2.0 (contract 1.2) adds uncertainty sources and a joint evaluation that the template does not use; no figure moves, to the last digit."
       }
     ],
     "volume-glassware": [
@@ -119,6 +161,20 @@
           "U": "0.03612347535169926440314194606934229"
         },
         "change": "The model carries every term of EURAMET cg-19 v4.1 equation (5) and the preview scenario is the guide's Example 1 (1000 mL), reproduced; the earlier 100 mL scenario had eight quantities."
+      },
+      {
+        "templateVersion": 5,
+        "scenario": "balao_1000mL_cg19",
+        "engine": "1.2.0",
+        "commit": "cea9beb54",
+        "figures": {
+          "value": "999.622438380493869167410221917849",
+          "u_c": "0.01687621220557532514893764856730781",
+          "nu_eff": "19.00335482292603916968009283195604",
+          "k": "2.140496629911142010360717875733722",
+          "U": "0.03612347535169926440314194606934229"
+        },
+        "change": "Engine 1.2.0 (contract 1.2) adds uncertainty sources and a joint evaluation that the template does not use; no figure moves, to the last digit."
       }
     ],
     "humidity-magnus": [
@@ -149,6 +205,20 @@
           "U": "1.540580244582753768576007193459053"
         },
         "change": "The fixed k = 2 declares the probability it gives, 0.9545 (ILAC-P14:09/2020 5.2; NIT-DICLA-021 A.6.1.1); the numbers do not move beyond the last binary64 digit of the old engine."
+      },
+      {
+        "templateVersion": 3,
+        "scenario": "ponto_23C_orvalho12C",
+        "engine": "1.2.0",
+        "commit": "cea9beb54",
+        "figures": {
+          "value": "0.5456392589068289202219832177224772",
+          "u_c": "0.7702901222913768842880035967295265",
+          "nu_eff": "Infinity",
+          "k": "2",
+          "U": "1.540580244582753768576007193459053"
+        },
+        "change": "Engine 1.2.0 (contract 1.2) adds uncertainty sources and a joint evaluation that the template does not use; no figure moves, to the last digit."
       }
     ],
     "weighing-instrument": [
@@ -179,6 +249,20 @@
           "U": "0.001800415952878239379740227805903742"
         },
         "change": "The budget is the EURAMET cg-18 v4.0 7.1 model the engine propagates, reproducing Appendix H1; the certificate also states the standard deviation of one indication and the eccentricity test (cg-18 8.3; DOQ-CGCRE-097 10.4.1), which moves no number here."
+      },
+      {
+        "templateVersion": 6,
+        "scenario": "ponto_100g_h1",
+        "engine": "1.2.0",
+        "commit": "cea9beb54",
+        "figures": {
+          "value": "0.0007",
+          "u_c": "0.0009001344566230758394675742188630193",
+          "nu_eff": "15538.27605641552800212071040000003",
+          "k": "2.000163352964666335936250810428165",
+          "U": "0.001800415952878239379740227805903742"
+        },
+        "change": "Engine 1.2.0 (contract 1.2) adds uncertainty sources and a joint evaluation that the template does not use; no figure moves, to the last digit."
       }
     ]
   }

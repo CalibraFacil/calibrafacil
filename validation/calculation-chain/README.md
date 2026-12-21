@@ -4,6 +4,8 @@ What each shipped method template computes for its own preview scenario, before 
 
 How the "before" column was recomputed: a detached worktree of the base commit, its own `method-templates`, `method-definition` and engine 0.6.0, each template's `buildDraft()` compiled with its own preview scenarios.
 
+On engine 1.2.0 (the module pinned in commit `cea9beb54`) every figure of this record is the same to the last digit: that engine adds uncertainty sources and a joint evaluation the templates do not use. The JSON has that entry for each template, and its test recomputes it.
+
 The figures are a template's worked example, not a validation of the laboratory's method: the templates are drafts written and reviewed by AI agents, with no review by a metrologist (see the docs page on validating the calculation).
 
 ## force-indication
