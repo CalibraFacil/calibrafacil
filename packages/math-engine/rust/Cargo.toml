@@ -32,7 +32,7 @@ libm = { version = "=0.2.16", default-features = false }
 unsafe_code = "forbid"
 # `--cfg engine_dead_code` makes the tools' modules private, for the dead-code
 # check of the weekly workflow (crates/engine/src/lib.rs).
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(engine_dead_code)"] }
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(engine_dead_code)", 'cfg(calibra_limb, values("8", "16"))'] }
 missing_debug_implementations = "warn"
 unused_qualifications = "warn"
 

@@ -7,24 +7,58 @@
 //! were measured against 32-bit ones natively and in WebAssembly (the table
 //! is in `bigint.rs`).
 
+// The width the engine uses: 64 bits. A test build may select 16 or 8 bits
+// with `--cfg calibra_limb="16"` or `"8"` (RUSTFLAGS), where the rare
+// branches of division (a quotient digit estimated two too high, the
+// add-back of Knuth's step D6) happen every few operations instead of once
+// in 2^64: the differential suite then runs against the same two oracles.
+// The module's build refuses RUSTFLAGS, so the shipped width cannot change.
+
 /// One digit, base 2^64.
+#[cfg(not(any(calibra_limb = "8", calibra_limb = "16")))]
 pub(super) type Limb = u64;
+/// One digit, base 2^16 (a test build).
+#[cfg(calibra_limb = "16")]
+pub(super) type Limb = u16;
+/// One digit, base 2^8 (a test build).
+#[cfg(calibra_limb = "8")]
+pub(super) type Limb = u8;
 
 /// Two digits: a product of two limbs, or a dividend of a limb division.
+#[cfg(not(any(calibra_limb = "8", calibra_limb = "16")))]
 pub(super) type Wide = u128;
+#[cfg(calibra_limb = "16")]
+pub(super) type Wide = u32;
+#[cfg(calibra_limb = "8")]
+pub(super) type Wide = u16;
 
 /// The bits of a limb.
 pub(super) const LIMB_BITS: u32 = Limb::BITS;
 
 /// The bits of a limb, as a count of bits.
+#[cfg(not(any(calibra_limb = "8", calibra_limb = "16")))]
 pub(super) const LIMB_BITS_USIZE: usize = 64;
+#[cfg(calibra_limb = "16")]
+pub(super) const LIMB_BITS_USIZE: usize = 16;
+#[cfg(calibra_limb = "8")]
+pub(super) const LIMB_BITS_USIZE: usize = 8;
 
-/// The largest power of ten a limb holds, 10^19: decimal text is read and
-/// written this many digits at a time.
+/// The largest power of ten a limb holds (10^19 for 64 bits): decimal text
+/// is read and written this many digits at a time.
+#[cfg(not(any(calibra_limb = "8", calibra_limb = "16")))]
 pub(super) const DECIMAL_CHUNK: Limb = 10_000_000_000_000_000_000;
+#[cfg(calibra_limb = "16")]
+pub(super) const DECIMAL_CHUNK: Limb = 10_000;
+#[cfg(calibra_limb = "8")]
+pub(super) const DECIMAL_CHUNK: Limb = 100;
 
-/// The digits of [`DECIMAL_CHUNK`] less one: 19.
+/// The digits of [`DECIMAL_CHUNK`] less one (19 for 64 bits).
+#[cfg(not(any(calibra_limb = "8", calibra_limb = "16")))]
 pub(super) const DECIMAL_CHUNK_DIGITS: usize = 19;
+#[cfg(calibra_limb = "16")]
+pub(super) const DECIMAL_CHUNK_DIGITS: usize = 4;
+#[cfg(calibra_limb = "8")]
+pub(super) const DECIMAL_CHUNK_DIGITS: usize = 2;
 
 /// `high · 2^64 + low`.
 pub(super) fn wide(high: Limb, low: Limb) -> Wide {

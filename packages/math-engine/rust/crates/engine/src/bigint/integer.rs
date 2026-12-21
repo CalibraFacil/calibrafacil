@@ -65,13 +65,27 @@ impl BigInt {
     /// `BigInt(n)` of an integer.
     #[must_use]
     pub fn from_i64(n: i64) -> BigInt {
-        BigInt::from_wide(n < 0, Wide::from(n.unsigned_abs()))
+        #[cfg(not(any(calibra_limb = "8", calibra_limb = "16")))]
+        {
+            BigInt::from_wide(n < 0, Wide::from(n.unsigned_abs()))
+        }
+        #[cfg(any(calibra_limb = "8", calibra_limb = "16"))]
+        {
+            BigInt::from_parts(n < 0, narrow::limbs_of_u64(n.unsigned_abs()))
+        }
     }
 
     /// `BigInt(n)` of a non-negative integer.
     #[must_use]
     pub fn from_u64(n: u64) -> BigInt {
-        BigInt::from_wide(false, Wide::from(n))
+        #[cfg(not(any(calibra_limb = "8", calibra_limb = "16")))]
+        {
+            BigInt::from_wide(false, Wide::from(n))
+        }
+        #[cfg(any(calibra_limb = "8", calibra_limb = "16"))]
+        {
+            BigInt::from_parts(false, narrow::limbs_of_u64(n))
+        }
     }
 
     /// `BigInt(text)` for a text of the form `-?[0-9]+` (ASCII digits, an
@@ -225,7 +239,14 @@ impl BigInt {
     /// building it digit by digit with shifts and additions is quadratic.
     #[must_use]
     pub fn from_u64_digits_be(digits: &[u64]) -> BigInt {
-        BigInt::natural(digits.iter().rev().copied().collect())
+        #[cfg(not(any(calibra_limb = "8", calibra_limb = "16")))]
+        {
+            BigInt::natural(digits.iter().rev().copied().collect())
+        }
+        #[cfg(any(calibra_limb = "8", calibra_limb = "16"))]
+        {
+            BigInt::natural(narrow::limbs_of_u64_digits_be(digits))
+        }
     }
 
     /// `[a / d, |a % d|]` for a machine word `d`: the quotient truncated
@@ -234,14 +255,22 @@ impl BigInt {
     /// divisions, and no integer built for the divisor or the remainder.
     #[must_use]
     pub fn div_rem_u64(&self, divisor: u64) -> Option<(BigInt, u64)> {
-        let d = NonZero::new(divisor)?;
-        if let Some(a) = self.magnitude.to_wide() {
-            let wide = NonZero::new(Wide::from(d.get()))?;
-            let remainder = Limb::try_from(a % wide).ok()?;
-            return Some((BigInt::from_wide(self.negative, a / wide), remainder));
+        #[cfg(any(calibra_limb = "8", calibra_limb = "16"))]
+        {
+            let (quotient, remainder) = self.div_rem(&BigInt::from_u64(divisor))?;
+            Some((quotient, remainder.abs().to_u64()?))
         }
-        let (quotient, remainder) = natural::div_rem_limb(self.limbs(), d.get())?;
-        Some((BigInt::from_parts(self.negative, quotient), remainder))
+        #[cfg(not(any(calibra_limb = "8", calibra_limb = "16")))]
+        {
+            let d = NonZero::new(divisor)?;
+            if let Some(a) = self.magnitude.to_wide() {
+                let wide = NonZero::new(Wide::from(d.get()))?;
+                let remainder = Limb::try_from(a % wide).ok()?;
+                return Some((BigInt::from_wide(self.negative, a / wide), remainder));
+            }
+            let (quotient, remainder) = natural::div_rem_limb(self.limbs(), d.get())?;
+            Some((BigInt::from_parts(self.negative, quotient), remainder))
+        }
     }
 
     /// The greatest common divisor of the magnitudes, non-negative; zero only
@@ -314,9 +343,16 @@ impl BigInt {
         if self.negative {
             return None;
         }
-        self.magnitude
-            .to_wide()
-            .and_then(|value| u64::try_from(value).ok())
+        #[cfg(any(calibra_limb = "8", calibra_limb = "16"))]
+        {
+            narrow::u64_of_limbs(self.limbs())
+        }
+        #[cfg(not(any(calibra_limb = "8", calibra_limb = "16")))]
+        {
+            self.magnitude
+                .to_wide()
+                .and_then(|value| u64::try_from(value).ok())
+        }
     }
 
     /// The ordering of `a` and `b` (`a < b`, `a === b`, `a > b`).
@@ -368,5 +404,47 @@ impl PartialOrd for BigInt {
 impl Ord for BigInt {
     fn cmp(&self, other: &BigInt) -> Ordering {
         self.compare(other)
+    }
+}
+
+/// The machine-word conversions at a limb narrower than 64 bits (a test
+/// build, `bigint/limb.rs`): a word is several limbs.
+#[cfg(any(calibra_limb = "8", calibra_limb = "16"))]
+mod narrow {
+    use super::super::limb::{LIMB_BITS, Limb};
+
+    /// The limbs of `n`, least significant first, without leading zeros.
+    pub(super) fn limbs_of_u64(mut n: u64) -> Vec<Limb> {
+        let mut limbs = Vec::new();
+        while n != 0 {
+            limbs.push(Limb::try_from(n & u64::from(Limb::MAX)).unwrap_or(0));
+            n = n.checked_shr(LIMB_BITS).unwrap_or(0);
+        }
+        limbs
+    }
+
+    /// The limbs of base-2^64 digits, most significant first.
+    pub(super) fn limbs_of_u64_digits_be(digits: &[u64]) -> Vec<Limb> {
+        let per = usize::try_from(u64::BITS / LIMB_BITS).unwrap_or(1);
+        let mut limbs = Vec::with_capacity(digits.len().saturating_mul(per));
+        for digit in digits.iter().rev() {
+            let mut part = limbs_of_u64(*digit);
+            part.resize(per, 0);
+            limbs.extend(part);
+        }
+        limbs
+    }
+
+    /// The value of the limbs, when it is a `u64`.
+    pub(super) fn u64_of_limbs(limbs: &[Limb]) -> Option<u64> {
+        let mut value: u64 = 0;
+        for (index, limb) in limbs.iter().enumerate() {
+            let shift = u32::try_from(index).ok()?.checked_mul(LIMB_BITS)?;
+            if *limb != 0 && shift >= u64::BITS {
+                return None;
+            }
+            value |= u64::from(*limb).checked_shl(shift).unwrap_or(0);
+        }
+        Some(value)
     }
 }
