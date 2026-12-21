@@ -1,0 +1,185 @@
+{
+  "description": "Numerical change record of the shipped method templates: for each template, its preview scenario's first result (value, u_c, nu_eff, k, U) as evaluated by each engine, oldest first. src/change-record.test.ts fails when a template's current figures differ from its last entry.",
+  "templates": {
+    "force-indication": [
+      {
+        "templateVersion": 3,
+        "scenario": "ponto_1kN",
+        "engine": "0.6.0",
+        "commit": "6cf92edc0",
+        "figures": {
+          "value": "0.2",
+          "u_c": "0.25980762113533157",
+          "nu_eff": "820.1249999999995",
+          "k": "2.003055793866842",
+          "U": "0.52040916080588729618447809880194"
+        },
+        "change": null
+      },
+      {
+        "templateVersion": 5,
+        "scenario": "ponto_1kN",
+        "engine": "1.1.0",
+        "commit": "68d5b8fb2, 55577665a",
+        "figures": {
+          "value": "0.2",
+          "u_c": "0.2598076211353315940291169512258809",
+          "nu_eff": "820.125",
+          "k": "2.003055793866821949981186380195971",
+          "U": "0.5204091608058821351684483442541974"
+        },
+        "change": "The budget is a measurement model the engine propagates (EA-4/02 M:2022 Appendix E, Welch–Satterthwaite over every contribution), and k is taken at the truncated ν_eff (EA-4/02 M:2022 E2(c); NIT-DICLA-021 E.2(c))."
+      }
+    ],
+    "frequency-indication": [
+      {
+        "templateVersion": 3,
+        "scenario": "ponto_1500rpm",
+        "engine": "0.6.0",
+        "commit": "6cf92edc0",
+        "figures": {
+          "value": "2",
+          "u_c": "0.816496580927726",
+          "nu_eff": "7.999999999999997",
+          "k": "2.4288090822342383",
+          "U": "1.9831143113704636654798549611058"
+        },
+        "change": null
+      },
+      {
+        "templateVersion": 5,
+        "scenario": "ponto_1500rpm",
+        "engine": "1.1.0",
+        "commit": "68d5b8fb2, 55577665a",
+        "figures": {
+          "value": "2",
+          "u_c": "0.8164965809277260327324280249019638",
+          "nu_eff": "8",
+          "k": "2.366419499743067783254442152733751",
+          "U": "1.932173430580914698012726541866933"
+        },
+        "change": "The old worksheet computed ν_eff in binary64 as 7.999999999999997 and truncated it to 7, so k came from Student t at ν = 7; in exact arithmetic ν_eff is 8 and k at 0.9545 is 2.37, the value of EA-4/02 M:2022 Table E.1 at ν = 8 (truncation: EA-4/02 M:2022 E2(c); NIT-DICLA-021 E.2(c))."
+      }
+    ],
+    "electrical-indication": [
+      {
+        "templateVersion": 3,
+        "scenario": "ponto_10V",
+        "engine": "0.6.0",
+        "commit": "6cf92edc0",
+        "figures": {
+          "value": "0.002",
+          "u_c": "0.0025819888974716113",
+          "nu_eff": null,
+          "k": "2",
+          "U": "0.0051639777949432226"
+        },
+        "change": null
+      },
+      {
+        "templateVersion": 6,
+        "scenario": "ponto_10V",
+        "engine": "1.1.0",
+        "commit": "a9518316a, d609b44ee",
+        "figures": {
+          "value": "0.002",
+          "u_c": "0.002581988897471611256786176933188266",
+          "nu_eff": "800",
+          "k": "2.003132244597134190701250041659278",
+          "U": "0.005172065215717188433793078286090106"
+        },
+        "change": "A fixed k = 2 is admitted only where no Type A contribution comes from fewer than ten readings (EA-4/02 M:2022 5.3; NIT-DICLA-021 A.5.3); k is now Student t at ν_eff (EURAMET cg-15 v3.0 5.2.3.4 Note)."
+      }
+    ],
+    "volume-glassware": [
+      {
+        "templateVersion": 2,
+        "scenario": "balao_100mL_20C",
+        "engine": "0.6.0",
+        "commit": "6cf92edc0",
+        "figures": {
+          "value": "100.104665735215",
+          "u_c": "0.01651493136661448",
+          "nu_eff": "17.427595024553703",
+          "k": "2.1058791668422496",
+          "U": "0.034778449906783034"
+        },
+        "change": null
+      },
+      {
+        "templateVersion": 5,
+        "scenario": "balao_1000mL_cg19",
+        "engine": "1.1.0",
+        "commit": "ada396feb",
+        "figures": {
+          "value": "999.622438380493869167410221917849",
+          "u_c": "0.01687621220557532514893764856730781",
+          "nu_eff": "19.00335482292603916968009283195604",
+          "k": "2.140496629911142010360717875733722",
+          "U": "0.03612347535169926440314194606934229"
+        },
+        "change": "The model carries every term of EURAMET cg-19 v4.1 equation (5) and the preview scenario is the guide's Example 1 (1000 mL), reproduced; the earlier 100 mL scenario had eight quantities."
+      }
+    ],
+    "humidity-magnus": [
+      {
+        "templateVersion": 2,
+        "scenario": "ponto_23C_orvalho12C",
+        "engine": "0.6.0",
+        "commit": "6cf92edc0",
+        "figures": {
+          "value": "0.5456392589068291",
+          "u_c": "0.7702901222913769",
+          "nu_eff": "Infinity",
+          "k": "2",
+          "U": "1.5405802445827539"
+        },
+        "change": null
+      },
+      {
+        "templateVersion": 3,
+        "scenario": "ponto_23C_orvalho12C",
+        "engine": "1.1.0",
+        "commit": "8a2717e58",
+        "figures": {
+          "value": "0.5456392589068289202219832177224772",
+          "u_c": "0.7702901222913768842880035967295265",
+          "nu_eff": "Infinity",
+          "k": "2",
+          "U": "1.540580244582753768576007193459053"
+        },
+        "change": "The fixed k = 2 declares the probability it gives, 0.9545 (ILAC-P14:09/2020 5.2; NIT-DICLA-021 A.6.1.1); the numbers do not move beyond the last binary64 digit of the old engine."
+      }
+    ],
+    "weighing-instrument": [
+      {
+        "templateVersion": 3,
+        "scenario": "ponto_100g_h1",
+        "engine": "0.6.0",
+        "commit": "6cf92edc0",
+        "figures": {
+          "value": "0.0007",
+          "u_c": "0.0009001344566230759",
+          "nu_eff": "15538.27605641553",
+          "k": "2.0001633529645457",
+          "U": "0.00180041595287813091225204118011863"
+        },
+        "change": null
+      },
+      {
+        "templateVersion": 6,
+        "scenario": "ponto_100g_h1",
+        "engine": "1.1.0",
+        "commit": "a26c58f74, 9dcb98e9e",
+        "figures": {
+          "value": "0.0007",
+          "u_c": "0.0009001344566230758394675742188630193",
+          "nu_eff": "15538.27605641552800212071040000003",
+          "k": "2.000163352964666335936250810428165",
+          "U": "0.001800415952878239379740227805903742"
+        },
+        "change": "The budget is the EURAMET cg-18 v4.0 7.1 model the engine propagates, reproducing Appendix H1; the certificate also states the standard deviation of one indication and the eccentricity test (cg-18 8.3; DOQ-CGCRE-097 10.4.1), which moves no number here."
+      }
+    ]
+  }
+}
