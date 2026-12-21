@@ -79,6 +79,14 @@ class OutOfRange(Exception):
 # --- exact helpers ----------------------------------------------------------------
 
 
+
+def worker_count():
+    """The worker processes: ORACLE_JOBS, 6 by default (the machine is shared
+    with other suites; the answers do not depend on it)."""
+    import os
+
+    return max(1, int(os.environ.get("ORACLE_JOBS", "6")))
+
 def frac_of(text):
     if "/" in text:
         n, d = text.split("/")
@@ -890,7 +898,7 @@ def main():
         return
     if command == "g2":
         items = [("coverage_factor", ("g2", [p, nu])) for nu in G2_NU for p in G2_P]
-        with multiprocessing.Pool() as pool:
+        with multiprocessing.Pool(worker_count()) as pool:
             for line in pool.map(ref_job, items):
                 print(line)
         return
@@ -906,7 +914,7 @@ def main():
             return fields[2] == "ERR_ARGUMENT_RANGE" or (fields[0] == "student_t_inverse_2t" and fields[1].split(" ")[0] == "1")
 
         todo = [(i, l.split("\t")) for i, l in enumerate(lines) if stale(l)]
-        with multiprocessing.Pool() as pool:
+        with multiprocessing.Pool(worker_count()) as pool:
             fresh = pool.map(ref_job, [(fl[0], (fl[4], fl[1].split(" "))) for _, fl in todo])
         for (i, _), line in zip(todo, fresh):
             lines[i] = line
@@ -918,7 +926,7 @@ def main():
         print(ref_job((sys.argv[2], ("one", sys.argv[3:]))))
         return
     fn, count, seed, path = sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]
-    with multiprocessing.Pool() as pool:
+    with multiprocessing.Pool(worker_count()) as pool:
         if command != "sweep":
             raise SystemExit(f"unknown command {command}")
         items = [(fn, seed, i) for i in range(count)]

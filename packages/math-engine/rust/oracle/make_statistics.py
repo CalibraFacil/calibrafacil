@@ -12,6 +12,14 @@ HERE = Path(__file__).resolve().parent
 NAMES = ["studentTQuantile", "studentTCdf", "normalQuantile", "welchSatterthwaite", "typeA", "typeB"]
 
 
+
+def worker_count():
+    """The worker processes: ORACLE_JOBS, 6 by default (the machine is shared
+    with other suites; the answers do not depend on it)."""
+    import os
+
+    return max(1, int(os.environ.get("ORACLE_JOBS", "6")))
+
 def digits(rng, nd, lo, hi, signed=False):
     mant = rng.randrange(10 ** (nd - 1), 10**nd) if nd > 1 else rng.randrange(1, 10)
     s = f"{mant}e{rng.randrange(lo, hi + 1) - nd + 1}"
@@ -119,7 +127,7 @@ def main():
     t0 = time.time()
     (HERE / "cases" / "statistics").mkdir(parents=True, exist_ok=True)
     (HERE / "expected" / "statistics").mkdir(parents=True, exist_ok=True)
-    with multiprocessing.Pool(6) as pool:
+    with multiprocessing.Pool(worker_count()) as pool:
         results = pool.map(build, NAMES, chunksize=1)
     for name, rows in results:
         with open(HERE / "cases" / "statistics" / f"{name}.jsonl", "w") as f, open(HERE / "expected" / "statistics" / f"{name}.jsonl", "w") as g:

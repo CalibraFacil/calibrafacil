@@ -3126,7 +3126,7 @@
 {"id":"edge-raw-plus-number","ok":false,"error":{"code":"ERR_INVALID_NUMBER","path":"input.values.x","params":{"reason":"syntax"}}}
 {"id":"edge-raw-leading-point","ok":false,"error":{"code":"ERR_INVALID_NUMBER","path":"input.values.x","params":{"reason":"syntax"}}}
 {"id":"edge-raw-unknown-field","ok":false,"error":{"code":"ERR_UNKNOWN_FIELD","path":"input.extra","params":{"field":"extra"}}}
-{"id":"edge-raw-unknown-operation","ok":false,"error":{"code":"ERR_UNKNOWN_OPERATION","path":"op","params":{"value":"formula.explode","allowed":["info","formula.check","formula.evaluate","formula.evaluateSteps","model.evaluate","uncertainty.typeA","uncertainty.typeB","statistics.coverageFactor","statistics.studentTQuantile","statistics.studentTCdf","statistics.normalQuantile","statistics.welchSatterthwaite"]}}}
+{"id":"edge-raw-unknown-operation","ok":false,"error":{"code":"ERR_UNKNOWN_OPERATION","path":"op","params":{"value":"formula.explode","allowed":["info","formula.check","formula.evaluate","formula.evaluateSteps","model.evaluate","model.evaluateJoint","uncertainty.typeA","uncertainty.typeB","statistics.coverageFactor","statistics.studentTQuantile","statistics.studentTCdf","statistics.normalQuantile","statistics.welchSatterthwaite"]}}}
 {"id":"edge-raw-wrong-type","ok":false,"error":{"code":"ERR_WRONG_TYPE","path":"input.formula","params":{"expected":"string","found":"number"}}}
 {"id":"edge-raw-unused-value","ok":false,"error":{"code":"ERR_UNUSED_QUANTITY","path":"input.values.y","params":{"symbol":"y"}}}
 {"id":"edge-raw-unknown-identifier","ok":false,"error":{"code":"ERR_UNKNOWN_IDENTIFIER","path":"input.formula","params":{"identifier":"y","identifiers":["y"]}}}
@@ -3140,7 +3140,7 @@
 {"id":"edge-raw-negative-uncertainty","ok":false,"error":{"code":"ERR_NEGATIVE_VALUE","path":"input.standardUncertainty","params":{}}}
 {"id":"edge-raw-halfwidth-and-limits","ok":false,"error":{"code":"ERR_EXCLUSIVE_FIELDS","path":"input.limits","params":{"fields":["halfWidth","limits"]}}}
 {"id":"edge-raw-limits-reversed","ok":false,"error":{"code":"ERR_INVALID_LIMITS","path":"input.limits","params":{}}}
-{"id":"edge-raw-typea-in-typeb","ok":false,"error":{"code":"ERR_UNKNOWN_VARIANT","path":"input.kind","params":{"value":"typeA","allowed":["standard","normal","rectangular","triangular","uShaped","custom"]}}}
+{"id":"edge-raw-typea-in-typeb","ok":false,"error":{"code":"ERR_UNKNOWN_VARIANT","path":"input.kind","params":{"value":"typeA","allowed":["standard","normal","rectangular","triangular","uShaped","custom","trapezoidal","curvilinearTrapezoid"]}}}
 {"id":"edge-raw-probability-one","ok":false,"error":{"code":"ERR_INVALID_PROBABILITY","path":"input.coverageProbability","params":{}}}
 {"id":"edge-raw-relationship-unknown-symbol","ok":false,"error":{"code":"ERR_UNKNOWN_SYMBOL","path":"input.relationships[0].between[1]","params":{"symbol":"y"}}}
 {"id":"edge-raw-relationship-self","ok":false,"error":{"code":"ERR_SELF_RELATIONSHIP","path":"input.relationships[0].between","params":{"symbol":"x"}}}
@@ -3176,7 +3176,7 @@
 {"id":"edge-raw-identifier-empty","ok":false,"error":{"code":"ERR_INVALID_IDENTIFIER","path":"input.values[\"\"]","params":{"reason":"empty"}}}
 {"id":"edge-raw-identifier-character","ok":false,"error":{"code":"ERR_INVALID_IDENTIFIER","path":"input.values[\"a-b\"]","params":{"reason":"character"}}}
 {"id":"edge-raw-wrong-type-found-null","ok":false,"error":{"code":"ERR_WRONG_TYPE","path":"input.formula","params":{"expected":"string","found":"null"}}}
-{"id":"edge-raw-unknown-variant","ok":false,"error":{"code":"ERR_UNKNOWN_VARIANT","path":"input.kind","params":{"value":"gaussian","allowed":["standard","normal","rectangular","triangular","uShaped","custom"]}}}
+{"id":"edge-raw-unknown-variant","ok":false,"error":{"code":"ERR_UNKNOWN_VARIANT","path":"input.kind","params":{"value":"gaussian","allowed":["standard","normal","rectangular","triangular","uShaped","custom","trapezoidal","curvilinearTrapezoid"]}}}
 {"id":"edge-raw-missing-one-of","ok":false,"error":{"code":"ERR_MISSING_ONE_OF","path":"input","params":{"fields":["halfWidth","limits"]}}}
 {"id":"edge-raw-number-last-digit-too-small","ok":false,"error":{"code":"ERR_INVALID_NUMBER","path":"input.values.x","params":{"reason":"exponent","minimum":"-4932"}}}
 {"id":"edge-raw-rule-missing","ok":false,"error":{"code":"ERR_MISSING_FIELD","path":"input.degreesOfFreedomRule","params":{"field":"degreesOfFreedomRule"}}}

@@ -1,6 +1,6 @@
 # The oracle
 
-An independent implementation of the engine's contract, version 1.1 (`../SPEC.md`, sections 2, 3, 4, 5 and 6) in Python: `fractions.Fraction` for exact values, `decimal` for rounding and text, `mpmath` for the irrational functions and `sympy` for the second-order derivatives. It shares nothing with the Rust sources: it was written from the specification and the standards alone. Where the specification does not determine a digit, the oracle decides, says so below, and the decision is a finding to settle in SPEC.md.
+An independent implementation of the engine's contract, version 1.2 (`../SPEC.md`, sections 2, 3, 4, 5 and 6) in Python: `fractions.Fraction` for exact values, `decimal` for rounding and text, `mpmath` for the irrational functions and `sympy` for the second-order derivatives. It shares nothing with the Rust sources: it was written from the specification and the standards alone. Where the specification does not determine a digit, the oracle decides, says so below, and the decision is a finding to settle in SPEC.md.
 
 Run everything with `uv run --with mpmath --with sympy python …` (the system `python3` has neither package).
 
@@ -14,12 +14,12 @@ Run everything with `uv run --with mpmath --with sympy python …` (the system `
 | `model.py` | sources, covariances, the GUM result, the second-order pair |
 | `wire.py` | the PROTOCOL.md request reader (strict subset), the operations, the response writer |
 | `oracle.py` | the command line: a request per line in, a response per line out |
-| `make_functions.py`, `make_statistics.py`, `make_generated.py`, `make_formula_check.py`, `make_steps.py`, `build_published.py` | write `cases/` and `expected/` |
+| `make_functions.py`, `make_statistics.py`, `make_generated.py`, `make_formula_check.py`, `make_steps.py`, `build_published.py`, `make_sources.py` | write `cases/` and `expected/` |
 | `selfcheck.py` | the self-checks; writes `expected/selfcheck.json` |
 | `arb_reference.py` | the second, rigorous reference of the statistics sweeps: Arb (FLINT's ball arithmetic, through python-flint) checks every value `stats_sweep.py` decided with mpmath, decides what mpmath left undecided, and reports a disagreement between the two references as a failure; ν above 10⁶, where Arb's series take minutes, is left to mpmath |
 | `make_conformance.py` | conformance data other projects published, as cases: Boost.Math's inverse error function data (400 normal quantiles to about 10⁻⁴³¹³, each decided by Arb around Boost's own value, which rounds to it in all 400) and the arguments of Intel's decimal library tests (99 `formula.evaluate` requests, answered by the oracle); their licences are in `conformance/` |
 | `conformance/dectest.sh`, `conformance/dectest.py` | the General Decimal Arithmetic test cases (decTest 2.62), fetched and checked against their digest rather than committed (their notice names a copyright and no licence), run against the native driver: 2 780 cases at precision 34 directly and 3 869 retargeted operands of exp, ln, log10 and sqrt; the weekly workflow runs it |
-| `regenerate.sh` | all of the above, about 4 minutes on 16 cores |
+| `regenerate.sh` | all of the above, about 4 minutes on 6 worker processes (`ORACLE_JOBS`, 6 by default: the generators and sweeps share the machine) |
 | `cases/functions/*.jsonl`, `expected/functions/*.jsonl` | function tables as `formula.evaluate` requests (27 517 rows; `coverageFactor` as `statistics.coverageFactor`) |
 | `cases/statistics/*.jsonl`, `expected/statistics/*.jsonl` | `studentTQuantile`, `studentTCdf`, `normalQuantile`, `welchSatterthwaite`, `typeA`, `typeB` (2 200 rows) |
 | `cases/generated.jsonl`, `expected/generated.jsonl` | 3 000 generated `model.evaluate` requests, 191 edge cases (104 model, 87 raw) |
@@ -29,8 +29,17 @@ Run everything with `uv run --with mpmath --with sympy python …` (the system `
 | `cases/formula-check.jsonl`, `expected/formula-check.jsonl` | 2 889 `formula.check` requests (2 847 accepted); the result body has `variables`, `nodeCount`, `depth`, `normalForm` and the nested `tree` (left out when `options.tree` is `false`) |
 | `cases/steps.jsonl`, `expected/steps.jsonl` | 631 `formula.evaluateSteps` worksheets (600 generated of 1 to 40 steps, 25 edge cases, and 6 large ones: 300, 1 000 and 4 096 steps with dependency chains, 4 096 steps over 16 384 values, and one of 4 097 steps and one of 16 385 values that are refused) |
 | `expected/published-checks.json` | the published number beside the oracle's, per check, with every explanation |
+| `cases/sources.jsonl`, `expected/sources.jsonl` | 600 `model.evaluate` requests over the sources contract 1.2 added (a standard uncertainty by its variance; Type A by a stated standard deviation or variance, or a series averaged over other readings; trapezoidal; curvilinear trapezoid) beside the older ones, about a third with a quantity stated by its influences and a fifth with relationships, the second-order assessment on (its exact figures in `expected/sources-second-order-stability.jsonl`, which the engine's bounds test reads) |
+| `cases/sources-ops.jsonl`, `expected/sources-ops.jsonl` | 155: `uncertainty.typeB` of the new kinds, `uncertainty.typeA` averaged over other readings, and 31 refusals of the new members and of the joint operation, one fault each |
+| `cases/joint.jsonl`, `expected/joint.jsonl` | 302 `model.evaluateJoint` requests: 300 generated (2 to 5 measurands, some naming earlier ones, some over a stated result, about a third with relationships), GUM-6 10.5 and GUM H.2 (the exact sample covariances); the second-order assessment off (each measurand's is `model.evaluate`'s of its formula written out, which the engine's tests hold equal) |
 
 Every line of `cases/` is a complete version-1 request (PROTOCOL.md) that can be sent to the engine unchanged. The matching line of `expected/` is `{"id", ["class", "hardness"], "ok", "result" | "error"}`: `result` is the response body in the protocol's field names with numbers as text, without fingerprints and diagnostics; `error` is `{code, path, params}`. About one number in six is written as a bare JSON number rather than text.
+
+## Contract 1.2
+
+The new sources are read as PROTOCOL 4.5 states them and given their variances by their own formulas (`model.read_quantity`): `s²/m`, `u²` or the variance, `a²(1 + β²)/6` and `a²/3 + d²/9`, with the kurtoses the second-order assessment needs computed independently of the engine's derivation: the trapezoid by adding the fourth cumulants of its two rectangular parts, the curvilinear trapezoid by integrating the moments of its random half-width (`kurtosis_of`). A quantity stated by its influences is written into the formula as `y + Σ c_i·(X_i − x_i)` (`model.linear_ast`, the terms summed from the left, where the engine sums them as a balanced tree: exact arithmetic makes the two equal). `model.evaluateJoint` (`wire.op_joint`) writes each measurand's earlier measurands into its tree, decides the relationships over the whole table, evaluates each measurand as `model.evaluate` over its own quantities, and forms the covariance of the results as `Σ_i Σ_j c_ki V_ij c_lj` from the exact sensitivities, checking its diagonal against each u_c², and each correlation as the sign of the covariance times the correctly rounded root of `u(y_k, y_l)²/(u²(y_k) u²(y_l))`.
+
+**A difference found and left out of the cases.** The oracle applies the size limit of exact values (numerator and denominator below 2^16384) where its code calls `check_size`, which the Welch–Satterthwaite combination does not: for a model whose u_c² is above about 10^2466 the engine refuses (`ERR_RESULT_RANGE` at `input`, because ν_eff = (u_c²)²/… squares u_c² exactly) and the oracle answers. No case of 1.1 reached it; a joint case built with `exp` of a measurand of 5·10⁴ did. The generator now keeps the measurands below it; the engine's behaviour is the specification's (SPEC 10: every operation on exact values is held to the limit).
 
 ## Command line
 

@@ -31,6 +31,14 @@ class Raw(str):
     pass
 
 
+
+def worker_count():
+    """The worker processes: ORACLE_JOBS, 6 by default (the machine is shared
+    with other suites; the answers do not depend on it)."""
+    import os
+
+    return max(1, int(os.environ.get("ORACLE_JOBS", "6")))
+
 def digits_text(rng, ndig, magnitude, signed=True):
     mant = rng.randrange(10 ** (ndig - 1), 10**ndig) if ndig > 1 else rng.randrange(1, 10)
     s = str(mant)
@@ -591,7 +599,7 @@ def main():
     t0 = time.time()
     (HERE / "cases").mkdir(exist_ok=True)
     (HERE / "expected").mkdir(exist_ok=True)
-    with multiprocessing.Pool(14) as pool:
+    with multiprocessing.Pool(worker_count()) as pool:
         results = pool.map(process, range(count), chunksize=8)
     rows = [(f"gen-{i:05d}", line, out) for i, (line, case, out, side) in enumerate(results)]
     sides = {f"gen-{i:05d}": side for i, (line, case, out, side) in enumerate(results) if side}

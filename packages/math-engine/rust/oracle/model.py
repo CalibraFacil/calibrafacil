@@ -17,11 +17,16 @@ MAX_OBSERVATIONS = 10000
 MAX_LITERAL_DIGITS = 400
 IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
-CASE_FIELDS = {"_limits", "id", "formula", "quantities", "correlations", "covariances", "coverageProbability", "coverageFactor", "degreesOfFreedomRule"}
+CASE_FIELDS = {"_limits", "_ast", "_path", "id", "formula", "quantities", "correlations", "covariances", "coverageProbability", "coverageFactor", "degreesOfFreedomRule"}
 QUANTITY_FIELDS = {"estimate", "source", "degreesOfFreedom", "sensitivity"}
 SOURCE_FIELDS = {
     "standardUncertainty": {"kind", "u"},
-    "typeA": {"kind", "observations"},
+    "standardVariance": {"kind", "variance"},
+    "typeA": {"kind", "observations", "averagedReadings"},
+    "typeASummary": {"kind", "standardDeviation", "variance", "averagedReadings"},
+    "trapezoidal": {"kind", "halfWidth", "lower", "upper", "beta"},
+    "curvilinearTrapezoid": {"kind", "halfWidth", "lower", "upper", "limitHalfWidth"},
+    "influences": {"kind", "sensitivities"},
     "normal": {"kind", "expandedUncertainty", "coverageFactor"},
     "rectangular": {"kind", "halfWidth", "lower", "upper"},
     "triangular": {"kind", "halfWidth", "lower", "upper"},
@@ -70,6 +75,8 @@ class Quantity:
         self.dof = None
         self.sensitivity = None
         self.kind = None
+        self.sensitivities = None
+        self.shape = None
 
 
 def read_quantity(symbol, spec, path):
@@ -94,8 +101,48 @@ def read_quantity(symbol, spec, path):
 
     estimate = number(spec["estimate"], f"{path}.estimate") if "estimate" in spec else None
     dof = None
+    if kind == "influences":
+        # A stated result (SPEC 4.1): its variance and degrees of freedom are
+        # its influences'; the caller writes it into the formula.
+        raw_c = src.get("sensitivities")
+        if not isinstance(raw_c, dict) or not raw_c:
+            raise OracleError("ERR_MISSING_FIELD", f"{sp}.sensitivities")
+        q.sensitivities = {k: number(v, f"{sp}.sensitivities.{k}") for k, v in raw_c.items()}
+        if estimate is None:
+            raise OracleError("ERR_MISSING_FIELD", f"{path}.estimate")
+        q.estimate = estimate
+        q.variance = None
+        return q
     if kind == "standardUncertainty":
         q.variance = nonneg(req("u"), f"{sp}.u") ** 2
+    elif kind == "standardVariance":
+        q.variance = nonneg(req("variance"), f"{sp}.variance")
+    elif kind == "typeASummary":
+        if "standardDeviation" in src:
+            s = nonneg(req("standardDeviation"), f"{sp}.standardDeviation")
+            one = s * s
+        else:
+            one = nonneg(req("variance"), f"{sp}.variance")
+        m = int(req("averagedReadings"))
+        q.variance = rn34.check_size(one / m, path)
+        if "degreesOfFreedom" not in spec:
+            raise OracleError("ERR_MISSING_FIELD", f"{path}.degreesOfFreedom")
+    elif kind in ("trapezoidal", "curvilinearTrapezoid"):
+        if "halfWidth" in src:
+            a = nonneg(req("halfWidth"), f"{sp}.halfWidth")
+        else:
+            lo, hi = req("lower"), req("upper")
+            a = rn34.check_size((hi - lo) / 2, f"{sp}")
+        if kind == "trapezoidal":
+            beta = req("beta")
+            # GUM 4.3.9 Eq. (9a); JCGM 101 6.4.4.3.
+            q.variance = a * a * (1 + beta * beta) / 6
+            q.shape = {"beta": beta}
+        else:
+            d = nonneg(req("limitHalfWidth"), f"{sp}.limitHalfWidth")
+            # JCGM 101 6.4.3.3: (b − a)²/12 + d²/9.
+            q.variance = a * a / 3 + d * d / 9
+            q.shape = {"a": a, "d": d}
     elif kind == "typeA":
         obs = src.get("observations")
         if not isinstance(obs, list):
@@ -109,9 +156,10 @@ def read_quantity(symbol, spec, path):
         series = f"{path}.uncertainty.observations"
         mean = rn34.check_size(sum(xs) / n, series)
         s2 = rn34.check_size(sum((x - mean) ** 2 for x in xs) / (n - 1), series)
-        q.variance = rn34.check_size(s2 / n, series)
+        m = int(number(src["averagedReadings"], f"{sp}.averagedReadings")) if "averagedReadings" in src else n
+        q.variance = rn34.check_size(s2 / m, series)
         dof = Fraction(n - 1)
-        if estimate is None:
+        if estimate is None and m == n:
             estimate = mean
     elif kind == "normal":
         U = nonneg(req("expandedUncertainty"), f"{sp}.expandedUncertainty")
@@ -510,7 +558,24 @@ def kurtosis_of(q):
     bounded = {"rectangular": Fraction(9, 5), "triangular": Fraction(12, 5), "uShaped": Fraction(3, 2)}
     if q.kind in bounded:
         return bounded[q.kind]
-    if q.kind in ("standardUncertainty", "normal", "typeA") and q.dof is not None and q.dof > 4:
+    if q.kind == "trapezoidal" and q.variance:
+        # The sum of two rectangular variables of half-widths a(1 ± β)/2
+        # (GUM 4.3.9 Note 2): fourth cumulants −2a_i⁴/15 add.
+        beta = q.shape["beta"]
+        a = Fraction(1)
+        h1, h2 = a * (1 + beta) / 2, a * (1 - beta) / 2
+        var = (h1 * h1 + h2 * h2) / 3
+        k4 = -Fraction(2, 15) * (h1**4 + h2**4)
+        return 3 + k4 / (var * var)
+    if q.kind == "curvilinearTrapezoid" and q.variance:
+        # JCGM 101 6.4.3.4: x + H·U, H uniform on [a − d, a + d], U on [−1, 1].
+        a, d = q.shape["a"], q.shape["d"]
+        if d == 0:
+            return Fraction(9, 5)
+        eh4 = ((a + d) ** 5 - (a - d) ** 5) / (10 * d)
+        eh2 = ((a + d) ** 3 - (a - d) ** 3) / (6 * d)
+        return (eh4 / 5) / ((eh2 / 3) ** 2)
+    if q.kind in ("standardUncertainty", "standardVariance", "normal", "typeA", "typeASummary") and q.dof is not None and q.dof > 4:
         return 3 + Fraction(6) / (q.dof - 4)
     return Fraction(3)
 
@@ -642,14 +707,25 @@ def evaluate_staged(case, stage):
         if not IDENT.match(nm):
             raise OracleError("ERR_IDENTIFIER", f"input.quantities.{nm}")
     quantities = {nm: read_quantity(nm, raw[nm], f"input.quantities.{nm}") for nm in names}
-    ast = F.parse(case["formula"], case.get("_limits"))
+    formula_path = case.get("_path", "input.formula")
+    ast = case["_ast"] if "_ast" in case else F.parse(case["formula"], case.get("_limits"))
     unknown = sorted({v for v in F.variables(ast) if v not in quantities}, key=utf16_key)
     if unknown:
-        raise OracleError("ERR_MISSING_QUANTITY", "input.formula", symbol=unknown[0], identifier=unknown[0], identifiers=unknown)
+        raise OracleError("ERR_MISSING_QUANTITY", formula_path, symbol=unknown[0], identifier=unknown[0], identifiers=unknown)
     used = set(F.variables(ast))
+    stated = [nm for nm in names if quantities[nm].kind == "influences"]
+    for nm in stated:
+        if nm in used:
+            used |= set(quantities[nm].sensitivities)
     for nm in names:
         if nm not in used and quantities[nm].sensitivity is None:
             raise OracleError("ERR_UNUSED_QUANTITY", f"input.quantities.{nm}", symbol=nm)
+    if stated:
+        # A stated result is y + Σ c_i·(X_i − x_i) (SPEC 4.1), written into
+        # the formula; the budget is over the elementary quantities.
+        ast = substitute(ast, {nm: linear_ast(quantities[nm], quantities) for nm in stated})
+        names = [nm for nm in names if nm not in stated]
+        quantities = {nm: quantities[nm] for nm in names}
     for fname, v in F.explicit_requirements(ast):
         if quantities[v].sensitivity is None:
             raise OracleError("ERR_NONSMOOTH", f"input.quantities.{v}", function=fname, quantity=v)
@@ -795,7 +871,35 @@ def evaluate_staged(case, stage):
     }
     if len(exact["combinedVariance"]) + len(exact["effectiveDegreesOfFreedom"] or "") < 300:
         result["exact"] = exact
+    # What a joint evaluation needs: the exact sensitivities and variances.
+    result["_c"] = dict(zip(names, c))
+    result["_uc2"] = uc2
     return result
+
+
+def substitute(node, mapping):
+    """The tree with each variable in `mapping` replaced by its tree."""
+    k = node[0]
+    if k == "var":
+        return mapping.get(node[1], node)
+    if k == "num":
+        return node
+    if k == "neg":
+        return ("neg", substitute(node[1], mapping))
+    if k == "bin":
+        return ("bin", node[1], substitute(node[2], mapping), substitute(node[3], mapping))
+    return ("call", node[1], tuple(substitute(a, mapping) for a in node[2]))
+
+
+def linear_ast(q, quantities):
+    """y + Σ c_i·(X_i − x_i) for a quantity stated by its influences, the
+    terms in UTF-16 order of their symbols, summed from the left."""
+    terms = None
+    for name in sorted(q.sensitivities, key=utf16_key):
+        x = quantities[name].estimate
+        term = ("bin", "*", ("num", q.sensitivities[name]), ("bin", "-", ("var", name), ("num", x)))
+        terms = term if terms is None else ("bin", "+", terms, term)
+    return ("bin", "+", ("num", q.estimate), terms)
 
 
 def coverage_degrees_of_freedom(nu_rounded, rule):

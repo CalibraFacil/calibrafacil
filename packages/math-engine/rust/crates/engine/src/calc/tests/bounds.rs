@@ -260,6 +260,12 @@ fn every_second_order_figure_is_within_its_bound_of_the_oracles_exact_one() {
         "published-second-order-stability.jsonl",
         &mut tally,
     );
+    check_file(
+        "sources.jsonl",
+        "sources.jsonl",
+        "sources-second-order-stability.jsonl",
+        &mut tally,
+    );
     if let Ok(path) = std::env::var("BOUNDS_WRITE") {
         std::fs::write(path, &tally.lines).unwrap();
     }

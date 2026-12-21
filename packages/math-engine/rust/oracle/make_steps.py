@@ -11,6 +11,14 @@ HERE = Path(__file__).resolve().parent
 COUNT = 600
 
 
+
+def worker_count():
+    """The worker processes: ORACLE_JOBS, 6 by default (the machine is shared
+    with other suites; the answers do not depend on it)."""
+    import os
+
+    return max(1, int(os.environ.get("ORACLE_JOBS", "6")))
+
 def number(rng):
     nd = rng.choice([1, 2, 3, 4, 6, 10, 20])
     mant = rng.randrange(10 ** (nd - 1), 10**nd) if nd > 1 else rng.randrange(1, 10)
@@ -206,7 +214,7 @@ def large_rows():
 
 def main():
     t0 = time.time()
-    with multiprocessing.Pool(14) as pool:
+    with multiprocessing.Pool(worker_count()) as pool:
         results = pool.map(settle, range(COUNT), chunksize=10)
     rows = [(f"steps-{i:05d}", l, o) for i, (l, o) in enumerate(results)]
     for name, line in edge() + large_rows():
