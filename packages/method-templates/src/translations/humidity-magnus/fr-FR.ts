@@ -19,7 +19,7 @@ export const frFR: TemplateTranslation = {
   "field.pontos_umidade.column.k_termometro.label":
     "Facteur k du certificat du thermomètre étalon",
   "field.pontos_umidade.column.ponto_orvalho.label":
-    "Point de rosée moyen de l’hygromètre à point de rosée étalon",
+    "Point de rosée (ou de givre) moyen de l’hygromètre à point de rosée étalon",
   "field.pontos_umidade.column.s_orvalho.label":
     "Écart-type des lectures de l’hygromètre à point de rosée",
   "field.pontos_umidade.column.n_orvalho.label":
@@ -159,7 +159,7 @@ export const frFR: TemplateTranslation = {
     "Équation de pression de vapeur et arrondi",
   "certificate.section.0.title": "MÉTHODE",
   "certificate.section.0.paragraph.0":
-    "L’instrument est étalonné par comparaison en enceinte climatique, avec un thermomètre étalon et un hygromètre à point de rosée étalon, selon le guide DKD-R 5-8. L’HR de référence est calculée à partir de la température du gaz et du point de rosée dans l’enceinte, corrigés par les certificats des étalons et, pour le point de rosée, par la perte de charge dans la ligne de prélèvement, avec l’équation de la pression de vapeur saturante sur l’eau sur l’échelle EIT-90 (Hardy, 1998) : HR = 100 · e_w(T_d) / e_w(T). L’erreur d’indication est E = HR indiquée − HR de référence. L’équation sur l’eau vaut pour des points de rosée au-dessus de 0 °C ; en dessous, la surface du miroir peut être de la glace et la méthode ne s’applique pas.",
+    "L’instrument est étalonné par comparaison en enceinte climatique, avec un thermomètre étalon et un hygromètre à point de rosée étalon, selon le guide DKD-R 5-8. L’HR de référence est calculée à partir de la température du gaz et du point de rosée dans l’enceinte, corrigés par les certificats des étalons et, pour le point de rosée, par la perte de charge dans la ligne de prélèvement, avec l’équation de la pression de vapeur saturante sur l’eau sur l’échelle EIT-90 (Hardy, 1998) : HR = 100 · e_w(T_d) / e_w(T). L’erreur d’indication est E = HR indiquée − HR de référence. Sous un point de rosée de 0 °C, le miroir peut porter de la rosée ou du givre ; l’opérateur indique lequel, et la pression de vapeur du numérateur est celle de Hardy sur l’eau ou sur la glace, e_i(T_f), selon cette couche (DKD-R 5-8, 5.3.3) ; l’humidité relative se rapporte à la saturation sur l’eau.",
   "certificate.section.1.title": "NOTATIONS",
   "certificate.section.1.item.0.term": "e_w",
   "certificate.section.1.item.0.definition":
@@ -253,13 +253,14 @@ export const frFR: TemplateTranslation = {
     "Hystérésis : saisissez l’écart entre les indications descendante et montante lorsque la séquence l’examine ; avec la moyenne des deux sens comme indication, la moitié de cet écart entre comme demi-étendue rectangulaire. Pour les séquences sans retour, saisissez 0 et déclarez la séquence sur le certificat.",
   "governance.verificar.4.ref": "Hardy (1998)",
   "governance.verificar.4.item":
-    "Domaine : l’équation sur l’eau vaut pour des points de rosée au-dessus de 0 °C. En dessous de 0 °C le miroir peut se couvrir de glace ; la méthode ne couvre pas le point de givre.",
+    "Avec le miroir entre −36 °C et 0 °C, il peut porter de la rosée (eau surfondue) ou du givre (glace) : indiquez la couche (1 ou 2), et l’humidité relative de référence utilise l’équation de Hardy sur l’eau ou sur la glace selon celle-ci, toujours rapportée à la saturation sur l’eau. Assurez la phase sur le miroir (par exemple en le refroidissant sous −36 °C sans le laisser dépasser 0 °C ensuite) ou ajoutez au bilan l’erreur possible.",
   "governance.verificar.5.item":
     "Le champ procedureCode utilise un tiret (—) comme valeur provisoire ; définissez le code de la procédure du laboratoire dans le contenu du certificat.",
-  "governance.omitted.0.appliesWhen": "point de rosée en dessous de 0 °C",
-  "governance.omitted.0.ref": "Hardy (1998) (sur la glace)",
+  "governance.omitted.0.appliesWhen":
+    "point de rosée entre −36 °C et 0 °C sans procédure qui assure la phase",
+  "governance.omitted.0.ref": "DKD-R 5-8 (rosée ou givre)",
   "governance.omitted.0.component":
-    "Pression de vapeur sur la glace et distinction entre rosée et givre sur le miroir",
+    "Erreur possible de l’équation lorsque la phase sur le miroir ne peut pas être assurée",
   "governance.omitted.1.appliesWhen":
     "étalonnage hors enceinte climatique avec thermomètre et hygromètre à point de rosée",
   "governance.omitted.1.ref": "DKD-R 5-8 (générateur d’humidité)",
@@ -276,4 +277,18 @@ export const frFR: TemplateTranslation = {
     "Multimètre et mise à l’échelle d’un instrument à sortie analogique (4 mA à 20 mA, 0 V à 10 V)",
   "governance.workedExample.source":
     "DKD-R 5-8 (10/2019), annexe A, étalonnage en enceinte climatique à 80 %rh et 20 °C, tableaux 4 à 7 ; les chiffres que le guide imprime (température, point de rosée, HR de référence, leurs incertitudes, l’erreur, u et U) sont vérifiés avec la référence indépendante packages/method-templates/reference/independent-reference.py",
+  "field.camada_espelho.label":
+    "Couche sur le miroir aux points sous 0 °C (0 = non indiquée ; 1 = rosée, eau ; 2 = givre, glace)",
+  "formula.geada_ponto.label":
+    "Givre sur le miroir à ce point (1 = givre, 0 = rosée)",
+  "formula.orvalho_corrigido.label":
+    "Point de rosée corrigé du miroir et de la perte de charge",
+  "formula.temperatura_corrigida.label":
+    "Température du gaz corrigée du certificat",
+  "model.ur_camara.quantity.G.label": "Givre sur le miroir (1) ou rosée (0)",
+  "model.erro_ur.quantity.G.label": "Givre sur le miroir (1) ou rosée (0)",
+  "validation.camada_informada.message":
+    "Il y a un point de rosée sous 0 °C : indiquez si le miroir portait de la rosée, de l’eau (1), ou du givre, de la glace (2). La pression de vapeur de chaque phase a son équation, et la mauvaise déplace l’humidité relative de référence de quelques pour cent.",
+  "validation.camada_valida.message":
+    "La couche sur le miroir est 1 (rosée, eau) ou 2 (givre, glace).",
 };

@@ -20,7 +20,7 @@ export const nl: TemplateTranslation = {
   "field.pontos_umidade.column.k_termometro.label":
     "Dekkingsfactor k uit het certificaat van de standaardthermometer",
   "field.pontos_umidade.column.ponto_orvalho.label":
-    "Gemiddeld dauwpunt van de standaard-dauwpunthygrometer",
+    "Gemiddeld dauw- (of rijp)punt van de referentie-dauwpunthygrometer",
   "field.pontos_umidade.column.s_orvalho.label":
     "Standaardafwijking van de aflezingen van de dauwpunthygrometer",
   "field.pontos_umidade.column.n_orvalho.label":
@@ -160,7 +160,7 @@ export const nl: TemplateTranslation = {
     "Dampdrukvergelijking en afronding",
   "certificate.section.0.title": "METHODE",
   "certificate.section.0.paragraph.0":
-    "Het instrument wordt gekalibreerd door vergelijking in een klimaatkast, samen met een standaardthermometer en een standaard-dauwpunthygrometer, volgens de richtlijn DKD-R 5-8. De referentie-RV wordt berekend uit de gastemperatuur en het dauwpunt in de klimaatkast, gecorrigeerd met de certificaten van de standaarden en, voor het dauwpunt, met het drukverlies in de bemonsteringsleiding, met de vergelijking voor de verzadigingsdampdruk boven water op de ITS-90-schaal (Hardy, 1998): RV = 100 · e_w(T_d) / e_w(T). De aanwijsfout is E = aangewezen RV − referentie-RV. De vergelijking boven water geldt voor dauwpunten boven 0 °C; daaronder kan het spiegeloppervlak ijs zijn en is de methode niet van toepassing.",
+    "Het instrument wordt gekalibreerd door vergelijking in een klimaatkast, samen met een standaardthermometer en een standaard-dauwpunthygrometer, volgens de richtlijn DKD-R 5-8. De referentie-RV wordt berekend uit de gastemperatuur en het dauwpunt in de klimaatkast, gecorrigeerd met de certificaten van de standaarden en, voor het dauwpunt, met het drukverlies in de bemonsteringsleiding, met de vergelijking voor de verzadigingsdampdruk boven water op de ITS-90-schaal (Hardy, 1998): RV = 100 · e_w(T_d) / e_w(T). De aanwijsfout is E = aangewezen RV − referentie-RV. Onder een dauwpunt van 0 °C kan de spiegel dauw of rijp dragen; de operator geeft aan welke, en de dampdruk in de teller is die van Hardy boven water of boven ijs, e_i(T_f), volgens die laag (DKD-R 5-8, 5.3.3); de relatieve vochtigheid verwijst naar verzadiging boven water.",
   "certificate.section.1.title": "SYMBOLEN",
   "certificate.section.1.item.0.term": "e_w",
   "certificate.section.1.item.0.definition":
@@ -252,13 +252,14 @@ export const nl: TemplateTranslation = {
     "Hysterese: voer het verschil tussen de dalende en stijgende aanwijzing in wanneer de sequentie haar onderzoekt; met het gemiddelde van beide richtingen als aanwijzing telt de helft van dat verschil mee als rechthoekige halve breedte. Voer bij sequenties zonder terugweg 0 in en vermeld de sequentie op het certificaat.",
   "governance.verificar.4.ref": "Hardy (1998)",
   "governance.verificar.4.item":
-    "Geldigheidsgebied: de vergelijking boven water geldt voor dauwpunten boven 0 °C. Onder 0 °C kan zich op de spiegel ijs vormen; de methode dekt het rijppunt niet.",
+    "Met de spiegel tussen −36 °C en 0 °C kan er dauw (onderkoeld water) of rijp (ijs) op liggen: geef de laag op (1 of 2), en de referentievochtigheid gebruikt daarnaar de vergelijking van Hardy boven water of boven ijs, altijd betrokken op verzadiging boven water. Zorg voor de fase op de spiegel (bijvoorbeeld door hem onder −36 °C te koelen en daarna niet boven 0 °C te laten komen) of neem de mogelijke fout op in het budget.",
   "governance.verificar.5.item":
     "Het veld procedureCode gebruikt een streepje (—) als tijdelijke waarde; leg de procedurecode van het laboratorium vast in de certificaatinhoud.",
-  "governance.omitted.0.appliesWhen": "dauwpunt onder 0 °C",
-  "governance.omitted.0.ref": "Hardy (1998) (boven ijs)",
+  "governance.omitted.0.appliesWhen":
+    "dauwpunt tussen −36 °C en 0 °C zonder procedure die de fase verzekert",
+  "governance.omitted.0.ref": "DKD-R 5-8 (dauw of rijp)",
   "governance.omitted.0.component":
-    "Dampdruk boven ijs en het onderscheid tussen dauw en rijp op de spiegel",
+    "Mogelijke fout van de vergelijking wanneer de fase op de spiegel niet verzekerd kan worden",
   "governance.omitted.1.appliesWhen":
     "kalibratie buiten een klimaatkast met thermometer en dauwpunthygrometer",
   "governance.omitted.1.ref": "DKD-R 5-8 (vochtgenerator)",
@@ -276,4 +277,18 @@ export const nl: TemplateTranslation = {
     "Multimeter en schaling van een instrument met analoge uitgang (4 mA tot 20 mA, 0 V tot 10 V)",
   "governance.workedExample.source":
     "DKD-R 5-8 (10/2019), bijlage A, kalibratie in een klimaatkast bij 80 %rh en 20 °C, tabellen 4 tot en met 7; de cijfers die de richtlijn vermeldt (temperatuur, dauwpunt, referentie-RV, hun onzekerheden, de fout, u en U) worden gecontroleerd met de onafhankelijke referentie packages/method-templates/reference/independent-reference.py",
+  "field.camada_espelho.label":
+    "Laag op de spiegel in de punten onder 0 °C (0 = niet opgegeven; 1 = dauw, water; 2 = rijp, ijs)",
+  "formula.geada_ponto.label":
+    "Rijp op de spiegel in dit punt (1 = rijp, 0 = dauw)",
+  "formula.orvalho_corrigido.label":
+    "Dauwpunt gecorrigeerd voor de spiegel en het drukverlies",
+  "formula.temperatura_corrigida.label":
+    "Gastemperatuur gecorrigeerd volgens het certificaat",
+  "model.ur_camara.quantity.G.label": "Rijp op de spiegel (1) of dauw (0)",
+  "model.erro_ur.quantity.G.label": "Rijp op de spiegel (1) of dauw (0)",
+  "validation.camada_informada.message":
+    "Er is een dauwpunt onder 0 °C: geef aan of de spiegel dauw, water (1), of rijp, ijs (2), droeg. Elke fase heeft haar eigen dampdrukvergelijking, en de verkeerde verschuift de referentievochtigheid met enkele procenten.",
+  "validation.camada_valida.message":
+    "De laag op de spiegel is 1 (dauw, water) of 2 (rijp, ijs).",
 };

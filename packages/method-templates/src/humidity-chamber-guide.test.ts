@@ -115,3 +115,79 @@ describe("the same chamber point with three readings of the instrument", () => {
     expect(Number(result?.coverageFactor)).toBeGreaterThan(2.2);
   });
 });
+
+describe("a dew point below 0 °C (DKD-R 5-8 5.3.3): the mirror carries dew or frost, and the reference humidity takes the equation of that phase (Hardy 1998, equations 2 and 3)", () => {
+  const compiled = compileMethodDraft(humidityMagnusTemplate.buildDraft(), {
+    engine: loaded,
+  });
+  const scenario = humidityMagnusTemplate.previewScenarios[0];
+  const rows = scenario?.inputs.pontos_umidade;
+  if (!compiled.ok || !Array.isArray(rows)) throw new Error("no template");
+  const at = (layer: number) =>
+    executeCompiledMethod(
+      compiled.method,
+      {
+        inputs: {
+          ...scenario?.inputs,
+          camada_espelho: layer,
+          pontos_umidade: [
+            {
+              ...rows[0],
+              ur_nominal: 20,
+              ponto_orvalho: -3.6,
+              leitura_ur: 20.3,
+            },
+          ],
+        },
+      },
+      { engine: loaded },
+    );
+
+  it("is refused without the phase, with a sentence that says what to state", () => {
+    const execution = at(0);
+    expect(execution.ok).toBe(false);
+    expect(
+      execution.diagnostics.find(
+        (item) => item.code === "BLOCKING_ACCEPTANCE_CRITERION_FAILED",
+      )?.message,
+    ).toContain("informe se o espelho tinha orvalho");
+  });
+
+  it("over supercooled dew, 20.198 %rh, as before", () => {
+    const execution = at(1);
+    expect(execution.ok, JSON.stringify(execution.diagnostics)).toBe(true);
+    expect(fixed(execution.outputs.ur_referencia?.[0], 3)).toBe("20.198");
+  });
+
+  it("over frost, 19.513 %rh: e_i(T_f)/e_w(T) by Hardy's equation over ice, 0.69 %rh lower, larger than the printed U of 0.44 %rh", () => {
+    const execution = at(2);
+    expect(execution.ok, JSON.stringify(execution.diagnostics)).toBe(true);
+    expect(fixed(execution.outputs.ur_referencia?.[0], 3)).toBe("19.513");
+    const model = execution.measurementModelResults.find(
+      (entry) => entry.key === "ur_camara",
+    );
+    const [row] = model && Array.isArray(model.result) ? model.result : [];
+    expect(fixed(row?.value, 2)).toBe("19.51");
+  });
+
+  it("refuses a phase that is neither 1 nor 2", () => {
+    const execution = at(3);
+    expect(execution.ok).toBe(false);
+    expect(
+      execution.diagnostics.some(
+        (item) =>
+          item.code === "BLOCKING_ACCEPTANCE_CRITERION_FAILED" &&
+          item.message.includes("1 (orvalho, água) ou 2 (geada, gelo)"),
+      ),
+    ).toBe(true);
+  });
+
+  it("leaves a dew point above 0 °C over water whatever the statement", () => {
+    const above = executeCompiledMethod(
+      compiled.method,
+      { inputs: { ...scenario?.inputs, camada_espelho: 2 } },
+      { engine: loaded },
+    );
+    expect(fixed(above.outputs.ur_referencia?.[0], 2)).toBe("79.28");
+  });
+});

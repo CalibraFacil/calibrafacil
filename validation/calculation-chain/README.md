@@ -116,6 +116,8 @@ Template version 3 → 4, engine 1.2.0; scenario `ponto_23C_orvalho12C` → `cam
 
 The method is the calibration of a hygrometer by comparison in a climatic chamber of DKD-R 5-8 (10/2019), Appendix A, in four linked models (gas temperature, dew point, reference RH, error of indication), with the saturation vapour pressure over water of Hardy (1998, ITS-90 coefficients) in place of the Magnus formula. The example is the guideline's chamber at 80 % and 20 °C, reproduced to the printed digits (T 19.940 °C, u 0.135 K; T_d 16.248 °C, u 0.084 K; reference RH 79.28 %, u 0.79 %; E 0.6 %, u 0.84 %, U 1.7 %). The readings enter with their number, so k is Student's t at the truncated ν_eff (2.0000037 here) instead of a fixed 2; with three readings of the instrument (the second scenario) it is 2.23.
 
+Template version 4 → 5: no figure of the example moves. Below a 0 °C dew point the mirror may carry dew or frost; DKD-R 5-8:2019 5.3.3 says either can form between −36 °C and 0 °C, that the equation of the layer must be used and the distinction ensured. The method said it did not apply there and computed over water anyway: at 20 °C and a frost point of −3.54 °C it printed a reference humidity of 20.198 %rh, where over ice (Hardy 1998, equation 3) it is 19.513 %rh, 0.69 %rh lower and larger than the printed U of 0.44 %rh. The operator now states the layer, the numerator takes Hardy's equation over water or over ice, the humidity stays relative to saturation over water (DKD-R 5-8 equation 5), and a point below 0 °C without the statement is refused with a sentence.
+
 ## weighing-instrument
 
 Template version 3 → 6; scenario `ponto_100g_h1`.

@@ -19,7 +19,7 @@ export const pl: TemplateTranslation = {
   "field.pontos_umidade.column.k_termometro.label":
     "Współczynnik k ze świadectwa termometru wzorcowego",
   "field.pontos_umidade.column.ponto_orvalho.label":
-    "Średni punkt rosy wzorcowego higrometru punktu rosy",
+    "Średni punkt rosy (lub szronu) wzorcowego higrometru punktu rosy",
   "field.pontos_umidade.column.s_orvalho.label":
     "Odchylenie standardowe odczytów higrometru punktu rosy",
   "field.pontos_umidade.column.n_orvalho.label":
@@ -154,7 +154,7 @@ export const pl: TemplateTranslation = {
     "Równanie prężności pary i zaokrąglenie",
   "certificate.section.0.title": "METODA",
   "certificate.section.0.paragraph.0":
-    "Przyrząd wzorcuje się przez porównanie w komorze klimatycznej razem z termometrem wzorcowym i wzorcowym higrometrem punktu rosy, według wytycznych DKD-R 5-8. RH odniesienia oblicza się z temperatury gazu i punktu rosy w komorze, skorygowanych według świadectw wzorców, a dla punktu rosy także o spadek ciśnienia w linii próbkującej, z równania prężności pary nasyconej nad wodą w skali ITS-90 (Hardy, 1998): RH = 100 · e_w(T_d) / e_w(T). Błąd wskazania wynosi E = wskazana RH − RH odniesienia. Równanie nad wodą obowiązuje dla punktów rosy powyżej 0 °C; poniżej na lustrze może tworzyć się lód i metoda nie ma zastosowania.",
+    "Przyrząd wzorcuje się przez porównanie w komorze klimatycznej razem z termometrem wzorcowym i wzorcowym higrometrem punktu rosy, według wytycznych DKD-R 5-8. RH odniesienia oblicza się z temperatury gazu i punktu rosy w komorze, skorygowanych według świadectw wzorców, a dla punktu rosy także o spadek ciśnienia w linii próbkującej, z równania prężności pary nasyconej nad wodą w skali ITS-90 (Hardy, 1998): RH = 100 · e_w(T_d) / e_w(T). Błąd wskazania wynosi E = wskazana RH − RH odniesienia. Poniżej punktu rosy 0 °C na lustrze może być rosa lub szron; operator podaje, które, a ciśnienie pary w liczniku to ciśnienie według Hardy’ego nad wodą lub nad lodem, e_i(T_f), zależnie od tej warstwy (DKD-R 5-8, 5.3.3); wilgotność względna odnosi się do nasycenia nad wodą.",
   "certificate.section.1.title": "OZNACZENIA",
   "certificate.section.1.item.0.term": "e_w",
   "certificate.section.1.item.0.definition":
@@ -245,13 +245,14 @@ export const pl: TemplateTranslation = {
     "Histereza: podaj różnicę między wskazaniem malejącym i rosnącym, gdy sekwencja ją bada; gdy wskazaniem jest średnia z obu kierunków, połowa tej różnicy wchodzi jako półszerokość rozkładu prostokątnego. W sekwencjach bez powrotu podaj 0 i zadeklaruj sekwencję w świadectwie.",
   "governance.verificar.4.ref": "Hardy (1998)",
   "governance.verificar.4.item":
-    "Zakres: równanie nad wodą obowiązuje dla punktów rosy powyżej 0 °C. Poniżej 0 °C na lustrze może tworzyć się lód; metoda nie obejmuje punktu szronu.",
+    "Gdy lustro ma od −36 °C do 0 °C, może na nim być rosa (przechłodzona woda) lub szron (lód): podaj warstwę (1 lub 2), a wilgotność odniesienia używa odpowiednio równania Hardy’ego nad wodą lub nad lodem, zawsze w odniesieniu do nasycenia nad wodą. Zapewnij fazę na lustrze (na przykład schładzając je poniżej −36 °C i nie dopuszczając potem do przekroczenia 0 °C) lub dodaj do budżetu możliwy błąd.",
   "governance.verificar.5.item":
     "Pole procedureCode zawiera kreskę (—) jako symbol zastępczy; zdefiniuj kod procedury laboratorium w treści świadectwa.",
-  "governance.omitted.0.appliesWhen": "punkt rosy poniżej 0 °C",
-  "governance.omitted.0.ref": "Hardy (1998) (nad lodem)",
+  "governance.omitted.0.appliesWhen":
+    "punkt rosy między −36 °C a 0 °C bez procedury zapewniającej fazę",
+  "governance.omitted.0.ref": "DKD-R 5-8 (rosa lub szron)",
   "governance.omitted.0.component":
-    "Prężność pary nad lodem i rozróżnienie rosy i szronu na lustrze",
+    "Możliwy błąd równania, gdy nie można zapewnić fazy na lustrze",
   "governance.omitted.1.appliesWhen":
     "wzorcowanie poza komorą klimatyczną z termometrem i higrometrem punktu rosy",
   "governance.omitted.1.ref": "DKD-R 5-8 (generator wilgotności)",
@@ -269,4 +270,18 @@ export const pl: TemplateTranslation = {
     "Multimetr i skalowanie przyrządu z wyjściem analogowym (4 mA do 20 mA, 0 V do 10 V)",
   "governance.workedExample.source":
     "DKD-R 5-8 (10/2019), Załącznik A, wzorcowanie w komorze klimatycznej przy 80 %rh i 20 °C, Tabele 4–7; cyfry podane w wytycznych (temperatura, punkt rosy, RH odniesienia, ich niepewności, błąd, u i U) sprawdza się z niezależnym odniesieniem packages/method-templates/reference/independent-reference.py",
+  "field.camada_espelho.label":
+    "Warstwa na lustrze w punktach poniżej 0 °C (0 = niepodana; 1 = rosa, woda; 2 = szron, lód)",
+  "formula.geada_ponto.label":
+    "Szron na lustrze w tym punkcie (1 = szron, 0 = rosa)",
+  "formula.orvalho_corrigido.label":
+    "Punkt rosy skorygowany o lustro i spadek ciśnienia",
+  "formula.temperatura_corrigida.label":
+    "Temperatura gazu skorygowana według świadectwa",
+  "model.ur_camara.quantity.G.label": "Szron na lustrze (1) lub rosa (0)",
+  "model.erro_ur.quantity.G.label": "Szron na lustrze (1) lub rosa (0)",
+  "validation.camada_informada.message":
+    "Jest punkt rosy poniżej 0 °C: podaj, czy na lustrze była rosa, woda (1), czy szron, lód (2). Każda faza ma własne równanie ciśnienia pary, a niewłaściwe przesuwa wilgotność odniesienia o kilka procent.",
+  "validation.camada_valida.message":
+    "Warstwa na lustrze to 1 (rosa, woda) lub 2 (szron, lód).",
 };

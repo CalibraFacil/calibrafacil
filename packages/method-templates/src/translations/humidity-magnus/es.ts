@@ -19,7 +19,7 @@ export const es: TemplateTranslation = {
   "field.pontos_umidade.column.k_termometro.label":
     "Factor k del certificado de el termómetro patrón",
   "field.pontos_umidade.column.ponto_orvalho.label":
-    "Punto de rocío medio del higrómetro de punto de rocío patrón",
+    "Punto de rocío (o de escarcha) medio del higrómetro de punto de rocío patrón",
   "field.pontos_umidade.column.s_orvalho.label":
     "Desviación típica de las lecturas de el higrómetro de punto de rocío",
   "field.pontos_umidade.column.n_orvalho.label":
@@ -161,7 +161,7 @@ export const es: TemplateTranslation = {
     "Ecuación de presión de vapor y redondeo",
   "certificate.section.0.title": "MÉTODO",
   "certificate.section.0.paragraph.0":
-    "El instrumento se calibra por comparación en cámara climática, junto con un termómetro patrón y un higrómetro de punto de rocío patrón, según la guía DKD-R 5-8. La HR de referencia se calcula a partir de la temperatura del gas y del punto de rocío en la cámara, corregidos por los certificados de los patrones y, en el punto de rocío, por la pérdida de presión en la línea de muestreo, con la ecuación de la presión de vapor de saturación sobre agua en la escala ITS-90 (Hardy, 1998): HR = 100 · e_w(T_d) / e_w(T). El error de indicación es E = HR indicada − HR de referencia. La ecuación sobre agua vale para puntos de rocío por encima de 0 °C; por debajo, la superficie del espejo puede ser hielo y el método no se aplica.",
+    "El instrumento se calibra por comparación en cámara climática, junto con un termómetro patrón y un higrómetro de punto de rocío patrón, según la guía DKD-R 5-8. La HR de referencia se calcula a partir de la temperatura del gas y del punto de rocío en la cámara, corregidos por los certificados de los patrones y, en el punto de rocío, por la pérdida de presión en la línea de muestreo, con la ecuación de la presión de vapor de saturación sobre agua en la escala ITS-90 (Hardy, 1998): HR = 100 · e_w(T_d) / e_w(T). El error de indicación es E = HR indicada − HR de referencia. Por debajo de un punto de rocío de 0 °C el espejo puede tener rocío o escarcha; el operador indica cuál, y la presión de vapor del numerador es la de Hardy sobre agua o sobre hielo, e_i(T_f), según esa capa (DKD-R 5-8, 5.3.3); la humedad relativa se refiere a la saturación sobre agua.",
   "certificate.section.1.title": "CONVENCIONES",
   "certificate.section.1.item.0.term": "e_w",
   "certificate.section.1.item.0.definition":
@@ -254,13 +254,14 @@ export const es: TemplateTranslation = {
     "Histéresis: introduzca la diferencia entre las indicaciones descendente y ascendente cuando la secuencia la examina; con la media de las dos direcciones como indicación, la mitad de esa diferencia entra como semiamplitud rectangular. En las secuencias sin retorno, introduzca 0 y declare la secuencia en el certificado.",
   "governance.verificar.4.ref": "Hardy (1998)",
   "governance.verificar.4.item":
-    "Dominio: la ecuación sobre agua vale para puntos de rocío por encima de 0 °C. Por debajo de 0 °C el espejo puede formar hielo; el método no cubre el punto de escarcha.",
+    "Con el espejo entre −36 °C y 0 °C puede haber en él rocío (agua sobreenfriada) o escarcha (hielo): indique la capa (1 o 2), y la humedad relativa de referencia usa la ecuación de Hardy sobre agua o sobre hielo según ella, siempre relativa a la saturación sobre agua. Asegure la fase en el espejo (por ejemplo, enfriándolo por debajo de −36 °C y sin superar 0 °C después) o sume al presupuesto el error posible.",
   "governance.verificar.5.item":
     "El campo procedureCode usa un guion (—) como marcador de posición; defina el código del procedimiento del laboratorio en el contenido del certificado.",
-  "governance.omitted.0.appliesWhen": "punto de rocío por debajo de 0 °C",
-  "governance.omitted.0.ref": "Hardy (1998) (sobre hielo)",
+  "governance.omitted.0.appliesWhen":
+    "punto de rocío entre −36 °C y 0 °C sin procedimiento que asegure la fase",
+  "governance.omitted.0.ref": "DKD-R 5-8 (rocío o escarcha)",
   "governance.omitted.0.component":
-    "Presión de vapor sobre hielo y distinción entre rocío y escarcha en el espejo",
+    "Error posible de la ecuación cuando no se puede asegurar la fase en el espejo",
   "governance.omitted.1.appliesWhen":
     "calibración fuera de cámara climática con termómetro e higrómetro de punto de rocío",
   "governance.omitted.1.ref": "DKD-R 5-8 (generador de humedad)",
@@ -278,4 +279,18 @@ export const es: TemplateTranslation = {
     "Multímetro y escala de un instrumento con salida analógica (4 mA a 20 mA, 0 V a 10 V)",
   "governance.workedExample.source":
     "DKD-R 5-8 (10/2019), Apéndice A, calibración en cámara climática a 80 %rh y 20 °C, Tablas 4 a 7; los dígitos que imprime la guía (temperatura, punto de rocío, HR de referencia, sus incertidumbres, el error, u y U) se comprueban con la referencia independiente packages/method-templates/reference/independent-reference.py",
+  "field.camada_espelho.label":
+    "Capa en el espejo en los puntos por debajo de 0 °C (0 = no indicada; 1 = rocío, agua; 2 = escarcha, hielo)",
+  "formula.geada_ponto.label":
+    "Escarcha en el espejo en este punto (1 = escarcha, 0 = rocío)",
+  "formula.orvalho_corrigido.label":
+    "Punto de rocío corregido por el espejo y la pérdida de presión",
+  "formula.temperatura_corrigida.label":
+    "Temperatura del gas corregida por el certificado",
+  "model.ur_camara.quantity.G.label": "Escarcha en el espejo (1) o rocío (0)",
+  "model.erro_ur.quantity.G.label": "Escarcha en el espejo (1) o rocío (0)",
+  "validation.camada_informada.message":
+    "Hay un punto de rocío por debajo de 0 °C: indique si el espejo tenía rocío, agua (1), o escarcha, hielo (2). La presión de vapor de cada fase tiene su ecuación, y la equivocada desplaza la humedad relativa de referencia algunos por ciento.",
+  "validation.camada_valida.message":
+    "La capa en el espejo es 1 (rocío, agua) o 2 (escarcha, hielo).",
 };

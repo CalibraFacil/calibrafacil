@@ -19,7 +19,7 @@ export const de: TemplateTranslation = {
   "field.pontos_umidade.column.k_termometro.label":
     "Erweiterungsfaktor k aus dem Kalibrierschein des Normalthermometers",
   "field.pontos_umidade.column.ponto_orvalho.label":
-    "Mittlerer Taupunkt des Normal-Taupunkthygrometers",
+    "Mittlerer Tau- (oder Reif-)punkt des Bezugs-Taupunkthygrometers",
   "field.pontos_umidade.column.s_orvalho.label":
     "Standardabweichung der Ablesungen des Taupunkthygrometers",
   "field.pontos_umidade.column.n_orvalho.label":
@@ -154,7 +154,7 @@ export const de: TemplateTranslation = {
   "model.erro_ur.quantity.dU_formula.label": "Dampfdruckgleichung und Rundung",
   "certificate.section.0.title": "METHODE",
   "certificate.section.0.paragraph.0":
-    "Das Messgerät wird durch Vergleich in einer Klimakammer zusammen mit einem Normalthermometer und einem Normal-Taupunkthygrometer nach der Richtlinie DKD-R 5-8 kalibriert. Die Referenzfeuchte wird aus der Gastemperatur und dem Taupunkt in der Klimakammer berechnet, korrigiert nach den Kalibrierscheinen der Normale und beim Taupunkt um den Druckverlust in der Messgasleitung, mit der Gleichung für den Sättigungsdampfdruck über Wasser in der ITS-90 (Hardy, 1998): rF = 100 · e_w(T_d) / e_w(T). Die Messabweichung der Anzeige ist E = angezeigte Feuchte − Referenzfeuchte. Die Gleichung über Wasser gilt für Taupunkte über 0 °C; darunter kann sich auf dem Spiegel Eis bilden, und die Methode ist nicht anwendbar.",
+    "Das Messgerät wird durch Vergleich in einer Klimakammer zusammen mit einem Normalthermometer und einem Normal-Taupunkthygrometer nach der Richtlinie DKD-R 5-8 kalibriert. Die Referenzfeuchte wird aus der Gastemperatur und dem Taupunkt in der Klimakammer berechnet, korrigiert nach den Kalibrierscheinen der Normale und beim Taupunkt um den Druckverlust in der Messgasleitung, mit der Gleichung für den Sättigungsdampfdruck über Wasser in der ITS-90 (Hardy, 1998): rF = 100 · e_w(T_d) / e_w(T). Die Messabweichung der Anzeige ist E = angezeigte Feuchte − Referenzfeuchte. Unter einem Taupunkt von 0 °C kann der Spiegel Tau oder Reif tragen; der Bediener gibt an, welches, und der Dampfdruck im Zähler ist der nach Hardy über Wasser oder über Eis, e_i(T_f), je nach dieser Schicht (DKD-R 5-8, 5.3.3); die relative Feuchte bezieht sich auf die Sättigung über Wasser.",
   "certificate.section.1.title": "BEZEICHNUNGEN",
   "certificate.section.1.item.0.term": "e_w",
   "certificate.section.1.item.0.definition":
@@ -247,13 +247,14 @@ export const de: TemplateTranslation = {
     "Hysterese: geben Sie die Differenz zwischen absteigender und aufsteigender Anzeige ein, wenn die Sequenz sie untersucht; mit dem Mittelwert beider Richtungen als Anzeige geht die Hälfte dieser Differenz als rechteckige Halbbreite ein. Bei Sequenzen ohne Rückweg geben Sie 0 ein und nennen die Sequenz im Kalibrierschein.",
   "governance.verificar.4.ref": "Hardy (1998)",
   "governance.verificar.4.item":
-    "Gültigkeitsbereich: die Gleichung über Wasser gilt für Taupunkte über 0 °C. Unter 0 °C kann sich auf dem Spiegel Eis bilden; die Methode deckt den Reifpunkt nicht ab.",
+    "Mit dem Spiegel zwischen −36 °C und 0 °C kann er Tau (unterkühltes Wasser) oder Reif (Eis) tragen: Geben Sie die Schicht an (1 oder 2), und die Referenzfeuchte verwendet entsprechend die Gleichung nach Hardy über Wasser oder über Eis, stets bezogen auf die Sättigung über Wasser. Stellen Sie die Phase auf dem Spiegel sicher (etwa indem Sie ihn unter −36 °C kühlen und danach nicht über 0 °C steigen lassen) oder nehmen Sie den möglichen Fehler ins Budget auf.",
   "governance.verificar.5.item":
     "Das Feld procedureCode verwendet einen Gedankenstrich (—) als Platzhalter; legen Sie die Verfahrenskennung des Labors im Inhalt des Kalibrierscheins fest.",
-  "governance.omitted.0.appliesWhen": "Taupunkt unter 0 °C",
-  "governance.omitted.0.ref": "Hardy (1998) (über Eis)",
+  "governance.omitted.0.appliesWhen":
+    "Taupunkt zwischen −36 °C und 0 °C ohne Verfahren, das die Phase sicherstellt",
+  "governance.omitted.0.ref": "DKD-R 5-8 (Tau oder Reif)",
   "governance.omitted.0.component":
-    "Dampfdruck über Eis und Unterscheidung zwischen Tau und Reif auf dem Spiegel",
+    "Möglicher Fehler der Gleichung, wenn die Phase auf dem Spiegel nicht sichergestellt werden kann",
   "governance.omitted.1.appliesWhen":
     "Kalibrierung außerhalb einer Klimakammer mit Thermometer und Taupunkthygrometer",
   "governance.omitted.1.ref": "DKD-R 5-8 (Feuchtegenerator)",
@@ -271,4 +272,18 @@ export const de: TemplateTranslation = {
     "Multimeter und Skalierung eines Messgeräts mit Analogausgang (4 mA bis 20 mA, 0 V bis 10 V)",
   "governance.workedExample.source":
     "DKD-R 5-8 (10/2019), Anhang A, Kalibrierung in einer Klimakammer bei 80 %rh und 20 °C, Tabellen 4 bis 7; die Ziffern, die die Richtlinie angibt (Temperatur, Taupunkt, Referenzfeuchte, ihre Unsicherheiten, die Abweichung, u und U), werden mit der unabhängigen Referenz packages/method-templates/reference/independent-reference.py geprüft",
+  "field.camada_espelho.label":
+    "Schicht auf dem Spiegel an Punkten unter 0 °C (0 = nicht angegeben; 1 = Tau, Wasser; 2 = Reif, Eis)",
+  "formula.geada_ponto.label":
+    "Reif auf dem Spiegel an diesem Punkt (1 = Reif, 0 = Tau)",
+  "formula.orvalho_corrigido.label":
+    "Taupunkt, korrigiert um Spiegel und Druckverlust",
+  "formula.temperatura_corrigida.label":
+    "Gastemperatur, korrigiert nach dem Kalibrierschein",
+  "model.ur_camara.quantity.G.label": "Reif auf dem Spiegel (1) oder Tau (0)",
+  "model.erro_ur.quantity.G.label": "Reif auf dem Spiegel (1) oder Tau (0)",
+  "validation.camada_informada.message":
+    "Es gibt einen Taupunkt unter 0 °C: Geben Sie an, ob der Spiegel Tau, Wasser (1), oder Reif, Eis (2), trug. Jede Phase hat ihre eigene Dampfdruckgleichung, und die falsche verschiebt die Referenzfeuchte um einige Prozent.",
+  "validation.camada_valida.message":
+    "Die Schicht auf dem Spiegel ist 1 (Tau, Wasser) oder 2 (Reif, Eis).",
 };

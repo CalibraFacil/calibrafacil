@@ -19,7 +19,7 @@ export const it: TemplateTranslation = {
   "field.pontos_umidade.column.k_termometro.label":
     "Fattore k dal certificato del termometro campione",
   "field.pontos_umidade.column.ponto_orvalho.label":
-    "Punto di rugiada medio dell’igrometro a punto di rugiada campione",
+    "Punto di rugiada (o di brina) medio dell’igrometro a punto di rugiada campione",
   "field.pontos_umidade.column.s_orvalho.label":
     "Scarto tipo delle letture dell’igrometro a punto di rugiada",
   "field.pontos_umidade.column.n_orvalho.label":
@@ -159,7 +159,7 @@ export const it: TemplateTranslation = {
     "Equazione della tensione di vapore e arrotondamento",
   "certificate.section.0.title": "METODO",
   "certificate.section.0.paragraph.0":
-    "Lo strumento è tarato per confronto in camera climatica, insieme a un termometro campione e a un igrometro a punto di rugiada campione, secondo la guida DKD-R 5-8. L’UR di riferimento è calcolata dalla temperatura del gas e dal punto di rugiada nella camera, corretti con i certificati dei campioni e, per il punto di rugiada, con la perdita di pressione nella linea di campionamento, con l’equazione della tensione di vapore saturo sull’acqua nella scala ITS-90 (Hardy, 1998): UR = 100 · e_w(T_d) / e_w(T). L’errore di indicazione è E = UR indicata − UR di riferimento. L’equazione sull’acqua vale per punti di rugiada sopra 0 °C; al di sotto, la superficie dello specchio può essere ghiaccio e il metodo non si applica.",
+    "Lo strumento è tarato per confronto in camera climatica, insieme a un termometro campione e a un igrometro a punto di rugiada campione, secondo la guida DKD-R 5-8. L’UR di riferimento è calcolata dalla temperatura del gas e dal punto di rugiada nella camera, corretti con i certificati dei campioni e, per il punto di rugiada, con la perdita di pressione nella linea di campionamento, con l’equazione della tensione di vapore saturo sull’acqua nella scala ITS-90 (Hardy, 1998): UR = 100 · e_w(T_d) / e_w(T). L’errore di indicazione è E = UR indicata − UR di riferimento. Sotto un punto di rugiada di 0 °C lo specchio può portare rugiada o brina; l’operatore indica quale, e la pressione di vapore del numeratore è quella di Hardy sull’acqua o sul ghiaccio, e_i(T_f), secondo quello strato (DKD-R 5-8, 5.3.3); l’umidità relativa si riferisce alla saturazione sull’acqua.",
   "certificate.section.1.title": "CONVENZIONI",
   "certificate.section.1.item.0.term": "e_w",
   "certificate.section.1.item.0.definition":
@@ -252,13 +252,14 @@ export const it: TemplateTranslation = {
     "Isteresi: inserite la differenza tra le indicazioni discendente e ascendente quando la sequenza la esamina; con la media delle due direzioni come indicazione, metà di tale differenza entra come semiampiezza rettangolare. Nelle sequenze senza ritorno inserite 0 e dichiarate la sequenza nel certificato.",
   "governance.verificar.4.ref": "Hardy (1998)",
   "governance.verificar.4.item":
-    "Dominio: l’equazione sull’acqua vale per punti di rugiada sopra 0 °C. Sotto 0 °C sullo specchio può formarsi ghiaccio; il metodo non copre il punto di brina.",
+    "Con lo specchio tra −36 °C e 0 °C può esserci rugiada (acqua sottoraffreddata) o brina (ghiaccio): indica lo strato (1 o 2), e l’umidità relativa di riferimento usa l’equazione di Hardy sull’acqua o sul ghiaccio di conseguenza, sempre riferita alla saturazione sull’acqua. Assicura la fase sullo specchio (per esempio raffreddandolo sotto −36 °C senza superare poi 0 °C) o aggiungi al bilancio l’errore possibile.",
   "governance.verificar.5.item":
     "Il campo procedureCode usa un trattino (—) come segnaposto; definisci il codice della procedura del laboratorio nel contenuto del certificato.",
-  "governance.omitted.0.appliesWhen": "punto di rugiada sotto 0 °C",
-  "governance.omitted.0.ref": "Hardy (1998) (sul ghiaccio)",
+  "governance.omitted.0.appliesWhen":
+    "punto di rugiada tra −36 °C e 0 °C senza una procedura che assicuri la fase",
+  "governance.omitted.0.ref": "DKD-R 5-8 (rugiada o brina)",
   "governance.omitted.0.component":
-    "Tensione di vapore sul ghiaccio e distinzione tra rugiada e brina sullo specchio",
+    "Errore possibile dell’equazione quando la fase sullo specchio non può essere assicurata",
   "governance.omitted.1.appliesWhen":
     "taratura fuori da una camera climatica con termometro e igrometro a punto di rugiada",
   "governance.omitted.1.ref": "DKD-R 5-8 (generatore di umidità)",
@@ -276,4 +277,18 @@ export const it: TemplateTranslation = {
     "Multimetro e scala di uno strumento con uscita analogica (da 4 mA a 20 mA, da 0 V a 10 V)",
   "governance.workedExample.source":
     "DKD-R 5-8 (10/2019), Appendice A, taratura in camera climatica a 80 %rh e 20 °C, Tabelle da 4 a 7; le cifre che la guida riporta (temperatura, punto di rugiada, UR di riferimento, le loro incertezze, l’errore, u e U) sono verificate con il riferimento indipendente packages/method-templates/reference/independent-reference.py",
+  "field.camada_espelho.label":
+    "Strato sullo specchio nei punti sotto 0 °C (0 = non indicato; 1 = rugiada, acqua; 2 = brina, ghiaccio)",
+  "formula.geada_ponto.label":
+    "Brina sullo specchio in questo punto (1 = brina, 0 = rugiada)",
+  "formula.orvalho_corrigido.label":
+    "Punto di rugiada corretto per lo specchio e la perdita di pressione",
+  "formula.temperatura_corrigida.label":
+    "Temperatura del gas corretta dal certificato",
+  "model.ur_camara.quantity.G.label": "Brina sullo specchio (1) o rugiada (0)",
+  "model.erro_ur.quantity.G.label": "Brina sullo specchio (1) o rugiada (0)",
+  "validation.camada_informada.message":
+    "C’è un punto di rugiada sotto 0 °C: indica se lo specchio aveva rugiada, acqua (1), o brina, ghiaccio (2). La pressione di vapore di ciascuna fase ha la sua equazione, e quella sbagliata sposta l’umidità relativa di riferimento di qualche per cento.",
+  "validation.camada_valida.message":
+    "Lo strato sullo specchio è 1 (rugiada, acqua) o 2 (brina, ghiaccio).",
 };

@@ -19,8 +19,18 @@ const hectokelvin = (celsius: string) => `(${kelvin(celsius)} / 100)`;
 const vapourPressurePolynomial = (celsius: string) =>
   `(-0.28365744 / ${hectokelvin(celsius)} ^ 2 - 60.28076559 / ${hectokelvin(celsius)} + 19.54263612 - 2.737830188 * ${hectokelvin(celsius)} + 0.16261698 * ${hectokelvin(celsius)} ^ 2 + 0.00070229056 * ${hectokelvin(celsius)} ^ 3 - 0.000018680009 * ${hectokelvin(celsius)} ^ 4)`;
 
-const relativeHumidity = (dewPoint: string, gas: string) =>
-  `100 * exp(${vapourPressurePolynomial(dewPoint)} - ${vapourPressurePolynomial(gas)} + 2.7150305 * log(${kelvin(dewPoint)} / ${kelvin(gas)}))`;
+const waterLogarithmRatio = (dewPoint: string, gas: string) =>
+  `(${vapourPressurePolynomial(dewPoint)} - ${vapourPressurePolynomial(gas)} + 2.7150305 * log(${kelvin(dewPoint)} / ${kelvin(gas)}))`;
+
+const TRIPLE_POINT_KELVIN = "273.16";
+const ICE_MINUS_WATER_LOG_TERMS_AT_TRIPLE_POINT =
+  "-11.46917549077513794697391086090222";
+
+const iceLogarithmRatio = (frostPoint: string, gas: string) =>
+  `(-5866.6426 / ${kelvin(frostPoint)} + 22.32870244 + 0.0139387003 * ${kelvin(frostPoint)} - 0.000034262402 * ${kelvin(frostPoint)} ^ 2 + 0.000000027040955 * ${kelvin(frostPoint)} ^ 3 + 0.67063522 * log(${kelvin(frostPoint)} / ${TRIPLE_POINT_KELVIN}) - ${vapourPressurePolynomial(gas)} - 2.7150305 * log(${kelvin(gas)} / ${TRIPLE_POINT_KELVIN}) + ${ICE_MINUS_WATER_LOG_TERMS_AT_TRIPLE_POINT})`;
+
+const relativeHumidity = (point: string, gas: string, frost: string) =>
+  `100 * exp((1 - ${frost}) * ${waterLogarithmRatio(point, gas)} + ${frost} * ${iceLogarithmRatio(point, gas)})`;
 
 const column = (
   key: string,
@@ -70,7 +80,7 @@ const humidityColumns = [
   ),
   column(
     "ponto_orvalho",
-    "Ponto de orvalho médio do higrômetro de ponto de orvalho padrão",
+    "Ponto de orvalho (ou de geada) médio do higrômetro de ponto de orvalho padrão",
     "°C",
     "reference",
   ),
@@ -271,15 +281,48 @@ const dataFields = [
     "Erro da equação de pressão de vapor e arredondamento da UR calculada (meia-largura)",
     "%rh",
   ),
+  {
+    key: "camada_espelho",
+    label:
+      "Camada no espelho nos pontos abaixo de 0 °C (0 = não informada; 1 = orvalho, água; 2 = geada, gelo)",
+    type: "number",
+    required: true,
+    defaultValue: 0,
+  },
 ];
 
 const formulas = [
   {
+    outputKey: "geada_ponto",
+    label: "Geada no espelho neste ponto (1 = geada, 0 = orvalho)",
+    expression: "if_zero(max(0, -ponto_orvalho), 0, camada_espelho - 1)",
+    scope: ROW_SCOPE,
+    reporting: { role: "auxiliary", group: "raw_calculation" },
+  },
+  {
+    outputKey: "orvalho_corrigido",
+    label: "Ponto de orvalho corrigido do espelho e da perda de pressão",
+    expression:
+      "ponto_orvalho + correcao_espelho + sensibilidade_pressao * perda_pressao",
+    scope: ROW_SCOPE,
+    unit: "°C",
+    reporting: { role: "auxiliary", group: "raw_calculation" },
+  },
+  {
+    outputKey: "temperatura_corrigida",
+    label: "Temperatura do gás corrigida do certificado",
+    expression: "temperatura + correcao_termometro",
+    scope: ROW_SCOPE,
+    unit: "°C",
+    reporting: { role: "auxiliary", group: "raw_calculation" },
+  },
+  {
     outputKey: "ur_referencia",
     label: "UR de referência",
     expression: relativeHumidity(
-      "(ponto_orvalho + correcao_espelho + sensibilidade_pressao * perda_pressao)",
-      "(temperatura + correcao_termometro)",
+      "orvalho_corrigido",
+      "temperatura_corrigida",
+      "geada_ponto",
     ),
     scope: ROW_SCOPE,
     unit: "%rh",
@@ -355,6 +398,14 @@ const COVERAGE = {
   degreesOfFreedomRule: "truncated",
   dominantContributionCoverage: "distribution_factor",
 } as const;
+
+const frostOnMirror = {
+  symbol: "G",
+  label: "Geada no espelho (1) ou orvalho (0)",
+  source: { kind: "formula", key: "geada_ponto" },
+  uncertainty: { kind: "standard", standardUncertainty: 0 },
+  shared: true,
+};
 
 const formulaError = {
   ...rectangular(
@@ -556,13 +607,14 @@ const measurementModels = [
     label: "UR de referência na câmara (U_w,S)",
     scope: ROW_SCOPE,
     measurand: "Uw_S",
-    expression: `${relativeHumidity("Td_S", "T_S")} + dU_formula`,
+    expression: `${relativeHumidity("Td_S", "T_S", "G")} + dU_formula`,
     outputUnit: "%rh",
     ...COVERAGE,
     reporting: { includeInCertificate: false, role: "auxiliary" },
     quantities: [
       linked("T_S", "Temperatura do gás na câmara", "temperatura_gas"),
       linked("Td_S", "Ponto de orvalho na câmara", "ponto_orvalho_camara"),
+      frostOnMirror,
       formulaError,
     ],
   },
@@ -571,7 +623,7 @@ const measurementModels = [
     label: "Erro de indicação de UR (E)",
     scope: ROW_SCOPE,
     measurand: "E",
-    expression: `U_i + dU_res + dU_hys - (${relativeHumidity("Td_S", "(T_S + dT_htd_x + dT_sht_x)")} + dU_formula)`,
+    expression: `U_i + dU_res + dU_hys - (${relativeHumidity("Td_S", "(T_S + dT_htd_x + dT_sht_x)", "G")} + dU_formula)`,
     outputUnit: "%rh",
     ...COVERAGE,
     reporting: { includeInCertificate: true, role: "primary_result" },
@@ -610,8 +662,29 @@ const measurementModels = [
       ),
       linked("T_S", "Temperatura do gás na câmara", "temperatura_gas"),
       linked("Td_S", "Ponto de orvalho na câmara", "ponto_orvalho_camara"),
+      frostOnMirror,
       formulaError,
     ],
+  },
+];
+
+const validations = [
+  {
+    key: "camada_informada",
+    leftExpression: "min(geada_ponto)",
+    operator: ">=",
+    rightExpression: "0",
+    severity: "error",
+    message:
+      "Há ponto de orvalho abaixo de 0 °C: informe se o espelho tinha orvalho, água (1), ou geada, gelo (2). A pressão de vapor de cada fase tem a sua equação, e a errada desloca a UR de referência em alguns por cento.",
+  },
+  {
+    key: "camada_valida",
+    leftExpression: "max(geada_ponto)",
+    operator: "<=",
+    rightExpression: "1",
+    severity: "error",
+    message: "A camada no espelho é 1 (orvalho, água) ou 2 (geada, gelo).",
   },
 ];
 
@@ -625,7 +698,7 @@ const certificateContent = {
       kind: "paragraphs",
       title: "MÉTODO",
       paragraphs: [
-        "O instrumento é calibrado por comparação em câmara climática, junto de um termômetro padrão e de um higrômetro de ponto de orvalho padrão, segundo o guia DKD-R 5-8. A UR de referência é calculada da temperatura do gás e do ponto de orvalho na câmara, corrigidos pelos certificados dos padrões e, no ponto de orvalho, pela perda de pressão na linha de amostragem, com a equação de pressão de vapor de saturação sobre água na escala ITS-90 (Hardy, 1998): UR = 100 · e_w(T_d) / e_w(T). O erro de indicação é E = UR indicada − UR de referência. A equação sobre água vale acima de 0 °C de ponto de orvalho; abaixo, a superfície do espelho pode ser gelo e o método não se aplica.",
+        "O instrumento é calibrado por comparação em câmara climática, junto de um termômetro padrão e de um higrômetro de ponto de orvalho padrão, segundo o guia DKD-R 5-8. A UR de referência é calculada da temperatura do gás e do ponto de orvalho na câmara, corrigidos pelos certificados dos padrões e, no ponto de orvalho, pela perda de pressão na linha de amostragem, com a equação de pressão de vapor de saturação sobre água na escala ITS-90 (Hardy, 1998): UR = 100 · e_w(T_d) / e_w(T). O erro de indicação é E = UR indicada − UR de referência. Abaixo de 0 °C de ponto de orvalho o espelho pode ter orvalho ou geada; o operador informa qual, e a pressão de vapor do numerador é a de Hardy sobre água ou sobre gelo, e_i(T_f), conforme a camada (DKD-R 5-8, 5.3.3); a UR é relativa à saturação sobre água.",
       ],
     },
     {
@@ -695,6 +768,7 @@ const DKD_CHAMBER_ROW = {
 };
 
 const DKD_CHAMBER_SCALARS = {
+  camada_espelho: 0,
   resolucao_termometro: 0.01,
   interpolacao_termometro: 0.02,
   deriva_termometro: 0.01,
@@ -873,9 +947,9 @@ const governance: MetrologyGovernance = {
     },
     {
       ref: "Hardy (1998)",
-      item: "Domínio: a equação sobre água vale para ponto de orvalho acima de 0 °C. Abaixo de 0 °C o espelho pode formar gelo; o método não cobre o ponto de geada.",
+      item: "Com o espelho entre −36 °C e 0 °C pode haver nele orvalho (água super-resfriada) ou geada (gelo): informe a camada (1 ou 2), e a UR de referência usa a equação de Hardy sobre água ou sobre gelo conforme ela, sempre relativa à saturação sobre água. Garanta a fase no espelho (por exemplo, resfriando-o abaixo de −36 °C e sem passar de 0 °C depois) ou some ao orçamento o erro possível.",
       severity: "action",
-      fieldKeys: ["ponto_orvalho", "temperatura"],
+      fieldKeys: ["ponto_orvalho", "temperatura", "camada_espelho"],
     },
     {
       item: "O campo procedureCode usa um traço (—) como espaço reservado; defina o código do procedimento do laboratório no conteúdo do certificado.",
@@ -884,10 +958,11 @@ const governance: MetrologyGovernance = {
   ],
   omittedComponents: [
     {
-      ref: "Hardy (1998) (sobre gelo)",
+      ref: "DKD-R 5-8 (orvalho ou geada)",
       component:
-        "Pressão de vapor sobre gelo e distinção entre orvalho e geada no espelho",
-      appliesWhen: "ponto de orvalho abaixo de 0 °C",
+        "Erro possível da equação quando a fase no espelho não pode ser garantida",
+      appliesWhen:
+        "ponto de orvalho entre −36 °C e 0 °C sem procedimento que garanta a fase",
     },
     {
       ref: "DKD-R 5-8 (gerador de umidade)",
@@ -924,7 +999,7 @@ const governance: MetrologyGovernance = {
 
 export const humidityMagnusTemplate = defineTemplate({
   key: "humidity-magnus",
-  templateVersion: 4,
+  templateVersion: 5,
   discipline: "humidity",
   citations: [
     "DKD-R 5-8:2019",
@@ -939,6 +1014,7 @@ export const humidityMagnusTemplate = defineTemplate({
     dataFields,
     formulas,
     measurementModels,
+    validations,
     certificateContent,
     previewScenarios,
     governance,

@@ -19,7 +19,7 @@ export const ptPT: TemplateTranslation = {
   "field.pontos_umidade.column.k_termometro.label":
     "Fator k do certificado do termómetro padrão",
   "field.pontos_umidade.column.ponto_orvalho.label":
-    "Ponto de orvalho médio do higrómetro de ponto de orvalho padrão",
+    "Ponto de orvalho (ou de geada) médio do higrómetro de ponto de orvalho padrão",
   "field.pontos_umidade.column.s_orvalho.label":
     "Desvio-padrão das leituras do higrómetro de ponto de orvalho",
   "field.pontos_umidade.column.n_orvalho.label":
@@ -158,7 +158,7 @@ export const ptPT: TemplateTranslation = {
     "Equação de pressão de vapor e arredondamento",
   "certificate.section.0.title": "MÉTODO",
   "certificate.section.0.paragraph.0":
-    "O instrumento é calibrado por comparação em câmara climática, juntamente com um termómetro padrão e um higrómetro de ponto de orvalho padrão, segundo o guia DKD-R 5-8. A HR de referência é calculada a partir da temperatura do gás e do ponto de orvalho na câmara, corrigidos pelos certificados dos padrões e, no ponto de orvalho, pela perda de pressão na linha de amostragem, com a equação da pressão de vapor de saturação sobre água na escala ITS-90 (Hardy, 1998): HR = 100 · e_w(T_d) / e_w(T). O erro de indicação é E = HR indicada − HR de referência. A equação sobre água é válida para pontos de orvalho acima de 0 °C; abaixo, a superfície do espelho pode ser gelo e o método não se aplica.",
+    "O instrumento é calibrado por comparação em câmara climática, juntamente com um termómetro padrão e um higrómetro de ponto de orvalho padrão, segundo o guia DKD-R 5-8. A HR de referência é calculada a partir da temperatura do gás e do ponto de orvalho na câmara, corrigidos pelos certificados dos padrões e, no ponto de orvalho, pela perda de pressão na linha de amostragem, com a equação da pressão de vapor de saturação sobre água na escala ITS-90 (Hardy, 1998): HR = 100 · e_w(T_d) / e_w(T). O erro de indicação é E = HR indicada − HR de referência. Abaixo de um ponto de orvalho de 0 °C o espelho pode ter orvalho ou geada; o operador indica qual, e a pressão de vapor do numerador é a de Hardy sobre água ou sobre gelo, e_i(T_f), conforme a camada (DKD-R 5-8, 5.3.3); a humidade relativa é relativa à saturação sobre água.",
   "certificate.section.1.title": "CONVENÇÕES",
   "certificate.section.1.item.0.term": "e_w",
   "certificate.section.1.item.0.definition":
@@ -249,13 +249,14 @@ export const ptPT: TemplateTranslation = {
     "Histerese: indique a diferença entre as indicações descendente e ascendente quando a sequência a examina; com a média das duas direções como indicação, metade dessa diferença entra como meia-largura retangular. Nas sequências sem retorno, indique 0 e declare a sequência no certificado.",
   "governance.verificar.4.ref": "Hardy (1998)",
   "governance.verificar.4.item":
-    "Domínio: a equação sobre água é válida para pontos de orvalho acima de 0 °C. Abaixo de 0 °C o espelho pode formar gelo; o método não cobre o ponto de geada.",
+    "Com o espelho entre −36 °C e 0 °C pode haver nele orvalho (água sobrearrefecida) ou geada (gelo): indique a camada (1 ou 2), e a humidade relativa de referência usa a equação de Hardy sobre água ou sobre gelo conforme ela, sempre relativa à saturação sobre água. Garanta a fase no espelho (por exemplo, arrefecendo-o abaixo de −36 °C e sem passar de 0 °C depois) ou some ao balanço o erro possível.",
   "governance.verificar.5.item":
     "O campo procedureCode usa um traço (—) como marcador de posição; defina o código do procedimento do laboratório no conteúdo do certificado.",
-  "governance.omitted.0.appliesWhen": "ponto de orvalho abaixo de 0 °C",
-  "governance.omitted.0.ref": "Hardy (1998) (sobre gelo)",
+  "governance.omitted.0.appliesWhen":
+    "ponto de orvalho entre −36 °C e 0 °C sem procedimento que garanta a fase",
+  "governance.omitted.0.ref": "DKD-R 5-8 (orvalho ou geada)",
   "governance.omitted.0.component":
-    "Pressão de vapor sobre gelo e distinção entre orvalho e geada no espelho",
+    "Erro possível da equação quando a fase no espelho não pode ser garantida",
   "governance.omitted.1.appliesWhen":
     "calibração fora de câmara climática com termómetro e higrómetro de ponto de orvalho",
   "governance.omitted.1.ref": "DKD-R 5-8 (gerador de humidade)",
@@ -272,4 +273,18 @@ export const ptPT: TemplateTranslation = {
     "Multímetro e escala de um instrumento com saída analógica (4 mA a 20 mA, 0 V a 10 V)",
   "governance.workedExample.source":
     "DKD-R 5-8 (10/2019), Apêndice A, calibração em câmara climática a 80 %rh e 20 °C, Tabelas 4 a 7; os dígitos que o guia imprime (temperatura, ponto de orvalho, HR de referência, as suas incertezas, o erro, u e U) são verificados com a referência independente packages/method-templates/reference/independent-reference.py",
+  "field.camada_espelho.label":
+    "Camada no espelho nos pontos abaixo de 0 °C (0 = não indicada; 1 = orvalho, água; 2 = geada, gelo)",
+  "formula.geada_ponto.label":
+    "Geada no espelho neste ponto (1 = geada, 0 = orvalho)",
+  "formula.orvalho_corrigido.label":
+    "Ponto de orvalho corrigido do espelho e da perda de pressão",
+  "formula.temperatura_corrigida.label":
+    "Temperatura do gás corrigida do certificado",
+  "model.ur_camara.quantity.G.label": "Geada no espelho (1) ou orvalho (0)",
+  "model.erro_ur.quantity.G.label": "Geada no espelho (1) ou orvalho (0)",
+  "validation.camada_informada.message":
+    "Há um ponto de orvalho abaixo de 0 °C: indique se o espelho tinha orvalho, água (1), ou geada, gelo (2). A pressão de vapor de cada fase tem a sua equação, e a errada desloca a humidade relativa de referência em alguns por cento.",
+  "validation.camada_valida.message":
+    "A camada no espelho é 1 (orvalho, água) ou 2 (geada, gelo).",
 };

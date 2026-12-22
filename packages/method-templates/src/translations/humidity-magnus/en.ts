@@ -19,7 +19,7 @@ export const en: TemplateTranslation = {
   "field.pontos_umidade.column.k_termometro.label":
     "Coverage factor k from the certificate of the standard thermometer",
   "field.pontos_umidade.column.ponto_orvalho.label":
-    "Mean dew point of the standard dew-point hygrometer",
+    "Mean dew (or frost) point of the reference dew-point hygrometer",
   "field.pontos_umidade.column.s_orvalho.label":
     "Standard deviation of the readings of the dew-point hygrometer",
   "field.pontos_umidade.column.n_orvalho.label":
@@ -160,7 +160,7 @@ export const en: TemplateTranslation = {
     "Vapour pressure equation and rounding",
   "certificate.section.0.title": "METHOD",
   "certificate.section.0.paragraph.0":
-    "The instrument is calibrated by comparison in a climatic chamber, together with a standard thermometer and a standard dew-point hygrometer, according to the guideline DKD-R 5-8. The reference RH is calculated from the gas temperature and the dew point in the chamber, corrected by the certificates of the standards and, for the dew point, by the pressure loss in the sampling line, with the equation for the saturation vapour pressure over water on the ITS-90 scale (Hardy, 1998): RH = 100 · e_w(T_d) / e_w(T). The error of indication is E = indicated RH − reference RH. The equation over water holds for dew points above 0 °C; below, the mirror surface may be ice and the method does not apply.",
+    "The instrument is calibrated by comparison in a climatic chamber, together with a standard thermometer and a standard dew-point hygrometer, according to the guideline DKD-R 5-8. The reference RH is calculated from the gas temperature and the dew point in the chamber, corrected by the certificates of the standards and, for the dew point, by the pressure loss in the sampling line, with the equation for the saturation vapour pressure over water on the ITS-90 scale (Hardy, 1998): RH = 100 · e_w(T_d) / e_w(T). The error of indication is E = indicated RH − reference RH. Below a 0 °C dew point the mirror may carry dew or frost; the operator states which, and the vapour pressure of the numerator is Hardy's over water or over ice, e_i(T_f), according to that layer (DKD-R 5-8, 5.3.3); the relative humidity refers to saturation over water.",
   "certificate.section.1.title": "NOTATION",
   "certificate.section.1.item.0.term": "e_w",
   "certificate.section.1.item.0.definition":
@@ -251,13 +251,14 @@ export const en: TemplateTranslation = {
     "Hysteresis: enter the difference between the descending and ascending indications when the sequence examines it; with the mean of the two directions as the indication, half of that difference enters as a rectangular half-width. For sequences without a return, enter 0 and state the sequence on the certificate.",
   "governance.verificar.4.ref": "Hardy (1998)",
   "governance.verificar.4.item":
-    "Domain: the equation over water holds for dew points above 0 °C. Below 0 °C the mirror may form ice; the method does not cover the frost point.",
+    "With the mirror between −36 °C and 0 °C it may carry dew (supercooled water) or frost (ice): state the layer (1 or 2), and the reference humidity uses Hardy's equation over water or over ice accordingly, always relative to saturation over water. Ensure the phase on the mirror (for instance by cooling it below −36 °C and not letting it rise above 0 °C afterwards) or add the possible error to the budget.",
   "governance.verificar.5.item":
     "The procedureCode field uses a dash (—) as a placeholder; set the laboratory's procedure code in the certificate content.",
-  "governance.omitted.0.appliesWhen": "dew point below 0 °C",
-  "governance.omitted.0.ref": "Hardy (1998) (over ice)",
+  "governance.omitted.0.appliesWhen":
+    "dew point between −36 °C and 0 °C with no procedure that ensures the phase",
+  "governance.omitted.0.ref": "DKD-R 5-8 (dew or frost)",
   "governance.omitted.0.component":
-    "Vapour pressure over ice and the distinction between dew and frost on the mirror",
+    "Possible error of the equation when the phase on the mirror cannot be ensured",
   "governance.omitted.1.appliesWhen":
     "calibration outside a climatic chamber with a thermometer and a dew-point hygrometer",
   "governance.omitted.1.ref": "DKD-R 5-8 (humidity generator)",
@@ -275,4 +276,18 @@ export const en: TemplateTranslation = {
     "Multimeter and scaling of an instrument with an analogue output (4 mA to 20 mA, 0 V to 10 V)",
   "governance.workedExample.source":
     "DKD-R 5-8 (10/2019), Appendix A, calibration in a climatic chamber at 80 %rh and 20 °C, Tables 4 to 7; the digits the guideline prints (temperature, dew point, reference RH, their uncertainties, the error, u and U) are checked against the independent reference packages/method-templates/reference/independent-reference.py",
+  "field.camada_espelho.label":
+    "Layer on the mirror at points below 0 °C (0 = not stated; 1 = dew, water; 2 = frost, ice)",
+  "formula.geada_ponto.label":
+    "Frost on the mirror at this point (1 = frost, 0 = dew)",
+  "formula.orvalho_corrigido.label":
+    "Dew point corrected for the mirror and the pressure drop",
+  "formula.temperatura_corrigida.label":
+    "Gas temperature corrected by the certificate",
+  "model.ur_camara.quantity.G.label": "Frost on the mirror (1) or dew (0)",
+  "model.erro_ur.quantity.G.label": "Frost on the mirror (1) or dew (0)",
+  "validation.camada_informada.message":
+    "There is a dew point below 0 °C: state whether the mirror carried dew, water (1), or frost, ice (2). Each phase has its own vapour pressure equation, and the wrong one moves the reference humidity by a few per cent.",
+  "validation.camada_valida.message":
+    "The layer on the mirror is 1 (dew, water) or 2 (frost, ice).",
 };

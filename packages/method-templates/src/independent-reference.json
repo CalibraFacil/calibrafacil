@@ -248,6 +248,7 @@
               "histerese_ur": "0"
             }
           ],
+          "camada_espelho": "0",
           "resolucao_termometro": "0.01",
           "interpolacao_termometro": "0.02",
           "deriva_termometro": "0.01",
@@ -325,6 +326,7 @@
               "histerese_ur": "0"
             }
           ],
+          "camada_espelho": "0",
           "resolucao_termometro": "0.01",
           "interpolacao_termometro": "0.02",
           "deriva_termometro": "0.01",
