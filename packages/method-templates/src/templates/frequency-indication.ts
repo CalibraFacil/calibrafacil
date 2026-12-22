@@ -212,7 +212,7 @@ const certificateContent = {
       title: "INCERTEZA DE MEDIÇÃO",
       paragraphs: [
         "A incerteza-padrão combinada foi determinada conforme a EA-4/02 (§4.1), combinando por soma quadrática as contribuições de repetibilidade (Tipo A), resolução do instrumento, padrão de referência, deriva/envelhecimento do padrão e resolução de leitura do padrão.",
-        "A incerteza expandida é U = k·u_c, com o fator de abrangência k determinado a partir dos graus de liberdade efetivos (Welch–Satterthwaite) e da distribuição t-Student para uma probabilidade de abrangência de aproximadamente 95,45% (EA-4/02 Apêndice E). Como o ensaio usa 3 leituras (menos de 10 observações), um k = 2 fixo não é aplicável (EA-4/02 §5.3): k tende a 2 quando os termos Tipo B predominam e aumenta quando a repetibilidade predomina. Quando uma contribuição retangular domina (as demais somam no máximo 0,3 dela), k é o fator da distribuição retangular, 1,65 para 95 % (EA-4/02 §S9.14).",
+        "A incerteza expandida é U = k·u_c, com o fator de abrangência k determinado a partir dos graus de liberdade efetivos (Welch–Satterthwaite) e da distribuição t-Student para uma probabilidade de abrangência de aproximadamente 95,45% (EA-4/02 Apêndice E). Como o ensaio usa 3 leituras (menos de 10 observações), um k = 2 fixo não é aplicável (EA-4/02 §5.3): k tende a 2 quando os termos Tipo B predominam e aumenta quando a repetibilidade predomina. Quando uma contribuição retangular domina (as demais somam no máximo 0,3 dela), k é o fator da distribuição retangular, 1,65 para 95 % (EA-4/02 §S9.14). O método só toma o fator da distribuição quando o intervalo que ele dá cobre a probabilidade declarada a menos de 0,5 ponto percentual (para uma retangular a 95,45 %, quando as demais somam no máximo 0,114 dela); fora disso mantém o fator de Student, e o certificado diz que o intervalo cobre mais que a probabilidade declarada.",
         "Rastreabilidade: a rotação de referência é rastreável ao SI (segundo / hertz) pela cadeia de calibração do padrão de referência declarada no seu certificado; este método não adiciona padrão de tempo/frequência próprio. Não há guia de disciplina dedicado para rotação/frequência — aplica-se a EA-4/02 genérica, que pode precisar de complemento específico do campo (§1.1).",
         "Contribuições de disciplina não modeladas (reprodutibilidade entre montagem/ângulo, base de tempo/gate-time, quantização de estroboscópio para captação óptica vs. contato) são incluídas pelo laboratório quando aplicáveis — ver a lista “Componentes omitidos” do método, que indica onde e quando cada uma se aplica.",
       ],
@@ -330,7 +330,7 @@ const governance: MetrologyGovernance = {
     },
     {
       ref: "EA-4/02 e EURAMET cg-18 (contribuição dominante)",
-      note: "Escolha declarada quando uma contribuição retangular, triangular ou em U domina (as demais somam no máximo 0,3 dela): o fator dessa distribuição. A saída tem então essencialmente a distribuição dessa contribuição e o método dos graus de liberdade efetivos não se aplica; k é o fator da distribuição para a probabilidade declarada (1,65 para a retangular a 95 %), e o certificado diz de qual distribuição ele vem. O motor identifica a contribuição dominante; a tela de revisão a mostra.",
+      note: "Escolha declarada quando uma contribuição retangular, triangular ou em U domina (as demais somam no máximo 0,3 dela): o fator dessa distribuição. A saída tem então essencialmente a distribuição dessa contribuição e o método dos graus de liberdade efetivos não se aplica; k é o fator da distribuição para a probabilidade declarada (1,65 para a retangular a 95 %), e o certificado diz de qual distribuição ele vem. O motor identifica a contribuição dominante; a tela de revisão a mostra. O método só toma o fator da distribuição quando o intervalo que ele dá cobre a probabilidade declarada a menos de 0,5 ponto percentual (para uma retangular a 95,45 %, quando as demais somam no máximo 0,114 dela); fora disso mantém o fator de Student, e o certificado diz que o intervalo cobre mais que a probabilidade declarada.",
     },
   ],
   verificarItems: [
@@ -412,7 +412,7 @@ const governance: MetrologyGovernance = {
 
 export const frequencyIndicationTemplate = defineTemplate({
   key: "frequency-indication",
-  templateVersion: 6,
+  templateVersion: 7,
   discipline: "frequency",
   citations: ["EA-4/02 M:2022"],
   assetTypeSlug: TACHOMETER_ASSET_TYPE_SLUG,

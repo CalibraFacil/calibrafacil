@@ -50,6 +50,28 @@ A probability declares two choices, with no default (the compiler refuses the mo
   keeps the larger t factor, and the certificate says the interval covers more than the stated
   probability.
 
+  The distribution's factor is exact only when that contribution is alone. The others, a normal
+  of standard deviation $r \cdot u_1$ beside it, move the coverage of $k \cdot u_c$, and at the
+  engine's threshold ($r = 0.3$) a rectangular contribution's 1.65 covers 92.9 % instead of
+  95.45 %. So the method takes the distribution's factor only where the interval it gives covers
+  the declared probability to within **0.5 percentage points**, the difference between 95 % and the
+  95.45 % of the conventional $k = 2$ that "approximately 95 %" already admits; elsewhere it keeps
+  Student's factor, and the certificate says the interval covers more than the declared probability.
+  The largest $r$ that keeps the coverage within that distance, computed by integrating the
+  convolution of the distribution with the normal (mpmath, 30 digits; the product holds it as data,
+  `DOMINANT_RATIO_LIMITS`, rounded down):
+
+  | Distribution | 95 %  | 95.45 % | 99 %    | 99.73 %  |
+  | :----------- | ----: | ------: | ------: | -------: |
+  | Rectangular  | 0.125 |   0.114 |  0.0424 |   0.0281 |
+  | Triangular   |   0.3 |     0.3 |   0.281 |    0.264 |
+  | U-shaped     | 0.0214 | 0.0181 | 0.00193 | 0.000585 |
+
+  The coverage of the rectangular factor at 95.45 % is 95.45 % at $r = 0$, 95.49 % at 0.05,
+  95.11 % at 0.1, 94.53 % at 0.15, 93.94 % at 0.2 and 92.92 % at 0.3; the triangular factor stays
+  between 95.35 % and 95.45 % up to 0.3; the U-shaped one falls to 92.75 % already at 0.05. At
+  another probability the method keeps Student's factor.
+
 ![The point result on the execution screen with a dominant rectangular contribution: U = 0.0019 g with k = 1.65, and the note that the contribution of “dI” (rectangular distribution) dominates the combined uncertainty, that the method takes its factor and that the t-distribution factor would be 2.00](./execucao-contribuicao-dominante.en.webp)
 
 The application's method templates declare both choices this way: truncated, and the factor of

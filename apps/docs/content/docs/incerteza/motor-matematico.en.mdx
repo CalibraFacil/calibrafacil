@@ -244,7 +244,10 @@ overstates $U$ by up to about 21 %. The engine identifies the case, and the meth
 to do: the **dominant distribution's factor** (1.65 for a rectangular one at 95 %), as EA-4/02 and
 EURAMET cg-18 do, or the **t-distribution factor**, which is larger and covers more than the
 declared probability. With the distribution's factor, the application asks the engine for the same
-model with that $k$ fixed, and the certificate says which distribution it comes from; see
+model with that $k$ fixed, and the certificate says which distribution it comes from; it does so
+only where that factor covers the declared probability to within 0.5 percentage points with the
+other contributions beside it (a rectangular contribution at 95.45 % whose others add up to at most
+0.114 of it), and keeps the t factor elsewhere; see
 [Diagnostics](../metodos/diagnosticos.mdx).
 
 $k$ computed by the engine (rounded to two places):

@@ -71,6 +71,20 @@
           "U": "10.67260671924024823411962317747535"
         },
         "change": "Engine 1.3.0 (contract 1.3) changes the Monte Carlo validation (a Type A input of three readings is now compared; each endpoint's side and state are stated), makes the second-order assessment and the dominant-contribution diagnostic for models with declared correlations, and adds curve fitting; no figure of this example moves, to the last digit."
+      },
+      {
+        "templateVersion": 7,
+        "scenario": "ponto_2kN_cg4_anexo_b",
+        "engine": "1.3.0",
+        "commit": "(this commit)",
+        "figures": {
+          "value": "8.8",
+          "u_c": "5.336078460192778437266097639750463",
+          "nu_eff": "30545.96662875621570644718792866941",
+          "k": "2.000084293898233855718353756702668",
+          "U": "10.67260671924024823411962317747535"
+        },
+        "change": "Where a rectangular, triangular or U-shaped contribution dominates, the method takes that distribution's factor only where the interval it gives covers the declared probability to within 0.5 percentage points with the other contributions beside it (for a rectangular contribution at 95.45 %, the others at most 0.114 of it; computed by integrating the convolution, DOMINANT_RATIO_LIMITS), and keeps Student's factor elsewhere: at the engine's threshold of 0.3 the rectangular 1.65 covered 92.9 %, not the approximately 95 % the certificate said (EA-4/02 M:2022 S9.14 and EURAMET cg-18 v4.0 B4 permit the factor; the coverage of the actual distribution does not support it near the threshold). The template's texts say so. No figure of this example moves."
       }
     ],
     "frequency-indication": [
@@ -143,6 +157,20 @@
           "U": "1.932173430580914698012726541866933"
         },
         "change": "The standard's drift is the limit ± of its largest change between calibrations and enters as rectangular, u = limit/√3, as the standard weights' drift does (EURAMET cg-18 v4.0 7.1.2-11); the column was a standard uncertainty. The examples have no drift, so no figure moves."
+      },
+      {
+        "templateVersion": 7,
+        "scenario": "ponto_1500rpm",
+        "engine": "1.3.0",
+        "commit": "(this commit)",
+        "figures": {
+          "value": "2",
+          "u_c": "0.8164965809277260327324280249019638",
+          "nu_eff": "8",
+          "k": "2.366419499743067783254442152733751",
+          "U": "1.932173430580914698012726541866933"
+        },
+        "change": "Where a rectangular, triangular or U-shaped contribution dominates, the method takes that distribution's factor only where the interval it gives covers the declared probability to within 0.5 percentage points with the other contributions beside it (for a rectangular contribution at 95.45 %, the others at most 0.114 of it; computed by integrating the convolution, DOMINANT_RATIO_LIMITS), and keeps Student's factor elsewhere: at the engine's threshold of 0.3 the rectangular 1.65 covered 92.9 %, not the approximately 95 % the certificate said (EA-4/02 M:2022 S9.14 and EURAMET cg-18 v4.0 B4 permit the factor; the coverage of the actual distribution does not support it near the threshold). The template's texts say so. No figure of this example moves."
       }
     ],
     "electrical-indication": [
@@ -201,6 +229,20 @@
           "U": "0.005172065215717188433793078286090106"
         },
         "change": "Engine 1.3.0 (contract 1.3) changes the Monte Carlo validation (a Type A input of three readings is now compared; each endpoint's side and state are stated), makes the second-order assessment and the dominant-contribution diagnostic for models with declared correlations, and adds curve fitting; no figure of this example moves, to the last digit."
+      },
+      {
+        "templateVersion": 7,
+        "scenario": "ponto_10V",
+        "engine": "1.3.0",
+        "commit": "(this commit)",
+        "figures": {
+          "value": "0.002",
+          "u_c": "0.002581988897471611256786176933188266",
+          "nu_eff": "800",
+          "k": "2.003132244597134190701250041659278",
+          "U": "0.005172065215717188433793078286090106"
+        },
+        "change": "Where a rectangular, triangular or U-shaped contribution dominates, the method takes that distribution's factor only where the interval it gives covers the declared probability to within 0.5 percentage points with the other contributions beside it (for a rectangular contribution at 95.45 %, the others at most 0.114 of it; computed by integrating the convolution, DOMINANT_RATIO_LIMITS), and keeps Student's factor elsewhere: at the engine's threshold of 0.3 the rectangular 1.65 covered 92.9 %, not the approximately 95 % the certificate said (EA-4/02 M:2022 S9.14 and EURAMET cg-18 v4.0 B4 permit the factor; the coverage of the actual distribution does not support it near the threshold). The template's texts say so. No figure of this example moves."
       }
     ],
     "volume-glassware": [
@@ -259,6 +301,20 @@
           "U": "0.03612347535169926440314194606934229"
         },
         "change": "Engine 1.3.0 (contract 1.3) changes the Monte Carlo validation (a Type A input of three readings is now compared; each endpoint's side and state are stated), makes the second-order assessment and the dominant-contribution diagnostic for models with declared correlations, and adds curve fitting; no figure of this example moves, to the last digit."
+      },
+      {
+        "templateVersion": 6,
+        "scenario": "balao_1000mL_cg19",
+        "engine": "1.3.0",
+        "commit": "(this commit)",
+        "figures": {
+          "value": "999.622438380493869167410221917849",
+          "u_c": "0.01687621220557532514893764856730781",
+          "nu_eff": "19.00335482292603916968009283195604",
+          "k": "2.140496629911142010360717875733722",
+          "U": "0.03612347535169926440314194606934229"
+        },
+        "change": "Where a rectangular, triangular or U-shaped contribution dominates, the method takes that distribution's factor only where the interval it gives covers the declared probability to within 0.5 percentage points with the other contributions beside it (for a rectangular contribution at 95.45 %, the others at most 0.114 of it; computed by integrating the convolution, DOMINANT_RATIO_LIMITS), and keeps Student's factor elsewhere: at the engine's threshold of 0.3 the rectangular 1.65 covered 92.9 %, not the approximately 95 % the certificate said (EA-4/02 M:2022 S9.14 and EURAMET cg-18 v4.0 B4 permit the factor; the coverage of the actual distribution does not support it near the threshold). The template's texts say so. No figure of this example moves."
       }
     ],
     "humidity-magnus": [
@@ -445,6 +501,20 @@
           "U": "0.001800422711667145262316259841253149"
         },
         "change": "A standard weight's drift is the limit D of EURAMET cg-18 v4.0 7.1.2-10 (D = k_D·U, k_D between 1 and 3) and enters as rectangular, u(δm_D) = D/√3 (7.1.2-11), as the balance example and the standards module already read it; the column was a standard uncertainty while its note asked for D. The example's drift is now D = 1.25 × 0.00005 g = 0.0000625 g, so u(δm_D) is 0.0000360844 g where the guide's table, entered before, printed 0.000036 g: u_c 0.000900134 → 0.000900138 g, ν_eff 15538.28 → 15538.51, k unchanged, U 0.00180042 → 0.00180042 g (0.001800415952878239 → 0.001800422711667145)."
+      },
+      {
+        "templateVersion": 11,
+        "scenario": "ponto_100g_h1",
+        "engine": "1.3.0",
+        "commit": "(this commit)",
+        "figures": {
+          "value": "0.0007",
+          "u_c": "0.0009001378357415342716837695513886242",
+          "nu_eff": "15538.5093814291835264862593809336",
+          "k": "2.000163352964666335936250810428165",
+          "U": "0.001800422711667145262316259841253149"
+        },
+        "change": "Where a rectangular, triangular or U-shaped contribution dominates, the method takes that distribution's factor only where the interval it gives covers the declared probability to within 0.5 percentage points with the other contributions beside it (for a rectangular contribution at 95.45 %, the others at most 0.114 of it; computed by integrating the convolution, DOMINANT_RATIO_LIMITS), and keeps Student's factor elsewhere: at the engine's threshold of 0.3 the rectangular 1.65 covered 92.9 %, not the approximately 95 % the certificate said (EA-4/02 M:2022 S9.14 and EURAMET cg-18 v4.0 B4 permit the factor; the coverage of the actual distribution does not support it near the threshold). The template's texts say so. No figure of this example moves."
       }
     ]
   }

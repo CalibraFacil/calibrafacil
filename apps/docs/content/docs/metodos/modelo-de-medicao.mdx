@@ -49,6 +49,27 @@ Uma probabilidade declara duas escolhas, sem padrão (o compilador recusa o mode
   distribuição $k$ vem. **Fator da distribuição t de Student** mantém o $k$ de t, maior, e o
   certificado diz que o intervalo cobre mais que a probabilidade declarada.
 
+  O fator da distribuição só é exato quando essa contribuição está sozinha. As demais, uma normal
+  de desvio-padrão $r \cdot u_1$ ao lado dela, mudam a abrangência de $k \cdot u_c$, e no limiar
+  do motor ($r = 0{,}3$) o 1,65 de uma retangular cobre 92,9 % em vez de 95,45 %. Por isso o método
+  só toma o fator da distribuição quando o intervalo que ele dá cobre a probabilidade declarada a
+  menos de **0,5 ponto percentual**, a diferença entre 95 % e os 95,45 % do $k = 2$ convencional que
+  "aproximadamente 95 %" já admite; fora disso mantém o fator de Student, e o certificado diz que o
+  intervalo cobre mais que a probabilidade declarada. O maior $r$ que mantém a abrangência nessa
+  distância, calculado integrando a convolução da distribuição com a normal (mpmath, 30
+  algarismos; o produto o guarda como dado, `DOMINANT_RATIO_LIMITS`, arredondado para baixo):
+
+  | Distribuição | 95 %   | 95,45 % | 99 %    | 99,73 %  |
+  | :----------- | -----: | ------: | ------: | -------: |
+  | Retangular   | 0,125  |   0,114 |  0,0424 |   0,0281 |
+  | Triangular   |    0,3 |     0,3 |   0,281 |    0,264 |
+  | Em U         | 0,0214 |  0,0181 | 0,00193 | 0,000585 |
+
+  A abrangência do fator retangular a 95,45 % é 95,45 % em $r = 0$, 95,49 % em 0,05, 95,11 % em
+  0,1, 94,53 % em 0,15, 93,94 % em 0,2 e 92,92 % em 0,3; o fator triangular fica entre 95,35 % e
+  95,45 % até 0,3; o em U cai para 92,75 % já em 0,05. Em outra probabilidade o método mantém o
+  fator de Student.
+
 ![O resultado do ponto na tela de execução com uma contribuição retangular dominante: U = 0,0019 g com k = 1,65, e a nota de que a contribuição de “dI” (distribuição retangular) domina a incerteza combinada, que o método toma o fator dela e que o fator da distribuição t seria 2,00](./execucao-contribuicao-dominante.webp)
 
 Os modelos de método da aplicação declaram as duas escolhas assim: truncados e fator da

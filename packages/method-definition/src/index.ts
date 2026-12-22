@@ -6,6 +6,7 @@ export * from "./decimal";
 export * from "./dimensional";
 export * from "./diagnostic-codes";
 export * from "./diagnostics";
+export * from "./dominant-coverage";
 export * from "./engine";
 export * from "./execute";
 export * from "./execution-core";

@@ -181,7 +181,7 @@ const certificateContent = {
       paragraphs: [
         "A incerteza-padrão combinada foi determinada conforme a EA-4/02, por soma quadrática das contribuições de repetibilidade/instabilidade de curto prazo, resolução (componente retangular de meia-largura ½·resolução, EA-4/02 §S9.7) e do padrão de referência (EA-4/02 §S9.6); as três contribuições reportadas seguem a cg-15 v3.0 §5.2.3.1.",
         "O fator de abrangência k é o da distribuição t de Student com os graus de liberdade efetivos ν(eff) da incerteza-padrão combinada (fórmula de Welch–Satterthwaite, EA-4/02 Apêndice E), para uma probabilidade de abrangência de aproximadamente 95 %, como recomenda a cg-15 v3.0 §5.2.3.4 (Nota). Com 3 leituras, a repetibilidade é uma avaliação do Tipo A baseada em menos de dez observações, e o critério de confiabilidade da EA-4/02 §5.3 para k = 2 não é satisfeito: quando a repetibilidade pesa no orçamento, k = 2 daria uma probabilidade de abrangência menor que 95 % (EA-4/02 §5.4).",
-        "Quando a resolução domina (as demais contribuições somam no máximo 0,3 dela), a distribuição resultante é essencialmente retangular e o método dos graus de liberdade efetivos não se aplica (EA-4/02 §S9.11 e §S9.14): k é então o da distribuição retangular, 1,65 para 95 % (EA-4/02 §S9.12), e a declaração de incerteza diz que ele vem dessa distribuição.",
+        "Quando a resolução domina (as demais contribuições somam no máximo 0,3 dela), a distribuição resultante é essencialmente retangular e o método dos graus de liberdade efetivos não se aplica (EA-4/02 §S9.11 e §S9.14): k é então o da distribuição retangular, 1,65 para 95 % (EA-4/02 §S9.12), e a declaração de incerteza diz que ele vem dessa distribuição. O método só toma o fator da distribuição quando o intervalo que ele dá cobre a probabilidade declarada a menos de 0,5 ponto percentual (para uma retangular a 95,45 %, quando as demais somam no máximo 0,114 dela); fora disso mantém o fator de Student, e o certificado diz que o intervalo cobre mais que a probabilidade declarada.",
         "Aplica-se somente a tensão DC; AC adiado. Contribuições situacionais (deriva, offset/não-linearidade/ganho, temperatura ambiente e tensão de rede do calibrador — EA-4/02 §S9.8; EMF térmica — cg-15 v3.0 §3.4.2.1) são incluídas pelo laboratório quando aplicáveis (ver a lista “Componentes omitidos” do método).",
       ],
     },
@@ -303,7 +303,7 @@ const governance: MetrologyGovernance = {
     },
     {
       ref: "EA-4/02 e EURAMET cg-18 (contribuição dominante)",
-      note: "Escolha declarada quando uma contribuição retangular, triangular ou em U domina (as demais somam no máximo 0,3 dela): o fator dessa distribuição. A saída tem então essencialmente a distribuição dessa contribuição e o método dos graus de liberdade efetivos não se aplica; k é o fator da distribuição para a probabilidade declarada (1,65 para a retangular a 95 %), e o certificado diz de qual distribuição ele vem. O motor identifica a contribuição dominante; a tela de revisão a mostra.",
+      note: "Escolha declarada quando uma contribuição retangular, triangular ou em U domina (as demais somam no máximo 0,3 dela): o fator dessa distribuição. A saída tem então essencialmente a distribuição dessa contribuição e o método dos graus de liberdade efetivos não se aplica; k é o fator da distribuição para a probabilidade declarada (1,65 para a retangular a 95 %), e o certificado diz de qual distribuição ele vem. O motor identifica a contribuição dominante; a tela de revisão a mostra. O método só toma o fator da distribuição quando o intervalo que ele dá cobre a probabilidade declarada a menos de 0,5 ponto percentual (para uma retangular a 95,45 %, quando as demais somam no máximo 0,114 dela); fora disso mantém o fator de Student, e o certificado diz que o intervalo cobre mais que a probabilidade declarada.",
     },
   ],
   verificarItems: [
@@ -348,7 +348,7 @@ const governance: MetrologyGovernance = {
     },
     {
       ref: "cg-15 + EA-4/02 (fator k)",
-      item: "DECISÃO citada (não pendência): k vem da distribuição t com ν_eff, como recomenda a cg-15 v3.0, exceto quando a resolução domina (as demais contribuições somam no máximo 0,3 dela): a saída é então essencialmente retangular, o método dos graus de liberdade efetivos não se aplica e k é o da distribuição retangular, 1,65 a 95 %, como faz a EA-4/02 no exemplo de 100 V. O motor identifica esse caso e a tela de revisão o mostra.",
+      item: "DECISÃO citada (não pendência): k vem da distribuição t com ν_eff, como recomenda a cg-15 v3.0, exceto quando a resolução domina (as demais contribuições somam no máximo 0,3 dela): a saída é então essencialmente retangular, o método dos graus de liberdade efetivos não se aplica e k é o da distribuição retangular, 1,65 a 95 %, como faz a EA-4/02 no exemplo de 100 V. O motor identifica esse caso e a tela de revisão o mostra. O método só toma o fator da distribuição quando o intervalo que ele dá cobre a probabilidade declarada a menos de 0,5 ponto percentual (para uma retangular a 95,45 %, quando as demais somam no máximo 0,114 dela); fora disso mantém o fator de Student, e o certificado diz que o intervalo cobre mais que a probabilidade declarada.",
       severity: "action",
       fieldKeys: ["erro_tensao", "dV_res"],
     },
@@ -419,7 +419,7 @@ const governance: MetrologyGovernance = {
 
 export const electricalIndicationTemplate = defineTemplate({
   key: "electrical-indication",
-  templateVersion: 6,
+  templateVersion: 7,
   discipline: "voltage",
   citations: ["EURAMET cg-15 v3.0", "EA-4/02 M:2022"],
   assetTypeSlug: DMM_ASSET_TYPE_SLUG,

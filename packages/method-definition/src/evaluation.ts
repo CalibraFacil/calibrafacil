@@ -15,6 +15,7 @@ import {
   type UncertaintySource,
 } from "@calibra-facil/math-engine";
 import { errorDiagnostic } from "./diagnostics";
+import { dominantFactorAdmitted } from "./dominant-coverage";
 import {
   engineFailureOf,
   type EngineFailure,
@@ -731,7 +732,12 @@ function distributionFactorRetake(
   if (
     factor === undefined ||
     result.coverageProbability === undefined ||
-    result.coverageDegreesOfFreedom === undefined
+    result.coverageDegreesOfFreedom === undefined ||
+    !dominantFactorAdmitted(
+      diagnostic.params.distribution,
+      result.coverageProbability,
+      diagnostic.params.ratio,
+    )
   ) {
     return null;
   }

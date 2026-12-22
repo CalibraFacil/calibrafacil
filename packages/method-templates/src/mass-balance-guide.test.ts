@@ -144,10 +144,30 @@ describe("the mass-balance budget on the data of EURAMET cg-18 v4.0 Appendix H1/
     });
   });
 
-  it("takes k from the dominant buoyancy term at the loaded points, as cg-18 B4 allows: 1.65, with U 0.00221 g and 0.00325 g where the guide, at Student's 2.00, prints 0.00268 g and 0.00394 g", () => {
+  it("takes k from the dominant buoyancy term only where the others are at most 0.114 of it (DOMINANT_RATIO_LIMITS): 1.65 at 150 g and 220 g (0.102 and 0.094), with U 0.00221 g and 0.00325 g against the guide's 0.00268 g and 0.00394 g at Student's 2.00; Student's 2.00 at 50 g and 100 g (0.194 and 0.119), where the rectangular factor would cover less than 94.95 %", () => {
     const dominant = Array.isArray(before?.dominantDistribution)
       ? before.dominantDistribution
       : [];
+    const ratioOf = (index: number) => {
+      const diagnostic = rows[index]?.diagnostics.find(
+        (entry) => entry.code === "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION",
+      );
+      return diagnostic?.code === "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION"
+        ? significant(diagnostic.params.ratio, 3)
+        : null;
+    };
+    expect([1, 2, 3, 4].map(ratioOf)).toEqual([
+      "0.194",
+      "0.119",
+      "0.102",
+      "0.0941",
+    ]);
+    expect(dominant[1]).toBeNull();
+    expect(dominant[2]).toBeNull();
+    expect(significant(rows[1]?.coverageFactor, 3)).toBe("2.00");
+    expect(significant(rows[2]?.coverageFactor, 3)).toBe("2.00");
+    expect(significant(rows[1]?.expandedUncertainty, 3)).toBe("0.000911");
+    expect(significant(rows[2]?.expandedUncertainty, 3)).toBe("0.00179");
     expect(dominant[3]).toMatchObject({
       quantity: "dm_B",
       distribution: "rectangular",

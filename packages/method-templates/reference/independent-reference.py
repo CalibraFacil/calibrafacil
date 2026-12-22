@@ -29,7 +29,7 @@ Rerun from the repository root, and commit the file it writes:
 import json
 from fractions import Fraction
 
-from mpmath import betainc, diff, erfinv, exp, findroot, floor, mp, mpf, sqrt
+from mpmath import betainc, diff, erfinv, exp, findroot, floor, mp, mpf, ncdf, quad, sqrt
 
 mp.dps = 60
 
@@ -80,6 +80,25 @@ DISTRIBUTION_FACTORS = {
 }
 
 
+def convolution_coverage(shape, p, ratio):
+    k = DISTRIBUTION_FACTORS[shape](mpf(p))
+    big = k * sqrt(1 + ratio ** 2)
+    if shape == "rectangular":
+        half = sqrt(3)
+        density = lambda x: 1 / (2 * half)
+    elif shape == "triangular":
+        half = sqrt(6)
+        density = lambda x: (half - abs(x)) / 6
+    else:
+        half = sqrt(2)
+        density = lambda x: 1 / (mp.pi * sqrt(max(2 - x * x, mpf(10) ** -60)))
+    if ratio == 0:
+        return mpf(1) if big >= half else quad(density, [-big, 0, big])
+    marks = sorted({x for x in [-half, -big, 0, big, half] if -half <= x <= half})
+    inside = lambda x: density(x) * (ncdf((big - x) / ratio) - ncdf((-big - x) / ratio))
+    return mp.re(quad(inside, marks))
+
+
 def linear_model(prefix, p, value, terms, rule="truncated", dominant="distribution_factor"):
     """terms: (variance contribution c²u², an exact Fraction, its degrees of freedom or None for infinite, its distribution)."""
     variances = [variance for variance, _, _ in terms]
@@ -89,7 +108,13 @@ def linear_model(prefix, p, value, terms, rule="truncated", dominant="distributi
     largest = max(range(len(terms)), key=lambda i: variances[i])
     shape = terms[largest][2]
     rest = variance - variances[largest]
-    if dominant == "distribution_factor" and shape in DISTRIBUTION_FACTORS and variance > 0 and rest <= Fraction(9, 100) * variances[largest]:
+    if (
+        dominant == "distribution_factor"
+        and shape in DISTRIBUTION_FACTORS
+        and variance > 0
+        and rest <= Fraction(9, 100) * variances[largest]
+        and convolution_coverage(shape, p, sqrt(to_mp(rest) / to_mp(variances[largest]))) >= mpf(p) - mpf("0.005")
+    ):
         k = DISTRIBUTION_FACTORS[shape](mpf(p))
     else:
         k = model_coverage_factor(p, nu_eff if nu_eff == mp.inf else F_floor(nu_eff, rule), "fractional")
