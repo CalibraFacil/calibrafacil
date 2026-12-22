@@ -24,6 +24,7 @@ expected/statistics/dominantCoverageFactor.jsonl.
 
 import json
 import sys
+from pathlib import Path
 from decimal import Decimal, ROUND_HALF_EVEN, localcontext
 from fractions import Fraction
 
@@ -32,6 +33,7 @@ import mpmath as mp
 
 SHAPES = {"rectangular": 3, "triangular": 6, "uShaped": 2}
 PROBABILITIES = ["0.5", "0.68", "0.9", "0.95", "0.9545", "0.99", "0.9973"]
+HERE = Path(__file__).resolve().parent
 RATIOS = ["0", "0.001", "0.01", "0.05", "0.1", "0.2", "0.22", "0.3", "0.5", "1", "2"]
 
 
@@ -50,10 +52,21 @@ def text34(value):
 
 
 def g1(z):
+    # Beyond |z| = 100, Φ and φ differ from 1 (or 0) and 0 by less than
+    # exp(−4999): G is z or 0 to far beyond any working precision, and
+    # mpmath's erfc overflows at the arguments of a rest of 10⁻⁶⁶.
+    if z > 100:
+        return z
+    if z < -100:
+        return mp.mpf(0)
     return z * mp.ncdf(z) + mp.npdf(z)
 
 
 def g2(z):
+    if z > 100:
+        return (z * z + 1) / 2
+    if z < -100:
+        return mp.mpf(0)
     return ((z * z + 1) * mp.ncdf(z) + z * mp.npdf(z)) / 2
 
 
@@ -76,6 +89,12 @@ def coverage_mp(shape, k, ratio):
         return s * (g1((u + 1) / s) - g1((u - 1) / s)) - 1
     if shape == "triangular":
         return 2 * s * s * (g2((u + 1) / s) - 2 * g2(u / s) + g2((u - 1) / s)) - 1
+    if u < 1 and s <= (1 - u) / 100:
+        return arcsine_smoothed(u, s)
+    if u > 1 and (u - 1) / s > 60:
+        # Every point of the arcsine law lies more than 60 standard
+        # deviations of the rest inside the interval: 1 to far beyond 34 digits.
+        return mp.mpf(1)
     f = lambda th: mp.ncdf((u - mp.cos(th)) / s)
     points = [0]
     if u < 1:
@@ -84,6 +103,38 @@ def coverage_mp(shape, k, ratio):
     points.append(mp.pi)
     points = sorted(p for p in points if 0 <= p <= mp.pi)
     return 2 * mp.quad(f, points) / mp.pi - 1
+
+
+def arcsine_smoothed(u, s):
+    """P(|X + sZ| <= u) for X arcsine on [−1, 1] and Z standard normal, with
+    0 <= u < 1 and a rest so small (s <= (1 − u)/100) that the quadrature
+    cannot resolve its integrand, a step of width s. P = (2/π)·E[asin(u − sZ)],
+    and E[f(u − sZ)] = Σ_m f⁽ᵐ⁾(u)/m!·sᵐ·E[Zᵐ], E[Zᵐ] = (m − 1)!! for m even:
+    the Taylor coefficients of asin at u from those of its derivative
+    ((1 − u − t)(1 + u + t))^(−1/2), the product of two binomial series
+    (1 − x)^(−1/2) = Σ C(2n, n)/4ⁿ·xⁿ in x = t/(1 − u) and −t/(1 + u). The
+    series is asymptotic, its singularities at distance 1 − u: at s <= (1 − u)/100
+    its terms fall below 10⁻⁹⁰ of the value long before they turn, and what the
+    tails beyond ±1 add is of order exp(−5000)."""
+    left = 1 - u
+    right = 1 + u
+    scale = 1 / mp.sqrt(left * right)
+    binomial = lambda n: mp.mpf(mp.binomial(2 * n, n)) / mp.mpf(4) ** n
+    total = mp.asin(u)
+    m = 2
+    double_factorial = mp.mpf(1)
+    while True:
+        n = m - 1
+        coefficient = scale * mp.fsum(binomial(j) * binomial(n - j) * (-1) ** (n - j) / (left ** j * right ** (n - j)) for j in range(n + 1))
+        term = coefficient / m * s ** m * double_factorial
+        total += term
+        if abs(term) < mp.mpf(10) ** -90 * abs(total):
+            break
+        double_factorial *= m + 1
+        m += 2
+        if m > 400:
+            raise SystemExit(f"the arcsine series does not settle at u={u}, s={s}")
+    return 2 * total / mp.pi
 
 
 def own_factor(shape, p):
@@ -237,9 +288,9 @@ def main():
                 )
                 index += 1
                 print(shape, p, ratio, factor, coverage, file=sys.stderr)
-    with open("cases/statistics/dominantCoverageFactor.jsonl", "w") as out:
+    with open(HERE / "cases" / "statistics" / "dominantCoverageFactor.jsonl", "w") as out:
         out.write("\n".join(cases) + "\n")
-    with open("expected/statistics/dominantCoverageFactor.jsonl", "w") as out:
+    with open(HERE / "expected" / "statistics" / "dominantCoverageFactor.jsonl", "w") as out:
         out.write("\n".join(expected) + "\n")
 
 

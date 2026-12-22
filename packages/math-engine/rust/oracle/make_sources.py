@@ -15,7 +15,8 @@ Writes
   `uncertainty.typeA` averaged over other readings, and refused requests, each
   with exactly one fault;
 - cases/joint.jsonl: `model.evaluateJoint` requests (generated, the published
-  examples of GUM-6 10.5 and GUM H.2, and refusals), the second-order
+  examples of GUM-6 10.5 and GUM H.2, refusals, and 60 whose measurands
+  state their own coverage, contract 1.4), the second-order
   assessment off (each measurand's is `model.evaluate`'s of its formula written
   out, which the engine's tests hold equal).
 """
@@ -221,6 +222,25 @@ def joint_case(index):
     raise RuntimeError(f"no valid joint case for {index}")
 
 
+def joint_coverage_case(index):
+    """A generated joint case (from joint_case's sequence beyond the first
+    300) whose measurands state their own coverage on about half of them
+    (contract 1.4): a probability with either rule, or a factor."""
+    rng = random.Random(f"{SEED}-joint-coverage-{index}")
+    line, _ = joint_case(10000 + index)
+    request = json.loads(line)
+    for measurand in request["input"]["measurands"]:
+        if rng.random() < 0.5:
+            continue
+        if rng.random() < 0.7:
+            measurand["coverageProbability"] = rng.choice(["0.95", "0.9545", "0.99"])
+            measurand["degreesOfFreedomRule"] = rng.choice(["truncated", "fractional"])
+        else:
+            measurand["coverageFactor"] = rng.choice(["2", "1.645", "3"])
+    line = wire.dumps_request(request)
+    return line, wire.handle_text(line)
+
+
 def published_joint():
     """GUM-6 10.5 (the resistors in series) and GUM H.2 (R, X, Z)."""
     rows = []
@@ -291,7 +311,6 @@ def refusals():
         ("joint-no-measurand", j({"x": X}, [])),
         ("joint-syntax", j({"x": X}, [{"name": "a", "formula": "x+"}])),
         ("joint-doubling", j({"x": X}, [{"name": "m0", "formula": "x"}] + [{"name": f"m{i}", "formula": f"m{i - 1}+m{i - 1}"} for i in range(1, 20)])),
-        ("joint-monte-carlo", {"op": "model.evaluateJoint", "options": {"monteCarlo": {"kind": "fixed", "trials": 1000}}, "input": {"quantities": {"x": X}, "measurands": [{"name": "a", "formula": "x"}], "coverageFactor": "2"}}),
     ]
 
 
@@ -328,6 +347,7 @@ def main():
     with multiprocessing.Pool(worker_count()) as pool:
         models = pool.map(model_case, range(600), chunksize=8)
         joints = pool.map(joint_case, range(300), chunksize=8)
+        joint_coverages = pool.map(joint_coverage_case, range(60), chunksize=4)
     rows = [(f"src-{i:05d}", line, out) for i, (line, out, side) in enumerate(models)]
     sides = {f"src-{i:05d}": side for i, (line, out, side) in enumerate(models) if side}
     with_figures = {cid for cid, _, o in rows if o["ok"] and "secondOrder" in o["result"]}
@@ -343,6 +363,7 @@ def main():
     for case_id, request in published_joint():
         line = wire.dumps_request(request)
         joint_rows.append((case_id, line, wire.handle_text(line)))
+    joint_rows += [(f"joint-coverage-{i:05d}", line, out) for i, (line, out) in enumerate(joint_coverages)]
     write("joint", joint_rows)
     print(f"{time.time() - t0:.1f}s")
 

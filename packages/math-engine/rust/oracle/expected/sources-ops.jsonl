@@ -152,4 +152,3 @@
 {"id":"joint-no-measurand","ok":false,"error":{"code":"ERR_TOO_FEW_ITEMS","path":"input.measurands","params":{"minimum":"1"}}}
 {"id":"joint-syntax","ok":false,"error":{"code":"ERR_FORMULA_SYNTAX","path":"input.measurands[0].formula","params":{"position":"2","found":""}}}
 {"id":"joint-doubling","ok":false,"error":{"code":"ERR_FORMULA_LIMIT","path":"input.measurands[16].formula","params":{"limit":"maxAstNodes","maximum":"65536"}}}
-{"id":"joint-monte-carlo","ok":false,"error":{"code":"ERR_UNKNOWN_FIELD","path":"options.monteCarlo","params":{"field":"monteCarlo"}}}

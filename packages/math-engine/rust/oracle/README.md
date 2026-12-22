@@ -1,6 +1,6 @@
 # The oracle
 
-An independent implementation of the engine's contract, version 1.3 (`../SPEC.md`, sections 2, 3, 4, 5 and 6) in Python: `fractions.Fraction` for exact values, `decimal` for rounding and text, `mpmath` for the irrational functions and `sympy` for the second-order derivatives. It shares nothing with the Rust sources: it was written from the specification and the standards alone. Where the specification does not determine a digit, the oracle decides, says so below, and the decision is a finding to settle in SPEC.md.
+An independent implementation of the engine's contract, version 1.4 (`../SPEC.md`, sections 2, 3, 4, 5 and 6) in Python: `fractions.Fraction` for exact values, `decimal` for rounding and text, `mpmath` for the irrational functions and `sympy` for the second-order derivatives. It shares nothing with the Rust sources: it was written from the specification and the standards alone. Where the specification does not determine a digit, the oracle decides, says so below, and the decision is a finding to settle in SPEC.md.
 
 Run everything with `uv run --with mpmath --with sympy python …` (the system `python3` has neither package).
 
@@ -51,6 +51,20 @@ The new sources are read as PROTOCOL 4.5 states them and given their variances b
 **Fitting** (`wire.op_fit`) forms the normal equations on Fractions and solves them by Gaussian elimination with exact pivots (the engine eliminates fraction-free on integers), and writes the parameters, their covariance and correlation, the residual statistics, R², the predictions and the stated form (each observation and each parameter by its influences) by its own code. `make_fit.py` writes the cases.
 
 Every case of the corpus was regenerated with the 1.3 oracle. What changed in the expected answers of the earlier files: the models with relationships have a second-order assessment (or the engine withholds it, which `e2e_compare.py` counts), the dominant contribution can be named under relationships, and the refusals that list the operations name `curve.fit`.
+
+## Contract 1.4
+
+**Fitted values** (`wire.op_fit`): each point's φᵀb, √(φᵀU(b)φ) and residual y − φᵀb from the oracle's own solution, with the request's coverage as for a prediction.
+
+**Fits whose observations share influences** (`wire.fit_shared`): the covariance of the observations V = D + C U Cᵀ is formed outright and inverted by Gauss–Jordan on Fractions (the engine never forms V⁻¹: it applies Woodbury's identity over the shared quantities), then N = ΦᵀV⁻¹Φ, b = N⁻¹ΦᵀV⁻¹y, U(b) = N⁻¹, the observed chi-squared from the residuals themselves (rᵀV⁻¹r, where the engine computes yᵀV⁻¹y − bᵀNb), R² about the generalised mean, each parameter's sensitivities A = N⁻¹ΦᵀV⁻¹ and AC, and each value read from the fit at its own ν_eff = (φᵀN⁻¹φ)²/Σ, Σ the Welch–Satterthwaite denominator over the shared contributions alone (`model.welch`). The shared quantities are read as `model.evaluate` reads them; a correlation is between quantities whose variances' product is a square (the oracle refuses to guess an irrational covariance, and the cases are written so). `make_fit.py` adds 150 generated fits of this kind, EURAMET cg-18 example H1 by C2.2 (whose figures are those of the exact-fraction reference in the dossier) and the uncorrelated limit (one fit with and without a shared quantity of zero variance, which must give the same figures).
+
+**The dominant contribution's convolution figures** (`model.dominant_contribution`): with a coverage probability, `convolutionCoverageFactor` and `distributionFactorCoverage` at the ratio as written (RN34), from `make_convolution.py`'s mpmath functions (closed forms for the rectangular and triangular contributions, mpmath's quadrature for the U-shaped one), at 50 and 70 digits that must agree. `make_convolution.py` writes `statistics.dominantCoverageFactor`'s own cases and confirms every figure with Arb.
+
+**Each measurand's coverage** (`wire.op_joint`): a measurand that states its own coverage is evaluated with it in place of the request's. `make_sources.py` adds 60 joint cases where about half the measurands do. Each measurand's fingerprints are the engine's alone (`e2e_compare.py` leaves them out, as it does the result's); the engine's tests hold each equal to the fingerprints of the measurand's own `model.evaluate`.
+
+**Not in the oracle:** Monte Carlo (the streams keyed by symbol, the joint run, the work limit and `model.estimate`), which the engine's tests, the JCGM 101 and 102 examples and the client's tests check. The 1.3 refusal of `monteCarlo` on a joint evaluation is gone from `sources-ops.jsonl`, because contract 1.4 admits it.
+
+Every case of the corpus was regenerated with the 1.4 oracle. What changed in the expected answers of the earlier files: every fit gives its fitted values, and every diagnostic of a dominant rectangular, triangular or U-shaped contribution under a coverage probability gives the two convolution figures. No other expected answer changed.
 
 ## Command line
 
@@ -193,4 +207,4 @@ SPEC.md and PROTOCOL.md agree on every shape the oracle writes, and the oracle f
 - A formula literal of more than `maxSignificantDigits` digits counts digits without leading zeros and with trailing ones.
 - `halfWidth` and `limits` are one input; a u_c² that the rounding of the covariances makes negative is refused like an indefinite matrix.
 - `formula.evaluateSteps`: the steps run in order over one context of exact values, up to 4 096 steps over 16 384 values (`ERR_COLLECTION_TOO_LARGE` at the first excess step, `input.steps[4096]`, or value, `input.values.<name>`). The work budget is left out (the oracle has none), so no step is ever `ERR_WORK_EXCEEDED`; the large worksheets are cheap formulas, far from the engine's budget. A formula is read first (its own error wins), then an unknown name gives `ERR_UNKNOWN_IDENTIFIER` with every unknown name (PROTOCOL 4.3.1: a missing name comes before a failed one), then a name of a failed step gives `ERR_DEPENDENCY_FAILED` (the first failed name in UTF-16 order). The error path is `input.steps[i].formula`; the result carries `code`, `path` and `params` (no message).
-- Not implemented: `info`, Monte Carlo, diagnostics, fingerprints, the work budget, the ranking of several faults (beyond the members of a quantity read in document order and the end-of-`input` order of a missing coverage member before a relationship's unknown symbol).
+- Not implemented: `info`, Monte Carlo, `model.estimate`, diagnostics (but the dominant contribution's), fingerprints, the work budget, the ranking of several faults (beyond the members of a quantity read in document order and the end-of-`input` order of a missing coverage member before a relationship's unknown symbol).

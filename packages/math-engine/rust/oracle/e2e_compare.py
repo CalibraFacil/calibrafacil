@@ -9,7 +9,8 @@ compared with the expected line as follows:
 - a success with a success: the result body member by member, every number as
   text, digit for digit; the engine's `diagnostics`, `inputFingerprint`,
   `resultFingerprint` and `build` are not in the oracle's body and are left
-  out. `secondOrder` is compared through its bounds (SPEC 6): each figure the
+  out, at the result and at each measurand of a joint evaluation (whose
+  fingerprints contract 1.4 adds). `secondOrder` is compared through its bounds (SPEC 6): each figure the
   engine wrote is compared with the oracle's exact figure (`exact30` of the
   side file `expected/*second-order-stability.jsonl`; u2^2 as its
   `combinedVariance` plus its `varianceIncrement`) rounded to the power of ten
@@ -23,7 +24,13 @@ compared with the expected line as follows:
   refusal; the oracle's `binary64Stable` is shown beside it, for information;
 - the engine's `DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION` with the oracle's
   `dominantNonNormalContribution` (an oracle-only member of the expected
-  result): both absent, or the same parameters, digit for digit;
+  result): both absent, or the same parameters, digit for digit, with one
+  exception counted apart: for a U-shaped contribution the engine may leave
+  out the two convolution figures (`convolutionCoverageFactor` and
+  `distributionFactorCoverage`) when their own work limit is spent (SPEC 5:
+  the rest far below the contribution), every other parameter equal; such a
+  case is listed as withheld (`convolutionWithheld` of the JSON report), not
+  matched by a guess;
 - an error with an error: the code, the path when the oracle gives one, and
   the parameters, every one;
 - anything else is a mismatch.
@@ -104,14 +111,29 @@ def is_result_level(where):
     return where == "result" or re.fullmatch(r"result\.measurands\[\d+\]", where) is not None
 
 
-def dominant_of(engine_result, expected_result, where, found):
+CONVOLUTION_FIGURES = ("convolutionCoverageFactor", "distributionFactorCoverage")
+
+
+def dominant_of(engine_result, expected_result, where, found, withheld):
     """The engine's DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION against the oracle's
-    `dominantNonNormalContribution`, popped from the expected result."""
+    `dominantNonNormalContribution`, popped from the expected result; a
+    U-shaped contribution whose two convolution figures the engine left out,
+    every other parameter equal, is appended to `withheld`."""
     dominant = expected_result.pop("dominantNonNormalContribution", None)
     engine_dominant = next(
         (d.get("params") for d in engine_result.get("diagnostics", []) if d.get("code") == "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION"),
         None,
     )
+    if (
+        dominant is not None
+        and engine_dominant is not None
+        and dominant.get("distribution") == "uShaped"
+        and all(key in dominant for key in CONVOLUTION_FIGURES)
+        and not any(key in engine_dominant for key in CONVOLUTION_FIGURES)
+        and {k: v for k, v in dominant.items() if k not in CONVOLUTION_FIGURES} == engine_dominant
+    ):
+        withheld.append(where)
+        return
     if dominant != engine_dominant:
         found.append((f"{where}.diagnostics.DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION", "differs", json.dumps(engine_dominant), json.dumps(dominant)))
 
@@ -194,6 +216,7 @@ def main():
                 quanta_rows[row["id"]] = row["quanta"]
     one_quantum = []
     refusals = []
+    convolution_withheld = []
     if len(expected) != len(responses):
         print(f"{expected_path}: {len(expected)} expected lines, {len(responses)} responses")
     groups = defaultdict(list)
@@ -208,11 +231,13 @@ def main():
             side_row = stability.get(case_id) or {}
             context = {"exact": side_row.get("exact30"), "quanta": quanta_rows.get(case_id)}
             expected_result = dict(oracle["result"])
-            dominant_of(result, expected_result, "result", found)
+            withheld_here = []
+            dominant_of(result, expected_result, "result", found, withheld_here)
             if isinstance(expected_result.get("measurands"), list) and isinstance(result.get("measurands"), list):
                 expected_result["measurands"] = [dict(m) for m in expected_result["measurands"]]
-                for index, (engine_m, expected_m) in enumerate(zip(result["measurands"], expected_result["measurands"])):
-                    dominant_of(engine_m, expected_m, f"result.measurands[{index}]", found)
+                for position, (engine_m, expected_m) in enumerate(zip(result["measurands"], expected_result["measurands"])):
+                    dominant_of(engine_m, expected_m, f"result.measurands[{position}]", found, withheld_here)
+            convolution_withheld += [case_id if where == "result" else f"{case_id} {where}" for where in withheld_here]
             compare(result, expected_result, found, "result", context)
         elif not oracle.get("ok") and not engine.get("ok"):
             compare_error(engine["error"], oracle["error"], found, "error")
@@ -242,6 +267,8 @@ def main():
     if stability:
         print(f"  second order: {len(refusals)} precision/overflow refusals: " + ", ".join(f"{c} ({'/'.join(r)}, oracle binary64Stable {s})" for c, r, s in refusals))
         print(f"  second order: {len(one_quantum)} assessments with a figure one quantum away: " + ", ".join(f"{c} {'/'.join(k)}" for c, k in one_quantum))
+    if convolution_withheld:
+        print(f"  dominant contribution: {len(convolution_withheld)} U-shaped convolution figures withheld for work")
     for signature, cases in sorted(groups.items(), key=lambda item: -len(item[1])):
         print(f"  {len(cases)} x {signature}")
         for index, case_id, found in cases[:3]:
@@ -255,6 +282,7 @@ def main():
                     "cases": total,
                     "matched": matched,
                     "secondOrderWithheld": [case_id for case_id, _, _ in refusals],
+                    "convolutionWithheld": convolution_withheld,
                     "groups": [
                         {"signature": list(map(str, signature)), "cases": [[index + 1, case_id, found] for index, case_id, found in cases]}
                         for signature, cases in groups.items()
