@@ -965,3 +965,9 @@ fn truncate(x: &Exact, bits: usize, work: &mut Work) -> Result<Exact, RealError>
 fn probability_f64(p: &Exact) -> f64 {
     binary64::exp(super::util::ln_big(p.numerator()) - super::util::ln_big(p.denominator()))
 }
+
+/// [`node_half_count`], for the test that holds it to the bound it secures.
+#[cfg(test)]
+pub(super) fn node_half_count_of(sigma: &Ball, u: &Ball, p: usize, work: &mut Work) -> Step<usize> {
+    node_half_count(sigma, u, p, work)
+}

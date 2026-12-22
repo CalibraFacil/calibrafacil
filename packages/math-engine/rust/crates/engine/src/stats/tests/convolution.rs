@@ -221,3 +221,61 @@ fn the_cost() {
     assert!(spent(Shape::UShaped, "0.95", "0.05") < 100_000_000);
     assert!(spent(Shape::UShaped, "0.95", "0.3") < 100_000_000);
 }
+
+/// The trapezoidal rule's node count against the bound it must secure,
+/// computed here in binary64 from the module documentation: for a step `s`
+/// the rule needs `s·N >= (p + 11)·ln 2 + ln⁺ V + H⁺/2`, with `V = sinh s/σ`
+/// and `H = sinh² s·(1 − U²/cosh 2s)/σ²`. Whatever step the code chooses
+/// among `s = i/256`, its `N` is at least the least of that over those steps;
+/// a count that left out a term of the bound (`ln V`, `H`) would fall below
+/// it, where a worse choice of the step only costs more nodes.
+#[test]
+fn the_node_count_secures_the_trapezoid_bound() {
+    use crate::bigint::BigInt;
+    use crate::binary64;
+    use crate::real::ball::Ball;
+    use crate::stats::convolution::node_half_count_of;
+    let cases: [(u32, u32, u32, u32, u32); 6] = [
+        (1, 141, 9, 10, 64),
+        (1, 141, 99, 100, 128),
+        (1, 28, 1, 2, 64),
+        (1, 1414, 999, 1000, 64),
+        (3, 14, 1, 5, 128),
+        (1, 707, 7, 10, 96),
+    ];
+    for (sn, sd, un, ud, p) in cases {
+        let mut work = Work::default();
+        let bits = usize::try_from(p).unwrap();
+        let mut ratio = |n: u32, d: u32| {
+            let (n, d) = (
+                BigInt::from_u64(u64::from(n)),
+                BigInt::from_u64(u64::from(d)),
+            );
+            Ball::ratio(&n, &d, bits, &mut work).unwrap()
+        };
+        let (sigma, u) = (ratio(sn, sd), ratio(un, ud));
+        let half = node_half_count_of(&sigma, &u, bits, &mut work)
+            .ok()
+            .unwrap();
+        let (sigma_f, u_f) = (f64::from(sn) / f64::from(sd), f64::from(un) / f64::from(ud));
+        let least = (1..=512_u32)
+            .map(|i| {
+                let s = f64::from(i) / 256.0;
+                let e = binary64::exp(s);
+                let sinh = 0.5 * (e - 1.0 / e);
+                let cosh_two = 0.5 * (e * e + 1.0 / (e * e));
+                let v = sinh / sigma_f;
+                let h = sinh * sinh * (1.0 - u_f * u_f / cosh_two) / (sigma_f * sigma_f);
+                ((f64::from(p) + 11.0) * core::f64::consts::LN_2
+                    + binary64::max(binary64::log(v), 0.0)
+                    + binary64::max(h, 0.0) / 2.0)
+                    / s
+            })
+            .fold(f64::INFINITY, binary64::min);
+        let nodes = f64::from(u32::try_from(2 * half).unwrap());
+        assert!(
+            nodes >= least * (1.0 - 1e-9),
+            "σ = {sn}/{sd}, U = {un}/{ud}, p = {p}: N = {nodes} below {least}"
+        );
+    }
+}
