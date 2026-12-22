@@ -1250,6 +1250,101 @@ const SHOTS = [
     },
   },
   {
+    name: "metodo-resultados-ligados",
+    dir: OUT_METHODS,
+    async run(browser, locale) {
+      const product = linkedAdjustment(locale);
+      const inputs = {
+        pontos: [
+          {
+            antes: "100.3",
+            apos: "100.0",
+            m: "100.0002",
+            u_m: "0.08",
+            meia_d: "0.05",
+          },
+          {
+            antes: "200.5",
+            apos: "200.1",
+            m: "200.0004",
+            u_m: "0.16",
+            meia_d: "0.05",
+          },
+        ],
+      };
+      const job = fixtures.buildExecutableJobDetail({
+        status: "REVIEW",
+        methodSnapshot: {
+          ...fixtures.buildSimpleMethodSnapshot(),
+          methodName: product.name,
+          compiledMethod: compiledOf(product),
+          dataFields: product.dataFields,
+          formulas: product.formulas,
+          measurementModels: product.measurementModels,
+        },
+        data: inputs,
+        results: JSON.parse(
+          JSON.stringify(
+            definition.buildOfficialExecutionResults(
+              definition.executeCompiledMethod(
+                compiledOf(product),
+                { inputs },
+                { engine },
+              ),
+            ),
+          ),
+        ),
+        standardsSnapshot: [],
+        performedAt: "2026-12-17T13:00:00.000Z",
+      });
+      const { context, unmocked } = await newContext(
+        browser,
+        locale,
+        [
+          [new RegExp(`/api/jobs/${JOB_PUBLIC_ID}$`), () => job],
+          [
+            /\/api\/jobs$/,
+            (_request, url) => {
+              const list = fixtures.buildJobsList();
+              return url.searchParams.get("status") === "REVIEW"
+                ? {
+                    ...list,
+                    data: list.data.slice(0, 1).map((row) => ({
+                      ...row,
+                      status: "REVIEW",
+                    })),
+                    total: 1,
+                  }
+                : { ...list, data: [], total: 0 };
+            },
+          ],
+          [/\/api\/standards$/, () => fixtures.buildStandardsList([])],
+        ],
+        MANAGED_LAB,
+      );
+      const page = await context.newPage();
+      page.on("pageerror", (error) =>
+        console.error("  page error:", error.message),
+      );
+      await page.goto(`${args.web}/dashboard/review?tab=calibrations`, {
+        waitUntil: "load",
+      });
+      const title = locale === "en" ? "Linked results" : "Resultados ligados";
+      const heading = page.getByText(title, { exact: true }).first();
+      await heading.waitFor({ timeout: 60_000 }).catch(async (error) => {
+        await page.screenshot({
+          path: `${args.out ?? "./"}failed-linked-results.png`,
+          fullPage: true,
+        });
+        console.error("  unmocked:", [...unmocked]);
+        throw error;
+      });
+      await sleep(1500);
+      const region = heading.locator("xpath=ancestor::section[1]");
+      return { context, page, unmocked, png: await crop(page, region) };
+    },
+  },
+  {
     name: "metodo-compilacao",
     dir: OUT_METHODS,
     async run(browser, locale) {

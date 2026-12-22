@@ -195,6 +195,30 @@ efeito comum $X_3$ se cancela. Tomando $Y_1$ e $Y_2$ como independentes, $u$ ser
 
 ![O editor de um modelo por ponto, a mudança pelo ajuste, com as grandezas depois e antes como Resultado de outro modelo: o erro após o ajuste e o erro antes do ajuste; e, num modelo de fase, a massa dos pesos declarada A mesma grandeza nos modelos ligados](./metodo-modelos-ligados.webp)
 
+### Exemplo: a mudança que um ajuste produz
+
+Uma balança é lida antes e depois do ajuste com os mesmos pesos em cada ponto. O método tem três
+modelos por ponto: **Erro antes do ajuste** ($E_\text{antes} = I_\text{antes} - m + d_\text{antes}$),
+**Erro após o ajuste** ($E_\text{após} = I_\text{após} - m + d_\text{após}$) e **Mudança pelo
+ajuste** ($D = E_\text{após} - E_\text{antes}$), cujas duas grandezas são **Resultado de outro
+modelo**. A massa $m$ dos pesos é **A mesma grandeza nos modelos ligados**; os arredondamentos
+$d$ (retangulares, meia-largura 0,05 g) são **Uma grandeza própria deste modelo**.
+
+| Ponto |   Antes |    Após | Massa dos pesos | $u(m)$ |
+| ----: | ------: | ------: | --------------: | -----: |
+|     1 | 100,3 g | 100,0 g |      100,0002 g | 0,08 g |
+|     2 | 200,5 g | 200,1 g |      200,0004 g | 0,16 g |
+
+A mudança é $-0{,}3$ g no ponto 1 e $-0{,}4$ g no ponto 2, com $u(D) = 0{,}0408$ g nos dois: a
+massa dos pesos entra nos dois erros com o mesmo sinal e se cancela, e restam os dois
+arredondamentos ($\sqrt{2} \cdot 0{,}05/\sqrt{3}$). Tomando os dois erros como independentes, $u$
+seria $0{,}1203$ g e $0{,}2299$ g: a incerteza dos pesos contada duas vezes. Na revisão da
+calibração, **Resultados ligados** mostra, em cada ponto, a correlação entre os três resultados:
+$0{,}885$ entre os dois erros no ponto 1 ($u(m)^2$ sobre o produto das duas incertezas) e $0{,}968$ no
+ponto 2.
+
+![Resultados ligados na revisão da calibração: a correlação entre o erro antes do ajuste, o erro após o ajuste e a mudança pelo ajuste, em cada um dos dois pontos](./metodo-resultados-ligados.webp)
+
 ## Correlações e covariâncias
 
 Em **Correlações e covariâncias** (**Adicionar**), cada linha liga duas grandezas:

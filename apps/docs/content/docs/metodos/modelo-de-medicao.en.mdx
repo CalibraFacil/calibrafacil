@@ -197,6 +197,30 @@ common effect $X_3$ cancels. Taking $Y_1$ and $Y_2$ as independent, $u$ would be
 
 ![The editor of a model per point, the change by the adjustment, with the quantities after and before as Result of another model: the error after the adjustment and the error before the adjustment; and, in a phase model, the weights' mass declared The same quantity in the linked models](./metodo-modelos-ligados.en.webp)
 
+### Example: the change an adjustment produces
+
+A balance is read before and after its adjustment with the same weights at each point. The method
+has three per-point models: **Error before the adjustment**
+($E_\text{before} = I_\text{before} - m + d_\text{before}$), **Error after the adjustment**
+($E_\text{after} = I_\text{after} - m + d_\text{after}$) and **Change by the adjustment**
+($D = E_\text{after} - E_\text{before}$), whose two quantities are **Result of another model**. The
+mass $m$ of the weights is **The same quantity in the linked models**; the roundings $d$
+(rectangular, half-width 0.05 g) are **A quantity of this model's own**.
+
+| Point |  Before |   After | Mass of the weights | $u(m)$ |
+| ----: | ------: | ------: | ------------------: | -----: |
+|     1 | 100.3 g | 100.0 g |          100.0002 g | 0.08 g |
+|     2 | 200.5 g | 200.1 g |          200.0004 g | 0.16 g |
+
+The change is $-0.3$ g at point 1 and $-0.4$ g at point 2, with $u(D) = 0.0408$ g at both: the
+mass of the weights enters both errors with the same sign and cancels, leaving the two roundings
+($\sqrt{2} \cdot 0.05/\sqrt{3}$). Taking the two errors as independent, $u$ would be $0.1203$ g and
+$0.2299$ g: the weights' uncertainty counted twice. In the calibration review, **Linked results**
+shows, at each point, the correlation between the three results: $0.885$ between the two errors at
+point 1 ($u(m)^2$ over the product of the two uncertainties) and $0.968$ at point 2.
+
+![Linked results in the calibration review: the correlation between the error before the adjustment, the error after the adjustment and the change by the adjustment, at each of the two points](./metodo-resultados-ligados.en.webp)
+
 ## Correlations and covariances
 
 Under **Correlations and covariances** (**Add**), each row links two quantities:
