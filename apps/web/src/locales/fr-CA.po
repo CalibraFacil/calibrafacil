@@ -7052,6 +7052,10 @@ msgstr "Les formules dépendent les unes des autres en cycle, à partir de {fiel
 msgid "As fórmulas não leem a abrangência declarada: use student_t_inverse_2t(1 - coverage_probability, ν), ou coverage_factor quando o fator é fixo."
 msgstr "Les formules ne lisent pas l’élargissement déclaré : utilisez student_t_inverse_2t(1 - coverage_probability, ν), ou coverage_factor quand le facteur est fixe."
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "As incertezas das observações do ajuste vêm de um único desvio-padrão residual, com {nu} graus de liberdade; uma avaliação posterior que as trate como independentes superestima os graus de liberdade efetivos."
+msgstr "Les incertitudes des observations de l’ajustement proviennent d’un seul écart-type résiduel, à {nu} degrés de liberté; une évaluation ultérieure qui les traite comme indépendantes surestime les degrés de liberté effectifs."
+
 #: apps/web/src/features/settings/integrations-page.tsx
 msgid "as integrações"
 msgstr "les intégrations"
@@ -21406,8 +21410,12 @@ msgid "Há ordens de serviço que ainda não foram enviadas ao ERP."
 msgstr "Certains ordres de service n’ont pas encore été envoyés à l’ERP."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
-msgid "Há relações declaradas entre grandezas ({count}); a avaliação de segunda ordem não se aplica e não foi feita."
-msgstr "Des relations entre grandeurs sont déclarées ({count}); l’évaluation du second ordre ne s’applique pas et n’a pas été faite."
+msgid "Há relações declaradas entre grandezas ({count}); a avaliação de segunda ordem tomou as grandezas relacionadas como conjuntamente normais, inclusive {list}, que têm outra distribuição declarada."
+msgstr "Des relations entre grandeurs sont déclarées ({count}); l’évaluation du second ordre a pris les grandeurs liées comme conjointement normales, y compris {list}, qui ont une autre loi déclarée."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Há relações declaradas entre grandezas ({count}); a avaliação de segunda ordem tomou as grandezas relacionadas como conjuntamente normais."
+msgstr "Des relations entre grandeurs sont déclarées ({count}); l’évaluation du second ordre a pris les grandeurs liées comme conjointement normales."
 
 #: apps/web/src/features/notifications/notification-text.ts
 msgid "há um registro que nunca foi encadeado"
@@ -28939,6 +28947,10 @@ msgstr "L’accès au service d’envoi a été refusé. Vérifiez la RESEND_API
 msgid "O acesso expirou ou foi revogado. Reconecte a integração."
 msgstr "L’accès a expiré ou a été révoqué. Reconnectez l’intégration."
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O ajuste tem {points} pontos, mais que os {maximum} cujas observações e parâmetros cabem como grandezas de uma avaliação posterior; essas grandezas não foram fornecidas."
+msgstr "L’ajustement compte {points} points, plus que les {maximum} dont les observations et les paramètres tiennent comme grandeurs d’une évaluation ultérieure; ces grandeurs n’ont pas été fournies."
+
 #: apps/web/src/features/settings/integrations/failure-text.ts
 msgid "O aplicativo da integração mudou. Reconecte a conta para continuar sincronizando."
 msgstr "L’application de l’intégration a changé. Reconnectez le compte pour continuer la synchronisation."
@@ -30098,6 +30110,10 @@ msgstr "Le Monte-Carlo n’a pas validé l’intervalle de l’évaluation du se
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "O Monte Carlo não validou o intervalo da propagação de primeira ordem (tolerância {delta})."
 msgstr "Le Monte-Carlo n’a pas validé l’intervalle de la propagation du premier ordre (tolérance {delta})."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O Monte Carlo sorteou {list} com distribuição normal, porque estão relacionadas a outras grandezas; a distribuição declarada delas não foi reproduzida na simulação."
+msgstr "Le Monte-Carlo a tiré {list} selon une loi normale, parce qu’elles sont liées à d’autres grandeurs; leur loi déclarée n’a pas été reproduite dans la simulation."
 
 #: apps/web/src/features/jobs/use-approved-record-actions.ts
 msgid "O motivo da retificação deve ter pelo menos 10 caracteres"

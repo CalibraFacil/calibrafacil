@@ -7052,6 +7052,10 @@ msgstr "De formules hangen in een kringloop van elkaar af, vanaf {field}."
 msgid "As fórmulas não leem a abrangência declarada: use student_t_inverse_2t(1 - coverage_probability, ν), ou coverage_factor quando o fator é fixo."
 msgstr "De formules lezen de gedeclareerde dekking niet: gebruik student_t_inverse_2t(1 - coverage_probability, ν), of coverage_factor als de factor vastligt."
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "As incertezas das observações do ajuste vêm de um único desvio-padrão residual, com {nu} graus de liberdade; uma avaliação posterior que as trate como independentes superestima os graus de liberdade efetivos."
+msgstr "De onzekerheden van de waarnemingen van de aanpassing komen uit één residuele standaardafwijking, met {nu} vrijheidsgraden; een latere beoordeling die ze als onafhankelijk behandelt, overschat de effectieve vrijheidsgraden."
+
 #: apps/web/src/features/settings/integrations-page.tsx
 msgid "as integrações"
 msgstr "de integraties"
@@ -21406,8 +21410,12 @@ msgid "Há ordens de serviço que ainda não foram enviadas ao ERP."
 msgstr "Sommige serviceorders zijn nog niet naar het ERP verzonden."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
-msgid "Há relações declaradas entre grandezas ({count}); a avaliação de segunda ordem não se aplica e não foi feita."
-msgstr "Er zijn relaties tussen grootheden opgegeven ({count}); de beoordeling van de tweede orde is niet van toepassing en is niet uitgevoerd."
+msgid "Há relações declaradas entre grandezas ({count}); a avaliação de segunda ordem tomou as grandezas relacionadas como conjuntamente normais, inclusive {list}, que têm outra distribuição declarada."
+msgstr "Er zijn relaties tussen grootheden opgegeven ({count}); de beoordeling van de tweede orde nam de verbonden grootheden als gezamenlijk normaal aan, ook {list}, waarvoor een andere verdeling is opgegeven."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Há relações declaradas entre grandezas ({count}); a avaliação de segunda ordem tomou as grandezas relacionadas como conjuntamente normais."
+msgstr "Er zijn relaties tussen grootheden opgegeven ({count}); de beoordeling van de tweede orde nam de verbonden grootheden als gezamenlijk normaal aan."
 
 #: apps/web/src/features/notifications/notification-text.ts
 msgid "há um registro que nunca foi encadeado"
@@ -28939,6 +28947,10 @@ msgstr "De toegang tot de verzenddienst is geweigerd. Controleer de RESEND_API_K
 msgid "O acesso expirou ou foi revogado. Reconecte a integração."
 msgstr "De toegang is verlopen of ingetrokken. Koppel de integratie opnieuw."
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O ajuste tem {points} pontos, mais que os {maximum} cujas observações e parâmetros cabem como grandezas de uma avaliação posterior; essas grandezas não foram fornecidas."
+msgstr "De aanpassing heeft {points} punten, meer dan de {maximum} waarvan de waarnemingen en parameters als grootheden van een latere beoordeling passen; die grootheden zijn niet geleverd."
+
 #: apps/web/src/features/settings/integrations/failure-text.ts
 msgid "O aplicativo da integração mudou. Reconecte a conta para continuar sincronizando."
 msgstr "De app van de integratie is gewijzigd. Koppel het account opnieuw om verder te synchroniseren."
@@ -30098,6 +30110,10 @@ msgstr "De Monte Carlo heeft het interval van de beoordeling van de tweede orde 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "O Monte Carlo não validou o intervalo da propagação de primeira ordem (tolerância {delta})."
 msgstr "De Monte Carlo heeft het interval van de voortplanting van de eerste orde niet bevestigd (tolerantie {delta})."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O Monte Carlo sorteou {list} com distribuição normal, porque estão relacionadas a outras grandezas; a distribuição declarada delas não foi reproduzida na simulação."
+msgstr "De Monte Carlo trok {list} uit een normale verdeling, omdat ze met andere grootheden verbonden zijn; hun opgegeven verdeling is in de simulatie niet nagebootst."
 
 #: apps/web/src/features/jobs/use-approved-record-actions.ts
 msgid "O motivo da retificação deve ter pelo menos 10 caracteres"

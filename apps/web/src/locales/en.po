@@ -7052,6 +7052,10 @@ msgstr "The formulas depend on each other in a cycle, starting at {field}."
 msgid "As fórmulas não leem a abrangência declarada: use student_t_inverse_2t(1 - coverage_probability, ν), ou coverage_factor quando o fator é fixo."
 msgstr "The formulas do not read the declared coverage: use student_t_inverse_2t(1 - coverage_probability, ν), or coverage_factor when the factor is fixed."
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "As incertezas das observações do ajuste vêm de um único desvio-padrão residual, com {nu} graus de liberdade; uma avaliação posterior que as trate como independentes superestima os graus de liberdade efetivos."
+msgstr "The uncertainties of the fit's observations come from a single residual standard deviation, with {nu} degrees of freedom; a later evaluation that treats them as independent overstates the effective degrees of freedom."
+
 #: apps/web/src/features/settings/integrations-page.tsx
 msgid "as integrações"
 msgstr "the integrations"
@@ -21406,8 +21410,12 @@ msgid "Há ordens de serviço que ainda não foram enviadas ao ERP."
 msgstr "Some work orders have not been sent to the ERP yet."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
-msgid "Há relações declaradas entre grandezas ({count}); a avaliação de segunda ordem não se aplica e não foi feita."
-msgstr "Relationships between quantities are declared ({count}); the second-order assessment does not apply and was not made."
+msgid "Há relações declaradas entre grandezas ({count}); a avaliação de segunda ordem tomou as grandezas relacionadas como conjuntamente normais, inclusive {list}, que têm outra distribuição declarada."
+msgstr "Relationships between quantities are declared ({count}); the second-order assessment took the related quantities as jointly normal, including {list}, which have another declared distribution."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Há relações declaradas entre grandezas ({count}); a avaliação de segunda ordem tomou as grandezas relacionadas como conjuntamente normais."
+msgstr "Relationships between quantities are declared ({count}); the second-order assessment took the related quantities as jointly normal."
 
 #: apps/web/src/features/notifications/notification-text.ts
 msgid "há um registro que nunca foi encadeado"
@@ -28939,6 +28947,10 @@ msgstr "Access to the sending service was denied. Check RESEND_API_KEY in the se
 msgid "O acesso expirou ou foi revogado. Reconecte a integração."
 msgstr "Access expired or was revoked. Reconnect the integration."
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O ajuste tem {points} pontos, mais que os {maximum} cujas observações e parâmetros cabem como grandezas de uma avaliação posterior; essas grandezas não foram fornecidas."
+msgstr "The fit has {points} points, more than the {maximum} whose observations and parameters fit as quantities of a later evaluation; those quantities were not provided."
+
 #: apps/web/src/features/settings/integrations/failure-text.ts
 msgid "O aplicativo da integração mudou. Reconecte a conta para continuar sincronizando."
 msgstr "The integration's app changed. Reconnect the account to keep syncing."
@@ -30098,6 +30110,10 @@ msgstr "The Monte Carlo run did not validate the interval of the second-order as
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "O Monte Carlo não validou o intervalo da propagação de primeira ordem (tolerância {delta})."
 msgstr "The Monte Carlo run did not validate the interval of the first-order propagation (tolerance {delta})."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O Monte Carlo sorteou {list} com distribuição normal, porque estão relacionadas a outras grandezas; a distribuição declarada delas não foi reproduzida na simulação."
+msgstr "The Monte Carlo run drew {list} from a normal distribution, because they are related to other quantities; their declared distribution was not reproduced in the simulation."
 
 #: apps/web/src/features/jobs/use-approved-record-actions.ts
 msgid "O motivo da retificação deve ter pelo menos 10 caracteres"

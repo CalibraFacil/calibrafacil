@@ -7052,6 +7052,10 @@ msgstr "Formuły zależą od siebie cyklicznie, począwszy od {field}."
 msgid "As fórmulas não leem a abrangência declarada: use student_t_inverse_2t(1 - coverage_probability, ν), ou coverage_factor quando o fator é fixo."
 msgstr "Formuły nie odczytują zadeklarowanego rozszerzenia: użyj student_t_inverse_2t(1 - coverage_probability, ν) albo coverage_factor, gdy współczynnik jest stały."
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "As incertezas das observações do ajuste vêm de um único desvio-padrão residual, com {nu} graus de liberdade; uma avaliação posterior que as trate como independentes superestima os graus de liberdade efetivos."
+msgstr "Niepewności obserwacji dopasowania pochodzą z jednego resztkowego odchylenia standardowego o {nu} stopniach swobody; późniejsza ocena, która traktuje je jako niezależne, zawyża efektywną liczbę stopni swobody."
+
 #: apps/web/src/features/settings/integrations-page.tsx
 msgid "as integrações"
 msgstr "integracje"
@@ -21406,8 +21410,12 @@ msgid "Há ordens de serviço que ainda não foram enviadas ao ERP."
 msgstr "Niektóre zlecenia serwisowe nie zostały jeszcze wysłane do ERP."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
-msgid "Há relações declaradas entre grandezas ({count}); a avaliação de segunda ordem não se aplica e não foi feita."
-msgstr "Zadeklarowano relacje między wielkościami ({count}); ocena drugiego rzędu nie ma zastosowania i nie została wykonana."
+msgid "Há relações declaradas entre grandezas ({count}); a avaliação de segunda ordem tomou as grandezas relacionadas como conjuntamente normais, inclusive {list}, que têm outra distribuição declarada."
+msgstr "Zadeklarowano relacje między wielkościami ({count}); ocena drugiego rzędu przyjęła powiązane wielkości jako łącznie normalne, w tym {list}, dla których zadeklarowano inny rozkład."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Há relações declaradas entre grandezas ({count}); a avaliação de segunda ordem tomou as grandezas relacionadas como conjuntamente normais."
+msgstr "Zadeklarowano relacje między wielkościami ({count}); ocena drugiego rzędu przyjęła powiązane wielkości jako łącznie normalne."
 
 #: apps/web/src/features/notifications/notification-text.ts
 msgid "há um registro que nunca foi encadeado"
@@ -28939,6 +28947,10 @@ msgstr "Usługa wysyłki odmówiła dostępu. Sprawdź RESEND_API_KEY w konfigur
 msgid "O acesso expirou ou foi revogado. Reconecte a integração."
 msgstr "Dostęp wygasł lub został cofnięty. Połącz integrację ponownie."
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O ajuste tem {points} pontos, mais que os {maximum} cujas observações e parâmetros cabem como grandezas de uma avaliação posterior; essas grandezas não foram fornecidas."
+msgstr "Dopasowanie ma {points} punktów, więcej niż {maximum}, których obserwacje i parametry mieszczą się jako wielkości późniejszej oceny; tych wielkości nie podano."
+
 #: apps/web/src/features/settings/integrations/failure-text.ts
 msgid "O aplicativo da integração mudou. Reconecte a conta para continuar sincronizando."
 msgstr "Aplikacja integracji się zmieniła. Połącz konto ponownie, aby dalej synchronizować."
@@ -30098,6 +30110,10 @@ msgstr "Monte Carlo nie potwierdziło przedziału z oceny drugiego rzędu (toler
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "O Monte Carlo não validou o intervalo da propagação de primeira ordem (tolerância {delta})."
 msgstr "Monte Carlo nie potwierdziło przedziału z propagacji pierwszego rzędu (tolerancja {delta})."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "O Monte Carlo sorteou {list} com distribuição normal, porque estão relacionadas a outras grandezas; a distribuição declarada delas não foi reproduzida na simulação."
+msgstr "Monte Carlo losowało {list} z rozkładu normalnego, ponieważ są powiązane z innymi wielkościami; ich zadeklarowany rozkład nie został odtworzony w symulacji."
 
 #: apps/web/src/features/jobs/use-approved-record-actions.ts
 msgid "O motivo da retificação deve ter pelo menos 10 caracteres"

@@ -75,6 +75,7 @@ export const OPERATOR_ERROR_REACH = {
   ERR_COVARIANCE_NOT_PSD: 'reachable',
   ERR_DEGREES_OF_FREEDOM_BELOW_ONE: 'reachable',
   ERR_DEPENDENCY_FAILED: 'reachable',
+  ERR_SINGULAR_DESIGN: 'unreachable',
   ERR_INTERNAL: 'reachable',
 } as const satisfies Record<ErrorCode, Reach>
 
@@ -226,6 +227,7 @@ export function operatorEngineErrorText(
     case 'ERR_SELF_RELATIONSHIP':
     case 'ERR_DUPLICATE_RELATIONSHIP':
     case 'ERR_DERIVED_QUANTITY':
+    case 'ERR_SINGULAR_DESIGN':
     case 'ERR_FORMULA_SYNTAX':
     case 'ERR_FORMULA_LIMIT':
     case 'ERR_UNKNOWN_FUNCTION':
@@ -353,6 +355,7 @@ export function authorEngineErrorText(
     case 'ERR_OUT_OF_RANGE':
     case 'ERR_INVALID_PROBABILITY':
     case 'ERR_DERIVED_QUANTITY':
+    case 'ERR_SINGULAR_DESIGN':
       return null
     default: {
       const unhandled: never = detail
@@ -453,7 +456,11 @@ export function modelDiagnosticText(diagnostic: Diagnostic): string {
     }
     case 'DIAG_SECOND_ORDER_CORRELATED_INPUTS': {
       const count = shown(diagnostic.params.count)
-      return t`Há relações declaradas entre grandezas (${count}); a avaliação de segunda ordem não se aplica e não foi feita.`
+      if (diagnostic.params.quantities.length === 0) {
+        return t`Há relações declaradas entre grandezas (${count}); a avaliação de segunda ordem tomou as grandezas relacionadas como conjuntamente normais.`
+      }
+      const list = names(diagnostic.params.quantities)
+      return t`Há relações declaradas entre grandezas (${count}); a avaliação de segunda ordem tomou as grandezas relacionadas como conjuntamente normais, inclusive ${list}, que têm outra distribuição declarada.`
     }
     case 'DIAG_SECOND_ORDER_KURTOSIS_ASSUMED': {
       const list = names(diagnostic.params.quantities)
@@ -502,6 +509,19 @@ export function modelDiagnosticText(diagnostic: Diagnostic): string {
       const count = shown(diagnostic.params.count)
       const trials = shown(diagnostic.params.trials)
       return t`Ensaios do Monte Carlo com valor indefinido: ${count} de ${trials}.`
+    }
+    case 'DIAG_MONTE_CARLO_NORMAL_MARGINALS': {
+      const list = names(diagnostic.params.quantities)
+      return t`O Monte Carlo sorteou ${list} com distribuição normal, porque estão relacionadas a outras grandezas; a distribuição declarada delas não foi reproduzida na simulação.`
+    }
+    case 'DIAG_FIT_SHARED_DEGREES_OF_FREEDOM': {
+      const nu = shown(diagnostic.params.degreesOfFreedom)
+      return t`As incertezas das observações do ajuste vêm de um único desvio-padrão residual, com ${nu} graus de liberdade; uma avaliação posterior que as trate como independentes superestima os graus de liberdade efetivos.`
+    }
+    case 'DIAG_FIT_QUANTITIES_OMITTED': {
+      const points = shown(diagnostic.params.points)
+      const maximum = shown(diagnostic.params.maximum)
+      return t`O ajuste tem ${points} pontos, mais que os ${maximum} cujas observações e parâmetros cabem como grandezas de uma avaliação posterior; essas grandezas não foram fornecidas.`
     }
     case 'DIAG_MONTE_CARLO_UNAVAILABLE':
       return diagnostic.params.reason === 'undefined'
