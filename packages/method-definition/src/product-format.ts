@@ -91,6 +91,9 @@ export function productFormatToMethodDraft(
     candidate.pooledRepeatabilities.length > 0
       ? { pooledRepeatabilities: candidate.pooledRepeatabilities }
       : {}),
+    ...(Array.isArray(candidate.curveFits) && candidate.curveFits.length > 0
+      ? { curveFits: candidate.curveFits }
+      : {}),
     acceptanceCriteria: rawValidations
       .map(methodValidationToAcceptanceCriterion)
       .filter((item): item is NonNullable<typeof item> => item !== null),

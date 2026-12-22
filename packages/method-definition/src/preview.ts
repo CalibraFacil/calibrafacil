@@ -11,6 +11,7 @@ import {
   tableIndexes,
   type PlanEvaluation,
 } from "./evaluation";
+import { evaluateCurveFits } from "./curve-fit";
 import { collectEvaluationValues } from "./inputs";
 import { statedResult, type StatedResult } from "./stated-result";
 import { isActive } from "./plan";
@@ -21,6 +22,7 @@ import type {
   CompiledMeasurementModelDefinition,
   DominantDistributionCoverage,
   CompiledMethod,
+  CurveFitResult,
   EngineCallRecord,
   ExpectedFigure,
   FormulaOutput,
@@ -37,6 +39,7 @@ export type MethodEvaluation = {
   formulaResults: FormulaPreviewResult[];
   measurementModelResults: MeasurementModelPreviewResult[];
   jointResults: readonly JointModelResult[];
+  fitResults: readonly CurveFitResult[];
   acceptanceCriteriaResults: AcceptanceCriterionPreviewResult[];
   diagnostics: MethodDiagnostic[];
   outputs: Record<string, FormulaOutput>;
@@ -355,10 +358,21 @@ export function evaluateCompiledMethod(
     }
   }
 
+  const fits = evaluateCurveFits(
+    engine,
+    method,
+    values,
+    evaluation,
+    tableIndex,
+    evaluation.calls,
+  );
+  diagnostics.push(...fits.diagnostics);
+
   return {
     formulaResults,
     measurementModelResults,
     jointResults: evaluation.joint,
+    fitResults: fits.results,
     acceptanceCriteriaResults,
     diagnostics,
     outputs,
@@ -388,6 +402,9 @@ export function runMethodPreview(
     measurementModelResults: evaluation.measurementModelResults,
     ...(evaluation.jointResults.length > 0
       ? { jointResults: [...evaluation.jointResults] }
+      : {}),
+    ...(evaluation.fitResults.length > 0
+      ? { fitResults: [...evaluation.fitResults] }
       : {}),
     acceptanceCriteriaResults: evaluation.acceptanceCriteriaResults,
     diagnostics: evaluation.diagnostics,

@@ -1,3 +1,4 @@
+import { compileCurveFits } from "./curve-fit";
 import { validatePhaseBlocks } from "./phase-blocks";
 import type { MethodDiagnosticCode } from "./diagnostic-codes";
 import type {
@@ -644,6 +645,9 @@ export function compileMethodDraft(
     criteria: planCriteria,
   };
 
+  const curveFits = compileCurveFits(draft);
+  diagnostics.push(...curveFits.diagnostics);
+
   const previewScenarios = options.previewScenarios ?? draft.previewScenarios;
   if (options.requirePublishable && previewScenarios.length === 0) {
     diagnostics.push(
@@ -696,6 +700,7 @@ export function compileMethodDraft(
     ...(draft.pooledRepeatabilities
       ? { pooledRepeatabilities: draft.pooledRepeatabilities }
       : {}),
+    ...(curveFits.fits.length > 0 ? { curveFits: curveFits.fits } : {}),
     acceptanceCriteria: compiledCriteria,
     ...(draft.coverage ? { coverage: draft.coverage } : {}),
     plan,
@@ -816,6 +821,9 @@ function validateNamespace(context: CompileContext): void {
   }
   for (const pooled of context.draft.pooledRepeatabilities ?? []) {
     addUnique(pooled.key, "pooledRepeatability");
+  }
+  for (const fit of context.draft.curveFits ?? []) {
+    addUnique(fit.key, "curveFit");
   }
   for (const input of context.draft.inputs) {
     if (input.kind !== "table") continue;

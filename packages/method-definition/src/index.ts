@@ -1,6 +1,7 @@
 export * from "./compile";
 export * from "./conformity";
 export * from "./criteria";
+export * from "./curve-fit";
 export * from "./decimal";
 export * from "./dimensional";
 export * from "./diagnostic-codes";

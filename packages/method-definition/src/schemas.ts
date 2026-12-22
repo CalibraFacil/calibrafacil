@@ -475,6 +475,40 @@ const MethodMeasurementModelSchema = z.union([
   }).strict(),
 ]);
 
+const CurveFitSourceSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("column"), columnKey: SafeKeySchema }).strict(),
+  z.object({ kind: z.literal("formula"), key: SafeKeySchema }).strict(),
+  z.object({ kind: z.literal("model"), key: SafeKeySchema }).strict(),
+]);
+
+const CURVE_FIT_UNCERTAINTIES = ["stated", "residuals"] as const;
+
+const CurveFitReportingSchema = z
+  .object({ includeInCertificate: z.boolean() })
+  .strict();
+
+const MethodCurveFitSchema = z
+  .object({
+    key: SafeKeySchema,
+    label: z.string().trim().min(1),
+    tableKey: SafeKeySchema,
+    x: CurveFitSourceSchema,
+    y: CurveFitSourceSchema,
+    uncertainty: z.enum(CURVE_FIT_UNCERTAINTIES),
+    degree: z.number().int(),
+    intercept: z.boolean(),
+    center: MethodValueSchema.optional(),
+    evaluateAt: z.array(MethodValueSchema).optional(),
+    coverageProbability: ProbabilitySchema,
+    degreesOfFreedomRule: z.enum(DEGREES_OF_FREEDOM_RULES),
+    sharedQuantities: z.array(SafeKeySchema).optional(),
+    xUnit: z.string().trim().optional(),
+    outputUnit: z.string().trim().optional(),
+    reporting: CurveFitReportingSchema.optional(),
+    metadata: SafeMetadataSchema.optional(),
+  })
+  .strict();
+
 const MethodAcceptanceCriterionSchema = z
   .object({
     key: SafeKeySchema,
@@ -559,6 +593,7 @@ export const MethodDraftSchema = z
     coverage: MethodCoverageSchema.optional(),
     measurementModels: z.array(MethodMeasurementModelSchema).default([]),
     pooledRepeatabilities: z.array(MethodPooledRepeatabilitySchema).optional(),
+    curveFits: z.array(MethodCurveFitSchema).optional(),
     acceptanceCriteria: z.array(MethodAcceptanceCriterionSchema).default([]),
     previewScenarios: z.array(MethodPreviewScenarioSchema).default([]),
     metadata: SafeMetadataSchema.default({}),
@@ -869,6 +904,28 @@ const CompiledFormulaSchema = z
   })
   .strict();
 
+const CompiledCurveFitSchema = z
+  .object({
+    key: z.string(),
+    label: z.string(),
+    tableKey: z.string(),
+    x: CurveFitSourceSchema,
+    y: CurveFitSourceSchema,
+    uncertainty: z.enum(CURVE_FIT_UNCERTAINTIES),
+    degree: z.number().int(),
+    intercept: z.boolean(),
+    center: DecimalTextSchema,
+    evaluateAt: z.array(DecimalTextSchema),
+    coverageProbability: DecimalTextSchema,
+    degreesOfFreedomRule: z.enum(DEGREES_OF_FREEDOM_RULES),
+    sharedQuantities: z.array(z.string()),
+    xUnit: z.string().optional(),
+    outputUnit: z.string().optional(),
+    reporting: CurveFitReportingSchema.optional(),
+    metadata: SafeMetadataSchema.optional(),
+  })
+  .strict();
+
 const CompiledMeasurementModelSchema = z
   .object({
     key: z.string(),
@@ -947,6 +1004,7 @@ const CompiledMethodSchema = z
     formulas: z.array(CompiledFormulaSchema),
     measurementModels: z.array(CompiledMeasurementModelSchema),
     pooledRepeatabilities: z.array(MethodPooledRepeatabilitySchema).optional(),
+    curveFits: z.array(CompiledCurveFitSchema).optional(),
     acceptanceCriteria: z.array(NormalizedAcceptanceCriterionSchema),
     coverage: MethodCoverageSchema.optional(),
     plan: EvaluationPlanSchema,

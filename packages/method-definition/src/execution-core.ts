@@ -97,6 +97,7 @@ export type CompiledExecutionEnvelope = Pick<
   | "formulaResults"
   | "measurementModelResults"
   | "jointResults"
+  | "fitResults"
   | "acceptanceCriteriaResults"
   | "diagnostics"
 >;
@@ -114,6 +115,7 @@ export function buildOfficialExecutionResults(
     formulaResults: execution.formulaResults,
     measurementModelResults: execution.measurementModelResults,
     ...(execution.jointResults ? { jointResults: execution.jointResults } : {}),
+    ...(execution.fitResults ? { fitResults: execution.fitResults } : {}),
     acceptanceCriteriaResults: execution.acceptanceCriteriaResults,
     diagnostics: execution.diagnostics,
   };

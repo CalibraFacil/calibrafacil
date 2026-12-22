@@ -5,6 +5,7 @@ import { assertSafeUnknown, normalizeSafeMetadata } from "./safety";
 import type {
   MethodCoverage,
   MethodAcceptanceCriterion,
+  MethodCurveFit,
   MethodDraft,
   MethodFormula,
   MethodInput,
@@ -43,11 +44,46 @@ function normalizeMethodDraft(draft: MethodDraft): MethodDraft {
           ),
         }
       : {}),
+    ...(draft.curveFits && draft.curveFits.length > 0
+      ? { curveFits: draft.curveFits.map(normalizeCurveFit) }
+      : {}),
     acceptanceCriteria: draft.acceptanceCriteria.map(
       normalizeAcceptanceCriterion,
     ),
     previewScenarios: draft.previewScenarios.map(normalizePreviewScenario),
     metadata: normalizeSafeMetadata(draft.metadata) ?? {},
+  };
+}
+
+function normalizeCurveFit({
+  sharedQuantities,
+  ...fit
+}: MethodCurveFit): MethodCurveFit {
+  return {
+    ...fit,
+    key: fit.key.trim(),
+    label: fit.label.trim(),
+    tableKey: fit.tableKey.trim(),
+    ...(fit.center !== undefined
+      ? { center: canonicalTextOf(fit.center) ?? fit.center }
+      : {}),
+    ...(fit.evaluateAt
+      ? {
+          evaluateAt: fit.evaluateAt.map(
+            (value) => canonicalTextOf(value) ?? value,
+          ),
+        }
+      : {}),
+    coverageProbability:
+      canonicalTextOf(fit.coverageProbability) ?? fit.coverageProbability,
+    ...(sharedQuantities && sharedQuantities.length > 0
+      ? { sharedQuantities: [...sharedQuantities] }
+      : {}),
+    ...(fit.xUnit ? { xUnit: fit.xUnit.trim() } : {}),
+    ...(fit.outputUnit ? { outputUnit: fit.outputUnit.trim() } : {}),
+    ...(fit.metadata
+      ? { metadata: normalizeSafeMetadata(fit.metadata) ?? {} }
+      : {}),
   };
 }
 

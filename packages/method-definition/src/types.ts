@@ -3,6 +3,7 @@ import type { StatedResult } from "./stated-result";
 import type {
   DecimalText,
   DegreesOfFreedomText,
+  Diagnostic,
   ModelResult,
 } from "@calibra-facil/math-engine";
 import type { CalibrationPhaseMode } from "@calibra-facil/shared/calibration-record";
@@ -337,6 +338,33 @@ export type MethodMeasurementModel =
       dominantContributionCoverage?: never;
     });
 
+export type CurveFitSource =
+  | { kind: "column"; columnKey: string }
+  | { kind: "formula"; key: string }
+  | { kind: "model"; key: string };
+
+export type CurveFitUncertainty = "stated" | "residuals";
+
+export type MethodCurveFit = {
+  key: string;
+  label: string;
+  tableKey: string;
+  x: CurveFitSource;
+  y: CurveFitSource;
+  uncertainty: CurveFitUncertainty;
+  degree: number;
+  intercept: boolean;
+  center?: MethodValue;
+  evaluateAt?: MethodValue[];
+  coverageProbability: MethodValue;
+  degreesOfFreedomRule: DegreesOfFreedomRule;
+  sharedQuantities?: string[];
+  xUnit?: string;
+  outputUnit?: string;
+  reporting?: { includeInCertificate: boolean };
+  metadata?: SafeMetadata;
+};
+
 export type MethodAcceptanceCriterion = {
   key: string;
   label: string;
@@ -400,6 +428,7 @@ export type MethodDraft = {
   coverage?: MethodCoverage;
   measurementModels: MethodMeasurementModel[];
   pooledRepeatabilities?: MethodPooledRepeatability[];
+  curveFits?: MethodCurveFit[];
   acceptanceCriteria: MethodAcceptanceCriterion[];
   previewScenarios: MethodPreviewScenario[];
   metadata: MethodMetadata;
@@ -600,6 +629,26 @@ export type CompiledMeasurementModelDefinition = {
   metadata?: SafeMetadata;
 };
 
+export type CompiledCurveFit = {
+  key: string;
+  label: string;
+  tableKey: string;
+  x: CurveFitSource;
+  y: CurveFitSource;
+  uncertainty: CurveFitUncertainty;
+  degree: number;
+  intercept: boolean;
+  center: DecimalText;
+  evaluateAt: DecimalText[];
+  coverageProbability: DecimalText;
+  degreesOfFreedomRule: DegreesOfFreedomRule;
+  sharedQuantities: string[];
+  xUnit?: string;
+  outputUnit?: string;
+  reporting?: { includeInCertificate: boolean };
+  metadata?: SafeMetadata;
+};
+
 export type CompiledMethod = {
   methodId: string;
   methodVersion: number;
@@ -612,6 +661,7 @@ export type CompiledMethod = {
   formulas: CompiledFormulaDefinition[];
   measurementModels: CompiledMeasurementModelDefinition[];
   pooledRepeatabilities?: MethodPooledRepeatability[];
+  curveFits?: CompiledCurveFit[];
   acceptanceCriteria: NormalizedAcceptanceCriterion[];
   coverage?: MethodCoverage;
   plan: EvaluationPlan;
@@ -666,6 +716,49 @@ export type JointModelResult = {
   correlation: (DecimalText | null)[][];
 };
 
+export type CurveFitPoint = {
+  row: number;
+  x: DecimalText;
+  y: DecimalText;
+  standardUncertainty?: DecimalText;
+  sharedVariance?: DecimalText;
+};
+
+export type CurveFitParameterResult = {
+  name: string;
+  power: number;
+  value: DecimalText;
+  standardUncertainty: DecimalText;
+};
+
+export type CurveFitPredictionResult = {
+  x: DecimalText;
+  value: DecimalText;
+  standardUncertainty: DecimalText;
+  coverageFactor?: DecimalText;
+  expandedUncertainty?: DecimalText;
+  atPoint: boolean;
+};
+
+export type CurveFitResult = {
+  key: string;
+  inputFingerprint: string;
+  resultFingerprint: string;
+  points: CurveFitPoint[];
+  parameters: CurveFitParameterResult[];
+  covariance: DecimalText[][];
+  correlation: (DecimalText | null)[][];
+  degreesOfFreedom: DegreesOfFreedomText;
+  residualDegreesOfFreedom: DecimalText;
+  residualSumOfSquares: DecimalText;
+  residualStandardDeviation?: DecimalText;
+  rSquared?: DecimalText;
+  consistent: boolean | null;
+  predictions: CurveFitPredictionResult[];
+  range: { low: DecimalText; high: DecimalText };
+  diagnostics: Diagnostic[];
+};
+
 export type AcceptanceCriterionPreviewResult = {
   key: string;
   passed: boolean;
@@ -692,6 +785,7 @@ export type MethodPreviewResult = {
   formulaResults: FormulaPreviewResult[];
   measurementModelResults: MeasurementModelPreviewResult[];
   jointResults?: JointModelResult[];
+  fitResults?: CurveFitResult[];
   acceptanceCriteriaResults: AcceptanceCriterionPreviewResult[];
   diagnostics: MethodDiagnostic[];
   calls: EngineCallRecord[];
@@ -713,6 +807,7 @@ export type CompiledMethodExecutionResult = {
   formulaResults: FormulaPreviewResult[];
   measurementModelResults: MeasurementModelPreviewResult[];
   jointResults?: JointModelResult[];
+  fitResults?: CurveFitResult[];
   acceptanceCriteriaResults: AcceptanceCriterionPreviewResult[];
   diagnostics: MethodDiagnostic[];
   outputs: Record<string, FormulaOutput>;
