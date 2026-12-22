@@ -682,3 +682,51 @@ export function modelBudgetLines(row: unknown): ModelBudgetLine[] {
     ];
   });
 }
+
+export type RecordedJointResult = {
+  group: string;
+  row: number | null;
+  models: string[];
+  covariance: string[][];
+  correlation: (string | null)[][];
+};
+
+function textMatrix(value: unknown): (string | null)[][] | null {
+  if (!Array.isArray(value)) return null;
+  const rows: (string | null)[][] = [];
+  for (const row of value) {
+    if (!Array.isArray(row)) return null;
+    rows.push(
+      row.map((cell: unknown) => (typeof cell === "string" ? cell : null)),
+    );
+  }
+  return rows;
+}
+
+export function recordedJointResults(
+  results: Readonly<Record<string, unknown>> | null | undefined,
+): RecordedJointResult[] {
+  const envelope = results?.[RECORDED_EXECUTION_KEY];
+  const entries = isRecord(envelope) ? envelope.jointResults : undefined;
+  if (!Array.isArray(entries)) return [];
+  return entries.flatMap((entry: unknown) => {
+    if (!isRecord(entry) || typeof entry.group !== "string") return [];
+    const models = Array.isArray(entry.models)
+      ? entry.models.filter(
+          (model: unknown): model is string => typeof model === "string",
+        )
+      : [];
+    const covariance = textMatrix(entry.covariance);
+    const correlation = textMatrix(entry.correlation);
+    if (covariance === null || correlation === null) return [];
+    return [
+      {
+        group: entry.group,
+        row: typeof entry.row === "number" ? entry.row : null,
+        models,
+        covariance: covariance.map((row) => row.map((cell) => cell ?? "")),
+        correlation,
+      },
+    ];
+  });
+}

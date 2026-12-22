@@ -92,6 +92,7 @@ export const de: MethodValidationRecordMessages = {
     trapezoidal: "Trapezförmig",
     curvilinearTrapezoid: "Krummliniges Trapez (unscharfe Grenzen)",
     influences: "Früheres Ergebnis, über seine Einflussgrößen",
+    measurementModel: "Ergebnis eines früheren Modells",
   },
   parameters: {
     standardUncertainty: "u",
@@ -161,6 +162,8 @@ export const de: MethodValidationRecordMessages = {
   monteCarloTitle: "5. Monte-Carlo-Validierung (JCGM 101, Abschnitt 8)",
   noMonteCarlo:
     "Es gab keine Monte-Carlo-Validierung: keine Diagnose hat das Intervall erster Ordnung in Zweifel gezogen, oder sie wurde nicht durchgeführt.",
+  linkedMonteCarlo: (models) =>
+    `${models} lesen die Ergebnisse anderer Modelle des Verfahrens und werden mit ihnen in einer gemeinsamen Anfrage ausgewertet, die auch die Kovarianz der Ergebnisse angibt (mit jeder Ausführung gespeichert). Die Monte-Carlo-Simulation eines solchen Modells zieht nur sein zusammengesetztes Modell, die Formel mit den ausgeschriebenen Modellen, die es liest: ein Modell mit einer Ausgangsgröße, wie JCGM 101 es behandelt. Eine gemeinsame Simulation mehrerer Messgrößen (JCGM 102, Abschnitt 7) führt diese Version der Rechenmaschine nicht durch.`,
   monteCarloRanBy: (verdict, by, at) =>
     `Ergebnis: ${verdict}. Durchgeführt von ${by} am ${at}.`,
   verdicts: {

@@ -276,7 +276,8 @@ export type MethodUncertainty =
   | ({
       kind: "curvilinearTrapezoid";
       limitHalfWidth: MethodValue;
-    } & MethodBound);
+    } & MethodBound)
+  | { kind: "measurementModel"; key: string };
 
 export type MethodPooledRepeatability = {
   key: string;
@@ -295,6 +296,7 @@ export type MethodQuantity = {
   uncertainty: MethodUncertainty;
   degreesOfFreedom?: MethodValue;
   sensitivity?: MethodValue;
+  shared?: boolean;
   metadata?: SafeMetadata;
 };
 
@@ -467,9 +469,18 @@ export type PlanModel = {
   activation?: PlanActivation;
 };
 
+export type PlanJointGroup = {
+  key: string;
+  scope: PlanScope;
+  measurands: string[];
+  evaluated: string[];
+  symbols: Record<string, Record<string, string>>;
+};
+
 export type EvaluationPlan = {
   formulaSteps: PlanStep[];
   models: PlanModel[];
+  jointGroups?: PlanJointGroup[];
   criterionSteps: PlanStep[];
   criteria: PlanCriterion[];
 };
@@ -521,7 +532,8 @@ export type CompiledUncertainty =
       kind: "curvilinearTrapezoid";
       limitHalfWidth: CompiledValue;
       bound: CompiledBound;
-    };
+    }
+  | { kind: "measurementModel"; model: string };
 
 export type CompiledQuantity = {
   symbol: string;
@@ -531,6 +543,7 @@ export type CompiledQuantity = {
   degreesOfFreedom?: CompiledValue;
   sensitivity?: CompiledValue;
   unit?: string;
+  shared?: boolean;
 };
 
 export type CompiledRelationship = {
@@ -640,6 +653,16 @@ export type MeasurementModelPreviewResult = {
     | (DominantDistributionCoverage | null)[];
 };
 
+export type JointModelResult = {
+  group: string;
+  row: number | null;
+  models: string[];
+  inputFingerprint: string;
+  resultFingerprint: string;
+  covariance: DecimalText[][];
+  correlation: (DecimalText | null)[][];
+};
+
 export type AcceptanceCriterionPreviewResult = {
   key: string;
   passed: boolean;
@@ -665,6 +688,7 @@ export type MethodPreviewResult = {
   passed: boolean;
   formulaResults: FormulaPreviewResult[];
   measurementModelResults: MeasurementModelPreviewResult[];
+  jointResults?: JointModelResult[];
   acceptanceCriteriaResults: AcceptanceCriterionPreviewResult[];
   diagnostics: MethodDiagnostic[];
   calls: EngineCallRecord[];
@@ -685,6 +709,7 @@ export type CompiledMethodExecutionResult = {
   resultFingerprint: string;
   formulaResults: FormulaPreviewResult[];
   measurementModelResults: MeasurementModelPreviewResult[];
+  jointResults?: JointModelResult[];
   acceptanceCriteriaResults: AcceptanceCriterionPreviewResult[];
   diagnostics: MethodDiagnostic[];
   outputs: Record<string, FormulaOutput>;

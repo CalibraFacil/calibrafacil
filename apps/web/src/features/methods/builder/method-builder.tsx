@@ -784,6 +784,9 @@ export function MethodBuilder({
                   inputs={draft.inputs}
                   formulas={draft.formulas}
                   pooledRepeatabilities={draft.pooledRepeatabilities}
+                  linkableModels={draft.measurementModels
+                    .slice(0, index)
+                    .map((item) => ({ key: item.key, label: item.label }))}
                   glossary={glossary}
                   onChange={(next) => updateMeasurementModel(index, next)}
                   onRemove={() =>

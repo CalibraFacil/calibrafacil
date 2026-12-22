@@ -41,6 +41,7 @@ import {
   type MethodNamespace,
   type OwnerKind,
 } from "./namespace";
+import { jointGroups } from "./links";
 import { parseMethodDraft } from "./normalize";
 import { activationOf, orderSteps } from "./plan";
 import { runMethodPreview } from "./preview";
@@ -566,6 +567,9 @@ export function compileMethodDraft(
     if (compiled) compiledModels.push(compiled);
   });
 
+  const linked = jointGroups(compiledModels, draft.measurementModels);
+  diagnostics.push(...linked.diagnostics);
+
   const compiledCriteria: NormalizedAcceptanceCriterion[] = [];
   const planCriteria: PlanCriterion[] = [];
   const earlyCriterionRoots: string[] = [];
@@ -635,6 +639,7 @@ export function compileMethodDraft(
       const activation = activationOf(model.metadata);
       return { key: model.key, ...(activation ? { activation } : {}) };
     }),
+    ...(linked.groups.length > 0 ? { jointGroups: linked.groups } : {}),
     criterionSteps: lateOrdered.steps,
     criteria: planCriteria,
   };
@@ -918,6 +923,8 @@ function modelReferences(
           ...bound(uncertainty.bound),
         );
         break;
+      case "measurementModel":
+        break;
       default:
         references.push(...bound(uncertainty.bound));
     }
@@ -1038,6 +1045,8 @@ function collectModelFields(model: MethodMeasurementModel): ModelField[] {
       case "normal":
         add(`${at}.expandedUncertainty`, uncertainty.expandedUncertainty);
         add(`${at}.coverageFactor`, uncertainty.coverageFactor);
+        break;
+      case "measurementModel":
         break;
       default:
         if (uncertainty.kind === "custom")
@@ -1491,6 +1500,9 @@ function compileQuantity(
         bound: bound(declared),
       };
       break;
+    case "measurementModel":
+      uncertainty = { kind: "measurementModel", model: declared.key };
+      break;
     default:
       uncertainty = { kind: declared.kind, bound: bound(declared) };
   }
@@ -1508,6 +1520,7 @@ function compileQuantity(
     ...(degreesOfFreedom ? { degreesOfFreedom } : {}),
     ...(sensitivity ? { sensitivity } : {}),
     ...(quantity.unit ? { unit: quantity.unit } : {}),
+    ...(quantity.shared !== undefined ? { shared: quantity.shared } : {}),
   };
 }
 

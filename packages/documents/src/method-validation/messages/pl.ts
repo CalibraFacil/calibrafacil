@@ -90,6 +90,7 @@ export const pl: MethodValidationRecordMessages = {
     trapezoidal: "Trapezowy",
     curvilinearTrapezoid: "Trapezowy krzywoliniowy (niedokładne granice)",
     influences: "Wcześniejszy wynik, przez jego wpływy",
+    measurementModel: "Wynik wcześniejszego modelu",
   },
   parameters: {
     standardUncertainty: "u",
@@ -158,6 +159,8 @@ export const pl: MethodValidationRecordMessages = {
   monteCarloTitle: "5. Walidacja metodą Monte Carlo (JCGM 101, rozdział 8)",
   noMonteCarlo:
     "Nie było walidacji metodą Monte Carlo: żadna diagnoza nie podważyła przedziału pierwszego rzędu albo jej nie przeprowadzono.",
+  linkedMonteCarlo: (models) =>
+    `${models} odczytują wyniki innych modeli metody i są obliczane razem z nimi w jednym wspólnym żądaniu, które podaje też kowariancję wyników (zapisywaną przy każdym wykonaniu). Symulacja Monte Carlo takiego modelu losuje tylko jego model złożony, czyli wzór z rozpisanymi modelami, które odczytuje: model z jedną wielkością wyjściową, tak jak traktuje go JCGM 101. Ta wersja silnika nie wykonuje wspólnej symulacji wielu wielkości mierzonych (JCGM 102, rozdział 7).`,
   monteCarloRanBy: (verdict, by, at) =>
     `Wynik: ${verdict}. Przeprowadził(a) ${by}, ${at}.`,
   verdicts: {

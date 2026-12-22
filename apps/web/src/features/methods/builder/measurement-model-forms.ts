@@ -68,7 +68,69 @@ const UNCERTAINTY_KIND_LABELS = {
   trapezoidal: msg`Trapezoidal`,
   curvilinearTrapezoid: msg`Trapezoidal curvilínea (limites inexatos)`,
   custom: msg`Divisor informado`,
+  measurementModel: msg`Resultado de outro modelo`,
 } as const satisfies Record<UncertaintyKind, MessageDescriptor>
+
+export type SharedMode = 'unstated' | 'shared' | 'own'
+
+export const SHARED_MODES: readonly SharedMode[] = ['unstated', 'shared', 'own']
+
+const SHARED_MODE_LABELS = {
+  unstated: msg`Não declarado`,
+  shared: msg`A mesma grandeza nos modelos ligados`,
+  own: msg`Uma grandeza própria deste modelo`,
+} as const satisfies Record<SharedMode, MessageDescriptor>
+
+export function sharedModeLabel(mode: SharedMode): string {
+  return i18n._(SHARED_MODE_LABELS[mode])
+}
+
+export function sharedModeOf(
+  quantity: MethodDraftMeasurementModelQuantity,
+): SharedMode {
+  if (quantity.shared === undefined) return 'unstated'
+  return quantity.shared ? 'shared' : 'own'
+}
+
+export function withSharedMode(
+  quantity: MethodDraftMeasurementModelQuantity,
+  mode: SharedMode | null,
+): MethodDraftMeasurementModelQuantity {
+  const { shared: _shared, ...rest } = quantity
+  if (mode === null || mode === 'unstated') return rest
+  return { ...rest, shared: mode === 'shared' }
+}
+
+export function parseSharedMode(value: string | null): SharedMode | null {
+  return pick(SHARED_MODES, value)
+}
+
+export function withUncertaintyKind(
+  quantity: MethodDraftMeasurementModelQuantity,
+  kind: UncertaintyKind,
+  defaultSource: MethodDraftMeasurementModelSource,
+  firstModel: string,
+): MethodDraftMeasurementModelQuantity {
+  const {
+    source,
+    degreesOfFreedom: _dof,
+    sensitivity: _sensitivity,
+    shared: _shared,
+    ...identity
+  } = quantity
+  if (kind === 'measurementModel') {
+    return { ...identity, uncertainty: { kind, key: firstModel } }
+  }
+  const uncertainty = uncertaintyForKind(
+    kind,
+    quantity.uncertainty,
+    defaultSource,
+  )
+  if (quantity.uncertainty.kind === 'measurementModel') {
+    return { ...identity, source: source ?? defaultSource, uncertainty }
+  }
+  return { ...quantity, uncertainty }
+}
 
 const RELATIONSHIP_KIND_LABELS = {
   correlation: msg`Correlação`,
@@ -355,6 +417,7 @@ function valueIn(
     uncertainty.kind !== 'standard' &&
     uncertainty.kind !== 'typeA' &&
     uncertainty.kind !== 'normal' &&
+    uncertainty.kind !== 'measurementModel' &&
     uncertainty.halfWidth !== undefined
   ) {
     return uncertainty.halfWidth
@@ -403,6 +466,10 @@ export function uncertaintyForKind(
         limitHalfWidth: '0',
         halfWidth: valueIn(previous, 'halfWidth'),
       }
+    case 'measurementModel':
+      return previous?.kind === 'measurementModel'
+        ? previous
+        : { kind, key: '' }
     case 'custom':
       return {
         kind,
@@ -424,6 +491,7 @@ export function withBoundMode(
     uncertainty.kind === 'standard' ||
     uncertainty.kind === 'typeA' ||
     uncertainty.kind === 'normal' ||
+    uncertainty.kind === 'measurementModel' ||
     boundModeOf(uncertainty) === mode
   ) {
     return uncertainty
@@ -595,6 +663,8 @@ function mapUncertainty(
             },
           }
         : { kind: uncertainty.kind, halfWidth: map(uncertainty.halfWidth) }
+    case 'measurementModel':
+      return uncertainty
     case 'trapezoidal':
       return uncertainty.limits !== undefined
         ? {

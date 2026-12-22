@@ -179,6 +179,8 @@ function quantityParameters(
         ...parameter("expandedUncertainty", uncertainty.expandedUncertainty),
         ...parameter("coverageFactor", uncertainty.coverageFactor),
       ];
+    case "measurementModel":
+      return [];
     default: {
       const bound =
         "halfWidth" in uncertainty
@@ -209,6 +211,7 @@ type Labels = {
   column: (table: string, column: string) => string;
   formula: (key: string) => string;
   input: (key: string) => string;
+  model: (key: string) => string;
 };
 
 function labelsOf(draft: MethodDraft): Labels {
@@ -225,6 +228,9 @@ function labelsOf(draft: MethodDraft): Labels {
     },
     formula: (key) =>
       draft.formulas.find((candidate) => candidate.key === key)?.label ?? key,
+    model: (key) =>
+      draft.measurementModels.find((candidate) => candidate.key === key)
+        ?.label ?? key,
     input: (key) => input(key)?.label ?? key,
   };
 }
@@ -296,6 +302,10 @@ function recordQuantity(
     evaluation: evaluationOf(quantity),
     parameters: quantityParameters(quantity, pooled),
     pooled: pooled ? { label: pooled.label, basis: pooled.basis } : null,
+    linkedModel:
+      quantity.uncertainty.kind === "measurementModel"
+        ? labels.model(quantity.uncertainty.key)
+        : null,
     degreesOfFreedom: text(
       quantity.degreesOfFreedom ?? pooled?.degreesOfFreedom,
     ),
@@ -749,6 +759,13 @@ export function methodValidationRecordData(
         unit: formula.outputUnit ?? null,
       })),
       scenarios,
+      linkedModels: draft.measurementModels
+        .filter((model) =>
+          model.quantities.some(
+            (quantity) => quantity.uncertainty.kind === "measurementModel",
+          ),
+        )
+        .map((model) => model.label),
       monteCarlo: recordMonteCarlo(
         method.monteCarloValidation,
         method.methodFingerprint,

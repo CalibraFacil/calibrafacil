@@ -92,6 +92,7 @@ export const it: MethodValidationRecordMessages = {
     trapezoidal: "Trapezoidale",
     curvilinearTrapezoid: "Trapezoidale curvilinea (limiti inesatti)",
     influences: "Risultato precedente, tramite le sue influenze",
+    measurementModel: "Risultato di un modello precedente",
   },
   parameters: {
     standardUncertainty: "u",
@@ -160,6 +161,8 @@ export const it: MethodValidationRecordMessages = {
   monteCarloTitle: "5. Validazione Monte Carlo (JCGM 101, clausola 8)",
   noMonteCarlo:
     "Non c’è stata validazione Monte Carlo: nessuna diagnosi ha messo in dubbio l’intervallo del primo ordine, oppure non è stata eseguita.",
+  linkedMonteCarlo: (models) =>
+    `${models} leggono il risultato di altri modelli del metodo e sono valutati con essi in un’unica richiesta congiunta, che dà anche la covarianza dei risultati (registrata con ogni esecuzione). La simulazione Monte Carlo di un tale modello campiona solo il suo modello composto, la formula con i modelli che legge scritti per esteso: un modello a una uscita, come lo tratta la JCGM 101. Questa versione del motore non esegue una simulazione congiunta di più misurandi (JCGM 102, sezione 7).`,
   monteCarloRanBy: (verdict, by, at) =>
     `Esito: ${verdict}. Eseguita da ${by} il ${at}.`,
   verdicts: {

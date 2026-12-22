@@ -186,6 +186,7 @@ export const METHOD_UNCERTAINTY_KINDS = [
   "trapezoidal",
   "curvilinearTrapezoid",
   "custom",
+  "measurementModel",
 ] as const;
 
 export const METHOD_BOUNDED_UNCERTAINTY_KINDS = [

@@ -34,7 +34,8 @@ export type RecordEvaluationKind =
   | "trapezoidal"
   | "curvilinearTrapezoid"
   | "custom"
-  | "influences";
+  | "influences"
+  | "measurementModel";
 
 export type RecordQuantity = {
   symbol: string;
@@ -44,6 +45,7 @@ export type RecordQuantity = {
   evaluation: RecordEvaluationKind;
   parameters: { name: RecordEvaluationParameter; value: string }[];
   pooled: { label: string; basis: string } | null;
+  linkedModel: string | null;
   degreesOfFreedom: string | null;
 };
 
@@ -228,6 +230,7 @@ export type MethodValidationRecordData = {
   formulas: RecordFormula[];
   scenarios: RecordScenario[];
   monteCarlo: RecordMonteCarlo | null;
+  linkedModels: string[];
   transitions: RecordTransition[];
   changes: RecordVersionChanges;
   laboratoryValidation: RecordLaboratoryValidation | null;

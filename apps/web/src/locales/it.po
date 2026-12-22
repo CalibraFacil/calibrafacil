@@ -3805,9 +3805,21 @@ msgstr "La generazione si è interrotta in modo imprevisto all’ultimo tentativ
 msgid "A geração não foi concluída em {minutes} min e não havia trabalho de geração pendente na fila. Tente emitir de novo."
 msgstr "La generazione non si è conclusa entro {minutes} min e non c’era alcun lavoro di generazione in attesa nella coda. Riprovi l’emissione."
 
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "A grandeza {symbol} é a mesma nos modelos ligados, mas a fonte, a incerteza, os graus de liberdade, a unidade ou as correlações dela diferem entre eles: uma grandeza tem uma só declaração."
+msgstr "La grandezza {symbol} è la stessa nei modelli collegati, ma la sua fonte, la sua incertezza, i suoi gradi di libertà, la sua unità o le sue correlazioni differiscono tra loro: una grandezza ha una sola dichiarazione."
+
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "A grandeza {symbol} não aparece na expressão do modelo; remova-a ou informe um coeficiente de sensibilidade explícito."
 msgstr "La grandezza {symbol} non compare nell’espressione del modello; la rimuova o indichi un coefficiente di sensibilità esplicito."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "A grandeza {symbol} tem a chave de um modelo avaliado com ela: renomeie a grandeza ou o modelo."
+msgstr "La grandezza {symbol} ha la chiave di un modello valutato con essa: rinomina la grandezza o il modello."
+
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+msgid "A grandeza é o resultado de um modelo declarado acima deste, com a sua incerteza e os seus graus de liberdade. Os modelos ligados são avaliados juntos, numa só tabela de grandezas, e a covariância dos resultados fica registrada com a execução. Um modelo por ponto lê modelos do mesmo ponto ou avaliados uma vez; um modelo avaliado uma vez lê só modelos avaliados uma vez."
+msgstr "La grandezza è il risultato di un modello dichiarato sopra questo, con la sua incertezza e i suoi gradi di libertà. I modelli collegati sono valutati insieme, su un’unica tabella di grandezze, e la covarianza dei risultati è registrata con l’esecuzione. Un modello per punto legge modelli dello stesso punto o valutati una volta; un modello valutato una volta legge solo modelli valutati una volta."
 
 #: apps/web/src/shared/country/module-labels.ts
 msgid "A ICP-Brasil é a cadeia de certificados digitais do Brasil; fora dele vale o certificado de assinatura do seu país."
@@ -3900,6 +3912,10 @@ msgstr "il marchio di riparazione apposto"
 #: apps/web/src/features/finance/margin-dashboards-page.tsx
 msgid "A margem aparece quando houver receita faturada e custos lançados nas ordens."
 msgstr "Il margine compare quando ci sono ricavi fatturati e costi registrati sugli ordini."
+
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "A mesma grandeza nos modelos ligados"
+msgstr "La stessa grandezza nei modelli collegati"
 
 #: apps/web/src/features/settings/organization/currency-section.tsx
 msgid "A moeda dos preços, orçamentos e cobranças que o laboratório cria."
@@ -13014,6 +13030,14 @@ msgstr "Correzione adottata"
 #: apps/web/src/features/methods/builder/measurement-model-forms.ts
 msgid "Correlação"
 msgstr "Correlazione"
+
+#: apps/web/src/features/jobs/components/review-evidence-main.tsx
+msgid "Correlação entre os resultados"
+msgstr "Correlazione tra i risultati"
+
+#: apps/web/src/features/jobs/components/review-evidence-main.tsx
+msgid "Correlação entre os resultados no ponto {point}"
+msgstr "Correlazione tra i risultati nel punto {point}"
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Correlações e covariâncias"
@@ -24751,9 +24775,17 @@ msgstr "Modello GUM"
 msgid "Modelo GUM (motor)"
 msgstr "Modello GUM (motore)"
 
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+msgid "Modelo lido"
+msgstr "Modello letto"
+
 #: apps/web/src/features/settings/registry.ts
 msgid "modelos"
 msgstr "modelli"
+
+#: apps/web/src/features/jobs/components/review-evidence-main.tsx
+msgid "Modelos avaliados juntos sobre as mesmas grandezas: a correlação entre os resultados, que a execução registra com a covariância exata."
+msgstr "Modelli valutati insieme sulle stesse grandezze: la correlazione tra i risultati, che l’esecuzione registra con la covarianza esatta."
 
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "Modelos com tokens entre chaves. O exemplo acima mostra o resultado."
@@ -25611,6 +25643,10 @@ msgstr "non deciso dal campionamento"
 #: apps/web/src/features/methods/builder/decision-rule-editor.tsx
 msgid "Não declarada"
 msgstr "Non dichiarata"
+
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Não declarado"
+msgstr "Non dichiarato"
 
 #: apps/web/src/features/settings/privacy-page.tsx
 msgid "Não definida para este país"
@@ -28035,6 +28071,10 @@ msgstr "Norme di riferimento"
 msgid "Nos ajustes, a calibração não é tributável no estado do cliente."
 msgstr "Nelle impostazioni, la taratura non è imponibile nello stato del cliente."
 
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+msgid "Nos modelos avaliados juntos"
+msgstr "Nei modelli valutati insieme"
+
 #: apps/web/src/features/personnel/training-page.tsx
 msgid "Nota"
 msgstr "Punteggio"
@@ -29963,6 +30003,10 @@ msgstr "Il modello {field} dichiara una probabilità di copertura, ma non dice a
 msgid "O modelo {field} declara uma probabilidade de abrangência, mas não diz que fator usa quando uma contribuição retangular, triangular ou em U domina: escolha o fator dessa distribuição, como fazem a EA e a EURAMET, ou o fator da distribuição t de Student."
 msgstr "Il modello {field} dichiara una probabilità di copertura, ma non dice quale fattore usa quando domina un contributo rettangolare, triangolare o a U: scegliete il fattore di quella distribuzione, come fanno l’EA e l’EURAMET, oppure il fattore della distribuzione t di Student."
 
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O modelo {field} não pode ler o modelo {linked}: um modelo avaliado uma vez lê só modelos avaliados uma vez, e um modelo por ponto lê modelos da mesma tabela ou avaliados uma vez."
+msgstr "Il modello {field} non può leggere il modello {linked}: un modello valutato una volta legge solo modelli valutati una volta, e un modello per punto legge modelli della stessa tabella o valutati una volta."
+
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "O modelo deixa de estar definido a menos de uma incerteza-padrão da estimativa de {quantity}."
 msgstr "Il modello smette di essere definito entro un’incertezza tipo dalla stima di {quantity}."
@@ -30615,6 +30659,10 @@ msgstr "Il risultato di {field} non si arrotonda al valore atteso scritto."
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "O resultado do modelo é"
 msgstr "Il risultato del modello è"
+
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+msgid "O resultado do modelo lido"
+msgstr "Il risultato del modello letto"
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "O resultado é grande ou pequeno demais para ser calculado com exatidão; confira as leituras."
@@ -31851,6 +31899,14 @@ msgstr "I link del portale inviati ai clienti useranno questo indirizzo. Il prec
 #: apps/web/src/features/settings/organization/members-section.tsx
 msgid "os membros"
 msgstr "i membri"
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "Os modelos ligados declaram, cada um, uma grandeza {symbol}: diga em cada um se é a mesma grandeza nos modelos ligados ou uma grandeza própria."
+msgstr "I modelli collegati dichiarano ciascuno una grandezza {symbol}: indica in ciascuno se è la stessa grandezza nei modelli collegati o una grandezza propria."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "Os modelos ligados são avaliados juntos, com uma só abrangência: declare neles a mesma probabilidade de abrangência e a mesma regra dos graus de liberdade, ou o mesmo fator de abrangência fixo."
+msgstr "I modelli collegati sono valutati insieme, con un’unica copertura: dichiara in essi la stessa probabilità di copertura e la stessa regola dei gradi di libertà, o lo stesso fattore di copertura fisso."
 
 #: apps/web/src/features/settings/modules/modules-page.tsx
 msgid "os módulos"
@@ -33500,6 +33556,7 @@ msgid "Ponto {loadPoint}"
 msgstr "Punto {loadPoint}"
 
 #: apps/web/src/features/jobs/components/execute-results-panels.tsx
+#: apps/web/src/features/jobs/components/review-evidence-main.tsx
 #: apps/web/src/features/review/review-model.ts
 msgid "Ponto {point}"
 msgstr "Punto {point}"
@@ -37266,6 +37323,7 @@ msgstr "Ripristinare la bozza non salvata?"
 #: apps/web/src/features/jobs/bench/bench-gate-bar.tsx
 #: apps/web/src/features/jobs/bench/bench-model.ts
 #: apps/web/src/features/jobs/components/execute-results-panels.tsx
+#: apps/web/src/features/jobs/components/review-evidence-main.tsx
 #: apps/web/src/features/methods/builder/draft-operations.ts
 #: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
 #: apps/web/src/features/methods/components/validation-record-section.tsx
@@ -37294,6 +37352,10 @@ msgstr "Risultato della taratura"
 #: apps/web/src/features/reports/trend-chart.tsx
 msgid "Resultado das calibrações"
 msgstr "Esito delle tarature"
+
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Resultado de outro modelo"
+msgstr "Risultato di un altro modello"
 
 #: apps/web/src/features/methods/components/validation-record-section.tsx
 msgid "Resultado de referência e sua origem"
@@ -37373,6 +37435,10 @@ msgstr "Risultati della ricerca"
 #: apps/web/src/features/jobs/detail-model/record-checks.ts
 msgid "Resultados faltando"
 msgstr "Risultati mancanti"
+
+#: apps/web/src/features/jobs/components/review-evidence-main.tsx
+msgid "Resultados ligados"
+msgstr "Risultati collegati"
 
 #: apps/web/src/features/jobs/components/job-record-evidence.tsx
 msgid "Resultados por ponto"
@@ -42507,12 +42573,28 @@ msgid "Uma grandeza do modelo {field} aparece numa função sem derivada: inform
 msgstr "Una grandezza del modello {field} compare in una funzione senza derivata: indica il coefficiente di sensibilità."
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "Uma grandeza do modelo {field} é o resultado do modelo {linked}, que dá a estimativa, a incerteza e os graus de liberdade: apague a fonte, os graus de liberdade e a sensibilidade dela."
+msgstr "Una grandezza del modello {field} è il risultato del modello {linked}, che dà la stima, l’incertezza e i gradi di libertà: cancella la sua fonte, i suoi gradi di libertà e la sua sensibilità."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "Uma grandeza do modelo {field} informa a repetibilidade pelo desvio-padrão ou pela variância de uma leitura: informe os graus de liberdade desse desvio-padrão, n − 1 para as n leituras do ensaio de onde ele vem."
 msgstr "Una grandezza del modello {field} indica la ripetibilità con lo scarto tipo o la varianza di una lettura: indica i gradi di libertà di quello scarto tipo, n − 1 per le n letture della prova da cui proviene."
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "Uma grandeza do modelo {field} lê o modelo {linked}, declarado depois dele: um modelo lê só os modelos acima dele."
+msgstr "Una grandezza del modello {field} legge il modello {linked}, dichiarato dopo di esso: un modello legge solo i modelli sopra di sé."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "Uma grandeza do modelo {field} lê o modelo {linked}, que o método não declara."
+msgstr "Una grandezza del modello {field} legge il modello {linked}, che il metodo non dichiara."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "Uma grandeza do modelo {field} não aparece na expressão."
 msgstr "Una grandezza del modello {field} non compare nell’espressione."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "Uma grandeza do modelo {field} tem coeficiente de sensibilidade informado, que vale para uma só equação, e o modelo é avaliado junto com outros: escreva a grandeza na equação do modelo."
+msgstr "Una grandezza del modello {field} ha un coefficiente di sensibilità indicato, che vale per una sola equazione, e il modello è valutato insieme ad altri: scrivi la grandezza nell’equazione del modello."
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "Uma grandeza do modelo {field} toma a repetibilidade combinada {pooled}, que o método não declara."
@@ -42521,6 +42603,10 @@ msgstr "Una grandezza del modello {field} prende la ripetibilità combinata {poo
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "Uma grandeza do modelo {field} toma os graus de liberdade da repetibilidade combinada: apague os que ela informa."
 msgstr "Una grandezza del modello {field} prende i gradi di libertà della ripetibilità combinata: cancella quelli che indica."
+
+#: apps/web/src/features/methods/builder/measurement-model-forms.ts
+msgid "Uma grandeza própria deste modelo"
+msgstr "Una grandezza propria di questo modello"
 
 #: apps/web/src/features/methods/monte-carlo-model.ts
 msgid "Uma grandeza vem de menos de quatro leituras: na propagação de distribuições a saída não tem desvio-padrão, e sem ele a tolerância δ não existe. Com quatro leituras ou mais, ou tomando a repetibilidade combinada do histórico do método (seção Repetibilidade do editor do método, com mais de dois graus de liberdade), a comparação fica possível."

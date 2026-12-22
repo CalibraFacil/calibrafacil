@@ -159,6 +159,7 @@ function ModelSection({
                 {quantity.pooled
                   ? ` (${quantity.pooled.label}: ${quantity.pooled.basis})`
                   : ""}
+                {quantity.linkedModel ? `: ${quantity.linkedModel}` : ""}
               </td>
               <td className="num">{number(quantity.degreesOfFreedom)}</td>
             </tr>
@@ -475,6 +476,9 @@ function RecordDocument({
         ))}
 
         <h2>{m.monteCarloTitle}</h2>
+        {data.linkedModels.length > 0 ? (
+          <p>{m.linkedMonteCarlo(data.linkedModels.join(", "))}</p>
+        ) : null}
         {data.monteCarlo === null ? (
           <p>{m.noMonteCarlo}</p>
         ) : (

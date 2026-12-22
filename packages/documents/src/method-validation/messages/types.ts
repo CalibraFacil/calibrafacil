@@ -94,6 +94,7 @@ export type MethodValidationRecordMessages = {
   formulaResults: string;
   monteCarloTitle: string;
   noMonteCarlo: string;
+  linkedMonteCarlo: (models: string) => string;
   monteCarloRanBy: (verdict: string, by: string, at: string) => string;
   verdicts: Record<string, string>;
   scenario: string;

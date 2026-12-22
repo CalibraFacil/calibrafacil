@@ -654,6 +654,126 @@ function pooledBalance(locale) {
   };
 }
 
+function linkedAdjustment(locale) {
+  const en = locale === "en";
+  const reading = (key, label) => column(key, label, "g", "indication");
+  const error = (key, label, readingKey) => ({
+    key,
+    label,
+    scope: ROW,
+    measurand: "E",
+    expression: "I - m + d",
+    outputUnit: "g",
+    coverageProbability: "0.9545",
+    degreesOfFreedomRule: "truncated",
+    dominantContributionCoverage: "distribution_factor",
+    quantities: [
+      {
+        symbol: "I",
+        label: en ? "Indication" : "Indicação",
+        unit: "g",
+        source: {
+          kind: "table_column",
+          tableKey: "pontos",
+          columnKey: readingKey,
+        },
+        uncertainty: { kind: "standard", standardUncertainty: "0" },
+        shared: false,
+      },
+      {
+        symbol: "m",
+        label: en ? "Mass of the weights" : "Massa dos pesos",
+        unit: "g",
+        source: { kind: "table_column", tableKey: "pontos", columnKey: "m" },
+        uncertainty: { kind: "standard", standardUncertainty: "u_m" },
+        shared: true,
+      },
+      {
+        symbol: "d",
+        label: en ? "Rounding" : "Arredondamento",
+        unit: "g",
+        source: { kind: "constant", value: "0" },
+        uncertainty: { kind: "rectangular", halfWidth: "meia_d" },
+        shared: false,
+      },
+    ],
+  });
+  return {
+    name: en
+      ? "Balance: change by the adjustment"
+      : "Balança: mudança pelo ajuste",
+    description: "",
+    dataFields: [
+      {
+        key: "pontos",
+        label: en ? "Calibration points" : "Pontos de calibração",
+        type: "table",
+        required: true,
+        columns: [
+          reading("antes", en ? "Indication before" : "Indicação antes"),
+          reading("apos", en ? "Indication after" : "Indicação após"),
+          column(
+            "m",
+            en ? "Mass of the weights" : "Massa dos pesos",
+            "g",
+            "reference",
+          ),
+          column(
+            "u_m",
+            en ? "u of the weights" : "u dos pesos",
+            "g",
+            "uncertainty",
+          ),
+          column("meia_d", en ? "Half of d" : "Metade de d", "g", "resolution"),
+        ],
+      },
+    ],
+    variableBindings: [],
+    formulas: [],
+    measurementModels: [
+      error(
+        "erro_antes",
+        en ? "Error before the adjustment" : "Erro antes do ajuste",
+        "antes",
+      ),
+      error(
+        "erro_apos",
+        en ? "Error after the adjustment" : "Erro após o ajuste",
+        "apos",
+      ),
+      {
+        key: "mudanca",
+        label: en ? "Change by the adjustment" : "Mudança pelo ajuste",
+        scope: ROW,
+        measurand: "D",
+        expression: "E_apos - E_antes",
+        outputUnit: "g",
+        coverageProbability: "0.9545",
+        degreesOfFreedomRule: "truncated",
+        dominantContributionCoverage: "distribution_factor",
+        quantities: [
+          {
+            symbol: "E_apos",
+            label: en ? "Error after" : "Erro após",
+            unit: "g",
+            uncertainty: { kind: "measurementModel", key: "erro_apos" },
+          },
+          {
+            symbol: "E_antes",
+            label: en ? "Error before" : "Erro antes",
+            unit: "g",
+            uncertainty: { kind: "measurementModel", key: "erro_antes" },
+          },
+        ],
+      },
+    ],
+    coverage: null,
+    validations: [],
+    uncertaintyParams: [],
+    certificateContent: { referenceStandards: [], sections: [] },
+  };
+}
+
 async function stacked(parts) {
   const images = await Promise.all(
     parts.map(async (png) => ({ png, meta: await sharp(png).metadata() })),
@@ -1098,6 +1218,31 @@ const SHOTS = [
       const png = await stacked([
         await crop(opened.page, section),
         await crop(opened.page, quantity),
+      ]);
+      return { ...opened, png };
+    },
+  },
+  {
+    name: "metodo-modelos-ligados",
+    dir: OUT_METHODS,
+    async run(browser, locale) {
+      const opened = await openBuilder(
+        browser,
+        locale,
+        linkedAdjustment(locale),
+      );
+      const change = opened.page
+        .locator("#mb-modelos .rounded-md.border")
+        .filter({ has: opened.page.locator('input[value="E_apos"]') })
+        .last()
+        .locator("xpath=..");
+      const shared = opened.page
+        .locator("#mb-modelos .rounded-md.border")
+        .filter({ has: opened.page.locator('input[value="m"]') })
+        .last();
+      const png = await stacked([
+        await crop(opened.page, change),
+        await crop(opened.page, shared),
       ]);
       return { ...opened, png };
     },

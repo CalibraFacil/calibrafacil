@@ -257,6 +257,7 @@ function normalizeQuantity(quantity: MethodQuantity): MethodQuantity {
     ...(quantity.sensitivity !== undefined
       ? { sensitivity: normalizeMethodValue(quantity.sensitivity) }
       : {}),
+    ...(quantity.shared !== undefined ? { shared: quantity.shared } : {}),
     ...(quantity.metadata
       ? { metadata: normalizeSafeMetadata(quantity.metadata) }
       : {}),
@@ -340,6 +341,8 @@ function normalizeUncertainty(
             divisor: normalizeMethodValue(uncertainty.divisor),
             halfWidth: normalizeMethodValue(uncertainty.halfWidth),
           };
+    case "measurementModel":
+      return { kind: "measurementModel", key: uncertainty.key.trim() };
     case "trapezoidal": {
       const beta = normalizeMethodValue(uncertainty.beta);
       return uncertainty.limits

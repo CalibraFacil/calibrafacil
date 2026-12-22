@@ -25,6 +25,7 @@ import {
   reportedResultKinds,
 } from './display'
 import { phaseOutput, recordResults } from './reported-results'
+import { buildLinkedResults } from './linked-results'
 import { buildAcceptanceItems, buildAdjustmentSummaryRows } from './adjustments'
 import {
   buildJobVerdictModel,
@@ -249,7 +250,12 @@ export function buildJobReviewModel(
     decisionRule: decisionRuleOf(methodSnapshot),
   })
 
+  const linkedResults = buildLinkedResults(
+    methodSnapshot.measurementModels,
+    job?.results,
+  )
   return {
+    linkedResults,
     assetResolution,
     reviewDataFields,
     reviewFormulas,

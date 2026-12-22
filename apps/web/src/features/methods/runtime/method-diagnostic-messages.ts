@@ -130,6 +130,35 @@ function codeText(
       return detailText(diagnostic, 'field') === 'degreesOfFreedom'
         ? t`Os graus de liberdade da repetibilidade combinada ${field} são um número maior que zero.`
         : t`O desvio-padrão da repetibilidade combinada ${field} é um número maior ou igual a zero.`
+    case 'MEASUREMENT_MODEL_LINK_INVALID': {
+      const linked = named('model')
+      switch (detailText(diagnostic, 'reason')) {
+        case 'unknown':
+          return t`Uma grandeza do modelo ${field} lê o modelo ${linked}, que o método não declara.`
+        case 'order':
+          return t`Uma grandeza do modelo ${field} lê o modelo ${linked}, declarado depois dele: um modelo lê só os modelos acima dele.`
+        case 'scope':
+          return t`O modelo ${field} não pode ler o modelo ${linked}: um modelo avaliado uma vez lê só modelos avaliados uma vez, e um modelo por ponto lê modelos da mesma tabela ou avaliados uma vez.`
+        default:
+          return t`Uma grandeza do modelo ${field} é o resultado do modelo ${linked}, que dá a estimativa, a incerteza e os graus de liberdade: apague a fonte, os graus de liberdade e a sensibilidade dela.`
+      }
+    }
+    case 'MEASUREMENT_MODEL_LINK_NAME_TAKEN': {
+      const symbol = detailText(diagnostic, 'symbol')
+      return t`A grandeza ${symbol} tem a chave de um modelo avaliado com ela: renomeie a grandeza ou o modelo.`
+    }
+    case 'MEASUREMENT_MODEL_LINKED_QUANTITY_UNDECLARED': {
+      const symbol = detailText(diagnostic, 'symbol')
+      return t`Os modelos ligados declaram, cada um, uma grandeza ${symbol}: diga em cada um se é a mesma grandeza nos modelos ligados ou uma grandeza própria.`
+    }
+    case 'MEASUREMENT_MODEL_LINKED_QUANTITY_DIFFERS': {
+      const symbol = detailText(diagnostic, 'symbol')
+      return t`A grandeza ${symbol} é a mesma nos modelos ligados, mas a fonte, a incerteza, os graus de liberdade, a unidade ou as correlações dela diferem entre eles: uma grandeza tem uma só declaração.`
+    }
+    case 'MEASUREMENT_MODEL_LINKED_COVERAGE_DIFFERS':
+      return t`Os modelos ligados são avaliados juntos, com uma só abrangência: declare neles a mesma probabilidade de abrangência e a mesma regra dos graus de liberdade, ou o mesmo fator de abrangência fixo.`
+    case 'MEASUREMENT_MODEL_LINKED_SENSITIVITY':
+      return t`Uma grandeza do modelo ${field} tem coeficiente de sensibilidade informado, que vale para uma só equação, e o modelo é avaliado junto com outros: escreva a grandeza na equação do modelo.`
     case 'METHOD_COVERAGE_UNDECLARED':
       return t`O método calcula uma incerteza expandida, mas não declara a abrangência: escolha uma probabilidade de abrangência ou um fator de abrangência fixo.`
     case 'METHOD_COVERAGE_DEGREES_OF_FREEDOM_RULE_MISSING':

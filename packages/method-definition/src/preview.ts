@@ -24,6 +24,7 @@ import type {
   ExpectedFigure,
   FormulaOutput,
   FormulaPreviewResult,
+  JointModelResult,
   MeasurementModelPreviewResult,
   MethodDiagnostic,
   MethodPreviewResult,
@@ -34,6 +35,7 @@ import type {
 export type MethodEvaluation = {
   formulaResults: FormulaPreviewResult[];
   measurementModelResults: MeasurementModelPreviewResult[];
+  jointResults: readonly JointModelResult[];
   acceptanceCriteriaResults: AcceptanceCriterionPreviewResult[];
   diagnostics: MethodDiagnostic[];
   outputs: Record<string, FormulaOutput>;
@@ -350,6 +352,7 @@ export function evaluateCompiledMethod(
   return {
     formulaResults,
     measurementModelResults,
+    jointResults: evaluation.joint,
     acceptanceCriteriaResults,
     diagnostics,
     outputs,
@@ -377,6 +380,9 @@ export function runMethodPreview(
     passed: scenario.expectFailure ? hasErrors : !hasErrors,
     formulaResults: evaluation.formulaResults,
     measurementModelResults: evaluation.measurementModelResults,
+    ...(evaluation.jointResults.length > 0
+      ? { jointResults: [...evaluation.jointResults] }
+      : {}),
     acceptanceCriteriaResults: evaluation.acceptanceCriteriaResults,
     diagnostics: evaluation.diagnostics,
     calls: evaluation.calls,

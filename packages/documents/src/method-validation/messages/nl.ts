@@ -91,6 +91,7 @@ export const nl: MethodValidationRecordMessages = {
     trapezoidal: "Trapeziumvormig",
     curvilinearTrapezoid: "Kromlijnig trapezium (onnauwkeurige grenzen)",
     influences: "Eerder resultaat, via zijn invloeden",
+    measurementModel: "Resultaat van een eerder model",
   },
   parameters: {
     standardUncertainty: "u",
@@ -159,6 +160,8 @@ export const nl: MethodValidationRecordMessages = {
   monteCarloTitle: "5. Monte-Carlovalidatie (JCGM 101, hoofdstuk 8)",
   noMonteCarlo:
     "Er was geen Monte-Carlovalidatie: geen diagnose trok het eerste-orde-interval in twijfel, of ze werd niet uitgevoerd.",
+  linkedMonteCarlo: (models) =>
+    `${models} lezen het resultaat van andere modellen van de methode en worden samen met die modellen in één gezamenlijk verzoek geëvalueerd, dat ook de covariantie van de resultaten geeft (bij elke uitvoering vastgelegd). De Monte Carlo-simulatie van zo'n model trekt alleen het samengestelde model, de formule met de gelezen modellen uitgeschreven: een model met één uitgangsgrootheid, zoals JCGM 101 het behandelt. Een gezamenlijke simulatie van meerdere meetgrootheden (JCGM 102, hoofdstuk 7) voert deze versie van de rekenkern niet uit.`,
   monteCarloRanBy: (verdict, by, at) =>
     `Uitkomst: ${verdict}. Uitgevoerd door ${by} op ${at}.`,
   verdicts: {

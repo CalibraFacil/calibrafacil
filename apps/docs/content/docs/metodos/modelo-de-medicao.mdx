@@ -154,6 +154,47 @@ por Monte Carlo compara os intervalos onde três leituras da calibração não o
 
 ![A seção Repetibilidade combinada do editor do método, com a repetibilidade do histórico da balança, sₚ 0,00012 g com 18 graus de liberdade e a origem dela; e, num modelo, a grandeza dI_rep do Tipo A pela repetibilidade combinada do histórico do método, com três leituras promediadas agora](./metodo-repetibilidade-combinada.webp)
 
+## Modelos ligados
+
+Um modelo pode ler o resultado de outro modelo do método: na grandeza, **Incerteza** →
+**Resultado de outro modelo** e, em **Modelo lido**, um dos modelos declarados acima dele. A
+grandeza é aquele resultado, com a sua incerteza e os seus graus de liberdade; não tem **Fonte**,
+**Graus de liberdade** nem **Sensibilidade** próprios. Serve para um resultado derivado de dois
+resultados que dividem influências: a mudança que um ajuste produz (depois menos antes, contra os
+mesmos pesos), uma histerese (descendente menos ascendente, contra o mesmo padrão), uma soma de
+pontos medidos com o mesmo padrão. Escrito como fórmula sobre valores, esse resultado não tem
+incerteza; escrito como modelo que toma os dois resultados como independentes, a incerteza sai
+errada, para menos ou para mais (GUM-6, 10.5).
+
+Os modelos ligados são avaliados juntos, numa só requisição ao motor, sobre uma só tabela de
+grandezas, e o motor dá a covariância e a correlação dos resultados, que ficam registradas com a
+execução e aparecem na revisão da calibração, em **Resultados ligados**.
+
+- **O que um modelo pode ler.** Só modelos declarados acima dele. Um modelo avaliado uma vez lê
+  só modelos avaliados uma vez; um modelo por ponto lê modelos do mesmo ponto, da mesma tabela, ou
+  avaliados uma vez.
+- **A mesma grandeza em dois modelos.** Quando dois modelos ligados declaram uma grandeza com o
+  mesmo símbolo, cada declaração diz, em **Nos modelos avaliados juntos**, se é **A mesma grandeza
+  nos modelos ligados** (os pesos de um ponto antes e depois do ajuste: a declaração tem de ser
+  idêntica nos dois, e a grandeza entra uma vez) ou **Uma grandeza própria deste modelo** (o
+  arredondamento de duas leituras diferentes: cada uma entra separada). Sem essa declaração, o
+  compilador recusa: o nome sozinho não junta nem separa grandezas.
+- **Uma abrangência.** Os modelos ligados declaram a mesma probabilidade de abrangência e a mesma
+  regra dos graus de liberdade, ou o mesmo fator fixo: uma requisição conjunta tem uma abrangência
+  só. Cada modelo mantém a sua escolha para uma contribuição não normal dominante.
+- **Sem sensibilidade informada.** Um coeficiente de sensibilidade vale para uma equação; num
+  modelo ligado, escreva a grandeza na equação.
+- **Monte Carlo.** A validação por Monte Carlo de um modelo ligado sorteia o seu modelo composto, a
+  fórmula com os modelos que ele lê escritos por extenso: um modelo de uma saída. Uma simulação
+  conjunta de vários resultados (JCGM 102, 7) não é feita nesta versão do motor, e o registro de
+  validação diz isso.
+
+No exemplo da JCGM 102 (9.2), $Y_1 = X_1 + X_3$ e $Y_2 = X_2 + X_3$ com incertezas unitárias têm
+$r(Y_1, Y_2) = 0{,}5$, e a diferença $Y_1 - Y_2$, lida como modelo ligado, tem $u = \sqrt{2}$: o
+efeito comum $X_3$ se cancela. Tomando $Y_1$ e $Y_2$ como independentes, $u$ seria 2.
+
+![O editor de um modelo por ponto, a mudança pelo ajuste, com as grandezas depois e antes como Resultado de outro modelo: o erro após o ajuste e o erro antes do ajuste; e, num modelo de fase, a massa dos pesos declarada A mesma grandeza nos modelos ligados](./metodo-modelos-ligados.webp)
+
 ## Correlações e covariâncias
 
 Em **Correlações e covariâncias** (**Adicionar**), cada linha liga duas grandezas:

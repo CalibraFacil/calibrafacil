@@ -157,6 +157,46 @@ calibration did not allow it.
 
 ![The method editor's Pooled repeatability section, with the repeatability of the balance's history, sₚ 0.00012 g with 18 degrees of freedom and where it comes from; and, in a model, the quantity dI_rep of Type A by the pooled repeatability from the method's history, with three readings averaged now](./metodo-repetibilidade-combinada.en.webp)
 
+## Linked models
+
+A model can read the result of another model of the method: in the quantity, **Uncertainty** →
+**Result of another model** and, under **Model read**, one of the models declared above it. The
+quantity is that result, with its uncertainty and its degrees of freedom; it has no **Source**,
+**Degrees of freedom** or **Sensitivity** of its own. It serves a result derived from two results
+that share influences: the change an adjustment produces (after minus before, against the same
+weights), a hysteresis (descending minus ascending, against the same standard), a sum of points
+measured with the same standard. Written as a formula over values, such a result has no
+uncertainty; written as a model that takes the two results as independent, its uncertainty comes
+out wrong, too small or too large (GUM-6, 10.5).
+
+Linked models are evaluated together, in one request to the engine, over one table of quantities,
+and the engine gives the covariance and the correlation of the results, which are recorded with the
+execution and appear in the calibration's review, under **Linked results**.
+
+- **What a model can read.** Only models declared above it. A model evaluated once reads only
+  models evaluated once; a model per point reads models of the same point, of the same table, or
+  evaluated once.
+- **The same quantity in two models.** When two linked models declare a quantity with the same
+  symbol, each declaration says, under **In the models evaluated together**, whether it is **The
+  same quantity in the linked models** (a point's weights before and after the adjustment: the
+  declaration must be identical in both, and the quantity enters once) or **A quantity of this
+  model's own** (the rounding of two different readings: each enters separately). Without that
+  declaration the compiler refuses: a name alone neither merges nor separates quantities.
+- **One coverage.** Linked models declare the same coverage probability and the same rule for the
+  degrees of freedom, or the same fixed factor: a joint request has one coverage. Each model keeps
+  its own choice for a dominant non-normal contribution.
+- **No stated sensitivity.** A sensitivity coefficient holds for one equation; in a linked model,
+  write the quantity into the equation.
+- **Monte Carlo.** The Monte Carlo validation of a linked model samples its composed model, the
+  formula with the models it reads written out: a model with one output. A joint run over several
+  results (JCGM 102, 7) is not made by this engine version, and the validation record says so.
+
+In the JCGM 102 example (9.2), $Y_1 = X_1 + X_3$ and $Y_2 = X_2 + X_3$ with unit uncertainties have
+$r(Y_1, Y_2) = 0.5$, and the difference $Y_1 - Y_2$, read as a linked model, has $u = \sqrt{2}$: the
+common effect $X_3$ cancels. Taking $Y_1$ and $Y_2$ as independent, $u$ would be 2.
+
+![The editor of a model per point, the change by the adjustment, with the quantities after and before as Result of another model: the error after the adjustment and the error before the adjustment; and, in a phase model, the weights' mass declared The same quantity in the linked models](./metodo-modelos-ligados.en.webp)
+
 ## Correlations and covariances
 
 Under **Correlations and covariances** (**Add**), each row links two quantities:

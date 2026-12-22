@@ -89,6 +89,7 @@ export const en: MethodValidationRecordMessages = {
     trapezoidal: "Trapezoidal",
     curvilinearTrapezoid: "Curvilinear trapezoid (inexact limits)",
     influences: "Earlier result, by its influences",
+    measurementModel: "Result of an earlier model",
   },
   parameters: {
     standardUncertainty: "u",
@@ -157,6 +158,8 @@ export const en: MethodValidationRecordMessages = {
   monteCarloTitle: "5. Monte Carlo validation (JCGM 101, clause 8)",
   noMonteCarlo:
     "There was no Monte Carlo validation: no diagnostic put the first-order interval in doubt, or it was not run.",
+  linkedMonteCarlo: (models) =>
+    `${models} read the results of other models of the method and are evaluated with them in one joint request, which also states the covariance of the results (recorded with each execution). The Monte Carlo run of such a model samples its composed model alone, the formula with the models it reads written out: a model with one output, as JCGM 101 treats it. A joint run over several measurands (JCGM 102, clause 7) is not made by this engine version.`,
   monteCarloRanBy: (verdict, by, at) =>
     `Outcome: ${verdict}. Run by ${by} on ${at}.`,
   verdicts: {

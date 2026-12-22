@@ -25,6 +25,7 @@ import { firstNumericSource } from './draft-operations'
 import {
   BOUND_MODES,
   RELATIONSHIP_KINDS,
+  SHARED_MODES,
   STANDARD_MODES,
   TYPE_A_MODES,
   UNCERTAINTY_KINDS,
@@ -35,10 +36,13 @@ import {
   optionalValueFromText,
   parseBoundMode,
   parseRelationshipKind,
+  parseSharedMode,
   parseStandardMode,
   parseTypeAMode,
   parseUncertaintyKind,
   relationshipKindLabel,
+  sharedModeLabel,
+  sharedModeOf,
   standardModeLabel,
   standardModeOf,
   switchCoverageMode,
@@ -47,12 +51,13 @@ import {
   withDominantContributionCoverage,
   typeAModeLabel,
   typeAModeOf,
-  uncertaintyForKind,
   uncertaintyKindLabel,
   withBoundMode,
   withCoverageValue,
+  withSharedMode,
   withStandardMode,
   withTypeAMode,
+  withUncertaintyKind,
 } from './measurement-model-forms'
 import type {
   MethodDraftFormula,
@@ -94,6 +99,7 @@ export function MeasurementModelEditor({
   inputs,
   formulas,
   pooledRepeatabilities,
+  linkableModels,
   glossary,
   onChange,
   onRemove,
@@ -102,6 +108,7 @@ export function MeasurementModelEditor({
   inputs: Array<MethodDraftInput>
   formulas: Array<MethodDraftFormula>
   pooledRepeatabilities: Array<MethodDraftPooledRepeatability>
+  linkableModels: Array<LinkableModel>
   glossary: MethodVariableGlossary
   onChange: (model: MethodDraftMeasurementModel) => void
   onRemove: () => void
@@ -334,6 +341,7 @@ export function MeasurementModelEditor({
             formulas={formulas}
             tableKey={selectedTableKey}
             pooledRepeatabilities={pooledRepeatabilities}
+            linkableModels={linkableModels}
             onChange={(next) => updateQuantity(index, next)}
             onRemove={() =>
               update({
@@ -582,12 +590,15 @@ function SourceHelp({ children }: { children: string }) {
   return <p className="text-muted-foreground text-xs">{children}</p>
 }
 
+type LinkableModel = { key: string; label: string }
+
 function UncertaintyFields({
   uncertainty,
   inputs,
   formulas,
   tableKey,
   pooledRepeatabilities,
+  linkableModels,
   onChange,
 }: {
   uncertainty: MethodDraftUncertainty
@@ -595,6 +606,7 @@ function UncertaintyFields({
   formulas: Array<MethodDraftFormula>
   tableKey: string
   pooledRepeatabilities: Array<MethodDraftPooledRepeatability>
+  linkableModels: Array<LinkableModel>
   onChange: (uncertainty: MethodDraftUncertainty) => void
 }) {
   const defaultSource = firstNumericSource(inputs, formulas, tableKey)
@@ -871,6 +883,40 @@ function UncertaintyFields({
           <BoundFields uncertainty={uncertainty} onChange={onChange} />
         </div>
       )
+    case 'measurementModel':
+      return (
+        <div className="space-y-2">
+          <div className="grid gap-3 md:grid-cols-3">
+            <Field label={t`Modelo lido`}>
+              <Select
+                value={uncertainty.key}
+                onValueChange={(value) => {
+                  if (typeof value === 'string') {
+                    onChange({ kind: 'measurementModel', key: value })
+                  }
+                }}
+              >
+                <SelectTrigger>
+                  <span>
+                    {linkableModels.find((item) => item.key === uncertainty.key)
+                      ?.label || uncertainty.key}
+                  </span>
+                </SelectTrigger>
+                <SelectContent>
+                  {linkableModels.map((item) => (
+                    <SelectItem key={item.key} value={item.key}>
+                      {item.label || item.key}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+          </div>
+          <SourceHelp>
+            {t`A grandeza é o resultado de um modelo declarado acima deste, com a sua incerteza e os seus graus de liberdade. Os modelos ligados são avaliados juntos, numa só tabela de grandezas, e a covariância dos resultados fica registrada com a execução. Um modelo por ponto lê modelos do mesmo ponto ou avaliados uma vez; um modelo avaliado uma vez lê só modelos avaliados uma vez.`}
+          </SourceHelp>
+        </div>
+      )
     default: {
       const unhandled: never = uncertainty
       return unhandled
@@ -884,6 +930,7 @@ function MeasurementQuantityEditor({
   formulas,
   tableKey,
   pooledRepeatabilities,
+  linkableModels,
   onChange,
   onRemove,
 }: {
@@ -892,10 +939,13 @@ function MeasurementQuantityEditor({
   formulas: Array<MethodDraftFormula>
   tableKey: string
   pooledRepeatabilities: Array<MethodDraftPooledRepeatability>
+  linkableModels: Array<LinkableModel>
   onChange: (quantity: MethodDraftMeasurementModelQuantity) => void
   onRemove: () => void
 }) {
   const uncertainty = quantity.uncertainty
+  const linked = uncertainty.kind === 'measurementModel'
+  const sharedMode = sharedModeOf(quantity)
   const {
     degreesOfFreedom: _dof,
     sensitivity: _sensitivity,
@@ -914,13 +964,19 @@ function MeasurementQuantityEditor({
           />
         </Field>
         <Field label={t`Fonte`}>
-          <QuantitySourceSelect
-            source={quantity.source}
-            inputs={inputs}
-            formulas={formulas}
-            tableKey={tableKey}
-            onChange={(source) => onChange({ ...quantity, source })}
-          />
+          {linked ? (
+            <p className="py-2 text-muted-foreground text-sm">
+              {t`O resultado do modelo lido`}
+            </p>
+          ) : (
+            <QuantitySourceSelect
+              source={quantity.source}
+              inputs={inputs}
+              formulas={formulas}
+              tableKey={tableKey}
+              onChange={(source) => onChange({ ...quantity, source })}
+            />
+          )}
         </Field>
         <Field label={t`Incerteza`}>
           <Select
@@ -928,14 +984,14 @@ function MeasurementQuantityEditor({
             onValueChange={(value) => {
               const kind = parseUncertaintyKind(value)
               if (kind) {
-                onChange({
-                  ...quantity,
-                  uncertainty: uncertaintyForKind(
+                onChange(
+                  withUncertaintyKind(
+                    quantity,
                     kind,
-                    uncertainty,
                     firstNumericSource(inputs, formulas, tableKey),
+                    linkableModels[0]?.key ?? '',
                   ),
-                })
+                )
               }
             }}
           >
@@ -943,7 +999,10 @@ function MeasurementQuantityEditor({
               <span>{uncertaintyKindLabel(uncertainty.kind)}</span>
             </SelectTrigger>
             <SelectContent>
-              {UNCERTAINTY_KINDS.map((kind) => (
+              {UNCERTAINTY_KINDS.filter(
+                (kind) =>
+                  kind !== 'measurementModel' || linkableModels.length > 0,
+              ).map((kind) => (
                 <SelectItem key={kind} value={kind}>
                   {uncertaintyKindLabel(kind)}
                 </SelectItem>
@@ -955,7 +1014,7 @@ function MeasurementQuantityEditor({
           <RemoveButton label={t`Remover quantidade`} onClick={onRemove} />
         </div>
       </div>
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid gap-3 md:grid-cols-4">
         <Field label={t({ message: 'Unidade', context: 'unit of measure' })}>
           <Input
             value={quantity.unit ?? ''}
@@ -964,34 +1023,61 @@ function MeasurementQuantityEditor({
             }
           />
         </Field>
-        <Field label={t`Sensibilidade`}>
-          <Input
-            inputMode="decimal"
-            value={valueText(quantity.sensitivity)}
-            onChange={(event) => {
-              const sensitivity = optionalValueFromText(event.target.value)
-              onChange(
-                sensitivity === undefined
-                  ? { ...required, ...dofOf(quantity) }
-                  : { ...quantity, sensitivity },
-              )
-            }}
-          />
-        </Field>
-        <Field label={t`Graus de liberdade`}>
-          <Input
-            value={valueText(quantity.degreesOfFreedom)}
-            placeholder={t`vazio: infinitos`}
-            onChange={(event) => {
-              const degreesOfFreedom = optionalValueFromText(event.target.value)
-              onChange(
-                degreesOfFreedom === undefined
-                  ? { ...required, ...sensitivityOf(quantity) }
-                  : { ...quantity, degreesOfFreedom },
-              )
-            }}
-          />
-        </Field>
+        {linked ? null : (
+          <Field label={t`Nos modelos avaliados juntos`}>
+            <Select
+              value={sharedMode}
+              onValueChange={(value) =>
+                onChange(withSharedMode(quantity, parseSharedMode(value)))
+              }
+            >
+              <SelectTrigger>
+                <span>{sharedModeLabel(sharedMode)}</span>
+              </SelectTrigger>
+              <SelectContent>
+                {SHARED_MODES.map((mode) => (
+                  <SelectItem key={mode} value={mode}>
+                    {sharedModeLabel(mode)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+        )}
+        {linked ? null : (
+          <Field label={t`Sensibilidade`}>
+            <Input
+              inputMode="decimal"
+              value={valueText(quantity.sensitivity)}
+              onChange={(event) => {
+                const sensitivity = optionalValueFromText(event.target.value)
+                onChange(
+                  sensitivity === undefined
+                    ? { ...required, ...dofOf(quantity) }
+                    : { ...quantity, sensitivity },
+                )
+              }}
+            />
+          </Field>
+        )}
+        {linked ? null : (
+          <Field label={t`Graus de liberdade`}>
+            <Input
+              value={valueText(quantity.degreesOfFreedom)}
+              placeholder={t`vazio: infinitos`}
+              onChange={(event) => {
+                const degreesOfFreedom = optionalValueFromText(
+                  event.target.value,
+                )
+                onChange(
+                  degreesOfFreedom === undefined
+                    ? { ...required, ...sensitivityOf(quantity) }
+                    : { ...quantity, degreesOfFreedom },
+                )
+              }}
+            />
+          </Field>
+        )}
       </div>
       <UncertaintyFields
         uncertainty={uncertainty}
@@ -999,6 +1085,7 @@ function MeasurementQuantityEditor({
         formulas={formulas}
         tableKey={tableKey}
         pooledRepeatabilities={pooledRepeatabilities}
+        linkableModels={linkableModels}
         onChange={(next) => onChange({ ...quantity, uncertainty: next })}
       />
     </div>

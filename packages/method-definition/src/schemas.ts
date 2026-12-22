@@ -359,6 +359,9 @@ const MethodUncertaintySchema = z.union([
       ...LimitsSchema,
     })
     .strict(),
+  z
+    .object({ kind: z.literal("measurementModel"), key: SafeKeySchema })
+    .strict(),
 ]);
 
 const MethodPooledRepeatabilitySchema = z
@@ -381,12 +384,14 @@ const MethodQuantitySchema = z
     uncertainty: MethodUncertaintySchema,
     degreesOfFreedom: MethodValueSchema.optional(),
     sensitivity: MethodValueSchema.optional(),
+    shared: z.boolean().optional(),
     metadata: SafeMetadataSchema.optional(),
   })
   .strict()
   .refine(
     (quantity) =>
       quantity.source !== undefined ||
+      quantity.uncertainty.kind === "measurementModel" ||
       (quantity.uncertainty.kind === "typeA" &&
         "observations" in quantity.uncertainty),
     {
@@ -709,6 +714,19 @@ const EvaluationPlanSchema = z
         })
         .strict(),
     ),
+    jointGroups: z
+      .array(
+        z
+          .object({
+            key: z.string(),
+            scope: PlanScopeSchema,
+            measurands: z.array(z.string()),
+            evaluated: z.array(z.string()),
+            symbols: z.record(z.string(), z.record(z.string(), z.string())),
+          })
+          .strict(),
+      )
+      .optional(),
     criterionSteps: z.array(PlanStepSchema),
     criteria: z.array(
       z
@@ -817,6 +835,7 @@ const CompiledUncertaintySchema = z.union([
       bound: CompiledBoundSchema,
     })
     .strict(),
+  z.object({ kind: z.literal("measurementModel"), model: z.string() }).strict(),
 ]);
 
 const CompiledQuantitySchema = z
@@ -828,6 +847,7 @@ const CompiledQuantitySchema = z
     degreesOfFreedom: CompiledValueSchema.optional(),
     sensitivity: CompiledValueSchema.optional(),
     unit: z.string().optional(),
+    shared: z.boolean().optional(),
   })
   .strict();
 
