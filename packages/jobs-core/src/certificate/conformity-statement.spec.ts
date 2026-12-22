@@ -232,6 +232,18 @@ describe("the conformity statement of a certificate", () => {
       "conformanceProbability",
     );
     expect(
+      statement(
+        record(points, {
+          rule: {
+            ...GUARDED,
+            guardBand: { basis: "customer_agreed", multiplier: "0.5" },
+          },
+          ilacBound: null,
+          claimHolds: false,
+        }),
+      ),
+    ).not.toHaveProperty("conformanceProbability");
+    expect(
       statement(record([point(0, "pass")], { claimHolds: false })),
     ).not.toHaveProperty("conformanceProbability");
   });

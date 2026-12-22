@@ -7,6 +7,7 @@ import type { CoverageFactorOf } from "@calibra-facil/shared/decimal";
 
 import {
   certificateResultSets,
+  rowCoverageOf,
   withStatedCoverage,
   type CertificateResultsSource,
 } from "./stated-coverage";
@@ -392,10 +393,18 @@ describe("the coverage a measurement model recorded", () => {
           coverageFactor: "2.000002443899603898866069517828118",
           expandedUncertainty: "1.000001221949801949433034758914059",
           diagnostics: [
+            null,
             "noise",
             { code: "OTHER" },
+            {
+              code: "OTHER",
+              params: { quantity: "z", distribution: "triangular" },
+            },
             { code: DOMINANT_DIAGNOSTIC.code, params: "x" },
-            { code: DOMINANT_DIAGNOSTIC.code, params: { quantity: 1 } },
+            {
+              code: DOMINANT_DIAGNOSTIC.code,
+              params: { quantity: 1, distribution: "uShaped" },
+            },
             {
               code: DOMINANT_DIAGNOSTIC.code,
               params: { quantity: "n", distribution: "normal" },
@@ -472,6 +481,99 @@ describe("the coverage a measurement model recorded", () => {
   });
 });
 
+describe("the coverage read for one row", () => {
+  it("is the model's, found by its key, from a list or a single result", () => {
+    const set = certificateResultSets(modelJob({}))[0];
+    if (!set) throw new Error("no set");
+    const withRule = (rule: string, result: unknown) =>
+      rowCoverageOf(
+        job(
+          {},
+          {
+            formulas: [],
+            measurementModels: modelJob({}).methodSnapshot.measurementModels,
+            models: [
+              {
+                key: "outro",
+                result: [MODEL_ROW],
+                coverageFactorProbability: "0.99",
+              },
+              { key: "e", result, degreesOfFreedomRule: rule },
+            ],
+          },
+        ),
+        set,
+        0,
+      );
+    const row = { ...MODEL_ROW, coverageProbability: "0.9545" };
+    expect(withRule("fractional", [row])).toEqual({
+      kind: "probability",
+      probability: "0.9545",
+      degreesOfFreedomRule: "fractional",
+    });
+    expect(withRule("truncated", row)).toEqual({
+      kind: "probability",
+      probability: "0.9545",
+      degreesOfFreedomRule: "truncated",
+    });
+    expect(withRule("other", [row])).toBeNull();
+    expect(
+      rowCoverageOf(job({}, { formulas: [], models: [] }), set, 0),
+    ).toBeNull();
+  });
+
+  it("is the method's declaration for a formula result", () => {
+    const set = certificateResultSets(job({}))[0];
+    if (!set) throw new Error("no set");
+    expect(rowCoverageOf(job({}), { ...set, outputs: {} }, 0)).toEqual(
+      PROBABILITY,
+    );
+  });
+});
+
+describe("result sets the coverage is not checked on", () => {
+  it("skips a set whose value is ambiguous or absent", () => {
+    const ambiguous = withStatedCoverage(
+      job(
+        { erro: ["0.1"], outro: ["0.2"], u_c: ["0.5"], U: ["1"] },
+        {
+          formulas: [...BUDGET, rowFormula("outro", "primary_result")],
+        },
+      ),
+      quantiles,
+    );
+    const valueless = withStatedCoverage(
+      job(
+        { u_c: ["0.5"], U: ["1"] },
+        {
+          formulas: BUDGET.filter(
+            (formula) => formula.reporting?.role !== "primary_result",
+          ),
+        },
+      ),
+      quantiles,
+    );
+    for (const checked of [ambiguous, valueless]) {
+      if (!checked.ok) throw new Error(JSON.stringify(checked.gaps));
+      expect(checked.job.statedCoverage?.tables).toEqual([
+        { tableKey: "pontos", phase: null, rows: [] },
+      ]);
+    }
+  });
+
+  it("orders a set with no phase after the phased sets of its table", () => {
+    const formulas: MethodFormula[] = [
+      rowFormula("erro", "primary_result"),
+      rowFormula("U", "expanded_uncertainty"),
+      rowFormula("erro_antes", "primary_result", "pontos", "before"),
+      rowFormula("U_antes", "expanded_uncertainty", "pontos", "before"),
+    ];
+    expect(
+      certificateResultSets(job({}, { formulas })).map((set) => set.phase),
+    ).toEqual(["before", null]);
+  });
+});
+
 describe("a point is named by its table and printed at its resolution", () => {
   const base: CertificateResultsSource = job({});
 
@@ -531,6 +633,18 @@ describe("a point is named by its table and printed at its resolution", () => {
       },
     });
     expect(assetResolutionIn(withAsset({ resolution: 0.1 }), "g")).toBe(0.1);
+    expect(
+      assetResolutionIn(
+        withAsset({ resolution: 0.1, resolutionUnit: "g" }),
+        "g",
+      ),
+    ).toBe(0.1);
+    expect(
+      assetResolutionIn(
+        withAsset({ resolution: "0.1", resolutionUnit: "°C" }),
+        "°F",
+      ),
+    ).toBe("0.18");
     expect(assetResolutionIn(withAsset({ resolution: "x" }), "g")).toBeNull();
     expect(assetResolutionIn(withAsset({ resolution: {} }), "g")).toBeNull();
     expect(assetResolutionIn(withAsset(null), "g")).toBeNull();

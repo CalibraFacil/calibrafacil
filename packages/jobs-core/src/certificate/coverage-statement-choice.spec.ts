@@ -36,6 +36,7 @@ describe("the coverage sentence a certificate prints", () => {
     expect(
       statement([{ coverageFactor: "2,00" }, { coverageFactor: null }], FIXED),
     ).toBe(perPoint);
+    expect(statement([{ coverageFactor: "2,00" }, {}], FIXED)).toBe(perPoint);
     expect(
       statement(
         [{ coverageFactor: "2,00" }, { coverageFactor: "2,50" }],
@@ -49,6 +50,7 @@ describe("the coverage sentence a certificate prints", () => {
       statement([
         { coverageFactor: "2,00", effectiveDegreesOfFreedom: "∞" },
         { coverageFactor: null, effectiveDegreesOfFreedom: null },
+        {},
       ]),
     ).toBe(
       fillMessage(m.coverageInfiniteDof, {
