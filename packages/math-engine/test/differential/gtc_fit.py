@@ -14,8 +14,7 @@ Case 1: a shared offset (a reference standard's error) on a line with an
 intercept, the shared part dominating. Case 2: a shared relative error,
 sensitivity proportional to x, with an intercept.
 
-    cd ~/.cache/calibra-rust && uv run --with GTC python \
-        <repo>/packages/math-engine/test/differential/gtc_fit.py <native driver>
+    uv run --with GTC python packages/math-engine/test/differential/gtc_fit.py <native driver>
 """
 
 import json
