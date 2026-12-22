@@ -12,6 +12,9 @@ import {
   runFigure,
   shareOfExpandedUncertainty,
   monteCarloFindingToConfirm,
+  monteCarloJobActive,
+  monteCarloJobStatusText,
+  type MonteCarloJobView,
   typeAExplanation,
 } from './monte-carlo-model'
 
@@ -329,5 +332,40 @@ describe('the stored Monte Carlo validation, as the method page shows it', () =>
     expect(monteCarloVerdictPresentation('validated', true).tone).toBe('ok')
     expect(declaresMeasurementModels({ measurementModels: [{}] })).toBe(true)
     expect(declaresMeasurementModels({ measurementModels: [] })).toBe(false)
+  })
+})
+
+describe('the state of the last Monte Carlo validation asked of the server', () => {
+  it('polls while queued or running, says how far the simulation is, and says why a run left nothing recorded', () => {
+    const job = (status: string, extra: Partial<MonteCarloJobView> = {}) => ({
+      status,
+      slots: null,
+      slotsDone: 0,
+      failure: null,
+      ...extra,
+    })
+    expect(monteCarloJobActive(job('QUEUED'))).toBe(true)
+    expect(monteCarloJobActive(job('RUNNING'))).toBe(true)
+    expect(monteCarloJobActive(job('COMPLETED'))).toBe(false)
+    expect(monteCarloJobActive(null)).toBe(false)
+    expect(
+      monteCarloJobStatusText(job('RUNNING', { slots: 5, slotsDone: 2 }))?.text,
+    ).toContain('2 de 5')
+    expect(
+      monteCarloJobStatusText(
+        job('FAILED', { failure: 'too_many_slots', slots: 40 }),
+      ),
+    ).toMatchObject({ tone: 'critical' })
+    expect(
+      monteCarloJobStatusText(
+        job('FAILED', { failure: 'too_many_slots', slots: 40 }),
+      )?.text,
+    ).toContain('40')
+    expect(
+      monteCarloJobStatusText(job('FAILED', { failure: 'method_changed' }))
+        ?.text,
+    ).toContain('O método mudou')
+    expect(monteCarloJobStatusText(job('TIMED_OUT'))?.tone).toBe('warning')
+    expect(monteCarloJobStatusText(job('COMPLETED'))).toBeNull()
   })
 })

@@ -13,7 +13,10 @@ import {
   monteCarloApprovalProblem,
   monteCarloFindingToConfirm,
   previewScenariosFingerprint,
+  MONTE_CARLO_WORK_LIMITS,
+  monteCarloScenarioRefusal,
   runMonteCarloValidation,
+  runMonteCarloValidationStepwise,
   type MethodDraft,
   type MonteCarloValidationRecord,
 } from "../src";
@@ -570,5 +573,135 @@ describe("the outcome of a Monte Carlo validation, read from the engine's side a
       low: null,
       high: null,
     });
+  });
+});
+
+describe("a Monte Carlo validation run slot by slot, as the background job runs it", () => {
+  const table2 = method(
+    "table_2",
+    "x1 + x2 + x3 + x4",
+    ["x1", "x2", "x3", "x4"].map((symbol) => standard(symbol, "1")),
+    { x1: "0", x2: "0", x3: "0", x4: "0" },
+  );
+
+  function compiled(draft: MethodDraft) {
+    const result = compileMethodDraft(draft, { engine });
+    if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
+    return result.method;
+  }
+
+  it("gives the record the synchronous run gives, reports its progress and asks before every slot whether to stop", async () => {
+    const progress: Array<[number, number]> = [];
+    let asked = 0;
+    const outcome = await runMonteCarloValidationStepwise({
+      method: compiled(table2),
+      scenarios: table2.previewScenarios,
+      engine,
+      run: async (request) => engine.batch([request])[0],
+      stop: async () => {
+        asked += 1;
+        return null;
+      },
+      progress: async (done, total) => {
+        progress.push([done, total]);
+      },
+      ranBy: "metrologist",
+      ranAt: () => "2026-12-21T12:00:00.000Z",
+    });
+    expect(outcome.kind).toBe("completed");
+    if (outcome.kind !== "completed") return;
+    expect(outcome.record).toEqual(validate(table2).record);
+    expect(progress).toEqual([
+      [0, 1],
+      [1, 1],
+    ]);
+    expect(asked).toBe(1);
+  }, 120_000);
+
+  it("stops before the next slot when the run is cancelled or past its deadline, and runs nothing more", async () => {
+    for (const reason of ["cancelled", "timed_out"] as const) {
+      let ran = 0;
+      // oxlint-disable-next-line eslint/no-await-in-loop
+      const outcome = await runMonteCarloValidationStepwise({
+        method: compiled(table2),
+        scenarios: table2.previewScenarios,
+        engine,
+        run: async (request) => {
+          ran += 1;
+          return engine.batch([request])[0];
+        },
+        stop: async () => reason,
+        progress: async () => {},
+        ranBy: "metrologist",
+        ranAt: () => "2026-12-21T12:00:00.000Z",
+      });
+      expect(outcome).toEqual({ kind: "stopped", reason });
+      expect(ran).toBe(0);
+    }
+  });
+
+  it("refuses, before any slot runs, more results than one validation may simulate, and a caller's scenarios beyond the bounds", async () => {
+    const rows = Array.from(
+      { length: MONTE_CARLO_WORK_LIMITS.slots + 1 },
+      () => ({ x1: "0" }),
+    );
+    expect(
+      monteCarloScenarioRefusal(
+        Array.from({ length: MONTE_CARLO_WORK_LIMITS.scenarios + 1 }, () => ({
+          inputs: {},
+        })),
+      ),
+    ).toEqual({
+      kind: "too_many_scenarios",
+      count: MONTE_CARLO_WORK_LIMITS.scenarios + 1,
+    });
+    expect(
+      monteCarloScenarioRefusal([
+        {
+          inputs: {
+            pontos: Array.from(
+              { length: MONTE_CARLO_WORK_LIMITS.rowsPerTable + 1 },
+              () => ({}),
+            ),
+          },
+        },
+      ]),
+    ).toEqual({
+      kind: "too_many_rows",
+      count: MONTE_CARLO_WORK_LIMITS.rowsPerTable + 1,
+    });
+    expect(
+      monteCarloScenarioRefusal([{ inputs: { pontos: rows } }]),
+    ).toBeNull();
+    const scenarios = Array.from(
+      { length: MONTE_CARLO_WORK_LIMITS.slots + 1 },
+      (_, index) => ({
+        key: `s${index}`,
+        label: `S${index}`,
+        inputs: { x1: "0", x2: "0", x3: "0", x4: String(index) },
+      }),
+    );
+    let ran = 0;
+    const outcome = await runMonteCarloValidationStepwise({
+      method: compiled(table2),
+      scenarios,
+      engine,
+      run: async () => {
+        ran += 1;
+        return undefined;
+      },
+      stop: async () => null,
+      progress: async () => {},
+      ranBy: "metrologist",
+      ranAt: () => "2026-12-21T12:00:00.000Z",
+    });
+    expect(outcome).toEqual({
+      kind: "refused",
+      refusal: {
+        kind: "too_many_slots",
+        count: MONTE_CARLO_WORK_LIMITS.slots + 1,
+      },
+    });
+    expect(ran).toBe(0);
   });
 });

@@ -101,8 +101,15 @@ necessary.
 From **In approval** or **Technical review**, an Administrator or the Owner opens the method and
 clicks **Validate by Monte Carlo**. For each measurement model and each point of the preview
 scenarios, the server runs the JCGM 101 propagation of distributions (the adaptive procedure of
-7.9, to $\delta/5$ as 8.2 asks), with the same request that gave the GUM result, in a separate
-thread: the screen stays free. The record stays with the method version: the fingerprint of the
+7.9, to $\delta/5$ as 8.2 asks), with the same request that gave the GUM result. The validation
+joins the queue of tasks the worker processes, as PDF generation does: the page shows whether it is
+queued or how many results it has simulated, and it can be cancelled. Each laboratory validates one
+method at a time, which gives every laboratory its turn in the queue; one validation takes at most
+8 scenarios, 64 rows per table and 32 results to simulate, and refuses more with a sentence that
+states the limit. Each result runs up to the engine's own trial cap, which the record shows beside
+the trials made; a validation that runs past 5 minutes stops and records nothing. It is stored only
+if the method's content is still what it was when it was requested: an edit cancels it. The
+record stays with the method version: the fingerprint of the
 method and of the scenarios, each point's request, the seed, the trials, the tolerance asked for
 and reached, the Monte Carlo interval beside $y \pm U$, the endpoint differences ($d_{low}$,
 $d_{high}$) against $\delta$, the side each endpoint of $y \pm U$ differs on, and the engine

@@ -16,11 +16,13 @@ import { TableFrame } from '@calibra-facil/ui/table-frame'
 import { RecordSection } from '@/components/record/record-section'
 import {
   deltaBasisText,
+  monteCarloJobStatusText,
   monteCarloVerdictPresentation,
   runFigure,
   shareOfExpandedUncertainty,
   typeAExplanation,
   type MonteCarloEndpointView,
+  type MonteCarloJobView,
   type MonteCarloRunView,
   type MonteCarloValidationView,
 } from '@/features/methods/monte-carlo-model'
@@ -158,7 +160,11 @@ export function MonteCarloValidationSection({
   canRun,
   disabledReason,
   pending,
+  job,
   onRun,
+  canCancel,
+  cancelPending,
+  onCancel,
 }: {
   validation: MonteCarloValidationView | null
   stale: boolean
@@ -170,8 +176,13 @@ export function MonteCarloValidationSection({
   canRun: boolean
   disabledReason?: string
   pending: boolean
+  job: MonteCarloJobView | null
   onRun: () => void
+  canCancel: boolean
+  cancelPending: boolean
+  onCancel: () => void
 }) {
+  const jobStatus = monteCarloJobStatusText(job)
   const presentation =
     validation && !stale
       ? monteCarloVerdictPresentation(validation.verdict, required)
@@ -182,10 +193,21 @@ export function MonteCarloValidationSection({
       description={
         required
           ? t`Os diagnósticos da prévia põem em dúvida o intervalo de primeira ordem (não linearidade significativa, uma contribuição não normal dominante, ou uma incerteza combinada nula onde a de segunda ordem não é nula). A aprovação pede esta validação: a propagação de distribuições da JCGM 101 compara o intervalo y ± U de cada ponto com o de Monte Carlo, e recusa um intervalo y ± U mais curto que o de Monte Carlo.`
-          : t`Compara o intervalo y ± U de cada ponto dos cenários da prévia com o da propagação de distribuições da JCGM 101. Os diagnósticos deste método não a exigem para aprovar, e o resultado não recusa a aprovação.`
+          : t`Compara o intervalo y ± U de cada ponto dos cenários da prévia com o da propagação de distribuições da JCGM 101. Os diagnósticos deste método não a exigem para aprovar, e o resultado não recusa a aprovação; um resultado otimista registrado é confirmado por quem aprova.`
       }
       action={
-        canRun ? (
+        canCancel ? (
+          <Button
+            variant="outline"
+            size="sm"
+            loading={cancelPending}
+            disabled={disabledReason !== undefined}
+            title={disabledReason}
+            onClick={onCancel}
+          >
+            {t`Cancelar a validação`}
+          </Button>
+        ) : canRun ? (
           <Button
             variant="outline"
             size="sm"
@@ -211,10 +233,15 @@ export function MonteCarloValidationSection({
           </p>
         )
       })}
-      {pending ? (
-        <p className="text-muted-foreground text-sm">
-          {t`A simulação roda no servidor, fora da tela; pode levar alguns segundos por ponto.`}
-        </p>
+      {jobStatus ? (
+        <div className="flex flex-col gap-1.5">
+          <StatusBadge tone={jobStatus.tone} className="w-fit">
+            {t`Última validação pedida`}
+          </StatusBadge>
+          <p className="max-w-3xl text-pretty text-sm leading-6">
+            {jobStatus.text}
+          </p>
+        </div>
       ) : null}
       {validation === null ? (
         <p className="text-muted-foreground text-sm">

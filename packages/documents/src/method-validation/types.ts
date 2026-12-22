@@ -176,6 +176,7 @@ export type RecordMonteCarloRun = {
   monteCarloLow: string | null;
   monteCarloHigh: string | null;
   trials: string | null;
+  trialCap: string | null;
   delta: string | null;
   deltaBasis: "gum" | "secondOrder" | "monteCarlo" | null;
   low: RecordMonteCarloEndpoint | null;

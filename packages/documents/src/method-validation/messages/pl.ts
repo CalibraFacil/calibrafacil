@@ -235,6 +235,7 @@ export const pl: MethodValidationRecordMessages = {
   gumInterval: "Przedział y ± U",
   monteCarloInterval: "Przedział Monte Carlo",
   trials: "Losowania",
+  trialCap: (cap) => `najwyżej ${cap}`,
   fitsHeading: "Dopasowane krzywe",
   fitParameter: "Parametr",
   fitStandardUncertainty: "Niepewność standardowa",

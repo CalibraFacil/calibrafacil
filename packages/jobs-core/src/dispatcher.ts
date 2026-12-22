@@ -3,6 +3,7 @@ import { processSpcRecompute } from "./spc-recompute";
 import { processEmailDomainHealth } from "./email-domain-health";
 import { processInstrumentCatalogSync } from "./instrument-catalog-sync";
 import { processRetentionSweep } from "./retention-sweep";
+import { processMethodMonteCarloValidation } from "./method-monte-carlo.js";
 import { processIntegrationSync } from "./integrations.js";
 import {
   backgroundJobType,
@@ -61,6 +62,8 @@ async function processBackgroundJobUnreported(
       return processInstrumentCatalogSync();
     case "RETENTION_SWEEP":
       return processRetentionSweep();
+    case "METHOD_MONTE_CARLO_VALIDATION":
+      return processMethodMonteCarloValidation(message);
     case undefined:
     case "CERTIFICATE":
     case "LABEL":

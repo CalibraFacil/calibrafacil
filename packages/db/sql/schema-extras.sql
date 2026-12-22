@@ -1345,6 +1345,11 @@ DROP POLICY IF EXISTS tenant_isolation ON public."method_audit_log";
 CREATE POLICY tenant_isolation ON public."method_audit_log" AS PERMISSIVE FOR ALL TO calibra_app
   USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
   WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."method_monte_carlo_run" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."method_monte_carlo_run";
+CREATE POLICY tenant_isolation ON public."method_monte_carlo_run" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
 ALTER TABLE public."nfse_document" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation ON public."nfse_document";
 CREATE POLICY tenant_isolation ON public."nfse_document" AS PERMISSIVE FOR ALL TO calibra_app
@@ -2506,6 +2511,59 @@ DROP TRIGGER IF EXISTS calibration_method_status_transition_guard ON public.cali
 CREATE TRIGGER calibration_method_status_transition_guard
   BEFORE INSERT OR UPDATE OF status ON public.calibration_method
   FOR EACH ROW EXECUTE FUNCTION calibra_calibration_method_status_guard();
+
+-- BEGIN generated: calibra_method_monte_carlo_run_status_guard
+CREATE OR REPLACE FUNCTION calibra_method_monte_carlo_run_status_guard()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF calibra_history_rewrite_allowed()
+     OR (calibra_session_is_owner()
+         AND coalesce(current_setting('calibra.allow_status_repair', true), '') = 'on') THEN
+    RETURN NEW;
+  END IF;
+
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.status IN ('QUEUED') THEN
+      RETURN NEW;
+    END IF;
+    RAISE EXCEPTION 'calibra: illegal Monte Carlo validation run creation status %', NEW.status
+      USING ERRCODE = 'CF001',
+            TABLE = TG_TABLE_NAME,
+            COLUMN = 'status',
+            HINT = 'A Monte Carlo validation run is created in QUEUED.';
+  END IF;
+
+  IF NEW.status IS NOT DISTINCT FROM OLD.status THEN
+    RETURN NEW;
+  END IF;
+
+  IF (OLD.status, NEW.status) IN (
+    ('QUEUED', 'RUNNING'),
+    ('RUNNING', 'COMPLETED'),
+    ('QUEUED', 'FAILED'),
+    ('RUNNING', 'FAILED'),
+    ('QUEUED', 'CANCELLED'),
+    ('RUNNING', 'CANCELLED'),
+    ('RUNNING', 'TIMED_OUT')
+  ) THEN
+    RETURN NEW;
+  END IF;
+
+  RAISE EXCEPTION 'calibra: illegal Monte Carlo validation run transition % -> %', OLD.status, NEW.status
+    USING ERRCODE = 'CF001',
+          TABLE = TG_TABLE_NAME,
+          COLUMN = 'status',
+          HINT = 'Move the Monte Carlo validation run with its lifecycle commands (packages/schemas state machines); an audited repair sets calibra.allow_status_repair = on for one transaction.';
+END
+$$;
+-- END generated: calibra_method_monte_carlo_run_status_guard
+
+DROP TRIGGER IF EXISTS method_monte_carlo_run_status_transition_guard ON public.method_monte_carlo_run;
+CREATE TRIGGER method_monte_carlo_run_status_transition_guard
+  BEFORE INSERT OR UPDATE OF status ON public.method_monte_carlo_run
+  FOR EACH ROW EXECUTE FUNCTION calibra_method_monte_carlo_run_status_guard();
 
 -- BEGIN generated: calibra_asset_status_guard
 CREATE OR REPLACE FUNCTION calibra_asset_status_guard()
@@ -4397,6 +4455,15 @@ CREATE TRIGGER billing_credit_note_status_transition_guard
   BEFORE INSERT OR UPDATE OF status ON public.billing_credit_note
   FOR EACH ROW EXECUTE FUNCTION calibra_billing_credit_note_status_guard();
 
+CREATE UNIQUE INDEX IF NOT EXISTS method_monte_carlo_run_active_method_uidx
+  ON public.method_monte_carlo_run USING btree (method_id)
+  WHERE (status IN ('QUEUED', 'RUNNING'));
+CREATE UNIQUE INDEX IF NOT EXISTS method_monte_carlo_run_active_organization_uidx
+  ON public.method_monte_carlo_run USING btree (organization_id)
+  WHERE (status IN ('QUEUED', 'RUNNING'));
+ALTER TABLE method_monte_carlo_run DROP CONSTRAINT IF EXISTS method_monte_carlo_run_slots_done_within;
+ALTER TABLE method_monte_carlo_run
+  ADD CONSTRAINT method_monte_carlo_run_slots_done_within CHECK (slots_done >= 0 AND (slots IS NULL OR slots_done <= slots));
 CREATE UNIQUE INDEX IF NOT EXISTS einvoice_transmission_document_open_uidx
   ON public.einvoice_transmission USING btree (billing_document_id, channel)
   WHERE ((billing_document_id IS NOT NULL) AND (status NOT IN ('FAILED', 'REJECTED', 'CANCELLED')));

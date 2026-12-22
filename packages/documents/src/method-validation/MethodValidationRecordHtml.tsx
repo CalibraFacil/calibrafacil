@@ -645,7 +645,17 @@ function RecordDocument({
                         </>
                       )}
                     </td>
-                    <td className="num">{number(run.trials)}</td>
+                    <td className="num">
+                      {number(run.trials)}
+                      {run.trialCap === null ? null : (
+                        <>
+                          <br />
+                          <span className="muted">
+                            {m.trialCap(number(run.trialCap))}
+                          </span>
+                        </>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>

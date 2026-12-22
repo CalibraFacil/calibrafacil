@@ -460,3 +460,68 @@ export function measurementModelLabels(
     return isRecord(model) ? (text(model.label) ?? key) : key
   })
 }
+
+export type MonteCarloJobView = {
+  status: string
+  slots: number | null
+  slotsDone: number
+  failure: string | null
+}
+
+export function monteCarloJobActive(
+  run: MonteCarloJobView | null | undefined,
+): boolean {
+  return run?.status === 'QUEUED' || run?.status === 'RUNNING'
+}
+
+function monteCarloFailureText(run: MonteCarloJobView): string {
+  switch (run.failure) {
+    case 'method_changed':
+      return t`O método mudou durante a validação, e o resultado não foi registrado. Valide de novo.`
+    case 'compile_failed':
+      return t`O método não compilou no servidor com os cenários da validação, e nada foi simulado.`
+    case 'no_scenarios':
+      return t`A validação não tinha cenários para simular.`
+    case 'too_many_slots':
+      return run.slots === null
+        ? t`Os cenários dão mais resultados para simular do que uma validação aceita. Reduza os cenários ou as linhas das tabelas e valide de novo.`
+        : t`Os cenários dão ${run.slots} resultados para simular, mais do que uma validação aceita. Reduza os cenários ou as linhas das tabelas e valide de novo.`
+    default:
+      return t`A validação falhou no servidor, e nada foi registrado. Valide de novo.`
+  }
+}
+
+export function monteCarloJobStatusText(
+  run: MonteCarloJobView | null | undefined,
+): { tone: SignalTone; text: string } | null {
+  if (!run) return null
+  switch (run.status) {
+    case 'QUEUED':
+      return {
+        tone: 'info',
+        text: t`Na fila do servidor: a simulação começa quando as validações e os documentos pedidos antes terminarem.`,
+      }
+    case 'RUNNING':
+      return {
+        tone: 'info',
+        text:
+          run.slots === null
+            ? t`Simulando no servidor…`
+            : t`Simulando no servidor: ${run.slotsDone} de ${run.slots} resultados.`,
+      }
+    case 'FAILED':
+      return { tone: 'critical', text: monteCarloFailureText(run) }
+    case 'TIMED_OUT':
+      return {
+        tone: 'warning',
+        text: t`A validação não terminou no tempo que o servidor dá a cada uma, e nada foi registrado. Reduza os cenários e valide de novo.`,
+      }
+    case 'CANCELLED':
+      return {
+        tone: 'neutral',
+        text: t`A última validação foi cancelada antes de terminar, e nada foi registrado.`,
+      }
+    default:
+      return null
+  }
+}

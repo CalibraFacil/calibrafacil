@@ -36,6 +36,44 @@ import type {
 
 export const MONTE_CARLO_SIGNIFICANT_DIGITS = 2;
 
+export const MONTE_CARLO_WORK_LIMITS = {
+  scenarios: 8,
+  rowsPerTable: 64,
+  slots: 32,
+} as const;
+
+export type MonteCarloWorkRefusal =
+  | { readonly kind: "too_many_scenarios"; readonly count: number }
+  | { readonly kind: "too_many_rows"; readonly count: number }
+  | { readonly kind: "too_many_slots"; readonly count: number };
+
+export function monteCarloScenarioRefusal(
+  scenarios: readonly Pick<MethodPreviewScenario, "inputs">[],
+): MonteCarloWorkRefusal | null {
+  if (scenarios.length > MONTE_CARLO_WORK_LIMITS.scenarios) {
+    return { kind: "too_many_scenarios", count: scenarios.length };
+  }
+  const rows = Math.max(
+    0,
+    ...scenarios.flatMap((scenario) =>
+      Object.values(scenario.inputs).map((value) =>
+        Array.isArray(value) ? value.length : 0,
+      ),
+    ),
+  );
+  return rows > MONTE_CARLO_WORK_LIMITS.rowsPerTable
+    ? { kind: "too_many_rows", count: rows }
+    : null;
+}
+
+export function monteCarloSlotRefusal(
+  slots: readonly unknown[],
+): MonteCarloWorkRefusal | null {
+  return slots.length > MONTE_CARLO_WORK_LIMITS.slots
+    ? { kind: "too_many_slots", count: slots.length }
+    : null;
+}
+
 export const FIRST_ORDER_DOUBT_CODES = [
   "DIAG_SECOND_ORDER_SIGNIFICANT",
   "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION",
@@ -690,6 +728,69 @@ export function runMonteCarloValidation(input: {
       (probe) => input.engine.batch([probe.request])[0],
     ),
   });
+}
+
+export type MonteCarloRunStop = "cancelled" | "timed_out";
+
+export type MonteCarloStepwiseOutcome =
+  | { readonly kind: "completed"; readonly record: MonteCarloValidationRecord }
+  | { readonly kind: "stopped"; readonly reason: MonteCarloRunStop }
+  | { readonly kind: "refused"; readonly refusal: MonteCarloWorkRefusal };
+
+export async function runMonteCarloValidationStepwise(input: {
+  readonly method: CompiledMethod;
+  readonly scenarios: readonly MethodPreviewScenario[];
+  readonly engine: MethodEngine;
+  readonly run: (
+    request: MonteCarloRequest,
+  ) => Promise<MonteCarloEngineOutcome | undefined>;
+  readonly stop: () => Promise<MonteCarloRunStop | null>;
+  readonly progress: (done: number, total: number) => Promise<void>;
+  readonly ranBy: string;
+  readonly ranAt: () => string;
+}): Promise<MonteCarloStepwiseOutcome> {
+  const { slots, failures } = monteCarloSlots(
+    input.method,
+    input.scenarios,
+    input.engine,
+  );
+  const refusal = monteCarloSlotRefusal(slots);
+  if (refusal !== null) return { kind: "refused", refusal };
+  const outcomes: Array<MonteCarloEngineOutcome | undefined> = [];
+  await input.progress(0, slots.length);
+  for (const slot of slots) {
+    // oxlint-disable-next-line eslint/no-await-in-loop
+    const stop = await input.stop();
+    if (stop !== null) return { kind: "stopped", reason: stop };
+    // oxlint-disable-next-line eslint/no-await-in-loop
+    outcomes.push(await input.run(slot.request));
+    // oxlint-disable-next-line eslint/no-await-in-loop
+    await input.progress(outcomes.length, slots.length);
+  }
+  const probes = typeADistributionProbes(slots, outcomes);
+  const probeOutcomes: Array<MonteCarloEngineOutcome | undefined> = [];
+  for (const probe of probes) {
+    // oxlint-disable-next-line eslint/no-await-in-loop
+    const stop = await input.stop();
+    if (stop !== null) return { kind: "stopped", reason: stop };
+    // oxlint-disable-next-line eslint/no-await-in-loop
+    probeOutcomes.push(await input.run(probe.request));
+  }
+  return {
+    kind: "completed",
+    record: monteCarloValidationRecord({
+      method: input.method,
+      scenarios: input.scenarios,
+      engine: methodEngineIdentity(input.engine),
+      slots,
+      failures,
+      outcomes,
+      probes,
+      probeOutcomes,
+      ranBy: input.ranBy,
+      ranAt: input.ranAt(),
+    }),
+  };
 }
 
 export type MonteCarloApprovalProblem =

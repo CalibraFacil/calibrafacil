@@ -1538,6 +1538,10 @@ msgid "Erro ao cancelar a NFS-e"
 msgstr "Fout bij het annuleren van de NFS-e"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao cancelar a validação por Monte Carlo"
+msgstr "Fout bij het annuleren van de validatie met Monte Carlo"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao cancelar competência"
 msgstr "Fout bij het annuleren van de periode"
 
@@ -1992,6 +1996,10 @@ msgstr "Fout bij het uitvoeren van de maatregel"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao iniciar execução"
 msgstr "Fout bij het starten van de uitvoering"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao ler a validação por Monte Carlo"
+msgstr "Fout bij het lezen van de validatie met Monte Carlo"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao liberar certificado com exceção"

@@ -22,6 +22,8 @@ export const methodKeys = {
     ['methods', organizationId, 'status-count'] as const,
   detail: (id: string | number) => ['methods', id] as const,
   audit: (id: string | number) => ['methods', id, 'audit'] as const,
+  monteCarloRun: (id: string | number) =>
+    ['methods', id, 'monte-carlo-run'] as const,
   label: (id: string | number) => ['methods', id, 'label'] as const,
   templates: (language: string) => ['methods', 'templates', language] as const,
   published: ['methods', 'published'] as const,

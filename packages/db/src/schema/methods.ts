@@ -1,5 +1,8 @@
 import { sql } from "drizzle-orm";
-import type { MethodStatus } from "@calibra-facil/schemas/machines";
+import type {
+  MethodMonteCarloRunStatus,
+  MethodStatus,
+} from "@calibra-facil/schemas/machines";
 import type {
   MethodCertificateContent,
   MethodCoverage,
@@ -135,6 +138,43 @@ export const methodAuditLog = pgTable(
     index("method_audit_log_org_performed_at_idx").on(
       table.organizationId,
       table.performedAt,
+    ),
+  ],
+);
+
+export const methodMonteCarloRun = pgTable(
+  "method_monte_carlo_run",
+  {
+    id: serial("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    methodId: integer("method_id")
+      .notNull()
+      .references(() => calibrationMethod.id, { onDelete: "cascade" }),
+    status: text("status")
+      .$type<MethodMonteCarloRunStatus>()
+      .notNull()
+      .default("QUEUED"),
+    contentFingerprint: text("content_fingerprint").notNull(),
+    scenarios: jsonb("scenarios").$type<unknown>().notNull(),
+    slots: integer("slots"),
+    slotsDone: integer("slots_done").notNull().default(0),
+    verdict: text("verdict"),
+    failure: text("failure"),
+    requestedBy: text("requested_by")
+      .notNull()
+      .references(() => user.id),
+    requestedAt: timestamp("requested_at").defaultNow().notNull(),
+    startedAt: timestamp("started_at"),
+    deadlineAt: timestamp("deadline_at"),
+    finishedAt: timestamp("finished_at"),
+  },
+  (table) => [
+    index("method_monte_carlo_run_org_idx").on(table.organizationId),
+    index("method_monte_carlo_run_method_idx").on(
+      table.methodId,
+      table.requestedAt,
     ),
   ],
 );

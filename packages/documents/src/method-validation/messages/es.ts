@@ -235,6 +235,7 @@ export const es: MethodValidationRecordMessages = {
   gumInterval: "Intervalo y ± U",
   monteCarloInterval: "Intervalo de Monte Carlo",
   trials: "Ensayos",
+  trialCap: (cap) => `como máximo ${cap}`,
   fitsHeading: "Curvas ajustadas",
   fitParameter: "Parámetro",
   fitStandardUncertainty: "Incertidumbre estándar",

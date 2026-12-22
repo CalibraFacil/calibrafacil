@@ -238,6 +238,7 @@ export function frenchMessages(
     gumInterval: "Intervalle y ± U",
     monteCarloInterval: "Intervalle de Monte Carlo",
     trials: "Tirages",
+    trialCap: (cap) => `au plus ${cap}`,
     fitsHeading: "Courbes ajustées",
     fitParameter: "Paramètre",
     fitStandardUncertainty: "Incertitude-type",

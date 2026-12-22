@@ -4296,10 +4296,6 @@ msgstr "Nie udało się wykonać symulacji."
 msgid "A simulação parou no limite de ensaios antes de estabilizar."
 msgstr "Symulacja zatrzymała się na limicie prób, zanim się ustabilizowała."
 
-#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
-msgid "A simulação roda no servidor, fora da tela; pode levar alguns segundos por ponto."
-msgstr "Symulacja działa na serwerze, poza ekranem; może trwać kilka sekund na punkt."
-
 #: apps/web/src/features/settings/integrations/failure-text.ts
 msgid "A sincronização não pôde ser colocada na fila. Tente de novo."
 msgstr "Nie udało się umieścić synchronizacji w kolejce. Spróbuj ponownie."
@@ -4364,6 +4360,10 @@ msgstr "Ostatni odczyt ({when}) nie powiódł się; kolejna próba w przyszłym 
 msgid "A última leitura ({when}) parou: o site do Inmetro recusou a consulta."
 msgstr "Ostatni odczyt ({when}) zatrzymał się: strona Inmetro odrzuciła zapytanie."
 
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "A última validação foi cancelada antes de terminar, e nada foi registrado."
+msgstr "Ostatnią walidację anulowano przed jej zakończeniem i nic nie zapisano."
+
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "a unidade"
 msgstr "oddział"
@@ -4415,6 +4415,18 @@ msgstr "adres URL callback"
 #: apps/web/src/features/settings/integrations/event-text.ts
 msgid "A validação da conexão falhou."
 msgstr "Weryfikacja połączenia nie powiodła się."
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "A validação falhou no servidor, e nada foi registrado. Valide de novo."
+msgstr "Walidacja nie powiodła się na serwerze i nic nie zapisano. Zwaliduj ponownie."
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "A validação não terminou no tempo que o servidor dá a cada uma, e nada foi registrado. Reduza os cenários e valide de novo."
+msgstr "Walidacja nie skończyła się w czasie, jaki serwer daje każdej, i nic nie zapisano. Ogranicz scenariusze i zwaliduj ponownie."
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "A validação não tinha cenários para simular."
+msgstr "Walidacja nie miała scenariuszy do symulacji."
 
 #: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
 msgid "A validação registrada é de outra versão deste método. Valide de novo."
@@ -9551,6 +9563,10 @@ msgstr "Anuluj NFS-e nr {number}"
 msgid "Cancelar a nota"
 msgstr "Anuluj notę"
 
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "Cancelar a validação"
+msgstr "Anuluj walidację"
+
 #: apps/web/src/features/visits/detail-page.tsx
 msgid "Cancelar a visita de {dayLabel}?"
 msgstr "Anulować wizytę z dnia {dayLabel}?"
@@ -11517,8 +11533,8 @@ msgid "Como você entra na sua conta."
 msgstr "Sposoby logowania na konto."
 
 #: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
-msgid "Compara o intervalo y ± U de cada ponto dos cenários da prévia com o da propagação de distribuições da JCGM 101. Os diagnósticos deste método não a exigem para aprovar, e o resultado não recusa a aprovação."
-msgstr "Porównuje przedział y ± U każdego punktu scenariuszy podglądu z przedziałem propagacji rozkładów według JCGM 101. Diagnostyka tej metody nie wymaga jej do zatwierdzenia, a jej wynik nie blokuje zatwierdzenia."
+msgid "Compara o intervalo y ± U de cada ponto dos cenários da prévia com o da propagação de distribuições da JCGM 101. Os diagnósticos deste método não a exigem para aprovar, e o resultado não recusa a aprovação; um resultado otimista registrado é confirmado por quem aprova."
+msgstr "Porównuje przedział y ± U każdego punktu scenariuszy podglądu z przedziałem propagacji rozkładów według JCGM 101. Diagnostyka tej metody nie wymaga jej do zatwierdzenia, a jej wynik nie blokuje zatwierdzenia. Zapisany optymistyczny wynik potwierdza zatwierdzający."
 
 #: apps/web/src/features/proficiency-tests/new-page.tsx
 msgid "Comparação de resultados entre laboratórios participantes."
@@ -25532,6 +25548,10 @@ msgstr "Na etapie 50 Omie fakturuje ZL, gdy tylko do niego dotrze."
 msgid "Na fila de envio"
 msgstr "W kolejce wysyłki"
 
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Na fila do servidor: a simulação começa quando as validações e os documentos pedidos antes terminarem."
+msgstr "W kolejce serwera: symulacja zacznie się, gdy skończą się wcześniej zlecone walidacje i dokumenty."
+
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 msgid "Na Itália a fatura legal sai de um emissor ligado ao SdI. O Fatture in Cloud emite cada fatura e nota de crédito como fatura eletrônica, transmite ao SdI e devolve o número, os recibos do SdI, o PDF e o XML."
 msgstr "We Włoszech faktura prawna pochodzi od wystawcy połączonego z SdI. Fatture in Cloud wystawia każdą fakturę i notę kredytową jako e-fakturę, przesyła ją do SdI i zwraca numer, potwierdzenia SdI, PDF i XML."
@@ -30182,9 +30202,17 @@ msgstr "Metoda ma format, którego kompilator nie odczytuje."
 msgid "O método foi compilado para o contrato {compiled} do motor, mas este motor fala o contrato {running}. Recompile o método antes de executar."
 msgstr "Metodę skompilowano dla kontraktu {compiled} silnika, ale ten silnik obsługuje kontrakt {running}. Skompiluj metodę ponownie przed wykonaniem."
 
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "O método mudou durante a validação, e o resultado não foi registrado. Valide de novo."
+msgstr "Metoda zmieniła się w trakcie walidacji i wyniku nie zapisano. Zwaliduj ponownie."
+
 #: apps/web/src/features/jobs/bench/bench-result-rail.tsx
 msgid "O método não calcula um resultado por ponto."
 msgstr "Metoda nie oblicza wyniku dla punktu."
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "O método não compilou no servidor com os cenários da validação, e nada foi simulado."
+msgstr "Metoda nie skompilowała się na serwerze ze scenariuszami walidacji i nic nie zasymulowano."
 
 #: apps/web/src/features/jobs/render-failure-text.ts
 msgid "O método não declara qual saída da tabela {table} é {role}, que o certificado precisa para declarar a incerteza com verdade. Declare o papel no método, publique-o e reexecute a calibração."
@@ -31917,6 +31945,15 @@ msgstr "ZL zatwierdzone"
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "OS cancelada"
 msgstr "ZL anulowane"
+
+#. placeholder {0}: run.slots
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Os cenários dão {0} resultados para simular, mais do que uma validação aceita. Reduza os cenários ou as linhas das tabelas e valide de novo."
+msgstr "Scenariusze dają {0} wyników do symulacji, więcej niż przyjmuje jedna walidacja. Ogranicz scenariusze lub wiersze tabel i zwaliduj ponownie."
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Os cenários dão mais resultados para simular do que uma validação aceita. Reduza os cenários ou as linhas das tabelas e valide de novo."
+msgstr "Scenariusze dają więcej wyników do symulacji, niż przyjmuje jedna walidacja. Ogranicz scenariusze lub wiersze tabel i zwaliduj ponownie."
 
 #: apps/web/src/features/customers/certificates-page.tsx
 msgid "Os certificados aparecem aqui quando uma calibração deste cliente é aprovada."
@@ -40367,6 +40404,16 @@ msgstr "simples nacional"
 msgid "Simples Nacional"
 msgstr "Simples Nacional"
 
+#. placeholder {0}: run.slotsDone
+#. placeholder {1}: run.slots
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Simulando no servidor: {0} de {1} resultados."
+msgstr "Symulacja na serwerze: {0} z {1} wyników."
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Simulando no servidor…"
+msgstr "Symulacja na serwerze…"
+
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Sinais ativos"
 msgstr "Aktywne sygnały"
@@ -42634,6 +42681,10 @@ msgstr "Ostatnia synchronizacja lokalna: {lastSynced}"
 msgid "Última sincronização: {lastSynced}"
 msgstr "Ostatnia synchronizacja: {lastSynced}"
 
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "Última validação pedida"
+msgstr "Ostatnia zlecona walidacja"
+
 #: apps/web/src/features/settings/email-domain-page.tsx
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgctxt "DNS check"
@@ -43586,8 +43637,12 @@ msgid "Validação por Monte Carlo"
 msgstr "Walidacja metodą Monte Carlo"
 
 #: apps/web/src/features/methods/detail-page.tsx
-msgid "Validação por Monte Carlo registrada"
-msgstr "Walidacja metodą Monte Carlo zapisana"
+msgid "Validação por Monte Carlo cancelada"
+msgstr "Walidacja metodą Monte Carlo anulowana"
+
+#: apps/web/src/features/methods/detail-page.tsx
+msgid "Validação por Monte Carlo pedida ao servidor"
+msgstr "Walidację metodą Monte Carlo zlecono serwerowi"
 
 #: apps/web/src/features/sync/conflicts-page.tsx
 msgid "Validação recusada"

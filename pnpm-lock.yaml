@@ -1313,6 +1313,12 @@ importers:
       '@calibra-facil/interval-analysis':
         specifier: workspace:^
         version: link:../interval-analysis
+      '@calibra-facil/math-engine':
+        specifier: workspace:^
+        version: link:../math-engine
+      '@calibra-facil/method-definition':
+        specifier: workspace:^
+        version: link:../method-definition
       '@calibra-facil/nfse':
         specifier: workspace:^
         version: link:../nfse

@@ -109,6 +109,7 @@ export type MethodValidationRecordMessages = {
   gumInterval: string;
   monteCarloInterval: string;
   trials: string;
+  trialCap: (cap: string) => string;
   fitsHeading: string;
   fitParameter: string;
   fitStandardUncertainty: string;

@@ -20,3 +20,4 @@ export * from "./stated-result";
 export * from "./safety";
 export * from "./types";
 export * from "./product-format";
+export * from "./stored-method";

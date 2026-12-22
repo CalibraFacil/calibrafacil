@@ -86,6 +86,8 @@ import {
   declaresMeasurementModels,
   firstOrderInDoubt,
   monteCarloFindingToConfirm,
+  monteCarloJobActive,
+  type MonteCarloJobView,
   measurementModelLabels,
   readMonteCarloValidation,
 } from '@/features/methods/monte-carlo-model'
@@ -189,6 +191,26 @@ export function MethodDetailPage({ id }: { id: string }) {
     onError: (mutationError) => toast.error(mutationError.message),
   })
 
+  const monteCarloRunQuery = useQuery({
+    queryKey: methodKeys.monteCarloRun(id),
+    queryFn: async () => {
+      const before = queryClient.getQueryData<MonteCarloJobView | null>(
+        methodKeys.monteCarloRun(id),
+      )
+      const run = await calibraApi.methods.monteCarloRun({
+        params: { id: method?.id ?? id },
+      })
+      if (monteCarloJobActive(before) && !monteCarloJobActive(run)) {
+        queryClient.invalidateQueries({ queryKey: methodKeys.detail(id) })
+        queryClient.invalidateQueries({ queryKey: methodKeys.audit(id) })
+      }
+      return run
+    },
+    enabled: Boolean(method),
+    refetchInterval: (query) =>
+      monteCarloJobActive(query.state.data) ? 2000 : false,
+  })
+
   const monteCarloMutation = useMutation({
     mutationFn: async () => {
       if (!method) throw new Error(t`Método não carregado`)
@@ -197,10 +219,25 @@ export function MethodDetailPage({ id }: { id: string }) {
         body: {},
       })
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: methodKeys.detail(id) })
+    onSuccess: (run) => {
+      queryClient.setQueryData(methodKeys.monteCarloRun(id), run)
       queryClient.invalidateQueries({ queryKey: methodKeys.audit(id) })
-      toast.success(t`Validação por Monte Carlo registrada`)
+      toast.success(t`Validação por Monte Carlo pedida ao servidor`)
+    },
+    onError: (mutationError) => toast.error(mutationError.message),
+  })
+
+  const cancelMonteCarloMutation = useMutation({
+    mutationFn: async () => {
+      if (!method) throw new Error(t`Método não carregado`)
+      return calibraApi.methods.cancelMonteCarlo({
+        params: { id: method.id ?? id },
+      })
+    },
+    onSuccess: (run) => {
+      queryClient.setQueryData(methodKeys.monteCarloRun(id), run)
+      queryClient.invalidateQueries({ queryKey: methodKeys.audit(id) })
+      toast.success(t`Validação por Monte Carlo cancelada`)
     },
     onError: (mutationError) => toast.error(mutationError.message),
   })
@@ -531,8 +568,17 @@ export function MethodDetailPage({ id }: { id: string }) {
             correlatedModels={correlatedModels}
             canRun={canRunMonteCarlo}
             disabledReason={offline(monteCarloAvailability)}
-            pending={monteCarloMutation.isPending}
+            pending={
+              monteCarloMutation.isPending ||
+              monteCarloJobActive(monteCarloRunQuery.data)
+            }
+            job={monteCarloRunQuery.data ?? null}
             onRun={() => monteCarloMutation.mutate()}
+            canCancel={
+              canRunMonteCarlo && monteCarloJobActive(monteCarloRunQuery.data)
+            }
+            cancelPending={cancelMonteCarloMutation.isPending}
+            onCancel={() => cancelMonteCarloMutation.mutate()}
           />
         ) : null}
 

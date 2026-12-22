@@ -236,6 +236,7 @@ export const ptPT: MethodValidationRecordMessages = {
   gumInterval: "Intervalo y ± U",
   monteCarloInterval: "Intervalo de Monte Carlo",
   trials: "Tiragens",
+  trialCap: (cap) => `no máximo ${cap}`,
   fitsHeading: "Curvas ajustadas",
   fitParameter: "Parâmetro",
   fitStandardUncertainty: "Incerteza-padrão",

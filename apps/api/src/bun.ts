@@ -11,10 +11,6 @@ import { assertRlsStartup } from "@calibra-facil/db/rls-startup";
 import { installGracefulShutdown } from "@calibra-facil/shared/graceful-shutdown";
 import { createApiApp } from "./app";
 import { loadVerifiedMethodEngine } from "./lib/method-engine";
-import {
-  installMonteCarloRunner,
-  workerMonteCarloRunner,
-} from "./lib/monte-carlo-runner";
 import { GET as dispatchCron } from "./cron/dispatch";
 import { createInFlightRuns, startCronScheduler } from "./lib/cron-scheduler";
 import { flushErrorReporter } from "./lib/observability";
@@ -86,12 +82,6 @@ async function createEnv() {
 const { env, config } = await createEnv();
 await failFastAsync(() => assertRlsStartup());
 const methodEngine = await loadVerifiedMethodEngine();
-installMonteCarloRunner(
-  workerMonteCarloRunner(
-    methodEngine,
-    () => new Worker(import.meta.resolve("@calibra-facil/math-engine/worker")),
-  ),
-);
 const app = createApiApp({ methodEngine });
 console.info(
   `Calculation engine ${methodEngine.identity.engineVersion} (contract ${methodEngine.identity.contractVersion}), module sha256 ${methodEngine.identity.moduleSha256} verified`,

@@ -7,6 +7,7 @@ import {
   methodAuditLog,
   user,
   member,
+  methodMonteCarloRun,
 } from "@calibra-facil/db/schema";
 import {
   MethodFormulaSchema,
@@ -1143,6 +1144,29 @@ describe("approval of a method version whose first-order interval is in doubt", 
     });
   }
 
+  async function settledRun(methodId: number) {
+    for (let attempt = 0; attempt < 600; attempt += 1) {
+      // oxlint-disable-next-line eslint/no-await-in-loop
+      const [run] = await db
+        .select()
+        .from(methodMonteCarloRun)
+        .where(eq(methodMonteCarloRun.methodId, methodId));
+      if (run && run.status !== "QUEUED" && run.status !== "RUNNING") {
+        return run;
+      }
+      // oxlint-disable-next-line eslint/no-await-in-loop
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    throw new Error("the Monte Carlo run did not settle");
+  }
+
+  async function validated(methodId: number, sampleData: unknown) {
+    const queued = await post(methodId, "monte-carlo-validation", sampleData);
+    expect(queued.status).toBe(200);
+    expect(await queued.json()).toMatchObject({ status: "QUEUED" });
+    return settledRun(methodId);
+  }
+
   async function stored(methodId: number) {
     const [row] = await db
       .select({
@@ -1168,10 +1192,11 @@ describe("approval of a method version whose first-order interval is in doubt", 
     }
 
     loginAs({ userId: org.userId, organizationId: "org-mc-req" });
-    const validated = await post(methodId, "monte-carlo-validation", {
-      pontos: [{ nominal: "20", indicacao: "20.1" }],
-    });
-    expect(validated.status).toBe(200);
+    expect(
+      await validated(methodId, {
+        pontos: [{ nominal: "20", indicacao: "20.1" }],
+      }),
+    ).toMatchObject({ status: "COMPLETED" });
 
     loginAs({ userId: approverId, organizationId: "org-mc-req" });
     const stale = await post(methodId, "quality-approve", DOUBTED_SAMPLE);
@@ -1189,12 +1214,10 @@ describe("approval of a method version whose first-order interval is in doubt", 
     const { org, approverId, methodId } = await doubtedWorld("org-mc-opt");
 
     loginAs({ userId: org.userId, organizationId: "org-mc-opt" });
-    const validated = await post(
-      methodId,
-      "monte-carlo-validation",
-      DOUBTED_SAMPLE,
-    );
-    expect(validated.status).toBe(200);
+    expect(await validated(methodId, DOUBTED_SAMPLE)).toMatchObject({
+      status: "COMPLETED",
+      verdict: "optimistic",
+    });
     const record = (await stored(methodId))?.monteCarloValidation;
     expect(record).toMatchObject({
       verdict: "optimistic",
@@ -1234,16 +1257,67 @@ describe("approval of a method version whose first-order interval is in doubt", 
     expect(audit?.changes).toMatchObject({ verdict: "optimistic", runs: 1 });
   });
 
+  it("a laboratory validates one method at a time: a second request waits for the queued run, which can be cancelled, and a scenario beyond the bounds is refused with its sentence", async () => {
+    const { org, methodId } = await doubtedWorld("org-mc-busy");
+    const [seeded] = await db
+      .select({ assetTypeId: calibrationMethod.assetTypeId })
+      .from(calibrationMethod)
+      .where(eq(calibrationMethod.id, methodId));
+    const otherId = await seedMethod({
+      orgId: "org-mc-busy",
+      createdBy: org.userId,
+      status: "TECHNICAL_REVIEWED",
+      technicalReviewedBy: org.userId,
+      assetTypeId: seeded?.assetTypeId ?? null,
+      nameSuffix: "org-mc-busy-other",
+      ...DOUBTED_METHOD,
+    });
+    await db.insert(methodMonteCarloRun).values({
+      organizationId: "org-mc-busy",
+      methodId: otherId,
+      contentFingerprint: "queued-elsewhere",
+      scenarios: [],
+      requestedBy: org.userId,
+    });
+
+    loginAs({ userId: org.userId, organizationId: "org-mc-busy" });
+    const busy = await post(methodId, "monte-carlo-validation", DOUBTED_SAMPLE);
+    expect(busy.status).toBe(409);
+    expect((await busy.json()).code).toBe("method_monte_carlo_lab_busy");
+    const again = await post(otherId, "monte-carlo-validation", DOUBTED_SAMPLE);
+    expect(again.status).toBe(409);
+    expect((await again.json()).code).toBe("method_monte_carlo_running");
+
+    const cancelled = await methodsRouter.request(
+      `/${otherId}/monte-carlo-run/cancel`,
+      { method: "POST", headers: JSON_HEADERS },
+    );
+    expect(cancelled.status).toBe(200);
+    expect(await cancelled.json()).toMatchObject({ status: "CANCELLED" });
+
+    const tooMany = await post(methodId, "monte-carlo-validation", {
+      pontos: Array.from({ length: 65 }, () => ({
+        nominal: "20",
+        indicacao: "20.1",
+      })),
+    });
+    expect(tooMany.status).toBe(400);
+    expect((await tooMany.json()).code).toBe(
+      "method_monte_carlo_too_much_work",
+    );
+
+    const latest = await methodsRouter.request(`/${otherId}/monte-carlo-run`);
+    expect(await latest.json()).toMatchObject({ status: "CANCELLED" });
+  });
+
   it("a validation optimistic only through the t distribution of a Type A input is approved with the approver's confirmation, which the publication evidence and the audit record, and refused without it", async () => {
     const { org, approverId, methodId } = await doubtedWorld("org-mc-typea");
 
     loginAs({ userId: org.userId, organizationId: "org-mc-typea" });
-    const validated = await post(
-      methodId,
-      "monte-carlo-validation",
-      DOUBTED_SAMPLE,
-    );
-    expect(validated.status).toBe(200);
+    expect(await validated(methodId, DOUBTED_SAMPLE)).toMatchObject({
+      status: "COMPLETED",
+      verdict: "optimistic",
+    });
     const record = (await stored(methodId))?.monteCarloValidation;
     await db
       .update(calibrationMethod)

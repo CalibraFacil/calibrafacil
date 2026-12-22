@@ -237,6 +237,7 @@ export const nl: MethodValidationRecordMessages = {
   gumInterval: "Interval y ± U",
   monteCarloInterval: "Monte-Carlo-interval",
   trials: "Trekkingen",
+  trialCap: (cap) => `ten hoogste ${cap}`,
   fitsHeading: "Aangepaste curven",
   fitParameter: "Parameter",
   fitStandardUncertainty: "Standaardonzekerheid",

@@ -14,6 +14,7 @@ import {
 import { nullableNumber, nullableString, paginationSchema } from "../common";
 import { PRIVACY_DOCUMENT_LANGUAGES } from "./privacy";
 import { endpoint, type EndpointGroup } from "./define";
+import { METHOD_MONTE_CARLO_RUN_STATUSES } from "@calibra-facil/schemas/machines";
 
 const methodSchema = z.object({
   id: z.number(),
@@ -59,6 +60,20 @@ export const methodDetailSchema = methodSchema.extend({
   archivedAt: nullableString.optional(),
 });
 export type MethodDetail = z.infer<typeof methodDetailSchema>;
+
+const monteCarloRunSchema = z.object({
+  id: z.number(),
+  status: z.enum(METHOD_MONTE_CARLO_RUN_STATUSES),
+  slots: z.number().nullable(),
+  slotsDone: z.number(),
+  verdict: z.string().nullable(),
+  failure: z.string().nullable(),
+  requestedAt: z.string(),
+  startedAt: z.string().nullable(),
+  deadlineAt: z.string().nullable(),
+  finishedAt: z.string().nullable(),
+});
+export type MethodMonteCarloRun = z.infer<typeof monteCarloRunSchema>;
 
 const storedMethodSchema = z.object({
   id: z.number(),
@@ -336,8 +351,24 @@ export const methodEndpoints = {
     method: "post",
     path: "/api/methods/:id/monte-carlo-validation",
     body: WorkflowRequestSchema,
-    response: storedMethodSchema,
+    response: monteCarloRunSchema,
     failure: uiText("Erro ao validar o método por Monte Carlo"),
+    policy: "cloud-only",
+    permission: { template: ["update"] },
+  }),
+  monteCarloRun: endpoint({
+    method: "get",
+    path: "/api/methods/:id/monte-carlo-run",
+    response: monteCarloRunSchema.nullable(),
+    failure: uiText("Erro ao ler a validação por Monte Carlo"),
+    policy: "cloud-only",
+    permission: { template: ["read"] },
+  }),
+  cancelMonteCarlo: endpoint({
+    method: "post",
+    path: "/api/methods/:id/monte-carlo-run/cancel",
+    response: monteCarloRunSchema,
+    failure: uiText("Erro ao cancelar a validação por Monte Carlo"),
     policy: "cloud-only",
     permission: { template: ["update"] },
   }),

@@ -696,6 +696,7 @@ function recordMonteCarlo(
         monteCarloLow: intervalEnd(monteCarlo.symmetricInterval, "low"),
         monteCarloHigh: intervalEnd(monteCarlo.symmetricInterval, "high"),
         trials: text(monteCarlo.trials),
+        trialCap: text(monteCarlo.trialCap),
         delta: text(againstGum.delta),
         deltaBasis: oneOf(DELTA_BASES, assessment.deltaBasis),
         low: recordEndpoint(assessment.low),

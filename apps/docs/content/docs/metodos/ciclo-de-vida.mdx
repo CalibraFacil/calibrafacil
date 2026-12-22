@@ -99,8 +99,15 @@ desenvolve, tão extensamente quanto necessário.
 Em **Em aprovação** ou **Revisão técnica**, o Administrador ou o Proprietário abre o método e
 clica em **Validar por Monte Carlo**. Para cada modelo de medição e cada ponto dos cenários da
 prévia, o servidor roda a propagação de distribuições da JCGM 101 (o procedimento adaptativo de
-7.9, até $\delta/5$ como pede 8.2), com a mesma requisição que deu o resultado GUM, num processo à
-parte: a tela continua livre. O registro fica na versão do método: a impressão digital do método
+7.9, até $\delta/5$ como pede 8.2), com a mesma requisição que deu o resultado GUM. A validação
+entra na fila de tarefas que o worker processa, como a geração de PDFs: a página mostra se ela está
+na fila ou quantos resultados já simulou, e quem pediu pode cancelá-la. Cada laboratório valida
+um método por vez, o que dá a vez a cada laboratório na fila; uma validação aceita no máximo 8
+cenários, 64 linhas por tabela e 32 resultados a simular, e recusa o que passa disso com a frase
+que diz o limite. Cada resultado corre até o limite de ensaios do próprio motor, que o registro
+mostra ao lado dos ensaios feitos; uma validação que passa de 5 minutos para e não registra nada.
+Ela só é gravada se o conteúdo do método continua o que era no pedido: uma edição a cancela. O
+registro fica na versão do método: a impressão digital do método
 e dos cenários, a requisição de cada ponto, a semente, os ensaios, a tolerância pedida e a
 alcançada, o intervalo de Monte Carlo ao lado de $y \pm U$, as diferenças dos extremos
 ($d_{low}$, $d_{high}$) contra $\delta$, o lado para o qual cada extremo de $y \pm U$ difere e a

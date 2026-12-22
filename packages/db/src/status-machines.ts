@@ -28,6 +28,7 @@ import {
   QUEUE_JOB_RECEIPT_MACHINE,
   RECEIVABLE_INSTALLMENT_MACHINE,
   METHOD_MACHINE,
+  METHOD_MONTE_CARLO_RUN_MACHINE,
   SERVICE_ORDER_MACHINE,
   SIGNATORY_MACHINE,
   SPC_MACHINE,
@@ -69,6 +70,11 @@ export const STATUS_GUARDED_COLUMNS: readonly GuardedColumn[] = [
     machine: CALIBRATION_REQUEST_MACHINE,
   },
   { table: "calibration_method", column: "status", machine: METHOD_MACHINE },
+  {
+    table: "method_monte_carlo_run",
+    column: "status",
+    machine: METHOD_MONTE_CARLO_RUN_MACHINE,
+  },
   { table: "asset", column: "status", machine: ASSET_MACHINE },
   {
     table: "reference_standard",
