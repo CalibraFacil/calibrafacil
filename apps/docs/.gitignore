@@ -1,6 +1,7 @@
 node_modules
 .next
 .source
+.generated
 .turbo
 .vercel
 next-env.d.ts

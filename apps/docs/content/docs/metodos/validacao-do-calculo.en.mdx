@@ -28,24 +28,34 @@ recomputed, the proofs repeated every week, and the known limits.
 
 **The rest of the chain** (the templates, the compiler, the rounding, the certificate's checks
 and sentences, the decision rules) is checked by tests that recompute published examples to
-the printed digits. Counted on 2026-12-21, all passing:
+the printed digits. Counted when this page was built, in the code it was built from; continuous integration runs them all on every change:
 
-| Test                                                     | Tests | What it recomputes                                                                                                                            |
-| :------------------------------------------------------- | ----: | :-------------------------------------------------------------------------------------------------------------------------------------------- |
-| `method-templates/src/mass-balance-guide.test.ts`        |     5 | EURAMET cg-18 v4.0, Appendix H1: each contribution, u(E), k from the dominant buoyancy term (B4), the arithmetic sum of the weights (7.1.2.1) |
-| `method-templates/src/volume-glassware-guide.test.ts`    |     4 | EURAMET cg-19 v4.1, Example 1, Table 2: u, ν_eff and U                                                                                        |
-| `method-templates/src/independent-reference.test.ts`     |    25 | each template's example, recomputed by an independent implementation                                                                          |
-| `method-templates/src/stated-numbers.test.ts`            |    23 | every number a template states                                                                                                                |
-| `method-templates/src/change-record.test.ts`             |     6 | each template's numbers against the change record                                                                                             |
-| `method-definition/tests/monte-carlo-validation.test.ts` |    18 | JCGM 101, 9.2 (Tables 2 and 4), 9.3 and 9.4                                                                                                   |
-| `method-definition/tests/conformity.test.ts`             |    14 | JCGM 106, 7.3 (Examples 1 and 2), 7.4 (p_c = 0.66), 8.3.3; ILAC-G8, Table 1                                                                   |
-| `method-definition/tests/coverage-rule.test.ts`          |     6 | EA-4/02, Table E.1 and S9.14                                                                                                                  |
-| `shared/src/decimal/report-rounding.test.ts`             |    10 | the examples of ABNT NBR 5891 and the GUM's rounding                                                                                          |
-| `jobs-core/src/certificate/coverage-statement.spec.ts`   |    29 | the coverage sentences of NIT-DICLA-021 (A.6.1.1, A.6.2) and ILAC-P14                                                                         |
+| Test                                                     |                                                                       Tests | What it recomputes                                                                                                                                                                                                  |
+| :------------------------------------------------------- | --------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `method-templates/src/mass-balance-guide.test.ts`        |        <TestCount file="method-templates/src/mass-balance-guide.test.ts" /> | EURAMET cg-18 v4.0, Appendix H1, with the guide's data as printed: each contribution, u(E) beside the guide's (the mean of three readings), the dominant-contribution rule for k, the arithmetic sum of the weights |
+| `method-templates/src/weighing-instrument-guide.test.ts` | <TestCount file="method-templates/src/weighing-instrument-guide.test.ts" /> | EURAMET cg-18 v4.0, Appendix H1: the zero-load column (u 0.000118 g, ν 4, k 2.87, U 0.00034 g)                                                                                                                      |
+| `method-templates/src/volume-glassware-guide.test.ts`    |    <TestCount file="method-templates/src/volume-glassware-guide.test.ts" /> | EURAMET cg-19 v4.1, Example 1, Table 2: u, ν_eff and U with the guide's data; the 10 mL pipette with three fills                                                                                                    |
+| `method-templates/src/humidity-chamber-guide.test.ts`    |    <TestCount file="method-templates/src/humidity-chamber-guide.test.ts" /> | DKD-R 5-8, Appendix A, Tables 4 to 7; the frost point over ice (Hardy 1998)                                                                                                                                         |
+| `method-templates/src/independent-reference.test.ts`     |     <TestCount file="method-templates/src/independent-reference.test.ts" /> | each template's example, recomputed by an independent implementation                                                                                                                                                |
+| `method-templates/src/stated-numbers.test.ts`            |            <TestCount file="method-templates/src/stated-numbers.test.ts" /> | every number a template states                                                                                                                                                                                      |
+| `method-templates/src/change-record.test.ts`             |             <TestCount file="method-templates/src/change-record.test.ts" /> | each template's numbers against the change record                                                                                                                                                                   |
+| `method-definition/tests/monte-carlo-validation.test.ts` | <TestCount file="method-definition/tests/monte-carlo-validation.test.ts" /> | JCGM 101, 9.2 (Tables 2 and 4), 9.3 and 9.4                                                                                                                                                                         |
+| `method-definition/tests/conformity.test.ts`             |             <TestCount file="method-definition/tests/conformity.test.ts" /> | JCGM 106, 7.3 (Examples 1 and 2), 7.4 (p_c = 0.66), 8.3.3; ILAC-G8, Table 1, with both limits                                                                                                                       |
+| `method-definition/tests/coverage-rule.test.ts`          |          <TestCount file="method-definition/tests/coverage-rule.test.ts" /> | EA-4/02, Table E.1 and S9.14, and the dominant-contribution rule                                                                                                                                                    |
+| `shared/src/decimal/report-rounding.test.ts`             |             <TestCount file="shared/src/decimal/report-rounding.test.ts" /> | the examples of ABNT NBR 5891 and the GUM's rounding                                                                                                                                                                |
+| `jobs-core/src/certificate/coverage-statement.spec.ts`   |   <TestCount file="jobs-core/src/certificate/coverage-statement.spec.ts" /> | the coverage sentences of NIT-DICLA-021 (A.6.1.1, A.6.2) and ILAC-P14                                                                                                                                               |
 
-The suites of these packages have 723 (`method-templates`), 265 (`method-definition`), 1959
-(`shared`) and 491 (`jobs-core`) tests. The
-[numerical change record](https://github.com/CalibraFacil/calibrafacil/tree/main/validation/calculation-chain)
+The suites of these packages:
+
+| Package             |                           Tests in its suite |
+| :------------------ | -------------------------------------------: |
+| `method-templates`  |  <SuiteTestCount suite="method-templates" /> |
+| `method-definition` | <SuiteTestCount suite="method-definition" /> |
+| `shared`            |            <SuiteTestCount suite="shared" /> |
+| `jobs-core`         |         <SuiteTestCount suite="jobs-core" /> |
+
+The [numerical change
+record](https://github.com/CalibraFacil/calibrafacil/tree/main/validation/calculation-chain)
 shows, for each template, its example before and after each change, recomputed.
 
 For each method version, the laboratory downloads the

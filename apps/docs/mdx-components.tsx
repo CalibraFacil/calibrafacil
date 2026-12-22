@@ -15,6 +15,7 @@ import {
   EngineOracleRequests,
   EngineVersion,
 } from "@/components/mdx/engine-version";
+import { SuiteTestCount, TestCount } from "@/components/mdx/test-count";
 
 type Labelled<T> = T & { "data-region-label"?: string };
 
@@ -45,6 +46,8 @@ export function getMDXComponents(components?: MDXComponents) {
     EngineDossierLink,
     EngineContract,
     EngineOracleRequests,
+    TestCount,
+    SuiteTestCount,
     ...components,
   } satisfies MDXComponents;
 }

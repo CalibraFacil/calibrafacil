@@ -21,7 +21,11 @@
   "ignoreUnresolved": ["src/cli/seed-demo.ts"],
   "workspaces": {
     "apps/docs": {
-      "entry": ["scripts/capture-*.mjs", "scripts/source-hooks.mjs"],
+      "entry": [
+        "scripts/capture-*.mjs",
+        "scripts/source-hooks.mjs",
+        "scripts/test-counts.mjs"
+      ],
       "ignoreDependencies": ["collections", "@playwright/test"]
     },
     ".": {
