@@ -494,7 +494,7 @@ fn quantity(reader: &mut Reader<'_>, budget: &mut Budget, joint: bool) -> Outcom
 }
 
 /// The quantities of a model: 1 to [`MAX_QUANTITIES`].
-fn quantities(
+pub(super) fn quantities(
     reader: &mut Reader<'_>,
     budget: &mut Budget,
     joint: bool,
@@ -515,7 +515,7 @@ fn quantities(
 /// own; then each symbol of each `influences` source (quantities in budget
 /// order, symbols in UTF-16 order) names a quantity, and one with a source of
 /// its own.
-fn cross_references(
+pub(super) fn cross_references(
     reader: &Reader<'_>,
     quantities: &BTreeMap<String, Quantity>,
     relationships: &[Relationship],
@@ -588,7 +588,7 @@ const JOINT_FIELDS: &[&str] = &[
     "coverageFactor",
 ];
 
-const RELATIONSHIP_KINDS: &[&str] = &["correlation", "covariance"];
+pub(super) const RELATIONSHIP_KINDS: &[&str] = &["correlation", "covariance"];
 
 /// The measurands of `model.evaluateJoint`: 1 to [`MAX_MEASURANDS`] objects
 /// `{ name, formula }`. A name repeated is `ERR_DUPLICATE_ITEM` at the second

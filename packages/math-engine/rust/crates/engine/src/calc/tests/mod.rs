@@ -12,6 +12,7 @@ mod diagnostics;
 mod dominant;
 mod errors;
 mod fit;
+mod fit_shared;
 mod fuzz;
 mod joint;
 mod monte_carlo;

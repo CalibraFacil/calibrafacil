@@ -669,8 +669,12 @@ pub struct FitPoint {
     /// A relative weight (the residuals model); `None` when no point has one,
     /// or when every point's is exactly 1 (the same input).
     pub weight: Option<Decimal>,
-    /// The standard uncertainty of `y` (the stated model).
+    /// The standard uncertainty of `y` (the stated model): with
+    /// `influences`, the uncertainty of the observation's own part.
     pub standard_uncertainty: Option<Decimal>,
+    /// The observation's sensitivities to shared quantities of the request
+    /// (`FitRequest::quantities`), by symbol; empty when it states none.
+    pub influences: BTreeMap<String, Decimal>,
 }
 
 /// `curve.fit`: a least-squares fit of a model linear in its parameters
@@ -688,6 +692,11 @@ pub struct FitRequest {
     pub parameter_names: Vec<String>,
     /// The prefix of the observations' names (`y` by default).
     pub observation_prefix: String,
+    /// The quantities the observations share (contract 1.4): elementary
+    /// quantities whose sources and relationships give the shared part of
+    /// the covariance of the observations; empty when none is stated.
+    pub quantities: BTreeMap<String, Quantity>,
+    pub relationships: Vec<Relationship>,
 }
 
 impl FitRequest {
@@ -698,6 +707,13 @@ impl FitRequest {
         self.points
             .first()
             .is_some_and(|point| point.standard_uncertainty.is_some())
+    }
+
+    /// Whether the observations share influences (generalised least
+    /// squares, SPEC 4.5).
+    #[must_use]
+    pub fn shared(&self) -> bool {
+        !self.quantities.is_empty() || self.points.iter().any(|point| !point.influences.is_empty())
     }
 }
 

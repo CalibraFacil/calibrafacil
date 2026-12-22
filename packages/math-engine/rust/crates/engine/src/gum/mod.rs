@@ -59,7 +59,7 @@ pub mod welch;
 #[cfg(test)]
 mod tests;
 
-pub use combine::{Coverage, DofRule, Quantiles, coverage_dof};
+pub use combine::{Coverage, DofRule, Quantiles, combine, coverage_dof};
 pub use diagnostic::Diagnostic;
 pub use error::{Field, GumError, Site};
 pub use model::{GumResult, Prepared, Quantity, prepare};
@@ -69,7 +69,7 @@ pub use welch::{Term, TermCorrelation, welch_satterthwaite};
 
 // What only the tests of this layer use.
 #[cfg(test)]
-pub use {combine::combine, diagnostic::Severity, model::evaluate, psd::Route, relation::relate};
+pub use {diagnostic::Severity, model::evaluate, psd::Route, relation::relate};
 
 use crate::real::{Exact, Work};
 

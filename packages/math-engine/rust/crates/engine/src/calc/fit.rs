@@ -78,7 +78,14 @@
 //!
 //! Uncertainty in x (errors in variables, ISO/TS 28037's generalized
 //! distance regression): the request has no member for it; a model
-//! nonlinear in its parameters; a covariance between the y_i.
+//! nonlinear in its parameters. Observations that share influences, and so
+//! are correlated, are fitted by generalised least squares (`fit_shared`).
+//!
+//! # The fitted values
+//!
+//! At each point, `φ(x_i)ᵀb = Σ_k Z_ik G_k/(d 10^s_y)` and its variance
+//! `Z_iᵀ H Z_i` times the covariance's scale, with the residual `y_i − ŷ_i`:
+//! `O(n p²)` exact operations, as many as forming `N`.
 //!
 //! # Cost
 //!
@@ -90,9 +97,9 @@
 use crate::bigint::BigInt;
 use crate::gum;
 use crate::protocol::{
-    Coverage, Decimal, Diagnostic, DiagnosticCode, DofRule, ErrorCode, Evaluated, FitAt, FitModel,
-    FitObservation, FitParameter, FitPrediction, FitRequest, FitResult, FitStated, FitX, Outcome,
-    Params, ProtocolError, ResultBody, internal_error,
+    Coverage, Decimal, Diagnostic, DiagnosticCode, DofRule, ErrorCode, Evaluated, FitAt, FitFitted,
+    FitModel, FitObservation, FitParameter, FitPrediction, FitRequest, FitResult, FitStated, FitX,
+    Outcome, Params, ProtocolError, ResultBody, internal_error,
 };
 use crate::real::{self, Exact, RealError, Work, int};
 use crate::stats;
@@ -491,6 +498,9 @@ fn quadratic(h: &[Vec<BigInt>], a: &[BigInt], work: &mut Work) -> Result<BigInt,
 
 /// `curve.fit`.
 pub fn fit(request: &FitRequest, work: &mut Work) -> Outcome<Evaluated> {
+    if request.shared() {
+        return super::fit_shared::fit(request, work);
+    }
     let fail = |error: RealError| at_points(&error);
     let stated = request.stated();
     let count = request.points.len();
@@ -755,6 +765,43 @@ pub fn fit(request: &FitRequest, work: &mut Work) -> Outcome<Evaluated> {
             expanded_uncertainty,
         });
     }
+    // The fitted values at the points: Σ Z_ik G_k/(d 10^s_y) and
+    // ZᵀHZ × the covariance scale, the residual y_i − ŷ_i.
+    let mut fitted_values = Vec::with_capacity(count);
+    for (row, y) in rows.iter().zip(&ys) {
+        let value_num = sum_products(row, &g, work).map_err(fail)?;
+        let den = mul(&d, &ten_sy, work).map_err(fail)?;
+        let residual = Ratio::new(
+            int::sub(&mul(y, &d, work).map_err(fail)?, &value_num, work).map_err(fail)?,
+            den.clone(),
+        );
+        let value = Ratio::new(value_num, den);
+        let quad = quadratic(&h, row, work).map_err(fail)?;
+        let variance = Ratio::new(
+            mul(&quad, &covariance_scale.num, work).map_err(fail)?,
+            covariance_scale.den.clone(),
+        );
+        let standard = variance.root(work).map_err(fail)?;
+        let (coverage_factor, coverage_degrees_of_freedom, expanded_uncertainty) = match &coverage {
+            Some((k, taken)) => {
+                let expanded = k.mul(&standard, work).map_err(fail)?;
+                (
+                    Some(convert::text(k, work).map_err(fail)?),
+                    taken.clone(),
+                    Some(convert::text(&expanded, work).map_err(fail)?),
+                )
+            }
+            None => (None, None, None),
+        };
+        fitted_values.push(FitFitted {
+            value: value.text(work).map_err(fail)?,
+            standard_uncertainty: convert::text(&standard, work).map_err(fail)?,
+            residual: residual.text(work).map_err(fail)?,
+            coverage_factor,
+            coverage_degrees_of_freedom,
+            expanded_uncertainty,
+        });
+    }
     // The fit as quantities of a later request.
     let mut diagnostics = Vec::new();
     let (observations, stated_form) = if count.saturating_add(p) > MAX_QUANTITIES {
@@ -847,6 +894,7 @@ pub fn fit(request: &FitRequest, work: &mut Work) -> Outcome<Evaluated> {
             },
             r_squared,
             predictions,
+            fitted: fitted_values,
             observations,
             stated: stated_form,
         })),

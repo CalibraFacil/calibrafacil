@@ -341,6 +341,19 @@ pub struct FitPrediction {
     pub expanded_uncertainty: Option<String>,
 }
 
+/// The fitted value at one of the fit's own points: its standard
+/// uncertainty, the residual `y − ŷ`, and with a coverage the factor, its
+/// degrees of freedom and the expanded uncertainty.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FitFitted {
+    pub value: String,
+    pub standard_uncertainty: String,
+    pub residual: String,
+    pub coverage_factor: Option<String>,
+    pub coverage_degrees_of_freedom: Option<String>,
+    pub expanded_uncertainty: Option<String>,
+}
+
 /// One observation as a quantity of a later request: its estimate, its
 /// standard uncertainty (stated) or variance (from the residuals), and its
 /// degrees of freedom.
@@ -383,6 +396,8 @@ pub struct FitResult {
     /// `1 − RSS/TSS`; `None` when the total sum of squares is zero.
     pub r_squared: Option<String>,
     pub predictions: Vec<FitPrediction>,
+    /// The fitted value at each point, in the order of the points.
+    pub fitted: Vec<FitFitted>,
     /// The fit as quantities of a later request (`None` when the
     /// observations and parameters together exceed 256 quantities).
     pub observations: Option<Vec<FitObservation>>,

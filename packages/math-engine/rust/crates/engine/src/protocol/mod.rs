@@ -35,6 +35,7 @@ mod syntax_tree;
 pub(crate) mod tests;
 
 pub use canon::{Canon, CanonError, canonical_json, cmp_utf16, to_json};
+pub use decimal::Spelling as DecimalSpelling;
 pub use decimal::{Decimal, DecimalFault, Spelling, scientific_string};
 pub use decode::{decode_request, decode_request_scanned};
 pub use diagnostic::{Diagnostic, DiagnosticCode, Severity};
@@ -59,9 +60,9 @@ pub use request::{
 };
 pub use response::{
     BudgetEntry, CdfResult, CoverageFactorResult, DominantCoverageFactorResult, Evaluated, FitAt,
-    FitObservation, FitParameter, FitPrediction, FitResult, FitStated, FormulaCheckResult,
-    FormulaEvaluateResult, FormulaEvaluateStepsResult, Interval, JointResult, McCheck,
-    MeasurandResult, ModelResult, MonteCarloResult, QuantileResult, ResultBody, SecondOrderResult,
-    StepOutcome, SyntaxNode, SyntaxOperator, SyntaxTree, TypeAResult, TypeBResult,
-    WelchSatterthwaiteResult,
+    FitFitted, FitObservation, FitParameter, FitPrediction, FitResult, FitStated,
+    FormulaCheckResult, FormulaEvaluateResult, FormulaEvaluateStepsResult, Interval, JointResult,
+    McCheck, MeasurandResult, ModelResult, MonteCarloResult, QuantileResult, ResultBody,
+    SecondOrderResult, StepOutcome, SyntaxNode, SyntaxOperator, SyntaxTree, TypeAResult,
+    TypeBResult, WelchSatterthwaiteResult,
 };

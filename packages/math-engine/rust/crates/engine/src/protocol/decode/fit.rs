@@ -10,18 +10,24 @@
 //! parameters; the predictions against the model; the parameter names
 //! against the model and against the observations' names.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::protocol::decimal::{Decimal, Spelling};
 use crate::protocol::error::{ErrorCode, Outcome, Params, ProtocolError};
 use crate::protocol::limits::{
     MAX_FIT_DEGREE, MAX_FIT_EVALUATIONS, MAX_FIT_POINTS, MAX_FIT_PREFIX_BYTES, MAX_FIT_REGRESSORS,
 };
+use crate::protocol::limits::{MAX_QUANTITIES, MAX_RELATIONSHIPS};
 use crate::protocol::path::{field_path, index_path};
 use crate::protocol::reader::Reader;
-use crate::protocol::request::{Coverage, FitModel, FitPoint, FitRequest, FitX, Request};
+use crate::protocol::request::{
+    Coverage, FitModel, FitPoint, FitRequest, FitX, Quantity, Relationship, Request, Uncertainty,
+};
 
-use super::common::{dof_rule, exclusive, open_probability, positive, required, symbol, variant};
+use super::common::{
+    Budget, check_symbol, dof_rule, exclusive, open_probability, positive, required, symbol,
+    variant,
+};
 
 /// A point as read, before it is checked against the model.
 struct ReadPoint {
@@ -30,6 +36,7 @@ struct ReadPoint {
     y: Option<Decimal>,
     weight: Option<Decimal>,
     standard_uncertainty: Option<Decimal>,
+    influences: Option<BTreeMap<String, Decimal>>,
 }
 
 const FIELDS: &[&str] = &[
@@ -42,6 +49,8 @@ const FIELDS: &[&str] = &[
     "coverageFactor",
     "parameterNames",
     "observationPrefix",
+    "quantities",
+    "relationships",
 ];
 
 fn model(reader: &mut Reader<'_>) -> Outcome<FitModel> {
@@ -108,9 +117,17 @@ fn point(reader: &mut Reader<'_>) -> Outcome<ReadPoint> {
         y: None,
         weight: None,
         standard_uncertainty: None,
+        influences: None,
     };
     reader.object(
-        &["x", "regressors", "y", "weight", "standardUncertainty"],
+        &[
+            "x",
+            "regressors",
+            "y",
+            "weight",
+            "standardUncertainty",
+            "influences",
+        ],
         |reader, name| {
             match name {
                 "x" => read.x = Some(reader.decimal()?),
@@ -127,6 +144,18 @@ fn point(reader: &mut Reader<'_>) -> Outcome<ReadPoint> {
                         return Err(exclusive(reader, ["weight", "standardUncertainty"]));
                     }
                     read.standard_uncertainty = Some(positive(reader)?);
+                }
+                "influences" => {
+                    let map = reader.map(MAX_QUANTITIES, |reader, key| {
+                        check_symbol(reader, key)?;
+                        reader.decimal()
+                    })?;
+                    if map.is_empty() {
+                        return Err(
+                            reader.error(ErrorCode::TooFewItems, Params::new().int("minimum", 1))
+                        );
+                    }
+                    read.influences = Some(map);
                 }
                 _ => return Err(reader.internal("decode.fitPoint")),
             }
@@ -154,6 +183,9 @@ pub(super) fn fit(reader: &mut Reader<'_>) -> Outcome<Request> {
     let mut factor = None;
     let mut names: Option<Vec<String>> = None;
     let mut prefix = None;
+    let mut quantities: BTreeMap<String, Quantity> = BTreeMap::new();
+    let mut relationships: Vec<Relationship> = Vec::new();
+    let mut budget = Budget::default();
     reader.object(FIELDS, |reader, name| {
         match name {
             "model" => fitted = Some(model(reader)?),
@@ -226,6 +258,14 @@ pub(super) fn fit(reader: &mut Reader<'_>) -> Outcome<Request> {
                 }
                 prefix = Some(text);
             }
+            "quantities" => quantities = super::model::quantities(reader, &mut budget, true)?,
+            "relationships" => {
+                relationships = super::common::relationships(
+                    reader,
+                    MAX_RELATIONSHIPS,
+                    Some(super::model::RELATIONSHIP_KINDS),
+                )?;
+            }
             _ => return Err(reader.internal("decode.fit")),
         }
         Ok(())
@@ -286,6 +326,7 @@ pub(super) fn fit(reader: &mut Reader<'_>) -> Outcome<Request> {
             y: point.y.ok_or_else(|| reader.internal("decode.fitY"))?,
             weight: point.weight,
             standard_uncertainty: point.standard_uncertainty,
+            influences: point.influences.unwrap_or_default(),
         });
     }
     // The uncertainties of y: all or none, the first point deciding.
@@ -317,6 +358,19 @@ pub(super) fn fit(reader: &mut Reader<'_>) -> Outcome<Request> {
                 ));
             }
         }
+    }
+    // Influences belong to stated uncertainties: a point that has them
+    // states its own part (SPEC 4.5).
+    if !stated
+        && let Some(index) = checked
+            .iter()
+            .position(|point| !point.influences.is_empty())
+    {
+        return Err(error(
+            ErrorCode::MissingField,
+            at(&base, "points", index, "standardUncertainty"),
+            Params::new().text("field", "standardUncertainty"),
+        ));
     }
     // Weights that are all exactly 1 are the unweighted fit: one input.
     if weighted
@@ -428,6 +482,37 @@ pub(super) fn fit(reader: &mut Reader<'_>) -> Outcome<Request> {
             ));
         }
     }
+    // The shared quantities: the relationships' symbols (as a model's), then
+    // each point's influences name a quantity with a source of its own, then
+    // no quantity is named like an observation or a parameter.
+    super::model::cross_references(reader, &quantities, &relationships)?;
+    for (index, point) in checked.iter().enumerate() {
+        for key in point.influences.keys() {
+            let code = match quantities.get(key) {
+                None => ErrorCode::UnknownSymbol,
+                Some(quantity)
+                    if matches!(quantity.uncertainty, Uncertainty::Influences { .. }) =>
+                {
+                    ErrorCode::DerivedQuantity
+                }
+                Some(_) => continue,
+            };
+            return Err(error(
+                code,
+                field_path(&at(&base, "points", index, "influences"), key),
+                Params::new().text("symbol", key.as_str()),
+            ));
+        }
+    }
+    for symbol in quantities.keys() {
+        if is_observation_name(symbol, &prefix, checked.len()) || names.contains(symbol) {
+            return Err(error(
+                ErrorCode::DuplicateItem,
+                field_path(&field_path(&base, "quantities"), symbol),
+                Params::new().text("item", symbol.as_str()),
+            ));
+        }
+    }
     Ok(Request::CurveFit(Box::new(FitRequest {
         model: fitted,
         points: checked,
@@ -435,6 +520,8 @@ pub(super) fn fit(reader: &mut Reader<'_>) -> Outcome<Request> {
         coverage,
         parameter_names: names,
         observation_prefix: prefix,
+        quantities,
+        relationships,
     })))
 }
 

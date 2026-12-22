@@ -354,6 +354,34 @@ fn fit(result: &FitResult) -> Vec<(String, Canon)> {
                 .collect(),
         ),
     ));
+    members.push(member(
+        "fitted",
+        Canon::Array(
+            result
+                .fitted
+                .iter()
+                .map(|fitted| {
+                    let mut fields = vec![
+                        member("value", text(&fitted.value)),
+                        member("standardUncertainty", text(&fitted.standard_uncertainty)),
+                        member("residual", text(&fitted.residual)),
+                    ];
+                    push_opt(&mut fields, "coverageFactor", &fitted.coverage_factor);
+                    push_opt(
+                        &mut fields,
+                        "coverageDegreesOfFreedom",
+                        &fitted.coverage_degrees_of_freedom,
+                    );
+                    push_opt(
+                        &mut fields,
+                        "expandedUncertainty",
+                        &fitted.expanded_uncertainty,
+                    );
+                    Canon::Object(fields)
+                })
+                .collect(),
+        ),
+    ));
     if let (Some(observations), Some(stated)) = (&result.observations, &result.stated) {
         let mut quantities = Vec::with_capacity(observations.len().saturating_add(stated.len()));
         for observation in observations {
