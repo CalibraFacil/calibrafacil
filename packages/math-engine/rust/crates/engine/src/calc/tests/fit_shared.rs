@@ -267,6 +267,13 @@ fn the_refusals_of_shared_influences() {
             base.replace(r#""influences":{"o":1}"#, r#""influences":{}"#),
             r#""code":"ERR_TOO_FEW_ITEMS","path":"input.points[0].influences""#,
         ),
+        (
+            base.replace(
+                r#""quantities":{"o":{"estimate":0,"uncertainty":{"kind":"standard","standardUncertainty":"0.1"}}}"#,
+                r#""quantities":{"o":{"estimate":0,"uncertainty":{"kind":"influences","sensitivities":{"t":"2"}}},"t":{"estimate":0,"uncertainty":{"kind":"standard","standardUncertainty":"0.1"}}}"#,
+            ),
+            r#""code":"ERR_DERIVED_QUANTITY","path":"input.points[0].influences.o""#,
+        ),
     ];
     for (request, expected) in cases {
         let response = call(&request);
