@@ -108,7 +108,7 @@ describe('materials feature forms', () => {
     })
   })
 
-  it('builds material update payloads with schema validation (REQ-MATUI-003)', () => {
+  it('builds material update payloads with schema validation, and a blank unit leaves the stored one as it is (REQ-MATUI-003)', () => {
     const result = parseMaterialEditForm({
       ...validMaterialForm(),
       name: 'Sensor revisado',
@@ -122,7 +122,6 @@ describe('materials feature forms', () => {
       success: true,
       data: {
         name: 'Sensor revisado',
-        unit: 'un',
         unitCostCents: 9990,
         unitPriceCents: 15000,
         controlsStock: false,
