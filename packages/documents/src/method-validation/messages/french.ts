@@ -153,11 +153,49 @@ export function frenchMessages(
       monte_carlo: `met en doute l’intervalle du premier ordre${colon} validé par Monte Carlo (section 5)`,
       shown_at_review: `montré lors de la revue technique${semicolon} le produit n’exige pas d’autre action`,
     },
-    doubts: {
-      DIAG_SECOND_ORDER_SIGNIFICANT: "Terme du second ordre significatif",
+    diagnosticNames: {
+      DIAG_ZERO_COMBINED_UNCERTAINTY: "Incertitude composée nulle",
+      DIAG_EFFECTIVE_DEGREES_OF_FREEDOM_BELOW_ONE:
+        "Nombre effectif de degrés de liberté inférieur à un",
+      DIAG_EXPLICIT_SENSITIVITY:
+        "Un coefficient de sensibilité indiqué a remplacé le coefficient calculé",
+      DIAG_NON_SMOOTH_MODEL: `Le modèle utilise une fonction sans dérivée${semicolon} les grandeurs qu’elle contient prennent la sensibilité indiquée`,
+      DIAG_COVARIANCE_TERMS_INCLUDED:
+        "Des corrélations ou des covariances déclarées sont entrées dans l’incertitude composée",
+      DIAG_DEGREES_OF_FREEDOM_CORRELATED:
+        "Avec des grandeurs corrélées, le nombre effectif de degrés de liberté est celui de la généralisation aux entrées corrélées",
+      DIAG_COVERAGE_FACTOR_FIXED:
+        "Le facteur d’élargissement est celui que fixe le modèle",
+      DIAG_TYPE_A_ESTIMATE_GIVEN:
+        "Une grandeur de type A a une estimation propre, et non la moyenne de ses lectures",
       DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION:
         "Contribution non normale dominante",
-      DIAG_ZERO_COMBINED_UNCERTAINTY: "Incertitude composée nulle",
+      DIAG_SECOND_ORDER_SIGNIFICANT: "Terme du second ordre significatif",
+      DIAG_SECOND_ORDER_NEAR_DOMAIN_EDGE:
+        "Le modèle cesse d’être défini à moins d’une incertitude-type d’une estimation",
+      DIAG_SECOND_ORDER_CORRELATED_INPUTS:
+        "Avec des corrélations déclarées, l’évaluation du second ordre n’est pas faite",
+      DIAG_SECOND_ORDER_KURTOSIS_ASSUMED:
+        "L’évaluation du second ordre a pris le kurtosis normal pour certaines entrées",
+      DIAG_SECOND_ORDER_UNAVAILABLE:
+        "L’évaluation du second ordre n’a pas pu être faite",
+      DIAG_SECOND_ORDER_QUANTITIES_LEFT_OUT:
+        "Certaines grandeurs ont été laissées hors de l’évaluation du second ordre",
+      DIAG_SECOND_ORDER_VARIANCE_NEGATIVE: "Variance du second ordre négative",
+      DIAG_SECOND_ORDER_RATIO_UNDEFINED:
+        "Avec une incertitude composée nulle, le rapport du second ordre n’existe pas",
+      DIAG_MONTE_CARLO_NOT_VALIDATED:
+        "La simulation de Monte-Carlo n’a pas validé l’intervalle",
+      DIAG_MONTE_CARLO_VALIDATION_INCONCLUSIVE:
+        "La simulation de Monte-Carlo n’a pas pu trancher la validation",
+      DIAG_MONTE_CARLO_NOT_STABILIZED:
+        "La simulation de Monte-Carlo adaptative ne s’est pas stabilisée",
+      DIAG_MONTE_CARLO_MOMENTS_UNDEFINED:
+        "Certains moments de la sortie de Monte-Carlo n’existent pas (une entrée avec peu de degrés de liberté)",
+      DIAG_MONTE_CARLO_UNDEFINED_DRAWS:
+        "Le modèle a été indéfini dans certains tirages de Monte-Carlo",
+      DIAG_MONTE_CARLO_UNAVAILABLE:
+        "Aucune simulation de Monte-Carlo n’a pu être rapportée",
     },
     formulaResults: "Résultats des formules",
     monteCarloTitle: "5. Validation par Monte Carlo (JCGM 101, article 8)",

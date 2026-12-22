@@ -15,6 +15,7 @@ import type {
   RecordTransition,
   RecordVersionChanges,
 } from "@calibra-facil/documents";
+import { isRecordDiagnosticCode } from "@calibra-facil/documents";
 import {
   FIRST_ORDER_DOUBT_CODES,
   compileMethodDraft,
@@ -27,6 +28,7 @@ import {
   type MethodPreviewScenario,
   type MethodQuantity,
 } from "@calibra-facil/method-definition";
+import { LABORATORY_VALIDATION_ACTION } from "./laboratory-validation";
 import { parseDecisionRule } from "@calibra-facil/shared/decision-rule";
 import { isRecord } from "@calibra-facil/shared/record";
 import { LaboratoryMethodValidationSchema } from "@calibra-facil/schemas";
@@ -141,16 +143,53 @@ function storedEvidence(method: StoredMethodVersion): Evidence | null {
   };
 }
 
+const IDENTIFIER = /\b[A-Za-z_][A-Za-z0-9_]*\b(?!\s*\()/g;
+
+function labelledExpression(
+  expression: string,
+  label: (name: string) => string | null,
+): string {
+  return expression.replace(IDENTIFIER, (name) => {
+    const found = label(name);
+    return found === null || found === name ? name : `“${found}”`;
+  });
+}
+
+function nameLabel(
+  draft: MethodDraft,
+  table: string | null,
+): (name: string) => string | null {
+  return (name) => {
+    const formula = draft.formulas.find((candidate) => candidate.key === name);
+    if (formula) return formula.label;
+    const input = draft.inputs.find((candidate) => candidate.key === name);
+    if (input) return input.label;
+    for (const candidate of draft.inputs) {
+      if (candidate.kind !== "table") continue;
+      if (table !== null && candidate.key !== table) continue;
+      const column = candidate.columns.find((item) => item.key === name);
+      if (column) return column.label;
+    }
+    const pooled = draft.pooledRepeatabilities?.find(
+      (candidate) => candidate.key === name,
+    );
+    return pooled?.label ?? null;
+  };
+}
+
 function quantityParameters(
   quantity: MethodQuantity,
   pooled: MethodPooledRepeatability | undefined,
+  label: (name: string) => string | null,
 ): RecordQuantity["parameters"] {
   const parameter = (
     name: RecordEvaluationParameter,
     value: unknown,
   ): RecordQuantity["parameters"] => {
     const written = text(value);
-    return written === null ? [] : [{ name, value: written }];
+    return written === null
+      ? []
+      : [{ name, value: labelledExpression(written, label) }];
   };
   const uncertainty = quantity.uncertainty;
   switch (uncertainty.kind) {
@@ -272,10 +311,15 @@ function pooledOf(
     : undefined;
 }
 
+function tableOf(scope: MethodMeasurementModel["scope"]): string | null {
+  return scope?.kind === "table_row" ? scope.tableKey : null;
+}
+
 function recordQuantity(
   quantity: MethodQuantity,
   labels: Labels,
   draft: MethodDraft,
+  table: MethodMeasurementModel["scope"],
 ): RecordQuantity {
   const source = quantity.source;
   const pooled = pooledOf(quantity, draft);
@@ -300,7 +344,11 @@ function recordQuantity(
               ? { kind: "formula", key: labels.formula(source.key) }
               : { kind: "input", key: labels.input(source.key) },
     evaluation: evaluationOf(quantity),
-    parameters: quantityParameters(quantity, pooled),
+    parameters: quantityParameters(
+      quantity,
+      pooled,
+      nameLabel(draft, tableOf(table)),
+    ),
     pooled: pooled ? { label: pooled.label, basis: pooled.basis } : null,
     linkedModel:
       quantity.uncertainty.kind === "measurementModel"
@@ -347,7 +395,7 @@ function recordModel(
     phase,
     coverage: modelCoverage(model),
     quantities: model.quantities.map((quantity) =>
-      recordQuantity(quantity, labels, draft),
+      recordQuantity(quantity, labels, draft, model.scope),
     ),
   };
 }
@@ -371,6 +419,7 @@ function methodCoverage(draft: MethodDraft): RecordCoverage | null {
 
 function flattenInputs(
   inputs: Record<string, unknown>,
+  labels: Labels,
 ): RecordScenario["inputs"] {
   return Object.keys(inputs)
     .toSorted()
@@ -382,20 +431,30 @@ function flattenInputs(
             ? Object.keys(row)
                 .toSorted()
                 .map((column) => ({
-                  name: `${key}[${index + 1}].${column}`,
+                  name: `${labels.table(key)} ${index + 1} · ${labels.column(key, column)}`,
                   value: text(row[column]) ?? JSON.stringify(row[column]),
                 }))
-            : [{ name: `${key}[${index + 1}]`, value: text(row) ?? "" }],
+            : [
+                {
+                  name: `${labels.input(key)} ${index + 1}`,
+                  value: text(row) ?? "",
+                },
+              ],
         );
       }
-      return [{ name: key, value: text(value) ?? JSON.stringify(value) }];
+      return [
+        {
+          name: labels.input(key),
+          value: text(value) ?? JSON.stringify(value),
+        },
+      ];
     });
 }
 
 function diagnosticsOf(row: Record<string, unknown>): RecordDiagnostic[] {
   const codes = records(row.diagnostics).flatMap((diagnostic) => {
     const code = text(diagnostic.code);
-    return code === null ? [] : [code];
+    return code !== null && isRecordDiagnosticCode(code) ? [code] : [];
   });
   return [...new Set(codes)].map((code) => ({
     code,
@@ -449,7 +508,7 @@ function recordScenarios(
     return {
       key: scenario.key,
       label: scenario.label,
-      inputs: flattenInputs(scenario.inputs),
+      inputs: flattenInputs(scenario.inputs, labelsOf(draft)),
       results: modelResults(preview, draft.measurementModels),
       formulaResults: records(preview.formulaResults).map((formula) => {
         const key = text(formula.key) ?? "";
@@ -626,7 +685,7 @@ function laboratoryValidation(
   const latest = events
     .filter(
       (event) =>
-        event.action === "laboratory_validation" &&
+        event.action === LABORATORY_VALIDATION_ACTION &&
         isRecord(event.changes) &&
         event.changes.methodFingerprint === methodFingerprint,
     )
@@ -755,7 +814,13 @@ export function methodValidationRecordData(
       formulas: draft.formulas.map((formula) => ({
         key: formula.key,
         label: formula.label,
-        expression: formula.expression,
+        expression: labelledExpression(
+          formula.expression,
+          nameLabel(
+            draft,
+            formula.scope?.kind === "table_row" ? formula.scope.tableKey : null,
+          ),
+        ),
         unit: formula.outputUnit ?? null,
       })),
       scenarios,

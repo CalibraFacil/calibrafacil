@@ -149,10 +149,49 @@ export const es: MethodValidationRecordMessages = {
     shown_at_review:
       "mostrado en la revisión técnica; el producto no exige otra acción",
   },
-  doubts: {
-    DIAG_SECOND_ORDER_SIGNIFICANT: "Término de segundo orden significativo",
-    DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION: "Contribución no normal dominante",
+  diagnosticNames: {
     DIAG_ZERO_COMBINED_UNCERTAINTY: "Incertidumbre combinada nula",
+    DIAG_EFFECTIVE_DEGREES_OF_FREEDOM_BELOW_ONE:
+      "Grados de libertad efectivos por debajo de uno",
+    DIAG_EXPLICIT_SENSITIVITY:
+      "Un coeficiente de sensibilidad indicado sustituyó al calculado",
+    DIAG_NON_SMOOTH_MODEL:
+      "El modelo usa una función sin derivada; las magnitudes en ella toman la sensibilidad indicada",
+    DIAG_COVARIANCE_TERMS_INCLUDED:
+      "Correlaciones o covarianzas declaradas entraron en la incertidumbre combinada",
+    DIAG_DEGREES_OF_FREEDOM_CORRELATED:
+      "Con magnitudes correlacionadas, los grados de libertad efectivos son los de la generalización para entradas correlacionadas",
+    DIAG_COVERAGE_FACTOR_FIXED:
+      "El factor de cobertura es el que fija el modelo",
+    DIAG_TYPE_A_ESTIMATE_GIVEN:
+      "Una magnitud de Tipo A tiene estimación propia, no la media de sus lecturas",
+    DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION: "Contribución no normal dominante",
+    DIAG_SECOND_ORDER_SIGNIFICANT: "Término de segundo orden significativo",
+    DIAG_SECOND_ORDER_NEAR_DOMAIN_EDGE:
+      "El modelo deja de estar definido a menos de una incertidumbre típica de una estimación",
+    DIAG_SECOND_ORDER_CORRELATED_INPUTS:
+      "Con correlaciones declaradas, la evaluación de segundo orden no se hace",
+    DIAG_SECOND_ORDER_KURTOSIS_ASSUMED:
+      "La evaluación de segundo orden tomó la curtosis normal para algunas entradas",
+    DIAG_SECOND_ORDER_UNAVAILABLE:
+      "La evaluación de segundo orden no pudo hacerse",
+    DIAG_SECOND_ORDER_QUANTITIES_LEFT_OUT:
+      "Algunas magnitudes quedaron fuera de la evaluación de segundo orden",
+    DIAG_SECOND_ORDER_VARIANCE_NEGATIVE: "Varianza de segundo orden negativa",
+    DIAG_SECOND_ORDER_RATIO_UNDEFINED:
+      "Con incertidumbre combinada nula, la razón de segundo orden no existe",
+    DIAG_MONTE_CARLO_NOT_VALIDATED:
+      "La simulación de Monte Carlo no validó el intervalo",
+    DIAG_MONTE_CARLO_VALIDATION_INCONCLUSIVE:
+      "La simulación de Monte Carlo no pudo decidir la validación",
+    DIAG_MONTE_CARLO_NOT_STABILIZED:
+      "La simulación de Monte Carlo adaptativa no se estabilizó",
+    DIAG_MONTE_CARLO_MOMENTS_UNDEFINED:
+      "Algunos momentos de la salida de Monte Carlo no existen (una entrada con pocos grados de libertad)",
+    DIAG_MONTE_CARLO_UNDEFINED_DRAWS:
+      "El modelo quedó indefinido en algunos ensayos de Monte Carlo",
+    DIAG_MONTE_CARLO_UNAVAILABLE:
+      "No pudo informarse ninguna simulación de Monte Carlo",
   },
   formulaResults: "Resultados de las fórmulas",
   monteCarloTitle: "5. Validación por Monte Carlo (JCGM 101, cláusula 8)",

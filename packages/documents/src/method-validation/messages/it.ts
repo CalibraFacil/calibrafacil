@@ -152,10 +152,49 @@ export const it: MethodValidationRecordMessages = {
     shown_at_review:
       "mostrata nella revisione tecnica; il prodotto non richiede altre azioni",
   },
-  doubts: {
-    DIAG_SECOND_ORDER_SIGNIFICANT: "Termine del secondo ordine significativo",
-    DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION: "Contributo non normale dominante",
+  diagnosticNames: {
     DIAG_ZERO_COMBINED_UNCERTAINTY: "Incertezza composta nulla",
+    DIAG_EFFECTIVE_DEGREES_OF_FREEDOM_BELOW_ONE:
+      "Gradi di libertà effettivi inferiori a uno",
+    DIAG_EXPLICIT_SENSITIVITY:
+      "Un coefficiente di sensibilità indicato ha sostituito quello calcolato",
+    DIAG_NON_SMOOTH_MODEL:
+      "Il modello usa una funzione senza derivata; le grandezze in essa prendono la sensibilità indicata",
+    DIAG_COVARIANCE_TERMS_INCLUDED:
+      "Correlazioni o covarianze dichiarate sono entrate nell’incertezza composta",
+    DIAG_DEGREES_OF_FREEDOM_CORRELATED:
+      "Con grandezze correlate, i gradi di libertà effettivi sono quelli della generalizzazione per ingressi correlati",
+    DIAG_COVERAGE_FACTOR_FIXED:
+      "Il fattore di copertura è quello fissato dal modello",
+    DIAG_TYPE_A_ESTIMATE_GIVEN:
+      "Una grandezza di categoria A ha una stima propria, non la media delle sue letture",
+    DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION: "Contributo non normale dominante",
+    DIAG_SECOND_ORDER_SIGNIFICANT: "Termine del secondo ordine significativo",
+    DIAG_SECOND_ORDER_NEAR_DOMAIN_EDGE:
+      "Il modello cessa di essere definito entro un’incertezza tipo da una stima",
+    DIAG_SECOND_ORDER_CORRELATED_INPUTS:
+      "Con correlazioni dichiarate, la valutazione del secondo ordine non è eseguita",
+    DIAG_SECOND_ORDER_KURTOSIS_ASSUMED:
+      "La valutazione del secondo ordine ha preso la curtosi normale per alcuni ingressi",
+    DIAG_SECOND_ORDER_UNAVAILABLE:
+      "La valutazione del secondo ordine non è stata possibile",
+    DIAG_SECOND_ORDER_QUANTITIES_LEFT_OUT:
+      "Alcune grandezze sono rimaste fuori dalla valutazione del secondo ordine",
+    DIAG_SECOND_ORDER_VARIANCE_NEGATIVE: "Varianza del secondo ordine negativa",
+    DIAG_SECOND_ORDER_RATIO_UNDEFINED:
+      "Con incertezza composta nulla, il rapporto del secondo ordine non esiste",
+    DIAG_MONTE_CARLO_NOT_VALIDATED:
+      "La simulazione Monte Carlo non ha validato l’intervallo",
+    DIAG_MONTE_CARLO_VALIDATION_INCONCLUSIVE:
+      "La simulazione Monte Carlo non ha potuto decidere la validazione",
+    DIAG_MONTE_CARLO_NOT_STABILIZED:
+      "La simulazione Monte Carlo adattiva non si è stabilizzata",
+    DIAG_MONTE_CARLO_MOMENTS_UNDEFINED:
+      "Alcuni momenti dell’uscita Monte Carlo non esistono (un ingresso con pochi gradi di libertà)",
+    DIAG_MONTE_CARLO_UNDEFINED_DRAWS:
+      "Il modello è risultato indefinito in alcune prove Monte Carlo",
+    DIAG_MONTE_CARLO_UNAVAILABLE:
+      "Non è stato possibile riportare alcuna simulazione Monte Carlo",
   },
   formulaResults: "Risultati delle formule",
   monteCarloTitle: "5. Validazione Monte Carlo (JCGM 101, clausola 8)",

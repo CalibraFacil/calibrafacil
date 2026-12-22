@@ -150,10 +150,49 @@ export const pl: MethodValidationRecordMessages = {
     shown_at_review:
       "pokazane w przeglądzie technicznym; produkt nie wymaga innego działania",
   },
-  doubts: {
-    DIAG_SECOND_ORDER_SIGNIFICANT: "Istotny człon drugiego rzędu",
-    DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION: "Dominujący udział nienormalny",
+  diagnosticNames: {
     DIAG_ZERO_COMBINED_UNCERTAINTY: "Zerowa niepewność złożona",
+    DIAG_EFFECTIVE_DEGREES_OF_FREEDOM_BELOW_ONE:
+      "Efektywna liczba stopni swobody poniżej jednego",
+    DIAG_EXPLICIT_SENSITIVITY:
+      "Podany współczynnik wrażliwości zastąpił obliczony",
+    DIAG_NON_SMOOTH_MODEL:
+      "Model używa funkcji bez pochodnej; wielkości w niej przyjmują podaną wrażliwość",
+    DIAG_COVARIANCE_TERMS_INCLUDED:
+      "Zadeklarowane korelacje lub kowariancje weszły do niepewności złożonej",
+    DIAG_DEGREES_OF_FREEDOM_CORRELATED:
+      "Przy wielkościach skorelowanych efektywna liczba stopni swobody to liczba z uogólnienia dla skorelowanych wielkości wejściowych",
+    DIAG_COVERAGE_FACTOR_FIXED:
+      "Współczynnik rozszerzenia jest tym, który ustala model",
+    DIAG_TYPE_A_ESTIMATE_GIVEN:
+      "Wielkość typu A ma własną estymatę, a nie średnią swoich odczytów",
+    DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION: "Dominujący udział nienormalny",
+    DIAG_SECOND_ORDER_SIGNIFICANT: "Istotny człon drugiego rzędu",
+    DIAG_SECOND_ORDER_NEAR_DOMAIN_EDGE:
+      "Model przestaje być określony w odległości jednej niepewności standardowej od estymaty",
+    DIAG_SECOND_ORDER_CORRELATED_INPUTS:
+      "Przy zadeklarowanych korelacjach ocena drugiego rzędu nie jest wykonywana",
+    DIAG_SECOND_ORDER_KURTOSIS_ASSUMED:
+      "Ocena drugiego rzędu przyjęła normalną kurtozę dla niektórych wielkości wejściowych",
+    DIAG_SECOND_ORDER_UNAVAILABLE:
+      "Oceny drugiego rzędu nie można było wykonać",
+    DIAG_SECOND_ORDER_QUANTITIES_LEFT_OUT:
+      "Niektóre wielkości pominięto w ocenie drugiego rzędu",
+    DIAG_SECOND_ORDER_VARIANCE_NEGATIVE: "Ujemna wariancja drugiego rzędu",
+    DIAG_SECOND_ORDER_RATIO_UNDEFINED:
+      "Przy zerowej niepewności złożonej stosunek drugiego rzędu nie istnieje",
+    DIAG_MONTE_CARLO_NOT_VALIDATED:
+      "Symulacja Monte Carlo nie zwalidowała przedziału",
+    DIAG_MONTE_CARLO_VALIDATION_INCONCLUSIVE:
+      "Symulacja Monte Carlo nie mogła rozstrzygnąć walidacji",
+    DIAG_MONTE_CARLO_NOT_STABILIZED:
+      "Adaptacyjna symulacja Monte Carlo nie ustabilizowała się",
+    DIAG_MONTE_CARLO_MOMENTS_UNDEFINED:
+      "Niektóre momenty wyniku Monte Carlo nie istnieją (wielkość wejściowa z małą liczbą stopni swobody)",
+    DIAG_MONTE_CARLO_UNDEFINED_DRAWS:
+      "Model był nieokreślony w niektórych próbach Monte Carlo",
+    DIAG_MONTE_CARLO_UNAVAILABLE:
+      "Nie można było podać żadnej symulacji Monte Carlo",
   },
   formulaResults: "Wyniki wzorów",
   monteCarloTitle: "5. Walidacja metodą Monte Carlo (JCGM 101, rozdział 8)",

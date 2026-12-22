@@ -149,10 +149,48 @@ export const en: MethodValidationRecordMessages = {
     shown_at_review:
       "shown at the technical review; the product asks for no other action",
   },
-  doubts: {
-    DIAG_SECOND_ORDER_SIGNIFICANT: "Significant second-order term",
-    DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION: "Dominant non-normal contribution",
+  diagnosticNames: {
     DIAG_ZERO_COMBINED_UNCERTAINTY: "Zero combined uncertainty",
+    DIAG_EFFECTIVE_DEGREES_OF_FREEDOM_BELOW_ONE:
+      "Effective degrees of freedom below one",
+    DIAG_EXPLICIT_SENSITIVITY:
+      "A stated sensitivity coefficient replaced the computed one",
+    DIAG_NON_SMOOTH_MODEL:
+      "The model uses a function without a derivative; the quantities in it take their stated sensitivity",
+    DIAG_COVARIANCE_TERMS_INCLUDED:
+      "Declared correlations or covariances entered the combined uncertainty",
+    DIAG_DEGREES_OF_FREEDOM_CORRELATED:
+      "With correlated inputs, the effective degrees of freedom are those of the generalization for correlated inputs",
+    DIAG_COVERAGE_FACTOR_FIXED:
+      "The coverage factor is the one the model fixes",
+    DIAG_TYPE_A_ESTIMATE_GIVEN:
+      "A Type A quantity has an estimate of its own, not the mean of its readings",
+    DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION: "Dominant non-normal contribution",
+    DIAG_SECOND_ORDER_SIGNIFICANT: "Significant second-order term",
+    DIAG_SECOND_ORDER_NEAR_DOMAIN_EDGE:
+      "The model stops being defined within one standard uncertainty of an estimate",
+    DIAG_SECOND_ORDER_CORRELATED_INPUTS:
+      "With declared correlations, the second-order assessment is not made",
+    DIAG_SECOND_ORDER_KURTOSIS_ASSUMED:
+      "The second-order assessment took the normal kurtosis for some inputs",
+    DIAG_SECOND_ORDER_UNAVAILABLE:
+      "The second-order assessment could not be made",
+    DIAG_SECOND_ORDER_QUANTITIES_LEFT_OUT:
+      "Some quantities were left out of the second-order assessment",
+    DIAG_SECOND_ORDER_VARIANCE_NEGATIVE: "Negative second-order variance",
+    DIAG_SECOND_ORDER_RATIO_UNDEFINED:
+      "With a zero combined uncertainty, the second-order ratio does not exist",
+    DIAG_MONTE_CARLO_NOT_VALIDATED:
+      "The Monte Carlo run did not validate the interval",
+    DIAG_MONTE_CARLO_VALIDATION_INCONCLUSIVE:
+      "The Monte Carlo run could not decide the validation",
+    DIAG_MONTE_CARLO_NOT_STABILIZED:
+      "The adaptive Monte Carlo run did not stabilize",
+    DIAG_MONTE_CARLO_MOMENTS_UNDEFINED:
+      "Some moments of the Monte Carlo output do not exist (an input with few degrees of freedom)",
+    DIAG_MONTE_CARLO_UNDEFINED_DRAWS:
+      "The model was undefined in some Monte Carlo trials",
+    DIAG_MONTE_CARLO_UNAVAILABLE: "No Monte Carlo run could be reported",
   },
   formulaResults: "Formula results",
   monteCarloTitle: "5. Monte Carlo validation (JCGM 101, clause 8)",

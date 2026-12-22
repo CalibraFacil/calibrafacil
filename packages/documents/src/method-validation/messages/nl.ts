@@ -151,10 +151,49 @@ export const nl: MethodValidationRecordMessages = {
     shown_at_review:
       "getoond bij de technische beoordeling; het product vraagt geen andere actie",
   },
-  doubts: {
-    DIAG_SECOND_ORDER_SIGNIFICANT: "Significante tweede-ordeterm",
-    DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION: "Dominante niet-normale bijdrage",
+  diagnosticNames: {
     DIAG_ZERO_COMBINED_UNCERTAINTY: "Gecombineerde onzekerheid nul",
+    DIAG_EFFECTIVE_DEGREES_OF_FREEDOM_BELOW_ONE:
+      "Effectieve vrijheidsgraden onder één",
+    DIAG_EXPLICIT_SENSITIVITY:
+      "Een opgegeven gevoeligheidscoëfficiënt heeft de berekende vervangen",
+    DIAG_NON_SMOOTH_MODEL:
+      "Het model gebruikt een functie zonder afgeleide; de grootheden erin nemen hun opgegeven gevoeligheid",
+    DIAG_COVARIANCE_TERMS_INCLUDED:
+      "Opgegeven correlaties of covarianties zijn in de gecombineerde onzekerheid meegenomen",
+    DIAG_DEGREES_OF_FREEDOM_CORRELATED:
+      "Bij gecorreleerde grootheden zijn de effectieve vrijheidsgraden die van de veralgemening voor gecorreleerde ingangsgrootheden",
+    DIAG_COVERAGE_FACTOR_FIXED:
+      "De dekkingsfactor is die welke het model vastlegt",
+    DIAG_TYPE_A_ESTIMATE_GIVEN:
+      "Een grootheid van type A heeft een eigen schatting, niet het gemiddelde van haar aflezingen",
+    DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION: "Dominante niet-normale bijdrage",
+    DIAG_SECOND_ORDER_SIGNIFICANT: "Significante tweede-ordeterm",
+    DIAG_SECOND_ORDER_NEAR_DOMAIN_EDGE:
+      "Het model is binnen één standaardonzekerheid van een schatting niet meer gedefinieerd",
+    DIAG_SECOND_ORDER_CORRELATED_INPUTS:
+      "Bij opgegeven correlaties wordt de tweede-ordebeoordeling niet gemaakt",
+    DIAG_SECOND_ORDER_KURTOSIS_ASSUMED:
+      "De tweede-ordebeoordeling nam voor sommige ingangsgrootheden de normale kurtosis aan",
+    DIAG_SECOND_ORDER_UNAVAILABLE:
+      "De tweede-ordebeoordeling kon niet worden gemaakt",
+    DIAG_SECOND_ORDER_QUANTITIES_LEFT_OUT:
+      "Sommige grootheden zijn buiten de tweede-ordebeoordeling gelaten",
+    DIAG_SECOND_ORDER_VARIANCE_NEGATIVE: "Negatieve tweede-ordevariantie",
+    DIAG_SECOND_ORDER_RATIO_UNDEFINED:
+      "Bij een gecombineerde onzekerheid nul bestaat de tweede-ordeverhouding niet",
+    DIAG_MONTE_CARLO_NOT_VALIDATED:
+      "De Monte Carlo-simulatie heeft het interval niet gevalideerd",
+    DIAG_MONTE_CARLO_VALIDATION_INCONCLUSIVE:
+      "De Monte Carlo-simulatie kon de validatie niet beslissen",
+    DIAG_MONTE_CARLO_NOT_STABILIZED:
+      "De adaptieve Monte Carlo-simulatie is niet gestabiliseerd",
+    DIAG_MONTE_CARLO_MOMENTS_UNDEFINED:
+      "Sommige momenten van de Monte Carlo-uitgang bestaan niet (een ingangsgrootheid met weinig vrijheidsgraden)",
+    DIAG_MONTE_CARLO_UNDEFINED_DRAWS:
+      "Het model was in sommige Monte Carlo-trekkingen niet gedefinieerd",
+    DIAG_MONTE_CARLO_UNAVAILABLE:
+      "Er kon geen Monte Carlo-simulatie worden gerapporteerd",
   },
   formulaResults: "Resultaten van de formules",
   monteCarloTitle: "5. Monte-Carlovalidatie (JCGM 101, hoofdstuk 8)",

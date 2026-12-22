@@ -152,11 +152,50 @@ export const de: MethodValidationRecordMessages = {
     shown_at_review:
       "bei der fachlichen Prüfung angezeigt; das Produkt verlangt keine weitere Maßnahme",
   },
-  doubts: {
-    DIAG_SECOND_ORDER_SIGNIFICANT: "Signifikanter Term zweiter Ordnung",
+  diagnosticNames: {
+    DIAG_ZERO_COMBINED_UNCERTAINTY: "Kombinierte Unsicherheit null",
+    DIAG_EFFECTIVE_DEGREES_OF_FREEDOM_BELOW_ONE:
+      "Effektive Freiheitsgrade unter eins",
+    DIAG_EXPLICIT_SENSITIVITY:
+      "Ein angegebener Sensitivitätskoeffizient hat den berechneten ersetzt",
+    DIAG_NON_SMOOTH_MODEL:
+      "Das Modell verwendet eine Funktion ohne Ableitung; die Größen darin übernehmen ihre angegebene Sensitivität",
+    DIAG_COVARIANCE_TERMS_INCLUDED:
+      "Erklärte Korrelationen oder Kovarianzen sind in die kombinierte Unsicherheit eingegangen",
+    DIAG_DEGREES_OF_FREEDOM_CORRELATED:
+      "Bei korrelierten Größen sind die effektiven Freiheitsgrade die der Verallgemeinerung für korrelierte Eingangsgrößen",
+    DIAG_COVERAGE_FACTOR_FIXED:
+      "Der Erweiterungsfaktor ist der vom Modell festgelegte",
+    DIAG_TYPE_A_ESTIMATE_GIVEN:
+      "Eine Größe vom Typ A hat einen eigenen Schätzwert, nicht den Mittelwert ihrer Ablesungen",
     DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION:
       "Dominierender nicht normaler Beitrag",
-    DIAG_ZERO_COMBINED_UNCERTAINTY: "Kombinierte Unsicherheit null",
+    DIAG_SECOND_ORDER_SIGNIFICANT: "Signifikanter Term zweiter Ordnung",
+    DIAG_SECOND_ORDER_NEAR_DOMAIN_EDGE:
+      "Das Modell ist innerhalb einer Standardunsicherheit eines Schätzwerts nicht mehr definiert",
+    DIAG_SECOND_ORDER_CORRELATED_INPUTS:
+      "Bei erklärten Korrelationen wird die Bewertung zweiter Ordnung nicht durchgeführt",
+    DIAG_SECOND_ORDER_KURTOSIS_ASSUMED:
+      "Die Bewertung zweiter Ordnung hat für einige Eingangsgrößen die normale Kurtosis angenommen",
+    DIAG_SECOND_ORDER_UNAVAILABLE:
+      "Die Bewertung zweiter Ordnung konnte nicht durchgeführt werden",
+    DIAG_SECOND_ORDER_QUANTITIES_LEFT_OUT:
+      "Einige Größen blieben bei der Bewertung zweiter Ordnung außen vor",
+    DIAG_SECOND_ORDER_VARIANCE_NEGATIVE: "Negative Varianz zweiter Ordnung",
+    DIAG_SECOND_ORDER_RATIO_UNDEFINED:
+      "Bei kombinierter Unsicherheit null gibt es das Verhältnis zweiter Ordnung nicht",
+    DIAG_MONTE_CARLO_NOT_VALIDATED:
+      "Die Monte-Carlo-Simulation hat das Intervall nicht validiert",
+    DIAG_MONTE_CARLO_VALIDATION_INCONCLUSIVE:
+      "Die Monte-Carlo-Simulation konnte die Validierung nicht entscheiden",
+    DIAG_MONTE_CARLO_NOT_STABILIZED:
+      "Die adaptive Monte-Carlo-Simulation hat sich nicht stabilisiert",
+    DIAG_MONTE_CARLO_MOMENTS_UNDEFINED:
+      "Einige Momente der Monte-Carlo-Ausgangsgröße existieren nicht (eine Eingangsgröße mit wenigen Freiheitsgraden)",
+    DIAG_MONTE_CARLO_UNDEFINED_DRAWS:
+      "Das Modell war in einigen Monte-Carlo-Ziehungen nicht definiert",
+    DIAG_MONTE_CARLO_UNAVAILABLE:
+      "Es konnte keine Monte-Carlo-Simulation angegeben werden",
   },
   formulaResults: "Ergebnisse der Formeln",
   monteCarloTitle: "5. Monte-Carlo-Validierung (JCGM 101, Abschnitt 8)",

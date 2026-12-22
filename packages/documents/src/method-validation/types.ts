@@ -1,3 +1,4 @@
+import type { RecordDiagnosticCode } from "./record-diagnostic-codes.js";
 export type RecordPhase = "before" | "after";
 
 export type RecordQuantitySource =
@@ -99,7 +100,7 @@ export type RecordBudgetLine = {
 export type RecordDiagnosticAction = "monte_carlo" | "shown_at_review";
 
 export type RecordDiagnostic = {
-  code: string;
+  code: RecordDiagnosticCode;
   action: RecordDiagnosticAction;
 };
 

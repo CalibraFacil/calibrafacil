@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { renderMethodValidationRecordHtml } from "@calibra-facil/documents";
+import {
+  RECORD_DIAGNOSTIC_CODES,
+  renderMethodValidationRecordHtml,
+} from "@calibra-facil/documents";
+import { DIAGNOSTIC_CODES } from "@calibra-facil/math-engine";
 import { compileMethodDraft } from "@calibra-facil/method-definition";
 import { TEMPLATE_REGISTRY } from "@calibra-facil/method-templates";
 import { PRIVACY_DOCUMENT_LANGUAGES } from "@calibra-facil/contracts";
@@ -282,5 +286,29 @@ describe("the validation record of a method version", () => {
         (id) => id,
       ),
     ).toEqual({ ok: false, reason: "no_evidence" });
+  });
+
+  it("every diagnostic the engine can return has its sentence in the record, so none is printed as a code", () => {
+    expect([...RECORD_DIAGNOSTIC_CODES].sort()).toEqual(
+      Object.keys(DIAGNOSTIC_CODES).sort(),
+    );
+  });
+
+  it("prints no engine code and no method key: diagnostics are named, and expressions read with their labels, in every document language", () => {
+    for (const language of PRIVACY_DOCUMENT_LANGUAGES) {
+      const html = renderMethodValidationRecordHtml(recordOf(source()), {
+        language,
+      });
+      expect(html).not.toMatch(/DIAG_[A-Z_]+/);
+      expect(html).not.toMatch(/\bmaior_variancia\b/);
+      expect(html).not.toMatch(/\bpontos_pesagem\b/);
+      expect(html).not.toMatch(/\bleitura_1\b/);
+    }
+    const portuguese = renderMethodValidationRecordHtml(recordOf(source()), {
+      language: "pt-BR",
+    });
+    expect(portuguese).toContain(
+      "“Maior variância do ensaio de repetibilidade (s²)”",
+    );
   });
 });

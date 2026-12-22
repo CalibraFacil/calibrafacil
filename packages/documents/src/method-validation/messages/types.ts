@@ -1,3 +1,4 @@
+import type { RecordDiagnosticCode } from "../record-diagnostic-codes.js";
 import type {
   RecordDiagnosticAction,
   RecordEvaluationKind,
@@ -90,7 +91,7 @@ export type MethodValidationRecordMessages = {
   diagnostics: string;
   noDiagnostics: string;
   diagnosticActions: Record<RecordDiagnosticAction, string>;
-  doubts: Record<string, string>;
+  diagnosticNames: Record<RecordDiagnosticCode, string>;
   formulaResults: string;
   monteCarloTitle: string;
   noMonteCarlo: string;

@@ -254,7 +254,7 @@ function ResultSection({
         <ul>
           {result.diagnostics.map((diagnostic) => (
             <li key={diagnostic.code}>
-              {m.doubts[diagnostic.code] ?? <code>{diagnostic.code}</code>}:{" "}
+              {m.diagnosticNames[diagnostic.code]}:{" "}
               {m.diagnosticActions[diagnostic.action]}
             </li>
           ))}
@@ -285,9 +285,7 @@ function ScenarioSection({
         <tbody>
           {scenario.inputs.map((input) => (
             <tr key={input.name}>
-              <td>
-                <code>{input.name}</code>
-              </td>
+              <td>{input.name}</td>
               <td className="num">{writtenText(input.value)}</td>
             </tr>
           ))}
@@ -300,10 +298,7 @@ function ScenarioSection({
             <tbody>
               {scenario.formulaResults.map((formula) => (
                 <tr key={formula.key}>
-                  <th>
-                    <code>{formula.key}</code>
-                    {formula.label ? ` ${formula.label}` : ""}
-                  </th>
+                  <th>{formula.label ?? formula.key}</th>
                   <td className="num">
                     {formula.values.map((value) => number(value)).join("; ")}
                   </td>
@@ -414,7 +409,7 @@ function RecordDocument({
             <table>
               <thead>
                 <tr>
-                  <th>{m.key}</th>
+                  <th>{m.name}</th>
                   <th>{m.expression}</th>
                   <th>{m.unit}</th>
                 </tr>
@@ -422,10 +417,7 @@ function RecordDocument({
               <tbody>
                 {data.formulas.map((formula) => (
                   <tr key={formula.key}>
-                    <td>
-                      <code>{formula.key}</code>
-                      {formula.label ? ` ${formula.label}` : ""}
-                    </td>
+                    <td>{formula.label ?? formula.key}</td>
                     <td>
                       <code>{formula.expression}</code>
                     </td>
