@@ -16,6 +16,7 @@ mod fit;
 mod fit_shared;
 mod fuzz;
 mod joint;
+mod joint_run;
 mod monte_carlo;
 mod probe;
 mod review;

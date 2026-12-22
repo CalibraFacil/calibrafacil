@@ -636,35 +636,30 @@ fn joint_input_document(joint: &JointRequest, forms: &[&str]) -> Outcome<Canon> 
                     .iter()
                     .zip(forms)
                     .map(|(measurand, form)| {
-                        object(vec![
+                        let mut members = vec![
                             ("name", Canon::str(measurand.name.as_str())),
                             ("formula", Canon::str(*form)),
-                        ])
+                        ];
+                        if let Some(coverage) = &measurand.coverage {
+                            coverage_members(&mut members, coverage);
+                        }
+                        object(members)
                     })
                     .collect(),
             ),
         ),
     ];
     coverage_members(&mut input, &joint.coverage);
-    let level = if model_changed(
-        joint.options.second_order,
-        false,
-        !joint.relationships.is_empty(),
-    ) {
-        Level::Three
-    } else {
-        Level::Two
-    };
+    // Contract 1.4 changed every joint result (each measurand's own
+    // fingerprints, the coverage per measurand, the joint run).
+    let mut options = vec![("secondOrder", Canon::Bool(joint.options.second_order))];
+    if let Some(run) = &joint.options.monte_carlo {
+        options.push(("monteCarlo", monte_carlo_canon(run)));
+    }
     Ok(object(vec![
-        ("contract", Canon::str(contract(level))),
+        ("contract", Canon::str(contract(Level::Four))),
         ("op", Canon::str(Operation::ModelEvaluateJoint.name())),
-        (
-            "options",
-            object(vec![(
-                "secondOrder",
-                Canon::Bool(joint.options.second_order),
-            )]),
-        ),
+        ("options", object(options)),
         ("input", object(input)),
     ]))
 }

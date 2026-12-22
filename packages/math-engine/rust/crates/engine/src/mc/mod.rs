@@ -71,8 +71,9 @@ pub use philox::{
 pub use probability::Probability;
 pub use procedure::{
     AdaptiveOptions, AdaptiveOutcome, DEFAULT_MINIMUM_BATCHES, DomainPolicy, FailureTally,
-    FirstFailure, MAX_TRIALS, MIN_BATCH_TRIALS, McOptions, McReport, Procedure, ProcedureOutcome,
-    StabilizationEndpoints, StandardErrors, ToleranceBasis,
+    FirstFailure, JointOutcome, MAX_JOINT_VALUES, MAX_TRIALS, MIN_BATCH_TRIALS, McOptions,
+    McReport, Procedure, ProcedureOutcome, StabilizationEndpoints, StandardErrors, ToleranceBasis,
+    run_fixed_joint,
 };
 pub use program::{BinaryOp, Fault, FormulaTree, Function, NodeView, Number, OwnedNode, Program};
 pub use summary::Interval;

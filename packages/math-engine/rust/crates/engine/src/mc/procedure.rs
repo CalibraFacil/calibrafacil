@@ -73,7 +73,7 @@ use std::cmp::{max, min};
 use crate::binary64;
 
 use super::error::{FailureKind, McError, TrialFailure};
-use super::model::McModel;
+use super::model::{McModel, Workspace};
 use super::probability::Probability;
 use super::program::Fault;
 use super::summary::{
@@ -796,6 +796,138 @@ impl McModel {
             work,
         })
     }
+}
+
+/// A fixed run of several models on the same trials (a joint run, SPEC
+/// 4.4): what each model's run reported, and the values of every trial
+/// aligned across the models (NaN where a model is undefined).
+#[derive(Clone, Debug)]
+pub struct JointOutcome {
+    pub reports: Vec<Result<McReport, McError>>,
+    pub values: Vec<Vec<f64>>,
+    /// The work of the run: every model's trials and what they spent
+    /// beyond their static work, and `shared_trial_work` per trial.
+    pub work: u64,
+}
+
+/// The most values a joint run may keep, models times trials: 2^25, the
+/// sample of the largest single run (the module's memory, module
+/// documentation).
+pub const MAX_JOINT_VALUES: u64 = 1 << 25;
+
+/// `trials` trials of every model in `models` under one seed (each
+/// `options[k]` has the run's seed and a fixed procedure), within
+/// `work_limit`, and `shared_trial_work` more per trial for what the caller
+/// does with the aligned values. A trial starts only when the work so far,
+/// every model's trial at its worst and the shared work stay within the
+/// limit; a run that cannot finish is [`McError::WorkExceeded`]. Each
+/// model's report is that of its own fixed run of `trials` trials: the same
+/// values, sorted, summarised and validated as [`McModel::run`] does.
+pub fn run_fixed_joint(
+    models: &[&McModel],
+    options: &[McOptions],
+    trials: u64,
+    work_limit: u64,
+    shared_trial_work: u64,
+) -> Result<JointOutcome, McError> {
+    if trials == 0 || trials > MAX_TRIALS || models.len() != options.len() {
+        return Err(McError::InvalidOptions {
+            reason: "a joint run needs 1 to 2^25 trials and options per model",
+        });
+    }
+    let count = u64::try_from(models.len()).unwrap_or(u64::MAX);
+    if trials.saturating_mul(count) > MAX_JOINT_VALUES {
+        return Err(McError::OutOfMemory {
+            trials: trials.saturating_mul(count),
+        });
+    }
+    let seed = options.first().map_or(0, |first| first.seed);
+    let static_work = models
+        .iter()
+        .map(|model| model.trial_cost())
+        .fold(shared_trial_work, u64::saturating_add);
+    let bound = models
+        .iter()
+        .map(|model| model.trial_bound())
+        .fold(shared_trial_work, u64::saturating_add);
+    let length = usize_of(trials);
+    let mut values: Vec<Vec<f64>> = Vec::with_capacity(models.len());
+    for _ in models {
+        let mut row = Vec::new();
+        row.try_reserve_exact(length)
+            .map_err(|_| McError::OutOfMemory { trials })?;
+        values.push(row);
+    }
+    let mut workspaces: Vec<Workspace> = models.iter().map(|model| model.workspace()).collect();
+    let mut tallies = vec![FailureTally::default(); models.len()];
+    for trial in 0..trials {
+        let spent = workspaces
+            .iter()
+            .map(|workspace| workspace.spent)
+            .fold(0_u64, u64::saturating_add);
+        let before = static_work.saturating_mul(trial).saturating_add(spent);
+        if before.saturating_add(bound) > work_limit {
+            return Err(McError::WorkExceeded { evaluated: trial });
+        }
+        for (((model, workspace), row), tally) in models
+            .iter()
+            .zip(workspaces.iter_mut())
+            .zip(values.iter_mut())
+            .zip(tallies.iter_mut())
+        {
+            match model.trial(seed, trial, workspace) {
+                Ok(value) => row.push(value),
+                Err(Fault::Trial(failure)) => {
+                    tally.record(trial, failure);
+                    row.push(f64::NAN);
+                }
+                Err(Fault::Internal) => {
+                    return Err(McError::Internal {
+                        what: "the program read a register that does not exist",
+                    });
+                }
+            }
+        }
+    }
+    let spent = workspaces
+        .iter()
+        .map(|workspace| workspace.spent)
+        .fold(0_u64, u64::saturating_add);
+    let work = static_work.saturating_mul(trials).saturating_add(spent);
+    let mut reports = Vec::with_capacity(models.len());
+    for (((model, run), row), (tally, workspace)) in models
+        .iter()
+        .zip(options)
+        .zip(&values)
+        .zip(tallies.into_iter().zip(&workspaces))
+    {
+        let mut sample = Vec::new();
+        let defined = row.iter().filter(|value| !value.is_nan()).count();
+        sample
+            .try_reserve_exact(defined)
+            .map_err(|_| McError::OutOfMemory { trials })?;
+        sample.extend(row.iter().copied().filter(|value| !value.is_nan()));
+        let collector = Collector {
+            values: sample,
+            tally,
+            evaluated: trials,
+            trial_cost: model.trial_cost(),
+            trial_bound: model.trial_bound(),
+            work_limit,
+            spent: workspace.spent,
+            exhausted: false,
+        };
+        reports.push(
+            collector
+                .check_policy(run.domain_policy)
+                .and_then(|()| model.finish(run, collector, ProcedureOutcome::Fixed)),
+        );
+    }
+    Ok(JointOutcome {
+        reports,
+        values,
+        work,
+    })
 }
 
 fn usize_of(trials: u64) -> usize {

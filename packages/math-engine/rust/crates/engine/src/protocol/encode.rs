@@ -443,6 +443,16 @@ fn joint(result: &JointResult, full: bool) -> Vec<(String, Canon)> {
                 "diagnostics",
                 diagnostics_canon(&measurand.diagnostics, full),
             ));
+            if full {
+                members.push(member(
+                    "inputFingerprint",
+                    text(&measurand.input_fingerprint),
+                ));
+                members.push(member(
+                    "resultFingerprint",
+                    text(&measurand.result_fingerprint),
+                ));
+            }
             Canon::Object(members)
         })
         .collect();
@@ -456,11 +466,36 @@ fn joint(result: &JointResult, full: bool) -> Vec<(String, Canon)> {
         .iter()
         .map(|row| Canon::Array(row.iter().map(nullable).collect()))
         .collect();
-    vec![
+    let mut members = vec![
         member("measurands", Canon::Array(measurands)),
         member("covariance", Canon::Array(covariance)),
         member("correlation", Canon::Array(correlation)),
-    ]
+    ];
+    if let Some(run) = &result.monte_carlo {
+        let matrix = |rows: &Vec<Vec<Option<String>>>| {
+            Canon::Array(
+                rows.iter()
+                    .map(|row| Canon::Array(row.iter().map(nullable).collect()))
+                    .collect(),
+            )
+        };
+        members.push(member(
+            "monteCarlo",
+            Canon::Object(vec![
+                member("trials", count(run.trials)),
+                member("validTrials", count(run.valid_trials)),
+                member("seed", text(&run.seed)),
+                member("work", count(run.work)),
+                member("workLimit", count(run.work_limit)),
+                member("covariance", matrix(&run.covariance)),
+                member(
+                    "covarianceStandardError",
+                    matrix(&run.covariance_standard_error),
+                ),
+            ]),
+        ));
+    }
+    members
 }
 
 fn formula_check(

@@ -1039,13 +1039,57 @@ pub fn run(
     work: &mut Work,
     diagnostics: &mut Vec<Diagnostic>,
 ) -> Outcome<Option<MonteCarloResult>> {
-    let coverage = probability(solved, asked, work)?;
     let seed = match asked.seed() {
         Some(seed) => seed,
         None => derived_seed(&input_fingerprint(
             whole,
             Some(solved.formula.normal_form()),
         )?)?,
+    };
+    let Some(plan) = plan(solved, seed, asked, None, second, work, diagnostics)? else {
+        return Ok(None);
+    };
+    let outcome = plan.model.run_within(&plan.options, plan.limit);
+    report(&plan, outcome, work, diagnostics)
+}
+
+/// A run built, priced and checked, before its first draw, with what its
+/// report needs of the model (SPEC 7).
+pub struct Plan {
+    pub model: McModel,
+    pub options: McOptions,
+    pub limit: u64,
+    trial_cap: Option<u64>,
+    ndig: u32,
+    normal_marginals: Vec<String>,
+    y: Exact,
+    expanded: Exact,
+    combined_standard_uncertainty: Exact,
+    second_interval: Option<ExactInterval>,
+    /// The degrees of freedom of each quantity, as text, by symbol.
+    degrees: BTreeMap<String, String>,
+}
+
+/// The run of `asked` planned (module documentation): `None` when it is not
+/// reported, its diagnostic pushed. `run_probability` is the probability a
+/// joint run gives a measurand that fixes its factor (`None`: the request's
+/// own rules).
+#[allow(
+    clippy::too_many_arguments,
+    reason = "the model, the run asked for and where its figures go"
+)]
+pub fn plan(
+    solved: &Solved<'_>,
+    seed: u64,
+    asked: &MonteCarlo,
+    run_probability: Option<Probability>,
+    second: Option<&SecondOrder>,
+    work: &mut Work,
+    diagnostics: &mut Vec<Diagnostic>,
+) -> Outcome<Option<Plan>> {
+    let coverage = match run_probability {
+        Some(p) => p,
+        None => probability(solved, asked, work)?,
     };
     let y = &solved.value;
     let gum = GumInterval::new(
@@ -1096,10 +1140,14 @@ pub fn run(
         ..
     } = match price(solved, asked, coverage, work)? {
         Ok(priced) => priced,
-        Err(reason) => return Ok(not_reported(reason, diagnostics)),
+        Err(reason) => {
+            not_reported(reason, diagnostics);
+            return Ok(None);
+        }
     };
     if let Some(reason) = binary64_holds(solved, &terms, ndig, work)? {
-        return Ok(not_reported(reason, diagnostics));
+        not_reported(reason, diagnostics);
+        return Ok(None);
     }
     let options = McOptions {
         seed,
@@ -1118,7 +1166,51 @@ pub fn run(
             }),
         }),
     };
-    let report = match model.run_within(&options, limit) {
+    let mut degrees = BTreeMap::new();
+    for (symbol, quantity) in solved.symbols.iter().zip(&solved.prepared.quantities) {
+        degrees.insert(
+            symbol.clone(),
+            super::convert::dof_text(&quantity.resolved.degrees_of_freedom, work)
+                .map_err(at_input)?,
+        );
+    }
+    Ok(Some(Plan {
+        model,
+        options,
+        limit,
+        trial_cap,
+        ndig,
+        normal_marginals,
+        y: solved.value.clone(),
+        expanded: solved.gum.expanded.expanded_uncertainty.clone(),
+        combined_standard_uncertainty: solved.gum.combined.combined_standard_uncertainty.clone(),
+        second_interval,
+        degrees,
+    }))
+}
+
+/// The report of a planned run from its outcome: its figures and its
+/// diagnostics, or `None` (not reported) when the run failed as the model's
+/// fault.
+pub fn report(
+    plan: &Plan,
+    outcome: Result<crate::mc::McReport, McError>,
+    work: &mut Work,
+    diagnostics: &mut Vec<Diagnostic>,
+) -> Outcome<Option<MonteCarloResult>> {
+    let at_input = |error| real_error(&error, "input");
+    let Plan {
+        trial_cap,
+        ndig,
+        normal_marginals,
+        limit,
+        second_interval,
+        ..
+    } = plan;
+    let (trial_cap, ndig, limit) = (*trial_cap, *ndig, *limit);
+    let seed = plan.options.seed;
+    let y = &plan.y;
+    let report = match outcome {
         Ok(report) => report,
         Err(error) => return Ok(not_reported(mc_outcome(&error)?, diagnostics)),
     };
@@ -1146,18 +1238,11 @@ pub fn run(
         ));
     }
     for (symbol, _) in &report.heavy_tailed_inputs {
-        let index = solved
-            .symbols
-            .iter()
-            .position(|known| known == symbol)
+        let text = plan
+            .degrees
+            .get(symbol)
+            .cloned()
             .ok_or_else(|| internal_error("calc.mcHeavy"))?;
-        let degrees = solved
-            .prepared
-            .quantities
-            .get(index)
-            .map(|quantity| &quantity.resolved.degrees_of_freedom)
-            .ok_or_else(|| internal_error("calc.mcHeavy"))?;
-        let text = super::convert::dof_text(degrees, work).map_err(at_input)?;
         diagnostics.push(Diagnostic::new(
             DiagnosticCode::MonteCarloMomentsUndefined,
             Params::new()
@@ -1168,7 +1253,7 @@ pub fn run(
     if !normal_marginals.is_empty() {
         diagnostics.push(Diagnostic::new(
             DiagnosticCode::MonteCarloNormalMarginals,
-            Params::new().list("quantities", normal_marginals),
+            Params::new().list("quantities", normal_marginals.iter().cloned()),
         ));
     }
     let failed = report.failures.total();
@@ -1191,11 +1276,11 @@ pub fn run(
         error_high: validation.standard_error_high,
         standard_uncertainty: report.standard_uncertainty,
     };
-    let expanded = &solved.gum.expanded.expanded_uncertainty;
+    let expanded = &plan.expanded;
     let against_gum = {
         let low = y.sub(expanded, work).map_err(at_input)?;
         let high = y.add(expanded, work).map_err(at_input)?;
-        let basis = &solved.gum.combined.combined_standard_uncertainty;
+        let basis = &plan.combined_standard_uncertainty;
         compare(
             &low,
             &high,
@@ -1206,7 +1291,7 @@ pub fn run(
         )
         .map_err(at_input)?
     };
-    let against_second = match &second_interval {
+    let against_second = match second_interval {
         Some(interval) => {
             let compared = (|| -> Result<_, RealError> {
                 let low = interval.estimate.sub(&interval.expanded, work)?;

@@ -322,6 +322,28 @@ pub struct MeasurandResult {
     pub normal_form: String,
     pub result: ModelResult,
     pub diagnostics: Vec<Diagnostic>,
+    /// The fingerprints `model.evaluate` gives the measurand's formula
+    /// written out over its own quantities, relationships and coverage,
+    /// without Monte Carlo (contract 1.4): what a measurand stored alone is
+    /// verified by.
+    pub input_fingerprint: String,
+    pub result_fingerprint: String,
+}
+
+/// The joint Monte Carlo run of `model.evaluateJoint` (contract 1.4): its
+/// trials, seed and work, and the sample covariance of the measurands beside
+/// the exact one, with the standard error of each entry; `None` beside a
+/// measurand whose run is not reported.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct JointMonteCarloResult {
+    pub trials: u64,
+    /// The trials in which every measurand run is defined: the covariance's.
+    pub valid_trials: u64,
+    pub seed: String,
+    pub work: u64,
+    pub work_limit: u64,
+    pub covariance: Vec<Vec<Option<String>>>,
+    pub covariance_standard_error: Vec<Vec<Option<String>>>,
 }
 
 /// `model.evaluateJoint`: each measurand's result, and the covariance and
@@ -333,6 +355,7 @@ pub struct JointResult {
     pub measurands: Vec<MeasurandResult>,
     pub covariance: Vec<Vec<String>>,
     pub correlation: Vec<Vec<Option<String>>>,
+    pub monte_carlo: Option<JointMonteCarloResult>,
 }
 
 /// One parameter of a fit.
