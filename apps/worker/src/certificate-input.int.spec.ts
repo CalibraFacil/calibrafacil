@@ -1035,6 +1035,7 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
 
     const fromLegacy = buildCheckedCertificateLayoutData(legacy, () => null, {
       qrCodeDataUrl: null,
+      accredited: input.seal.accredited,
     });
     const fromFrozen = buildCertificateLayoutData(input.job, {
       qrCodeDataUrl: null,

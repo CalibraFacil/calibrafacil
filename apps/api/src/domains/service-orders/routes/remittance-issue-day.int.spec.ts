@@ -193,7 +193,7 @@ describe("the remittance NF's issue date is a picked day", () => {
           },
           body: JSON.stringify({
             assetIds: [assetId],
-            deliveryMethod: "ship_to_client",
+            deliveryMethod: "carrier",
             invoiceRemittanceNumber: "123",
             invoiceRemittanceIssuedAt: issued,
           }),

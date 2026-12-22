@@ -17,7 +17,10 @@ import {
 import { loginAs } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedCustomer, seedOrg } from "../../../../test/integration/seed";
-import { executableMethodSnapshot } from "../../../../test/integration/executable-method";
+import {
+  executableMethodSnapshot,
+  executablePoints,
+} from "../../../../test/integration/executable-method";
 import { executeRows } from "../../../lib/db";
 import { syncRouter } from "./";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
@@ -305,7 +308,7 @@ describe("REQ-ORG-5: desktop sync operations write the lab organization on tenan
       payload: {
         remoteId: world.jobId,
         status: "REVIEW",
-        data: { indication: "10", reference: "9" },
+        data: { indication: "10", reference: "9", ...executablePoints() },
         standardsSnapshot: [
           {
             id: world.standardId,

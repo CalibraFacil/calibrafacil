@@ -656,7 +656,7 @@ describe("marks", { timeout: 30_000 }, () => {
     const refused = await db
       .update(legalMetrologyAuthorization)
       .set({
-        instrumentCategories: sql`array[${"Instrumentos de pesagem até 300 kg"}]::text[]`,
+        instrumentCategories: sql`${JSON.stringify(["Instrumentos de pesagem até 300 kg"])}::jsonb`,
       })
       .where(eq(legalMetrologyAuthorization.id, authorizationId))
       .then(
