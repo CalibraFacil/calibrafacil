@@ -103,6 +103,21 @@ fn the_factors_are_the_references() {
             "0.01",
             "1.395072968497960710222499212754635",
         ),
+        // U-shaped, a rest of a thousandth near the end of the support,
+        // where a search that starts far from k* leaves its candidate
+        // unsettled.
+        (
+            Shape::UShaped,
+            "0.99",
+            "0.001",
+            "1.414197602915380848815401300410017",
+        ),
+        (
+            Shape::UShaped,
+            "0.9973",
+            "0.001",
+            "1.415166328008910147604347787043143",
+        ),
     ];
     for (shape, p, ratio, expected) in rows {
         assert_eq!(factor(shape, p, ratio), expected, "{shape:?} {p} {ratio}");
