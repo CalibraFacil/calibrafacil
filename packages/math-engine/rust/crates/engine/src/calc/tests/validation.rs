@@ -195,3 +195,88 @@ fn significant_digits_of_an_exact_value() {
     assert_eq!(significant_text(&third, 3, &mut work).unwrap(), "0.333");
     assert_eq!(to_text(&third, &mut work).unwrap().len(), 36);
 }
+
+/// The nearest binary64 number to an exact value (`convert::nearest_f64`),
+/// which the validation's exact comparison and the second order read their
+/// figures back through: ties to even, subnormals, the overflow to an
+/// infinity of the right sign, and the round trip of `exact_of_f64`.
+#[test]
+fn the_nearest_binary64_number_to_an_exact_value() {
+    use crate::calc::convert::{exact_of_f64, nearest_f64, power_of_ten};
+    let mut work = Work::default();
+    for value in [
+        0.1,
+        -2.5,
+        f64::MAX,
+        f64::MIN_POSITIVE,
+        5.0e-324,
+        -1.0e-310,
+        1.0e300,
+    ] {
+        let exact = exact_of_f64(value, &mut work).unwrap();
+        assert_eq!(nearest_f64(&exact).to_bits(), value.to_bits(), "{value}");
+    }
+    let huge = power_of_ten(400, &mut work).unwrap();
+    assert_eq!(nearest_f64(&huge), f64::INFINITY);
+    assert_eq!(
+        nearest_f64(&huge.neg(&mut work).unwrap()),
+        f64::NEG_INFINITY
+    );
+    let max = exact_of_f64(f64::MAX, &mut work).unwrap();
+    let half_ulp = exact_of_f64(f64::from_bits((970 + 1023) << 52), &mut work).unwrap();
+    let beyond = max.add(&half_ulp, &mut work).unwrap();
+    assert_eq!(nearest_f64(&beyond), f64::INFINITY);
+    let below = max
+        .add(
+            &half_ulp.div(&Exact::from_i64(2), &mut work).unwrap(),
+            &mut work,
+        )
+        .unwrap();
+    assert_eq!(nearest_f64(&below), f64::MAX);
+    let one = Exact::one();
+    let tie = one
+        .add(
+            &exact_of_f64(f64::EPSILON / 2.0, &mut work).unwrap(),
+            &mut work,
+        )
+        .unwrap();
+    assert_eq!(nearest_f64(&tie), 1.0);
+    let tie_up = exact_of_f64(1.0 + f64::EPSILON, &mut work)
+        .unwrap()
+        .add(
+            &exact_of_f64(f64::EPSILON / 2.0, &mut work).unwrap(),
+            &mut work,
+        )
+        .unwrap();
+    assert_eq!(nearest_f64(&tie_up), 1.0 + 2.0 * f64::EPSILON);
+    assert!(exact_of_f64(f64::NAN, &mut work).is_err());
+    assert!(exact_of_f64(f64::INFINITY, &mut work).is_err());
+}
+
+/// A run over a custom divisor (sampled as a Gaussian of its standard
+/// uncertainty, SPEC 7) and a relationship written in the other order of
+/// the quantities: the correlated rectangular quantity is drawn with a
+/// normal marginal and named, the custom ones are not (they state no shape),
+/// and both comparisons are made.
+#[test]
+fn a_custom_divisor_and_a_relationship_in_either_order() {
+    let response = call(
+        r#"{"op":"model.evaluate","options":{"monteCarlo":{"kind":"fixed","trials":100000,"seed":3}},"input":{"formula":"a + b + c","quantities":{"a":{"estimate":"1","uncertainty":{"kind":"custom","halfWidth":"0.3","divisor":"3"}},"b":{"estimate":"2","uncertainty":{"kind":"rectangular","halfWidth":"0.2"}},"c":{"estimate":"0","uncertainty":{"kind":"custom","halfWidth":"0.05","divisor":"2"}}},"relationships":[{"kind":"correlation","between":["b","a"],"value":"0.5"}],"coverageProbability":"0.95","degreesOfFreedomRule":"fractional"}}"#,
+    );
+    let marginals = response
+        .find(r#""code":"DIAG_MONTE_CARLO_NORMAL_MARGINALS""#)
+        .and_then(|at| response.get(at..))
+        .and_then(|rest| rest.get(..rest.find('}')?));
+    assert!(
+        marginals.is_some_and(|text| text.contains(r#""quantities":["b"]"#)),
+        "{response}"
+    );
+    assert!(
+        member(&response, "againstGum", "deltaBasis").is_some(),
+        "{response}"
+    );
+    assert!(
+        member(&response, "againstSecondOrder", "deltaBasis").is_some(),
+        "{response}"
+    );
+}

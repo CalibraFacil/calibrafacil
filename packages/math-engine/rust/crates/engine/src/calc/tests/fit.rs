@@ -720,6 +720,12 @@ fn every_refusal_of_the_fit_decoder() {
         ),
         format!(r#""model":{{"kind":"linear","regressors":2,"intercept":false}},{vectors}"#),
         format!(
+            r#""model":{{"kind":"linear","regressors":2,"intercept":false}},{vectors},"evaluateAtRegressors":[[1,2],[0.5,3]],"coverageFactor":2"#
+        ),
+        format!(
+            r#""model":{{"kind":"polynomial","degree":2,"intercept":false}},{three},"evaluateAt":[0,1.5],"coverageProbability":"0.9","degreesOfFreedomRule":"fractional""#
+        ),
+        format!(
             r#""model":{{"kind":"polynomial","degree":2,"intercept":false,"center":"1.5"}},{three}"#
         ),
     ] {
