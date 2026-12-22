@@ -18431,6 +18431,10 @@ msgstr "This method is in approval and cannot be edited. To change it, return it
 msgid "Este método está publicado e não pode ser editado diretamente. Crie uma nova versão em rascunho para fazer alterações."
 msgstr "This method is published and cannot be edited directly. Create a new draft version to make changes."
 
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+msgid "Este modelo é avaliado junto com {conflicting}, que declaram outra abrangência. Modelos ligados têm uma só abrangência: a mesma probabilidade e a mesma regra dos graus de liberdade, ou o mesmo fator fixo."
+msgstr "This model is evaluated together with {conflicting}, which declare another coverage. Linked models have a single coverage: the same probability and the same degrees-of-freedom rule, or the same fixed factor."
+
 #: apps/web/src/features/auth/claim-account-page.tsx
 msgid "Este navegador não oferece passkeys neste contexto. Use um dos métodos por email abaixo."
 msgstr "This browser does not offer passkeys in this context. Use one of the email methods below."
@@ -31925,12 +31929,12 @@ msgid "os membros"
 msgstr "the members"
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
-msgid "Os modelos ligados declaram, cada um, uma grandeza {symbol}: diga em cada um se é a mesma grandeza nos modelos ligados ou uma grandeza própria."
-msgstr "The linked models each declare a quantity {symbol}: say in each whether it is the same quantity in the linked models or a quantity of its own."
+msgid "Os modelos ligados {models} são avaliados juntos, com uma só abrangência: declare neles a mesma probabilidade de abrangência e a mesma regra dos graus de liberdade, ou o mesmo fator de abrangência fixo. Na edição de um deles, Usar a abrangência deste modelo nos modelos ligados aplica a dele aos outros."
+msgstr "The linked models {models} are evaluated together, with a single coverage: declare in them the same coverage probability and the same degrees-of-freedom rule, or the same fixed coverage factor. When editing one of them, Use this model's coverage in the linked models applies its coverage to the others."
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
-msgid "Os modelos ligados são avaliados juntos, com uma só abrangência: declare neles a mesma probabilidade de abrangência e a mesma regra dos graus de liberdade, ou o mesmo fator de abrangência fixo."
-msgstr "Linked models are evaluated together, with one coverage: declare the same coverage probability and the same rule for the degrees of freedom in them, or the same fixed coverage factor."
+msgid "Os modelos ligados declaram, cada um, uma grandeza {symbol}: diga em cada um se é a mesma grandeza nos modelos ligados ou uma grandeza própria."
+msgstr "The linked models each declare a quantity {symbol}: say in each whether it is the same quantity in the linked models or a quantity of its own."
 
 #: apps/web/src/features/settings/modules/modules-page.tsx
 msgid "os módulos"
@@ -43025,6 +43029,10 @@ msgstr "Use {suggestedZone}"
 #: apps/web/src/components/number-refusal-notice.tsx
 msgid "Usar {suggestion}"
 msgstr "Use {suggestion}"
+
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+msgid "Usar a abrangência deste modelo nos modelos ligados"
+msgstr "Use this model's coverage in the linked models"
 
 #: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
 msgid "Usar esta regra"

@@ -155,8 +155,10 @@ function codeText(
       const symbol = detailText(diagnostic, 'symbol')
       return t`A grandeza ${symbol} é a mesma nos modelos ligados, mas a fonte, a incerteza, os graus de liberdade, a unidade ou as correlações dela diferem entre eles: uma grandeza tem uma só declaração.`
     }
-    case 'MEASUREMENT_MODEL_LINKED_COVERAGE_DIFFERS':
-      return t`Os modelos ligados são avaliados juntos, com uma só abrangência: declare neles a mesma probabilidade de abrangência e a mesma regra dos graus de liberdade, ou o mesmo fator de abrangência fixo.`
+    case 'MEASUREMENT_MODEL_LINKED_COVERAGE_DIFFERS': {
+      const models = detailText(diagnostic, 'models').split(',').join(', ')
+      return t`Os modelos ligados ${models} são avaliados juntos, com uma só abrangência: declare neles a mesma probabilidade de abrangência e a mesma regra dos graus de liberdade, ou o mesmo fator de abrangência fixo. Na edição de um deles, Usar a abrangência deste modelo nos modelos ligados aplica a dele aos outros.`
+    }
     case 'MEASUREMENT_MODEL_LINKED_SENSITIVITY':
       return t`Uma grandeza do modelo ${field} tem coeficiente de sensibilidade informado, que vale para uma só equação, e o modelo é avaliado junto com outros: escreva a grandeza na equação do modelo.`
     case 'METHOD_COVERAGE_UNDECLARED':

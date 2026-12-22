@@ -85,6 +85,8 @@ import {
   methodCoverageClaim,
   methodCoverageWithClaim,
   methodCoverageWithRule,
+  alignLinkedCoverage,
+  linkedCoverageConflicts,
 } from './measurement-model-forms'
 import { SectionCard } from './section-card'
 import type {
@@ -787,8 +789,20 @@ export function MethodBuilder({
                   linkableModels={draft.measurementModels
                     .slice(0, index)
                     .map((item) => ({ key: item.key, label: item.label }))}
+                  coverageConflicts={linkedCoverageConflicts(
+                    draft.measurementModels,
+                    index,
+                  )}
                   glossary={glossary}
                   onChange={(next) => updateMeasurementModel(index, next)}
+                  onAlignCoverage={() =>
+                    updateDraft({
+                      measurementModels: alignLinkedCoverage(
+                        draft.measurementModels,
+                        index,
+                      ),
+                    })
+                  }
                   onRemove={() =>
                     updateDraft({
                       measurementModels: draft.measurementModels.filter(

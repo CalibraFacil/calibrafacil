@@ -1,7 +1,8 @@
 import { t } from '@lingui/core/macro'
 import { PhaseAssignmentFields } from './phase-block-settings'
 import { declaredPhaseBlocks } from './phase-blocks'
-import { PlusIcon, Trash2Icon } from 'lucide-react'
+import { CircleAlertIcon, PlusIcon, Trash2Icon } from 'lucide-react'
+import { Alert, AlertDescription } from '@calibra-facil/ui/alert'
 
 import { Button } from '@calibra-facil/ui/button'
 import { Input } from '@calibra-facil/ui/input'
@@ -100,8 +101,10 @@ export function MeasurementModelEditor({
   formulas,
   pooledRepeatabilities,
   linkableModels,
+  coverageConflicts,
   glossary,
   onChange,
+  onAlignCoverage,
   onRemove,
 }: {
   model: MethodDraftMeasurementModel
@@ -109,8 +112,10 @@ export function MeasurementModelEditor({
   formulas: Array<MethodDraftFormula>
   pooledRepeatabilities: Array<MethodDraftPooledRepeatability>
   linkableModels: Array<LinkableModel>
+  coverageConflicts: Array<LinkableModel>
   glossary: MethodVariableGlossary
   onChange: (model: MethodDraftMeasurementModel) => void
+  onAlignCoverage: () => void
   onRemove: () => void
 }) {
   const tableInputs = inputs.filter((input) => input.type === 'table')
@@ -121,6 +126,9 @@ export function MeasurementModelEditor({
       : (tableInputs[0]?.key ?? '')
   const coverage = coverageOf(model)
   const relationships = model.relationships ?? []
+  const conflicting = coverageConflicts
+    .map((other) => other.label || other.key)
+    .join(', ')
 
   function update(patch: {
     key?: string
@@ -206,6 +214,25 @@ export function MeasurementModelEditor({
         onValueChange={(text) => onChange(withCoverageValue(model, text))}
         onClaimChange={(text) => onChange(withClaimedProbability(model, text))}
       />
+      {coverageConflicts.length > 0 ? (
+        <Alert variant="warning">
+          <CircleAlertIcon />
+          <AlertDescription>
+            <p>
+              {t`Este modelo é avaliado junto com ${conflicting}, que declaram outra abrangência. Modelos ligados têm uma só abrangência: a mesma probabilidade e a mesma regra dos graus de liberdade, ou o mesmo fator fixo.`}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="mt-2"
+              onClick={onAlignCoverage}
+            >
+              {t`Usar a abrangência deste modelo nos modelos ligados`}
+            </Button>
+          </AlertDescription>
+        </Alert>
+      ) : null}
       {coverage.mode === 'probability' ? (
         <CoverageRuleChoice
           rule={coverage.rule}

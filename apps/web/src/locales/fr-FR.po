@@ -18431,6 +18431,10 @@ msgstr "Cette méthode est en approbation et ne peut pas être modifiée. Pour l
 msgid "Este método está publicado e não pode ser editado diretamente. Crie uma nova versão em rascunho para fazer alterações."
 msgstr "Cette méthode est publiée et ne peut pas être modifiée directement. Créez une nouvelle version en brouillon pour apporter des changements."
 
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+msgid "Este modelo é avaliado junto com {conflicting}, que declaram outra abrangência. Modelos ligados têm uma só abrangência: a mesma probabilidade e a mesma regra dos graus de liberdade, ou o mesmo fator fixo."
+msgstr "Ce modèle est évalué avec {conflicting}, qui déclarent un autre élargissement. Les modèles liés ont un seul élargissement : la même probabilité et la même règle des degrés de liberté, ou le même facteur fixe."
+
 #: apps/web/src/features/auth/claim-account-page.tsx
 msgid "Este navegador não oferece passkeys neste contexto. Use um dos métodos por email abaixo."
 msgstr "Ce navigateur n’offre pas de clés d’accès dans ce contexte. Utilisez l’une des méthodes par e-mail ci-dessous."
@@ -31925,12 +31929,12 @@ msgid "os membros"
 msgstr "les membres"
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
-msgid "Os modelos ligados declaram, cada um, uma grandeza {symbol}: diga em cada um se é a mesma grandeza nos modelos ligados ou uma grandeza própria."
-msgstr "Les modèles liés déclarent chacun une grandeur {symbol} : indiquez dans chacun s’il s’agit de la même grandeur dans les modèles liés ou d’une grandeur propre."
+msgid "Os modelos ligados {models} são avaliados juntos, com uma só abrangência: declare neles a mesma probabilidade de abrangência e a mesma regra dos graus de liberdade, ou o mesmo fator de abrangência fixo. Na edição de um deles, Usar a abrangência deste modelo nos modelos ligados aplica a dele aos outros."
+msgstr "Les modèles liés {models} sont évalués ensemble, avec un seul élargissement : déclarez-y la même probabilité d’élargissement et la même règle des degrés de liberté, ou le même facteur d’élargissement fixe. En modifiant l’un d’eux, Utiliser l’élargissement de ce modèle dans les modèles liés applique le sien aux autres."
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
-msgid "Os modelos ligados são avaliados juntos, com uma só abrangência: declare neles a mesma probabilidade de abrangência e a mesma regra dos graus de liberdade, ou o mesmo fator de abrangência fixo."
-msgstr "Les modèles liés sont évalués ensemble, avec un seul élargissement : déclarez-y la même probabilité de couverture et la même règle des degrés de liberté, ou le même facteur d’élargissement fixe."
+msgid "Os modelos ligados declaram, cada um, uma grandeza {symbol}: diga em cada um se é a mesma grandeza nos modelos ligados ou uma grandeza própria."
+msgstr "Les modèles liés déclarent chacun une grandeur {symbol} : indiquez dans chacun s’il s’agit de la même grandeur dans les modèles liés ou d’une grandeur propre."
 
 #: apps/web/src/features/settings/modules/modules-page.tsx
 msgid "os módulos"
@@ -43025,6 +43029,10 @@ msgstr "Utiliser {suggestedZone}"
 #: apps/web/src/components/number-refusal-notice.tsx
 msgid "Usar {suggestion}"
 msgstr "Utiliser {suggestion}"
+
+#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
+msgid "Usar a abrangência deste modelo nos modelos ligados"
+msgstr "Utiliser l’élargissement de ce modèle dans les modèles liés"
 
 #: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
 msgid "Usar esta regra"
