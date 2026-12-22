@@ -125,3 +125,56 @@ describe("the weighing template's approximation of the error of indication by a 
     ]);
   });
 });
+
+describe("a fit over every table the method accepts: the predictions at the points go in requests of at most 64, one engine call", () => {
+  const template = TEMPLATE_REGISTRY["weighing-instrument"];
+  const scenario = template.previewScenarios.find(
+    (candidate) => candidate.key === "aproximacao_h1",
+  );
+  const four = scenario?.inputs.pontos_pesagem;
+  if (!Array.isArray(four)) throw new Error("no H1 points");
+  const [fourPointFit] = previewOf("aproximacao_h1")?.fitResults ?? [];
+
+  it.each([200, 800])("%i points: one fit, its prediction at every point, the four-load a1", (count) => {
+    const points = Array.from(
+      { length: count },
+      (_, index) => ({ ...four[index % four.length] }),
+    );
+    const replicated = compileMethodDraft(
+      {
+        ...template.buildDraft(),
+        previewScenarios: [
+          {
+            key: "many",
+            label: "many",
+            inputs: { ...scenario?.inputs, pontos_pesagem: points },
+          },
+        ],
+      },
+      { engine },
+    );
+    if (!replicated.ok) throw new Error(JSON.stringify(replicated.diagnostics));
+    const [preview] = replicated.previewResults;
+    expect(
+      preview?.diagnostics.filter((item) => item.severity === "error"),
+    ).toEqual([]);
+    const [fit] = preview?.fitResults ?? [];
+    expect(fit?.predictions).toHaveLength(count);
+    expect(fit?.predictions.every((prediction) => prediction.atPoint)).toBe(
+      true,
+    );
+    expect(fit?.parameters[0]?.value).toBe(fourPointFit?.parameters[0]?.value);
+    const fitCalls = (preview?.calls ?? []).filter(
+      (call) => call.op === "curve.fit",
+    );
+    expect(fitCalls).toHaveLength(Math.ceil(count / 64));
+    expect(
+      fitCalls.every(
+        (call) =>
+          "inputFingerprint" in call &&
+          call.inputFingerprint !== fit?.inputFingerprint,
+      ),
+    ).toBe(false);
+  }, 120_000);
+});
+

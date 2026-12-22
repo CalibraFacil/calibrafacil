@@ -283,6 +283,10 @@ export type CurveFitEvaluation = {
 export function curveFitRequest(
   fit: CompiledCurveFit,
   points: readonly CurveFitPoint[],
+  evaluateAt: readonly DecimalText[] = [
+    ...points.map((point) => point.x),
+    ...fit.evaluateAt,
+  ],
 ): FitInput {
   const enginePoints: FitPoint[] = points.map((point) =>
     point.standardUncertainty === undefined
@@ -301,9 +305,48 @@ export function curveFitRequest(
       ...(fit.center === "0" ? {} : { center: fit.center }),
     },
     points: enginePoints,
-    evaluateAt: [...points.map((point) => point.x), ...fit.evaluateAt],
+    evaluateAt: [...evaluateAt],
     coverageProbability: fit.coverageProbability,
     degreesOfFreedomRule: fit.degreesOfFreedomRule,
+  };
+}
+
+export function curveFitRequests(
+  fit: CompiledCurveFit,
+  points: readonly CurveFitPoint[],
+): FitInput[] {
+  const evaluateAt = [...points.map((point) => point.x), ...fit.evaluateAt];
+  const requests: FitInput[] = [];
+  for (let start = 0; start < evaluateAt.length; start += MAX_PREDICTIONS) {
+    requests.push(
+      curveFitRequest(
+        fit,
+        points,
+        evaluateAt.slice(start, start + MAX_PREDICTIONS),
+      ),
+    );
+  }
+  return requests.length > 0 ? requests : [curveFitRequest(fit, points, [])];
+}
+
+function sameFit(first: FitResult, other: FitResult): boolean {
+  const same = (a: readonly unknown[], b: readonly unknown[]) =>
+    JSON.stringify(a) === JSON.stringify(b);
+  return (
+    same(first.parameters, other.parameters) &&
+    same(first.covariance, other.covariance) &&
+    first.degreesOfFreedom === other.degreesOfFreedom &&
+    first.residualSumOfSquares === other.residualSumOfSquares
+  );
+}
+
+function mergedFit(results: readonly FitResult[]): FitResult | null {
+  const [first, ...rest] = results;
+  if (first === undefined) return null;
+  if (!rest.every((other) => sameFit(first, other))) return null;
+  return {
+    ...first,
+    predictions: results.flatMap((result) => result.predictions),
   };
 }
 
@@ -451,8 +494,12 @@ export function evaluateCurveFits(
       );
       continue;
     }
-    const request = curveFitRequest(fit, points);
-    const [outcome] = engine.batch([{ op: "curve.fit", input: request }]);
+    const requests = curveFitRequests(fit, points);
+    const outcomes = engine.batch(
+      requests.map((input) => ({ op: "curve.fit" as const, input })),
+    );
+    const refused = outcomes.find((candidate) => !candidate.ok);
+    const outcome = refused ?? outcomes[0];
     if (!outcome?.ok) {
       const failure = outcome ? engineFailureOf(outcome.error) : undefined;
       if (failure) {
@@ -475,12 +522,28 @@ export function evaluateCurveFits(
       });
       continue;
     }
-    calls.push({
-      op: "curve.fit",
-      inputFingerprint: outcome.result.inputFingerprint,
-      resultFingerprint: outcome.result.resultFingerprint,
-    });
-    const result = fitResultOf(fit, points, outcome.result);
+    const fitted = outcomes.flatMap((candidate) =>
+      candidate.ok ? [candidate.result] : [],
+    );
+    for (const chunk of fitted) {
+      calls.push({
+        op: "curve.fit",
+        inputFingerprint: chunk.inputFingerprint,
+        resultFingerprint: chunk.resultFingerprint,
+      });
+    }
+    const merged = mergedFit(fitted);
+    if (merged === null) {
+      diagnostics.push(
+        errorDiagnostic(
+          "CURVE_FIT_FAILED",
+          `The fit ${fit.key} gave different parameters in the requests its ${points.length} points were evaluated in`,
+          path,
+        ),
+      );
+      continue;
+    }
+    const result = fitResultOf(fit, points, merged);
     if (result.consistent === false) {
       diagnostics.push(
         warningDiagnostic(
