@@ -66,7 +66,7 @@ export const en: TemplateTranslation = {
   "certificate.section.3.item.1":
     "This certificate has no validity for legal metrology purposes.",
   "scenario.ponto_2kN_cg4_anexo_b.label":
-    "2 kN point of EURAMET cg-4 Annex B: the guide's mean error of 0.44 % and repeatability of 0.024 %",
+    "2 kN point of EURAMET cg-4 Annex B: the guide's three series errors (0.43 %, 0.41 % and 0.49 %), a mean error of 0.443 % (the guide prints 0.44 %) and a repeatability of 0.024 %",
   "scenario.ponto_1kN_repeti_domina.label":
     "1 kN point with a standard U of 0.01 N and a standard with no drift or temperature effect: repeatability dominates",
   "governance.summary":
@@ -91,7 +91,7 @@ export const en: TemplateTranslation = {
     "w_std = √(w_cal² + w_temp² + w_drift² + w_approx²): the uncertainty of the reference force (U/k from the standard's certificate), the effect of temperature (the standard's temperature coefficient times the difference from the temperature of its calibration, rectangular), the drift (the largest change in the standard's sensitivity between two consecutive calibrations, rectangular) and the approximation to the standard's interpolation equation (zero when the indicator uses the calibration equation of the certificate).",
   "governance.conformance.3.ref": "cg-4 v3.0, Annex B",
   "governance.conformance.3.note":
-    "The method's example is the 2 kN point of the guide's Annex B, with the mean error (0.44 %) and the repeatability (0.024 %) the guide prints: the budget reproduces w_res 0.204 %, w_cal 0.160 %, w_temp 0.003 %, w_drift 0.058 %, w_c 0.267 %, and W 0.534 % (11 N) with k = 2. The reference forces of each series of Annex B come from the calibration coefficients of the transfer instrument, which the guide does not print; the example's three indications are therefore constructed to have the printed mean and repeatability. The nine points of the annex are checked in a test.",
+    "The method's example is the 2 kN point of the guide's Annex B, with the indications that give the three series errors the guide prints (0.43 %, 0.41 % and 0.49 % of 2000 N: 2008.6 N, 2008.2 N and 2009.8 N): the mean error is 0.443 % (the guide prints 0.44 %) and the repeatability 0.024 %, and the budget reproduces w_res 0.204 %, w_cal 0.160 %, w_temp 0.003 %, w_drift 0.058 %, w_c 0.267 %, and W 0.534 % (11 N) with k = 2. The reference forces of each series of Annex B come from the calibration coefficients of the transfer instrument, which the guide does not print; each series therefore takes the nominal force as its reference. The nine points of the annex are checked in a test.",
   "governance.conformance.4.ref": "cg-4 v3.0 eq. (30) and EA-4/02",
   "governance.conformance.4.note":
     "Annex B doubles w_c (k = 2). Equation (30) leaves k open, and EA-4/02 allows k = 2 only when no Type A term comes from fewer than ten observations; with three series ν = 2, so this method takes k from the t-distribution at the effective degrees of freedom (Welch–Satterthwaite). In the Annex B example the repeatability is small and k = 2.00; when it dominates, k reaches 4.5.",
@@ -142,5 +142,5 @@ export const en: TemplateTranslation = {
   "governance.omitted.3.component":
     "Force introduction conditions, parasitic components, time-loading profile, replacement indicator, dynamic force and electromagnetic effects in the later use of the instrument",
   "governance.workedExample.source":
-    "EURAMET cg-4 v3.0, Annex B, nominal force of 2 kN, with the mean error and the repeatability the guide prints; the contributions, w_c and W as printed (with the guide's factor 2) and the other stated numbers are checked against the independent reference packages/method-templates/reference/independent-reference.py",
+    "EURAMET cg-4 v3.0, Annex B, nominal force of 2 kN, with the three series errors the guide prints; the contributions, w_c and W as printed (with the guide's factor 2) and the other stated numbers are checked against the independent reference packages/method-templates/reference/independent-reference.py",
 };

@@ -65,7 +65,7 @@ export const it: TemplateTranslation = {
   "certificate.section.3.item.1":
     "Il presente certificato non ha validità ai fini della metrologia legale.",
   "scenario.ponto_2kN_cg4_anexo_b.label":
-    "Punto di 2 kN dell’Allegato B dell’EURAMET cg-4: errore medio dello 0,44 % e ripetibilità dello 0,024 % della guida",
+    "Punto di 2 kN dell’Allegato B dell’EURAMET cg-4: gli errori delle tre serie della guida (0,43 %, 0,41 % e 0,49 %), errore medio dello 0,443 % (la guida riporta 0,44 %) e ripetibilità dello 0,024 %",
   "scenario.ponto_1kN_repeti_domina.label":
     "Punto di 1 kN con U del campione di 0,01 N e campione senza deriva né effetto della temperatura: domina la ripetibilità",
   "governance.summary":
@@ -89,7 +89,7 @@ export const it: TemplateTranslation = {
     "w_std = √(w_cal² + w_temp² + w_drift² + w_approx²): l’incertezza della forza di riferimento (U/k dal certificato del campione), l’effetto della temperatura (coefficiente di temperatura del campione per la differenza dalla temperatura della sua taratura, rettangolare), la deriva (la massima variazione della sensibilità del campione tra due tarature consecutive, rettangolare) e l’approssimazione all’equazione di interpolazione del campione (zero quando l’indicatore usa l’equazione di taratura del certificato).",
   "governance.conformance.3.ref": "cg-4 v3.0, Allegato B",
   "governance.conformance.3.note":
-    "L’esempio del metodo è il punto di 2 kN dell’Allegato B della guida, con l’errore medio (0,44 %) e la ripetibilità (0,024 %) che la guida riporta: il bilancio riproduce w_res 0,204 %, w_cal 0,160 %, w_temp 0,003 %, w_drift 0,058 %, w_c 0,267 %, e W 0,534 % (11 N) con k = 2. Le forze di riferimento di ogni serie dell’Allegato B derivano dai coefficienti di taratura dello strumento di trasferimento, che la guida non riporta; per questo le tre indicazioni dell’esempio sono costruite per avere la media e la ripetibilità riportate. I nove punti dell’allegato sono verificati in un test.",
+    "L’esempio del metodo è il punto di 2 kN dell’Allegato B della guida, con le indicazioni che danno gli errori delle tre serie che la guida riporta (0,43 %, 0,41 % e 0,49 % di 2000 N: 2008,6 N, 2008,2 N e 2009,8 N): l’errore medio è 0,443 % (la guida riporta 0,44 %) e la ripetibilità 0,024 %, e il bilancio riproduce w_res 0,204 %, w_cal 0,160 %, w_temp 0,003 %, w_drift 0,058 %, w_c 0,267 %, e W 0,534 % (11 N) con k = 2. Le forze di riferimento di ogni serie dell’Allegato B derivano dai coefficienti di taratura dello strumento di trasferimento, che la guida non riporta; per questo ogni serie prende la forza nominale come riferimento. I nove punti dell’allegato sono verificati in un test.",
   "governance.conformance.4.ref": "cg-4 v3.0 eq. (30) e EA-4/02",
   "governance.conformance.4.note":
     "L’Allegato B raddoppia w_c (k = 2). L’equazione (30) lascia k aperto, e la EA-4/02 ammette k = 2 solo quando nessun termine di tipo A deriva da meno di dieci osservazioni; con tre serie ν = 2, perciò questo metodo prende k dalla distribuzione t ai gradi di libertà effettivi (Welch–Satterthwaite). Nell’esempio dell’Allegato B la ripetibilità è piccola e k = 2,00; quando domina, k arriva a 4,5.",
@@ -140,5 +140,5 @@ export const it: TemplateTranslation = {
   "governance.omitted.3.component":
     "Condizioni di introduzione della forza, componenti parassite, profilo tempo-carico, indicatore sostitutivo, forza dinamica ed effetti elettromagnetici nell’uso successivo dello strumento",
   "governance.workedExample.source":
-    "EURAMET cg-4 v3.0, Allegato B, forza nominale di 2 kN, con l’errore medio e la ripetibilità che la guida riporta; i contributi, w_c e W riportati (con il fattore 2 della guida) e gli altri numeri dichiarati sono verificati con il riferimento indipendente packages/method-templates/reference/independent-reference.py",
+    "EURAMET cg-4 v3.0, Allegato B, forza nominale di 2 kN, con gli errori delle tre serie che la guida riporta; i contributi, w_c e W riportati (con il fattore 2 della guida) e gli altri numeri dichiarati sono verificati con il riferimento indipendente packages/method-templates/reference/independent-reference.py",
 };

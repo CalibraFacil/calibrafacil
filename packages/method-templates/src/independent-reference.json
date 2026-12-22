@@ -12,9 +12,9 @@
               "resolucao_zero": "10",
               "resolucao": "10",
               "u_aproximacao": "0",
-              "leitura_1": "2009.28",
-              "leitura_2": "2009.28",
-              "leitura_3": "2007.84"
+              "leitura_1": "2008.6",
+              "leitura_2": "2008.2",
+              "leitura_3": "2009.8"
             }
           ],
           "deriva_padrao": "0.1",
@@ -22,20 +22,20 @@
           "diferenca_temperatura": "0.5"
         },
         "figures": {
-          "erro_forca.U_k2": "10.67215692038555687453219527950093",
-          "erro_forca.coverageFactor": "2.000084293898233855718353756702668",
-          "erro_forca.effectiveDegreesOfFreedom": "30545.96662875621570644718792866941",
-          "erro_forca.estimate": "8.8",
-          "erro_forca.expandedUncertainty": "10.67260671924024823411962317747535",
-          "erro_forca.relative.E": "0.44",
-          "erro_forca.relative.W_k2": "0.5336078460192778437266097639750463",
-          "erro_forca.relative.w_c": "0.2668039230096389218633048819875232",
+          "erro_forca.U_k2": "10.672290184293986755115548007179",
+          "erro_forca.coverageFactor": "2.000084795387547038394460596760472",
+          "erro_forca.effectiveDegreesOfFreedom": "30359.79701368343195266272189349112",
+          "erro_forca.estimate": "8.866666666666666666666666666666667",
+          "erro_forca.expandedUncertainty": "10.67274266478508258632370134015253",
+          "erro_forca.relative.E": "0.4433333333333333333333333333333333",
+          "erro_forca.relative.W_k2": "0.53361450921469933775577740035895",
+          "erro_forca.relative.w_c": "0.266807254607349668877888700179475",
           "erro_forca.relative.w_cal": "0.16",
           "erro_forca.relative.w_drift": "0.05773502691896257645091487805019575",
-          "erro_forca.relative.w_rep": "0.024",
+          "erro_forca.relative.w_rep": "0.02403700850309326195412814178313664",
           "erro_forca.relative.w_res": "0.2041241452319315081831070062254909",
           "erro_forca.relative.w_temp": "0.002886751345948128822545743902509787",
-          "erro_forca.standardUncertainty": "5.336078460192778437266097639750463"
+          "erro_forca.standardUncertainty": "5.3361450921469933775577740035895"
         }
       },
       "ponto_1kN_repeti_domina": {

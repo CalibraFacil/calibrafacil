@@ -66,7 +66,7 @@ export const nl: TemplateTranslation = {
   "certificate.section.3.item.1":
     "Dit certificaat is niet geldig voor doeleinden van de wettelijke metrologie.",
   "scenario.ponto_2kN_cg4_anexo_b.label":
-    "Punt van 2 kN uit EURAMET cg-4 bijlage B: gemiddelde fout van 0,44 % en herhaalbaarheid van 0,024 % uit de richtlijn",
+    "Punt van 2 kN uit EURAMET cg-4 bijlage B: de fouten van de drie reeksen uit de richtlijn (0,43 %, 0,41 % en 0,49 %), gemiddelde fout van 0,443 % (de richtlijn vermeldt 0,44 %) en herhaalbaarheid van 0,024 %",
   "scenario.ponto_1kN_repeti_domina.label":
     "Punt van 1 kN met een U van de standaard van 0,01 N en een standaard zonder drift of temperatuureffect: de herhaalbaarheid domineert",
   "governance.summary":
@@ -92,7 +92,7 @@ export const nl: TemplateTranslation = {
     "w_std = √(w_cal² + w_temp² + w_drift² + w_approx²): de onzekerheid van de referentiekracht (U/k uit het certificaat van de standaard), het effect van de temperatuur (temperatuurcoëfficiënt van de standaard maal het verschil met de temperatuur van zijn kalibratie, rechthoekig), de drift (de grootste verandering van de gevoeligheid van de standaard tussen twee opeenvolgende kalibraties, rechthoekig) en de benadering van de interpolatievergelijking van de standaard (nul wanneer de indicator de kalibratievergelijking van het certificaat gebruikt).",
   "governance.conformance.3.ref": "cg-4 v3.0, bijlage B",
   "governance.conformance.3.note":
-    "Het voorbeeld van de methode is het punt van 2 kN uit bijlage B van de richtlijn, met de gemiddelde fout (0,44 %) en de herhaalbaarheid (0,024 %) die de richtlijn vermeldt: het budget reproduceert w_res 0,204 %, w_cal 0,160 %, w_temp 0,003 %, w_drift 0,058 %, w_c 0,267 %, en W 0,534 % (11 N) met k = 2. De referentiekrachten van elke reeks in bijlage B komen uit de kalibratiecoëfficiënten van het overdrachtsinstrument, die de richtlijn niet vermeldt; de drie aanwijzingen van het voorbeeld zijn daarom zo opgesteld dat ze het vermelde gemiddelde en de vermelde herhaalbaarheid hebben. De negen punten van de bijlage worden in een test gecontroleerd.",
+    "Het voorbeeld van de methode is het punt van 2 kN uit bijlage B van de richtlijn, met de aanwijzingen die de fouten van de drie reeksen geven die de richtlijn vermeldt (0,43 %, 0,41 % en 0,49 % van 2000 N: 2008,6 N, 2008,2 N en 2009,8 N): de gemiddelde fout is 0,443 % (de richtlijn vermeldt 0,44 %) en de herhaalbaarheid 0,024 %, en het budget reproduceert w_res 0,204 %, w_cal 0,160 %, w_temp 0,003 %, w_drift 0,058 %, w_c 0,267 %, en W 0,534 % (11 N) met k = 2. De referentiekrachten van elke reeks in bijlage B komen uit de kalibratiecoëfficiënten van het overdrachtsinstrument, die de richtlijn niet vermeldt; elke reeks neemt daarom de nominale kracht als referentie. De negen punten van de bijlage worden in een test gecontroleerd.",
   "governance.conformance.4.ref": "cg-4 v3.0 vgl. (30) en EA-4/02",
   "governance.conformance.4.note":
     "Bijlage B verdubbelt w_c (k = 2). Vergelijking (30) laat k open, en EA-4/02 staat k = 2 alleen toe wanneer geen type A-term uit minder dan tien waarnemingen komt; met drie reeksen is ν = 2, dus neemt deze methode k uit de t-verdeling bij de effectieve vrijheidsgraden (Welch–Satterthwaite). In het voorbeeld van bijlage B is de herhaalbaarheid klein en k = 2,00; wanneer ze domineert, bereikt k 4,5.",
@@ -143,5 +143,5 @@ export const nl: TemplateTranslation = {
   "governance.omitted.3.component":
     "Krachtinleidingsomstandigheden, parasitaire componenten, tijd-belastingsprofiel, vervangende indicator, dynamische kracht en elektromagnetische effecten bij het latere gebruik van het instrument",
   "governance.workedExample.source":
-    "EURAMET cg-4 v3.0, bijlage B, nominale kracht van 2 kN, met de gemiddelde fout en de herhaalbaarheid die de richtlijn vermeldt; de bijdragen, w_c en W zoals vermeld (met de factor 2 van de richtlijn) en de overige opgegeven getallen worden gecontroleerd met de onafhankelijke referentie packages/method-templates/reference/independent-reference.py",
+    "EURAMET cg-4 v3.0, bijlage B, nominale kracht van 2 kN, met de fouten van de drie reeksen die de richtlijn vermeldt; de bijdragen, w_c en W zoals vermeld (met de factor 2 van de richtlijn) en de overige opgegeven getallen worden gecontroleerd met de onafhankelijke referentie packages/method-templates/reference/independent-reference.py",
 };

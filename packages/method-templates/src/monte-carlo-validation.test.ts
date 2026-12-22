@@ -134,18 +134,32 @@ function validate(draft: MethodDraft) {
 }
 
 describe("the Monte Carlo validation of the shipped templates on their own preview scenarios, at two significant digits of u(y)", () => {
-  it("force-indication (EURAMET cg-4 Annex B): with three readings the GUM interval is shorter at both ends by less than the run can tell from δ, inconclusive, and the repeatability-dominated point is the wider one", () => {
+  it("force-indication (EURAMET cg-4 Annex B, the readings of the guide's three series at 2 kN): with three readings the GUM interval is shorter at both ends by 0.11 and 0.13 N, beyond δ = 0.05 N; stated as a normal input of the same u the repeatability leaves it wider: the difference is the t distribution of two degrees of freedom, which approval asks the approver to confirm; the repeatability-dominated point is the wider one", () => {
     const result = validate(templateDraft("force-indication"));
     expect(result.doubts).toEqual([]);
-    expect(result.outcomes).toEqual(["inconclusive", "conservative"]);
+    expect(result.outcomes).toEqual(["optimisticTypeA", "conservative"]);
     expect(result.runs[0]?.assessment).toMatchObject({
+      outcome: "optimistic",
       deltaBasis: "gum",
-      low: { direction: "shorter", state: "undecided" },
-      high: { direction: "shorter", state: "undecided" },
+      low: { direction: "shorter", difference: "0.111462", state: "beyond" },
+      high: { direction: "shorter", difference: "0.13107", state: "beyond" },
     });
-    expect(result.record.verdict).toBe("inconclusive");
-    expect(result.undoubtedApproval).toBeNull();
-    expect(result.doubtedApproval).toBeNull();
+    expect(result.runs[0]?.typeA).toMatchObject({
+      quantities: [
+        {
+          symbol: "F_i",
+          readings: "3",
+          degreesOfFreedom: "2",
+          series: "observations",
+        },
+      ],
+      outcome: { kind: "run", assessment: { outcome: "conservative" } },
+      explains: true,
+    });
+    expect(result.record.verdict).toBe("optimisticTypeA");
+    expect(result.undoubtedApproval).toBe("type_a_confirmation_required");
+    expect(result.doubtedApproval).toBe("type_a_confirmation_required");
+    expect(result.confirmedApproval).toBeNull();
   }, 120_000);
 
   it.each([

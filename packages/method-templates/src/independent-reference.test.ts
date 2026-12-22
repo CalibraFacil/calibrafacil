@@ -224,6 +224,25 @@ describe("the force example reproduces the digits EURAMET cg-4 v3.0 prints in An
       expect(roundsToWrittenFigure(value, written)).toBe(true);
     });
   }
+
+  it("takes the readings the guide's three series errors give at 2 kN (0.43, 0.41 and 0.49 %), whose mean error is 0.443 % where the guide prints 0.44 %, and whose repeatability is 0.0240 %, the printed 0.024 %", () => {
+    expect(
+      REFERENCE["force-indication"]?.["ponto_2kN_cg4_anexo_b"]?.inputs,
+    ).toMatchObject({
+      pontos_forca: [
+        { leitura_1: "2008.6", leitura_2: "2008.2", leitura_3: "2009.8" },
+      ],
+    });
+    expect(
+      roundsToWrittenFigure(figures["erro_forca.relative.E"] ?? "", "0.443"),
+    ).toBe(true);
+    expect(
+      roundsToWrittenFigure(
+        figures["erro_forca.relative.w_rep"] ?? "",
+        "0.0240",
+      ),
+    ).toBe(true);
+  });
 });
 
 describe("the humidity example reproduces the digits DKD-R 5-8 prints in Appendix A for the climatic chamber at 80 % and 20 °C", () => {

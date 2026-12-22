@@ -261,7 +261,7 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
   {
     key: "ponto_2kN_cg4_anexo_b",
     label:
-      "Ponto de 2 kN da EURAMET cg-4 Anexo B: erro médio 0,44 % e repetibilidade 0,024 % do guia",
+      "Ponto de 2 kN da EURAMET cg-4 Anexo B: os erros das três séries do guia (0,43 %, 0,41 % e 0,49 %), erro médio 0,443 % (o guia imprime 0,44 %) e repetibilidade 0,024 %",
     inputs: {
       pontos_forca: [
         {
@@ -271,9 +271,9 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
           resolucao_zero: 10,
           resolucao: 10,
           u_aproximacao: 0,
-          leitura_1: 2009.28,
-          leitura_2: 2009.28,
-          leitura_3: 2007.84,
+          leitura_1: 2008.6,
+          leitura_2: 2008.2,
+          leitura_3: 2009.8,
         },
       ],
       deriva_padrao: 0.1,
@@ -283,11 +283,11 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
     expected: {
       measurementModels: {
         erro_forca: {
-          estimate: ["8.8"],
-          standardUncertainty: ["5.336078460192778"],
-          effectiveDegreesOfFreedom: ["30545.96662875622"],
-          coverageFactor: ["2.000084293898234"],
-          expandedUncertainty: ["10.67260671924025"],
+          estimate: ["8.866666666666667"],
+          standardUncertainty: ["5.336145092146993"],
+          effectiveDegreesOfFreedom: ["30359.79701368343"],
+          coverageFactor: ["2.000084795387547"],
+          expandedUncertainty: ["10.67274266478508"],
         },
       },
     },
@@ -363,7 +363,7 @@ const governance: MetrologyGovernance = {
     },
     {
       ref: "cg-4 v3.0, Anexo B",
-      note: "O exemplo do método é o ponto de 2 kN do Anexo B do guia, com o erro médio (0,44 %) e a repetibilidade (0,024 %) que o guia imprime: o orçamento reproduz w_res 0,204 %, w_cal 0,160 %, w_temp 0,003 %, w_drift 0,058 %, w_c 0,267 %, e W 0,534 % (11 N) com k = 2. As forças de referência de cada série do Anexo B vêm dos coeficientes de calibração do instrumento de transferência, que o guia não imprime; por isso as três indicações do exemplo são construídas para ter a média e a repetibilidade impressas. Os nove pontos do anexo são conferidos em teste.",
+      note: "O exemplo do método é o ponto de 2 kN do Anexo B do guia, com as indicações que dão os erros das três séries que o guia imprime (0,43 %, 0,41 % e 0,49 % de 2000 N: 2008,6 N, 2008,2 N e 2009,8 N): o erro médio é 0,443 % (o guia imprime 0,44 %) e a repetibilidade 0,024 %, e o orçamento reproduz w_res 0,204 %, w_cal 0,160 %, w_temp 0,003 %, w_drift 0,058 %, w_c 0,267 %, e W 0,534 % (11 N) com k = 2. As forças de referência de cada série do Anexo B vêm dos coeficientes de calibração do instrumento de transferência, que o guia não imprime; por isso cada série toma a força nominal como referência. Os nove pontos do anexo são conferidos em teste.",
     },
     {
       ref: "cg-4 v3.0 eq. (30) e EA-4/02",
@@ -452,11 +452,11 @@ const governance: MetrologyGovernance = {
     scenarioKey: "ponto_2kN_cg4_anexo_b",
     provenance: "cited_guide_table",
     source:
-      "EURAMET cg-4 v3.0, Anexo B, força nominal de 2 kN, com o erro médio e a repetibilidade que o guia imprime; as contribuições, w_c e W impressos (com o fator 2 do guia) e os demais números declarados são conferidos com a referência independente packages/method-templates/reference/independent-reference.py",
+      "EURAMET cg-4 v3.0, Anexo B, força nominal de 2 kN, com os erros das três séries que o guia imprime; as contribuições, w_c e W impressos (com o fator 2 do guia) e os demais números declarados são conferidos com a referência independente packages/method-templates/reference/independent-reference.py",
     expected: {
-      "erro_forca.estimate": "8.8",
-      "erro_forca.standardUncertainty": "5.336078460192778",
-      "erro_forca.expandedUncertainty": "10.67260671924025",
+      "erro_forca.estimate": "8.866666666666667",
+      "erro_forca.standardUncertainty": "5.336145092146993",
+      "erro_forca.expandedUncertainty": "10.67274266478508",
     },
   },
   reviewStatus: "draft_pending_revalidation",
@@ -464,7 +464,7 @@ const governance: MetrologyGovernance = {
 
 export const forceIndicationTemplate = defineTemplate({
   key: "force-indication",
-  templateVersion: 7,
+  templateVersion: 8,
   discipline: "force",
   citations: ["EURAMET cg-04 v3.0", "EA-4/02 M:2022"],
   assetTypeSlug: FORCE_ASSET_TYPE_SLUG,

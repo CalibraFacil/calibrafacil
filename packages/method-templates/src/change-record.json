@@ -96,6 +96,22 @@
           "U": "10.67260671924024823411962317747535"
         },
         "change": "Where a rectangular, triangular or U-shaped contribution dominates, the method takes that distribution's factor only where the interval it gives covers the declared probability to within 0.5 percentage points with the other contributions beside it (for a rectangular contribution at 95.45 %, the others at most 0.114 of it; computed by integrating the convolution, DOMINANT_RATIO_LIMITS), and keeps Student's factor elsewhere: at the engine's threshold of 0.3 the rectangular 1.65 covered 92.9 %, not the approximately 95 % the certificate said (EA-4/02 M:2022 S9.14 and EURAMET cg-18 v4.0 B4 permit the factor; the coverage of the actual distribution does not support it near the threshold). The template's texts say so. No figure of this example moves."
+      },
+      {
+        "templateVersion": 8,
+        "scenario": "ponto_2kN_cg4_anexo_b",
+        "engine": "1.3.0",
+        "commits": [
+          "fix(method-templates)!: the force method's example takes the readings the three series errors of cg-4 Annex B give"
+        ],
+        "figures": {
+          "value": "8.866666666666666666666666666666667",
+          "u_c": "5.3361450921469933775577740035895",
+          "nu_eff": "30359.79701368343195266272189349112",
+          "k": "2.000084795387547038394460596760472",
+          "U": "10.67274266478508258632370134015253"
+        },
+        "change": "The example's three readings were built backwards from the mean error and the repeatability EURAMET cg-4 v3.0 Annex B prints at 2 kN (mean + w, mean + w, mean − 2w: 2009.28, 2009.28 and 2007.84 N), which returned the printed 0.44 % and 0.024 % by construction. They are now the readings the guide's own three series errors give at that force, 0.43 %, 0.41 % and 0.49 % of 2000 N: 2008.6, 2008.2 and 2009.8 N. The mean error is 8.8667 N, 0.443 % where the guide prints 0.44 % (the mean of its printed series, rounded); the repeatability 0.4807 N, 0.0240 %, as printed; w_c 0.2668 % and W 0.534 % (k = 2) as printed. The method's figures: E 8.8667 N (was 8.8 N), u_c 5.33615 N (was 5.33608 N), ν_eff 30360 (was 30546), k 2.000085 and U 10.6727 N (was 10.6726 N); the independent reference gives the same to every digit."
       }
     ],
     "frequency-indication": [

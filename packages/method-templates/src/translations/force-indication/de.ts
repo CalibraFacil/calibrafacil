@@ -65,7 +65,7 @@ export const de: TemplateTranslation = {
   "certificate.section.3.item.1":
     "Dieser Kalibrierschein gilt nicht für Zwecke des gesetzlichen Messwesens.",
   "scenario.ponto_2kN_cg4_anexo_b.label":
-    "Punkt 2 kN aus EURAMET cg-4 Anhang B: mittlere Abweichung 0,44 % und Wiederholpräzision 0,024 % des Leitfadens",
+    "Punkt 2 kN aus EURAMET cg-4 Anhang B: die Abweichungen der drei Messreihen des Leitfadens (0,43 %, 0,41 % und 0,49 %), mittlere Abweichung 0,443 % (der Leitfaden gibt 0,44 % an) und Wiederholpräzision 0,024 %",
   "scenario.ponto_1kN_repeti_domina.label":
     "Punkt 1 kN mit U des Normals von 0,01 N und Normal ohne Drift und Temperatureinfluss: die Wiederholpräzision dominiert",
   "governance.summary":
@@ -90,7 +90,7 @@ export const de: TemplateTranslation = {
     "w_std = √(w_cal² + w_temp² + w_drift² + w_approx²): die Unsicherheit der Referenzkraft (U/k aus dem Kalibrierschein des Normals), der Temperatureinfluss (Temperaturkoeffizient des Normals mal Differenz zur Temperatur seiner Kalibrierung, rechteckverteilt), die Drift (größte Änderung der Empfindlichkeit des Normals zwischen zwei aufeinanderfolgenden Kalibrierungen, rechteckverteilt) und die Näherung an die Interpolationsgleichung des Normals (null, wenn die Anzeige die Kalibriergleichung des Kalibrierscheins verwendet).",
   "governance.conformance.3.ref": "cg-4 v3.0, Anhang B",
   "governance.conformance.3.note":
-    "Das Beispiel der Methode ist der Punkt 2 kN aus Anhang B des Leitfadens, mit der mittleren Abweichung (0,44 %) und der Wiederholpräzision (0,024 %), die der Leitfaden angibt: das Budget reproduziert w_res 0,204 %, w_cal 0,160 %, w_temp 0,003 %, w_drift 0,058 %, w_c 0,267 % und W 0,534 % (11 N) mit k = 2. Die Referenzkräfte jeder Messreihe in Anhang B stammen aus den Kalibrierkoeffizienten des Transfernormals, die der Leitfaden nicht angibt; die drei Anzeigen des Beispiels sind daher so konstruiert, dass sie den angegebenen Mittelwert und die angegebene Wiederholpräzision haben. Die neun Punkte des Anhangs werden in einem Test geprüft.",
+    "Das Beispiel der Methode ist der Punkt 2 kN aus Anhang B des Leitfadens, mit den Anzeigen, die die drei vom Leitfaden angegebenen Abweichungen der Messreihen ergeben (0,43 %, 0,41 % und 0,49 % von 2000 N: 2008,6 N, 2008,2 N und 2009,8 N): die mittlere Abweichung ist 0,443 % (der Leitfaden gibt 0,44 % an) und die Wiederholpräzision 0,024 %, und das Budget reproduziert w_res 0,204 %, w_cal 0,160 %, w_temp 0,003 %, w_drift 0,058 %, w_c 0,267 % und W 0,534 % (11 N) mit k = 2. Die Referenzkräfte jeder Messreihe in Anhang B stammen aus den Kalibrierkoeffizienten des Transfernormals, die der Leitfaden nicht angibt; jede Messreihe nimmt daher die Nennkraft als Referenz. Die neun Punkte des Anhangs werden in einem Test geprüft.",
   "governance.conformance.4.ref": "cg-4 v3.0 Gl. (30) und EA-4/02",
   "governance.conformance.4.note":
     "Anhang B verdoppelt w_c (k = 2). Gleichung (30) lässt k offen, und EA-4/02 lässt k = 2 nur zu, wenn kein Typ-A-Beitrag aus weniger als zehn Beobachtungen stammt; bei drei Messreihen ist ν = 2, daher nimmt diese Methode k aus der t-Verteilung bei den effektiven Freiheitsgraden (Welch–Satterthwaite). Im Beispiel aus Anhang B ist die Wiederholpräzision klein und k = 2,00; wenn sie dominiert, erreicht k 4,5.",
@@ -141,5 +141,5 @@ export const de: TemplateTranslation = {
   "governance.omitted.3.component":
     "Krafteinleitungsbedingungen, parasitäre Komponenten, Zeit-Last-Profil, Ersatzanzeigegerät, dynamische Kraft und elektromagnetische Einflüsse beim späteren Einsatz des Messgeräts",
   "governance.workedExample.source":
-    "EURAMET cg-4 v3.0, Anhang B, Nennkraft 2 kN, mit der mittleren Abweichung und der Wiederholpräzision, die der Leitfaden angibt; die Beiträge, w_c und W wie angegeben (mit dem Faktor 2 des Leitfadens) und die übrigen angegebenen Zahlen werden mit der unabhängigen Referenz packages/method-templates/reference/independent-reference.py geprüft",
+    "EURAMET cg-4 v3.0, Anhang B, Nennkraft 2 kN, mit den Abweichungen der drei Messreihen, die der Leitfaden angibt; die Beiträge, w_c und W wie angegeben (mit dem Faktor 2 des Leitfadens) und die übrigen angegebenen Zahlen werden mit der unabhängigen Referenz packages/method-templates/reference/independent-reference.py geprüft",
 };

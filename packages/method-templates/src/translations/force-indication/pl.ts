@@ -63,7 +63,7 @@ export const pl: TemplateTranslation = {
   "certificate.section.3.item.1":
     "Niniejsze świadectwo nie ma zastosowania do celów metrologii prawnej.",
   "scenario.ponto_2kN_cg4_anexo_b.label":
-    "Punkt 2 kN z Załącznika B EURAMET cg-4: średni błąd 0,44 % i powtarzalność 0,024 % z przewodnika",
+    "Punkt 2 kN z Załącznika B EURAMET cg-4: błędy trzech serii z przewodnika (0,43 %, 0,41 % i 0,49 %), średni błąd 0,443 % (przewodnik podaje 0,44 %) i powtarzalność 0,024 %",
   "scenario.ponto_1kN_repeti_domina.label":
     "Punkt 1 kN z U wzorca 0,01 N i wzorcem bez dryfu i wpływu temperatury: dominuje powtarzalność",
   "governance.summary":
@@ -88,7 +88,7 @@ export const pl: TemplateTranslation = {
     "w_std = √(w_cal² + w_temp² + w_drift² + w_approx²): niepewność siły odniesienia (U/k ze świadectwa wzorca), wpływ temperatury (współczynnik temperaturowy wzorca razy różnica względem temperatury jego wzorcowania, rozkład prostokątny), dryf (największa zmiana czułości wzorca między dwoma kolejnymi wzorcowaniami, rozkład prostokątny) i przybliżenie równania interpolacyjnego wzorca (zero, gdy wskaźnik stosuje równanie wzorcowania ze świadectwa).",
   "governance.conformance.3.ref": "cg-4 v3.0, Załącznik B",
   "governance.conformance.3.note":
-    "Przykładem metody jest punkt 2 kN z Załącznika B przewodnika, ze średnim błędem (0,44 %) i powtarzalnością (0,024 %), które podaje przewodnik: budżet odtwarza w_res 0,204 %, w_cal 0,160 %, w_temp 0,003 %, w_drift 0,058 %, w_c 0,267 % i W 0,534 % (11 N) przy k = 2. Siły odniesienia każdej serii w Załączniku B pochodzą ze współczynników wzorcowania przyrządu pośredniczącego, których przewodnik nie podaje; dlatego trzy wskazania przykładu skonstruowano tak, aby miały podaną średnią i powtarzalność. Dziewięć punktów załącznika sprawdza się w teście.",
+    "Przykładem metody jest punkt 2 kN z Załącznika B przewodnika, ze wskazaniami, które dają błędy trzech serii podane w przewodniku (0,43 %, 0,41 % i 0,49 % z 2000 N: 2008,6 N, 2008,2 N i 2009,8 N): średni błąd wynosi 0,443 % (przewodnik podaje 0,44 %), a powtarzalność 0,024 %, i budżet odtwarza w_res 0,204 %, w_cal 0,160 %, w_temp 0,003 %, w_drift 0,058 %, w_c 0,267 % i W 0,534 % (11 N) przy k = 2. Siły odniesienia każdej serii w Załączniku B pochodzą ze współczynników wzorcowania przyrządu pośredniczącego, których przewodnik nie podaje; dlatego każda seria przyjmuje siłę nominalną jako odniesienie. Dziewięć punktów załącznika sprawdza się w teście.",
   "governance.conformance.4.ref": "cg-4 v3.0 równ. (30) i EA-4/02",
   "governance.conformance.4.note":
     "Załącznik B podwaja w_c (k = 2). Równanie (30) pozostawia k otwarte, a EA-4/02 dopuszcza k = 2 tylko wtedy, gdy żaden składnik typu A nie pochodzi z mniej niż dziesięciu obserwacji; przy trzech seriach ν = 2, dlatego ta metoda przyjmuje k z rozkładu t przy efektywnej liczbie stopni swobody (Welch–Satterthwaite). W przykładzie z Załącznika B powtarzalność jest mała i k = 2,00; gdy dominuje, k sięga 4,5.",
@@ -137,5 +137,5 @@ export const pl: TemplateTranslation = {
   "governance.omitted.3.component":
     "Warunki wprowadzania siły, składowe pasożytnicze, profil czas–obciążenie, wskaźnik zastępczy, siła dynamiczna i wpływy elektromagnetyczne przy późniejszym użytkowaniu przyrządu",
   "governance.workedExample.source":
-    "EURAMET cg-4 v3.0, Załącznik B, siła nominalna 2 kN, ze średnim błędem i powtarzalnością podanymi w przewodniku; udziały, w_c i W tak jak podano (ze współczynnikiem 2 z przewodnika) oraz pozostałe deklarowane liczby sprawdza się z niezależnym odniesieniem packages/method-templates/reference/independent-reference.py",
+    "EURAMET cg-4 v3.0, Załącznik B, siła nominalna 2 kN, z błędami trzech serii podanymi w przewodniku; udziały, w_c i W tak jak podano (ze współczynnikiem 2 z przewodnika) oraz pozostałe deklarowane liczby sprawdza się z niezależnym odniesieniem packages/method-templates/reference/independent-reference.py",
 };

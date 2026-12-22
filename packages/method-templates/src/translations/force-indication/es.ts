@@ -65,7 +65,7 @@ export const es: TemplateTranslation = {
   "certificate.section.3.item.1":
     "Este certificado no tiene validez para fines de metrología legal.",
   "scenario.ponto_2kN_cg4_anexo_b.label":
-    "Punto de 2 kN del Anexo B de EURAMET cg-4: error medio del 0,44 % y repetibilidad del 0,024 % de la guía",
+    "Punto de 2 kN del Anexo B de EURAMET cg-4: los errores de las tres series de la guía (0,43 %, 0,41 % y 0,49 %), error medio del 0,443 % (la guía imprime 0,44 %) y repetibilidad del 0,024 %",
   "scenario.ponto_1kN_repeti_domina.label":
     "Punto de 1 kN con U del patrón de 0,01 N y patrón sin deriva ni efecto de temperatura: domina la repetibilidad",
   "governance.summary":
@@ -90,7 +90,7 @@ export const es: TemplateTranslation = {
     "w_std = √(w_cal² + w_temp² + w_drift² + w_approx²): la incertidumbre de la fuerza de referencia (U/k del certificado del patrón), el efecto de la temperatura (coeficiente de temperatura del patrón por la diferencia con la temperatura de su calibración, rectangular), la deriva (la mayor variación de la sensibilidad del patrón entre dos calibraciones consecutivas, rectangular) y la aproximación a la ecuación de interpolación del patrón (cero cuando el indicador usa la ecuación de calibración del certificado).",
   "governance.conformance.3.ref": "cg-4 v3.0, Anexo B",
   "governance.conformance.3.note":
-    "El ejemplo del método es el punto de 2 kN del Anexo B de la guía, con el error medio (0,44 %) y la repetibilidad (0,024 %) que la guía imprime: el balance reproduce w_res 0,204 %, w_cal 0,160 %, w_temp 0,003 %, w_drift 0,058 %, w_c 0,267 %, y W 0,534 % (11 N) con k = 2. Las fuerzas de referencia de cada serie del Anexo B proceden de los coeficientes de calibración del instrumento de transferencia, que la guía no imprime; por eso las tres indicaciones del ejemplo se construyen para tener la media y la repetibilidad impresas. Los nueve puntos del anexo se comprueban en un test.",
+    "El ejemplo del método es el punto de 2 kN del Anexo B de la guía, con las indicaciones que dan los errores de las tres series que la guía imprime (0,43 %, 0,41 % y 0,49 % de 2000 N: 2008,6 N, 2008,2 N y 2009,8 N): el error medio es 0,443 % (la guía imprime 0,44 %) y la repetibilidad 0,024 %, y el balance reproduce w_res 0,204 %, w_cal 0,160 %, w_temp 0,003 %, w_drift 0,058 %, w_c 0,267 %, y W 0,534 % (11 N) con k = 2. Las fuerzas de referencia de cada serie del Anexo B proceden de los coeficientes de calibración del instrumento de transferencia, que la guía no imprime; por eso cada serie toma la fuerza nominal como referencia. Los nueve puntos del anexo se comprueban en un test.",
   "governance.conformance.4.ref": "cg-4 v3.0 ec. (30) y EA-4/02",
   "governance.conformance.4.note":
     "El Anexo B duplica w_c (k = 2). La ecuación (30) deja k abierto, y la EA-4/02 solo admite k = 2 cuando ningún término de tipo A procede de menos de diez observaciones; con tres series ν = 2, por lo que este método toma k de la distribución t en los grados de libertad efectivos (Welch–Satterthwaite). En el ejemplo del Anexo B la repetibilidad es pequeña y k = 2,00; cuando domina, k llega a 4,5.",
@@ -141,5 +141,5 @@ export const es: TemplateTranslation = {
   "governance.omitted.3.component":
     "Condiciones de introducción de la fuerza, componentes parásitas, perfil tiempo-carga, indicador sustituto, fuerza dinámica y efectos electromagnéticos en el uso posterior del instrumento",
   "governance.workedExample.source":
-    "EURAMET cg-4 v3.0, Anexo B, fuerza nominal de 2 kN, con el error medio y la repetibilidad que la guía imprime; las contribuciones, w_c y W impresos (con el factor 2 de la guía) y los demás números declarados se comprueban con la referencia independiente packages/method-templates/reference/independent-reference.py",
+    "EURAMET cg-4 v3.0, Anexo B, fuerza nominal de 2 kN, con los errores de las tres series que la guía imprime; las contribuciones, w_c y W impresos (con el factor 2 de la guía) y los demás números declarados se comprueban con la referencia independiente packages/method-templates/reference/independent-reference.py",
 };

@@ -64,7 +64,7 @@ export const ptPT: TemplateTranslation = {
   "certificate.section.3.item.1":
     "Este certificado não tem validade para efeitos de metrologia legal.",
   "scenario.ponto_2kN_cg4_anexo_b.label":
-    "Ponto de 2 kN do Anexo B da EURAMET cg-4: erro médio de 0,44 % e repetibilidade de 0,024 % do guia",
+    "Ponto de 2 kN do Anexo B da EURAMET cg-4: os erros das três séries do guia (0,43 %, 0,41 % e 0,49 %), erro médio de 0,443 % (o guia imprime 0,44 %) e repetibilidade de 0,024 %",
   "scenario.ponto_1kN_repeti_domina.label":
     "Ponto de 1 kN com U do padrão de 0,01 N e padrão sem deriva nem efeito de temperatura: a repetibilidade domina",
   "governance.summary":
@@ -88,7 +88,7 @@ export const ptPT: TemplateTranslation = {
     "w_std = √(w_cal² + w_temp² + w_drift² + w_approx²): a incerteza da força de referência (U/k do certificado do padrão), o efeito da temperatura (coeficiente de temperatura do padrão vezes a diferença à temperatura da sua calibração, retangular), a deriva (a maior variação da sensibilidade do padrão entre duas calibrações consecutivas, retangular) e a aproximação à equação de interpolação do padrão (zero quando o indicador usa a equação de calibração do certificado).",
   "governance.conformance.3.ref": "cg-4 v3.0, Anexo B",
   "governance.conformance.3.note":
-    "O exemplo do método é o ponto de 2 kN do Anexo B do guia, com o erro médio (0,44 %) e a repetibilidade (0,024 %) que o guia imprime: o balanço reproduz w_res 0,204 %, w_cal 0,160 %, w_temp 0,003 %, w_drift 0,058 %, w_c 0,267 %, e W 0,534 % (11 N) com k = 2. As forças de referência de cada série do Anexo B provêm dos coeficientes de calibração do instrumento de transferência, que o guia não imprime; por isso as três indicações do exemplo são construídas para terem a média e a repetibilidade impressas. Os nove pontos do anexo são verificados em teste.",
+    "O exemplo do método é o ponto de 2 kN do Anexo B do guia, com as indicações que dão os erros das três séries que o guia imprime (0,43 %, 0,41 % e 0,49 % de 2000 N: 2008,6 N, 2008,2 N e 2009,8 N): o erro médio é 0,443 % (o guia imprime 0,44 %) e a repetibilidade 0,024 %, e o balanço reproduz w_res 0,204 %, w_cal 0,160 %, w_temp 0,003 %, w_drift 0,058 %, w_c 0,267 %, e W 0,534 % (11 N) com k = 2. As forças de referência de cada série do Anexo B provêm dos coeficientes de calibração do instrumento de transferência, que o guia não imprime; por isso cada série toma a força nominal como referência. Os nove pontos do anexo são verificados em teste.",
   "governance.conformance.4.ref": "cg-4 v3.0 eq. (30) e EA-4/02",
   "governance.conformance.4.note":
     "O Anexo B duplica w_c (k = 2). A equação (30) deixa k em aberto, e a EA-4/02 só admite k = 2 quando nenhum termo de Tipo A provém de menos de dez observações; com três séries ν = 2, pelo que este método toma k da distribuição t nos graus de liberdade efetivos (Welch–Satterthwaite). No exemplo do Anexo B a repetibilidade é pequena e k = 2,00; quando domina, k chega a 4,5.",
@@ -139,5 +139,5 @@ export const ptPT: TemplateTranslation = {
   "governance.omitted.3.component":
     "Condições de introdução da força, componentes parasitas, perfil tempo-carga, indicador substituto, força dinâmica e efeitos eletromagnéticos na utilização posterior do instrumento",
   "governance.workedExample.source":
-    "EURAMET cg-4 v3.0, Anexo B, força nominal de 2 kN, com o erro médio e a repetibilidade que o guia imprime; as contribuições, w_c e W impressos (com o fator 2 do guia) e os restantes números declarados são verificados com a referência independente packages/method-templates/reference/independent-reference.py",
+    "EURAMET cg-4 v3.0, Anexo B, força nominal de 2 kN, com os erros das três séries que o guia imprime; as contribuições, w_c e W impressos (com o fator 2 do guia) e os restantes números declarados são verificados com a referência independente packages/method-templates/reference/independent-reference.py",
 };

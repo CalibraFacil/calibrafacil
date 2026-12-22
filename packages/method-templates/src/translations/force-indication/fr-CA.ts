@@ -65,7 +65,7 @@ export const frCA: TemplateTranslation = {
   "certificate.section.3.item.1":
     "Ce certificat n’a aucune valeur aux fins de la métrologie légale.",
   "scenario.ponto_2kN_cg4_anexo_b.label":
-    "Point de 2 kN de l’annexe B de l’EURAMET cg-4 : erreur moyenne de 0,44 % et répétabilité de 0,024 % du guide",
+    "Point de 2 kN de l’annexe B de l’EURAMET cg-4 : erreurs des trois séries du guide (0,43 %, 0,41 % et 0,49 %), erreur moyenne de 0,443 % (le guide imprime 0,44 %) et répétabilité de 0,024 %",
   "scenario.ponto_1kN_repeti_domina.label":
     "Point de 1 kN avec un U de l’étalon de 0,01 N et un étalon sans dérive ni effet de température : la répétabilité domine",
   "governance.summary":
@@ -90,7 +90,7 @@ export const frCA: TemplateTranslation = {
     "w_std = √(w_cal² + w_temp² + w_drift² + w_approx²) : l’incertitude de la force de référence (U/k du certificat de l’étalon), l’effet de la température (coefficient de température de l’étalon multiplié par l’écart à la température de son étalonnage, loi rectangulaire), la dérive (la plus grande variation de la sensibilité de l’étalon entre deux étalonnages consécutifs, loi rectangulaire) et l’approximation de l’équation d’interpolation de l’étalon (nulle lorsque l’indicateur utilise l’équation d’étalonnage du certificat).",
   "governance.conformance.3.ref": "cg-4 v3.0, annexe B",
   "governance.conformance.3.note":
-    "L’exemple de la méthode est le point de 2 kN de l’annexe B du guide, avec l’erreur moyenne (0,44 %) et la répétabilité (0,024 %) que le guide imprime : le bilan reproduit w_res 0,204 %, w_cal 0,160 %, w_temp 0,003 %, w_drift 0,058 %, w_c 0,267 %, et W 0,534 % (11 N) avec k = 2. Les forces de référence de chaque série de l’annexe B proviennent des coefficients d’étalonnage de l’instrument de transfert, que le guide n’imprime pas ; les trois indications de l’exemple sont donc construites pour avoir la moyenne et la répétabilité imprimées. Les neuf points de l’annexe sont vérifiés dans un test.",
+    "L’exemple de la méthode est le point de 2 kN de l’annexe B du guide, avec les indications que donnent les erreurs des trois séries que le guide imprime (0,43 %, 0,41 % et 0,49 % de 2000 N : 2008,6 N, 2008,2 N et 2009,8 N) : l’erreur moyenne est de 0,443 % (le guide imprime 0,44 %) et la répétabilité de 0,024 %, et le bilan reproduit w_res 0,204 %, w_cal 0,160 %, w_temp 0,003 %, w_drift 0,058 %, w_c 0,267 %, et W 0,534 % (11 N) avec k = 2. Les forces de référence de chaque série de l’annexe B proviennent des coefficients d’étalonnage de l’instrument de transfert, que le guide n’imprime pas ; chaque série prend donc la force nominale comme référence. Les neuf points de l’annexe sont vérifiés dans un test.",
   "governance.conformance.4.ref": "cg-4 v3.0 éq. (30) et EA-4/02",
   "governance.conformance.4.note":
     "L’annexe B double w_c (k = 2). L’équation (30) laisse k ouvert, et l’EA-4/02 n’admet k = 2 que si aucun terme de type A ne provient de moins de dix observations ; avec trois séries ν = 2, cette méthode prend donc k de la loi de Student au nombre effectif de degrés de liberté (Welch–Satterthwaite). Dans l’exemple de l’annexe B la répétabilité est faible et k = 2,00 ; lorsqu’elle domine, k atteint 4,5.",
@@ -141,5 +141,5 @@ export const frCA: TemplateTranslation = {
   "governance.omitted.3.component":
     "Conditions d’introduction de la force, composantes parasites, profil temps-charge, indicateur de remplacement, force dynamique et effets électromagnétiques lors de l’usage ultérieur de l’instrument",
   "governance.workedExample.source":
-    "EURAMET cg-4 v3.0, annexe B, force nominale de 2 kN, avec l’erreur moyenne et la répétabilité que le guide imprime ; les contributions, w_c et W imprimés (avec le facteur 2 du guide) et les autres nombres déclarés sont vérifiés avec la référence indépendante packages/method-templates/reference/independent-reference.py",
+    "EURAMET cg-4 v3.0, annexe B, force nominale de 2 kN, avec les erreurs des trois séries que le guide imprime ; les contributions, w_c et W imprimés (avec le facteur 2 du guide) et les autres nombres déclarés sont vérifiés avec la référence indépendante packages/method-templates/reference/independent-reference.py",
 };

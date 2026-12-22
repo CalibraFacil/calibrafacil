@@ -36,6 +36,18 @@ Template version 5 → 6, engine 1.2.0; scenario `ponto_1kN` → `ponto_2kN_cg4_
 
 The method is the calibration of a force-measuring instrument in industrial use against a reference force, as EURAMET cg-4 v3.0 treats the calibration of testing machines to ISO 7500-1 (7.2, equations (30) to (32), Annex B), and not the ISO 376 classification of 6.1. The example is Annex B at 2 kN with the guide's mean error (0.44 %) and repeatability (0.024 %): w_res 0.204 %, w_cal 0.160 %, w_temp 0.003 %, w_drift 0.058 %, w_c 0.267 %, and W 0.534 % (11 N) at the guide's k = 2, each to the printed digits; the method takes k from Student's t at ν_eff (2.00008 here). The repeatability-dominated scenario keeps every figure.
 
+Template version 7 → 8, engine 1.3.0; scenario `ponto_2kN_cg4_anexo_b`.
+
+| Figure | Version 7 (readings built from the printed mean and w_rep) | Version 8 (readings from the printed series errors) |
+| :----- | ---------------------------------------------------------: | --------------------------------------------------: |
+| value  |                                                        8.8 |                                             8.86667 |
+| u_c    |                                                    5.33608 |                                             5.33615 |
+| nu_eff |                                                    30546.0 |                                             30359.8 |
+| k      |                                                    2.00008 |                                             2.00008 |
+| U      |                                                    10.6726 |                                             10.6727 |
+
+The example's three readings had been built backwards from the mean error and the repeatability Annex B prints (mean + w, mean + w, mean − 2w), so they returned the printed figures by construction. They are now the readings the guide's own three series errors give at 2 kN, 0.43 %, 0.41 % and 0.49 % of 2000 N (2008.6, 2008.2 and 2009.8 N). The mean error is 0.443 % where the guide prints 0.44 % (the mean of its printed series, rounded), the repeatability 0.0240 % as printed (0.024 %), w_c 0.2668 % and W 0.534 % as printed; every other contribution is unchanged. Commit: “fix(method-templates)!: the force method's example takes the readings the three series errors of cg-4 Annex B give”.
+
 ## frequency-indication
 
 Template version 3 → 5; scenario `ponto_1500rpm`.

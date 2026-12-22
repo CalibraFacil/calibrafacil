@@ -453,7 +453,7 @@ SCENARIOS = {
         "compute": lambda inputs: force(inputs, "0.9545"),
         "scenarios": {
             "ponto_2kN_cg4_anexo_b": {
-                "pontos_forca": [{"valor_referencia": "2000", "incerteza_referencia": "6.4", "k_referencia": "2", "resolucao_zero": "10", "resolucao": "10", "u_aproximacao": "0", "leitura_1": "2009.28", "leitura_2": "2009.28", "leitura_3": "2007.84"}],
+                "pontos_forca": [{"valor_referencia": "2000", "incerteza_referencia": "6.4", "k_referencia": "2", "resolucao_zero": "10", "resolucao": "10", "u_aproximacao": "0", "leitura_1": "2008.6", "leitura_2": "2008.2", "leitura_3": "2009.8"}],
                 "deriva_padrao": "0.1",
                 "coef_temperatura_padrao": "0.01",
                 "diferenca_temperatura": "0.5",
