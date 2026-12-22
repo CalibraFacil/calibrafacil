@@ -184,7 +184,7 @@ export function frenchMessages(
       DIAG_SECOND_ORDER_NEAR_DOMAIN_EDGE:
         "Le modèle cesse d’être défini à moins d’une incertitude-type d’une estimation",
       DIAG_SECOND_ORDER_CORRELATED_INPUTS:
-        "Avec des corrélations déclarées, l’évaluation du second ordre n’est pas faite",
+        "Avec des corrélations déclarées, l’évaluation du second ordre a pris les grandeurs liées comme conjointement normales",
       DIAG_SECOND_ORDER_KURTOSIS_ASSUMED:
         "L’évaluation du second ordre a pris le kurtosis normal pour certaines entrées",
       DIAG_SECOND_ORDER_UNAVAILABLE:
@@ -204,6 +204,12 @@ export function frenchMessages(
         "Certains moments de la sortie de Monte-Carlo n’existent pas (une entrée avec peu de degrés de liberté)",
       DIAG_MONTE_CARLO_UNDEFINED_DRAWS:
         "Le modèle a été indéfini dans certains tirages de Monte-Carlo",
+      DIAG_MONTE_CARLO_NORMAL_MARGINALS:
+        "Le Monte-Carlo a tiré les grandeurs corrélées d’une loi normale, et non de la loi déclarée",
+      DIAG_FIT_SHARED_DEGREES_OF_FREEDOM:
+        "Les incertitudes des observations de l’ajustement proviennent d’un seul écart-type résiduel",
+      DIAG_FIT_QUANTITIES_OMITTED:
+        "L’ajustement a trop de points pour donner ses observations et ses paramètres comme grandeurs",
       DIAG_MONTE_CARLO_UNAVAILABLE:
         "Aucune simulation de Monte-Carlo n’a pu être rapportée",
     },

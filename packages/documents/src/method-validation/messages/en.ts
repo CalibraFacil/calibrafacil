@@ -180,7 +180,7 @@ export const en: MethodValidationRecordMessages = {
     DIAG_SECOND_ORDER_NEAR_DOMAIN_EDGE:
       "The model stops being defined within one standard uncertainty of an estimate",
     DIAG_SECOND_ORDER_CORRELATED_INPUTS:
-      "With declared correlations, the second-order assessment is not made",
+      "With declared correlations, the second-order assessment took the related quantities as jointly normal",
     DIAG_SECOND_ORDER_KURTOSIS_ASSUMED:
       "The second-order assessment took the normal kurtosis for some inputs",
     DIAG_SECOND_ORDER_UNAVAILABLE:
@@ -200,6 +200,12 @@ export const en: MethodValidationRecordMessages = {
       "Some moments of the Monte Carlo output do not exist (an input with few degrees of freedom)",
     DIAG_MONTE_CARLO_UNDEFINED_DRAWS:
       "The model was undefined in some Monte Carlo trials",
+    DIAG_MONTE_CARLO_NORMAL_MARGINALS:
+      "The Monte Carlo run drew the correlated quantities from a normal distribution, not their declared one",
+    DIAG_FIT_SHARED_DEGREES_OF_FREEDOM:
+      "The uncertainties of the fit's observations share one residual standard deviation",
+    DIAG_FIT_QUANTITIES_OMITTED:
+      "The fit has too many points to state its observations and parameters as quantities",
     DIAG_MONTE_CARLO_UNAVAILABLE: "No Monte Carlo run could be reported",
   },
   formulaResults: "Formula results",

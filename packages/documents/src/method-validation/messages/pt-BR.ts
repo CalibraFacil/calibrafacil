@@ -181,7 +181,7 @@ export const ptBR: MethodValidationRecordMessages = {
     DIAG_SECOND_ORDER_NEAR_DOMAIN_EDGE:
       "O modelo deixa de ser definido a menos de uma incerteza-padrão de uma estimativa",
     DIAG_SECOND_ORDER_CORRELATED_INPUTS:
-      "Com correlações declaradas, a avaliação de segunda ordem não é feita",
+      "Com correlações declaradas, a avaliação de segunda ordem tomou as grandezas relacionadas como conjuntamente normais",
     DIAG_SECOND_ORDER_KURTOSIS_ASSUMED:
       "A avaliação de segunda ordem tomou a curtose normal para algumas entradas",
     DIAG_SECOND_ORDER_UNAVAILABLE:
@@ -201,6 +201,12 @@ export const ptBR: MethodValidationRecordMessages = {
       "Alguns momentos da saída de Monte Carlo não existem (uma entrada com poucos graus de liberdade)",
     DIAG_MONTE_CARLO_UNDEFINED_DRAWS:
       "O modelo ficou indefinido em algumas tentativas de Monte Carlo",
+    DIAG_MONTE_CARLO_NORMAL_MARGINALS:
+      "O Monte Carlo sorteou as grandezas correlacionadas com distribuição normal, não com a declarada",
+    DIAG_FIT_SHARED_DEGREES_OF_FREEDOM:
+      "As incertezas das observações do ajuste vêm de um único desvio-padrão residual",
+    DIAG_FIT_QUANTITIES_OMITTED:
+      "O ajuste tem pontos demais para dar suas observações e parâmetros como grandezas",
     DIAG_MONTE_CARLO_UNAVAILABLE:
       "Nenhuma simulação de Monte Carlo pôde ser relatada",
   },

@@ -182,7 +182,7 @@ export const nl: MethodValidationRecordMessages = {
     DIAG_SECOND_ORDER_NEAR_DOMAIN_EDGE:
       "Het model is binnen één standaardonzekerheid van een schatting niet meer gedefinieerd",
     DIAG_SECOND_ORDER_CORRELATED_INPUTS:
-      "Bij opgegeven correlaties wordt de tweede-ordebeoordeling niet gemaakt",
+      "Bij opgegeven correlaties nam de tweede-ordebeoordeling de verbonden grootheden als gezamenlijk normaal verdeeld",
     DIAG_SECOND_ORDER_KURTOSIS_ASSUMED:
       "De tweede-ordebeoordeling nam voor sommige ingangsgrootheden de normale kurtosis aan",
     DIAG_SECOND_ORDER_UNAVAILABLE:
@@ -202,6 +202,12 @@ export const nl: MethodValidationRecordMessages = {
       "Sommige momenten van de Monte Carlo-uitgang bestaan niet (een ingangsgrootheid met weinig vrijheidsgraden)",
     DIAG_MONTE_CARLO_UNDEFINED_DRAWS:
       "Het model was in sommige Monte Carlo-trekkingen niet gedefinieerd",
+    DIAG_MONTE_CARLO_NORMAL_MARGINALS:
+      "De Monte-Carlosimulatie trok de gecorreleerde grootheden uit een normale verdeling, niet uit de opgegeven verdeling",
+    DIAG_FIT_SHARED_DEGREES_OF_FREEDOM:
+      "De onzekerheden van de waarnemingen van de aanpassing komen uit één residuele standaardafwijking",
+    DIAG_FIT_QUANTITIES_OMITTED:
+      "De aanpassing heeft te veel punten om haar waarnemingen en parameters als grootheden te geven",
     DIAG_MONTE_CARLO_UNAVAILABLE:
       "Er kon geen Monte Carlo-simulatie worden gerapporteerd",
   },

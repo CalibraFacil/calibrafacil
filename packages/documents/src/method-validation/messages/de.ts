@@ -184,7 +184,7 @@ export const de: MethodValidationRecordMessages = {
     DIAG_SECOND_ORDER_NEAR_DOMAIN_EDGE:
       "Das Modell ist innerhalb einer Standardunsicherheit eines Schätzwerts nicht mehr definiert",
     DIAG_SECOND_ORDER_CORRELATED_INPUTS:
-      "Bei erklärten Korrelationen wird die Bewertung zweiter Ordnung nicht durchgeführt",
+      "Bei erklärten Korrelationen nahm die Bewertung zweiter Ordnung die verknüpften Größen als gemeinsam normalverteilt an",
     DIAG_SECOND_ORDER_KURTOSIS_ASSUMED:
       "Die Bewertung zweiter Ordnung hat für einige Eingangsgrößen die normale Kurtosis angenommen",
     DIAG_SECOND_ORDER_UNAVAILABLE:
@@ -204,6 +204,12 @@ export const de: MethodValidationRecordMessages = {
       "Einige Momente der Monte-Carlo-Ausgangsgröße existieren nicht (eine Eingangsgröße mit wenigen Freiheitsgraden)",
     DIAG_MONTE_CARLO_UNDEFINED_DRAWS:
       "Das Modell war in einigen Monte-Carlo-Ziehungen nicht definiert",
+    DIAG_MONTE_CARLO_NORMAL_MARGINALS:
+      "Die Monte-Carlo-Simulation zog die korrelierten Größen aus einer Normalverteilung, nicht aus der erklärten",
+    DIAG_FIT_SHARED_DEGREES_OF_FREEDOM:
+      "Die Unsicherheiten der Beobachtungen der Anpassung stammen aus einer einzigen Reststandardabweichung",
+    DIAG_FIT_QUANTITIES_OMITTED:
+      "Die Anpassung hat zu viele Punkte, um ihre Beobachtungen und Parameter als Größen anzugeben",
     DIAG_MONTE_CARLO_UNAVAILABLE:
       "Es konnte keine Monte-Carlo-Simulation angegeben werden",
   },

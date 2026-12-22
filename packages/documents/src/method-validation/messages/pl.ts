@@ -181,7 +181,7 @@ export const pl: MethodValidationRecordMessages = {
     DIAG_SECOND_ORDER_NEAR_DOMAIN_EDGE:
       "Model przestaje być określony w odległości jednej niepewności standardowej od estymaty",
     DIAG_SECOND_ORDER_CORRELATED_INPUTS:
-      "Przy zadeklarowanych korelacjach ocena drugiego rzędu nie jest wykonywana",
+      "Przy zadeklarowanych korelacjach ocena drugiego rzędu przyjęła powiązane wielkości jako łącznie normalne",
     DIAG_SECOND_ORDER_KURTOSIS_ASSUMED:
       "Ocena drugiego rzędu przyjęła normalną kurtozę dla niektórych wielkości wejściowych",
     DIAG_SECOND_ORDER_UNAVAILABLE:
@@ -201,6 +201,12 @@ export const pl: MethodValidationRecordMessages = {
       "Niektóre momenty wyniku Monte Carlo nie istnieją (wielkość wejściowa z małą liczbą stopni swobody)",
     DIAG_MONTE_CARLO_UNDEFINED_DRAWS:
       "Model był nieokreślony w niektórych próbach Monte Carlo",
+    DIAG_MONTE_CARLO_NORMAL_MARGINALS:
+      "Monte Carlo losowało skorelowane wielkości z rozkładu normalnego, a nie z zadeklarowanego",
+    DIAG_FIT_SHARED_DEGREES_OF_FREEDOM:
+      "Niepewności obserwacji dopasowania pochodzą z jednego resztowego odchylenia standardowego",
+    DIAG_FIT_QUANTITIES_OMITTED:
+      "Dopasowanie ma zbyt wiele punktów, aby podać jego obserwacje i parametry jako wielkości",
     DIAG_MONTE_CARLO_UNAVAILABLE:
       "Nie można było podać żadnej symulacji Monte Carlo",
   },

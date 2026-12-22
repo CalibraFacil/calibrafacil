@@ -183,7 +183,7 @@ export const it: MethodValidationRecordMessages = {
     DIAG_SECOND_ORDER_NEAR_DOMAIN_EDGE:
       "Il modello cessa di essere definito entro un’incertezza tipo da una stima",
     DIAG_SECOND_ORDER_CORRELATED_INPUTS:
-      "Con correlazioni dichiarate, la valutazione del secondo ordine non è eseguita",
+      "Con correlazioni dichiarate, la valutazione del secondo ordine ha preso le grandezze correlate come congiuntamente normali",
     DIAG_SECOND_ORDER_KURTOSIS_ASSUMED:
       "La valutazione del secondo ordine ha preso la curtosi normale per alcuni ingressi",
     DIAG_SECOND_ORDER_UNAVAILABLE:
@@ -203,6 +203,12 @@ export const it: MethodValidationRecordMessages = {
       "Alcuni momenti dell’uscita Monte Carlo non esistono (un ingresso con pochi gradi di libertà)",
     DIAG_MONTE_CARLO_UNDEFINED_DRAWS:
       "Il modello è risultato indefinito in alcune prove Monte Carlo",
+    DIAG_MONTE_CARLO_NORMAL_MARGINALS:
+      "Il Monte Carlo ha estratto le grandezze correlate da una distribuzione normale, non da quella dichiarata",
+    DIAG_FIT_SHARED_DEGREES_OF_FREEDOM:
+      "Le incertezze delle osservazioni dell’adattamento provengono da un’unica deviazione standard residua",
+    DIAG_FIT_QUANTITIES_OMITTED:
+      "L’adattamento ha troppi punti per dare le sue osservazioni e i suoi parametri come grandezze",
     DIAG_MONTE_CARLO_UNAVAILABLE:
       "Non è stato possibile riportare alcuna simulazione Monte Carlo",
   },
