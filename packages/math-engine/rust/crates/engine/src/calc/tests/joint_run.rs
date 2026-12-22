@@ -146,6 +146,87 @@ fn the_joint_runs_work_is_its_measurands_and_the_covariances() {
     assert_eq!(total, own + 20000.0 * 15.0);
 }
 
+const TWO: &str = r#"{"name":"r1","formula":"rs+d1"},{"name":"r2","formula":"rs+d2"}"#;
+
+/// The sample covariance is taken about the measurands' means, which here
+/// are about 1000: r1 = rs + d1 and r2 = rs + d2 share rs, so cov(r1, r2) =
+/// u²(rs) = 0.01 exactly, var(r1) = 0.01 + 0.05²/3 and var(r2) = 0.01 +
+/// 0.03²; each sample entry within four of its standard errors.
+#[test]
+fn the_joint_runs_covariance_is_about_the_means() {
+    let response = json(&call(&joint(
+        r#""secondOrder":false,"monteCarlo":{"kind":"fixed","trials":20000,"seed":5}"#,
+        TWO,
+    )));
+    let run = response.get("result").unwrap().get("monteCarlo").unwrap();
+    let (sample, errors) = (
+        run.get("covariance").unwrap(),
+        run.get("covarianceStandardError").unwrap(),
+    );
+    let exact = [[0.01 + 0.0025 / 3.0, 0.01], [0.01, 0.01 + 0.0009]];
+    for (a, row) in exact.iter().enumerate() {
+        for (b, value) in row.iter().enumerate() {
+            let s = number(sample.at(a).unwrap().at(b).unwrap());
+            let e = number(errors.at(a).unwrap().at(b).unwrap());
+            assert!(
+                e > 0.0 && (s - value).abs() <= 4.0 * e,
+                "[{a}][{b}]: {s} ± {e}"
+            );
+        }
+    }
+}
+
+/// A joint run is priced before its first draw at (T − 1) trials of every
+/// model and the covariances' share, and one trial at its worst: for r1
+/// and r2 (70 and 80 units a trial alone, their bound the same) and 8 for
+/// two measurands' covariances, 1000 trials cost 158 000. A limit of
+/// exactly that is enough; one unit less is refused with the trials it
+/// allows.
+#[test]
+fn a_joint_run_is_priced_before_its_first_draw() {
+    let with_limit = |limit: u64| {
+        call(&joint(
+            &format!(
+                r#""secondOrder":false,"monteCarlo":{{"kind":"fixed","trials":1000,"seed":5,"maxWork":{limit}}}"#
+            ),
+            TWO,
+        ))
+    };
+    let enough = with_limit(158_000);
+    assert!(enough.starts_with(r#"{"ok":true"#), "{enough}");
+    assert!(
+        enough.contains(r#""work":"158000","workLimit":"158000""#),
+        "{enough}"
+    );
+    let short = with_limit(157_999);
+    assert!(
+        short.contains(r#""code":"ERR_WORK_EXCEEDED","path":"options.monteCarlo","params":{"maximumTrials":"999"}"#),
+        "{short}"
+    );
+}
+
+/// A joint run whose trials take their data-dependent paths (a sine of an
+/// argument near 10^15, the long reduction in every trial) is admitted at
+/// its price and refused where it reaches its limit, with the trial it
+/// reached; under a limit its trials fit in, it is answered.
+#[test]
+fn a_joint_run_that_reaches_its_limit_is_refused_there() {
+    let request = |limit: u64| {
+        format!(
+            r#"{{"op":"model.evaluateJoint","options":{{"secondOrder":false,"monteCarlo":{{"kind":"fixed","trials":1000,"seed":7,"coverageProbability":"0.95","maxWork":{limit}}}}},"input":{{"quantities":{{"x":{{"estimate":"1e15","uncertainty":{{"kind":"standard","standardUncertainty":"1e14"}}}}}},"measurands":[{{"name":"y","formula":"sin(x)"}}],"coverageFactor":"2"}}}}"#
+        )
+    };
+    let reached = call(&request(100_000));
+    assert!(
+        reached.contains(
+            r#""code":"ERR_WORK_EXCEEDED","path":"options.monteCarlo","params":{"trials":"450"}"#
+        ),
+        "{reached}"
+    );
+    let answered = call(&request(300_000));
+    assert!(answered.starts_with(r#"{"ok":true"#), "{answered}");
+}
+
 /// Each measurand's fingerprints are those `model.evaluate` gives its
 /// formula written out, over its own quantities, at its own coverage.
 #[test]
