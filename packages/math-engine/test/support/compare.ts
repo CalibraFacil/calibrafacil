@@ -153,11 +153,42 @@ function compareSecondOrder(engine: Record<string, unknown>, oracle: Record<stri
   }
 }
 
+/** A result, or one measurand's of a joint evaluation, which carries its own fingerprints since contract 1.4. */
+function resultLevel(where: string): boolean {
+  return where === "result" || /^result\.measurands\[\d+\]$/.test(where);
+}
+
+const CONVOLUTION_FIGURES = ["convolutionCoverageFactor", "distributionFactorCoverage"] as const;
+
+/**
+ * The differences of one case without the U-shaped convolution figures the engine left out because their own work
+ * limit was spent (SPEC 5), and where that happened: a `dominantNonNormalContribution` of distribution `uShaped`
+ * whose two figures are missing in the engine, every other parameter equal (as rust/oracle/e2e_compare.py counts it).
+ */
+export function convolutionWithheld(found: readonly Difference[], oracleResult: unknown): { readonly rest: Difference[]; readonly withheld: string[] } {
+  const withheld: string[] = [];
+  let rest = [...found];
+  const owners = new Set(found.filter((difference) => difference.kind === "missing-in-engine" && CONVOLUTION_FIGURES.some((name) => difference.where.endsWith(`.dominantNonNormalContribution.${name}`))).map((difference) => difference.where.slice(0, difference.where.lastIndexOf("."))));
+  for (const owner of owners) {
+    const dominant = owner
+      .split(/\.|\[|\]/)
+      .filter((part) => part !== "" && part !== "result")
+      .reduce<unknown>((value, part) => (Array.isArray(value) ? value[Number(part)] : isRecord(value) ? value[part] : undefined), oracleResult);
+    const both = CONVOLUTION_FIGURES.every((name) => rest.some((difference) => difference.where === `${owner}.${name}` && difference.kind === "missing-in-engine"));
+    const other = rest.some((difference) => difference.where.startsWith(`${owner}.`) && !CONVOLUTION_FIGURES.some((name) => difference.where === `${owner}.${name}`));
+    if (isRecord(dominant) && dominant.distribution === "uShaped" && both && !other) {
+      rest = rest.filter((difference) => !CONVOLUTION_FIGURES.some((name) => difference.where === `${owner}.${name}`));
+      withheld.push(owner.replace(/\.dominantNonNormalContribution$/, ""));
+    }
+  }
+  return { rest, withheld };
+}
+
 export function compareValues(engine: unknown, oracle: unknown, out: Difference[], where: string, context: SecondOrderContext = { checked: 0, zeros: 0 }): void {
   if (isRecord(oracle) && isRecord(engine)) {
     const keys = Object.keys(oracle);
     for (const key of Object.keys(engine)) {
-      if (!(key in oracle) && !(where === "result" && ENGINE_ONLY.has(key))) keys.push(key);
+      if (!(key in oracle) && !(resultLevel(where) && ENGINE_ONLY.has(key))) keys.push(key);
     }
     for (const key of keys) {
       const path = `${where}.${key}`;
