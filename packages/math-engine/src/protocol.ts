@@ -10,16 +10,17 @@
 // to PROTOCOL.md is one edit here.
 
 /** The contract version of SPEC.md the module answers (`info.contractVersion`, the `contract` member of every input fingerprint). */
-export const CONTRACT_VERSION = "1.3";
+export const CONTRACT_VERSION = "1.4";
 
-/** The fourteen operations, in the order `info` lists them, with the `options` members each accepts and whether it has an `input`. */
+/** The sixteen operations, in the order `info` lists them, with the `options` members each accepts and whether it has an `input`. */
 export const OPERATIONS = {
   info: { options: [], input: false },
   "formula.check": { options: ["formulaLimits", "tree"], input: true },
   "formula.evaluate": { options: ["formulaLimits"], input: true },
   "formula.evaluateSteps": { options: ["formulaLimits"], input: true },
   "model.evaluate": { options: ["formulaLimits", "secondOrder", "monteCarlo"], input: true },
-  "model.evaluateJoint": { options: ["formulaLimits", "secondOrder"], input: true },
+  "model.evaluateJoint": { options: ["formulaLimits", "secondOrder", "monteCarlo"], input: true },
+  "model.estimate": { options: ["formulaLimits", "secondOrder", "monteCarlo"], input: true },
   "curve.fit": { options: [], input: true },
   "uncertainty.typeA": { options: [], input: true },
   "uncertainty.typeB": { options: [], input: true },
@@ -28,6 +29,7 @@ export const OPERATIONS = {
   "statistics.studentTCdf": { options: [], input: true },
   "statistics.normalQuantile": { options: [], input: true },
   "statistics.welchSatterthwaite": { options: [], input: true },
+  "statistics.dominantCoverageFactor": { options: [], input: true },
 } as const satisfies Readonly<Record<string, { readonly options: readonly string[]; readonly input: boolean }>>;
 
 export type Operation = keyof typeof OPERATIONS;
@@ -216,7 +218,15 @@ export const DIAGNOSTIC_CODES = {
   DIAG_TYPE_A_ESTIMATE_GIVEN: { severity: "info", params: { quantity: "text" } },
   DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION: {
     severity: "warning",
-    params: { quantity: "text", distribution: { oneOf: ["rectangular", "triangular", "uShaped"] }, share: "decimal", ratio: "decimal", coverageFactor: "decimal?" },
+    params: {
+      quantity: "text",
+      distribution: { oneOf: ["rectangular", "triangular", "uShaped"] },
+      share: "decimal",
+      ratio: "decimal",
+      coverageFactor: "decimal?",
+      convolutionCoverageFactor: "decimal?",
+      distributionFactorCoverage: "decimal?",
+    },
   },
   DIAG_SECOND_ORDER_SIGNIFICANT: { severity: "warning", params: { relativeIncrease: "decimal" } },
   DIAG_SECOND_ORDER_NEAR_DOMAIN_EDGE: { severity: "warning", params: { quantity: "text" } },

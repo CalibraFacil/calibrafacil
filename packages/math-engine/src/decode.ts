@@ -33,6 +33,9 @@ import type {
   BudgetEntry,
   CdfResult,
   CoverageFactorResult,
+  DominantCoverageFactorResult,
+  EstimateResult,
+  FitFitted,
   FitParameter,
   FitPrediction,
   FitQuantity,
@@ -42,6 +45,7 @@ import type {
   FormulaEvaluateResult,
   FormulaEvaluateStepsResult,
   InfoResult,
+  JointMonteCarloResult,
   JointResult,
   MeasurandResult,
   MetadataValue,
@@ -214,26 +218,43 @@ export const MEMBERS = {
     required: ["value", "combinedVariance", "combinedStandardUncertainty", "effectiveDegreesOfFreedom", "coverageFactor", "expandedUncertainty", "budget"],
     optional: ["coverageProbability", "coverageDegreesOfFreedom", "secondOrder", "monteCarlo"],
   },
-  joint: { required: ["measurands", "covariance", "correlation"] },
+  joint: { required: ["measurands", "covariance", "correlation"], optional: ["monteCarlo"] },
   measurand: {
-    required: ["name", "value", "combinedVariance", "combinedStandardUncertainty", "effectiveDegreesOfFreedom", "coverageFactor", "expandedUncertainty", "budget", "diagnostics"],
-    optional: ["coverageProbability", "coverageDegreesOfFreedom", "secondOrder"],
+    required: [
+      "name",
+      "value",
+      "combinedVariance",
+      "combinedStandardUncertainty",
+      "effectiveDegreesOfFreedom",
+      "coverageFactor",
+      "expandedUncertainty",
+      "budget",
+      "diagnostics",
+      "inputFingerprint",
+      "resultFingerprint",
+    ],
+    optional: ["coverageProbability", "coverageDegreesOfFreedom", "secondOrder", "monteCarlo"],
   },
+  jointMonteCarlo: { required: ["trials", "validTrials", "seed", "work", "workLimit", "covariance", "covarianceStandardError"] },
+  estimate: { required: ["trialWork", "trialWorkBound", "trials", "workLimit", "maximumWork"] },
+  estimateUnavailable: { required: ["unavailable"] },
+  dominantCoverageFactor: { required: ["convolutionCoverageFactor", "distributionCoverageFactor", "distributionFactorCoverage"] },
   budget: {
     required: ["symbol", "kind", "estimate", "variance", "standardUncertainty", "degreesOfFreedom", "sensitivity", "contribution", "share"],
     optional: ["unit", "source", "certificateId", "calibrationDate", "notes", "metadata"],
   },
   secondOrder: { required: ["estimateShift", "variance", "standardUncertainty", "relativeIncrease"] },
   monteCarlo: {
-    required: ["trials", "seed", "median", "symmetricInterval", "shortestInterval"],
+    required: ["trials", "seed", "work", "workLimit", "median", "symmetricInterval", "shortestInterval"],
     optional: ["stabilized", "trialCap", "tolerance", "achievedTolerance", "mean", "standardDeviation", "skewness", "excessKurtosis", "againstGum", "againstSecondOrder"],
   },
   interval: { required: ["low", "high"] },
   validation: { required: ["dLow", "dHigh", "delta", "deltaBasis", "standardErrorLow", "standardErrorHigh", "sideLow", "sideHigh", "stateLow", "stateHigh", "verdict"] },
   fit: {
-    required: ["parameters", "covariance", "correlation", "degreesOfFreedom", "residualDegreesOfFreedom", "residualSumOfSquares", "predictions"],
+    required: ["parameters", "covariance", "correlation", "degreesOfFreedom", "residualDegreesOfFreedom", "residualSumOfSquares", "predictions", "fitted"],
     optional: ["residualStandardDeviation", "rSquared", "quantities"],
   },
+  fitFitted: { required: ["value", "standardUncertainty", "residual"], optional: ["coverageFactor", "coverageDegreesOfFreedom", "expandedUncertainty"] },
   fitParameter: { required: ["name", "value", "standardUncertainty"] },
   fitPredictionX: { required: ["x", "value", "standardUncertainty"], optional: ["coverageFactor", "coverageDegreesOfFreedom", "expandedUncertainty"] },
   fitPredictionRegressors: { required: ["regressors", "value", "standardUncertainty"], optional: ["coverageFactor", "coverageDegreesOfFreedom", "expandedUncertainty"] },
@@ -600,6 +621,8 @@ function monteCarlo(value: unknown, path: Path): MonteCarloResult {
     ...optional(members, "tolerance", path, decimal),
     ...optional(members, "achievedTolerance", path, decimal),
     seed: decimal(members.seed, child(path, "seed")),
+    work: decimal(members.work, child(path, "work")),
+    workLimit: decimal(members.workLimit, child(path, "workLimit")),
     ...optional(members, "mean", path, decimal),
     ...optional(members, "standardDeviation", path, decimal),
     median: decimal(members.median, child(path, "median")),
@@ -651,7 +674,25 @@ function measurand(value: unknown, path: Path): MeasurandResult {
     expandedUncertainty: decimal(members.expandedUncertainty, child(path, "expandedUncertainty")),
     budget: array(members.budget, budgetPath).map((item, index) => budgetEntry(item, child(budgetPath, index))),
     ...optional(members, "secondOrder", path, secondOrder),
+    ...optional(members, "monteCarlo", path, monteCarlo),
     diagnostics: array(members.diagnostics, diagnosticsPath).map((item, index) => decodeDiagnostic(item, child(diagnosticsPath, index))),
+    inputFingerprint: digest(members.inputFingerprint, child(path, "inputFingerprint")),
+    resultFingerprint: digest(members.resultFingerprint, child(path, "resultFingerprint")),
+  };
+}
+
+function jointMonteCarlo(order: number) {
+  return (value: unknown, path: Path): JointMonteCarloResult => {
+    const members = shaped(value, path, MEMBERS.jointMonteCarlo);
+    return {
+      trials: decimal(members.trials, child(path, "trials")),
+      validTrials: decimal(members.validTrials, child(path, "validTrials")),
+      seed: decimal(members.seed, child(path, "seed")),
+      work: decimal(members.work, child(path, "work")),
+      workLimit: decimal(members.workLimit, child(path, "workLimit")),
+      covariance: matrix(members.covariance, child(path, "covariance"), order, nullableDecimal),
+      covarianceStandardError: matrix(members.covarianceStandardError, child(path, "covarianceStandardError"), order, nullableDecimal),
+    };
   };
 }
 
@@ -675,7 +716,46 @@ function decodeJoint(members: Members, path: Path, module: ModuleRecord): JointR
     measurands,
     covariance: matrix(members.covariance, child(path, "covariance"), measurands.length, decimal),
     correlation: matrix(members.correlation, child(path, "correlation"), measurands.length, nullableDecimal),
+    ...optional(members, "monteCarlo", path, jointMonteCarlo(measurands.length)),
     ...provenance(members, path, module),
+  };
+}
+
+function decodeEstimate(members: Members, path: Path, module: ModuleRecord): EstimateResult {
+  if (Object.prototype.hasOwnProperty.call(members, "unavailable")) {
+    result(members, path, MEMBERS.estimateUnavailable);
+    return { unavailable: oneOf(["precision", "overflow"] as const, members.unavailable, child(path, "unavailable")), ...provenance(members, path, module) };
+  }
+  result(members, path, MEMBERS.estimate);
+  return {
+    trialWork: decimal(members.trialWork, child(path, "trialWork")),
+    trialWorkBound: decimal(members.trialWorkBound, child(path, "trialWorkBound")),
+    trials: decimal(members.trials, child(path, "trials")),
+    workLimit: decimal(members.workLimit, child(path, "workLimit")),
+    maximumWork: decimal(members.maximumWork, child(path, "maximumWork")),
+    ...provenance(members, path, module),
+  };
+}
+
+function decodeDominantCoverageFactor(members: Members, path: Path, module: ModuleRecord): DominantCoverageFactorResult {
+  result(members, path, MEMBERS.dominantCoverageFactor);
+  return {
+    convolutionCoverageFactor: decimal(members.convolutionCoverageFactor, child(path, "convolutionCoverageFactor")),
+    distributionCoverageFactor: decimal(members.distributionCoverageFactor, child(path, "distributionCoverageFactor")),
+    distributionFactorCoverage: decimal(members.distributionFactorCoverage, child(path, "distributionFactorCoverage")),
+    ...provenance(members, path, module),
+  };
+}
+
+function fitFitted(value: unknown, path: Path): FitFitted {
+  const members = shaped(value, path, MEMBERS.fitFitted);
+  return {
+    value: decimal(members.value, child(path, "value")),
+    standardUncertainty: decimal(members.standardUncertainty, child(path, "standardUncertainty")),
+    residual: decimal(members.residual, child(path, "residual")),
+    ...optional(members, "coverageFactor", path, decimal),
+    ...optional(members, "coverageDegreesOfFreedom", path, degreesOfFreedom),
+    ...optional(members, "expandedUncertainty", path, decimal),
   };
 }
 
@@ -749,6 +829,7 @@ function decodeFit(members: Members, path: Path, module: ModuleRecord): FitResul
     ...optional(members, "residualStandardDeviation", path, decimal),
     ...optional(members, "rSquared", path, decimal),
     predictions: array(members.predictions, predictionsPath).map((item, index) => fitPrediction(item, child(predictionsPath, index))),
+    fitted: array(members.fitted, child(path, "fitted")).map((item, index) => fitFitted(item, child(child(path, "fitted"), index))),
     ...optional(members, "quantities", path, quantities),
     ...provenance(members, path, module),
   };
@@ -816,6 +897,7 @@ export const RESULT_DECODERS: { readonly [O in Operation]: ResultDecoder<O> } = 
   "formula.evaluateSteps": decodeSteps,
   "model.evaluate": decodeModel,
   "model.evaluateJoint": decodeJoint,
+  "model.estimate": decodeEstimate,
   "curve.fit": decodeFit,
   "uncertainty.typeA": decodeTypeA,
   "uncertainty.typeB": decodeTypeB,
@@ -824,6 +906,7 @@ export const RESULT_DECODERS: { readonly [O in Operation]: ResultDecoder<O> } = 
   "statistics.studentTCdf": decodeCdf,
   "statistics.normalQuantile": decodeQuantile,
   "statistics.welchSatterthwaite": decodeWelchSatterthwaite,
+  "statistics.dominantCoverageFactor": decodeDominantCoverageFactor,
 };
 
 /** The operations whose results the decoders know, for the test that keeps them and protocol.ts in step. */
