@@ -24,6 +24,7 @@ import {
   type MethodEngineIdentity,
 } from "./engine";
 import { evaluatePlan } from "./evaluation";
+import { COMPILED_EXECUTION_KEY } from "./execution-core";
 import { fingerprintJson } from "./fingerprint";
 import { collectEvaluationValues } from "./inputs";
 import type {
@@ -873,4 +874,69 @@ export function monteCarloApprovalProblem(
   return APPROVABLE_VERDICTS.has(record?.verdict)
     ? null
     : "validation_required";
+}
+
+function isDoubtCode(value: unknown): value is FirstOrderDoubtCode {
+  return FIRST_ORDER_DOUBT_CODES.some((code) => code === value);
+}
+
+function recordedRowDoubts(row: unknown): FirstOrderDoubtCode[] {
+  if (!isRecord(row) || !Array.isArray(row.diagnostics)) return [];
+  const secondOrder = isRecord(row.secondOrder) ? row.secondOrder : null;
+  const variance = toExactDecimal(secondOrder?.variance);
+  const spread =
+    variance !== null && !variance.negative && !isZeroDecimal(variance);
+  return row.diagnostics.flatMap((diagnostic) => {
+    const code = isRecord(diagnostic) ? diagnostic.code : null;
+    if (!isDoubtCode(code)) return [];
+    return code !== "DIAG_ZERO_COMBINED_UNCERTAINTY" || spread ? [code] : [];
+  });
+}
+
+export function recordedFirstOrderDoubtCodes(
+  results: unknown,
+): FirstOrderDoubtCode[] {
+  const envelope = isRecord(results)
+    ? results[COMPILED_EXECUTION_KEY]
+    : undefined;
+  const models =
+    isRecord(envelope) && Array.isArray(envelope.measurementModelResults)
+      ? envelope.measurementModelResults
+      : [];
+  const codes = new Set<FirstOrderDoubtCode>();
+  for (const model of models) {
+    if (!isRecord(model)) continue;
+    const rows = Array.isArray(model.result) ? model.result : [model.result];
+    for (const row of rows) {
+      for (const code of recordedRowDoubts(row)) codes.add(code);
+    }
+  }
+  return FIRST_ORDER_DOUBT_CODES.filter((code) => codes.has(code));
+}
+
+export function examinedFirstOrderDoubtCodes(
+  params: Pick<
+    MonteCarloApprovalInput,
+    "stored" | "methodFingerprint" | "engine" | "previewScenarios"
+  > & { readonly previewResults: readonly MethodPreviewResult[] },
+): FirstOrderDoubtCode[] {
+  if (!monteCarloRecordIsCurrent(params)) return [];
+  const codes = new Set(
+    firstOrderDoubts(params.previewResults).map((doubt) => doubt.code),
+  );
+  return FIRST_ORDER_DOUBT_CODES.filter((code) => codes.has(code));
+}
+
+export function unexaminedFirstOrderDoubtCodes(
+  results: unknown,
+  publicationEvidence: unknown,
+): FirstOrderDoubtCode[] {
+  const examined =
+    isRecord(publicationEvidence) &&
+    Array.isArray(publicationEvidence.examinedFirstOrderDoubts)
+      ? publicationEvidence.examinedFirstOrderDoubts
+      : [];
+  return recordedFirstOrderDoubtCodes(results).filter(
+    (code) => !examined.includes(code),
+  );
 }

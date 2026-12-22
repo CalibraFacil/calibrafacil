@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   CreateMethodSchema,
   FromTemplateSchema,
+  JobStatusSchema,
   LaboratoryMethodValidationSchema,
   ListMethodsQuerySchema,
   MethodTemplateLanguageSchema,
@@ -361,6 +362,23 @@ export const methodEndpoints = {
     path: "/api/methods/:id/monte-carlo-run",
     response: monteCarloRunSchema.nullable(),
     failure: uiText("Erro ao ler a validação por Monte Carlo"),
+    policy: "cloud-only",
+    permission: { template: ["read"] },
+  }),
+  unexaminedDoubtCalibrations: endpoint({
+    method: "get",
+    path: "/api/methods/:id/unexamined-doubt-calibrations",
+    response: z.array(
+      z.object({
+        publicId: z.string(),
+        code: z.string(),
+        status: JobStatusSchema,
+        doubts: z.array(z.string()),
+      }),
+    ),
+    failure: uiText(
+      "Erro ao ler as calibrações com dúvidas que a validação não examinou",
+    ),
     policy: "cloud-only",
     permission: { template: ["read"] },
   }),

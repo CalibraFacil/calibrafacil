@@ -8,6 +8,7 @@ import {
   calibrationMethod,
   methodAuditLog,
   methodMonteCarloRun,
+  calibrationJob,
   assetType,
   user,
 } from "@calibra-facil/db/schema";
@@ -41,6 +42,8 @@ import {
   methodEngineIdentity,
   monteCarloApprovalProblem,
   monteCarloFindingToConfirm,
+  examinedFirstOrderDoubtCodes,
+  unexaminedFirstOrderDoubtCodes,
   MONTE_CARLO_WORK_LIMITS,
   methodContentFingerprint,
   monteCarloScenarioRefusal,
@@ -48,7 +51,7 @@ import {
 } from "@calibra-facil/method-definition";
 import { readObservabilityConfig } from "@calibra-facil/config";
 import { mountMethodValidationRecord } from "./method-validation-record";
-import { eq, and, count, desc, ne, inArray } from "drizzle-orm";
+import { eq, and, count, desc, ne, inArray, sql } from "drizzle-orm";
 import {
   conflict,
   invalid,
@@ -190,6 +193,7 @@ function buildPublicationEvidence(params: {
     confirmedBy: string;
     confirmedAt: string;
   } | null;
+  examinedFirstOrderDoubts?: readonly string[];
 }) {
   const evidenceBase = {
     methodId: String(params.methodId),
@@ -211,6 +215,7 @@ function buildPublicationEvidence(params: {
     uncertaintyParams: params.uncertaintyParams ?? [],
     monteCarloValidation: params.monteCarloValidation ?? null,
     monteCarloConfirmation: params.monteCarloConfirmation ?? null,
+    examinedFirstOrderDoubts: params.examinedFirstOrderDoubts ?? [],
     measurementModels: params.measurementModels ?? [],
   };
   return {
@@ -1416,6 +1421,57 @@ mount(
   },
 );
 
+const UNEXAMINED_DOUBT_SCAN_LIMIT = 500;
+
+mount(
+  methodsRouter,
+  PREFIX,
+  methodEndpoints.unexaminedDoubtCalibrations,
+  async (c, { params }) => {
+    const member = c.get("member");
+    return await withOrg(
+      member.organizationId,
+      requestActor(c),
+      async (ctx) => {
+        const existing = await requireLabMethod(
+          params.id,
+          member.organizationId,
+          ctx.o,
+        );
+        const jobs = await ctx.o
+          .select({
+            publicId: calibrationJob.publicId,
+            code: calibrationJob.jobId,
+            status: calibrationJob.status,
+            results: calibrationJob.results,
+          })
+          .from(calibrationJob)
+          .where(
+            sql`(${calibrationJob.methodSnapshot} ->> 'methodId')::integer = ${existing.id}`,
+          )
+          .orderBy(desc(calibrationJob.id))
+          .limit(UNEXAMINED_DOUBT_SCAN_LIMIT);
+        return jobs.flatMap((job) => {
+          const doubts = unexaminedFirstOrderDoubtCodes(
+            job.results,
+            existing.publicationEvidence,
+          );
+          return doubts.length === 0
+            ? []
+            : [
+                {
+                  publicId: job.publicId,
+                  code: job.code,
+                  status: job.status,
+                  doubts,
+                },
+              ];
+        });
+      },
+    );
+  },
+);
+
 mount(
   methodsRouter,
   PREFIX,
@@ -1776,6 +1832,13 @@ mount(
           measurementModels: existing.measurementModels,
           monteCarloValidation: existing.monteCarloValidation,
           monteCarloConfirmation,
+          examinedFirstOrderDoubts: examinedFirstOrderDoubtCodes({
+            stored: existing.monteCarloValidation,
+            methodFingerprint: compileResult.method.methodFingerprint,
+            engine: methodEngineIdentity(methodEngine()),
+            previewScenarios: previewScenarios ?? [],
+            previewResults: compileResult.previewResults,
+          }),
         });
 
         await ctx.o
@@ -2027,6 +2090,13 @@ mount(
           measurementModels: existing.measurementModels,
           monteCarloValidation: existing.monteCarloValidation,
           monteCarloConfirmation,
+          examinedFirstOrderDoubts: examinedFirstOrderDoubtCodes({
+            stored: existing.monteCarloValidation,
+            methodFingerprint: compileResult.method.methodFingerprint,
+            engine: methodEngineIdentity(methodEngine()),
+            previewScenarios: previewScenarios ?? [],
+            previewResults: compileResult.previewResults,
+          }),
         });
 
         await ctx.o

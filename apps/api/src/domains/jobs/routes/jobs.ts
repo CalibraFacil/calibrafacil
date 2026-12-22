@@ -129,6 +129,7 @@ import { clientIp } from "../../../lib/client-ip";
 import {
   laboratoryIsAccredited,
   selfApprovalBlocked,
+  unexaminedDoubtsAtApproval,
 } from "../commands/approval-gates";
 import { allowedJobActions } from "../commands/allowed-actions";
 import { requireFreshSession } from "../../../middleware/fresh-session";
@@ -481,6 +482,10 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
               o,
             )
           : null;
+      const unexaminedFirstOrderDoubts =
+        job.status === "REVIEW" && job.methodSnapshot
+          ? await unexaminedDoubtsAtApproval(job, o)
+          : [];
       return {
         job,
         recordPublicIds,
@@ -489,6 +494,7 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
         amendmentInProgress: amendmentInProgress ?? null,
         approvalBlockedForMember,
         scopeAssessment,
+        unexaminedFirstOrderDoubts,
       };
     },
   );
@@ -503,6 +509,7 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
     amendmentInProgress,
     approvalBlockedForMember,
     scopeAssessment,
+    unexaminedFirstOrderDoubts,
   } = loaded;
   const {
     frozenSeal,
@@ -541,6 +548,7 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
     ...recordPublicIds,
     assetSnapshot: derivedAssetSnapshot,
     accreditationSeal: frozenSealOf(frozenSeal, frozenAccreditationBodyCode),
+    unexaminedFirstOrderDoubts,
     scopeAssessment: scopeAssessment
       ? {
           verdict: scopeAssessment.verdict,

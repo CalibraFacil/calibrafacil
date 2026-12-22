@@ -144,6 +144,7 @@ export function CalibrationDecision({
         body: buildJobApprovalInput(
           dialogs.envJustification,
           dialogs.outsideScopeConfirmed,
+          dialogs.doubtsConfirmed,
         ),
       }),
     onSuccess: async (response, next) => {
@@ -380,6 +381,8 @@ export function CalibrationDecision({
         scopeViolationBlocked={dialogs.scopeViolationBlocked}
         outsideScopeConfirmed={dialogs.outsideScopeConfirmed}
         setOutsideScopeConfirmed={dialogs.setOutsideScopeConfirmed}
+        doubtsConfirmed={dialogs.doubtsConfirmed}
+        setDoubtsConfirmed={dialogs.setDoubtsConfirmed}
         approveMutation={{
           isPending: approveMutation.isPending,
           mutate: () => approveMutation.mutate(nextId),

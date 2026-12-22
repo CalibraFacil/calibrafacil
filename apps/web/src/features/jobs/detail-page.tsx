@@ -123,6 +123,8 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     setScopeViolationBlocked,
     outsideScopeConfirmed,
     setOutsideScopeConfirmed,
+    doubtsConfirmed,
+    setDoubtsConfirmed,
   } = useJobDialogs()
 
   const refreshJob = useCallback(() => {
@@ -188,7 +190,11 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     mutationFn: async () => {
       return calibraApi.jobs.approve({
         params: { id: apiJobId },
-        body: buildJobApprovalInput(envJustification, outsideScopeConfirmed),
+        body: buildJobApprovalInput(
+          envJustification,
+          outsideScopeConfirmed,
+          doubtsConfirmed,
+        ),
       })
     },
     onSuccess: async () => {
@@ -617,6 +623,8 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
         scopeViolationBlocked={scopeViolationBlocked}
         outsideScopeConfirmed={outsideScopeConfirmed}
         setOutsideScopeConfirmed={setOutsideScopeConfirmed}
+        doubtsConfirmed={doubtsConfirmed}
+        setDoubtsConfirmed={setDoubtsConfirmed}
         approveMutation={approveMutation}
         finalFocus={dialogFinalFocus}
       />

@@ -1981,6 +1981,7 @@ export const ApproveJobSchema = z.object({
   environmentalJustification: z.string().optional(),
   scopeOverrideJustification: z.string().max(1000).optional(),
   outsideScopeConfirmed: z.boolean().optional(),
+  unexaminedDoubtsConfirmed: z.boolean().optional(),
 });
 
 export const RejectJobSchema = z.object({

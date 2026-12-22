@@ -37,6 +37,7 @@ export const API_ERROR_CODES = [
   "self_approval_blocked",
   "environmental_justification_required",
   "scope_violation",
+  "unexamined_first_order_doubt",
   "certificate_refused",
   "standard_expired",
   "standard_not_found",

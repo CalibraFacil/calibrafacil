@@ -11,6 +11,7 @@ export type JobDialogState =
       envJustification: string
       scopeViolationBlocked: boolean
       outsideScopeConfirmed: boolean
+      doubtsConfirmed: boolean
     }
   | { kind: 'reject'; reason: string }
   | { kind: 'cancel'; reason: string }
@@ -28,6 +29,7 @@ export type JobDialogAction =
   | { type: 'set_text'; field: JobDialogTextField; value: string }
   | { type: 'scope_blocked'; blocked: boolean }
   | { type: 'scope_confirmed'; confirmed: boolean }
+  | { type: 'doubts_confirmed'; confirmed: boolean }
 
 export const CLOSED_JOB_DIALOG: JobDialogState = { kind: 'closed' }
 
@@ -39,6 +41,7 @@ function freshDialog(kind: JobDialogKind): JobDialogState {
         envJustification: '',
         scopeViolationBlocked: false,
         outsideScopeConfirmed: false,
+        doubtsConfirmed: false,
       }
     case 'reject':
       return { kind, reason: '' }
@@ -71,6 +74,10 @@ export function jobDialogReducer(
     case 'scope_confirmed':
       return state.kind === 'approve'
         ? { ...state, outsideScopeConfirmed: action.confirmed }
+        : state
+    case 'doubts_confirmed':
+      return state.kind === 'approve'
+        ? { ...state, doubtsConfirmed: action.confirmed }
         : state
     case 'set_text': {
       const { field, value } = action
@@ -137,6 +144,7 @@ export function useJobDialogs() {
     shown.kind === 'approve' && shown.scopeViolationBlocked
   const outsideScopeConfirmed =
     shown.kind === 'approve' && shown.outsideScopeConfirmed
+  const doubtsConfirmed = shown.kind === 'approve' && shown.doubtsConfirmed
   const rejectReason = shown.kind === 'reject' ? shown.reason : ''
   const cancelReason = shown.kind === 'cancel' ? shown.reason : ''
   const selectedTechnician = shown.kind === 'assign' ? shown.technicianId : ''
@@ -166,6 +174,12 @@ export function useJobDialogs() {
       dispatch({
         type: 'scope_confirmed',
         confirmed: resolve(value, outsideScopeConfirmed),
+      }),
+    doubtsConfirmed,
+    setDoubtsConfirmed: (value: SetStateAction<boolean>) =>
+      dispatch({
+        type: 'doubts_confirmed',
+        confirmed: resolve(value, doubtsConfirmed),
       }),
     rejectReason,
     setRejectReason: textSetter('rejectReason', rejectReason),

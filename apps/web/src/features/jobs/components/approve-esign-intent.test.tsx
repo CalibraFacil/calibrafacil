@@ -31,6 +31,8 @@ function renderDialog() {
       scopeViolationBlocked={false}
       outsideScopeConfirmed={false}
       setOutsideScopeConfirmed={() => {}}
+      doubtsConfirmed={false}
+      setDoubtsConfirmed={() => {}}
       approveMutation={{ isPending: false, mutate: () => {} }}
       finalFocus={() => true}
     />,

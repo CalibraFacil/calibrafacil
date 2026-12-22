@@ -3539,6 +3539,10 @@ msgstr "la configuración del SSO"
 msgid "A configuração OIDC da organização é removida e novos logins por SSO são bloqueados na hora. Os membros continuam entrando com email e código ou passkey. Para voltar ao SSO, será preciso cadastrar o provedor e verificar o domínio de novo."
 msgstr "La configuración OIDC de la organización se elimina y los nuevos inicios de sesión por SSO se bloquean al instante. Los miembros siguen ingresando con correo y código o con passkey. Para volver al SSO, será necesario registrar el proveedor y verificar el dominio de nuevo."
 
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "A confirmação fica registrada com o seu nome, e a calibração aparece na página do método, para que o laboratório acrescente um cenário assim e valide de novo."
+msgstr "La confirmación queda registrada con su nombre, y la calibración aparece en la página del método, para que el laboratorio añada un escenario así y valide de nuevo."
+
 #: apps/web/src/features/visits/forms.ts
 msgid "A confirmar"
 msgstr "Por confirmar"
@@ -3870,6 +3874,10 @@ msgstr "La imagen que entregó el organismo. Sin ella, el certificado lleva el n
 #: apps/web/src/features/printing/web-usb.ts
 msgid "A impressora USB não expôs um endpoint de saída."
 msgstr "La impresora USB no expuso un endpoint de salida."
+
+#: apps/web/src/features/jobs/approval-model.ts
+msgid "a incerteza combinada de primeira ordem é nula, e a de segunda ordem não"
+msgstr "la incertidumbre combinada de primer orden es nula, y la de segundo orden no"
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "A incerteza combinada é zero: nenhuma grandeza contribui com incerteza."
@@ -9230,6 +9238,14 @@ msgstr "Calibraciones individuales"
 #: apps/web/src/features/dashboard/page.tsx
 msgid "Calibrações avulsas aprovadas também podem ser faturadas pela página Pronto para faturar."
 msgstr "Las calibraciones individuales aprobadas también se pueden facturar desde la página Listo para facturar."
+
+#: apps/web/src/features/methods/detail-page.tsx
+msgid "Calibrações com dúvidas não examinadas"
+msgstr "Calibraciones con dudas no examinadas"
+
+#: apps/web/src/features/methods/detail-page.tsx
+msgid "Calibrações com dúvidas que a validação não examinou"
+msgstr "Calibraciones con dudas que la validación no examinó"
 
 #: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
 msgid "Calibrações desta OS"
@@ -15680,6 +15696,10 @@ msgstr "Drift remoto"
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Duas janelas: janeiro a março e julho a setembro"
 msgstr "Dos periodos: de enero a marzo y de julio a septiembre"
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "Dúvida que a validação do método não examinou"
+msgstr "Duda que la validación del método no examinó"
 
 #: apps/web/src/features/quality/chain-model.ts
 msgid "e {restNumbers}"
@@ -28076,6 +28096,10 @@ msgstr "en el período"
 msgid "No prazo"
 msgstr "En plazo"
 
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "No resultado desta calibração, o intervalo de primeira ordem está em dúvida de um modo que nenhum cenário da validação por Monte Carlo do método tinha:"
+msgstr "En el resultado de esta calibración, el intervalo de primer orden está en duda de un modo que ningún escenario de la validación por Monte Carlo del método tenía:"
+
 #: apps/web/src/features/finance/contract-detail-page.tsx
 msgid "Nº sincronizado"
 msgstr "N.º sincronizado"
@@ -30014,6 +30038,10 @@ msgstr "El instrumento recibe la regla como sugerencia, con su fuente; la fecha 
 msgid "O instrumento veio até o laboratório."
 msgstr "El instrumento llegó al laboratorio."
 
+#: apps/web/src/features/jobs/approval-model.ts
+msgid "o intervalo de primeira ordem está em dúvida"
+msgstr "el intervalo de primer orden está en duda"
+
 #: apps/web/src/features/nfse/blocker-text.ts
 msgid "O ISS deste serviço é devido no município do laboratório, e o cliente fica em outro município. O sistema nacional recusa a retenção pelo tomador nesse caso: nos códigos fiscais do serviço, use ISS não retido, ou confirme a classificação com o contador."
 msgstr "El ISS de este servicio se debe en el municipio del laboratorio, y el cliente está en otro municipio. El sistema nacional rechaza la retención por el tomador en ese caso: en los códigos fiscales del servicio, use ISS no retenido, o confirme la clasificación con el contador."
@@ -30935,6 +30963,10 @@ msgstr "El resultado aproximado: una columna, una fórmula por punto, o el resul
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "O resultado de {field} não arredonda para o valor esperado escrito."
 msgstr "El resultado de {field} no redondea al valor esperado escrito."
+
+#: apps/web/src/features/methods/detail-page.tsx
+msgid "O resultado destas calibrações põe em dúvida o intervalo de primeira ordem de um modo que nenhum cenário da validação por Monte Carlo deste método tinha. A aprovação de cada uma pede uma confirmação registrada. Acrescente um cenário assim à validação do método e valide de novo."
+msgstr "El resultado de estas calibraciones pone en duda el intervalo de primer orden de un modo que ningún escenario de la validación por Monte Carlo de este método tenía. La aprobación de cada una pide una confirmación registrada. Añada un escenario así a la validación del método y valide de nuevo."
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "O resultado do modelo é"
@@ -32320,6 +32352,10 @@ msgstr "Los servicios que tratan datos en esta instalación y los modelos del ac
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "Os termos de segunda ordem aumentariam a incerteza combinada em {increase} (relativo); a aproximação de primeira ordem pode não bastar."
 msgstr "Los términos de segundo orden aumentarían la incertidumbre combinada en {increase} (relativo); la aproximación de primer orden puede no bastar."
+
+#: apps/web/src/features/jobs/approval-model.ts
+msgid "os termos de segunda ordem do modelo são significativos"
+msgstr "los términos de segundo orden del modelo son significativos"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Os textos que o país exige no documento. Em branco, vale o texto padrão mostrado; o texto fica congelado em cada documento emitido."
@@ -38211,6 +38247,10 @@ msgstr "Revise los campos señalados"
 msgid "Revise os dados do contrato."
 msgstr "Revise los datos del contrato."
 
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "Revisei o fator de abrangência e a incerteza expandida deste resultado com essa dúvida e confirmo a aprovação."
+msgstr "Revisé el factor de cobertura y la incertidumbre expandida de este resultado con esa duda y confirmo la aprobación."
+
 #: apps/web/src/features/methods/detail-page.tsx
 msgid "Revisões"
 msgstr "Revisiones"
@@ -42955,6 +42995,10 @@ msgstr "Un cobro por calibración, o varias calibraciones consolidadas en un sol
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 msgid "Uma conta coletiva de devedores; o escritório de contabilidade a desdobra se quiser."
 msgstr "Una cuenta colectiva de deudores; el estudio contable la desglosa si quiere."
+
+#: apps/web/src/features/jobs/approval-model.ts
+msgid "uma contribuição não normal (retangular, triangular ou em U) domina a incerteza"
+msgstr "una contribución no normal (rectangular, triangular o en U) domina la incertidumbre"
 
 #: apps/web/src/features/methods/builder/curve-fit-section.tsx
 msgid "Uma curva ajustada por mínimos quadrados aos pontos de uma tabela de calibração, como a aproximação do erro de indicação de uma balança por uma reta pela origem. O certificado pode trazer a equação, os parâmetros com as suas incertezas, a faixa em que ela vale e o valor aproximado em cada ponto."

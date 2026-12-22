@@ -26,6 +26,7 @@ import { OperationUnavailableNotice } from '@/components/availability/action-ava
 import {
   isJobApprovalBlockedByEnvironment,
   needsOutsideScopeConfirmation,
+  unexaminedDoubtText,
 } from '@/features/jobs/approval-model'
 import { Checkbox } from '@calibra-facil/ui/checkbox'
 import { ScopeAssessmentPanel } from './scope-assessment'
@@ -134,6 +135,8 @@ export function ApproveJobDialog({
   scopeViolationBlocked,
   outsideScopeConfirmed,
   setOutsideScopeConfirmed,
+  doubtsConfirmed,
+  setDoubtsConfirmed,
   approveMutation,
   finalFocus,
 }: {
@@ -145,6 +148,8 @@ export function ApproveJobDialog({
   scopeViolationBlocked: boolean
   outsideScopeConfirmed: boolean
   setOutsideScopeConfirmed: StateSetter<boolean>
+  doubtsConfirmed: boolean
+  setDoubtsConfirmed: StateSetter<boolean>
   approveMutation: MutationHandle
   finalFocus: FinalFocus
 }) {
@@ -153,6 +158,7 @@ export function ApproveJobDialog({
   const assessment = job.scopeAssessment ?? null
   const confirmationNeeded =
     scopeViolationBlocked || needsOutsideScopeConfirmation(assessment?.verdict)
+  const doubts = job.unexaminedFirstOrderDoubts ?? []
   const environmentOut =
     job?.environmentalSnapshot && !job.environmentalSnapshot.withinLimits
   const command = approveCommandLabel()
@@ -172,7 +178,8 @@ export function ApproveJobDialog({
           disabled={
             approveMutation.isPending ||
             isJobApprovalBlockedByEnvironment(job, envJustification) ||
-            (confirmationNeeded && !outsideScopeConfirmed)
+            (confirmationNeeded && !outsideScopeConfirmed) ||
+            (doubts.length > 0 && !doubtsConfirmed)
           }
         >
           {confirmationNeeded ? t`Aprovar fora do escopo` : command}
@@ -182,7 +189,8 @@ export function ApproveJobDialog({
       {signsElectronically ||
       environmentOut ||
       assessment ||
-      scopeViolationBlocked ? (
+      scopeViolationBlocked ||
+      doubts.length > 0 ? (
         <>
           {signsElectronically ? (
             <Alert variant="info" data-testid="esign-intent">
@@ -266,6 +274,13 @@ export function ApproveJobDialog({
               </AlertDescription>
             </Alert>
           ) : null}
+          {doubts.length > 0 ? (
+            <UnexaminedDoubtsConfirmation
+              doubts={doubts}
+              confirmed={doubtsConfirmed}
+              setConfirmed={setDoubtsConfirmed}
+            />
+          ) : null}
           {confirmationNeeded ? (
             <label className="flex items-start gap-3 text-sm">
               <Checkbox
@@ -286,6 +301,60 @@ export function ApproveJobDialog({
         </>
       ) : null}
     </JobCommandDialog>
+  )
+}
+
+function UnexaminedDoubtsConfirmation({
+  doubts,
+  confirmed,
+  setConfirmed,
+}: {
+  doubts: readonly string[]
+  confirmed: boolean
+  setConfirmed: StateSetter<boolean>
+}) {
+  return (
+    <div className="flex flex-col gap-3">
+      <Alert variant="warning">
+        <AlertTitle>
+          <Trans>Dúvida que a validação do método não examinou</Trans>
+        </AlertTitle>
+        <AlertDescription>
+          <p>
+            <Trans>
+              No resultado desta calibração, o intervalo de primeira ordem está
+              em dúvida de um modo que nenhum cenário da validação por Monte
+              Carlo do método tinha:
+            </Trans>
+          </p>
+          <ul className="list-disc pl-5">
+            {doubts.map((code) => (
+              <li key={code}>{unexaminedDoubtText(code)}</li>
+            ))}
+          </ul>
+          <p>
+            <Trans>
+              A confirmação fica registrada com o seu nome, e a calibração
+              aparece na página do método, para que o laboratório acrescente um
+              cenário assim e valide de novo.
+            </Trans>
+          </p>
+        </AlertDescription>
+      </Alert>
+      <label className="flex items-start gap-3 text-sm">
+        <Checkbox
+          className="mt-0.5"
+          checked={confirmed}
+          onCheckedChange={(checked) => setConfirmed(Boolean(checked))}
+        />
+        <span>
+          <Trans>
+            Revisei o fator de abrangência e a incerteza expandida deste
+            resultado com essa dúvida e confirmo a aprovação.
+          </Trans>
+        </span>
+      </label>
+    </div>
   )
 }
 

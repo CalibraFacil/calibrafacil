@@ -212,6 +212,14 @@ rectangular input, conservative (9.2.4.5's "more conservative"); 9.3, the mass c
 optimistic at first order and validated at second order, at the published $\delta = 0.005$ mg; 9.4,
 the comparison loss at $x_1 = 0$, optimistic and refused.
 
+A method's approval records which kinds of doubt about the first-order interval its current Monte
+Carlo validation examined in the scenarios. When a calibration's result carries a doubt of another
+kind (a dominant non-normal contribution, significant second-order terms or a zero combined
+uncertainty), the review shows it and approving the calibration asks for a confirmation, recorded
+with the approver's name (`unexamined_first_order_doubt` without it), in the app and through the
+public API. The method page lists those calibrations, so that the laboratory adds such a scenario
+to the validation and validates again.
+
 ## Return to draft
 
 From **In approval** or **Technical review**, an Administrator or the Owner can use **Return to

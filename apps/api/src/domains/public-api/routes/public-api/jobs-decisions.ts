@@ -205,6 +205,16 @@ export const jobDecisionRoutes = createRouter<PublicApiRouteEnv>()
                 },
               }),
             };
+          case "unexamined_doubts":
+            return {
+              status: 422,
+              body: buildPublicApiError({
+                code: "unexamined_first_order_doubt",
+                message:
+                  "O resultado desta calibração tem uma dúvida sobre o intervalo de primeira ordem que a validação por Monte Carlo do método não examinou. Aprove com unexaminedDoubtsConfirmed: true depois de revisá-la, e acrescente um cenário assim à validação do método",
+                details: { doubts: result.doubts },
+              }),
+            };
           case "scope_violation":
             return {
               status: 422,

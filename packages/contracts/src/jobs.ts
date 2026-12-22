@@ -662,6 +662,15 @@ export const jobDetailSchema = z.object({
   scopeOverrideJustification: nullableString,
   accreditationSeal: jobAccreditationSealSchema.nullable().optional(),
   scopeAssessment: jobScopeAssessmentSchema.nullable().optional(),
+  unexaminedFirstOrderDoubts: z
+    .array(
+      z.enum([
+        "DIAG_SECOND_ORDER_SIGNIFICANT",
+        "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION",
+        "DIAG_ZERO_COMBINED_UNCERTAINTY",
+      ]),
+    )
+    .optional(),
   certificateLanguage: jobCertificateLanguageSchema.optional(),
   certificateLifecycle: jobCertificateLifecycleSchema.nullable().optional(),
   amendmentInProgress: jobAmendmentInProgressSchema.nullable().optional(),

@@ -2,6 +2,9 @@ import { recordRouteId } from '@/lib/route-identifiers'
 import { plural, t } from '@lingui/core/macro'
 import { useRef, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
+
+import { unexaminedDoubtText } from '@/features/jobs/approval-model'
+import { JobStatusBadge } from '@/features/jobs/components/job-status-badge'
 import { METHOD_MACHINE } from '@calibra-facil/schemas/machines'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -190,6 +193,16 @@ export function MethodDetailPage({ id }: { id: string }) {
     },
     onError: (mutationError) => toast.error(mutationError.message),
   })
+
+  const unexaminedDoubtsQuery = useQuery({
+    queryKey: methodKeys.unexaminedDoubts(id),
+    queryFn: () =>
+      calibraApi.methods.unexaminedDoubtCalibrations({
+        params: { id: method?.id ?? id },
+      }),
+    enabled: Boolean(method),
+  })
+  const unexaminedDoubtCalibrations = unexaminedDoubtsQuery.data ?? []
 
   const monteCarloRunQuery = useQuery({
     queryKey: methodKeys.monteCarloRun(id),
@@ -597,6 +610,34 @@ export function MethodDetailPage({ id }: { id: string }) {
                 })
               }
             />
+          </RecordSection>
+        ) : null}
+
+        {unexaminedDoubtCalibrations.length > 0 ? (
+          <RecordSection
+            title={t`Calibrações com dúvidas que a validação não examinou`}
+            description={t`O resultado destas calibrações põe em dúvida o intervalo de primeira ordem de um modo que nenhum cenário da validação por Monte Carlo deste método tinha. A aprovação de cada uma pede uma confirmação registrada. Acrescente um cenário assim à validação do método e valide de novo.`}
+          >
+            <RecordItemList label={t`Calibrações com dúvidas não examinadas`}>
+              {unexaminedDoubtCalibrations.map((calibration) => (
+                <RecordItem
+                  key={calibration.publicId}
+                  title={
+                    <Link
+                      to="/dashboard/jobs/$id"
+                      params={{ id: calibration.publicId }}
+                      className="font-mono text-link tabular-nums hover:underline"
+                    >
+                      {calibration.code}
+                    </Link>
+                  }
+                  detail={calibration.doubts
+                    .map(unexaminedDoubtText)
+                    .join('; ')}
+                  trailing={<JobStatusBadge status={calibration.status} />}
+                />
+              ))}
+            </RecordItemList>
           </RecordSection>
         ) : null}
 

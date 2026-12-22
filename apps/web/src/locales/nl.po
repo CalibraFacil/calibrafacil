@@ -3539,6 +3539,10 @@ msgstr "de SSO-configuratie"
 msgid "A configuração OIDC da organização é removida e novos logins por SSO são bloqueados na hora. Os membros continuam entrando com email e código ou passkey. Para voltar ao SSO, será preciso cadastrar o provedor e verificar o domínio de novo."
 msgstr "De OIDC-configuratie van de organisatie wordt verwijderd en nieuwe SSO-aanmeldingen worden direct geblokkeerd. Leden blijven inloggen met e-mail en code of passkey. Om weer SSO te gebruiken, moet u de provider opnieuw registreren en het domein opnieuw verifiëren."
 
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "A confirmação fica registrada com o seu nome, e a calibração aparece na página do método, para que o laboratório acrescente um cenário assim e valide de novo."
+msgstr "De bevestiging wordt met uw naam vastgelegd, en de kalibratie verschijnt op de pagina van de methode, zodat het laboratorium zo’n scenario toevoegt en opnieuw valideert."
+
 #: apps/web/src/features/visits/forms.ts
 msgid "A confirmar"
 msgstr "Te bevestigen"
@@ -3870,6 +3874,10 @@ msgstr "De afbeelding die de instantie heeft verstrekt. Zonder afbeelding toont 
 #: apps/web/src/features/printing/web-usb.ts
 msgid "A impressora USB não expôs um endpoint de saída."
 msgstr "De USB-printer stelde geen uitvoerendpoint beschikbaar."
+
+#: apps/web/src/features/jobs/approval-model.ts
+msgid "a incerteza combinada de primeira ordem é nula, e a de segunda ordem não"
+msgstr "de gecombineerde onzekerheid van de eerste orde is nul, die van de tweede orde niet"
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "A incerteza combinada é zero: nenhuma grandeza contribui com incerteza."
@@ -9230,6 +9238,14 @@ msgstr "Losse kalibraties"
 #: apps/web/src/features/dashboard/page.tsx
 msgid "Calibrações avulsas aprovadas também podem ser faturadas pela página Pronto para faturar."
 msgstr "Vrijgegeven losse kalibraties kunnen ook worden gefactureerd via de pagina Klaar voor facturatie."
+
+#: apps/web/src/features/methods/detail-page.tsx
+msgid "Calibrações com dúvidas não examinadas"
+msgstr "Kalibraties met niet-onderzochte twijfels"
+
+#: apps/web/src/features/methods/detail-page.tsx
+msgid "Calibrações com dúvidas que a validação não examinou"
+msgstr "Kalibraties met twijfels die de validatie niet heeft onderzocht"
 
 #: apps/web/src/features/service-orders/components/service-order-record-frame.tsx
 msgid "Calibrações desta OS"
@@ -15680,6 +15696,10 @@ msgstr "Externe drift"
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Duas janelas: janeiro a março e julho a setembro"
 msgstr "Twee perioden: januari tot maart en juli tot september"
+
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "Dúvida que a validação do método não examinou"
+msgstr "Twijfel die de validatie van de methode niet heeft onderzocht"
 
 #: apps/web/src/features/quality/chain-model.ts
 msgid "e {restNumbers}"
@@ -28076,6 +28096,10 @@ msgstr "in de periode"
 msgid "No prazo"
 msgstr "Op schema"
 
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "No resultado desta calibração, o intervalo de primeira ordem está em dúvida de um modo que nenhum cenário da validação por Monte Carlo do método tinha:"
+msgstr "In het resultaat van deze kalibratie staat het interval van de eerste orde ter discussie op een manier die geen scenario van de validatie met Monte Carlo van de methode had:"
+
 #: apps/web/src/features/finance/contract-detail-page.tsx
 msgid "Nº sincronizado"
 msgstr "Gesynchroniseerd nr."
@@ -30014,6 +30038,10 @@ msgstr "Het instrument krijgt de regel als suggestie, met de bron; de datum vera
 msgid "O instrumento veio até o laboratório."
 msgstr "Het meetinstrument is naar het laboratorium gebracht."
 
+#: apps/web/src/features/jobs/approval-model.ts
+msgid "o intervalo de primeira ordem está em dúvida"
+msgstr "het interval van de eerste orde staat ter discussie"
+
 #: apps/web/src/features/nfse/blocker-text.ts
 msgid "O ISS deste serviço é devido no município do laboratório, e o cliente fica em outro município. O sistema nacional recusa a retenção pelo tomador nesse caso: nos códigos fiscais do serviço, use ISS não retido, ou confirme a classificação com o contador."
 msgstr "De ISS van deze dienst is verschuldigd in de gemeente van het laboratorium, en de klant zit in een andere gemeente. Het nationale systeem weigert in dat geval inhouding door de klant: gebruik bij de belastingcodes van de dienst ‘ISS niet ingehouden’, of bevestig de classificatie met de boekhouder."
@@ -30935,6 +30963,10 @@ msgstr "Het benaderde resultaat: een kolom, een formule per punt, of het resulta
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "O resultado de {field} não arredonda para o valor esperado escrito."
 msgstr "Het resultaat van {field} rondt niet af op de geschreven verwachte waarde."
+
+#: apps/web/src/features/methods/detail-page.tsx
+msgid "O resultado destas calibrações põe em dúvida o intervalo de primeira ordem de um modo que nenhum cenário da validação por Monte Carlo deste método tinha. A aprovação de cada uma pede uma confirmação registrada. Acrescente um cenário assim à validação do método e valide de novo."
+msgstr "Het resultaat van deze kalibraties zet het interval van de eerste orde ter discussie op een manier die geen scenario van de validatie met Monte Carlo van deze methode had. De goedkeuring van elke kalibratie vraagt een vastgelegde bevestiging. Voeg zo’n scenario toe aan de validatie van de methode en valideer opnieuw."
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "O resultado do modelo é"
@@ -32320,6 +32352,10 @@ msgstr "De diensten die in deze installatie gegevens verwerken en de modellen va
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "Os termos de segunda ordem aumentariam a incerteza combinada em {increase} (relativo); a aproximação de primeira ordem pode não bastar."
 msgstr "De termen van de tweede orde zouden de gecombineerde onzekerheid met {increase} (relatief) verhogen; de benadering van de eerste orde volstaat mogelijk niet."
+
+#: apps/web/src/features/jobs/approval-model.ts
+msgid "os termos de segunda ordem do modelo são significativos"
+msgstr "de termen van de tweede orde van het model zijn significant"
 
 #: apps/web/src/features/settings/taxes/taxes-settings-page.tsx
 msgid "Os textos que o país exige no documento. Em branco, vale o texto padrão mostrado; o texto fica congelado em cada documento emitido."
@@ -38211,6 +38247,10 @@ msgstr "Controleer de gemarkeerde velden"
 msgid "Revise os dados do contrato."
 msgstr "Controleer de contractgegevens."
 
+#: apps/web/src/features/jobs/components/job-action-dialogs.tsx
+msgid "Revisei o fator de abrangência e a incerteza expandida deste resultado com essa dúvida e confirmo a aprovação."
+msgstr "Ik heb de dekkingsfactor en de uitgebreide onzekerheid van dit resultaat met die twijfel beoordeeld en bevestig de goedkeuring."
+
 #: apps/web/src/features/methods/detail-page.tsx
 msgid "Revisões"
 msgstr "Revisies"
@@ -42955,6 +42995,10 @@ msgstr "Eén factuur per kalibratie, of meerdere kalibraties samen in één docu
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 msgid "Uma conta coletiva de devedores; o escritório de contabilidade a desdobra se quiser."
 msgstr "Eén verzameldebiteurenrekening; het boekhoudkantoor splitst die op als het wil."
+
+#: apps/web/src/features/jobs/approval-model.ts
+msgid "uma contribuição não normal (retangular, triangular ou em U) domina a incerteza"
+msgstr "een niet-normale bijdrage (rechthoekig, driehoekig of U-vormig) domineert de onzekerheid"
 
 #: apps/web/src/features/methods/builder/curve-fit-section.tsx
 msgid "Uma curva ajustada por mínimos quadrados aos pontos de uma tabela de calibração, como a aproximação do erro de indicação de uma balança por uma reta pela origem. O certificado pode trazer a equação, os parâmetros com as suas incertezas, a faixa em que ela vale e o valor aproximado em cada ponto."

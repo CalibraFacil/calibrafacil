@@ -2006,6 +2006,10 @@ msgid "Erro ao ler a validação por Monte Carlo"
 msgstr "Errore nel leggere la validazione con Monte Carlo"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao ler as calibrações com dúvidas que a validação não examinou"
+msgstr "Errore nel leggere le tarature con dubbi che la validazione non ha esaminato"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao liberar certificado com exceção"
 msgstr "Errore nel rilascio del certificato con eccezione"
 
