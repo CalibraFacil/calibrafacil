@@ -1,8 +1,10 @@
 # The surviving mutants of the weekly mutation run (cargo-mutants 27.1.0 on real/ball.rs, real/kernel.rs,
-# real/ziv.rs, gum/psd.rs, and since 1.2.0 gum/source.rs, formula/compose.rs and calc/joint.rs, with the
+# real/ziv.rs, gum/psd.rs, since 1.2.0 gum/source.rs, formula/compose.rs and calc/joint.rs, and since 1.3.0
+# calc/fit.rs, protocol/decode/fit.rs, second_order/certify.rs and second_order/whiten.rs, with the
 # engine's whole library suite), each classified: a survivor that is not listed here fails the job. Every
 # one listed leaves every answer of the oracle corpus (Monte Carlo included) byte-identical, checked with
-# the mutant applied: 37 188 requests for those of 1.1.0, 38 245 for the three of 1.2.0 (2026-12-21). Classes: equivalent (the
+# the mutant applied: 37 188 requests for those of 1.1.0, 38 245 for the three of 1.2.0 (2026-12-21), 38 660
+# for the four of 1.3.0 (2026-12-22). Classes: equivalent (the
 # same values by another path), cost (only the work or the number of attempts changes), route (one of two
 # rigorous routes), order (another elimination order, the same decision), redundant (a defensive check of an
 # invariant the callers establish). Tab-separated: mutant, class, reason.
@@ -70,3 +72,14 @@ crates/engine/src/real/ziv.rs:196:24: replace / with * in ziv	cost	the growth of
 crates/engine/src/calc/joint.rs:274:32: replace || with && in matrices	equivalent	a shortcut that skips a product with a zero factor turned off (only when both are zero): the product is zero and the sum the same
 crates/engine/src/formula/compose.rs:226:26: replace == with != in Writer::finish	redundant	the first position of each symbol of a composed formula orders only an unknown-identifier error, which a composed formula cannot raise (its names are the request's quantities)
 crates/engine/src/gum/source.rs:262:74: replace || with && in type_a	equivalent	a shortcut of the least common multiple for a denominator equal to it or to one turned off: the gcd path gives the same multiple
+crates/engine/src/calc/fit.rs:232:26: replace < with <= in design	cost	one more power of x is computed after the last term and never read: the row is the same
+crates/engine/src/calc/fit.rs:313:22: replace < with <= in prediction_row	cost	one more power of x is computed after the last term and never read: the row is the same
+crates/engine/src/calc/fit.rs:651:61: replace || with && in fit	redundant	a diagonal of d·N⁻¹ is zero only for a singular N, which the elimination has already refused
+crates/engine/src/second_order/certify.rs:89:9: replace <impl Certify for Uncertified>::error -> Result<f64, Fail> with Ok(0.0)	redundant	the uncertified bounds go only to second_order::first_order, the binary64 check of a Monte Carlo run, which decides on the values alone
+crates/engine/src/second_order/certify.rs:89:9: replace <impl Certify for Uncertified>::error -> Result<f64, Fail> with Ok(1.0)	redundant	the uncertified bounds go only to second_order::first_order, the binary64 check of a Monte Carlo run, which decides on the values alone
+crates/engine/src/second_order/certify.rs:89:9: replace <impl Certify for Uncertified>::error -> Result<f64, Fail> with Ok(-1.0)	redundant	the uncertified bounds go only to second_order::first_order, the binary64 check of a Monte Carlo run, which decides on the values alone
+crates/engine/src/second_order/certify.rs:124:31: replace || with && in ExactCertificates<'w>::prove	redundant	a non-finite argument or result is refused by the exact conversion that follows, and the bound is infinite either way
+crates/engine/src/second_order/whiten.rs:71:5: replace work -> u64 with 0	cost	the charge of factoring a correlated group against the second-order limit: only the work counted changes
+crates/engine/src/second_order/whiten.rs:71:5: replace work -> u64 with 1	cost	the charge of factoring a correlated group against the second-order limit: only the work counted changes
+crates/engine/src/second_order/whiten.rs:99:35: replace + with * in directions	equivalent	the relative allowance on a variance of the factor, 2e-30, is below the rest of its bound in every assessment: the bounds and the written figures are the same
+crates/engine/src/protocol/decode/fit.rs:400:43: replace < with <= in fit	redundant	inside the branch where the number of names differs from the parameters, < and <= decide alike

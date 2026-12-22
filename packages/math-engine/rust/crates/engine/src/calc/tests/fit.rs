@@ -481,6 +481,253 @@ fn the_refusals_of_a_fit() {
 
 /// Weights that are all 1 are the unweighted fit, one input; spelling and
 /// member order do not change the input fingerprint.
+/// A weighted fit by hand: weights 1, 2, 1 at x = 0, 1, 2 with y = 1, 3, 4.
+/// XᵀWX = [[4, 4], [4, 6]] (determinant 8), XᵀWy = [11, 14], so b0 = 10/8
+/// and b1 = 12/8; the weighted residuals give 1/4 with one degree of
+/// freedom, and the covariance is (1/4)·(1/8)·[[6, −4], [−4, 4]].
+#[test]
+fn a_weighted_fit_worked_by_hand() {
+    let response = call(
+        r#"{"op":"curve.fit","input":{"model":{"kind":"polynomial","degree":1},"points":[{"x":0,"y":1,"weight":1},{"x":1,"y":3,"weight":"2.0"},{"x":2,"y":4,"weight":1}],"evaluateAt":[1],"coverageProbability":"0.95","degreesOfFreedomRule":"fractional"}}"#,
+    );
+    for expected in [
+        r#""value":"1.25""#,
+        r#""value":"1.5""#,
+        r#""covariance":[["0.1875","-0.125"],["-0.125","0.125"]]"#,
+        r#""residualSumOfSquares":"0.25""#,
+        r#""degreesOfFreedom":"1""#,
+        r#""value":"2.75""#,
+    ] {
+        assert!(response.contains(expected), "{expected}\n{response}");
+    }
+}
+
+/// A fit through its points: the residuals are zero, so is every
+/// covariance, and no correlation coefficient exists (0/0), each written as
+/// `null`.
+#[test]
+fn a_perfect_fit_has_no_correlation() {
+    let response = call(
+        r#"{"op":"curve.fit","input":{"model":{"kind":"polynomial","degree":1},"points":[{"x":0,"y":1},{"x":1,"y":3},{"x":2,"y":5}]}}"#,
+    );
+    for expected in [
+        r#""covariance":[["0","0"],["0","0"]]"#,
+        r#""correlation":[[null,null],[null,null]]"#,
+        r#""residualStandardDeviation":"0""#,
+    ] {
+        assert!(response.contains(expected), "{expected}\n{response}");
+    }
+}
+
+/// The stated form is given while the observations and the parameters
+/// together are at most the 256 quantities of a request (254 points and two
+/// parameters), and left out, with its diagnostic, one point beyond.
+#[test]
+fn the_stated_form_up_to_the_quantities_of_a_request() {
+    let request = |count: usize| {
+        let points: Vec<String> = (0..count)
+            .map(|index| format!(r#"{{"x":{index},"y":"{}.{}"}}"#, 2 * index, index % 7))
+            .collect();
+        call(&format!(
+            r#"{{"op":"curve.fit","input":{{"model":{{"kind":"polynomial","degree":1}},"points":[{}]}}}}"#,
+            points.join(",")
+        ))
+    };
+    let at_limit = request(254);
+    assert!(at_limit.contains(r#""y254":"#), "{at_limit}");
+    assert!(!at_limit.contains("DIAG_FIT_QUANTITIES_OMITTED"));
+    let beyond = request(255);
+    assert!(!beyond.contains(r#""y1":"#));
+    assert!(beyond.contains("DIAG_FIT_QUANTITIES_OMITTED"), "{beyond}");
+}
+
+/// Every refusal of the decoder of `curve.fit` (PROTOCOL 4.8), by its code
+/// and path: what one member says against another, each point against the
+/// model, and the names against the model and the observations.
+#[test]
+fn every_refusal_of_the_fit_decoder() {
+    let polynomial = r#""model":{"kind":"polynomial","degree":1}"#;
+    let linear = r#""model":{"kind":"linear","regressors":2}"#;
+    let three = r#""points":[{"x":1,"y":1},{"x":2,"y":2},{"x":3,"y":2}]"#;
+    let vectors = r#""points":[{"regressors":[1,2],"y":1},{"regressors":[2,1],"y":1},{"regressors":[3,4],"y":2},{"regressors":[5,1],"y":2}]"#;
+    let cases: &[(String, &str, &str)] = &[
+        (
+            format!(r#"{polynomial},"points":[{{"x":1,"y":1}}]"#),
+            "ERR_TOO_FEW_ITEMS",
+            "input.points",
+        ),
+        (
+            format!(
+                r#"{polynomial},"points":[{{"x":1,"y":1,"standardUncertainty":1,"weight":2}},{{"x":2,"y":1}}]"#
+            ),
+            "ERR_EXCLUSIVE_FIELDS",
+            "input.points[0].weight",
+        ),
+        (
+            format!(r#"{polynomial},{three},"coverageFactor":2,"coverageProbability":"0.95""#),
+            "ERR_EXCLUSIVE_FIELDS",
+            "input.coverageProbability",
+        ),
+        (
+            format!(
+                r#"{polynomial},{three},"coverageFactor":2,"degreesOfFreedomRule":"fractional""#
+            ),
+            "ERR_EXCLUSIVE_FIELDS",
+            "input.degreesOfFreedomRule",
+        ),
+        (
+            format!(r#"{polynomial},{three},"coverageProbability":"0.95","coverageFactor":2"#),
+            "ERR_EXCLUSIVE_FIELDS",
+            "input.coverageFactor",
+        ),
+        (
+            format!(
+                r#"{polynomial},{three},"degreesOfFreedomRule":"fractional","coverageFactor":2"#
+            ),
+            "ERR_EXCLUSIVE_FIELDS",
+            "input.coverageFactor",
+        ),
+        (
+            format!(r#"{polynomial},{three},"degreesOfFreedomRule":"fractional""#),
+            "ERR_MISSING_FIELD",
+            "input.coverageProbability",
+        ),
+        (
+            format!(r#"{polynomial},{three},"coverageProbability":"0.95""#),
+            "ERR_MISSING_FIELD",
+            "input.degreesOfFreedomRule",
+        ),
+        (
+            format!(r#"{polynomial},{three},"parameterNames":["a","a"]"#),
+            "ERR_DUPLICATE_ITEM",
+            "input.parameterNames[1]",
+        ),
+        (
+            format!(r#"{polynomial},{three},"parameterNames":["a"]"#),
+            "ERR_TOO_FEW_ITEMS",
+            "input.parameterNames",
+        ),
+        (
+            format!(r#"{polynomial},{three},"parameterNames":["a","b","c"]"#),
+            "ERR_COLLECTION_TOO_LARGE",
+            "input.parameterNames[2]",
+        ),
+        (
+            format!(
+                r#"{polynomial},{three},"observationPrefix":"{}""#,
+                "o".repeat(251)
+            ),
+            "ERR_INVALID_IDENTIFIER",
+            "input.observationPrefix",
+        ),
+        (
+            format!(
+                r#"{polynomial},"points":[{{"x":1,"y":1}},{{"regressors":[1],"y":2}},{{"x":3,"y":2}}]"#
+            ),
+            "ERR_UNKNOWN_FIELD",
+            "input.points[1].regressors",
+        ),
+        (
+            format!(r#"{polynomial},"points":[{{"x":1,"y":1}},{{"y":2}},{{"x":3,"y":2}}]"#),
+            "ERR_MISSING_FIELD",
+            "input.points[1].x",
+        ),
+        (
+            format!(r#"{polynomial},"points":[{{"x":1,"y":1}},{{"x":2}},{{"x":3,"y":2}}]"#),
+            "ERR_MISSING_FIELD",
+            "input.points[1].y",
+        ),
+        (
+            format!(
+                r#"{linear},"points":[{{"regressors":[1,2],"y":1}},{{"x":2,"y":1}},{{"regressors":[3,4],"y":2}},{{"regressors":[5,1],"y":2}}]"#
+            ),
+            "ERR_UNKNOWN_FIELD",
+            "input.points[1].x",
+        ),
+        (
+            format!(
+                r#"{linear},"points":[{{"regressors":[1,2],"y":1}},{{"y":1}},{{"regressors":[3,4],"y":2}},{{"regressors":[5,1],"y":2}}]"#
+            ),
+            "ERR_MISSING_FIELD",
+            "input.points[1].regressors",
+        ),
+        (
+            format!(
+                r#"{linear},"points":[{{"regressors":[1,2],"y":1}},{{"regressors":[2,1,0],"y":1}},{{"regressors":[3,4],"y":2}},{{"regressors":[5,1],"y":2}}]"#
+            ),
+            "ERR_COLLECTION_TOO_LARGE",
+            "input.points[1].regressors[2]",
+        ),
+        (
+            format!(
+                r#"{polynomial},"points":[{{"x":1,"y":1}},{{"x":2,"y":1,"weight":2}},{{"x":3,"y":2}}]"#
+            ),
+            "ERR_UNKNOWN_FIELD",
+            "input.points[1].weight",
+        ),
+        (
+            format!(
+                r#"{polynomial},"points":[{{"x":1,"y":1,"standardUncertainty":1}},{{"x":2,"y":1}}]"#
+            ),
+            "ERR_MISSING_FIELD",
+            "input.points[1].standardUncertainty",
+        ),
+        (
+            format!(r#"{polynomial},{three},"evaluateAtRegressors":[[1]]"#),
+            "ERR_UNKNOWN_FIELD",
+            "input.evaluateAtRegressors",
+        ),
+        (
+            format!(r#"{linear},{vectors},"evaluateAt":[1]"#),
+            "ERR_UNKNOWN_FIELD",
+            "input.evaluateAt",
+        ),
+        (
+            format!(r#"{linear},{vectors},"evaluateAtRegressors":[[1,2],[1]]"#),
+            "ERR_TOO_FEW_ITEMS",
+            "input.evaluateAtRegressors[1]",
+        ),
+        (
+            format!(r#""model":{{"kind":"linear"}},{vectors}"#),
+            "ERR_MISSING_FIELD",
+            "input.model.regressors",
+        ),
+        (
+            format!(r#""model":{{"kind":"polynomial"}},{three}"#),
+            "ERR_MISSING_FIELD",
+            "input.model.degree",
+        ),
+        (three.to_owned(), "ERR_MISSING_FIELD", "input.model"),
+        (polynomial.to_owned(), "ERR_MISSING_FIELD", "input.points"),
+    ];
+    for (input, code, path) in cases {
+        let response = call(&format!(r#"{{"op":"curve.fit","input":{{{input}}}}}"#));
+        assert!(
+            response.contains(&format!(r#""code":"{code}","path":"{path}""#)),
+            "{code} at {path}: {response}"
+        );
+    }
+    for input in [
+        format!(
+            r#"{polynomial},{three},"coverageFactor":2,"evaluateAt":[4],"observationPrefix":"r""#
+        ),
+        format!(
+            r#"{polynomial},{three},"observationPrefix":"{}""#,
+            "o".repeat(250)
+        ),
+        format!(
+            r#"{linear},{vectors},"evaluateAtRegressors":[[1,1]],"parameterNames":["c","d","e"]"#
+        ),
+        format!(r#""model":{{"kind":"linear","regressors":2,"intercept":false}},{vectors}"#),
+        format!(
+            r#""model":{{"kind":"polynomial","degree":2,"intercept":false,"center":"1.5"}},{three}"#
+        ),
+    ] {
+        let response = call(&format!(r#"{{"op":"curve.fit","input":{{{input}}}}}"#));
+        assert!(response.contains(r#""ok":true"#), "{input}: {response}");
+    }
+}
+
 #[test]
 fn unit_weights_are_the_unweighted_fit() {
     let fingerprint = |request: &str| {

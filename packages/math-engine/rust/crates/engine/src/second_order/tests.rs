@@ -1839,3 +1839,27 @@ mod resolution {
         assert!(rows > 1000);
     }
 }
+
+/// The certificates of the exact layer: a call is proved once per argument
+/// and computed value, and a power's exponent is part of its argument, so
+/// that 2^2 = 4 (exact, its bound 10^-33 of the value) and a wrong 2^3 = 4
+/// (off by 4) are two calls with their own bounds.
+#[test]
+fn a_certificate_belongs_to_its_whole_argument() {
+    let mut work = crate::real::Work::new(crate::real::DEFAULT_WORK_LIMIT);
+    let mut certificates = ExactCertificates::new(&mut work);
+    let exact = certificates
+        .error(Certified::Pow, [2.0, 2.0], 4.0)
+        .unwrap_or(f64::INFINITY);
+    assert!(exact <= 1.0e-32, "{exact}");
+    assert_eq!(
+        certificates.error(Certified::Pow, [2.0, 2.0], 4.0).ok(),
+        Some(exact)
+    );
+    assert_eq!(certificates.count(), 1);
+    let wrong = certificates
+        .error(Certified::Pow, [2.0, 3.0], 4.0)
+        .unwrap_or(0.0);
+    assert!(wrong >= 4.0, "{wrong}");
+    assert_eq!(certificates.count(), 2);
+}

@@ -87,3 +87,24 @@ fn two_fully_correlated_inputs_factor_exactly() {
         "{response}"
     );
 }
+
+/// The factor of a correlated group carries a relative allowance of
+/// 2·10⁻³⁰ on each variance (SPEC 6), not more: the figures of a correlated
+/// model (generated case 17 of the oracle's corpus, whose increase of the
+/// uncertainty is 8.8·10⁻¹⁷) are written to the digits their bounds allow,
+/// six here, which a wider allowance would cut.
+#[test]
+fn the_allowance_of_the_factor_does_not_coarsen_the_figures() {
+    let response = call(
+        r#"{"op":"model.evaluate","options":{},"input":{"formula":"(((((-(3/x4))*x1)-x2)*x3)+x5)","quantities":{"x1":{"estimate":"5.2e6","uncertainty":{"kind":"standard","standardUncertainty":"0.9e-6"}},"x2":{"estimate":650137921.2345514,"uncertainty":{"kind":"standard","standardUncertainty":8.64}},"x3":{"estimate":"-8294e1","uncertainty":{"kind":"standard","standardUncertainty":"6794906528e-6"}},"x4":{"estimate":62115.9414668255,"uncertainty":{"kind":"triangular","halfWidth":"475e-6"}},"x5":{"uncertainty":{"kind":"typeA","observations":["55.396616000000","55.411952000000","55.390154000000","55.390820000000","55.389812000000","55.421690000000"]}}},"relationships":[{"kind":"correlation","between":["x2","x5"],"value":"0.12"},{"kind":"correlation","between":["x3","x4"],"value":0.2},{"kind":"covariance","between":["x1","x3"],"value":"-2.202e-03"},{"kind":"covariance","between":["x2","x4"],"value":"3.016e-04"},{"kind":"covariance","between":["x4","x5"],"value":-6.727e-07}],"coverageProbability":0.95,"degreesOfFreedomRule":"truncated"}}"#,
+    );
+    assert_eq!(
+        member(&response, "secondOrder", "relativeIncrease"),
+        Some("8.83052E-17"),
+        "{response}"
+    );
+    assert_eq!(
+        member(&response, "secondOrder", "estimateShift"),
+        Some("0.0010656")
+    );
+}

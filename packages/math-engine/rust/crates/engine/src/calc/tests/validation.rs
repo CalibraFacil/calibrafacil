@@ -151,3 +151,47 @@ fn delta_is_formed_from_the_result_compared_and_the_run_where_that_is_zero() {
         "{response}"
     );
 }
+
+/// The text of a value to n significant digits (`convert::significant_text`)
+/// is the correct rounding of the exact value, ties to even, and the decade
+/// beneath it is decided exactly, also beyond the range of binary64.
+#[test]
+fn significant_digits_of_an_exact_value() {
+    use crate::calc::convert::{decade, power_of_ten, significant_text};
+    use crate::real::{NumberLimits, parse_decimal};
+    let mut work = Work::default();
+    let value =
+        |text: &str| parse_decimal(text, &NumberLimits::DEFAULT, &mut Work::default()).unwrap();
+    let cases = [
+        ("0", 2, "0"),
+        ("0.125", 2, "0.12"),
+        ("0.135", 2, "0.14"),
+        ("-0.125", 2, "-0.12"),
+        ("-0.1251", 2, "-0.13"),
+        ("99.95", 3, "100"),
+        ("1234.5", 4, "1234"),
+        ("1235.5", 4, "1236"),
+        ("0.000999", 1, "0.001"),
+    ];
+    for (input, digits, expected) in cases {
+        let text = significant_text(&value(input), digits, &mut work).unwrap();
+        assert_eq!(text, expected, "{input} to {digits}");
+    }
+    for exponent in [-400_i64, -308, 0, 308, 400] {
+        let power = power_of_ten(exponent, &mut work).unwrap();
+        assert_eq!(decade(&power, &mut work).unwrap(), exponent);
+        let below = power
+            .sub(&power_of_ten(exponent - 40, &mut work).unwrap(), &mut work)
+            .unwrap();
+        assert_eq!(decade(&below, &mut work).unwrap(), exponent - 1);
+        assert_eq!(
+            decade(&below.neg(&mut work).unwrap(), &mut work).unwrap(),
+            exponent - 1
+        );
+    }
+    let third = Exact::from_i64(1)
+        .div(&Exact::from_i64(3), &mut work)
+        .unwrap();
+    assert_eq!(significant_text(&third, 3, &mut work).unwrap(), "0.333");
+    assert_eq!(to_text(&third, &mut work).unwrap().len(), 36);
+}
