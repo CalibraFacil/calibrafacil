@@ -127,3 +127,33 @@ fn an_estimate_needs_a_run_and_names_contract_1_4() {
     // maxWork at its default is the default: not written.
     assert!(!canonical.contains("maxWork"), "{canonical}");
 }
+
+/// Bounded work, request by request: under every limit from 2^10 to 2^28
+/// units, each new kind of request of contract 1.4 is either answered
+/// exactly as without the limit or refused with `ERR_WORK_EXCEEDED`; no
+/// limit gives another answer or another error.
+#[test]
+fn every_budget_answers_or_refuses_for_work() {
+    let requests = [
+        format!(
+            r#"{{"op":"model.estimate","options":{{"monteCarlo":{{"kind":"fixed","trials":100000}}}},{MODEL}}}"#
+        ),
+        r#"{"op":"statistics.dominantCoverageFactor","input":{"distribution":"triangular","coverageProbability":"0.95","ratio":"0.2"}}"#.to_owned(),
+        r#"{"op":"statistics.dominantCoverageFactor","input":{"distribution":"uShaped","coverageProbability":"0.9545","ratio":"0.3"}}"#.to_owned(),
+        r#"{"op":"model.evaluate","input":{"formula":"a+b","quantities":{"a":{"estimate":"1","uncertainty":{"kind":"rectangular","halfWidth":"0.1"}},"b":{"estimate":"2","uncertainty":{"kind":"standard","standardUncertainty":"0.01"}}},"coverageProbability":"0.95","degreesOfFreedomRule":"truncated"}}"#.to_owned(),
+        r#"{"op":"curve.fit","input":{"model":{"kind":"polynomial","degree":2},"points":[{"x":1,"y":"2.1","standardUncertainty":"0.1","influences":{"s":"1"}},{"x":2,"y":"3.9","standardUncertainty":"0.1","influences":{"s":"1","t":"0.5"}},{"x":3,"y":"6.2","standardUncertainty":"0.2","influences":{"t":"1"}},{"x":4,"y":"7.8","standardUncertainty":"0.2"}],"quantities":{"s":{"estimate":"0","uncertainty":{"kind":"standard","standardUncertainty":"0.05"},"degreesOfFreedom":"8"},"t":{"estimate":"0","uncertainty":{"kind":"rectangular","halfWidth":"0.1"}}},"relationships":[{"kind":"correlation","between":["s","t"],"value":"0.5"}],"evaluateAt":["2.5"],"coverageProbability":"0.95","degreesOfFreedomRule":"truncated"}}"#.to_owned(),
+        r#"{"op":"model.evaluateJoint","options":{"secondOrder":false,"monteCarlo":{"kind":"fixed","trials":2000,"seed":5,"coverageProbability":"0.95"}},"input":{"quantities":{"a":{"estimate":"1","uncertainty":{"kind":"standard","standardUncertainty":"0.1"}},"b":{"estimate":"2","uncertainty":{"kind":"rectangular","halfWidth":"0.2"}}},"measurands":[{"name":"m1","formula":"a+b"},{"name":"m2","formula":"m1*b","coverageFactor":"2"}],"coverageProbability":"0.95","degreesOfFreedomRule":"fractional"}}"#.to_owned(),
+    ];
+    for request in &requests {
+        let full = call(request);
+        assert!(full.starts_with(r#"{"ok":true"#), "{full}");
+        for shift in 10..=28_u32 {
+            let limit = 1_u64 << shift;
+            let limited = handle(request.as_bytes(), &Engine::with_work_limit(limit), &BUILD);
+            assert!(
+                limited == full || limited.contains(r#""code":"ERR_WORK_EXCEEDED""#),
+                "limit {limit}: {limited}"
+            );
+        }
+    }
+}

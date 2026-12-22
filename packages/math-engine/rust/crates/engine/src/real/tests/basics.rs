@@ -54,3 +54,74 @@ fn pi_and_powers() {
     assert!(got.exact);
     assert_eq!(got.value, num("4").div(&num("9"), &mut work).unwrap());
 }
+
+/// Every function the number layer names has the name the formula language
+/// uses for it, and every error its stable code, written with the function
+/// where it has one.
+#[test]
+fn every_function_has_its_name_and_every_error_its_code() {
+    use crate::real::{Function, RealError};
+    let names = [
+        (Function::Sqrt, "sqrt"),
+        (Function::Exp, "exp"),
+        (Function::Log, "log"),
+        (Function::Log10, "log10"),
+        (Function::Sin, "sin"),
+        (Function::Cos, "cos"),
+        (Function::Tan, "tan"),
+        (Function::Asin, "asin"),
+        (Function::Acos, "acos"),
+        (Function::Atan, "atan"),
+        (Function::Pow, "pow"),
+        (Function::Pi, "pi"),
+        (Function::Divide, "divide"),
+        (Function::NormalCdf, "normal_cdf"),
+        (Function::NormalQuantile, "normal_quantile"),
+        (Function::StudentTCdf, "student_t_cdf"),
+        (Function::StudentTQuantile, "student_t_quantile"),
+        (Function::CoverageFactor, "coverage_factor"),
+        (Function::StudentTInverse2t, "student_t_inverse_2t"),
+    ];
+    for (function, name) in names {
+        assert_eq!(function.name(), name);
+        let error = RealError::Domain {
+            function,
+            arguments: Vec::new(),
+        };
+        assert_eq!(error.to_string(), format!("ERR_DOMAIN in {name}"));
+    }
+    let cases = [
+        (
+            RealError::DivisionByZero {
+                function: Function::Divide,
+                arguments: Vec::new(),
+            },
+            "ERR_DIVISION_BY_ZERO in divide",
+        ),
+        (
+            RealError::RoundingUndecided {
+                function: Function::CoverageFactor,
+                arguments: Vec::new(),
+                precision_bits: 9,
+            },
+            "ERR_ROUNDING_UNDECIDED in coverage_factor",
+        ),
+        (
+            RealError::ResultRange {
+                function: Function::Exp,
+                arguments: Vec::new(),
+            },
+            "ERR_RESULT_RANGE in exp",
+        ),
+        (RealError::ValueSize { max_bits: 7 }, "ERR_RESULT_RANGE"),
+        (RealError::WorkExceeded { limit: 7 }, "ERR_WORK_EXCEEDED"),
+        (RealError::NumberSyntax { at: 3 }, "ERR_INVALID_NUMBER"),
+        (
+            RealError::Internal { what: "defect" },
+            "ERR_INTERNAL: defect",
+        ),
+    ];
+    for (error, text) in cases {
+        assert_eq!(error.to_string(), text);
+    }
+}
