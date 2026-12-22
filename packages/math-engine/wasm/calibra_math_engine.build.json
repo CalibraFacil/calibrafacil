@@ -1,7 +1,7 @@
 {
   "module": "calibra_math_engine.wasm",
-  "sha256": "d5ba1938ebb713f8597cd68f534017fc7ce7834e881515ed9954e50e1701056d",
-  "bytes": 1882166,
+  "sha256": "195e981d9028a4e670cfb776ff4465926afaede96414cdea325224b754862932",
+  "bytes": 2124854,
   "target": "wasm32-wasip1",
   "package": "calibra-math-engine-module",
   "toolchain": {
@@ -21,7 +21,7 @@
     "--remap-path-prefix=$CARGO_TARGET_DIR=/build/target",
     "--remap-path-prefix=$SYSROOT=/build/sysroot"
   ],
-  "cargoLock": "cfca22ea9ee91f855f8b577c0f3cca8226152a9cdae65f757df9831ecfb4ac81",
+  "cargoLock": "9e8be761d93b3c0a0d98053200823c805daa8668b7a8309efc78e8aa008efa72",
   "imports": [
     "wasi_snapshot_preview1.environ_get",
     "wasi_snapshot_preview1.environ_sizes_get",
