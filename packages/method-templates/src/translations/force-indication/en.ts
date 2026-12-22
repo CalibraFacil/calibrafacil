@@ -1,43 +1,53 @@
 import type { TemplateTranslation } from "../../types";
 
 export const en: TemplateTranslation = {
-  name: "Force calibration by error of indication",
+  name: "Calibration of a force-measuring instrument in industrial use by direct comparison",
   description:
-    "Calibration of force-measuring instruments (dynamometers/load cells) by direct comparison against a reference force. Error of indication E = mean reading − reference value; expanded uncertainty combining repeatability (Type A), resolution (counted twice → triangular r/√6), the contribution of the standard (W_cal/2 with the k from its certificate), sensitivity drift and temperature, summed in quadrature (EURAMET cg-04 eq. 26). Coverage factor k from Welch–Satterthwaite and Student's t at 95.45% (EA-4/02 Appendix E). Draft pending metrological review.",
+    "Calibration of a force-measuring instrument in industrial use (dynamometer, load cell with indicator, force indicator of a testing machine) by direct comparison with increasing forces against a reference force (force machine or calibrated transfer instrument), in three series, as EURAMET cg-4 v3.0 treats the calibration of testing machines to ISO 7500-1 (Annex B). Error of indication E = mean of the three series − reference force. Uncertainty by cg-4 equation (30): repeatability (standard deviation of the mean of the series), resolution at zero and at the applied force, and the contributions of the standard (calibration, temperature, drift and approximation to the interpolation equation, equation (32)). It is not the classification of a transfer instrument to ISO 376, which this method does not perform. Coverage factor k from Welch–Satterthwaite and Student's t at 95.45 %. Draft pending metrological review.",
   "field.pontos_forca.label": "Force calibration points",
-  "field.pontos_forca.column.valor_referencia.label":
-    "Reference force (conventional value)",
+  "field.pontos_forca.column.valor_referencia.label": "Reference force",
   "field.pontos_forca.column.incerteza_referencia.label":
-    "Expanded uncertainty of the standard (U)",
+    "Expanded uncertainty of the reference force (U)",
   "field.pontos_forca.column.k_referencia.label":
     "Coverage factor k from the standard's certificate",
-  "field.pontos_forca.column.resolucao.label": "Instrument resolution",
-  "field.pontos_forca.column.u_deriva.label":
-    "Sensitivity drift uncertainty (u_drift)",
-  "field.pontos_forca.column.u_temperatura.label":
-    "Temperature effect uncertainty (u_TCS)",
-  "field.pontos_forca.column.leitura_1.label": "Reading 1",
-  "field.pontos_forca.column.leitura_2.label": "Reading 2",
-  "field.pontos_forca.column.leitura_3.label": "Reading 3",
+  "field.pontos_forca.column.resolucao_zero.label":
+    "Resolution of the indicator at zero",
+  "field.pontos_forca.column.resolucao.label":
+    "Resolution of the indicator at the applied force",
+  "field.pontos_forca.column.u_aproximacao.label":
+    "Standard uncertainty of the approximation to the standard's interpolation equation",
+  "field.pontos_forca.column.leitura_1.label": "Indication in series 1",
+  "field.pontos_forca.column.leitura_2.label": "Indication in series 2",
+  "field.pontos_forca.column.leitura_3.label": "Indication in series 3",
+  "field.deriva_padrao.label":
+    "Largest relative change in the standard's sensitivity between two consecutive calibrations",
+  "field.coef_temperatura_padrao.label":
+    "Temperature coefficient of the standard's sensitivity",
+  "field.diferenca_temperatura.label":
+    "Difference between the temperature of this calibration and that of the standard's calibration",
   "model.erro_forca.label": "Error of indication (E)",
-  "model.erro_forca.quantity.F_i.label": "Mean indication of the instrument",
+  "model.erro_forca.quantity.F_i.label":
+    "Mean of the indications in the three series",
   "model.erro_forca.quantity.F_ref.label": "Reference force",
   "model.erro_forca.quantity.dF_res_zero.label":
-    "Resolution of the zero reading",
+    "Resolution of the indicator at zero",
   "model.erro_forca.quantity.dF_res_carga.label":
-    "Resolution of the reading under load",
-  "model.erro_forca.quantity.dF_deriva.label": "Sensitivity drift",
-  "model.erro_forca.quantity.dF_temperatura.label": "Effect of temperature",
+    "Resolution of the indicator at the applied force",
+  "model.erro_forca.quantity.dF_temperatura.label":
+    "Temperature of the standard",
+  "model.erro_forca.quantity.dF_deriva.label":
+    "Drift of the standard's sensitivity",
+  "model.erro_forca.quantity.dF_aproximacao.label":
+    "Approximation to the standard's interpolation equation",
   "certificate.section.0.title": "METHOD",
   "certificate.section.0.paragraph.0":
-    "The calibration is performed by direct comparison between the applied reference force and the indication of the instrument. The error of indication is E = mean indication − reference value (EURAMET cg-04 §6 / ISO 376).",
+    "The calibration is performed by direct comparison between the reference force and the indication of the instrument, with increasing forces, in three series. The error of indication is E = mean of the indications in the three series − reference force, as EURAMET cg-4 v3.0 treats the calibration of force instruments in industrial use (section 7.2 and Annex B). This calibration does not classify the instrument to ISO 376.",
   "certificate.section.1.title": "NOTATION",
-  "certificate.section.1.item.0.term": "CV",
-  "certificate.section.1.item.0.definition":
-    "Conventional value of the reference force.",
+  "certificate.section.1.item.0.term": "F_ref",
+  "certificate.section.1.item.0.definition": "Reference force.",
   "certificate.section.1.item.1.term": "E",
   "certificate.section.1.item.1.definition":
-    "Error of indication (indication − CV).",
+    "Error of indication (mean of the indications − F_ref).",
   "certificate.section.1.item.2.term": "U",
   "certificate.section.1.item.2.definition":
     "Expanded uncertainty (U = k·u_c), with k stated with the result.",
@@ -46,109 +56,91 @@ export const en: TemplateTranslation = {
     "Coverage factor from Student's t at ≈95.45% (Welch–Satterthwaite); it varies with the effective degrees of freedom.",
   "certificate.section.2.title": "MEASUREMENT UNCERTAINTY",
   "certificate.section.2.paragraph.0":
-    "The combined standard uncertainty was determined in accordance with EURAMET cg-04 §7.1 (eq. 26) and EA-4/02, combining in quadrature the contributions of repeatability (Type A), resolution (counted at zero and at load), the reference standard, sensitivity drift and the temperature effect.",
+    "The combined standard uncertainty was determined in accordance with EURAMET cg-4 v3.0, equations (30) to (32), and EA-4/02, combining in quadrature the repeatability (standard deviation of the mean of the three series), the resolution of the indicator at zero and at the applied force, the uncertainty of the reference force (U/k from the standard's certificate), the effect of temperature and the drift of the standard's sensitivity, and the approximation to its interpolation equation.",
   "certificate.section.2.paragraph.1":
-    "The expanded uncertainty is U = k·u_c, with the coverage factor k determined from the effective degrees of freedom (Welch–Satterthwaite) and Student's t-distribution for a coverage probability of approximately 95.45% (EA-4/02 Appendix E). Since the test uses 3 readings (fewer than 10 observations), a fixed k = 2 does not apply (EA-4/02 §5.3): k tends to 2 when the Type B terms dominate and increases when repeatability dominates. Where a rectangular contribution dominates (the others add up to at most 0.3 of it), k is the factor of the rectangular distribution, 1.65 for 95 % (EA-4/02 §S9.14).",
+    "The expanded uncertainty is U = k·u_c, with the coverage factor k determined from the effective degrees of freedom (Welch–Satterthwaite) and Student's t-distribution for a coverage probability of approximately 95.45 % (EA-4/02 Appendix E). Since the repeatability comes from three series (fewer than ten observations), a fixed k = 2 does not apply (EA-4/02 §5.3): k tends to 2 when the Type B terms dominate and increases when repeatability dominates. Where a rectangular contribution dominates (the others add up to at most 0.3 of it), k is the factor of the rectangular distribution, 1.65 for 95 % (EA-4/02 §S9.14).",
   "certificate.section.2.paragraph.2":
-    "Situational contributions from EURAMET cg-04 §7.1 (reversibility/hysteresis, end-loading conditions, parasitic components/reproducibility, time-loading profile, approximations to the interpolation equation, replacement indicator, dynamic force and electromagnetic effects) are included by the laboratory where applicable — see the method's “Omitted components” list, which states where and when each one applies.",
+    "The results hold for increasing forces and for the loading mode (tension or compression) of the calibration. The contributions of the later use of the instrument (reversibility for decreasing forces, force introduction conditions, parasitic components, time-loading profile, replacement indicator, dynamic force, electromagnetic effects; EURAMET cg-4 section 7.1) are not part of this calibration uncertainty.",
   "certificate.section.3.item.0":
     "The results relate only to the calibrated instrument, at the time of calibration.",
   "certificate.section.3.item.1":
     "This certificate has no validity for legal metrology purposes.",
-  "scenario.ponto_1kN.label":
-    "1 kN point, U_standard 0.5 N (k=2), resolution 0.1 N",
+  "scenario.ponto_2kN_cg4_anexo_b.label":
+    "2 kN point of EURAMET cg-4 Annex B: the guide's mean error of 0.44 % and repeatability of 0.024 %",
   "scenario.ponto_1kN_repeti_domina.label":
-    "1 kN point with U_standard 0.01 N — repeatability dominates",
+    "1 kN point with a standard U of 0.01 N and a standard with no drift or temperature effect: repeatability dominates",
   "governance.summary":
-    "Force calibration by error of indication (dynamometer / load cell) by direct comparison against a reference force. DRAFT pending metrological review: it models repeatability, resolution (at zero and at load), the reference standard, drift and temperature; the other cg-04 contributions are situational (see Omitted components).",
-  "governance.measurand": "E = mean reading − reference force",
-  "governance.source.0.section": "eq. (26) + Annex A eq. (19) + Annex B",
-  "governance.source.0.title": "EURAMET cg-04",
+    "Calibration of a force-measuring instrument in industrial use by direct comparison, with increasing forces and three series, as EURAMET cg-4 v3.0 treats calibration to ISO 7500-1 (equations 30 to 32, Annex B). The budget reproduces the one of the guide's Annex B. It does not cover the classification of transfer instruments to ISO 376. DRAFT pending metrological review.",
+  "governance.measurand":
+    "E = mean of the indications in the three series − reference force (EURAMET cg-4 v3.0)",
+  "governance.source.0.section": "equations (30) to (32); Annex B",
+  "governance.source.0.title": "EURAMET cg-4",
   "governance.source.0.edition": "v3.0 (02/2022)",
   "governance.source.1.section": "Appendix E (eq. E.1 + Table E.1)",
   "governance.source.1.title": "EA-4/02",
   "governance.source.1.edition": "M:2022",
-  "governance.conformance.0.ref": "cg-04 v3.0 eq. (26)",
+  "governance.conformance.0.ref":
+    "cg-4 v3.0, sections 6 and 7 (which calibration)",
   "governance.conformance.0.note":
-    "The contributions are summed in quadrature (RSS) and the expanded uncertainty is W = k·w_c. This template sums repeatability, resolution, the reference standard, sensitivity drift and temperature in this form; k is calculated, not fixed at 2.",
-  "governance.conformance.1.ref": 'cg-04 v3.0 ("Calibration uncertainty")',
+    "cg-4 treats two cases of instrument calibration. The calibration of a transfer instrument to ISO 376 has six series with rotations of 120°, decreasing series, a creep test, the zero error and the fitted interpolation equation, and its uncertainty adds eight components (equation 15), with k = 2 resting on at least 32 deflections. The calibration of an instrument in industrial use against a reference force (ISO 7500-1, Annex B) has three increasing series and the uncertainty of equation (30). This method is the second case.",
+  "governance.conformance.1.ref": "cg-4 v3.0 eq. (30) and (31)",
   "governance.conformance.1.note":
-    "The contribution of the reference standard is W_cal/2 — half the expanded uncertainty from Section 6, that is, the expanded uncertainty on the certificate divided by the coverage factor k of THAT certificate. Hence u_referencia = incerteza_referencia / k_referencia (k is entered, not assumed).",
-  "governance.conformance.2.ref":
-    "cg-04 v3.0 Annex A eq. (19) + Annex B (w_res)",
+    "W = k·√(w_rep² + w_res² + w_std²). w_rep is the standard deviation of the mean error in the three series (Type A, ν = 2). w_res adds the resolution at zero and at the applied force, each divided by √12 (rectangular with half-width r/2).",
+  "governance.conformance.2.ref": "cg-4 v3.0 eq. (32)",
   "governance.conformance.2.note":
-    "The resolution of the indicator is counted TWICE (reading at zero AND at load), each part rectangular r/(2√3), in quadrature — equivalent to a triangular distribution r/√6. Hence u_resolucao = resolucao/√6 (not resolucao/√12).",
-  "governance.conformance.3.ref": "EA-4/02 M:2022 Appendix E",
+    "w_std = √(w_cal² + w_temp² + w_drift² + w_approx²): the uncertainty of the reference force (U/k from the standard's certificate), the effect of temperature (the standard's temperature coefficient times the difference from the temperature of its calibration, rectangular), the drift (the largest change in the standard's sensitivity between two consecutive calibrations, rectangular) and the approximation to the standard's interpolation equation (zero when the indicator uses the calibration equation of the certificate).",
+  "governance.conformance.3.ref": "cg-4 v3.0, Annex B",
   "governance.conformance.3.note":
-    "A fixed k = 2 requires that no Type A term comes from fewer than ten observations. Since the test uses 3 readings (ν = n−1 = 2), k is obtained from the Welch–Satterthwaite ν_eff (eq. E.1) and Student's t at 95.45% (Table E.1); Type B terms have ν=∞.",
-  "governance.conformance.4.ref": "cg-04 v3.0 / ISO 376",
+    "The method's example is the 2 kN point of the guide's Annex B, with the mean error (0.44 %) and the repeatability (0.024 %) the guide prints: the budget reproduces w_res 0.204 %, w_cal 0.160 %, w_temp 0.003 %, w_drift 0.058 %, w_c 0.267 %, and W 0.534 % (11 N) with k = 2. The reference forces of each series of Annex B come from the calibration coefficients of the transfer instrument, which the guide does not print; the example's three indications are therefore constructed to have the printed mean and repeatability. The nine points of the annex are checked in a test.",
+  "governance.conformance.4.ref": "cg-4 v3.0 eq. (30) and EA-4/02",
   "governance.conformance.4.note":
-    "The error of indication model E = mean indication − reference value follows the calibration of force-proving instruments (ISO 376) described in Section 6.",
-  "governance.conformance.5.ref":
-    "EA-4/02 and NIT-DICLA-021 (degrees of freedom of k)",
+    "Annex B doubles w_c (k = 2). Equation (30) leaves k open, and EA-4/02 allows k = 2 only when no Type A term comes from fewer than ten observations; with three series ν = 2, so this method takes k from the t-distribution at the effective degrees of freedom (Welch–Satterthwaite). In the Annex B example the repeatability is small and k = 2.00; when it dominates, k reaches 4.5.",
+  "governance.conformance.5.ref": "cg-4 v3.0 (pooled repeatability)",
   "governance.conformance.5.note":
-    "Declared rule for the degrees of freedom of the coverage factor: truncated. The t-distribution factor k is taken at the effective degrees of freedom truncated to the next lower integer, as EA-4/02 and NIT-DICLA-021 prescribe for reading their table of coverage factors and as the GUM allows; the certificate prints that integer. This method is written for laboratories accredited under EA or Cgcre rules; outside them, the GUM also allows the fractional rule, which the laboratory can declare in the method.",
+    "The repeatability comes from the three series of each point, as in Annex B; the guide does not take it from the instrument's history, and the method declares no pooled repeatability.",
   "governance.conformance.6.ref":
-    "EA-4/02 and EURAMET cg-18 (dominant contribution)",
+    "EA-4/02 and NIT-DICLA-021 (degrees of freedom of k)",
   "governance.conformance.6.note":
+    "Declared rule for the degrees of freedom of the coverage factor: truncated. The t-distribution factor k is taken at the effective degrees of freedom truncated to the next lower integer, as EA-4/02 and NIT-DICLA-021 prescribe for reading their table of coverage factors and as the GUM allows; the certificate prints that integer. This method is written for laboratories accredited under EA or Cgcre rules; outside them, the GUM also allows the fractional rule, which the laboratory can declare in the method.",
+  "governance.conformance.7.ref":
+    "EA-4/02 and EURAMET cg-18 (dominant contribution)",
+  "governance.conformance.7.note":
     "Declared choice when one rectangular, triangular or U-shaped contribution dominates (the others add up to at most 0.3 of it): that distribution's factor. The output is then distributed essentially as that contribution and the method of effective degrees of freedom does not apply; k is the distribution's factor for the declared probability (1.65 for a rectangular one at 95 %), and the certificate says which distribution it comes from. The engine identifies the dominant contribution; the review screen shows it.",
-  "governance.verificar.0.ref": "cg-04 v3.0 (w_drift)",
+  "governance.verificar.0.ref": "cg-4 v3.0 eq. (32) (w_cal)",
   "governance.verificar.0.item":
-    "VALUE to enter: standard uncertainty of the sensitivity drift (u_deriva). Rectangular, ± the largest change between two adjacent calibrations divided by √3. Use 0 only if there is no drift history; otherwise enter the value for your instrument.",
-  "governance.verificar.1.ref": "cg-04 v3.0 eq. (29) (w_TCS)",
+    "The reference force, the expanded uncertainty U and the coverage factor k of the standard are filled in from the selected standard (editable). For a transfer instrument, U is the uncertainty of the force computed by its interpolation equation at the force of the point (the one on its certificate); check it against the certificate before issuing.",
+  "governance.verificar.1.ref": "cg-4 v3.0 (w_drift)",
   "governance.verificar.1.item":
-    "VALUE to enter: standard uncertainty of the temperature effect on sensitivity (u_temperatura), eq. 29, rectangular. Use 0 when the instrument is used at the calibration temperature; otherwise, enter the value from the TCS coefficient of your sensor.",
-  "governance.verificar.2.ref":
-    'cg-04 v3.0 ("Calibration uncertainty" = W_cal/2)',
+    "VALUE to enter: the largest relative change in the standard's sensitivity between two consecutive calibrations, in %, taken as a rectangular half-width. Without a history, cg-4 suggests estimating it from the performance of similar standards; use 0 only for a deadweight machine.",
+  "governance.verificar.2.ref": "cg-4 v3.0 eq. (29) (w_temp)",
   "governance.verificar.2.item":
-    "The conventional value, the expanded uncertainty U and the coverage factor k of the reference standard are filled in automatically from the selected reference standard (editable); check them against the standard's certificate before issuing.",
-  "governance.verificar.3.ref": "cg-04 v3.0 / ISO 376",
+    "VALUE to enter: the temperature coefficient of the standard's sensitivity (%/K, from the manufacturer's specification; eq. 29 gives it per 10 K) and the difference between the temperature of this calibration and that of the standard's calibration.",
+  "governance.verificar.3.ref": "cg-4 v3.0 (resolution)",
   "governance.verificar.3.item":
-    "Repeatability (Type A) uses the standard uncertainty of the MEAN = s/√n (n=3). If the result applies to a single reading rather than the mean, s is used directly — a decision point for the review.",
-  "governance.verificar.4.ref": "cg-04 v3.0 (situational contributions)",
+    "The resolution at zero and at the applied force is that of the indicator; if the reading fluctuates by more than the resolution, use half the range of the fluctuation.",
+  "governance.verificar.4.ref": "cg-4 v3.0 (approximation to the equation)",
   "governance.verificar.4.item":
-    "The situational contributions of cg-04 (reversibility, end-loading conditions, parasitic components/reproducibility, time-loading profile, approximations to the interpolation equation, replacement indicator, dynamic force, electromagnetic effects) are NOT in the model; add them when the use matches the case stated in Omitted components.",
+    "u_aproximacao is zero when the standard's indicator uses the calibration equation of its certificate; when it interpolates linearly between points, enter the standard uncertainty of that approximation.",
   "governance.omitted.0.appliesWhen":
-    "use for measuring decreasing forces, with no correction based on the calibration data",
-  "governance.omitted.0.ref": "cg-04 v3.0 eq. (27)",
+    "calibration of a transfer instrument for classification to ISO 376",
+  "governance.omitted.0.ref": "cg-4 v3.0 (ISO 376)",
   "governance.omitted.0.component":
-    "Reversibility / hysteresis — w_rev = v/(100%·√3) (rectangular), v = relative reversibility error (ISO 376)",
+    "Classification of a transfer instrument to ISO 376: reproducibility in series rotated by 120° (w₂), repeatability in one orientation (w₃), creep (w₅), zero drift (w₆) and interpolation (w₈), with the fitted interpolation equation and the w_c curve fitted over the range. The method evaluates each point on its own and fits neither an interpolation equation nor an uncertainty curve: the engine gives one scalar result per point.",
   "governance.omitted.1.appliesWhen":
-    "use in compression outside the conditions of the ISO 376 loading test, or use in tension",
-  "governance.omitted.1.ref": "cg-04 v3.0 (end-loading conditions)",
+    "when the customer asks for decreasing forces; the method calibrates increasing forces only",
+  "governance.omitted.1.ref": "cg-4 v3.0 eq. (27)",
   "governance.omitted.1.component":
-    "End-loading conditions — ISO 376 bearing pad test",
+    "Reversibility — w_rev = v/(100 %·√3), from a decreasing series",
   "governance.omitted.2.appliesWhen":
-    "use subject to larger parasitic forces than during calibration; add the component by rotating the instrument about its axis between runs",
-  "governance.omitted.2.ref":
-    "cg-04 v3.0 (parasitic components / reproducibility)",
+    "standard read with a resolution that is not negligible against its uncertainty; add it in u_aproximacao or in the standard's uncertainty",
+  "governance.omitted.2.ref": "cg-4 v3.0 (resolution of the standard)",
   "governance.omitted.2.component":
-    "Parasitic components / reproducibility (rotation/repositioning) — the reproducibility only holds for the mean of 3 runs in the calibration machine",
+    "Resolution of the transfer instrument's indicator, which Annex B does not count (negligible when read to 10⁻⁵ mV/V)",
   "governance.omitted.3.appliesWhen":
-    "instrument sensitive to loading time; add it when creep/drift do not cover the effect",
-  "governance.omitted.3.ref": "cg-04 v3.0 (time-loading profile)",
+    "uncertainty in use, which the customer computes with the conditions of use; it is not a result of this calibration",
+  "governance.omitted.3.ref": "cg-4 v3.0 (later use)",
   "governance.omitted.3.component":
-    "Time-loading profile — difference between the 30 s wait of ISO 376 and the subsequent use (e.g. ISO 7500-1)",
-  "governance.omitted.4.appliesWhen":
-    "use of linear interpolation between points in the indicator instead of the calibration equation from the certificate",
-  "governance.omitted.4.ref": "cg-04 v3.0 (approximations to the equation)",
-  "governance.omitted.4.component":
-    "Linear approximations to the interpolation equation / calibration equation",
-  "governance.omitted.5.appliesWhen":
-    "transducer used with an indicator other than the one used in the calibration",
-  "governance.omitted.5.ref": "cg-04 v3.0 (replacement indicator)",
-  "governance.omitted.5.component":
-    "Replacement indicator effect — deviation between the indicator used in the calibration and the one in use",
-  "governance.omitted.6.appliesWhen":
-    "use under dynamic conditions (frequency response)",
-  "governance.omitted.6.ref": "cg-04 v3.0 (dynamic force)",
-  "governance.omitted.6.component":
-    "Dynamic nature of the measured force — requires an analysis of dynamic measurement (not detailed in cg-04)",
-  "governance.omitted.7.appliesWhen":
-    "use in an environment subject to significant electromagnetic interference",
-  "governance.omitted.7.ref": "cg-04 v3.0 (electromagnetic effects)",
-  "governance.omitted.7.component":
-    "Electromagnetic effects (EMC) — can significantly affect the measurement",
+    "Force introduction conditions, parasitic components, time-loading profile, replacement indicator, dynamic force and electromagnetic effects in the later use of the instrument",
   "governance.workedExample.source":
-    "Recomputed independently: packages/method-templates/reference/independent-reference.py (exact fractions and mpmath, no product code) from the example's formulas and inputs; the test checks every stated number against it",
+    "EURAMET cg-4 v3.0, Annex B, nominal force of 2 kN, with the mean error and the repeatability the guide prints; the contributions, w_c and W as printed (with the guide's factor 2) and the other stated numbers are checked against the independent reference packages/method-templates/reference/independent-reference.py",
 };

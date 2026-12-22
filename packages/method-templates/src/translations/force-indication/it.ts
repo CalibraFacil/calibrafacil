@@ -1,43 +1,52 @@
 import type { TemplateTranslation } from "../../types";
 
 export const it: TemplateTranslation = {
-  name: "Taratura di strumenti di misura della forza mediante l’errore di indicazione",
+  name: "Taratura di uno strumento di misura della forza in uso industriale per confronto diretto",
   description:
-    "Taratura di strumenti di misura della forza (dinamometri/celle di carico) per confronto diretto con una forza di riferimento. Errore di indicazione E = lettura media − valore di riferimento; incertezza estesa che combina in somma quadratica ripetibilità (categoria A), risoluzione (contata due volte → triangolare r/√6), il contributo del campione (W_cal/2 con il k del certificato), deriva di sensibilità e temperatura (EURAMET cg-04 eq. 26). Fattore di copertura k mediante Welch–Satterthwaite + t di Student al 95,45 % (EA-4/02 Appendice E). Bozza in attesa di riesame metrologico.",
+    "Taratura di uno strumento di misura della forza in uso industriale (dinamometro, cella di carico con indicatore, indicatore di forza di una macchina di prova) per confronto diretto, con forze crescenti, con una forza di riferimento (macchina di forza o strumento di trasferimento tarato), in tre serie, come l’EURAMET cg-4 v3.0 tratta la taratura delle macchine di prova secondo la ISO 7500-1 (Allegato B). Errore di indicazione E = media delle tre serie − forza di riferimento. Incertezza secondo l’equazione (30) della cg-4: ripetibilità (scarto tipo della media delle serie), risoluzione a zero e alla forza applicata, e i contributi del campione (taratura, temperatura, deriva e approssimazione all’equazione di interpolazione, equazione (32)). Non è la classificazione di uno strumento di trasferimento secondo la ISO 376, che questo metodo non esegue. Fattore di copertura k con Welch–Satterthwaite e t di Student al 95,45 %. Bozza in attesa di revisione metrologica.",
   "field.pontos_forca.label": "Punti di taratura in forza",
-  "field.pontos_forca.column.valor_referencia.label":
-    "Forza di riferimento (valore convenzionale)",
+  "field.pontos_forca.column.valor_referencia.label": "Forza di riferimento",
   "field.pontos_forca.column.incerteza_referencia.label":
-    "Incertezza estesa del campione (U)",
+    "Incertezza estesa della forza di riferimento (U)",
   "field.pontos_forca.column.k_referencia.label":
     "Fattore k del certificato del campione",
-  "field.pontos_forca.column.resolucao.label": "Risoluzione dello strumento",
-  "field.pontos_forca.column.u_deriva.label":
-    "Incertezza della deriva di sensibilità (u_drift)",
-  "field.pontos_forca.column.u_temperatura.label":
-    "Incertezza dovuta all’effetto della temperatura (u_TCS)",
-  "field.pontos_forca.column.leitura_1.label": "Lettura 1",
-  "field.pontos_forca.column.leitura_2.label": "Lettura 2",
-  "field.pontos_forca.column.leitura_3.label": "Lettura 3",
+  "field.pontos_forca.column.resolucao_zero.label":
+    "Risoluzione dell’indicatore a zero",
+  "field.pontos_forca.column.resolucao.label":
+    "Risoluzione dell’indicatore alla forza applicata",
+  "field.pontos_forca.column.u_aproximacao.label":
+    "Incertezza tipo dell’approssimazione all’equazione di interpolazione del campione",
+  "field.pontos_forca.column.leitura_1.label": "Indicazione nella serie 1",
+  "field.pontos_forca.column.leitura_2.label": "Indicazione nella serie 2",
+  "field.pontos_forca.column.leitura_3.label": "Indicazione nella serie 3",
+  "field.deriva_padrao.label":
+    "Massima variazione relativa della sensibilità del campione tra due tarature consecutive",
+  "field.coef_temperatura_padrao.label":
+    "Coefficiente di temperatura della sensibilità del campione",
+  "field.diferenca_temperatura.label":
+    "Differenza tra la temperatura di questa taratura e quella della taratura del campione",
   "model.erro_forca.label": "Errore di indicazione (E)",
-  "model.erro_forca.quantity.F_i.label": "Indicazione media dello strumento",
+  "model.erro_forca.quantity.F_i.label":
+    "Media delle indicazioni nelle tre serie",
   "model.erro_forca.quantity.F_ref.label": "Forza di riferimento",
   "model.erro_forca.quantity.dF_res_zero.label":
-    "Risoluzione della lettura dello zero",
+    "Risoluzione dell’indicatore a zero",
   "model.erro_forca.quantity.dF_res_carga.label":
-    "Risoluzione della lettura sotto carico",
-  "model.erro_forca.quantity.dF_deriva.label": "Deriva della sensibilità",
-  "model.erro_forca.quantity.dF_temperatura.label": "Effetto della temperatura",
+    "Risoluzione dell’indicatore alla forza applicata",
+  "model.erro_forca.quantity.dF_temperatura.label": "Temperatura del campione",
+  "model.erro_forca.quantity.dF_deriva.label":
+    "Deriva della sensibilità del campione",
+  "model.erro_forca.quantity.dF_aproximacao.label":
+    "Approssimazione all’equazione di interpolazione del campione",
   "certificate.section.0.title": "METODO",
   "certificate.section.0.paragraph.0":
-    "La taratura è eseguita per confronto diretto tra la forza di riferimento applicata e l’indicazione dello strumento. L’errore di indicazione è E = indicazione media − valore di riferimento (EURAMET cg-04 §6 / ISO 376).",
+    "La taratura è eseguita per confronto diretto tra la forza di riferimento e l’indicazione dello strumento, con forze crescenti, in tre serie. L’errore di indicazione è E = media delle indicazioni nelle tre serie − forza di riferimento, come l’EURAMET cg-4 v3.0 tratta la taratura degli strumenti di forza in uso industriale (sezione 7.2 e Allegato B). Questa taratura non classifica lo strumento secondo la ISO 376.",
   "certificate.section.1.title": "CONVENZIONI",
-  "certificate.section.1.item.0.term": "VC",
-  "certificate.section.1.item.0.definition":
-    "Valore convenzionale della forza di riferimento.",
+  "certificate.section.1.item.0.term": "F_ref",
+  "certificate.section.1.item.0.definition": "Forza di riferimento.",
   "certificate.section.1.item.1.term": "E",
   "certificate.section.1.item.1.definition":
-    "Errore di indicazione (indicazione − VC).",
+    "Errore di indicazione (media delle indicazioni − F_ref).",
   "certificate.section.1.item.2.term": "U",
   "certificate.section.1.item.2.definition":
     "Incertezza estesa (U = k·u_c), con k indicato insieme al risultato.",
@@ -46,109 +55,90 @@ export const it: TemplateTranslation = {
     "Fattore di copertura ricavato dalla t di Student a ≈95,45 % (Welch–Satterthwaite); varia con i gradi di libertà effettivi.",
   "certificate.section.2.title": "INCERTEZZA DI MISURA",
   "certificate.section.2.paragraph.0":
-    "L’incertezza tipo composta è stata determinata secondo EURAMET cg-04 §7.1 (eq. 26) ed EA-4/02, combinando in somma quadratica i contributi di ripetibilità (categoria A), risoluzione (contata a zero e sotto carico), campione di riferimento, deriva di sensibilità ed effetto della temperatura.",
+    "L’incertezza tipo composta è stata determinata secondo l’EURAMET cg-4 v3.0, equazioni da (30) a (32), e la EA-4/02, combinando in quadratura la ripetibilità (scarto tipo della media delle tre serie), la risoluzione dell’indicatore a zero e alla forza applicata, l’incertezza della forza di riferimento (U/k dal certificato del campione), l’effetto della temperatura e la deriva della sensibilità del campione e l’approssimazione alla sua equazione di interpolazione.",
   "certificate.section.2.paragraph.1":
-    "L’incertezza estesa è U = k·u_c, con il fattore di copertura k determinato a partire dai gradi di libertà effettivi (Welch–Satterthwaite) e dalla distribuzione t di Student per una probabilità di copertura di circa il 95,45 % (EA-4/02 Appendice E). Poiché la prova usa 3 letture (meno di 10 osservazioni), un k = 2 fisso non è applicabile (EA-4/02 §5.3): k tende a 2 quando prevalgono i termini di categoria B e aumenta quando prevale la ripetibilità. Quando domina un contributo rettangolare (gli altri sommano al massimo 0,3 volte quello), k è il fattore della distribuzione rettangolare, 1,65 al 95 % (EA-4/02 §S9.14).",
+    "L’incertezza estesa è U = k·u_c, con il fattore di copertura k determinato dai gradi di libertà effettivi (Welch–Satterthwaite) e dalla distribuzione t di Student per una probabilità di copertura di circa il 95,45 % (EA-4/02 Appendice E). Poiché la ripetibilità deriva da tre serie (meno di dieci osservazioni), un k = 2 fisso non è applicabile (EA-4/02 §5.3): k tende a 2 quando prevalgono i termini di tipo B e aumenta quando prevale la ripetibilità. Quando domina un contributo rettangolare (gli altri sommati non superano 0,3 di esso), k è il fattore della distribuzione rettangolare, 1,65 per il 95 % (EA-4/02 §S9.14).",
   "certificate.section.2.paragraph.2":
-    "I contributi situazionali di EURAMET cg-04 §7.1 (reversibilità/isteresi, condizioni di carico alle estremità, componenti parassite/riproducibilità, profilo tempo-carico, approssimazioni dell’equazione di interpolazione, indicatore sostitutivo, forza dinamica ed effetti elettromagnetici) sono inclusi dal laboratorio quando applicabili: vedi l’elenco “Componenti omessi” del metodo, che indica dove e quando si applica ciascuno.",
+    "I risultati valgono per forze crescenti e per il modo di carico (trazione o compressione) della taratura. I contributi dell’uso successivo dello strumento (reversibilità a forze decrescenti, condizioni di introduzione della forza, componenti parassite, profilo tempo-carico, indicatore sostitutivo, forza dinamica, effetti elettromagnetici; EURAMET cg-4 sezione 7.1) non fanno parte di questa incertezza di taratura.",
   "certificate.section.3.item.0":
     "I risultati si riferiscono esclusivamente allo strumento tarato, al momento della taratura.",
   "certificate.section.3.item.1":
     "Il presente certificato non ha validità ai fini della metrologia legale.",
-  "scenario.ponto_1kN.label":
-    "Punto da 1 kN, U_campione 0,5 N (k=2), risoluzione 0,1 N",
+  "scenario.ponto_2kN_cg4_anexo_b.label":
+    "Punto di 2 kN dell’Allegato B dell’EURAMET cg-4: errore medio dello 0,44 % e ripetibilità dello 0,024 % della guida",
   "scenario.ponto_1kN_repeti_domina.label":
-    "Punto da 1 kN con U_campione 0,01 N: prevale la ripetibilità",
+    "Punto di 1 kN con U del campione di 0,01 N e campione senza deriva né effetto della temperatura: domina la ripetibilità",
   "governance.summary":
-    "Taratura in forza mediante l’errore di indicazione (dinamometro / cella di carico) per confronto diretto con una forza di riferimento. BOZZA in attesa di riesame metrologico: modella ripetibilità, risoluzione (a zero e sotto carico), campione di riferimento, deriva e temperatura; gli altri contributi della cg-04 sono situazionali (vedi Componenti omessi).",
-  "governance.measurand": "E = lettura media − forza di riferimento",
-  "governance.source.0.section": "eq. (26) + Allegato A eq. (19) + Allegato B",
-  "governance.source.0.title": "EURAMET cg-04",
+    "Taratura di uno strumento di misura della forza in uso industriale per confronto diretto, con forze crescenti e tre serie, come l’EURAMET cg-4 v3.0 tratta la taratura secondo la ISO 7500-1 (equazioni da 30 a 32, Allegato B). Il bilancio riproduce quello dell’Allegato B della guida. Non copre la classificazione degli strumenti di trasferimento secondo la ISO 376. BOZZA in attesa di revisione metrologica.",
+  "governance.measurand":
+    "E = media delle indicazioni nelle tre serie − forza di riferimento (EURAMET cg-4 v3.0)",
+  "governance.source.0.section": "equazioni da (30) a (32); Allegato B",
+  "governance.source.0.title": "EURAMET cg-4",
   "governance.source.0.edition": "v3.0 (02/2022)",
   "governance.source.1.section": "Appendice E (eq. E.1 + Tabella E.1)",
   "governance.source.1.title": "EA-4/02",
   "governance.source.1.edition": "M:2022",
-  "governance.conformance.0.ref": "cg-04 v3.0 eq. (26)",
+  "governance.conformance.0.ref": "cg-4 v3.0, sezioni 6 e 7 (quale taratura)",
   "governance.conformance.0.note":
-    "I contributi sono sommati in quadratura (RSS) e l’incertezza estesa è W = k·w_c. Questo modello somma in questa forma ripetibilità, risoluzione, campione di riferimento, deriva di sensibilità e temperatura; k è calcolato, non fissato a 2.",
-  "governance.conformance.1.ref": "cg-04 v3.0 (“Calibration uncertainty”)",
+    "La cg-4 tratta due casi di taratura di strumenti. La taratura di uno strumento di trasferimento secondo la ISO 376 prevede sei serie con rotazioni di 120°, serie decrescenti, prova di scorrimento, errore di zero e l’equazione di interpolazione adattata, e la sua incertezza somma otto componenti (equazione 15), con k = 2 basato su almeno 32 deflessioni. La taratura di uno strumento in uso industriale rispetto a una forza di riferimento (ISO 7500-1, Allegato B) prevede tre serie crescenti e l’incertezza dell’equazione (30). Questo metodo è il secondo caso.",
+  "governance.conformance.1.ref": "cg-4 v3.0 eq. (30) e (31)",
   "governance.conformance.1.note":
-    "Il contributo del campione di riferimento è W_cal/2: metà dell’incertezza estesa della Sezione 6, cioè l’incertezza estesa del certificato divisa per il fattore k DI QUEL certificato. Per questo u_referencia = incerteza_referencia / k_referencia (k è indicato, non presunto).",
-  "governance.conformance.2.ref":
-    "cg-04 v3.0 Allegato A eq. (19) + Allegato B (w_res)",
+    "W = k·√(w_rep² + w_res² + w_std²). w_rep è lo scarto tipo della media dell’errore nelle tre serie (tipo A, ν = 2). w_res somma la risoluzione a zero e alla forza applicata, ciascuna divisa per √12 (rettangolare di semiampiezza r/2).",
+  "governance.conformance.2.ref": "cg-4 v3.0 eq. (32)",
   "governance.conformance.2.note":
-    "La risoluzione dell’indicatore è contata DUE volte (lettura a zero E sotto carico), ciascuna componente rettangolare r/(2√3), in quadratura: equivale a una distribuzione triangolare r/√6. Per questo u_resolucao = resolucao/√6 (non resolucao/√12).",
-  "governance.conformance.3.ref": "EA-4/02 M:2022 Appendice E",
+    "w_std = √(w_cal² + w_temp² + w_drift² + w_approx²): l’incertezza della forza di riferimento (U/k dal certificato del campione), l’effetto della temperatura (coefficiente di temperatura del campione per la differenza dalla temperatura della sua taratura, rettangolare), la deriva (la massima variazione della sensibilità del campione tra due tarature consecutive, rettangolare) e l’approssimazione all’equazione di interpolazione del campione (zero quando l’indicatore usa l’equazione di taratura del certificato).",
+  "governance.conformance.3.ref": "cg-4 v3.0, Allegato B",
   "governance.conformance.3.note":
-    "Un k = 2 fisso richiede che nessun termine di categoria A derivi da meno di dieci osservazioni. Poiché la prova usa 3 letture (ν = n−1 = 2), k si ottiene da ν_eff di Welch–Satterthwaite (eq. E.1) e dalla t di Student al 95,45 % (Tabella E.1); i termini di categoria B hanno ν=∞.",
-  "governance.conformance.4.ref": "cg-04 v3.0 / ISO 376",
+    "L’esempio del metodo è il punto di 2 kN dell’Allegato B della guida, con l’errore medio (0,44 %) e la ripetibilità (0,024 %) che la guida riporta: il bilancio riproduce w_res 0,204 %, w_cal 0,160 %, w_temp 0,003 %, w_drift 0,058 %, w_c 0,267 %, e W 0,534 % (11 N) con k = 2. Le forze di riferimento di ogni serie dell’Allegato B derivano dai coefficienti di taratura dello strumento di trasferimento, che la guida non riporta; per questo le tre indicazioni dell’esempio sono costruite per avere la media e la ripetibilità riportate. I nove punti dell’allegato sono verificati in un test.",
+  "governance.conformance.4.ref": "cg-4 v3.0 eq. (30) e EA-4/02",
   "governance.conformance.4.note":
-    "Il modello dell’errore di indicazione E = indicazione media − valore di riferimento segue la taratura degli strumenti di misura della forza (ISO 376) descritta nella Sezione 6.",
-  "governance.conformance.5.ref":
-    "EA-4/02 e NIT-DICLA-021 (gradi di libertà di k)",
+    "L’Allegato B raddoppia w_c (k = 2). L’equazione (30) lascia k aperto, e la EA-4/02 ammette k = 2 solo quando nessun termine di tipo A deriva da meno di dieci osservazioni; con tre serie ν = 2, perciò questo metodo prende k dalla distribuzione t ai gradi di libertà effettivi (Welch–Satterthwaite). Nell’esempio dell’Allegato B la ripetibilità è piccola e k = 2,00; quando domina, k arriva a 4,5.",
+  "governance.conformance.5.ref": "cg-4 v3.0 (ripetibilità aggregata)",
   "governance.conformance.5.note":
-    "Regola dichiarata per i gradi di libertà del fattore di copertura: troncata. Il fattore k della distribuzione t è preso ai gradi di libertà effettivi troncati all’intero immediatamente inferiore, come prescrivono la EA-4/02 e la NIT-DICLA-021 per la lettura della loro tabella dei fattori di copertura e come ammette la GUM; il certificato stampa quell’intero. Questo metodo è scritto per laboratori accreditati secondo le regole dell’EA o della Cgcre; al di fuori di esse, la GUM ammette anche la regola frazionaria, che il laboratorio può dichiarare nel metodo.",
+    "La ripetibilità deriva dalle tre serie di ogni punto, come nell’Allegato B; la guida non la ricava dallo storico dello strumento, e il metodo non dichiara una ripetibilità aggregata.",
   "governance.conformance.6.ref":
-    "EA-4/02 e EURAMET cg-18 (contributo dominante)",
+    "EA-4/02 e NIT-DICLA-021 (gradi di libertà di k)",
   "governance.conformance.6.note":
+    "Regola dichiarata per i gradi di libertà del fattore di copertura: troncata. Il fattore k della distribuzione t è preso ai gradi di libertà effettivi troncati all’intero immediatamente inferiore, come prescrivono la EA-4/02 e la NIT-DICLA-021 per la lettura della loro tabella dei fattori di copertura e come ammette la GUM; il certificato stampa quell’intero. Questo metodo è scritto per laboratori accreditati secondo le regole dell’EA o della Cgcre; al di fuori di esse, la GUM ammette anche la regola frazionaria, che il laboratorio può dichiarare nel metodo.",
+  "governance.conformance.7.ref":
+    "EA-4/02 e EURAMET cg-18 (contributo dominante)",
+  "governance.conformance.7.note":
     "Scelta dichiarata quando domina un contributo rettangolare, triangolare o a U (gli altri sommano al massimo 0,3 volte quello): il fattore di quella distribuzione. L’uscita ha allora essenzialmente la distribuzione di quel contributo e il metodo dei gradi di libertà effettivi non è applicabile; k è il fattore della distribuzione per la probabilità dichiarata (1,65 per quella rettangolare al 95 %), e il certificato indica da quale distribuzione proviene. Il motore individua il contributo dominante; la schermata di revisione lo mostra.",
-  "governance.verificar.0.ref": "cg-04 v3.0 (w_drift)",
+  "governance.verificar.0.ref": "cg-4 v3.0 eq. (32) (w_cal)",
   "governance.verificar.0.item":
-    "VALORE da inserire: incertezza tipo della deriva di sensibilità (u_deriva). Rettangolare, ± la variazione massima tra tarature consecutive divisa per √3. Usa 0 solo se non esistono dati storici di deriva; altrimenti inserisci il valore del tuo strumento.",
-  "governance.verificar.1.ref": "cg-04 v3.0 eq. (29) (w_TCS)",
+    "La forza di riferimento, l’incertezza estesa U e il fattore k del campione sono compilati dal campione selezionato (modificabili). Per uno strumento di trasferimento, U è l’incertezza della forza calcolata con la sua equazione di interpolazione alla forza del punto (quella del suo certificato); verificatela sul certificato prima dell’emissione.",
+  "governance.verificar.1.ref": "cg-4 v3.0 (w_drift)",
   "governance.verificar.1.item":
-    "VALORE da inserire: incertezza tipo dovuta all’effetto della temperatura sulla sensibilità (u_temperatura), eq. 29, rettangolare. Usa 0 quando lo strumento è usato alla temperatura di taratura; altrimenti inserisci il valore ricavato dal coefficiente TCS del tuo sensore.",
-  "governance.verificar.2.ref":
-    "cg-04 v3.0 (“Calibration uncertainty” = W_cal/2)",
+    "VALORE da inserire: la massima variazione relativa della sensibilità del campione tra due tarature consecutive, in %, presa come semiampiezza rettangolare. Senza storico, la cg-4 suggerisce di stimarla dal comportamento di campioni simili; usate 0 solo per una macchina a pesi diretti.",
+  "governance.verificar.2.ref": "cg-4 v3.0 eq. (29) (w_temp)",
   "governance.verificar.2.item":
-    "Il valore convenzionale, l’incertezza estesa U e il fattore k del campione di riferimento sono compilati automaticamente dal campione di riferimento selezionato (modificabili); confrontali con il certificato del campione prima dell’emissione.",
-  "governance.verificar.3.ref": "cg-04 v3.0 / ISO 376",
+    "VALORE da inserire: il coefficiente di temperatura della sensibilità del campione (%/K, dalla specifica del costruttore; l’eq. 29 lo dà per 10 K) e la differenza tra la temperatura di questa taratura e quella della taratura del campione.",
+  "governance.verificar.3.ref": "cg-4 v3.0 (risoluzione)",
   "governance.verificar.3.item":
-    "La ripetibilità (categoria A) usa l’incertezza tipo della MEDIA = s/√n (n=3). Se il risultato si applica a una lettura singola anziché alla media, si usa direttamente s: punto di decisione per il riesame.",
-  "governance.verificar.4.ref": "cg-04 v3.0 (contributi situazionali)",
+    "La risoluzione a zero e alla forza applicata è quella dell’indicatore; se la lettura fluttua più della risoluzione, usate metà dell’ampiezza della fluttuazione.",
+  "governance.verificar.4.ref": "cg-4 v3.0 (approssimazione all’equazione)",
   "governance.verificar.4.item":
-    "I contributi situazionali della cg-04 (reversibilità, carico alle estremità, componenti parassite/riproducibilità, profilo tempo-carico, approssimazioni dell’interpolazione, indicatore sostitutivo, forza dinamica, effetti elettromagnetici) NON sono nel modello; aggiungili quando l’uso rientra nel caso indicato in Componenti omessi.",
+    "u_aproximacao è zero quando l’indicatore del campione usa l’equazione di taratura del suo certificato; quando interpola linearmente tra punti, inserite l’incertezza tipo di tale approssimazione.",
   "governance.omitted.0.appliesWhen":
-    "uso in misure con forza decrescente, senza correzione con i dati di taratura",
-  "governance.omitted.0.ref": "cg-04 v3.0 eq. (27)",
+    "taratura di uno strumento di trasferimento per la classificazione secondo la ISO 376",
+  "governance.omitted.0.ref": "cg-4 v3.0 (ISO 376)",
   "governance.omitted.0.component":
-    "Reversibilità / isteresi: w_rev = v/(100%·√3) (rettangolare), v = errore relativo di reversibilità (ISO 376)",
+    "Classificazione di uno strumento di trasferimento secondo la ISO 376: riproducibilità in serie ruotate di 120° (w₂), ripetibilità in un orientamento (w₃), scorrimento (w₅), deriva dello zero (w₆) e interpolazione (w₈), con l’equazione di interpolazione adattata e la curva di w_c adattata sul campo. Il metodo valuta ogni punto separatamente e non adatta né un’equazione di interpolazione né una curva d’incertezza: il motore fornisce un risultato scalare per punto.",
   "governance.omitted.1.appliesWhen":
-    "uso in compressione al di fuori delle condizioni della prova di carico della ISO 376, o uso in trazione",
-  "governance.omitted.1.ref": "cg-04 v3.0 (carico alle estremità)",
+    "quando il cliente chiede forze decrescenti; il metodo tara solo forze crescenti",
+  "governance.omitted.1.ref": "cg-4 v3.0 eq. (27)",
   "governance.omitted.1.component":
-    "Condizioni di carico alle estremità (end-loading): prova con bearing pad della ISO 376",
+    "Reversibilità — w_rev = v/(100 %·√3), da una serie decrescente",
   "governance.omitted.2.appliesWhen":
-    "uso soggetto a forze parassite maggiori di quelle della taratura; aggiungi la componente ruotando lo strumento attorno al proprio asse tra una serie e l’altra",
-  "governance.omitted.2.ref":
-    "cg-04 v3.0 (componenti parassite / riproducibilità)",
+    "campione letto con una risoluzione non trascurabile rispetto alla sua incertezza; sommatela in u_aproximacao o nell’incertezza del campione",
+  "governance.omitted.2.ref": "cg-4 v3.0 (risoluzione del campione)",
   "governance.omitted.2.component":
-    "Componenti parassite / riproducibilità (rotazione/riposizionamento): la riproducibilità vale solo per la media di 3 serie sulla macchina di taratura",
+    "Risoluzione dell’indicatore dello strumento di trasferimento, che l’Allegato B non conta (trascurabile con lettura a 10⁻⁵ mV/V)",
   "governance.omitted.3.appliesWhen":
-    "strumento sensibile al tempo di carico; aggiungila quando creep/deriva non coprono l’effetto",
-  "governance.omitted.3.ref": "cg-04 v3.0 (profilo tempo-carico)",
+    "incertezza d’uso, che il cliente calcola con le condizioni d’uso; non è un risultato di questa taratura",
+  "governance.omitted.3.ref": "cg-4 v3.0 (uso successivo)",
   "governance.omitted.3.component":
-    "Profilo tempo-carico: differenza tra l’attesa di 30 s della ISO 376 e l’uso successivo (p. es. ISO 7500-1)",
-  "governance.omitted.4.appliesWhen":
-    "uso dell’interpolazione lineare tra i punti sull’indicatore invece dell’equazione di taratura del certificato",
-  "governance.omitted.4.ref": "cg-04 v3.0 (approssimazioni dell’equazione)",
-  "governance.omitted.4.component":
-    "Approssimazioni lineari dell’equazione di interpolazione / equazione di taratura",
-  "governance.omitted.5.appliesWhen":
-    "trasduttore usato con un indicatore diverso da quello della taratura",
-  "governance.omitted.5.ref": "cg-04 v3.0 (indicatore sostitutivo)",
-  "governance.omitted.5.component":
-    "Effetto dell’indicatore sostitutivo: scostamento tra l’indicatore della taratura e quello d’uso",
-  "governance.omitted.6.appliesWhen":
-    "uso in condizioni dinamiche (risposta in frequenza)",
-  "governance.omitted.6.ref": "cg-04 v3.0 (forza dinamica)",
-  "governance.omitted.6.component":
-    "Natura dinamica della forza misurata: richiede un’analisi di misura dinamica (non trattata in dettaglio nella cg-04)",
-  "governance.omitted.7.appliesWhen":
-    "uso in un ambiente soggetto a interferenze elettromagnetiche rilevanti",
-  "governance.omitted.7.ref": "cg-04 v3.0 (effetti elettromagnetici)",
-  "governance.omitted.7.component":
-    "Effetti elettromagnetici (EMC): possono influire in modo significativo sulla misura",
+    "Condizioni di introduzione della forza, componenti parassite, profilo tempo-carico, indicatore sostitutivo, forza dinamica ed effetti elettromagnetici nell’uso successivo dello strumento",
   "governance.workedExample.source":
-    "Ricalcolato in modo indipendente: packages/method-templates/reference/independent-reference.py (frazioni esatte e mpmath, senza codice del prodotto) a partire dalle formule e dagli input dell’esempio; il test confronta con esso ogni numero dichiarato",
+    "EURAMET cg-4 v3.0, Allegato B, forza nominale di 2 kN, con l’errore medio e la ripetibilità che la guida riporta; i contributi, w_c e W riportati (con il fattore 2 della guida) e gli altri numeri dichiarati sono verificati con il riferimento indipendente packages/method-templates/reference/independent-reference.py",
 };

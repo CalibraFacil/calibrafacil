@@ -261,15 +261,23 @@ function buildForce(specs: Specs, rng: Rng): ExecutionData {
       valor_referencia: reference,
       incerteza_referencia: Number((reference * 0.0005 + 0.05).toPrecision(3)),
       k_referencia: 2,
+      resolucao_zero: resolution,
       resolucao: resolution,
-      u_deriva: 0,
-      u_temperatura: 0,
+      u_aproximacao: 0,
       leitura_1: readings[0],
       leitura_2: readings[1],
       leitura_3: readings[2],
     };
   });
-  return { data: { pontos_forca: rows }, standardKeys: ["celula-carga"] };
+  return {
+    data: {
+      pontos_forca: rows,
+      deriva_padrao: 0.02,
+      coef_temperatura_padrao: 0.001,
+      diferenca_temperatura: 1,
+    },
+    standardKeys: ["celula-carga"],
+  };
 }
 
 function buildFrequency(specs: Specs, rng: Rng): ExecutionData {

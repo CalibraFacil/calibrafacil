@@ -22,6 +22,18 @@ Template version 3 → 5; scenario `ponto_1kN`.
 
 The budget is a measurement model the engine propagates (EA-4/02 M:2022 Appendix E, Welch–Satterthwaite over every contribution), and k is taken at the truncated ν_eff (EA-4/02 M:2022 E2(c); NIT-DICLA-021 E.2(c)). Commits: 68d5b8fb2, 55577665a.
 
+Template version 5 → 6, engine 1.2.0; scenario `ponto_1kN` → `ponto_2kN_cg4_anexo_b`.
+
+| Figure | Version 5 (`ponto_1kN`) | Version 6 (`ponto_2kN_cg4_anexo_b`) |
+| :----- | ----------------------: | ----------------------------------: |
+| value  |                     0.2 |                                 8.8 |
+| u_c    |                0.259808 |                             5.33608 |
+| nu_eff |                 820.125 |                             30546.0 |
+| k      |                 2.00306 |                             2.00008 |
+| U      |                0.520409 |                             10.6726 |
+
+The method is the calibration of a force-measuring instrument in industrial use against a reference force, as EURAMET cg-4 v3.0 treats the calibration of testing machines to ISO 7500-1 (7.2, equations (30) to (32), Annex B), and not the ISO 376 classification of 6.1. The example is Annex B at 2 kN with the guide's mean error (0.44 %) and repeatability (0.024 %): w_res 0.204 %, w_cal 0.160 %, w_temp 0.003 %, w_drift 0.058 %, w_c 0.267 %, and W 0.534 % (11 N) at the guide's k = 2, each to the printed digits; the method takes k from Student's t at ν_eff (2.00008 here). The repeatability-dominated scenario keeps every figure.
+
 ## frequency-indication
 
 Template version 3 → 5; scenario `ponto_1500rpm`.

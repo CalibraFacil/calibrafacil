@@ -4,17 +4,27 @@ import { defineTemplate } from "../define-template";
 import { forceIndicationTranslations } from "../translations/force-indication";
 import type { MetrologyGovernance } from "../types";
 
-const METHOD_NAME = "Calibração de Força por Erro de Indicação";
+const METHOD_NAME =
+  "Calibração de Instrumento de Medição de Força em Uso Industrial por Comparação Direta";
 const FORCE_ASSET_TYPE_SLUG = "dinamometro";
 const methodDescription =
-  "Calibração de instrumentos de medição de força (dinamômetros/células de carga) por comparação direta contra uma força de referência. Erro de indicação E = leitura média − valor de referência; incerteza expandida combinando repetibilidade (Tipo A), resolução (contada duas vezes → triangular r/√6), a contribuição do padrão (W_cal/2 com o k do certificado), deriva de sensibilidade e temperatura, por soma quadrática (EURAMET cg-04 eq. 26). Fator de abrangência k por Welch–Satterthwaite + t-Student a 95,45% (EA-4/02 Apêndice E). Rascunho pendente de revisão metrológica.";
+  "Calibração de um instrumento de medição de força em uso industrial (dinamômetro, célula de carga com indicador, indicador de força de uma máquina de ensaio) por comparação direta com forças crescentes contra uma força de referência (máquina de força ou instrumento de transferência calibrado), em três séries, como a EURAMET cg-4 v3.0 trata a calibração de máquinas de ensaio pela ISO 7500-1 (Anexo B). Erro de indicação E = média das três séries − força de referência. Incerteza pela equação (30) da cg-4: repetibilidade (desvio-padrão da média das séries), resolução no zero e na força aplicada, e as contribuições do padrão (calibração, temperatura, deriva e aproximação à equação de interpolação, equação (32)). Não é a classificação de um instrumento de transferência pela ISO 376, que este método não faz. Fator de abrangência k por Welch–Satterthwaite e t-Student a 95,45 %. Rascunho pendente de revisão metrológica.";
 
 const ROW_SCOPE = { kind: "table_row", tableKey: "pontos_forca" } as const;
+
+const reading = (index: number) => ({
+  key: `leitura_${index}`,
+  role: "reading",
+  label: `Indicação na série ${index}`,
+  type: "number",
+  unit: "N",
+  quantityKind: "indication",
+});
 
 const forceColumns = [
   {
     key: "valor_referencia",
-    label: "Força de referência (valor convencional)",
+    label: "Força de referência",
     type: "number",
     unit: "N",
     quantityKind: "reference",
@@ -30,7 +40,7 @@ const forceColumns = [
   },
   {
     key: "incerteza_referencia",
-    label: "Incerteza expandida do padrão (U)",
+    label: "Incerteza expandida da força de referência (U)",
     type: "number",
     unit: "N",
     quantityKind: "uncertainty",
@@ -42,50 +52,28 @@ const forceColumns = [
     quantityKind: "other",
   },
   {
-    key: "resolucao",
-    label: "Resolução do instrumento",
+    key: "resolucao_zero",
+    label: "Resolução do indicador no zero",
     type: "number",
     unit: "N",
     quantityKind: "resolution",
   },
   {
-    key: "u_deriva",
-    label: "Incerteza de deriva de sensibilidade (u_drift)",
+    key: "resolucao",
+    label: "Resolução do indicador na força aplicada",
+    type: "number",
+    unit: "N",
+    quantityKind: "resolution",
+  },
+  {
+    key: "u_aproximacao",
+    label:
+      "Incerteza-padrão da aproximação à equação de interpolação do padrão",
     type: "number",
     unit: "N",
     quantityKind: "uncertainty",
   },
-  {
-    key: "u_temperatura",
-    label: "Incerteza por efeito de temperatura (u_TCS)",
-    type: "number",
-    unit: "N",
-    quantityKind: "uncertainty",
-  },
-  {
-    key: "leitura_1",
-    role: "reading",
-    label: "Leitura 1",
-    type: "number",
-    unit: "N",
-    quantityKind: "indication",
-  },
-  {
-    key: "leitura_2",
-    role: "reading",
-    label: "Leitura 2",
-    type: "number",
-    unit: "N",
-    quantityKind: "indication",
-  },
-  {
-    key: "leitura_3",
-    role: "reading",
-    label: "Leitura 3",
-    type: "number",
-    unit: "N",
-    quantityKind: "indication",
-  },
+  ...[1, 2, 3].map(reading),
 ];
 
 const dataFields = [
@@ -98,6 +86,29 @@ const dataFields = [
     required: true,
     columns: forceColumns,
   },
+  {
+    key: "deriva_padrao",
+    label:
+      "Maior variação relativa da sensibilidade do padrão entre duas calibrações consecutivas",
+    type: "number",
+    unit: "%",
+    required: true,
+  },
+  {
+    key: "coef_temperatura_padrao",
+    label: "Coeficiente de temperatura da sensibilidade do padrão",
+    type: "number",
+    unit: "%/K",
+    required: true,
+  },
+  {
+    key: "diferenca_temperatura",
+    label:
+      "Diferença entre a temperatura desta calibração e a da calibração do padrão",
+    type: "number",
+    unit: "K",
+    required: true,
+  },
 ];
 
 const TABLE = "pontos_forca";
@@ -108,6 +119,8 @@ const fromColumn = (columnKey: string) => ({
   columnKey,
 });
 
+const atZero = () => ({ kind: "constant", value: 0 });
+
 const measurementModels = [
   {
     key: "erro_forca",
@@ -115,7 +128,7 @@ const measurementModels = [
     scope: ROW_SCOPE,
     measurand: "E",
     expression:
-      "F_i - F_ref + dF_res_zero + dF_res_carga + dF_deriva + dF_temperatura",
+      "F_i - F_ref + dF_res_zero + dF_res_carga + dF_temperatura + dF_deriva + dF_aproximacao",
     outputUnit: "N",
     coverageProbability: "0.9545",
     degreesOfFreedomRule: "truncated",
@@ -124,7 +137,7 @@ const measurementModels = [
     quantities: [
       {
         symbol: "F_i",
-        label: "Indicação média do instrumento",
+        label: "Média das indicações nas três séries",
         unit: "N",
         uncertainty: {
           kind: "typeA",
@@ -147,31 +160,45 @@ const measurementModels = [
       },
       {
         symbol: "dF_res_zero",
-        label: "Resolução da leitura do zero",
+        label: "Resolução do indicador no zero",
         unit: "N",
-        source: { kind: "constant", value: 0 },
-        uncertainty: { kind: "rectangular", halfWidth: "resolucao / 2" },
+        source: atZero(),
+        uncertainty: { kind: "rectangular", halfWidth: "resolucao_zero / 2" },
       },
       {
         symbol: "dF_res_carga",
-        label: "Resolução da leitura sob carga",
+        label: "Resolução do indicador na força aplicada",
         unit: "N",
-        source: { kind: "constant", value: 0 },
+        source: atZero(),
         uncertainty: { kind: "rectangular", halfWidth: "resolucao / 2" },
       },
       {
-        symbol: "dF_deriva",
-        label: "Deriva da sensibilidade",
+        symbol: "dF_temperatura",
+        label: "Temperatura do padrão",
         unit: "N",
-        source: { kind: "constant", value: 0 },
-        uncertainty: { kind: "standard", standardUncertainty: "u_deriva" },
+        source: atZero(),
+        uncertainty: {
+          kind: "rectangular",
+          halfWidth:
+            "valor_referencia * coef_temperatura_padrao * abs(diferenca_temperatura) / 100",
+        },
       },
       {
-        symbol: "dF_temperatura",
-        label: "Efeito da temperatura",
+        symbol: "dF_deriva",
+        label: "Deriva da sensibilidade do padrão",
         unit: "N",
-        source: { kind: "constant", value: 0 },
-        uncertainty: { kind: "standard", standardUncertainty: "u_temperatura" },
+        source: atZero(),
+        uncertainty: {
+          kind: "rectangular",
+          halfWidth: "valor_referencia * deriva_padrao / 100",
+        },
+      },
+      {
+        symbol: "dF_aproximacao",
+        label: "Aproximação à equação de interpolação do padrão",
+        unit: "N",
+        source: atZero(),
+        uncertainty: { kind: "standard", standardUncertainty: "u_aproximacao" },
       },
     ],
   },
@@ -179,7 +206,7 @@ const measurementModels = [
 
 const certificateContent = {
   procedureCode: "—",
-  referenceStandards: ["EURAMET cg-04 v3.0", "EA-4/02 M:2022"],
+  referenceStandards: ["EURAMET cg-4 v3.0", "EA-4/02 M:2022"],
   certifiedValuesDisplay: "hidden",
   uncertaintyBudgetDisplay: "full",
   sections: [
@@ -187,18 +214,18 @@ const certificateContent = {
       kind: "paragraphs",
       title: "MÉTODO",
       paragraphs: [
-        "A calibração é realizada por comparação direta entre a força de referência aplicada e a indicação do instrumento. O erro de indicação é E = indicação média − valor de referência (EURAMET cg-04 §6 / ISO 376).",
+        "A calibração é realizada por comparação direta entre a força de referência e a indicação do instrumento, com forças crescentes, em três séries. O erro de indicação é E = média das indicações nas três séries − força de referência, como a EURAMET cg-4 v3.0 trata a calibração de instrumentos de força em uso industrial (seção 7.2 e Anexo B). Esta calibração não classifica o instrumento segundo a ISO 376.",
       ],
     },
     {
       kind: "definition_list",
       title: "CONVENÇÕES",
       items: [
+        { term: "F_ref", definition: "Força de referência." },
         {
-          term: "VC",
-          definition: "Valor convencional da força de referência.",
+          term: "E",
+          definition: "Erro de indicação (média das indicações − F_ref).",
         },
-        { term: "E", definition: "Erro de indicação (indicação − VC)." },
         {
           term: "U",
           definition:
@@ -207,7 +234,7 @@ const certificateContent = {
         {
           term: "k",
           definition:
-            "Fator de abrangência por t-Student a ≈95,45% (Welch–Satterthwaite); varia com os graus de liberdade efetivos.",
+            "Fator de abrangência por t-Student a ≈95,45 % (Welch–Satterthwaite); varia com os graus de liberdade efetivos.",
         },
       ],
     },
@@ -215,9 +242,9 @@ const certificateContent = {
       kind: "paragraphs",
       title: "INCERTEZA DE MEDIÇÃO",
       paragraphs: [
-        "A incerteza-padrão combinada foi determinada conforme a EURAMET cg-04 §7.1 (eq. 26) e a EA-4/02, combinando por soma quadrática as contribuições de repetibilidade (Tipo A), resolução (contada no zero e na carga), padrão de referência, deriva de sensibilidade e efeito de temperatura.",
-        "A incerteza expandida é U = k·u_c, com o fator de abrangência k determinado a partir dos graus de liberdade efetivos (Welch–Satterthwaite) e da distribuição t-Student para uma probabilidade de abrangência de aproximadamente 95,45% (EA-4/02 Apêndice E). Como o ensaio usa 3 leituras (menos de 10 observações), um k = 2 fixo não é aplicável (EA-4/02 §5.3): k tende a 2 quando os termos Tipo B predominam e aumenta quando a repetibilidade predomina. Quando uma contribuição retangular domina (as demais somam no máximo 0,3 dela), k é o fator da distribuição retangular, 1,65 para 95 % (EA-4/02 §S9.14).",
-        "Contribuições situacionais da EURAMET cg-04 §7.1 (reversibilidade/histerese, carregamento de extremidade, componentes parasitas/reprodutibilidade, perfil tempo-carga, aproximações à equação de interpolação, indicador substituto, força dinâmica e efeitos eletromagnéticos) são incluídas pelo laboratório quando aplicáveis — ver a lista “Componentes omitidos” do método, que indica onde e quando cada uma se aplica.",
+        "A incerteza-padrão combinada foi determinada conforme a EURAMET cg-4 v3.0, equações (30) a (32), e a EA-4/02, combinando por soma quadrática a repetibilidade (desvio-padrão da média das três séries), a resolução do indicador no zero e na força aplicada, a incerteza da força de referência (U/k do certificado do padrão), o efeito da temperatura e a deriva da sensibilidade do padrão e a aproximação à sua equação de interpolação.",
+        "A incerteza expandida é U = k·u_c, com o fator de abrangência k determinado a partir dos graus de liberdade efetivos (Welch–Satterthwaite) e da distribuição t-Student para uma probabilidade de abrangência de aproximadamente 95,45 % (EA-4/02 Apêndice E). Como a repetibilidade vem de três séries (menos de dez observações), um k = 2 fixo não se aplica (EA-4/02 §5.3): k tende a 2 quando os termos Tipo B predominam e aumenta quando a repetibilidade predomina. Quando uma contribuição retangular domina (as demais somam no máximo 0,3 dela), k é o fator da distribuição retangular, 1,65 para 95 % (EA-4/02 §S9.14).",
+        "Os resultados valem para forças crescentes e para o modo de carregamento (tração ou compressão) da calibração. As contribuições do uso posterior do instrumento (reversibilidade em forças decrescentes, condições de introdução da força, componentes parasitas, perfil tempo-carga, indicador substituto, força dinâmica, efeitos eletromagnéticos; EURAMET cg-4 seção 7.1) não fazem parte desta incerteza de calibração.",
       ],
     },
     {
@@ -232,52 +259,60 @@ const certificateContent = {
 
 const previewScenarios: readonly MethodPreviewScenario[] = [
   {
-    key: "ponto_1kN",
-    label: "Ponto de 1 kN, U_padrão 0,5 N (k=2), resolução 0,1 N",
+    key: "ponto_2kN_cg4_anexo_b",
+    label:
+      "Ponto de 2 kN da EURAMET cg-4 Anexo B: erro médio 0,44 % e repetibilidade 0,024 % do guia",
     inputs: {
       pontos_forca: [
         {
-          valor_referencia: 1000,
-          incerteza_referencia: 0.5,
+          valor_referencia: 2000,
+          incerteza_referencia: 6.4,
           k_referencia: 2,
-          resolucao: 0.1,
-          u_deriva: 0,
-          u_temperatura: 0,
-          leitura_1: 1000.2,
-          leitura_2: 1000.1,
-          leitura_3: 1000.3,
+          resolucao_zero: 10,
+          resolucao: 10,
+          u_aproximacao: 0,
+          leitura_1: 2009.28,
+          leitura_2: 2009.28,
+          leitura_3: 2007.84,
         },
       ],
+      deriva_padrao: 0.1,
+      coef_temperatura_padrao: 0.01,
+      diferenca_temperatura: 0.5,
     },
     expected: {
       measurementModels: {
         erro_forca: {
-          estimate: [0.2],
-          standardUncertainty: [0.2598076211353316],
-          effectiveDegreesOfFreedom: ["820.125"],
-          coverageFactor: ["2.003055793866822"],
-          expandedUncertainty: ["0.5204091608058821"],
+          estimate: ["8.8"],
+          standardUncertainty: ["5.336078460192778"],
+          effectiveDegreesOfFreedom: ["30545.96662875622"],
+          coverageFactor: ["2.000084293898234"],
+          expandedUncertainty: ["10.67260671924025"],
         },
       },
     },
   },
   {
     key: "ponto_1kN_repeti_domina",
-    label: "Ponto de 1 kN com U_padrão 0,01 N — repetibilidade domina",
+    label:
+      "Ponto de 1 kN com U do padrão de 0,01 N e padrão sem deriva nem efeito de temperatura: a repetibilidade domina",
     inputs: {
       pontos_forca: [
         {
           valor_referencia: 1000,
           incerteza_referencia: 0.01,
           k_referencia: 2,
+          resolucao_zero: 0.001,
           resolucao: 0.001,
-          u_deriva: 0,
-          u_temperatura: 0,
+          u_aproximacao: 0,
           leitura_1: 1000.2,
           leitura_2: 1000.1,
           leitura_3: 1000.3,
         },
       ],
+      deriva_padrao: 0,
+      coef_temperatura_padrao: 0,
+      diferenca_temperatura: 0,
     },
     expected: {
       measurementModels: {
@@ -295,14 +330,15 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
 
 const governance: MetrologyGovernance = {
   summary:
-    "Calibração de força por erro de indicação (dinamômetro / célula de carga) por comparação direta contra uma força de referência. RASCUNHO pendente de revisão metrológica: modela repetibilidade, resolução (no zero e na carga), padrão de referência, deriva e temperatura; demais contribuições da cg-04 são situacionais (ver Componentes omitidos).",
-  measurand: "E = leitura média − força de referência",
+    "Calibração de instrumento de medição de força em uso industrial por comparação direta, com forças crescentes e três séries, como a EURAMET cg-4 v3.0 trata a calibração pela ISO 7500-1 (equações 30 a 32, Anexo B). O orçamento reproduz o do Anexo B do guia. Não cobre a classificação de instrumentos de transferência pela ISO 376. RASCUNHO pendente de revisão metrológica.",
+  measurand:
+    "E = média das indicações nas três séries − força de referência (EURAMET cg-4 v3.0)",
   model: "gum_measurement_model",
   sources: [
     {
-      title: "EURAMET cg-04",
+      title: "EURAMET cg-4",
       edition: "v3.0 (02/2022)",
-      section: "eq. (26) + Anexo A eq. (19) + Anexo B",
+      section: "equações (30) a (32); Anexo B",
       url: "https://www.euramet.org/Media/docs/Publications/calguides/I-CAL-GUI-004_Calibration_Guideline_No._4_web.pdf",
     },
     {
@@ -314,24 +350,28 @@ const governance: MetrologyGovernance = {
   ],
   conformanceNotes: [
     {
-      ref: "cg-04 v3.0 eq. (26)",
-      note: "As contribuições são somadas por quadratura (RSS) e a incerteza expandida é W = k·w_c. Este template soma repetibilidade, resolução, padrão de referência, deriva de sensibilidade e temperatura nessa forma; o k é calculado, não fixado em 2.",
+      ref: "cg-4 v3.0, seções 6 e 7 (qual calibração)",
+      note: "A cg-4 trata dois casos de calibração de instrumentos. A calibração de um instrumento de transferência pela ISO 376 tem seis séries com rotações de 120°, séries decrescentes, ensaio de fluência, erro de zero e a equação de interpolação ajustada, e sua incerteza soma oito componentes (equação 15), com k = 2 apoiado em pelo menos 32 deflexões. A calibração de um instrumento em uso industrial contra uma força de referência (ISO 7500-1, Anexo B) tem três séries crescentes e a incerteza da equação (30). Este método é o segundo caso.",
     },
     {
-      ref: 'cg-04 v3.0 ("Calibration uncertainty")',
-      note: "A contribuição do padrão de referência é W_cal/2 — metade da incerteza expandida da Seção 6, ou seja, a incerteza expandida do certificado dividida pelo fator k DESSE certificado. Por isso u_referencia = incerteza_referencia / k_referencia (o k é informado, não presumido).",
+      ref: "cg-4 v3.0 eq. (30) e (31)",
+      note: "W = k·√(w_rep² + w_res² + w_std²). w_rep é o desvio-padrão da média do erro nas três séries (Tipo A, ν = 2). w_res soma a resolução no zero e na força aplicada, cada uma dividida por √12 (retangular de meia-largura r/2).",
     },
     {
-      ref: "cg-04 v3.0 Anexo A eq. (19) + Anexo B (w_res)",
-      note: "A resolução do indicador é contada DUAS vezes (leitura no zero E na carga), cada parcela retangular r/(2√3), por quadratura — o que equivale a uma distribuição triangular r/√6. Por isso u_resolucao = resolucao/√6 (não resolucao/√12).",
+      ref: "cg-4 v3.0 eq. (32)",
+      note: "w_std = √(w_cal² + w_temp² + w_drift² + w_approx²): a incerteza da força de referência (U/k do certificado do padrão), o efeito da temperatura (coeficiente de temperatura do padrão vezes a diferença à temperatura de sua calibração, retangular), a deriva (a maior variação da sensibilidade do padrão entre duas calibrações consecutivas, retangular) e a aproximação à equação de interpolação do padrão (zero quando o indicador usa a equação de calibração do certificado).",
     },
     {
-      ref: "EA-4/02 M:2022 Apêndice E",
-      note: "Um k = 2 fixo exige que nenhum termo Tipo A venha de menos de dez observações. Como o ensaio usa 3 leituras (ν = n−1 = 2), o k é obtido por ν_eff de Welch–Satterthwaite (eq. E.1) e t-Student a 95,45% (Tabela E.1); termos Tipo B têm ν=∞.",
+      ref: "cg-4 v3.0, Anexo B",
+      note: "O exemplo do método é o ponto de 2 kN do Anexo B do guia, com o erro médio (0,44 %) e a repetibilidade (0,024 %) que o guia imprime: o orçamento reproduz w_res 0,204 %, w_cal 0,160 %, w_temp 0,003 %, w_drift 0,058 %, w_c 0,267 %, e W 0,534 % (11 N) com k = 2. As forças de referência de cada série do Anexo B vêm dos coeficientes de calibração do instrumento de transferência, que o guia não imprime; por isso as três indicações do exemplo são construídas para ter a média e a repetibilidade impressas. Os nove pontos do anexo são conferidos em teste.",
     },
     {
-      ref: "cg-04 v3.0 / ISO 376",
-      note: "O modelo de erro de indicação E = indicação média − valor de referência segue a calibração de instrumentos de medição de força (ISO 376) descrita na Seção 6.",
+      ref: "cg-4 v3.0 eq. (30) e EA-4/02",
+      note: "O Anexo B dobra w_c (k = 2). A equação (30) deixa k em aberto, e a EA-4/02 só admite k = 2 quando nenhum termo Tipo A vem de menos de dez observações; com três séries ν = 2, por isso este método toma k da distribuição t nos graus de liberdade efetivos (Welch–Satterthwaite). No exemplo do Anexo B a repetibilidade é pequena e k = 2,00; quando ela domina, k chega a 4,5.",
+    },
+    {
+      ref: "cg-4 v3.0 (repetibilidade agrupada)",
+      note: "A repetibilidade vem das três séries de cada ponto, como no Anexo B; o guia não a toma do histórico do instrumento, e o método não declara repetibilidade agrupada.",
     },
     {
       ref: "EA-4/02 e NIT-DICLA-021 (graus de liberdade de k)",
@@ -344,103 +384,79 @@ const governance: MetrologyGovernance = {
   ],
   verificarItems: [
     {
-      ref: "cg-04 v3.0 (w_drift)",
-      item: "VALOR a informar: incerteza-padrão da deriva de sensibilidade (u_deriva). Retangular, ± a maior variação entre calibrações adjacentes dividida por √3. Use 0 só se não houver histórico de deriva; do contrário informe o valor do seu instrumento.",
+      ref: "cg-4 v3.0 eq. (32) (w_cal)",
+      item: "A força de referência, a incerteza expandida U e o fator k do padrão são preenchidos a partir do padrão selecionado (editável). Para um instrumento de transferência, U é a incerteza da força calculada pela sua equação de interpolação na força do ponto (a do seu certificado); confira-a contra o certificado antes de emitir.",
       severity: "action",
-      fieldKeys: ["u_deriva", "dF_deriva"],
+      fieldKeys: ["valor_referencia", "incerteza_referencia", "k_referencia"],
     },
     {
-      ref: "cg-04 v3.0 eq. (29) (w_TCS)",
-      item: "VALOR a informar: incerteza-padrão por efeito de temperatura na sensibilidade (u_temperatura), eq. 29, retangular. Use 0 quando o uso for na temperatura de calibração; fora dela, informe o valor pelo coeficiente TCS do seu sensor.",
+      ref: "cg-4 v3.0 (w_drift)",
+      item: "VALOR a informar: a maior variação relativa da sensibilidade do padrão entre duas calibrações consecutivas, em %, tomada como meia-largura retangular. Sem histórico, a cg-4 sugere estimá-la pelo desempenho de padrões semelhantes; use 0 só para uma máquina de peso morto.",
       severity: "action",
-      fieldKeys: ["u_temperatura", "dF_temperatura"],
+      fieldKeys: ["deriva_padrao", "dF_deriva"],
     },
     {
-      ref: 'cg-04 v3.0 ("Calibration uncertainty" = W_cal/2)',
-      item: "O valor convencional, a incerteza expandida U e o fator k do padrão de referência são preenchidos automaticamente a partir do padrão de referência selecionado (editável); confira-os contra o certificado do padrão antes de emitir.",
+      ref: "cg-4 v3.0 eq. (29) (w_temp)",
+      item: "VALOR a informar: o coeficiente de temperatura da sensibilidade do padrão (%/K, da especificação do fabricante; a eq. 29 o dá por 10 K) e a diferença entre a temperatura desta calibração e a da calibração do padrão.",
       severity: "action",
-      fieldKeys: ["k_referencia", "incerteza_referencia"],
+      fieldKeys: [
+        "coef_temperatura_padrao",
+        "diferenca_temperatura",
+        "dF_temperatura",
+      ],
     },
     {
-      ref: "cg-04 v3.0 / ISO 376",
-      item: "Repetibilidade (Tipo A) usa a incerteza-padrão da MÉDIA = s/√n (n=3). Se o resultado se aplicar a uma leitura única em vez da média, usa-se s diretamente — ponto de decisão para revisão.",
+      ref: "cg-4 v3.0 (resolução)",
+      item: "A resolução no zero e na força aplicada é a do indicador; se a leitura flutua mais que a resolução, use a metade da amplitude da flutuação.",
       severity: "info",
-      fieldKeys: ["F_i"],
+      fieldKeys: ["resolucao_zero", "resolucao"],
     },
     {
-      ref: "cg-04 v3.0 (contribuições situacionais)",
-      item: "As contribuições situacionais da cg-04 (reversibilidade, carregamento de extremidade, parasitas/reprodutibilidade, perfil tempo-carga, aproximações à interpolação, indicador substituto, força dinâmica, eletromagnéticas) NÃO estão no modelo; some-as quando o uso se enquadrar no caso indicado em Componentes omitidos.",
+      ref: "cg-4 v3.0 (aproximação à equação)",
+      item: "u_aproximacao é zero quando o indicador do padrão usa a equação de calibração do seu certificado; quando ele interpola linearmente entre pontos, informe a incerteza-padrão dessa aproximação.",
       severity: "action",
-      fieldKeys: ["erro_forca"],
+      fieldKeys: ["u_aproximacao", "dF_aproximacao"],
     },
   ],
   omittedComponents: [
     {
-      ref: "cg-04 v3.0 eq. (27)",
+      ref: "cg-4 v3.0 (ISO 376)",
       component:
-        "Reversibilidade / histerese — w_rev = v/(100%·√3) (retangular), v = erro de reversibilidade relativo (ISO 376)",
+        "Classificação de instrumento de transferência pela ISO 376: reprodutibilidade em séries giradas de 120° (w₂), repetibilidade numa orientação (w₃), fluência (w₅), deriva de zero (w₆) e interpolação (w₈), com a equação de interpolação ajustada e a curva de w_c ajustada sobre a faixa. O método avalia cada ponto por si e não ajusta uma equação de interpolação nem uma curva de incerteza: o motor dá um resultado escalar por ponto.",
       appliesWhen:
-        "uso em medições de força decrescente, sem correção pelos dados de calibração",
+        "calibração de instrumento de transferência para classificação pela ISO 376",
     },
     {
-      ref: "cg-04 v3.0 (carregamento de extremidade)",
+      ref: "cg-4 v3.0 eq. (27)",
       component:
-        "Condições de carregamento de extremidade (end-loading) — ensaio do bearing pad da ISO 376",
+        "Reversibilidade — w_rev = v/(100 %·√3), de uma série decrescente",
       appliesWhen:
-        "uso em compressão fora das condições do ensaio de carregamento da ISO 376, ou uso em tração",
+        "quando o cliente pede forças decrescentes; o método calibra só forças crescentes",
     },
     {
-      ref: "cg-04 v3.0 (parasitas / reprodutibilidade)",
+      ref: "cg-4 v3.0 (resolução do padrão)",
       component:
-        "Componentes parasitas / reprodutibilidade (rotação/reposicionamento) — a reprodutibilidade só vale para a média de 3 corridas na máquina de calibração",
+        "Resolução do indicador do instrumento de transferência, que o Anexo B não conta (desprezível com leitura a 10⁻⁵ mV/V)",
       appliesWhen:
-        "uso sujeito a forças parasitas maiores que as da calibração; some o componente girando o instrumento no eixo entre corridas",
+        "padrão lido com resolução não desprezível frente à sua incerteza; some-a em u_aproximacao ou na incerteza do padrão",
     },
     {
-      ref: "cg-04 v3.0 (perfil tempo-carga)",
+      ref: "cg-4 v3.0 (uso posterior)",
       component:
-        "Perfil tempo-carga — diferença entre a espera de 30 s da ISO 376 e o uso subsequente (p.ex. ISO 7500-1)",
+        "Condições de introdução da força, componentes parasitas, perfil tempo-carga, indicador substituto, força dinâmica e efeitos eletromagnéticos no uso posterior do instrumento",
       appliesWhen:
-        "instrumento sensível ao tempo de carga; some quando creep/deriva não cobrirem o efeito",
-    },
-    {
-      ref: "cg-04 v3.0 (aproximações à equação)",
-      component:
-        "Aproximações lineares à equação de interpolação / equação de calibração",
-      appliesWhen:
-        "uso de interpolação linear entre pontos no indicador em vez da equação de calibração do certificado",
-    },
-    {
-      ref: "cg-04 v3.0 (indicador substituto)",
-      component:
-        "Efeito de indicador substituto — desvio entre o indicador da calibração e o de uso",
-      appliesWhen:
-        "transdutor usado com indicador diferente daquele da calibração",
-    },
-    {
-      ref: "cg-04 v3.0 (força dinâmica)",
-      component:
-        "Natureza dinâmica da força medida — exige análise de medição dinâmica (não detalhada na cg-04)",
-      appliesWhen: "uso sob condições dinâmicas (resposta em frequência)",
-    },
-    {
-      ref: "cg-04 v3.0 (efeitos eletromagnéticos)",
-      component:
-        "Efeitos eletromagnéticos (EMC) — podem afetar significativamente a medição",
-      appliesWhen:
-        "uso em ambiente sujeito a interferência eletromagnética relevante",
+        "incerteza de uso, que o cliente calcula com as condições de uso; não é resultado desta calibração",
     },
   ],
   workedExample: {
-    scenarioKey: "ponto_1kN",
-    provenance: "independent_reference",
+    scenarioKey: "ponto_2kN_cg4_anexo_b",
+    provenance: "cited_guide_table",
     source:
-      "Recalculado de forma independente: packages/method-templates/reference/independent-reference.py (frações exatas e mpmath, sem código do produto) a partir das fórmulas e das entradas do exemplo; o teste confere cada número declarado com ele",
+      "EURAMET cg-4 v3.0, Anexo B, força nominal de 2 kN, com o erro médio e a repetibilidade que o guia imprime; as contribuições, w_c e W impressos (com o fator 2 do guia) e os demais números declarados são conferidos com a referência independente packages/method-templates/reference/independent-reference.py",
     expected: {
-      "erro_forca.estimate": "0.2",
-      "erro_forca.standardUncertainty": "0.2598076211353316",
-      "erro_forca.coverageFactor": "2.003055793866822",
-      "erro_forca.expandedUncertainty": "0.5204091608058821",
+      "erro_forca.estimate": "8.8",
+      "erro_forca.standardUncertainty": "5.336078460192778",
+      "erro_forca.expandedUncertainty": "10.67260671924025",
     },
   },
   reviewStatus: "draft_pending_revalidation",
@@ -448,7 +464,7 @@ const governance: MetrologyGovernance = {
 
 export const forceIndicationTemplate = defineTemplate({
   key: "force-indication",
-  templateVersion: 5,
+  templateVersion: 6,
   discipline: "force",
   defaultAccreditedScope: false,
   citations: ["EURAMET cg-04 v3.0", "EA-4/02 M:2022"],

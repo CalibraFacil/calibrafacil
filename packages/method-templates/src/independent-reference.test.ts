@@ -200,3 +200,28 @@ describe("the weighing example reproduces the digits EURAMET cg-18 v4.0 prints i
     });
   }
 });
+
+describe("the force example reproduces the digits EURAMET cg-4 v3.0 prints in Annex B for the nominal force of 2 kN", () => {
+  const printed: Readonly<Record<string, string>> = {
+    "erro_forca.relative.E": "0.44",
+    "erro_forca.relative.w_rep": "0.024",
+    "erro_forca.relative.w_res": "0.204",
+    "erro_forca.relative.w_cal": "0.160",
+    "erro_forca.relative.w_temp": "0.003",
+    "erro_forca.relative.w_drift": "0.058",
+    "erro_forca.relative.w_c": "0.267",
+    "erro_forca.relative.W_k2": "0.534",
+    "erro_forca.estimate": "9",
+    "erro_forca.U_k2": "11",
+  };
+  const figures =
+    REFERENCE["force-indication"]?.["ponto_2kN_cg4_anexo_b"]?.figures ?? {};
+  for (const [name, written] of Object.entries(printed)) {
+    it(`${name} = ${written}`, () => {
+      const value = figures[name];
+      expect(value).toBeDefined();
+      if (value === undefined) return;
+      expect(roundsToWrittenFigure(value, written)).toBe(true);
+    });
+  }
+});

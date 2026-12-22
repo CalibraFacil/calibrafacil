@@ -128,23 +128,49 @@ def readings_budget(row, keys, n_for_variance):
     return readings, mean, squares
 
 
-def force(row, p):
+def force(inputs, p):
+    row = inputs["pontos_forca"][0]
     mean, var_mean, nu_mean = type_a([row["leitura_1"], row["leitura_2"], row["leitura_3"]])
+    reference = F(row["valor_referencia"])
     u_ref = F(row["incerteza_referencia"]) / F(row["k_referencia"])
-    half_width = F(row["resolucao"]) / 2
-    return linear_model(
+    half_zero = F(row["resolucao_zero"]) / 2
+    half_load = F(row["resolucao"]) / 2
+    half_temperature = reference * F(inputs["coef_temperatura_padrao"]) * abs(F(inputs["diferenca_temperatura"])) / 100
+    half_drift = reference * F(inputs["deriva_padrao"]) / 100
+    budget = {
+        "F_i": var_mean,
+        "F_ref": u_ref ** 2,
+        "dF_res_zero": half_zero ** 2 / 3,
+        "dF_res_carga": half_load ** 2 / 3,
+        "dF_temperatura": half_temperature ** 2 / 3,
+        "dF_deriva": half_drift ** 2 / 3,
+        "dF_aproximacao": F(row["u_aproximacao"]) ** 2,
+    }
+    figures = linear_model(
         "erro_forca",
         p,
-        mean - F(row["valor_referencia"]),
+        mean - reference,
         [
-            (var_mean, nu_mean, "normal"),
-            (u_ref ** 2, None, "normal"),
-            (half_width ** 2 / 3, None, "rectangular"),
-            (half_width ** 2 / 3, None, "rectangular"),
-            (F(row["u_deriva"]) ** 2, None, "normal"),
-            (F(row["u_temperatura"]) ** 2, None, "normal"),
+            (budget["F_i"], nu_mean, "normal"),
+            (budget["F_ref"], None, "normal"),
+            (budget["dF_res_zero"], None, "rectangular"),
+            (budget["dF_res_carga"], None, "rectangular"),
+            (budget["dF_temperatura"], None, "rectangular"),
+            (budget["dF_deriva"], None, "rectangular"),
+            (budget["dF_aproximacao"], None, "normal"),
         ],
     )
+    relative = lambda variance: sqrt(to_mp(variance)) / to_mp(reference) * 100
+    figures["erro_forca.relative.w_rep"] = relative(budget["F_i"])
+    figures["erro_forca.relative.w_res"] = relative(budget["dF_res_zero"] + budget["dF_res_carga"])
+    figures["erro_forca.relative.w_cal"] = relative(budget["F_ref"])
+    figures["erro_forca.relative.w_temp"] = relative(budget["dF_temperatura"])
+    figures["erro_forca.relative.w_drift"] = relative(budget["dF_deriva"])
+    figures["erro_forca.relative.w_c"] = relative(sum(budget.values(), Fraction(0)))
+    figures["erro_forca.relative.W_k2"] = 2 * relative(sum(budget.values(), Fraction(0)))
+    figures["erro_forca.relative.E"] = to_mp((mean - reference) / reference * 100)
+    figures["erro_forca.U_k2"] = 2 * sqrt(to_mp(sum(budget.values(), Fraction(0))))
+    return figures
 
 
 def frequency(row, p):
@@ -332,11 +358,21 @@ def volume(row, p):
 
 SCENARIOS = {
     "force-indication": {
-        "table": "pontos_forca",
-        "compute": lambda row: force(row, "0.9545"),
+        "whole": True,
+        "compute": lambda inputs: force(inputs, "0.9545"),
         "scenarios": {
-            "ponto_1kN": {"valor_referencia": "1000", "incerteza_referencia": "0.5", "k_referencia": "2", "resolucao": "0.1", "u_deriva": "0", "u_temperatura": "0", "leitura_1": "1000.2", "leitura_2": "1000.1", "leitura_3": "1000.3"},
-            "ponto_1kN_repeti_domina": {"valor_referencia": "1000", "incerteza_referencia": "0.01", "k_referencia": "2", "resolucao": "0.001", "u_deriva": "0", "u_temperatura": "0", "leitura_1": "1000.2", "leitura_2": "1000.1", "leitura_3": "1000.3"},
+            "ponto_2kN_cg4_anexo_b": {
+                "pontos_forca": [{"valor_referencia": "2000", "incerteza_referencia": "6.4", "k_referencia": "2", "resolucao_zero": "10", "resolucao": "10", "u_aproximacao": "0", "leitura_1": "2009.28", "leitura_2": "2009.28", "leitura_3": "2007.84"}],
+                "deriva_padrao": "0.1",
+                "coef_temperatura_padrao": "0.01",
+                "diferenca_temperatura": "0.5",
+            },
+            "ponto_1kN_repeti_domina": {
+                "pontos_forca": [{"valor_referencia": "1000", "incerteza_referencia": "0.01", "k_referencia": "2", "resolucao_zero": "0.001", "resolucao": "0.001", "u_aproximacao": "0", "leitura_1": "1000.2", "leitura_2": "1000.1", "leitura_3": "1000.3"}],
+                "deriva_padrao": "0",
+                "coef_temperatura_padrao": "0",
+                "diferenca_temperatura": "0",
+            },
         },
     },
     "frequency-indication": {

@@ -43,6 +43,20 @@
           "U": "0.5204091608058821351684483442541974"
         },
         "change": "Engine 1.2.0 (contract 1.2) adds uncertainty sources and a joint evaluation that the template does not use; no figure moves, to the last digit."
+      },
+      {
+        "templateVersion": 6,
+        "scenario": "ponto_2kN_cg4_anexo_b",
+        "engine": "1.2.0",
+        "commit": "",
+        "figures": {
+          "value": "8.8",
+          "u_c": "5.336078460192778437266097639750463",
+          "nu_eff": "30545.96662875621570644718792866941",
+          "k": "2.000084293898233855718353756702668",
+          "U": "10.67260671924024823411962317747535"
+        },
+        "change": "The method is the calibration of a force-measuring instrument in industrial use against a reference force, EURAMET cg-4 v3.0 equations (30) to (32) and Annex B (ISO 7500-1), and its example is the 2 kN point of Annex B. The budget adds the resolution at zero and at the applied force as two inputs, the standard's temperature and drift as rectangular contributions relative to the reference force, and the approximation to the standard's interpolation equation. The earlier example (1 kN, u_c 0.2598076211353315940291169512258809 N, k 2.003, U 0.5204 N) is gone; its repeatability-dominated companion keeps every figure (u_c 0.05795256681114305915329907555281984 N, ν_eff 2.030314005, k 4.526550760081991, U 0.2623252353476819891051592279848579 N)."
       }
     ],
     "frequency-indication": [
