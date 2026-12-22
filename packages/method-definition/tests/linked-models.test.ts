@@ -3,7 +3,7 @@ import type { ModelResult } from "@calibra-facil/math-engine";
 import {
   compileMethodDraft,
   executeCompiledMethod,
-  runMonteCarloValidation,
+  monteCarloSlots,
   type CompiledMethod,
   type MethodDraft,
   type MethodMeasurementModel,
@@ -225,14 +225,12 @@ describe("JCGM 102:2011 9.2: the additive bivariate model, Y1 = X1 + X3 and Y2 =
   });
 
   it("the Monte Carlo validation of a linked model runs its composed model alone, a legitimate single-output model", () => {
-    const record = runMonteCarloValidation({
+    const { slots } = monteCarloSlots(
       method,
-      scenarios: [{ key: "s", label: "s", inputs: {} }],
+      [{ key: "s", label: "s", inputs: {} }],
       engine,
-      ranBy: "test",
-      ranAt: "2026-12-21T00:00:00Z",
-    });
-    const run = record.runs.find((entry) => entry.modelKey === "d");
+    );
+    const run = slots.find((entry) => entry.modelKey === "d");
     expect(run?.request.input.formula).toBe("(x1+x3)-(x2+x3)");
     expect(Object.keys(run?.request.input.quantities ?? {}).sort()).toEqual([
       "x1",

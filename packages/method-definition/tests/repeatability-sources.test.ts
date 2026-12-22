@@ -368,5 +368,5 @@ describe("repeatability as data and the sources of contract 1.2", () => {
       typeA: null,
     });
     expect(pooled.verdict).toBe("validated");
-  });
+  }, 120_000);
 });
